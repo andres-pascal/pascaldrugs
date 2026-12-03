@@ -1,0 +1,194 @@
+"""Curated indications, observable symptoms, adherence barriers, timing constraints & emergency numbers (LATAM + Spain)."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class IndicationSpec:
+    code: str
+    plain_es: str
+    clinical_es: str
+    implies_duration: str | None = None  # "short_course" | "chronic" | None
+
+
+@dataclass(frozen=True)
+class ObservedSymptomSpec:
+    code: str
+    label_es: str
+    caregiver_cue_es: str
+    default_urgency: str  # "urgent_er" | "call_clinic_48h" | "expected_home"
+    linked_keywords: tuple[str, ...]
+    linked_drugs_en: tuple[str, ...]
+
+
+INDICATION_CATALOG: dict[str, IndicationSpec] = {
+    "h_pylori": IndicationSpec("h_pylori", "Eliminar bacteria H. pylori del estómago", "Erradicación de H. pylori", "short_course"),
+    "gerd_ulcer": IndicationSpec("gerd_ulcer", "Acidez, reflujo o gastritis/úlcera", "ERGE / Enfermedad ácido-péptica", "chronic"),
+    "gastroprotection": IndicationSpec("gastroprotection", "Proteger el estómago por otros remedios", "Gastroprotección farmacológica", "chronic"),
+    "infection_acute": IndicationSpec("infection_acute", "Tratar una infección bacteriana o por hongos", "Infección aguda", "short_course"),
+    "dyslipidemia_cv": IndicationSpec("dyslipidemia_cv", "Bajar colesterol y proteger arterias/corazón", "Dislipidemia / Prevención CV", "chronic"),
+    "antiplatelet_cv": IndicationSpec("antiplatelet_cv", "Prevenir coágulos en arterias o stent", "Antiagregación / Prevención CV", "chronic"),
+    "anticoagulation": IndicationSpec("anticoagulation", "Mantener la sangre fluida (prevenir embolias/coágulos)", "Anticoagulación (FA / TEV / Válvula)", "chronic"),
+    "hypertension_hf": IndicationSpec("hypertension_hf", "Controlar la presión arterial o cuidar el corazón", "Hipertensión arterial / IC", "chronic"),
+    "arrhythmia": IndicationSpec("arrhythmia", "Controlar el ritmo o latidos del corazón", "Arritmia cardíaca", "chronic"),
+    "depression_anxiety": IndicationSpec("depression_anxiety", "Ánimo, ansiedad o estrés prolongado", "Trastorno depresivo / ansiedad", "chronic"),
+    "neuropathic_pain": IndicationSpec("neuropathic_pain", "Dolor nervioso, ciática, fibromialgia o migraña", "Dolor neuropático / profilaxis migraña", "chronic"),
+    "sleep_anxiety": IndicationSpec("sleep_anxiety", "Dormir mejor o calmar crisis de ansiedad", "Insomnio / ansiedad", "chronic"),
+    "psychosis_mood": IndicationSpec("psychosis_mood", "Estabilizar el ánimo o pensamientos", "Trastorno psicótico / bipolar", "chronic"),
+    "epilepsy_neuralgia": IndicationSpec("epilepsy_neuralgia", "Prevenir convulsiones o dolor facial nervioso", "Epilepsia / neuralgia del trigémino", "chronic"),
+    "pain_inflammation": IndicationSpec("pain_inflammation", "Aliviar dolor agudo, fiebre o inflamación", "Analgesia / Antiinflamatorio", "short_course"),
+    "gout": IndicationSpec("gout", "Controlar ácido úrico o crisis de gota", "Gota / hiperuricemia", "chronic"),
+    "diabetes": IndicationSpec("diabetes", "Controlar el azúcar (glucosa) en sangre", "Diabetes mellitus tipo 2", "chronic"),
+    "hypothyroidism": IndicationSpec("hypothyroidism", "Reemplazar hormona de la tiroides", "Hipotiroidismo", "chronic"),
+    "osteoporosis": IndicationSpec("osteoporosis", "Fortalecer los huesos (osteoporosis)", "Osteoporosis", "chronic"),
+    "oncology_transplant": IndicationSpec("oncology_transplant", "Tratamiento oncológico, inmune o trasplante", "Oncología / Inmunosupresión", "chronic"),
+    "nausea": IndicationSpec("nausea", "Aliviar náuseas o vómitos", "Antiemético", "short_course"),
+    "mineral_supplement": IndicationSpec("mineral_supplement", "Suplemento de calcio, hierro o vitaminas", "Suplementación mineral / vitamínica", "chronic"),
+    "prostate": IndicationSpec("prostate", "Mejorar el flujo urinario (próstata)", "Hiperplasia prostática benigna", "chronic"),
+    "allergy_asthma": IndicationSpec("allergy_asthma", "Alergia, asma o respiración", "Alergia / Asma / EPOC", "chronic"),
+    "contraception": IndicationSpec("contraception", "Anticoncepción o regulación hormonal", "Anticoncepción hormonal", "chronic"),
+    "autoimmune_rheum": IndicationSpec("autoimmune_rheum", "Artritis, psoriasis o enfermedad autoinmune", "Reumatología / Autoinmune", "chronic"),
+}
+
+OBSERVED_SYMPTOM_CATALOG: list[ObservedSymptomSpec] = [
+    ObservedSymptomSpec(
+        code="muscle_pain",
+        label_es="Dolor o debilidad muscular nueva (muslos, hombros, pantorrillas)",
+        caregiver_cue_es="Le cuesta levantarse de la silla o refiere calambres/pesadez muscular bilateral nueva.",
+        default_urgency="call_clinic_48h",
+        linked_keywords=("muscular", "miopatía", "rabdomiólisis", "calambres", "cpk"),
+        linked_drugs_en=("atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "colchicine", "clarithromycin"),
+    ),
+    ObservedSymptomSpec(
+        code="dark_urine",
+        label_es="Orina color té oscuro o bebida cola",
+        caregiver_cue_es="Orina marrón oscura (no solo amarillo intenso), sobre todo si hay dolor muscular o piel amarilla.",
+        default_urgency="urgent_er",
+        linked_keywords=("orina oscura", "orina marrón", "rabdomiólisis", "ictericia", "hepática"),
+        linked_drugs_en=("atorvastatin", "simvastatin", "rosuvastatin", "clarithromycin", "clavulanic acid", "rifampin"),
+    ),
+    ObservedSymptomSpec(
+        code="bleeding_bruising",
+        label_es="Moretones grandes sin golpe, sangrado de encías/nariz o heces negras pegajosas",
+        caregiver_cue_es="Revisar si las heces son negras brillantes y muy fétidas (distinto a heces oscuras firmes por bismuto).",
+        default_urgency="urgent_er",
+        linked_keywords=("sangrado", "hemorragia", "heces negras", "moretones", "inr"),
+        linked_drugs_en=("warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "clopidogrel", "aspirin", "ibuprofen", "naproxen", "diclofenac", "dexketoprofen", "meloxicam"),
+    ),
+    ObservedSymptomSpec(
+        code="dizziness_falls",
+        label_es="Mareo al levantarse, somnolencia fuerte o caídas",
+        caregiver_cue_es="Tomar la presión arterial sentada y de pie si hay tensiómetro; vigilar riesgo de caída nocturna.",
+        default_urgency="call_clinic_48h",
+        linked_keywords=("mareo", "hipotensión", "caídas", "somnolencia", "sedación", "presión baja", "hipoglucemia"),
+        linked_drugs_en=(
+            "amlodipine", "clarithromycin", "diazepam", "clonazepam", "lorazepam", "alprazolam",
+            "amitriptyline", "quetiapine", "risperidone", "tramadol", "codeine", "furosemide",
+            "enalapril", "losartan", "metoprolol", "chlorpheniramine", "cyclobenzaprine",
+            "glibenclamide", "gliclazide", "zolpidem", "zopiclone", "olanzapine", "pregabalin",
+            "gabapentin", "tamsulosin", "doxazosin", "sildenafil", "tadalafil",
+            "isosorbide mononitrate", "nitroglycerin",
+        ),
+    ),
+    ObservedSymptomSpec(
+        code="palpitations_syncope",
+        label_es="Palpitaciones rápidas/irregulares, pulso muy lento o sensación de desmayo",
+        caregiver_cue_es="Si hubo desmayo real o dolor de pecho, acudir a urgencias hoy mismo.",
+        default_urgency="urgent_er",
+        linked_keywords=("palpitaciones", "qt", "arritmia", "desmayo", "pulso lento", "bradicardia"),
+        linked_drugs_en=("clarithromycin", "amiodarone", "escitalopram", "citalopram", "levofloxacin", "ciprofloxacin", "azithromycin", "ondansetron", "fluconazole", "voriconazole", "digoxin", "metoprolol", "quetiapine"),
+    ),
+    ObservedSymptomSpec(
+        code="severe_diarrhea",
+        label_es="Diarrea acuosa intensa o persistente (≥4 veces/día) con fiebre o dolor",
+        caregiver_cue_es="Vigilar hidratación y consultar si empeora durante o semanas después del antibiótico.",
+        default_urgency="call_clinic_48h",
+        linked_keywords=("diarrea", "difficile", "colchicina", "dpyd"),
+        linked_drugs_en=("clarithromycin", "amoxicillin", "clavulanic acid", "omeprazole", "esomeprazole", "colchicine", "capecitabine", "fluorouracil", "metformin"),
+    ),
+    ObservedSymptomSpec(
+        code="rash_fever_throat",
+        label_es="Sarpullido con fiebre, llagas en la boca o dolor de garganta súbito",
+        caregiver_cue_es="Tomar foto del sarpullido y evaluar en urgencias hoy mismo (posible alergia grave o baja de defensas).",
+        default_urgency="urgent_er",
+        linked_keywords=("erupción", "sarpullido", "llagas", "fiebre", "garganta", "agranulocitosis", "stevens", "hla", "mielosupresión"),
+        linked_drugs_en=("allopurinol", "carbamazepine", "phenytoin", "metamizole", "azathioprine", "mercaptopurine", "amoxicillin", "sulfamethoxazole", "capecitabine"),
+    ),
+    ObservedSymptomSpec(
+        code="agitation_tremor",
+        label_es="Agitación inusual, temblor, sudoración excesiva o confusión",
+        caregiver_cue_es="Especialmente importante si toma antidepresivos + tramadol o múltiples sedantes.",
+        default_urgency="urgent_er",
+        linked_keywords=("serotonin", "agitación", "temblor", "sudoración", "confusión", "convuls"),
+        linked_drugs_en=("tramadol", "fluoxetine", "paroxetine", "sertraline", "escitalopram", "venlafaxine", "amitriptyline", "bupropion", "levofloxacin"),
+    ),
+    ObservedSymptomSpec(
+        code="poor_relief_or_stomach",
+        label_es="El dolor/acidez no alivia o molestia estomacal marcada",
+        caregiver_cue_es="Nunca aumentar la dosis por cuenta propia; anotar cuándo empezó para revisar con el médico.",
+        default_urgency="call_clinic_48h",
+        linked_keywords=("eficacia", "alivio", "dolor de estómago", "acidez", "gástric"),
+        linked_drugs_en=("omeprazole", "esomeprazole", "lansoprazole", "tramadol", "codeine", "ibuprofen", "naproxen", "diclofenac", "ketoprofen", "aspirin", "prednisone"),
+    ),
+    ObservedSymptomSpec(
+        code="poor_efficacy_general",
+        label_es="Llevo días tomándolo y siento que aún no me hace efecto",
+        caregiver_cue_es="Revisar primero el tiempo habitual de inicio (ej. antidepresivos 2–4 sem, levotiroxina 4–6 sem) y que no haya un bloqueo por otro remedio o alimento.",
+        default_urgency="call_clinic_48h",
+        linked_keywords=("eficacia", "activación", "absorción", "pérdida", "alivio"),
+        linked_drugs_en=("sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "venlafaxine", "duloxetine", "levothyroxine", "omeprazole", "esomeprazole", "tramadol", "codeine", "clopidogrel", "alendronate"),
+    ),
+    ObservedSymptomSpec(
+        code="metallic_or_dark_stool_bismuth",
+        label_es="Sabor metálico en la boca o lengua/heces oscuras (sin mareo ni olor fétido)",
+        caregiver_cue_es="Muy frecuente e inofensivo con claritromicina, metronidazol o bismuto (Pylera/Pepto-Bismol).",
+        default_urgency="expected_home",
+        linked_keywords=("sabor metálico", "oscurecimiento", "lengua", "bismuto"),
+        linked_drugs_en=("clarithromycin", "metronidazole", "bismuth subcitrate", "bismuth subsalicylate"),
+    ),
+    ObservedSymptomSpec(
+        code="gi_nausea_diarrhea",
+        label_es="Náuseas, acidez o malestar digestivo al iniciar un tratamiento",
+        caregiver_cue_es="Común al iniciar GLP-1 (Ozempic/Mounjaro), metformina, antidepresivos o antibióticos; si hay dolor abdominal intenso/vómitos repetidos, acudir a urgencias.",
+        default_urgency="expected_home",
+        linked_keywords=("náuseas", "digestivo", "vaciamiento", "pancreatitis", "estómago"),
+        linked_drugs_en=("semaglutide", "tirzepatide", "liraglutide", "metformin", "sertraline", "duloxetine", "fluoxetine", "ferrous sulfate", "clarithromycin", "amoxicillin", "metronidazole"),
+    ),
+]
+
+OBSERVED_SYMPTOM_BY_CODE: dict[str, ObservedSymptomSpec] = {
+    s.code: s for s in OBSERVED_SYMPTOM_CATALOG
+}
+
+ADHERENCE_BARRIERS_ES: dict[str, str] = {
+    "multiple_prescribers": "Recetas de varios especialistas distintos",
+    "swallowing_difficulty": "Dificultad para tragar pastillas (a veces se trituran)",
+    "forgets_doses": "Cuesta recordar horarios o tomas nocturnas",
+    "caregiver_rotates": "Varias personas se turnan para dar los remedios",
+    "irregular_meals": "Horarios de comida irregulares",
+}
+
+EMERGENCY_NUMBERS_BY_COUNTRY: dict[str, str] = {
+    "ES": "112 (Emergencias) / 061 (Urgencias sanitarias)",
+    "CL": "131 (SAMU) / Salud Responde 600 360 7777",
+    "MX": "911 (Emergencias)",
+    "AR": "107 (SAME/Emergencias médicas) / 911",
+    "CO": "123 (Emergencias)",
+    "PE": "106 (SAMU) / 116",
+    "UY": "911 / 105 (ASSE)",
+    "BR": "192 (SAMU)",
+    "EC": "911",
+    "BO": "165 / 911",
+    "PY": "141 (SEME) / 911",
+    "VE": "911",
+    "CR": "911",
+    "PA": "911",
+    "DO": "911",
+    "GT": "122 / 123",
+    "CU": "104 (Urgencias médicas)",
+    "HN": "911",
+    "SV": "132 / 911",
+    "NI": "128",
+    "PR": "911",
+    "US": "911",
+}

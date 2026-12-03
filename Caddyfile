@@ -1,0 +1,19 @@
+# Automatic HTTPS Reverse Proxy for Pascal Closed Pilot (Caddy 2)
+# Enables WebCrypto AES-256-GCM PIN sharing & Spain CIMA barcode camera on mobile browsers.
+# Set PASCAL_PILOT_DOMAIN in .env before starting docker-compose.pilot.yml.
+
+{$PASCAL_PILOT_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+        -Server
+    }
+
+    # Zero-PHI access posture: do not log request bodies or query strings to disk
+    reverse_proxy frontend:3000
+}

@@ -1,0 +1,288 @@
+"""Quantitative Anticholinergic & Sedative Burden (ACB / DBI) + Drug Allergy & Excipient Intolerance Checker."""
+
+from __future__ import annotations
+
+from app.schemas import (
+    AllergyAlert,
+    AnticholinergicBurdenItem,
+    AnticholinergicBurdenSummary,
+    NormalizedDrug,
+    PatientProfileInput,
+)
+
+# Validated Anticholinergic Cognitive Burden (ACB) scale scores (0–3; aligned with Boustani / SEFH anticholinergicscales.es)
+ACB_SCORE_BY_INN: dict[str, int] = {
+    # Score 3: definite / strong anticholinergic burden
+    "amitriptyline": 3,
+    "paroxetine": 3,
+    "olanzapine": 3,
+    "quetiapine": 3,
+    "chlorpheniramine": 3,
+    "scopolamine butylbromide": 3,
+    "pargeverine": 3,
+    "oxybutynin": 3,
+    "solifenacin": 3,
+    "hydroxyzine": 3,
+    "cyclobenzaprine": 2,
+    # Score 2: moderate
+    "carbamazepine": 2,
+    # Score 1: mild / cumulative (clinically significant when total >= 3!)
+    "alprazolam": 1,
+    "diazepam": 1,
+    "lorazepam": 1,
+    "clonazepam": 1,
+    "bromazepam": 1,
+    "codeine": 1,
+    "tramadol": 1,
+    "morphine": 1,
+    "oxycodone": 1,
+    "fentanyl": 1,
+    "tapentadol": 1,
+    "loperamide": 1,
+    "tizanidine": 1,
+    "baclofen": 1,
+    "furosemide": 1,
+    "digoxin": 1,
+    "warfarin": 1,
+    "prednisone": 1,
+    "prednisolone": 1,
+    "methylprednisolone": 1,
+    "deflazacort": 1,
+    "dexamethasone": 1,
+    "atenolol": 1,
+    "metoprolol": 1,
+    "cetirizine": 1,
+    "loratadine": 1,
+    "mirtazapine": 1,
+    "trazodone": 1,
+    "haloperidol": 1,
+    "aripiprazole": 1,
+    "metoclopramide": 1,
+    "colchicine": 1,
+    "citalopram": 1,
+    "escitalopram": 1,
+    "fluoxetine": 1,
+    "venlafaxine": 1,
+}
+
+# Drugs contributing to Sedative Burden (DBI-aligned CNS depressants)
+SEDATIVE_BURDEN_INNS: set[str] = {
+    "alprazolam", "diazepam", "lorazepam", "clonazepam", "bromazepam",
+    "zolpidem", "zopiclone", "codeine", "tramadol", "morphine", "oxycodone",
+    "fentanyl", "tapentadol", "amitriptyline", "mirtazapine", "trazodone",
+    "quetiapine", "olanzapine", "haloperidol", "pregabalin", "gabapentin",
+    "cyclobenzaprine", "chlorpheniramine", "hydroxyzine", "tizanidine", "baclofen",
+    "oxybutynin", "solifenacin",
+}
+
+
+def _apply_v105_burden_expansion() -> None:
+    from app.data.vademecum_expansion_v105 import EXTRA_ACB_SCORES_V105, EXTRA_SEDATIVE_INNS_V105
+
+    ACB_SCORE_BY_INN.update(EXTRA_ACB_SCORES_V105)
+    SEDATIVE_BURDEN_INNS.update(EXTRA_SEDATIVE_INNS_V105)
+
+
+_apply_v105_burden_expansion()
+
+
+def compute_anticholinergic_burden(
+    active_drugs: list[NormalizedDrug],
+    profile: PatientProfileInput,
+) -> AnticholinergicBurdenSummary:
+    items: list[AnticholinergicBurdenItem] = []
+    total_acb = 0
+    sed_count = 0
+
+    for d in active_drugs:
+        acb = ACB_SCORE_BY_INN.get(d.inn_en, 0)
+        is_sed = d.inn_en in SEDATIVE_BURDEN_INNS
+        if acb > 0 or is_sed:
+            total_acb += acb
+            if is_sed:
+                sed_count += 1
+            items.append(
+                AnticholinergicBurdenItem(
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    acb_score=acb,
+                    is_sedative=is_sed,
+                )
+            )
+
+    items.sort(key=lambda x: (-x.acb_score, not x.is_sedative, x.drug_inn_es))
+
+    is_older_or_frail = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
+    if total_acb >= 3 or (is_older_or_frail and sed_count >= 3):
+        risk: str = "high"
+    elif total_acb == 2 or sed_count >= 2:
+        risk = "moderate"
+    else:
+        risk = "low"
+
+    if risk == "high":
+        pat_summary = (
+            f"Carga anticolinérgica acumulada ALTA (puntaje ACB = {total_acb}"
+            + (f", {sed_count} fármacos sedantes" if sed_count > 0 else "")
+            + "). Un puntaje ≥3 aumenta el riesgo de confusión, olvidos, boca seca, estreñimiento, retención de orina y caídas"
+            + (" (especialmente en mayores de 65 años o fragilidad)." if is_older_or_frail else ".")
+            + " No suspendas ninguno de golpe: consulta con tu médico si existen opciones más livianas."
+        )
+        clin_detail = (
+            f"ACB total = {total_acb} (umbral clínico ≥3, escala Boustani / SEFH anticholinergicscales.es) "
+            f"+ {sed_count} fármaco(s) con carga sedante (DBI). Priorizar revisión de deprescripción o sustitución por alternativas de ACB 0."
+        )
+    elif risk == "moderate":
+        pat_summary = (
+            f"Carga anticolinérgica/sedante moderada (ACB = {total_acb}"
+            + (f", {sed_count} sedantes" if sed_count > 0 else "")
+            + "). Evitar sumar antigripales o antiespasmódicos de venta libre sin consultar en farmacia."
+        )
+        clin_detail = (
+            f"ACB total = {total_acb} + {sed_count} sedante(s). Vigilar suma inadvertida con OTC anticolinérgicos (clorfenamina/hioscina)."
+        )
+    else:
+        pat_summary = (
+            f"Carga anticolinérgica baja (ACB = {total_acb}). Sin acumulación relevante detectada."
+        )
+        clin_detail = f"ACB total = {total_acb}; carga sedante = {sed_count}."
+
+    return AnticholinergicBurdenSummary(
+        total_acb_score=total_acb,
+        sedative_count=sed_count,
+        risk_level=risk,  # type: ignore[arg-type]
+        items=items,
+        patient_summary_es=pat_summary,
+        clinical_detail_es=clin_detail,
+    )
+
+
+_PENICILLIN_EXACT = {"amoxicillin", "clavulanic acid"}
+_CEPHALOSPORIN_CROSS = {"cefadroxil", "cephalexin"}
+_SULFA_ANTIBIOTIC_EXACT = {"sulfamethoxazole", "dapsone"}
+_SULFA_NON_ABX = {"furosemide", "hydrochlorothiazide", "gliclazide", "glibenclamide", "celecoxib", "torasemide", "indapamide"}
+_NSAID_ASPIRIN_GROUP = {
+    "aspirin", "ibuprofen", "naproxen", "diclofenac", "ketorolac", "ketoprofen",
+    "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib", "nimesulide",
+    "metamizole", "lysine clonixinate",
+}
+
+
+def evaluate_allergies_and_excipients(
+    active_drugs: list[NormalizedDrug],
+    profile: PatientProfileInput,
+) -> list[AllergyAlert]:
+    alerts: list[AllergyAlert] = []
+    allergies = set(profile.allergies)
+    excipients = set(profile.excipient_intolerances)
+
+    for d in active_drugs:
+        if "penicillin_betalactam" in allergies:
+            if d.inn_en in _PENICILLIN_EXACT:
+                alerts.append(
+                    AllergyAlert(
+                        alert_kind="drug_allergy",
+                        tag="penicillin_betalactam",
+                        label_es="Alergia a penicilinas / betalactámicos",
+                        drug_inn_es=d.inn_es,
+                        drug_inn_en=d.inn_en,
+                        severity="major",
+                        patient_summary_es=(
+                            f"¡ATENCIÓN ALERGIA! Marcaste alergia a penicilinas y {d.inn_es} pertenece directamente a esa familia. "
+                            "NO tomar sin confirmar antes con tu médico o farmacéutico una alternativa segura."
+                        ),
+                        clinical_detail_es=f"Contraindicación directa: {d.inn_es} es betalactámico tipo penicilina en paciente con antecedente de alergia reportada.",
+                    )
+                )
+            elif d.inn_en in _CEPHALOSPORIN_CROSS:
+                alerts.append(
+                    AllergyAlert(
+                        alert_kind="drug_allergy",
+                        tag="penicillin_betalactam",
+                        label_es="Posible reactividad cruzada con penicilina (cefalosporina 1.ª gen)",
+                        drug_inn_es=d.inn_es,
+                        drug_inn_en=d.inn_en,
+                        severity="moderate",
+                        patient_summary_es=(
+                            f"{d.inn_es} es una cefalosporina emparentada con la penicilina (comparte cadena lateral con amoxicilina). "
+                            "Confirma con tu médico qué tipo de reacción tuviste a la penicilina antes de tomarla."
+                        ),
+                        clinical_detail_es=f"Cefalosporina de 1.ª generación ({d.inn_es}) con similitud de cadena lateral R1 respecto a aminopenicilinas; evaluar severidad de alergia previa (anafilaxia vs rash tardío).",
+                    )
+                )
+
+        if "sulfonamide" in allergies:
+            if d.inn_en in _SULFA_ANTIBIOTIC_EXACT:
+                alerts.append(
+                    AllergyAlert(
+                        alert_kind="drug_allergy",
+                        tag="sulfonamide",
+                        label_es="Alergia a sulfamidas antibióticas",
+                        drug_inn_es=d.inn_es,
+                        drug_inn_en=d.inn_en,
+                        severity="major",
+                        patient_summary_es=(
+                            f"¡ATENCIÓN ALERGIA! {d.inn_es} es una sulfamida/sulfona antimicrobiana. "
+                            "Confirmar hoy con tu médico una alternativa antes de iniciar."
+                        ),
+                        clinical_detail_es=f"Sulfamida arilamina ({d.inn_es}) contraindicada en alergia documentada a sulfonamidas antibióticas.",
+                    )
+                )
+            elif d.inn_en in _SULFA_NON_ABX:
+                alerts.append(
+                    AllergyAlert(
+                        alert_kind="drug_allergy",
+                        tag="sulfonamide",
+                        label_es="Nota sobre sulfonamida no antibiótica (reactividad cruzada muy rara)",
+                        drug_inn_es=d.inn_es,
+                        drug_inn_en=d.inn_en,
+                        severity="minor",
+                        patient_summary_es=(
+                            f"{d.inn_es} contiene un grupo sulfonamida no antibiótico: la alergia cruzada con sulfas antibióticas es muy infrecuente, "
+                            "pero conviene mencionarlo en consulta (especialmente si tuviste una reacción grave en piel)."
+                        ),
+                        clinical_detail_es=f"Sulfonamida no arilamina ({d.inn_es}): sin reactividad cruzada inmunológica demostrada con antibióticos sulfa salvo antecedente de SCAR.",
+                    )
+                )
+
+        if "nsaid_aspirin" in allergies and d.inn_en in _NSAID_ASPIRIN_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="nsaid_aspirin",
+                    label_es="Alergia / hipersensibilidad a AINEs o Aspirina",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="major",
+                    patient_summary_es=(
+                        f"¡ATENCIÓN ALERGIA A AINEs! {d.inn_es} pertenece al grupo de antiinflamatorios/analgésicos relacionados con aspirina "
+                        "(riesgo de urticaria, hinchazón o crisis asmática). Confirmar con tu médico antes de tomarlo."
+                    ),
+                    clinical_detail_es=f"Inhibidor COX ({d.inn_es}) en paciente con hipersensibilidad reportada a AINEs/AAS; valorar paracetamol u opción evaluada por alergología.",
+                )
+            )
+
+    # Excipient intolerances (mandatory verification on the specific brand box / CIMA prospecto)
+    if active_drugs and excipients:
+        exc_labels = {
+            "lactose": ("Intolerancia a la lactosa", "Muchos comprimidos genéricos y de marca usan lactosa como excipiente. Revisa el apartado de excipientes en el prospecto oficial o pide en la farmacia una marca sin lactosa."),
+            "gluten": ("Enfermedad celíaca / sensibilidad al gluten", "Algunos comprimidos contienen almidón de trigo; verifica en el prospecto oficial (CIMA/envase) la declaración 'sin gluten' con tu farmacéutico."),
+            "sulfites": ("Alergia / sensibilidad a sulfitos", "Algunos medicamentos orales o inyectables contienen metabisulfito sódico; confirma la composición exacta de tu envase en la farmacia."),
+        }
+        for tag in sorted(excipients):
+            if tag in exc_labels:
+                lbl, msg = exc_labels[tag]
+                alerts.append(
+                    AllergyAlert(
+                        alert_kind="excipient_intolerance",
+                        tag=tag,
+                        label_es=lbl,
+                        drug_inn_es=", ".join(d.inn_es for d in active_drugs[:4]),
+                        drug_inn_en="excipients",
+                        severity="moderate",
+                        patient_summary_es=msg,
+                        clinical_detail_es=f"Verificación obligatoria de excipientes de declaración obligatoria ({lbl}) en la presentación comercial específica (ficha técnica / CIMA AEMPS).",
+                    )
+                )
+
+    return alerts

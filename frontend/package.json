@@ -1,0 +1,32 @@
+{
+  "name": "drugs-concomitant-pascal-web",
+  "version": "1.0.5",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "postbuild": "node -e \"const fs=require('fs'); if(fs.existsSync('public') && fs.existsSync('.next/standalone')) fs.cpSync('public','.next/standalone/public',{recursive:true}); if(fs.existsSync('.next/static') && fs.existsSync('.next/standalone/.next')) fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true});\"",
+    "start": "next start --port 3000",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.25.0",
+    "eslint-config-next": "^15.5.29",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "release_version": "1.0.0",
+  "status": "approved_for_pilot_launch",
+  "reviewed_at_iso": "2026-12-03",
+  "reviewer_role": "Physician (Médico) — Clinical Sign-Off",
+  "validation_method": "40 real clinical tracer vignettes across 4 batches executed against offline-first Curated Knowledge Cube (enable_live_apis=false)",
+  "batches_approved": [
+    "Lote 1 (C01-C10): Contraindicaciones graves y seguridad crítica — Aprobado",
+    "Lote 2 (C11-C20): Consulta ambulatoria cotidiana, embarazo y pediatría — Aprobado",
+    "Lote 3 (C21-C30): Geriatría, farmacogenómica y módulo pasivo de RAM — Aprobado",
+    "Lote 4 (C31-C40): Automedicación, revisión incompleta y controles negativos — Aprobado"
+  ],
+  "physician_calibration_decisions": [
+    {
+      "id": "CAL-01",
+      "case_ref": "C36",
+      "decision": "Consultations originating in Europe (region=EUROPE) retain 'moderate' technical vigilance for population-level SLCO1B1 context on statins (Pascal remains 'calm'); consultations outside Europe remain 'standard' when there are no interactions or known genotypes."
+    },
+    {
+      "id": "CAL-02",
+      "case_ref": "C15 / C24",
+      "decision": "Pre-Rx fatal pharmacogenomic gates (e.g. HLA-B*58:01 on Allopurinol) elevate to 'priority' ONLY when a positive/actionable genotype is known OR on de novo initiation (to_start/starting_weeks). Already-tolerated chronic therapy without a known genotype stays in population context (non-priority) with a reassuring clinical note."
+    }
+  ],
+  "knowledge_cube": {
+    "mode": "offline_first",
+    "refresh_cadence": "quincenal/mensual",
+    "curated_inns": 232,
+    "curated_fdcs": 34,
+    "curated_aliases": 1324,
+    "curated_ddis": 67,
+    "ddinter_pairs_loaded": 130422
+  },
+  "safety_and_privacy_invariants": [
+    "No-SaMD educational and informational scope; never diagnoses or rules out emergencies.",
+    "Anti-nocebo passive ADR detection: collapsed by default, 100% ephemeral in-memory processing, zero persistence or logging of free text.",
+    "0% PHI server storage: unresolved/suggested drug demand queue strictly sanitizes and rejects emails, digits, and sentences.",
+    "Never recommend abrupt discontinuation of chronic critical medications (e.g. Clopidogrel post-stent, anticoagulants, antiepileptics, nitrates)."
+  ]
+}

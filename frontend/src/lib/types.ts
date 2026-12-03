@@ -1,0 +1,931 @@
+export type AgeBand = "0-17" | "18-39" | "40-64" | "65-79" | "80+";
+export type PediatricSubBand = "0-2" | "3-5" | "6-11" | "12-17";
+export type SexOption = "unspecified" | "female" | "male";
+export type VigilanceLevel = "priority" | "moderate" | "standard" | "incomplete";
+export type SeverityLevel = "major" | "moderate" | "minor";
+export type PhenotypeCode = "PM" | "IM" | "NM" | "RM" | "UM" | "POS" | "NEG" | "HIGH";
+export type RenalStatus = "normal" | "moderate_ckd" | "severe_ckd";
+export type HepaticStatus = "normal" | "impaired";
+export type TreatmentDuration = "short_course" | "chronic";
+export type ExposureTag =
+  | "alcohol"
+  | "grapefruit"
+  | "st_johns_wort"
+  | "dairy_supplements"
+  | "sedative_herbs"
+  | "bleeding_supplements"
+  | "potassium_salt"
+  | "cbd"
+  | "smoking";
+
+export type ViewMode = "patient" | "caregiver" | "professional";
+
+export type TreatmentStage =
+  | "to_start"
+  | "starting_weeks"
+  | "chronic_months"
+  | "prn_otc"
+  | "paused_md";
+
+export type TherapeuticGoal =
+  | "cure"
+  | "control_symptoms"
+  | "prevent_silent"
+  | "protect_other_drug"
+  | "replace_regulate";
+
+export type HorizonClass =
+  | "short_course_fixed"
+  | "chronic_daily"
+  | "prn_minimal"
+  | "periodic_reassessment";
+
+export type OrderPurpose = "safety" | "efficacy";
+export type PrmCategory = "need" | "effectiveness" | "safety";
+export type AllergyTag = "penicillin_betalactam" | "sulfonamide" | "nsaid_aspirin";
+export type ExcipientTag = "lactose" | "gluten" | "sulfites";
+export type PrescriptionSource = "prescribed_md" | "pharmacy_suggested" | "self_or_other";
+export type CompanionMood = "calm" | "attentive" | "guardian";
+
+export interface CimaBarcodeResult {
+  found: boolean;
+  cn: string | null;
+  nregistro?: string | null;
+  product_name?: string;
+  active_ingredients_es?: string[];
+  dose_text?: string | null;
+  prospecto_url?: string | null;
+  ficha_tecnica_url?: string | null;
+  has_supply_shortage?: boolean;
+  detail_es?: string;
+}
+
+export interface SymptomJournalEntry {
+  id: string;
+  dateIso: string;
+  note: string;
+  tag: string;
+}
+
+export type DiscontinuationClass =
+  | "never_stop_abruptly"
+  | "complete_full_course"
+  | "md_guided_pause_possible"
+  | "symptom_driven_prn";
+
+export type ActionabilityTier =
+  | "avoid_modify"
+  | "adjust_monitor"
+  | "pgx_population_context"
+  | "reference_only";
+
+export type ResolutionOwner = "prescriber" | "pharmacist" | "shared";
+export type InteractionContext = "new_vs_chronic" | "new_vs_new" | "chronic_vs_chronic" | "unspecified";
+export type SymptomTriageTier = "urgent_er" | "call_clinic_48h" | "expected_home";
+export type ScheduleSlotId =
+  | "hold_confirm"
+  | "fasting_early"
+  | "before_breakfast"
+  | "with_breakfast"
+  | "midday"
+  | "with_dinner"
+  | "bedtime"
+  | "weekly_fixed"
+  | "single_dose"
+  | "prn_as_needed";
+
+export interface KnownGenotypeInput {
+  gene: string;
+  phenotype: PhenotypeCode;
+}
+
+export interface MedicationCaseItem {
+  name: string;
+  status: "chronic" | "new_rx" | "otc_supplement";
+  treatment_stage?: TreatmentStage;
+  prescription_source?: PrescriptionSource;
+  purpose_code?: string | null;
+  purpose_free_es?: string | null;
+  dose_text?: string | null;
+  prescriber_tag?: string | null;
+}
+
+export interface ObservedSymptomInput {
+  code: string;
+  onset: "new_after_med" | "ongoing" | "unclear";
+  onset_days?: number | null;
+}
+
+export interface CareContextInput {
+  observed_symptoms: ObservedSymptomInput[];
+  adherence_barriers: string[];
+  dinner_style: "latam" | "spain";
+  passive_symptom_text?: string | null;
+  passive_symptom_timing?: "new_after_med" | "ongoing" | "unclear";
+}
+
+export interface PatientProfileInput {
+  age_band: AgeBand;
+  pediatric_sub_band?: PediatricSubBand | null;
+  weight_kg?: number | null;
+  country_iso2: string;
+  biogeographical_group?: string | null;
+  sex: SexOption;
+  pregnant: boolean;
+  lactating: boolean;
+  pregnant_or_lactating?: boolean;
+  renal_status: RenalStatus;
+  hepatic_status: HepaticStatus;
+  treatment_duration: TreatmentDuration;
+  exposures: ExposureTag[];
+  allergies?: AllergyTag[];
+  excipient_intolerances?: ExcipientTag[];
+  is_frail_older_adult?: boolean;
+  known_genotypes: KnownGenotypeInput[];
+}
+
+export interface AnalyzeRequest {
+  medications: string[];
+  chronic_medications?: string[];
+  medication_entries?: MedicationCaseItem[];
+  care_context?: CareContextInput;
+  profile: PatientProfileInput;
+  use_live_apis?: boolean;
+}
+
+export interface NormalizedDrug {
+  input_query: string;
+  inn_en: string;
+  inn_es: string;
+  rxcui: string | null;
+  atc_code: string | null;
+  therapeutic_class_es: string;
+  patient_role_es: string;
+  matched_brand_or_synonym: string | null;
+  source_combo_brand: string | null;
+  parsed_dose_mg: number | null;
+  raw_dose_text: string | null;
+  purpose_code: string | null;
+  purpose_plain_es: string | null;
+  purpose_clinical_es: string | null;
+  prescriber_tag: string | null;
+  prescription_source?: PrescriptionSource;
+  default_indications: string[];
+  discontinuation_class: DiscontinuationClass;
+  discontinuation_label_es: string;
+  discontinuation_note_es: string;
+  expected_harmless_es: string[];
+  is_chronic: boolean;
+  treatment_stage?: TreatmentStage;
+  is_paused_by_md?: boolean;
+  therapeutic_goal?: TherapeuticGoal;
+  therapeutic_goal_label_es?: string;
+  onset_short_es?: string;
+  how_to_know_works_es?: string;
+  horizon_class?: HorizonClass;
+  reassessment_note_es?: string | null;
+  washout_note_es?: string | null;
+  narrow_therapeutic_index_note_es?: string | null;
+  resolution_source: "local_catalog" | "rxnorm_live" | "hybrid" | "unresolved";
+  resolved: boolean;
+}
+
+export interface DuplicateIngredientAlert {
+  inn_en: string;
+  inn_es: string;
+  source_inputs: string[];
+  severity: SeverityLevel;
+  title_es: string;
+  patient_summary_es: string;
+  caregiver_action_es: string;
+  clinical_detail_es: string;
+}
+
+export interface TherapeuticOption {
+  option_id: string;
+  action_type: "pause_temporary" | "switch_drug" | "dose_adjust" | "schedule_space" | "monitor_keep";
+  target_drug_es: string;
+  label_es: string;
+  rationale_es: string;
+  public_formulary_friendly: boolean;
+  monitoring_labs: string[];
+}
+
+export interface MonitoringOrder {
+  test_name_es: string;
+  timing_es: string;
+  rationale_es: string;
+  linked_drugs_es: string[];
+  order_purpose?: OrderPurpose;
+}
+
+export interface TherapeuticGoalGroup {
+  goal_key: string;
+  therapeutic_goal: TherapeuticGoal;
+  goal_title_patient_es: string;
+  goal_title_clinical_es: string;
+  is_short_course?: boolean;
+  drugs_es: string[];
+  teamwork_summary_es: string | null;
+  time_to_effect_es: string;
+  how_to_know_it_works_es: string;
+  expected_duration_review_es: string | null;
+}
+
+export interface SynergyExplanation {
+  synergy_id: string;
+  title_es: string;
+  drugs_es: string[];
+  patient_explanation_es: string;
+  clinical_rationale_es: string;
+}
+
+export interface RegimenOptimizationPrompt {
+  prompt_id: string;
+  prompt_type:
+    | "prescribing_cascade"
+    | "protective_gap_start"
+    | "incomplete_regimen"
+    | "legacy_review";
+  prm_category: PrmCategory;
+  title_es: string;
+  drugs_es: string[];
+  patient_explanation_es: string;
+  when_intentional_es: string;
+  shared_decision_question_es: string;
+  clinical_rationale_es: string;
+  tapering_guide_steps_es?: string[];
+  evidence_url?: string | null;
+}
+
+export interface TimelineMilestone {
+  window_label_es: string;
+  summary_es: string;
+}
+
+export interface RegimenCoherenceSummary {
+  regime_headline_es: string;
+  goal_groups: TherapeuticGoalGroup[];
+  synergy_explanations: SynergyExplanation[];
+  optimization_prompts: RegimenOptimizationPrompt[];
+  sick_day_rules_es: string[];
+  timeline_milestones: TimelineMilestone[];
+}
+
+export interface EnzymeRoleItem {
+  enzyme: string;
+  role: "substrate" | "inhibitor" | "inducer";
+  role_es: string;
+  strength: string;
+  strength_es: string;
+  is_prodrug_activation: boolean;
+  note_es: string | null;
+  source: string;
+}
+
+export interface PhenotypeFrequency {
+  phenotype: PhenotypeCode;
+  label_es: string;
+  patient_label_es: string;
+  frequency_pct: number;
+  clinical_risk_type: "efficacy_loss" | "increased_exposure" | "normal" | "variable";
+}
+
+export interface CrossPopulationComparison {
+  biogeographical_group: string;
+  label_es: string;
+  phenotypes: PhenotypeFrequency[];
+}
+
+export interface PgxFinding {
+  finding_id: string;
+  drug_inn_es: string;
+  drug_inn_en: string;
+  gene: string;
+  cpic_level: string;
+  actionability_tier: ActionabilityTier;
+  clinical_severity: "fatal_toxicity" | "high_impact" | "moderate";
+  guideline_name: string;
+  guideline_url: string | null;
+  reference_population: string;
+  reference_population_es: string;
+  using_known_genotype: boolean;
+  known_phenotype: PhenotypeCode | null;
+  actionable_population_pct: number;
+  dominant_risk_type: "efficacy_loss" | "increased_exposure" | "both" | "low";
+  phenotype_distribution: PhenotypeFrequency[];
+  population_comparison: CrossPopulationComparison[];
+  patient_summary_es: string;
+  caregiver_summary_es: string;
+  how_to_monitor_without_test_es: string;
+  sns_spain_note_es: string | null;
+  clinical_detail_es: string;
+  structured_alternatives: TherapeuticOption[];
+  cpic_recommendations_raw: string[];
+  data_source: "cpic_live" | "clinpgx_curated" | "hybrid";
+}
+
+export interface PhenoconversionEvent {
+  finding_id: string;
+  perpetrator_es: string;
+  perpetrator_en: string;
+  victim_es: string;
+  victim_en: string;
+  enzyme: string;
+  mechanism: "strong_inhibition" | "moderate_inhibition" | "strong_induction" | "moderate_induction";
+  baseline_source: "known_genotype" | "population_distribution";
+  baseline_phenotype_example: string;
+  effective_phenotype_shift: string;
+  shifted_population_note_es: string | null;
+  clinical_effect: "increased_exposure" | "efficacy_loss" | "no_change_genetic_floor";
+  severity: SeverityLevel;
+  patient_summary_es: string;
+  caregiver_summary_es: string;
+  clinical_detail_es: string;
+  source: string;
+}
+
+export interface InteractionFinding {
+  finding_id: string;
+  drug_a_es: string;
+  drug_b_es: string;
+  drug_a_en: string;
+  drug_b_en: string;
+  involved_drugs_en: string[];
+  severity: SeverityLevel;
+  actionability_tier: ActionabilityTier;
+  resolution_owner: ResolutionOwner;
+  interaction_context: InteractionContext;
+  spacing_solvable: boolean;
+  spacing_note_es: string | null;
+  is_often_intentional: boolean;
+  dose_note_es: string | null;
+  mechanism_type: "PK" | "PD" | "PK+PD";
+  shared_pathways: string[];
+  title_es: string;
+  patient_title_es: string;
+  patient_summary_es: string;
+  caregiver_summary_es: string;
+  clinical_detail_es: string;
+  red_flag_symptoms_es: string[];
+  symptoms_to_watch_es: string[];
+  management_es: string;
+  alternative_discussion_es: string | null;
+  structured_alternatives: TherapeuticOption[];
+  monitoring_labs_es: string[];
+  source: string;
+  evidence_url?: string | null;
+}
+
+export interface AllergyAlert {
+  alert_kind: "drug_allergy" | "excipient_intolerance";
+  tag: string;
+  label_es: string;
+  drug_inn_es: string;
+  drug_inn_en: string;
+  severity: SeverityLevel;
+  patient_summary_es: string;
+  clinical_detail_es: string;
+}
+
+export interface AnticholinergicBurdenItem {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  acb_score: number;
+  is_sedative: boolean;
+}
+
+export interface AnticholinergicBurdenSummary {
+  total_acb_score: number;
+  sedative_count: number;
+  risk_level: "low" | "moderate" | "high";
+  items: AnticholinergicBurdenItem[];
+  patient_summary_es: string;
+  clinical_detail_es: string;
+}
+
+export interface FamilyAlternativeOption {
+  inn_es: string;
+  inn_en: string;
+  is_current_in_regimen: boolean;
+  has_cyp_clash: boolean;
+  cyp_note_es: string;
+  acb_score: number;
+  qt_risk_es: string;
+  renal_note_es: string;
+  public_formulary_es: string;
+}
+
+export interface FamilyAlternativeComparison {
+  family_id: string;
+  family_label_es: string;
+  trigger_drug_es: string;
+  trigger_reason_es: string;
+  options: FamilyAlternativeOption[];
+  shared_decision_note_es: string;
+}
+
+export interface ExposureAlert {
+  exposure: ExposureTag;
+  exposure_label_es: string;
+  drug_inn_es: string;
+  drug_inn_en: string;
+  severity: SeverityLevel;
+  resolution_owner: ResolutionOwner;
+  spacing_solvable: boolean;
+  title_es: string;
+  patient_summary_es: string;
+  caregiver_summary_es: string;
+  clinical_detail_es: string;
+  practical_advice_es: string;
+}
+
+export interface BeforeFirstDoseSummary {
+  verdict: "hold_and_confirm" | "caution_adjust_schedule" | "no_major_new_clash" | "incomplete_check";
+  headline_caregiver_es: string;
+  headline_patient_es?: string | null;
+  clashing_pairs_es: string[];
+  pharmacist_quick_questions_es: string[];
+  patient_quick_questions_es?: string[];
+}
+
+export type FoodRuleCode =
+  | "empty_stomach"
+  | "before_meal_30_60m"
+  | "with_food_required"
+  | "with_food_preferred"
+  | "either";
+
+export interface ScheduleSlotItem {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  is_chronic: boolean;
+  dose_text: string | null;
+  food_rule_code?: FoodRuleCode;
+  food_instruction_es: string;
+  frequency_label_es?: string;
+  suggested_times_es?: string[];
+  duration_days_default?: number | null;
+  duration_label_es?: string;
+  interaction_note_es?: string | null;
+  recommendation_es?: string | null;
+  badges_es: string[];
+  do_not_crush: boolean;
+  swallowing_note_es: string | null;
+}
+
+export interface ScheduleSlotGroup {
+  slot_id: ScheduleSlotId;
+  label_es: string;
+  suggested_time_es: string;
+  items: ScheduleSlotItem[];
+}
+
+export interface DailySchedulePlan {
+  slots: ScheduleSlotGroup[];
+  spacing_conflicts_resolved_es: string[];
+  pillbox_warnings_es: string[];
+  cannot_fix_by_spacing_es: string[];
+  preloaded_interactions_es?: string[];
+  preloaded_recommendations_es?: string[];
+}
+
+export interface PrintableScheduleRowOverride {
+  drug_inn_en: string;
+  dose_text: string;
+  frequency_label_es: string;
+  times_text: string;
+  duration_days: number | null;
+  duration_label_es: string;
+  food_instruction_es: string;
+  interaction_note_es: string;
+  recommendation_es: string;
+}
+
+export interface PrintableScheduleConfig {
+  startDateIso: string;
+  checklistMode: "weekdays" | "days_grid" | "none";
+  includeInteractions: boolean;
+  includeRecommendations: boolean;
+  includeUrgentAlarms: boolean;
+  customFooterNote: string;
+  rowOverrides: Record<string, PrintableScheduleRowOverride>;
+}
+
+export interface SymptomCorrelation {
+  symptom_code: string;
+  symptom_label_es: string;
+  onset: "new_after_med" | "ongoing" | "unclear";
+  urgency_tier: SymptomTriageTier;
+  suspected_drugs_es: string[];
+  linked_findings_es: string[];
+  patient_guidance_es: string;
+  caregiver_guidance_es: string;
+  clinical_note_es: string;
+}
+
+export interface SymptomTriageItem {
+  tier: SymptomTriageTier;
+  symptom_code: string;
+  title_es: string;
+  linked_drugs_es: string[];
+  what_to_do_es: string;
+  do_not_stop_drugs_es: string[];
+  differentiation_tip_es: string | null;
+}
+
+export interface ClinicalBrief30s {
+  reconciliation_summary_es: string;
+  tier1_count: number;
+  tier2_count: number;
+  tier3_pgx_count: number;
+  pharmacist_resolvable_count: number;
+  prescriber_required_count: number;
+  key_bullets_es: string[];
+  prm_need_bullets_es?: string[];
+  prm_effectiveness_bullets_es?: string[];
+  prm_safety_bullets_es?: string[];
+  ehr_copy_text_es: string;
+  pharmacist_referral_sbar_es: string;
+}
+
+export interface FaersReactionSignal {
+  term_meddra: string;
+  term_es: string;
+  count: number;
+  share_pct: number;
+  ror_age: number | null;
+  ror_ci95_low: number | null;
+  ror_ci95_high: number | null;
+  age_disproportionality_ratio: number | null;
+  elevated_in_age_band: boolean;
+  patient_safe_display: boolean;
+}
+
+export interface FaersPairSignal {
+  drug_a_es: string;
+  drug_b_es: string;
+  co_reported_count: number;
+  top_co_reactions_es: string[];
+  scope_label_es: string;
+}
+
+export interface DrugPharmacovigilance {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  scope_used: "country" | "region" | "global" | "unavailable";
+  scope_label_es: string;
+  local_country_reports: number | null;
+  total_reports_in_scope: number;
+  serious_reports_pct: number | null;
+  foreign_reporting_bias_note_es: string | null;
+  methodology_note_es?: string | null;
+  cima_prospecto_url?: string | null;
+  cima_ficha_tecnica_url?: string | null;
+  cima_supply_shortage?: boolean;
+  cima_driving_warning?: boolean;
+  official_portal_label_es?: string | null;
+  official_portal_url?: string | null;
+  top_reactions: FaersReactionSignal[];
+  age_alerts_es: string[];
+  pregnancy_alert_es: string | null;
+  lactation_alert_es: string | null;
+  organ_function_alerts_es: string[];
+  regulatory_english_notes: string[];
+  boxed_warning_present: boolean;
+  boxed_warning_excerpt: string | null;
+  label_interactions_excerpt: string | null;
+  data_source: "openfda_live" | "openfda_cached" | "curated_fallback";
+}
+
+export interface PathwayNode {
+  enzyme: string;
+  substrates: string[];
+  inhibitors: string[];
+  inducers: string[];
+  has_bottleneck: boolean;
+  bottleneck_summary_es: string | null;
+  patient_summary_es: string | null;
+  pgx_variable_gene: boolean;
+}
+
+export interface DrugVigilanceSummary {
+  drug: NormalizedDrug;
+  vigilance_level: VigilanceLevel;
+  actionability_tier: ActionabilityTier;
+  data_coverage: "full_curated" | "partial_live_only";
+  score: number;
+  reasons_patient_es: string[];
+  reasons_caregiver_es: string[];
+  reasons_clinical_es: string[];
+  enzyme_roles: EnzymeRoleItem[];
+  red_flag_symptoms_es: string[];
+  common_effects_es: string[];
+  symptoms_to_watch_es: string[];
+  practical_tips_es: string[];
+  pgx_findings: PgxFinding[];
+  pharmacovigilance: DrugPharmacovigilance | null;
+}
+
+export interface CountryContext {
+  iso2: string;
+  country_name_es: string;
+  locale: string;
+  region: string;
+  emergency_number_es: string;
+  primary_biogeographical_group: string;
+  primary_biogeographical_group_es: string;
+  secondary_groups: string[];
+  admixture_note_es: string;
+  ribef_subregion_note_es?: string | null;
+  adr_portal_name_es?: string;
+  adr_portal_url?: string;
+  registry_name_es?: string;
+  registry_base_url?: string;
+  formulary_note_es?: string;
+}
+
+export interface ConsultationQuestion {
+  category: "interaction" | "pgx" | "monitoring" | "age_safety" | "organ_exposure";
+  question_es: string;
+  question_caregiver_es: string;
+  rationale_es: string;
+  resolution_owner: ResolutionOwner;
+}
+
+export interface SourceHealthItem {
+  source: string;
+  status: "live" | "cached" | "curated_only" | "degraded" | "offline";
+  detail_es: string;
+}
+
+export interface DurationExpectationItem {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  current_stage_label_es: string;
+  expected_window_es: string;
+  status: "expected" | "review_duration" | "clarify_duration";
+  friendly_note_es: string;
+}
+
+export interface LifestyleDrugNote {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  level: "avoid" | "caution" | "important" | "ok";
+  advice_es: string;
+}
+
+export interface LifestyleRuleSummary {
+  status: "avoid" | "caution" | "flexible";
+  headline_es: string;
+  general_tip_es: string;
+  user_reported_exposure: boolean;
+  items: LifestyleDrugNote[];
+}
+
+export interface LifestyleGuidanceSummary {
+  food: LifestyleRuleSummary;
+  alcohol: LifestyleRuleSummary;
+  smoking: LifestyleRuleSummary;
+  other_daily_notes_es: string[];
+}
+
+export interface NonPrescriptionDrugAdvice {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  source_origin: "pharmacy_suggested" | "self_or_other";
+  source_label_es: string;
+  risk_tier: "high_risk_needs_md" | "moderate_caution" | "otc_verify_safe";
+  why_needs_medical_review_es: string;
+  scientific_guidance_es: string;
+  safe_next_steps_es: string[];
+  safer_options_es?: string[];
+}
+
+export interface NonPrescriptionGuidance {
+  has_non_rx_items: boolean;
+  highest_risk_level: "high_risk_needs_md" | "moderate_caution" | "otc_verify_safe";
+  empathy_intro_es: string;
+  general_risks_of_unsupervised_use_es: string[];
+  items: NonPrescriptionDrugAdvice[];
+  evidence_summary_es: string;
+  keep_chronic_drugs_es?: string[];
+  pause_non_rx_drugs_es?: string[];
+}
+
+export interface PatientFriendlyGuide {
+  companion_mood: CompanionMood;
+  companion_greeting_es: string;
+  combination_status:
+    | "expected_well_known"
+    | "expected_with_follow_up"
+    | "needs_doctor_review"
+    | "priority_pause_and_ask"
+    | "incomplete_review";
+  combination_headline_es: string;
+  combination_explanation_es: string;
+  ask_doctor_level: "routine_next_visit" | "ask_more_info" | "confirm_before_next_dose";
+  ask_doctor_summary_es: string;
+  ask_doctor_questions_es: string[];
+  duration_assessments: DurationExpectationItem[];
+  lifestyle_guidance: LifestyleGuidanceSummary;
+  non_prescription_guidance?: NonPrescriptionGuidance | null;
+  pregnancy_banner_es?: string | null;
+  pediatric_note_es?: string | null;
+}
+
+export interface PassiveAdrCauseItem {
+  source_label_es: string;
+  inn_en: string | null;
+  likelihood: "high_known" | "interaction_driven" | "possible_cube";
+  is_expected_harmless: boolean;
+  never_stop_abruptly: boolean;
+  explanation_es: string;
+}
+
+export interface PassiveAdrAssessment {
+  has_input: boolean;
+  detected_symptoms_es: string[];
+  triage_level: "urgent_er" | "consult_24_48h" | "expected_monitor" | "unmatched_general";
+  headline_es: string;
+  explanation_es: string;
+  plausible_causes: PassiveAdrCauseItem[];
+  do_not_stop_drugs_es: string[];
+  next_steps_es: string[];
+  anonymous_report_summary_es: string;
+}
+
+export interface PassiveAdrCheckRequest {
+  medications: string[];
+  symptom_text: string;
+  timing: "new_after_med" | "ongoing" | "unclear";
+  profile: PatientProfileInput;
+}
+
+export interface AnalyzeResponse {
+  app_name: string;
+  disclaimer_es: string;
+  overall_vigilance_level: VigilanceLevel;
+  overall_headline_patient_es: string;
+  overall_headline_caregiver_es: string;
+  overall_headline_clinical_es: string;
+  incomplete_coverage_warning_es: string | null;
+  friendly_guide?: PatientFriendlyGuide | null;
+  profile_echo: PatientProfileInput;
+  country_context: CountryContext;
+  drugs: DrugVigilanceSummary[];
+  duplicate_alerts: DuplicateIngredientAlert[];
+  allergy_alerts?: AllergyAlert[];
+  anticholinergic_burden?: AnticholinergicBurdenSummary | null;
+  family_comparisons?: FamilyAlternativeComparison[];
+  before_first_dose: BeforeFirstDoseSummary | null;
+  interactions: InteractionFinding[];
+  phenoconversions: PhenoconversionEvent[];
+  exposure_alerts: ExposureAlert[];
+  faers_co_reported_pairs: FaersPairSignal[];
+  pathway_map: PathwayNode[];
+  daily_schedule: DailySchedulePlan | null;
+  symptom_correlations: SymptomCorrelation[];
+  symptom_triage: SymptomTriageItem[];
+  passive_adr_assessment?: PassiveAdrAssessment | null;
+  monitoring_orders: MonitoringOrder[];
+  regimen_coherence?: RegimenCoherenceSummary | null;
+  clinical_brief_30s: ClinicalBrief30s | null;
+  teach_back_points_es: string[];
+  combo_expansions_es: string[];
+  red_flag_checklist_es: string[];
+  symptoms_checklist_es: string[];
+  practical_tips_summary_es: string[];
+  consultation_questions: ConsultationQuestion[];
+  data_sources_used: string[];
+  source_health: SourceHealthItem[];
+  unresolved_inputs: string[];
+  knowledge_last_reviewed_iso?: string;
+}
+
+export interface DrugSearchItem {
+  inn_en: string;
+  inn_es: string;
+  rxcui: string | null;
+  therapeutic_class_es: string;
+  patient_role_es: string;
+  default_indications: string[];
+  matched_alias: string | null;
+  is_combo: boolean;
+  combo_ingredients_es: string[];
+  has_cpic_guideline: boolean;
+  source: "local" | "rxnorm_live";
+}
+
+export interface CountryOption {
+  iso2: string;
+  name_es: string;
+  locale: string;
+  region: string;
+  emergency_number_es?: string;
+  primary_biogeographical_group: string;
+  primary_biogeographical_group_es: string;
+  secondary_groups: string[];
+  admixture_note_es: string;
+  ribef_subregion_note_es?: string | null;
+  adr_portal_name_es?: string;
+  adr_portal_url?: string;
+  registry_name_es?: string;
+  registry_base_url?: string;
+  formulary_note_es?: string;
+}
+
+export interface BiogeogGroupOption {
+  id: string;
+  label_es: string;
+}
+
+export interface SupportedGeneOption {
+  gene: string;
+  valid_phenotypes: { code: PhenotypeCode; label_es: string }[];
+}
+
+export interface IndicationOption {
+  code: string;
+  plain_es: string;
+  clinical_es: string;
+  implies_duration: string | null;
+}
+
+export interface ObservedSymptomOption {
+  code: string;
+  label_es: string;
+  caregiver_cue_es: string;
+  default_urgency: SymptomTriageTier;
+}
+
+export interface CatalogContextResponse {
+  indications: IndicationOption[];
+  observed_symptoms: ObservedSymptomOption[];
+  adherence_barriers: { code: string; label_es: string }[];
+  emergency_numbers: Record<string, string>;
+}
+
+export interface PresetRegimen {
+  id: string;
+  title_es: string;
+  subtitle_es: string;
+  medications: string[];
+  chronic_medications: string[];
+  default_purposes?: Record<string, string>;
+  default_sources?: Record<string, PrescriptionSource>;
+  suggested_age_band: AgeBand;
+  suggested_country_iso2: string;
+  patient_focus_es: string;
+  caregiver_focus_es?: string;
+  clinical_focus_es: string;
+}
+
+/** Clinician-built closed-loop plan encoded in `#case=` Return QR (zero PII) */
+export interface AgreedPlanDecision {
+  option_id: string;
+  action_type: TherapeuticOption["action_type"];
+  target_drug_es: string;
+  label_es: string;
+  resume_days?: number | null;
+}
+
+export interface AgreedActionPlan {
+  decisions: AgreedPlanDecision[];
+  follow_up_labs: string[];
+  clinician_note_es: string;
+  follow_up_days?: number | null;
+  created_date_iso: string;
+}
+
+export interface LocalFamilyProfile {
+  id: string;
+  label: string;
+  medications: string[];
+  chronic_medications: string[];
+  stages?: Record<string, TreatmentStage>;
+  prescription_sources?: Record<string, PrescriptionSource>;
+  purposes: Record<string, string>;
+  doses: Record<string, string>;
+  prescribers?: Record<string, string>;
+  profile: PatientProfileInput;
+  dinner_style: "latam" | "spain";
+  updated_at: string;
+}
+
+export type PrintTemplateMode = "consultation" | "fridge_pillbox" | "agreed_plan";
+
+export interface QuickEverydayScenario {
+  id: string;
+  label_es: string;
+  subtitle_es: string;
+  medications: string[];
+  chronic_medications: string[];
+  stages?: Record<string, TreatmentStage>;
+  sources?: Record<string, PrescriptionSource>;
+  age_band: AgeBand;
+  pediatric_sub_band?: PediatricSubBand | null;
+  weight_kg?: number | null;
+  country_iso2: string;
+  exposures?: ExposureTag[];
+}

@@ -1,0 +1,841 @@
+import re
+from typing import Annotated, Literal
+from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
+
+
+AgeBand = Literal["0-17", "18-39", "40-64", "65-79", "80+"]
+PediatricSubBand = Literal["0-2", "3-5", "6-11", "12-17"]
+SexOption = Literal["unspecified", "female", "male"]
+VigilanceLevel = Literal["priority", "moderate", "standard", "incomplete"]
+SeverityLevel = Literal["major", "moderate", "minor"]
+PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
+RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd"]
+HepaticStatus = Literal["normal", "impaired"]
+TreatmentDuration = Literal["short_course", "chronic"]
+ExposureTag = Literal[
+    "alcohol",
+    "grapefruit",
+    "st_johns_wort",
+    "dairy_supplements",
+    "sedative_herbs",
+    "bleeding_supplements",
+    "potassium_salt",
+    "cbd",
+    "smoking",
+]
+ViewRole = Literal["patient", "caregiver", "professional"]
+DiscontinuationClass = Literal[
+    "never_stop_abruptly",
+    "complete_full_course",
+    "md_guided_pause_possible",
+    "symptom_driven_prn",
+]
+ActionabilityTier = Literal[
+    "avoid_modify",
+    "adjust_monitor",
+    "pgx_population_context",
+    "reference_only",
+]
+ResolutionOwner = Literal["prescriber", "pharmacist", "shared"]
+InteractionContext = Literal["new_vs_chronic", "new_vs_new", "chronic_vs_chronic", "unspecified"]
+SymptomTriageTier = Literal["urgent_er", "call_clinic_48h", "expected_home"]
+ScheduleSlotId = Literal[
+    "fasting_early",
+    "before_breakfast",
+    "with_breakfast",
+    "midday",
+    "with_dinner",
+    "bedtime",
+    "weekly_fixed",
+    "single_dose",
+    "prn_as_needed",
+    "hold_confirm",
+]
+TreatmentStage = Literal["to_start", "starting_weeks", "chronic_months", "prn_otc", "paused_md"]
+TherapeuticGoal = Literal[
+    "cure",
+    "control_symptoms",
+    "prevent_silent",
+    "protect_other_drug",
+    "replace_regulate",
+]
+HorizonClass = Literal[
+    "short_course_fixed",
+    "review_after_weeks",
+    "chronic_maintenance",
+    "prn_minimal",
+]
+OrderPurpose = Literal["safety", "efficacy"]
+PrmCategory = Literal["need", "effectiveness", "safety"]
+AllergyTag = Literal["penicillin_betalactam", "sulfonamide", "nsaid_aspirin"]
+ExcipientTag = Literal["lactose", "gluten", "sulfites"]
+PrescriptionSource = Literal["prescribed_md", "pharmacy_suggested", "self_or_other"]
+CompanionMood = Literal["calm", "attentive", "guardian"]
+
+SafeMedicationStr = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=2,
+        max_length=80,
+        pattern=r"^[\w\s\-./+(),;'áéíóúüñÁÉÍÓÚÜÑ]+$",
+    ),
+]
+
+GENE_PATTERN = re.compile(r"^[A-Z0-9*_:-]{2,20}$")
+
+
+class KnownGenotypeInput(BaseModel):
+    gene: str = Field(..., min_length=2, max_length=20, examples=["CYP2C19"])
+    phenotype: PhenotypeCode = Field(..., examples=["RM"])
+
+    @field_validator("gene")
+    @classmethod
+    def validate_gene(cls, v: str) -> str:
+        clean = v.strip().upper()
+        if not GENE_PATTERN.match(clean):
+            raise ValueError("Nombre de gen farmacogenómico inválido")
+        return clean
+
+
+class MedicationCaseItem(BaseModel):
+    name: SafeMedicationStr
+    status: Literal["chronic", "new_rx", "otc_supplement"] = "new_rx"
+    treatment_stage: TreatmentStage | None = None
+    prescription_source: PrescriptionSource = "prescribed_md"
+    purpose_code: str | None = Field(default=None, max_length=40)
+    purpose_free_es: str | None = Field(default=None, max_length=70)
+    dose_text: str | None = Field(default=None, max_length=32)
+    prescriber_tag: str | None = Field(default=None, max_length=40)
+
+
+class ObservedSymptomInput(BaseModel):
+    code: str = Field(..., min_length=2, max_length=40)
+    onset: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
+    onset_days: int | None = Field(default=None, ge=0, le=365)
+
+
+class CareContextInput(BaseModel):
+    observed_symptoms: list[ObservedSymptomInput] = Field(default_factory=list, max_length=10)
+    adherence_barriers: list[str] = Field(default_factory=list, max_length=6)
+    dinner_style: Literal["latam", "spain"] = "latam"
+    passive_symptom_text: str | None = Field(default=None, max_length=320)
+    passive_symptom_timing: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
+
+
+class PatientProfileInput(BaseModel):
+    age_band: AgeBand = "40-64"
+    pediatric_sub_band: PediatricSubBand | None = None
+    weight_kg: float | None = Field(default=None, ge=2.0, le=250.0)
+    country_iso2: str = Field(default="CL", min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
+    biogeographical_group: str | None = Field(
+        default=None,
+        max_length=60,
+        description="Optional override among ClinPGx biogeographical groups",
+    )
+    sex: SexOption = "unspecified"
+    pregnant: bool = False
+    lactating: bool = False
+    pregnant_or_lactating: bool = False
+    renal_status: RenalStatus = "normal"
+    hepatic_status: HepaticStatus = "normal"
+    treatment_duration: TreatmentDuration = "short_course"
+    exposures: list[ExposureTag] = Field(default_factory=list, max_length=9)
+    allergies: list[AllergyTag] = Field(default_factory=list, max_length=6)
+    excipient_intolerances: list[ExcipientTag] = Field(default_factory=list, max_length=6)
+    is_frail_older_adult: bool = False
+    known_genotypes: list[KnownGenotypeInput] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def sync_pregnancy_and_sex(self) -> "PatientProfileInput":
+        self.country_iso2 = self.country_iso2.upper()
+        if self.pregnant_or_lactating and not (self.pregnant or self.lactating):
+            self.pregnant = True
+            self.lactating = True
+        if self.sex == "male":
+            self.pregnant = False
+            self.lactating = False
+            self.pregnant_or_lactating = False
+        else:
+            self.pregnant_or_lactating = bool(self.pregnant or self.lactating)
+        return self
+
+
+class AnalyzeRequest(BaseModel):
+    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=18)
+    chronic_medications: list[SafeMedicationStr] = Field(default_factory=list, max_length=18)
+    medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=18)
+    care_context: CareContextInput = Field(default_factory=CareContextInput)
+    profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    use_live_apis: bool | None = Field(
+        default=None,
+        description="Optional client hint to disable live API calls (cannot enable if server disabled them)",
+    )
+
+
+class NormalizedDrug(BaseModel):
+    input_query: str
+    inn_en: str
+    inn_es: str
+    rxcui: str | None = None
+    atc_code: str | None = None
+    therapeutic_class_es: str = "Medicamento"
+    patient_role_es: str = "Medicamento"
+    matched_brand_or_synonym: str | None = None
+    source_combo_brand: str | None = None
+    parsed_dose_mg: float | None = None
+    raw_dose_text: str | None = None
+    purpose_code: str | None = None
+    purpose_plain_es: str | None = None
+    purpose_clinical_es: str | None = None
+    prescriber_tag: str | None = None
+    default_indications: list[str] = Field(default_factory=list)
+    discontinuation_class: DiscontinuationClass = "md_guided_pause_possible"
+    discontinuation_label_es: str = "Conversable con tu médico (posible ajuste o pausa temporal)"
+    discontinuation_note_es: str = ""
+    expected_harmless_es: list[str] = Field(default_factory=list)
+    treatment_stage: TreatmentStage = "to_start"
+    prescription_source: PrescriptionSource = "prescribed_md"
+    is_paused_by_md: bool = False
+    therapeutic_goal: TherapeuticGoal = "control_symptoms"
+    therapeutic_goal_label_es: str = "Alivio de síntomas"
+    onset_short_es: str = ""
+    how_to_know_works_es: str = ""
+    horizon_class: HorizonClass = "chronic_maintenance"
+    reassessment_note_es: str | None = None
+    washout_note_es: str | None = None
+    narrow_therapeutic_index_note_es: str | None = None
+    is_chronic: bool = False
+    resolution_source: Literal["local_catalog", "rxnorm_live", "hybrid", "unresolved"] = "local_catalog"
+    resolved: bool = True
+
+
+class DuplicateIngredientAlert(BaseModel):
+    inn_en: str
+    inn_es: str
+    source_inputs: list[str]
+    severity: SeverityLevel = "major"
+    title_es: str
+    patient_summary_es: str
+    caregiver_action_es: str
+    clinical_detail_es: str
+
+
+class TherapeuticOption(BaseModel):
+    option_id: str
+    action_type: Literal["pause_temporary", "switch_drug", "dose_adjust", "schedule_space", "monitor_keep"]
+    target_drug_es: str
+    label_es: str
+    rationale_es: str
+    public_formulary_friendly: bool = True
+    monitoring_labs: list[str] = Field(default_factory=list)
+
+
+class MonitoringOrder(BaseModel):
+    test_name_es: str
+    timing_es: str
+    rationale_es: str
+    order_purpose: OrderPurpose = "safety"
+    linked_drugs_es: list[str] = Field(default_factory=list)
+
+
+class TherapeuticGoalGroup(BaseModel):
+    goal_key: str
+    therapeutic_goal: TherapeuticGoal
+    goal_title_patient_es: str
+    goal_title_clinical_es: str
+    is_short_course: bool = False
+    drugs_es: list[str] = Field(default_factory=list)
+    teamwork_summary_es: str | None = None
+    time_to_effect_es: str = ""
+    how_to_know_it_works_es: str = ""
+    expected_duration_review_es: str | None = None
+
+
+class SynergyExplanation(BaseModel):
+    synergy_id: str
+    title_es: str
+    drugs_es: list[str]
+    patient_explanation_es: str
+    clinical_rationale_es: str
+
+
+class RegimenOptimizationPrompt(BaseModel):
+    prompt_id: str
+    prompt_type: Literal["prescribing_cascade", "protective_gap_start", "incomplete_regimen", "legacy_review"]
+    prm_category: PrmCategory = "need"
+    title_es: str
+    drugs_es: list[str] = Field(default_factory=list)
+    patient_explanation_es: str
+    when_intentional_es: str
+    shared_decision_question_es: str
+    clinical_rationale_es: str
+    tapering_guide_steps_es: list[str] = Field(default_factory=list)
+    evidence_url: str | None = None
+
+
+class TimelineMilestone(BaseModel):
+    window_label_es: str
+    summary_es: str
+
+
+class RegimenCoherenceSummary(BaseModel):
+    regime_headline_es: str = ""
+    goal_groups: list[TherapeuticGoalGroup] = Field(default_factory=list)
+    synergy_explanations: list[SynergyExplanation] = Field(default_factory=list)
+    optimization_prompts: list[RegimenOptimizationPrompt] = Field(default_factory=list)
+    sick_day_rules_es: list[str] = Field(default_factory=list)
+    timeline_milestones: list[TimelineMilestone] = Field(default_factory=list)
+
+
+class EnzymeRoleItem(BaseModel):
+    enzyme: str
+    role: Literal["substrate", "inhibitor", "inducer"]
+    role_es: str = "Sustrato"
+    strength: Literal["strong", "moderate", "weak", "sensitive", "major", "minor"]
+    strength_es: str = "Principal"
+    is_prodrug_activation: bool = False
+    note_es: str | None = None
+    source: str = "FDA Table of Substrates, Inhibitors and Inducers"
+
+
+class PhenotypeFrequency(BaseModel):
+    phenotype: PhenotypeCode
+    label_es: str
+    patient_label_es: str = ""
+    frequency_pct: float
+    clinical_risk_type: Literal["efficacy_loss", "increased_exposure", "normal", "variable"] = "normal"
+
+
+class CrossPopulationComparison(BaseModel):
+    biogeographical_group: str
+    label_es: str
+    phenotypes: list[PhenotypeFrequency]
+
+
+class PgxFinding(BaseModel):
+    finding_id: str = ""
+    drug_inn_es: str
+    drug_inn_en: str
+    gene: str
+    cpic_level: str
+    actionability_tier: ActionabilityTier = "pgx_population_context"
+    clinical_severity: Literal["fatal_toxicity", "high_impact", "moderate"] = "moderate"
+    guideline_name: str
+    guideline_url: str | None = None
+    reference_population: str
+    reference_population_es: str
+    using_known_genotype: bool = False
+    known_phenotype: PhenotypeCode | None = None
+    actionable_population_pct: float = 0.0
+    dominant_risk_type: Literal["efficacy_loss", "increased_exposure", "both", "low"] = "low"
+    phenotype_distribution: list[PhenotypeFrequency] = Field(default_factory=list)
+    population_comparison: list[CrossPopulationComparison] = Field(default_factory=list)
+    patient_summary_es: str
+    caregiver_summary_es: str = ""
+    how_to_monitor_without_test_es: str = ""
+    sns_spain_note_es: str | None = None
+    clinical_detail_es: str
+    structured_alternatives: list[TherapeuticOption] = Field(default_factory=list)
+    cpic_recommendations_raw: list[str] = Field(default_factory=list)
+    data_source: Literal["cpic_live", "clinpgx_curated", "hybrid"] = "clinpgx_curated"
+
+
+class PhenoconversionEvent(BaseModel):
+    finding_id: str = ""
+    perpetrator_es: str
+    perpetrator_en: str
+    victim_es: str
+    victim_en: str
+    enzyme: str
+    mechanism: Literal["strong_inhibition", "moderate_inhibition", "strong_induction", "moderate_induction"]
+    baseline_source: Literal["known_genotype", "population_distribution"] = "population_distribution"
+    baseline_phenotype_example: str = "NM (Metabolizador Normal)"
+    effective_phenotype_shift: str
+    shifted_population_note_es: str | None = None
+    clinical_effect: Literal["increased_exposure", "efficacy_loss", "no_change_genetic_floor"]
+    severity: SeverityLevel
+    patient_summary_es: str
+    caregiver_summary_es: str = ""
+    clinical_detail_es: str
+    source: str
+
+
+class InteractionFinding(BaseModel):
+    finding_id: str = ""
+    drug_a_es: str
+    drug_b_es: str
+    drug_a_en: str
+    drug_b_en: str
+    involved_drugs_en: list[str] = Field(default_factory=list)
+    severity: SeverityLevel
+    actionability_tier: ActionabilityTier = "adjust_monitor"
+    resolution_owner: ResolutionOwner = "prescriber"
+    interaction_context: InteractionContext = "unspecified"
+    spacing_solvable: bool = False
+    spacing_note_es: str | None = None
+    is_often_intentional: bool = False
+    dose_note_es: str | None = None
+    mechanism_type: Literal["PK", "PD", "PK+PD"]
+    shared_pathways: list[str] = Field(default_factory=list)
+    title_es: str
+    patient_title_es: str = ""
+    patient_summary_es: str
+    caregiver_summary_es: str = ""
+    clinical_detail_es: str
+    red_flag_symptoms_es: list[str] = Field(default_factory=list)
+    symptoms_to_watch_es: list[str] = Field(default_factory=list)
+    management_es: str
+    alternative_discussion_es: str | None = None
+    structured_alternatives: list[TherapeuticOption] = Field(default_factory=list)
+    monitoring_labs_es: list[str] = Field(default_factory=list)
+    source: str
+    evidence_url: str | None = None
+
+
+class AllergyAlert(BaseModel):
+    alert_kind: Literal["drug_allergy", "excipient_intolerance"] = "drug_allergy"
+    tag: str
+    label_es: str
+    drug_inn_es: str
+    drug_inn_en: str
+    severity: SeverityLevel = "major"
+    patient_summary_es: str
+    clinical_detail_es: str
+
+
+class AnticholinergicBurdenItem(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    acb_score: int = 0
+    is_sedative: bool = False
+
+
+class AnticholinergicBurdenSummary(BaseModel):
+    total_acb_score: int = 0
+    sedative_count: int = 0
+    risk_level: Literal["low", "moderate", "high"] = "low"
+    items: list[AnticholinergicBurdenItem] = Field(default_factory=list)
+    patient_summary_es: str = ""
+    clinical_detail_es: str = ""
+
+
+class FamilyAlternativeOption(BaseModel):
+    inn_es: str
+    inn_en: str
+    is_current_in_regimen: bool = False
+    has_cyp_clash: bool = False
+    cyp_note_es: str
+    acb_score: int = 0
+    qt_risk_es: str = "Bajo"
+    renal_note_es: str = "Habitual"
+    public_formulary_es: str = "Disponible genérico"
+
+
+class FamilyAlternativeComparison(BaseModel):
+    family_id: str
+    family_label_es: str
+    trigger_drug_es: str
+    trigger_reason_es: str
+    options: list[FamilyAlternativeOption] = Field(default_factory=list)
+    shared_decision_note_es: str
+
+
+class ExposureAlert(BaseModel):
+    exposure: ExposureTag
+    exposure_label_es: str
+    drug_inn_es: str
+    drug_inn_en: str
+    severity: SeverityLevel
+    resolution_owner: ResolutionOwner = "pharmacist"
+    spacing_solvable: bool = False
+    title_es: str
+    patient_summary_es: str
+    caregiver_summary_es: str = ""
+    clinical_detail_es: str
+    practical_advice_es: str
+
+
+class BeforeFirstDoseSummary(BaseModel):
+    verdict: Literal["hold_and_confirm", "caution_adjust_schedule", "no_major_new_clash", "incomplete_check"]
+    headline_patient_es: str = ""
+    headline_caregiver_es: str
+    clashing_pairs_es: list[str] = Field(default_factory=list)
+    patient_quick_questions_es: list[str] = Field(default_factory=list)
+    pharmacist_quick_questions_es: list[str] = Field(default_factory=list)
+
+
+class ScheduleSlotItem(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    is_chronic: bool = False
+    dose_text: str | None = None
+    food_rule_code: Literal[
+        "empty_stomach", "before_meal_30_60m", "with_food_required", "with_food_preferred", "either"
+    ] = "either"
+    food_instruction_es: str
+    frequency_label_es: str = "1 vez al día"
+    suggested_times_es: list[str] = Field(default_factory=list)
+    duration_days_default: int | None = None
+    duration_label_es: str = "Según indicación médica"
+    interaction_note_es: str | None = None
+    recommendation_es: str | None = None
+    badges_es: list[str] = Field(default_factory=list)
+    do_not_crush: bool = False
+    swallowing_note_es: str | None = None
+
+
+class ScheduleSlotGroup(BaseModel):
+    slot_id: ScheduleSlotId
+    label_es: str
+    suggested_time_es: str
+    items: list[ScheduleSlotItem] = Field(default_factory=list)
+
+
+class DailySchedulePlan(BaseModel):
+    slots: list[ScheduleSlotGroup] = Field(default_factory=list)
+    spacing_conflicts_resolved_es: list[str] = Field(default_factory=list)
+    pillbox_warnings_es: list[str] = Field(default_factory=list)
+    cannot_fix_by_spacing_es: list[str] = Field(default_factory=list)
+    preloaded_interactions_es: list[str] = Field(default_factory=list)
+    preloaded_recommendations_es: list[str] = Field(default_factory=list)
+
+
+class SymptomCorrelation(BaseModel):
+    symptom_code: str
+    symptom_label_es: str
+    onset: Literal["new_after_med", "ongoing", "unclear"]
+    urgency_tier: SymptomTriageTier
+    suspected_drugs_es: list[str] = Field(default_factory=list)
+    linked_findings_es: list[str] = Field(default_factory=list)
+    patient_guidance_es: str
+    caregiver_guidance_es: str
+    clinical_note_es: str
+
+
+class SymptomTriageItem(BaseModel):
+    tier: SymptomTriageTier
+    symptom_code: str
+    title_es: str
+    linked_drugs_es: list[str] = Field(default_factory=list)
+    what_to_do_es: str
+    do_not_stop_drugs_es: list[str] = Field(default_factory=list)
+    differentiation_tip_es: str | None = None
+
+
+class ClinicalBrief30s(BaseModel):
+    reconciliation_summary_es: str
+    tier1_count: int = 0
+    tier2_count: int = 0
+    tier3_pgx_count: int = 0
+    pharmacist_resolvable_count: int = 0
+    prescriber_required_count: int = 0
+    prm_need_bullets_es: list[str] = Field(default_factory=list)
+    prm_effectiveness_bullets_es: list[str] = Field(default_factory=list)
+    prm_safety_bullets_es: list[str] = Field(default_factory=list)
+    key_bullets_es: list[str] = Field(default_factory=list)
+    ehr_copy_text_es: str = ""
+    pharmacist_referral_sbar_es: str = ""
+
+
+class FaersReactionSignal(BaseModel):
+    term_meddra: str
+    term_es: str
+    count: int
+    share_pct: float
+    ror_age: float | None = None
+    ror_ci95_low: float | None = None
+    ror_ci95_high: float | None = None
+    age_disproportionality_ratio: float | None = None
+    elevated_in_age_band: bool = False
+    patient_safe_display: bool = True
+
+
+class FaersPairSignal(BaseModel):
+    drug_a_es: str
+    drug_b_es: str
+    co_reported_count: int
+    top_co_reactions_es: list[str] = Field(default_factory=list)
+    scope_label_es: str
+
+
+class DrugPharmacovigilance(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    scope_used: Literal["country", "region", "global", "unavailable"]
+    scope_label_es: str
+    local_country_reports: int | None = None
+    total_reports_in_scope: int = 0
+    serious_reports_pct: float | None = None
+    foreign_reporting_bias_note_es: str | None = None
+    methodology_note_es: str | None = None
+    cima_prospecto_url: str | None = None
+    cima_ficha_tecnica_url: str | None = None
+    cima_supply_shortage: bool = False
+    cima_driving_warning: bool = False
+    official_portal_label_es: str | None = None
+    official_portal_url: str | None = None
+    top_reactions: list[FaersReactionSignal] = Field(default_factory=list)
+    age_alerts_es: list[str] = Field(default_factory=list)
+    pregnancy_alert_es: str | None = None
+    lactation_alert_es: str | None = None
+    organ_function_alerts_es: list[str] = Field(default_factory=list)
+    regulatory_english_notes: list[str] = Field(default_factory=list)
+    boxed_warning_present: bool = False
+    boxed_warning_excerpt: str | None = None
+    label_interactions_excerpt: str | None = None
+    data_source: Literal["openfda_live", "openfda_cached", "curated_fallback"] = "curated_fallback"
+
+
+class PathwayNode(BaseModel):
+    enzyme: str
+    substrates: list[str] = Field(default_factory=list)
+    inhibitors: list[str] = Field(default_factory=list)
+    inducers: list[str] = Field(default_factory=list)
+    has_bottleneck: bool = False
+    bottleneck_summary_es: str | None = None
+    patient_summary_es: str | None = None
+    pgx_variable_gene: bool = False
+
+
+class DrugVigilanceSummary(BaseModel):
+    drug: NormalizedDrug
+    vigilance_level: VigilanceLevel
+    actionability_tier: ActionabilityTier = "reference_only"
+    data_coverage: Literal["full_curated", "partial_live_only"] = "full_curated"
+    score: int
+    reasons_patient_es: list[str] = Field(default_factory=list)
+    reasons_caregiver_es: list[str] = Field(default_factory=list)
+    reasons_clinical_es: list[str] = Field(default_factory=list)
+    enzyme_roles: list[EnzymeRoleItem] = Field(default_factory=list)
+    red_flag_symptoms_es: list[str] = Field(default_factory=list)
+    common_effects_es: list[str] = Field(default_factory=list)
+    symptoms_to_watch_es: list[str] = Field(default_factory=list)
+    practical_tips_es: list[str] = Field(default_factory=list)
+    pgx_findings: list[PgxFinding] = Field(default_factory=list)
+    pharmacovigilance: DrugPharmacovigilance | None = None
+
+
+class CountryContext(BaseModel):
+    iso2: str
+    country_name_es: str
+    locale: str = "es-ES"
+    region: str
+    emergency_number_es: str = "112 / 911"
+    primary_biogeographical_group: str
+    primary_biogeographical_group_es: str
+    secondary_groups: list[str] = Field(default_factory=list)
+    admixture_note_es: str
+    ribef_subregion_note_es: str | None = None
+    adr_portal_name_es: str = ""
+    adr_portal_url: str = ""
+    registry_name_es: str = ""
+    registry_base_url: str = ""
+    formulary_note_es: str = ""
+
+
+class ConsultationQuestion(BaseModel):
+    category: Literal["interaction", "pgx", "monitoring", "age_safety", "organ_exposure"]
+    question_es: str
+    question_caregiver_es: str = ""
+    rationale_es: str
+    resolution_owner: ResolutionOwner = "prescriber"
+
+
+class SourceHealthItem(BaseModel):
+    source: str
+    status: Literal["live", "cached", "curated_only", "degraded", "offline"]
+    detail_es: str
+
+
+class DurationExpectationItem(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    current_stage_label_es: str
+    expected_window_es: str
+    status: Literal["expected", "review_duration", "clarify_duration"] = "expected"
+    friendly_note_es: str
+
+
+class LifestyleDrugNote(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    level: Literal["avoid", "caution", "important", "ok"] = "caution"
+    advice_es: str
+
+
+class LifestyleRuleSummary(BaseModel):
+    status: Literal["avoid", "caution", "flexible"] = "flexible"
+    headline_es: str
+    general_tip_es: str
+    user_reported_exposure: bool = False
+    items: list[LifestyleDrugNote] = Field(default_factory=list)
+
+
+class LifestyleGuidanceSummary(BaseModel):
+    food: LifestyleRuleSummary
+    alcohol: LifestyleRuleSummary
+    smoking: LifestyleRuleSummary
+    other_daily_notes_es: list[str] = Field(default_factory=list)
+
+
+class NonPrescriptionDrugAdvice(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    source_origin: Literal["pharmacy_suggested", "self_or_other"]
+    source_label_es: str
+    risk_tier: Literal["high_risk_needs_md", "moderate_caution", "otc_verify_safe"]
+    why_needs_medical_review_es: str
+    scientific_guidance_es: str
+    safer_options_es: list[str] = Field(default_factory=list)
+    safe_next_steps_es: list[str] = Field(default_factory=list)
+
+
+class NonPrescriptionGuidance(BaseModel):
+    has_non_rx_items: bool = True
+    highest_risk_level: Literal["high_risk_needs_md", "moderate_caution", "otc_verify_safe"]
+    empathy_intro_es: str
+    keep_chronic_drugs_es: list[str] = Field(default_factory=list)
+    pause_non_rx_drugs_es: list[str] = Field(default_factory=list)
+    general_risks_of_unsupervised_use_es: list[str] = Field(default_factory=list)
+    items: list[NonPrescriptionDrugAdvice] = Field(default_factory=list)
+    evidence_summary_es: str
+
+
+class PatientFriendlyGuide(BaseModel):
+    companion_mood: CompanionMood = "calm"
+    companion_greeting_es: str
+    combination_status: Literal[
+        "expected_well_known",
+        "expected_with_follow_up",
+        "needs_doctor_review",
+        "priority_pause_and_ask",
+        "incomplete_review",
+    ]
+    combination_headline_es: str
+    combination_explanation_es: str
+    ask_doctor_level: Literal["routine_next_visit", "ask_more_info", "confirm_before_next_dose"]
+    ask_doctor_summary_es: str
+    ask_doctor_questions_es: list[str] = Field(default_factory=list)
+    pregnancy_banner_es: str | None = None
+    pediatric_note_es: str | None = None
+    duration_assessments: list[DurationExpectationItem] = Field(default_factory=list)
+    lifestyle_guidance: LifestyleGuidanceSummary
+    non_prescription_guidance: NonPrescriptionGuidance | None = None
+
+
+class PassiveAdrCauseItem(BaseModel):
+    source_label_es: str
+    inn_en: str | None = None
+    likelihood: Literal["high_known", "interaction_driven", "possible_cube"]
+    is_expected_harmless: bool = False
+    never_stop_abruptly: bool = False
+    explanation_es: str
+
+
+class PassiveAdrAssessment(BaseModel):
+    has_input: bool = True
+    detected_symptoms_es: list[str] = Field(default_factory=list)
+    triage_level: Literal["urgent_er", "consult_24_48h", "expected_monitor", "unmatched_general"]
+    headline_es: str
+    explanation_es: str
+    plausible_causes: list[PassiveAdrCauseItem] = Field(default_factory=list)
+    do_not_stop_drugs_es: list[str] = Field(default_factory=list)
+    next_steps_es: list[str] = Field(default_factory=list)
+    anonymous_report_summary_es: str = ""
+
+
+class PassiveAdrCheckRequest(BaseModel):
+    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=18)
+    symptom_text: str = Field(..., min_length=2, max_length=320)
+    timing: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
+    profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+
+
+class SuggestTermRequest(BaseModel):
+    term: str = Field(..., min_length=2, max_length=60)
+
+
+class AnalyzeResponse(BaseModel):
+    app_name: str = "Drugs Concomitant Pascal"
+    disclaimer_es: str
+    overall_vigilance_level: VigilanceLevel
+    overall_headline_patient_es: str
+    overall_headline_caregiver_es: str = ""
+    overall_headline_clinical_es: str
+    incomplete_coverage_warning_es: str | None = None
+    friendly_guide: PatientFriendlyGuide | None = None
+    profile_echo: PatientProfileInput
+    country_context: CountryContext
+    drugs: list[DrugVigilanceSummary]
+    duplicate_alerts: list[DuplicateIngredientAlert] = Field(default_factory=list)
+    allergy_alerts: list[AllergyAlert] = Field(default_factory=list)
+    anticholinergic_burden: AnticholinergicBurdenSummary | None = None
+    family_comparisons: list[FamilyAlternativeComparison] = Field(default_factory=list)
+    before_first_dose: BeforeFirstDoseSummary | None = None
+    interactions: list[InteractionFinding]
+    phenoconversions: list[PhenoconversionEvent]
+    exposure_alerts: list[ExposureAlert] = Field(default_factory=list)
+    faers_co_reported_pairs: list[FaersPairSignal] = Field(default_factory=list)
+    pathway_map: list[PathwayNode]
+    regimen_coherence: RegimenCoherenceSummary | None = None
+    daily_schedule: DailySchedulePlan | None = None
+    symptom_correlations: list[SymptomCorrelation] = Field(default_factory=list)
+    symptom_triage: list[SymptomTriageItem] = Field(default_factory=list)
+    passive_adr_assessment: PassiveAdrAssessment | None = None
+    monitoring_orders: list[MonitoringOrder] = Field(default_factory=list)
+    clinical_brief_30s: ClinicalBrief30s | None = None
+    teach_back_points_es: list[str] = Field(default_factory=list)
+    combo_expansions_es: list[str] = Field(default_factory=list)
+    red_flag_checklist_es: list[str] = Field(default_factory=list)
+    symptoms_checklist_es: list[str] = Field(default_factory=list)
+    practical_tips_summary_es: list[str] = Field(default_factory=list)
+    consultation_questions: list[ConsultationQuestion]
+    data_sources_used: list[str]
+    source_health: list[SourceHealthItem] = Field(default_factory=list)
+    unresolved_inputs: list[str] = Field(default_factory=list)
+    knowledge_last_reviewed_iso: str = "2026-12-03"
+
+
+class DrugSearchItem(BaseModel):
+    inn_en: str
+    inn_es: str
+    rxcui: str | None = None
+    therapeutic_class_es: str
+    patient_role_es: str = ""
+    default_indications: list[str] = Field(default_factory=list)
+    matched_alias: str | None = None
+    is_combo: bool = False
+    combo_ingredients_es: list[str] = Field(default_factory=list)
+    has_cpic_guideline: bool = False
+    source: Literal["local", "rxnorm_live"] = "local"
+
+
+class PresetRegimen(BaseModel):
+    id: str
+    title_es: str
+    subtitle_es: str
+    medications: list[str]
+    chronic_medications: list[str] = Field(default_factory=list)
+    default_purposes: dict[str, str] = Field(default_factory=dict)
+    default_sources: dict[str, PrescriptionSource] = Field(default_factory=dict)
+    suggested_age_band: AgeBand
+    suggested_country_iso2: str
+    patient_focus_es: str = ""
+    caregiver_focus_es: str = ""
+    clinical_focus_es: str
+
+
+class PilotFeedbackRequest(BaseModel):
+    """Strictly 0%-PHI structured pilot feedback (enums + rating only, zero free text)."""
+    role: Literal["patient", "caregiver", "clinician", "pharmacist"] = "patient"
+    country_iso2: str = Field(default="ES", min_length=2, max_length=2)
+    helpfulness: int = Field(ge=1, le=5)
+    category: Literal[
+        "very_clear",
+        "missing_brand",
+        "interaction_helpful",
+        "schedule_helpful",
+        "confusing_ui",
+        "other",
+    ] = "very_clear"

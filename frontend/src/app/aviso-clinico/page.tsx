@@ -1,0 +1,154 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, BookOpenCheck, Database, Scale, ShieldCheck, Stethoscope } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Aviso Clínico y Gobernanza · Drugs Concomitant Pascal",
+  description:
+    "Alcance clínico ambulatorio, validación médica (40 casos trazadores), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.0.5.",
+};
+
+export default function AvisoClinicoPage() {
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <div className="mb-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-teal-800 shadow-xs transition hover:border-teal-300 hover:bg-teal-50"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Volver a Pascal
+        </Link>
+      </div>
+
+      <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+        <header className="space-y-2 border-b border-slate-100 pb-5">
+          <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+            <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
+            Gobernanza Clínica · Versión 1.0.5 · Revisado por médico (2026-12-03)
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Aviso Clínico, Alcance y Fuentes Científicas
+          </h1>
+          <p className="text-sm leading-relaxed text-slate-600">
+            <strong>Drugs Concomitant Pascal</strong> es una herramienta web abierta, gratuita y estrictamente no
+            comercial diseñada para facilitar una conversación más clara y segura entre pacientes, cuidadores y
+            profesionales de la salud en Latinoamérica y España.
+          </p>
+        </header>
+
+        <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-950">
+          <h2 className="flex items-center gap-2 font-bold text-amber-950">
+            <ShieldCheck className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            Límite regulatorio estricto (No es Producto Sanitario / No-SaMD)
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
+            <li>
+              Pascal tiene fines exclusivamente <strong>educativos, informativos y bibliográficos</strong> (criterios
+              editoriales DISCERN).
+            </li>
+            <li>
+              <strong>No diagnostica enfermedades, no prescribe ni ajusta dosis y no descarta urgencias médicas.</strong>
+            </li>
+            <li>
+              <strong>Nunca suspendas ni modifiques de golpe</strong> un medicamento crónico esencial (anticoagulantes,
+              antiagregantes post-stent, antihipertensivos, antiepilépticos, insulina, corticoides prolongados o
+              psicofármacos) sin indicación directa de tu médico o farmacéutico.
+            </li>
+            <li>
+              Las probabilidades farmacogenómicas mostradas sin un examen ingresado corresponden a frecuencias
+              <strong> poblacionales</strong> (ClinPGx/CPIC) y no equivalen a un estudio genético personal.
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-slate-700">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <BookOpenCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            Validación Clínica Médica (v1.0.0)
+          </h2>
+          <p>
+            Antes de abrir la versión <code>v1.0.0</code>, el motor completo fue auditado por médico mediante un
+            protocolo de <strong>40 viñetas clínicas trazadoras</strong> distribuidas en 4 lotes: contraindicaciones
+            graves (nitratos+PDE5, ergotamina+macrólidos, Paxlovid, Triple Whammy, Sintrom, litio, alergia a
+            penicilina, síndrome de Reye pediátrico, hiperpotasemia), consulta ambulatoria cotidiana, embarazo y
+            pediatría, geriatría con carga anticolinérgica (ACB), farmacogenómica y módulo pasivo anti-nocebo en texto
+            libre, así como controles negativos para evitar sobrealerta innecesaria.
+          </p>
+          <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+            <strong>Calibraciones clínicas aprobadas en firma médica (2026-12-03):</strong> (1) las consultas
+            originadas en Europa conservan vigilancia técnica <em>moderada</em> en estatinas por prevalencia europea de{" "}
+            <code>SLCO1B1</code> (manteniendo a Pascal en tono calmo si no hay choques), mientras fuera de Europa
+            permanecen en <em>estándar</em> sin DDI; (2) las compuertas pre-prescripción graves (ej.{" "}
+            <code>HLA-B*58:01</code> en alopurinol) escalan a <em>prioridad</em> ante genotipo positivo conocido o{" "}
+            <em>inicio de novo</em>, evitando alarmar innecesariamente a quien ya tolera la terapia crónica hace meses.
+          </p>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-slate-700">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <Database className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            Arquitectura «Cubo de Conocimiento Curado» (Offline-First)
+          </h2>
+          <p>
+            En producción, Pascal consulta exclusivamente su <strong>Cubo Curado local</strong> (
+            <code>PASCAL_ENABLE_LIVE_APIS=false</code>) con actualización periódica quincenal/mensual e informe de
+            diferencias revisado por criterio médico. Esto garantiza tiempos de respuesta inferiores a 50 ms,
+            reproducibilidad clínica e inmunidad frente a caídas o límites de APIs externas.
+          </p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              <strong>Catálogo curado ES/LATAM (v1.0.5):</strong> 280 principios activos y suplementos ambulatorios de
+              alta rotación, 60 combinaciones a dosis fija (FDC), marcas locales de España y LATAM con 0 colisiones de
+              alias y 90 reglas DDI curadas de alto impacto.
+            </li>
+            <li>
+              <strong>Respaldo abierto de cola larga:</strong> 130 422 pares normalizados de{" "}
+              <strong>DDInter 2.0</strong> (con puente automático de sinónimos INN) + perfiles precalculados globales de{" "}
+              <strong>OpenFDA FAERS / Labels</strong>, <strong>AEMPS CIMA</strong> (prospectos y suministro exclusivo
+              para España) y guías <strong>CPIC / ClinPGx</strong> (incluyendo los 17 biomarcadores de la Cartera Común
+              SNS España / AEMPS MUH 16/2024).
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2.5 text-sm leading-relaxed text-slate-700">
+          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <Scale className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            Independencia Editorial y Separación de Licencias
+          </h2>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>
+              <strong>Sin conflictos de interés:</strong> proyecto abierto 100 % independiente, sin publicidad, sin
+              patrocinio de laboratorios ni venta de pruebas genéticas.
+            </li>
+            <li>
+              <strong>Código fuente:</strong> publicado bajo licencia <strong>MIT</strong>.
+            </li>
+            <li>
+              <strong>Datasets científicos de terceros:</strong> regidos por sus licencias originales, especialmente{" "}
+              <strong>DDInter 2.0</strong> bajo{" "}
+              <a
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-teal-800 underline"
+              >
+                CC BY-NC-SA 4.0 (uso estrictamente no comercial)
+              </a>
+              , <strong>CPIC / ClinPGx</strong> (CC BY 4.0 / CC0) y <strong>RxNorm / OpenFDA</strong> (dominio
+              público; datos de OpenFDA no avalados ni certificados por la FDA).
+            </li>
+          </ul>
+        </section>
+
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
+          <span>Drugs Concomitant Pascal · v1.0.5 · Revisión médica 2026-12-03</span>
+          <Link href="/privacidad" className="font-semibold text-teal-800 underline hover:text-teal-950">
+            Ver Política de Privacidad (0 % PHI) →
+          </Link>
+        </footer>
+      </article>
+    </main>
+  );
+}

@@ -1,0 +1,439 @@
+"""FastAPI application for Drugs Concomitant Pascal with rate limiting, pooled HTTP lifecycle & structured logging."""
+
+import asyncio
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+import logging
+import time
+import uuid
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.clients.cima import extract_spanish_cn, lookup_cima_by_barcode
+from app.clients.http_cache import close_http_client, init_http_client
+from app.clients.rxnorm import search_rxnorm_suggestions
+from app.config import settings
+from app.data.conditions_es import (
+    ADHERENCE_BARRIERS_ES,
+    EMERGENCY_NUMBERS_BY_COUNTRY,
+    INDICATION_CATALOG,
+    OBSERVED_SYMPTOM_CATALOG,
+)
+from app.data.countries import BIOGEOGRAPHICAL_GROUP_LABELS_ES, COUNTRIES
+from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG, GENE_PHENOTYPE_LABELS_ES, VALID_PHENOTYPES_BY_GENE
+from app.data.ddi_curated import ingest_ddinter_csvs
+from app.data.drugs_es import DRUG_BY_INN_EN, ComboProduct, search_local_drugs
+from app.data.regimens import PRESET_REGIMENS
+from app.data.transversal_meta import get_transversal_meta
+from app.db import (
+    cache_stats,
+    get_pilot_feedback_summary,
+    get_top_unresolved_terms,
+    init_db,
+    record_pilot_feedback_anonymous,
+    record_unresolved_term_anonymous,
+)
+from app.engine.analyzer import run_analysis, run_passive_adr_check
+from app.schemas import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    DrugSearchItem,
+    PassiveAdrAssessment,
+    PassiveAdrCheckRequest,
+    PilotFeedbackRequest,
+    PresetRegimen,
+    SuggestTermRequest,
+)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger("pascal.api")
+
+
+class SlidingWindowRateLimiter:
+    def __init__(self) -> None:
+        self._buckets: dict[str, deque[float]] = defaultdict(deque)
+
+    def check(self, key: str, limit: int, window_seconds: float = 60.0) -> tuple[bool, int]:
+        now = time.monotonic()
+        bucket = self._buckets[key]
+        cutoff = now - window_seconds
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            retry_after = max(1, int(window_seconds - (now - bucket[0])))
+            return False, retry_after
+        bucket.append(now)
+        return True, 0
+
+    def reset(self) -> None:
+        self._buckets.clear()
+
+
+rate_limiter = SlidingWindowRateLimiter()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    init_http_client()
+    await asyncio.to_thread(ingest_ddinter_csvs)
+    logger.info("Pascal API v%s started (live_apis=%s)", settings.app_version, settings.enable_live_apis)
+    yield
+    await close_http_client()
+    logger.info("Pascal API shut down cleanly")
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    description=(
+        "Motor abierto y no comercial de farmacogenómica poblacional (CPIC/DPWG/ClinPGx), "
+        "interacciones concomitantes con fenoconversión Capa 1×2 (FDA CYP/DDInter) y farmacovigilancia "
+        "estratificada por edad y país (OpenFDA FAERS & Rx Labels)."
+    ),
+    docs_url="/docs" if settings.enable_docs else None,
+    openapi_url="/openapi.json" if settings.enable_docs else None,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.middleware("http")
+async def request_context_and_security_headers(request: Request, call_next):
+    req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    start = time.monotonic()
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception("Unhandled exception req_id=%s path=%s", req_id, request.url.path)
+        response = JSONResponse(
+            status_code=500,
+            content={
+                "detail": "Error interno procesando la consulta farmacológica. Intenta nuevamente.",
+                "request_id": req_id,
+            },
+        )
+    elapsed_ms = int((time.monotonic() - start) * 1000)
+    response.headers["X-Request-ID"] = req_id
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    logger.info("%s %s -> %s (%dms) req_id=%s", request.method, request.url.path, response.status_code, elapsed_ms, req_id)
+    return response
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@app.get("/api/v1/health/live")
+def health_live():
+    return {"status": "ok", "app": settings.app_name, "version": settings.app_version}
+
+
+@app.get("/api/v1/health")
+@app.get("/api/v1/health/ready")
+def health_ready():
+    try:
+        storage = cache_stats()
+    except Exception as exc:
+        logger.error("Readiness DB check failed: %s", exc)
+        return JSONResponse(status_code=503, content={"status": "degraded", "detail": "SQLite storage unavailable"})
+    ddinter_ready = int(storage.get("ddinter_pairs_loaded", 0)) > 0
+    return {
+        "status": "ok",
+        "ddinter_ready": ddinter_ready,
+        "app": settings.app_name,
+        "version": settings.app_version,
+        "knowledge_last_reviewed_iso": settings.knowledge_last_reviewed_iso,
+        "cube_mode_offline_first": not settings.enable_live_apis,
+        "live_apis_enabled": settings.enable_live_apis,
+        "cima_barcode_lookup_enabled": settings.enable_cima_barcode_lookup,
+        "openfda_api_key_configured": bool(settings.openfda_api_key),
+        "storage": storage,
+    }
+
+
+@app.get("/api/v1/cube/status")
+def cube_status():
+    """Read-only status of the Curated Knowledge Cube & 0%-PHI anonymous unresolved demand queue."""
+    storage = cache_stats()
+    return {
+        "status": "ok",
+        "app_version": settings.app_version,
+        "cube_mode_offline_first": not settings.enable_live_apis,
+        "storage": storage,
+        "top_unresolved_demand_anonymous": get_top_unresolved_terms(limit=20),
+        "pilot_feedback_summary_anonymous": get_pilot_feedback_summary(),
+    }
+
+
+@app.post("/api/v1/pilot/feedback")
+def submit_pilot_feedback(request: Request, payload: PilotFeedbackRequest):
+    """0%-PHI structured pilot feedback counter (strict enums + 1-5 rating, zero free text)."""
+    ok, retry_after = rate_limiter.check(f"pilot_fb:{_client_ip(request)}", 15)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiados envíos seguidos. Espera un minuto.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    record_pilot_feedback_anonymous(
+        role=payload.role,
+        country_iso2=payload.country_iso2,
+        helpfulness=payload.helpfulness,
+        category=payload.category,
+    )
+    return {
+        "status": "received",
+        "message_es": "Gracias por tu valoración anónima (0 % datos personales). Nos ayuda a mejorar Pascal durante el piloto.",
+    }
+
+
+@app.post("/api/v1/cube/suggest-term")
+def suggest_missing_drug(request: Request, payload: SuggestTermRequest):
+    """0%-PHI anonymous queue to suggest a missing medication or local brand for the next Cube refresh."""
+    ok, retry_after = rate_limiter.check(f"suggest:{_client_ip(request)}", 20)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas sugerencias seguidas. Espera un minuto e intenta nuevamente.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    record_unresolved_term_anonymous(payload.term)
+    return {
+        "status": "received",
+        "message_es": "Gracias. Si el nombre corresponde a un medicamento válido (sin datos personales), se sumará de forma anónima a la lista para la próxima actualización curada del Cubo.",
+    }
+
+
+@app.get("/api/v1/countries")
+def list_countries():
+    priority_regions = {"LATAM", "EUROPE"}
+    items = sorted(
+        COUNTRIES.values(),
+        key=lambda c: (0 if c.region in priority_regions else 1, c.name_es),
+    )
+    return {
+        "countries": [
+            {
+                "iso2": c.iso2,
+                "name_es": c.name_es,
+                "locale": c.locale,
+                "region": c.region,
+                "emergency_number_es": EMERGENCY_NUMBERS_BY_COUNTRY.get(c.iso2, "112 / 911"),
+                "primary_biogeographical_group": c.primary_group,
+                "primary_biogeographical_group_es": BIOGEOGRAPHICAL_GROUP_LABELS_ES.get(c.primary_group, c.primary_group),
+                "secondary_groups": list(c.secondary_groups),
+                "admixture_note_es": c.admixture_note_es,
+            }
+            for c in items
+        ],
+        "biogeographical_groups": [
+            {"id": k, "label_es": v} for k, v in BIOGEOGRAPHICAL_GROUP_LABELS_ES.items()
+        ],
+        "supported_genes": [
+            {
+                "gene": gene,
+                "valid_phenotypes": [
+                    {
+                        "code": code,
+                        "label_es": GENE_PHENOTYPE_LABELS_ES.get(gene, {}).get(
+                            code,
+                            {
+                                "PM": "PM · Metabolizador Lento",
+                                "IM": "IM · Metabolizador Intermedio",
+                                "NM": "NM · Metabolizador Normal",
+                                "RM": "RM · Metabolizador Rápido",
+                                "UM": "UM · Metabolizador Ultrarrápido",
+                                "POS": "POS · Portador Positivo",
+                                "NEG": "NEG · No Portador",
+                                "HIGH": "HIGH · Alta Sensibilidad",
+                            }.get(code, code),
+                        ),
+                    }
+                    for code in codes
+                ],
+            }
+            for gene, codes in VALID_PHENOTYPES_BY_GENE.items()
+        ],
+    }
+
+
+@app.get("/api/v1/regimens", response_model=list[PresetRegimen])
+def list_preset_regimens():
+    return PRESET_REGIMENS
+
+
+@app.get("/api/v1/catalog/context")
+def get_catalog_context():
+    return {
+        "indications": [
+            {
+                "code": spec.code,
+                "plain_es": spec.plain_es,
+                "clinical_es": spec.clinical_es,
+                "implies_duration": spec.implies_duration,
+            }
+            for spec in INDICATION_CATALOG.values()
+        ],
+        "observed_symptoms": [
+            {
+                "code": s.code,
+                "label_es": s.label_es,
+                "caregiver_cue_es": s.caregiver_cue_es,
+                "default_urgency": s.default_urgency,
+            }
+            for s in OBSERVED_SYMPTOM_CATALOG
+        ],
+        "adherence_barriers": [
+            {"code": k, "label_es": v} for k, v in ADHERENCE_BARRIERS_ES.items()
+        ],
+        "emergency_numbers": EMERGENCY_NUMBERS_BY_COUNTRY,
+    }
+
+
+@app.get("/api/v1/drugs/search", response_model=list[DrugSearchItem])
+async def search_drugs(
+    request: Request,
+    q: str = Query(default="", max_length=80),
+    country_iso2: str = Query(default="CL", min_length=2, max_length=2),
+    limit: int = Query(default=10, ge=1, le=20),
+    include_live: bool = Query(default=True),
+):
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas búsquedas seguidas. Espera unos segundos e intenta nuevamente.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    local_hits = search_local_drugs(q, limit=limit, country_iso2=country_iso2)
+    results: list[DrugSearchItem] = []
+    seen_inns: set[str] = set()
+
+    for obj, alias in local_hits:
+        if isinstance(obj, ComboProduct):
+            ing_names = [DRUG_BY_INN_EN[i].inn_es for i in obj.ingredients_en if i in DRUG_BY_INN_EN]
+            first_meta = get_transversal_meta(obj.ingredients_en[0]) if obj.ingredients_en else None
+            results.append(
+                DrugSearchItem(
+                    inn_en=obj.brand_display.lower(),
+                    inn_es=obj.brand_display,
+                    rxcui=None,
+                    therapeutic_class_es=f"Combinación fija ({' + '.join(ing_names)})",
+                    patient_role_es=first_meta.patient_role_es if first_meta else "Combinación fija",
+                    default_indications=list(first_meta.default_indications) if first_meta else [],
+                    matched_alias=alias,
+                    is_combo=True,
+                    combo_ingredients_es=ing_names,
+                    has_cpic_guideline=any(i in CURATED_CPIC_BY_DRUG for i in obj.ingredients_en),
+                    source="local",
+                )
+            )
+        else:
+            seen_inns.add(obj.inn_en.lower())
+            meta = get_transversal_meta(obj.inn_en, obj.therapeutic_class_es)
+            results.append(
+                DrugSearchItem(
+                    inn_en=obj.inn_en,
+                    inn_es=obj.inn_es,
+                    rxcui=obj.rxcui,
+                    therapeutic_class_es=obj.therapeutic_class_es,
+                    patient_role_es=meta.patient_role_es,
+                    default_indications=list(meta.default_indications),
+                    matched_alias=alias,
+                    has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
+                    source="local",
+                )
+            )
+
+    if include_live and settings.enable_live_apis and len(q.strip()) >= 3 and len(results) < limit:
+        rx_hits = await search_rxnorm_suggestions(q, limit=limit - len(results), use_live=True)
+        for hit in rx_hits:
+            name_low = hit["name"].lower()
+            if name_low not in seen_inns:
+                seen_inns.add(name_low)
+                results.append(
+                    DrugSearchItem(
+                        inn_en=name_low,
+                        inn_es=hit["name"],
+                        rxcui=hit["rxcui"],
+                        therapeutic_class_es="Sugerencia RxNorm (cobertura parcial)",
+                        has_cpic_guideline=name_low in CURATED_CPIC_BY_DRUG,
+                        source="rxnorm_live",
+                    )
+                )
+
+    return results[:limit]
+
+
+@app.get("/api/v1/cima/barcode")
+async def resolve_cima_barcode(
+    request: Request,
+    code: str = Query(..., min_length=6, max_length=80, description="Código DataMatrix GS1, EAN-13 (847000...) o Código Nacional español"),
+):
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas búsquedas por minuto. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    cn = extract_spanish_cn(code)
+    if not cn:
+        return {
+            "found": False,
+            "cn": None,
+            "detail_es": "No se reconoció un Código Nacional español (6–7 dígitos o EAN-13 847000... / DataMatrix). Puedes escribir el principio activo manualmente.",
+        }
+    record, status = await lookup_cima_by_barcode(code, use_live=settings.enable_cima_barcode_lookup)
+    if not record:
+        return {
+            "found": False,
+            "cn": cn,
+            "status": status,
+            "detail_es": f"No se encontró el Código Nacional {cn} en CIMA AEMPS (o la API oficial no respondió). Puedes escribir el medicamento manualmente.",
+        }
+    return {"found": True, "status": status, **record}
+
+
+@app.post("/api/v1/analyze", response_model=AnalyzeResponse)
+async def analyze(request: Request, payload: AnalyzeRequest):
+    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Has superado temporalmente el límite de consultas por minuto. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return await run_analysis(payload)
+
+
+@app.post("/api/v1/passive-adr-check", response_model=PassiveAdrAssessment)
+async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
+    """Passive, opt-in free-text discomfort check (100% ephemeral in memory; never logs or persists user text)."""
+    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Has superado temporalmente el límite de consultas por minuto. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return await run_passive_adr_check(payload)

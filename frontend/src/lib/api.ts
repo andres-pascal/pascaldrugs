@@ -1,0 +1,170 @@
+import type {
+  AnalyzeRequest,
+  AnalyzeResponse,
+  BiogeogGroupOption,
+  CatalogContextResponse,
+  CimaBarcodeResult,
+  CountryOption,
+  DrugSearchItem,
+  PassiveAdrAssessment,
+  PassiveAdrCheckRequest,
+  PresetRegimen,
+  SupportedGeneOption,
+} from "./types";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
+
+function mapFriendlyError(status: number, fallbackDetail?: string): string {
+  if (status === 422) {
+    return "Revisa los nombres ingresados: usa entre 1 y 18 medicamentos válidos (sin símbolos extraños).";
+  }
+  if (status === 429) {
+    return "Se realizaron demasiadas consultas seguidas. Espera unos segundos e intenta nuevamente.";
+  }
+  if (status === 504) {
+    return "Las bases científicas externas tardaron demasiado en responder. Intenta de nuevo en unos segundos.";
+  }
+  if (status >= 500) {
+    return fallbackDetail || "El servicio de análisis no está disponible temporalmente. Intenta nuevamente en un momento.";
+  }
+  return fallbackDetail || "No fue posible completar la consulta. Verifica tu conexión e intenta nuevamente.";
+}
+
+async function fetchJson<T>(
+  path: string,
+  init?: RequestInit & { timeoutMs?: number },
+): Promise<T> {
+  const { timeoutMs = 55_000, signal: externalSignal, ...rest } = init || {};
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      clearTimeout(timeout);
+      throw new DOMException("Aborted", "AbortError");
+    }
+    externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...rest,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(rest.headers || {}),
+      },
+    });
+    if (!res.ok) {
+      let parsedDetail: string | undefined;
+      try {
+        const errJson = (await res.json()) as { detail?: unknown };
+        if (typeof errJson?.detail === "string") {
+          parsedDetail = errJson.detail;
+        }
+      } catch {
+        // Ignore non-JSON error pages (never leak raw HTML/stack traces)
+      }
+      throw new Error(mapFriendlyError(res.status, parsedDetail));
+    }
+    return (await res.json()) as T;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    if (err instanceof Error) {
+      throw err;
+    }
+    throw new Error("No se pudo conectar con el servicio de consulta. Intenta nuevamente.");
+  } finally {
+    clearTimeout(timeout);
+    externalSignal?.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+export async function getCountries(signal?: AbortSignal): Promise<{
+  countries: CountryOption[];
+  biogeographical_groups: BiogeogGroupOption[];
+  supported_genes: SupportedGeneOption[];
+}> {
+  return fetchJson("/countries", { signal, timeoutMs: 15_000 });
+}
+
+export async function getRegimens(signal?: AbortSignal): Promise<PresetRegimen[]> {
+  return fetchJson("/regimens", { signal, timeoutMs: 15_000 });
+}
+
+export async function getCatalogContext(signal?: AbortSignal): Promise<CatalogContextResponse> {
+  return fetchJson("/catalog/context", { signal, timeoutMs: 15_000 });
+}
+
+export async function searchDrugs(
+  query: string,
+  countryIso2 = "CL",
+  signal?: AbortSignal,
+): Promise<DrugSearchItem[]> {
+  const params = new URLSearchParams({ q: query, country_iso2: countryIso2, limit: "10" });
+  return fetchJson(`/drugs/search?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function resolveCimaBarcode(
+  code: string,
+  signal?: AbortSignal,
+): Promise<CimaBarcodeResult> {
+  const params = new URLSearchParams({ code: code.trim() });
+  return fetchJson(`/cima/barcode?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function analyzeMedications(
+  payload: AnalyzeRequest,
+  signal?: AbortSignal,
+): Promise<AnalyzeResponse> {
+  return fetchJson("/analyze", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+    timeoutMs: 60_000,
+  });
+}
+
+export async function checkPassiveAdr(
+  payload: PassiveAdrCheckRequest,
+  signal?: AbortSignal,
+): Promise<PassiveAdrAssessment> {
+  return fetchJson("/passive-adr-check", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+    timeoutMs: 15_000,
+  });
+}
+
+export async function suggestMissingDrug(
+  term: string,
+  signal?: AbortSignal,
+): Promise<{ status: string; message_es: string }> {
+  return fetchJson("/cube/suggest-term", {
+    method: "POST",
+    body: JSON.stringify({ term: term.trim() }),
+    signal,
+    timeoutMs: 10_000,
+  });
+}
+
+export async function submitPilotFeedback(
+  payload: {
+    role: "patient" | "caregiver" | "clinician" | "pharmacist";
+    country_iso2: string;
+    helpfulness: number;
+    category: "very_clear" | "missing_brand" | "interaction_helpful" | "schedule_helpful" | "confusing_ui" | "other";
+  },
+  signal?: AbortSignal,
+): Promise<{ status: string; message_es: string }> {
+  return fetchJson("/pilot/feedback", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+    timeoutMs: 10_000,
+  });
+}

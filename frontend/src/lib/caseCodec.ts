@@ -1,0 +1,541 @@
+import type {
+  AgeBand,
+  AgreedActionPlan,
+  AgreedPlanDecision,
+  AllergyTag,
+  CareContextInput,
+  ExcipientTag,
+  ExposureTag,
+  HepaticStatus,
+  KnownGenotypeInput,
+  ObservedSymptomInput,
+  PatientProfileInput,
+  PediatricSubBand,
+  PhenotypeCode,
+  PrescriptionSource,
+  RenalStatus,
+  SexOption,
+  TreatmentStage,
+  ViewMode,
+} from "./types";
+
+export interface CaseSnapshotState {
+  medications: string[];
+  chronicMedications: string[];
+  stages?: Record<string, TreatmentStage>;
+  prescriptionSources?: Record<string, PrescriptionSource>;
+  purposes: Record<string, string>;
+  doses: Record<string, string>;
+  prescribers?: Record<string, string>;
+  profile: PatientProfileInput;
+  careContext: CareContextInput;
+  agreedPlan: AgreedActionPlan | null;
+}
+
+type ShortStage = "ts" | "sw" | "cm" | "po" | "pm";
+type ShortSource = "ph" | "so";
+
+const SOURCE_TO_SHORT: Partial<Record<PrescriptionSource, ShortSource>> = {
+  pharmacy_suggested: "ph",
+  self_or_other: "so",
+};
+
+const SHORT_TO_SOURCE: Record<string, PrescriptionSource> = {
+  ph: "pharmacy_suggested",
+  so: "self_or_other",
+};
+
+const STAGE_TO_SHORT: Record<TreatmentStage, ShortStage> = {
+  to_start: "ts",
+  starting_weeks: "sw",
+  chronic_months: "cm",
+  prn_otc: "po",
+  paused_md: "pm",
+};
+
+const SHORT_TO_STAGE: Record<string, TreatmentStage> = {
+  ts: "to_start",
+  sw: "starting_weeks",
+  cm: "chronic_months",
+  po: "prn_otc",
+  pm: "paused_md",
+};
+
+interface CompactCaseV1 {
+  v: 1;
+  // [name, isChronic(0|1), purposeCode?, doseText?, stageCode?, sourceCode?]
+  m: [string, 0 | 1, string?, string?, (ShortStage | "")?, ShortSource?][];
+  c: string;
+  a: AgeBand;
+  ps?: PediatricSubBand;
+  wt?: number;
+  d: "s" | "c";
+  dn?: "l" | "s";
+  s?: "u" | "f" | "m";
+  pr?: 1;
+  la?: 1;
+  rn?: "m" | "s";
+  hp?: "i";
+  bg?: string;
+  ex?: ExposureTag[];
+  al?: AllergyTag[];
+  ei?: ExcipientTag[];
+  fr?: 1;
+  gn?: [string, PhenotypeCode][];
+  sy?: [string, "n" | "o" | "u", number?][];
+  br?: string[];
+  pl?: {
+    dc: [string, AgreedPlanDecision["action_type"], string, string, number?][];
+    lb?: string[];
+    nt?: string;
+    fd?: number;
+    dt: string;
+  };
+}
+
+const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
+const VALID_PED_BANDS: PediatricSubBand[] = ["0-2", "3-5", "6-11", "12-17"];
+const MAX_QR_PAYLOAD_CHARS = 900;
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(b64url: string): Uint8Array {
+  const padded = b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/** Strip obvious PII/PHI tokens (emails, phone numbers, Chilean RUT / Spanish DNI) from shared notes. */
+export function sanitizeNoteNoPhi(raw: string): string {
+  return raw
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[correo-omitido]")
+    .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[0-9kK]\b/g, "[id-omitido]")
+    .replace(/\b\d{8}[A-Za-z]\b/g, "[id-omitido]")
+    .replace(/\+?\d[\d\s-]{7,13}\d/g, "[tel-omitido]")
+    .trim()
+    .slice(0, 140);
+}
+
+function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): CompactCaseV1 {
+  const chronicSet = new Set(state.chronicMedications.map((c) => c.toLowerCase()));
+  const meds: CompactCaseV1["m"] = state.medications.slice(0, 18).map((name) => {
+    const key = name.toLowerCase();
+    const stage = state.stages?.[key];
+    const isChr: 0 | 1 =
+      stage === "chronic_months" || (!stage && chronicSet.has(key)) ? 1 : 0;
+    const p = state.purposes[key] || undefined;
+    const d = state.doses[key]?.trim() || undefined;
+    const st: ShortStage | undefined =
+      stage && stage !== (isChr === 1 ? "chronic_months" : "to_start")
+        ? STAGE_TO_SHORT[stage]
+        : undefined;
+    const src = state.prescriptionSources?.[key];
+    const sc: ShortSource | undefined = src ? SOURCE_TO_SHORT[src] : undefined;
+    if (sc) return [name, isChr, p || "", d || "", st || "", sc];
+    if (st) return [name, isChr, p || "", d || "", st];
+    if (d) return [name, isChr, p || "", d];
+    if (p) return [name, isChr, p];
+    return [name, isChr];
+  });
+
+  const payload: CompactCaseV1 = {
+    v: 1,
+    m: meds,
+    c: state.profile.country_iso2.toUpperCase(),
+    a: state.profile.age_band,
+    d: state.profile.treatment_duration === "chronic" ? "c" : "s",
+  };
+
+  if (state.profile.age_band === "0-17") {
+    if (state.profile.pediatric_sub_band) payload.ps = state.profile.pediatric_sub_band;
+    if (typeof state.profile.weight_kg === "number" && state.profile.weight_kg > 0) {
+      payload.wt = Math.round(state.profile.weight_kg * 10) / 10;
+    }
+  }
+  if (state.careContext.dinner_style === "spain") payload.dn = "s";
+  if (state.profile.sex === "female") payload.s = "f";
+  else if (state.profile.sex === "male") payload.s = "m";
+  if (state.profile.pregnant) payload.pr = 1;
+  if (state.profile.lactating) payload.la = 1;
+  if (state.profile.renal_status === "moderate_ckd") payload.rn = "m";
+  else if (state.profile.renal_status === "severe_ckd") payload.rn = "s";
+  if (state.profile.hepatic_status === "impaired") payload.hp = "i";
+  if (state.profile.biogeographical_group) payload.bg = state.profile.biogeographical_group;
+  if (state.profile.exposures.length > 0) payload.ex = state.profile.exposures;
+  if (state.profile.allergies && state.profile.allergies.length > 0) payload.al = state.profile.allergies;
+  if (state.profile.excipient_intolerances && state.profile.excipient_intolerances.length > 0) {
+    payload.ei = state.profile.excipient_intolerances;
+  }
+  if (state.profile.is_frail_older_adult) payload.fr = 1;
+  if (state.profile.known_genotypes.length > 0) {
+    payload.gn = state.profile.known_genotypes.map((g) => [g.gene, g.phenotype]);
+  }
+  if (state.careContext.observed_symptoms.length > 0) {
+    payload.sy = state.careContext.observed_symptoms.map((sym) =>
+      sym.onset_days != null
+        ? [sym.code, sym.onset === "ongoing" ? "o" : sym.onset === "unclear" ? "u" : "n", sym.onset_days]
+        : [sym.code, sym.onset === "ongoing" ? "o" : sym.onset === "unclear" ? "u" : "n"],
+    );
+  }
+  if (state.careContext.adherence_barriers.length > 0) {
+    payload.br = state.careContext.adherence_barriers.slice(0, 6);
+  }
+  if (
+    state.agreedPlan &&
+    (state.agreedPlan.decisions.length > 0 ||
+      state.agreedPlan.follow_up_labs.length > 0 ||
+      state.agreedPlan.clinician_note_es.trim().length > 0)
+  ) {
+    payload.pl = {
+      dc: state.agreedPlan.decisions.slice(0, 6).map((dec) =>
+        dec.resume_days
+          ? [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95), dec.resume_days]
+          : [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95)],
+      ),
+      lb: state.agreedPlan.follow_up_labs.length > 0 ? state.agreedPlan.follow_up_labs.slice(0, 5) : undefined,
+      nt: includePlanNote && state.agreedPlan.clinician_note_es.trim()
+        ? sanitizeNoteNoPhi(state.agreedPlan.clinician_note_es)
+        : undefined,
+      fd: state.agreedPlan.follow_up_days || undefined,
+      dt: state.agreedPlan.created_date_iso,
+    };
+  }
+  return payload;
+}
+
+/** Synchronous, zero-PHI base64url hash fragment encoder (RFC 3986 fragment never hits server logs). */
+export function encodeCaseHashSync(state: CaseSnapshotState): string {
+  const encoder = new TextEncoder();
+  let compact = toCompactPayload(state, true);
+  let encoded = `j.${bytesToBase64Url(encoder.encode(JSON.stringify(compact)))}`;
+
+  if (encoded.length > MAX_QR_PAYLOAD_CHARS) {
+    // Keep QR reliably scannable by trimming optional free-text notes first
+    compact = toCompactPayload(state, false);
+    encoded = `j.${bytesToBase64Url(encoder.encode(JSON.stringify(compact)))}`;
+  }
+  return encoded;
+}
+
+/** Optional deflate-raw compression when payload is large and browser supports CompressionStream. */
+export async function encodeCaseHashAsync(state: CaseSnapshotState): Promise<string> {
+  const syncVal = encodeCaseHashSync(state);
+  if (syncVal.length <= 420 || typeof CompressionStream === "undefined") {
+    return syncVal;
+  }
+  try {
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
+    const stream = new Blob([jsonBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    const buf = await new Response(stream).arrayBuffer();
+    const compressed = `z.${bytesToBase64Url(new Uint8Array(buf))}`;
+    return compressed.length < syncVal.length ? compressed : syncVal;
+  } catch {
+    return syncVal;
+  }
+}
+
+export function roleToShortParam(role: ViewMode): "pat" | "cg" | "pro" {
+  if (role === "caregiver") return "cg";
+  if (role === "professional") return "pro";
+  return "pat";
+}
+
+export function shortParamToRole(raw: string | null): ViewMode | null {
+  if (raw === "pro" || raw === "professional") return "professional";
+  if (raw === "cg" || raw === "caregiver") return "caregiver";
+  if (raw === "pat" || raw === "patient") return "patient";
+  return null;
+}
+
+export function buildCaseShareUrl(
+  baseHref: string,
+  state: CaseSnapshotState,
+  targetRole: ViewMode,
+  preEncodedToken?: string,
+): string {
+  const token = preEncodedToken || encodeCaseHashSync(state);
+  try {
+    const u = new URL(baseHref);
+    u.search = "";
+    u.hash = `case=${token}&r=${roleToShortParam(targetRole)}`;
+    return u.toString();
+  } catch {
+    return `#case=${token}&r=${roleToShortParam(targetRole)}`;
+  }
+}
+
+async function deriveAesKeyFromPin(pin: string, salt: Uint8Array): Promise<CryptoKey> {
+  const keyMat = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(pin),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+  const saltBuf = new Uint8Array(salt.byteLength);
+  saltBuf.set(salt);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBuf.buffer, iterations: 100_000, hash: "SHA-256" },
+    keyMat,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+/** Optional Web Crypto AES-256-GCM authenticated encryption for sharing sensitive health cases with a short PIN. */
+export async function encodeCaseHashWithPin(state: CaseSnapshotState, pin: string): Promise<string> {
+  const cleanPin = pin.trim();
+  if (!cleanPin || typeof crypto === "undefined" || !crypto.subtle) {
+    return encodeCaseHashAsync(state);
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(12));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKeyFromPin(cleanPin, salt);
+  const plaintext = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
+  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+  return `e.${bytesToBase64Url(salt)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
+}
+
+export function isEncryptedCaseHash(hashString: string): boolean {
+  const cleanHash = hashString.replace(/^#/, "");
+  if (!cleanHash || !cleanHash.includes("case=")) return false;
+  const params = new URLSearchParams(cleanHash);
+  const rawToken = params.get("case") || "";
+  return rawToken.startsWith("e.");
+}
+
+export async function decodeCaseHash(
+  hashString: string,
+  pin?: string,
+): Promise<{ state: CaseSnapshotState; role: ViewMode | null; needsPin?: boolean; pinError?: boolean } | null> {
+  const cleanHash = hashString.replace(/^#/, "");
+  if (!cleanHash || !cleanHash.includes("case=")) return null;
+
+  const params = new URLSearchParams(cleanHash);
+  const rawToken = params.get("case");
+  const role = shortParamToRole(params.get("r"));
+  if (!rawToken || rawToken.length < 4) return null;
+
+  try {
+    let jsonStr = "";
+    if (rawToken.startsWith("e.")) {
+      if (!pin || !pin.trim()) {
+        return {
+          role,
+          needsPin: true,
+          state: {
+            medications: [],
+            chronicMedications: [],
+            purposes: {},
+            doses: {},
+            profile: {
+              age_band: "40-64",
+              country_iso2: "CL",
+              sex: "unspecified",
+              pregnant: false,
+              lactating: false,
+              renal_status: "normal",
+              hepatic_status: "normal",
+              treatment_duration: "short_course",
+              exposures: [],
+              known_genotypes: [],
+            },
+            careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+            agreedPlan: null,
+          },
+        };
+      }
+      const parts = rawToken.split(".");
+      if (parts.length !== 4 || typeof crypto === "undefined" || !crypto.subtle) return null;
+      const salt = base64UrlToBytes(parts[1]);
+      const ivRaw = base64UrlToBytes(parts[2]);
+      const cipherRaw = base64UrlToBytes(parts[3]);
+      const ivCopy = new Uint8Array(ivRaw.byteLength);
+      ivCopy.set(ivRaw);
+      const cipherCopy = new Uint8Array(cipherRaw.byteLength);
+      cipherCopy.set(cipherRaw);
+      try {
+        const key = await deriveAesKeyFromPin(pin.trim(), salt);
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: ivCopy.buffer },
+          key,
+          cipherCopy.buffer,
+        );
+        jsonStr = new TextDecoder().decode(new Uint8Array(plainBuf));
+      } catch {
+        return {
+          role,
+          needsPin: true,
+          pinError: true,
+          state: {
+            medications: [],
+            chronicMedications: [],
+            purposes: {},
+            doses: {},
+            profile: {
+              age_band: "40-64",
+              country_iso2: "CL",
+              sex: "unspecified",
+              pregnant: false,
+              lactating: false,
+              renal_status: "normal",
+              hepatic_status: "normal",
+              treatment_duration: "short_course",
+              exposures: [],
+              known_genotypes: [],
+            },
+            careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+            agreedPlan: null,
+          },
+        };
+      }
+    } else if (rawToken.startsWith("j.")) {
+      const bytes = base64UrlToBytes(rawToken.slice(2));
+      jsonStr = new TextDecoder().decode(bytes);
+    } else if (rawToken.startsWith("z.") && typeof DecompressionStream !== "undefined") {
+      const bytes = base64UrlToBytes(rawToken.slice(2));
+      const copy = new Uint8Array(bytes.byteLength);
+      copy.set(bytes);
+      const stream = new Blob([copy.buffer]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      const buf = await new Response(stream).arrayBuffer();
+      jsonStr = new TextDecoder().decode(new Uint8Array(buf));
+    } else {
+      return null;
+    }
+
+    const parsed = JSON.parse(jsonStr) as Partial<CompactCaseV1>;
+    if (parsed.v !== 1 || !Array.isArray(parsed.m) || parsed.m.length === 0) return null;
+
+    const medications: string[] = [];
+    const chronicMedications: string[] = [];
+    const stages: Record<string, TreatmentStage> = {};
+    const prescriptionSources: Record<string, PrescriptionSource> = {};
+    const purposes: Record<string, string> = {};
+    const doses: Record<string, string> = {};
+
+    for (const tuple of parsed.m.slice(0, 18)) {
+      if (!Array.isArray(tuple) || typeof tuple[0] !== "string") continue;
+      const name = tuple[0].trim();
+      if (!name) continue;
+      medications.push(name);
+      const key = name.toLowerCase();
+      if (tuple[1] === 1) chronicMedications.push(name);
+      if (typeof tuple[2] === "string" && tuple[2].trim()) purposes[key] = tuple[2].trim();
+      if (typeof tuple[3] === "string" && tuple[3].trim()) doses[key] = tuple[3].trim();
+      if (typeof tuple[4] === "string" && SHORT_TO_STAGE[tuple[4]]) {
+        stages[key] = SHORT_TO_STAGE[tuple[4]];
+      } else {
+        stages[key] = tuple[1] === 1 ? "chronic_months" : "to_start";
+      }
+      if (typeof tuple[5] === "string" && SHORT_TO_SOURCE[tuple[5]]) {
+        prescriptionSources[key] = SHORT_TO_SOURCE[tuple[5]];
+      }
+    }
+
+    if (medications.length === 0) return null;
+
+    const sex: SexOption = parsed.s === "f" ? "female" : parsed.s === "m" ? "male" : "unspecified";
+    const renal_status: RenalStatus =
+      parsed.rn === "s" ? "severe_ckd" : parsed.rn === "m" ? "moderate_ckd" : "normal";
+    const hepatic_status: HepaticStatus = parsed.hp === "i" ? "impaired" : "normal";
+    const age_band: AgeBand =
+      parsed.a && VALID_AGES.includes(parsed.a) ? parsed.a : "40-64";
+    const country_iso2 =
+      typeof parsed.c === "string" && /^[A-Za-z]{2}$/.test(parsed.c) ? parsed.c.toUpperCase() : "CL";
+
+    const known_genotypes: KnownGenotypeInput[] = Array.isArray(parsed.gn)
+      ? parsed.gn
+          .filter((g) => Array.isArray(g) && typeof g[0] === "string" && typeof g[1] === "string")
+          .map((g) => ({ gene: g[0], phenotype: g[1] as PhenotypeCode }))
+      : [];
+
+    const observed_symptoms: ObservedSymptomInput[] = Array.isArray(parsed.sy)
+      ? parsed.sy
+          .filter((s) => Array.isArray(s) && typeof s[0] === "string")
+          .map((s) => ({
+            code: s[0],
+            onset: s[1] === "o" ? "ongoing" : s[1] === "u" ? "unclear" : "new_after_med",
+            onset_days: typeof s[2] === "number" ? s[2] : null,
+          }))
+      : [];
+
+    let agreedPlan: AgreedActionPlan | null = null;
+    if (parsed.pl && typeof parsed.pl === "object") {
+      agreedPlan = {
+        decisions: Array.isArray(parsed.pl.dc)
+          ? parsed.pl.dc.map((d) => ({
+              option_id: String(d[0] || ""),
+              action_type: (d[1] || "monitor_keep") as AgreedPlanDecision["action_type"],
+              target_drug_es: String(d[2] || ""),
+              label_es: String(d[3] || ""),
+              resume_days: typeof d[4] === "number" ? d[4] : null,
+            }))
+          : [],
+        follow_up_labs: Array.isArray(parsed.pl.lb) ? parsed.pl.lb.map(String) : [],
+        clinician_note_es: typeof parsed.pl.nt === "string" ? parsed.pl.nt : "",
+        follow_up_days: typeof parsed.pl.fd === "number" ? parsed.pl.fd : null,
+        created_date_iso:
+          typeof parsed.pl.dt === "string" ? parsed.pl.dt : new Date().toISOString().slice(0, 10),
+      };
+    }
+
+    const profile: PatientProfileInput = {
+      age_band,
+      pediatric_sub_band:
+        age_band === "0-17" && parsed.ps && VALID_PED_BANDS.includes(parsed.ps) ? parsed.ps : null,
+      weight_kg:
+        age_band === "0-17" && typeof parsed.wt === "number" && parsed.wt > 0 && parsed.wt <= 150
+          ? parsed.wt
+          : null,
+      country_iso2,
+      biogeographical_group: typeof parsed.bg === "string" ? parsed.bg : null,
+      sex,
+      pregnant: sex !== "male" && parsed.pr === 1,
+      lactating: sex !== "male" && parsed.la === 1,
+      pregnant_or_lactating: sex !== "male" && (parsed.pr === 1 || parsed.la === 1),
+      renal_status,
+      hepatic_status,
+      treatment_duration: parsed.d === "c" ? "chronic" : "short_course",
+      exposures: Array.isArray(parsed.ex) ? (parsed.ex as ExposureTag[]) : [],
+      allergies: Array.isArray(parsed.al) ? (parsed.al as AllergyTag[]) : [],
+      excipient_intolerances: Array.isArray(parsed.ei) ? (parsed.ei as ExcipientTag[]) : [],
+      is_frail_older_adult: parsed.fr === 1,
+      known_genotypes,
+    };
+
+    const careContext: CareContextInput = {
+      observed_symptoms,
+      adherence_barriers: Array.isArray(parsed.br) ? parsed.br.map(String).slice(0, 6) : [],
+      dinner_style: parsed.dn === "s" ? "spain" : "latam",
+    };
+
+    return {
+      role,
+      state: {
+        medications,
+        chronicMedications,
+        stages,
+        prescriptionSources,
+        purposes,
+        doses,
+        prescribers: {},
+        profile,
+        careContext,
+        agreedPlan,
+      },
+    };
+  } catch {
+    return null;
+  }
+}

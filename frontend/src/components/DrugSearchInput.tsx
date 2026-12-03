@@ -1,0 +1,1195 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  Bookmark,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Dna,
+  FlaskConical,
+  FolderHeart,
+  HeartPulse,
+  Layers,
+  Lock,
+  Pill,
+  Plus,
+  ScanBarcode,
+  Search,
+  Sparkles,
+  Tag,
+  Trash2,
+  X,
+} from "lucide-react";
+import { searchDrugs, suggestMissingDrug } from "@/lib/api";
+import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
+import type {
+  DrugSearchItem,
+  IndicationOption,
+  LocalFamilyProfile,
+  PrescriptionSource,
+  PresetRegimen,
+  QuickEverydayScenario,
+  TreatmentStage,
+  ViewMode,
+} from "@/lib/types";
+
+interface DrugSearchInputProps {
+  medications: string[];
+  chronicMedications: string[];
+  stages: Record<string, TreatmentStage>;
+  prescriptionSources: Record<string, PrescriptionSource>;
+  purposes: Record<string, string>;
+  doses: Record<string, string>;
+  prescribers: Record<string, string>;
+  indications: IndicationOption[];
+  countryIso2: string;
+  viewMode: ViewMode;
+  loading: boolean;
+  quickTestDrug: string | null;
+  onAddMedication: (name: string) => void;
+  onRemoveMedication: (name: string) => void;
+  onSetStage: (name: string, stage: TreatmentStage) => void;
+  onSetPrescriptionSource: (name: string, source: PrescriptionSource) => void;
+  onSetPurpose: (name: string, purposeCode: string | null) => void;
+  onSetDose: (name: string, doseText: string) => void;
+  onSetPrescriber: (name: string, prescriberTag: string) => void;
+  onQuickTestDrug: (drugName: string) => void;
+  onClearQuickTest: () => void;
+  onClearAll: () => void;
+  presets: PresetRegimen[];
+  onApplyPreset: (preset: PresetRegimen) => void;
+  onApplyQuickScenario?: (scenario: QuickEverydayScenario) => void;
+  savedProfiles: LocalFamilyProfile[];
+  activeProfileId: string | null;
+  onSaveProfile: (label: string) => void;
+  onLoadProfile: (profileId: string) => void;
+  onDeleteProfile: (profileId: string) => void;
+  onPurgeLocalData: () => void;
+}
+
+const MAX_MEDS = 18;
+
+const STAGE_OPTIONS: { value: TreatmentStage; label: string; short: string }[] = [
+  { value: "to_start", label: "Por empezar / Receta nueva", short: "Por empezar" },
+  { value: "starting_weeks", label: "Primeras semanas", short: "Primeras sem." },
+  { value: "chronic_months", label: "Uso diario crónico (meses+)", short: "Crónico" },
+  { value: "prn_otc", label: "Puntual / Según molestia", short: "Puntual" },
+  { value: "paused_md", label: "Pausado por médico", short: "Pausado (MD)" },
+];
+
+const SOURCE_OPTIONS: { value: PrescriptionSource; short: string; pill: string; title: string }[] = [
+  { value: "prescribed_md", short: "Receta médica", pill: "Receta", title: "Indicado por tu médico o profesional prescriptor" },
+  { value: "pharmacy_suggested", short: "En farmacia", pill: "Farmacia", title: "Sugerido o comprado en farmacia sin receta médica" },
+  { value: "self_or_other", short: "Otra persona / Propia", pill: "Otra persona", title: "Recomendado por familiar/conocido o por cuenta propia" },
+];
+
+const COUNTRY_PLACEHOLDERS: Record<string, string> = {
+  CL: "Ej: Losartán, Tapsin, Eutirox, Kitadol, Omeprazol, Atorvastatina 40 mg...",
+  ES: "Ej: Enantyum, Frenadol, Nolotil, Gelocatil, Sintrom, Orfidal...",
+  MX: "Ej: Tempra, Flanax, XL-3, Metformina, Losartán, Melatonina...",
+  AR: "Ej: Tafirol 500, Actron 600, Migral, Alopurinol, Colchicina...",
+  CO: "Ej: Dolex, Advil, Noxpirin, Fosfomicina, Fenazopiridina, Losartán...",
+  PE: "Ej: Panadol, Apronax, Sildenafilo, Isosorbida, Tamsulosina, Enalapril...",
+};
+
+const QUICK_EVERYDAY_SCENARIOS: QuickEverydayScenario[] = [
+  {
+    id: "q-flu-hta",
+    label_es: "Gripe / antigripal + presión alta",
+    subtitle_es: "Losartán + Tapsin + Paracetamol",
+    medications: ["Losartán", "Tapsin", "Paracetamol"],
+    chronic_medications: ["Losartán"],
+    stages: { losartán: "chronic_months", tapsin: "prn_otc", paracetamol: "prn_otc" },
+    sources: { tapsin: "pharmacy_suggested", paracetamol: "self_or_other" },
+    age_band: "40-64",
+    country_iso2: "CL",
+  },
+  {
+    id: "q-pediatric-fever",
+    label_es: "Fiebre / antibiótico infantil",
+    subtitle_es: "Amoxicilina + Ibuprofeno + Paracetamol + Aspirina",
+    medications: ["Amoxicilina", "Ibuprofeno", "Paracetamol", "Aspirina"],
+    chronic_medications: [],
+    stages: { amoxicilina: "to_start", ibuprofeno: "prn_otc", paracetamol: "prn_otc", aspirina: "prn_otc" },
+    sources: { aspirina: "self_or_other" },
+    age_band: "0-17",
+    pediatric_sub_band: "6-11",
+    weight_kg: 22,
+    country_iso2: "MX",
+  },
+  {
+    id: "q-back-pain",
+    label_es: "Lumbalgia / dolor agudo",
+    subtitle_es: "Enantyum + Prednisona + Diazepam + Omeprazol",
+    medications: ["Enantyum", "Prednisona", "Diazepam", "Omeprazol"],
+    chronic_medications: [],
+    stages: { enantyum: "to_start", prednisona: "to_start", diazepam: "to_start", omeprazol: "to_start" },
+    age_band: "40-64",
+    country_iso2: "ES",
+  },
+  {
+    id: "q-glp1-ozempic",
+    label_es: "Ozempic (Semaglutida) + tiroides",
+    subtitle_es: "Semaglutida + Metformina + Levotiroxina + Rosuvastatina",
+    medications: ["Semaglutida", "Metformina", "Levotiroxina", "Rosuvastatina"],
+    chronic_medications: ["Metformina", "Levotiroxina", "Rosuvastatina"],
+    stages: { semaglutida: "starting_weeks", metformina: "chronic_months", levotiroxina: "chronic_months", rosuvastatina: "chronic_months" },
+    age_band: "40-64",
+    country_iso2: "CL",
+  },
+  {
+    id: "q-uti-ocp",
+    label_es: "Cistitis / hongos + anticonceptivo",
+    subtitle_es: "Fosfomicina + Fluconazol + Fenazopiridina + Píldora",
+    medications: ["Anticonceptivo oral combinado", "Fosfomicina", "Fluconazol", "Fenazopiridina"],
+    chronic_medications: ["Anticonceptivo oral combinado"],
+    stages: { "anticonceptivo oral combinado": "chronic_months", fosfomicina: "to_start", fluconazol: "to_start", fenazopiridina: "prn_otc" },
+    sources: { fluconazol: "pharmacy_suggested", fenazopiridina: "pharmacy_suggested" },
+    age_band: "18-39",
+    country_iso2: "CO",
+  },
+  {
+    id: "q-anxiety-herbs",
+    label_es: "Ansiedad + naturales / melatonina",
+    subtitle_es: "Sertralina + Clonazepam + Melatonina + Hierba de San Juan / CBD",
+    medications: ["Sertralina", "Clonazepam", "Melatonina", "Magnesio"],
+    chronic_medications: ["Sertralina"],
+    stages: { sertralina: "starting_weeks", clonazepam: "prn_otc", melatonina: "prn_otc", magnesio: "chronic_months" },
+    sources: { melatonina: "pharmacy_suggested", magnesio: "self_or_other" },
+    exposures: ["st_johns_wort", "cbd"],
+    age_band: "18-39",
+    country_iso2: "MX",
+  },
+  {
+    id: "q-discreet-heart-ed",
+    label_es: "Consulta discreta: corazón + Sildenafilo",
+    subtitle_es: "Isosorbida + Tamsulosina + Bisoprolol + Sildenafilo",
+    medications: ["Mononitrato de isosorbida", "Tamsulosina", "Bisoprolol", "Aspirina", "Sildenafilo"],
+    chronic_medications: ["Mononitrato de isosorbida", "Tamsulosina", "Bisoprolol", "Aspirina"],
+    stages: { "mononitrato de isosorbida": "chronic_months", tamsulosina: "chronic_months", bisoprolol: "chronic_months", aspirina: "chronic_months", sildenafilo: "prn_otc" },
+    sources: { sildenafilo: "pharmacy_suggested" },
+    age_band: "40-64",
+    country_iso2: "PE",
+  },
+  {
+    id: "q-gout-alcohol",
+    label_es: "Gota + estatina + alcohol",
+    subtitle_es: "Alopurinol + Colchicina + Naproxeno + Atorvastatina",
+    medications: ["Alopurinol", "Colchicina", "Naproxeno", "Atorvastatina"],
+    chronic_medications: ["Alopurinol", "Atorvastatina"],
+    stages: { alopurinol: "chronic_months", atorvastatina: "chronic_months", colchicina: "to_start", naproxeno: "prn_otc" },
+    exposures: ["alcohol"],
+    age_band: "40-64",
+    country_iso2: "AR",
+  },
+];
+
+function pillSourceClass(opt: PrescriptionSource, active: boolean): string {
+  if (!active) return "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50";
+  switch (opt) {
+    case "pharmacy_suggested":
+      return "bg-amber-100 text-amber-950 ring-1 ring-amber-400 font-bold";
+    case "self_or_other":
+      return "bg-orange-100 text-orange-950 ring-1 ring-orange-400 font-bold";
+    default:
+      return "bg-teal-100 text-teal-950 ring-1 ring-teal-400 font-bold";
+  }
+}
+
+const MULTIPURPOSE_QUICK_CHIPS: { match: string[]; chips: { code: string; label: string }[] }[] = [
+  {
+    match: ["omeprazol", "esomeprazol", "pantoprazol", "lansoprazol", "rabeprazol"],
+    chips: [
+      { code: "h_pylori", label: "H. pylori" },
+      { code: "gastroprotection", label: "Protector gástrico" },
+      { code: "gerd_ulcer", label: "Reflujo / gastritis" },
+    ],
+  },
+  {
+    match: ["aspirina", "adiro", "ácido acetilsalicílico", "acido acetilsalicilico", "cardioaspirina"],
+    chips: [
+      { code: "antiplatelet_cv", label: "Corazón / stent" },
+      { code: "pain_inflammation", label: "Dolor / fiebre" },
+    ],
+  },
+  {
+    match: ["amitriptilina"],
+    chips: [
+      { code: "neuropathic_pain", label: "Dolor nervioso / migraña" },
+      { code: "depression_anxiety", label: "Ánimo / sueño" },
+    ],
+  },
+  {
+    match: ["prednisona", "prednisolona"],
+    chips: [
+      { code: "allergy_asthma", label: "Asma / alergia" },
+      { code: "autoimmune_rheum", label: "Inflamación / reuma" },
+      { code: "pain_inflammation", label: "Brote agudo" },
+    ],
+  },
+  {
+    match: ["clonazepam", "lorazepam", "alprazolam", "diazepam"],
+    chips: [
+      { code: "insomnia", label: "Dormir" },
+      { code: "depression_anxiety", label: "Ansiedad" },
+    ],
+  },
+  {
+    match: ["quetiapina"],
+    chips: [
+      { code: "insomnia", label: "Dormir" },
+      { code: "depression_anxiety", label: "Salud mental" },
+    ],
+  },
+];
+
+function getQuickPurposeChips(medName: string): { code: string; label: string }[] | null {
+  const lower = medName.toLowerCase();
+  for (const entry of MULTIPURPOSE_QUICK_CHIPS) {
+    if (entry.match.some((tok) => lower.includes(tok))) {
+      return entry.chips;
+    }
+  }
+  return null;
+}
+
+function stageBadgeClass(stage: TreatmentStage): string {
+  switch (stage) {
+    case "chronic_months":
+      return "bg-slate-200 text-slate-900 border-slate-300";
+    case "starting_weeks":
+      return "bg-sky-100 text-sky-950 border-sky-300";
+    case "prn_otc":
+      return "bg-amber-100 text-amber-950 border-amber-300";
+    case "paused_md":
+      return "bg-rose-100 text-rose-950 border-rose-300";
+    default:
+      return "bg-teal-100 text-teal-950 border-teal-300";
+  }
+}
+
+export function DrugSearchInput({
+  medications,
+  chronicMedications,
+  stages,
+  prescriptionSources,
+  purposes,
+  doses,
+  prescribers,
+  indications,
+  countryIso2,
+  viewMode,
+  loading,
+  quickTestDrug,
+  onAddMedication,
+  onRemoveMedication,
+  onSetStage,
+  onSetPrescriptionSource,
+  onSetPurpose,
+  onSetDose,
+  onSetPrescriber,
+  onQuickTestDrug,
+  onClearQuickTest,
+  onClearAll,
+  presets,
+  onApplyPreset,
+  onApplyQuickScenario,
+  savedProfiles,
+  activeProfileId,
+  onSaveProfile,
+  onLoadProfile,
+  onDeleteProfile,
+  onPurgeLocalData,
+}: DrugSearchInputProps) {
+  const [query, setQuery] = useState("");
+  const [quickQuery, setQuickQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<DrugSearchItem[]>([]);
+  const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [searchError, setSearchError] = useState(false);
+  const [editingMed, setEditingMed] = useState<string | null>(null);
+  const [showScanner, setShowScanner] = useState(false);
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
+  const [profileLabelInput, setProfileLabelInput] = useState("");
+  const [cabinetFeedback, setCabinetFeedback] = useState<string | null>(null);
+  const [searchNotice, setSearchNotice] = useState<string | null>(null);
+  const [suggestStatus, setSuggestStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const boxRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+
+  const atLimit = medications.length >= MAX_MEDS;
+
+  const extractTypedDose = (raw: string, selectedName: string): string | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (/\b(?:xl\s*-?\s*3|t\s*-?\s*4|b\s*-?\s*12|b\s*-?\s*6|d\s*-?\s*3|omega\s*-?\s*3)\s*$/i.test(trimmed)) {
+      return null;
+    }
+    const ratio = trimmed.match(/\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g)?\s*\/\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|ug|g)?)\b/i);
+    if (ratio) return ratio[1].replace(/\s+/g, " ").trim();
+    const explicit = trimmed.match(/\b(\d+(?:[.,]\d+)?)\s*(mg|mcg|ug|g|ml|ui)\b/i);
+    if (explicit) return `${explicit[1]} ${explicit[2].toLowerCase()}`;
+    const bare = trimmed.match(/(?<=\s)(0[.,]25|0[.,]4|0[.,]5|1|2|2[.,]5|4|5|7[.,]5|10|12[.,]5|15|20|25|30|40|50|60|75|80|81|88|100|112|125|137|150|160|200|250|300|320|400|500|575|600|650|750|800|850|875|1000)\s*$/);
+    if (bare) {
+      const isMcgDrug = /levotirox|eutirox|synthroid|t4|digoxin|fentanil|tamsulosin/i.test(`${trimmed} ${selectedName}`);
+      const num = parseFloat(bare[1].replace(",", "."));
+      return isMcgDrug && num >= 12.5 ? `${bare[1]} mcg` : `${bare[1]} mg`;
+    }
+    return null;
+  };
+
+  const isMedicationAlreadyListed = (candidateName: string): boolean => {
+    const normCand = candidateName.trim().toLowerCase();
+    return medications.some((m) => m.trim().toLowerCase() === normCand);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setSuggestions([]);
+      setSearchError(false);
+      setActiveIndex(-1);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      setSearchError(false);
+      try {
+        const res = await searchDrugs(trimmed, countryIso2, controller.signal);
+        setSuggestions(res);
+        setOpen(true);
+        setActiveIndex(res.length > 0 ? 0 : -1);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setSuggestions([]);
+        setSearchError(true);
+        setOpen(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
+      }
+    }, 220);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, countryIso2]);
+
+  const selectMedication = (name: string, preserveDoseFromQuery = false) => {
+    if (atLimit) return;
+    const typedDose = preserveDoseFromQuery ? extractTypedDose(query, name) : null;
+    if (isMedicationAlreadyListed(name)) {
+      if (typedDose) {
+        onSetDose(name, typedDose);
+        setSearchNotice(`"${name}" ya estaba en tu lista; se actualizó su dosis a ${typedDose}.`);
+      } else {
+        setSearchNotice(`"${name}" ya está en tu lista de medicamentos.`);
+      }
+      setTimeout(() => setSearchNotice(null), 3200);
+      setQuery("");
+      setSuggestions([]);
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    onAddMedication(name);
+    if (typedDose) {
+      onSetDose(name, typedDose);
+    }
+    setQuery("");
+    setSuggestions([]);
+    setOpen(false);
+    setActiveIndex(-1);
+    setSuggestStatus("idle");
+  };
+
+  const handleSuggestFromEmpty = async () => {
+    const clean = query.trim();
+    if (clean.length < 2 || suggestStatus === "sending") return;
+    setSuggestStatus("sending");
+    try {
+      await suggestMissingDrug(clean);
+      setSuggestStatus("sent");
+    } catch {
+      setSuggestStatus("idle");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (open && suggestions.length > 0) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % suggestions.length);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (activeIndex >= 0 && activeIndex < suggestions.length) {
+          selectMedication(suggestions[activeIndex].inn_es, true);
+        } else if (query.trim()) {
+          selectMedication(query.trim(), false);
+        }
+        return;
+      }
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (query.trim()) {
+        selectMedication(query.trim());
+      }
+    }
+  };
+
+  const handleConfirmSaveProfile = () => {
+    const clean = profileLabelInput.trim() || (viewMode === "caregiver" ? "Familiar en casa" : "Mi botiquín");
+    onSaveProfile(clean);
+    setProfileLabelInput("");
+    setShowSavePrompt(false);
+    setCabinetFeedback(`Botiquín "${clean}" guardado solo en este dispositivo.`);
+    setTimeout(() => setCabinetFeedback(null), 2800);
+  };
+
+  const getStage = (name: string): TreatmentStage => {
+    const key = name.toLowerCase();
+    if (stages[key]) return stages[key];
+    return chronicMedications.some((c) => c.toLowerCase() === key) ? "chronic_months" : "to_start";
+  };
+
+  const handleSubmitQuickTest = () => {
+    const clean = quickQuery.trim();
+    if (!clean || loading) return;
+    onQuickTestDrug(clean);
+    setQuickQuery("");
+  };
+
+  const indicationLabel = (code?: string) => {
+    if (!code) return null;
+    const found = indications.find((i) => i.code === code);
+    if (!found) return null;
+    return viewMode === "professional" ? found.clinical_es : found.plain_es;
+  };
+
+  const headingLabel =
+    viewMode === "caregiver"
+      ? "1. ¿Qué medicamentos toma la persona que cuidas (y cuál es nuevo)?"
+      : viewMode === "professional"
+        ? "1. Conciliación terapéutica: medicación crónica y prescripciones nuevas (opcional: dosis + indicación)"
+        : "1. ¿Qué medicamento o medicamentos tomas (o vas a iniciar)?";
+
+  const localizedPlaceholder =
+    COUNTRY_PLACEHOLDERS[countryIso2.toUpperCase()] ||
+    "Ej: Omeprazol, Atorvastatina 40 mg, Losartán, Paracetamol, Tapsin, Enantyum...";
+
+  const lowerMeds = medications.map((m) => m.toLowerCase());
+  const hasPde5 = lowerMeds.some(
+    (m) => m.includes("sildenafil") || m.includes("tadalafil") || m.includes("viagra") || m.includes("cialis"),
+  );
+  const hasNitrateOrAlpha = lowerMeds.some(
+    (m) =>
+      m.includes("isosorbid") ||
+      m.includes("nitroglicerin") ||
+      m.includes("cafinitrin") ||
+      m.includes("nicorandil") ||
+      m.includes("tamsulosin") ||
+      m.includes("doxazosin"),
+  );
+  const hasSemaglutide = lowerMeds.some(
+    (m) => m.includes("semaglutid") || m.includes("ozempic") || m.includes("wegovy") || m.includes("rybelsus"),
+  );
+  const hasRybelsusExplicit = lowerMeds.some((m) => m.includes("rybelsus"));
+
+  return (
+    <div className="space-y-4">
+      <div ref={boxRef} className="relative">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="drug-search" className="text-sm font-semibold text-slate-900">
+            {headingLabel}
+          </label>
+          <span className="text-xs text-slate-600">
+            {medications.length}/{MAX_MEDS} medicamentos
+          </span>
+        </div>
+
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              id="drug-search"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-activedescendant={
+                open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
+              }
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              disabled={atLimit}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSuggestStatus("idle");
+              }}
+              onFocus={() => (suggestions.length > 0 || searchError) && setOpen(true)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                atLimit
+                  ? `Máximo de ${MAX_MEDS} medicamentos alcanzado`
+                  : localizedPlaceholder
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 sm:text-sm"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => query.trim() && selectMedication(query.trim())}
+            disabled={!query.trim() || atLimit}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Agregar
+          </button>
+          {countryIso2.toUpperCase() === "ES" && (
+            <button
+              type="button"
+              disabled={atLimit}
+              onClick={() => setShowScanner((s) => !s)}
+              title="Escanear DataMatrix o Código Nacional (CIMA AEMPS España)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-40"
+            >
+              <ScanBarcode className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Escanear caja</span>
+            </button>
+          )}
+        </div>
+
+        {showScanner && countryIso2.toUpperCase() === "ES" && (
+          <div className="mt-2.5">
+            <BoxBarcodeScanner
+              onResolvedIngredients={(ings, doseText) => {
+                ings.forEach((ing) => {
+                  onAddMedication(ing);
+                  if (doseText && ings.length === 1) onSetDose(ing, doseText);
+                });
+              }}
+              onClose={() => setShowScanner(false)}
+            />
+          </div>
+        )}
+
+        {searchNotice && (
+          <p className="mt-1.5 flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-medium text-teal-950">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            {searchNotice}
+          </p>
+        )}
+
+        <p className="mt-1.5 text-xs text-slate-600">
+          Puedes escribir marca o principio activo, incluso con dosis o laboratorio (ej. <em>Omeprazol Cinfa 20 mg</em>, <em>Actron 600</em>, <em>Augmentine 500/125</em>, <em>Tapsin</em>, <em>Frenadol</em>).{" "}
+          {viewMode !== "professional" && (
+            <span className="font-medium text-teal-900">
+              Si alguno fue sugerido en la farmacia o por un conocido, márcalo abajo sin juicios: Pascal te orienta con evidencia.
+            </span>
+          )}
+        </p>
+
+        {open && (
+          <div
+            id={listboxId}
+            role="listbox"
+            className="absolute left-0 right-0 z-20 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 shadow-xl"
+          >
+            {searching && (
+              <div className="px-3 py-2 text-xs text-slate-600">Buscando principios activos y marcas…</div>
+            )}
+            {!searching && searchError && (
+              <div className="px-3 py-2 text-xs text-amber-900">
+                No se pudieron cargar sugerencias en línea. Igualmente puedes presionar <strong>Enter</strong> o <strong>Agregar</strong> con el principio activo de la caja.
+              </div>
+            )}
+            {!searching && !searchError && suggestions.length === 0 && query.trim().length >= 2 && (
+              <div className="space-y-2 px-3 py-2.5 text-xs text-slate-700">
+                <p>
+                  {viewMode === "professional" ? (
+                    <>
+                      Sin coincidencias directas en el Cubo Curado para &ldquo;{query.trim()}&rdquo;. Prueba escribiendo la <strong>DCI / principio activo</strong> (p. ej. <em>paracetamol</em>, <em>losartán</em>, <em>amoxicilina</em>) o presiona <strong>Enter</strong> para intentarlo igual.
+                    </>
+                  ) : (
+                    <>
+                      No reconocí la marca &ldquo;{query.trim()}&rdquo; directamente. Mira en la caja la <strong>letra pequeña debajo de la marca</strong> (principio activo, p. ej. <em>paracetamol</em>, <em>ibuprofeno</em>, <em>losartán</em>) o presiona <strong>Enter</strong> para intentarlo igual.
+                    </>
+                  )}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {suggestStatus === "sent" ? (
+                    <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Sugerencia anónima registrada para la próxima actualización del Cubo.
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={suggestStatus === "sending"}
+                      onClick={() => void handleSuggestFromEmpty()}
+                      className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-50"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      {suggestStatus === "sending" ? "Enviando..." : "Sugerir esta marca al Cubo (0 % PHI)"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            {suggestions.map((item, index) => {
+              const highlighted = index === activeIndex;
+              const alreadyListed = isMedicationAlreadyListed(item.inn_es);
+              return (
+                <button
+                  key={`${item.inn_en}-${item.rxcui ?? item.inn_es}-${index}`}
+                  id={`${listboxId}-opt-${index}`}
+                  role="option"
+                  aria-selected={highlighted}
+                  type="button"
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => selectMedication(item.inn_es, true)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition ${
+                    highlighted ? "bg-teal-50 ring-1 ring-teal-300" : "hover:bg-slate-50"
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-semibold text-slate-900">{item.inn_es}</span>
+                      {alreadyListed && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          Ya en tu lista
+                        </span>
+                      )}
+                      {item.is_combo && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-semibold text-indigo-900">
+                          <Layers className="h-3 w-3" aria-hidden="true" />
+                          Combinado
+                        </span>
+                      )}
+                      {item.matched_alias && (
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
+                          {item.matched_alias.startsWith("¿") ? item.matched_alias : `marca: ${item.matched_alias}`}
+                        </span>
+                      )}
+                      {viewMode === "professional" && item.has_cpic_guideline && (
+                        <span className="inline-flex items-center gap-0.5 rounded bg-teal-100 px-1.5 py-0.5 text-xs font-semibold text-teal-900">
+                          <Dna className="h-3 w-3" aria-hidden="true" />
+                          PGx
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      {viewMode === "professional"
+                        ? item.therapeutic_class_es
+                        : item.patient_role_es || item.therapeutic_class_es}
+                    </p>
+                  </div>
+                  {viewMode === "professional" && (
+                    <span className="shrink-0 font-mono-code text-xs text-slate-600">
+                      {item.source === "rxnorm_live" ? "RxNorm" : item.rxcui ? `RxCUI ${item.rxcui}` : ""}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Multi-profile local family cabinets + selected medications with 1-tap Purpose & Dose */}
+      <div className="space-y-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3">
+        {/* Local Family Cabinets Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
+              <FolderHeart className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+              Botiquines en este dispositivo:
+            </span>
+            {savedProfiles.length === 0 ? (
+              <span className="text-xs text-slate-500">ninguno guardado aún</span>
+            ) : (
+              savedProfiles.map((prof) => {
+                const isActive = prof.id === activeProfileId;
+                return (
+                  <span
+                    key={prof.id}
+                    className={`inline-flex items-center rounded-lg text-xs font-semibold ring-1 ${
+                      isActive
+                        ? "bg-amber-100 text-amber-950 ring-amber-400"
+                        : "bg-white text-slate-800 ring-slate-300"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onLoadProfile(prof.id)}
+                      className="px-2.5 py-1 hover:underline"
+                    >
+                      {prof.label} ({prof.medications.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteProfile(prof.id)}
+                      aria-label={`Borrar perfil ${prof.label}`}
+                      className="px-1.5 py-1 text-slate-500 hover:text-rose-800"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                );
+              })
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {medications.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowSavePrompt((s) => !s)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                >
+                  <Bookmark className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  Guardar botiquín
+                </button>
+                <button
+                  type="button"
+                  onClick={onClearAll}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Limpiar lista
+                </button>
+              </>
+            )}
+            {savedProfiles.length > 0 && (
+              <button
+                type="button"
+                onClick={onPurgeLocalData}
+                className="rounded-lg px-2 py-1 text-xs font-medium text-slate-600 underline hover:text-rose-800"
+              >
+                Borrar datos locales
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showSavePrompt && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-white p-2.5 ring-1 ring-teal-300">
+            <input
+              type="text"
+              maxLength={32}
+              value={profileLabelInput}
+              onChange={(e) => setProfileLabelInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleConfirmSaveProfile()}
+              placeholder='Alias sin nombre real (ej. "Papá 78", "Mi botiquín")'
+              className="min-w-48 flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+            />
+            <button
+              type="button"
+              onClick={handleConfirmSaveProfile}
+              className="rounded-lg bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
+            >
+              Guardar solo aquí
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSavePrompt(false)}
+              className="rounded-lg px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-100"
+            >
+              Cancelar
+            </button>
+          </div>
+        )}
+
+        {cabinetFeedback && (
+          <p className="text-xs font-semibold text-teal-800" role="status">
+            {cabinetFeedback}
+          </p>
+        )}
+
+        {medications.length === 0 ? (
+          <p className="flex items-center gap-2 py-1 text-xs text-slate-600">
+            <Pill className="h-4 w-4 text-slate-500" aria-hidden="true" />
+            Escribe tus medicamentos arriba (genérico o marca), o elige abajo una situación frecuente en 1 clic.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600">
+              Indica la <strong>etapa</strong> (por empezar, crónico, puntual…) y <strong>quién lo indicó</strong> (receta médica, en farmacia o por recomendación/cuenta propia):
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {medications.map((med) => {
+                const stage = getStage(med);
+                const key = med.toLowerCase();
+                const curSource: PrescriptionSource = prescriptionSources[key] || "prescribed_md";
+                const curPurpose = purposes[key] || "";
+                const curDose = doses[key] || "";
+                const curPrescriber = prescribers[key] || "";
+                const isEditing = editingMed === med;
+                const purposeText = indicationLabel(curPurpose);
+                const quickChips = !curPurpose ? getQuickPurposeChips(med) : null;
+                return (
+                  <div
+                    key={med}
+                    className={`flex flex-col gap-1.5 rounded-xl bg-white p-2 text-xs shadow-2xs ring-1 ${
+                      stage === "paused_md"
+                        ? "border-dashed opacity-85 ring-rose-300"
+                        : curSource !== "prescribed_md"
+                          ? "ring-amber-400"
+                          : "ring-teal-300"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Pill
+                        className={`h-3.5 w-3.5 ${
+                          stage === "paused_md"
+                            ? "text-rose-600"
+                            : curSource !== "prescribed_md"
+                              ? "text-amber-700"
+                              : "text-teal-700"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={`font-semibold ${
+                          stage === "paused_md" ? "text-slate-600 line-through" : "text-slate-900"
+                        }`}
+                      >
+                        {med}
+                      </span>
+                      {curDose && (
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-[11px] text-slate-800">
+                          {curDose}
+                        </span>
+                      )}
+                      <select
+                        aria-label={`Etapa temporal de ${med}`}
+                        value={stage}
+                        onChange={(e) => onSetStage(med, e.target.value as TreatmentStage)}
+                        className={`min-h-[30px] rounded-lg border px-2 py-1 text-xs font-semibold transition focus:outline-none ${stageBadgeClass(
+                          stage,
+                        )}`}
+                      >
+                        {STAGE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.short}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setEditingMed(isEditing ? null : med)}
+                        className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+                      >
+                        <Tag className="h-3 w-3" aria-hidden="true" />
+                        {purposeText || curPrescriber ? "Editar" : "¿Para qué / Dosis?"}
+                        {isEditing ? (
+                          <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isEditing) setEditingMed(null);
+                          onRemoveMedication(med);
+                        }}
+                        aria-label={`Quitar ${med}`}
+                        className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-rose-100 hover:text-rose-900"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    {/* Row 2: 3 clear touchable pills for WHO indicated this medication */}
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5"
+                      role="group"
+                      aria-label={`Quién indicó ${med}`}
+                    >
+                      <span className="text-[11px] font-medium text-slate-500">Origen:</span>
+                      {SOURCE_OPTIONS.map((opt) => {
+                        const active = curSource === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={active}
+                            title={opt.title}
+                            onClick={() => onSetPrescriptionSource(med, opt.value)}
+                            className={`min-h-[28px] rounded-lg px-2 py-0.5 text-[11px] transition ${pillSourceClass(
+                              opt.value,
+                              active,
+                            )}`}
+                          >
+                            {opt.pill}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {!isEditing && (purposeText || curPrescriber) && (
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-teal-900">
+                        {purposeText && <span>Motivo: {purposeText}</span>}
+                        {curPrescriber && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                            Recetó: {curPrescriber}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Inline 1-tap disambiguation chips for multipurpose drugs */}
+                    {!isEditing && quickChips && (
+                      <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1 text-[11px]">
+                        <span className="text-slate-500">¿Para qué?:</span>
+                        {quickChips.map((chip) => (
+                          <button
+                            key={chip.code}
+                            type="button"
+                            onClick={() => onSetPurpose(med, chip.code)}
+                            className="rounded-md bg-teal-50 px-1.5 py-0.5 font-medium text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
+                          >
+                            {chip.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {isEditing && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2">
+                        <select
+                          aria-label={`Motivo de ${med}`}
+                          value={curPurpose}
+                          onChange={(e) => onSetPurpose(med, e.target.value || null)}
+                          className="max-w-56 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                        >
+                          <option value="">¿Para qué lo toma? (opcional)</option>
+                          {indications.map((ind) => (
+                            <option key={ind.code} value={ind.code}>
+                              {viewMode === "professional" ? ind.clinical_es : ind.plain_es}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          maxLength={24}
+                          aria-label={`Dosis de ${med}`}
+                          value={curDose}
+                          onChange={(e) => onSetDose(med, e.target.value)}
+                          placeholder="Dosis (ej. 20 mg)"
+                          className="w-28 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                        />
+                        <input
+                          type="text"
+                          maxLength={32}
+                          aria-label={`Especialista o centro que indicó ${med}`}
+                          value={curPrescriber}
+                          onChange={(e) => onSetPrescriber(med, e.target.value)}
+                          placeholder="¿Quién lo recetó? (ej. Cardiólogo)"
+                          className="w-44 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Private Inline Micro-Checks (Sildenafil/Tadalafil Nitrate safety & Semaglutide route) */}
+            {hasPde5 && !hasNitrateOrAlpha && (
+              <div className="rounded-xl border border-rose-300 bg-rose-50/90 p-3 text-xs text-rose-950">
+                <div className="flex items-start gap-2">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                  <div className="space-y-1.5">
+                    <div className="font-bold">
+                      Chequeo privado (solo en tu pantalla): ¿tomas medicamentos para el corazón o la próstata?
+                    </div>
+                    <p className="leading-relaxed text-rose-900">
+                      Mezclar sildenafilo/tadalafilo con <strong>nitratos</strong> (isosorbida, nitroglicerina) puede desplomar la presión de forma peligrosa. Si tomas alguno de estos, agrégalo en 1 clic:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {["Mononitrato de isosorbida", "Nitroglicerina", "Tamsulosina", "Doxazosina"].map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          disabled={atLimit}
+                          onClick={() => onAddMedication(item)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-rose-950 ring-1 ring-rose-300 hover:bg-rose-100"
+                        >
+                          <HeartPulse className="h-3 w-3 text-rose-700" aria-hidden="true" />+ {item}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {hasSemaglutide && !hasRybelsusExplicit && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/80 px-3 py-2 text-xs text-sky-950">
+                <span>
+                  <strong>Semaglutida:</strong> por defecto la programamos como <strong>pluma inyectable 1 vez por semana</strong> (Ozempic/Wegovy). ¿Tomas la pastilla diaria en ayunas (Rybelsus)?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const semMed = medications.find(
+                      (m) => m.toLowerCase().includes("semaglutid") || m.toLowerCase().includes("ozempic"),
+                    );
+                    if (semMed) onSetDose(semMed, "oral Rybelsus");
+                  }}
+                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                >
+                  Cambiar a Rybelsus oral diario
+                </button>
+              </div>
+            )}
+
+            {/* Pocket Quick-Check: Test adding 1 OTC / new drug today without changing saved cabinet */}
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
+                  <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                  ¿Puedo sumar 1 remedio puntual hoy a este botiquín?
+                </div>
+                {quickTestDrug && (
+                  <button
+                    type="button"
+                    onClick={onClearQuickTest}
+                    className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" />
+                    Quitar prueba ({quickTestDrug})
+                  </button>
+                )}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSubmitQuickTest()}
+                  placeholder="Probar sin guardar en el botiquín: ej. Ibuprofeno, Tapsin, Frenadol, Almax..."
+                  className="min-w-52 flex-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={!quickQuery.trim() || loading}
+                  onClick={handleSubmitQuickTest}
+                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-900 disabled:opacity-40"
+                >
+                  <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                  Probar hoy
+                </button>
+              </div>
+              {quickTestDrug && (
+                <p className="mt-1.5 text-[11px] font-medium text-indigo-900">
+                  Simulando sumar <strong>{quickTestDrug}</strong> (uso puntual hoy) sobre tu lista actual sin modificar tus botiquines guardados.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 8 Everyday Quick-Query Pills (for Patient & Caregiver views) */}
+      {onApplyQuickScenario && viewMode !== "professional" && (
+        <div>
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+            Consultas frecuentes del día a día (1 clic):
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {QUICK_EVERYDAY_SCENARIOS.map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                disabled={loading}
+                title={sc.subtitle_es}
+                onClick={() => onApplyQuickScenario(sc)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-teal-500 hover:bg-teal-50/50 hover:text-teal-950 disabled:opacity-50"
+              >
+                {sc.label_es}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Quick clinical preset regimens */}
+      {presets.length > 0 && (
+        <div>
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+            <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+            Esquemas frecuentes para probar en 1 clic:
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={loading}
+                onClick={() => onApplyPreset(preset)}
+                className="group rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-teal-500 hover:bg-teal-50/40 disabled:cursor-wait disabled:opacity-60"
+              >
+                <div className="text-xs font-bold text-slate-900 group-hover:text-teal-950">
+                  {preset.title_es}
+                </div>
+                <div className="mt-0.5 text-xs font-semibold text-teal-800">{preset.subtitle_es}</div>
+                <p className="mt-1 text-xs leading-snug text-slate-600">
+                  {viewMode === "caregiver" && preset.caregiver_focus_es
+                    ? preset.caregiver_focus_es
+                    : viewMode === "patient" && preset.patient_focus_es
+                      ? preset.patient_focus_es
+                      : preset.clinical_focus_es}
+                </p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

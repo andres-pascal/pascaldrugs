@@ -1,0 +1,240 @@
+"""Layer 3: Stratified Pharmacovigilance (OpenFDA FAERS + Rx Labels + AEMPS CIMA + Age/Pregnancy/Lactation/Organ Clinical Rules)."""
+
+import asyncio
+
+from app.clients.cima import fetch_cima_drug_reference
+from app.clients.http_cache import FetchStatus
+from app.clients.openfda import fetch_faers_profile, fetch_openfda_label
+from app.data.cyp_phenoconversion import (
+    GERIATRIC_ALERTS_ES,
+    HEPATIC_ALERTS_ES,
+    LACTATION_ALERTS_ES,
+    PEDIATRIC_ALERTS_ES,
+    PREGNANCY_ADJUSTMENT_NOTES_ES,
+    PREGNANCY_ALERTS_ES,
+    RENAL_ALERTS_ES,
+)
+from app.db import async_cube_get_cima, async_cube_get_faers
+
+# Curated offline driving-impairment pictogram list (mirrors AEMPS CIMA driving triangle!)
+_DRIVING_WARNING_INNS = {
+    "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam",
+    "lormetazepam", "clorazepate", "clotiazepam",
+    "zolpidem", "zopiclone", "tramadol", "codeine", "morphine", "oxycodone",
+    "fentanyl", "tapentadol", "pregabalin", "gabapentin", "amitriptyline",
+    "quetiapine", "olanzapine", "clozapine", "haloperidol", "risperidone",
+    "chlorpheniramine", "dexchlorpheniramine", "doxylamine",
+    "cyclobenzaprine", "pridinol", "methocarbamol",
+    "mirtazapine", "trazodone", "hydroxyzine", "tizanidine",
+    "baclofen", "oxybutynin",
+}
+from app.data.national_portals import build_official_drug_lookup_url
+from app.schemas import (
+    DrugPharmacovigilance,
+    FaersReactionSignal,
+    NormalizedDrug,
+    PatientProfileInput,
+)
+
+# High-frequency ES/LATAM active ingredients absent from US FDA labels -> query AEMPS CIMA Spanish official data
+_NON_FDA_HISPANIC_DRUGS = {
+    "acenocoumarol", "metamizole", "dexketoprofen", "gliclazide", "domperidone",
+    "pargeverine", "lysine clonixinate", "bilastine", "zopiclone", "bromazepam",
+    "vildagliptin", "nimesulide",
+}
+
+
+async def analyze_drug_pharmacovigilance(
+    drug: NormalizedDrug,
+    profile: PatientProfileInput,
+    use_live: bool = True,
+) -> tuple[DrugPharmacovigilance, FetchStatus, FetchStatus]:
+    """Return (pv_model, faers_status, label_status). Offline-first: reads Curated Knowledge Cube before any live API."""
+    # 1. Instant offline lookup from Curated Knowledge Cube (0 network blocking, <5 ms!)
+    cube_faers, cube_label, cube_cima = await asyncio.gather(
+        async_cube_get_faers(drug.inn_en, "global_adult"),
+        async_cube_get_faers(drug.inn_en, "label"),
+        async_cube_get_cima(drug.inn_en),
+    )
+
+    should_query_cima = use_live and not cube_cima and (
+        profile.country_iso2.upper() == "ES" or drug.inn_en in _NON_FDA_HISPANIC_DRUGS
+    )
+
+    def _sanitize_cube_faers(raw_cube: dict) -> dict:
+        copied = dict(raw_cube)
+        copied["data_source"] = "openfda_cached"
+        # Ensure offline Cube snapshots NEVER display a stale country label (e.g., "Chile") to another country!
+        copied["scope_used"] = "global"
+        copied["local_country_reports"] = None
+        copied["foreign_reporting_bias_note_es"] = None
+        lbl = str(copied.get("scope_label_es") or "")
+        if "global" not in lbl.lower() or "chile" in lbl.lower():
+            copied["scope_label_es"] = "OpenFDA FAERS global (adultos · Cubo Curado)"
+        return copied
+
+    async def _resolve_faers():
+        if not use_live and cube_faers:
+            return _sanitize_cube_faers(cube_faers), "offline"
+        if use_live:
+            live_f, st = await fetch_faers_profile(
+                inn_en=drug.inn_en,
+                age_band=profile.age_band,
+                country_iso2=profile.country_iso2,
+                sex=profile.sex,
+                use_live=True,
+            )
+            if live_f:
+                return live_f, st
+            if cube_faers:
+                return _sanitize_cube_faers(cube_faers), "cache"
+            return None, st
+        return None, "offline"
+
+    async def _resolve_label():
+        if cube_label and not use_live:
+            return cube_label, "offline"
+        if use_live:
+            live_l, st = await fetch_openfda_label(drug.inn_en, use_live=True)
+            if live_l:
+                return live_l, st
+            if cube_label:
+                return cube_label, "cache"
+            return None, st
+        return None, "offline"
+
+    async def _resolve_cima():
+        if cube_cima:
+            return cube_cima, "offline" if not use_live else "cache"
+        if not should_query_cima:
+            return None, "offline"
+        return await fetch_cima_drug_reference(drug.inn_es, use_live=use_live)
+
+    (faers_data, faers_status), (label_data, label_status), (cima_data, _cima_status) = await asyncio.gather(
+        _resolve_faers(),
+        _resolve_label(),
+        _resolve_cima(),
+    )
+
+    age_alerts: list[str] = []
+    regulatory_english_notes: list[str] = []
+
+    if profile.age_band in ("65-79", "80+"):
+        curated_ger = GERIATRIC_ALERTS_ES.get(drug.inn_en)
+        if curated_ger:
+            age_alerts.append(curated_ger)
+        elif label_data and label_data.get("geriatric_use_excerpt"):
+            regulatory_english_notes.append(
+                f"Geriatric Use (FDA SPL — texto en inglés): {label_data['geriatric_use_excerpt']}"
+            )
+    elif profile.age_band == "0-17":
+        curated_ped = PEDIATRIC_ALERTS_ES.get(drug.inn_en)
+        if curated_ped:
+            age_alerts.append(curated_ped)
+        elif label_data and label_data.get("pediatric_use_excerpt"):
+            regulatory_english_notes.append(
+                f"Pediatric Use (FDA SPL — texto en inglés): {label_data['pediatric_use_excerpt']}"
+            )
+
+    # Separated Pregnancy vs Lactation — include positive Spanish adjustment guidance (e.g. levothyroxine) without raising red alerts!
+    pregnancy_alert: str | None = None
+    if profile.pregnant:
+        pregnancy_alert = PREGNANCY_ALERTS_ES.get(drug.inn_en) or PREGNANCY_ADJUSTMENT_NOTES_ES.get(drug.inn_en)
+        if not pregnancy_alert and label_data and label_data.get("pregnancy_excerpt"):
+            regulatory_english_notes.append(
+                f"Pregnancy (FDA SPL — texto en inglés): {label_data['pregnancy_excerpt']}"
+            )
+
+    lactation_alert: str | None = None
+    if profile.lactating:
+        lactation_alert = LACTATION_ALERTS_ES.get(drug.inn_en)
+
+    # Organ function (Renal / Hepatic) alerts
+    organ_alerts: list[str] = []
+    if profile.renal_status != "normal":
+        renal_msg = RENAL_ALERTS_ES.get(drug.inn_en, {}).get(profile.renal_status)
+        if renal_msg:
+            organ_alerts.append(f"Función renal: {renal_msg}")
+    if profile.hepatic_status == "impaired":
+        hep_msg = HEPATIC_ALERTS_ES.get(drug.inn_en)
+        if hep_msg:
+            organ_alerts.append(f"Función hepática: {hep_msg}")
+
+    top_reactions: list[FaersReactionSignal] = []
+    scope_used = "unavailable"
+    scope_label = (
+        "OpenFDA FAERS no disponible temporalmente (límite de cuota o tiempo agotado)"
+        if faers_status in ("rate_limited", "timeout", "error")
+        else "Datos FAERS en vivo no consultados (modo offline o sin reportes suficientes)"
+    )
+    local_country_reports: int | None = None
+    total_reports = 0
+    serious_pct = None
+    foreign_bias_note = None
+    data_source = "curated_fallback"
+
+    if faers_data:
+        scope_used = faers_data["scope_used"]
+        scope_label = faers_data["scope_label_es"]
+        local_country_reports = faers_data.get("local_country_reports")
+        total_reports = int(faers_data["total_reports_in_scope"])
+        serious_pct = faers_data.get("serious_reports_pct")
+        foreign_bias_note = faers_data.get("foreign_reporting_bias_note_es")
+        data_source = faers_data.get("data_source", "openfda_live")
+        top_reactions = [FaersReactionSignal(**item) for item in faers_data.get("top_reactions", [])]
+
+    boxed_present = bool(label_data and label_data.get("boxed_warning_present"))
+    boxed_excerpt = label_data.get("boxed_warning_excerpt") if label_data else None
+    label_inter_excerpt = label_data.get("drug_interactions_excerpt") if label_data else None
+
+    is_spain = profile.country_iso2.upper() == "ES"
+    official_label_es, official_url = build_official_drug_lookup_url(
+        profile.country_iso2, drug.inn_es, drug.inn_en
+    )
+    cima_prospecto_url = cima_data.get("prospecto_url") if isinstance(cima_data, dict) else None
+    cima_ficha_url = cima_data.get("ficha_tecnica_url") if isinstance(cima_data, dict) else None
+    # Spanish AEMPS supply shortages apply ONLY inside Spain — never alarm LATAM users with Spain-only shortages!
+    cima_shortage = bool(cima_data.get("has_supply_shortage")) if (is_spain and isinstance(cima_data, dict)) else False
+    cima_driving = (
+        bool(cima_data.get("driving_warning")) if isinstance(cima_data, dict) else False
+    ) or (drug.inn_en in _DRIVING_WARNING_INNS)
+
+    methodology_note: str | None = None
+    if faers_data:
+        methodology_note = (
+            "ROR 2×2 disjunto calculado dentro del mismo ámbito geográfico (sin mezclar países). "
+            "Limitación OpenFDA: los conteos pueden incluir versiones no deduplicadas (primaryid) y el filtro "
+            "drugcharacterization:1 opera a nivel de reporte; usar solo como señal exploratoria, nunca como incidencia."
+        )
+
+    return (
+        DrugPharmacovigilance(
+            drug_inn_es=drug.inn_es,
+            drug_inn_en=drug.inn_en,
+            scope_used=scope_used,  # type: ignore[arg-type]
+            scope_label_es=scope_label,
+            local_country_reports=local_country_reports,
+            total_reports_in_scope=total_reports,
+            serious_reports_pct=serious_pct,
+            foreign_reporting_bias_note_es=foreign_bias_note,
+            methodology_note_es=methodology_note,
+            cima_prospecto_url=cima_prospecto_url,
+            cima_ficha_tecnica_url=cima_ficha_url,
+            cima_supply_shortage=cima_shortage,
+            cima_driving_warning=cima_driving,
+            official_portal_label_es=official_label_es,
+            official_portal_url=official_url,
+            top_reactions=top_reactions,
+            age_alerts_es=age_alerts,
+            pregnancy_alert_es=pregnancy_alert,
+            lactation_alert_es=lactation_alert,
+            organ_function_alerts_es=organ_alerts,
+            regulatory_english_notes=regulatory_english_notes,
+            boxed_warning_present=boxed_present,
+            boxed_warning_excerpt=boxed_excerpt,
+            label_interactions_excerpt=label_inter_excerpt,
+            data_source=data_source,  # type: ignore[arg-type]
+        ),
+        faers_status,
+        label_status,
+    )

@@ -1,0 +1,33 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    # Kept internal to Docker network (Next.js /api/v1/* route handler proxies to http://backend:8000)
+    expose:
+      - "8000"
+    environment:
+      - PASCAL_ENABLE_LIVE_APIS=${PASCAL_ENABLE_LIVE_APIS:-false}
+      - PASCAL_ENABLE_CIMA_BARCODE_LOOKUP=${PASCAL_ENABLE_CIMA_BARCODE_LOOKUP:-true}
+      - PASCAL_ENABLE_DOCS=${PASCAL_ENABLE_DOCS:-false}
+      - PASCAL_SQLITE_PATH=/app/data/pascal_cache.db
+      - PASCAL_OPENFDA_API_KEY=${PASCAL_OPENFDA_API_KEY:-}
+      - PASCAL_CORS_ORIGINS=${PASCAL_CORS_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000"]}
+    volumes:
+      - pascal_cache:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - BACKEND_URL=http://backend:8000
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pascal_cache:

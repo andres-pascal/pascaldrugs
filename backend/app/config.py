@@ -1,0 +1,53 @@
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
+
+    app_name: str = "Drugs Concomitant Pascal API"
+    app_version: str = "1.0.5"
+    knowledge_last_reviewed_iso: str = "2026-12-03"
+    cube_version: str = "2026.12.03-v105"
+    cube_refresh_cadence: str = "quincenal/mensual"
+    sqlite_path: Path = BASE_DIR / "pascal_cache.db"
+    ddinter_csv_dir: Path = BASE_DIR / "ddinter_data"
+    enable_docs: bool = True
+
+    # External API base URLs (used by offline batch ETL refresh_knowledge_cube.py, NOT blocking live user queries)
+    rxnav_base_url: str = "https://rxnav.nlm.nih.gov/REST"
+    cpic_base_url: str = "https://api.cpicpgx.org/v1"
+    clinpgx_base_url: str = "https://api.clinpgx.org"
+    openfda_base_url: str = "https://api.fda.gov"
+    cima_base_url: str = "https://cima.aemps.es/cima/rest"
+    openfda_api_key: str | None = None
+
+    # Offline-First Curated Knowledge Cube mode (default: zero runtime dependency on 3rd-party APIs!)
+    http_timeout_seconds: float = 8.0
+    enable_live_apis: bool = False
+    enable_cima_barcode_lookup: bool = True
+    max_concurrent_openfda: int = 4
+    max_concurrent_cpic: int = 6
+    max_concurrent_rxnorm: int = 6
+    max_concurrent_cima: int = 4
+    max_cache_entries: int = 10000
+    cache_ttl_rxnorm_seconds: int = 60 * 60 * 24 * 30  # 30 days
+    cache_ttl_cpic_seconds: int = 60 * 60 * 24 * 30    # 30 days
+    cache_ttl_openfda_seconds: int = 60 * 60 * 24 * 7  # 7 days
+    cache_ttl_cima_seconds: int = 60 * 60 * 24 * 7     # 7 days
+
+    # Inbound IP Rate Limits (requests per 60s window)
+    rate_limit_analyze_per_min: int = 25
+    rate_limit_search_per_min: int = 90
+
+    # CORS
+    cors_origins: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+
+
+settings = Settings()

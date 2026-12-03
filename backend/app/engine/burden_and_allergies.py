@@ -113,6 +113,17 @@ def compute_anticholinergic_burden(
     items.sort(key=lambda x: (-x.acb_score, not x.is_sedative, x.drug_inn_es))
 
     is_older_or_frail = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
+    is_pediatric = profile.age_band == "0-17"
+    if is_pediatric:
+        return AnticholinergicBurdenSummary(
+            total_acb_score=0,
+            sedative_count=sed_count,
+            risk_level="low",
+            items=[],
+            patient_summary_es="La escala anticolinérgica geriátrica (ACB) no aplica en menores de 18 años; revisa las alertas pediátricas específicas.",
+            clinical_detail_es="Escala ACB geriátrica (Boustani) omitida en <18 años; revisar contraindicaciones pediátricas por edad y peso.",
+        )
+
     if total_acb >= 3 or (is_older_or_frail and sed_count >= 3):
         risk: str = "high"
     elif total_acb == 2 or sed_count >= 2:
@@ -120,17 +131,26 @@ def compute_anticholinergic_burden(
     else:
         risk = "low"
 
+    sed_label = f"{sed_count} fármaco sedante" if sed_count == 1 else f"{sed_count} fármacos sedantes"
     if risk == "high":
-        pat_summary = (
-            f"Carga anticolinérgica acumulada ALTA (puntaje ACB = {total_acb}"
-            + (f", {sed_count} fármacos sedantes" if sed_count > 0 else "")
-            + "). Un puntaje ≥3 aumenta el riesgo de confusión, olvidos, boca seca, estreñimiento, retención de orina y caídas"
-            + (" (especialmente en mayores de 65 años o fragilidad)." if is_older_or_frail else ".")
-            + " No suspendas ninguno de golpe: consulta con tu médico si existen opciones más livianas."
-        )
+        if is_older_or_frail:
+            pat_summary = (
+                f"Carga anticolinérgica acumulada ALTA (puntaje ACB = {total_acb}"
+                + (f", {sed_label}" if sed_count > 0 else "")
+                + "). En mayores de 65 años o fragilidad, un puntaje ≥3 eleva el riesgo de confusión, olvidos, boca seca, estreñimiento, retención de orina y caídas. "
+                + "No suspendas ninguno de golpe: consulta con tu médico si existen opciones más livianas."
+            )
+        else:
+            pat_summary = (
+                f"Carga anticolinérgica/sedante acumulada elevada (puntaje ACB = {total_acb}"
+                + (f", {sed_label}" if sed_count > 0 else "")
+                + "). Puede provocar somnolencia diurna, boca seca, visión borrosa o estreñimiento"
+                + (" (si tomas doxilamina/Cariban® por indicación obstétrica, vigila el sueño y evita sumar otros sedantes sin receta)." if profile.pregnant and any(d.inn_en == "doxylamine" for d in active_drugs) else " (evita sumar antigripales, antiespasmódicos o somníferos sin receta).")
+            )
         clin_detail = (
             f"ACB total = {total_acb} (umbral clínico ≥3, escala Boustani / SEFH anticholinergicscales.es) "
-            f"+ {sed_count} fármaco(s) con carga sedante (DBI). Priorizar revisión de deprescripción o sustitución por alternativas de ACB 0."
+            f"+ {sed_count} fármaco(s) con carga sedante (DBI)."
+            + (" Priorizar revisión de deprescripción o sustitución por alternativas de ACB 0 en adulto mayor/frágil." if is_older_or_frail else " Revisar si hay productos OTC prescindibles que sumen sedación o sequedad.")
         )
     elif risk == "moderate":
         pat_summary = (
@@ -139,7 +159,7 @@ def compute_anticholinergic_burden(
             + "). Evitar sumar antigripales o antiespasmódicos de venta libre sin consultar en farmacia."
         )
         clin_detail = (
-            f"ACB total = {total_acb} + {sed_count} sedante(s). Vigilar suma inadvertida con OTC anticolinérgicos (clorfenamina/hioscina)."
+            f"ACB total = {total_acb} + {sed_count} sedante(s). Vigilar suma inadvertida con OTC anticolinérgicos (clorfenamina/hioscina/doxilamina)."
         )
     else:
         pat_summary = (

@@ -588,7 +588,11 @@ def _detect_pharmacodynamic_interactions(
                 red_flag_symptoms_es=["heces negras o con sangre", "moretones grandes sin golpe", "sangrado prolongado de encías o nariz"],
                 symptoms_to_watch_es=["heces negras o con sangre", "moretones grandes sin golpe", "sangrado prolongado de encías o nariz"],
                 management_es=(
-                    "No suspender ninguno por cuenta propia; confirmar con el médico duración prevista y si corresponde gastroprotección (pantoprazol)."
+                    (
+                        "No suspender ninguno por cuenta propia; confirmar duración prevista con cardiología (ya cuenta con gastroprotección compatible en el esquema)."
+                        if any(x.inn_en in ("pantoprazole", "rabeprazole") for x in drugs)
+                        else "No suspender ninguno por cuenta propia; confirmar con el médico duración prevista y si corresponde gastroprotección (pantoprazol o rabeprazol)."
+                    )
                     if is_dapt
                     else "Confirmar con tu médico que ambos estén indicados simultáneamente y valorar gastroprotección o evitar AINE."
                 ),
@@ -652,13 +656,54 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 8. CNS Depression additive risk (opioids + benzodiazepines incl. lorazepam/alprazolam + TCAs/antipsychotics)
+    # 8. CNS Depression additive risk (opioids + benzodiazepines + clozapine/antipsychotics; proportionate tone for younger/pregnant adults!)
     cns_drugs = [d for d in drugs if "cns_depression" in PD_RISK_TAGS.get(d.inn_en, set())]
-    benzos = {"diazepam", "clonazepam", "lorazepam", "alprazolam"}
-    opioids = {"tramadol", "codeine"}
+    benzos = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam", "clorazepate", "clotiazepam"}
+    opioids = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol"}
     for a, b in combinations(cns_drugs, 2):
+        pair_set = {a.inn_en, b.inn_en}
         is_opioid_benzo = (a.inn_en in opioids and b.inn_en in benzos) or (b.inn_en in opioids and a.inn_en in benzos)
-        sev_cns = "major" if is_opioid_benzo else "moderate"
+        is_cloz_benzo = "clozapine" in pair_set and bool(pair_set & benzos)
+        has_high_resp_risk = is_opioid_benzo or is_cloz_benzo or bool(pair_set & opioids)
+        sev_cns = "major" if (is_opioid_benzo or is_cloz_benzo) else "moderate"
+
+        # Proportionate anti-nocebo copy for non-opioid/non-benzo mild CNS pairs in younger/pregnant adults (e.g. Methyldopa + Cariban/Doxylamine!)
+        if not has_high_resp_risk and not is_older:
+            title_cns = "Somnolencia aditiva leve-moderada (vigilar reflejos al conducir)"
+            pat_title_cns = "Ambos remedios pueden dar algo más de sueño juntos"
+            pat_sum_cns = (
+                f"Combinar {a.inn_es} con {b.inn_es} puede sumar somnolencia o mareo leve al levantarse. "
+                f"Evita alcohol y ten precaución al conducir hasta ver cómo te sientes."
+            )
+            clin_det_cns = f"Efecto sedante aditivo leve-moderado del SNC entre {a.inn_es} y {b.inn_es}."
+            rf_cns = ["somnolencia intensa que impida tus actividades", "mareo marcado al ponerte de pie"]
+            src_cns = "Farmacología Clínica / Fichas Técnicas"
+        else:
+            title_cns = (
+                "Riesgo grave de colapso cardiorrespiratorio / depresión respiratoria"
+                if is_cloz_benzo
+                else "Sedación excesiva y riesgo de caídas / depresión respiratoria"
+            )
+            pat_title_cns = "Dos remedios que suman sueño, reflejos lentos y riesgo de caídas"
+            pat_sum_cns = (
+                f"Combinar {a.inn_es} con {b.inn_es} potencia la somnolencia, enlentece los reflejos"
+                + (" y aumenta el riesgo de respiración lenta." if has_high_resp_risk else " y aumenta el riesgo de caídas.")
+            )
+            clin_det_cns = (
+                f"Depresión aditiva del SNC entre {a.inn_es} y {b.inn_es}"
+                + (" (FDA Boxed Warning: opioide + benzodiazepina)." if is_opioid_benzo else " (riesgo cardiorrespiratorio clozapina + BZD)." if is_cloz_benzo else ".")
+            )
+            rf_cns = (
+                ["somnolencia extrema", "respiración lenta o superficial", "caídas o confusión"]
+                if has_high_resp_risk
+                else ["somnolencia extrema", "mareo o caídas", "confusión nueva"]
+            )
+            src_cns = (
+                "FDA Boxed Warning"
+                if is_opioid_benzo
+                else ("AEMPS / FDA Clozapine SmPC" if is_cloz_benzo else ("Criterios de Beers" if is_older else "Farmacología Clínica"))
+            )
+
         _merge_or_append_pd(
             interactions,
             InteractionFinding(
@@ -672,21 +717,18 @@ def _detect_pharmacodynamic_interactions(
                 resolution_owner="prescriber",
                 mechanism_type="PD",
                 shared_pathways=["Sistema Nervioso Central (sedación)"],
-                title_es="Sedación excesiva y riesgo de caídas / depresión respiratoria",
-                patient_title_es="Dos remedios que suman sueño, reflejos lentos y riesgo de caídas",
-                patient_summary_es=f"Combinar {a.inn_es} con {b.inn_es} potencia la somnolencia, enlentece los reflejos y aumenta el riesgo de caídas o respiración lenta.",
-                clinical_detail_es=(
-                    f"Depresión aditiva del SNC entre {a.inn_es} y {b.inn_es}"
-                    + (" (FDA Boxed Warning: opioide + benzodiazepina)." if is_opioid_benzo else ".")
-                ),
-                red_flag_symptoms_es=["somnolencia extrema", "respiración lenta o superficial", "caídas o confusión"],
-                symptoms_to_watch_es=["somnolencia extrema", "respiración lenta o superficial", "caídas o confusión"],
+                title_es=title_cns,
+                patient_title_es=pat_title_cns,
+                patient_summary_es=pat_sum_cns,
+                clinical_detail_es=clin_det_cns,
+                red_flag_symptoms_es=rf_cns,
+                symptoms_to_watch_es=rf_cns,
                 management_es=(
                     "Evitar alcohol, no conducir si hay sueño y conversar con tu médico si puede simplificarse el esquema (no suspender benzodiazepinas de golpe)."
                     if ("benzo" in PD_RISK_TAGS.get(a.inn_en, set()) or "benzo" in PD_RISK_TAGS.get(b.inn_en, set()))
-                    else "Evitar alcohol, vigilar somnolencia/reflejos al conducir y conversar con tu médico o farmacéutico si conviene retirar o reemplazar el medicamento sedante."
+                    else "Evitar alcohol y vigilar somnolencia o mareo al levantarte (no suspender tu medicación indicada sin consultar)."
                 ),
-                source="FDA Boxed Warning / Criterios de Beers",
+                source=src_cns,
             ),
         )
 
@@ -764,18 +806,31 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 11. Triple Whammy nephrotoxicity (RAAS + Diuretic + NSAID) — records ALL 3 involved_drugs_en!
+    # 11. Triple Whammy nephrotoxicity (RAAS + Diuretic + NSAID) — records ALL RAAS + ALL diuretics + NSAID in involved_drugs_en!
     raas = [d for d in drugs if "raas_blocker" in PD_RISK_TAGS.get(d.inn_en, set())]
     diuretics = [d for d in drugs if "diuretic" in PD_RISK_TAGS.get(d.inn_en, set())]
     if raas and diuretics and nsaid_drugs:
         r0, d0, n0 = raas[0], diuretics[0], nsaid_drugs[0]
+        diur_label = " / ".join(d.inn_es for d in diuretics[:2])
+        all_tw_inns = list(dict.fromkeys([d.inn_en for d in raas] + [d.inn_en for d in diuretics] + [d.inn_en for d in nsaid_drugs]))
+        n0_box = n0.source_combo_brand.split(" (")[0].strip() if n0.source_combo_brand else None
+        n0_siblings = (
+            [x.inn_es for x in drugs if x.source_combo_brand == n0.source_combo_brand and x.inn_en != n0.inn_en]
+            if n0.source_combo_brand
+            else []
+        )
+        tw_alt_label = (
+            f"Suspender la caja combinada {n0_box} ({n0.inn_es} + {', '.join(n0_siblings)}) y usar Paracetamol como analgésico (si no hay contraindicación hepática)"
+            if n0_box and n0_siblings
+            else f"Suspender {n0.inn_es} y usar Paracetamol como analgésico (si no hay contraindicación hepática)"
+        )
         interactions.append(
             InteractionFinding(
-                drug_a_es=f"{r0.inn_es} + {d0.inn_es}",
+                drug_a_es=f"{r0.inn_es} + {diur_label}",
                 drug_b_es=n0.inn_es,
                 drug_a_en=r0.inn_en,
                 drug_b_en=n0.inn_en,
-                involved_drugs_en=[r0.inn_en, d0.inn_en, n0.inn_en],
+                involved_drugs_en=all_tw_inns,
                 severity="major",
                 actionability_tier="avoid_modify",
                 resolution_owner="shared",
@@ -784,7 +839,7 @@ def _detect_pharmacodynamic_interactions(
                 title_es="Alerta renal 'Triple Whammy' (antihipertensivo + diurético + AINE)",
                 patient_title_es="Combinación de 3 remedios que exige mucho a tus riñones",
                 patient_summary_es=(
-                    f"La combinación de {r0.inn_es}, {d0.inn_es} y {n0.inn_es} reduce el flujo sanguíneo del riñón "
+                    f"La combinación de {r0.inn_es}, {diur_label} y {n0.inn_es} reduce el flujo sanguíneo del riñón "
                     f"y aumenta significativamente el riesgo de lesión renal aguda."
                 ),
                 clinical_detail_es=(
@@ -799,15 +854,50 @@ def _detect_pharmacodynamic_interactions(
                     TherapeuticOption(
                         option_id="triple_whammy_paracetamol",
                         action_type="switch_drug",
-                        target_drug_es=n0.inn_es,
-                        label_es=f"Suspender {n0.inn_es} y usar Paracetamol como analgésico (si no hay contraindicación hepática)",
-                        rationale_es="Protege la perfusión glomerular manteniendo el tratamiento antihipertensivo.",
+                        target_drug_es=n0_box or n0.inn_es,
+                        label_es=tw_alt_label,
+                        rationale_es="Protege la perfusión glomerular manteniendo el tratamiento antihipertensivo"
+                        + (f" y retira también {', '.join(n0_siblings)} de la misma caja." if n0_siblings else "."),
                         public_formulary_friendly=True,
                     )
                 ],
                 source="Farmacología Clínica / Guías de Seguridad Renal",
             )
         )
+    elif raas and nsaid_drugs:
+        # 11b. Curated ACEi/ARB + NSAID interaction (even without diuretic: BP elevation + renal vigilance!)
+        for r0 in raas:
+            for n0 in nsaid_drugs:
+                is_ckd_or_old = is_older or profile.renal_status != "normal"
+                sev_rn = "major" if is_ckd_or_old else "moderate"
+                _merge_or_append_pd(
+                    interactions,
+                    InteractionFinding(
+                        drug_a_es=r0.inn_es,
+                        drug_b_es=n0.inn_es,
+                        drug_a_en=r0.inn_en,
+                        drug_b_en=n0.inn_en,
+                        involved_drugs_en=[r0.inn_en, n0.inn_en],
+                        severity=sev_rn,  # type: ignore[arg-type]
+                        actionability_tier=_tier_from_severity(sev_rn),
+                        resolution_owner="shared",
+                        mechanism_type="PD",
+                        shared_pathways=["Presión arterial y perfusión renal (IECA/ARA-II + AINE)"],
+                        title_es=f"Los antiinflamatorios ({n0.inn_es}) pueden subir la presión y exigir al riñón junto a {r0.inn_es}",
+                        patient_title_es=f"{n0.inn_es} puede restar efecto a tu pastilla de la presión ({r0.inn_es}) y cargar el riñón",
+                        patient_summary_es=(
+                            f"{n0.inn_es} retiene algo de sal y agua y reduce el flujo sanguíneo renal, por lo que puede subir la presión arterial "
+                            f"y restar eficacia a {r0.inn_es}. Úsalo solo los pocos días indicados (o consulta si te sirve paracetamol) y controla tu presión."
+                        ),
+                        clinical_detail_es=(
+                            f"Antagonismo antihipertensivo (+3–6 mmHg PAS) y riesgo de LRA/hiperkalemia por inhibición de prostaglandinas renales ({r0.inn_es} + {n0.inn_es})."
+                        ),
+                        red_flag_symptoms_es=["subida de presión arterial", "hinchazón de tobillos", "disminución de orina"],
+                        symptoms_to_watch_es=["presión arterial más alta de lo habitual", "hinchazón de tobillos"],
+                        management_es="Limitar el antiinflamatorio a la menor dosis y duración posibles, medir la presión arterial y valorar paracetamol como alternativa si el dolor lo permite.",
+                        source="Guías ESC/ESH & KDIGO / Farmacología Clínica",
+                    ),
+                )
 
     # 12. Older adult (>=65) anticholinergic burden OR antibiotic + PPI C. difficile vigilance
     if is_older:
@@ -945,7 +1035,11 @@ def _detect_pharmacodynamic_interactions(
                             )
                         ]
                     ),
-                    source="FDA Drug Labels / Guías ACG & STOPP/START",
+                    source=(
+                        "FDA Drug Labels / Pediatría Clínica"
+                        if profile.age_band == "0-17"
+                        else "FDA Drug Labels / Guías ACG & STOPP/START"
+                    ),
                 ),
             )
         for ac in anticoags:
@@ -974,6 +1068,32 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
         for ap in antiplatelets:
+            # Pediatric safety guard: NEVER tell a parent "No suspender el antiagregante" for Aspirin in <18!
+            if profile.age_band == "0-17" and ap.inn_en == "aspirin":
+                _merge_or_append_pd(
+                    interactions,
+                    InteractionFinding(
+                        drug_a_es=cort.inn_es,
+                        drug_b_es=ap.inn_es,
+                        drug_a_en=cort.inn_en,
+                        drug_b_en=ap.inn_en,
+                        involved_drugs_en=[cort.inn_en, ap.inn_en],
+                        severity="major",
+                        actionability_tier="avoid_modify",
+                        resolution_owner="prescriber",
+                        mechanism_type="PD",
+                        shared_pathways=["Pediatría · Síndrome de Reye / Mucosa gástrica"],
+                        title_es="CONTRAINDICADO EN PEDIATRÍA: evitar Aspirina en menores de 18 años (riesgo de síndrome de Reye)",
+                        patient_title_es="NO dar Aspirina a menores de 18 años (riesgo de síndrome de Reye e irritación gástrica)",
+                        patient_summary_es="La aspirina debe evitarse en niños y adolescentes con fiebre o cuadros virales por riesgo grave de síndrome de Reye, y junto a corticoides irrita doblemente el estómago.",
+                        clinical_detail_es="Contraindicación pediátrica de salicilatos en cuadros febriles/virales (síndrome de Reye) + lesión mucosa aditiva con corticoides.",
+                        red_flag_symptoms_es=["vómitos repetidos", "somnolencia inusual o irritabilidad", "confusión"],
+                        symptoms_to_watch_es=["vómitos persistentes", "somnolencia inusual"],
+                        management_es="Retirar/NO administrar Aspirina y usar exclusivamente el antipirético indicado por pediatría dosificado por peso (mg/kg).",
+                        source="AAP / AEMPS / FDA Pediatric Safety",
+                    ),
+                )
+                continue
             _merge_or_append_pd(
                 interactions,
                 InteractionFinding(
@@ -1200,7 +1320,11 @@ def _detect_pharmacodynamic_interactions(
                     resolution_owner="prescriber",
                     mechanism_type="PK+PD" if is_tmp else "PK",
                     shared_pathways=["Antagonismo de folatos / Excreción renal de metotrexato"],
-                    title_es=f"Riesgo grave de toxicidad hematológica (metotrexato + {perp.inn_es})",
+                    title_es=(
+                        f"CONTRAINDICADO / RIESGO FATAL: pancitopenia severa (Metotrexato + {perp.inn_es})"
+                        if is_tmp
+                        else f"Riesgo grave de toxicidad hematológica (metotrexato + {perp.inn_es})"
+                    ),
                     patient_title_es=f"Combinación de alto cuidado: {perp.inn_es} puede volver tóxico el metotrexato",
                     patient_summary_es=(
                         f"Combinar metotrexato con {perp.inn_es} puede hacer caer peligrosamente las defensas (glóbulos blancos) y dañar el riñón o la boca."
@@ -1210,17 +1334,36 @@ def _detect_pharmacodynamic_interactions(
                     ),
                     red_flag_symptoms_es=["llagas en la boca", "fiebre o dolor de garganta", "moretones o sangrados espontáneos"],
                     symptoms_to_watch_es=["llagas bucales", "fiebre", "fatiga extrema"],
-                    management_es="Contactar hoy al médico/reumatólogo antes de combinarlos (especialmente con cotrimoxazol/Bactrim o AINEs sin control).",
-                    monitoring_labs_es=["Hemograma completo y creatinina"],
+                    management_es=(
+                        "Contactar hoy al médico/reumatólogo ANTES de combinarlos (en infección urinaria no complicada existen alternativas seguras sin cotrimoxazol como fosfomicina o cefalexina)."
+                        if is_tmp
+                        else f"Evitar AINE sistémicos ({perp.inn_es}) junto a Metotrexato; consultar al médico/reumatólogo por analgesia alternativa (p. ej. paracetamol) y control de hemograma y función renal."
+                    ),
+                    monitoring_labs_es=["Hemograma completo, creatinina y hepatograma (GOT/GPT)"],
+                    structured_alternatives=(
+                        [
+                            TherapeuticOption(
+                                option_id="mtx_bactrim_fosfomycin",
+                                action_type="switch_drug",
+                                target_drug_es=perp.inn_es,
+                                label_es="Sustituir Cotrimoxazol (Bactrim) por Fosfomicina monodosis (o Cefalexina) para ITU no complicada",
+                                rationale_es="Evita el bloqueo dual de folatos y el riesgo de pancitopenia mortal con Metotrexato.",
+                                public_formulary_friendly=True,
+                            )
+                        ]
+                        if is_tmp
+                        else []
+                    ),
                     source="FDA Boxed/Drug Interactions Label / ACR",
                 ),
             )
 
-    # 17. Oral Contraceptive + Strong CYP3A4 Inducers (contraceptive failure!)
-    oc_drugs = [d for d in drugs if d.inn_en == "oral contraceptive"]
+    # 17. Oral Contraceptive & Progestin-Only Pill (Cerazette/Slinda) + Strong CYP3A4 Inducers (contraceptive failure!)
+    oc_drugs = [d for d in drugs if d.inn_en in ("oral contraceptive", "progestin only pill")]
     if oc_drugs:
         oc = oc_drugs[0]
         inducers = [d for d in drugs if d.inn_en in ("rifampin", "carbamazepine", "phenytoin", "efavirenz")]
+        has_teratogen = any(d.inn_en in ("carbamazepine", "topiramate", "valproic acid", "phenytoin", "isotretinoin", "methotrexate") for d in drugs)
         for ind in inducers:
             _merge_or_append_pd(
                 interactions,
@@ -1234,16 +1377,17 @@ def _detect_pharmacodynamic_interactions(
                     actionability_tier="avoid_modify",
                     resolution_owner="shared",
                     mechanism_type="PK",
-                    shared_pathways=["CYP3A4 (Inducción enzimática)"],
+                    shared_pathways=["CYP3A4 (Inducción enzimática · falla anticonceptiva)"],
                     title_es=f"Pérdida de eficacia anticonceptiva por inducción ({ind.inn_es})",
-                    patient_title_es=f"{ind.inn_es} puede hacer que las pastillas anticonceptivas dejen de proteger",
+                    patient_title_es=f"TU ANTICONCEPTIVO PUEDE FALLAR: {ind.inn_es} reduce fuertemente su protección",
                     patient_summary_es=(
-                        f"{ind.inn_es} acelera mucho la eliminación del anticonceptivo oral, con riesgo alto de embarazo no planificado."
+                        f"{ind.inn_es} acelera mucho la eliminación hormonal de {oc.inn_es}, con riesgo alto de embarazo no planificado"
+                        + (" (especialmente crítico porque tomas fármacos con riesgo fetal si ocurre un embarazo). Usa preservativo desde hoy y consulta por un DIU." if has_teratogen else ". Usa preservativo adicional y consulta por un método que no pierda eficacia.")
                     ),
-                    clinical_detail_es=f"Inducción enzimática potente por {ind.inn_es} reduce drásticamente etinilestradiol y progestinas.",
+                    clinical_detail_es=f"Inducción enzimática potente por {ind.inn_es} reduce drásticamente niveles hormonales anticonceptivos (incluye estrógenos y solo progestágeno/desogestrel; OMS MEC categoría 3–4). Valorar DIU de cobre/levonorgestrel o medroxiprogesterona IM.",
                     red_flag_symptoms_es=[],
-                    symptoms_to_watch_es=["sangrado intermenstrual (señal de niveles bajos)"],
-                    management_es="Usar método anticonceptivo de barrera adicional durante todo el tratamiento (y 28 días después) y consultar ginecología/médico.",
+                    symptoms_to_watch_es=["sangrado intermenstrual (señal de niveles hormonales bajos)"],
+                    management_es="NO suspender el antiepiléptico de golpe. Usar preservativo de inmediato y consultar con ginecología por un método de alta eficacia no afectado (DIU de cobre o levonorgestrel / medroxiprogesterona inyectable).",
                     source="OMS MEC / FDA Drug Labels",
                     evidence_url="https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems",
                 ),
@@ -1282,9 +1426,9 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 19. CRITICAL CARDIOLOGY SAFETY RULE: Sacubitril/Valsartan (Entresto) + ACE Inhibitor (Enalapril/Ramipril) -> Angioedema!
+    # 19. CRITICAL CARDIOLOGY SAFETY RULE: Sacubitril/Valsartan (Entresto) + ACE Inhibitor -> Angioedema!
     arnis = [d for d in drugs if "arni" in PD_RISK_TAGS.get(d.inn_en, set())]
-    aceis = [d for d in drugs if d.inn_en in ("enalapril", "ramipril")]
+    aceis = [d for d in drugs if d.inn_en in ("enalapril", "ramipril", "lisinopril", "perindopril")]
     for arni in arnis:
         for acei in aceis:
             _merge_or_append_pd(
@@ -1686,14 +1830,75 @@ def analyze_concomitant_interactions(
     # 2. Additive pharmacodynamic risks — MERGED with existing PK alerts (never suppressed!)
     _detect_pharmacodynamic_interactions(drugs, profile, interactions)
 
+    # 22. Double oral decongestant duplication (Pseudoephedrine + Phenylephrine -> tachycardia, BP spike, insomnia!)
+    decongestants = [d for d in drugs if "decongestant" in PD_RISK_TAGS.get(d.inn_en, set())]
+    for a, b in combinations(decongestants, 2):
+        _merge_or_append_pd(
+            interactions,
+            InteractionFinding(
+                drug_a_es=a.inn_es,
+                drug_b_es=b.inn_es,
+                drug_a_en=a.inn_en,
+                drug_b_en=b.inn_en,
+                involved_drugs_en=[a.inn_en, b.inn_en],
+                severity="major",
+                actionability_tier="avoid_modify",
+                resolution_owner="pharmacist",
+                mechanism_type="PD",
+                shared_pathways=["Duplicidad de descongestionantes orales (simpaticomiméticos)"],
+                title_es="CONTRAINDICADO / DUPLICIDAD: dos descongestionantes orales a la vez (palpitaciones, tensión alta e insomnio)",
+                patient_title_es="Estás sumando dos descongestionantes a la vez (pueden acelerar el pulso y quitarte el sueño)",
+                patient_summary_es=(
+                    f"Tanto {a.inn_es} como {b.inn_es} son descongestionantes de la misma familia (presentes en antigripales o antialérgicos 'D'). "
+                    "Tomar dos juntos no destapa mejor la nariz pero multiplica palpitaciones, subida de presión, nerviosismo e insomnio."
+                ),
+                clinical_detail_es=f"Duplicidad terapéutica simpaticomimética ({a.inn_es} + {b.inn_es}); retirar al menos uno y preferir antihistamínico sin 'D' + lavado nasal salino.",
+                red_flag_symptoms_es=["palpitaciones rápidas", "subida brusca de presión", "nerviosismo o insomnio severo"],
+                symptoms_to_watch_es=["pulso rápido", "nerviosismo o dificultad para dormir"],
+                management_es="NO mezclar dos cajas con descongestionante el mismo día: elige un antialérgico simple (sin 'D') o paracetamol simple + lavado nasal salino.",
+                source="Farmacología Clínica / Seguridad OTC",
+            ),
+        )
+
     # 3. DDInter 2.0 SQLite batch fallback ONLY for pairs not yet covered by curated/phenoconversion/PD
-    # Downgraded to 'adjust_monitor' (never unverified RED!) and translated cleanly into Spanish.
-    all_covered = {
-        tuple(sorted(inter.involved_drugs_en))
-        for inter in interactions
-        if len(inter.involved_drugs_en) == 2
-    } | pk_covered_pairs
-    uncovered_pairs = [(a, b) for a, b in drug_pairs if tuple(sorted([a.inn_en, b.inn_en])) not in all_covered]
+    # Suppress: (a) intra-combo same-tablet pairs, (b) known clinically safe/synergistic/obsolete DDInter pairs,
+    # and (c) pairs already subsumed by a 3-drug Triple Whammy interaction!
+    _DDINTER_SUPPRESSED_SAFE_PAIRS: set[tuple[str, str]] = {
+        ("clopidogrel", "rabeprazole"),
+        ("clopidogrel", "pantoprazole"),
+        ("atorvastatin", "clopidogrel"),
+        ("folic acid", "methotrexate"),
+        ("methotrexate", "prednisone"),
+        ("doxycycline", "oral contraceptive"),
+        ("budesonide", "ibuprofen"),
+        ("aspirin", "budesonide"),
+        ("atorvastatin", "omeprazole"),
+        ("atorvastatin", "pantoprazole"),
+        ("atorvastatin", "metronidazole"),
+        ("hydrochlorothiazide", "metformin"),
+    }
+    tw_subsumed_pairs: set[tuple[str, str]] = set()
+    for inter in interactions:
+        if len(inter.involved_drugs_en) >= 3:
+            for x, y in combinations(inter.involved_drugs_en, 2):
+                tw_subsumed_pairs.add(tuple(sorted([x, y])))
+
+    all_covered = (
+        {
+            tuple(sorted(inter.involved_drugs_en))
+            for inter in interactions
+            if len(inter.involved_drugs_en) == 2
+        }
+        | pk_covered_pairs
+        | _DDINTER_SUPPRESSED_SAFE_PAIRS
+        | tw_subsumed_pairs
+    )
+    uncovered_pairs = [
+        (a, b)
+        for a, b in drug_pairs
+        if tuple(sorted([a.inn_en, b.inn_en])) not in all_covered
+        and not (a.source_combo_brand and a.source_combo_brand == b.source_combo_brand)
+    ]
     if uncovered_pairs:
         ddinter_hits = lookup_ddinter_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
         sev_es_map = {"major": "mayor", "moderate": "moderada", "minor": "menor"}

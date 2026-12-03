@@ -177,9 +177,14 @@ def _build_comparisons(
 
 
 def _normalize_known_pheno(gene: str, known_map: dict[str, PhenotypeCode]) -> PhenotypeCode | None:
-    pheno = known_map.get(gene.upper())
+    gene_up = gene.upper()
+    pheno = known_map.get(gene_up)
     if not pheno:
         return None
+    # CPIC CYP3A5 nomenclature defines *1/*1 (expresser) as "NM" (Normal Metabolizer);
+    # clinicians frequently enter RM/UM for CYP3A5 expressers — map cleanly to NM instead of silent discard!
+    if gene_up == "CYP3A5" and pheno in ("RM", "UM"):
+        return "NM"
     valid = VALID_PHENOTYPES_BY_GENE.get(gene)
     if valid and pheno not in valid:
         return None
@@ -285,7 +290,8 @@ def _summarize_curated_pair(
             f"{drug.inn_es} cuenta con guía farmacogenómica ({pair.gene}, Nivel {pair.cpic_level})."
         )
 
-    # Filter live recommendations to known phenotype if provided
+    # Filter live recommendations to known phenotype if provided — match ONLY this gene's segment
+    # in multi-gene tuples (e.g. "TPMT: Intermediate + NUDT15: Poor" must NOT match NUDT15 IM!).
     filtered_recs = live_recs
     if known_pheno and live_recs:
         pheno_keywords = {
@@ -297,7 +303,25 @@ def _summarize_curated_pair(
             "POS": ("positive",),
             "NEG": ("negative",),
         }.get(known_pheno, ())
-        matched = [r for r in live_recs if any(k in r.lower() for k in pheno_keywords)]
+        gene_up = pair.gene.upper()
+        base_gene_up = gene_up.split("*")[0]
+
+        def _rec_matches_gene_pheno(rec_line: str) -> bool:
+            header = rec_line.split("→", 1)[0]
+            # Strip leading "[Strong] " classification prefix
+            if "]" in header:
+                header = header.split("]", 1)[1]
+            segments = [s.strip() for s in header.split("+")]
+            for seg in segments:
+                if ":" in seg:
+                    g_part, p_part = seg.split(":", 1)
+                    g_clean = g_part.strip().upper()
+                    if g_clean in (gene_up, base_gene_up):
+                        p_low = p_part.lower()
+                        return any(k in p_low for k in pheno_keywords)
+            return any(k in header.lower() for k in pheno_keywords)
+
+        matched = [r for r in live_recs if _rec_matches_gene_pheno(r)]
         if matched:
             filtered_recs = matched
 
@@ -473,7 +497,11 @@ async def analyze_drug_pgx(
             dom_risk = "both" if (non_normal_pct >= 10.0 or level.startswith("A")) else "low"
 
         monitor_tip = _how_to_monitor(drug.inn_en, gene_up)
-        tier = _pgx_actionability_tier(gene_up, bool(known_pheno), dom_risk)
+        if non_normal_pct == 0.0 and not known_pheno and not is_high_risk_gene:
+            dom_risk = "low"
+            tier = "reference_only"
+        else:
+            tier = _pgx_actionability_tier(gene_up, bool(known_pheno), dom_risk)
 
         findings.append(
             PgxFinding(

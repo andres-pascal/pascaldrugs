@@ -20,11 +20,15 @@ from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_r
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.friendly_guide import build_patient_friendly_guide
 from app.engine.normalizer import normalize_drugs
-from app.engine.passive_adr_matcher import evaluate_passive_adr_text
+from app.engine.passive_adr_matcher import evaluate_passive_adr_text, evaluate_passive_adr_with_holds
 from app.engine.pgx_engine import analyze_drug_pgx
 from app.engine.pv_engine import analyze_drug_pharmacovigilance
 from app.engine.regimen_coherence import build_regimen_coherence
-from app.engine.schedule_engine import build_daily_schedule
+from app.engine.schedule_engine import (
+    _PEDIATRIC_U6_OTC_CONTRA_INNS,
+    _PREGNANCY_TERATOGEN_INNS,
+    build_daily_schedule,
+)
 from app.engine.symptom_matcher import build_symptom_triage, correlate_observed_symptoms
 from app.schemas import (
     ActionabilityTier,
@@ -53,6 +57,7 @@ from app.schemas import (
     ResolutionOwner,
     SourceHealthItem,
     SymptomCorrelation,
+    TherapeuticOption,
     VigilanceLevel,
 )
 
@@ -69,7 +74,8 @@ def _level_from_score_and_tier(
     tier: ActionabilityTier,
     is_europe_origin: bool = True,
 ) -> VigilanceLevel:
-    if tier == "avoid_modify" or score >= 50:
+    # NEVER promote a drug to 'priority' (RED) solely from accumulated Tier 2 + PGx points when tier != 'avoid_modify'!
+    if tier == "avoid_modify":
         return "priority"
     if tier == "adjust_monitor" or score >= 20:
         return "moderate"
@@ -143,8 +149,14 @@ def _build_before_first_dose(
     non_rx_high_names: list[str] | None = None,
     profile: PatientProfileInput | None = None,
     pgx_findings: list[PgxFinding] | None = None,
+    passive_adr_assessment: PassiveAdrAssessment | None = None,
 ) -> BeforeFirstDoseSummary:
+    def _is_fatal_contra(inter: InteractionFinding) -> bool:
+        b = f"{inter.title_es} {inter.patient_title_es} {inter.clinical_detail_es}".lower()
+        return any(k in b for k in ("contraindicado", "fatal", "mortal", "letal", "pancitopenia", "vasoespasmo", "boxed"))
+
     tier1_ddis = [i for i in interactions if i.actionability_tier == "avoid_modify" and not i.spacing_solvable]
+    fatal_t1 = [i for i in tier1_ddis if _is_fatal_contra(i)]
     new_vs_chronic_t1 = [i for i in tier1_ddis if i.interaction_context == "new_vs_chronic"]
     spacing_ddis = [i for i in interactions if i.spacing_solvable]
     major_exposures = [e for e in exposure_alerts if e.severity == "major" and not e.spacing_solvable]
@@ -158,8 +170,30 @@ def _build_before_first_dose(
         is_older_or_frail and anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3
     )
     pediatric_reye = bool(profile and profile.age_band == "0-17" and any(d.inn_en in ("aspirin", "bismuth subsalicylate") for d in drugs))
+    pediatric_u6_otc = [
+        d for d in drugs
+        if profile
+        and profile.age_band == "0-17"
+        and profile.pediatric_sub_band in ("0-2", "3-5")
+        and d.inn_en in _PEDIATRIC_U6_OTC_CONTRA_INNS
+    ]
     quick_cg: list[str] = []
     quick_pat: list[str] = []
+
+    # Priority 0: Urgent Passive ADR red flag (e.g. agranulocytosis, preeclampsia, ileus, delirium+HR44)
+    if passive_adr_assessment and passive_adr_assessment.triage_level == "urgent_er":
+        sym_txt = " + ".join(passive_adr_assessment.detected_symptoms_es[:3]) or "síntoma de alarma"
+        return BeforeFirstDoseSummary(
+            verdict="hold_and_confirm",
+            headline_patient_es=f"ATENCIÓN URGENTE HOY: {passive_adr_assessment.headline_es}.",
+            headline_caregiver_es=f"ATENCIÓN URGENTE HOY ({sym_txt}): llevar hoy a valoración médica / urgencias con todas las cajas; NO dar nuevas dosis de medicamentos sospechosos ni OTC.",
+            clashing_pairs_es=_dedup(
+                [f"Síntoma urgente: {s}" for s in passive_adr_assessment.detected_symptoms_es[:2]]
+                + [f"{i.drug_a_es} + {i.drug_b_es}" for i in (fatal_t1 or tier1_ddis)[:2]]
+            ),
+            patient_quick_questions_es=["Por los síntomas de hoy, ¿qué exámenes de urgencia corresponden y qué medicamento debo pausar mientras tanto?"],
+            pharmacist_quick_questions_es=["Acudimos hoy a urgencias por los síntomas descritos: ¿cuáles medicamentos crónicos esenciales debemos mantener sin cortar y cuáles pausar?"],
+        )
 
     if major_allergies:
         al_names = [f"Alergia: {a.drug_inn_es} ({a.label_es})" for a in major_allergies]
@@ -181,34 +215,72 @@ def _build_before_first_dose(
         is_chronic_critical = bool(
             pgx_drug_obj and pgx_drug_obj.is_chronic and pgx_drug_obj.discontinuation_class == "never_stop_abruptly"
         )
+        is_cyp3a5_tacro = pgx0.gene.upper() == "CYP3A5" and pgx0.drug_inn_en == "tacrolimus"
         pgx_pairs = [f"Genotipo {p.gene} ({p.known_phenotype or 'riesgo'}): {p.drug_inn_es}" for p in known_pgx_avoid]
-        quick_cg.append(f"Existe resultado genético {pgx0.gene} que afecta a {pgx0.drug_inn_es}: ¿qué alternativa segura indicará el médico?")
-        quick_pat.append(f"Mi resultado genético ({pgx0.gene}) advierte ajustar o cambiar {pgx0.drug_inn_es}: ¿qué opción segura debo usar?")
-        return BeforeFirstDoseSummary(
-            verdict="hold_and_confirm",
-            headline_patient_es=(
-                f"Confirma hoy con tu médico una alternativa para {pgx0.drug_inn_es} (resultado genético {pgx0.gene}); NO lo suspendas por tu cuenta."
+        if is_cyp3a5_tacro:
+            quick_cg.append("Con resultado genético CYP3A5 expresor en Tacrolimus: ¿corresponde ajustar la dosis inicial guiada por niveles valle (C0)?")
+            quick_pat.append("Mi resultado genético (CYP3A5) indica metabolización rápida de Tacrolimus: ¿debemos ajustar dosis según niveles C0 (sin suspenderlo)?")
+            h_pat = "Confirma con tu equipo de trasplante el ajuste de dosis de Tacrolimus guiado por niveles valle (C0) según tu resultado genético CYP3A5; NUNCA lo suspendas por tu cuenta."
+            h_cg = "Consultar con la unidad de trasplante ajuste de dosis de Tacrolimus guiado por niveles C0 (resultado genético CYP3A5 expresor); NUNCA suspender Tacrolimus."
+        else:
+            quick_cg.append(f"Existe resultado genético {pgx0.gene} que afecta a {pgx0.drug_inn_es}: ¿qué alternativa segura indicará el médico?")
+            quick_pat.append(f"Mi resultado genético ({pgx0.gene}) advierte ajustar o cambiar {pgx0.drug_inn_es}: ¿qué opción segura debo usar?")
+            h_pat = (
+                f"Confirma hoy con tu médico una alternativa o ajuste para {pgx0.drug_inn_es} (resultado genético {pgx0.gene}); NO lo suspendas por tu cuenta."
                 if is_chronic_critical
-                else f"NO inicies {pgx0.drug_inn_es} sin confirmar hoy: tu resultado genético ({pgx0.gene}) recomienda evitarlo o cambiarlo."
-            ),
-            headline_caregiver_es=(
+                else f"NO inicies {pgx0.drug_inn_es} sin confirmar hoy: tu resultado genético ({pgx0.gene}) recomienda evitarlo o ajustarlo."
+            )
+            h_cg = (
                 f"Consultar hoy con el médico (sin suspender bruscamente {pgx0.drug_inn_es}): resultado genético conocido ({pgx0.gene}) de alto impacto."
                 if is_chronic_critical
                 else f"NO iniciar {pgx0.drug_inn_es} hoy sin confirmar con el médico: resultado genético conocido ({pgx0.gene}) de alto riesgo."
-            ),
+            )
+        return BeforeFirstDoseSummary(
+            verdict="hold_and_confirm",
+            headline_patient_es=h_pat,
+            headline_caregiver_es=h_cg,
             clashing_pairs_es=_dedup(pgx_pairs + [f"{i.drug_a_es} + {i.drug_b_es}" for i in tier1_ddis[:2]]),
             patient_quick_questions_es=_dedup(quick_pat)[:3],
             pharmacist_quick_questions_es=_dedup(quick_cg)[:3],
         )
 
+    if pediatric_u6_otc:
+        u6_names = ", ".join(d.inn_es for d in pediatric_u6_otc[:3])
+        return BeforeFirstDoseSummary(
+            verdict="hold_and_confirm",
+            headline_patient_es=f"ALERTA PEDIÁTRICA (<6 años): NO administrar {u6_names} (antigripales/antihistamínicos contraindicados en niños pequeños).",
+            headline_caregiver_es=f"NO dar {u6_names} a menores de 6 años (riesgo de sedación grave, agitación o arritmia). Usar lavado nasal salino y confirmar paracetamol monodroga por peso (mg/kg).",
+            clashing_pairs_es=[f"Pediatría <6 años — contraindicado: {d.inn_es}" for d in pediatric_u6_otc[:3]],
+            patient_quick_questions_es=["Para la congestión/fiebre de mi hijo/a menor de 6 años, ¿cuál es la dosis exacta en mL de paracetamol monodroga según su peso?"],
+            pharmacist_quick_questions_es=["¿Cómo retiramos el antigripal compuesto y calculamos la dosis segura en mL de paracetamol monodroga por peso?"],
+        )
+
     if pediatric_reye:
+        has_steroid_ped = any(d.inn_en in ("prednisone", "prednisolone", "betamethasone", "dexamethasone") for d in drugs)
+        alt_ped_txt = "paracetamol en mg/kg" if has_steroid_ped else "paracetamol o ibuprofeno en mg/kg"
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es="Alerta pediátrica: evita Aspirina/salicilatos en menores de 18 años con fiebre (síndrome de Reye).",
-            headline_caregiver_es="NO dar Aspirina/salicilatos a menores de 18 años con fiebre (riesgo de síndrome de Reye). Confirmar dosis en mL de paracetamol o ibuprofeno con pediatría.",
+            headline_caregiver_es=f"NO dar Aspirina/salicilatos a menores de 18 años con fiebre (riesgo de síndrome de Reye). Confirmar dosis en mL de {alt_ped_txt} con pediatría.",
             clashing_pairs_es=["Aspirina en menor de 18 años (riesgo de síndrome de Reye)"],
-            patient_quick_questions_es=["¿Cuál es la dosis exacta en mL según peso (mg/kg) de paracetamol o ibuprofeno para mi hijo/a?"],
-            pharmacist_quick_questions_es=["¿Cuál es la dosis exacta en mL según el peso del niño para bajar la fiebre sin usar aspirina?"],
+            patient_quick_questions_es=[f"¿Cuál es la dosis exacta en mL según peso ({alt_ped_txt}) para mi hijo/a?"],
+            pharmacist_quick_questions_es=[f"¿Cuál es la dosis exacta en mL según el peso del niño ({alt_ped_txt}) sin usar aspirina?"],
+        )
+
+    preg_terat_drugs = (
+        [d for d in drugs if d.inn_en in _PREGNANCY_TERATOGEN_INNS]
+        if (profile and profile.pregnant)
+        else []
+    )
+    if preg_terat_drugs:
+        t_names = ", ".join(d.inn_es for d in preg_terat_drugs[:3])
+        return BeforeFirstDoseSummary(
+            verdict="hold_and_confirm",
+            headline_patient_es=f"ALERTA EMBARAZO: {t_names} está(n) contraindicado(s) en el embarazo. Contacta HOY a tu obstetra para reemplazo seguro.",
+            headline_caregiver_es=f"ALERTA EMBARAZO: confirmar HOY con obstetricia el reemplazo seguro de {t_names} (contraindicado en gestación).",
+            clashing_pairs_es=[f"Embarazo — contraindicado: {d.inn_es}" for d in preg_terat_drugs[:3]],
+            patient_quick_questions_es=[f"Estoy embarazada y figura {t_names}: ¿con qué alternativa segura debemos reemplazarlo hoy?"],
+            pharmacist_quick_questions_es=[f"En embarazo, ¿cómo coordinamos hoy con el obstetra el reemplazo de {t_names}?"],
         )
 
     if duplicate_alerts:
@@ -234,8 +306,16 @@ def _build_before_first_dose(
         )
 
     if tier1_ddis:
-        focus_list = new_vs_chronic_t1 or tier1_ddis
+        # Prioritize contraindicated/fatal DDIs FIRST, then new_vs_chronic, then remaining Tier 1 (fixes NF3 & M2!)
+        focus_list: list[InteractionFinding] = []
+        seen_ids: set[str] = set()
+        for bucket in (fatal_t1, new_vs_chronic_t1, tier1_ddis):
+            for item in bucket:
+                if item.finding_id not in seen_ids:
+                    seen_ids.add(item.finding_id)
+                    focus_list.append(item)
         pairs = _dedup([f"{i.drug_a_es} + {i.drug_b_es}" for i in focus_list[:4]])
+        has_chronic_any = any(d.is_chronic for d in drugs)
         for i in focus_list[:2]:
             quick_cg.append(
                 f"Antes de dar {i.drug_a_es} junto con {i.drug_b_es}: ¿debemos pausar alguno temporalmente, ajustar dosis o pedir otra opción al médico?"
@@ -250,7 +330,7 @@ def _build_before_first_dose(
             quick_pat.append(
                 f"¿Cómo debo separar las horas de {spacing_ddis[0].drug_a_es} y {spacing_ddis[0].drug_b_es}?"
             )
-        if new_vs_chronic_t1:
+        if new_vs_chronic_t1 and has_chronic_any:
             headline_cg = (
                 f"Consultar antes de dar la primera dosis nueva: cruce prioritario con medicación habitual ({', '.join(pairs[:2])}). "
                 "No suspendas los medicamentos crónicos críticos sin indicación."
@@ -362,6 +442,28 @@ def _build_monitoring_orders(
     efficacy_orders: list[MonitoringOrder] = []
     seen_tests: set[str] = set()
 
+    def _lab_semantic_key(test: str) -> str:
+        low = test.strip().lower()
+        if "tacrolimus" in low or "fk506" in low:
+            return "tacrolimus_c0"
+        if "neutrófilos" in low or "ran" in low:
+            return "clozapine_cbc_ran"
+        if "got/gpt" in low or "transaminasas" in low or "hepatograma" in low:
+            if "hcg" in low or "lípidos" in low or "lipidos" in low:
+                return "iso_lft_lipids_hcg"
+            if "hemograma" in low:
+                return "mtx_cbc_lft"
+            return "lft_panel"
+        if "inr" in low:
+            return "inr"
+        if "hemograma" in low:
+            return "cbc"
+        if "ecg" in low or "qtc" in low:
+            return "ecg_qtc"
+        if "creatinina" in low or "tfg" in low:
+            return "renal_creatinine"
+        return low
+
     def _add(
         test: str,
         timing: str,
@@ -369,7 +471,7 @@ def _build_monitoring_orders(
         linked: list[str],
         purpose: OrderPurpose = "safety",
     ) -> None:
-        key = test.strip().lower()
+        key = _lab_semantic_key(test)
         if key in seen_tests:
             return
         seen_tests.add(key)
@@ -410,9 +512,13 @@ def _build_monitoring_orders(
 
     inns = {d.inn_en for d in drugs}
     renal_sensitive = {
-        "metformin", "enalapril", "losartan", "valsartan", "olmesartan",
-        "furosemide", "spironolactone", "apixaban", "rivaroxaban", "digoxin",
+        "metformin", "enalapril", "ramipril", "lisinopril", "perindopril",
+        "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
+        "sacubitril/valsartan", "furosemide", "torasemide", "spironolactone", "eplerenone",
+        "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin", "digoxin",
         "colchicine", "allopurinol", "lithium", "methotrexate", "pregabalin", "gabapentin",
+        "tacrolimus", "cyclosporine", "nirmatrelvir/ritonavir", "lercanidipine", "famotidine",
+        "diclofenac", "ibuprofen", "naproxen", "dexketoprofen", "ketorolac",
     }
     if profile.renal_status != "normal" and (inns & renal_sensitive):
         _add(
@@ -420,6 +526,73 @@ def _build_monitoring_orders(
             "Control basal y tras cualquier cambio de dosis",
             "Función renal alterada con fármacos de eliminación o impacto renal.",
             [d.inn_es for d in drugs if d.inn_en in renal_sensitive][:4],
+            "safety",
+        )
+
+    # Critical drug-specific safety monitoring orders (Transplant, Clozapine, Isotretinoin, MTX, Capecitabine, Teriparatide)
+    if "tacrolimus" in inns:
+        _add(
+            "Nivel valle de Tacrolimus (C0) + Creatinina / K+ / Mg2+",
+            "En 48–72 h tras cualquier cambio de medicación, diarrea o ajuste",
+            "Inmunosupresor de margen muy estrecho (riesgo de nefro/neurotoxicidad o rechazo agudo).",
+            ["Tacrolimus"],
+            "safety",
+        )
+    if "cyclosporine" in inns:
+        _add(
+            "Niveles séricos de Ciclosporina + Creatinina / PA",
+            "Control estrecho tras cualquier cambio farmacológico",
+            "Inmunosupresor de margen terapéutico estrecho.",
+            ["Ciclosporina"],
+            "safety",
+        )
+    if "clozapine" in inns:
+        _add(
+            "Hemograma completo con Recuento Absoluto de Neutrófilos (RAN)",
+            "Obligatorio según pauta periódica y URGENTE ante fiebre o infección",
+            "Prevención obligatoria de agranulocitosis (y troponina/PCR si fiebre + taquicardia al inicio).",
+            ["Clozapina"],
+            "safety",
+        )
+    if "isotretinoin" in inns:
+        _add(
+            "Hepatograma (GOT/GPT), perfil lipídico (triglicéridos)"
+            + (" y β-hCG mensual" if profile.sex != "male" and profile.age_band in ("18-39", "40-64", "0-17") else ""),
+            "Basal, al mes y periódico durante todo el curso (Plan Prevención Embarazos)",
+            "Vigilancia obligatoria de hepatotoxicidad, hipertrigliceridemia y teratogenicidad.",
+            ["Isotretinoína"],
+            "safety",
+        )
+    if "methotrexate" in inns:
+        _add(
+            "Hemograma completo, hepatograma (GOT/GPT) y creatinina",
+            "Cada 2–4 semanas al inicio, luego cada 8–12 semanas (y URGENTE si fiebre/llagas)",
+            "Vigilancia de mielosupresión, hepatotoxicidad y aclaramiento renal en metotrexato semanal.",
+            ["Metotrexato"],
+            "safety",
+        )
+    if "capecitabine" in inns:
+        _add(
+            "Hemograma completo + función renal/hepática" + (" + INR 2–3×/sem" if bool(inns & {"warfarin", "acenocoumarol"}) else ""),
+            "Antes de cada ciclo oncológico (e INR seriado estrecho si Warfarina/Sintrom)",
+            "Prevención de mielosupresión severa y sangrado mayor por interacción fluoropirimidina-anticoagulante.",
+            ["Capecitabina"] + ([d.inn_es for d in drugs if d.inn_en in ("warfarin", "acenocoumarol")][:1]),
+            "safety",
+        )
+    if "teriparatide" in inns:
+        _add(
+            "Calcemia sérica y 25-OH-Vitamina D",
+            "Basal y seguimiento durante el ciclo osteoformador (máx. 24 meses)",
+            "Descartar hipercalcemia y asegurar repleción de vitamina D durante terapia anabólica ósea.",
+            ["Teriparatida"],
+            "safety",
+        )
+    if "clarithromycin" in inns and bool(inns & {"hydrochlorothiazide", "furosemide", "salmeterol", "verapamil", "amiodarone", "flecainide"}):
+        _add(
+            "ECG (intervalo QTc) y potasio sérico (K+)",
+            "Antes o durante la coadministración (especialmente con diuréticos o cardiopatía)",
+            "Claritromicina prolonga el intervalo QTc; el riesgo de torsades de pointes aumenta con hipopotasemia o fármacos arritmogénicos.",
+            ["Claritromicina"],
             "safety",
         )
 
@@ -456,9 +629,17 @@ def _build_monitoring_orders(
             ["Levotiroxina"],
             "efficacy",
         )
+    if "methimazole" in inns:
+        _add(
+            "TSH y T4 libre (+ Hemograma URGENTE solo si fiebre/dolor de garganta)",
+            "TSH/T4L cada 4–8 semanas durante el curso de 12–18 meses",
+            "Evalúa control del hipertiroidismo y descarta agranulocitosis solo ante signos de alarma infecciosa.",
+            ["Metimazol (Tiamazol)"],
+            "efficacy",
+        )
     dm_drugs = [
         d for d in drugs
-        if d.inn_en in {"metformin", "glibenclamide", "gliclazide", "empagliflozin", "dapagliflozin", "semaglutide", "tirzepatide", "liraglutide"}
+        if d.inn_en in {"metformin", "glibenclamide", "gliclazide", "glimepiride", "repaglinide", "empagliflozin", "dapagliflozin", "semaglutide", "tirzepatide", "liraglutide"}
     ]
     if dm_drugs:
         _add(
@@ -468,12 +649,12 @@ def _build_monitoring_orders(
             [d.inn_es for d in dm_drugs][:3],
             "efficacy",
         )
-    if "allopurinol" in inns:
+    if "allopurinol" in inns or "febuxostat" in inns:
         _add(
             "Ácido úrico sérico (meta habitual <6 mg/dL)",
             "A las 4–6 semanas tras iniciar o ajustar dosis",
             "Confirma que el ácido úrico bajó al objetivo para prevenir nuevos brotes de gota.",
-            ["Alopurinol"],
+            [d.inn_es for d in drugs if d.inn_en in ("allopurinol", "febuxostat")][:2],
             "efficacy",
         )
     statin_drugs = [d for d in drugs if d.inn_en in {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin"}]
@@ -486,7 +667,7 @@ def _build_monitoring_orders(
             "efficacy",
         )
 
-    return safety_orders[:5] + efficacy_orders[:3]
+    return safety_orders[:7] + efficacy_orders[:3]
 
 
 def _build_clinical_brief_30s(
@@ -501,22 +682,105 @@ def _build_clinical_brief_30s(
     regimen_coherence: RegimenCoherenceSummary,
     profile: PatientProfileInput,
     country_ctx: CountryContext,
+    allergy_alerts: list[AllergyAlert] | None = None,
+    anticholinergic_burden: AnticholinergicBurdenSummary | None = None,
+    drug_summaries: list[DrugVigilanceSummary] | None = None,
+    passive_adr_assessment: PassiveAdrAssessment | None = None,
 ) -> ClinicalBrief30s:
     tier1_ddis = [i for i in interactions if i.actionability_tier == "avoid_modify"]
     tier2_ddis = [i for i in interactions if i.actionability_tier == "adjust_monitor"]
     tier1_pgx = [p for p in pgx_findings if p.actionability_tier == "avoid_modify"]
     tier3_pgx = [p for p in pgx_findings if p.actionability_tier == "pgx_population_context"]
+    major_allergies = [a for a in (allergy_alerts or []) if a.severity == "major"]
+    active_drugs_list = [d for d in drugs if not d.is_paused_by_md]
 
-    tier1_count = len(duplicate_alerts) + len(tier1_ddis) + len(tier1_pgx) + len(
-        [e for e in exposure_alerts if e.severity == "major"]
+    # Collect critical profile-level alerts (Reye, <6 OTC, pregnancy teratogens, organ function) BEFORE freezing EHR/SBAR!
+    ped_reye_drugs = [
+        d for d in active_drugs_list
+        if profile.age_band == "0-17" and d.inn_en in ("aspirin", "bismuth subsalicylate")
+    ]
+    ped_u6_otc_drugs = [
+        d for d in active_drugs_list
+        if profile.age_band == "0-17"
+        and profile.pediatric_sub_band in ("0-2", "3-5")
+        and d.inn_en in _PEDIATRIC_U6_OTC_CONTRA_INNS
+    ]
+    preg_terat_items: list[tuple[str, str]] = []
+    organ_alert_items: list[tuple[str, str]] = []
+    for ds in drug_summaries or []:
+        if ds.drug.is_paused_by_md or not ds.pharmacovigilance:
+            continue
+        pv = ds.pharmacovigilance
+        if profile.pregnant and pv.pregnancy_alert_es and ds.drug.inn_en in _PREGNANCY_TERATOGEN_INNS:
+            preg_terat_items.append((ds.drug.inn_es, pv.pregnancy_alert_es))
+        for oa in pv.organ_function_alerts_es:
+            organ_alert_items.append((ds.drug.inn_es, oa))
+
+    has_isotretinoin_wocbp = (
+        any(d.inn_en == "isotretinoin" for d in active_drugs_list)
+        and profile.sex == "female"
+        and profile.age_band in ("18-39", "40-64")
+        and not profile.pregnant
     )
-    tier2_count = len(tier2_ddis) + len([e for e in exposure_alerts if e.severity == "moderate"])
+    is_severe_ckd = profile.renal_status == "severe_ckd"
+    urgent_passive_adr = bool(passive_adr_assessment and passive_adr_assessment.triage_level == "urgent_er")
+
+    tier1_count = (
+        len(major_allergies)
+        + len(ped_reye_drugs)
+        + len(ped_u6_otc_drugs)
+        + len(preg_terat_items)
+        + (1 if has_isotretinoin_wocbp else 0)
+        + (len(organ_alert_items) if is_severe_ckd else 0)
+        + (1 if urgent_passive_adr else 0)
+        + len(duplicate_alerts)
+        + len(tier1_ddis)
+        + len(tier1_pgx)
+        + len([e for e in exposure_alerts if e.severity == "major"])
+    )
+    tier2_count = (
+        len(tier2_ddis)
+        + len([e for e in exposure_alerts if e.severity == "moderate"])
+        + (len(organ_alert_items) if (not is_severe_ckd and organ_alert_items) else 0)
+    )
     tier3_pgx_count = len(tier3_pgx)
 
     pharm_resolvable = len([i for i in interactions if i.resolution_owner == "pharmacist"]) + len(
         [e for e in exposure_alerts if e.resolution_owner == "pharmacist"]
     )
-    prescriber_req = len([i for i in interactions if i.resolution_owner == "prescriber"]) + len(tier1_pgx)
+    prescriber_req = (
+        len([i for i in interactions if i.resolution_owner == "prescriber"])
+        + len(tier1_pgx)
+        + len(major_allergies)
+        + len(ped_reye_drugs)
+        + len(ped_u6_otc_drugs)
+        + len(preg_terat_items)
+        + (1 if has_isotretinoin_wocbp else 0)
+        + len(organ_alert_items)
+    )
+
+    # Profile context tag (age + pediatric sub-band/weight + renal/hepatic + pregnancy)
+    profile_tags: list[str] = [f"{profile.age_band} años"]
+    if profile.age_band == "0-17":
+        ped_parts = []
+        if profile.pediatric_sub_band:
+            ped_parts.append(f"sub-banda {profile.pediatric_sub_band}a")
+        if profile.weight_kg:
+            ped_parts.append(f"{profile.weight_kg:g} kg")
+        if ped_parts:
+            profile_tags.append("Pediatría: " + ", ".join(ped_parts))
+    if profile.pregnant:
+        profile_tags.append("EMBARAZO")
+    if profile.lactating:
+        profile_tags.append("Lactancia")
+    if profile.renal_status == "moderate_ckd":
+        profile_tags.append("ERC moderada (TFG 30–59)")
+    elif profile.renal_status == "severe_ckd":
+        profile_tags.append("ERC grave (TFG <30)")
+    if profile.hepatic_status == "impaired":
+        profile_tags.append("Insuficiencia hepática")
+    profile_tags.append(country_ctx.country_name_es)
+    profile_header = ", ".join(profile_tags)
 
     med_tokens: list[str] = []
     for d in drugs:
@@ -531,9 +795,19 @@ def _build_clinical_brief_30s(
             status_part = " [Nuevo/Actual]"
         purp_part = f" ({d.purpose_clinical_es})" if d.purpose_clinical_es else ""
         med_tokens.append(f"{d.inn_es}{dose_part}{status_part}{purp_part}")
-    reconcil = f"{len(drugs)} principios activos ({profile.age_band} años, {country_ctx.country_name_es}): " + "; ".join(med_tokens)
+    reconcil = f"{len(drugs)} principios activos ({profile_header}): " + "; ".join(med_tokens)
 
     bullets: list[str] = []
+    for al in major_allergies:
+        bullets.append(f"[ALERGIA CRÍTICA] {al.drug_inn_es}: {al.clinical_detail_es}")
+    for d_reye in ped_reye_drugs:
+        bullets.append(f"[ALERTA PEDIÁTRICA REYE] {d_reye.inn_es}: CONTRAINDICADO en <18 años con fiebre/cuadro viral (riesgo de síndrome de Reye).")
+    for d_u6 in ped_u6_otc_drugs[:2]:
+        bullets.append(f"[ALERTA PEDIÁTRICA <6a] {d_u6.inn_es}: evitar/contraindicado en menores de 6 años (sin beneficio clínico y riesgo de toxicidad SNC/cardiovascular).")
+    for t_name, t_msg in preg_terat_items[:2]:
+        bullets.append(f"[TERATÓGENO EMBARAZO] {t_name}: {t_msg}")
+    if urgent_passive_adr and passive_adr_assessment:
+        bullets.append(f"[ADR URGENTE HOY] {passive_adr_assessment.headline_es}")
     for dup in duplicate_alerts:
         bullets.append(f"[DUPLICIDAD] {dup.title_es}.")
     for corr in symptom_correlations[:2]:
@@ -547,6 +821,9 @@ def _build_clinical_brief_30s(
         bullets.append(
             f"[T1 PGx {pgx.gene}] {pgx.drug_inn_es} ({pgx.cpic_level}): {pgx.clinical_detail_es}"
         )
+    for o_name, o_msg in organ_alert_items[:3]:
+        tag = "[RENAL/HEPÁTICO CRÍTICO]" if is_severe_ckd else "[AJUSTE RENAL/HEPÁTICO]"
+        bullets.append(f"{tag} {o_name}: {o_msg}")
     for ex in exposure_alerts[:2]:
         if ex.severity == "major":
             bullets.append(f"[EXPOSICIÓN MAYOR] {ex.exposure_label_es} + {ex.drug_inn_es}: {ex.clinical_detail_es}")
@@ -572,6 +849,8 @@ def _build_clinical_brief_30s(
             or "anticonceptiv" in t
             or "reduce el efecto" in t
             or "menor eficacia" in t
+            or "bloquea la activación" in t
+            or "reduce absorción" in t
         )
 
     prm_need: list[str] = []
@@ -593,7 +872,7 @@ def _build_clinical_brief_30s(
 
     prm_eff: list[str] = []
     for ph in phenoconversions:
-        if ph.clinical_effect in ("loss_of_efficacy", "no_change_genetic_floor"):
+        if ph.clinical_effect in ("efficacy_loss", "loss_of_efficacy", "no_change_genetic_floor"):
             prm_eff.append(
                 f"Fenoconversión ({ph.enzyme}): {ph.perpetrator_es} compromete eficacia de {ph.victim_es}."
             )
@@ -602,9 +881,14 @@ def _build_clinical_brief_30s(
             prm_eff.append(f"Riesgo de fallo terapéutico/absorción: {inter.drug_a_es} + {inter.drug_b_es} ({inter.title_es}).")
     for pgx in pgx_findings:
         if pgx.dominant_risk_type == "efficacy_loss" and (pgx.using_known_genotype or pgx.actionable_population_pct >= 20.0):
-            prm_eff.append(
-                f"Variabilidad PGx de eficacia ({pgx.gene} en {pgx.drug_inn_es}): ~{pgx.actionable_population_pct:.0f}% en {pgx.reference_population_es}."
-            )
+            if pgx.using_known_genotype:
+                prm_eff.append(
+                    f"PGx eficacia confirmada ({pgx.gene} = {pgx.known_phenotype} en {pgx.drug_inn_es}): requiere ajuste/alternativa según guía CPIC."
+                )
+            else:
+                prm_eff.append(
+                    f"Variabilidad PGx de eficacia ({pgx.gene} en {pgx.drug_inn_es}): ~{pgx.actionable_population_pct:.0f}% en {pgx.reference_population_es}."
+                )
     for corr in symptom_correlations:
         if corr.symptom_code == "poor_efficacy_general":
             prm_eff.append(corr.clinical_note_es)
@@ -612,14 +896,43 @@ def _build_clinical_brief_30s(
         if prompt.prm_category == "effectiveness":
             prm_eff.append(f"{prompt.title_es}: {prompt.clinical_rationale_es}")
 
+    # Prioritize critical safety findings BEFORE generic renal / DDInter Tier 2 items so SBAR A never drops fatal DDIs or known PGx!
     prm_safety: list[str] = []
-    for inter in tier1_ddis + tier2_ddis:
+    if urgent_passive_adr and passive_adr_assessment:
+        all_adr_syms = " + ".join(passive_adr_assessment.detected_symptoms_es[:3]) or passive_adr_assessment.headline_es
+        prm_safety.append(f"ADR URGENTE HOY: {all_adr_syms}.")
+    for al in major_allergies:
+        prm_safety.append(f"Alergia reportada ({al.label_es}): {al.drug_inn_es} — contraindicación directa.")
+    for d_reye in ped_reye_drugs:
+        prm_safety.append(f"Alerta pediátrica (Síndrome de Reye): evitar {d_reye.inn_es} en <18 años con fiebre/cuadros virales.")
+    for d_u6 in ped_u6_otc_drugs[:2]:
+        prm_safety.append(f"Alerta pediátrica (<6 años): evitar {d_u6.inn_es} (antigripal/antihistamínico OTC contraindicado).")
+    for t_name, t_msg in preg_terat_items[:2]:
+        prm_safety.append(f"Embarazo (Teratógeno): {t_name} — {t_msg}")
+    if has_isotretinoin_wocbp:
+        prm_safety.append("Isotretinoína (PPP mujer en edad fértil): teratogenicidad máxima; obligatoria anticoncepción eficaz + β-hCG mensual + GOT/GPT y lípidos.")
+    known_tier1_pgx = [p for p in tier1_pgx if p.using_known_genotype]
+    pop_tier1_pgx = [p for p in tier1_pgx if not p.using_known_genotype]
+    for inter in tier1_ddis:
+        if not _is_class_dup(inter) and not _is_efficacy_ddi(inter):
+            prm_safety.append(f"{inter.drug_a_es} + {inter.drug_b_es} ({inter.mechanism_type}): {inter.title_es}.")
+    for pgx in known_tier1_pgx:
+        prm_safety.append(f"PGx genotipo confirmado ({pgx.gene}={pgx.known_phenotype}/{pgx.drug_inn_es}): {pgx.clinical_detail_es}")
+    for ex in exposure_alerts:
+        if ex.severity == "major":
+            prm_safety.append(f"Exposición mayor ({ex.exposure_label_es} + {ex.drug_inn_es}): {ex.title_es}.")
+    for o_name, o_msg in organ_alert_items[:3]:
+        prm_safety.append(f"Ajuste renal/hepático ({o_name}): {o_msg}")
+    for pgx in pop_tier1_pgx:
+        prm_safety.append(f"PGx seguridad ({pgx.gene}/{pgx.drug_inn_es}): {pgx.clinical_detail_es}")
+    for inter in tier2_ddis:
         if not _is_class_dup(inter) and not _is_efficacy_ddi(inter):
             prm_safety.append(f"{inter.drug_a_es} + {inter.drug_b_es} ({inter.mechanism_type}): {inter.title_es}.")
     for ex in exposure_alerts:
-        prm_safety.append(f"Exposición ({ex.exposure_label_es} + {ex.drug_inn_es}): {ex.title_es}.")
-    for pgx in tier1_pgx:
-        prm_safety.append(f"PGx seguridad ({pgx.gene}/{pgx.drug_inn_es}): {pgx.clinical_detail_es}")
+        if ex.severity != "major":
+            prm_safety.append(f"Exposición ({ex.exposure_label_es} + {ex.drug_inn_es}): {ex.title_es}.")
+    if anticholinergic_burden and anticholinergic_burden.risk_level == "high" and profile.age_band != "0-17":
+        prm_safety.append(anticholinergic_burden.clinical_detail_es)
     for prompt in regimen_coherence.optimization_prompts:
         if prompt.prm_category == "safety":
             prm_safety.append(f"{prompt.title_es}: {prompt.clinical_rationale_es}")
@@ -628,11 +941,11 @@ def _build_clinical_brief_30s(
 
     prm_need = _dedup(prm_need)[:4]
     prm_eff = _dedup(prm_eff)[:4]
-    prm_safety = _dedup(prm_safety)[:5]
+    prm_safety = _dedup(prm_safety)[:6]
 
     # Plain-text EHR copy note (zero PII — ready for RAYEN / TrakCare / Selene / Diraya / HCE)
     ehr_lines = [
-        f"REVISIÓN FARMACOTERAPÉUTICA (Pascal — {profile.age_band} años, {country_ctx.country_name_es}, Ref. {country_ctx.primary_biogeographical_group_es}):",
+        f"REVISIÓN FARMACOTERAPÉUTICA (Pascal — {profile_header}, Ref. {country_ctx.primary_biogeographical_group_es}):",
         f"- Conciliación ({len(drugs)} PA): " + ", ".join(
             f"{d.inn_es}"
             + (f" {d.raw_dose_text}" if d.raw_dose_text else "")
@@ -645,6 +958,39 @@ def _build_clinical_brief_30s(
             for d in drugs
         ) + ".",
     ]
+    if major_allergies:
+        ehr_lines.append(
+            "- ALERGIAS CRÍTICAS DETECTADAS: " + "; ".join(f"{a.drug_inn_es} ({a.label_es})" for a in major_allergies)
+        )
+    if ped_reye_drugs or ped_u6_otc_drugs:
+        ped_flags = [f"{d.inn_es} (riesgo Síndrome de Reye en <18a)" for d in ped_reye_drugs] + [
+            f"{d.inn_es} (evitar/contraindicado en <6a)" for d in ped_u6_otc_drugs
+        ]
+        ehr_lines.append("- ALERTAS PEDIÁTRICAS: " + "; ".join(ped_flags))
+    if preg_terat_items:
+        ehr_lines.append(
+            "- EMBARAZO (TERATÓGENOS / RELEVO URGENTE): " + "; ".join(f"{n} ({m})" for n, m in preg_terat_items)
+        )
+    if has_isotretinoin_wocbp:
+        ehr_lines.append(
+            "- ISOTRETINOÍNA — PLAN PREVENCIÓN EMBARAZOS (PPP): anticoncepción eficaz estricta + β-hCG mensual + GOT/GPT y perfil lipídico."
+        )
+    if organ_alert_items:
+        ehr_lines.append(
+            "- Alertas función renal/hepática: " + "; ".join(f"{n}: {m}" for n, m in organ_alert_items[:5])
+        )
+    major_exp_ehr = [e for e in exposure_alerts if e.severity == "major"]
+    if major_exp_ehr:
+        ehr_lines.append(
+            "- Exposiciones de alto impacto: " + "; ".join(f"{e.exposure_label_es} + {e.drug_inn_es} ({e.title_es})" for e in major_exp_ehr[:4])
+        )
+    if anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3 and profile.age_band != "0-17":
+        ehr_lines.append(
+            f"- Carga anticolinérgica/sedante: ACB = {anticholinergic_burden.total_acb_score} ({anticholinergic_burden.sedative_count} sedantes)."
+        )
+    if urgent_passive_adr and passive_adr_assessment:
+        adr_clusters_txt = " + ".join(passive_adr_assessment.detected_symptoms_es[:4]) or passive_adr_assessment.headline_es
+        ehr_lines.append(f"- Síntoma(s) de alarma reportado(s) (ADR urgente HOY): {adr_clusters_txt}")
     if symptom_correlations:
         ehr_lines.append(
             "- Síntomas reportados correlacionados: " + "; ".join(c.clinical_note_es for c in symptom_correlations[:3])
@@ -658,7 +1004,7 @@ def _build_clinical_brief_30s(
     if tier1_ddis:
         ehr_lines.append(
             "- DDI Tier 1 (Evitar/Modificar): " + "; ".join(
-                f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in tier1_ddis[:4]
+                f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in tier1_ddis[:5]
             )
         )
     if tier2_ddis:
@@ -667,48 +1013,82 @@ def _build_clinical_brief_30s(
                 f"{i.drug_a_es}+{i.drug_b_es} ({i.title_es})" for i in tier2_ddis[:3]
             )
         )
-    if pgx_findings:
+    pgx_actionable_ehr = sorted(
+        [p for p in pgx_findings if p.actionability_tier != "reference_only" and (p.using_known_genotype or p.actionable_population_pct > 0)],
+        key=lambda p: (0 if p.using_known_genotype else 1, 0 if p.actionability_tier == "avoid_modify" else 1),
+    )
+    if pgx_actionable_ehr:
         ehr_lines.append(
             "- Contexto PGx poblacional/genotipo: " + "; ".join(
                 f"{p.drug_inn_es}/{p.gene} ({p.known_phenotype if p.using_known_genotype else f'~{p.actionable_population_pct:.0f}% accionable'})"
-                for p in pgx_findings[:4]
+                for p in pgx_actionable_ehr[:6]
             )
         )
     if monitoring_orders:
         ehr_lines.append(
             "- Controles/Laboratorios sugeridos: " + "; ".join(
                 f"{m.test_name_es} [{'Eficacia' if m.order_purpose == 'efficacy' else 'Seguridad'} — {m.timing_es}]"
-                for m in monitoring_orders[:5]
+                for m in monitoring_orders[:6]
             )
         )
     ehr_lines.append("- Nota: herramienta de apoyo poblacional; conducta sujeta a criterio clínico y consentimiento del paciente.")
     ehr_copy = "\n".join(ehr_lines)
 
-    # Collegial Pharmacist Referral Note (SEFAC / Método Dáder / SBAR)
-    sbar_findings = [f"[Necesidad] {x}" for x in prm_need[:2]] + [
+    # Collegial Pharmacist Referral Note (SEFAC / Método Dáder / SBAR) — strictly clinical voice (NEVER 1st-person patient text!)
+    sbar_findings = [f"[Seguridad] {x}" for x in prm_safety[:4]] + [
         f"[Efectividad] {x}" for x in prm_eff[:2]
-    ] + [f"[Seguridad] {x}" for x in prm_safety[:2]]
-    sbar_options = []
-    for inter in tier1_ddis[:2]:
+    ] + [f"[Necesidad] {x}" for x in prm_need[:2]]
+    sbar_options: list[str] = []
+    if urgent_passive_adr and passive_adr_assessment:
+        adr_s_txt = ", ".join(passive_adr_assessment.detected_symptoms_es[:3]) or passive_adr_assessment.headline_es
+        sbar_options.append(f"DERIVACIÓN URGENTE HOY por {adr_s_txt} (descartar toxicidad aguda / exámenes urgentes)")
+    if major_allergies:
+        al0 = major_allergies[0]
+        is_pen = "penicil" in al0.label_es.lower() or "betalact" in al0.label_es.lower()
+        alt_al = "; valorar antibiótico no betalactámico según foco (ej. macrólido/clindamicina)" if is_pen else ""
+        sbar_options.append(f"Suspender/reemplazar {al0.drug_inn_es} por alergia reportada ({al0.label_es}){alt_al}")
+    if ped_u6_otc_drugs:
+        u6_s = ", ".join(d.inn_es for d in ped_u6_otc_drugs[:2])
+        sbar_options.append(f"Retirar antigripal/antihistamínico combinado en <6a ({u6_s}); indicar lavado nasal salino y paracetamol monodroga en mg/kg")
+    if preg_terat_items:
+        sbar_options.append(f"Reemplazo obstétrico urgente de {preg_terat_items[0][0]} (contraindicado en embarazo)")
+    if has_isotretinoin_wocbp:
+        sbar_options.append("Isotretinoína (PPP): confirmar anticoncepción eficaz + β-hCG mensual + GOT/GPT y lípidos")
+    if ped_reye_drugs:
+        has_ped_steroid = any(d.inn_en in ("prednisone", "prednisolone", "betamethasone", "dexamethasone") for d in active_drugs_list)
+        ped_alt = "paracetamol en mg/kg (evitar ibuprofeno junto a corticoide)" if has_ped_steroid else "paracetamol o ibuprofeno en mg/kg"
+        sbar_options.append(f"Retirar {ped_reye_drugs[0].inn_es} en <18a (síndrome de Reye); usar {ped_alt}")
+    for pgx in known_tier1_pgx[:4]:
+        if pgx.gene.upper() == "CYP3A5" and pgx.drug_inn_en == "tacrolimus":
+            sbar_options.append("Tacrolimus (CYP3A5 expresor): considerar ajuste de dosis inicial 1.5–2× guiado por niveles valle (C0), sin suspender")
+        elif pgx.structured_alternatives:
+            sbar_options.append(f"PGx {pgx.gene}={pgx.known_phenotype} ({pgx.drug_inn_es}): {pgx.structured_alternatives[0].label_es}")
+        else:
+            sbar_options.append(f"PGx {pgx.gene}={pgx.known_phenotype} ({pgx.drug_inn_es}): ajustar dosis o sustituir según guía CPIC")
+    for inter in tier1_ddis[:4]:
         if inter.structured_alternatives:
-            sbar_options.append(inter.structured_alternatives[0].label_es)
+            sbar_options.append(f"{inter.drug_a_es}+{inter.drug_b_es}: {inter.structured_alternatives[0].label_es}")
         elif inter.alternative_discussion_es:
-            sbar_options.append(inter.alternative_discussion_es)
+            sbar_options.append(f"{inter.drug_a_es}+{inter.drug_b_es}: {inter.alternative_discussion_es}")
+    if organ_alert_items and len(sbar_options) < 4:
+        renal_names = ", ".join(_dedup([n for n, _ in organ_alert_items])[:3])
+        sbar_options.append(f"Confirmar ajuste de dosis por función renal/hepática ({renal_names})")
     if not sbar_options and regimen_coherence.optimization_prompts:
-        sbar_options.append(regimen_coherence.optimization_prompts[0].shared_decision_question_es)
+        p0 = regimen_coherence.optimization_prompts[0]
+        sbar_options.append(f"{p0.title_es}: {p0.clinical_rationale_es}")
     sbar_lines = [
         "NOTA DE DERIVACIÓN / COMUNICACIÓN FARMACÉUTICA (Formato SBAR · SEFAC/Dáder)",
-        f"S (Situación): Paciente ({profile.age_band} años) en tratamiento con " + ", ".join(
+        f"S (Situación): Paciente ({profile_header}) en tratamiento con " + ", ".join(
             f"{d.inn_es}" + (f" {d.raw_dose_text}" if d.raw_dose_text else "") + (" [PAUSADO]" if d.is_paused_by_md else "")
-            for d in drugs[:8]
+            for d in drugs[:10]
         ) + ".",
         "A (Antecedentes/Hallazgos PRM Dáder): " + (
             "; ".join(sbar_findings) if sbar_findings else "Sin interacciones mayores; solicitud de confirmación de pauta/vigilancia."
         ) + ".",
         "R (Recomendación / Opciones a valorar por prescriptor): " + (
-            "; ".join(sbar_options) if sbar_options else "Valorar confirmación de esquema, dosis y plan de seguimiento clínico."
+            "; ".join(_dedup(sbar_options)[:5]) if sbar_options else "Valorar confirmación de esquema, dosis y plan de seguimiento clínico."
         ) + ".",
-        "Se educa al paciente/cuidador para NO suspender medicación crónica sin su indicación. Quedamos a disposición para coordinar dispensación.",
+        "Se educa al paciente/cuidador para NO suspender medicación crónica esencial sin su indicación (salvo alergia, teratogenicidad o urgencia clínica). Quedamos a disposición para coordinar dispensación.",
     ]
     sbar_text = "\n".join(sbar_lines)
 
@@ -719,7 +1099,7 @@ def _build_clinical_brief_30s(
         tier3_pgx_count=tier3_pgx_count,
         pharmacist_resolvable_count=pharm_resolvable,
         prescriber_required_count=prescriber_req,
-        key_bullets_es=bullets[:6],
+        key_bullets_es=_dedup(bullets)[:6],
         prm_need_bullets_es=prm_need,
         prm_effectiveness_bullets_es=prm_eff,
         prm_safety_bullets_es=prm_safety,
@@ -816,6 +1196,60 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         profile,
         biogeog_group=primary_group,
     )
+
+    # Context-aware H. pylori alternatives for Clopidogrel + Omeprazole/Esomeprazole:
+    # NEVER suggest Famotidine for H. pylori eradication! Recommend Rabeprazole 20 mg c/12h or Pantoprazole 40 mg c/12h.
+    active_inns_early = {d.inn_en for d in active_drugs}
+    is_h_pylori_ctx = (
+        any(d.purpose_code == "h_pylori" for d in active_drugs)
+        or {"clarithromycin", "amoxicillin"}.issubset(active_inns_early)
+        or {"bismuth subcitrate", "tetracycline"}.issubset(active_inns_early)
+    )
+    if is_h_pylori_ctx:
+        for inter in interactions:
+            pair_set = {inter.drug_a_en, inter.drug_b_en}
+            if "clopidogrel" in pair_set and (pair_set & {"omeprazole", "esomeprazole"}):
+                inter.management_es = (
+                    "En erradicación de H. pylori con Clopidogrel: sustituir Omeprazol/Esomeprazol por Rabeprazol 20 mg c/12h "
+                    "o Pantoprazol 40 mg c/12h (NUNCA Famotidina en erradicación de H. pylori). Mantener Clopidogrel sin suspender."
+                )
+                inter.alternative_discussion_es = (
+                    "Sustituir por Rabeprazol 20 mg c/12h o Pantoprazol 40 mg c/12h durante los 10–14 días de erradicación (Guía Maastricht VI / AEG)."
+                )
+                inter.structured_alternatives = [
+                    TherapeuticOption(
+                        option_id="alt_hpylori_rabeprazole",
+                        action_type="switch_drug",
+                        target_drug_es="Omeprazol / Esomeprazol",
+                        label_es="Cambiar IBP a Rabeprazol 20 mg c/12h (óptimo en H. pylori + Clopidogrel)",
+                        rationale_es="Mínima inhibición de CYP2C19 y potente supresión ácida para erradicación de H. pylori (Maastricht VI); mantiene Clopidogrel sin suspender.",
+                        public_formulary_friendly=True,
+                    ),
+                    TherapeuticOption(
+                        option_id="alt_hpylori_pantoprazole",
+                        action_type="switch_drug",
+                        target_drug_es="Omeprazol / Esomeprazol",
+                        label_es="Cambiar IBP a Pantoprazol 40 mg c/12h (alternativa IBP sin choque CYP2C19)",
+                        rationale_es="IBP ampliamente disponible en APS/hospital con mínima inhibición de CYP2C19; nunca usar Famotidina para erradicar H. pylori.",
+                        public_formulary_friendly=True,
+                    ),
+                ]
+
+    # Prioritize fatal / contraindicated curated DDIs FIRST so BeforeFirstDose, 30s Brief, SBAR & FriendlyGuide highlight the highest threat!
+    def _interaction_priority_key(inter: InteractionFinding) -> tuple[int, int, int, int]:
+        tier_rank = {"avoid_modify": 0, "adjust_monitor": 1, "pgx_population_context": 2, "reference_only": 3}
+        sev_rank = {"major": 0, "moderate": 1, "minor": 2}
+        blob = f"{inter.title_es} {inter.patient_title_es} {inter.clinical_detail_es}".lower()
+        is_fatal = 0 if any(k in blob for k in ("contraindicado", "fatal", "mortal", "letal", "pancitopenia", "vasoespasmo", "boxed")) else 1
+        is_curated = 0 if "ddinter" not in inter.source.lower() else 1
+        return (
+            tier_rank.get(inter.actionability_tier, 9),
+            is_fatal,
+            sev_rank.get(inter.severity, 9),
+            is_curated,
+        )
+
+    interactions.sort(key=_interaction_priority_key)
     allergy_alerts = evaluate_allergies_and_excipients(active_drugs, profile)
     anticholinergic_burden = compute_anticholinergic_burden(active_drugs, profile)
     family_comparisons = build_family_comparisons(active_drugs, interactions, profile)
@@ -1064,10 +1498,14 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
 
         # 4f. Pregnancy, Lactation, Renal/Hepatic, Age, Beers/ACB, and Boxed Warning alerts
         if pv.pregnancy_alert_es:
-            if drug.inn_en in PREGNANCY_ALERTS_ES:
+            if drug.inn_en in _PREGNANCY_TERATOGEN_INNS:
                 score += 55
                 tiers_for_drug.append("avoid_modify")
                 reasons_clinical.append(f"Alerta embarazo: {pv.pregnancy_alert_es}")
+            elif drug.inn_en in PREGNANCY_ALERTS_ES:
+                score += 22
+                tiers_for_drug.append("adjust_monitor")
+                reasons_clinical.append(f"Seguimiento obstétrico especializado: {pv.pregnancy_alert_es}")
             else:
                 # Positive adjustment guidance (e.g. Levothyroxine +25-30%/TSH): informational, NOT red alert!
                 reasons_clinical.append(f"Seguimiento en embarazo: {pv.pregnancy_alert_es}")
@@ -1091,12 +1529,20 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_clinical.extend(pv.organ_function_alerts_es)
         if pv.age_alerts_es:
             is_reye_ped = profile.age_band == "0-17" and drug.inn_en in ("aspirin", "bismuth subsalicylate")
+            is_ped_u6_otc = (
+                profile.age_band == "0-17"
+                and profile.pediatric_sub_band in ("0-2", "3-5")
+                and drug.inn_en in ("chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine", "dextromethorphan")
+            )
             is_high_beers_ger = profile.age_band in ("65-79", "80+") and (
                 ACB_SCORE_BY_INN.get(drug.inn_en, 0) >= 2
-                or drug.inn_en in ("glibenclamide", "chlorpheniramine", "cyclobenzaprine", "diazepam", "amitriptyline")
+                or drug.inn_en in ("glibenclamide", "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "pridinol", "cyclobenzaprine", "diazepam", "amitriptyline")
             )
             if is_reye_ped:
                 score += 68
+                tiers_for_drug.append("avoid_modify")
+            elif is_ped_u6_otc:
+                score += 60
                 tiers_for_drug.append("avoid_modify")
             elif is_high_beers_ger and (profile.is_frail_older_adult or profile.age_band == "80+" or drug.prescription_source != "prescribed_md"):
                 score += 48
@@ -1193,7 +1639,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         anticholinergic_burden=anticholinergic_burden,
     )
     symptom_triage = build_symptom_triage(active_drugs or normalized_drugs, interactions)
-    passive_adr_assessment = evaluate_passive_adr_text(
+    passive_adr_assessment, adr_suspend_inns = evaluate_passive_adr_with_holds(
         symptom_text=request.care_context.passive_symptom_text,
         timing=request.care_context.passive_symptom_timing,
         active_drugs=active_drugs or normalized_drugs,
@@ -1201,6 +1647,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         anticholinergic_burden=anticholinergic_burden,
         profile=profile,
     )
+    passive_adr_urgent = bool(passive_adr_assessment and passive_adr_assessment.triage_level == "urgent_er")
 
     # Build preliminary friendly_guide first so high-risk non-Rx drugs are cleanly isolated from today's active pillbox!
     prelim_guide = build_patient_friendly_guide(
@@ -1217,6 +1664,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         before_first_dose=None,
         profile=profile,
         unresolved_inputs=unresolved_inputs,
+        passive_adr_urgent=passive_adr_urgent,
+        adr_suspend_inns=adr_suspend_inns,
     )
     non_rx_high_inns = {
         it.drug_inn_en
@@ -1253,6 +1702,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         exposure_alerts=exposure_alerts,
         friendly_guide=prelim_guide,
         sick_day_rules_es=regimen_coherence.sick_day_rules_es if regimen_coherence else [],
+        adr_suspend_inns=adr_suspend_inns,
     )
     before_first_dose = _build_before_first_dose(
         active_drugs,
@@ -1265,6 +1715,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         non_rx_high_names=non_rx_high_names,
         profile=profile,
         pgx_findings=active_pgx_findings,
+        passive_adr_assessment=passive_adr_assessment,
     )
     friendly_guide = build_patient_friendly_guide(
         drugs=normalized_drugs,
@@ -1280,6 +1731,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         before_first_dose=before_first_dose,
         profile=profile,
         unresolved_inputs=unresolved_inputs,
+        passive_adr_urgent=passive_adr_urgent,
+        adr_suspend_inns=adr_suspend_inns,
     )
     clinical_brief_30s = _build_clinical_brief_30s(
         normalized_drugs,
@@ -1293,6 +1746,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         regimen_coherence,
         profile,
         country_ctx,
+        allergy_alerts=allergy_alerts,
+        anticholinergic_burden=anticholinergic_burden,
+        drug_summaries=drug_summaries,
+        passive_adr_assessment=passive_adr_assessment,
     )
     teach_back_points = _build_teach_back_points(
         active_drugs or normalized_drugs, duplicate_alerts, interactions, exposure_alerts
@@ -1324,7 +1781,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         and anticholinergic_burden.total_acb_score >= 3
     )
     has_priority = (
-        bool(duplicate_alerts)
+        passive_adr_urgent
+        or bool(duplicate_alerts)
         or has_major_allergy
         or has_high_acb_geriatric
         or bool(non_rx_high_inns)
@@ -1332,14 +1790,6 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or any(i.actionability_tier == "avoid_modify" for i in interactions)
         or any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts)
     )
-    if has_major_allergy and clinical_brief_30s is not None:
-        for al in allergy_alerts:
-            if al.severity == "major":
-                clinical_brief_30s.tier1_count += 1
-                clinical_brief_30s.key_bullets_es.insert(0, f"[ALERGIA CRÍTICA] {al.drug_inn_es}: {al.clinical_detail_es}")
-                clinical_brief_30s.prm_safety_bullets_es.insert(0, f"Alergia reportada ({al.label_es}): {al.drug_inn_es}.")
-    if anticholinergic_burden.risk_level == "high" and clinical_brief_30s is not None:
-        clinical_brief_30s.prm_safety_bullets_es.append(anticholinergic_burden.clinical_detail_es)
     if any(ds.pharmacovigilance and ds.pharmacovigilance.cima_prospecto_url for ds in drug_summaries):
         sources_used.add("AEMPS CIMA REST API (Prospectos y Suministro)")
     has_non_rx_mod = bool(
@@ -1371,10 +1821,22 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             + non_rx_high_names
         )
         names_clause = f" ({', '.join(priority_names[:4])})" if priority_names else ""
-        overall_patient = (
-            f"Conviene revisar con prioridad algunos puntos de tu esquema{names_clause}. "
-            f"No suspendas tus medicamentos crónicos clave por tu cuenta: abajo tienes qué conversar con tu médico o farmacéutico y cómo cuidarte hoy."
-        )
+        has_any_chronic_active = any(d.is_chronic for d in active_drugs)
+        if passive_adr_urgent and passive_adr_assessment:
+            overall_patient = (
+                f"ATENCIÓN URGENTE HOY: {passive_adr_assessment.headline_es}. "
+                "Revisa las indicaciones de seguridad abajo y lleva la lista completa de tus cajas a valoración médica."
+            )
+        elif has_any_chronic_active:
+            overall_patient = (
+                f"Conviene revisar con prioridad algunos puntos de tu esquema{names_clause}. "
+                f"No suspendas tus medicamentos crónicos clave por tu cuenta: abajo tienes qué conversar con tu médico o farmacéutico y cómo cuidarte hoy."
+            )
+        else:
+            overall_patient = (
+                f"Conviene revisar con prioridad algunos puntos de esta lista{names_clause}. "
+                f"Abajo tienes qué productos conviene pausar hoy y qué conversar con tu médico o farmacéutico."
+            )
         overall_caregiver = before_first_dose.headline_caregiver_es
         overall_clinical = (
             f"Tier 1 Evitar/Modificar: {clinical_brief_30s.tier1_count} hallazgo(s) prioritario(s) "
@@ -1447,19 +1909,20 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             if inter.spacing_solvable:
                 q_pat = f"¿Cómo me recomienda separar en el día {inter.drug_a_es} y {inter.drug_b_es} para que se absorban bien?"
                 q_cg = f"¿A qué horas conviene dar {inter.drug_a_es} y {inter.drug_b_es} en el pastillero para que no se bloqueen?"
-            elif "oral contraceptive" in inv_set:
-                q_pat = f"¿Afecta {inter.drug_a_es} + {inter.drug_b_es} la eficacia de mi anticonceptivo o basta con mantener la píldora sin pausas?"
-                q_cg = f"¿Requiere método de respaldo temporal al combinar {inter.drug_a_es} con {inter.drug_b_es} (sin pausar el anticonceptivo)?"
+            elif (inv_set & {"oral contraceptive", "progestin only pill"}) and (
+                inv_set & {"carbamazepine", "topiramate", "rifampin", "phenytoin", "efavirenz", "st johns wort"}
+            ):
+                q_pat = f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender el tratamiento de base)?"
+                q_cg = f"¿Requiere método anticonceptivo de respaldo (barrera o DIU) al combinar {inter.drug_a_es} con {inter.drug_b_es}?"
             else:
-                # Ensure chronic drug is named first as baseline in caregiver phrasing!
                 da_obj = drug_by_en_map.get(inter.drug_a_en)
                 db_obj = drug_by_en_map.get(inter.drug_b_en)
-                if da_obj and db_obj and da_obj.is_chronic and not db_obj.is_chronic:
-                    base_es, added_es = inter.drug_a_es, inter.drug_b_es
-                else:
-                    base_es, added_es = inter.drug_b_es, inter.drug_a_es
                 q_pat = f"¿Cómo conviene manejar la combinación de {inter.drug_a_es} con {inter.drug_b_es} (pausa breve, ajuste o alternativa)?"
-                q_cg = f"Como ya toma {base_es} y ahora se suma {added_es}, ¿conviene pausar alguno unos días, ajustar dosis o cambiar de opción?"
+                if inter.interaction_context == "new_vs_chronic" and da_obj and db_obj:
+                    base_es, added_es = (inter.drug_a_es, inter.drug_b_es) if (da_obj.is_chronic and not db_obj.is_chronic) else (inter.drug_b_es, inter.drug_a_es)
+                    q_cg = f"Como ya toma {base_es} y ahora se suma {added_es}, ¿conviene pausar alguno unos días, ajustar dosis o cambiar de opción?"
+                else:
+                    q_cg = f"Al combinar {inter.drug_a_es} con {inter.drug_b_es}, ¿conviene ajustar dosis, vigilar exámenes o elegir otra opción?"
             questions.append(
                 ConsultationQuestion(
                     category="interaction",
@@ -1611,6 +2074,7 @@ async def run_passive_adr_check(request: PassiveAdrCheckRequest) -> PassiveAdrAs
 
     normalized_drugs, _, _, _, _ = await normalize_drugs(
         request.medications,
+        chronic_queries=request.medications,
         country_iso2=country.iso2,
         age_band=profile.age_band,
         use_live=False,

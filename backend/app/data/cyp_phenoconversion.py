@@ -782,7 +782,7 @@ RENAL_ALERTS_ES: dict[str, dict[str, str]] = {
         "severe_ckd": "Requiere ajuste de dosis renal obligatorio.",
     },
     "clarithromycin": {
-        "moderate_ckd": "En deterioro renal avanzado (TFG <30) se recomienda reducir la dosis de claritromicina a la mitad.",
+        "moderate_ckd": "En ERC moderada vigilar acumulación y prolongación QTc (en ERC grave TFG <30 mL/min reducir dosis al 50%).",
         "severe_ckd": "Requiere reducir la dosis de claritromicina en 50% por acumulación renal.",
     },
     "capecitabine": {
@@ -1400,6 +1400,8 @@ def _apply_v105_cyp_expansion() -> None:
         EXTRA_HEPATIC_ALERTS_V105,
         EXTRA_LACTATION_ALERTS_V105,
         EXTRA_PD_RISK_TAGS_V105,
+        EXTRA_PEDIATRIC_ALERTS_V105,
+        EXTRA_PREGNANCY_ADJUSTMENT_NOTES_V105,
         EXTRA_PREGNANCY_ALERTS_V105,
         EXTRA_RENAL_ALERTS_V105,
         build_extra_enzyme_roles_v105,
@@ -1408,7 +1410,9 @@ def _apply_v105_cyp_expansion() -> None:
     ENZYME_ROLES_BY_DRUG.update(build_extra_enzyme_roles_v105(EnzymeRoleSpec, SLCO1B1_CANONICAL))
     PD_RISK_TAGS.update(EXTRA_PD_RISK_TAGS_V105)
     GERIATRIC_ALERTS_ES.update(EXTRA_GERIATRIC_ALERTS_V105)
+    PEDIATRIC_ALERTS_ES.update(EXTRA_PEDIATRIC_ALERTS_V105)
     PREGNANCY_ALERTS_ES.update(EXTRA_PREGNANCY_ALERTS_V105)
+    PREGNANCY_ADJUSTMENT_NOTES_ES.update(EXTRA_PREGNANCY_ADJUSTMENT_NOTES_V105)
     LACTATION_ALERTS_ES.update(EXTRA_LACTATION_ALERTS_V105)
     RENAL_ALERTS_ES.update(EXTRA_RENAL_ALERTS_V105)
     HEPATIC_ALERTS_ES.update(EXTRA_HEPATIC_ALERTS_V105)

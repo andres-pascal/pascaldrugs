@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpenCheck, Database, Scale, ShieldCheck, Stethoscope } f
 export const metadata: Metadata = {
   title: "Aviso Clínico y Gobernanza · Drugs Concomitant Pascal",
   description:
-    "Alcance clínico ambulatorio, validación médica (40 casos trazadores), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.0.5.",
+    "Alcance clínico ambulatorio, validación médica (40 casos trazadores + auditoría multi-rol de 28 corridas), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.0.6.",
 };
 
 export default function AvisoClinicoPage() {
@@ -25,7 +25,7 @@ export default function AvisoClinicoPage() {
         <header className="space-y-2 border-b border-slate-100 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
-            Gobernanza Clínica · Versión 1.0.5 · Revisado por médico (2026-12-03)
+            Gobernanza Clínica · Versión 1.0.6 · Revisado por médico (2026-12-03)
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Aviso Clínico, Alcance y Fuentes Científicas
@@ -98,7 +98,7 @@ export default function AvisoClinicoPage() {
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Catálogo curado ES/LATAM (v1.0.5):</strong> 280 principios activos y suplementos ambulatorios de
+              <strong>Catálogo curado ES/LATAM (v1.0.6):</strong> 281 principios activos y suplementos ambulatorios de
               alta rotación, 60 combinaciones a dosis fija (FDC), marcas locales de España y LATAM con 0 colisiones de
               alias y 90 reglas DDI curadas de alto impacto.
             </li>
@@ -143,7 +143,7 @@ export default function AvisoClinicoPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>Drugs Concomitant Pascal · v1.0.5 · Revisión médica 2026-12-03</span>
+          <span>Drugs Concomitant Pascal · v1.0.6 · Revisión médica 2026-12-03</span>
           <Link href="/privacidad" className="font-semibold text-teal-800 underline hover:text-teal-950">
             Ver Política de Privacidad (0 % PHI) →
           </Link>

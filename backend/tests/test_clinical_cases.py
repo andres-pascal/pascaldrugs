@@ -1383,19 +1383,40 @@ async def test_v101_preloaded_printable_schedule_days_times_food_interactions():
     all_items = [it for s in sched.slots for it in s.items]
     by_en = {it.drug_inn_en: it for it in all_items}
 
-    # Preloaded days, frequency, suggested clock times, food rules & per-drug interaction/recommendation notes
-    assert by_en["clarithromycin"].duration_days_default == 14
-    assert "14 días" in by_en["clarithromycin"].duration_label_es
-    assert len(by_en["clarithromycin"].suggested_times_es) == 2
+    # v1.0.6 safety invariant: while Atorvastatina 40 mg is active (not paused), new Claritromicina is SAFELY isolated
+    # in hold_confirm (avoid_modify new_vs_chronic rhabdomyolysis risk!) with its interaction note preloaded.
+    hold_slot = next((s for s in sched.slots if s.slot_id == "hold_confirm"), None)
+    assert hold_slot is not None and any(it.drug_inn_en == "clarithromycin" for it in hold_slot.items)
     assert by_en["clarithromycin"].interaction_note_es is not None
     assert "atorvastatina" in by_en["clarithromycin"].interaction_note_es.lower()
 
+    assert by_en["amoxicillin"].duration_days_default == 14
+    assert "14 días" in by_en["amoxicillin"].duration_label_es
     assert by_en["omeprazole"].food_rule_code == "before_meal_30_60m"
     assert len(by_en["omeprazole"].suggested_times_es) == 2
 
     assert by_en["atorvastatin"].duration_days_default is None
     assert "continuo" in by_en["atorvastatin"].duration_label_es.lower()
     assert by_en["atorvastatin"].recommendation_es is not None
+
+    # Once Atorvastatina is marked paused_md by physician, Claritromicina schedules cleanly for 14 days c/12h!
+    req_paused = AnalyzeRequest(
+        medications=["Omeprazol", "Claritromicina", "Amoxicilina", "Atorvastatina 40 mg"],
+        chronic_medications=["Atorvastatina 40 mg"],
+        medication_entries=[
+            MedicationCaseItem(name="Omeprazol", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+            MedicationCaseItem(name="Claritromicina", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+            MedicationCaseItem(name="Amoxicilina", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+            MedicationCaseItem(name="Atorvastatina 40 mg", status="chronic", treatment_stage="paused_md"),
+        ],
+        profile=PatientProfileInput(age_band="65-79", sex="male", country_iso2="CL"),
+        use_live_apis=False,
+    )
+    res_paused = await run_analysis(req_paused)
+    by_en_p = {it.drug_inn_en: it for s in res_paused.daily_schedule.slots for it in s.items}
+    assert by_en_p["clarithromycin"].duration_days_default == 14
+    assert "14 días" in by_en_p["clarithromycin"].duration_label_es
+    assert len(by_en_p["clarithromycin"].suggested_times_es) == 2
 
     # Consolidated printable preloaded interactions & recommendations
     assert len(sched.preloaded_interactions_es) >= 1
@@ -1558,8 +1579,448 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "1.0.5"
+    assert body_ready["version"] == "1.0.6"
     assert body_ready["cima_barcode_lookup_enabled"] is True
+
+
+@pytest.mark.asyncio
+async def test_v106_passive_adr_vital_emergencies_obstetrics_and_caregiver_3rd_person():
+    from app.engine.analyzer import run_passive_adr_check
+    from app.schemas import PassiveAdrCheckRequest
+
+    # 1. Agranulocytosis on Methimazole -> urgent_er + Methimazole REMOVED from do_not_stop!
+    r_agran = await run_analysis(
+        AnalyzeRequest(
+            medications=["Tirodril", "Warfarina", "Propranolol"],
+            chronic_medications=["Tirodril", "Warfarina", "Propranolol"],
+            care_context=CareContextInput(
+                passive_symptom_text="Tengo fiebre de 39 y dolor de garganta con placas",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert r_agran.passive_adr_assessment is not None
+    assert r_agran.passive_adr_assessment.triage_level == "urgent_er"
+    assert not any("metimazol" in d.lower() for d in r_agran.passive_adr_assessment.do_not_stop_drugs_es)
+    assert r_agran.friendly_guide is not None and r_agran.friendly_guide.companion_mood == "guardian"
+    meth_dur = next(d for d in r_agran.friendly_guide.duration_assessments if d.drug_inn_en == "methimazole")
+    assert "12 a 18 meses" in meth_dur.expected_window_es.lower()
+
+    # 2. Obstetric preeclampsia alarm -> urgent_er (never benign headache!) + Lisinopril out of green & Cariban clean (no doxepin!)
+    r_preg = await run_analysis(
+        AnalyzeRequest(
+            medications=["Lisinopril", "Metildopa", "Enoxaparina", "Cariban", "Ibuprofeno"],
+            chronic_medications=["Lisinopril", "Metildopa", "Enoxaparina"],
+            medication_entries=[
+                MedicationCaseItem(name="Lisinopril", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Metildopa", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Enoxaparina", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Cariban", status="new_rx", treatment_stage="to_start"),
+                MedicationCaseItem(name="Ibuprofeno", status="otc_supplement", treatment_stage="prn_otc", prescription_source="self_or_other"),
+            ],
+            care_context=CareContextInput(
+                passive_symptom_text="Tengo dolor de cabeza fuerte, veo lucecitas y se me hinchó la cara y las manos",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="18-39", sex="female", pregnant=True, country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert r_preg.passive_adr_assessment is not None
+    assert r_preg.passive_adr_assessment.triage_level == "urgent_er"
+    assert any("preeclampsia" in s.lower() for s in r_preg.passive_adr_assessment.detected_symptoms_es)
+    hold_preg = {it.drug_inn_en for s in r_preg.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert "lisinopril" in hold_preg
+    assert not any("lisinopril" in d.lower() for d in r_preg.friendly_guide.non_prescription_guidance.keep_chronic_drugs_es)
+    dox_card = next(d for d in r_preg.drugs if d.drug.inn_en == "doxylamine")
+    assert len(dox_card.pgx_findings) == 0
+
+    # 3. Caregiver 3rd-person: pulso en 44 + confundido + no logra orinar -> urgent_er & NO "conducir maquinaria"
+    r_cg = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Amiodarona", "Flecainida", "Dormidina", "Tramadol"],
+            symptom_text="Mi padre está muy confundido, tiene el pulso en 44 y no logra orinar",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="80+", is_frail_older_adult=True, country_iso2="ES"),
+        )
+    )
+    assert r_cg.triage_level == "urgent_er"
+    assert not any("conducir" in s.lower() for s in r_cg.next_steps_es)
+
+    # 4. Clozapine ileus + fever -> urgent_er; Timolol bronchospasm -> urgent_er; Tacrolimus diarrhea+tremor -> urgent_er
+    r_clz = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Clozapina", "Fluvoxamina"],
+            symptom_text="Tiene fiebre de 38.5 y lleva 5 días sin ir al baño",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="40-64", country_iso2="ES"),
+        )
+    )
+    assert r_clz.triage_level == "urgent_er"
+
+    r_tim = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Xalacom", "Verapamilo", "Seretide"],
+            symptom_text="Me silba el pecho y noto el pulso en 46",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+        )
+    )
+    assert r_tim.triage_level == "urgent_er"
+    assert any(c.inn_en == "timolol" for c in r_tim.plausible_causes)
+
+    r_tac = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Tacrolimus", "Micofenolato"],
+            symptom_text="Tengo diarrea fuerte y me tiemblan las manos",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="40-64", country_iso2="MX"),
+        )
+    )
+    assert r_tac.triage_level == "urgent_er"
+    assert any("tacrolimus" in s.lower() for s in r_tac.detected_symptoms_es)
+
+    # 5. Mild palpitations + heartburn on Enalapril/Omeprazol/Enantyum/Frenadol -> triage synced consult_24_48h, NEVER blame Omeprazole!
+    r_p1 = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Enalapril", "Omeprazol", "Enantyum", "Frenadol Descongestivo"],
+            symptom_text="Tengo un poco de acidez y siento el corazón un poco acelerado",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="40-64", country_iso2="ES"),
+        )
+    )
+    assert r_p1.triage_level == "consult_24_48h"
+    assert not any(c.inn_en == "omeprazole" for c in r_p1.plausible_causes)
+
+
+@pytest.mark.asyncio
+async def test_v106_fdc_atomicity_hold_confirm_ddinter_suppression_and_curated_ddis():
+    # 1. Atomic FDC hold (Dioxaflex Plus -> both diclofenac & pridinol held!) + atomic active FDCs (Xalacom bedtime, Natecal D same slot, Glucovance same slot)
+    r_diox = await run_analysis(
+        AnalyzeRequest(
+            medications=["Losartán", "Hidroclorotiazida", "Dioxaflex Plus"],
+            chronic_medications=["Losartán", "Hidroclorotiazida"],
+            medication_entries=[
+                MedicationCaseItem(name="Losartán", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Hidroclorotiazida", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Dioxaflex Plus", status="otc_supplement", treatment_stage="prn_otc", prescription_source="pharmacy_suggested"),
+            ],
+            profile=PatientProfileInput(age_band="65-79", renal_status="moderate_ckd", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    hold_diox = {it.drug_inn_en for s in r_diox.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert {"diclofenac", "pridinol"}.issubset(hold_diox)
+    assert "erc moderada" in r_diox.clinical_brief_30s.ehr_copy_text_es.lower()
+
+    r_combos = await run_analysis(
+        AnalyzeRequest(
+            medications=["Xalacom", "Natecal D", "Glucovance", "Eutirox 75", "Sulfato ferroso", "Sucralfato"],
+            chronic_medications=["Xalacom", "Natecal D", "Glucovance", "Eutirox 75", "Sulfato ferroso"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    xala_slots = {s.slot_id for s in r_combos.daily_schedule.slots for it in s.items if it.drug_inn_en in ("latanoprost", "timolol")}
+    nate_slots = {s.slot_id for s in r_combos.daily_schedule.slots for it in s.items if it.drug_inn_en in ("calcium carbonate", "vitamin d")}
+    gluco_slots = {s.slot_id for s in r_combos.daily_schedule.slots for it in s.items if it.drug_inn_en in ("glibenclamide", "metformin")}
+    suc_slot = next(s.slot_id for s in r_combos.daily_schedule.slots for it in s.items if it.drug_inn_en == "sucralfate")
+    iron_slot = next(s.slot_id for s in r_combos.daily_schedule.slots for it in s.items if it.drug_inn_en == "ferrous sulfate")
+    assert xala_slots == {"bedtime"}
+    assert len(nate_slots) == 1
+    assert len(gluco_slots) == 1
+    assert suc_slot != iron_slot  # Sucralfate separated from ferrous sulfate!
+    assert not any({"glibenclamide", "metformin"} == {i.drug_a_en, i.drug_b_en} for i in r_combos.interactions)
+    assert not any("hígado" in l.lower() and "sucralfato" in l.lower() for l in r_combos.daily_schedule.cannot_fix_by_spacing_es)
+
+    # 2. MTX + Folic Acid protective synergy + Bactrim held in hold_confirm + no harmful MTX+Folate DDInter noise
+    r_mtx = await run_analysis(
+        AnalyzeRequest(
+            medications=["Metotrexato", "Ácido fólico", "Bactrim"],
+            chronic_medications=["Metotrexato", "Ácido fólico"],
+            medication_entries=[
+                MedicationCaseItem(name="Metotrexato", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Ácido fólico", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Bactrim", status="new_rx", treatment_stage="to_start"),
+            ],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="AR"),
+            use_live_apis=False,
+        )
+    )
+    hold_mtx = {it.drug_inn_en for s in r_mtx.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert {"sulfamethoxazole", "trimethoprim"}.issubset(hold_mtx)
+    assert any(s.synergy_id == "synergy_mtx_folate" for s in r_mtx.regimen_coherence.synergy_explanations)
+    assert not any({"methotrexate", "folic acid"} == {i.drug_a_en, i.drug_b_en} for i in r_mtx.interactions)
+
+    # 3. Critical new curated DDIs: Capecitabine+Warfarin T1, MMF+Omeprazole, Cipro+Glibenclamide, Dolex Forte caffeine+Cipro, Clarityne D+XL-3 double decongestant, Cerazette+Carbamazepine
+    r_ddis = await run_analysis(
+        AnalyzeRequest(
+            medications=["Capecitabina", "Warfarina", "Micofenolato", "Omeprazol", "Ciprofloxacino", "Glibenclamida", "Dolex Forte", "Clarityne D", "XL-3", "Cerazette", "Carbamazepina"],
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="MX"),
+            use_live_apis=False,
+        )
+    )
+    pairs_t1 = {frozenset({i.drug_a_en, i.drug_b_en}) for i in r_ddis.interactions if i.actionability_tier == "avoid_modify"}
+    assert frozenset({"capecitabine", "warfarin"}) in pairs_t1
+    assert frozenset({"mycophenolate", "omeprazole"}) in pairs_t1
+    assert frozenset({"ciprofloxacin", "glibenclamide"}) in pairs_t1
+    assert frozenset({"pseudoephedrine", "phenylephrine"}) in pairs_t1
+    assert frozenset({"carbamazepine", "progestin only pill"}) in pairs_t1
+    assert any({"ciprofloxacin", "caffeine"} == {i.drug_a_en, i.drug_b_en} for i in r_ddis.interactions)
+
+    # 4. DDInter false-positive suppression: Clopidogrel + Rabeprazol clean; Atorvastatina + Omeprazol clean
+    r_clean = await run_analysis(
+        AnalyzeRequest(
+            medications=["Clopidogrel", "Rabeprazol", "Atorvastatina", "Omeprazol"],
+            chronic_medications=["Clopidogrel", "Atorvastatina"],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert not any({"clopidogrel", "rabeprazole"} == {i.drug_a_en, i.drug_b_en} for i in r_clean.interactions)
+    assert not any({"atorvastatin", "omeprazole"} == {i.drug_a_en, i.drug_b_en} for i in r_clean.interactions)
+
+
+@pytest.mark.asyncio
+async def test_v106_ehr_sbar_sync_pediatrics_hpylori_prm_and_pgx_multigene_fixes():
+    from app.schemas import KnownGenotypeInput
+
+    # 1. Pediatric 7yo 24kg with Penicillin allergy + Optamox Duo + Aspirina + Betametasona:
+    #    - Allergy + Reye + 24 kg synced into EHR & SBAR
+    #    - Betametasona + Aspirina NEVER says "no suspender el antiagregante"
+    #    - Zero adult FAERS & zero adult ACB
+    r_ped = await run_analysis(
+        AnalyzeRequest(
+            medications=["Optamox Duo", "Betametasona", "Aspirina"],
+            profile=PatientProfileInput(
+                age_band="0-17",
+                pediatric_sub_band="6-11",
+                weight_kg=24.0,
+                allergies=["penicillin_betalactam"],
+                country_iso2="AR",
+            ),
+            use_live_apis=False,
+        )
+    )
+    ehr = r_ped.clinical_brief_30s.ehr_copy_text_es.lower()
+    sbar = r_ped.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+    assert "alergias críticas" in ehr and "reye" in ehr and "24 kg" in ehr
+    assert "alergia" in sbar and "reye" in sbar
+    cort_asa = next(i for i in r_ped.interactions if {"betamethasone", "aspirin"} == {i.drug_a_en, i.drug_b_en})
+    assert "antiagregante" not in cort_asa.management_es.lower()
+    assert all(d.pharmacovigilance.total_reports_in_scope == 0 for d in r_ped.drugs)
+    assert r_ped.anticholinergic_burden.total_acb_score == 0
+
+    # 2. H. pylori Clopidogrel + Omeprazole -> Rabeprazol/Pantoprazol BID (NO Famotidina!) + PRM Efectividad restored!
+    r_hp = await run_analysis(
+        AnalyzeRequest(
+            medications=["Clopidogrel", "Omeprazol", "Claritromicina", "Amoxicilina"],
+            chronic_medications=["Clopidogrel"],
+            medication_entries=[
+                MedicationCaseItem(name="Clopidogrel", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Omeprazol", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+                MedicationCaseItem(name="Claritromicina", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+                MedicationCaseItem(name="Amoxicilina", status="new_rx", treatment_stage="to_start", purpose_code="h_pylori"),
+            ],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    clop_omep = next(i for i in r_hp.interactions if {"clopidogrel", "omeprazole"} == {i.drug_a_en, i.drug_b_en})
+    assert any("rabeprazol" in a.label_es.lower() for a in clop_omep.structured_alternatives)
+    assert not any("famotidina" in a.label_es.lower() for a in clop_omep.structured_alternatives)
+    assert any("clopidogrel" in b.lower() for b in r_hp.clinical_brief_30s.prm_effectiveness_bullets_es)
+
+    # 3. PGx multi-gene cpic_raw filter (NUDT15 IM excludes NUDT15 Poor) + CYP3A5 RM expresser mapping + Severe CKD Lercanidipine/Famotidine alerts
+    r_pgx = await run_analysis(
+        AnalyzeRequest(
+            medications=["Azatioprina", "Tacrolimus", "Lercanidipino", "Famotidina"],
+            chronic_medications=["Azatioprina", "Tacrolimus", "Lercanidipino", "Famotidina"],
+            profile=PatientProfileInput(
+                age_band="40-64",
+                renal_status="severe_ckd",
+                country_iso2="MX",
+                known_genotypes=[
+                    KnownGenotypeInput(gene="NUDT15", phenotype="IM"),
+                    KnownGenotypeInput(gene="CYP3A5", phenotype="RM"),
+                ],
+            ),
+            use_live_apis=False,
+        )
+    )
+    aza_nudt = next(p for d in r_pgx.drugs if d.drug.inn_en == "azathioprine" for p in d.pgx_findings if p.gene == "NUDT15")
+    assert all("nudt15: poor" not in r.lower() for r in aza_nudt.cpic_recommendations_raw)
+    tac_3a5 = next(p for d in r_pgx.drugs if d.drug.inn_en == "tacrolimus" for p in d.pgx_findings if p.gene == "CYP3A5")
+    assert tac_3a5.using_known_genotype is True and tac_3a5.known_phenotype == "NM"
+    lerc = next(d for d in r_pgx.drugs if d.drug.inn_en == "lercanidipine")
+    fam = next(d for d in r_pgx.drugs if d.drug.inn_en == "famotidine")
+    assert len(lerc.pharmacovigilance.organ_function_alerts_es) >= 1
+    assert len(fam.pharmacovigilance.organ_function_alerts_es) >= 1
+
+
+@pytest.mark.asyncio
+async def test_v106_post_independent_audit_clinical_hardening():
+    """Lock in all critical clinical & patient/caregiver findings from both independent v1.0.6 audits."""
+    from app.engine.analyzer import run_passive_adr_check
+    from app.schemas import KnownGenotypeInput, PassiveAdrCheckRequest
+
+    # 1. Standalone run_passive_adr_check MUST preserve do_not_stop_drugs_es (Warfarin, Propranolol) while excluding Methimazole!
+    r_sa = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Tirodril", "Warfarina", "Propranolol"],
+            symptom_text="Tengo fiebre de 39 y dolor de garganta con placas",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CL"),
+        )
+    )
+    assert r_sa.triage_level == "urgent_er"
+    assert "Warfarina" in r_sa.do_not_stop_drugs_es
+    assert "Propranolol" in r_sa.do_not_stop_drugs_es
+    assert not any("metimazol" in d.lower() for d in r_sa.do_not_stop_drugs_es)
+
+    # 2. NF2 full analysis: urgent ADR -> BFD hold_and_confirm, caregiver urgent headline, Methimazole held out of active pillbox
+    r_nf2 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Tirodril", "Warfarina", "Propranolol", "Kitadol"],
+            chronic_medications=["Tirodril", "Warfarina", "Propranolol"],
+            care_context=CareContextInput(passive_symptom_text="Tengo fiebre de 39 y dolor de garganta con placas", passive_symptom_timing="new_after_med"),
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert r_nf2.before_first_dose.verdict == "hold_and_confirm"
+    assert "urgente" in r_nf2.overall_headline_caregiver_es.lower()
+    hold_nf2 = {it.drug_inn_en for s in r_nf2.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert "methimazole" in hold_nf2
+
+    # 3. NF1: Timolol + Seretide + Verapamilo + Claritromicina + bronchospasm/HR 46:
+    #    - Seretide MUST stay ACTIVE (NEVER paused over Timolol!)
+    #    - Salmeterol MUST NOT be blamed for bradycardia HR 46; Verapamilo + Timolol present in causes
+    r_nf1 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Xalacom", "Verapamilo", "Seretide", "Claritromicina"],
+            chronic_medications=["Xalacom", "Verapamilo", "Seretide"],
+            medication_entries=[
+                MedicationCaseItem(name="Xalacom", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Verapamilo", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Seretide", status="chronic", treatment_stage="chronic_months"),
+                MedicationCaseItem(name="Claritromicina", status="new_rx", treatment_stage="to_start"),
+            ],
+            care_context=CareContextInput(passive_symptom_text="Me silba el pecho y noto el pulso en 46", passive_symptom_timing="new_after_med"),
+            profile=PatientProfileInput(age_band="40-64", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    hold_nf1 = {it.drug_inn_en for s in r_nf1.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert "timolol" in hold_nf1
+    assert "salmeterol" not in hold_nf1 and "fluticasone" not in hold_nf1
+    nf1_inns = {c.inn_en for c in r_nf1.passive_adr_assessment.plausible_causes if c.inn_en}
+    assert "timolol" in nf1_inns and "verapamil" in nf1_inns
+    assert "salmeterol" not in nf1_inns
+
+    # 4. I2-PF1: Paroxetine in pregnancy (without Lisinopril/NSAID) MUST NOT be labeled CONTRAINDICATED in BFD!
+    r_pf1_clean = await run_analysis(
+        AnalyzeRequest(
+            medications=["Metildopa", "Enoxaparina", "Levotiroxina", "Paroxetina", "Cariban", "Ácido fólico"],
+            chronic_medications=["Metildopa", "Enoxaparina", "Levotiroxina", "Paroxetina", "Cariban", "Ácido fólico"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", pregnant=True, country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert "contraindicado" not in r_pf1_clean.before_first_dose.headline_patient_es.lower()
+    assert r_pf1_clean.overall_vigilance_level != "priority"
+
+    # 5. I2-M3: Infant 0-2y with Qura Plus marked prescribed_md STILL held in hold_confirm + BFD hold_and_confirm!
+    r_m3_inf = await run_analysis(
+        AnalyzeRequest(
+            medications=["Qura Plus"],
+            medication_entries=[MedicationCaseItem(name="Qura Plus", status="new_rx", treatment_stage="to_start", prescription_source="prescribed_md")],
+            profile=PatientProfileInput(age_band="0-17", pediatric_sub_band="0-2", weight_kg=10.5, country_iso2="AR"),
+            use_live_apis=False,
+        )
+    )
+    hold_inf = {it.drug_inn_en for s in r_m3_inf.daily_schedule.slots if s.slot_id == "hold_confirm" for it in s.items}
+    assert {"acetaminophen", "phenylephrine", "chlorpheniramine"}.issubset(hold_inf)
+    assert r_m3_inf.before_first_dose.verdict == "hold_and_confirm"
+
+    # 6. MS1 (Isotretinoin PPP in woman 18-39 + Ashwagandha DILI) & MS2 (Alendronate+Teriparatide + clinical SBAR voice)
+    r_ms1 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Isotretinoína", "Ashwagandha"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", pregnant=False, country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert r_ms1.friendly_guide.pregnancy_banner_es and "ppp" in r_ms1.friendly_guide.pregnancy_banner_es.lower()
+    assert "ppp" in r_ms1.clinical_brief_30s.ehr_copy_text_es.lower()
+    assert any({"isotretinoin", "ashwagandha"} == {i.drug_a_en, i.drug_b_en} for i in r_ms1.interactions)
+
+    r_ms2 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Alendronato", "Teriparatida", "Omeprazol", "Sulfato ferroso", "Sucralfato"],
+            chronic_medications=["Alendronato", "Omeprazol"],
+            profile=PatientProfileInput(age_band="65-79", sex="female", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert any({"alendronate", "teriparatide"} == {i.drug_a_en, i.drug_b_en} and i.actionability_tier == "avoid_modify" for i in r_ms2.interactions)
+    assert "llevo bastante tiempo" not in r_ms2.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+
+    # 7. C1 SBAR must NEVER say "4–8 semanas" Fluvoxamina + HCE must list Tabaco & all urgent ADR clusters;
+    #    I2-C2 HCE must NEVER truncate CYP2D6 UM; I2-C3 must resolve "MMF" and advise TDM C0 (not "alternativa") for Tacrolimus CYP3A5!
+    r_c1 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Clozapina", "Fluvoxamina", "Ciprofloxacino", "Lormetazepam"],
+            chronic_medications=["Clozapina", "Lormetazepam"],
+            care_context=CareContextInput(passive_symptom_text="Fiebre 38.5, 5 días sin ir al baño y somnolencia extrema", passive_symptom_timing="new_after_med"),
+            profile=PatientProfileInput(age_band="40-64", exposures=["smoking"], country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert "4–8 semanas" not in r_c1.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+    assert "urgente" in r_c1.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+    assert "tabaco" in r_c1.clinical_brief_30s.ehr_copy_text_es.lower()
+    assert "íleo" in r_c1.clinical_brief_30s.ehr_copy_text_es.lower()
+
+    r_c2 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Capecitabina", "Azatioprina", "Febuxostat", "Warfarina", "Tramadol", "Ondansetrón"],
+            profile=PatientProfileInput(
+                age_band="40-64",
+                country_iso2="CL",
+                known_genotypes=[
+                    KnownGenotypeInput(gene="DPYD", phenotype="IM"),
+                    KnownGenotypeInput(gene="NUDT15", phenotype="IM"),
+                    KnownGenotypeInput(gene="CYP2D6", phenotype="UM"),
+                ],
+            ),
+            use_live_apis=False,
+        )
+    )
+    ehr_c2 = r_c2.clinical_brief_30s.ehr_copy_text_es.lower()
+    assert "tramadol/cyp2d6 (um)" in ehr_c2 and "ondansetrón/cyp2d6 (um)" in ehr_c2
+    assert "febuxostat" in r_c2.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+
+    r_c3 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Tacrolimus", "MMF", "Famotidina", "Pravastatina", "Lercanidipino"],
+            chronic_medications=["Tacrolimus", "MMF", "Famotidina", "Pravastatina", "Lercanidipino"],
+            profile=PatientProfileInput(
+                age_band="40-64",
+                renal_status="severe_ckd",
+                country_iso2="MX",
+                known_genotypes=[KnownGenotypeInput(gene="CYP3A5", phenotype="RM")],
+            ),
+            use_live_apis=False,
+        )
+    )
+    assert r_c3.unresolved_inputs == []
+    assert "alternativa para tacrolimus" not in r_c3.before_first_dose.headline_patient_es.lower()
+    assert "c0" in r_c3.before_first_dose.headline_patient_es.lower()
+
+
 
 
 

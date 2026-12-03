@@ -619,10 +619,10 @@ TRANSVERSAL_META_BY_INN: dict[str, DrugTransversalMeta] = {
         schedule=DrugScheduleSpec("bedtime", "empty_stomach", separate_cations_h=2),
     ),
     "capecitabine": DrugTransversalMeta(
-        patient_role_es="Quimioterapia oral sensible al gen DPYD",
+        patient_role_es="Quimioterapia oral sensible al gen DPYD (ciclos con semanas de descanso)",
         default_indications=("oncology_transplant",),
-        discontinuation_class="never_stop_abruptly",
-        discontinuation_note_es="Tomar dentro de los 30 min después de una comida; consultar URGENTE ante diarrea severa o llagas bucales.",
+        discontinuation_class="md_guided_pause_possible",
+        discontinuation_note_es="Tomar dentro de los 30 min después de una comida siguiendo los ciclos de oncología; pausar y consultar URGENTE ante diarrea severa, fiebre o llagas bucales.",
         schedule=DrugScheduleSpec("with_breakfast", "with_food_required", do_not_crush=True, swallowing_note_es="Comprimido citotóxico: NO partir ni triturar; lavarse las manos tras manipular."),
     ),
     "fluorouracil": DrugTransversalMeta(
@@ -784,9 +784,9 @@ TRANSVERSAL_META_BY_INN: dict[str, DrugTransversalMeta] = {
     "methotrexate": DrugTransversalMeta(
         patient_role_es="Regula defensas en artritis o psoriasis (¡ATENCIÓN: toma SEMANAL!)",
         default_indications=("autoimmune_rheum",),
-        discontinuation_class="never_stop_abruptly",
-        discontinuation_note_es="Verificar siempre que se toma SOLO 1 DÍA A LA SEMANA (nunca a diario); acompañar de ácido fólico según receta.",
-        schedule=DrugScheduleSpec("with_breakfast", "either", consistent_time_daily=True),
+        discontinuation_class="md_guided_pause_possible",
+        discontinuation_note_es="Se toma SOLO 1 DÍA A LA SEMANA (nunca a diario); acompañar de ácido fólico en días distintos y consultar URGENTE para pausar si aparece fiebre, llagas en la boca o infección.",
+        schedule=DrugScheduleSpec("weekly_fixed", "either", consistent_time_daily=False),
     ),
     "oral contraceptive": DrugTransversalMeta(
         patient_role_es="Anticonceptivo hormonal diario",
@@ -1272,6 +1272,8 @@ NARROW_THERAPEUTIC_INDEX_NOTES_ES: dict[str, str] = {
     "digoxin": "Margen estrecho: pequeñas variaciones de dosis o función renal alteran sus niveles.",
     "colchicine": "Margen terapéutico muy estrecho: nunca exceder la dosis máxima diaria indicada; la diarrea acuosa intensa o vómitos son el primer signo de intoxicación (pausar dosis nueva y consultar hoy).",
     "cyclosporine": "Margen muy estrecho (trasplante/inmunología): mantener siempre la misma marca/formulación y respetar niveles en sangre.",
+    "clozapine": "Margen terapéutico estrecho (psiquiatría): controles hematológicos periódicos obligatorios; NUNCA cambiar hábito tabáquico ni sumar inhibidores CYP1A2 (fluvoxamina/ciprofloxacino) sin ajuste de niveles.",
+    "flecainide": "Margen terapéutico estrecho (antiarrítmico): no cambiar dosis ni combinar con otros antiarrítmicos/inhibidores CYP2D6 sin seguimiento cardiológico y ECG.",
 }
 
 # Notable washout / persistent metabolic tail windows
@@ -1291,26 +1293,40 @@ WASHOUT_NOTES_ES: dict[str, str] = {
 _ANTIBIOTIC_INNS = {
     "clarithromycin", "amoxicillin", "clavulanic acid", "metronidazole", "tetracycline",
     "doxycycline", "levofloxacin", "ciprofloxacin", "azithromycin", "sulfamethoxazole",
-    "trimethoprim", "rifampin", "nitrofurantoin", "cefadroxil", "cephalexin",
-    "clindamycin", "fosfomycin", "gentamicin", "amikacin",
+    "trimethoprim", "rifampin", "nitrofurantoin", "cefadroxil", "cephalexin", "cefuroxime",
+    "erythromycin", "clindamycin", "fosfomycin", "gentamicin", "amikacin", "mupirocin",
 }
+_ANTIVIRAL_INNS = {"acyclovir", "valacyclovir", "nirmatrelvir/ritonavir"}
 _PPI_INNS = {"omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole"}
 _STATIN_INNS = {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "ezetimibe"}
-_SSRI_SNRI_INNS = {"sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "venlafaxine", "duloxetine", "mirtazapine"}
-_BENZO_Z_INNS = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "zolpidem", "zopiclone"}
+_SSRI_SNRI_INNS = {
+    "sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine",
+    "fluvoxamine", "venlafaxine", "duloxetine", "desvenlafaxine", "mirtazapine",
+}
+_BENZO_Z_INNS = {
+    "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam",
+    "lormetazepam", "clorazepate", "clotiazepam", "zolpidem", "zopiclone",
+}
 _NSAID_INNS = {
     "ibuprofen", "naproxen", "meloxicam", "celecoxib", "dexketoprofen",
-    "diclofenac", "ketoprofen", "ketorolac", "etoricoxib", "nimesulide", "lysine clonixinate",
+    "diclofenac", "aceclofenac", "ketoprofen", "ketorolac", "etoricoxib", "nimesulide", "lysine clonixinate",
 }
-_ANTICOAG_ANTIPLATELET_INNS = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "clopidogrel", "ticagrelor"}
+_ANTICOAG_ANTIPLATELET_INNS = {
+    "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran",
+    "edoxaban", "enoxaparin", "clopidogrel", "ticagrelor", "prasugrel",
+}
 _ANTIHYPERTENSIVE_INNS = {
-    "enalapril", "ramipril", "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan",
-    "sacubitril/valsartan", "amlodipine", "metoprolol", "bisoprolol", "carvedilol", "nebivolol",
-    "atenolol", "furosemide", "torasemide", "hydrochlorothiazide", "indapamide", "spironolactone", "doxazosin",
+    "enalapril", "ramipril", "lisinopril", "perindopril",
+    "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
+    "sacubitril/valsartan", "amlodipine", "nifedipine", "lercanidipine", "methyldopa",
+    "metoprolol", "bisoprolol", "carvedilol", "nebivolol", "atenolol", "propranolol",
+    "diltiazem", "verapamil", "furosemide", "torasemide", "hydrochlorothiazide",
+    "chlorthalidone", "indapamide", "spironolactone", "eplerenone", "doxazosin",
 }
 _DIABETES_INNS = {
-    "metformin", "glibenclamide", "gliclazide", "empagliflozin", "dapagliflozin",
-    "semaglutide", "tirzepatide", "liraglutide", "sitagliptin", "linagliptin", "vildagliptin",
+    "metformin", "glibenclamide", "gliclazide", "glimepiride", "repaglinide",
+    "empagliflozin", "dapagliflozin", "semaglutide", "tirzepatide", "liraglutide",
+    "sitagliptin", "linagliptin", "vildagliptin", "insulin",
 }
 
 
@@ -1389,6 +1405,82 @@ def resolve_horizon_and_goal(
             "review_after_weeks",
             "Si llevas más de 2 semanas con prednisona, pregunta en control por plan de descenso gradual y cuidado óseo/gástrico." if is_chronic else None,
             washout, narrow_ti,
+        )
+
+    if inn in _ANTIVIRAL_INNS:
+        if inn == "nirmatrelvir/ritonavir":
+            return (
+                "cure", THERAPEUTIC_GOAL_LABELS_ES["cure"],
+                "Antiviral oral de 5 días para frenar la replicación viral en COVID-19 de riesgo (revisar cruces antes de iniciar).",
+                "Completar el ciclo exacto de 5 días tras confirmar seguridad con tu esquema habitual.",
+                "short_course_fixed", None, washout, narrow_ti,
+            )
+        return (
+            "cure", THERAPEUTIC_GOAL_LABELS_ES["cure"],
+            "Antiviral frente al virus herpes (simple o zóster); frena el brote con mayor eficacia al iniciarse en las primeras 48–72 horas.",
+            "Secado de lesiones y alivio progresivo del ardor/dolor durante los 5 a 10 días del ciclo (mantener muy buena hidratación).",
+            "short_course_fixed", None, washout, narrow_ti,
+        )
+
+    if inn == "methimazole":
+        return (
+            "replace_regulate", THERAPEUTIC_GOAL_LABELS_ES["replace_regulate"],
+            "Reduce gradualmente el exceso de hormona tiroidea en 4–8 semanas (tratamiento sostenido habitual de 12 a 18 meses).",
+            "Se confirma con controles periódicos de TSH y T4 libre; consultar URGENTE con hemograma si aparece fiebre o dolor de garganta.",
+            "chronic_maintenance", None, washout, narrow_ti,
+        )
+
+    if inn == "teriparatide":
+        return (
+            "prevent_silent", THERAPEUTIC_GOAL_LABELS_ES["prevent_silent"],
+            "Estimula la formación de hueso nuevo durante un ciclo osteoformador finito (máximo 24 meses acumulados en la vida).",
+            "Seguimiento con calcemia, vitamina D y densitometría; al finalizar el ciclo requiere terapia secuencial antiresortiva (p. ej. alendronato/denosumab) para consolidar el hueso ganado.",
+            "review_after_weeks",
+            "Duración máxima estricta: 24 meses acumulados en la vida, seguidos de terapia antiresortiva secuencial.",
+            washout, narrow_ti,
+        )
+
+    if inn == "isotretinoin":
+        return (
+            "cure", THERAPEUTIC_GOAL_LABELS_ES["cure"],
+            "Tratamiento dermatológico finito (habitualmente 16–24 semanas según dosis acumulada); al inicio puede haber brote transitorio.",
+            "Mejoría sostenida del acné severo con control de GOT/GPT, triglicéridos y Plan de Prevención de Embarazos (β-hCG mensual en mujeres en edad fértil).",
+            "review_after_weeks",
+            "Curso finito (usualmente 4–6 meses) bajo Plan de Prevención de Embarazos y controles de laboratorio periódicos.",
+            washout, narrow_ti,
+        )
+
+    if inn in ("clozapine", "quetiapine", "risperidone", "haloperidol", "aripiprazole"):
+        return (
+            "replace_regulate", THERAPEUTIC_GOAL_LABELS_ES["replace_regulate"],
+            "Estabiliza los síntomas progresivamente en 2–6 semanas bajo seguimiento psiquiátrico continuo.",
+            "Seguimiento clínico, metabólico y (en clozapina) hemograma/RAN periódico obligatorio; nunca suspender bruscamente.",
+            "chronic_maintenance", None, washout, narrow_ti,
+        )
+
+    if inn in ("flecainide", "amiodarone", "digoxin", "ivabradine", "timolol", "latanoprost", "dorzolamide", "fluticasone", "salmeterol", "budesonide", "tiotropium", "beclometasone", "formoterol", "vilanterol", "progestin only pill", "oral contraceptive", "carbamazepine", "topiramate", "levetiracetam", "valproic acid", "lamotrigine", "phenytoin", "lithium", "tacrolimus", "cyclosporine", "mycophenolate", "azathioprine", "methotrexate"):
+        return (
+            "prevent_silent" if inn in ("flecainide", "amiodarone", "timolol", "latanoprost", "dorzolamide", "fluticasone", "budesonide", "progestin only pill", "oral contraceptive") else "replace_regulate",
+            THERAPEUTIC_GOAL_LABELS_ES["prevent_silent" if inn in ("flecainide", "amiodarone", "timolol", "latanoprost", "dorzolamide", "fluticasone", "budesonide", "progestin only pill", "oral contraceptive") else "replace_regulate"],
+            "Tratamiento de mantenimiento o control sostenido (en metotrexato es 1 vez por semana en día fijo).",
+            "Seguimiento periódico clínico y/o de laboratorio con el especialista.",
+            "chronic_maintenance", None, washout, narrow_ti,
+        )
+
+    if inn == "capecitabine":
+        return (
+            "cure", THERAPEUTIC_GOAL_LABELS_ES["cure"],
+            "Quimioterapia oral en ciclos oncológicos definidos (usualmente 14 días de toma + 7 días de descanso).",
+            "Seguimiento estrecho con oncología; pausar y consultar urgente ante diarrea intensa, mucositis o fiebre.",
+            "review_after_weeks", None, washout, narrow_ti,
+        )
+
+    if inn == "sucralfate":
+        return (
+            "control_symptoms", THERAPEUTIC_GOAL_LABELS_ES["control_symptoms"],
+            "Recubre y protege directamente la mucosa gástrica/esofágica (no necesita absorberse a la sangre para actuar).",
+            "Alivio del ardor y cicatrización de la mucosa en ciclos habituales de 4–8 semanas (separar 2–4 h de otros fármacos críticos).",
+            "review_after_weeks", None, washout, narrow_ti,
         )
 
     if inn == "levothyroxine":

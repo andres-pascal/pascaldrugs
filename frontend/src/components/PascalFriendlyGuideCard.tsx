@@ -35,6 +35,7 @@ interface PascalFriendlyGuideCardProps {
   viewMode: ViewMode;
   allergyAlerts?: AllergyAlert[];
   duplicateAlerts?: DuplicateIngredientAlert[];
+  comboExpansions?: string[];
   unresolvedInputs?: string[];
   isChildUnder12?: boolean;
   isStale?: boolean;
@@ -71,6 +72,7 @@ export function PascalFriendlyGuideCard({
   viewMode,
   allergyAlerts = [],
   duplicateAlerts = [],
+  comboExpansions = [],
   unresolvedInputs = [],
   isChildUnder12 = false,
   isStale = false,
@@ -222,6 +224,18 @@ export function PascalFriendlyGuideCard({
           <p className="text-sm leading-relaxed text-slate-700">
             {guide.combination_explanation_es}
           </p>
+          {comboExpansions.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {comboExpansions.map((note, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center rounded-lg bg-teal-50/90 px-2.5 py-1 text-[11px] font-medium text-teal-950 ring-1 ring-teal-200"
+                >
+                  Caja combinada: {note}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

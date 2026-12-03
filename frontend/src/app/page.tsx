@@ -1222,11 +1222,13 @@ export default function HomePage() {
 
                   {/* 2. Lens-Specific Top Priority Layer */}
                   {(() => {
+                    const isPediatric = result.profile_echo.age_band === "0-17";
                     const isChildUnder12 =
-                      result.profile_echo.age_band === "0-17" &&
+                      isPediatric &&
                       result.profile_echo.pediatric_sub_band !== "12-17";
                     const promoteCaregiverAcb =
                       viewMode === "caregiver" &&
+                      !isPediatric &&
                       Boolean(
                         result.anticholinergic_burden &&
                           (result.anticholinergic_burden.total_acb_score >= 3 ||
@@ -1241,6 +1243,7 @@ export default function HomePage() {
                             <PascalFriendlyGuideCard
                               guide={result.friendly_guide}
                               viewMode={viewMode}
+                              comboExpansions={result.combo_expansions_es}
                               isChildUnder12={isChildUnder12}
                             />
                           )}
@@ -1274,12 +1277,23 @@ export default function HomePage() {
                             <PascalFriendlyGuideCard
                               guide={result.friendly_guide}
                               viewMode={viewMode}
+                              comboExpansions={result.combo_expansions_es}
                               unresolvedInputs={result.unresolved_inputs}
                               isChildUnder12={isChildUnder12}
                               isStale={isStale}
                               onPrintConsultation={() => handlePrintTemplate("consultation")}
                             />
                           )}
+                          {/* Promoted Passive ADR Checker right under Friendly Guide in Caregiver view! */}
+                          <PassiveAdrChecker
+                            medications={result.drugs.map((d) => d.drug.inn_es)}
+                            profile={result.profile_echo}
+                            initialAssessment={result.passive_adr_assessment ?? null}
+                            emergencyNumber={result.country_context.emergency_number_es}
+                            adrPortalName={result.country_context.adr_portal_name_es}
+                            adrPortalUrl={result.country_context.adr_portal_url}
+                            viewMode={viewMode}
+                          />
                           {/* Promoted Sedative / Fall Risk Card BEFORE Pillbox for Caregivers */}
                           {promoteCaregiverAcb && result.anticholinergic_burden && (
                             <section className="rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 shadow-xs">
@@ -1289,7 +1303,8 @@ export default function HomePage() {
                                   Riesgo acumulado de sueño, confusión o caídas en casa
                                 </div>
                                 <span className="rounded-full bg-rose-800 px-2.5 py-0.5 text-xs font-bold text-white">
-                                  Carga sedante alta ({result.anticholinergic_burden.sedative_count} sedantes)
+                                  ACB = {result.anticholinergic_burden.total_acb_score} ·{" "}
+                                  {result.anticholinergic_burden.sedative_count} sedantes
                                 </span>
                               </div>
                               <p className="mt-2 text-xs leading-relaxed text-slate-800">
@@ -1302,6 +1317,7 @@ export default function HomePage() {
                                     className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-950 ring-1 ring-rose-300"
                                   >
                                     {it.drug_inn_es}
+                                    {it.acb_score > 0 ? ` (ACB ${it.acb_score})` : ""}
                                     {it.is_sedative ? " · Sedante" : ""}
                                   </span>
                                 ))}
@@ -1339,6 +1355,7 @@ export default function HomePage() {
                         viewMode={viewMode}
                         allergyAlerts={result.allergy_alerts}
                         duplicateAlerts={result.duplicate_alerts}
+                        comboExpansions={result.combo_expansions_es}
                         unresolvedInputs={result.unresolved_inputs}
                         isChildUnder12={isChildUnder12}
                         isStale={isStale}
@@ -1354,28 +1371,31 @@ export default function HomePage() {
                     );
                   })()}
 
-                  {/* 2A. Passive, Anti-Nocebo Free-Text Discomfort Checker (collapsed by default, 100% ephemeral) */}
-                  <PassiveAdrChecker
-                    medications={result.drugs.map((d) => d.drug.inn_es)}
-                    profile={result.profile_echo}
-                    initialAssessment={result.passive_adr_assessment ?? null}
-                    emergencyNumber={result.country_context.emergency_number_es}
-                    adrPortalName={result.country_context.adr_portal_name_es}
-                    adrPortalUrl={result.country_context.adr_portal_url}
-                    viewMode={viewMode}
-                  />
+                  {/* 2A. Passive, Anti-Nocebo Free-Text Discomfort Checker (already promoted above in Caregiver mode!) */}
+                  {viewMode !== "caregiver" && (
+                    <PassiveAdrChecker
+                      medications={result.drugs.map((d) => d.drug.inn_es)}
+                      profile={result.profile_echo}
+                      initialAssessment={result.passive_adr_assessment ?? null}
+                      emergencyNumber={result.country_context.emergency_number_es}
+                      adrPortalName={result.country_context.adr_portal_name_es}
+                      adrPortalUrl={result.country_context.adr_portal_url}
+                      viewMode={viewMode}
+                    />
+                  )}
 
-                  {/* 2B. Regimen Coherence Map: Synergies, Goals, ACB Burden, Family Comparator, SADMANS & SDM Tapering */}
+                  {/* 2B. Regimen Coherence Map: Synergies, Goals, ACB Burden (hidden in <18!), Family Comparator, SADMANS & SDM Tapering */}
                   <RegimenMapCard
                     coherence={result.regimen_coherence}
                     anticholinergicBurden={result.anticholinergic_burden}
                     hideAcb={
-                      viewMode === "caregiver" &&
-                      Boolean(
-                        result.anticholinergic_burden &&
-                          (result.anticholinergic_burden.total_acb_score >= 3 ||
-                            result.anticholinergic_burden.sedative_count >= 2),
-                      )
+                      result.profile_echo.age_band === "0-17" ||
+                      (viewMode === "caregiver" &&
+                        Boolean(
+                          result.anticholinergic_burden &&
+                            (result.anticholinergic_burden.total_acb_score >= 3 ||
+                              result.anticholinergic_burden.sedative_count >= 2),
+                        ))
                     }
                     familyComparisons={result.family_comparisons}
                     ribefSubregionNote={result.country_context.ribef_subregion_note_es}
@@ -1478,6 +1498,10 @@ export default function HomePage() {
                     <DailyPillboxSchedule
                       schedule={result.daily_schedule}
                       viewMode={viewMode}
+                      isChildUnder12={
+                        result.profile_echo.age_band === "0-17" &&
+                        result.profile_echo.pediatric_sub_band !== "12-17"
+                      }
                       fullData={result}
                       analyzedAt={analyzedAt}
                       scheduleConfig={schedulePrintConfig}

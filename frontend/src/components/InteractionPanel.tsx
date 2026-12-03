@@ -61,6 +61,182 @@ export function InteractionPanel({
   const showEmptyDrugPair = interactions.length === 0;
   const isPro = viewMode === "professional";
 
+  const isGenericSecondaryDdinter = (inter: InteractionFinding) =>
+    inter.actionability_tier !== "avoid_modify" &&
+    inter.source.toLowerCase().includes("ddinter") &&
+    !inter.spacing_solvable &&
+    inter.shared_pathways.some((p) => p.toLowerCase().includes("ddinter"));
+
+  const shouldCollapseSecondary =
+    interactions.length > 4 ||
+    interactions.some((i) => i.actionability_tier === "avoid_modify");
+  const primaryInteractions = shouldCollapseSecondary
+    ? interactions.filter((i) => !isGenericSecondaryDdinter(i))
+    : interactions;
+  const secondaryInteractions = shouldCollapseSecondary
+    ? interactions.filter((i) => isGenericSecondaryDdinter(i))
+    : [];
+
+  const renderInteractionCard = (inter: InteractionFinding, idx: number) => {
+    const isTier1 = inter.actionability_tier === "avoid_modify";
+    const isRefOnly = inter.actionability_tier === "reference_only";
+    const ownerCfg = OWNER_BADGE[inter.resolution_owner] || OWNER_BADGE.prescriber;
+    const OwnerIcon = ownerCfg.Icon;
+
+    return (
+      <article
+        key={`${inter.finding_id || inter.drug_a_en}-${idx}`}
+        className={`rounded-2xl border p-4 shadow-2xs print-break-inside-avoid ${
+          isTier1
+            ? "border-rose-300 bg-rose-50/60"
+            : isRefOnly
+              ? "border-slate-200 bg-slate-50/80"
+              : "border-amber-300 bg-amber-50/60"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                isTier1
+                  ? "bg-rose-700 text-white"
+                  : isRefOnly
+                    ? "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300"
+                    : "bg-amber-200 text-amber-950 ring-1 ring-amber-400"
+              }`}
+            >
+              {isTier1 ? (
+                <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : isRefOnly ? (
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {isTier1
+                ? "Prioritario · Revisar"
+                : isRefOnly
+                  ? "Referencia / Bajo riesgo"
+                  : "Ajustar o Vigilar"}
+            </span>
+            <span className="text-sm font-bold text-slate-900">
+              {inter.drug_a_es} + {inter.drug_b_es}
+            </span>
+
+            {inter.interaction_context === "new_vs_chronic" && (
+              <span className="rounded-full bg-amber-800 px-2 py-0.5 text-[11px] font-bold text-white">
+                Nuevo × Habitual
+              </span>
+            )}
+
+            {inter.is_often_intentional && (
+              <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-950 ring-1 ring-teal-300">
+                Suele indicarse a propósito
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${ownerCfg.style}`}
+            >
+              <OwnerIcon className="h-3 w-3" aria-hidden="true" />
+              {ownerCfg.label}
+            </span>
+            {isPro && (
+              <>
+                <span className="rounded bg-white px-2 py-0.5 font-mono-code text-xs font-semibold text-slate-800 ring-1 ring-slate-300">
+                  {inter.mechanism_type}
+                </span>
+                {inter.shared_pathways.map((p) => (
+                  <span
+                    key={p}
+                    className="rounded bg-white px-2 py-0.5 font-mono-code text-xs text-teal-900 ring-1 ring-teal-300"
+                  >
+                    {p}
+                  </span>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Plain title for Patient/Caregiver vs technical title for Professional */}
+        <h3 className="mt-2 text-sm font-bold text-slate-900">
+          {isPro ? inter.title_es : inter.patient_title_es || inter.title_es}
+        </h3>
+
+        <p className="mt-1 text-xs leading-relaxed text-slate-800">
+          {viewMode === "caregiver"
+            ? inter.caregiver_summary_es || inter.patient_summary_es
+            : isPro
+              ? inter.clinical_detail_es
+              : inter.patient_summary_es}
+        </p>
+
+        {/* Dose-gated confirmation badge */}
+        {inter.dose_note_es && (
+          <div className="mt-2 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-teal-950 ring-1 ring-teal-300">
+            Nota por dosis ingresada: {inter.dose_note_es}
+          </div>
+        )}
+
+        {/* Explicit spacing vs non-spacing callout */}
+        {inter.spacing_note_es && (
+          <div
+            className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
+              inter.spacing_solvable
+                ? "bg-emerald-100 text-emerald-950"
+                : "bg-slate-200/80 text-slate-900"
+            }`}
+          >
+            <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {inter.spacing_note_es}
+          </div>
+        )}
+
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {inter.red_flag_symptoms_es.length > 0 && (
+            <div className="rounded-xl bg-white p-3 ring-1 ring-rose-200">
+              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-rose-900">
+                <Siren className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
+                Señales de alarma a vigilar
+              </div>
+              <ul className="list-disc space-y-0.5 pl-4 text-xs text-slate-800">
+                {inter.red_flag_symptoms_es.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div
+            className={`rounded-xl bg-white p-3 ring-1 ring-slate-200 ${
+              inter.red_flag_symptoms_es.length === 0 ? "sm:col-span-2" : ""
+            }`}
+          >
+            <div className="mb-1 text-xs font-bold text-teal-950">
+              {isPro
+                ? "Manejo clínico sugerido"
+                : "Qué conversar con tu médico o farmacéutico"}
+            </div>
+            <p className="text-xs leading-relaxed text-slate-800">{inter.management_es}</p>
+            {inter.alternative_discussion_es && (
+              <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-teal-50 p-2 text-xs text-teal-950 ring-1 ring-teal-200">
+                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-800" aria-hidden="true" />
+                <span>{inter.alternative_discussion_es}</span>
+              </div>
+            )}
+            {isPro && (
+              <div className="mt-1.5 text-xs font-medium text-slate-600">
+                Fuente: {inter.source}
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -93,165 +269,17 @@ export function InteractionPanel({
         </div>
       ) : (
         <div className="space-y-3">
-          {interactions.map((inter, idx) => {
-            const isTier1 = inter.actionability_tier === "avoid_modify";
-            const isRefOnly = inter.actionability_tier === "reference_only";
-            const ownerCfg = OWNER_BADGE[inter.resolution_owner] || OWNER_BADGE.prescriber;
-            const OwnerIcon = ownerCfg.Icon;
-
-            return (
-              <article
-                key={`${inter.finding_id || inter.drug_a_en}-${idx}`}
-                className={`rounded-2xl border p-4 shadow-2xs print-break-inside-avoid ${
-                  isTier1
-                    ? "border-rose-300 bg-rose-50/60"
-                    : isRefOnly
-                      ? "border-slate-200 bg-slate-50/80"
-                      : "border-amber-300 bg-amber-50/60"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                        isTier1
-                          ? "bg-rose-700 text-white"
-                          : isRefOnly
-                            ? "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300"
-                            : "bg-amber-200 text-amber-950 ring-1 ring-amber-400"
-                      }`}
-                    >
-                      {isTier1 ? (
-                        <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : isRefOnly ? (
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                      {isTier1
-                        ? "Prioritario · Revisar"
-                        : isRefOnly
-                          ? "Referencia / Bajo riesgo"
-                          : "Ajustar o Vigilar"}
-                    </span>
-                    <span className="text-sm font-bold text-slate-900">
-                      {inter.drug_a_es} + {inter.drug_b_es}
-                    </span>
-
-                    {inter.interaction_context === "new_vs_chronic" && (
-                      <span className="rounded-full bg-amber-800 px-2 py-0.5 text-[11px] font-bold text-white">
-                        Nuevo × Habitual
-                      </span>
-                    )}
-
-                    {inter.is_often_intentional && (
-                      <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-semibold text-teal-950 ring-1 ring-teal-300">
-                        Suele indicarse a propósito
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${ownerCfg.style}`}
-                    >
-                      <OwnerIcon className="h-3 w-3" aria-hidden="true" />
-                      {ownerCfg.label}
-                    </span>
-                    {isPro && (
-                      <>
-                        <span className="rounded bg-white px-2 py-0.5 font-mono-code text-xs font-semibold text-slate-800 ring-1 ring-slate-300">
-                          {inter.mechanism_type}
-                        </span>
-                        {inter.shared_pathways.map((p) => (
-                          <span
-                            key={p}
-                            className="rounded bg-white px-2 py-0.5 font-mono-code text-xs text-teal-900 ring-1 ring-teal-300"
-                          >
-                            {p}
-                          </span>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Plain title for Patient/Caregiver vs technical title for Professional */}
-                <h3 className="mt-2 text-sm font-bold text-slate-900">
-                  {isPro ? inter.title_es : inter.patient_title_es || inter.title_es}
-                </h3>
-
-                <p className="mt-1 text-xs leading-relaxed text-slate-800">
-                  {viewMode === "caregiver"
-                    ? inter.caregiver_summary_es || inter.patient_summary_es
-                    : isPro
-                      ? inter.clinical_detail_es
-                      : inter.patient_summary_es}
-                </p>
-
-                {/* Dose-gated confirmation badge */}
-                {inter.dose_note_es && (
-                  <div className="mt-2 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-teal-950 ring-1 ring-teal-300">
-                    Nota por dosis ingresada: {inter.dose_note_es}
-                  </div>
-                )}
-
-                {/* Explicit spacing vs non-spacing callout */}
-                {inter.spacing_note_es && (
-                  <div
-                    className={`mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
-                      inter.spacing_solvable
-                        ? "bg-emerald-100 text-emerald-950"
-                        : "bg-slate-200/80 text-slate-900"
-                    }`}
-                  >
-                    <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {inter.spacing_note_es}
-                  </div>
-                )}
-
-                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                  {inter.red_flag_symptoms_es.length > 0 && (
-                    <div className="rounded-xl bg-white p-3 ring-1 ring-rose-200">
-                      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-rose-900">
-                        <Siren className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
-                        Señales de alarma a vigilar
-                      </div>
-                      <ul className="list-disc space-y-0.5 pl-4 text-xs text-slate-800">
-                        {inter.red_flag_symptoms_es.map((s) => (
-                          <li key={s}>{s}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  <div
-                    className={`rounded-xl bg-white p-3 ring-1 ring-slate-200 ${
-                      inter.red_flag_symptoms_es.length === 0 ? "sm:col-span-2" : ""
-                    }`}
-                  >
-                    <div className="mb-1 text-xs font-bold text-teal-950">
-                      {isPro
-                        ? "Manejo clínico sugerido"
-                        : "Qué conversar con tu médico o farmacéutico"}
-                    </div>
-                    <p className="text-xs leading-relaxed text-slate-800">{inter.management_es}</p>
-                    {inter.alternative_discussion_es && (
-                      <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-teal-50 p-2 text-xs text-teal-950 ring-1 ring-teal-200">
-                        <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-800" aria-hidden="true" />
-                        <span>{inter.alternative_discussion_es}</span>
-                      </div>
-                    )}
-                    {isPro && (
-                      <div className="mt-1.5 text-xs font-medium text-slate-600">
-                        Fuente: {inter.source}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {primaryInteractions.map((inter, idx) => renderInteractionCard(inter, idx))}
+          {secondaryInteractions.length > 0 && (
+            <details className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs">
+              <summary className="cursor-pointer font-bold text-slate-800">
+                Ver {secondaryInteractions.length} interacciones secundarias / de referencia adicional (DDInter 2.0)
+              </summary>
+              <div className="mt-3 space-y-3">
+                {secondaryInteractions.map((inter, idx) => renderInteractionCard(inter, idx + 100))}
+              </div>
+            </details>
+          )}
         </div>
       )}
 

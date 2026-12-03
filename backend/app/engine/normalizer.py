@@ -50,9 +50,10 @@ def _enrich_drug(
     if stage == "chronic_months":
         drug.is_chronic = True
 
-    # Contextual discontinuation safety (v0.7.0):
+    # Contextual discontinuation safety (v1.0.6):
     # - Never mark Aspirin as "never_stop_abruptly" in children <18 (Reye risk!) or analgesic purpose!
-    # - Never mark freshly-prescribed (to_start/prn_otc) steroids or BZDs as "never_stop_abruptly"!
+    # - Never mark unstarted (`to_start`) medications or `prn_otc` meds as "never_stop_abruptly"
+    #   (you cannot "abruptly stop" a medication you haven't started yet!).
     disc_cls = meta.discontinuation_class
     disc_note = meta.discontinuation_note_es
     if drug.inn_en == "aspirin" and (age_band == "0-17" or purpose_code == "pain_inflammation"):
@@ -62,12 +63,16 @@ def _enrich_drug(
             if age_band == "0-17"
             else "Uso analgésico puntual; evitar duplicar con otros antiinflamatorios."
         )
-    elif stage in ("to_start", "prn_otc") and drug.inn_en in (
-        "prednisone", "prednisolone", "dexamethasone", "diazepam", "clonazepam",
-        "lorazepam", "alprazolam", "bromazepam", "zolpidem", "zopiclone",
-    ):
+    elif treatment_stage in ("to_start", "prn_otc") and not drug.is_chronic and disc_cls == "never_stop_abruptly":
         disc_cls = "md_guided_pause_possible"
-        disc_note = "En ciclos breves recién iniciados sigue los días indicados en tu receta (el descenso gradual aplica cuando se usa de forma continua por semanas)."
+        if drug.inn_en in (
+            "prednisone", "prednisolone", "dexamethasone", "diazepam", "clonazepam",
+            "lorazepam", "alprazolam", "lormetazepam", "clorazepate", "clotiazepam",
+            "bromazepam", "zolpidem", "zopiclone",
+        ):
+            disc_note = "En ciclos breves recién iniciados sigue los días indicados en tu receta (el descenso gradual aplica cuando se usa de forma continua por semanas)."
+        else:
+            disc_note = f"Por iniciar: confirma primero la seguridad de la pauta antes de la primera dosis. {disc_note}"
 
     drug.discontinuation_class = disc_cls  # type: ignore[arg-type]
     drug.discontinuation_label_es = DISCONTINUATION_LABELS_ES.get(
@@ -138,8 +143,13 @@ async def normalize_single_input(
 
     # 1. Fixed-Dose Combination (FDC) catalog expansion (e.g. Pylera -> 3 drugs!)
     combo = find_local_combo(name_no_dose)
+    if not combo and "(" in name_no_dose:
+        combo = find_local_combo(name_no_dose.split("(", 1)[0].strip())
     if combo:
         expanded: list[NormalizedDrug] = []
+        combo_display = combo.brand_display
+        if combo_display.startswith("Antigripal combinado (") and name_no_dose:
+            combo_display = f"{name_no_dose} ({combo_display.split('(', 1)[1]}"
         for inn in combo.ingredients_en:
             entry = DRUG_BY_INN_EN.get(inn)
             if entry:
@@ -151,7 +161,7 @@ async def normalize_single_input(
                     atc_code=entry.atc_code,
                     therapeutic_class_es=entry.therapeutic_class_es,
                     matched_brand_or_synonym=cleaned_raw,
-                    source_combo_brand=combo.brand_display,
+                    source_combo_brand=combo_display,
                     is_chronic=is_chronic,
                     resolution_source="local_catalog",
                     resolved=True,

@@ -59,8 +59,56 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
               {data.country_context.country_name_es} · {data.profile_echo.age_band} años · Ref.{" "}
               {data.country_context.primary_biogeographical_group_es}
             </span>
+            {data.profile_echo.age_band === "0-17" &&
+              (data.profile_echo.pediatric_sub_band || data.profile_echo.weight_kg) && (
+                <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-950 ring-1 ring-sky-300">
+                  Pediatría
+                  {data.profile_echo.pediatric_sub_band ? ` ${data.profile_echo.pediatric_sub_band}a` : ""}
+                  {data.profile_echo.weight_kg ? ` · ${data.profile_echo.weight_kg} kg` : ""}
+                </span>
+              )}
+            {data.profile_echo.renal_status !== "normal" && (
+              <span
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
+                  data.profile_echo.renal_status === "severe_ckd"
+                    ? "bg-rose-100 text-rose-950 ring-rose-300"
+                    : "bg-amber-100 text-amber-950 ring-amber-300"
+                }`}
+              >
+                {data.profile_echo.renal_status === "severe_ckd"
+                  ? "ERC grave (TFG <30)"
+                  : "ERC moderada (TFG 30–59)"}
+              </span>
+            )}
+            {data.profile_echo.hepatic_status === "impaired" && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-950 ring-1 ring-amber-300">
+                Insuficiencia hepática
+              </span>
+            )}
+            {data.profile_echo.pregnant && (
+              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-950 ring-1 ring-rose-300">
+                Embarazo activo
+              </span>
+            )}
+            {data.unresolved_inputs.length > 0 && (
+              <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950 ring-1 ring-amber-400">
+                Sin resolver ({data.unresolved_inputs.length}): {data.unresolved_inputs.join(", ")}
+              </span>
+            )}
           </div>
           <p className="mt-1.5 text-xs text-slate-700">{brief.reconciliation_summary_es}</p>
+          {data.combo_expansions_es.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {data.combo_expansions_es.map((note, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-lg bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-950 ring-1 ring-teal-200"
+                >
+                  FDC: {note}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 1-click Copy for EHR (RAYEN / TrakCare / Selene / Diraya) & SEFAC/Dáder Pharmacy Referral */}

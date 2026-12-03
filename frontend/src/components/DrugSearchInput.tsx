@@ -432,6 +432,21 @@ export function DrugSearchInput({
     }
   };
 
+  const suggestionChipLabel = (item: DrugSearchItem): string => {
+    if (item.is_combo) {
+      const alias =
+        item.matched_alias && !item.matched_alias.startsWith("¿")
+          ? item.matched_alias.trim()
+          : "";
+      const base = item.inn_es.split(" (")[0].trim();
+      if (base.toLowerCase() === "antigripal combinado" && alias) {
+        return alias;
+      }
+      return base || item.inn_es;
+    }
+    return item.inn_es;
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       setOpen(false);
@@ -452,7 +467,7 @@ export function DrugSearchInput({
       if (e.key === "Enter") {
         e.preventDefault();
         if (activeIndex >= 0 && activeIndex < suggestions.length) {
-          selectMedication(suggestions[activeIndex].inn_es, true);
+          selectMedication(suggestionChipLabel(suggestions[activeIndex]), true);
         } else if (query.trim()) {
           selectMedication(query.trim(), false);
         }
@@ -676,7 +691,8 @@ export function DrugSearchInput({
             )}
             {suggestions.map((item, index) => {
               const highlighted = index === activeIndex;
-              const alreadyListed = isMedicationAlreadyListed(item.inn_es);
+              const chipLabel = suggestionChipLabel(item);
+              const alreadyListed = isMedicationAlreadyListed(chipLabel) || isMedicationAlreadyListed(item.inn_es);
               return (
                 <button
                   key={`${item.inn_en}-${item.rxcui ?? item.inn_es}-${index}`}
@@ -685,7 +701,7 @@ export function DrugSearchInput({
                   aria-selected={highlighted}
                   type="button"
                   onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => selectMedication(item.inn_es, true)}
+                  onClick={() => selectMedication(chipLabel, true)}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition ${
                     highlighted ? "bg-teal-50 ring-1 ring-teal-300" : "hover:bg-slate-50"
                   }`}

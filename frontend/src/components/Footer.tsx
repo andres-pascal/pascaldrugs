@@ -84,7 +84,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Drugs Concomitant Pascal (v1.0.5) · Proyecto abierto y no comercial</span>
+            <span>Drugs Concomitant Pascal (v1.0.6) · Proyecto abierto y no comercial</span>
           </div>
           <nav aria-label="Enlaces legales y transparencia" className="flex flex-wrap items-center gap-3">
             <Link

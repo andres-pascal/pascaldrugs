@@ -54,75 +54,99 @@ _ANTIBIOTIC_INNS = {
     "amoxicillin", "clavulanic acid", "clarithromycin", "azithromycin",
     "metronidazole", "tetracycline", "doxycycline", "ciprofloxacin",
     "levofloxacin", "trimethoprim", "sulfamethoxazole", "cefadroxil",
-    "cephalexin", "clindamycin", "fosfomycin", "nitrofurantoin",
-    "gentamicin", "amikacin", "rifampin",
+    "cephalexin", "cefuroxime", "erythromycin", "clindamycin", "fosfomycin",
+    "nitrofurantoin", "gentamicin", "amikacin", "rifampin", "mupirocin",
 }
 
-_SYSTEMIC_STEROID_INNS = {"prednisone", "prednisolone", "dexamethasone", "methylprednisolone"}
+_ANTIVIRAL_INNS = {"acyclovir", "valacyclovir", "nirmatrelvir/ritonavir"}
+
+_SYSTEMIC_STEROID_INNS = {"prednisone", "prednisolone", "dexamethasone", "methylprednisolone", "deflazacort", "betamethasone"}
 
 _ANTICOAG_ANTIPLATELET_INNS = {
     "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran",
-    "clopidogrel", "ticagrelor", "prasugrel",
+    "edoxaban", "enoxaparin", "clopidogrel", "ticagrelor", "prasugrel",
 }
 
 _NSAID_INNS = {
-    "ibuprofen", "naproxen", "diclofenac", "celecoxib", "meloxicam",
+    "ibuprofen", "naproxen", "diclofenac", "aceclofenac", "celecoxib", "meloxicam",
     "ketoprofen", "dexketoprofen", "ketorolac", "etoricoxib", "nimesulide",
     "lysine clonixinate", "indomethacin", "piroxicam",
 }
 
 _PPI_INNS = {"omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole"}
 
-_BENZO_Z_INNS = {"clonazepam", "lorazepam", "alprazolam", "diazepam", "bromazepam", "zolpidem", "zopiclone"}
+_BENZO_Z_INNS = {
+    "clonazepam", "lorazepam", "alprazolam", "diazepam", "bromazepam",
+    "lormetazepam", "clorazepate", "clotiazepam", "zolpidem", "zopiclone",
+}
 
-_OPIOID_INNS = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl"}
+_OPIOID_INNS = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol"}
 
 _PSYCHOTROPIC_INNS = {
-    "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine",
-    "venlafaxine", "duloxetine", "amitriptyline", "quetiapine", "risperidone",
-    "haloperidol", "olanzapine", "aripiprazole", "lithium", "carbamazepine",
-    "valproic acid", "phenytoin", "pregabalin", "gabapentin",
+    "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine",
+    "venlafaxine", "duloxetine", "desvenlafaxine", "amitriptyline", "quetiapine", "risperidone",
+    "haloperidol", "olanzapine", "clozapine", "aripiprazole", "lithium", "carbamazepine",
+    "valproic acid", "phenytoin", "pregabalin", "gabapentin", "topiramate",
 }
 
 _NARROW_TI_OR_HIGH_RISK_RX = {
     "lithium", "digoxin", "methotrexate", "azathioprine", "mercaptopurine",
-    "carbamazepine", "phenytoin", "valproic acid", "amiodarone", "colchicine",
+    "carbamazepine", "phenytoin", "valproic acid", "amiodarone", "flecainide", "colchicine",
     "ergotamine", "sumatriptan", "metamizole", "allopurinol", "levothyroxine", "abacavir",
-    "irinotecan", "efavirenz", "atazanavir", "primaquine", "dapsone",
-    "sacubitril/valsartan", "insulin", "glibenclamide", "gliclazide",
+    "irinotecan", "efavirenz", "atazanavir", "primaquine", "dapsone", "clozapine",
+    "tacrolimus", "cyclosporine", "mycophenolate", "capecitabine", "isotretinoin",
+    "methimazole", "teriparatide", "sacubitril/valsartan", "insulin", "glibenclamide", "gliclazide",
     "spironolactone", "furosemide", "torasemide", "isosorbide mononitrate",
     "nitroglycerin", "nicorandil", "doxazosin",
 }
 
 _GERIATRIC_BEERS_SEDATIVES = {
-    "chlorpheniramine", "cyclobenzaprine", "pargeverine", "scopolamine butylbromide",
+    "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "hydroxyzine",
+    "cyclobenzaprine", "pridinol", "pargeverine", "scopolamine butylbromide",
 }
 
 _MODERATE_NON_RX_INNS = {
-    "cyclobenzaprine", "pargeverine", "scopolamine butylbromide",
-    "chlorpheniramine", "metoclopramide", "domperidone", "sildenafil", "tadalafil",
-    "salbutamol", "montelukast", "phenylephrine", "pseudoephedrine",
+    "cyclobenzaprine", "pridinol", "pargeverine", "scopolamine butylbromide",
+    "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "metoclopramide", "domperidone",
+    "sildenafil", "tadalafil", "salbutamol", "montelukast", "phenylephrine", "pseudoephedrine",
     "dextromethorphan", "phenazopyridine", "fluconazole", "st johns wort", "cannabidiol",
+    "ashwagandha", "caffeine",
 }
 
 _LOW_RISK_OTC_INNS = {
     "acetaminophen", "famotidine", "cetirizine", "loratadine", "bilastine",
-    "fexofenadine", "desloratadine", "vitamin d", "vitamin b12", "folic acid",
-    "calcium carbonate", "ferrous sulfate", "bismuth subsalicylate",
+    "fexofenadine", "desloratadine", "ebastine", "levocetirizine", "vitamin d", "vitamin b12",
+    "folic acid", "calcium carbonate", "ferrous sulfate", "bismuth subsalicylate",
     "almagate", "ambroxol", "clotrimazole", "melatonin", "magnesium", "omega 3", "zinc",
+    "simethicone", "macrogol",
+}
+
+_PREGNANCY_TERATOGEN_INNS = {
+    "lisinopril", "enalapril", "ramipril", "perindopril",
+    "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
+    "sacubitril/valsartan", "isotretinoin", "methotrexate", "valproic acid",
+    "warfarin", "acenocoumarol", "mycophenolate", "finasteride", "dutasteride",
+    "ergotamine", "estradiol", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin",
+}
+
+_SEVERE_CKD_CONTRA_INNS = {
+    "nitrofurantoin", "lercanidipine", "metformin", "nirmatrelvir/ritonavir",
+    "spironolactone", "eplerenone", "ketorolac", "ibuprofen", "naproxen",
+    "diclofenac", "aceclofenac", "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib",
 }
 
 _GRAPEFRUIT_INNS = {
-    "simvastatin", "atorvastatin", "amlodipine", "amiodarone",
-    "carbamazepine", "ergotamine", "sildenafil", "tadalafil",
+    "simvastatin", "atorvastatin", "amlodipine", "lercanidipine", "nifedipine", "amiodarone",
+    "carbamazepine", "ergotamine", "sildenafil", "tadalafil", "tacrolimus", "cyclosporine",
     "clopidogrel", "colchicine", "fexofenadine",
 }
 
 _VITAMIN_K_INNS = {"warfarin", "acenocoumarol"}
 
 _POTASSIUM_SENSITIVE_INNS = {
-    "spironolactone", "enalapril", "ramipril", "losartan", "valsartan",
-    "olmesartan", "candesartan", "telmisartan", "sacubitril/valsartan",
+    "spironolactone", "eplerenone", "enalapril", "ramipril", "lisinopril", "perindopril",
+    "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
+    "sacubitril/valsartan",
 }
 
 # Proactive Alcohol Rules
@@ -130,53 +154,61 @@ _ALCOHOL_DISULFIRAM = {"metronidazole"}
 _ALCOHOL_CNS_DEPRESSANTS = (
     _BENZO_Z_INNS
     | _OPIOID_INNS
-    | {"pregabalin", "gabapentin", "cyclobenzaprine", "chlorpheniramine", "amitriptyline",
-       "quetiapine", "haloperidol", "olanzapine", "risperidone", "aripiprazole", "valerian", "cannabidiol"}
+    | {"pregabalin", "gabapentin", "cyclobenzaprine", "pridinol", "methocarbamol",
+       "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "hydroxyzine",
+       "amitriptyline", "quetiapine", "haloperidol", "olanzapine", "clozapine",
+       "risperidone", "aripiprazole", "valerian", "cannabidiol"}
 )
-_ALCOHOL_HEPATO_AVOID = {"methotrexate", "azathioprine", "mercaptopurine", "rifampin"}
-_ALCOHOL_BLEED_AVOID = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran"}
-_ALCOHOL_HYPOGLYCEMIA = {"glibenclamide", "gliclazide", "insulin", "metformin", "semaglutide", "tirzepatide", "liraglutide"}
+_ALCOHOL_HEPATO_AVOID = {"methotrexate", "azathioprine", "mercaptopurine", "rifampin", "isotretinoin"}
+_ALCOHOL_BLEED_AVOID = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin"}
+_ALCOHOL_HYPOGLYCEMIA = {"glibenclamide", "gliclazide", "glimepiride", "repaglinide", "insulin", "metformin", "semaglutide", "tirzepatide", "liraglutide"}
 _ALCOHOL_GI_IRRITANTS = _NSAID_INNS | _SYSTEMIC_STEROID_INNS | {"aspirin"}
 _ALCOHOL_BP_ORTHOSTASIS = {
-    "enalapril", "ramipril", "losartan", "valsartan", "olmesartan", "candesartan",
-    "telmisartan", "amlodipine", "hydrochlorothiazide", "indapamide", "furosemide",
-    "torasemide", "carvedilol", "bisoprolol", "nebivolol", "atenolol", "propranolol",
-    "sacubitril/valsartan", "sildenafil", "tadalafil", "tamsulosin", "doxazosin",
-    "isosorbide mononitrate", "nitroglycerin",
+    "enalapril", "ramipril", "lisinopril", "perindopril", "losartan", "valsartan",
+    "olmesartan", "candesartan", "telmisartan", "irbesartan", "amlodipine", "nifedipine",
+    "lercanidipine", "methyldopa", "hydrochlorothiazide", "chlorthalidone", "indapamide",
+    "furosemide", "torasemide", "carvedilol", "bisoprolol", "nebivolol", "atenolol",
+    "propranolol", "sacubitril/valsartan", "sildenafil", "tadalafil", "tamsulosin",
+    "doxazosin", "isosorbide mononitrate", "nitroglycerin",
 }
 _ALCOHOL_MOOD_CAUTION = {
-    "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine",
-    "venlafaxine", "duloxetine",
+    "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine",
+    "venlafaxine", "duloxetine", "desvenlafaxine", "melatonin",
 }
-_ALCOHOL_GOUT_CAUTION = {"allopurinol", "colchicine"}
+_ALCOHOL_GOUT_CAUTION = {"allopurinol", "colchicine", "febuxostat"}
 
 # Proactive Smoking (Tobacco Smoke -> CYP1A2 induction + vascular/GI impact)
 _SMOKING_CYP1A2_MAJOR = {
-    "olanzapine", "haloperidol", "duloxetine", "amitriptyline",
-    "propranolol",
+    "clozapine", "olanzapine", "haloperidol", "duloxetine", "amitriptyline",
+    "fluvoxamine", "tizanidine", "propranolol",
 }
-_SMOKING_CYP1A2_MILD = {"melatonin", "naproxen"}
+_SMOKING_CYP1A2_MILD = {"melatonin", "naproxen", "caffeine"}
 _SMOKING_VASCULAR_AVOID = {"ergotamine", "warfarin", "acenocoumarol", "oral contraceptive"}
 _SMOKING_GI_HPYLORI = _PPI_INNS | _NSAID_INNS | _SYSTEMIC_STEROID_INNS | {"bismuth subcitrate", "bismuth subsalicylate"}
 _SMOKING_CV_RESP_CAUTION = (
     _ALCOHOL_BP_ORTHOSTASIS
     | {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "clopidogrel",
-       "ticagrelor", "aspirin", "salbutamol", "montelukast", "budesonide"}
+       "ticagrelor", "prasugrel", "aspirin", "salbutamol", "salmeterol", "montelukast",
+       "budesonide", "fluticasone", "beclometasone", "tiotropium"}
 )
 
 _PHOTOSENSITIVE_INNS = {
     "doxycycline", "tetracycline", "ciprofloxacin", "levofloxacin",
-    "amiodarone", "hydrochlorothiazide", "naproxen", "ketoprofen", "st johns wort",
+    "amiodarone", "hydrochlorothiazide", "naproxen", "ketoprofen", "st johns wort", "isotretinoin",
 }
 
 _CHRONIC_MAINTENANCE_INNS = (
     _ALCOHOL_BP_ORTHOSTASIS
     | _ANTICOAG_ANTIPLATELET_INNS
-    | {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "levothyroxine",
-       "metformin", "empagliflozin", "dapagliflozin", "sitagliptin", "linagliptin",
-       "vildagliptin", "semaglutide", "tirzepatide", "liraglutide", "allopurinol",
-       "alendronate", "levodopa", "donepezil", "memantine", "oral contraceptive",
-       "olanzapine", "quetiapine", "risperidone", "aripiprazole", "budesonide"}
+    | {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "ezetimibe", "levothyroxine",
+       "methimazole", "metformin", "empagliflozin", "dapagliflozin", "sitagliptin", "linagliptin",
+       "vildagliptin", "repaglinide", "glimepiride", "semaglutide", "tirzepatide", "liraglutide",
+       "allopurinol", "febuxostat", "alendronate", "levodopa", "donepezil", "memantine",
+       "oral contraceptive", "progestin only pill", "olanzapine", "clozapine", "quetiapine",
+       "risperidone", "aripiprazole", "budesonide", "fluticasone", "salmeterol", "tiotropium",
+       "beclometasone", "formoterol", "vilanterol", "timolol", "latanoprost", "dorzolamide",
+       "flecainide", "amiodarone", "tacrolimus", "cyclosporine", "mycophenolate", "azathioprine",
+       "methotrexate", "carbamazepine", "topiramate", "levetiracetam", "valproic acid", "lamotrigine"}
     | _ALCOHOL_MOOD_CAUTION
 )
 
@@ -202,6 +234,8 @@ def _is_child_under_12(profile: PatientProfileInput) -> bool:
 
 def _build_duration_assessments(drugs: list[NormalizedDrug], profile: PatientProfileInput) -> list[DurationExpectationItem]:
     items: list[DurationExpectationItem] = []
+    active_inns = {d.inn_en for d in drugs if not d.is_paused_by_md}
+    has_gastro_risk_partner = bool(active_inns & (_NSAID_INNS | _ANTICOAG_ANTIPLATELET_INNS | _SYSTEMIC_STEROID_INNS | {"aspirin"}))
     for drug in drugs:
         if drug.is_paused_by_md:
             items.append(
@@ -221,6 +255,93 @@ def _build_duration_assessments(drugs: list[NormalizedDrug], profile: PatientPro
         inn = drug.inn_en
         stage = drug.treatment_stage
         stage_lbl = _STAGE_LABELS_ES.get(stage, "En uso")
+
+        # 0. Antivirals (NEVER fall into antibiotic or prn_minimal!)
+        if inn in _ANTIVIRAL_INNS:
+            window = (
+                "Ciclo cerrado: 5 días exactos (antiviral COVID-19)"
+                if inn == "nirmatrelvir/ritonavir"
+                else "Ciclo antiviral habitual: 5 a 10 días (herpes simple / zóster)"
+            )
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es=window,
+                    status="expected",
+                    friendly_note_es=(
+                        "Es un antiviral (no antibiótico): completar los días indicados junto con buena hidratación ayuda a controlar el virus y acelerar la recuperación."
+                    ),
+                )
+            )
+            continue
+
+        # 0B. Specialized finite/sustained horizons (Methimazole, Teriparatide, Isotretinoin, Methotrexate, Capecitabine)
+        if inn == "methimazole":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Tratamiento sostenido: habitualmente 12 a 18 meses con controles de TSH/T4L",
+                    status="expected",
+                    friendly_note_es="El control del hipertiroidismo requiere tratamiento continuo prolongado y controles hormonales periódicos; consulta HOY en urgencias solo si aparece fiebre o dolor de garganta (hemograma).",
+                )
+            )
+            continue
+
+        if inn == "teriparatide":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Ciclo osteoformador finito: MÁXIMO 24 meses acumulados en la vida",
+                    status="expected",
+                    friendly_note_es="Duración máxima estricta de 24 meses acumulados en la vida; al terminar debe planificarse terapia secuencial antiresortiva (p. ej. alendronato/denosumab) para mantener el hueso ganado.",
+                )
+            )
+            continue
+
+        if inn == "isotretinoin":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Curso dermatológico finito: habitualmente 16 a 24 semanas (dosis acumulada)",
+                    status="expected",
+                    friendly_note_es="Requiere seguimiento dermatológico periódico (GOT/GPT y lípidos) y Plan de Prevención de Embarazos estricto durante el curso y hasta 1 mes después.",
+                )
+            )
+            continue
+
+        if inn == "methotrexate":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Tratamiento SEMANAL continuo (SOLO 1 día a la semana + ácido fólico en días distintos)",
+                    status="expected",
+                    friendly_note_es="Se toma únicamente 1 día fijo por semana (nunca a diario), acompañado de ácido fólico en días distintos y controles periódicos de hemograma y hepatograma.",
+                )
+            )
+            continue
+
+        if inn == "capecitabine":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Ciclos oncológicos definidos (habitual 14 días de toma + 7 días de descanso)",
+                    status="expected",
+                    friendly_note_es="Sigue estrictamente el calendario de ciclos de tu equipo de oncología; pausa y consulta HOY ante diarrea intensa, fiebre o llagas bucales.",
+                )
+            )
+            continue
 
         # 1. Antibiotics ONLY (never leak antibiotic text to NSAIDs, migraine, antihistamines or GLP-1!)
         if inn in _ANTIBIOTIC_INNS:
@@ -430,6 +551,19 @@ def _build_duration_assessments(drugs: list[NormalizedDrug], profile: PatientPro
             continue
 
         # 4. NSAIDs & acute symptom relievers
+        if inn == "doxylamine" and profile.pregnant:
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="Durante el período de náuseas del embarazo (primera línea con piridoxina B6)",
+                    status="expected",
+                    friendly_note_es="En embarazo (ej. Cariban®: doxilamina + vitamina B6) es tratamiento aprobado y seguro de primera línea; mantener según indicación obstétrica y vigilar somnolencia.",
+                )
+            )
+            continue
+
         if inn in _NSAID_INNS or inn in _GERIATRIC_BEERS_SEDATIVES or drug.horizon_class == "prn_minimal":
             is_older = profile.age_band in ("65-79", "80+")
             window = (
@@ -477,10 +611,10 @@ def _build_duration_assessments(drugs: list[NormalizedDrug], profile: PatientPro
                     if stage == "chronic_months"
                     else "Es esperado durante el esquema de erradicación: ayuda a que los antibióticos funcionen mejor."
                 )
-            elif drug.purpose_code == "gastroprotection":
+            elif drug.purpose_code == "gastroprotection" or has_gastro_risk_partner:
                 window = "Mientras mantengas el tratamiento que requiere protección gástrica"
                 status = "expected"
-                note = "Tiene sentido mantenerlo mientras continúe el factor de riesgo gástrico indicado por tu médico."
+                note = "Tiene sentido mantenerlo mientras siga activo el antiinflamatorio, antiagregante, anticoagulante o corticoide que protege tu estómago (no suspender por cuenta propia mientras siga el riesgo gástrico)."
             else:
                 window = "Reflujo/gastritis: habitualmente 4 a 8 semanas, luego reevaluar"
                 status = "review_duration" if stage == "chronic_months" else "expected"
@@ -573,6 +707,14 @@ def _build_lifestyle_guidance(
         lvl: str = "ok"
         if d.inn_en in ("semaglutide", "tirzepatide", "liraglutide"):
             parts.append("preferir porciones pequeñas y evitar comidas muy grasas o fritas las primeras semanas para disminuir náuseas y reflujo")
+            lvl = "important"
+            has_strict_food = True
+        elif d.inn_en == "sucralfate":
+            parts.append("tomar con el estómago vacío (1 h antes de comidas) para recubrir la mucosa gástrica")
+            lvl = "important"
+            has_strict_food = True
+        elif d.inn_en == "repaglinide":
+            parts.append("tomar 15 minutos antes de cada comida principal (si saltas una comida, omite esa dosis para evitar hipoglucemia)")
             lvl = "important"
             has_strict_food = True
         elif rule == "empty_stomach":
@@ -941,15 +1083,21 @@ def _build_lifestyle_guidance(
         (anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3)
         or bool(inns & _ALCOHOL_CNS_DEPRESSANTS)
     ):
-        has_long_bzd = bool(inns & {"diazepam", "clonazepam", "bromazepam"})
-        extra_drive = (
-            " Ojo especial al día siguiente: diazepam/clonazepam permanecen muchas horas en el cuerpo (aún más si tomas omeprazol) y reducen reflejos al volante."
-            if has_long_bzd
-            else ""
-        )
-        other_notes.append(
-            f"Conducción y reflejos: hay medicamentos sedantes que pueden disminuir tus reflejos; evita conducir o manejar maquinaria si notas somnolencia.{extra_drive}"
-        )
+        is_frail_or_80 = profile.age_band == "80+" or profile.is_frail_older_adult
+        has_long_bzd = bool(inns & {"diazepam", "clonazepam", "bromazepam", "clorazepate"})
+        if is_frail_or_80:
+            other_notes.append(
+                "Prevención de caídas en casa: hay medicamentos sedantes o anticolinérgicos que pueden causar somnolencia o mareo al levantarse; acompañar al incorporarse y revisar si sobran productos sedantes."
+            )
+        else:
+            extra_drive = (
+                " Ojo especial al día siguiente: diazepam/clonazepam permanecen muchas horas en el cuerpo (aún más si tomas omeprazol) y reducen reflejos al volante."
+                if has_long_bzd
+                else ""
+            )
+            other_notes.append(
+                f"Conducción y reflejos: hay medicamentos sedantes que pueden disminuir tus reflejos; evita conducir o manejar maquinaria si notas somnolencia.{extra_drive}"
+            )
     if "oral contraceptive" in inns and bool(inns & _ANTIBIOTIC_INNS) and "rifampin" not in inns:
         other_notes.append(
             "Anticonceptivo oral + antibióticos comunes: la mayoría de antibióticos habituales (amoxicilina, fosfomicina, azitromicina, claritromicina) NO cortan la píldora por sí solos; solo requiere método de respaldo si hay vómitos en las 3–4 h tras tomarla o diarrea acuosa intensa >24–48 h."
@@ -980,6 +1128,7 @@ def _build_non_prescription_guidance(
     anticholinergic_burden: AnticholinergicBurdenSummary | None,
     profile: PatientProfileInput,
     unresolved_inputs: list[str],
+    adr_suspend_inns: set[str] | None = None,
 ) -> NonPrescriptionGuidance | None:
     non_rx_drugs = [
         d for d in drugs
@@ -1035,8 +1184,9 @@ def _build_non_prescription_guidance(
             or bool(inns & _POTASSIUM_SENSITIVE_INNS)
         )
         is_sedative_geriatric_high = inn in _GERIATRIC_BEERS_SEDATIVES and (
-            is_older or profile.is_frail_older_adult or high_acb
+            is_older or profile.is_frail_older_adult
         )
+        is_sedative_non_rx_high_acb = inn in _GERIATRIC_BEERS_SEDATIVES and high_acb and not is_sedative_geriatric_high
         is_pde5_high_risk = inn in ("sildenafil", "tadalafil") and (
             has_cv_meds or bool(unresolved_inputs) or is_older
         )
@@ -1055,6 +1205,7 @@ def _build_non_prescription_guidance(
             or inn in _NARROW_TI_OR_HIGH_RISK_RX
             or is_nsaid_high_risk
             or is_sedative_geriatric_high
+            or is_sedative_non_rx_high_acb
             or is_pde5_high_risk
             or is_decong_hta_high
             or is_pediatric_reye_high
@@ -1073,7 +1224,7 @@ def _build_non_prescription_guidance(
         else:
             risk_tier = "otc_verify_safe"
 
-        # Specific clinical rationale (ZERO mention of 'embarazo' when male or older!)
+        # Specific clinical rationale (ZERO mention of 'embarazo' when male or older, ZERO Beers geriatric text in <65!)
         if is_pediatric_reye_high:
             reasons.append(
                 f"ALERTA PEDIÁTRICA: evitar {d.inn_es} en menores de 18 años con fiebre o infecciones virales por riesgo de síndrome de Reye."
@@ -1106,11 +1257,39 @@ def _build_non_prescription_guidance(
             reasons.append(
                 f"En personas mayores o frágiles, {d.inn_es} suma carga sedante/anticolinérgica (Criterios de Beers), elevando mucho el riesgo de mareo, confusión y caídas."
             )
-            if inn == "chlorpheniramine":
+            if inn in ("chlorpheniramine", "dexchlorpheniramine"):
                 safer_opts.append("Para alergia sin sueño: cetirizina, loratadina o bilastina (consultar con médico o farmacéutico)")
+            elif inn == "doxylamine":
+                safer_opts.append("Para sueño en mayores: medidas de higiene del sueño o valorar melatonina con tu médico (evitar antihistamínicos sedantes)")
+            elif inn in ("scopolamine butylbromide", "pargeverine"):
+                safer_opts.append("Para dolor o espasmo abdominal: consultar la causa con médico antes de usar antiespasmódicos anticolinérgicos")
             else:
                 safer_opts.append("Para dolor muscular/espalda en mayores: medidas físicas locales o consultar analgésico sin sedación")
             steps.append(f"Evitar dar {d.inn_es} hoy sin evaluación médica; llevar todas las cajas a control para simplificar el esquema.")
+        elif is_sedative_non_rx_high_acb:
+            reasons.append(
+                f"{d.inn_es} suma carga anticolinérgica y sedación junto a los otros productos de tu lista (somnolencia diurna, boca seca, visión borrosa o estreñimiento, potenciados por alcohol)."
+            )
+            if inn in ("chlorpheniramine", "dexchlorpheniramine"):
+                safer_opts.append("Para alergia o resfrío sin somnolencia: loratadina, cetirizina o bilastina")
+            elif inn == "doxylamine":
+                safer_opts.append("Para dificultad puntual para dormir: higiene del sueño o valorar melatonina sin mezclar con alcohol ni antigripales sedantes")
+            elif inn in ("scopolamine butylbromide", "pargeverine"):
+                safer_opts.append("Para cólicos menstruales o abdominales: calor local y consultar analgesia simple sin anticolinérgicos repetidos")
+            else:
+                safer_opts.append("Revisar en farmacia si puedes simplificar a un solo producto sin sedación acumulada")
+            steps.append(f"Evitar combinar {d.inn_es} con otros sedantes o alcohol; simplifica a lo estrictamente necesario.")
+        elif inn in ("pseudoephedrine", "phenylephrine"):
+            reasons.append(
+                f"{d.inn_es} es un descongestionante vasoconstrictor que puede elevar la presión arterial, acelerar el pulso, causar insomnio o sumarse peligrosamente si aparece en más de un antigripal."
+            )
+            safer_opts.append("Lavado nasal con suero fisiológico o agua de mar + paracetamol monodroga si hay fiebre o malestar")
+            steps.append("Evitar combinar dos productos con descongestionante (pseudoefedrina/fenilefrina) y consultar en farmacia opciones simples.")
+        elif inn == "ashwagandha":
+            reasons.append(
+                "Ashwagandha es un suplemento herbal con reportes crecientes de daño hepático idiosincrático (DILI), alteración tiroidea e interacciones con sedantes o inmunosupresores."
+            )
+            steps.append("Confirma con tu médico si conviene suspenderla, especialmente si tomas otros fármacos de metabolismo hepático (como isotretinoína o psicofármacos).")
         elif inn in _NSAID_INNS:
             if is_nsaid_high_risk:
                 risk_factors = ["edad", "función renal", "medicamentos diarios que ya tomas"]
@@ -1121,7 +1300,7 @@ def _build_non_prescription_guidance(
                     f"conlleva un riesgo elevado para el estómago, los riñones, la presión arterial o sangrado."
                 )
                 safer_opts.append("Paracetamol (si no hay problema hepático ni duplicidad con antigripales)")
-                if not is_pediatric and d.purpose_code != "neuropathic_pain":
+                if not is_pediatric and not profile.pregnant and d.purpose_code != "neuropathic_pain":
                     safer_opts.append("Gel antiinflamatorio tópico local (si el dolor es en rodilla, manos o articulación localizada)")
                 steps.append("Antes de tomarlo, consulta a tu médico o farmacéutico por una alternativa más segura para el dolor.")
             else:
@@ -1210,9 +1389,24 @@ def _build_non_prescription_guidance(
     highest_level = highest_map[highest_rank]
 
     # Explicit patient-safe split: keep prescribed chronic essentials vs hold risky non-Rx!
+    # NEVER place pregnancy teratogens (e.g. Lisinopril), severe-CKD contraindications,
+    # urgent ADR suspend culprits (e.g. Methimazole in agranulocytosis, Timolol in bronchospasm),
+    # or hyperkalemic KCl in CKD+RAAS/spironolactone inside green "Mantén hoy"!
+    active_inns_set = {d.inn_en for d in active_all}
+    kcl_hyperk_hold = (
+        profile.renal_status in ("moderate_ckd", "severe_ckd")
+        and bool(active_inns_set & {"spironolactone", "eplerenone", "sacubitril/valsartan", "enalapril", "lisinopril", "ramipril", "losartan", "valsartan"})
+    )
+    adr_susp = set(adr_suspend_inns or set())
     keep_chronic = [
-        d.inn_es for d in active_all
-        if d.prescription_source == "prescribed_md" and (d.is_chronic or d.discontinuation_class == "never_stop_abruptly")
+        d.inn_es
+        for d in active_all
+        if d.prescription_source == "prescribed_md"
+        and (d.is_chronic or d.discontinuation_class == "never_stop_abruptly")
+        and d.inn_en not in adr_susp
+        and not (profile.pregnant and d.inn_en in _PREGNANCY_TERATOGEN_INNS)
+        and not (profile.renal_status == "severe_ckd" and d.inn_en in _SEVERE_CKD_CONTRA_INNS)
+        and not (kcl_hyperk_hold and d.inn_en == "potassium chloride")
     ]
 
     has_antibiotic = any(d.inn_en in _ANTIBIOTIC_INNS for d in non_rx_drugs)
@@ -1259,6 +1453,8 @@ def build_patient_friendly_guide(
     before_first_dose: BeforeFirstDoseSummary | None,
     profile: PatientProfileInput,
     unresolved_inputs: list[str],
+    passive_adr_urgent: bool = False,
+    adr_suspend_inns: set[str] | None = None,
 ) -> PatientFriendlyGuide:
     active_drugs = [d for d in drugs if not d.is_paused_by_md]
     duration_items = _build_duration_assessments(drugs, profile)
@@ -1272,31 +1468,73 @@ def build_patient_friendly_guide(
         anticholinergic_burden,
         profile,
         unresolved_inputs,
+        adr_suspend_inns=adr_suspend_inns,
     )
 
     is_older = profile.age_band in ("65-79", "80+")
     is_child = _is_child_under_12(profile)
-    major_non_spacing = [i for i in interactions if i.actionability_tier == "avoid_modify" and not i.spacing_solvable]
+    has_chronic_drugs = any(d.is_chronic for d in active_drugs)
+
+    # Sort major_non_spacing so fatal / contraindicated DDIs ALWAYS lead the headline & questions!
+    def _ddi_urgency_rank(inter: InteractionFinding) -> tuple[int, int]:
+        blob = f"{inter.title_es} {inter.patient_title_es} {inter.clinical_detail_es}".lower()
+        is_fatal = any(k in blob for k in ("contraindicado", "fatal", "mortal", "letal", "pancitopenia", "vasoespasmo", "boxed"))
+        is_curated = 0 if "ddinter" not in inter.source.lower() else 1
+        return (0 if is_fatal else 1, is_curated)
+
+    major_non_spacing = sorted(
+        [i for i in interactions if i.actionability_tier == "avoid_modify" and not i.spacing_solvable],
+        key=_ddi_urgency_rank,
+    )
     moderate_ddis = [i for i in interactions if i.actionability_tier == "adjust_monitor" or i.spacing_solvable]
     major_allergies = [a for a in allergy_alerts if a.severity == "major"]
     known_pgx_avoid = [p for p in pgx_findings if p.using_known_genotype and p.actionability_tier == "avoid_modify"]
     major_non_spacing_exposures = [e for e in exposure_alerts if e.severity == "major" and not e.spacing_solvable]
     duration_reviews = [d for d in duration_items if d.status == "review_duration"]
     synergies = coherence.synergy_explanations if coherence else []
-    high_acb = bool(anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3)
+    high_acb = bool(anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3 and profile.age_band != "0-17")
     high_acb_geriatric = high_acb and (is_older or profile.is_frail_older_adult)
     pediatric_reye = profile.age_band == "0-17" and any(d.inn_en in ("aspirin", "bismuth subsalicylate") for d in active_drugs)
+    pregnancy_teratogens = (
+        [d for d in active_drugs if d.inn_en in _PREGNANCY_TERATOGEN_INNS]
+        if profile.pregnant
+        else []
+    )
+    severe_ckd_contras = (
+        [d for d in active_drugs if d.inn_en in _SEVERE_CKD_CONTRA_INNS]
+        if profile.renal_status == "severe_ckd"
+        else []
+    )
     non_rx_high = bool(non_rx and non_rx.highest_risk_level == "high_risk_needs_md")
     non_rx_mod = bool(non_rx and non_rx.highest_risk_level == "moderate_caution")
     single_drug = len(active_drugs) == 1
 
-    # Contextual Pregnancy / Pediatric banners
+    # Contextual Pregnancy / PPP (Isotretinoin in women of childbearing potential) / Pediatric banners
     pregnancy_banner: str | None = None
+    active_inns_fg = {d.inn_en for d in active_drugs}
+    has_isotretinoin_wocbp = (
+        "isotretinoin" in active_inns_fg
+        and profile.sex == "female"
+        and profile.age_band in ("18-39", "40-64")
+        and not profile.pregnant
+    )
     if profile.pregnant or profile.lactating:
         stage_txt = "embarazo y lactancia" if (profile.pregnant and profile.lactating) else ("embarazo" if profile.pregnant else "lactancia")
+        if pregnancy_teratogens:
+            terat_names = ", ".join(d.inn_es for d in pregnancy_teratogens)
+            pregnancy_banner = (
+                f"ALERTA DE EMBARAZO: {terat_names} está(n) CONTRAINDICADO(S) durante el embarazo por riesgo fetal. "
+                f"Contacta HOY a tu obstetra/matrona para reemplazo inmediato por alternativa segura; además alcohol y tabaco deben evitarse por completo."
+            )
+        else:
+            pregnancy_banner = (
+                f"Perfil en {stage_txt} activo: alcohol y tabaco deben evitarse por completo; confirma siempre cada medicamento "
+                f"(y los ajustes de dosis esenciales como Levotiroxina o Ácido fólico) con tu obstetra/matrona antes de iniciar o suspender."
+            )
+    elif has_isotretinoin_wocbp:
         pregnancy_banner = (
-            f"Perfil en {stage_txt} activo: alcohol y tabaco deben evitarse por completo; confirma siempre cada medicamento "
-            f"(y los ajustes de dosis esenciales como Levotiroxina o Ácido fólico) con tu obstetra/matrona antes de iniciar o suspender."
+            "PLAN DE PREVENCIÓN DE EMBARAZOS (PPP · Isotretinoína): medicamento altamente teratogénico. "
+            "Requiere anticoncepción eficaz estricta y test de embarazo (β-hCG) mensual durante todo el tratamiento y hasta 1 mes después de finalizar."
         )
 
     pediatric_note: str | None = None
@@ -1309,14 +1547,17 @@ def build_patient_friendly_guide(
 
     # --- 1. Master Severity Aligned Combination Status & Pascal Companion Mood ---
     has_priority_trigger = bool(
-        major_non_spacing
-        or known_pgx_avoid
-        or duplicate_alerts
+        passive_adr_urgent
+        or pregnancy_teratogens
         or major_allergies
+        or known_pgx_avoid
+        or pediatric_reye
+        or severe_ckd_contras
+        or major_non_spacing
+        or duplicate_alerts
         or non_rx_high
         or major_non_spacing_exposures
         or high_acb_geriatric
-        or pediatric_reye
     )
 
     if has_priority_trigger:
@@ -1328,12 +1569,32 @@ def build_patient_friendly_guide(
             if unresolved_inputs
             else ""
         )
-        if major_allergies:
+        chronic_tail = (
+            " No suspendas tus otros medicamentos crónicos clave sin indicación médica."
+            if has_chronic_drugs
+            else ""
+        )
+        if passive_adr_urgent:
+            combo_headline = "ATENCIÓN PRIORITARIA HOY: la molestia que describiste requiere evaluación médica urgente"
+            combo_expl = (
+                "Revisa el recuadro de evaluación de síntomas arriba: por seguridad conviene acudir HOY a valoración médica / urgencias llevando la lista completa de tus medicamentos."
+                f"{unres_tail}"
+            )
+            greeting = "Hola, soy Pascal. Lo más importante hoy es la molestia que describiste: requiere valoración médica rápida para cuidar tu salud."
+        elif pregnancy_teratogens:
+            terat_names = ", ".join(d.inn_es for d in pregnancy_teratogens)
+            combo_headline = f"ALERTA EMBARAZO: confirmar HOY reemplazo de {terat_names} con tu obstetra"
+            combo_expl = (
+                f"{terat_names} está(n) contraindicado(s) durante el embarazo por riesgo fetal. "
+                f"Lo(s) aislamos fuera del pastillero activo para que coordines HOY con tu obstetra el reemplazo por alternativas seguras.{unres_tail}"
+            )
+            greeting = f"Hola, soy Pascal. Qué importante que revisaras tu lista en el embarazo: detecté {terat_names}, que debe reemplazarse HOY con tu obstetra."
+        elif major_allergies:
             al_drug = major_allergies[0].drug_inn_es
             combo_headline = f"ALERTA DE ALERGIA: NO tomes {al_drug} sin confirmar hoy con tu médico"
             combo_expl = (
                 f"Marcaste una alergia relacionada directamente con {al_drug} ({major_allergies[0].label_es}). "
-                f"Evita tomar {al_drug} y solicita hoy una alternativa segura (mantén tus otros medicamentos esenciales sin cambios).{unres_tail}"
+                f"Evita tomar {al_drug} y solicita hoy una alternativa segura.{chronic_tail}{unres_tail}"
             )
             greeting = f"Hola, soy Pascal. Qué bueno que revisaste esto aquí: detecté una alerta de alergia con {al_drug} que debemos frenar y confirmar hoy mismo."
         elif known_pgx_avoid:
@@ -1364,6 +1625,13 @@ def build_patient_friendly_guide(
                 f"Evita darla y confirma con pediatría la dosis por peso (mg/kg) de paracetamol o ibuprofeno.{unres_tail}"
             )
             greeting = "Hola, soy Pascal. Te acompaño a cuidar a tu hijo/a: hay un medicamento en la lista que conviene evitar en menores con fiebre."
+        elif severe_ckd_contras:
+            ckd_names = ", ".join(d.inn_es for d in severe_ckd_contras[:3])
+            combo_headline = f"Alerta renal (TFG <30): confirmar HOY ajuste o reemplazo de {ckd_names}"
+            combo_expl = (
+                f"Con función renal reducida severa (ERC grave), {ckd_names} puede(n) acumularse o perder eficacia y requerir cambio de medicamento o ajuste estricto.{chronic_tail}{unres_tail}"
+            )
+            greeting = f"Hola, soy Pascal. Revisando tu función renal, detecté que {ckd_names} requiere(n) confirmación médica HOY."
         elif duplicate_alerts:
             dup = duplicate_alerts[0]
             combo_headline = f"Duplicidad detectada: dos productos contienen {dup.inn_es}"
@@ -1374,7 +1642,7 @@ def build_patient_friendly_guide(
             greeting = f"Hola, soy Pascal. Qué bueno que miraste tus cajas aquí: encontré {dup.inn_es} repetido en dos productos."
         elif major_non_spacing:
             inter = major_non_spacing[0]
-            is_contra = "contraindicado" in inter.title_es.lower()
+            is_contra = any(k in inter.title_es.lower() for k in ("contraindicado", "fatal", "mortal"))
             syn_clean = _strip_parens(synergies[0].title_es) if synergies else ""
             if syn_clean:
                 syn_clean = syn_clean[0].lower() + syn_clean[1:]
@@ -1393,7 +1661,7 @@ def build_patient_friendly_guide(
             if syn_prefix and len(summary_body) > 1 and summary_body[0].isupper() and summary_body[1].islower():
                 summary_body = summary_body[0].lower() + summary_body[1:]
             combo_expl = (
-                f"{syn_prefix}{summary_body} No suspendas medicamentos crónicos clave sin indicación médica.{unres_tail}"
+                f"{syn_prefix}{summary_body}{chronic_tail}{unres_tail}"
             )
             greeting = (
                 f"Hola, soy Pascal. Hiciste muy bien en consultar antes: encontré una combinación de alto riesgo entre {top_pair} que conviene frenar y confirmar."
@@ -1501,43 +1769,66 @@ def build_patient_friendly_guide(
         )
     if known_pgx_avoid:
         pgx0 = known_pgx_avoid[0]
-        questions.append(
-            f"Mi resultado farmacogenético ({pgx0.gene}) advierte evitar o ajustar {pgx0.drug_inn_es}: ¿qué alternativa segura podemos usar en mi caso?"
-        )
+        if pgx0.gene.upper() == "CYP3A5" and pgx0.drug_inn_en == "tacrolimus":
+            questions.append(
+                f"Mi resultado farmacogenético (CYP3A5) indica metabolización rápida de {pgx0.drug_inn_es}: ¿requiere ajustar la dosis inicial guiada por niveles valle (C0)?"
+            )
+        else:
+            questions.append(
+                f"Mi resultado farmacogenético ({pgx0.gene}) advierte evitar o ajustar {pgx0.drug_inn_es}: ¿qué alternativa segura podemos usar en mi caso?"
+            )
     if duplicate_alerts:
         questions.append(
             f"Tengo dos productos con {duplicate_alerts[0].inn_es} ({' y '.join(duplicate_alerts[0].source_inputs[:2])}): ¿cuál es el único que debo tomar?"
         )
+    # Surface contraceptive failure (with teratogen risk!) even if another fatal DDI is #1 (e.g. NF3)
+    contra_fail_inter = next(
+        (
+            i for i in major_non_spacing
+            if (set(i.involved_drugs_en or [i.drug_a_en, i.drug_b_en]) & {"oral contraceptive", "progestin only pill"})
+            and (set(i.involved_drugs_en or [i.drug_a_en, i.drug_b_en]) & {"carbamazepine", "topiramate", "rifampin", "phenytoin", "efavirenz", "st johns wort"})
+        ),
+        None,
+    )
     if major_non_spacing:
         inter = major_non_spacing[0]
-        if "oral contraceptive" in (inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en]):
+        if inter is contra_fail_inter:
             questions.append(
-                f"¿Necesito un método anticonceptivo de respaldo temporal junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender la píldora)?"
+                f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender mi tratamiento antiepiléptico)?"
             )
         else:
             questions.append(
                 f"¿Cómo manejamos la combinación de {inter.drug_a_es} con {inter.drug_b_es} (conviene cambiar una alternativa, ajustar dosis o pausar temporalmente alguno)?"
             )
+            if contra_fail_inter is not None:
+                questions.append(
+                    f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) porque {contra_fail_inter.drug_a_es} + {contra_fail_inter.drug_b_es} reduce la eficacia anticonceptiva?"
+                )
     if non_rx:
-        for nrx_it in non_rx.items[:2]:
+        risky_nrx = [it for it in non_rx.items if it.risk_tier != "otc_verify_safe" or it.drug_inn_en not in _LOW_RISK_OTC_INNS]
+        for nrx_it in risky_nrx[:2]:
             questions.append(
                 f"Me sugirieron {nrx_it.drug_inn_es} fuera de consulta médica: ¿es realmente necesario y seguro para mi caso y mis otros medicamentos?"
             )
     if duration_reviews:
         dr = duration_reviews[0]
-        questions.append(
-            f"Llevo tiempo tomando {dr.drug_inn_es}: ¿sigue siendo necesario mantenerlo o podríamos planificar una revisión / descenso seguro?"
-        )
-    if not is_child and lifestyle.alcohol.status == "avoid" and lifestyle.alcohol.items:
-        alc_top = lifestyle.alcohol.items[0]
-        alc_drug_obj = next((d for d in active_drugs if d.inn_en == alc_top.drug_inn_en), None)
-        if alc_drug_obj and alc_drug_obj.is_chronic:
+        if dr.current_stage_label_es == _STAGE_LABELS_ES["prn_otc"] and dr.drug_inn_en in _GERIATRIC_BEERS_SEDATIVES:
             questions.append(
-                f"Mientras tomo {alc_top.drug_inn_es}, ¿debo evitar por completo el alcohol?"
+                f"En mayores de 65 años conviene evitar {dr.drug_inn_es} por riesgo de mareo/caídas: ¿qué alternativa más segura podemos usar?"
             )
         else:
             questions.append(
+                f"Llevo tiempo tomando {dr.drug_inn_es}: ¿sigue siendo necesario mantenerlo o podríamos planificar una revisión / descenso seguro?"
+            )
+    if not is_child and lifestyle.alcohol.status == "avoid" and lifestyle.alcohol.items:
+        alc_top = lifestyle.alcohol.items[0]
+        if alc_top.drug_inn_en in _ALCOHOL_DISULFIRAM:
+            questions.append(
                 f"¿Hasta cuántos días después de terminar {alc_top.drug_inn_es} debo evitar completamente el alcohol?"
+            )
+        else:
+            questions.append(
+                f"Mientras uso {alc_top.drug_inn_es}, ¿debo evitar por completo el alcohol?"
             )
     # Only emit a tobacco question if the user actually reported smoking!
     if not is_child and "smoking" in profile.exposures and lifestyle.smoking.status == "avoid" and lifestyle.smoking.items:
@@ -1554,7 +1845,11 @@ def build_patient_friendly_guide(
         questions.append("¿Hay algún horario especial con las comidas o algún examen de control que convenga agendar?")
 
     if ask_level == "confirm_before_next_dose":
-        ask_summary = "Sí conviene pedir confirmación a tu médico o químico farmacéutico antes de tomar la próxima dosis (sin suspender de golpe medicamentos crónicos clave)."
+        ask_summary = (
+            "Sí conviene pedir confirmación a tu médico o químico farmacéutico antes de tomar la próxima dosis (sin suspender de golpe medicamentos crónicos clave)."
+            if has_chronic_drugs
+            else "Sí conviene pedir confirmación a tu médico o químico farmacéutico antes de tomar la próxima dosis."
+        )
     elif ask_level == "ask_more_info":
         ask_summary = "Sí es buena idea pedirle un poco más de información a tu médico o farmacéutico en tu próximo control para afinar duración, horarios o alternativas."
     else:

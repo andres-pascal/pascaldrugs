@@ -18,18 +18,19 @@ _ACUTE_ABX_INNS = {
     "clarithromycin", "amoxicillin", "clavulanic acid", "metronidazole", "tetracycline",
     "doxycycline", "levofloxacin", "ciprofloxacin", "azithromycin", "sulfamethoxazole",
     "trimethoprim", "nitrofurantoin", "cefadroxil", "cephalexin", "clindamycin", "fosfomycin",
+    "cefuroxime", "erythromycin",
 }
 _SGLT2_INNS = {"empagliflozin", "dapagliflozin"}
-_BETA_BLOCKER_INNS = {"metoprolol", "bisoprolol", "carvedilol", "nebivolol", "atenolol"}
+_BETA_BLOCKER_INNS = {"metoprolol", "bisoprolol", "carvedilol", "nebivolol", "atenolol", "propranolol"}
 _STATIN_INNS = {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin"}
-_BENZO_Z_INNS = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "zolpidem", "zopiclone"}
-_SSRI_SNRI_INNS = {"sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "venlafaxine", "duloxetine", "mirtazapine"}
-_NSAID_INNS = {"ibuprofen", "naproxen", "meloxicam", "celecoxib", "dexketoprofen", "diclofenac", "ketoprofen", "ketorolac", "etoricoxib", "nimesulide", "lysine clonixinate"}
-_ANTICOAG_INNS = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran"}
-_DIABETES_INNS = {"metformin", "glibenclamide", "gliclazide", "empagliflozin", "dapagliflozin", "semaglutide", "sitagliptin", "linagliptin", "vildagliptin"}
-_RAAS_INNS = {"enalapril", "ramipril", "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "sacubitril/valsartan"}
-_DIURETIC_INNS = {"furosemide", "hydrochlorothiazide", "spironolactone", "indapamide", "torasemide"}
-_ANTIHYP_INNS = _RAAS_INNS | _DIURETIC_INNS | _BETA_BLOCKER_INNS | {"amlodipine"}
+_BENZO_Z_INNS = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam", "clorazepate", "clotiazepam", "zolpidem", "zopiclone"}
+_SSRI_SNRI_INNS = {"sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "fluvoxamine", "venlafaxine", "desvenlafaxine", "duloxetine", "mirtazapine"}
+_NSAID_INNS = {"ibuprofen", "naproxen", "meloxicam", "celecoxib", "dexketoprofen", "diclofenac", "ketoprofen", "ketorolac", "etoricoxib", "nimesulide", "lysine clonixinate", "aceclofenac"}
+_ANTICOAG_INNS = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin"}
+_DIABETES_INNS = {"metformin", "glibenclamide", "gliclazide", "glimepiride", "repaglinide", "empagliflozin", "dapagliflozin", "semaglutide", "tirzepatide", "liraglutide", "sitagliptin", "linagliptin", "vildagliptin"}
+_RAAS_INNS = {"enalapril", "ramipril", "lisinopril", "perindopril", "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan", "sacubitril/valsartan"}
+_DIURETIC_INNS = {"furosemide", "hydrochlorothiazide", "chlorthalidone", "spironolactone", "eplerenone", "indapamide", "torasemide"}
+_ANTIHYP_INNS = _RAAS_INNS | _DIURETIC_INNS | _BETA_BLOCKER_INNS | {"amlodipine", "nifedipine", "lercanidipine", "methyldopa"}
 
 
 def _detect_synergies(drugs: list[NormalizedDrug]) -> list[SynergyExplanation]:
@@ -88,6 +89,21 @@ def _detect_synergies(drugs: list[NormalizedDrug]) -> list[SynergyExplanation]:
                     "para controlar el azúcar (HbA1c) y cuidar el corazón/peso con bajo riesgo de bajadas bruscas de azúcar."
                 ),
                 clinical_rationale_es="Terapia combinada ADA/EASD de primera línea (metformina + agonista GLP-1 o iSGLT2).",
+            )
+        )
+
+    # 2B. Rheumatology protective co-therapy: Methotrexate + Folic Acid (taken on DIFFERENT days!)
+    if {"methotrexate", "folic acid"}.issubset(inns):
+        synergies.append(
+            SynergyExplanation(
+                synergy_id="synergy_mtx_folate",
+                title_es="Protección obligatoria con Ácido fólico junto a Metotrexato (en días distintos)",
+                drugs_es=[by_inn["methotrexate"].inn_es, by_inn["folic acid"].inn_es],
+                patient_explanation_es=(
+                    "El ácido fólico se indica a propósito junto al metotrexato semanal para proteger la boca, el estómago, el hígado "
+                    "y la sangre de efectos adversos. Se toma en días distintos al metotrexato (usualmente 24–48 h después, nunca el mismo día)."
+                ),
+                clinical_rationale_es="Co-terapia protectora estándar ACR/EULAR: suplementación de folato reduce mucositis, hepatotoxicidad y citopenias sin restar eficacia antirreumática cuando se administra en días separados del MTX.",
             )
         )
 
@@ -602,8 +618,10 @@ def _build_sick_day_rules(drugs: list[NormalizedDrug]) -> list[str]:
     if not sadmans_hits:
         return []
     joined = ", ".join(sadmans_hits[:5])
+    has_dm_sadmans = any(d.inn_en in _DIABETES_INNS for d in drugs)
+    sugar_clause = " o alterar el azúcar" if has_dm_sadmans else ""
     return [
-        f"Regla de días de enfermedad (fiebre alta, vómitos o diarrea que impiden hidratarte): con {joined}, deshidratarte puede sobrecargar los riñones o alterar el azúcar. Llama ese mismo día a tu médico o centro de salud para confirmar si conviene pausar alguno hasta volver a comer y beber normal."
+        f"Regla de días de enfermedad (fiebre alta, vómitos o diarrea que impiden hidratarte): con {joined}, deshidratarte puede sobrecargar los riñones{sugar_clause}. Llama ese mismo día a tu médico o centro de salud para confirmar si conviene pausar alguno hasta volver a comer y beber normal."
     ]
 
 

@@ -614,18 +614,30 @@ export function DailyPillboxSchedule({
         </div>
       )}
 
-      {/* Explicit Myth-Buster Callout: Interactions that CANNOT be solved by spacing hours */}
+      {/* Explicit Myth-Buster Callout: Interactions that CANNOT be solved by spacing hours (collapsible when >3 to prevent alert-wall fatigue!) */}
       {schedule.cannot_fix_by_spacing_es.length > 0 && (
         <div className="rounded-xl border border-rose-300 bg-rose-50/90 p-3.5 text-xs text-rose-950">
           <div className="mb-1 flex items-center gap-1.5 font-bold">
             <AlertOctagon className="h-4 w-4 shrink-0 text-rose-800" aria-hidden="true" />
-            Importante: separar las horas NO evita estos cruces
+            Importante: separar las horas NO evita estos cruces ({schedule.cannot_fix_by_spacing_es.length})
           </div>
           <ul className="space-y-1">
-            {schedule.cannot_fix_by_spacing_es.map((line, idx) => (
+            {schedule.cannot_fix_by_spacing_es.slice(0, 3).map((line, idx) => (
               <li key={idx}>• {line}</li>
             ))}
           </ul>
+          {schedule.cannot_fix_by_spacing_es.length > 3 && (
+            <details className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 ring-1 ring-rose-200">
+              <summary className="cursor-pointer font-semibold text-rose-900">
+                Ver los {schedule.cannot_fix_by_spacing_es.length - 3} cruces adicionales que tampoco se resuelven separando horas
+              </summary>
+              <ul className="mt-1.5 space-y-1 text-slate-800">
+                {schedule.cannot_fix_by_spacing_es.slice(3).map((line, idx) => (
+                  <li key={idx}>• {line}</li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
 

@@ -77,7 +77,7 @@ SafeMedicationStr = Annotated[
     StringConstraints(
         strip_whitespace=True,
         min_length=2,
-        max_length=80,
+        max_length=140,
         pattern=r"^[\w\s\-./+(),;'áéíóúüñÁÉÍÓÚÜÑ]+$",
     ),
 ]

@@ -64,11 +64,12 @@ _STEROID_INNS = {"prednisone", "prednisolone", "dexamethasone", "methylprednisol
 _ANTIBIOTIC_INNS = {
     "amoxicillin", "clavulanic acid", "azithromycin", "clarithromycin", "ciprofloxacin",
     "levofloxacin", "doxycycline", "tetracycline", "metronidazole", "nitrofurantoin",
-    "fosfomycin", "sulfamethoxazole", "trimethoprim", "cefadroxil", "cephalexin",
-    "clindamycin", "rifampin", "nirmatrelvir/ritonavir",
+    "fosfomycin", "sulfamethoxazole", "trimethoprim", "cefadroxil", "cephalexin", "cefuroxime",
+    "erythromycin", "clindamycin", "rifampin", "mupirocin",
 }
+_ANTIVIRAL_INNS = {"acyclovir", "valacyclovir", "nirmatrelvir/ritonavir"}
 _NSAID_INNS = {
-    "ibuprofen", "naproxen", "diclofenac", "ketoprofen", "dexketoprofen", "ketorolac",
+    "ibuprofen", "naproxen", "diclofenac", "aceclofenac", "ketoprofen", "dexketoprofen", "ketorolac",
     "meloxicam", "celecoxib", "etoricoxib", "nimesulide", "lysine clonixinate",
 }
 
@@ -77,16 +78,56 @@ _Q12H_INNS = {
     "clarithromycin", "ciprofloxacin", "nitrofurantoin", "doxycycline",
     "sulfamethoxazole", "trimethoprim", "apixaban", "dabigatran",
     "nirmatrelvir/ritonavir", "metformin", "carvedilol", "pregabalin",
-    "levetiracetam", "valproic acid", "carbamazepine", "naproxen",
-    "cefadroxil", "budesonide",
+    "levetiracetam", "valproic acid", "carbamazepine", "naproxen", "aceclofenac",
+    "cefadroxil", "cefuroxime", "budesonide", "fluticasone", "salmeterol",
+    "beclometasone", "formoterol", "sacubitril/valsartan", "flecainide",
+    "methyldopa", "capecitabine", "mycophenolate", "tacrolimus",
 }
 _Q8H_INNS = {
-    "amoxicillin", "clavulanic acid", "metronidazole", "clindamycin",
-    "ibuprofen", "diclofenac", "dexketoprofen", "acetaminophen",
+    "amoxicillin", "clavulanic acid", "metronidazole", "clindamycin", "erythromycin",
+    "acyclovir", "valacyclovir", "ibuprofen", "diclofenac", "dexketoprofen", "acetaminophen",
     "metamizole", "tramadol", "gabapentin", "baclofen", "tizanidine",
     "cyclobenzaprine", "ketorolac", "phenazopyridine", "cephalexin",
 }
 _Q6H_INNS = {"tetracycline", "bismuth subcitrate"}
+
+# Teratogens contraindicated in pregnancy -> hold_confirm + urgent obstetric replacement!
+_PREGNANCY_TERATOGEN_INNS = {
+    "lisinopril", "enalapril", "ramipril", "perindopril",
+    "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
+    "sacubitril/valsartan", "isotretinoin", "methotrexate", "valproic acid",
+    "warfarin", "acenocoumarol", "mycophenolate", "finasteride", "dutasteride",
+    "ergotamine", "estradiol", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin",
+}
+
+# Severe CKD (TFG <30 mL/min) contraindicated / hold-until-confirmed drugs
+_SEVERE_CKD_CONTRA_INNS = {
+    "nitrofurantoin", "lercanidipine", "metformin", "nirmatrelvir/ritonavir",
+    "spironolactone", "eplerenone", "ketorolac", "ibuprofen", "naproxen",
+    "diclofenac", "aceclofenac", "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib",
+}
+
+# Beers geriatric high-risk sedatives/anticholinergics (hold when OTC/PRN or acute in >=65 / frail!)
+_GERIATRIC_HOLD_BEERS_INNS = {
+    "doxylamine", "pridinol", "chlorpheniramine", "dexchlorpheniramine",
+    "cyclobenzaprine", "hydroxyzine", "scopolamine butylbromide", "pargeverine",
+}
+
+# Pediatric <6y contraindicated cough/cold OTC ingredients (hold even if marked prescribed_md!)
+_PEDIATRIC_U6_OTC_CONTRA_INNS = {
+    "chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine",
+    "dextromethorphan", "doxylamine", "codeine", "hydroxyzine",
+}
+
+# GI chelation / absorption-binding agents (spacing IS solvable — never print "ocurre en el hígado"!)
+_GI_CHELATION_AGENTS = {
+    "sucralfate", "calcium carbonate", "ferrous sulfate", "magnesium", "zinc",
+    "almagate", "bismuth subsalicylate", "bismuth subcitrate",
+}
+_GI_CHELATION_TARGETS = {
+    "levothyroxine", "ciprofloxacin", "levofloxacin", "doxycycline", "tetracycline",
+    "alendronate", "methyldopa", "mycophenolate",
+}
 
 
 def _dedup(items: list[str]) -> list[str]:
@@ -100,18 +141,28 @@ def _dedup(items: list[str]) -> list[str]:
     return out
 
 
+def _short_combo_name(source_combo_brand: str | None) -> str | None:
+    if not source_combo_brand:
+        return None
+    return source_combo_brand.split(" (")[0].strip()
+
+
 def _infer_frequency_and_times(
     drug: NormalizedDrug,
     slot: ScheduleSlotId,
     dinner_style: str,
+    has_methotrexate: bool = False,
 ) -> tuple[str, list[str]]:
     inn = drug.inn_en
     is_es = dinner_style == "spain"
+    combo_l = (drug.source_combo_brand or "").lower()
+    query_l = (drug.input_query or "").lower()
+    dose_l = (drug.raw_dose_text or "").lower()
 
     if slot == "hold_confirm":
         return "En pausa hasta confirmar", ["Confirmar antes"]
     if slot == "weekly_fixed":
-        return "1 vez por semana", ["1 día fijo/semana"]
+        return "1 vez por semana (mismo día fijo)", ["1 día fijo/semana"]
     if slot == "single_dose":
         return "Dosis única", ["Toma única"]
     if slot == "prn_as_needed":
@@ -123,11 +174,53 @@ def _infer_frequency_and_times(
             return "Rescate a demanda (si hay ahogo/silbidos)", ["Según necesidad"]
         return "Solo si hay molestia (PRN)", ["Según necesidad"]
 
+    # Folic acid paired with weekly Methotrexate -> non-MTX days!
+    if inn == "folic acid" and has_methotrexate:
+        return "Días SIN Metotrexato (según pauta médica)", ["Días sin MTX"]
+
     # Pylera / bismuth quadruple therapy (4x/day after meals & bedtime)
-    if drug.source_combo_brand and "Pylera" in drug.source_combo_brand:
+    if "pylera" in combo_l:
         return "4 veces al día (después de comidas y al acostarse)", (
             ["09:00", "14:30", "21:30", "23:30"] if is_es else ["08:30", "13:30", "19:30", "22:30"]
         )
+    # Xalacom (Latanoprost + Timolol) -> 1 drop at night in the same bottle!
+    if "xalacom" in combo_l:
+        return "1 gota en la noche (frasco combinado)", (["23:00"] if is_es else ["22:00"])
+    # Relvar / Breo Ellipta -> 1x/day; Seretide / Symbicort / Foster -> BID c/12h
+    if "relvar" in combo_l or "breo" in combo_l:
+        return "1 inhalación al día (inhalador combinado)", (["09:00"] if is_es else ["08:30"])
+    if any(k in combo_l for k in ("seretide", "advair", "symbicort", "foster", "formodual")):
+        return "Cada 12 horas (inhalador combinado)", (["09:00", "21:00"] if is_es else ["08:00", "20:00"])
+    # Glucovance / Amaryl M -> 1-2x/day with meals (same tablet!)
+    if "glucovance" in combo_l or "amaryl m" in combo_l:
+        return "1–2 veces al día con comidas (comprimido combinado)", (
+            ["09:00", "21:30"] if is_es else ["08:30", "19:30"]
+        )
+    # Optamox Duo / Augmentine 875/125 -> q12h (NEVER q8h!)
+    if inn in ("amoxicillin", "clavulanic acid") and ("duo" in query_l or "duo" in combo_l or "875" in dose_l):
+        return "Cada 12 horas (formulación Duo)", (["09:00", "21:00"] if is_es else ["08:00", "20:00"])
+
+    # Repaglinide -> 15 min before main meals (2-3x/day)
+    if inn == "repaglinide":
+        return "2–3 veces al día (15 min antes de comidas)", (
+            ["08:45", "13:45", "21:15"] if is_es else ["08:15", "12:45", "19:15"]
+        )
+    # Methyldopa -> q8-12h
+    if inn == "methyldopa":
+        return "Cada 8–12 horas (según pauta médica)", (["09:00", "21:00"] if is_es else ["08:00", "20:00"])
+    # Sucralfate -> 2-4x/day on empty stomach, separated >=2h from other drugs
+    if inn == "sucralfate":
+        return "2–4 veces al día (1 h antes de comidas, estómago vacío)", (
+            ["08:00", "13:00", "20:00", "23:00"] if is_es else ["08:00", "12:00", "18:00", "22:00"]
+        )
+    # Acyclovir / Valacyclovir -> antiviral dosing (never clash with 07:00 levothyroxine!)
+    if inn == "acyclovir":
+        return "Cada 8 h o 5 veces/día (según receta antiviral)", (
+            ["09:00", "17:00", "01:00"] if is_es else ["08:30", "16:30", "23:30"]
+        )
+    if inn == "valacyclovir":
+        return "Cada 8–12 horas (según receta antiviral)", (["09:00", "21:00"] if is_es else ["08:00", "20:00"])
+
     # H. pylori PPI is typically BID before breakfast & dinner
     if inn in _PPI_INNS and drug.purpose_code == "h_pylori":
         return "Cada 12 h (antes de desayuno y cena)", (["08:00", "21:00"] if is_es else ["07:30", "19:00"])
@@ -154,7 +247,19 @@ def _infer_duration(drug: NormalizedDrug, slot: ScheduleSlotId) -> tuple[int | N
     if slot == "weekly_fixed":
         return None, "Continuo · 1 vez por semana"
     if inn == "nirmatrelvir/ritonavir":
-        return 5, "5 días (completar ciclo)"
+        return 5, "5 días (completar ciclo antiviral)"
+    if inn in ("acyclovir", "valacyclovir"):
+        return 7, "5–10 días (completar ciclo antiviral)"
+    if inn == "methimazole":
+        return None, "12–18 meses (tratamiento sostenido con TSH/T4L)"
+    if inn == "teriparatide":
+        return None, "Ciclo osteoformador · máx. 24 meses en la vida"
+    if inn == "isotretinoin":
+        return None, "16–24 semanas (curso dermatológico finito)"
+    if inn == "enoxaparin":
+        return None, "Curso anticoagulante según indicación médica"
+    if inn == "capecitabine":
+        return 14, "Ciclos oncológicos (habitual 14 días + 7 descanso)"
     if inn == "azithromycin":
         return 3, "3–5 días (completar ciclo)"
     if inn == "phenazopyridine":
@@ -179,7 +284,7 @@ def _infer_duration(drug: NormalizedDrug, slot: ScheduleSlotId) -> tuple[int | N
         return 3, "Puntual · máx. 3–5 días sin control"
     if drug.is_chronic or drug.horizon_class == "chronic_maintenance":
         return None, "Uso continuo (crónico)"
-    if inn in _PPI_INNS:
+    if inn in _PPI_INNS or inn == "sucralfate":
         return 28, "4–8 semanas (reevaluar en control)"
     return 7, "7–14 días (confirmar días en receta)"
 
@@ -188,14 +293,25 @@ def _build_drug_interaction_note(
     drug: NormalizedDrug,
     interactions: list[InteractionFinding],
     exposure_alerts: list[ExposureAlert],
+    active_by_en: dict[str, NormalizedDrug] | None = None,
 ) -> str | None:
     parts: list[str] = []
     for inter in interactions:
-        inv = set(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
+        inv = list(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
         if drug.inn_en not in inv:
             continue
         if inter.severity in ("major", "moderate"):
-            other = inter.drug_b_es if inter.drug_a_en == drug.inn_en else inter.drug_a_es
+            if active_by_en and len(inv) > 2:
+                others = [active_by_en[x].inn_es for x in inv if x != drug.inn_en and x in active_by_en]
+                other = " + ".join(others[:2]) if others else (inter.drug_b_es if inter.drug_a_en == drug.inn_en else inter.drug_a_es)
+            else:
+                if inter.drug_a_en == drug.inn_en:
+                    other = inter.drug_b_es
+                elif inter.drug_b_en == drug.inn_en:
+                    other = inter.drug_a_es
+                else:
+                    other_parts = [p.strip() for p in inter.drug_a_es.split(" + ") if p.strip().lower() != drug.inn_es.lower()]
+                    other = " + ".join(other_parts + [inter.drug_b_es]) if other_parts else inter.drug_b_es
             tag = "CRUCE MAYOR" if inter.severity == "major" else "Cruce moderado"
             action = "separar horarios" if inter.spacing_solvable else (inter.patient_title_es or inter.title_es)
             parts.append(f"{tag} con {other}: {action}")
@@ -214,13 +330,37 @@ def _build_drug_recommendation(
     do_not_crush: bool,
     swallowing_note_es: str | None,
     stay_upright_min: int | None,
+    is_pregnancy_teratogen: bool = False,
+    has_methotrexate: bool = False,
+    is_older_or_frail: bool = False,
+    is_pregnant: bool = False,
+    is_adr_suspend: bool = False,
+    is_ped_u6_contra: bool = False,
 ) -> str | None:
     tips: list[str] = []
     if slot == "hold_confirm":
+        if is_adr_suspend:
+            return "NO tomar la siguiente dosis hasta la valoración médica de urgencias de HOY (posible reacción adversa grave)."
+        if is_ped_u6_contra:
+            return "CONTRAINDICADO en menores de 6 años: NO dar antigripales combinados ni antihistamínicos sedantes; usar lavado nasal salino y confirmar paracetamol monodroga por peso (mg/kg)."
+        if is_pregnancy_teratogen:
+            return "CONTRAINDICADO en embarazo: contactar HOY a tu obstetra para reemplazo seguro (no mantener en el pastillero sin confirmación)."
         return "NO tomar ni poner en el pastillero hasta confirmar hoy con tu médico o farmacéutico."
+    if drug.inn_en == "folic acid":
+        if has_methotrexate:
+            return "Tomar en los días en que NO tomas Metotrexato (nunca el mismo día del Metotrexato): protege tu médula, hígado y boca sin restar eficacia."
+        return "Suplemento vitamínico seguro; en embarazo ayuda a prevenir defectos del tubo neural (tomar a diario según indicación)."
+    if drug.inn_en == "doxylamine" and (is_pregnant or "cariban" in (drug.input_query or "").lower()):
+        return "En embarazo bajo Cariban® (doxilamina + piridoxina B6): primera línea segura aprobada para náuseas y vómitos; vigilar somnolencia."
+    if drug.inn_en == "teriparatide":
+        return "Inyección subcutánea refrigerada · Duración máxima total 24 meses en la vida, seguida de terapia antiresortiva secuencial (nunca junto a alendronato)."
+    if slot == "single_dose":
+        if drug.inn_en == "fosfomycin":
+            return "Toma única: disolver el sobre en agua por la noche, con estómago vacío y tras vaciar la vejiga."
+        return "Toma única según indicación médica."
     if drug.discontinuation_class == "never_stop_abruptly" and drug.is_chronic:
         tips.append("No suspender de golpe sin indicación médica.")
-    elif drug.discontinuation_class == "complete_full_course" and drug.inn_en in _ANTIBIOTIC_INNS:
+    elif drug.discontinuation_class == "complete_full_course" and (drug.inn_en in _ANTIBIOTIC_INNS or drug.inn_en in _ANTIVIRAL_INNS):
         tips.append("Completar todos los días indicados aunque te sientas mejor.")
     if stay_upright_min:
         tips.append(f"Tomar con vaso lleno de agua y no acostarse durante {stay_upright_min} min.")
@@ -228,7 +368,14 @@ def _build_drug_recommendation(
         tips.append(f"No triturar ni partir ({swallowing_note_es or 'recubrimiento especial'}).")
     cat = DRUG_BY_INN_EN.get(drug.inn_en)
     if cat and cat.practical_tips_es and len(tips) < 2:
-        tips.append(cat.practical_tips_es[0])
+        first_tip = cat.practical_tips_es[0]
+        tip_l = first_tip.lower()
+        is_geriatric_tip = any(k in tip_l for k in ("beers", ">65", "mayores de 65"))
+        is_mtx_tip = "metotrexato" in tip_l and not has_methotrexate
+        if not (is_geriatric_tip and not is_older_or_frail) and not is_mtx_tip:
+            tips.append(first_tip)
+        elif drug.inn_en == "glibenclamide":
+            tips.append("Tomar junto al desayuno y no saltarse comidas para prevenir bajadas bruscas de azúcar (hipoglucemia).")
     return " ".join(_dedup(tips)[:2]) if tips else None
 
 
@@ -245,14 +392,17 @@ def build_daily_schedule(
     exposure_alerts: list[ExposureAlert] | None = None,
     friendly_guide: PatientFriendlyGuide | None = None,
     sick_day_rules_es: list[str] | None = None,
+    adr_suspend_inns: set[str] | None = None,
 ) -> DailySchedulePlan:
     buckets: dict[ScheduleSlotId, list[ScheduleSlotItem]] = {s: [] for s in _SLOT_ORDER}
     spacing_conflicts: list[str] = []
     pillbox_warnings: list[str] = []
     exp_alerts = exposure_alerts or []
+    is_older_or_frail = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
 
     paused_drugs = [d for d in drugs if d.is_paused_by_md]
     active_drugs = [d for d in drugs if not d.is_paused_by_md]
+    active_by_en = {d.inn_en: d for d in active_drugs}
     for p_drug in paused_drugs:
         pillbox_warnings.append(
             f"{p_drug.inn_es}: marcado como PAUSADO temporalmente por indicación médica (dejar fuera del pastillero activo hoy y confirmar fecha de reanudación)."
@@ -264,18 +414,119 @@ def build_daily_schedule(
             "Dificultad para tragar marcada: confirma en la farmacia qué pastillas pueden partirse, disolverse o cambiarse a sobres/jarabe antes de triturarlas."
         )
 
-    # Identify drugs that MUST be held out of today's active pillbox until confirmed!
+    # 1. Identify drugs that MUST be held out of today's active pillbox until confirmed!
     major_allergy_inns = {a.drug_inn_en for a in (allergy_alerts or []) if a.severity == "major"}
+    pregnancy_teratogen_hold_inns: set[str] = (
+        {d.inn_en for d in active_drugs if d.inn_en in _PREGNANCY_TERATOGEN_INNS}
+        if profile.pregnant
+        else set()
+    )
+    severe_ckd_hold_inns: set[str] = (
+        {d.inn_en for d in active_drugs if d.inn_en in _SEVERE_CKD_CONTRA_INNS}
+        if profile.renal_status == "severe_ckd"
+        else set()
+    )
+    geriatric_beers_hold_inns: set[str] = (
+        {
+            d.inn_en
+            for d in active_drugs
+            if d.inn_en in _GERIATRIC_HOLD_BEERS_INNS
+            and (not d.is_chronic or d.prescription_source != "prescribed_md" or d.treatment_stage == "prn_otc")
+        }
+        if is_older_or_frail
+        else set()
+    )
+
+    # Structured Tier 1 DDI hold (NEVER rely solely on literal substring "contraindicado"!)
     contraindicated_hold_inns: set[str] = set()
+    _FATAL_TOKENS = (
+        "contraindicado", "fatal", "mortal", "letal", "pancitopenia", "aplasia",
+        "toxicidad severa", "riesgo vital", "hipoglucemia grave", "pseudotumor",
+        "co-prescripción inapropiada", "antagonismo bronquial",
+    )
     for inter in interactions:
-        if "contraindicado" in inter.title_es.lower() and inter.severity == "major":
-            # Hold the acute/non-chronic/non-Rx culprit (never tell patient to drop chronic cardiac nitrates abruptly!)
-            for cand_inn in (inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en]):
-                cand_obj = next((d for d in active_drugs if d.inn_en == cand_inn), None)
-                if cand_obj and (not cand_obj.is_chronic or cand_obj.prescription_source != "prescribed_md"):
-                    contraindicated_hold_inns.add(cand_inn)
-            if not contraindicated_hold_inns.intersection(set(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])):
-                contraindicated_hold_inns.add(inter.drug_b_en)
+        if inter.actionability_tier != "avoid_modify" or inter.spacing_solvable:
+            continue
+        blob = f"{inter.title_es} {inter.patient_title_es} {inter.clinical_detail_es}".lower()
+        is_fatal_or_contra = any(tok in blob for tok in _FATAL_TOKENS)
+        is_new_clash = inter.interaction_context in ("new_vs_chronic", "new_vs_new")
+        if not (is_fatal_or_contra or is_new_clash):
+            continue
+        pair_inns = list(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
+        # Hold acute/new/non-Rx/non-essential culprits FIRST; never tell patients to drop chronic essential meds abruptly!
+        held_any = False
+        for cand_inn in pair_inns:
+            cand_obj = active_by_en.get(cand_inn)
+            if not cand_obj:
+                continue
+            if (
+                not cand_obj.is_chronic
+                or cand_obj.prescription_source != "prescribed_md"
+                or cand_obj.treatment_stage in ("to_start", "prn_otc")
+            ):
+                # Never pause a chronic-maintenance essential bronchodilator/anticoagulant/antihypertensive in naive input
+                # when paired with a clearly acute antimicrobial/NSAID/triptan/ergot!
+                if (
+                    cand_obj.discontinuation_class == "never_stop_abruptly"
+                    and any(
+                        (o in active_by_en and active_by_en[o].discontinuation_class != "never_stop_abruptly")
+                        for o in pair_inns if o != cand_inn
+                    )
+                ):
+                    continue
+                contraindicated_hold_inns.add(cand_inn)
+                held_any = True
+        if not held_any and is_fatal_or_contra:
+            # Prefer explicit structured_alternatives target (e.g. Alendronate in Alendronate+Teriparatide)
+            alt_targets = {a.target_drug_es.lower() for a in (inter.structured_alternatives or []) if a.target_drug_es}
+            matched_alt = [
+                c for c in pair_inns
+                if c in active_by_en and (
+                    active_by_en[c].inn_es.lower() in alt_targets
+                    or any(active_by_en[c].inn_es.lower().split(" (")[0] in t for t in alt_targets)
+                )
+            ]
+            if matched_alt:
+                contraindicated_hold_inns.add(matched_alt[0])
+            elif "timolol" in pair_inns and "salmeterol" in pair_inns:
+                # Never hold chronic inhaled LABA (Seretide) over offending ophthalmic timolol!
+                contraindicated_hold_inns.add("timolol")
+            else:
+                non_critical = [
+                    c for c in pair_inns
+                    if c in active_by_en and active_by_en[c].discontinuation_class != "never_stop_abruptly"
+                ]
+                if non_critical:
+                    contraindicated_hold_inns.add(non_critical[0])
+
+    # Pediatric <6y contraindicated cough/cold OTCs -> ALWAYS hold atomic box even if marked prescribed_md!
+    pediatric_u6_otc_hold: set[str] = (
+        {d.inn_en for d in active_drugs if d.inn_en in _PEDIATRIC_U6_OTC_CONTRA_INNS}
+        if (profile.age_band == "0-17" and profile.pediatric_sub_band in ("0-2", "3-5"))
+        else set()
+    )
+    # Hyperkalemia KCl hold when CKD + K+-sparing/RAAS blocker active
+    active_inns_all = set(active_by_en.keys())
+    hyperkalemia_kcl_hold: set[str] = (
+        {"potassium chloride"}
+        if (
+            "potassium chloride" in active_inns_all
+            and profile.renal_status in ("moderate_ckd", "severe_ckd")
+            and bool(active_inns_all & {"spironolactone", "eplerenone", "sacubitril/valsartan", "enalapril", "lisinopril", "ramipril", "losartan", "valsartan"})
+        )
+        else set()
+    )
+    # Naive-entry high-ACB + alcohol sedative safety hold (e.g., Dormidina/Buscapina Fem + alcohol when user forgot OTC tags)
+    alcohol_high_sed_hold: set[str] = set()
+    if "alcohol" in profile.exposures:
+        sed_non_chr = [
+            d.inn_en for d in active_drugs
+            if d.inn_en in _GERIATRIC_HOLD_BEERS_INNS and not d.is_chronic
+        ]
+        if len(sed_non_chr) >= 2:
+            alcohol_high_sed_hold.update(sed_non_chr)
+
+    adr_hold = set(adr_suspend_inns or set()) & active_inns_all
 
     # Detect duplicated PPI class (e.g. chronic Omeprazole + new Esomeprazole) -> hold the redundant one
     ppi_active = [d for d in active_drugs if d.inn_en in _PPI_INNS]
@@ -292,16 +543,55 @@ def build_daily_schedule(
     non_rx_hold = set(non_rx_high_inns or set())
     known_pgx_hold = set(known_pgx_avoid_inns or set())
     pediatric_aspirin_hold = {"aspirin"} if profile.age_band == "0-17" else set()
-    all_hold_inns = major_allergy_inns | known_pgx_hold | contraindicated_hold_inns | dup_ppi_hold_inns | non_rx_hold | pediatric_aspirin_hold
+    all_hold_inns = (
+        major_allergy_inns
+        | adr_hold
+        | pediatric_u6_otc_hold
+        | known_pgx_hold
+        | contraindicated_hold_inns
+        | hyperkalemia_kcl_hold
+        | alcohol_high_sed_hold
+        | dup_ppi_hold_inns
+        | non_rx_hold
+        | pediatric_aspirin_hold
+        | pregnancy_teratogen_hold_inns
+        | severe_ckd_hold_inns
+        | geriatric_beers_hold_inns
+    )
+
+    # ATOMIC FDC HOLD: If ANY ingredient of a fixed-dose combination (e.g., Dioxaflex Plus, Frenadol, XL-3,
+    # Clarityne D, Buscapina Fem, Migral) is in hold_confirm, hold ALL ingredients of that box together!
+    held_combo_brands = {
+        d.source_combo_brand
+        for d in active_drugs
+        if d.inn_en in all_hold_inns and d.source_combo_brand
+    }
+    combo_sibling_hold_inns: set[str] = set()
+    if held_combo_brands:
+        for d in active_drugs:
+            if d.source_combo_brand in held_combo_brands and d.inn_en not in all_hold_inns:
+                combo_sibling_hold_inns.add(d.inn_en)
+        all_hold_inns |= combo_sibling_hold_inns
+        for cb in sorted(held_combo_brands):
+            pillbox_warnings.append(
+                f"Caja combinada en pausa completa ({_short_combo_name(cb)}): al contener un principio activo en alerta, toda la caja queda en pausa hasta confirmar alternativa."
+            )
+
+    if pregnancy_teratogen_hold_inns:
+        terat_names = ", ".join(active_by_en[i].inn_es for i in sorted(pregnancy_teratogen_hold_inns) if i in active_by_en)
+        pillbox_warnings.append(
+            f"EMBARAZO — RELEVO OBSTÉTRICO URGENTE ({terat_names}): medicamento contraindicado en el embarazo; dejado fuera del pastillero activo para coordinar hoy el reemplazo seguro con tu obstetra."
+        )
 
     inns = {d.inn_en for d in active_drugs if d.inn_en not in all_hold_inns}
-    has_mineral_in_list = bool(inns & {"calcium carbonate", "ferrous sulfate", "magnesium", "zinc", "almagate"})
+    has_mineral_in_list = bool(inns & {"calcium carbonate", "ferrous sulfate", "magnesium", "zinc", "almagate", "sucralfate"})
     has_dairy_exposure = "dairy_supplements" in profile.exposures
     has_levothyroxine = "levothyroxine" in inns
     has_iron = "ferrous sulfate" in inns
     has_calcium = "calcium carbonate" in inns
     has_ppi = bool(inns & _PPI_INNS)
     has_alendronate = "alendronate" in inns
+    has_methotrexate = "methotrexate" in inns
 
     if has_levothyroxine and has_ppi:
         spacing_conflicts.append(
@@ -313,45 +603,93 @@ def build_daily_schedule(
         )
     if has_levothyroxine and (has_mineral_in_list or has_dairy_exposure):
         spacing_conflicts.append(
-            "Levotiroxina lejos de calcio, hierro, magnesio, lácteos concentrados, Ensure® o antiácidos (Almax/Mylanta): mantener al menos 4 horas de separación."
+            "Levotiroxina lejos de sucralfato, calcio, hierro, magnesio, lácteos concentrados, Ensure® o antiácidos (Almax/Mylanta): mantener al menos 4 horas de separación."
         )
     if has_iron and has_calcium:
         spacing_conflicts.append(
             "Hierro separado del Calcio (≥2 horas): el calcio bloquea la absorción del hierro si se toman juntos; aquí ubicamos Hierro al mediodía y Calcio con la cena."
+        )
+    if "sucralfate" in inns and (has_iron or has_calcium or has_levothyroxine or "ciprofloxacin" in active_inns_all):
+        spacing_conflicts.append(
+            "Sucralfato separado ≥2 h de hierro, calcio y quinolonas (y ≥4 h de levotiroxina): al recubrir el estómago con aluminio, bloquea su absorción si coincide en el mismo horario."
         )
 
     cation_sensitive = [
         d.inn_es for d in active_drugs
         if d.inn_en not in all_hold_inns
         and (get_transversal_meta(d.inn_en).schedule.separate_cations_h or 0) > 0
-        and d.inn_en not in ("levothyroxine", "magnesium", "calcium carbonate", "ferrous sulfate")
+        and d.inn_en not in ("levothyroxine", "magnesium", "calcium carbonate", "ferrous sulfate", "sucralfate")
     ]
     if cation_sensitive and (has_mineral_in_list or has_dairy_exposure or bool(inns & {"bismuth subsalicylate", "bismuth subcitrate"})):
         spacing_conflicts.append(
-            f"Separar al menos 2 horas de lácteos, calcio, hierro, magnesio, Ensure® y antiácidos: {', '.join(cation_sensitive)} (evita que se bloqueen en el estómago)."
+            f"Separar al menos 2 horas de sucralfato, lácteos, calcio, hierro, magnesio, Ensure® y antiácidos: {', '.join(cation_sensitive)} (evita que se bloqueen en el estómago)."
         )
+
+    # Pre-compute ATOMIC ACTIVE FDC slot map so active combos (Xalacom, Natecal D, Glucovance, Seretide, Pylera) NEVER split!
+    combo_unified_slot: dict[str, ScheduleSlotId] = {}
+    for d in active_drugs:
+        if d.inn_en in all_hold_inns or not d.source_combo_brand:
+            continue
+        cb = d.source_combo_brand
+        if cb in combo_unified_slot:
+            continue
+        cb_l = cb.lower()
+        if "pylera" in cb_l:
+            combo_unified_slot[cb] = "with_breakfast"
+        elif "xalacom" in cb_l:
+            combo_unified_slot[cb] = "bedtime"
+        elif any(k in cb_l for k in ("calcio + vitamina d", "natecal d", "ideos", "elcal d", "caltrate")):
+            combo_unified_slot[cb] = "with_dinner" if has_iron else ("midday" if has_levothyroxine else "with_dinner")
+        elif any(k in cb_l for k in ("glucovance", "amaryl m")):
+            combo_unified_slot[cb] = "with_breakfast"
+        elif any(k in cb_l for k in ("seretide", "advair", "symbicort", "foster", "formodual", "relvar", "breo", "combivent")):
+            combo_unified_slot[cb] = "with_breakfast"
+        elif d.treatment_stage == "prn_otc" and not d.is_chronic:
+            combo_unified_slot[cb] = "prn_as_needed"
+        else:
+            pref = get_transversal_meta(d.inn_en, d.therapeutic_class_es).schedule.preferred_slot
+            combo_unified_slot[cb] = pref if pref in _SLOT_LABELS else "with_breakfast"  # type: ignore[assignment]
 
     for drug in active_drugs:
         meta = get_transversal_meta(drug.inn_en, drug.therapeutic_class_es)
         sched = meta.schedule
         badges: list[str] = []
-        inter_note = _build_drug_interaction_note(drug, interactions, exp_alerts)
+        inter_note = _build_drug_interaction_note(drug, interactions, exp_alerts, active_by_en=active_by_en)
+        short_brand = _short_combo_name(drug.source_combo_brand)
 
-        # 1. Safety Hold Isolation (NEVER schedule allergic, contraindicated, duplicate-PPI, pediatric-Reye, or high-risk non-Rx drugs in active slots!)
+        # 1. Safety Hold Isolation (NEVER schedule allergic, ADR-urgent-culprit, <6y OTC, teratogenic, severe-CKD, contraindicated, duplicate-PPI, pediatric-Reye, or high-risk non-Rx drugs in active slots!)
         if drug.inn_en in all_hold_inns:
             if drug.inn_en in major_allergy_inns:
                 badges.append("ALERTA ALERGIA · NO tomar")
+            elif drug.inn_en in adr_hold:
+                badges.append("ADR URGENTE · NO tomar hasta valoración HOY")
+            elif drug.inn_en in pediatric_u6_otc_hold:
+                badges.append("CONTRAINDICADO <6 años · NO dar")
+            elif drug.inn_en in pregnancy_teratogen_hold_inns:
+                badges.append("EMBARAZO · Reemplazar HOY con obstetra")
             elif drug.inn_en in known_pgx_hold:
                 badges.append("ALERTA GENÉTICA (PGx) · Confirmar hoy")
             elif drug.inn_en in pediatric_aspirin_hold:
                 badges.append("Evitar en <18 años (Reye)")
+            elif drug.inn_en in severe_ckd_hold_inns:
+                badges.append("ERC grave (TFG <30) · Confirmar hoy")
+            elif drug.inn_en in hyperkalemia_kcl_hold:
+                badges.append("Riesgo hiperkalemia · Confirmar K+ antes")
             elif drug.inn_en in contraindicated_hold_inns:
-                badges.append("Contraindicado · Confirmar antes")
+                badges.append("Cruce prioritario · Confirmar antes")
+            elif drug.inn_en in geriatric_beers_hold_inns:
+                badges.append("Sedante Beers (>65a) · Evitar")
+            elif drug.inn_en in alcohol_high_sed_hold:
+                badges.append("Alta carga sedante + alcohol · Evitar")
             elif drug.inn_en in dup_ppi_hold_inns:
                 badges.append("Duplicidad de protector · Confirmar")
+            elif drug.inn_en in combo_sibling_hold_inns:
+                badges.append("Pausado junto a su caja combinada")
             else:
                 badges.append("Sin receta · Confirmar con médico antes")
-            freq_lbl, times_lst = _infer_frequency_and_times(drug, "hold_confirm", dinner_style)
+            if short_brand:
+                badges.append(f"Caja: {short_brand}")
+            freq_lbl, times_lst = _infer_frequency_and_times(drug, "hold_confirm", dinner_style, has_methotrexate)
             dur_days, dur_lbl = _infer_duration(drug, "hold_confirm")
             buckets["hold_confirm"].append(
                 ScheduleSlotItem(
@@ -360,13 +698,37 @@ def build_daily_schedule(
                     is_chronic=drug.is_chronic,
                     dose_text=drug.raw_dose_text,
                     food_rule_code="either",
-                    food_instruction_es="Mantener fuera del pastillero activo hoy hasta confirmar con tu médico o farmacéutico.",
+                    food_instruction_es=(
+                        "NO tomar la siguiente dosis hasta la valoración médica de urgencias de HOY."
+                        if drug.inn_en in adr_hold
+                        else (
+                            "Contraindicado en menores de 6 años: NO administrar."
+                            if drug.inn_en in pediatric_u6_otc_hold
+                            else (
+                                "Contraindicado en el embarazo: confirmar hoy reemplazo seguro con tu obstetra."
+                                if drug.inn_en in pregnancy_teratogen_hold_inns
+                                else "Mantener fuera del pastillero activo hoy hasta confirmar con tu médico o farmacéutico."
+                            )
+                        )
+                    ),
                     frequency_label_es=freq_lbl,
                     suggested_times_es=times_lst,
                     duration_days_default=dur_days,
                     duration_label_es=dur_lbl,
                     interaction_note_es=inter_note,
-                    recommendation_es=_build_drug_recommendation(drug, "hold_confirm", sched.do_not_crush, sched.swallowing_note_es, sched.stay_upright_min),
+                    recommendation_es=_build_drug_recommendation(
+                        drug,
+                        "hold_confirm",
+                        sched.do_not_crush,
+                        sched.swallowing_note_es,
+                        sched.stay_upright_min,
+                        is_pregnancy_teratogen=(drug.inn_en in pregnancy_teratogen_hold_inns),
+                        has_methotrexate=has_methotrexate,
+                        is_older_or_frail=is_older_or_frail,
+                        is_pregnant=profile.pregnant,
+                        is_adr_suspend=(drug.inn_en in adr_hold),
+                        is_ped_u6_contra=(drug.inn_en in pediatric_u6_otc_hold),
+                    ),
                     badges_es=badges,
                     do_not_crush=sched.do_not_crush,
                     swallowing_note_es=sched.swallowing_note_es,
@@ -374,34 +736,41 @@ def build_daily_schedule(
             )
             continue
 
-        # 2. Assign proper slot (daily vs weekly vs single-dose vs PRN)
-        slot: ScheduleSlotId = (
-            sched.preferred_slot if sched.preferred_slot in _SLOT_LABELS else "with_breakfast"
-        )  # type: ignore[assignment]
+        # 2. Assign proper slot (atomic FDC unified slot OR daily vs weekly vs single-dose vs PRN)
+        if drug.source_combo_brand and drug.source_combo_brand in combo_unified_slot:
+            slot: ScheduleSlotId = combo_unified_slot[drug.source_combo_brand]
+            if short_brand:
+                badges.append(f"En {short_brand}")
+        else:
+            slot = (
+                sched.preferred_slot if sched.preferred_slot in _SLOT_LABELS else "with_breakfast"
+            )  # type: ignore[assignment]
 
-        # Non-daily routing overrides
-        if drug.inn_en in _WEEKLY_INNS:
-            # Distinguish oral Rybelsus (daily fasting) from injectable weekly Ozempic/Wegovy
-            if drug.inn_en == "semaglutide" and "rybelsus" in (drug.input_query or "").lower():
-                slot = "fasting_early"
-                badges.append("Oral diario en ayunas (máx 120 mL agua)")
-            else:
-                slot = "weekly_fixed"
-                badges.append("1 vez por semana (no diario)")
-        elif drug.treatment_stage == "prn_otc" and not drug.is_chronic and slot not in ("single_dose", "weekly_fixed"):
-            slot = "prn_as_needed"
-            badges.append("Solo si hay molestia")
+            # Non-daily routing overrides
+            if drug.inn_en in _WEEKLY_INNS:
+                if drug.inn_en == "semaglutide" and "rybelsus" in (drug.input_query or "").lower():
+                    slot = "fasting_early"
+                    badges.append("Oral diario en ayunas (máx 120 mL agua)")
+                else:
+                    slot = "weekly_fixed"
+                    badges.append("1 vez por semana (no diario)")
+            elif drug.treatment_stage == "prn_otc" and not drug.is_chronic and slot not in ("single_dose", "weekly_fixed"):
+                slot = "prn_as_needed"
+                badges.append("Solo si hay molestia")
 
-        # Smart mineral separation: Levothyroxine (07:00) -> Iron (midday) -> Calcium (with_dinner)!
-        if drug.inn_en == "calcium carbonate" and (has_iron or has_levothyroxine):
-            slot = "with_dinner" if has_iron else "midday"
-        elif drug.inn_en == "ferrous sulfate" and has_levothyroxine:
-            slot = "midday"
+            # Smart mineral separation: Levothyroxine (07:00) -> Iron (midday) -> Calcium (with_dinner) -> Sucralfate (bedtime / separate empty stomach)!
+            if drug.inn_en == "calcium carbonate" and (has_iron or has_levothyroxine):
+                slot = "with_dinner" if has_iron else "midday"
+            elif drug.inn_en == "ferrous sulfate" and has_levothyroxine:
+                slot = "midday"
+            elif drug.inn_en == "sucralfate":
+                if has_iron or has_levothyroxine or "ciprofloxacin" in active_inns_all:
+                    slot = "bedtime" if (has_iron or has_levothyroxine) else "before_breakfast"
+                else:
+                    slot = "before_breakfast"
 
-        # If tetracycline is part of Pylera, follow Pylera's after-meal / dinner rhythm clearly
-        if drug.source_combo_brand and "Pylera" in drug.source_combo_brand:
-            slot = "with_dinner"
-
+        if drug.inn_en == "folic acid" and has_methotrexate:
+            badges.append("Días SIN Metotrexato (nunca el mismo día)")
         if drug.inn_en in _STEROID_INNS and slot == "with_breakfast":
             badges.append("De mañana con comida (evita insomnio)")
         if drug.inn_en == "fosfomycin":
@@ -418,17 +787,35 @@ def build_daily_schedule(
             )
         if sched.avoid_bedtime_diuresis:
             badges.append("Dar de mañana (evita levantarse de noche)")
-        if sched.separate_cations_h and slot != "prn_as_needed":
+        if drug.inn_en == "sucralfate":
+            badges.append("Quelante de aluminio · separar ≥2 h de otros fármacos")
+        elif sched.separate_cations_h and slot != "prn_as_needed":
             badges.append(f"Separar {sched.separate_cations_h} h de lácteos/calcio/hierro/Ensure®")
-        if sched.consistent_time_daily:
+        if sched.consistent_time_daily and slot not in ("weekly_fixed", "single_dose", "prn_as_needed", "hold_confirm"):
             badges.append("Misma hora cada día")
 
-        freq_lbl, times_lst = _infer_frequency_and_times(drug, slot, dinner_style)
+        freq_lbl, times_lst = _infer_frequency_and_times(drug, slot, dinner_style, has_methotrexate)
         dur_days, dur_lbl = _infer_duration(drug, slot)
-        food_code = sched.food_rule if sched.food_rule in _FOOD_LABELS_ES else "either"
-        food_inst = _FOOD_LABELS_ES.get(food_code, _FOOD_LABELS_ES["either"])
-        if sched.separate_cations_h and slot != "prn_as_needed":
-            food_inst = f"{food_inst} · Separar ≥{sched.separate_cations_h} h de lácteos, calcio, hierro o antiácidos."
+
+        # Harmonize food rule for special drugs & FDCs (Pylera, Glucovance, Repaglinide, Sucralfate)
+        combo_l = (drug.source_combo_brand or "").lower()
+        if "pylera" in combo_l:
+            food_code = "with_food_preferred"
+            food_inst = "4 tomas/día tras desayuno, almuerzo, cena y al acostarse con un vaso lleno de agua (permanecer erguido ≥30 min tras cada toma, incluida la nocturna; separar ≥2 h de lácteos/calcio)."
+        elif "glucovance" in combo_l or "amaryl m" in combo_l:
+            food_code = "with_food_required"
+            food_inst = "Obligatorio con comida para prevenir bajadas de azúcar (hipoglucemia) y mejorar tolerancia digestiva."
+        elif drug.inn_en == "repaglinide":
+            food_code = "before_meal_30_60m"
+            food_inst = "15 minutos antes de cada comida principal (si saltas una comida, omite esa dosis para evitar hipoglucemia)."
+        elif drug.inn_en == "sucralfate":
+            food_code = "empty_stomach"
+            food_inst = "Con estómago vacío (1 h antes de comidas, 2–4×/día) para recubrir la mucosa gástrica · Separar ≥2 h de hierro/calcio/quinolonas y ≥4 h de levotiroxina."
+        else:
+            food_code = sched.food_rule if sched.food_rule in _FOOD_LABELS_ES else "either"
+            food_inst = _FOOD_LABELS_ES.get(food_code, _FOOD_LABELS_ES["either"])
+            if sched.separate_cations_h and slot != "prn_as_needed":
+                food_inst = f"{food_inst} · Separar ≥{sched.separate_cations_h} h de lácteos, calcio, hierro o antiácidos."
 
         buckets[slot].append(
             ScheduleSlotItem(
@@ -443,7 +830,16 @@ def build_daily_schedule(
                 duration_days_default=dur_days,
                 duration_label_es=dur_lbl,
                 interaction_note_es=inter_note,
-                recommendation_es=_build_drug_recommendation(drug, slot, sched.do_not_crush, sched.swallowing_note_es, sched.stay_upright_min),
+                recommendation_es=_build_drug_recommendation(
+                    drug,
+                    slot,
+                    sched.do_not_crush,
+                    sched.swallowing_note_es,
+                    sched.stay_upright_min,
+                    has_methotrexate=has_methotrexate,
+                    is_older_or_frail=is_older_or_frail,
+                    is_pregnant=profile.pregnant,
+                ),
                 badges_es=badges,
                 do_not_crush=sched.do_not_crush,
                 swallowing_note_es=sched.swallowing_note_es,
@@ -451,15 +847,30 @@ def build_daily_schedule(
         )
 
     # Explicitly bust the caregiver myth: interactions that CANNOT be solved by spacing hours!
+    # NEVER print "ocurre en el hígado" for GI chelation/absorption pairs!
     cannot_fix_by_spacing: list[str] = []
     for inter in interactions:
-        if not inter.spacing_solvable and inter.severity in ("major", "moderate"):
-            line = (
-                f"{inter.drug_a_es} + {inter.drug_b_es}: separar las tomas por 2 o más horas NO evita esta interacción "
-                f"(ocurre en el hígado o por efecto sumado). Confirmar manejo con médico o farmacéutico."
-            )
-            if line not in cannot_fix_by_spacing:
-                cannot_fix_by_spacing.append(line)
+        if inter.spacing_solvable or inter.severity not in ("major", "moderate"):
+            continue
+        pair_set = {inter.drug_a_en, inter.drug_b_en}
+        if (pair_set & _GI_CHELATION_AGENTS) and (pair_set & (_GI_CHELATION_TARGETS | _GI_CHELATION_AGENTS)):
+            # Pure GI absorption chelation is solvable by separating hours — never list as liver interaction!
+            continue
+        detail_l = f"{inter.title_es} {inter.clinical_detail_es}".lower()
+        if any(k in detail_l for k in ("quelaci", "absorci", "bisfosfonato")):
+            continue
+        if inter.mechanism_type == "PD":
+            mech_reason = "por efecto farmacológico sumado en el organismo"
+        elif inter.mechanism_type == "PK":
+            mech_reason = "ocurre a nivel metabólico/enzimático"
+        else:
+            mech_reason = "ocurre a nivel metabólico y/o por efecto sumado"
+        line = (
+            f"{inter.drug_a_es} + {inter.drug_b_es}: separar las tomas por 2 o más horas NO evita esta interacción "
+            f"({mech_reason}). Confirmar manejo con médico o farmacéutico."
+        )
+        if line not in cannot_fix_by_spacing:
+            cannot_fix_by_spacing.append(line)
 
     # Preloaded Printable Interactions Summary (concise, plain Spanish, prioritized)
     preloaded_interactions: list[str] = []

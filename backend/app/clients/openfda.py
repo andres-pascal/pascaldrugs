@@ -469,66 +469,98 @@ async def fetch_faers_pair_signal(
     }
 
 
+_SPL_STUB_RE = re.compile(
+    r"^(?:boxed\s+warning|warning|8\.\d+\s+[\w\s]{2,25}|see\s+warnings?\.?|none\.?)$",
+    re.IGNORECASE,
+)
+_PARENTERAL_PREFERRED_INNS = frozenset({
+    "fluorouracil", "insulin", "enoxaparin", "teriparatide", "semaglutide", "tirzepatide", "liraglutide",
+})
+
+
 def _excerpt(fields: list[str] | None, max_len: int = 420) -> str | None:
     if not fields:
         return None
     joined = " ".join(part.strip() for part in fields if isinstance(part, str) and part.strip())
-    if not joined:
+    if not joined or len(joined) < 20 or _SPL_STUB_RE.fullmatch(joined):
         return None
     if len(joined) <= max_len:
         return joined
     return joined[: max_len - 1].rsplit(" ", 1)[0] + "…"
 
 
-def _pick_best_spl(results: list[dict[str, Any]]) -> dict[str, Any]:
-    """Select the richest single-ingredient Rx SPL (avoiding OTC Drug Facts labels that omit clinical sections)."""
-    def _rank(doc: dict[str, Any]) -> tuple[int, int, int, str]:
+def _is_single_ingredient_spl(doc: dict[str, Any]) -> bool:
+    openfda = doc.get("openfda") or {}
+    substances = openfda.get("substance_name") or []
+    if len(substances) > 1:
+        return False
+    generics = openfda.get("generic_name") or []
+    for g in generics:
+        gu = str(g).upper()
+        if "," in gu or " AND " in gu or "/" in gu:
+            return False
+    return len(substances) == 1 or bool(generics)
+
+
+def _pick_best_spl(results: list[dict[str, Any]], inn_en: str = "") -> dict[str, Any] | None:
+    """Select the richest single-ingredient ORAL Rx SPL (never returning multi-ingredient combo contamination)."""
+    is_fdc = "/" in inn_en
+    candidates = results if is_fdc else [doc for doc in results if _is_single_ingredient_spl(doc)]
+    if not candidates:
+        return None
+
+    prefer_parenteral = inn_en.strip().lower() in _PARENTERAL_PREFERRED_INNS
+
+    def _rank(doc: dict[str, Any]) -> tuple[int, int, int, int, str]:
         openfda = doc.get("openfda") or {}
-        substances = openfda.get("substance_name") or []
-        is_single = 1 if len(substances) == 1 else 0
         has_rx = 1 if any("PRESCRIPTION" in str(pt).upper() for pt in (openfda.get("product_type") or [])) else 0
+        routes = [str(r).upper() for r in (openfda.get("route") or [])]
+        is_oral = 1 if any("ORAL" in r for r in routes) else 0
+        is_parenteral = 1 if any(k in r for r in routes for k in ("INTRAVENOUS", "SUBCUTANEOUS", "INTRAMUSCULAR")) else 0
+        route_pref = is_parenteral if prefer_parenteral else is_oral
         richness = sum(
             1 for k in ("boxed_warning", "drug_interactions", "geriatric_use", "pregnancy", "clinical_pharmacology")
-            if doc.get(k)
+            if _excerpt(doc.get(k)) is not None
         )
         eff = str(doc.get("effective_time") or "")
-        return (has_rx, is_single, richness, eff)
+        return (route_pref, has_rx, richness, 1 if _excerpt(doc.get("drug_interactions")) else 0, eff)
 
-    return max(results, key=_rank)
+    return max(candidates, key=_rank)
 
 
 async def fetch_openfda_label(inn_en: str, use_live: bool = True) -> tuple[dict[str, Any] | None, FetchStatus]:
-    """Fetch regulatory FDA Rx Drug Label sections (preferring HUMAN PRESCRIPTION DRUG single-ingredient SPL)."""
+    """Fetch regulatory FDA Drug Label sections (strictly rejecting multi-ingredient combo SPLs for mono-drugs)."""
     clean = escape_lucene_term(inn_en)
     if not clean:
         return None, "not_found"
 
-    # Prefer Prescription Drug Labels first so OTC labels never hide Boxed Warnings or Section 7!
+    # Prefer Prescription Drug Labels first, filtering strictly to single-ingredient SPLs for mono-drugs!
     rx_query = f'openfda.generic_name:"{clean}" AND openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
     data, status = await cached_get_json(
         source="openfda_label",
         url=f"{settings.openfda_base_url}/drug/label.json",
-        params=_base_params({"search": rx_query, "limit": 5}),
+        params=_base_params({"search": rx_query, "limit": 15}),
         ttl_seconds=settings.cache_ttl_openfda_seconds,
         use_live=use_live,
     )
     results = (data.get("results") or []) if isinstance(data, dict) else []
+    doc = _pick_best_spl(results, inn_en=inn_en)
 
-    if not results and status not in ("rate_limited", "timeout", "offline"):
-        # Fallback to any label (e.g. OTC-only bismuth subsalicylate)
+    if doc is None and status not in ("rate_limited", "timeout", "offline"):
+        # Fallback to any label (e.g. OTC mono-drugs like aspirin, acetaminophen, calcium carbonate, ferrous sulfate)
         data, status = await cached_get_json(
             source="openfda_label",
             url=f"{settings.openfda_base_url}/drug/label.json",
-            params=_base_params({"search": f'openfda.generic_name:"{clean}"', "limit": 5}),
+            params=_base_params({"search": f'openfda.generic_name:"{clean}"', "limit": 15}),
             ttl_seconds=settings.cache_ttl_openfda_seconds,
             use_live=use_live,
         )
         results = (data.get("results") or []) if isinstance(data, dict) else []
+        doc = _pick_best_spl(results, inn_en=inn_en)
 
-    if not results:
+    if not doc:
         return None, status
 
-    doc = _pick_best_spl(results)
     boxed = _excerpt(doc.get("boxed_warning"), max_len=460)
     return (
         {

@@ -42,6 +42,7 @@ import type {
   AnalyzeResponse,
   BiogeogGroupOption,
   CareContextInput,
+  CompanionMood,
   CountryOption,
   IndicationOption,
   LocalFamilyProfile,
@@ -71,7 +72,11 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HomeSymptomTriage } from "@/components/HomeSymptomTriage";
 import { InteractionPanel } from "@/components/InteractionPanel";
-import { PascalCompanion } from "@/components/PascalCompanion";
+import {
+  getPascalMoodMeta,
+  PASCAL_MOOD_ORDER,
+  PascalCompanion,
+} from "@/components/PascalCompanion";
 import { PascalFriendlyGuideCard } from "@/components/PascalFriendlyGuideCard";
 import {
   hasSeenOnboardingTour,
@@ -217,6 +222,8 @@ export default function HomePage() {
   const [unlockPinError, setUnlockPinError] = useState<boolean>(false);
 
   const activeAbortRef = useRef<AbortController | null>(null);
+  const [heroMood, setHeroMood] = useState<CompanionMood>("calm");
+  const heroMoodMeta = getPascalMoodMeta(heroMood);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const handleRequestViewMode = useCallback((nextMode: ViewMode) => {
@@ -1080,14 +1087,77 @@ export default function HomePage() {
                 )}
               </div>
               {viewMode !== "professional" && (
-                <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:text-center">
-                  <PascalCompanion mood="calm" size="lg" className="ring-white/30" />
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-50 ring-1 ring-white/20">
-                    Pascal · Tu acompañante
+                <div className="flex shrink-0 flex-row items-center gap-3.5 sm:flex-col sm:text-center">
+                  <PascalCompanion
+                    mood={heroMood}
+                    size="lg"
+                    animated
+                    showStatusEmblem
+                    className="ring-white/35"
+                  />
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-xs ring-1 ${heroMoodMeta.badgeClass}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${heroMoodMeta.dotClass}`}
+                      aria-hidden="true"
+                    />
+                    {heroMoodMeta.badgeText}
                   </span>
                 </div>
               )}
             </div>
+
+            {viewMode !== "professional" && (
+              <div className="mt-5 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15 backdrop-blur-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold tracking-wide text-teal-100 uppercase">
+                    ¿Cómo te avisa Pascal? Pulsa un nivel para verlo en acción:
+                  </span>
+                  <div
+                    className="inline-flex flex-wrap items-center gap-1.5"
+                    role="group"
+                    aria-label="Previsualizar niveles de acompañamiento de Pascal"
+                  >
+                    {PASCAL_MOOD_ORDER.map((m) => {
+                      const meta = getPascalMoodMeta(m);
+                      const active = heroMood === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setHeroMood(m)}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
+                            active
+                              ? "bg-white text-slate-900 shadow-sm ring-2 ring-white/70"
+                              : "bg-white/10 text-teal-50 ring-1 ring-white/20 hover:bg-white/20"
+                          }`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${meta.dotClass}`}
+                            aria-hidden="true"
+                          />
+                          {meta.shortLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div
+                  key={heroMood}
+                  className="pascal-mood-enter mt-2.5 flex flex-col gap-1 border-t border-white/15 pt-2.5 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                >
+                  <p className="leading-relaxed text-white/95">
+                    <strong className="text-teal-200">{heroMoodMeta.trafficLabel}:</strong>{" "}
+                    {heroMoodMeta.meaningEs}
+                  </p>
+                  <p className="shrink-0 text-[11px] text-teal-100/90 sm:max-w-xs sm:text-right">
+                    <strong>Qué hacer:</strong> {heroMoodMeta.whatToDoEs}
+                  </p>
+                </div>
+              </div>
+            )}
           </section>
 
           {pendingEncryptedHash && (

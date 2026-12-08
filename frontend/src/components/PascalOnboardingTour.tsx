@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
+import { PascalCompanion, PascalLevelsGuide } from "./PascalCompanion";
 import {
   Activity,
   ArrowLeft,
@@ -91,10 +91,10 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     id: "summary_by_drug",
-    badge: "Módulos Resumen y Por medicamento",
-    title: "Orden claro sin bajar pantallas interminables",
+    badge: "Niveles de Pascal y Resumen",
+    title: "Niveles de Pascal, Resumen y vista Por medicamento",
     subtitle:
-      "Los resultados se organizan en 5 pestañas limpias para ir directo a lo que necesitas revisar.",
+      "Pascal te indica con su postura y color si todo es esperado, si conviene preguntar detalles o si hay que confirmar hoy.",
     accentBg: "bg-emerald-50",
     accentText: "text-emerald-900",
     accentBorder: "border-emerald-200",
@@ -102,9 +102,8 @@ const TOUR_STEPS: TourStep[] = [
     highlights: [
       "Resumen: prioriza lo más importante primero (qué confirmar antes de la primera dosis, duplicidades, alergias o resumen clínico de 30 s).",
       "Por medicamento: selecciona un solo fármaco a la vez y revisa su horario, sus cruces propios, su perfil farmacogenómico (CPIC/FDA) y consejos prácticos.",
-      "Botón «Ver todos juntos» disponible si prefieres comparar varias fichas a la vez.",
     ],
-    proTip: "Cada botón de medicamento muestra un punto de color (rojo, ámbar o verde) para identificar de inmediato cuál requiere atención.",
+    proTip: "También puedes pulsar «¿Qué significa?» junto a Pascal en cualquier resultado para ver sus 3 niveles en detalle.",
   },
   {
     id: "pillbox_mobile",
@@ -215,15 +214,13 @@ export function PascalOnboardingTour({
           <div className="bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 px-6 py-5 text-white">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#F7F9F8] ring-2 ring-white/40">
-                  <Image
-                    src="/pascal/pascal-welcome.jpg"
-                    alt="Pascal, tu guía de medicamentos"
-                    width={56}
-                    height={56}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+                <PascalCompanion
+                  mood="calm"
+                  size="sm"
+                  animated
+                  showStatusEmblem={false}
+                  className="ring-white/40"
+                />
                 <div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-100">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -392,6 +389,15 @@ export function PascalOnboardingTour({
               ))}
             </ul>
           </div>
+
+          {current.id === "summary_by_drug" && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold tracking-wide text-slate-700 uppercase">
+                Los 3 niveles de Pascal:
+              </div>
+              <PascalLevelsGuide compact />
+            </div>
+          )}
 
           <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
             <Stethoscope className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />

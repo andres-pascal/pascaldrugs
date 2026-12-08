@@ -17,12 +17,11 @@ import {
   Printer,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Sun,
   Utensils,
   Wine,
 } from "lucide-react";
-import { PascalCompanion, getPascalMoodMeta } from "./PascalCompanion";
+import { PascalCompanion, PascalLevelsGuide, getPascalMoodMeta } from "./PascalCompanion";
 import type {
   AllergyAlert,
   DuplicateIngredientAlert,
@@ -79,6 +78,7 @@ export function PascalFriendlyGuideCard({
   onPrintConsultation,
 }: PascalFriendlyGuideCardProps) {
   const [copiedQs, setCopiedQs] = useState(false);
+  const [showMoodLegend, setShowMoodLegend] = useState(false);
 
   // In Professional lens, stay super clean & compact: only surface a concise alert if non-Rx meds were declared
   if (viewMode === "professional") {
@@ -177,13 +177,28 @@ export function PascalFriendlyGuideCard({
       {/* 1. Pascal Fila Brasileiro Companion Header + Unified Master Verdict */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex items-center gap-3 sm:flex-col sm:items-center sm:gap-2">
-          <PascalCompanion mood={guide.companion_mood} size="lg" />
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${moodMeta.badgeClass}`}
-          >
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            {moodMeta.badgeText}
-          </span>
+          <PascalCompanion mood={guide.companion_mood} size="lg" animated showStatusEmblem />
+          <div className="flex flex-col items-start gap-1 sm:items-center">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${moodMeta.badgeClass}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${moodMeta.dotClass}`} aria-hidden="true" />
+              {moodMeta.badgeText}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowMoodLegend((prev) => !prev)}
+              aria-expanded={showMoodLegend}
+              className="no-print inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-teal-900"
+            >
+              <HelpCircle className="h-3 w-3 text-teal-700" aria-hidden="true" />
+              <span>¿Qué significa?</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform ${showMoodLegend ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </div>
 
         <div className="min-w-0 flex-1 space-y-2.5">
@@ -238,6 +253,30 @@ export function PascalFriendlyGuideCard({
           )}
         </div>
       </div>
+
+      {/* 1A. Expandable Animated Legend of Pascal's 3 Levels */}
+      {showMoodLegend && (
+        <div className="no-print pascal-mood-enter mt-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xs">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold tracking-wide text-slate-900 uppercase">
+                Los 3 niveles de Pascal (qué significa cada expresión)
+              </h3>
+              <p className="text-[11px] text-slate-600">
+                Pascal cambia de postura y color según la prioridad de lo encontrado — siempre con calma y sin alarmismo.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowMoodLegend(false)}
+              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              Ocultar
+            </button>
+          </div>
+          <PascalLevelsGuide activeMood={guide.companion_mood} />
+        </div>
+      )}
 
       {/* 1B. Hard Anti-False-Reassurance Banner when ANY medication was unresolved */}
       {unresolvedInputs.length > 0 && (

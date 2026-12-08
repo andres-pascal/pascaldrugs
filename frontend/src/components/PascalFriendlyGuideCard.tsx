@@ -21,7 +21,12 @@ import {
   Utensils,
   Wine,
 } from "lucide-react";
-import { PascalCompanion, PascalLevelsGuide, getPascalMoodMeta } from "./PascalCompanion";
+import {
+  PascalCompanion,
+  PascalLevelsGuide,
+  PascalTrafficStepper,
+  getPascalMoodMeta,
+} from "./PascalCompanion";
 import type {
   AllergyAlert,
   DuplicateIngredientAlert,
@@ -175,24 +180,27 @@ export function PascalFriendlyGuideCard({
       className={`rounded-3xl border-2 p-5 shadow-sm sm:p-6 ${comboStyle.shell}`}
     >
       {/* 1. Pascal Fila Brasileiro Companion Header + Unified Master Verdict */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <div className="flex items-center gap-3 sm:flex-col sm:items-center sm:gap-2">
-          <PascalCompanion mood={guide.companion_mood} size="lg" animated showStatusEmblem />
-          <div className="flex flex-col items-start gap-1 sm:items-center">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:gap-2.5">
+          <PascalCompanion mood={guide.companion_mood} size="lg" animated />
+          <div className="flex flex-col items-start gap-1.5 sm:items-center">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${moodMeta.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-bold ring-1 ${moodMeta.badgeClass}`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${moodMeta.dotClass}`} aria-hidden="true" />
+              <span
+                className={`h-2 w-2 rounded-full ${moodMeta.dotClass} pascal-badge-live`}
+                aria-hidden="true"
+              />
               {moodMeta.badgeText}
             </span>
             <button
               type="button"
               onClick={() => setShowMoodLegend((prev) => !prev)}
               aria-expanded={showMoodLegend}
-              className="no-print inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-teal-900"
+              className="no-print inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/90 transition hover:border-teal-300 hover:bg-white hover:text-teal-900"
             >
               <HelpCircle className="h-3 w-3 text-teal-700" aria-hidden="true" />
-              <span>¿Qué significa?</span>
+              <span>{showMoodLegend ? "Ocultar niveles" : "¿Qué significa?"}</span>
               <ChevronDown
                 className={`h-3 w-3 transition-transform ${showMoodLegend ? "rotate-180" : ""}`}
                 aria-hidden="true"
@@ -256,23 +264,17 @@ export function PascalFriendlyGuideCard({
 
       {/* 1A. Expandable Animated Legend of Pascal's 3 Levels */}
       {showMoodLegend && (
-        <div className="no-print pascal-mood-enter mt-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xs">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="no-print pascal-mood-enter mt-5 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-4 shadow-2xs sm:p-5">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-xs font-bold tracking-wide text-slate-900 uppercase">
-                Los 3 niveles de Pascal (qué significa cada expresión)
+                Los 3 niveles de Pascal
               </h3>
               <p className="text-[11px] text-slate-600">
-                Pascal cambia de postura y color según la prioridad de lo encontrado — siempre con calma y sin alarmismo.
+                Su pañuelo, postura y color te orientan de un vistazo — siempre con calma y sin alarmismo.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowMoodLegend(false)}
-              className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            >
-              Ocultar
-            </button>
+            <PascalTrafficStepper activeMood={guide.companion_mood} />
           </div>
           <PascalLevelsGuide activeMood={guide.companion_mood} />
         </div>

@@ -1069,9 +1069,9 @@ export default function HomePage() {
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pt-6 sm:px-6">
           {/* Hero / Intro — 3-Lens copy + Pascal Fila Brasileiro companion */}
-          <section className="no-print rounded-3xl border border-teal-200/80 bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900 p-6 text-white shadow-md sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="max-w-3xl space-y-2.5">
+          <section className="no-print rounded-3xl border border-teal-200/80 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-6 text-white shadow-md sm:p-7">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl space-y-2.5">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 ring-1 ring-white/15">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   {viewMode === "professional"
@@ -1081,83 +1081,75 @@ export default function HomePage() {
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{heroTitle}</h1>
                 <p className="text-sm leading-relaxed text-teal-50/95">{heroSubtitle}</p>
                 {viewMode !== "professional" && (
-                  <p className="text-xs text-teal-100/90">
+                  <p className="text-xs leading-relaxed text-teal-100/85">
                     Te explico con calma si la combinación es esperada, si conviene preguntar algo más a tu médico, el tiempo habitual y qué pasa con comidas, alcohol o fumar — incluso si algún remedio te lo sugirieron en la farmacia o un conocido.
                   </p>
                 )}
               </div>
+
               {viewMode !== "professional" && (
-                <div className="flex shrink-0 flex-row items-center gap-3.5 sm:flex-col sm:text-center">
-                  <PascalCompanion
-                    mood={heroMood}
-                    size="lg"
-                    animated
-                    showStatusEmblem
-                    className="ring-white/35"
-                  />
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-xs ring-1 ${heroMoodMeta.badgeClass}`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${heroMoodMeta.dotClass}`}
-                      aria-hidden="true"
+                <div className="flex shrink-0 flex-col items-center gap-3 rounded-3xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center lg:w-[345px] lg:flex-col lg:text-center">
+                  <div className="flex flex-col items-center gap-2">
+                    <PascalCompanion
+                      mood={heroMood}
+                      size="md"
+                      animated
+                      className="ring-white/40"
                     />
-                    {heroMoodMeta.badgeText}
-                  </span>
+                    <span className="text-[10.5px] font-semibold tracking-wide text-teal-100/85 uppercase">
+                      Cómo te avisa Pascal
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col items-center gap-2.5 sm:items-start lg:w-full lg:items-center">
+                    <div
+                      className="inline-flex items-center gap-1 rounded-full bg-slate-950/45 p-1 ring-1 ring-white/15"
+                      role="group"
+                      aria-label="Previsualizar niveles de acompañamiento de Pascal"
+                    >
+                      {PASCAL_MOOD_ORDER.map((m) => {
+                        const meta = getPascalMoodMeta(m);
+                        const active = heroMood === m;
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setHeroMood(m)}
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                              active
+                                ? "bg-white text-slate-900 shadow-sm"
+                                : "text-teal-100/90 hover:bg-white/10 hover:text-white"
+                            }`}
+                          >
+                            <span
+                              className={`h-2 w-2 rounded-full ${meta.dotClass}`}
+                              aria-hidden="true"
+                            />
+                            {meta.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      key={heroMood}
+                      className="pascal-mood-enter space-y-0.5 text-center sm:text-left lg:text-center"
+                    >
+                      <div className="text-xs font-bold text-white">
+                        {heroMoodMeta.badgeText} ·{" "}
+                        <span className="font-medium text-teal-200">
+                          {heroMoodMeta.trafficLabel}
+                        </span>
+                      </div>
+                      <p className="text-[11.5px] leading-snug text-teal-50/90">
+                        {heroMoodMeta.shortHeroEs}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
-
-            {viewMode !== "professional" && (
-              <div className="mt-5 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15 backdrop-blur-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold tracking-wide text-teal-100 uppercase">
-                    ¿Cómo te avisa Pascal? Pulsa un nivel para verlo en acción:
-                  </span>
-                  <div
-                    className="inline-flex flex-wrap items-center gap-1.5"
-                    role="group"
-                    aria-label="Previsualizar niveles de acompañamiento de Pascal"
-                  >
-                    {PASCAL_MOOD_ORDER.map((m) => {
-                      const meta = getPascalMoodMeta(m);
-                      const active = heroMood === m;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setHeroMood(m)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
-                            active
-                              ? "bg-white text-slate-900 shadow-sm ring-2 ring-white/70"
-                              : "bg-white/10 text-teal-50 ring-1 ring-white/20 hover:bg-white/20"
-                          }`}
-                        >
-                          <span
-                            className={`h-2 w-2 rounded-full ${meta.dotClass}`}
-                            aria-hidden="true"
-                          />
-                          {meta.shortLabel}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div
-                  key={heroMood}
-                  className="pascal-mood-enter mt-2.5 flex flex-col gap-1 border-t border-white/15 pt-2.5 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-                >
-                  <p className="leading-relaxed text-white/95">
-                    <strong className="text-teal-200">{heroMoodMeta.trafficLabel}:</strong>{" "}
-                    {heroMoodMeta.meaningEs}
-                  </p>
-                  <p className="shrink-0 text-[11px] text-teal-100/90 sm:max-w-xs sm:text-right">
-                    <strong>Qué hacer:</strong> {heroMoodMeta.whatToDoEs}
-                  </p>
-                </div>
-              </div>
-            )}
           </section>
 
           {pendingEncryptedHash && (

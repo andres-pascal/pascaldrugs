@@ -218,8 +218,7 @@ export function PascalOnboardingTour({
                   mood="calm"
                   size="sm"
                   animated
-                  showStatusEmblem={false}
-                  className="ring-white/40"
+                  className="ring-white/45"
                 />
                 <div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-100">

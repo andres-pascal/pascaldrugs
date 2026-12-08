@@ -15,26 +15,29 @@ body {
 
 /* ============================================================================
    Pascal Companion Organic Animations (Calm · Attentive · Guardian)
-   Calm, clinical-grade motion; disabled automatically for reduced-motion & print
+   Editorial, fluid motion; disabled automatically for reduced-motion & print
    ============================================================================ */
 @keyframes pascal-breathe {
   0%, 100% {
     transform: translateY(0) scale(1);
   }
   50% {
-    transform: translateY(-2.5px) scale(1.025);
+    transform: translateY(-3px) scale(1.035);
   }
 }
 
 @keyframes pascal-head-tilt {
   0%, 100% {
-    transform: rotate(0deg) translateY(0) scale(1);
+    transform: rotate(0deg) translateY(0) scale(1.01);
   }
-  28% {
-    transform: rotate(-3.4deg) translateY(-1.5px) scale(1.02);
+  26% {
+    transform: rotate(-4.8deg) translateY(-2.5px) scale(1.035);
   }
-  62% {
-    transform: rotate(2.2deg) translateY(-1px) scale(1.015);
+  42% {
+    transform: rotate(-4.2deg) translateY(-2.5px) scale(1.035);
+  }
+  72% {
+    transform: rotate(2.6deg) translateY(-1px) scale(1.02);
   }
 }
 
@@ -42,45 +45,73 @@ body {
   0%, 100% {
     transform: scale(1) translateY(0);
   }
-  45% {
-    transform: scale(1.036) translateY(-1.5px);
+  40% {
+    transform: scale(1.048) translateY(-2px);
+  }
+  65% {
+    transform: scale(1.02) translateY(-0.5px);
   }
 }
 
-@keyframes pascal-halo-calm {
+@keyframes pascal-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pascal-radar-wave {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.62;
+  }
+  75% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes pascal-glow-calm {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.24), 0 4px 14px -2px rgba(15, 118, 110, 0.18);
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.25), 0 8px 22px -6px rgba(13, 148, 136, 0.28);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(20, 184, 166, 0.06), 0 6px 18px -2px rgba(15, 118, 110, 0.26);
+    box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.08), 0 12px 28px -6px rgba(13, 148, 136, 0.36);
   }
 }
 
-@keyframes pascal-halo-attentive {
+@keyframes pascal-glow-attentive {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.34), 0 4px 14px -2px rgba(180, 83, 9, 0.2);
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.34), 0 8px 22px -6px rgba(217, 119, 6, 0.3);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.08), 0 6px 20px -2px rgba(180, 83, 9, 0.28);
+    box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.1), 0 12px 28px -6px rgba(217, 119, 6, 0.4);
   }
 }
 
-@keyframes pascal-halo-guardian {
+@keyframes pascal-glow-guardian {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.42), 0 4px 16px -2px rgba(190, 18, 60, 0.26);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.42), 0 8px 24px -6px rgba(190, 18, 60, 0.36);
   }
   45% {
-    box-shadow: 0 0 0 10px rgba(225, 29, 72, 0.06), 0 8px 22px -2px rgba(190, 18, 60, 0.32);
-  }
-  70% {
-    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.22), 0 6px 18px -2px rgba(190, 18, 60, 0.28);
+    box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.08), 0 14px 30px -6px rgba(190, 18, 60, 0.44);
   }
 }
 
 @keyframes pascal-mood-pop {
   0% {
-    opacity: 0.72;
-    transform: scale(0.94);
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02);
   }
   100% {
     opacity: 1;
@@ -93,43 +124,59 @@ body {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
 }
 
 .pascal-img-calm {
-  animation: pascal-breathe 4.4s ease-in-out infinite;
-  transform-origin: center bottom;
+  animation: pascal-breathe 4.2s ease-in-out infinite;
+  transform-origin: center 80%;
 }
 
 .pascal-img-attentive {
-  animation: pascal-head-tilt 3.6s ease-in-out infinite;
-  transform-origin: center 70%;
+  animation: pascal-head-tilt 3.8s ease-in-out infinite;
+  transform-origin: center 75%;
 }
 
 .pascal-img-guardian {
   animation: pascal-guardian-poise 2.8s ease-in-out infinite;
-  transform-origin: center 75%;
+  transform-origin: center 78%;
 }
 
 .pascal-frame-calm {
-  animation: pascal-halo-calm 4.4s ease-in-out infinite;
+  animation: pascal-glow-calm 4.2s ease-in-out infinite;
 }
 
 .pascal-frame-attentive {
-  animation: pascal-halo-attentive 3.2s ease-in-out infinite;
+  animation: pascal-glow-attentive 3.2s ease-in-out infinite;
 }
 
 .pascal-frame-guardian {
-  animation: pascal-halo-guardian 2.4s ease-in-out infinite;
+  animation: pascal-glow-guardian 2.5s ease-in-out infinite;
+}
+
+.pascal-orbit-calm {
+  animation: pascal-orbit-spin 16s linear infinite;
+}
+
+.pascal-orbit-attentive {
+  animation: pascal-orbit-spin 9s linear infinite;
+}
+
+.pascal-radar-1 {
+  animation: pascal-radar-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.pascal-radar-2 {
+  animation: pascal-radar-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s infinite;
 }
 
 .pascal-mood-enter {
-  animation: pascal-mood-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pascal-mood-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pascal-badge-live {
-  animation: pascal-badge-pulse 2.6s ease-in-out infinite;
+  animation: pascal-badge-pulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,6 +186,10 @@ body {
   .pascal-frame-calm,
   .pascal-frame-attentive,
   .pascal-frame-guardian,
+  .pascal-orbit-calm,
+  .pascal-orbit-attentive,
+  .pascal-radar-1,
+  .pascal-radar-2,
   .pascal-mood-enter,
   .pascal-badge-live {
     animation: none !important;
@@ -153,6 +204,10 @@ body {
   .pascal-frame-calm,
   .pascal-frame-attentive,
   .pascal-frame-guardian,
+  .pascal-orbit-calm,
+  .pascal-orbit-attentive,
+  .pascal-radar-1,
+  .pascal-radar-2,
   .pascal-mood-enter,
   .pascal-badge-live {
     animation: none !important;

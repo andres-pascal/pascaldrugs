@@ -179,6 +179,31 @@ class PassiveSymptomCluster:
 PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
     # --- TIER 1: RED FLAGS (Immediate safety escalation, non-diagnostic) ---
     PassiveSymptomCluster(
+        code="pediatric_fever_lethargy",
+        label_es="Fiebre con somnolencia marcada o decaimiento en lactante / niño (urgencia pediátrica)",
+        phrases=("fiebre y muy dormido", "fiebre y muy dormida", "bebe muy dormido", "lactante muy dormido", "nino muy dormido", "fiebre con letargia"),
+        base_triage="urgent_er",
+        is_red_flag=True,
+        known_drugs=frozenset({
+            "diphenhydramine", "chlorpheniramine", "dexchlorpheniramine", "doxylamine",
+            "hydroxyzine", "dextromethorphan", "codeine", "acetaminophen", "ibuprofen",
+        }),
+        mechanism_template_es="En lactantes y niños pequeños, fiebre acompañada de somnolencia marcada, decaimiento o dificultad para despertar es una señal de alerta pediátrica urgente (y puede agravarse gravemente por antihistamínicos sedantes como difenhidramina/clorfenamina, contraindicados en menores de 2–6 años).",
+        red_flag_advice_es="URGENCIA PEDIÁTRICA HOY: acude de inmediato a urgencias pediátricas para valoración clínica. NO administres más dosis de antihistamínicos ni anticatarrales sedantes (como difenhidramina).",
+        faers_keywords=("somnolencia", "sedacion", "letargia", "depresion respiratoria"),
+    ),
+    PassiveSymptomCluster(
+        code="intracranial_hypertension",
+        label_es="Cefalea intensa con visión borrosa (sospecha de hipertensión intracraneal / pseudotumor cerebri)",
+        phrases=("hipertension intracraneal", "pseudotumor cerebri", "cefalea intensa y vision borrosa", "dolor de cabeza fuerte y vision borrosa"),
+        base_triage="urgent_er",
+        is_red_flag=True,
+        known_drugs=frozenset({"isotretinoin", "doxycycline", "tetracycline"}),
+        mechanism_template_es="La combinación de Isotretinoína con tetraciclinas (doxiciclina/tetraciclina) está CONTRAINDICADA porque puede disparar la presión dentro del cráneo (pseudotumor cerebri), manifestándose con cefalea intensa, visión borrosa/doble o zumbidos y riesgo de daño visual permanente.",
+        red_flag_advice_es="URGENCIA HOY: acude de inmediato a urgencias para evaluación neurológica y de fondo de ojo; suspende de inmediato la combinación (no tomes la siguiente dosis de doxiciclina/isotretinoína hasta valoración médica de hoy).",
+        faers_keywords=("hipertension intracraneal", "pseudotumor", "cefalea", "vision borrosa"),
+    ),
+    PassiveSymptomCluster(
         code="obstetric_preeclampsia",
         label_es="Señal de alarma en el embarazo (posible preeclampsia / emergencia obstétrica)",
         phrases=("preeclampsia", "eclampsia", "no se mueve el bebe", "sangrado vaginal"),
@@ -258,10 +283,11 @@ PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
         is_red_flag=True,
         known_drugs=frozenset({
             "oxybutynin", "solifenacin", "amitriptyline", "doxylamine", "chlorpheniramine",
-            "hydroxyzine", "pridinol", "cyclobenzaprine", "scopolamine butylbromide", "pargeverine",
-            "tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol",
-            "diazepam", "clonazepam", "lorazepam", "alprazolam", "lormetazepam", "zolpidem", "zopiclone",
-            "clozapine", "quetiapine", "olanzapine", "pregabalin", "gabapentin", "digoxin", "lithium",
+            "diphenhydramine", "hydroxyzine", "pridinol", "cyclobenzaprine", "scopolamine butylbromide", "pargeverine",
+            "tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol", "buprenorphine", "hydrocodone",
+            "diazepam", "clonazepam", "lorazepam", "alprazolam", "lormetazepam", "zolpidem", "zopiclone", "clobazam",
+            "clozapine", "quetiapine", "olanzapine", "levomepromazine", "chlorpromazine",
+            "pregabalin", "gabapentin", "digoxin", "lithium",
             "tacrolimus", "prednisone", "ciprofloxacin", "levofloxacin",
         }),
         mechanism_template_es="La confusión o desorientación aguda (especialmente en adultos mayores) suele precipitarse por carga anticolinérgica acumulada (doxilamina, pridinol, oxibutinina), opioides (tramadol), benzodiacepinas, infecciones o alteración renal/electrolítica.",
@@ -426,11 +452,11 @@ PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
         base_triage="urgent_er",
         is_red_flag=True,
         known_drugs=frozenset({
-            "morphine", "oxycodone", "fentanyl", "tapentadol", "tramadol", "codeine",
+            "morphine", "oxycodone", "fentanyl", "tapentadol", "tramadol", "codeine", "buprenorphine", "hydrocodone",
             "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam",
-            "clorazepate", "clotiazepam", "zolpidem", "zopiclone", "pregabalin", "gabapentin",
-            "baclofen", "tizanidine", "quetiapine", "olanzapine", "clozapine",
-            "chlorpheniramine", "hydroxyzine", "doxylamine", "pridinol",
+            "clorazepate", "clotiazepam", "clobazam", "zolpidem", "zopiclone", "pregabalin", "gabapentin",
+            "baclofen", "tizanidine", "quetiapine", "olanzapine", "clozapine", "levomepromazine", "chlorpromazine",
+            "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "hydroxyzine", "doxylamine", "pridinol",
         }),
         mechanism_template_es="Señal de sedación excesiva del sistema nervioso central (especialmente al combinar opioides, benzodiacepinas, clozapina, gabapentinoides o alcohol).",
         red_flag_advice_es="Si la persona presenta somnolencia extrema, cuesta despertarla o respira lento, acude a urgencias de inmediato.",
@@ -561,23 +587,27 @@ PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
             "vertigo", "mucho sueno", "somnolencia", "atontado", "atontada", "me cai",
             "caida", "caidas", "inestable", "me voy de lado", "cabeza liviana",
             "sueno al dia siguiente", "me da sueno", "adormilado", "adormilada",
-            "somnoliento", "somnolienta",
+            "somnoliento", "somnolienta", "muy dormido", "muy dormida", "decaimiento", "letargia",
         ),
         base_triage="consult_24_48h",
         is_red_flag=False,
         known_drugs=frozenset({
-            "tamsulosin", "doxazosin", "enalapril", "ramipril", "lisinopril", "perindopril",
+            "tamsulosin", "silodosin", "doxazosin", "enalapril", "ramipril", "lisinopril", "perindopril",
             "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
             "sacubitril/valsartan", "amlodipine", "lercanidipine", "nifedipine", "methyldopa",
             "furosemide", "hydrochlorothiazide", "chlorthalidone", "indapamide", "torasemide",
             "bisoprolol", "carvedilol", "atenolol", "metoprolol", "propranolol", "diltiazem", "verapamil",
-            "flecainide", "amiodarone", "sildenafil", "tadalafil", "isosorbide mononitrate", "nitroglycerin",
+            "flecainide", "amiodarone", "sotalol", "sildenafil", "tadalafil", "isosorbide mononitrate", "nitroglycerin",
             "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam",
-            "clorazepate", "clotiazepam", "zolpidem", "zopiclone", "tramadol", "codeine", "morphine",
-            "oxycodone", "fentanyl", "tapentadol", "pregabalin", "gabapentin", "amitriptyline",
-            "quetiapine", "olanzapine", "clozapine", "mirtazapine", "trazodone", "fluvoxamine",
-            "chlorpheniramine", "dexchlorpheniramine", "hydroxyzine", "doxylamine", "pridinol",
-            "cyclobenzaprine", "tizanidine", "baclofen", "oxybutynin", "solifenacin",
+            "clorazepate", "clotiazepam", "clobazam", "zolpidem", "zopiclone", "tramadol", "codeine", "morphine",
+            "oxycodone", "fentanyl", "tapentadol", "buprenorphine", "hydrocodone",
+            "pregabalin", "gabapentin", "amitriptyline", "clomipramine",
+            "quetiapine", "olanzapine", "clozapine", "levomepromazine", "chlorpromazine", "brexpiprazole",
+            "lurasidone", "cariprazine", "paliperidone", "risperidone", "aripiprazole",
+            "mirtazapine", "trazodone", "fluvoxamine", "carbamazepine", "oxcarbazepine",
+            "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "rupatadine",
+            "hydroxyzine", "doxylamine", "pridinol", "cyclobenzaprine", "thiocolchicoside",
+            "tizanidine", "baclofen", "oxybutynin", "solifenacin",
             "cannabidiol", "melatonin", "valerian",
         }),
         mechanism_template_es="Puede deberse a bajada de presión al incorporarse (hipotensión ortostática) o a efecto acumulado de medicamentos sedantes/anticolinérgicos.",
@@ -658,24 +688,49 @@ PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
     ),
     PassiveSymptomCluster(
         code="minor_bleeding_bruising",
-        label_es="Moretones fáciles, sangrado de encías o nariz",
+        label_es="Moretones grandes, sangrado de encías o sangrado nasal (riesgo hemorrágico)",
         phrases=(
             "moretones", "moratones", "hematomas", "me salen moretones", "sangran las encias",
             "sangrado de encias", "sangrado de nariz", "me sangra la nariz", "epistaxis",
-            "sangro facil", "tarda en parar el sangrado",
+            "sangro facil", "tarda en parar el sangrado", "sangrado activo",
         ),
         base_triage="consult_24_48h",
         is_red_flag=False,
         known_drugs=frozenset({
             "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin",
-            "clopidogrel", "ticagrelor", "prasugrel", "aspirin", "cilostazol",
-            "ibuprofen", "naproxen", "diclofenac", "ketorolac", "dexketoprofen",
+            "clopidogrel", "ticagrelor", "prasugrel", "aspirin", "cilostazol", "ibrutinib",
+            "miconazole", "fluconazole", "ibuprofen", "naproxen", "diclofenac", "ketorolac", "dexketoprofen",
             "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine",
             "venlafaxine", "duloxetine", "omega 3", "azathioprine", "methotrexate", "capecitabine",
         }),
-        mechanism_template_es="Aumento de fragilidad capilar o efecto anticoagulante/antiagregante potenciado (especialmente si se sumó un antibiótico, quimioterapia, AINE o fibrato).",
+        urgent_drugs=frozenset({
+            "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin", "ibrutinib",
+        }),
+        mechanism_template_es="Aumento de fragilidad capilar o sobredosificación anticoagulante (p. ej., elevación peligrosa del INR por Sintrom/warfarina junto a miconazol/fluconazol/antibióticos o AINEs).",
+        red_flag_advice_es="URGENCIA HOY (anticoagulado con sangrado/hematomas): acude HOY a urgencias para medir INR/coagulación y hemograma. NO tomes la próxima dosis del anticoagulante ni antifúngicos/AINEs sospechosos hasta que te evalúen hoy.",
         general_advice_es="No suspendas anticoagulantes ni antiagregantes por tu cuenta; agenda revisión pronta (o control de INR si tomas warfarina/Sintrom). Si el sangrado no cede, acude a urgencias.",
         faers_keywords=("moretones", "sangrado", "hemorragia", "inr"),
+    ),
+    PassiveSymptomCluster(
+        code="akathisia_eps",
+        label_es="Inquietud motora intensa o incapacidad de quedarse quieto (posible acatisia)",
+        phrases=(
+            "acatisia", "inquietud motora", "no puedo quedarme quieto", "no puedo quedarme quieta",
+            "no puede quedarse quieto", "no puede quedarse quieta", "necesidad de moverme",
+            "piernas inquietas", "inquietud en las piernas", "no paro de mover las piernas",
+            "inquietud interna intensa", "temblor y rigidez",
+        ),
+        base_triage="consult_24_48h",
+        is_red_flag=False,
+        known_drugs=frozenset({
+            "brexpiprazole", "aripiprazole", "lurasidone", "cariprazine", "risperidone",
+            "paliperidone", "haloperidol", "chlorpromazine", "levomepromazine", "ziprasidone",
+            "quetiapine", "olanzapine", "metoclopramide", "levosulpiride",
+            "fluoxetine", "paroxetine", "sertraline", "escitalopram", "venlafaxine",
+        }),
+        mechanism_template_es="La inquietud motora interna o necesidad imperiosa de moverse (acatisia) es un efecto dosis-dependiente típico de antipsicóticos (como brexpiprazol/aripiprazol/lurasidona/risperidona) y se dispara si otro fármaco (ej. fluoxetina o paroxetina por CYP2D6) eleva sus niveles en sangre.",
+        general_advice_es="No suspendas tu tratamiento psiquiátrico de golpe; contacta pronto (24–48 h) a tu psiquiatra o médico para valorar ajuste de dosis o revisión del cruce metabólico (si aparece agitación severa o ideas de autolesión, acude HOY a urgencias).",
+        faers_keywords=("acatisia", "inquietud", "extrapiramidal", "cyp2d6", "acumul"),
     ),
     PassiveSymptomCluster(
         code="rash_itching_mild",
@@ -873,14 +928,37 @@ def evaluate_passive_adr_with_holds(
     )
     is_mild_fast_heart_only = has_mild_fast_heart and any(k in normalized_full for k in ("un poco", "leve", "algo"))
     is_pediatric = profile.age_band == "0-17"
-    is_caregiver_or_frail = (
-        profile.age_band == "80+"
-        or profile.is_frail_older_adult
-        or is_pediatric
+    is_frail_older = profile.age_band == "80+" or profile.is_frail_older_adult
+    has_pediatric_fever_lethargy = (
+        is_pediatric
+        and has_fever
+        and (
+            has_next_day_drowsy
+            or any(k in normalized_full for k in ("dormid", "somnol", "letarg", "decai", "no responde", "cuesta despertar"))
+        )
+    )
+    has_headache_phrase = _phrase_matches_affirmative(
+        clauses, ("dolor de cabeza", "me duele la cabeza", "cefalea", "jaqueca")
+    )
+    has_visual_blur = _regex_matches_affirmative(clauses, _OBSTETRIC_VISUAL_RE) or any(
+        k in normalized_full for k in ("vision doble", "diplopia")
+    )
+    has_intracranial_htn = (
+        "isotretinoin" in active_inns
+        and bool(active_inns & {"doxycycline", "tetracycline"})
+        and (has_headache_phrase or has_visual_blur)
     )
 
     matched_clusters: list[PassiveSymptomCluster] = []
     for cl in PASSIVE_CLUSTERS:
+        if cl.code == "pediatric_fever_lethargy":
+            if has_pediatric_fever_lethargy or (is_pediatric and _phrase_matches_affirmative(clauses, cl.phrases)):
+                matched_clusters.append(cl)
+            continue
+        if cl.code == "intracranial_hypertension":
+            if has_intracranial_htn or _phrase_matches_affirmative(clauses, cl.phrases):
+                matched_clusters.append(cl)
+            continue
         if cl.code == "obstetric_preeclampsia":
             if has_obstetric_alarm or (profile.pregnant and _phrase_matches_affirmative(clauses, cl.phrases)):
                 matched_clusters.append(cl)
@@ -912,15 +990,21 @@ def evaluate_passive_adr_with_holds(
                 matched_clusters.append(cl)
             continue
         if cl.code == "dizziness_orthostasis_sedation":
+            if has_pediatric_fever_lethargy:
+                # Handled with pediatric urgent_er specificity above (never dilute with adult orthostasis!)
+                continue
             if has_next_day_drowsy or _phrase_matches_affirmative(clauses, cl.phrases):
                 matched_clusters.append(cl)
+            continue
+        if cl.code == "anticholinergic_dry_constipation" and has_intracranial_htn:
+            # Never misattribute isotretinoin+doxycycline blurred vision to benign dry-mouth anticholinergics!
             continue
         if cl.code == "myopathy_muscle_pain":
             if _regex_matches_affirmative(clauses, _MYOPATHY_FLEX_RE) or _phrase_matches_affirmative(clauses, cl.phrases):
                 matched_clusters.append(cl)
             continue
-        if cl.code == "headache_flushing" and has_obstetric_alarm:
-            # Never dilute obstetric preeclampsia alarm with benign "suele disminuir tras unos días" headache copy!
+        if cl.code == "headache_flushing" and (has_obstetric_alarm or has_intracranial_htn):
+            # Never dilute obstetric preeclampsia or pseudotumor cerebri alarm with benign headache copy!
             continue
         if cl.code == "orange_or_dark_urine":
             if has_dark_urine_phrase or has_orange_urine_phrase or _phrase_matches_affirmative(clauses, cl.phrases):
@@ -930,9 +1014,13 @@ def evaluate_passive_adr_with_holds(
             matched_clusters.append(cl)
 
     # Hold acute-toxicity culprits out of do_not_stop_drugs_es so we never tell a patient
-    # with agranulocytosis, clozapine ileus, or esophageal ulcer to keep taking the culprit!
+    # with agranulocytosis, clozapine ileus, intracranial HTN, or esophageal ulcer to keep taking the culprit!
     matched_codes = {cl.code for cl in matched_clusters}
     suspend_culprits_en: set[str] = set()
+    if "pediatric_fever_lethargy" in matched_codes:
+        suspend_culprits_en.update(active_inns & {"diphenhydramine", "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "hydroxyzine", "dextromethorphan", "codeine"})
+    if "intracranial_hypertension" in matched_codes:
+        suspend_culprits_en.update(active_inns & {"isotretinoin", "doxycycline", "tetracycline"})
     if "agranulocytosis_febrile_neutropenia" in matched_codes:
         suspend_culprits_en.update(active_inns & _MYELOTOXIC_DRUGS)
     if "clozapine_ileus" in matched_codes:
@@ -1118,7 +1206,7 @@ def evaluate_passive_adr_with_holds(
         if cl.code == "myopathy_muscle_pain" and has_dark_urine_phrase and matched_inns:
             cl_triage = "urgent_er"
         if cl.urgent_drugs and bool(active_inns & cl.urgent_drugs):
-            if cl.code in ("diarrhea_gi", "rash_itching_mild"):
+            if cl.code in ("diarrhea_gi", "rash_itching_mild", "minor_bleeding_bruising"):
                 cl_triage = "urgent_er"
             elif cl.code == "headache_flushing" and "isotretinoin" in active_inns and bool(active_inns & {"doxycycline", "tetracycline"}):
                 cl_triage = "urgent_er"
@@ -1265,10 +1353,15 @@ def evaluate_passive_adr_with_holds(
                             )
                         )
 
-        if cl.code == "dizziness_orthostasis_sedation" and is_caregiver_or_frail:
+        if cl.code == "dizziness_orthostasis_sedation" and is_frail_older:
             advice = (
                 "Acompaña al incorporarse, evita levantarse de golpe para prevenir caídas en casa y revisa las dosis en 24–48 h "
                 "(o acude HOY a urgencias si hubo caída, desmayo, confusión o golpe en la cabeza)."
+            )
+        elif cl.code == "dizziness_orthostasis_sedation" and is_pediatric:
+            advice = (
+                "Vigila el nivel de alerta del menor y evita cualquier antihistamínico o anticatarral sedante; "
+                "si cuesta despertarlo, respira lento o hay fiebre, acude HOY a urgencias pediátricas."
             )
         elif cl.code == "gi_nausea_stomach" and not (
             active_inns & {"metformin", "semaglutide", "tirzepatide", "liraglutide", "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine"}

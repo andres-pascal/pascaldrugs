@@ -7,7 +7,7 @@ from __future__ import annotations
 # 1. Extra blockbuster ES / LATAM commercial brands added to existing INNs
 # ---------------------------------------------------------------------------
 EXTRA_ALIASES_BY_INN_EN: dict[str, tuple[str, ...]] = {
-    "ibuprofen": ("dalsy", "espifen", "neobrufen", "ibupirac", "motrin", "buprex", "actron 600"),
+    "ibuprofen": ("dalsy", "espifen", "neobrufen", "ibupirac", "motrin", "actron 600"),
     "acetaminophen": ("apiretal", "winasorb", "tapsin solo paracetamol", "gelocatil", "efferalgan", "dolostop", "kitadol", "tafirol forte", "tempra"),
     "metamizole": ("antalgina", "neomelubrina", "neo melubrina", "conmel", "lisalgil"),
     "ketorolac": ("dolgenal", "supradol", "dolac", "toradol"),
@@ -302,7 +302,7 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
             rxcui="3639",
             atc_code="R06AA09",
             therapeutic_class_es="Antihistamínico sedante (insomnio ocasional / náuseas del embarazo con piridoxina)",
-            aliases=("doxilamina", "doxylamine", "dormidina", "cariban", "normodorm", "dormirel", "unisom"),
+            aliases=("doxilamina", "doxylamine", "dormidina", "normodorm", "dormirel", "unisom"),
             red_flag_symptoms_es=("confusión nocturna o caídas en mayores de 65 años", "retención de orina", "palpitaciones intensas"),
             common_effects_es=("somnolencia matutina residual", "boca seca", "estreñimiento", "visión borrosa leve"),
             practical_tips_es=("Anticolinérgico fuerte (ACB=3) en uso para insomnio en >65 años; en embarazo bajo Cariban® (con piridoxina) es primera línea segura aprobada.",),
@@ -2146,7 +2146,7 @@ def build_extra_transversal_meta_v105(DrugTransversalMeta: type, DrugScheduleSpe
             default_indications=("diabetes",),
             discontinuation_class="md_guided_pause_possible",
             discontinuation_note_es="Tomar 15 min antes de cada comida principal (si saltas una comida, omite esa toma); evitar con clopidogrel.",
-            schedule=DrugScheduleSpec("with_breakfast", "before_meal_15m"),
+            schedule=DrugScheduleSpec("with_breakfast", "before_meal_30_60m"),
         ),
         "progesterone": DrugTransversalMeta(
             patient_role_es="Suplementa progesterona (soporte ginecológico, menopausia o embarazo)",

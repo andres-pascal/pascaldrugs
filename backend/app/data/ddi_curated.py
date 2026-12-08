@@ -1300,7 +1300,14 @@ def _apply_v105_ddi_expansion() -> None:
     CURATED_DDIS.extend(build_extra_curated_ddis_v105(CuratedDdi))
 
 
+def _apply_v110_ddi_expansion() -> None:
+    from app.data.vademecum_expansion_v110 import build_extra_curated_ddis_v110
+
+    CURATED_DDIS.extend(build_extra_curated_ddis_v110(CuratedDdi))
+
+
 _apply_v105_ddi_expansion()
+_apply_v110_ddi_expansion()
 
 
 def _pair_key(a: str, b: str) -> tuple[str, str]:

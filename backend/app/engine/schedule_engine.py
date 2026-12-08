@@ -78,10 +78,12 @@ _Q12H_INNS = {
     "clarithromycin", "ciprofloxacin", "nitrofurantoin", "doxycycline",
     "sulfamethoxazole", "trimethoprim", "apixaban", "dabigatran",
     "nirmatrelvir/ritonavir", "metformin", "carvedilol", "pregabalin",
-    "levetiracetam", "valproic acid", "carbamazepine", "naproxen", "aceclofenac",
-    "cefadroxil", "cefuroxime", "budesonide", "fluticasone", "salmeterol",
-    "beclometasone", "formoterol", "sacubitril/valsartan", "flecainide",
-    "methyldopa", "capecitabine", "mycophenolate", "tacrolimus",
+    "levetiracetam", "valproic acid", "carbamazepine", "oxcarbazepine",
+    "naproxen", "aceclofenac", "cefadroxil", "cefuroxime", "budesonide",
+    "fluticasone", "salmeterol", "beclometasone", "formoterol",
+    "sacubitril/valsartan", "flecainide", "methyldopa", "capecitabine",
+    "mycophenolate", "tacrolimus", "ranolazine", "labetalol", "sotalol",
+    "dronedarone", "nilotinib", "thiocolchicoside",
 }
 _Q8H_INNS = {
     "amoxicillin", "clavulanic acid", "metronidazole", "clindamycin", "erythromycin",
@@ -98,6 +100,15 @@ _PREGNANCY_TERATOGEN_INNS = {
     "sacubitril/valsartan", "isotretinoin", "methotrexate", "valproic acid",
     "warfarin", "acenocoumarol", "mycophenolate", "finasteride", "dutasteride",
     "ergotamine", "estradiol", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin",
+    "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "siponimod",
+    "denosumab", "piroxicam", "enzalutamide", "apalutamide", "abiraterone",
+    "imatinib", "dasatinib", "ribociclib", "venetoclax",
+}
+
+# Lactation contraindications (EMA/AEMPS/e-lactancia high risk -> hold_confirm!)
+_LACTATION_CONTRA_INNS = {
+    "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "denosumab",
+    "hydrocodone", "codeine", "methotrexate", "isotretinoin", "amiodarone", "lithium",
 }
 
 # Severe CKD (TFG <30 mL/min) contraindicated / hold-until-confirmed drugs
@@ -105,17 +116,18 @@ _SEVERE_CKD_CONTRA_INNS = {
     "nitrofurantoin", "lercanidipine", "metformin", "nirmatrelvir/ritonavir",
     "spironolactone", "eplerenone", "ketorolac", "ibuprofen", "naproxen",
     "diclofenac", "aceclofenac", "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib",
+    "piroxicam", "sotalol", "ranolazine", "silodosin", "deferasirox",
 }
 
 # Beers geriatric high-risk sedatives/anticholinergics (hold when OTC/PRN or acute in >=65 / frail!)
 _GERIATRIC_HOLD_BEERS_INNS = {
-    "doxylamine", "pridinol", "chlorpheniramine", "dexchlorpheniramine",
-    "cyclobenzaprine", "hydroxyzine", "scopolamine butylbromide", "pargeverine",
+    "doxylamine", "pridinol", "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine",
+    "cyclobenzaprine", "hydroxyzine", "scopolamine butylbromide", "pargeverine", "thiocolchicoside",
 }
 
 # Pediatric <6y contraindicated cough/cold OTC ingredients (hold even if marked prescribed_md!)
 _PEDIATRIC_U6_OTC_CONTRA_INNS = {
-    "chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine",
+    "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "phenylephrine", "pseudoephedrine",
     "dextromethorphan", "doxylamine", "codeine", "hydroxyzine",
 }
 
@@ -125,8 +137,9 @@ _GI_CHELATION_AGENTS = {
     "almagate", "bismuth subsalicylate", "bismuth subcitrate",
 }
 _GI_CHELATION_TARGETS = {
-    "levothyroxine", "ciprofloxacin", "levofloxacin", "doxycycline", "tetracycline",
-    "alendronate", "methyldopa", "mycophenolate",
+    "levothyroxine", "ciprofloxacin", "levofloxacin", "moxifloxacin", "doxycycline", "tetracycline",
+    "alendronate", "risedronate", "ibandronate", "methyldopa", "mycophenolate",
+    "dolutegravir", "bictegravir",
 }
 
 
@@ -161,6 +174,8 @@ def _infer_frequency_and_times(
 
     if slot == "hold_confirm":
         return "En pausa hasta confirmar", ["Confirmar antes"]
+    if inn == "buprenorphine":
+        return "Parche transdérmico (cambiar cada 3–7 días según marca)", ["Cambiar parche c/3–7 d"]
     if slot == "weekly_fixed":
         return "1 vez por semana (mismo día fijo)", ["1 día fijo/semana"]
     if slot == "single_dose":
@@ -186,10 +201,10 @@ def _infer_frequency_and_times(
     # Xalacom (Latanoprost + Timolol) -> 1 drop at night in the same bottle!
     if "xalacom" in combo_l:
         return "1 gota en la noche (frasco combinado)", (["23:00"] if is_es else ["22:00"])
-    # Relvar / Breo Ellipta -> 1x/day; Seretide / Symbicort / Foster -> BID c/12h
-    if "relvar" in combo_l or "breo" in combo_l:
+    # Relvar / Breo / Trelegy Ellipta -> 1x/day; Seretide / Symbicort / Foster / Trimbow / Trixeo -> BID c/12h
+    if any(k in combo_l for k in ("relvar", "breo", "trelegy")):
         return "1 inhalación al día (inhalador combinado)", (["09:00"] if is_es else ["08:30"])
-    if any(k in combo_l for k in ("seretide", "advair", "symbicort", "foster", "formodual")):
+    if any(k in combo_l for k in ("seretide", "advair", "symbicort", "foster", "formodual", "trimbow", "trixeo")):
         return "Cada 12 horas (inhalador combinado)", (["09:00", "21:00"] if is_es else ["08:00", "20:00"])
     # Glucovance / Amaryl M -> 1-2x/day with meals (same tablet!)
     if "glucovance" in combo_l or "amaryl m" in combo_l:
@@ -421,6 +436,11 @@ def build_daily_schedule(
         if profile.pregnant
         else set()
     )
+    lactation_contra_hold_inns: set[str] = (
+        {d.inn_en for d in active_drugs if d.inn_en in _LACTATION_CONTRA_INNS}
+        if profile.lactating
+        else set()
+    )
     severe_ckd_hold_inns: set[str] = (
         {d.inn_en for d in active_drugs if d.inn_en in _SEVERE_CKD_CONTRA_INNS}
         if profile.renal_status == "severe_ckd"
@@ -453,29 +473,37 @@ def build_daily_schedule(
         if not (is_fatal_or_contra or is_new_clash):
             continue
         pair_inns = list(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
-        # Hold acute/new/non-Rx/non-essential culprits FIRST; never tell patients to drop chronic essential meds abruptly!
+        # Hold acute/new/non-Rx/non-essential culprits FIRST; never tell patients to drop chronic essential meds abruptly
+        # AND never hold a prescribed drug (e.g. Prednisone in P3) when its only clashing partner is an OTC/self-medicated culprit (e.g. Aspirin)!
+        pair_objs = [active_by_en[c] for c in pair_inns if c in active_by_en]
+        non_rx_in_pair = [o.inn_en for o in pair_objs if o.prescription_source != "prescribed_md"]
+        ped_asp_in_pair = ["aspirin"] if (profile.age_band == "0-17" and "aspirin" in pair_inns) else []
+        culprit_only = set(non_rx_in_pair) | set(ped_asp_in_pair)
         held_any = False
-        for cand_inn in pair_inns:
-            cand_obj = active_by_en.get(cand_inn)
-            if not cand_obj:
-                continue
-            if (
-                not cand_obj.is_chronic
-                or cand_obj.prescription_source != "prescribed_md"
-                or cand_obj.treatment_stage in ("to_start", "prn_otc")
-            ):
-                # Never pause a chronic-maintenance essential bronchodilator/anticoagulant/antihypertensive in naive input
-                # when paired with a clearly acute antimicrobial/NSAID/triptan/ergot!
-                if (
-                    cand_obj.discontinuation_class == "never_stop_abruptly"
-                    and any(
-                        (o in active_by_en and active_by_en[o].discontinuation_class != "never_stop_abruptly")
-                        for o in pair_inns if o != cand_inn
-                    )
-                ):
-                    continue
-                contraindicated_hold_inns.add(cand_inn)
+        if culprit_only and len(culprit_only) < len(pair_objs):
+            for c_inn in culprit_only:
+                contraindicated_hold_inns.add(c_inn)
                 held_any = True
+        else:
+            for cand_inn in pair_inns:
+                cand_obj = active_by_en.get(cand_inn)
+                if not cand_obj:
+                    continue
+                if (
+                    not cand_obj.is_chronic
+                    or cand_obj.prescription_source != "prescribed_md"
+                    or cand_obj.treatment_stage in ("to_start", "prn_otc")
+                ):
+                    if (
+                        cand_obj.discontinuation_class == "never_stop_abruptly"
+                        and any(
+                            (o in active_by_en and active_by_en[o].discontinuation_class != "never_stop_abruptly")
+                            for o in pair_inns if o != cand_inn
+                        )
+                    ):
+                        continue
+                    contraindicated_hold_inns.add(cand_inn)
+                    held_any = True
         if not held_any and is_fatal_or_contra:
             # Prefer explicit structured_alternatives target (e.g. Alendronate in Alendronate+Teriparatide)
             alt_targets = {a.target_drug_es.lower() for a in (inter.structured_alternatives or []) if a.target_drug_es}
@@ -555,6 +583,7 @@ def build_daily_schedule(
         | non_rx_hold
         | pediatric_aspirin_hold
         | pregnancy_teratogen_hold_inns
+        | lactation_contra_hold_inns
         | severe_ckd_hold_inns
         | geriatric_beers_hold_inns
     )
@@ -636,13 +665,18 @@ def build_daily_schedule(
         cb_l = cb.lower()
         if "pylera" in cb_l:
             combo_unified_slot[cb] = "with_breakfast"
+        elif any(k in cb_l for k in ("fosavance", "alendronat")):
+            # CRITICAL P0-5: Weekly bisphosphonate combo MUST stay in weekly_fixed (NEVER daily fasting_early!)
+            combo_unified_slot[cb] = "weekly_fixed"
+        elif any(k in cb_l for k in ("zanipress", "lercanidip")):
+            combo_unified_slot[cb] = "before_breakfast"
         elif "xalacom" in cb_l:
             combo_unified_slot[cb] = "bedtime"
         elif any(k in cb_l for k in ("calcio + vitamina d", "natecal d", "ideos", "elcal d", "caltrate")):
             combo_unified_slot[cb] = "with_dinner" if has_iron else ("midday" if has_levothyroxine else "with_dinner")
         elif any(k in cb_l for k in ("glucovance", "amaryl m")):
             combo_unified_slot[cb] = "with_breakfast"
-        elif any(k in cb_l for k in ("seretide", "advair", "symbicort", "foster", "formodual", "relvar", "breo", "combivent")):
+        elif any(k in cb_l for k in ("seretide", "advair", "symbicort", "foster", "formodual", "relvar", "breo", "trelegy", "trimbow", "trixeo", "combivent")):
             combo_unified_slot[cb] = "with_breakfast"
         elif d.treatment_stage == "prn_otc" and not d.is_chronic:
             combo_unified_slot[cb] = "prn_as_needed"
@@ -667,6 +701,8 @@ def build_daily_schedule(
                 badges.append("CONTRAINDICADO <6 años · NO dar")
             elif drug.inn_en in pregnancy_teratogen_hold_inns:
                 badges.append("EMBARAZO · Reemplazar HOY con obstetra")
+            elif drug.inn_en in lactation_contra_hold_inns:
+                badges.append("LACTANCIA · Contraindicado · Confirmar hoy")
             elif drug.inn_en in known_pgx_hold:
                 badges.append("ALERTA GENÉTICA (PGx) · Confirmar hoy")
             elif drug.inn_en in pediatric_aspirin_hold:
@@ -797,7 +833,7 @@ def build_daily_schedule(
         freq_lbl, times_lst = _infer_frequency_and_times(drug, slot, dinner_style, has_methotrexate)
         dur_days, dur_lbl = _infer_duration(drug, slot)
 
-        # Harmonize food rule for special drugs & FDCs (Pylera, Glucovance, Repaglinide, Sucralfate)
+        # Harmonize food rule for special drugs & FDCs (Pylera, Glucovance, Repaglinide, Sucralfate, Abiraterone, Nilotinib, Lercanidipine)
         combo_l = (drug.source_combo_brand or "").lower()
         if "pylera" in combo_l:
             food_code = "with_food_preferred"
@@ -805,6 +841,18 @@ def build_daily_schedule(
         elif "glucovance" in combo_l or "amaryl m" in combo_l:
             food_code = "with_food_required"
             food_inst = "Obligatorio con comida para prevenir bajadas de azúcar (hipoglucemia) y mejorar tolerancia digestiva."
+        elif "zanipress" in combo_l or drug.inn_en == "lercanidipine":
+            food_code = "before_meal_30_60m"
+            food_inst = "Tomar al menos 15 minutos ANTES del desayuno (una comida grasa multiplica los niveles de lercanidipino y el riesgo de mareo)."
+        elif drug.inn_en == "abiraterone":
+            food_code = "empty_stomach"
+            food_inst = "AYUNAS ESTRICTAS: tomar al menos 1 h antes o 2 h después de comer (la comida dispara 5–10× la absorción y la toxicidad)."
+        elif drug.inn_en == "nilotinib":
+            food_code = "empty_stomach"
+            food_inst = "AYUNAS ESTRICTAS (c/12 h): sin alimentos al menos 2 h antes y 1 h después de cada toma (la comida aumenta +82 % su absorción y el riesgo QT)."
+        elif drug.inn_en in ("dolutegravir", "bictegravir"):
+            food_code = "either"
+            food_inst = "Con o sin comidas · Separar estrictamente ≥2 h ANTES o ≥6 h DESPUÉS de antiácidos (Almax/Al/Mg), calcio o hierro."
         elif drug.inn_en == "repaglinide":
             food_code = "before_meal_30_60m"
             food_inst = "15 minutos antes de cada comida principal (si saltas una comida, omite esa dosis para evitar hipoglucemia)."

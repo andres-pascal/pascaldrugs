@@ -2,13 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Activity,
   AlertCircle,
   AlertTriangle,
   Brain,
+  CalendarRange,
+  GitCompareArrows,
   Loader2,
   Lock,
+  Pill,
   RefreshCw,
   SearchCheck,
+  ShieldCheck,
+  Siren,
   Sparkles,
 } from "lucide-react";
 import {
@@ -58,8 +64,8 @@ import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
 import { DailyPillboxSchedule } from "@/components/DailyPillboxSchedule";
-import { DrugCard } from "@/components/DrugCard";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
+import { PerDrugExplorer } from "@/components/PerDrugExplorer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -67,11 +73,20 @@ import { HomeSymptomTriage } from "@/components/HomeSymptomTriage";
 import { InteractionPanel } from "@/components/InteractionPanel";
 import { PascalCompanion } from "@/components/PascalCompanion";
 import { PascalFriendlyGuideCard } from "@/components/PascalFriendlyGuideCard";
+import {
+  hasSeenOnboardingTour,
+  PascalOnboardingTour,
+} from "@/components/PascalOnboardingTour";
 import { PassiveAdrChecker } from "@/components/PassiveAdrChecker";
 import { PathwayDiagram } from "@/components/PathwayDiagram";
 import { PrintSheetRenderer } from "@/components/PrintSheetRenderer";
 import { PrintableReport } from "@/components/PrintableReport";
 import { PriorityBanner } from "@/components/PriorityBanner";
+import {
+  isProfessionalAttestedInSession,
+  ProfessionalGateModal,
+  ProfessionalPersistentBanner,
+} from "@/components/ProfessionalGateModal";
 import { ProfileForm } from "@/components/ProfileForm";
 import { RegimenMapCard } from "@/components/RegimenMapCard";
 
@@ -142,6 +157,17 @@ const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
 
 export default function HomePage() {
   const [viewMode, setViewMode] = useState<ViewMode>("patient");
+  const [proGateOpen, setProGateOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourInitialMode, setTourInitialMode] = useState<"welcome" | "tour">("welcome");
+  const [passiveSymptomText, setPassiveSymptomText] = useState("");
+  const [passiveSymptomTiming, setPassiveSymptomTiming] = useState<
+    "new_after_med" | "ongoing" | "unclear"
+  >("new_after_med");
+  const passiveSymptomRef = useRef<{
+    text: string;
+    timing: "new_after_med" | "ongoing" | "unclear";
+  }>({ text: "", timing: "new_after_med" });
   const [medications, setMedications] = useState<string[]>([]);
   const [chronicMedications, setChronicMedications] = useState<string[]>([]);
   const [stages, setStages] = useState<Record<string, TreatmentStage>>({});
@@ -175,6 +201,10 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [printTemplate, setPrintTemplate] = useState<PrintTemplateMode>("consultation");
   const [schedulePrintConfig, setSchedulePrintConfig] = useState<PrintableScheduleConfig | null>(null);
+  const [activeModule, setActiveModule] = useState<
+    "summary" | "by_drug" | "schedule" | "interactions" | "symptoms"
+  >("summary");
+  const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
 
   const [savedProfiles, setSavedProfiles] = useState<LocalFamilyProfile[]>([]);
@@ -189,6 +219,23 @@ export default function HomePage() {
   const activeAbortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  const handleRequestViewMode = useCallback((nextMode: ViewMode) => {
+    if (nextMode === "professional" && !isProfessionalAttestedInSession()) {
+      setProGateOpen(true);
+      return;
+    }
+    setViewMode(nextMode);
+  }, []);
+
+  const handleChangePassiveSymptom = useCallback(
+    (text: string, timing: "new_after_med" | "ongoing" | "unclear") => {
+      setPassiveSymptomText(text);
+      setPassiveSymptomTiming(timing);
+      passiveSymptomRef.current = { text, timing };
+    },
+    [],
+  );
+
   const currentSignature = useMemo(
     () =>
       JSON.stringify({
@@ -202,6 +249,8 @@ export default function HomePage() {
         quickTestDrug,
         profile,
         careContext,
+        passiveSymptomText,
+        passiveSymptomTiming,
       }),
     [
       medications,
@@ -214,6 +263,8 @@ export default function HomePage() {
       quickTestDrug,
       profile,
       careContext,
+      passiveSymptomText,
+      passiveSymptomTiming,
     ],
   );
   const isStale =
@@ -297,6 +348,16 @@ export default function HomePage() {
     void loadMetadata();
   }, [loadMetadata]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hasSharedCase =
+      window.location.hash.includes("case=") || window.location.search.includes("meds=");
+    if (!hasSharedCase && !hasSeenOnboardingTour()) {
+      setTourInitialMode("welcome");
+      setTourOpen(true);
+    }
+  }, []);
+
   const runQuery = useCallback(
     async (
       medsToAnalyze: string[],
@@ -331,6 +392,8 @@ export default function HomePage() {
         quickTestDrug: quickDrug,
         profile: profileToUse,
         careContext: careContextToUse,
+        passiveSymptomText: passiveSymptomRef.current.text,
+        passiveSymptomTiming: passiveSymptomRef.current.timing,
       });
 
       const chronicSet = new Set(chronicToUse.map((c) => c.toLowerCase()));
@@ -368,7 +431,11 @@ export default function HomePage() {
             medications: effectiveMeds,
             chronic_medications: chronicToUse,
             medication_entries: entries,
-            care_context: careContextToUse,
+            care_context: {
+              ...careContextToUse,
+              passive_symptom_text: passiveSymptomRef.current.text.trim() || null,
+              passive_symptom_timing: passiveSymptomRef.current.timing,
+            },
             profile: profileToUse,
           },
           controller.signal,
@@ -376,6 +443,8 @@ export default function HomePage() {
         if (controller.signal.aborted) return;
         setResult(response);
         setSchedulePrintConfig(buildDefaultPrintableScheduleConfig(response.daily_schedule));
+        setSelectedDrugInnEn(response.drugs[0]?.drug.inn_en ?? null);
+        setActiveModule("summary");
         setLastAnalyzedSignature(sig);
         setAnalyzedAt(
           new Date().toLocaleString(response.country_context.locale || "es-ES", {
@@ -463,7 +532,7 @@ export default function HomePage() {
           return;
         }
         if (decoded) {
-          if (decoded.role) setViewMode(decoded.role);
+          if (decoded.role) handleRequestViewMode(decoded.role);
           const decStages = decoded.state.stages || {};
           const decSources = decoded.state.prescriptionSources || {};
           const decPrescribers = decoded.state.prescribers || {};
@@ -502,7 +571,7 @@ export default function HomePage() {
       const modeParam = params.get("mode");
 
       if (modeParam === "professional" || modeParam === "patient" || modeParam === "caregiver") {
-        setViewMode(modeParam);
+        handleRequestViewMode(modeParam);
       }
       if (medsParam) {
         const parsedMeds = medsParam
@@ -558,7 +627,7 @@ export default function HomePage() {
       }
     };
     void hydrate();
-  }, [runQuery]);
+  }, [runQuery, handleRequestViewMode]);
 
   // Auto-align dinner_style default & persist device-local country preference when switching country
   const handleProfileChange = (next: PatientProfileInput) => {
@@ -705,6 +774,7 @@ export default function HomePage() {
     setPrescribers({});
     setQuickTestDrug(null);
     setAgreedPlan(null);
+    handleChangePassiveSymptom("", "new_after_med");
   };
 
   const persistProfiles = (nextList: LocalFamilyProfile[]) => {
@@ -960,11 +1030,34 @@ export default function HomePage() {
       <div className="screen-app-shell flex min-h-screen flex-col">
         <Header
           viewMode={viewMode}
-          onViewModeChange={setViewMode}
+          onViewModeChange={handleRequestViewMode}
           countryIso2={profile.country_iso2}
           countries={countries}
           onCountryChange={handleHeaderCountryChange}
           countrySourceHint={countrySourceHint}
+          onOpenTour={() => {
+            setTourInitialMode("tour");
+            setTourOpen(true);
+          }}
+        />
+
+        <PascalOnboardingTour
+          open={tourOpen}
+          initialMode={tourInitialMode}
+          onClose={() => setTourOpen(false)}
+        />
+
+        {viewMode === "professional" && (
+          <ProfessionalPersistentBanner onSwitchToPatient={() => setViewMode("patient")} />
+        )}
+
+        <ProfessionalGateModal
+          open={proGateOpen}
+          onConfirm={() => {
+            setProGateOpen(false);
+            setViewMode("professional");
+          }}
+          onCancel={() => setProGateOpen(false)}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pt-6 sm:px-6">
@@ -1112,6 +1205,9 @@ export default function HomePage() {
                     adherenceBarrierOptions={adherenceBarrierOptions}
                     viewMode={viewMode}
                     onChange={setCareContext}
+                    passiveSymptomText={passiveSymptomText}
+                    passiveSymptomTiming={passiveSymptomTiming}
+                    onChangePassiveSymptom={handleChangePassiveSymptom}
                   />
                 </div>
               )}
@@ -1206,250 +1302,453 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Role-Adaptive Results Dashboard */}
+          {/* Role-Adaptive Modular Results Workspace (5 Clear Modules — Zero Endless Scroll!) */}
           <div ref={resultsRef} id="pascal-results" aria-live="polite">
-            {result && (
-              <ErrorBoundary>
-                <div className={`space-y-6 transition-opacity ${isStale ? "opacity-60" : "opacity-100"}`}>
-                  {/* 1. Returned Clinician Agreed Plan pinned at top in Patient & Caregiver views */}
-                  {viewMode !== "professional" && (
-                    <AgreedPlanBanner
-                      plan={agreedPlan}
-                      onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
-                      onDismiss={() => setAgreedPlan(null)}
-                    />
-                  )}
+            {result && (() => {
+              const isPediatric = result.profile_echo.age_band === "0-17";
+              const isChildUnder12 =
+                isPediatric && result.profile_echo.pediatric_sub_band !== "12-17";
+              const promoteCaregiverAcb =
+                viewMode === "caregiver" &&
+                !isPediatric &&
+                Boolean(
+                  result.anticholinergic_burden &&
+                    (result.anticholinergic_burden.total_acb_score >= 3 ||
+                      result.anticholinergic_burden.sedative_count >= 2),
+                );
+              const interactionCount = result.interactions.length + result.exposure_alerts.length;
+              const tier1InterCount = result.interactions.filter(
+                (i) => i.actionability_tier === "avoid_modify",
+              ).length;
+              const hasUrgentAdr = result.passive_adr_assessment?.triage_level === "urgent_er";
 
-                  {/* 2. Lens-Specific Top Priority Layer */}
-                  {(() => {
-                    const isPediatric = result.profile_echo.age_band === "0-17";
-                    const isChildUnder12 =
-                      isPediatric &&
-                      result.profile_echo.pediatric_sub_band !== "12-17";
-                    const promoteCaregiverAcb =
-                      viewMode === "caregiver" &&
-                      !isPediatric &&
-                      Boolean(
-                        result.anticholinergic_burden &&
-                          (result.anticholinergic_burden.total_acb_score >= 3 ||
-                            result.anticholinergic_burden.sedative_count >= 2),
-                      );
+              const jumpToModule = (
+                mod: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms",
+              ) => {
+                setActiveModule(mod);
+                setTimeout(() => {
+                  resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 40);
+              };
 
-                    if (viewMode === "professional") {
-                      return (
-                        <>
-                          <ClinicalBriefCard data={result} journalEntries={journalEntries} />
-                          {result.friendly_guide && (
-                            <PascalFriendlyGuideCard
-                              guide={result.friendly_guide}
-                              viewMode={viewMode}
-                              comboExpansions={result.combo_expansions_es}
-                              isChildUnder12={isChildUnder12}
-                            />
-                          )}
-                          <BeforeFirstDoseCard
-                            beforeFirstDose={result.before_first_dose}
-                            duplicateAlerts={result.duplicate_alerts}
-                            allergyAlerts={result.allergy_alerts}
-                            viewMode={viewMode}
-                          />
-                          <ActionPlanBuilder
-                            data={result}
-                            agreedPlan={agreedPlan}
-                            onChangePlan={setAgreedPlan}
-                            returnShareUrl={caregiverShareUrl}
-                            onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
-                          />
-                        </>
-                      );
-                    }
+              const jumpToDrug = (innEn: string) => {
+                setSelectedDrugInnEn(innEn);
+                jumpToModule("by_drug");
+              };
 
-                    if (viewMode === "caregiver") {
-                      return (
-                        <>
-                          <BeforeFirstDoseCard
-                            beforeFirstDose={result.before_first_dose}
-                            duplicateAlerts={result.duplicate_alerts}
-                            allergyAlerts={result.allergy_alerts}
-                            viewMode={viewMode}
-                          />
-                          {result.friendly_guide && (
-                            <PascalFriendlyGuideCard
-                              guide={result.friendly_guide}
-                              viewMode={viewMode}
-                              comboExpansions={result.combo_expansions_es}
-                              unresolvedInputs={result.unresolved_inputs}
-                              isChildUnder12={isChildUnder12}
-                              isStale={isStale}
-                              onPrintConsultation={() => handlePrintTemplate("consultation")}
-                            />
-                          )}
-                          {/* Promoted Passive ADR Checker right under Friendly Guide in Caregiver view! */}
-                          <PassiveAdrChecker
-                            medications={result.drugs.map((d) => d.drug.inn_es)}
-                            profile={result.profile_echo}
-                            initialAssessment={result.passive_adr_assessment ?? null}
-                            emergencyNumber={result.country_context.emergency_number_es}
-                            adrPortalName={result.country_context.adr_portal_name_es}
-                            adrPortalUrl={result.country_context.adr_portal_url}
-                            viewMode={viewMode}
-                          />
-                          {/* Promoted Sedative / Fall Risk Card BEFORE Pillbox for Caregivers */}
-                          {promoteCaregiverAcb && result.anticholinergic_burden && (
-                            <section className="rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 shadow-xs">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 text-sm font-bold text-rose-950">
-                                  <Brain className="h-4 w-4 text-rose-800" aria-hidden="true" />
-                                  Riesgo acumulado de sueño, confusión o caídas en casa
-                                </div>
-                                <span className="rounded-full bg-rose-800 px-2.5 py-0.5 text-xs font-bold text-white">
-                                  ACB = {result.anticholinergic_burden.total_acb_score} ·{" "}
-                                  {result.anticholinergic_burden.sedative_count} sedantes
-                                </span>
-                              </div>
-                              <p className="mt-2 text-xs leading-relaxed text-slate-800">
-                                {result.anticholinergic_burden.patient_summary_es}
-                              </p>
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {result.anticholinergic_burden.items.map((it) => (
-                                  <span
-                                    key={it.drug_inn_en}
-                                    className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-950 ring-1 ring-rose-300"
-                                  >
-                                    {it.drug_inn_es}
-                                    {it.acb_score > 0 ? ` (ACB ${it.acb_score})` : ""}
-                                    {it.is_sedative ? " · Sedante" : ""}
-                                  </span>
-                                ))}
-                              </div>
-                            </section>
-                          )}
-                          <DailyPillboxSchedule
-                            schedule={result.daily_schedule}
-                            viewMode={viewMode}
-                            isChildUnder12={isChildUnder12}
-                            fullData={result}
-                            analyzedAt={analyzedAt}
-                            scheduleConfig={schedulePrintConfig}
-                            onChangeScheduleConfig={setSchedulePrintConfig}
-                            onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
-                          />
-                          <HomeSymptomTriage
-                            correlations={result.symptom_correlations}
-                            triageItems={result.symptom_triage}
-                            emergencyNumber={result.country_context.emergency_number_es}
-                            adrPortalName={result.country_context.adr_portal_name_es}
-                            adrPortalUrl={result.country_context.adr_portal_url}
-                            medicationsList={result.drugs.map((d) => d.drug.inn_es)}
-                            viewMode={viewMode}
-                            onJournalChange={setJournalEntries}
-                          />
-                        </>
-                      );
-                    }
+              const moduleTabs: Array<{
+                id: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms";
+                label: string;
+                badge?: string;
+                badgeTone?: "rose" | "amber" | "teal" | "slate" | "emerald";
+              }> = [
+                {
+                  id: "summary",
+                  label: viewMode === "professional" ? "Resumen 30 s" : "Resumen",
+                  badge:
+                    result.overall_vigilance_level === "priority"
+                      ? "Prioridad"
+                      : result.overall_vigilance_level === "moderate"
+                        ? "Moderada"
+                        : "OK",
+                  badgeTone:
+                    result.overall_vigilance_level === "priority"
+                      ? "rose"
+                      : result.overall_vigilance_level === "moderate"
+                        ? "amber"
+                        : "emerald",
+                },
+                {
+                  id: "by_drug",
+                  label: "Por medicamento",
+                  badge: String(result.drugs.length),
+                  badgeTone: "teal",
+                },
+                {
+                  id: "schedule",
+                  label: "Pastillero y horario",
+                  badge: "PDF",
+                  badgeTone: "teal",
+                },
+                {
+                  id: "interactions",
+                  label: "Cruces y mapa",
+                  badge: String(interactionCount),
+                  badgeTone: tier1InterCount > 0 ? "rose" : interactionCount > 0 ? "amber" : "emerald",
+                },
+                {
+                  id: "symptoms",
+                  label: "Síntomas",
+                  badge: hasUrgentAdr
+                    ? "URGENTE"
+                    : result.symptom_correlations.length > 0
+                      ? String(result.symptom_correlations.length)
+                      : undefined,
+                  badgeTone: hasUrgentAdr ? "rose" : "slate",
+                },
+              ];
 
-                    // Patient Mode ("Para mí"): Single Unified Master Pascal Card (ZERO 3-banner stacking!)
-                    return result.friendly_guide ? (
-                      <PascalFriendlyGuideCard
-                        guide={result.friendly_guide}
-                        viewMode={viewMode}
-                        allergyAlerts={result.allergy_alerts}
-                        duplicateAlerts={result.duplicate_alerts}
-                        comboExpansions={result.combo_expansions_es}
-                        unresolvedInputs={result.unresolved_inputs}
-                        isChildUnder12={isChildUnder12}
-                        isStale={isStale}
-                        onPrintConsultation={() => handlePrintTemplate("consultation")}
+              const badgeStyle = (tone: "rose" | "amber" | "teal" | "slate" | "emerald" = "slate", isActive: boolean) => {
+                if (isActive) {
+                  if (tone === "rose") return "bg-rose-500 text-white";
+                  return "bg-white/20 text-white";
+                }
+                switch (tone) {
+                  case "rose":
+                    return "bg-rose-100 text-rose-900";
+                  case "amber":
+                    return "bg-amber-100 text-amber-950";
+                  case "emerald":
+                    return "bg-emerald-100 text-emerald-900";
+                  case "teal":
+                    return "bg-teal-100 text-teal-900";
+                  default:
+                    return "bg-slate-200 text-slate-800";
+                }
+              };
+
+              return (
+                <ErrorBoundary>
+                  <div className={`space-y-4 transition-opacity ${isStale ? "opacity-60" : "opacity-100"}`}>
+                    {/* 1. Returned Clinician Agreed Plan pinned above modules in Patient & Caregiver views */}
+                    {viewMode !== "professional" && (
+                      <AgreedPlanBanner
+                        plan={agreedPlan}
+                        onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
+                        onDismiss={() => setAgreedPlan(null)}
                       />
-                    ) : (
-                      <PriorityBanner
+                    )}
+
+                    {/* 2. Prominent 5-Module Workspace Navigation Bar */}
+                    <nav
+                      aria-label="Módulos del informe Pascal"
+                      className="rounded-2xl border border-slate-200 bg-white p-2 shadow-xs"
+                    >
+                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                          Módulos del análisis (elige qué sección consultar sin bajar toda la página)
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {result.drugs.length} principios activos · {result.country_context.country_name_es}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Módulos de resultados">
+                        {moduleTabs.map((tab) => {
+                          const isActive = activeModule === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={isActive}
+                              onClick={() => setActiveModule(tab.id)}
+                              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                                isActive
+                                  ? "bg-teal-800 text-white shadow-xs"
+                                  : "bg-slate-50 text-slate-800 ring-1 ring-slate-200 hover:bg-teal-50/70 hover:text-teal-950"
+                              }`}
+                            >
+                              {tab.id === "summary" && <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "by_drug" && <Pill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "schedule" && <CalendarRange className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "interactions" && <GitCompareArrows className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "symptoms" && <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              <span>{tab.label}</span>
+                              {tab.badge && (
+                                <span
+                                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${badgeStyle(
+                                    tab.badgeTone,
+                                    isActive,
+                                  )}`}
+                                >
+                                  {tab.badge}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </nav>
+
+                    {/* MODULE 1: SUMMARY (Clean focused executive answer + instant jumps to drugs & modules!) */}
+                    {activeModule === "summary" && (
+                      <div className="space-y-4">
+                        {/* Always surface Urgent Passive ADR red banner at the very top of Resumen */}
+                        {hasUrgentAdr && result.passive_adr_assessment && (
+                          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 text-xs text-rose-950 shadow-xs">
+                            <div className="flex items-start gap-2.5">
+                              <Siren className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+                              <div>
+                                <div className="text-sm font-extrabold text-rose-950">
+                                  {result.passive_adr_assessment.headline_es}
+                                </div>
+                                <p className="mt-0.5 text-xs text-rose-900">
+                                  {result.passive_adr_assessment.next_steps_es[0]}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("symptoms")}
+                              className="rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-800"
+                            >
+                              Ver evaluación completa del síntoma →
+                            </button>
+                          </div>
+                        )}
+
+                        {viewMode === "professional" ? (
+                          <>
+                            <ClinicalBriefCard data={result} journalEntries={journalEntries} />
+                            <ActionPlanBuilder
+                              data={result}
+                              agreedPlan={agreedPlan}
+                              onChangePlan={setAgreedPlan}
+                              returnShareUrl={caregiverShareUrl}
+                              onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
+                            />
+                          </>
+                        ) : viewMode === "caregiver" ? (
+                          <>
+                            <BeforeFirstDoseCard
+                              beforeFirstDose={result.before_first_dose}
+                              duplicateAlerts={result.duplicate_alerts}
+                              allergyAlerts={result.allergy_alerts}
+                              viewMode={viewMode}
+                            />
+                            {result.friendly_guide && (
+                              <PascalFriendlyGuideCard
+                                guide={result.friendly_guide}
+                                viewMode={viewMode}
+                                comboExpansions={result.combo_expansions_es}
+                                unresolvedInputs={result.unresolved_inputs}
+                                isChildUnder12={isChildUnder12}
+                                isStale={isStale}
+                                onPrintConsultation={() => handlePrintTemplate("consultation")}
+                              />
+                            )}
+                            {promoteCaregiverAcb && result.anticholinergic_burden && (
+                              <section className="rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 shadow-xs">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 text-sm font-bold text-rose-950">
+                                    <Brain className="h-4 w-4 text-rose-800" aria-hidden="true" />
+                                    Riesgo acumulado de sueño, confusión o caídas en casa
+                                  </div>
+                                  <span className="rounded-full bg-rose-800 px-2.5 py-0.5 text-xs font-bold text-white">
+                                    ACB = {result.anticholinergic_burden.total_acb_score} ·{" "}
+                                    {result.anticholinergic_burden.sedative_count}{" "}
+                                    {result.anticholinergic_burden.sedative_count === 1 ? "sedante" : "sedantes"}
+                                  </span>
+                                </div>
+                                <p className="mt-2 text-xs leading-relaxed text-slate-800">
+                                  {result.anticholinergic_burden.patient_summary_es}
+                                </p>
+                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                  {result.anticholinergic_burden.items.map((it) => (
+                                    <span
+                                      key={it.drug_inn_en}
+                                      className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-950 ring-1 ring-rose-300"
+                                    >
+                                      {it.drug_inn_es}
+                                      {it.acb_score > 0 ? ` (ACB ${it.acb_score})` : ""}
+                                      {it.is_sedative ? " · Sedante" : ""}
+                                    </span>
+                                  ))}
+                                </div>
+                              </section>
+                            )}
+                          </>
+                        ) : result.friendly_guide ? (
+                          <PascalFriendlyGuideCard
+                            guide={result.friendly_guide}
+                            viewMode={viewMode}
+                            allergyAlerts={result.allergy_alerts}
+                            duplicateAlerts={result.duplicate_alerts}
+                            comboExpansions={result.combo_expansions_es}
+                            unresolvedInputs={result.unresolved_inputs}
+                            isChildUnder12={isChildUnder12}
+                            isStale={isStale}
+                            onPrintConsultation={() => handlePrintTemplate("consultation")}
+                          />
+                        ) : (
+                          <PriorityBanner
+                            data={result}
+                            viewMode={viewMode}
+                            isStale={isStale}
+                            onPrintConsultation={() => handlePrintTemplate("consultation")}
+                          />
+                        )}
+
+                        {/* Fast Visual Directory: Jump straight to ANY individual medication OR module in 1 tap */}
+                        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                          <div className="text-xs font-bold text-slate-900">
+                            ¿Qué quieres revisar ahora? (acceso directo por medicamento o módulo)
+                          </div>
+
+                          {/* 1-tap per-medication pills */}
+                          <div className="space-y-1.5">
+                            <span className="block text-[11px] font-semibold text-slate-500">
+                              Ver ficha individual por medicamento:
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {result.drugs.map((ds) => {
+                                const dot =
+                                  ds.vigilance_level === "priority"
+                                    ? "bg-rose-600"
+                                    : ds.vigilance_level === "moderate" || ds.vigilance_level === "incomplete"
+                                      ? "bg-amber-500"
+                                      : "bg-emerald-600";
+                                return (
+                                  <button
+                                    key={`quick-${ds.drug.inn_en}`}
+                                    type="button"
+                                    onClick={() => jumpToDrug(ds.drug.inn_en)}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:border-teal-500 hover:bg-teal-50/70"
+                                  >
+                                    <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+                                    <span>{ds.drug.inn_es}</span>
+                                    {ds.drug.raw_dose_text && (
+                                      <span className="font-mono-code text-[10px] font-normal text-slate-500">
+                                        {ds.drug.raw_dose_text}
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* 3 Quick Module Cards */}
+                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-3">
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("schedule")}
+                              className="flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-left transition hover:bg-teal-100/70"
+                            >
+                              <CalendarRange className="mt-0.5 h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-teal-950">Pastillero y Calendario (PDF)</div>
+                                <div className="mt-0.5 text-[11px] text-slate-700">
+                                  Franjas del día, calendario L–D, editar comidas e imprimir.
+                                </div>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("interactions")}
+                              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-left transition hover:bg-amber-100/70"
+                            >
+                              <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-amber-950">
+                                  Cruces y mapa ({interactionCount})
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-slate-700">
+                                  Interacciones PK/PD, sinergias, ACB y vías CYP450.
+                                </div>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("symptoms")}
+                              className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-left transition hover:bg-indigo-100/70"
+                            >
+                              <Activity className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-indigo-950">Síntomas y señales</div>
+                                <div className="mt-0.5 text-[11px] text-slate-700">
+                                  Consultar una molestia actual y brújula de urgencias.
+                                </div>
+                              </div>
+                            </button>
+                          </div>
+                        </section>
+                      </div>
+                    )}
+
+                    {/* MODULE 2: PER-MEDICATION FOCUSED EXPLORER ("Por medicamento") */}
+                    {activeModule === "by_drug" && (
+                      <PerDrugExplorer
                         data={result}
                         viewMode={viewMode}
-                        isStale={isStale}
-                        onPrintConsultation={() => handlePrintTemplate("consultation")}
-                      />
-                    );
-                  })()}
-
-                  {/* 2A. Passive, Anti-Nocebo Free-Text Discomfort Checker (already promoted above in Caregiver mode!) */}
-                  {viewMode !== "caregiver" && (
-                    <PassiveAdrChecker
-                      medications={result.drugs.map((d) => d.drug.inn_es)}
-                      profile={result.profile_echo}
-                      initialAssessment={result.passive_adr_assessment ?? null}
-                      emergencyNumber={result.country_context.emergency_number_es}
-                      adrPortalName={result.country_context.adr_portal_name_es}
-                      adrPortalUrl={result.country_context.adr_portal_url}
-                      viewMode={viewMode}
-                    />
-                  )}
-
-                  {/* 2B. Regimen Coherence Map: Synergies, Goals, ACB Burden (hidden in <18!), Family Comparator, SADMANS & SDM Tapering */}
-                  <RegimenMapCard
-                    coherence={result.regimen_coherence}
-                    anticholinergicBurden={result.anticholinergic_burden}
-                    hideAcb={
-                      result.profile_echo.age_band === "0-17" ||
-                      (viewMode === "caregiver" &&
-                        Boolean(
-                          result.anticholinergic_burden &&
-                            (result.anticholinergic_burden.total_acb_score >= 3 ||
-                              result.anticholinergic_burden.sedative_count >= 2),
-                        ))
-                    }
-                    familyComparisons={result.family_comparisons}
-                    ribefSubregionNote={result.country_context.ribef_subregion_note_es}
-                    viewMode={viewMode}
-                  />
-
-                  {/* 3. Concomitant Interactions & Everyday Exposures */}
-                  <InteractionPanel
-                    interactions={result.interactions}
-                    exposureAlerts={result.exposure_alerts}
-                    faersPairs={result.faers_co_reported_pairs}
-                    drugsCount={result.drugs.length}
-                    unresolvedCount={result.unresolved_inputs.length}
-                    hasPartialCoverage={result.drugs.some((d) => d.data_coverage === "partial_live_only")}
-                    viewMode={viewMode}
-                  />
-
-                  {/* 4. Schedule & Symptom Compass in Patient / Professional lenses */}
-                  {viewMode === "patient" && (
-                    <>
-                      <DailyPillboxSchedule
-                        schedule={result.daily_schedule}
-                        viewMode={viewMode}
-                        isChildUnder12={
-                          result.profile_echo.age_band === "0-17" &&
-                          result.profile_echo.pediatric_sub_band !== "12-17"
-                        }
-                        fullData={result}
-                        analyzedAt={analyzedAt}
+                        selectedInnEn={selectedDrugInnEn}
+                        onSelectInnEn={setSelectedDrugInnEn}
                         scheduleConfig={schedulePrintConfig}
-                        onChangeScheduleConfig={setSchedulePrintConfig}
-                        onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
+                        onJumpToSchedule={() => jumpToModule("schedule")}
+                        onJumpToInteractions={() => jumpToModule("interactions")}
                       />
-                      <HomeSymptomTriage
-                        correlations={result.symptom_correlations}
-                        triageItems={result.symptom_triage}
-                        emergencyNumber={result.country_context.emergency_number_es}
-                        adrPortalName={result.country_context.adr_portal_name_es}
-                        adrPortalUrl={result.country_context.adr_portal_url}
-                        medicationsList={result.drugs.map((d) => d.drug.inn_es)}
-                        viewMode={viewMode}
-                        onJournalChange={setJournalEntries}
-                      />
-                    </>
-                  )}
+                    )}
 
-                  {viewMode === "professional" && (
-                    <>
-                      <PathwayDiagram
-                        pathways={result.pathway_map}
-                        phenoconversions={result.phenoconversions}
-                        viewMode={viewMode}
-                      />
-                      {result.symptom_correlations.length > 0 && (
+                    {/* MODULE 3: VISUAL PILLBOX + WEEKLY CALENDAR + PRINT/SHARE HANDOFF */}
+                    {activeModule === "schedule" && (
+                      <div className="space-y-4">
+                        <DailyPillboxSchedule
+                          schedule={result.daily_schedule}
+                          viewMode={viewMode}
+                          isChildUnder12={isChildUnder12}
+                          fullData={result}
+                          analyzedAt={analyzedAt}
+                          scheduleConfig={schedulePrintConfig}
+                          onChangeScheduleConfig={setSchedulePrintConfig}
+                          onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
+                          caregiverShareUrl={caregiverShareUrl}
+                        />
+                        <PrintableReport
+                          data={result}
+                          viewMode={viewMode}
+                          isStale={isStale}
+                          proShareUrl={proShareUrl}
+                          caregiverShareUrl={caregiverShareUrl}
+                          sharePin={sharePin}
+                          onSharePinChange={setSharePin}
+                          hasAgreedPlan={hasAgreedPlan}
+                          onPrintTemplate={handlePrintTemplate}
+                        />
+                      </div>
+                    )}
+
+                    {/* MODULE 4: INTERACTIONS, COHERENCE & METABOLIC MAP */}
+                    {activeModule === "interactions" && (
+                      <div className="space-y-4">
+                        <InteractionPanel
+                          interactions={result.interactions}
+                          exposureAlerts={result.exposure_alerts}
+                          faersPairs={result.faers_co_reported_pairs}
+                          drugsCount={result.drugs.length}
+                          unresolvedCount={result.unresolved_inputs.length}
+                          hasPartialCoverage={result.drugs.some((d) => d.data_coverage === "partial_live_only")}
+                          viewMode={viewMode}
+                        />
+                        <RegimenMapCard
+                          coherence={result.regimen_coherence}
+                          anticholinergicBurden={result.anticholinergic_burden}
+                          hideAcb={isPediatric}
+                          familyComparisons={result.family_comparisons}
+                          ribefSubregionNote={result.country_context.ribef_subregion_note_es}
+                          viewMode={viewMode}
+                        />
+                        <PathwayDiagram
+                          pathways={result.pathway_map}
+                          phenoconversions={result.phenoconversions}
+                          viewMode={viewMode}
+                        />
+                      </div>
+                    )}
+
+                    {/* MODULE 5: PASSIVE SYMPTOM CHECKER & HOME SYMPTOM COMPASS */}
+                    {activeModule === "symptoms" && (
+                      <div className="space-y-4">
+                        <PassiveAdrChecker
+                          medications={result.drugs.map((d) => d.drug.inn_es)}
+                          profile={result.profile_echo}
+                          initialAssessment={result.passive_adr_assessment ?? null}
+                          emergencyNumber={result.country_context.emergency_number_es}
+                          adrPortalName={result.country_context.adr_portal_name_es}
+                          adrPortalUrl={result.country_context.adr_portal_url}
+                          viewMode={viewMode}
+                        />
                         <HomeSymptomTriage
                           correlations={result.symptom_correlations}
                           triageItems={result.symptom_triage}
@@ -1460,71 +1759,12 @@ export default function HomePage() {
                           viewMode={viewMode}
                           onJournalChange={setJournalEntries}
                         />
-                      )}
-                    </>
-                  )}
-
-                  {/* 5. Individual Drug Cards */}
-                  <section className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-base font-bold text-slate-900">
-                        Vigilancia individual por medicamento ({result.drugs.length})
-                      </h2>
-                      <span className="text-xs text-slate-600">
-                        Ordenados desde prioridad de acción hacia seguimiento habitual
-                      </span>
-                    </div>
-                    <div className="space-y-4">
-                      {result.drugs.map((item) => (
-                        <DrugCard
-                          key={item.drug.inn_en}
-                          item={item}
-                          viewMode={viewMode}
-                          countryLocale={result.country_context.locale || "es-ES"}
-                        />
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* 6. Pathway diagram at bottom for Patient/Caregiver or Schedule for Professional */}
-                  {viewMode === "patient" && (
-                    <PathwayDiagram
-                      pathways={result.pathway_map}
-                      phenoconversions={result.phenoconversions}
-                      viewMode={viewMode}
-                    />
-                  )}
-                  {viewMode === "professional" && (
-                    <DailyPillboxSchedule
-                      schedule={result.daily_schedule}
-                      viewMode={viewMode}
-                      isChildUnder12={
-                        result.profile_echo.age_band === "0-17" &&
-                        result.profile_echo.pediatric_sub_band !== "12-17"
-                      }
-                      fullData={result}
-                      analyzedAt={analyzedAt}
-                      scheduleConfig={schedulePrintConfig}
-                      onChangeScheduleConfig={setSchedulePrintConfig}
-                      onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
-                    />
-                  )}
-
-                  {/* 7. Closed-Loop Share, WhatsApp, QR & 3 Dedicated 1-Page Print Templates */}
-                  <PrintableReport
-                    data={result}
-                    viewMode={viewMode}
-                    isStale={isStale}
-                    proShareUrl={proShareUrl}
-                    caregiverShareUrl={caregiverShareUrl}
-                    sharePin={sharePin}
-                    onSharePinChange={setSharePin}
-                    hasAgreedPlan={hasAgreedPlan}
-                    onPrintTemplate={handlePrintTemplate}
-                  />
-                </div>
-              </ErrorBoundary>
-            )}
+                      </div>
+                    )}
+                  </div>
+                </ErrorBoundary>
+              );
+            })()}
           </div>
         </main>
 
@@ -1542,6 +1782,7 @@ export default function HomePage() {
           caregiverQrUrl={caregiverShareUrl}
           journalEntries={journalEntries}
           scheduleConfig={schedulePrintConfig}
+          viewMode={viewMode}
         />
       )}
     </>

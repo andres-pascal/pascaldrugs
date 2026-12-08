@@ -634,7 +634,7 @@ DRUG_CATALOG: list[DrugEntry] = [
     ),
     DrugEntry(
         inn_en="alprazolam",
-        inn_es="Alprazolam (Trankimazin)",
+        inn_es="Alprazolam",
         rxcui="596",
         atc_code="N05BA12",
         therapeutic_class_es="Benzodiazepina",
@@ -1223,7 +1223,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         rxcui="218082",
         atc_code="G03AA07",
         therapeutic_class_es="Anticonceptivo hormonal (estrógeno + progestina)",
-        aliases=("anticonceptivo oral", "anticonceptivos", "yasmin", "yaz", "microgynon", "loette", "diane", "belara", "femelle", "etinilestradiol", "levonorgestrel", "drospirenona", "dienogest", "pastilla anticonceptiva"),
+        aliases=("anticonceptivo oral", "anticonceptivos", "yasmin", "yaz", "microgynon", "loette", "diane", "belara", "femelle", "etinilestradiol", "qlaira", "sibilla", "donabel", "pastilla anticonceptiva"),
         red_flag_symptoms_es=("dolor e hinchazón en una pierna, falta de aire súbita o dolor de cabeza neurológico intenso (urgencia: trombosis)",),
         common_effects_es=("sensibilidad mamaria leve", "sangrado intermenstrual inicial"),
         practical_tips_es=("Rifampicina, carbamazepina, fenitoína y Hierba de San Juan reducen su eficacia anticonceptiva: usar respaldo de barrera y consultar.",),
@@ -1702,8 +1702,8 @@ DRUG_CATALOG: list[DrugEntry] = [
         rxcui="190521",
         atc_code="J05AF06",
         therapeutic_class_es="Antirretroviral (VIH)",
-        aliases=("abacavir", "ziagen", "kivexa", "triumeq"),
-        red_flag_symptoms_es=("fiebre con sarpullido, dolor muscular o dificultad respiratoria (hipersensibilidad — URGENCIAS)"),
+        aliases=("abacavir", "ziagen", "kivexa"),
+        red_flag_symptoms_es=("fiebre con sarpullido, dolor muscular o dificultad respiratoria (hipersensibilidad — URGENCIAS)",),
         common_effects_es=("náuseas leves", "dolor de cabeza"),
     ),
     DrugEntry(
@@ -1743,7 +1743,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         atc_code="P01BA03",
         therapeutic_class_es="Antipalúdico (malaria)",
         aliases=("primaquina", "primaquine"),
-        red_flag_symptoms_es=("orina oscura color cola, palidez o color amarillo (hemólisis G6PD — URGENCIAS)"),
+        red_flag_symptoms_es=("orina oscura color cola, palidez o color amarillo (hemólisis G6PD — URGENCIAS)",),
         common_effects_es=("molestia estomacal leve",),
     ),
     DrugEntry(
@@ -1753,7 +1753,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         atc_code="J04BA02",
         therapeutic_class_es="Antibacteriano / Dermatológico sulfona",
         aliases=("dapsona", "dapsone", "sulfona"),
-        red_flag_symptoms_es=("orina oscura, fatiga súbita o labios azulados (hemólisis / metahemoglobinemia — URGENCIAS)"),
+        red_flag_symptoms_es=("orina oscura, fatiga súbita o labios azulados (hemólisis / metahemoglobinemia — URGENCIAS)",),
         common_effects_es=("náuseas leves",),
     ),
     DrugEntry(
@@ -1947,7 +1947,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         rxcui="37418",
         atc_code="N02CC01",
         therapeutic_class_es="Triptán antimigrañoso",
-        aliases=("sumatriptan", "sumatriptán", "imigran", "imigran neo", "migranol triptan", "rizatriptan", "maxalt"),
+        aliases=("sumatriptan", "sumatriptán", "imigran", "imigran neo", "migranol triptan"),
         red_flag_symptoms_es=(
             "opresión fuerte en el pecho, cuello o mandíbula",
             "agitación, sudoración o temblor si se combina con antidepresivos ISRS/IRSN",
@@ -2264,7 +2264,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         rxcui="7804",
         atc_code="N02AA05",
         therapeutic_class_es="Analgésico opioide potente",
-        aliases=("oxicodona", "oxycodone", "oxycontin", "oxynorm", "targin", "percocet"),
+        aliases=("oxicodona", "oxycodone", "oxycontin", "oxynorm", "percocet"),
         red_flag_symptoms_es=("somnolencia extrema", "respiración lenta (urgencias)", "confusión severa"),
         common_effects_es=("estreñimiento", "somnolencia", "mareo"),
         practical_tips_es=("Evitar alcohol y vigilar inhibidores CYP3A4 (claritromicina/Paxlovid) que pueden multiplicar su toxicidad.",),
@@ -2517,7 +2517,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         rxcui="2587899",
         atc_code="J05AE30",
         therapeutic_class_es="Antiviral COVID-19 (inhibidor MUY POTENTE de CYP3A4 y P-gp)",
-        aliases=("paxlovid", "nirmatrelvir", "ritonavir", "nirmatrelvir ritonavir", "nirmatrelvir/ritonavir"),
+        aliases=("paxlovid", "nirmatrelvir", "nirmatrelvir ritonavir", "nirmatrelvir/ritonavir"),
         red_flag_symptoms_es=(
             "toxicidad severa de tus fármacos crónicos (sangrado con ACOD, rabdomiólisis con estatinas, arritmias o sedación grave)",
             "reacción cutánea severa o dificultad respiratoria",
@@ -2850,6 +2850,13 @@ COUNTRY_SCOPED_BRANDS: dict[str, dict[str, str]] = {
         "MX": "valproic acid",
         "CL": "bromazepam",
     },
+    "buprex": {
+        "ES": "buprenorphine",
+        "EC": "ibuprofen",
+        "CO": "ibuprofen",
+        "PE": "ibuprofen",
+        "BO": "ibuprofen",
+    },
 }
 
 
@@ -3110,7 +3117,41 @@ def _apply_v105_expansion() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v110_expansion() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.vademecum_expansion_v110 import (
+        EXTRA_ALIASES_BY_INN_EN_V110,
+        build_extra_combos_v110,
+        build_extra_drugs_v110,
+    )
+
+    existing_inns = {d.inn_en.lower() for d in DRUG_CATALOG}
+    for i, entry in enumerate(DRUG_CATALOG):
+        extras = EXTRA_ALIASES_BY_INN_EN_V110.get(entry.inn_en.lower())
+        if extras:
+            seen = {normalize_text(a) for a in entry.aliases}
+            merged = list(entry.aliases)
+            for alias in extras:
+                na = normalize_text(alias)
+                if na and na not in seen and na not in COUNTRY_SCOPED_BRANDS:
+                    merged.append(alias)
+                    seen.add(na)
+            DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged))
+
+    for new_drug in build_extra_drugs_v110(DrugEntry):
+        if new_drug.inn_en.lower() not in existing_inns:
+            DRUG_CATALOG.append(new_drug)
+            existing_inns.add(new_drug.inn_en.lower())
+
+    existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    for new_combo in build_extra_combos_v110(ComboProduct):
+        if new_combo.brand_display not in existing_combo_displays:
+            COMBO_CATALOG.append(new_combo)
+            existing_combo_displays.add(new_combo.brand_display)
+
+
 _apply_v105_expansion()
+_apply_v110_expansion()
 _rebuild_drug_indexes()
 
 

@@ -25,6 +25,7 @@ from app.engine.pgx_engine import analyze_drug_pgx
 from app.engine.pv_engine import analyze_drug_pharmacovigilance
 from app.engine.regimen_coherence import build_regimen_coherence
 from app.engine.schedule_engine import (
+    _LACTATION_CONTRA_INNS,
     _PEDIATRIC_U6_OTC_CONTRA_INNS,
     _PREGNANCY_TERATOGEN_INNS,
     build_daily_schedule,
@@ -283,18 +284,35 @@ def _build_before_first_dose(
             pharmacist_quick_questions_es=[f"En embarazo, ¿cómo coordinamos hoy con el obstetra el reemplazo de {t_names}?"],
         )
 
-    if duplicate_alerts:
-        dup_names = [f"{' + '.join(d.source_inputs)} ({d.inn_es})" for d in duplicate_alerts]
+    lact_contra_drugs = (
+        [d for d in drugs if d.inn_en in _LACTATION_CONTRA_INNS]
+        if (profile and profile.lactating)
+        else []
+    )
+    if lact_contra_drugs:
+        l_names = ", ".join(d.inn_es for d in lact_contra_drugs[:3])
+        return BeforeFirstDoseSummary(
+            verdict="hold_and_confirm",
+            headline_patient_es=f"ALERTA LACTANCIA MATERNA: evita {l_names} durante la lactancia. Consulta hoy una alternativa compatible.",
+            headline_caregiver_es=f"ALERTA LACTANCIA: no administrar {l_names} a madre lactante; confirmar hoy alternativa compatible (p. ej. paracetamol/ibuprofeno o medidas físicas).",
+            clashing_pairs_es=[f"Lactancia — contraindicado: {d.inn_es}" for d in lact_contra_drugs[:3]],
+            patient_quick_questions_es=[f"Estoy amamantando y figura {l_names}: ¿qué opción compatible con la lactancia puedo usar?"],
+            pharmacist_quick_questions_es=[f"Para madre lactante, ¿con qué alternativa compatible reemplazamos {l_names} hoy?"],
+        )
+
+    major_dups = [d for d in duplicate_alerts if d.severity == "major"]
+    if major_dups:
+        dup_names = [f"{' + '.join(d.source_inputs)} ({d.inn_es})" for d in major_dups]
         quick_cg.append(
             f"¿Cuál de estas dos cajas debemos dejar en el pastillero ({dup_names[0]}) para no duplicar la dosis?"
         )
         quick_pat.append(
-            f"Tengo dos productos con {duplicate_alerts[0].inn_es} ({' y '.join(duplicate_alerts[0].source_inputs[:2])}): ¿cuál es el único que debo tomar?"
+            f"Tengo dos productos con {major_dups[0].inn_es} ({' y '.join(major_dups[0].source_inputs[:2])}): ¿cuál es el único que debo tomar?"
         )
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es=(
-                f"Revisa tus cajas antes de la próxima toma: detecté {duplicate_alerts[0].inn_es} repetido en dos productos."
+                f"Revisa tus cajas antes de la próxima toma: detecté {major_dups[0].inn_es} repetido en dos productos."
             ),
             headline_caregiver_es=(
                 f"Detener y revisar las cajas hoy: se detectó duplicidad oculta ({dup_names[0]}). "
@@ -372,7 +390,11 @@ def _build_before_first_dose(
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es="Haz una pausa y confirma hoy antes de la próxima dosis: hay un riesgo importante (medicación sin receta, exposición mayor o carga sedante alta).",
-            headline_caregiver_es="Consultar hoy antes de dar la próxima dosis: se detectó carga sedante alta en adulto mayor, exposición mayor o medicamento sin receta de alto riesgo.",
+            headline_caregiver_es=(
+                "Consultar hoy antes de dar la próxima dosis: se detectó carga sedante alta en adulto mayor, exposición mayor o medicamento sin receta de alto riesgo."
+                if high_acb_geriatric
+                else "Consultar hoy antes de dar la próxima dosis: se detectó un medicamento sin receta de alta vigilancia o exposición de riesgo."
+            ),
             clashing_pairs_es=_dedup(pairs_extra)[:4],
             patient_quick_questions_es=_dedup(quick_pat)[:3],
             pharmacist_quick_questions_es=_dedup(quick_cg)[:3],
@@ -572,11 +594,69 @@ def _build_monitoring_orders(
             "safety",
         )
     if "capecitabine" in inns:
+        has_vka = bool(inns & {"warfarin", "acenocoumarol"})
         _add(
-            "Hemograma completo + función renal/hepática" + (" + INR 2–3×/sem" if bool(inns & {"warfarin", "acenocoumarol"}) else ""),
-            "Antes de cada ciclo oncológico (e INR seriado estrecho si Warfarina/Sintrom)",
-            "Prevención de mielosupresión severa y sangrado mayor por interacción fluoropirimidina-anticoagulante.",
+            "Hemograma completo + función renal/hepática" + (" + INR 2–3×/sem" if has_vka else ""),
+            "Antes de cada ciclo oncológico" + (" (e INR seriado estrecho si Warfarina/Sintrom)" if has_vka else " (y URGENTE ante diarrea, fiebre o mucositis)"),
+            (
+                "Prevención de mielosupresión severa y sangrado mayor por interacción fluoropirimidina-anticoagulante."
+                if has_vka
+                else "Prevención obligatoria de mielosupresión severa y toxicidad por DPD con capecitabina."
+            ),
             ["Capecitabina"] + ([d.inn_es for d in drugs if d.inn_en in ("warfarin", "acenocoumarol")][:1]),
+            "safety",
+        )
+    if bool(inns & {"warfarin", "acenocoumarol"}):
+        vka_d = next(d for d in drugs if d.inn_en in ("warfarin", "acenocoumarol"))
+        has_vka_booster = bool(inns & {"miconazole", "fluconazole", "clarithromycin", "metronidazole", "ciprofloxacin", "sulfamethoxazole", "amiodarone", "capecitabine"})
+        _add(
+            "INR (tiempo de protrombina)" + (" URGENTE" if has_vka_booster else ""),
+            "HOY o en 48–72 h tras iniciar/retirar antifúngicos o antibióticos" if has_vka_booster else "Control periódico según rango terapéutico",
+            (
+                "Riesgo elevado de sobreanticoagulación y hemorragia grave por inhibición de CYP2C9/metabolismo de AVK."
+                if has_vka_booster
+                else "Monitorización esencial de rango terapéutico de anticoagulación oral."
+            ),
+            [vka_d.inn_es] + ([d.inn_es for d in drugs if d.inn_en in ("miconazole", "fluconazole", "clarithromycin", "metronidazole")][:1]),
+            "safety",
+        )
+    if "digoxin" in inns and bool(inns & {"furosemide", "hydrochlorothiazide", "torasemide", "chlorthalidone", "indapamide", "amiodarone", "verapamil", "clarithromycin"}):
+        _add(
+            "Potasio (K+), Magnesio (Mg2+), Creatinina y Digoxinemia",
+            "Control basal y ante cambios de diurético, diarrea o sospecha de toxicidad",
+            "La hipokalemia/hipomagnesemia por diuréticos o inhibidores de P-gp precipitan intoxicación digitálica grave.",
+            ["Digoxina"] + [d.inn_es for d in drugs if d.inn_en in ("furosemide", "hydrochlorothiazide", "amiodarone", "verapamil")][:1],
+            "safety",
+        )
+    if "finerenone" in inns:
+        _add(
+            "Potasio sérico (K+) y Creatinina / TFGe",
+            "Basal, a las 4 semanas de iniciar/ajustar y periódicamente (KDIGO)",
+            "Vigilancia estándar obligatoria de kalemia y función renal en terapia con finerenona.",
+            ["Finerenona"],
+            "safety",
+        )
+    if bool(inns & {"enzalutamide", "apalutamide", "abiraterone"}):
+        horm_d = [d.inn_es for d in drugs if d.inn_en in ("enzalutamide", "apalutamide", "abiraterone")]
+        is_abi = "abiraterone" in inns
+        _add(
+            "Hepatograma (GOT/GPT), Potasio (K+), Presión arterial y PSA" if is_abi else "Presión arterial, Función renal/hepática y PSA",
+            "Cada 2 semanas los primeros 3 meses, luego mensual" if is_abi else "Basal y periódico en seguimiento oncológico/urológico",
+            (
+                "Abiraterona exige vigilancia de transaminasas, hipokalemia e hipertensión por exceso mineralocorticoide."
+                if is_abi
+                else "Seguimiento basal de seguridad oncológica y vigilancia de fármacos afectados por inducción enzimática."
+            ),
+            horm_d[:2],
+            "safety",
+        )
+    if bool(inns & {"sotalol", "dronedarone", "ranolazine", "nilotinib", "ribociclib", "fingolimod", "siponimod"}):
+        card_d = [d.inn_es for d in drugs if d.inn_en in ("sotalol", "dronedarone", "ranolazine", "nilotinib", "ribociclib", "fingolimod", "siponimod")]
+        _add(
+            "ECG (intervalo QTc y frecuencia/ritmo cardíaco) + Electrolitos (K+, Mg2+) y TFGe",
+            "Basal, tras cada cambio de dosis y ante síntomas cardíacos",
+            "Fármacos con riesgo mayor de prolongación QTc, bradicardia/bloqueo AV o acumulación renal.",
+            card_d[:2],
             "safety",
         )
     if "teriparatide" in inns:

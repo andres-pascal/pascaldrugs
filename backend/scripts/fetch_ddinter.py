@@ -22,7 +22,7 @@ from app.config import settings
 from app.data.ddi_curated import ingest_ddinter_csvs
 from app.db import init_db
 
-ATC_CODES = ["A", "B", "D", "H", "L", "P", "R", "V"]
+ATC_CODES = ["A", "B", "C", "D", "G", "H", "J", "L", "M", "N", "P", "R", "S", "V"]
 BASE_URL = "https://ddinter2.scbdd.com/static/media/download/ddinter_downloads_code_{code}.csv"
 
 

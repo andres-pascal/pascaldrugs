@@ -19,14 +19,38 @@ from app.db import async_cube_get_cima, async_cube_get_faers
 # Curated offline driving-impairment pictogram list (mirrors AEMPS CIMA driving triangle!)
 _DRIVING_WARNING_INNS = {
     "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam",
-    "lormetazepam", "clorazepate", "clotiazepam",
+    "lormetazepam", "clorazepate", "clotiazepam", "clobazam",
     "zolpidem", "zopiclone", "tramadol", "codeine", "morphine", "oxycodone",
-    "fentanyl", "tapentadol", "pregabalin", "gabapentin", "amitriptyline",
+    "fentanyl", "tapentadol", "buprenorphine", "hydrocodone",
+    "pregabalin", "gabapentin", "amitriptyline",
     "quetiapine", "olanzapine", "clozapine", "haloperidol", "risperidone",
-    "chlorpheniramine", "dexchlorpheniramine", "doxylamine",
-    "cyclobenzaprine", "pridinol", "methocarbamol",
+    "levomepromazine", "chlorpromazine", "brexpiprazole",
+    "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "diphenhydramine",
+    "cyclobenzaprine", "pridinol", "methocarbamol", "thiocolchicoside",
     "mirtazapine", "trazodone", "hydroxyzine", "tizanidine",
     "baclofen", "oxybutynin",
+}
+
+# Reassuring lactation compatibility notes (e-lactancia / LactMed) so breastfeeding mothers
+# get calm clarity on safe drugs alongside explicit contraindications!
+_LACTATION_COMPATIBLE_NOTES_ES: dict[str, str] = {
+    "sertraline": "Compatible con la lactancia (e-lactancia / LactMed: antidepresivo ISRS de elección durante la lactancia materna, paso a leche mínimo).",
+    "amoxicillin": "Compatible con la lactancia materna (e-lactancia / LactMed: riesgo muy bajo; vigilar ocasionalmente deposiciones blandas en el bebé).",
+    "clavulanic acid": "Compatible con la lactancia materna junto a amoxicilina (e-lactancia / LactMed: riesgo muy bajo).",
+    "acetaminophen": "Compatible con la lactancia materna (analgésico/antipirético de elección a dosis habituales).",
+    "ibuprofen": "Compatible con la lactancia materna (AINE de elección en lactancia por paso mínimo a la leche).",
+    "levothyroxine": "Compatible y necesaria durante la lactancia materna (mantener controles de TSH posparto).",
+    "labetalol": "Compatible con la lactancia materna (betabloqueante de primera línea en hipertensión posparto).",
+    "omeprazole": "Compatible con la lactancia materna (paso mínimo a la leche; riesgo muy bajo).",
+    "pantoprazole": "Compatible con la lactancia materna (paso mínimo a la leche; riesgo muy bajo).",
+    "loratadine": "Compatible con la lactancia materna (antihistamínico no sedante de elección).",
+    "cetirizine": "Compatible con la lactancia materna (antihistamínico no sedante compatible).",
+    "salbutamol": "Compatible con la lactancia materna (absorción sistémica inhalada mínima).",
+}
+
+_PEDIATRIC_SAFE_GUIDANCE_ES: dict[str, str] = {
+    "acetaminophen": "Antipirético/analgésico pediátrico de primera línea: calcular SIEMPRE la dosis en mg/kg (10–15 mg/kg/dosis c/6–8 h) y medir con jeringa en mL según la concentración exacta del frasco.",
+    "ibuprofen": "Apto solo en mayores de 6 meses y bien hidratados: calcular SIEMPRE en mg/kg (5–10 mg/kg/dosis c/6–8 h) con jeringa en mL; evitar si hay deshidratación, vómitos intensos o varicela.",
 }
 from app.data.national_portals import build_official_drug_lookup_url
 from app.schemas import (
@@ -138,22 +162,32 @@ async def analyze_drug_pharmacovigilance(
         curated_ped = PEDIATRIC_ALERTS_ES.get(drug.inn_en)
         if curated_ped:
             if profile.pediatric_sub_band in ("0-2", "3-5") and drug.inn_en in (
-                "chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine", "dextromethorphan"
+                "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine",
+                "phenylephrine", "pseudoephedrine", "dextromethorphan", "doxylamine", "codeine",
             ):
                 age_alerts.append(
                     f"ALERTA LACTANTE/PREESCOLAR ({profile.pediatric_sub_band} años): CONTRAINDICADO — {curated_ped}"
                 )
             else:
                 age_alerts.append(curated_ped)
+        elif drug.inn_en in _PEDIATRIC_SAFE_GUIDANCE_ES:
+            age_alerts.append(_PEDIATRIC_SAFE_GUIDANCE_ES[drug.inn_en])
         elif label_data and label_data.get("pediatric_use_excerpt"):
             regulatory_english_notes.append(
                 f"Pediatric Use (FDA SPL — texto en inglés): {label_data['pediatric_use_excerpt']}"
             )
 
-    # Separated Pregnancy vs Lactation — include positive Spanish adjustment guidance (e.g. levothyroxine) without raising red alerts!
+    # Separated Pregnancy vs Lactation — defensively unwrap tuple values if any & include compatible notes!
+    def _unwrap_alert(val: object) -> str | None:
+        if isinstance(val, tuple) and len(val) >= 2:
+            return str(val[1])
+        return str(val) if isinstance(val, str) and val.strip() else None
+
     pregnancy_alert: str | None = None
     if profile.pregnant:
-        pregnancy_alert = PREGNANCY_ALERTS_ES.get(drug.inn_en) or PREGNANCY_ADJUSTMENT_NOTES_ES.get(drug.inn_en)
+        pregnancy_alert = _unwrap_alert(
+            PREGNANCY_ALERTS_ES.get(drug.inn_en) or PREGNANCY_ADJUSTMENT_NOTES_ES.get(drug.inn_en)
+        )
         if not pregnancy_alert and label_data and label_data.get("pregnancy_excerpt"):
             regulatory_english_notes.append(
                 f"Pregnancy (FDA SPL — texto en inglés): {label_data['pregnancy_excerpt']}"
@@ -161,7 +195,9 @@ async def analyze_drug_pharmacovigilance(
 
     lactation_alert: str | None = None
     if profile.lactating:
-        lactation_alert = LACTATION_ALERTS_ES.get(drug.inn_en)
+        lactation_alert = _unwrap_alert(
+            LACTATION_ALERTS_ES.get(drug.inn_en) or _LACTATION_COMPATIBLE_NOTES_ES.get(drug.inn_en)
+        )
 
     # Organ function (Renal / Hepatic) alerts
     organ_alerts: list[str] = []

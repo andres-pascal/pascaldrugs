@@ -732,17 +732,25 @@ def _detect_pharmacodynamic_interactions(
             ),
         )
 
-    # 9. Hyperkalemia & Dual RAAS blockade (IECA+ARA-II, RAAS+Spironolactone, RAAS/Spiro+Trimethoprim)
+    # 9. Hyperkalemia & Dual RAAS blockade (IECA+ARA-II, RAAS+Spironolactone/Finerenone/Eplerenone, RAAS/MRA+Trimethoprim)
     k_drugs = [d for d in drugs if "hyperkalemia" in PD_RISK_TAGS.get(d.inn_en, set())]
     for a, b in combinations(k_drugs, 2):
         ta = PD_RISK_TAGS.get(a.inn_en, set())
         tb = PD_RISK_TAGS.get(b.inn_en, set())
         dual_raas = ("raas_blocker" in ta and "raas_blocker" in tb)
-        raas_plus_spiro = (
-            ("raas_blocker" in ta and b.inn_en == "spironolactone")
-            or ("raas_blocker" in tb and a.inn_en == "spironolactone")
+        _mra_set = {"spironolactone", "eplerenone", "finerenone"}
+        raas_plus_mra = (
+            ("raas_blocker" in ta and b.inn_en in _mra_set)
+            or ("raas_blocker" in tb and a.inn_en in _mra_set)
         )
-        sev_k = "major" if (dual_raas or profile.renal_status != "normal") else "moderate"
+        is_finerenone_kdigo = (
+            raas_plus_mra
+            and ("finerenone" in (a.inn_en, b.inn_en))
+            and not dual_raas
+            and profile.renal_status != "severe_ckd"
+        )
+        # Standard KDIGO DM2+CKD nephron-protection (RAAS + Finerenone in mild/moderate CKD) is intentional with K+/Cr monitoring!
+        sev_k = "moderate" if is_finerenone_kdigo else ("major" if (dual_raas or profile.renal_status != "normal") else "moderate")
         _merge_or_append_pd(
             interactions,
             InteractionFinding(
@@ -752,30 +760,47 @@ def _detect_pharmacodynamic_interactions(
                 drug_b_en=b.inn_en,
                 involved_drugs_en=[a.inn_en, b.inn_en],
                 severity=sev_k,  # type: ignore[arg-type]
-                actionability_tier=_tier_from_severity(sev_k),
+                actionability_tier="adjust_monitor" if is_finerenone_kdigo else _tier_from_severity(sev_k),
                 resolution_owner="prescriber",
-                is_often_intentional=raas_plus_spiro and not dual_raas,
+                is_often_intentional=raas_plus_mra and not dual_raas,
                 mechanism_type="PD",
                 shared_pathways=["Balance renal de potasio" + (" / Doble bloqueo SRAA" if dual_raas else "")],
                 title_es=(
                     "Doble bloqueo antihipertensivo (IECA + ARA-II): riesgo renal y de potasio alto"
                     if dual_raas
-                    else "Riesgo de elevación de potasio en sangre (hiperkalemia)"
+                    else (
+                        "Asociación nefroprotectora habitual (vigilar potasio sérico y creatinina)"
+                        if is_finerenone_kdigo
+                        else "Riesgo de elevación de potasio en sangre (hiperkalemia)"
+                    )
                 ),
                 patient_title_es=(
                     "Dos remedios de la presión muy parecidos que exigen mucho al riñón"
                     if dual_raas
-                    else "Ambos remedios suben el potasio (evitar sales de potasio y controlar exámenes)"
+                    else (
+                        "Combinación habitual para proteger riñón y corazón (solo requiere control de potasio)"
+                        if is_finerenone_kdigo
+                        else "Ambos remedios suben el potasio (evitar sales de potasio y controlar exámenes)"
+                    )
                 ),
                 patient_summary_es=(
-                    f"Tanto {a.inn_es} como {b.inn_es} retienen potasio en el riñón; usados juntos requieren controles periódicos de potasio y función renal."
+                    f"Finerenona suele indicarse a propósito junto a {a.inn_es if b.inn_en == 'finerenone' else b.inn_es} para proteger riñón y corazón (guías KDIGO); "
+                    "no suspendas ninguno: solo cumple los controles de potasio (K+) a las 4 semanas y evita sales de potasio o jugo de pomelo."
+                    if is_finerenone_kdigo
+                    else f"Tanto {a.inn_es} como {b.inn_es} retienen potasio en el riñón; usados juntos requieren controles periódicos de potasio y función renal."
                 ),
                 clinical_detail_es=(
-                    f"{'Doble bloqueo del sistema renina-angiotensina (desaconsejado por EMA/FDA/KDIGO)' if dual_raas else 'Efecto hiperkalémico aditivo'} entre {a.inn_es} y {b.inn_es}."
+                    f"Combinación estándar KDIGO (IECA/ARA-II + finerenona en ERC/DM2): vigilar K+ sérico a las 4 semanas y TFG (suspender/ajustar si K+ >5,5 mEq/L)."
+                    if is_finerenone_kdigo
+                    else f"{'Doble bloqueo del sistema renina-angiotensina (desaconsejado por EMA/FDA/KDIGO)' if dual_raas else 'Efecto hiperkalémico aditivo'} entre {a.inn_es} y {b.inn_es}."
                 ),
                 red_flag_symptoms_es=["debilidad muscular progresiva", "palpitaciones o pulso irregular"],
                 symptoms_to_watch_es=["debilidad muscular progresiva", "palpitaciones o pulso irregular"],
-                management_es="Mantener controles de laboratorio (potasio y creatinina) y evitar suplementos o sales bajas en sodio con potasio (Biosal/Sal Light) sin orden médica.",
+                management_es=(
+                    "Mantener la asociación nefroprotectora sin suspenderla por cuenta propia; controlar potasio sérico a las 4 semanas y evitar sales con potasio (Biosal/Sal Light) y pomelo."
+                    if is_finerenone_kdigo
+                    else "Mantener controles de laboratorio (potasio y creatinina) y evitar suplementos o sales bajas en sodio con potasio (Biosal/Sal Light) sin orden médica."
+                ),
                 monitoring_labs_es=["Potasio sérico y creatinina (función renal)"],
                 source="FDA Drug Labels / Guías KDIGO",
             ),
@@ -1700,13 +1725,10 @@ def analyze_concomitant_interactions(
     for a, b in drug_pairs:
         pair_key = tuple(sorted([a.inn_en, b.inn_en]))
 
-        # Suppress intra-FDC Pylera (bismuth subcitrate + tetracycline inside the SAME approved capsule!)
-        # Practical food/dairy/water rules live cleanly in DailySchedulePlan & practical_tips_es.
-        if (
-            pair_key == ("bismuth subcitrate", "tetracycline")
-            and a.source_combo_brand
-            and a.source_combo_brand == b.source_combo_brand
-        ):
+        # Suppress intra-FDC same-package pairs (e.g., Symtuza cobicistat+darunavir/TAF, Voquezna Triple Pak
+        # clarithromycin+vonoprazan, Pylera bismuth+tetracycline): approved co-formulations are intentionally
+        # boosted/packaged together and must NEVER crowd out true external DDIs!
+        if a.source_combo_brand and a.source_combo_brand == b.source_combo_brand:
             pk_covered_pairs.add(pair_key)
             continue
 
@@ -1719,8 +1741,8 @@ def analyze_concomitant_interactions(
             eff_pat_summary = curated.patient_summary_es
             dose_note: str | None = None
 
-            # Dose-gated FDA limit downgrade: Simvastatin <= 20 mg + Amlodipine or Amiodarone
-            if pair_key in {("amlodipine", "simvastatin"), ("amiodarone", "simvastatin")}:
+            # Dose-gated FDA limit: Simvastatin <= 20 mg + Amlodipine, Amiodarone, or Ranolazine!
+            if pair_key in {("amlodipine", "simvastatin"), ("amiodarone", "simvastatin"), ("ranolazine", "simvastatin")}:
                 simv = a if a.inn_en == "simvastatin" else b
                 other = b if simv is a else a
                 if simv.parsed_dose_mg is not None:
@@ -1958,6 +1980,10 @@ def analyze_concomitant_interactions(
                 if inter.spacing_solvable
                 else "Separar los horarios de toma NO evita esta interacción."
             )
+        if not inter.alternative_discussion_es and inter.actionability_tier != "reference_only":
+            from app.engine.family_comparator import suggest_alternatives_for_interaction
+
+            inter.alternative_discussion_es = suggest_alternatives_for_interaction(inter, drugs, profile)
         if not inter.evidence_url:
             src_low = inter.source.lower()
             if "ddinter" in src_low:

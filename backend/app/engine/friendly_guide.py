@@ -80,36 +80,40 @@ _BENZO_Z_INNS = {
     "lormetazepam", "clorazepate", "clotiazepam", "zolpidem", "zopiclone",
 }
 
-_OPIOID_INNS = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol"}
+_OPIOID_INNS = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol", "buprenorphine", "hydrocodone"}
 
 _PSYCHOTROPIC_INNS = {
     "sertraline", "fluoxetine", "escitalopram", "citalopram", "paroxetine", "fluvoxamine",
-    "venlafaxine", "duloxetine", "desvenlafaxine", "amitriptyline", "quetiapine", "risperidone",
-    "haloperidol", "olanzapine", "clozapine", "aripiprazole", "lithium", "carbamazepine",
-    "valproic acid", "phenytoin", "pregabalin", "gabapentin", "topiramate",
+    "venlafaxine", "duloxetine", "desvenlafaxine", "amitriptyline", "clomipramine", "quetiapine", "risperidone",
+    "haloperidol", "olanzapine", "clozapine", "aripiprazole", "brexpiprazole", "lurasidone", "cariprazine",
+    "paliperidone", "levomepromazine", "chlorpromazine", "lithium", "carbamazepine", "oxcarbazepine",
+    "valproic acid", "phenytoin", "clobazam", "pregabalin", "gabapentin", "topiramate",
 }
 
 _NARROW_TI_OR_HIGH_RISK_RX = {
     "lithium", "digoxin", "methotrexate", "azathioprine", "mercaptopurine",
-    "carbamazepine", "phenytoin", "valproic acid", "amiodarone", "flecainide", "colchicine",
-    "ergotamine", "sumatriptan", "metamizole", "allopurinol", "levothyroxine", "abacavir",
+    "carbamazepine", "oxcarbazepine", "phenytoin", "valproic acid", "amiodarone", "flecainide",
+    "sotalol", "dronedarone", "propafenone", "ranolazine", "colchicine",
+    "ergotamine", "sumatriptan", "rizatriptan", "metamizole", "allopurinol", "levothyroxine", "abacavir",
     "irinotecan", "efavirenz", "atazanavir", "primaquine", "dapsone", "clozapine",
-    "tacrolimus", "cyclosporine", "mycophenolate", "capecitabine", "isotretinoin",
+    "tacrolimus", "cyclosporine", "sirolimus", "everolimus", "mycophenolate", "capecitabine", "isotretinoin",
     "methimazole", "teriparatide", "sacubitril/valsartan", "insulin", "glibenclamide", "gliclazide",
-    "spironolactone", "furosemide", "torasemide", "isosorbide mononitrate",
-    "nitroglycerin", "nicorandil", "doxazosin",
+    "spironolactone", "finerenone", "furosemide", "torasemide", "isosorbide mononitrate",
+    "nitroglycerin", "nicorandil", "doxazosin", "brivudine", "leflunomide", "teriflunomide",
+    "fingolimod", "siponimod", "enzalutamide", "apalutamide", "abiraterone", "imatinib",
+    "dasatinib", "ribociclib", "palbociclib", "ibrutinib", "venetoclax", "nilotinib", "osimertinib",
 }
 
 _GERIATRIC_BEERS_SEDATIVES = {
-    "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "hydroxyzine",
-    "cyclobenzaprine", "pridinol", "pargeverine", "scopolamine butylbromide",
+    "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "hydroxyzine",
+    "cyclobenzaprine", "pridinol", "thiocolchicoside", "pargeverine", "scopolamine butylbromide",
 }
 
 _MODERATE_NON_RX_INNS = {
-    "cyclobenzaprine", "pridinol", "pargeverine", "scopolamine butylbromide",
-    "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "metoclopramide", "domperidone",
+    "cyclobenzaprine", "pridinol", "thiocolchicoside", "pargeverine", "scopolamine butylbromide",
+    "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "metoclopramide", "domperidone",
     "sildenafil", "tadalafil", "salbutamol", "montelukast", "phenylephrine", "pseudoephedrine",
-    "dextromethorphan", "phenazopyridine", "fluconazole", "st johns wort", "cannabidiol",
+    "dextromethorphan", "phenazopyridine", "fluconazole", "miconazole", "st johns wort", "cannabidiol",
     "ashwagandha", "caffeine",
 }
 
@@ -127,24 +131,39 @@ _PREGNANCY_TERATOGEN_INNS = {
     "sacubitril/valsartan", "isotretinoin", "methotrexate", "valproic acid",
     "warfarin", "acenocoumarol", "mycophenolate", "finasteride", "dutasteride",
     "ergotamine", "estradiol", "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin",
+    "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "siponimod",
+    "denosumab", "piroxicam", "enzalutamide", "apalutamide", "abiraterone",
+    "imatinib", "dasatinib", "ribociclib", "venetoclax",
+}
+
+_LACTATION_CONTRA_INNS = {
+    "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "denosumab",
+    "hydrocodone", "codeine", "methotrexate", "isotretinoin", "amiodarone", "lithium",
+}
+
+_PEDIATRIC_U6_CONTRA_INNS = {
+    "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "phenylephrine", "pseudoephedrine",
+    "dextromethorphan", "doxylamine", "codeine", "hydroxyzine",
 }
 
 _SEVERE_CKD_CONTRA_INNS = {
     "nitrofurantoin", "lercanidipine", "metformin", "nirmatrelvir/ritonavir",
     "spironolactone", "eplerenone", "ketorolac", "ibuprofen", "naproxen",
     "diclofenac", "aceclofenac", "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib",
+    "piroxicam", "sotalol", "ranolazine", "silodosin", "deferasirox",
 }
 
 _GRAPEFRUIT_INNS = {
     "simvastatin", "atorvastatin", "amlodipine", "lercanidipine", "nifedipine", "amiodarone",
     "carbamazepine", "ergotamine", "sildenafil", "tadalafil", "tacrolimus", "cyclosporine",
-    "clopidogrel", "colchicine", "fexofenadine",
+    "sirolimus", "everolimus", "clopidogrel", "colchicine", "fexofenadine",
+    "lurasidone", "rupatadine", "finerenone", "ribociclib", "ibrutinib", "venetoclax", "nilotinib",
 }
 
 _VITAMIN_K_INNS = {"warfarin", "acenocoumarol"}
 
 _POTASSIUM_SENSITIVE_INNS = {
-    "spironolactone", "eplerenone", "enalapril", "ramipril", "lisinopril", "perindopril",
+    "spironolactone", "eplerenone", "finerenone", "enalapril", "ramipril", "lisinopril", "perindopril",
     "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan",
     "sacubitril/valsartan",
 }
@@ -154,12 +173,14 @@ _ALCOHOL_DISULFIRAM = {"metronidazole"}
 _ALCOHOL_CNS_DEPRESSANTS = (
     _BENZO_Z_INNS
     | _OPIOID_INNS
-    | {"pregabalin", "gabapentin", "cyclobenzaprine", "pridinol", "methocarbamol",
-       "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "hydroxyzine",
-       "amitriptyline", "quetiapine", "haloperidol", "olanzapine", "clozapine",
-       "risperidone", "aripiprazole", "valerian", "cannabidiol"}
+    | {"pregabalin", "gabapentin", "cyclobenzaprine", "pridinol", "methocarbamol", "thiocolchicoside",
+       "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "hydroxyzine",
+       "amitriptyline", "clomipramine", "quetiapine", "haloperidol", "olanzapine", "clozapine",
+       "risperidone", "aripiprazole", "brexpiprazole", "lurasidone", "cariprazine", "paliperidone",
+       "levomepromazine", "chlorpromazine", "carbamazepine", "oxcarbazepine", "clobazam",
+       "valerian", "cannabidiol"}
 )
-_ALCOHOL_HEPATO_AVOID = {"methotrexate", "azathioprine", "mercaptopurine", "rifampin", "isotretinoin"}
+_ALCOHOL_HEPATO_AVOID = {"methotrexate", "azathioprine", "mercaptopurine", "rifampin", "isotretinoin", "leflunomide", "teriflunomide", "agomelatine"}
 _ALCOHOL_BLEED_AVOID = {"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin"}
 _ALCOHOL_HYPOGLYCEMIA = {"glibenclamide", "gliclazide", "glimepiride", "repaglinide", "insulin", "metformin", "semaglutide", "tirzepatide", "liraglutide"}
 _ALCOHOL_GI_IRRITANTS = _NSAID_INNS | _SYSTEMIC_STEROID_INNS | {"aspirin"}
@@ -255,6 +276,20 @@ def _build_duration_assessments(drugs: list[NormalizedDrug], profile: PatientPro
         inn = drug.inn_en
         stage = drug.treatment_stage
         stage_lbl = _STAGE_LABELS_ES.get(stage, "En uso")
+
+        # Pediatric Aspirin guard (NEVER label Aspirin as "antiagregante arterial crónico" in <18!)
+        if inn == "aspirin" and profile.age_band == "0-17":
+            items.append(
+                DurationExpectationItem(
+                    drug_inn_es=drug.inn_es,
+                    drug_inn_en=inn,
+                    current_stage_label_es=stage_lbl,
+                    expected_window_es="CONTRAINDICADA en menores de 18 años con fiebre/cuadros virales",
+                    status="review_duration",
+                    friendly_note_es="Evitar Aspirina en niños y adolescentes por riesgo de síndrome de Reye (salvo indicación estricta de cardiología pediátrica como enfermedad de Kawasaki). Confirmar paracetamol por peso (mg/kg).",
+                )
+            )
+            continue
 
         # 0. Antivirals (NEVER fall into antibiotic or prn_minimal!)
         if inn in _ANTIVIRAL_INNS:
@@ -1494,10 +1529,20 @@ def build_patient_friendly_guide(
     synergies = coherence.synergy_explanations if coherence else []
     high_acb = bool(anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3 and profile.age_band != "0-17")
     high_acb_geriatric = high_acb and (is_older or profile.is_frail_older_adult)
+    pediatric_u6_otc = (
+        [d for d in active_drugs if d.inn_en in _PEDIATRIC_U6_CONTRA_INNS]
+        if (profile.age_band == "0-17" and profile.pediatric_sub_band in ("0-2", "3-5"))
+        else []
+    )
     pediatric_reye = profile.age_band == "0-17" and any(d.inn_en in ("aspirin", "bismuth subsalicylate") for d in active_drugs)
     pregnancy_teratogens = (
         [d for d in active_drugs if d.inn_en in _PREGNANCY_TERATOGEN_INNS]
         if profile.pregnant
+        else []
+    )
+    lactation_contras = (
+        [d for d in active_drugs if d.inn_en in _LACTATION_CONTRA_INNS]
+        if profile.lactating
         else []
     )
     severe_ckd_contras = (
@@ -1505,17 +1550,18 @@ def build_patient_friendly_guide(
         if profile.renal_status == "severe_ckd"
         else []
     )
+    major_dups = [d for d in duplicate_alerts if d.severity == "major"]
     non_rx_high = bool(non_rx and non_rx.highest_risk_level == "high_risk_needs_md")
     non_rx_mod = bool(non_rx and non_rx.highest_risk_level == "moderate_caution")
     single_drug = len(active_drugs) == 1
 
-    # Contextual Pregnancy / PPP (Isotretinoin in women of childbearing potential) / Pediatric banners
+    # Contextual Pregnancy / PPP (Isotretinoin in women of childbearing potential, including 12-17!) / Pediatric banners
     pregnancy_banner: str | None = None
     active_inns_fg = {d.inn_en for d in active_drugs}
     has_isotretinoin_wocbp = (
         "isotretinoin" in active_inns_fg
         and profile.sex == "female"
-        and profile.age_band in ("18-39", "40-64")
+        and (profile.age_band in ("18-39", "40-64") or (profile.age_band == "0-17" and profile.pediatric_sub_band == "12-17"))
         and not profile.pregnant
     )
     if profile.pregnant or profile.lactating:
@@ -1525,6 +1571,12 @@ def build_patient_friendly_guide(
             pregnancy_banner = (
                 f"ALERTA DE EMBARAZO: {terat_names} está(n) CONTRAINDICADO(S) durante el embarazo por riesgo fetal. "
                 f"Contacta HOY a tu obstetra/matrona para reemplazo inmediato por alternativa segura; además alcohol y tabaco deben evitarse por completo."
+            )
+        elif lactation_contras:
+            lact_names = ", ".join(d.inn_es for d in lactation_contras)
+            pregnancy_banner = (
+                f"ALERTA DE LACTANCIA MATERNA: evita {lact_names} mientras amamantas (riesgo de paso a leche o toxicidad en el lactante). "
+                f"Consulta hoy alternativas compatibles con la lactancia (p. ej. paracetamol/ibuprofeno o sertralina/amoxicilina según indicación)."
             )
         else:
             pregnancy_banner = (
@@ -1549,12 +1601,14 @@ def build_patient_friendly_guide(
     has_priority_trigger = bool(
         passive_adr_urgent
         or pregnancy_teratogens
+        or lactation_contras
         or major_allergies
         or known_pgx_avoid
+        or pediatric_u6_otc
         or pediatric_reye
         or severe_ckd_contras
         or major_non_spacing
-        or duplicate_alerts
+        or major_dups
         or non_rx_high
         or major_non_spacing_exposures
         or high_acb_geriatric
@@ -1589,6 +1643,14 @@ def build_patient_friendly_guide(
                 f"Lo(s) aislamos fuera del pastillero activo para que coordines HOY con tu obstetra el reemplazo por alternativas seguras.{unres_tail}"
             )
             greeting = f"Hola, soy Pascal. Qué importante que revisaras tu lista en el embarazo: detecté {terat_names}, que debe reemplazarse HOY con tu obstetra."
+        elif lactation_contras:
+            lact_names = ", ".join(d.inn_es for d in lactation_contras)
+            combo_headline = f"ALERTA LACTANCIA: evitar {lact_names} mientras amamantas"
+            combo_expl = (
+                f"{lact_names} está(n) contraindicado(s) o desaconsejado(s) en la lactancia materna. "
+                f"Lo(s) dejamos fuera del pastillero activo para que consultes hoy una alternativa compatible con la lactancia.{unres_tail}"
+            )
+            greeting = f"Hola, soy Pascal. Qué bueno que revisaste esto durante la lactancia: detecté {lact_names}, que conviene evitar mientras amamantas."
         elif major_allergies:
             al_drug = major_allergies[0].drug_inn_es
             combo_headline = f"ALERTA DE ALERGIA: NO tomes {al_drug} sin confirmar hoy con tu médico"
@@ -1618,6 +1680,14 @@ def build_patient_friendly_guide(
             greeting = (
                 f"Hola, soy Pascal. Hiciste muy bien en ingresar tu resultado genético ({pgx0.gene}): detecté una alerta prioritaria con {pgx0.drug_inn_es} que conviene confirmar hoy con tu médico."
             )
+        elif pediatric_u6_otc:
+            u6_names = ", ".join(d.inn_es for d in pediatric_u6_otc[:3])
+            combo_headline = f"ALERTA PEDIÁTRICA (<6 años): NO administrar {u6_names}"
+            combo_expl = (
+                f"En lactantes y menores de 6 años, los antihistamínicos sedantes y antigripales ({u6_names}) están contraindicados por riesgo de sedación grave, agitación paradójica o depresión respiratoria. "
+                f"Usa lavado nasal salino y confirma con pediatría paracetamol monodroga calculado por peso (mg/kg).{unres_tail}"
+            )
+            greeting = f"Hola, soy Pascal. Te acompaño a cuidar a tu pequeño/a: detecté {u6_names}, que no debe administrarse en menores de 6 años."
         elif pediatric_reye:
             combo_headline = "Alerta pediátrica: evitar Aspirina en menores de 18 años con fiebre"
             combo_expl = (
@@ -1632,8 +1702,8 @@ def build_patient_friendly_guide(
                 f"Con función renal reducida severa (ERC grave), {ckd_names} puede(n) acumularse o perder eficacia y requerir cambio de medicamento o ajuste estricto.{chronic_tail}{unres_tail}"
             )
             greeting = f"Hola, soy Pascal. Revisando tu función renal, detecté que {ckd_names} requiere(n) confirmación médica HOY."
-        elif duplicate_alerts:
-            dup = duplicate_alerts[0]
+        elif major_dups:
+            dup = major_dups[0]
             combo_headline = f"Duplicidad detectada: dos productos contienen {dup.inn_es}"
             combo_expl = (
                 f"Ingresaste {' y '.join(dup.source_inputs[:2])}, pero ambos contienen {dup.inn_es}. "

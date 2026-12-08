@@ -332,13 +332,18 @@ async def search_drugs(
         if isinstance(obj, ComboProduct):
             ing_names = [DRUG_BY_INN_EN[i].inn_es for i in obj.ingredients_en if i in DRUG_BY_INN_EN]
             first_meta = get_transversal_meta(obj.ingredients_en[0]) if obj.ingredients_en else None
+            combo_role = obj.note_es or (
+                f"Combinación fija de {' + '.join(ing_names)}"
+                if len(ing_names) >= 2
+                else (first_meta.patient_role_es if first_meta else "Combinación fija")
+            )
             results.append(
                 DrugSearchItem(
                     inn_en=obj.brand_display.lower(),
                     inn_es=obj.brand_display,
                     rxcui=None,
                     therapeutic_class_es=f"Combinación fija ({' + '.join(ing_names)})",
-                    patient_role_es=first_meta.patient_role_es if first_meta else "Combinación fija",
+                    patient_role_es=combo_role,
                     default_indications=list(first_meta.default_indications) if first_meta else [],
                     matched_alias=alias,
                     is_combo=True,

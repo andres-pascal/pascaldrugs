@@ -1483,7 +1483,7 @@ def test_v105_zero_catalog_collisions_ranking_lasa_and_dose_parsing():
         assert hasattr(top_obj, "inn_en") and top_obj.inn_en == expected_inn, f"Ranking failed for {q}: got {top_obj}"
 
     # 3. P0-2 Zero LASA silent Levenshtein mis-mappings
-    for absent in ("oxazepam", "ampicilina", "felodipino", "pitavastatina", "tobramicina"):
+    for absent in ("oxazepam", "ampicilina", "felodipino", "fluvastatina", "tobramicina"):
         hit, _ = find_local_drug(absent)
         assert hit is None, f"LASA silent mis-map for {absent} -> {hit}"
 
@@ -1579,7 +1579,7 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "1.0.6"
+    assert body_ready["version"] == "1.1.0"
     assert body_ready["cima_barcode_lookup_enabled"] is True
 
 
@@ -2019,6 +2019,351 @@ async def test_v106_post_independent_audit_clinical_hardening():
     assert r_c3.unresolved_inputs == []
     assert "alternativa para tacrolimus" not in r_c3.before_first_dose.headline_patient_es.lower()
     assert "c0" in r_c3.before_first_dose.headline_patient_es.lower()
+
+
+@pytest.mark.asyncio
+async def test_v110_cube_expansion_safety_fixes_and_universal_alternatives():
+    from app.data.drugs_es import COMBO_CATALOG, DRUG_CATALOG, find_local_drug
+
+    assert len(DRUG_CATALOG) >= 355
+    assert len(COMBO_CATALOG) >= 90
+
+    # 1. Critical safety & alias fixes verified
+    d_vig, _ = find_local_drug("Vigisom", country_iso2="CL")
+    assert d_vig is not None and d_vig.inn_en == "melatonin"
+    d_bup_es, _ = find_local_drug("Buprex", country_iso2="ES")
+    d_bup_ec, _ = find_local_drug("Buprex", country_iso2="EC")
+    assert d_bup_es is not None and d_bup_es.inn_en == "buprenorphine"
+    assert d_bup_ec is not None and d_bup_ec.inn_en == "ibuprofen"
+    d_rex, _ = find_local_drug("Rexulti", country_iso2="CO")
+    d_brex_typo, _ = find_local_drug("brexpriprazol", country_iso2="CO")
+    assert d_rex is not None and d_rex.inn_en == "brexpiprazole"
+    assert d_brex_typo is not None and d_brex_typo.inn_en == "brexpiprazole"
+    d_fex, _ = find_local_drug("Fexuclue", country_iso2="CL")
+    assert d_fex is not None and d_fex.inn_en == "fexuprazan"
+    d_max, _ = find_local_drug("Maxalt", country_iso2="ES")
+    assert d_max is not None and d_max.inn_en == "rizatriptan"
+    d_vis, _ = find_local_drug("Visanne", country_iso2="CO")
+    assert d_vis is not None and d_vis.inn_en == "dienogest"
+
+    # 2. Live clinical tests for Rexulti + Fluoxetine (CYP2D6 PGx + DDI + alternative) and Fexuprazan + Itraconazole
+    r_psy = await run_analysis(
+        AnalyzeRequest(
+            medications=["Rexulti", "Fluoxetina", "Fexuclue", "Itraconazol"],
+            chronic_medications=["Rexulti", "Fluoxetina"],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert r_psy.unresolved_inputs == []
+    brex_card = next(d for d in r_psy.drugs if d.drug.inn_en == "brexpiprazole")
+    assert any(p.gene == "CYP2D6" for p in brex_card.pgx_findings)
+    assert any({"brexpiprazole", "fluoxetine"} == {i.drug_a_en, i.drug_b_en} for i in r_psy.interactions)
+    assert any({"fexuprazan", "itraconazole"} == {i.drug_a_en, i.drug_b_en} for i in r_psy.interactions)
+    # 100% of major/moderate interactions MUST carry an alternative_discussion_es!
+    for inter in r_psy.interactions:
+        if inter.actionability_tier != "reference_only":
+            assert inter.alternative_discussion_es and len(inter.alternative_discussion_es.strip()) > 20
+
+    # 3. Fatal & high-risk specialist traps: Brivudine + Capecitabine, Daktarin + Sintrom, Maxalt + Propranolol, Dasatinib + Omeprazole, Dovato + Metformin
+    r_fatal = await run_analysis(
+        AnalyzeRequest(
+            medications=["Nervinex", "Capecitabina", "Daktarin", "Sintrom", "Maxalt", "Propranolol"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    pairs = {frozenset({i.drug_a_en, i.drug_b_en}) for i in r_fatal.interactions if i.severity == "major"}
+    assert frozenset({"brivudine", "capecitabine"}) in pairs
+    assert frozenset({"miconazole", "acenocoumarol"}) in pairs
+    assert frozenset({"rizatriptan", "propranolol"}) in pairs
+    for inter in r_fatal.interactions:
+        if inter.actionability_tier != "reference_only":
+            assert inter.alternative_discussion_es
+
+    r_onc = await run_analysis(
+        AnalyzeRequest(
+            medications=["Sprycel", "Omeprazol", "Dovato", "Metformina"],
+            chronic_medications=["Sprycel", "Dovato", "Metformina"],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    onc_pairs = {frozenset({i.drug_a_en, i.drug_b_en}) for i in r_onc.interactions if i.severity == "major"}
+    assert frozenset({"dasatinib", "omeprazole"}) in onc_pairs
+    assert frozenset({"dolutegravir", "metformin"}) in onc_pairs
+
+    # 4. Expanded family_comparisons (Clarithromycin + Simvastatin triggers BOTH statins AND antibiotics)
+    r_fam = await run_analysis(
+        AnalyzeRequest(
+            medications=["Claritromicina", "Simvastatina", "Amiodarona"],
+            chronic_medications=["Simvastatina", "Amiodarona"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    fam_ids = {f.family_id for f in r_fam.family_comparisons}
+    assert "family_statins" in fam_ids
+    assert "family_antibiotics" in fam_ids
+    abx_fam = next(f for f in r_fam.family_comparisons if f.family_id == "family_antibiotics")
+    azith = next(o for o in abx_fam.options if o.inn_en == "azithromycin")
+    # Regimen-aware filter: Azithromycin MUST be flagged as clash when Amiodarone (QT) is active!
+    assert azith.has_cyp_clash is True
+
+
+@pytest.mark.asyncio
+async def test_v110_lifespan_20_persona_p0_p1_hardening():
+    """Comprehensive regression test locking all 9 P0 clinical safety fixes & structural invariants from the 20-persona lifespan audit."""
+    from app.data import cyp_phenoconversion as cyp
+    from app.data import drugs_es
+    from app.data import transversal_meta as tm
+
+    # 0. Structural data invariants across entire cube (prevents tuple/str regressions forever!)
+    for k, v in cyp.PREGNANCY_ALERTS_ES.items():
+        assert isinstance(v, str), f"PREGNANCY_ALERTS_ES[{k}] must be str"
+    for k, v in cyp.LACTATION_ALERTS_ES.items():
+        assert isinstance(v, str), f"LACTATION_ALERTS_ES[{k}] must be str"
+    valid_exps = set(cyp.EXPOSURE_LABELS_ES.keys())
+    for (ek, ik), rule in cyp.EXPOSURE_RULES.items():
+        assert ek in valid_exps, f"Invalid exposure key order: {(ek, ik)}"
+        assert isinstance(rule, tuple) and len(rule) == 5, f"EXPOSURE_RULES[{(ek, ik)}] must be 5-tuple"
+    valid_slots = {"fasting_early", "before_breakfast", "with_breakfast", "midday", "with_dinner", "bedtime", "weekly_fixed", "single_dose", "prn_as_needed", "flexible"}
+    for k, m in tm.TRANSVERSAL_META_BY_INN.items():
+        assert m.schedule.preferred_slot in valid_slots, f"Invalid preferred_slot on {k}: {m.schedule.preferred_slot}"
+    for e in drugs_es.DRUG_CATALOG:
+        for fld in ("aliases", "red_flag_symptoms_es", "common_effects_es", "practical_tips_es"):
+            val = getattr(e, fld)
+            assert not isinstance(val, str), f"{e.inn_en}.{fld} is str instead of tuple!"
+            assert not any(isinstance(x, str) and len(x) == 1 for x in val), f"{e.inn_en}.{fld} has 1-char items!"
+
+    # 1. P0-1: Lactation & Pregnancy with v1.1.0 drugs (ZERO HTTP 500 crash + compatible notes + hold_confirm!)
+    r_lact = await run_analysis(
+        AnalyzeRequest(
+            medications=["Sertralina", "Augmentine", "Tiocolchicósido"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", lactating=True, country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    sert_card = next(c for c in r_lact.drugs if c.drug.inn_en == "sertraline")
+    tio_card = next(c for c in r_lact.drugs if c.drug.inn_en == "thiocolchicoside")
+    assert sert_card.pharmacovigilance.lactation_alert_es and "compatible" in sert_card.pharmacovigilance.lactation_alert_es.lower()
+    assert tio_card.pharmacovigilance.lactation_alert_es and "contraindicado" in tio_card.pharmacovigilance.lactation_alert_es.lower()
+    hold_lact = {it.drug_inn_en for sl in r_lact.daily_schedule.slots if sl.slot_id == "hold_confirm" for it in sl.items}
+    assert "thiocolchicoside" in hold_lact
+
+    r_preg = await run_analysis(
+        AnalyzeRequest(
+            medications=["Labetalol", "Levotiroxina", "Tiocolchicósido"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", pregnant=True, country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert r_preg.before_first_dose.verdict == "hold_and_confirm"
+    tio_p = next(c for c in r_preg.drugs if c.drug.inn_en == "thiocolchicoside")
+    assert tio_p.pharmacovigilance.pregnancy_alert_es and "contraindicado" in tio_p.pharmacovigilance.pregnancy_alert_es.lower()
+
+    # 2. P0-2 & P0-8 (Infant 0-2y): Diphenhydramine hold + fever/lethargy urgent_er + zero geriatric text
+    r_inf = await run_analysis(
+        AnalyzeRequest(
+            medications=["Paracetamol", "Ibuprofeno", "Benadryl"],
+            medication_entries=[
+                MedicationCaseItem(name="Paracetamol", status="new_rx", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Ibuprofeno", status="new_rx", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Benadryl", status="otc_supplement", prescription_source="self_or_other"),
+            ],
+            care_context=CareContextInput(
+                passive_symptom_text="Tiene fiebre y está muy dormido desde que le di el jarabe",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="0-17", pediatric_sub_band="0-2", weight_kg=8.0, country_iso2="MX"),
+            use_live_apis=False,
+        )
+    )
+    assert r_inf.passive_adr_assessment is not None
+    assert r_inf.passive_adr_assessment.triage_level == "urgent_er"
+    assert not any("incorporarse" in s.lower() or "caídas en casa" in s.lower() for s in r_inf.passive_adr_assessment.next_steps_es)
+    hold_inf = {it.drug_inn_en for sl in r_inf.daily_schedule.slots if sl.slot_id == "hold_confirm" for it in sl.items}
+    assert "diphenhydramine" in hold_inf
+    assert "adulto mayor" not in r_inf.friendly_guide.combination_headline_es.lower()
+
+    # 3. P0-3 (Penicillin allergy enum penicillin_betalactam) + Prescribed Prednisone NOT held by OTC Aspirin
+    r_ped_al = await run_analysis(
+        AnalyzeRequest(
+            medications=["Claritromicina", "Prednisona", "Salbutamol", "Aspirina"],
+            medication_entries=[
+                MedicationCaseItem(name="Claritromicina", status="new_rx", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Prednisona", status="new_rx", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Salbutamol", status="new_rx", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Aspirina", status="otc_supplement", prescription_source="self_or_other"),
+            ],
+            profile=PatientProfileInput(
+                age_band="0-17", pediatric_sub_band="6-11", weight_kg=24.0, allergies=["penicillin_betalactam"], country_iso2="AR"
+            ),
+            use_live_apis=False,
+        )
+    )
+    for fc in r_ped_al.family_comparisons:
+        if fc.family_id == "family_antibiotics":
+            assert not any(o.inn_en == "amoxicillin" for o in fc.options)
+    for inter in r_ped_al.interactions:
+        if inter.alternative_discussion_es:
+            assert "amoxicilina" not in inter.alternative_discussion_es.lower()
+    hold_p3 = {it.drug_inn_en for sl in r_ped_al.daily_schedule.slots if sl.slot_id == "hold_confirm" for it in sl.items}
+    assert "aspirin" in hold_p3 and "prednisone" not in hold_p3
+    prn_p3 = {it.drug_inn_en for sl in r_ped_al.daily_schedule.slots if sl.slot_id == "prn_as_needed" for it in sl.items}
+    assert "salbutamol" in prn_p3
+
+    # 4. P0-4 (Abiraterone & Nilotinib strict fasting_early slot, NEVER with_breakfast!)
+    r_onc_fast = await run_analysis(
+        AnalyzeRequest(
+            medications=["Zytiga", "Tasigna"],
+            profile=PatientProfileInput(age_band="65-79", sex="male", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    fast_inns = {it.drug_inn_en for sl in r_onc_fast.daily_schedule.slots if sl.slot_id == "fasting_early" for it in sl.items}
+    assert "abiraterone" in fast_inns and "nilotinib" in fast_inns
+
+    # 5. P0-5 (Fosavance weekly_fixed + Elcal D Vitamin D3 non-blocking moderate overlap!)
+    r_osteo = await run_analysis(
+        AnalyzeRequest(
+            medications=["Fosavance", "Elcal D", "Levotiroxina"],
+            chronic_medications=["Fosavance", "Elcal D", "Levotiroxina"],
+            profile=PatientProfileInput(age_band="65-79", sex="female", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    weekly_inns = {it.drug_inn_en for sl in r_osteo.daily_schedule.slots if sl.slot_id == "weekly_fixed" for it in sl.items}
+    daily_fast_inns = {it.drug_inn_en for sl in r_osteo.daily_schedule.slots if sl.slot_id == "fasting_early" for it in sl.items}
+    assert "alendronate" in weekly_inns and "alendronate" not in daily_fast_inns
+    vitd_dups = [d for d in r_osteo.duplicate_alerts if d.inn_en == "vitamin d"]
+    assert vitd_dups and vitd_dups[0].severity == "moderate"
+    assert r_osteo.before_first_dose.verdict != "hold_and_confirm"
+
+    # 6. P0-6 & P0-7 (Zero intra-FDC false positives in Symtuza/Voquezna + curated HIV/statin/glaucoma/EC/LAMA/dose-cap!)
+    r_hiv = await run_analysis(
+        AnalyzeRequest(
+            medications=["Symtuza", "Simvastatina 40 mg"],
+            chronic_medications=["Symtuza", "Simvastatina 40 mg"],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    hiv_pairs = {frozenset({i.drug_a_en, i.drug_b_en}) for i in r_hiv.interactions}
+    assert frozenset({"cobicistat", "darunavir"}) not in hiv_pairs
+    assert frozenset({"cobicistat", "tenofovir alafenamide"}) not in hiv_pairs
+    assert frozenset({"cobicistat", "simvastatin"}) in hiv_pairs
+
+    r_dovato = await run_analysis(
+        AnalyzeRequest(
+            medications=["Dovato", "Almax"],
+            medication_entries=[
+                MedicationCaseItem(name="Dovato", status="chronic", prescription_source="prescribed_md"),
+                MedicationCaseItem(name="Almax", status="otc_supplement", prescription_source="pharmacy_suggested"),
+            ],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"dolutegravir", "almagate"}) and i.spacing_solvable for i in r_dovato.interactions)
+    assert r_dovato.friendly_guide.non_prescription_guidance is not None
+    assert r_dovato.friendly_guide.non_prescription_guidance.highest_risk_level != "otc_verify_safe"
+
+    r_ms = await run_analysis(
+        AnalyzeRequest(
+            medications=["Gilenya", "Xalacom"],
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    ft = next(i for i in r_ms.interactions if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"fingolimod", "timolol"}))
+    assert ft.severity == "major"
+    assert ft.alternative_discussion_es and "latanoprost" in ft.alternative_discussion_es.lower()
+    assert "amlodipino" not in ft.alternative_discussion_es.lower()
+
+    r_ec = await run_analysis(
+        AnalyzeRequest(
+            medications=["Carbamazepina", "Postinor"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    ec_ddi = next(i for i in r_ec.interactions if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"carbamazepine", "levonorgestrel"}))
+    assert ec_ddi.severity == "major" and "diu" in (ec_ddi.alternative_discussion_es or "").lower()
+
+    r_ger = await run_analysis(
+        AnalyzeRequest(
+            medications=["Trelegy Ellipta", "Spiriva", "Ranolazina", "Simvastatina 40 mg", "Sotalol"],
+            chronic_medications=["Trelegy Ellipta", "Spiriva", "Ranolazina", "Simvastatina 40 mg", "Sotalol"],
+            profile=PatientProfileInput(age_band="80+", sex="male", renal_status="severe_ckd", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert any("lama" in d.title_es.lower() and d.severity == "major" for d in r_ger.duplicate_alerts)
+    rs_ddi = next(i for i in r_ger.interactions if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"ranolazine", "simvastatin"}))
+    assert rs_ddi.dose_note_es and "20 mg" in rs_ddi.dose_note_es
+    hold_ger = {it.drug_inn_en for sl in r_ger.daily_schedule.slots if sl.slot_id == "hold_confirm" for it in sl.items}
+    assert "sotalol" in hold_ger and "ranolazine" in hold_ger
+
+    # 7. P0-8 (Active anticoagulant bleeding -> urgent_er + INR order + Digoxin/Furosemide non-QT alternative + Akathisia + Intracranial HTN)
+    r_bleed = await run_analysis(
+        AnalyzeRequest(
+            medications=["Sintrom", "Daktarin gel oral", "Digoxina", "Furosemida"],
+            chronic_medications=["Sintrom", "Digoxina", "Furosemida"],
+            care_context=CareContextInput(
+                passive_symptom_text="Sangrado de encías y moretones grandes desde ayer",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="80+", sex="female", is_frail_older_adult=True, country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert r_bleed.passive_adr_assessment is not None and r_bleed.passive_adr_assessment.triage_level == "urgent_er"
+    assert any("inr" in mo.test_name_es.lower() for mo in r_bleed.monitoring_orders)
+    df_ddi = next(i for i in r_bleed.interactions if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"digoxin", "furosemide"}))
+    assert df_ddi.alternative_discussion_es and "potasio" in df_ddi.alternative_discussion_es.lower()
+    assert "intervalo qt" not in df_ddi.alternative_discussion_es.lower()
+
+    r_ihtn = await run_analysis(
+        AnalyzeRequest(
+            medications=["Isotretinoína", "Doxiciclina"],
+            care_context=CareContextInput(
+                passive_symptom_text="Dolor de cabeza fuerte y visión borrosa desde hace dos días",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="0-17", pediatric_sub_band="12-17", sex="female", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert r_ihtn.passive_adr_assessment is not None and r_ihtn.passive_adr_assessment.triage_level == "urgent_er"
+    assert r_ihtn.friendly_guide.pregnancy_banner_es and "embarazo" in r_ihtn.friendly_guide.pregnancy_banner_es.lower()
+
+    r_aka = await run_analysis(
+        AnalyzeRequest(
+            medications=["Rexulti", "Fluoxetina"],
+            care_context=CareContextInput(
+                passive_symptom_text="Siento mucha inquietud motora, no puedo quedarme quieto",
+                passive_symptom_timing="new_after_med",
+            ),
+            profile=PatientProfileInput(age_band="18-39", sex="male", country_iso2="MX"),
+            use_live_apis=False,
+        )
+    )
+    assert r_aka.passive_adr_assessment is not None
+    assert any(c.inn_en == "brexpiprazole" for c in r_aka.passive_adr_assessment.plausible_causes)
+
+    r_dem = await run_analysis(
+        AnalyzeRequest(
+            medications=["Donepezilo", "Solifenacina", "Alprazolam"],
+            profile=PatientProfileInput(age_band="80+", sex="female", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"donepezil", "solifenacin"}) and "colinérgico" in i.title_es.lower() for i in r_dem.interactions)
+    alp_card = next(c for c in r_dem.drugs if c.drug.inn_en == "alprazolam")
+    assert "Trankimazin" not in alp_card.drug.inn_es
+
+
 
 
 

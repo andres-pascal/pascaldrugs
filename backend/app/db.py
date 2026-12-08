@@ -442,6 +442,14 @@ _DDINTER_SYNONYMS: dict[str, tuple[str, ...]] = {
     "vitamin b12": ("cyanocobalamin", "hydroxocobalamin"),
     "potassium chloride": ("potassium chloride", "potassium"),
     "sacubitril/valsartan": ("valsartan", "sacubitril"),
+    "levomepromazine": ("methotrimeprazine", "levomepromazine"),
+    "risedronate": ("risedronic acid", "risedronate"),
+    "ibandronate": ("ibandronate", "ibandronic acid"),
+    "mesalazine": ("mesalazine", "mesalamine"),
+    "ursodeoxycholic acid": ("ursodeoxycholic acid", "ursodiol"),
+    "glycopyrronium": ("glycopyrronium", "glycopyrrolate"),
+    "tenofovir alafenamide": ("tenofovir alafenamide", "tenofovir"),
+    "pyridoxine": ("pyridoxine", "vitamin b6"),
 }
 
 _DDINTER_SEV_RANK = {"major": 3, "moderate": 2, "minor": 1, "unknown": 0}

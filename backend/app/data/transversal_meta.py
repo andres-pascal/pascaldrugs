@@ -410,7 +410,7 @@ TRANSVERSAL_META_BY_INN: dict[str, DrugTransversalMeta] = {
         schedule=DrugScheduleSpec("bedtime", "either"),
     ),
     "alprazolam": DrugTransversalMeta(
-        patient_role_es="Ansiolítico de acción rápida (Trankimazin)",
+        patient_role_es="Ansiolítico de acción rápida",
         default_indications=("sleep_anxiety",),
         discontinuation_class="never_stop_abruptly",
         discontinuation_note_es="NUNCA suspender de golpe en uso diario; muy sensible a inhibidores CYP3A4 (claritromicina, fluconazol).",
@@ -814,7 +814,14 @@ TRANSVERSAL_META_BY_INN: dict[str, DrugTransversalMeta] = {
         default_indications=("allergy_asthma",),
         discontinuation_class="symptom_driven_prn",
         discontinuation_note_es="Si necesitas usarlo con mayor frecuencia cada semana, consulta para ajustar tu tratamiento de base.",
-        schedule=DrugScheduleSpec("flexible", "either"),
+        schedule=DrugScheduleSpec("prn_as_needed", "either"),
+    ),
+    "itraconazole": DrugTransversalMeta(
+        patient_role_es="Antifúngico azol para infecciones por hongos (cápsulas requieren comida y acidez gástrica)",
+        default_indications=("infection_acute",),
+        discontinuation_class="complete_full_course",
+        discontinuation_note_es="Completar el ciclo indicado; tomar las CÁPSULAS siempre justo después de una comida completa y evitar omeprazol/P-CABs.",
+        schedule=DrugScheduleSpec("with_breakfast", "with_food_required", consistent_time_daily=True),
     ),
     "vitamin d": DrugTransversalMeta(
         patient_role_es="Ayuda a absorber calcio y fortalecer los huesos y defensas",
@@ -1458,11 +1465,46 @@ def resolve_horizon_and_goal(
             "chronic_maintenance", None, washout, narrow_ti,
         )
 
-    if inn in ("flecainide", "amiodarone", "digoxin", "ivabradine", "timolol", "latanoprost", "dorzolamide", "fluticasone", "salmeterol", "budesonide", "tiotropium", "beclometasone", "formoterol", "vilanterol", "progestin only pill", "oral contraceptive", "carbamazepine", "topiramate", "levetiracetam", "valproic acid", "lamotrigine", "phenytoin", "lithium", "tacrolimus", "cyclosporine", "mycophenolate", "azathioprine", "methotrexate"):
+    if inn in (
+        "flecainide", "amiodarone", "digoxin", "ivabradine", "timolol", "latanoprost", "dorzolamide",
+        "fluticasone", "salmeterol", "budesonide", "tiotropium", "beclometasone", "formoterol",
+        "vilanterol", "umeclidinium", "glycopyrronium", "progestin only pill", "oral contraceptive",
+        "carbamazepine", "oxcarbazepine", "topiramate", "levetiracetam", "valproic acid", "lamotrigine",
+        "phenytoin", "clobazam", "lithium", "tacrolimus", "cyclosporine", "mycophenolate", "azathioprine",
+        "methotrexate", "leflunomide", "sulfasalazine", "fingolimod", "siponimod", "teriflunomide",
+        "tofacitinib", "enzalutamide", "apalutamide", "abiraterone", "imatinib", "dasatinib", "ribociclib",
+        "palbociclib", "ibrutinib", "venetoclax", "osimertinib", "nilotinib", "sirolimus", "everolimus",
+        "finerenone", "ranolazine", "sotalol", "dronedarone", "propafenone", "brexpiprazole", "lurasidone",
+        "cariprazine", "paliperidone", "dolutegravir", "bictegravir", "darunavir", "cobicistat", "ritonavir",
+        "emtricitabine", "tenofovir alafenamide", "lamivudine", "donepezil", "memantine", "hydrocortisone",
+        "fludrocortisone", "mesalazine",
+    ):
+        goal_c = (
+            "prevent_silent"
+            if inn in (
+                "flecainide", "amiodarone", "sotalol", "dronedarone", "propafenone", "timolol",
+                "latanoprost", "dorzolamide", "fluticasone", "budesonide", "progestin only pill",
+                "oral contraceptive", "finerenone",
+            )
+            else "replace_regulate"
+        )
+        onset_c = (
+            "Tratamiento de mantenimiento semanal (SOLO 1 vez por semana en día fijo, nunca a diario)."
+            if inn == "methotrexate"
+            else (
+                "Terapia antirretroviral diaria continua para mantener el virus indetectable."
+                if inn in ("dolutegravir", "bictegravir", "darunavir", "cobicistat", "ritonavir", "emtricitabine", "tenofovir alafenamide", "lamivudine")
+                else (
+                    "Terapia oncológica/inmunomoduladora oral de uso prolongado bajo seguimiento especializado."
+                    if inn in ("enzalutamide", "apalutamide", "abiraterone", "imatinib", "dasatinib", "ribociclib", "palbociclib", "ibrutinib", "venetoclax", "osimertinib", "nilotinib", "sirolimus", "everolimus", "fingolimod", "siponimod", "teriflunomide")
+                    else "Tratamiento de mantenimiento o control sostenido (uso continuo según pauta médica)."
+                )
+            )
+        )
         return (
-            "prevent_silent" if inn in ("flecainide", "amiodarone", "timolol", "latanoprost", "dorzolamide", "fluticasone", "budesonide", "progestin only pill", "oral contraceptive") else "replace_regulate",
-            THERAPEUTIC_GOAL_LABELS_ES["prevent_silent" if inn in ("flecainide", "amiodarone", "timolol", "latanoprost", "dorzolamide", "fluticasone", "budesonide", "progestin only pill", "oral contraceptive") else "replace_regulate"],
-            "Tratamiento de mantenimiento o control sostenido (en metotrexato es 1 vez por semana en día fijo).",
+            goal_c,
+            THERAPEUTIC_GOAL_LABELS_ES[goal_c],
+            onset_c,
             "Seguimiento periódico clínico y/o de laboratorio con el especialista.",
             "chronic_maintenance", None, washout, narrow_ti,
         )
@@ -1672,7 +1714,14 @@ def _apply_v105_transversal_expansion() -> None:
     TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v105(DrugTransversalMeta, DrugScheduleSpec))
 
 
+def _apply_v110_transversal_expansion() -> None:
+    from app.data.vademecum_expansion_v110 import build_extra_transversal_meta_v110
+
+    TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v110(DrugTransversalMeta, DrugScheduleSpec))
+
+
 _apply_v105_transversal_expansion()
+_apply_v110_transversal_expansion()
 
 
 def get_transversal_meta(inn_en: str, fallback_class_es: str = "Medicamento") -> DrugTransversalMeta:

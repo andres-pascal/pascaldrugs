@@ -84,7 +84,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Drugs Concomitant Pascal (v1.0.6) · Proyecto abierto y no comercial</span>
+            <span>Drugs Concomitant Pascal (v1.1.0) · Proyecto abierto y no comercial</span>
           </div>
           <nav aria-label="Enlaces legales y transparencia" className="flex flex-wrap items-center gap-3">
             <Link
@@ -325,8 +325,8 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-03 (versión <strong>v1.0.0</strong> · 40
-                viñetas clínicas trazadoras aprobadas · modo <em>offline-first</em> sin bloqueos por APIs de terceros,
+                <strong>Última revisión clínica médica:</strong> 2026-12-04 (versión <strong>v1.1.0</strong> · 363
+                principios activos · 92 combinaciones fijas · 192.566 pares DDInter 2.0 · modo <em>offline-first</em> sin bloqueos por APIs de terceros,
                 actualización periódica quincenal/mensual).
               </p>
               <p>

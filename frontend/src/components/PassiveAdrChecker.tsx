@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertOctagon,
   Check,
@@ -17,6 +17,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { checkPassiveAdr } from "@/lib/api";
+import { filterSymptomSuggestions } from "@/lib/symptomSuggestions";
 import type {
   PassiveAdrAssessment,
   PatientProfileInput,
@@ -56,6 +57,26 @@ export function PassiveAdrChecker({
   const [error, setError] = useState<string | null>(null);
   const [assessment, setAssessment] = useState<PassiveAdrAssessment | null>(initialAssessment);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  // Non-nocebo type-ahead suggestions: strictly empty until user types >=2 chars on the current clause
+  const lastClause = useMemo(() => {
+    const parts = text.split(/[;,\n]+/);
+    return (parts[parts.length - 1] || "").trim();
+  }, [text]);
+  const liveSuggestions = useMemo(
+    () => filterSymptomSuggestions(lastClause, 5),
+    [lastClause],
+  );
+
+  const handleApplySuggestion = (label: string) => {
+    const parts = text.split(/([;,\n]+)/);
+    if (parts.length > 1) {
+      parts[parts.length - 1] = ` ${label}`;
+      setText(parts.join("").trim().slice(0, 320));
+    } else {
+      setText(label.slice(0, 320));
+    }
+  };
 
   const medsSignature = medications.join("|");
   useEffect(() => {
@@ -189,9 +210,27 @@ export function PassiveAdrChecker({
                   void handleCheck();
                 }
               }}
-              placeholder="Escribe aquí con tus propias palabras si notas alguna molestia..."
+              placeholder="Escribe aquí con tus propias palabras si notas alguna molestia (al escribir verás sugerencias)..."
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
             />
+
+            {liveSuggestions.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-teal-100 bg-teal-50/60 px-2.5 py-2">
+                <span className="text-[11px] font-semibold text-teal-900">
+                  Sugerencias al escribir:
+                </span>
+                {liveSuggestions.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    onClick={() => handleApplySuggestion(s.label)}
+                    className="rounded-lg bg-white px-2 py-1 text-[11px] font-medium text-teal-950 ring-1 ring-teal-200 transition hover:bg-teal-100"
+                  >
+                    + {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Cuándo comenzó la molestia">

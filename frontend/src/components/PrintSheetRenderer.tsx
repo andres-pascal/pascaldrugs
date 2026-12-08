@@ -1,11 +1,18 @@
 "use client";
 
+import { Fragment } from "react";
 import { formatResumeDateEs } from "@/lib/calendarIcs";
 import {
   buildDefaultPrintableScheduleConfig,
   computeEndDateShortEs,
   formatShortDateEs,
+  getShortFoodTag,
+  parseDoseLinesForRow,
+  resolveBandsForRow,
   resolveScheduleRow,
+  VISUAL_PILLBOX_BANDS,
+  WEEKDAY_COLUMNS_ES,
+  type VisualPillboxBandId,
 } from "@/lib/schedulePrintUtils";
 import type {
   AgreedActionPlan,
@@ -13,6 +20,7 @@ import type {
   PrintableScheduleConfig,
   PrintTemplateMode,
   SymptomJournalEntry,
+  ViewMode,
 } from "@/lib/types";
 import { QrCodeSvg } from "./QrCodeSvg";
 
@@ -25,6 +33,7 @@ interface PrintSheetRendererProps {
   caregiverQrUrl: string;
   journalEntries?: SymptomJournalEntry[];
   scheduleConfig?: PrintableScheduleConfig | null;
+  viewMode?: ViewMode;
 }
 
 const RENAL_ES: Record<string, string> = {
@@ -44,10 +53,12 @@ export function PrintableScheduleSheetBody({
   data,
   analyzedAt,
   scheduleConfig,
+  viewMode = "patient",
 }: {
   data: AnalyzeResponse;
   analyzedAt: string;
   scheduleConfig?: PrintableScheduleConfig | null;
+  viewMode?: ViewMode;
 }) {
   const drugMetaByEn = new Map(data.drugs.map((d) => [d.drug.inn_en, d.drug]));
   const pausedDrugs = data.drugs.filter((d) => d.drug.is_paused_by_md);
@@ -71,9 +82,32 @@ export function PrintableScheduleSheetBody({
     slot.items.map((item) => ({
       slot,
       item,
-      row: resolveScheduleRow(item, slot.suggested_time_es, cfg),
+      row: resolveScheduleRow(item, slot.suggested_time_es, cfg, slot.slot_id),
     })),
   );
+  // Build Visual Pillbox Compartment Strip for the Printed Fridge Sheet!
+  const printBands: Record<VisualPillboxBandId, Array<{ name: string; dose: string; time: string; food: string }>> = {
+    ayunas: [],
+    manana: [],
+    mediodia: [],
+    cena: [],
+    noche: [],
+  };
+  for (const r of allRows) {
+    const res = resolveBandsForRow(r.slot.slot_id, r.row);
+    if (!res.isNonDaily) {
+      const foodTag = getShortFoodTag(r.row.food_instruction_es).label;
+      for (const b of res.bands) {
+        printBands[b.bandId].push({
+          name: r.item.drug_inn_es.split(" (")[0],
+          dose: r.row.dose_text,
+          time: b.timeLabel,
+          food: foodTag,
+        });
+      }
+    }
+  }
+  const activePrintBands = VISUAL_PILLBOX_BANDS.filter((b) => printBands[b.id].length > 0);
   const maxFiniteDays = allRows.reduce((acc, r) => {
     const d = r.row.duration_days;
     return typeof d === "number" && d > acc ? d : acc;
@@ -83,7 +117,7 @@ export function PrintableScheduleSheetBody({
       ? []
       : cfg.checklistMode === "days_grid"
         ? Array.from({ length: Math.min(Math.max(maxFiniteDays || 7, 7), 14) }, (_, idx) => `D${idx + 1}`)
-        : ["L", "M", "X", "J", "V", "S", "D"];
+        : WEEKDAY_COLUMNS_ES.map((w) => w.code);
 
   const preloadedInteractions = data.daily_schedule?.preloaded_interactions_es || [];
   const preloadedRecommendations = data.daily_schedule?.preloaded_recommendations_es || [];
@@ -136,19 +170,60 @@ export function PrintableScheduleSheetBody({
         </div>
       )}
 
-      {/* Optimized Medication Schedule Table */}
+      {/* Visual 5-Compartment Daily Pillbox Strip (instant visual map for fridge / patient / caregiver!) */}
+      {activePrintBands.length > 0 && (
+        <div className="print-break-inside-avoid mt-2.5">
+          <div className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-800">
+            MAPA VISUAL DEL PASTILLERO DIARIO (FRANJAS DEL DÍA):
+          </div>
+          <div
+            className="grid gap-1.5"
+            style={{ gridTemplateColumns: `repeat(${Math.min(activePrintBands.length, 5)}, minmax(0, 1fr))` }}
+          >
+            {activePrintBands.map((band) => (
+              <div key={`pband-${band.id}`} className="rounded border border-slate-500 bg-slate-50/70 p-1.5">
+                <div className="border-b border-slate-300 pb-0.5 text-[10px] font-extrabold text-slate-950">
+                  {band.short_es} <span className="font-normal text-slate-600">({band.hours_hint_es})</span>
+                </div>
+                <ul className="mt-1 space-y-0.5 text-[9.5px] leading-tight">
+                  {printBands[band.id].map((p, i) => (
+                    <li key={`${band.id}-${p.name}-${i}`}>
+                      <strong>{p.name}</strong>
+                      {p.dose ? ` ${p.dose}` : ""} · <span className="font-mono-code">{p.time}</span> ({p.food})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Caregiver Multi-Dose Administration Time Log Banner */}
+      {(viewMode === "caregiver" ||
+        allRows.some(({ slot, row }) => parseDoseLinesForRow(row, row.slot_override || slot.slot_id).length >= 2)) && (
+        <div className="print-break-inside-avoid mt-2 rounded border border-teal-600 bg-teal-50/60 px-2.5 py-1.5 text-[10px] text-teal-950">
+          <strong>Registro de hora real para cuidador/casa:</strong> cuando un medicamento se toma{" "}
+          <strong>2 o más veces al día</strong>, cada toma tiene su propia fila con casilla <strong>☐</strong> y espacio{" "}
+          <strong>__:__</strong> para anotar la hora exacta en que se entregó (ej. 08:15 / 20:30).
+        </div>
+      )}
+
+      {/* Optimized Medication Schedule Table (with per-dose sub-rows & write-in hour blanks for >=2x/day!) */}
       <div className="overflow-x-auto">
-        <table className="mt-2.5 w-full border-collapse border border-slate-500 text-[11px]">
+        <table className="mt-2 w-full border-collapse border border-slate-500 text-[11px]">
           <thead>
             <tr className="bg-slate-100 text-left">
               <th className="border border-slate-500 px-2 py-1.5">Medicamento y dosis</th>
-              <th className="border border-slate-500 px-2 py-1.5">Horarios y frecuencia</th>
+              <th className="border border-slate-500 px-2 py-1.5">Toma / Hora sugerida</th>
               <th className="border border-slate-500 px-2 py-1.5">Por cuántos días</th>
               <th className="border border-slate-500 px-2 py-1.5">Con / sin comidas e indicaciones</th>
               {gridColumns.map((col) => (
                 <th
                   key={col}
-                  className="w-5 border border-slate-500 px-0.5 text-center text-[9px] font-extrabold"
+                  className={`border border-slate-500 px-0.5 text-center text-[9px] font-extrabold ${
+                    cfg.checklistMode === "weekdays" ? "min-w-[34px]" : "w-6"
+                  }`}
                 >
                   {col}
                 </th>
@@ -159,68 +234,131 @@ export function PrintableScheduleSheetBody({
             {allRows.map(({ slot, item, row }) => {
               const meta = drugMetaByEn.get(item.drug_inn_en);
               const endShort = computeEndDateShortEs(cfg.startDateIso, row.duration_days);
+              const effectiveSlot = row.slot_override || slot.slot_id;
+              const doseLines = parseDoseLinesForRow(row, effectiveSlot);
+              const isMultiDose = doseLines.length >= 2;
+              const showTimeBlankInCells = isMultiDose || viewMode === "caregiver";
               return (
-                <tr key={`${slot.slot_id}-${item.drug_inn_en}`} className="print-break-inside-avoid">
-                  <td className="border border-slate-400 px-2 py-1.5 align-top">
-                    <div className="text-xs font-extrabold text-slate-950">
-                      {item.drug_inn_es}
-                      {row.dose_text ? ` (${row.dose_text})` : ""}
-                    </div>
-                    {meta?.therapeutic_goal_label_es && (
-                      <div className="mt-0.5 text-[9.5px] font-semibold text-teal-950">
-                        Para: {meta.purpose_plain_es || meta.therapeutic_goal_label_es}
-                      </div>
-                    )}
-                    <div className="mt-0.5 text-[9px] text-slate-600">{slot.label_es}</div>
-                  </td>
-                  <td className="border border-slate-400 px-2 py-1.5 align-top">
-                    <div className="font-mono-code text-xs font-extrabold text-slate-950">{row.times_text}</div>
-                    <div className="mt-0.5 text-[10px] font-semibold text-slate-700">{row.frequency_label_es}</div>
-                  </td>
-                  <td className="border border-slate-400 px-2 py-1.5 align-top">
-                    <div className="font-bold text-slate-950">
-                      {row.duration_days ? `${row.duration_days} ${row.duration_days === 1 ? "día" : "días"}` : row.duration_label_es}
-                    </div>
-                    {row.duration_days && (
-                      <div className="text-[9.5px] text-slate-700">
-                        {row.duration_label_es}
-                        {endShort ? ` (hasta ${endShort})` : ""}
-                      </div>
-                    )}
-                  </td>
-                  <td className="border border-slate-400 px-2 py-1.5 align-top">
-                    <div className="text-[10.5px] font-semibold text-slate-900">{row.food_instruction_es}</div>
-                    {row.interaction_note_es && (
-                      <div className="mt-0.5 text-[9.5px] font-bold text-rose-900">
-                        ⚠ {row.interaction_note_es}
-                      </div>
-                    )}
-                    {row.recommendation_es && (
-                      <div className="mt-0.5 text-[9.5px] text-slate-700">• {row.recommendation_es}</div>
-                    )}
-                    {item.badges_es.length > 0 && (
-                      <div className="mt-0.5 text-[9.5px] font-bold text-amber-950">
-                        ★ {item.badges_es.join(" · ")}
-                      </div>
-                    )}
-                  </td>
-                  {gridColumns.map((col, idx) => {
-                    const isOutOfCourse =
-                      cfg.checklistMode === "days_grid" &&
-                      typeof row.duration_days === "number" &&
-                      idx + 1 > row.duration_days;
-                    return (
-                      <td
-                        key={col}
-                        className={`border border-slate-400 text-center text-[11px] ${
-                          isOutOfCourse ? "bg-slate-100 text-slate-300" : "text-slate-500"
-                        }`}
-                      >
-                        {isOutOfCourse ? "—" : "☐"}
+                <Fragment key={`${slot.slot_id}-${item.drug_inn_en}`}>
+                  {doseLines.map((dLine, dIdx) => (
+                    <tr
+                      key={`${slot.slot_id}-${item.drug_inn_en}-dose-${dLine.doseNumber}`}
+                      className="print-break-inside-avoid"
+                    >
+                      {dIdx === 0 && (
+                        <td
+                          rowSpan={doseLines.length}
+                          className="border border-slate-400 px-2 py-1.5 align-top"
+                        >
+                          <div className="text-xs font-extrabold text-slate-950">
+                            {item.drug_inn_es}
+                            {row.dose_text ? ` (${row.dose_text})` : ""}
+                          </div>
+                          {meta?.therapeutic_goal_label_es && (
+                            <div className="mt-0.5 text-[9.5px] font-semibold text-teal-950">
+                              Para: {meta.purpose_plain_es || meta.therapeutic_goal_label_es}
+                            </div>
+                          )}
+                          <div className="mt-0.5 text-[9px] text-slate-600">{row.frequency_label_es}</div>
+                        </td>
+                      )}
+
+                      {/* Dedicated Per-Dose Time + Blank Write-in Hour Line */}
+                      <td className="border border-slate-400 px-2 py-1.5 align-top">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold text-slate-800">{dLine.label_es}</span>
+                          <span className="font-mono-code text-[11px] font-extrabold text-slate-950">
+                            {dLine.suggestedTime_es}
+                          </span>
+                        </div>
+                        {showTimeBlankInCells && (
+                          <div className="mt-1 border-t border-dashed border-slate-300 pt-0.5 text-[9px] font-semibold text-slate-600">
+                            Hora dada: <span className="font-mono-code tracking-wider">____ : ____</span>
+                          </div>
+                        )}
                       </td>
-                    );
-                  })}
-                </tr>
+
+                      {dIdx === 0 && (
+                        <td
+                          rowSpan={doseLines.length}
+                          className="border border-slate-400 px-2 py-1.5 align-top"
+                        >
+                          <div className="font-bold text-slate-950">
+                            {row.duration_days
+                              ? `${row.duration_days} ${row.duration_days === 1 ? "día" : "días"}`
+                              : row.duration_label_es}
+                          </div>
+                          {row.duration_days && (
+                            <div className="text-[9.5px] text-slate-700">
+                              {row.duration_label_es}
+                              {endShort ? ` (hasta ${endShort})` : ""}
+                            </div>
+                          )}
+                        </td>
+                      )}
+
+                      {dIdx === 0 && (
+                        <td
+                          rowSpan={doseLines.length}
+                          className="border border-slate-400 px-2 py-1.5 align-top"
+                        >
+                          <div className="text-[10.5px] font-semibold text-slate-900">
+                            {row.food_instruction_es}
+                          </div>
+                          {row.interaction_note_es && (
+                            <div className="mt-0.5 text-[9.5px] font-bold text-rose-900">
+                              ⚠ {row.interaction_note_es}
+                            </div>
+                          )}
+                          {row.recommendation_es && (
+                            <div className="mt-0.5 text-[9.5px] text-slate-700">• {row.recommendation_es}</div>
+                          )}
+                          {item.badges_es.length > 0 && (
+                            <div className="mt-0.5 text-[9.5px] font-bold text-amber-950">
+                              ★ {item.badges_es.join(" · ")}
+                            </div>
+                          )}
+                        </td>
+                      )}
+
+                      {gridColumns.map((col, idx) => {
+                        const isOutOfCourse =
+                          cfg.checklistMode === "days_grid" &&
+                          typeof row.duration_days === "number" &&
+                          idx + 1 > row.duration_days;
+                        const weeklyDayName = (row.weekly_day_es || "Domingo").toLowerCase();
+                        const isWrongWeekdayForWeekly =
+                          cfg.checklistMode === "weekdays" &&
+                          effectiveSlot === "weekly_fixed" &&
+                          WEEKDAY_COLUMNS_ES[idx]?.name.toLowerCase() !== weeklyDayName;
+                        const muted = isOutOfCourse || isWrongWeekdayForWeekly;
+                        return (
+                          <td
+                            key={`${col}-d${dLine.doseNumber}`}
+                            className={`border border-slate-400 px-0.5 py-1 text-center align-middle ${
+                              muted
+                                ? "bg-slate-100 text-[10px] text-slate-300"
+                                : effectiveSlot === "weekly_fixed"
+                                  ? "bg-indigo-50 font-bold text-indigo-950"
+                                  : "text-slate-700"
+                            }`}
+                          >
+                            {muted ? (
+                              "—"
+                            ) : showTimeBlankInCells ? (
+                              <div className="flex flex-col items-center leading-none">
+                                <span className="text-[10px]">☐</span>
+                                <span className="mt-1 font-mono-code text-[8px] text-slate-500">__:__</span>
+                              </div>
+                            ) : (
+                              <span className="text-[11px]">☐</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </Fragment>
               );
             })}
           </tbody>
@@ -298,7 +436,7 @@ export function PrintableScheduleSheetBody({
                 .join(", ") || "Confirmar cualquier cambio con tu médico o farmacéutico."}
             </p>
             <p className="mt-1.5 text-[9.5px] text-slate-600">
-              Guía orientativa de horarios Pascal v1.0.0 · Confirmar siempre con la receta médica vigente.
+              Guía orientativa de horarios y pastillero Pascal v1.1.0 · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>
@@ -316,6 +454,7 @@ export function PrintSheetRenderer({
   caregiverQrUrl,
   journalEntries = [],
   scheduleConfig,
+  viewMode = "patient",
 }: PrintSheetRendererProps) {
   const renalLabel = RENAL_ES[data.profile_echo.renal_status] || "";
   const profileLine = [
@@ -337,6 +476,7 @@ export function PrintSheetRenderer({
           data={data}
           analyzedAt={analyzedAt}
           scheduleConfig={scheduleConfig}
+          viewMode={viewMode}
         />
       </div>
     );

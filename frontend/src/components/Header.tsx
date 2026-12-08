@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Globe, HeartHandshake, ShieldCheck, Stethoscope, User } from "lucide-react";
+import { Compass, Globe, HeartHandshake, ShieldCheck, Stethoscope, User } from "lucide-react";
 import type { CountryOption, ViewMode } from "@/lib/types";
 
 interface HeaderProps {
@@ -11,6 +11,7 @@ interface HeaderProps {
   countries?: CountryOption[];
   onCountryChange?: (iso2: string) => void;
   countrySourceHint?: string | null;
+  onOpenTour?: () => void;
 }
 
 export function Header({
@@ -20,6 +21,7 @@ export function Header({
   countries = [],
   onCountryChange,
   countrySourceHint,
+  onOpenTour,
 }: HeaderProps) {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
@@ -126,6 +128,17 @@ export function Header({
               Profesional
             </button>
           </div>
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={onOpenTour}
+              title="Ver recorrido rápido por los módulos de Pascal"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50 sm:text-xs"
+            >
+              <Compass className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Tour
+            </button>
+          )}
           <span className="hidden items-center gap-1 text-xs font-medium text-slate-600 xl:inline-flex">
             <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
             Sin registro · 0 % PHI

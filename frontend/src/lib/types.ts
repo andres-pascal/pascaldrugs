@@ -500,6 +500,8 @@ export interface PrintableScheduleRowOverride {
   food_instruction_es: string;
   interaction_note_es: string;
   recommendation_es: string;
+  slot_override?: ScheduleSlotId;
+  weekly_day_es?: string;
 }
 
 export interface PrintableScheduleConfig {

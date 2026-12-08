@@ -6,20 +6,28 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Dna,
   FlaskConical,
   FolderHeart,
   HeartPulse,
   Layers,
   Lock,
+  PauseCircle,
   Pill,
+  PlayCircle,
   Plus,
+  Repeat,
   ScanBarcode,
   Search,
   Sparkles,
+  Stethoscope,
+  Store,
   Tag,
   Trash2,
+  UserRound,
   X,
+  Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
 import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
@@ -70,19 +78,45 @@ interface DrugSearchInputProps {
 
 const MAX_MEDS = 18;
 
-const STAGE_OPTIONS: { value: TreatmentStage; label: string; short: string }[] = [
-  { value: "to_start", label: "Por empezar / Receta nueva", short: "Por empezar" },
-  { value: "starting_weeks", label: "Primeras semanas", short: "Primeras sem." },
-  { value: "chronic_months", label: "Uso diario crónico (meses+)", short: "Crónico" },
-  { value: "prn_otc", label: "Puntual / Según molestia", short: "Puntual" },
-  { value: "paused_md", label: "Pausado por médico", short: "Pausado (MD)" },
+const STAGE_OPTIONS: { value: TreatmentStage; label: string; short: string; hint: string }[] = [
+  { value: "to_start", label: "Por empezar / Receta nueva", short: "Por empezar", hint: "Recién recetado o antes de la primera toma" },
+  { value: "starting_weeks", label: "Primeras semanas", short: "Primeras sem.", hint: "Iniciado hace pocos días o semanas" },
+  { value: "chronic_months", label: "Uso diario crónico (meses+)", short: "Crónico", hint: "Medicación habitual que tomas desde hace meses" },
+  { value: "prn_otc", label: "Puntual / Según molestia", short: "Puntual", hint: "Uso ocasional solo cuando hay síntoma o venta libre" },
+  { value: "paused_md", label: "Pausado por médico", short: "Pausado", hint: "Suspendido temporalmente por indicación médica" },
 ];
 
 const SOURCE_OPTIONS: { value: PrescriptionSource; short: string; pill: string; title: string }[] = [
-  { value: "prescribed_md", short: "Receta médica", pill: "Receta", title: "Indicado por tu médico o profesional prescriptor" },
+  { value: "prescribed_md", short: "Receta médica", pill: "Médico", title: "Indicado con receta por tu médico o profesional prescriptor" },
   { value: "pharmacy_suggested", short: "En farmacia", pill: "Farmacia", title: "Sugerido o comprado en farmacia sin receta médica" },
-  { value: "self_or_other", short: "Otra persona / Propia", pill: "Otra persona", title: "Recomendado por familiar/conocido o por cuenta propia" },
+  { value: "self_or_other", short: "Cuenta propia / tercero", pill: "Propia / tercero", title: "Recomendado por familiar/conocido o por cuenta propia" },
 ];
+
+function StageIcon({ stage, className = "h-3.5 w-3.5" }: { stage: TreatmentStage; className?: string }) {
+  switch (stage) {
+    case "chronic_months":
+      return <Repeat className={className} aria-hidden="true" />;
+    case "starting_weeks":
+      return <Clock className={className} aria-hidden="true" />;
+    case "prn_otc":
+      return <Zap className={className} aria-hidden="true" />;
+    case "paused_md":
+      return <PauseCircle className={className} aria-hidden="true" />;
+    default:
+      return <PlayCircle className={className} aria-hidden="true" />;
+  }
+}
+
+function SourceIcon({ source, className = "h-3.5 w-3.5" }: { source: PrescriptionSource; className?: string }) {
+  switch (source) {
+    case "pharmacy_suggested":
+      return <Store className={className} aria-hidden="true" />;
+    case "self_or_other":
+      return <UserRound className={className} aria-hidden="true" />;
+    default:
+      return <Stethoscope className={className} aria-hidden="true" />;
+  }
+}
 
 const COUNTRY_PLACEHOLDERS: Record<string, string> = {
   CL: "Ej: Losartán, Tapsin, Eutirox, Kitadol, Omeprazol, Atorvastatina 40 mg...",
@@ -254,18 +288,19 @@ function getQuickPurposeChips(medName: string): { code: string; label: string }[
   return null;
 }
 
-function stageBadgeClass(stage: TreatmentStage): string {
+function stagePillClass(stage: TreatmentStage, active: boolean): string {
+  if (!active) return "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50";
   switch (stage) {
     case "chronic_months":
-      return "bg-slate-200 text-slate-900 border-slate-300";
+      return "bg-indigo-100 text-indigo-950 ring-1 ring-indigo-400 font-bold";
     case "starting_weeks":
-      return "bg-sky-100 text-sky-950 border-sky-300";
+      return "bg-sky-100 text-sky-950 ring-1 ring-sky-400 font-bold";
     case "prn_otc":
-      return "bg-amber-100 text-amber-950 border-amber-300";
+      return "bg-amber-100 text-amber-950 ring-1 ring-amber-400 font-bold";
     case "paused_md":
-      return "bg-rose-100 text-rose-950 border-rose-300";
+      return "bg-rose-100 text-rose-950 ring-1 ring-rose-400 font-bold";
     default:
-      return "bg-teal-100 text-teal-950 border-teal-300";
+      return "bg-teal-100 text-teal-950 ring-1 ring-teal-400 font-bold";
   }
 }
 
@@ -865,14 +900,34 @@ export function DrugSearchInput({
         {medications.length === 0 ? (
           <p className="flex items-center gap-2 py-1 text-xs text-slate-600">
             <Pill className="h-4 w-4 text-slate-500" aria-hidden="true" />
-            Escribe tus medicamentos arriba (genérico o marca), o elige abajo una situación frecuente en 1 clic.
+            Escribe tus medicamentos arriba (genérico o marca comercial), o despliega abajo los ejemplos en 1 clic.
           </p>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-slate-600">
-              Indica la <strong>etapa</strong> (por empezar, crónico, puntual…) y <strong>quién lo indicó</strong> (receta médica, en farmacia o por recomendación/cuenta propia):
-            </p>
-            <div className="flex flex-wrap gap-2">
+            {/* Compact Visual Legend: Clock (Stage) + Doctor / Pharmacy / Self (Origin) */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] text-slate-700 ring-1 ring-slate-200/80">
+              <span className="font-bold text-slate-900">Marca en cada remedio:</span>
+              <span className="inline-flex items-center gap-1 font-medium text-teal-900">
+                <Clock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                Etapa (por empezar · crónico · puntual)
+              </span>
+              <span className="text-slate-300" aria-hidden="true">
+                |
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-teal-900">
+                <Stethoscope className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                Médico
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-amber-900">
+                <Store className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                Farmacia
+              </span>
+              <span className="inline-flex items-center gap-1 font-medium text-orange-900">
+                <UserRound className="h-3.5 w-3.5 text-orange-700" aria-hidden="true" />
+                Propia / tercero
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
               {medications.map((med) => {
                 const stage = getStage(med);
                 const key = med.toLowerCase();
@@ -886,7 +941,7 @@ export function DrugSearchInput({
                 return (
                   <div
                     key={med}
-                    className={`flex flex-col gap-1.5 rounded-xl bg-white p-2 text-xs shadow-2xs ring-1 ${
+                    className={`flex flex-col gap-2 rounded-xl bg-white p-2.5 text-xs shadow-2xs ring-1 ${
                       stage === "paused_md"
                         ? "border-dashed opacity-85 ring-rose-300"
                         : curSource !== "prescribed_md"
@@ -906,7 +961,7 @@ export function DrugSearchInput({
                         aria-hidden="true"
                       />
                       <span
-                        className={`font-semibold ${
+                        className={`text-sm font-bold ${
                           stage === "paused_md" ? "text-slate-600 line-through" : "text-slate-900"
                         }`}
                       >
@@ -917,24 +972,10 @@ export function DrugSearchInput({
                           {curDose}
                         </span>
                       )}
-                      <select
-                        aria-label={`Etapa temporal de ${med}`}
-                        value={stage}
-                        onChange={(e) => onSetStage(med, e.target.value as TreatmentStage)}
-                        className={`min-h-[30px] rounded-lg border px-2 py-1 text-xs font-semibold transition focus:outline-none ${stageBadgeClass(
-                          stage,
-                        )}`}
-                      >
-                        {STAGE_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.short}
-                          </option>
-                        ))}
-                      </select>
                       <button
                         type="button"
                         onClick={() => setEditingMed(isEditing ? null : med)}
-                        className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200"
                       >
                         <Tag className="h-3 w-3" aria-hidden="true" />
                         {purposeText || curPrescriber ? "Editar" : "¿Para qué / Dosis?"}
@@ -957,13 +998,47 @@ export function DrugSearchInput({
                       </button>
                     </div>
 
-                    {/* Row 2: 3 clear touchable pills for WHO indicated this medication */}
+                    {/* Row 2: Visual Didactic Stage Pills (Clock / Repeat / Zap / Pause) */}
+                    <div
+                      className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1.5"
+                      role="group"
+                      aria-label={`Etapa temporal de ${med}`}
+                    >
+                      <span className="mr-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                        <Clock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                        Etapa:
+                      </span>
+                      {STAGE_OPTIONS.map((opt) => {
+                        const active = stage === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            aria-pressed={active}
+                            title={`${opt.label} — ${opt.hint}`}
+                            onClick={() => onSetStage(med, opt.value)}
+                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] transition ${stagePillClass(
+                              opt.value,
+                              active,
+                            )}`}
+                          >
+                            <StageIcon stage={opt.value} className="h-3 w-3 shrink-0" />
+                            {opt.short}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Row 3: Visual Didactic Source Pills (Doctor / Pharmacy / Self) */}
                     <div
                       className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5"
                       role="group"
                       aria-label={`Quién indicó ${med}`}
                     >
-                      <span className="text-[11px] font-medium text-slate-500">Origen:</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                        <Stethoscope className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                        Indicado por:
+                      </span>
                       {SOURCE_OPTIONS.map((opt) => {
                         const active = curSource === opt.value;
                         return (
@@ -973,11 +1048,12 @@ export function DrugSearchInput({
                             aria-pressed={active}
                             title={opt.title}
                             onClick={() => onSetPrescriptionSource(med, opt.value)}
-                            className={`min-h-[28px] rounded-lg px-2 py-0.5 text-[11px] transition ${pillSourceClass(
+                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] transition ${pillSourceClass(
                               opt.value,
                               active,
                             )}`}
                           >
+                            <SourceIcon source={opt.value} className="h-3 w-3 shrink-0" />
                             {opt.pill}
                           </button>
                         );
@@ -1150,61 +1226,77 @@ export function DrugSearchInput({
         )}
       </div>
 
-      {/* 8 Everyday Quick-Query Pills (for Patient & Caregiver views) */}
-      {onApplyQuickScenario && viewMode !== "professional" && (
-        <div>
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-            Consultas frecuentes del día a día (1 clic):
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {QUICK_EVERYDAY_SCENARIOS.map((sc) => (
-              <button
-                key={sc.id}
-                type="button"
-                disabled={loading}
-                title={sc.subtitle_es}
-                onClick={() => onApplyQuickScenario(sc)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-teal-500 hover:bg-teal-50/50 hover:text-teal-950 disabled:opacity-50"
-              >
-                {sc.label_es}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Collapsible Examples & Presets Drawer (collapsed by default so main drug input stays the central hero!) */}
+      {(presets.length > 0 || (onApplyQuickScenario && viewMode !== "professional")) && (
+        <details className="group rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-slate-700 hover:text-teal-900">
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Esquemas frecuentes y consultas de ejemplo para probar en 1 clic
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
+                {presets.length + (onApplyQuickScenario && viewMode !== "professional" ? QUICK_EVERYDAY_SCENARIOS.length : 0)} ejemplos
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
 
-      {/* Quick clinical preset regimens */}
-      {presets.length > 0 && (
-        <div>
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-            Esquemas frecuentes para probar en 1 clic:
-          </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {presets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                disabled={loading}
-                onClick={() => onApplyPreset(preset)}
-                className="group rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-teal-500 hover:bg-teal-50/40 disabled:cursor-wait disabled:opacity-60"
-              >
-                <div className="text-xs font-bold text-slate-900 group-hover:text-teal-950">
-                  {preset.title_es}
+          <div className="mt-3 space-y-4 border-t border-slate-200/80 pt-3">
+            {onApplyQuickScenario && viewMode !== "professional" && (
+              <div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                  Consultas frecuentes del día a día (1 clic):
                 </div>
-                <div className="mt-0.5 text-xs font-semibold text-teal-800">{preset.subtitle_es}</div>
-                <p className="mt-1 text-xs leading-snug text-slate-600">
-                  {viewMode === "caregiver" && preset.caregiver_focus_es
-                    ? preset.caregiver_focus_es
-                    : viewMode === "patient" && preset.patient_focus_es
-                      ? preset.patient_focus_es
-                      : preset.clinical_focus_es}
-                </p>
-              </button>
-            ))}
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_EVERYDAY_SCENARIOS.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      disabled={loading}
+                      title={sc.subtitle_es}
+                      onClick={() => onApplyQuickScenario(sc)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-teal-500 hover:bg-teal-50/50 hover:text-teal-950 disabled:opacity-50"
+                    >
+                      {sc.label_es}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {presets.length > 0 && (
+              <div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  Esquemas clínicos completos de demostración (1 clic):
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {presets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => onApplyPreset(preset)}
+                      className="group rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-teal-500 hover:bg-teal-50/40 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-teal-950">
+                        {preset.title_es}
+                      </div>
+                      <div className="mt-0.5 text-xs font-semibold text-teal-800">{preset.subtitle_es}</div>
+                      <p className="mt-1 text-xs leading-snug text-slate-600">
+                        {viewMode === "caregiver" && preset.caregiver_focus_es
+                          ? preset.caregiver_focus_es
+                          : viewMode === "patient" && preset.patient_focus_es
+                            ? preset.patient_focus_es
+                            : preset.clinical_focus_es}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        </details>
       )}
     </div>
   );

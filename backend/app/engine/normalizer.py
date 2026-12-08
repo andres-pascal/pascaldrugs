@@ -396,29 +396,106 @@ async def normalize_drugs(
             unique_labels = list(dict.fromkeys(raw_sources))
             names_joined = " + ".join(unique_labels)
             is_paracetamol = inn_en == "acetaminophen"
-            duplicate_alerts.append(
-                DuplicateIngredientAlert(
-                    inn_en=inn_en,
-                    inn_es=drug.inn_es,
-                    source_inputs=unique_labels,
-                    severity="major",
-                    title_es=f"Duplicidad oculta: {names_joined} contienen ambos {drug.inn_es}",
-                    patient_summary_es=(
-                        f"¡Atención! Ingresaste {names_joined}, pero ambos contienen exactamente el mismo principio activo ({drug.inn_es}). "
-                        + (
-                            "Sumar paracetamol sin darte cuenta (por ejemplo en antigripales o analgésicos combinados) puede sobrecargar tu hígado."
-                            if is_paracetamol
-                            else "Tomar dos cajas distintas del mismo medicamento puede duplicar tu dosis sin querer."
-                        )
-                    ),
-                    caregiver_action_es=(
-                        f"Revisar hoy las cajas en casa ({names_joined}): mirar el nombre genérico pequeño debajo de la marca y confirmar con el farmacéutico o médico cuál dejar en el pastillero."
-                    ),
-                    clinical_detail_es=(
-                        f"Duplicidad terapéutica / mismo principio activo ({drug.inn_es}, RxCUI {drug.rxcui or 'N/A'}) "
-                        f"detectado desde entradas distintas: {names_joined}. Verificar conciliación."
-                    ),
+            is_vit_d = inn_en == "vitamin d"
+            if is_vit_d:
+                duplicate_alerts.append(
+                    DuplicateIngredientAlert(
+                        inn_en=inn_en,
+                        inn_es=drug.inn_es,
+                        source_inputs=unique_labels,
+                        severity="moderate",
+                        title_es=f"Vitamina D presente en dos productos ({names_joined}): verificar dosis total acumulada",
+                        patient_summary_es=(
+                            f"Tanto {names_joined} aportan Vitamina D3 (por ejemplo en combinación semanal para huesos + calcio diario con vitamina D). "
+                            "Suele ser compatible siempre que la suma total diaria no supere las 4.000 UI/día; NO suspendas tu medicamento de osteoporosis por tu cuenta."
+                        ),
+                        caregiver_action_es=(
+                            f"Confirmar en control o farmacia la suma total de UI de vitamina D entre {names_joined} (si se desea simplificar, preguntar por calcio sin vitamina D extra)."
+                        ),
+                        clinical_detail_es=(
+                            f"Solapamiento de colecalciferol (Vitamina D) en {names_joined}. Habitualmente aceptable en osteoporosis siempre que la ingesta acumulada diaria permanezca ≤4.000 UI/día; monitorizar 25-OH-VitD/calcemia según pauta."
+                        ),
+                    )
                 )
+            else:
+                duplicate_alerts.append(
+                    DuplicateIngredientAlert(
+                        inn_en=inn_en,
+                        inn_es=drug.inn_es,
+                        source_inputs=unique_labels,
+                        severity="major",
+                        title_es=f"Duplicidad oculta: {names_joined} contienen ambos {drug.inn_es}",
+                        patient_summary_es=(
+                            f"¡Atención! Ingresaste {names_joined}, pero ambos contienen exactamente el mismo principio activo ({drug.inn_es}). "
+                            + (
+                                "Sumar paracetamol sin darte cuenta (por ejemplo en antigripales o analgésicos combinados) puede sobrecargar tu hígado."
+                                if is_paracetamol
+                                else "Tomar dos cajas distintas del mismo medicamento puede duplicar tu dosis sin querer."
+                            )
+                        ),
+                        caregiver_action_es=(
+                            f"Revisar hoy las cajas en casa ({names_joined}): mirar el nombre genérico pequeño debajo de la marca y confirmar con el farmacéutico o médico cuál dejar en el pastillero."
+                        ),
+                        clinical_detail_es=(
+                            f"Duplicidad terapéutica / mismo principio activo ({drug.inn_es}, RxCUI {drug.rxcui or 'N/A'}) "
+                            f"detectado desde entradas distintas: {names_joined}. Verificar conciliación."
+                        ),
+                    )
+                )
+
+    # Hidden SAME-CLASS therapeutic duplications (LAMA+LAMA inhaled anticholinergics & NSAID+NSAID systemic overlap!)
+    _LAMA_CLASS = {"tiotropium", "umeclidinium", "glycopyrronium", "ipratropium"}
+    lama_hits = [d for d in resolved if d.inn_en in _LAMA_CLASS]
+    if len(lama_hits) >= 2:
+        lama_sources = list(dict.fromkeys(d.source_combo_brand or d.input_query for d in lama_hits))
+        lama_names = " + ".join(d.inn_es for d in lama_hits)
+        duplicate_alerts.append(
+            DuplicateIngredientAlert(
+                inn_en=lama_hits[0].inn_en,
+                inn_es=f"Broncodilatadores anticolinérgicos LAMA ({lama_names})",
+                source_inputs=lama_sources,
+                severity="major",
+                title_es=f"Duplicidad oculta de inhaladores LAMA: {' + '.join(lama_sources)}",
+                patient_summary_es=(
+                    f"Estás combinando dos inhaladores de la misma familia anticolinérgica ({lama_names}). "
+                    "Duplicarlos NO abre mejor los bronquios pero aumenta boca seca, taquicardia, dificultad para orinar (retención urinaria) y glaucoma agudo."
+                ),
+                caregiver_action_es=(
+                    f"Revisar hoy los inhaladores ({' + '.join(lama_sources)}) y confirmar con el médico o neumólogo cuál único mantener (ej. si usas triple terapia como Trelegy/Trimbow, suspender el LAMA aislado como Spiriva)."
+                ),
+                clinical_detail_es=(
+                    f"Duplicidad terapéutica de clase LAMA/anticolinérgico inhalado ({lama_names} desde {' + '.join(lama_sources)}). Conciliar inhaladores (GOLD EPOC)."
+                ),
             )
+        )
+
+    _SYSTEMIC_NSAID_CLASS = {
+        "ibuprofen", "naproxen", "diclofenac", "aceclofenac", "dexketoprofen",
+        "ketoprofen", "ketorolac", "meloxicam", "piroxicam", "celecoxib",
+        "etoricoxib", "nimesulide", "indomethacin", "lysine clonixinate",
+    }
+    nsaid_hits = [d for d in resolved if d.inn_en in _SYSTEMIC_NSAID_CLASS]
+    if len(nsaid_hits) >= 2:
+        nsaid_sources = list(dict.fromkeys(d.source_combo_brand or d.input_query for d in nsaid_hits))
+        nsaid_names = " + ".join(d.inn_es for d in nsaid_hits)
+        duplicate_alerts.append(
+            DuplicateIngredientAlert(
+                inn_en=nsaid_hits[0].inn_en,
+                inn_es=f"Antiinflamatorios AINE ({nsaid_names})",
+                source_inputs=nsaid_sources,
+                severity="major",
+                title_es=f"Duplicidad oculta de antiinflamatorios (AINE): {' + '.join(nsaid_sources)}",
+                patient_summary_es=(
+                    f"Estás sumando dos antiinflamatorios de la misma familia ({nsaid_names}) a la vez. "
+                    "Mezclar dos AINEs NO quita mejor el dolor, pero multiplica el riesgo de úlcera, sangrado digestivo, subida de presión y daño renal agudo."
+                ),
+                caregiver_action_es=(
+                    f"NO tomar ambos antiinflamatorios ({' + '.join(nsaid_sources)}) el mismo día; dejar solo uno o consultar en farmacia/médico usar paracetamol como complemento."
+                ),
+                clinical_detail_es=(
+                    f"Duplicidad terapéutica AINE + AINE ({nsaid_names} desde {' + '.join(nsaid_sources)}): inhibición redundante COX-1/COX-2 con riesgo gastroduodenal y renal severo."
+                ),
+            )
+        )
 
     return resolved, unresolved, combo_notes, duplicate_alerts, rx_statuses

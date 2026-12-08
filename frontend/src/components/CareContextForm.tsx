@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Activity, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { Activity, ChevronDown, ChevronUp, Clock, Lock, Plus, Search, X } from "lucide-react";
+import { filterSymptomSuggestions } from "@/lib/symptomSuggestions";
 import type {
   CareContextInput,
   ObservedSymptomInput,
@@ -15,6 +16,12 @@ interface CareContextFormProps {
   adherenceBarrierOptions?: { code: string; label_es: string }[];
   viewMode: ViewMode;
   onChange: (next: CareContextInput) => void;
+  passiveSymptomText?: string;
+  passiveSymptomTiming?: "new_after_med" | "ongoing" | "unclear";
+  onChangePassiveSymptom?: (
+    text: string,
+    timing: "new_after_med" | "ongoing" | "unclear",
+  ) => void;
 }
 
 export function CareContextForm({
@@ -23,11 +30,22 @@ export function CareContextForm({
   adherenceBarrierOptions = [],
   viewMode,
   onChange,
+  passiveSymptomText = "",
+  passiveSymptomTiming = "new_after_med",
+  onChangePassiveSymptom,
 }: CareContextFormProps) {
   const [open, setOpen] = useState(
-    careContext.observed_symptoms.length > 0 || careContext.adherence_barriers.length > 0,
+    careContext.observed_symptoms.length > 0 ||
+      careContext.adherence_barriers.length > 0 ||
+      passiveSymptomText.trim().length > 0,
   );
+  const [symptomDraft, setSymptomDraft] = useState("");
   const panelId = useId();
+
+  const liveSuggestions = useMemo(
+    () => filterSymptomSuggestions(symptomDraft, 6),
+    [symptomDraft],
+  );
 
   const toggleSymptom = (code: string) => {
     const exists = careContext.observed_symptoms.some((s) => s.code === code);
@@ -35,6 +53,30 @@ export function CareContextForm({
       ? careContext.observed_symptoms.filter((s) => s.code !== code)
       : [...careContext.observed_symptoms, { code, onset: "new_after_med", onset_days: null }];
     onChange({ ...careContext, observed_symptoms: nextList });
+  };
+
+  const addFreeSymptomText = (phrase: string) => {
+    const clean = phrase.trim();
+    if (!clean || !onChangePassiveSymptom) return;
+    const existing = passiveSymptomText.trim();
+    if (existing.toLowerCase().includes(clean.toLowerCase())) {
+      setSymptomDraft("");
+      return;
+    }
+    const combined = existing ? `${existing}; ${clean}` : clean;
+    onChangePassiveSymptom(combined.slice(0, 320), passiveSymptomTiming);
+    setSymptomDraft("");
+  };
+
+  const handleSelectSuggestion = (label: string, structuredCode?: string) => {
+    if (structuredCode && symptomOptions.some((o) => o.code === structuredCode)) {
+      if (!careContext.observed_symptoms.some((s) => s.code === structuredCode)) {
+        toggleSymptom(structuredCode);
+      }
+      setSymptomDraft("");
+      return;
+    }
+    addFreeSymptomText(label);
   };
 
   const updateOnset = (code: string, onset: ObservedSymptomInput["onset"]) => {
@@ -66,8 +108,11 @@ export function CareContextForm({
     });
   };
 
+  const hasFreeSymptom = passiveSymptomText.trim().length > 0;
   const totalSelected =
-    careContext.observed_symptoms.length + careContext.adherence_barriers.length;
+    careContext.observed_symptoms.length +
+    careContext.adherence_barriers.length +
+    (hasFreeSymptom ? 1 : 0);
 
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
@@ -81,9 +126,9 @@ export function CareContextForm({
         >
           <Activity className="h-4 w-4 text-amber-700" aria-hidden="true" />
           {viewMode === "caregiver"
-            ? "¿Notaste algún síntoma nuevo en casa? (opcional — Pascal lo cruza con los medicamentos)"
+            ? "¿Notaste algún síntoma nuevo en casa? (opcional — escribe o selecciona)"
             : viewMode === "professional"
-              ? "Síntomas reportados por paciente/cuidador (correlación RAM/DDI)"
+              ? "Síntomas reportados por paciente/cuidador (escritura libre + catálogo RAM/DDI)"
               : "¿Has notado algún síntoma nuevo desde que tomas estos remedios? (opcional)"}
           {totalSelected > 0 && (
             <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[11px] font-bold text-white">
@@ -128,25 +173,145 @@ export function CareContextForm({
 
       {open && (
         <div id={panelId} className="mt-3 space-y-3 border-t border-slate-200 pt-3">
-          <div className="flex flex-wrap gap-1.5">
-            {symptomOptions.map((sym) => {
-              const active = careContext.observed_symptoms.some((s) => s.code === sym.code);
-              return (
-                <button
-                  key={sym.code}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleSymptom(sym.code)}
-                  className={`rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ${
-                    active
-                      ? "bg-amber-700 text-white shadow-2xs"
-                      : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-amber-50"
-                  }`}
+          {/* Interactive Type-Ahead Symptom Input (Anti-nocebo: suggestions appear ONLY as user types >=2 chars) */}
+          {onChangePassiveSymptom && (
+            <div className="space-y-2 rounded-xl border border-teal-200/80 bg-white p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="care-symptom-typeahead"
+                  className="text-xs font-bold text-slate-900"
                 >
-                  {sym.label_es}
-                </button>
-              );
-            })}
+                  Escribe cualquier molestia con tus palabras (sugerencias al escribir):
+                </label>
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                  <Lock className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                  Solo en memoria (0 % guardado)
+                </span>
+              </div>
+              <div className="relative">
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="care-symptom-typeahead"
+                      type="text"
+                      maxLength={140}
+                      value={symptomDraft}
+                      onChange={(e) => setSymptomDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && symptomDraft.trim().length >= 2) {
+                          e.preventDefault();
+                          addFreeSymptomText(symptomDraft);
+                        }
+                      }}
+                      placeholder="Ej.: temblor en manos, inquietud, sabor metálico, calambres, orina oscura, insomnio…"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={symptomDraft.trim().length < 2}
+                    onClick={() => addFreeSymptomText(symptomDraft)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-teal-800 px-3 py-2 text-xs font-bold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Agregar
+                  </button>
+                </div>
+
+                {liveSuggestions.length > 0 && (
+                  <div
+                    role="listbox"
+                    aria-label="Sugerencias de síntomas coincidentes"
+                    className="mt-1.5 overflow-hidden rounded-xl border border-teal-200 bg-white shadow-md"
+                  >
+                    <div className="border-b border-slate-100 bg-slate-50 px-3 py-1 text-[10px] font-semibold text-slate-500">
+                      Sugerencias coincidentes (clic para agregar) — o pulsa Enter para usar tu texto tal cual
+                    </div>
+                    <ul className="divide-y divide-slate-100">
+                      {liveSuggestions.map((item) => (
+                        <li key={item.label}>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectSuggestion(item.label, item.structuredCode)}
+                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs text-slate-800 hover:bg-teal-50"
+                          >
+                            <span className="font-medium">{item.label}</span>
+                            <span className="shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-800">
+                              + Seleccionar
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {hasFreeSymptom && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs">
+                  <div className="min-w-0 flex-1 text-amber-950">
+                    <span className="font-bold">Molestia escrita a revisar: </span>
+                    <span>{passiveSymptomText}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Cuándo comenzó la molestia escrita"
+                      value={passiveSymptomTiming}
+                      onChange={(e) =>
+                        onChangePassiveSymptom(
+                          passiveSymptomText,
+                          e.target.value as "new_after_med" | "ongoing" | "unclear",
+                        )
+                      }
+                      className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800"
+                    >
+                      <option value="new_after_med">Empezó hace poco</option>
+                      <option value="ongoing">Ya lo tenía antes</option>
+                      <option value="unclear">No estoy seguro/a</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => onChangePassiveSymptom("", "new_after_med")}
+                      aria-label="Quitar molestia escrita"
+                      className="rounded-lg p-1 text-amber-900 hover:bg-amber-200/70"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Quick structured symptom buttons */}
+          <div className="space-y-1.5">
+            <div className="text-[11px] font-semibold text-slate-600">
+              O marca rápidamente entre los motivos más frecuentes:
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {symptomOptions.map((sym) => {
+                const active = careContext.observed_symptoms.some((s) => s.code === sym.code);
+                return (
+                  <button
+                    key={sym.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleSymptom(sym.code)}
+                    className={`rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition ${
+                      active
+                        ? "bg-amber-700 text-white shadow-2xs"
+                        : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-amber-50"
+                    }`}
+                  >
+                    {sym.label_es}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {careContext.observed_symptoms.length > 0 && (

@@ -1,33 +1,28 @@
-MIT License
+PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED
+(Free, Public, Non-Commercial Web Access Model)
 
-Copyright (c) 2025-2026 Drugs Concomitant Pascal Contributors
+Copyright (c) 2025-2026 Drugs Concomitant Pascal Authors. All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The source code, curated clinical knowledge rules, regional medication catalog
+mappings, anti-nocebo copy, user interface components, and original Pascal
+illustrations in this repository are proprietary and confidential.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+No permission is granted to copy, modify, redistribute, sublicense, sell, or
+incorporate any part of this proprietary codebase or curated clinical catalog
+into third-party or commercial products without prior written authorization
+from the copyright holders.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Public end-users (patients, caregivers, and healthcare professionals) are
+granted free, non-commercial access to use the official hosted web service
+subject to the Clinical Notice (/aviso-clinico) and Privacy Policy (/privacidad).
 
 ===============================================================================
 SEPARATION OF THIRD-PARTY OPEN SCIENTIFIC DATASETS & NON-COMMERCIAL NOTICE
 ===============================================================================
-The MIT License above applies strictly to the original source code of Drugs
-Concomitant Pascal. External scientific datasets optionally ingested or queried
-at runtime remain governed by their respective upstream licenses:
+External scientific datasets optionally ingested or queried at runtime remain
+governed strictly by their respective upstream open licenses and attributions:
 
-1. DDInter 2.0 (backend/ddinter_data/*, optional local CSV ingestion):
+1. DDInter 2.0 (backend/ddinter_data/*, local CSV ingestion):
    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
    https://ddinter2.scbdd.com/ — STRICTLY NON-COMMERCIAL USE ONLY.
 2. CPIC Guidelines & ClinPGx / PharmGKB reference data:

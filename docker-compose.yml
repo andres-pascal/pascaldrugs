@@ -19,11 +19,13 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://drugsconcomitant.com}
     ports:
       - "3000:3000"
     environment:
       - BACKEND_URL=http://backend:8000
-      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://drugsconcomitant.com}
     depends_on:
       backend:
         condition: service_healthy

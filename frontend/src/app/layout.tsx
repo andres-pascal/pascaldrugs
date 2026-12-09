@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://drugsconcomitant.com"),
   title: {
     default: "Pascal · Interacciones de Medicamentos, Pastillero y Farmacogenómica (LATAM y España)",
     template: "%s · Pascal",
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/pascal/pascal-welcome.jpg",
-        width: 1024,
-        height: 1024,
+        width: 512,
+        height: 512,
         alt: "Pascal, perro Fila Brasileiro negro acompañante de seguridad farmacológica",
       },
     ],

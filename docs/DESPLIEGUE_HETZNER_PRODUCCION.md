@@ -8,19 +8,18 @@ Esta configuración maximiza **costo-beneficio** (tarifa fija ~USD 7–8/mes inc
 ## 1. Preparación previa (15 minutos, una sola vez)
 
 1. **Repositorio privado en GitHub (USD 0):**
-   - Crea un repositorio **Private** (ej. `drugs-concomitant-pascal`) en tu cuenta de GitHub (sin README ni licencia inicial).
+   - Repositorio privado creado: `https://github.com/andres-pascal/pascaldrugs.git`.
    - Desde tu PC en `d:\proyecto_farmaco_poblacional`, conecta y sube `main` y la etiqueta `v1.1.0`:
      ```powershell
-     git remote add origin https://github.com/TU_USUARIO/drugs-concomitant-pascal.git
+     git remote add origin https://github.com/andres-pascal/pascaldrugs.git
      git push -u origin main
      git push origin v1.1.0
      ```
    - GitHub Actions (`.github/workflows/ci.yml`) ejecutará automáticamente los **44 tests `pytest`** + **lint/build Next.js** en cada `push`.
 
-2. **Dominio + Cloudflare Free (USD 0/mes + ~USD 10–15/año dominio):**
-   - Compra tu dominio (ej. `pascalmed.org` o similar; Cloudflare Registrar lo cobra al costo sin recargos).
-   - Si compraste el dominio fuera de Cloudflare, agrega la zona en **Cloudflare Free** y apunta los nameservers.
-   - En Cloudflare → **SSL/TLS → Overview**: configura el modo en **`Full (strict)`**.
+2. **Dominio + Cloudflare Free (USD 0/mes — ya activo: `drugsconcomitant.com`):**
+   - Dominio registrado en Cloudflare Registrar: **`drugsconcomitant.com`** (WHOIS privacy y renovación automática activos).
+   - En Cloudflare → `drugsconcomitant.com` → **SSL/TLS → Overview**: configura el modo en **`Full (strict)`**.
 
 3. **Servidor VPS en Hetzner Cloud (~USD 6–7/mes):**
    - Crea un servidor **Ubuntu 24.04 LTS**, **2 vCPU / 4 GB RAM / 40 GB NVMe** (ej. `CX23`/`CPX21` o `CAX11` ARM) con **IPv4 pública**.
@@ -28,9 +27,9 @@ Esta configuración maximiza **costo-beneficio** (tarifa fija ~USD 7–8/mes inc
      - Si el foco inicial principal es **LATAM**: `Ashburn, VA (US-East)` (baja latencia hacia Colombia, México, Chile, Perú y Argentina; además Cloudflare cachea activos estáticos localmente).
      - Si el foco inicial principal es **España / Europa**: `Falkenstein / Nuremberg (DE)`.
    - Agrega tu llave SSH pública al crear el servidor.
-   - En **Cloudflare → DNS**, crea un registro `A`:
+   - En **Cloudflare → `drugsconcomitant.com` → DNS**, crea un registro `A`:
      - Name: `@`, IPv4: `IP_DEL_VPS`, Proxy status: **DNS only (nube gris)** durante el primer arranque para que Caddy emita el certificado TLS sin fricción; una vez verifique HTTPS, cámbialo a **Proxied (nube naranja)**.
-     - *(Opcional para `www`: agrega un registro `CNAME` `www` → `@` en Proxied + una regla gratuita en Cloudflare **Rules → Redirect Rules** que redirija `www.pascalmed.org` → `https://pascalmed.org`.)*
+     - *(Opcional para `www`: agrega un registro `CNAME` `www` → `@` en Proxied + una regla gratuita en Cloudflare **Rules → Redirect Rules** que redirija `www.drugsconcomitant.com` → `https://drugsconcomitant.com`.)*
 
 ---
 
@@ -89,7 +88,7 @@ Host github.com
 EOF
 chmod 600 ~/.ssh/config
 
-git clone git@github.com:TU_USUARIO/drugs-concomitant-pascal.git ~/pascal
+git clone git@github.com:andres-pascal/pascaldrugs.git ~/pascal
 cd ~/pascal
 git checkout v1.1.0
 ```
@@ -104,15 +103,15 @@ cp .env.example .env
 nano .env
 ```
 
-Contenido recomendado para producción (reemplaza `pascalmed.org` por tu dominio real):
+Contenido recomendado para producción (`drugsconcomitant.com`):
 
 ```env
 PASCAL_ENABLE_LIVE_APIS=false
 PASCAL_ENABLE_CIMA_BARCODE_LOOKUP=true
 PASCAL_ENABLE_DOCS=false
-PASCAL_CORS_ORIGINS=["https://pascalmed.org","https://www.pascalmed.org"]
-NEXT_PUBLIC_SITE_URL=https://pascalmed.org
-PASCAL_PILOT_DOMAIN=pascalmed.org
+PASCAL_CORS_ORIGINS=["https://drugsconcomitant.com","https://www.drugsconcomitant.com"]
+NEXT_PUBLIC_SITE_URL=https://drugsconcomitant.com
+PASCAL_PILOT_DOMAIN=drugsconcomitant.com
 ```
 
 *(Opcional recomendado — copia rápida del Cubo precalentado con FAERS/CIMA/192.566 pares desde tu PC en ~15 segundos):*
@@ -132,7 +131,7 @@ docker compose -f docker-compose.yml -f docker-compose.pilot.yml up -d --build
 ### Verificación en vivo (30 segundos)
 
 ```bash
-curl -fsS https://pascalmed.org/api/v1/health/ready
+curl -fsS https://drugsconcomitant.com/api/v1/health/ready
 ```
 
 Debe responder `"status": "ok"`, `"version": "1.1.0"`, `"ddinter_ready": true`, `"cube_mode_offline_first": true` y `"ddinter_pairs_loaded": 192566`.
@@ -150,7 +149,7 @@ Debe responder `"status": "ok"`, `"version": "1.1.0"`, `"ddinter_ready": true`, 
    git fetch --tags
    git checkout v1.1.1
    docker compose -f docker-compose.yml -f docker-compose.pilot.yml up -d --build
-   curl -fsS https://pascalmed.org/api/v1/health/ready
+   curl -fsS https://drugsconcomitant.com/api/v1/health/ready
    ```
 
 ### Rollback instantáneo si algo no convence
@@ -168,5 +167,5 @@ docker compose exec backend cat /app/data/cube_diff_report.md
 ```
 Revisa también la demanda anónima (0 % PHI) de marcas comerciales faltantes:
 ```bash
-curl -fsS https://pascalmed.org/api/v1/cube/status
+curl -fsS https://drugsconcomitant.com/api/v1/cube/status
 ```

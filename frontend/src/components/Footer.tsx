@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Lock, MessageSquareHeart, PlusCircle } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import type { ViewMode } from "@/lib/types";
 
@@ -84,9 +84,23 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Drugs Concomitant Pascal (v1.2.0) · Acceso público gratuito y no comercial</span>
+            <span>Drugs Concomitant Pascal (v1.3.0) · Acceso público gratuito y no comercial</span>
           </div>
-          <nav aria-label="Enlaces legales y transparencia" className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/interacciones"
+              className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
+            >
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+              Guía de interacciones
+            </Link>
+            <Link
+              href="/combinaciones"
+              className="inline-flex items-center gap-1 font-semibold text-indigo-800 underline hover:text-indigo-950"
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              125 combinaciones fijas
+            </Link>
             <Link
               href="/aviso-clinico"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
@@ -325,7 +339,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-09 (versión <strong>v1.2.0</strong> · 382
+                <strong>Última revisión clínica médica:</strong> 2026-12-09 (versión <strong>v1.3.0</strong> · 382
                 principios activos · 125 combinaciones fijas · 192.566 pares DDInter 2.0 · modo <em>offline-first</em> sin bloqueos por APIs de terceros,
                 actualización periódica quincenal/mensual).
               </p>

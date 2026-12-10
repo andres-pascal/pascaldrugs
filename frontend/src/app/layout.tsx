@@ -1,17 +1,66 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://drugsconcomitant.com").replace(/\/+$/, "");
+
+const GLOBAL_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: "Drugs Concomitant Pascal",
+      alternateName: "Pascal Interacciones de Medicamentos",
+      url: SITE_URL,
+      applicationCategory: "HealthApplication",
+      operatingSystem: "Web",
+      inLanguage: "es",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      description:
+        "Herramienta pública, gratuita y sin registro (0 % PHI) para revisar interacciones de medicamentos, 125 combinaciones fijas (VIH/PrEP, H. pylori, tuberculosis, hepatitis C, cardiometabolismo), horarios de pastillero y farmacogenómica poblacional en España y Latinoamérica.",
+      audience: {
+        "@type": "MedicalAudience",
+        audienceType: "Patients, Caregivers, Clinicians",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Drugs Concomitant Pascal",
+      inLanguage: "es",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/?meds={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://drugsconcomitant.com"),
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
   title: {
-    default: "Pascal · Interacciones de Medicamentos, Pastillero y Farmacogenómica (LATAM y España)",
+    default: "Pascal · Interacciones de Medicamentos, Combinaciones y Pastillero (LATAM y España)",
     template: "%s · Pascal",
   },
   description:
-    "Herramienta abierta, gratuita y sin registro para revisar combinaciones de medicamentos, duplicidades, horarios, embarazo, pediatría, farmacogenómica poblacional (CPIC/ClinPGx) y posibles efectos adversos en Latinoamérica y España.",
+    "Revisa gratis y sin registro si tus medicamentos tienen interacciones, duplicidades o choques de horario. Incluye 382 principios activos, 125 combinaciones fijas (Pylera, Biktarvy, TLD, Truvada, Epclusa, Exforge, Janumet) y farmacogenómica poblacional CPIC/AEMPS.",
   applicationName: "Drugs Concomitant Pascal",
   keywords: [
     "interacciones medicamentos",
+    "interacciones de medicamentos",
+    "se puede tomar juntos",
+    "verificador de interacciones",
+    "combinaciones de medicamentos",
     "farmacogenómica",
     "concomitancia",
     "pastillero",
@@ -28,10 +77,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_ES",
+    url: SITE_URL,
     siteName: "Drugs Concomitant Pascal",
-    title: "Pascal · Acompañante abierto de seguridad y combinaciones de medicamentos",
+    title: "Pascal · Verificador gratuito de interacciones y seguridad de medicamentos",
     description:
-      "Revisa tus medicamentos con lenguaje claro para pacientes, cuidadores y profesionales: interacciones, horarios, duplicidades, farmacogenómica y detección pasiva sin registro ni datos personales.",
+      "Revisa tus medicamentos con lenguaje claro para pacientes, cuidadores y profesionales: interacciones, horarios, duplicidades, 125 combinaciones fijas y farmacogenómica sin registro ni datos personales.",
     images: [
       {
         url: "/pascal/pascal-welcome.jpg",
@@ -68,6 +118,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className="min-h-screen bg-[#f5f7f6] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_JSON_LD) }}
+        />
         {children}
       </body>
     </html>

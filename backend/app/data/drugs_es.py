@@ -2631,7 +2631,7 @@ COMBO_CATALOG: list[ComboProduct] = [
     ),
     ComboProduct(
         brand_display="Zaldiar (Tramadol + Paracetamol)",
-        aliases=("zaldiar", "tramadol paracetamol", "tramadol con paracetamol"),
+        aliases=("zaldiar", "ultracet", "tramacet", "tramadol paracetamol", "tramadol con paracetamol"),
         ingredients_en=("tramadol", "acetaminophen"),
         note_es="Expandido a tramadol + paracetamol (ayuda a vigilar duplicidad de paracetamol y CYP2D6).",
     ),
@@ -3150,8 +3150,49 @@ def _apply_v110_expansion() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v120_expansion() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.vademecum_expansion_v120 import (
+        EXTRA_ALIASES_BY_INN_EN_V120,
+        REMOVE_SINGLE_ALIASES_BY_INN_EN_V120,
+        build_extra_combos_v120,
+        build_extra_drugs_v120,
+    )
+
+    existing_inns = {d.inn_en.lower() for d in DRUG_CATALOG}
+    for i, entry in enumerate(DRUG_CATALOG):
+        inn_key = entry.inn_en.lower()
+        extras = EXTRA_ALIASES_BY_INN_EN_V120.get(inn_key)
+        removals = REMOVE_SINGLE_ALIASES_BY_INN_EN_V120.get(inn_key)
+        if extras or removals:
+            merged = [
+                a for a in entry.aliases
+                if not (removals and normalize_text(a) in removals)
+            ]
+            seen = {normalize_text(a) for a in merged}
+            if extras:
+                for alias in extras:
+                    na = normalize_text(alias)
+                    if na and na not in seen and na not in COUNTRY_SCOPED_BRANDS:
+                        merged.append(alias)
+                        seen.add(na)
+            DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged))
+
+    for new_drug in build_extra_drugs_v120(DrugEntry):
+        if new_drug.inn_en.lower() not in existing_inns:
+            DRUG_CATALOG.append(new_drug)
+            existing_inns.add(new_drug.inn_en.lower())
+
+    existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    for new_combo in build_extra_combos_v120(ComboProduct):
+        if new_combo.brand_display not in existing_combo_displays:
+            COMBO_CATALOG.append(new_combo)
+            existing_combo_displays.add(new_combo.brand_display)
+
+
 _apply_v105_expansion()
 _apply_v110_expansion()
+_apply_v120_expansion()
 _rebuild_drug_indexes()
 
 
@@ -3346,6 +3387,30 @@ def search_local_drugs(query: str, limit: int = 10, country_iso2: str = "CL") ->
             scored.append((best_score, entry, matched_alias, entry.inn_es))
 
     # 3. FDC Combos: exact alias/brand = 1 (never beats exact single-drug INN = 0!), prefix = 4 (NEVER beats exact single alias = 1!), substring = 7
+    #    Also support discovery category queries (e.g., "vih", "antirretroviral", "prep", "tuberculosis", "hepatitis c", "combinaciones")
+    _COMBO_DISCOVERY_MAP = {
+        "vih": ("vih", "prep", "antirretroviral"),
+        "hiv": ("vih", "prep", "antirretroviral"),
+        "antirretroviral": ("vih", "antirretroviral"),
+        "antirretrovirales": ("vih", "antirretroviral"),
+        "antiretroviral": ("vih", "antirretroviral"),
+        "antiretrovirales": ("vih", "antirretroviral"),
+        "prep": ("prep",),
+        "tuberculosis": ("antituberculoso",),
+        "hepatitis c": ("hepatitis c",),
+        "h pylori": ("pylori",),
+        "pylori": ("pylori",),
+        "parkinson": ("antiparkinsoniano", "levodopa"),
+        "combinaciones": ("",),
+        "combinacion": ("",),
+        "combinado": ("",),
+    }
+    discovery_needles: tuple[str, ...] | None = None
+    for qv in query_variants:
+        if qv in _COMBO_DISCOVERY_MAP:
+            discovery_needles = _COMBO_DISCOVERY_MAP[qv]
+            break
+
     for combo in COMBO_CATALOG:
         key = f"combo:{combo.brand_display}"
         if key in seen_keys:
@@ -3364,6 +3429,11 @@ def search_local_drugs(query: str, limit: int = 10, country_iso2: str = "CL") ->
                     best, matched_alias = 7, alias
             if best == 1:
                 break
+        if best == 999 and discovery_needles is not None:
+            haystack = normalize_text(f"{combo.brand_display} {combo.note_es}")
+            if any(not needle or needle in haystack for needle in discovery_needles):
+                best = 6
+                matched_alias = None
         if best < 999:
             seen_keys.add(key)
             scored.append((best, combo, matched_alias, combo.brand_display))

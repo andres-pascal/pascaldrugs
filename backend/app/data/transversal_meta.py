@@ -1720,8 +1720,15 @@ def _apply_v110_transversal_expansion() -> None:
     TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v110(DrugTransversalMeta, DrugScheduleSpec))
 
 
+def _apply_v120_transversal_expansion() -> None:
+    from app.data.vademecum_expansion_v120 import build_extra_transversal_meta_v120
+
+    TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v120(DrugTransversalMeta, DrugScheduleSpec))
+
+
 _apply_v105_transversal_expansion()
 _apply_v110_transversal_expansion()
+_apply_v120_transversal_expansion()
 
 
 def get_transversal_meta(inn_en: str, fallback_class_es: str = "Medicamento") -> DrugTransversalMeta:

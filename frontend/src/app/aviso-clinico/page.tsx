@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpenCheck, Database, Scale, ShieldCheck, Stethoscope } f
 export const metadata: Metadata = {
   title: "Aviso Clínico y Gobernanza · Drugs Concomitant Pascal",
   description:
-    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.1.0.",
+    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.2.0.",
 };
 
 export default function AvisoClinicoPage() {
@@ -25,7 +25,7 @@ export default function AvisoClinicoPage() {
         <header className="space-y-2 border-b border-slate-100 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
-            Gobernanza Clínica · Versión 1.1.0 · Validación médica y ciclo vital (2026-12)
+            Gobernanza Clínica · Versión 1.2.0 · Validación médica y ciclo vital (2026-12)
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Aviso Clínico, Alcance y Fuentes Científicas
@@ -98,9 +98,10 @@ export default function AvisoClinicoPage() {
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Catálogo curado ES/LATAM (v1.1.0):</strong> 363 principios activos y suplementos de alta rotación
-              y subespecialidad oral, 92 combinaciones a dosis fija (FDC), marcas locales de España y LATAM con 0
-              colisiones de alias, 54 fármacos con guías farmacogenómicas CPIC/FDA y 186 reglas DDI curadas de alto
+              <strong>Catálogo curado ES/LATAM (v1.2.0):</strong> 382 principios activos y suplementos de alta rotación
+              y subespecialidad oral, 125 combinaciones a dosis fija (FDC: incluyendo VIH/PrEP, tuberculosis, hepatitis C,
+              H. pylori, Parkinson, cardiometabolismo y anticoncepción), marcas locales de España y LATAM con 0
+              colisiones de alias, 64 pares con guías farmacogenómicas CPIC/FDA y 242 reglas DDI curadas de alto
               impacto.
             </li>
             <li>
@@ -146,7 +147,7 @@ export default function AvisoClinicoPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>Drugs Concomitant Pascal · v1.1.0 · Validación clínica y ciclo vital (2026-12)</span>
+          <span>Drugs Concomitant Pascal · v1.2.0 · Validación clínica y ciclo vital (2026-12)</span>
           <Link href="/privacidad" className="font-semibold text-teal-800 underline hover:text-teal-950">
             Ver Política de Privacidad (0 % PHI) →
           </Link>

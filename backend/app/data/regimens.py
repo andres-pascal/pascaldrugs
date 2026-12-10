@@ -175,4 +175,31 @@ PRESET_REGIMENS: list[PresetRegimen] = [
             "Demuestra conciliación de automedicación/dispensación sin receta (PRM de necesidad y seguridad): antibiótico sin diagnóstico, AINE+IECA y orientación basada en evidencia."
         ),
     ),
+    PresetRegimen(
+        id="hiv-tld-combo-metformin-nsaid",
+        title_es="Antirretroviral VIH (TLD) + Diabetes + Dolor",
+        subtitle_es="TLD (Tenofovir TDF + Lamivudina + Dolutegravir) + Metformina + Ibuprofeno",
+        medications=["TLD", "Metformina", "Ibuprofeno"],
+        chronic_medications=["TLD", "Metformina"],
+        default_purposes={
+            "Metformina": "diabetes",
+            "Ibuprofeno": "pain_inflammation",
+        },
+        default_sources={
+            "TLD": "prescribed_md",
+            "Metformina": "prescribed_md",
+            "Ibuprofeno": "pharmacy_suggested",
+        },
+        suggested_age_band="40-64",
+        suggested_country_iso2="CO",
+        patient_focus_es=(
+            "Desempaqueta tu comprimido único de VIH (TLD) en sus 3 principios activos, avisa sobre el tope de metformina y por qué preferir paracetamol frente a ibuprofeno para cuidar el riñón."
+        ),
+        caregiver_focus_es=(
+            "Recuerda nunca suspender el tratamiento VIH, evitar antiinflamatorios de farmacia sobre TDF y revisar la dosis diaria de metformina en control."
+        ),
+        clinical_focus_es=(
+            "Demuestra expansión 1→3 de FDC VIH de primera línea OMS/LATAM (TLD), inhibición OCT2/MATE1 dolutegravir→metformina (tope ≤1000 mg/d) y nefrotoxicidad tubular TDF+AINE."
+        ),
+    ),
 ]

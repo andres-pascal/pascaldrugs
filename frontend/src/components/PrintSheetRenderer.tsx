@@ -436,7 +436,7 @@ export function PrintableScheduleSheetBody({
                 .join(", ") || "Confirmar cualquier cambio con tu médico o farmacéutico."}
             </p>
             <p className="mt-1.5 text-[9.5px] text-slate-600">
-              Guía orientativa de horarios y pastillero Pascal v1.1.0 · Confirmar siempre con la receta médica vigente.
+              Guía orientativa de horarios y pastillero Pascal v1.2.0 · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>

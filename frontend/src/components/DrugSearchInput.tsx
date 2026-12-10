@@ -278,6 +278,102 @@ const MULTIPURPOSE_QUICK_CHIPS: { match: string[]; chips: { code: string; label:
   },
 ];
 
+const FDC_QUICK_GROUPS: {
+  id: string;
+  label: string;
+  items: { addValue: string; display: string; hint: string }[];
+}[] = [
+  {
+    id: "hiv",
+    label: "VIH / PrEP",
+    items: [
+      { addValue: "TLD", display: "TLD (Acriptega/Telura)", hint: "TDF + Lamivudina + Dolutegravir" },
+      { addValue: "Biktarvy", display: "Biktarvy", hint: "Bictegravir + Emtricitabina + TAF" },
+      { addValue: "Truvada", display: "Truvada (PrEP/VIH)", hint: "Emtricitabina + Tenofovir TDF" },
+      { addValue: "Descovy", display: "Descovy (PrEP/VIH)", hint: "Emtricitabina + Tenofovir TAF" },
+      { addValue: "Dovato", display: "Dovato", hint: "Dolutegravir + Lamivudina" },
+      { addValue: "Triumeq", display: "Triumeq", hint: "Abacavir + Dolutegravir + Lamivudina" },
+      { addValue: "Symtuza", display: "Symtuza", hint: "Darunavir + Cobicistat + FTC + TAF" },
+      { addValue: "Kaletra", display: "Kaletra", hint: "Lopinavir + Ritonavir" },
+      { addValue: "Genvoya", display: "Genvoya", hint: "Elvitegravir + Cobicistat + FTC + TAF" },
+      { addValue: "Odefsey", display: "Odefsey", hint: "Emtricitabina + Rilpivirina + TAF" },
+      { addValue: "Juluca", display: "Juluca", hint: "Dolutegravir + Rilpivirina" },
+      { addValue: "Atripla", display: "Atripla", hint: "Efavirenz + Emtricitabina + TDF" },
+      { addValue: "Delstrigo", display: "Delstrigo", hint: "Doravirina + Lamivudina + TDF" },
+      { addValue: "Evotaz", display: "Evotaz", hint: "Atazanavir + Cobicistat" },
+      { addValue: "Kivexa", display: "Kivexa", hint: "Abacavir + Lamivudina" },
+    ],
+  },
+  {
+    id: "infections",
+    label: "H. pylori · TB · Hep C",
+    items: [
+      { addValue: "Pylera", display: "Pylera", hint: "Bismuto + Metronidazol + Tetraciclina" },
+      { addValue: "Pylopac", display: "Pylopac / Helipack", hint: "Lansoprazol + Claritromicina + Amoxicilina" },
+      { addValue: "Talicia", display: "Talicia", hint: "Omeprazol + Amoxicilina + Rifabutina" },
+      { addValue: "Voquezna Triple Pak", display: "Voquezna Triple Pak", hint: "Vonoprazán + Amoxicilina + Claritromicina" },
+      { addValue: "RHZE", display: "RHZE / 4FDC (TB)", hint: "Rifampicina + Isoniazida + Pirazinamida + Etambutol" },
+      { addValue: "Rifater", display: "Rifater (TB)", hint: "Rifampicina + Isoniazida + Pirazinamida" },
+      { addValue: "Rifinah", display: "Rifinah (TB)", hint: "Rifampicina + Isoniazida" },
+      { addValue: "Epclusa", display: "Epclusa (Hep C)", hint: "Sofosbuvir + Velpatasvir" },
+      { addValue: "Maviret", display: "Maviret (Hep C)", hint: "Glecaprevir + Pibrentasvir" },
+      { addValue: "Paxlovid", display: "Paxlovid (COVID-19)", hint: "Nirmatrelvir + Ritonavir" },
+      { addValue: "Amoxicilina + Ácido clavulánico", display: "Augmentine (Amox/Clav)", hint: "Amoxicilina + Ácido clavulánico" },
+      { addValue: "Cotrimoxazol", display: "Bactrim / Septrin", hint: "Sulfametoxazol + Trimetoprima" },
+    ],
+  },
+  {
+    id: "cardiometabolic",
+    label: "Cardio y Diabetes",
+    items: [
+      { addValue: "Exforge", display: "Exforge", hint: "Valsartán + Amlodipino" },
+      { addValue: "Exforge HCT", display: "Exforge HCT", hint: "Amlodipino + Valsartán + HCTZ" },
+      { addValue: "Cozaar Plus", display: "Cozaar Plus", hint: "Losartán + Hidroclorotiazida" },
+      { addValue: "Entresto", display: "Entresto", hint: "Sacubitrilo + Valsartán" },
+      { addValue: "Trinomia", display: "Trinomia", hint: "AAS + Atorvastatina + Ramipril" },
+      { addValue: "DuoPlavin", display: "DuoPlavin", hint: "Ácido acetilsalicílico + Clopidogrel" },
+      { addValue: "Atozet", display: "Atozet", hint: "Atorvastatina + Ezetimiba" },
+      { addValue: "Janumet", display: "Janumet", hint: "Sitagliptina + Metformina" },
+      { addValue: "Xigduo", display: "Xigduo", hint: "Dapagliflozina + Metformina" },
+      { addValue: "Jardiance Duo", display: "Jardiance Duo", hint: "Empagliflozina + Metformina" },
+      { addValue: "Kombiglyze XR", display: "Kombiglyze XR", hint: "Saxagliptina + Metformina" },
+      { addValue: "Soliqua", display: "Soliqua", hint: "Insulina glargina + Lixisenatida" },
+    ],
+  },
+  {
+    id: "pain_resp_neuro",
+    label: "Dolor · Respiratorio · Neuro",
+    items: [
+      { addValue: "Zaldiar", display: "Zaldiar / Ultracet", hint: "Tramadol + Paracetamol" },
+      { addValue: "Skudexa", display: "Skudexa", hint: "Tramadol + Dexketoprofeno" },
+      { addValue: "Vimovo", display: "Vimovo", hint: "Naproxeno + Esomeprazol" },
+      { addValue: "Norflex Plus", display: "Norflex Plus", hint: "Orfenadrina + Paracetamol" },
+      { addValue: "Targin", display: "Targin", hint: "Oxicodona + Naloxona" },
+      { addValue: "Symbicort", display: "Symbicort", hint: "Budesonida + Formoterol" },
+      { addValue: "Relvar Ellipta", display: "Relvar Ellipta", hint: "Fluticasona + Vilanterol" },
+      { addValue: "Trelegy Ellipta", display: "Trelegy Ellipta", hint: "Fluticasona + Umeclidinio + Vilanterol" },
+      { addValue: "Stalevo", display: "Stalevo (Parkinson)", hint: "Levodopa + Carbidopa + Entacapona" },
+      { addValue: "Sinemet", display: "Sinemet / Madopar", hint: "Levodopa + Carbidopa / Benserazida" },
+    ],
+  },
+  {
+    id: "other_fdc",
+    label: "Anticonceptivos · Peso · Otros",
+    items: [
+      { addValue: "Yasmin", display: "Yasmin / Yaz", hint: "Anticonceptivo oral combinado" },
+      { addValue: "Microgynon", display: "Microgynon / Loette", hint: "Anticonceptivo oral combinado" },
+      { addValue: "Diane 35", display: "Diane 35", hint: "Anticonceptivo oral combinado" },
+      { addValue: "Cariban", display: "Cariban / Bonjesta", hint: "Doxilamina + Piridoxina (embarazo)" },
+      { addValue: "Mysimba", display: "Mysimba / Contrave", hint: "Naltrexona + Bupropión" },
+      { addValue: "Symbyax", display: "Symbyax", hint: "Olanzapina + Fluoxetina" },
+      { addValue: "Combodart", display: "Combodart / Duodart", hint: "Dutasterida + Tamsulosina" },
+      { addValue: "Vesomni", display: "Vesomni", hint: "Solifenacina + Tamsulosina" },
+      { addValue: "Frenadol", display: "Frenadol", hint: "Paracetamol + Dextrometorfano + Clorfenamina" },
+      { addValue: "Tapsin", display: "Tapsin", hint: "Paracetamol + Fenilefrina + Clorfenamina + Cafeína" },
+    ],
+  },
+];
+
 function getQuickPurposeChips(medName: string): { code: string; label: string }[] | null {
   const lower = medName.toLowerCase();
   for (const entry of MULTIPURPOSE_QUICK_CHIPS) {
@@ -351,6 +447,7 @@ export function DrugSearchInput({
   const [cabinetFeedback, setCabinetFeedback] = useState<string | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const [suggestStatus, setSuggestStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [activeFdcTab, setActiveFdcTab] = useState<string>("hiv");
   const boxRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
@@ -669,13 +766,89 @@ export function DrugSearchInput({
         )}
 
         <p className="mt-1.5 text-xs text-slate-600">
-          Puedes escribir marca o principio activo, incluso con dosis o laboratorio (ej. <em>Omeprazol Cinfa 20 mg</em>, <em>Actron 600</em>, <em>Augmentine 500/125</em>, <em>Tapsin</em>, <em>Frenadol</em>).{" "}
+          Puedes escribir marca, principio activo o <strong>combinación en 1 pastilla</strong> (ej.{" "}
+          <em>Pylera</em>, <em>Biktarvy</em>, <em>TLD</em>, <em>Truvada</em>, <em>Exforge</em>,{" "}
+          <em>Janumet</em>, <em>Augmentine 500/125</em>, <em>Tapsin</em>, o escribe <em>&ldquo;VIH&rdquo;</em> /{" "}
+          <em>&ldquo;tuberculosis&rdquo;</em> / <em>&ldquo;hepatitis c&rdquo;</em>).{" "}
           {viewMode !== "professional" && (
             <span className="font-medium text-teal-900">
               Si alguno fue sugerido en la farmacia o por un conocido, márcalo abajo sin juicios: Pascal te orienta con evidencia.
             </span>
           )}
         </p>
+
+        {/* Collapsible Fixed-Dose Combination (FDC) Quick Explorer */}
+        <details className="group mt-2 rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-3 py-2 text-xs">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-indigo-950 hover:text-indigo-800">
+            <span className="inline-flex flex-wrap items-center gap-1.5">
+              <Layers className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+              <span>Combinaciones que ya vienen juntas en 1 pastilla</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-200">
+                125 FDC: Pylera · VIH/PrEP · TB · Hep C · Cardio · Diabetes
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+
+          <div className="mt-2.5 space-y-2.5 border-t border-indigo-200/70 pt-2.5">
+            <p className="text-[11px] text-slate-700">
+              Al agregar cualquiera de estas presentaciones, <strong>Pascal la desempaqueta automáticamente</strong> en todos sus principios activos para revisar interacciones ocultas y horarios.
+            </p>
+            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Categorías de combinaciones fijas">
+              {FDC_QUICK_GROUPS.map((grp) => {
+                const active = activeFdcTab === grp.id;
+                return (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveFdcTab(grp.id)}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      active
+                        ? "bg-indigo-800 text-white shadow-2xs"
+                        : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-100/70"
+                    }`}
+                  >
+                    {grp.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {FDC_QUICK_GROUPS.filter((g) => g.id === activeFdcTab).map((grp) => (
+              <div key={grp.id} className="flex flex-wrap gap-1.5">
+                {grp.items.map((item) => {
+                  const alreadyIn = isMedicationAlreadyListed(item.addValue);
+                  return (
+                    <button
+                      key={item.addValue}
+                      type="button"
+                      disabled={atLimit || alreadyIn}
+                      title={`${item.display}: ${item.hint}`}
+                      onClick={() => {
+                        onAddMedication(item.addValue);
+                        setSearchNotice(`Agregado: ${item.display} (${item.hint}).`);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                        alreadyIn
+                          ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300"
+                          : "bg-white text-slate-800 ring-1 ring-indigo-200 hover:border-indigo-400 hover:bg-indigo-100/60 hover:text-indigo-950 disabled:opacity-50"
+                      }`}
+                    >
+                      {alreadyIn ? (
+                        <CheckCircle2 className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                      ) : (
+                        <Plus className="h-3 w-3 text-indigo-700" aria-hidden="true" />
+                      )}
+                      <span>{item.display}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </details>
 
         {open && (
           <div

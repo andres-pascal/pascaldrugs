@@ -1431,7 +1431,14 @@ def _apply_v110_cpic_expansion() -> None:
     CURATED_CPIC_PAIRS.extend(build_extra_cpic_pairs_v110(CuratedCpicPair))
 
 
+def _apply_v120_cpic_expansion() -> None:
+    from app.data.vademecum_expansion_v120 import build_extra_cpic_pairs_v120
+
+    CURATED_CPIC_PAIRS.extend(build_extra_cpic_pairs_v120(CuratedCpicPair))
+
+
 _apply_v110_cpic_expansion()
+_apply_v120_cpic_expansion()
 
 CURATED_CPIC_BY_DRUG: dict[str, list[CuratedCpicPair]] = {}
 for _pair in CURATED_CPIC_PAIRS:

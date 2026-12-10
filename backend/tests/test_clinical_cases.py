@@ -1579,7 +1579,7 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "1.1.0"
+    assert body_ready["version"] == "1.2.0"
     assert body_ready["cima_barcode_lookup_enabled"] is True
 
 
@@ -2362,6 +2362,133 @@ async def test_v110_lifespan_20_persona_p0_p1_hardening():
     assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"donepezil", "solifenacin"}) and "colinérgico" in i.title_es.lower() for i in r_dem.interactions)
     alp_card = next(c for c in r_dem.drugs if c.drug.inn_en == "alprazolam")
     assert "Trankimazin" not in alp_card.drug.inn_es
+
+
+@pytest.mark.asyncio
+async def test_v120_fdc_hiv_tb_hcv_parkinson_naltrexone_expansion():
+    from app.data.drugs_es import COMBO_CATALOG, DRUG_CATALOG, search_local_drugs
+
+    # 1. Catalog scale & discovery search checks
+    assert len(DRUG_CATALOG) >= 380
+    assert len(COMBO_CATALOG) >= 125
+    for term in ("vih", "antiretroviral", "tuberculosis", "hepatitis c", "pylera", "tld", "truvada", "epclusa", "maviret", "rhze", "mysimba", "stalevo"):
+        hits = search_local_drugs(term, limit=8, country_iso2="CO")
+        assert len(hits) >= 1, f"Expected autocomplete hit for '{term}'"
+
+    # 2. TLD (TDF + 3TC + DTG) + Metformina + Ibuprofeno -> 1->3 FDC unpack + DTG/Metformin + TDF/Ibuprofen renal alert
+    r_tld = await run_analysis(
+        AnalyzeRequest(
+            medications=["TLD", "Metformina", "Ibuprofeno"],
+            chronic_medications=["TLD", "Metformina"],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    inns_tld = {c.drug.inn_en for c in r_tld.drugs}
+    assert {"tenofovir disoproxil", "lamivudine", "dolutegravir", "metformin", "ibuprofen"}.issubset(inns_tld)
+    assert r_tld.unresolved_inputs == []
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"tenofovir disoproxil", "ibuprofen"}) and i.severity == "major" for i in r_tld.interactions)
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"dolutegravir", "metformin"}) for i in r_tld.interactions)
+
+    # 3. Odefsey (FTC + Rilpivirine + TAF) + Omeprazol -> CONTRAINDICATED gastric pH failure
+    r_ode = await run_analysis(
+        AnalyzeRequest(
+            medications=["Odefsey", "Omeprazol"],
+            chronic_medications=["Odefsey"],
+            profile=PatientProfileInput(age_band="18-39", sex="male", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert {"emtricitabine", "rilpivirine", "tenofovir alafenamide", "omeprazole"}.issubset({c.drug.inn_en for c in r_ode.drugs})
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"rilpivirine", "omeprazole"}) and i.severity == "major" for i in r_ode.interactions)
+
+    # 4. Evotaz (Atazanavir + Cobicistat) + Simvastatina -> UGT1A1 CPIC Level A + Cobicistat/Simvastatin contraindication
+    r_evo = await run_analysis(
+        AnalyzeRequest(
+            medications=["Evotaz", "Simvastatina"],
+            chronic_medications=["Evotaz"],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    atv_card = next(c for c in r_evo.drugs if c.drug.inn_en == "atazanavir")
+    assert any(pg.gene == "UGT1A1" for pg in atv_card.pgx_findings)
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"cobicistat", "simvastatin"}) and i.severity == "major" for i in r_evo.interactions)
+
+    # 5. Atripla (EFV + FTC + TDF) -> true 1->3 unpack preserving CYP2B6 PGx
+    r_atr = await run_analysis(
+        AnalyzeRequest(
+            medications=["Atripla", "Naproxeno"],
+            chronic_medications=["Atripla"],
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="MX"),
+            use_live_apis=False,
+        )
+    )
+    assert {"efavirenz", "emtricitabine", "tenofovir disoproxil"}.issubset({c.drug.inn_en for c in r_atr.drugs})
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"tenofovir disoproxil", "naproxen"}) for i in r_atr.interactions)
+
+    # 6. Epclusa (Sofosbuvir + Velpatasvir) + Amiodarona + Omeprazol -> FDA Boxed bradycardia + PPI absorption alert
+    r_epc = await run_analysis(
+        AnalyzeRequest(
+            medications=["Epclusa", "Amiodarona", "Omeprazol"],
+            chronic_medications=["Amiodarona", "Omeprazol"],
+            profile=PatientProfileInput(age_band="65-79", sex="male", country_iso2="AR"),
+            use_live_apis=False,
+        )
+    )
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"sofosbuvir", "amiodarone"}) and i.severity == "major" for i in r_epc.interactions)
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"velpatasvir", "omeprazole"}) and i.severity == "major" for i in r_epc.interactions)
+
+    # 7. Maviret (Glecaprevir + Pibrentasvir) + Yasmin (oral contraceptive) + Atorvastatina -> ALT + statin contraindications
+    r_mav = await run_analysis(
+        AnalyzeRequest(
+            medications=["Maviret", "Yasmin", "Atorvastatina"],
+            chronic_medications=["Yasmin", "Atorvastatina"],
+            profile=PatientProfileInput(age_band="18-39", sex="female", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"glecaprevir", "oral contraceptive"}) and i.severity == "major" for i in r_mav.interactions)
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"glecaprevir", "atorvastatin"}) and i.severity == "major" for i in r_mav.interactions)
+
+    # 8. RHZE (4FDC TB) + Paracetamol + Alcohol -> 1->4 unpack + INH/Paracetamol + Alcohol hepatotoxicity
+    r_tb = await run_analysis(
+        AnalyzeRequest(
+            medications=["RHZE", "Paracetamol"],
+            chronic_medications=["RHZE"],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="PE", exposures=["alcohol"]),
+            use_live_apis=False,
+        )
+    )
+    assert {"rifampin", "isoniazid", "pyrazinamide", "ethambutol"}.issubset({c.drug.inn_en for c in r_tb.drugs})
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"isoniazid", "acetaminophen"}) and i.severity == "major" for i in r_tb.interactions)
+    assert any(e.exposure == "alcohol" and e.drug_inn_en == "isoniazid" for e in r_tb.exposure_alerts)
+
+    # 9. Mysimba (Naltrexone + Bupropion) + Ultracet/Zaldiar (Tramadol + Paracetamol) -> opioid blockade contraindication
+    r_mys = await run_analysis(
+        AnalyzeRequest(
+            medications=["Mysimba", "Ultracet"],
+            chronic_medications=["Mysimba"],
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert {"naltrexone", "bupropion", "tramadol", "acetaminophen"}.issubset({c.drug.inn_en for c in r_mys.drugs})
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"naltrexone", "tramadol"}) and i.severity == "major" for i in r_mys.interactions)
+
+    # 10. Stalevo + Hierro + Norflex Plus in 75y -> entacapone/iron chelation + ACB>=3 orphenadrine Beers alert
+    r_pk = await run_analysis(
+        AnalyzeRequest(
+            medications=["Stalevo", "Sulfato ferroso", "Norflex Plus"],
+            chronic_medications=["Stalevo"],
+            profile=PatientProfileInput(age_band="65-79", sex="male", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert {"levodopa", "entacapone", "ferrous sulfate", "orphenadrine", "acetaminophen"}.issubset({c.drug.inn_en for c in r_pk.drugs})
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"entacapone", "ferrous sulfate"}) for i in r_pk.interactions)
+    assert r_pk.anticholinergic_burden.total_acb_score >= 3
+
 
 
 

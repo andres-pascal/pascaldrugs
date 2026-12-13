@@ -774,6 +774,91 @@ export interface PassiveAdrCheckRequest {
   profile: PatientProfileInput;
 }
 
+export interface ClinicalGuidelineLocalDelta {
+  country_iso2: string;
+  country_name_es: string;
+  authority_name_es: string;
+  program_label_es: string;
+  formulary_alignment_es: string;
+  key_local_nuances_es: string[];
+  official_portal_url: string;
+  last_reviewed_iso: string;
+}
+
+export interface ClinicalGuidelineRef {
+  guideline_id: string;
+  domain_code: string;
+  domain_label_es: string;
+  title_es: string;
+  organization: string;
+  evidence_year: number;
+  official_source_url: string;
+  license_class: "public_domain_cc0" | "citation_only_original_synthesis";
+  verbatim_text_allowed: boolean;
+  last_clinical_review_iso: string;
+  matched_drugs_es: string[];
+  first_line_summary_es: string;
+  key_decision_anchors_es: string[];
+  avoid_or_caution_es: string[];
+  monitoring_anchors_es: string[];
+  related_exam_ids: string[];
+  local_delta?: ClinicalGuidelineLocalDelta | null;
+}
+
+export interface LabThresholdBracket {
+  bracket_id: string;
+  bracket_label_es: string;
+  severity_tone: "normal" | "caution" | "warning" | "critical";
+  clinical_meaning_es: string;
+  drug_considerations_es: string;
+  source_citation_es: string;
+}
+
+export interface LabExamReferenceItem {
+  exam_id: string;
+  category_code: "organ_safety" | "therapeutic_monitoring" | "efficacy_control" | "micronutrients";
+  category_label_es: string;
+  title_clinical_es: string;
+  title_patient_es: string;
+  short_code: string;
+  typical_timing_es: string;
+  linked_drugs_es: string[];
+  linked_reason_es: string;
+  one_sentence_es: string;
+  what_it_is_es: string;
+  what_it_is_not_es: string;
+  hold_pill_until_after_draw: boolean;
+  hold_pill_instruction_es?: string | null;
+  fasting_required_es: string;
+  exam_day_prep_steps_es: string[];
+  expected_timeline_es: string;
+  do_not_stop_reminder_es: string;
+  doctor_questions_es: string[];
+  reference_brackets: LabThresholdBracket[];
+  reference_source_label_es: string;
+  reference_source_url: string;
+  evidence_year: number;
+  no_samd_note_es: string;
+}
+
+export interface GuidelineCatalogResponse {
+  country_iso2: string;
+  country_name_es: string;
+  include_local_delta: boolean;
+  supported_local_countries: Array<{
+    iso2: string;
+    name_es: string;
+    authority_short_es: string;
+  }>;
+  guidelines: ClinicalGuidelineRef[];
+}
+
+export interface LabReferenceCatalogResponse {
+  no_samd_notice_es: string;
+  matched_only: boolean;
+  exams: LabExamReferenceItem[];
+}
+
 export interface AnalyzeResponse {
   app_name: string;
   disclaimer_es: string;
@@ -801,6 +886,8 @@ export interface AnalyzeResponse {
   symptom_triage: SymptomTriageItem[];
   passive_adr_assessment?: PassiveAdrAssessment | null;
   monitoring_orders: MonitoringOrder[];
+  lab_exam_guides?: LabExamReferenceItem[];
+  clinical_guidelines?: ClinicalGuidelineRef[];
   regimen_coherence?: RegimenCoherenceSummary | null;
   clinical_brief_30s: ClinicalBrief30s | null;
   teach_back_points_es: string[];

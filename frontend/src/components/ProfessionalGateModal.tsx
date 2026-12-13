@@ -92,7 +92,7 @@ export function ProfessionalGateModal({
                 Acceso al Módulo Profesional y Formación
               </h2>
               <p className="text-xs text-slate-600">
-                Verificación de perfil clínico o académico · Drugs Concomitant Pascal
+                Verificación de perfil clínico o académico · Concomitant Pascal
               </p>
             </div>
           </div>

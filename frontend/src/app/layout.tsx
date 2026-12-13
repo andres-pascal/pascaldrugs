@@ -10,7 +10,7 @@ const GLOBAL_JSON_LD = {
     {
       "@type": "WebApplication",
       "@id": `${SITE_URL}/#app`,
-      name: "Drugs Concomitant Pascal",
+      name: "Concomitant Pascal",
       alternateName: "Pascal Interacciones de Medicamentos",
       url: SITE_URL,
       applicationCategory: "HealthApplication",
@@ -33,7 +33,7 @@ const GLOBAL_JSON_LD = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "Drugs Concomitant Pascal",
+      name: "Concomitant Pascal",
       inLanguage: "es",
       potentialAction: {
         "@type": "SearchAction",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   description:
     "Revisa gratis y sin registro si tus medicamentos tienen interacciones, duplicidades o choques de horario. Incluye 382 principios activos, 125 combinaciones fijas (Pylera, Biktarvy, TLD, Truvada, Epclusa, Exforge, Janumet) y farmacogenómica poblacional CPIC/AEMPS.",
-  applicationName: "Drugs Concomitant Pascal",
+  applicationName: "Concomitant Pascal",
   keywords: [
     "interacciones medicamentos",
     "interacciones de medicamentos",
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_ES",
     url: SITE_URL,
-    siteName: "Drugs Concomitant Pascal",
+    siteName: "Concomitant Pascal",
     title: "Pascal · Verificador gratuito de interacciones y seguridad de medicamentos",
     description:
       "Revisa tus medicamentos con lenguaje claro para pacientes, cuidadores y profesionales: interacciones, horarios, duplicidades, 125 combinaciones fijas y farmacogenómica sin registro ni datos personales.",

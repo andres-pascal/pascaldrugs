@@ -482,7 +482,7 @@ export function PrintableScheduleSheetBody({
               {isProActive && proBranding?.footer_signature?.trim()
                 ? `${proBranding.footer_signature.trim()} · `
                 : ""}
-              Guía orientativa de horarios y pastillero Pascal v1.5.0 · Confirmar siempre con la receta médica vigente.
+              Guía orientativa de horarios y pastillero Pascal v1.6.0 · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>
@@ -640,6 +640,20 @@ export function PrintSheetRenderer({
                   {data.monitoring_orders.map((m) => (
                     <li key={`dos-lab-${m.test_name_es}`}>
                       <strong>{m.test_name_es}</strong> ({m.timing_es}) — {m.rationale_es}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {(data.clinical_guidelines?.length ?? 0) > 0 && (
+              <div className="rounded border border-teal-500 bg-teal-50/40 p-2">
+                <div className="font-extrabold text-teal-950">
+                  Guías Clínicas Internacionales de Referencia ({data.clinical_guidelines?.length})
+                </div>
+                <ul className="mt-0.5 list-disc pl-4">
+                  {(data.clinical_guidelines ?? []).slice(0, 4).map((g) => (
+                    <li key={`dos-guide-${g.guideline_id}`}>
+                      <strong>{g.title_es}</strong> ({g.organization}, {g.evidence_year}) — {g.monitoring_anchors_es[0] || g.first_line_summary_es.slice(0, 120)}
                     </li>
                   ))}
                 </ul>
@@ -980,18 +994,37 @@ export function PrintSheetRenderer({
             </ol>
           </div>
 
-          {data.monitoring_orders.length > 0 && (
-            <div className="rounded border border-indigo-400 bg-indigo-50/40 p-2">
-              <div className="font-extrabold text-indigo-950">Exámenes sugeridos a valorar</div>
-              <ul className="mt-0.5 list-disc pl-4">
-                {data.monitoring_orders.slice(0, 3).map((m) => (
-                  <li key={m.test_name_es}>
-                    <strong>{m.test_name_es}</strong> ({m.timing_es})
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            {data.monitoring_orders.length > 0 && (
+              <div className="rounded border border-indigo-400 bg-indigo-50/40 p-2">
+                <div className="font-extrabold text-indigo-950">Exámenes sugeridos a valorar</div>
+                <ul className="mt-0.5 list-disc pl-4">
+                  {data.monitoring_orders.slice(0, 3).map((m) => (
+                    <li key={m.test_name_es}>
+                      <strong>{m.test_name_es}</strong> ({m.timing_es})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {(data.lab_exam_guides ?? []).some(
+              (ex) => ex.hold_pill_until_after_draw || ex.exam_id === "h_pylori_eradication_test",
+            ) && (
+              <div className="rounded border border-amber-500 bg-amber-50/50 p-2">
+                <div className="font-extrabold text-amber-950">
+                  Preparación clave «Día de Examen» (antes de ir al laboratorio)
+                </div>
+                <ul className="mt-0.5 list-disc pl-4">
+                  {(data.lab_exam_guides ?? [])
+                    .filter((ex) => ex.hold_pill_until_after_draw || ex.exam_id === "h_pylori_eradication_test")
+                    .slice(0, 3)
+                    .map((ex) => (
+                      <li key={`print-prep-${ex.exam_id}`}>
+                        <strong>{ex.short_code}:</strong> {ex.hold_pill_instruction_es || ex.exam_day_prep_steps_es[0]}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
         </div>
       </div>
 

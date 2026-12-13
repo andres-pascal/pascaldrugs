@@ -330,6 +330,105 @@ COUNTRIES: dict[str, CountryInfo] = {
             "intermedias de variantes en CYP2C19 y CYP2C9."
         ),
     ),
+    "PT": CountryInfo(
+        iso2="PT",
+        name_es="Portugal",
+        locale="pt-PT",
+        region="EUROPE",
+        primary_group="European",
+        secondary_groups=("Near Eastern", "Sub-Saharan African", "Latino"),
+        admixture_note_es=(
+            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional base para Portugal."
+        ),
+    ),
+    "GB": CountryInfo(
+        iso2="GB",
+        name_es="Reino Unido",
+        locale="en-GB",
+        region="EUROPE",
+        primary_group="European",
+        secondary_groups=("Central/South Asian", "Sub-Saharan African", "East Asian"),
+        admixture_note_es=(
+            "Reino Unido es altamente multiétnico; se toma 'European' (CPIC CC0) como referencia base y puedes contrastar otros grupos en el comparador técnico."
+        ),
+    ),
+    "CA": CountryInfo(
+        iso2="CA",
+        name_es="Canadá",
+        locale="en-CA",
+        region="NORTH_AMERICA",
+        primary_group="European",
+        secondary_groups=("East Asian", "Central/South Asian", "American"),
+        admixture_note_es=(
+            "Canadá presenta alta diversidad ancestral; se usa 'European' (CPIC CC0) como referencia inicial con comparador multiétnico."
+        ),
+    ),
+    "AU": CountryInfo(
+        iso2="AU",
+        name_es="Australia",
+        locale="en-AU",
+        region="OCEANIA",
+        primary_group="European",
+        secondary_groups=("East Asian", "Oceanian", "Central/South Asian"),
+        admixture_note_es=(
+            "Australia combina ancestría europea, asiática y de Oceanía; puedes ajustar el grupo biogeográfico CPIC manualmente si corresponde."
+        ),
+    ),
+    "FR": CountryInfo(
+        iso2="FR",
+        name_es="Francia",
+        locale="fr-FR",
+        region="EUROPE",
+        primary_group="European",
+        secondary_groups=("Near Eastern", "Sub-Saharan African"),
+        admixture_note_es=(
+            "Se utiliza el grupo de referencia biogeográfico 'European' (CPIC CC0) con comparador regional en la vista profesional."
+        ),
+    ),
+    "DE": CountryInfo(
+        iso2="DE",
+        name_es="Alemania",
+        locale="de-DE",
+        region="EUROPE",
+        primary_group="European",
+        secondary_groups=("Near Eastern",),
+        admixture_note_es=(
+            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional."
+        ),
+    ),
+    "IT": CountryInfo(
+        iso2="IT",
+        name_es="Italia",
+        locale="it-IT",
+        region="EUROPE",
+        primary_group="European",
+        secondary_groups=("Near Eastern",),
+        admixture_note_es=(
+            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional."
+        ),
+    ),
+    "PH": CountryInfo(
+        iso2="PH",
+        name_es="Filipinas",
+        locale="en-PH",
+        region="SOUTHEAST_ASIA",
+        primary_group="East Asian",
+        secondary_groups=("Oceanian", "Central/South Asian"),
+        admixture_note_es=(
+            "Se utiliza el grupo 'East Asian' (CPIC CC0) como referencia poblacional (alta relevancia en CYP2C19 y HLA-B*15:02)."
+        ),
+    ),
+    "ZA": CountryInfo(
+        iso2="ZA",
+        name_es="Sudáfrica",
+        locale="en-ZA",
+        region="AFRICA",
+        primary_group="Sub-Saharan African",
+        secondary_groups=("European", "Central/South Asian"),
+        admixture_note_es=(
+            "Sudáfrica es altamente diversa; se usa 'Sub-Saharan African' (CPIC CC0) como referencia base con comparador multiétnico."
+        ),
+    ),
 }
 
 REGION_COUNTRY_CODES: dict[str, list[str]] = {
@@ -337,18 +436,24 @@ REGION_COUNTRY_CODES: dict[str, list[str]] = {
         "CL", "MX", "AR", "CO", "PE", "UY", "BR", "EC", "BO", "PY",
         "VE", "CR", "PA", "DO", "GT", "CU", "HN", "SV", "NI", "PR",
     ],
-    "EUROPE": ["ES", "FR", "DE", "IT", "PT", "GB", "NL", "BE", "SE", "PL", "CH", "AT"],
+    "EUROPE": ["ES", "PT", "GB", "FR", "DE", "IT", "NL", "BE", "SE", "PL", "CH", "AT"],
     "NORTH_AMERICA": ["US", "CA"],
+    "OCEANIA": ["AU", "NZ"],
     "EAST_ASIA": ["JP", "CN", "KR", "TW"],
+    "SOUTHEAST_ASIA": ["PH", "SG", "MY", "TH"],
     "SOUTH_ASIA": ["IN", "PK", "BD"],
+    "AFRICA": ["ZA", "NG", "KE", "GH"],
 }
 
 REGION_LABELS_ES: dict[str, str] = {
     "LATAM": "Latinoamérica",
     "EUROPE": "Europa",
     "NORTH_AMERICA": "Norteamérica",
+    "OCEANIA": "Oceanía",
     "EAST_ASIA": "Asia Oriental",
+    "SOUTHEAST_ASIA": "Sudeste Asiático",
     "SOUTH_ASIA": "Asia del Sur",
+    "AFRICA": "África",
 }
 
 

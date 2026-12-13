@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     canonical: "/combinaciones",
   },
   openGraph: {
-    title: "Guía de 125 Combinaciones Fijas (FDC) · Drugs Concomitant Pascal",
+    title: "Guía de 125 Combinaciones Fijas (FDC) · Concomitant Pascal",
     description:
       "Desempaqueta medicamentos que ya vienen combinados en una sola pastilla para detectar interacciones ocultas, horarios y duplicidades.",
     url: `${SITE_URL}/combinaciones`,

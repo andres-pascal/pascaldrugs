@@ -6,6 +6,8 @@ import type {
   CimaBarcodeResult,
   CountryOption,
   DrugSearchItem,
+  GuidelineCatalogResponse,
+  LabReferenceCatalogResponse,
   PassiveAdrAssessment,
   PassiveAdrCheckRequest,
   PresetRegimen,
@@ -180,4 +182,32 @@ export async function verifyProLicense(
     signal,
     timeoutMs: 12_000,
   });
+}
+
+export async function getGuidelinesCatalog(
+  countryIso2 = "CL",
+  includeLocalDelta = true,
+  domain?: string,
+  signal?: AbortSignal,
+): Promise<GuidelineCatalogResponse> {
+  const params = new URLSearchParams({
+    country_iso2: countryIso2.toUpperCase(),
+    include_local_delta: includeLocalDelta ? "true" : "false",
+  });
+  if (domain) {
+    params.set("domain", domain);
+  }
+  return fetchJson(`/guidelines?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function getLabReferenceCatalog(
+  drugsCsv?: string,
+  signal?: AbortSignal,
+): Promise<LabReferenceCatalogResponse> {
+  const params = new URLSearchParams();
+  if (drugsCsv && drugsCsv.trim()) {
+    params.set("drugs", drugsCsv.trim());
+  }
+  const suffix = params.toString() ? `?${params.toString()}` : "";
+  return fetchJson(`/labs/reference${suffix}`, { signal, timeoutMs: 12_000 });
 }

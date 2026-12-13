@@ -91,7 +91,7 @@ export function EmergencyWalletModal({
 
   const buildPlainSummary = (): string => {
     const lines: string[] = [
-      `TARJETA DE URGENCIAS — Drugs Concomitant Pascal (${todayYmd})`,
+      `TARJETA DE URGENCIAS — Concomitant Pascal (${todayYmd})`,
       `País: ${data.country_context.country_name_es} | Urgencias: ${data.country_context.emergency_number_es}`,
       `Perfil: ${clinicalMarkers.summaryTokens.join(" · ")}`,
       `ALERGIAS DECLARADAS: ${allergies.length > 0 ? allergies.join(", ") : "Ninguna declarada"}`,

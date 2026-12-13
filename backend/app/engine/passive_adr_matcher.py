@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
+import unicodedata
 from typing import Literal
 
 from app.data.conditions_es import EMERGENCY_NUMBERS_BY_COUNTRY
@@ -29,7 +30,11 @@ from app.schemas import (
 
 TriageLevel = Literal["urgent_er", "consult_24_48h", "expected_monitor", "unmatched_general"]
 
-_ACCENTS = str.maketrans("áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN")
+def _strip_diacritics_adr(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text.replace("ß", "ss"))
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
 _CLAUSE_SPLIT_RE = re.compile(r"[,.;\n]+|\b(?:pero|aunque|excepto)\b")
 _NEGATION_RE = re.compile(r"\b(?:no|sin|ni|ningun|ninguna|nunca|nada de|tampoco)\s+(?:\w+\s+){0,2}$")
 _DARK_URINE_RE = re.compile(
@@ -136,7 +141,7 @@ def _regex_matches_affirmative(clauses: list[str], pattern: re.Pattern[str]) -> 
 
 
 def _norm(text: str) -> str:
-    cleaned = text.strip().lower().translate(_ACCENTS)
+    cleaned = _strip_diacritics_adr(text.strip().lower())
     return " ".join(re.sub(r"[^a-z0-9\s\-]", " ", cleaned).split())
 
 

@@ -1,4 +1,4 @@
-# Drugs Concomitant Pascal (`drugs_concomitant_Pascal`)
+# Concomitant Pascal (`drugs_concomitant_Pascal`)
 
 **Pascal** es una herramienta web abierta y no comercial de **vigilancia farmacológica transversal** (farmacogenómica poblacional, interacciones concomitantes con fenoconversión y farmacovigilancia estratificada) diseñada como **un mismo idioma compartido** entre **Paciente, Cuidador/a y Profesional de Salud (médico / farmacéutico)**, con foco inicial en **Latinoamérica y España** y soporte global vía grupos biogeográficos de referencia (ClinPGx / CPIC).
 

@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Drugs Concomitant Pascal — Seguridad e Interacciones de Medicamentos",
+    name: "Concomitant Pascal — Seguridad e Interacciones de Medicamentos",
     short_name: "Pascal Meds",
     description:
       "Verificador gratuito y sin registro de interacciones de medicamentos, combinaciones fijas, pastillero diario y farmacogenómica poblacional para España y LATAM.",

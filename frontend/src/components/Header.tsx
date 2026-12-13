@@ -50,19 +50,27 @@ export function Header({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                  Pascal
+                <span className="flex flex-col leading-none sm:hidden">
+                  <span className="text-[9px] font-extrabold uppercase tracking-wider text-teal-700">
+                    Concomitant
+                  </span>
+                  <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
+                    Pascal
+                  </span>
                 </span>
-                <span className="hidden rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200 md:inline-block">
+                <span className="hidden truncate text-lg font-bold tracking-tight text-slate-900 sm:inline">
+                  Concomitant Pascal
+                </span>
+                <span className="hidden rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200 lg:inline-block">
                   {viewMode === "professional"
-                    ? "Vigilancia Farmacológica Transversal"
-                    : "Guía abierta y gratuita de medicamentos"}
+                    ? "Guías · Exámenes · Interacciones"
+                    : "Medicamentos, exámenes y cuidado compartido"}
                 </span>
               </div>
               <p className="hidden text-xs text-slate-600 sm:block">
                 {viewMode === "professional"
-                  ? "Un mismo caso en 3 lentes · Paciente, Cuidador/a y Profesional · LATAM & España"
-                  : "Guía clara para tus medicamentos en casa y en consulta · LATAM & España"}
+                  ? "Un mismo caso en 3 lentes · Paciente, Cuidador/a y Profesional · Referencia Global (No-SaMD)"
+                  : "Guía clara de medicamentos, exámenes y horarios en casa y consulta · 0 % PHI"}
               </p>
             </div>
           </div>

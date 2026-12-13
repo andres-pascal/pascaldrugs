@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     canonical: "/interacciones",
   },
   openGraph: {
-    title: "Guía de Interacciones de Medicamentos · Drugs Concomitant Pascal",
+    title: "Guía de Interacciones de Medicamentos · Concomitant Pascal",
     description: `Explora ${seoCatalog.counts.interactions} interacciones curadas y revisa tu esquema completo gratis y sin registro (0 % PHI).`,
     url: `${SITE_URL}/interacciones`,
   },

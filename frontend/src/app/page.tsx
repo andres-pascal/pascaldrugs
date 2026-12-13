@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Brain,
   CalendarRange,
+  FlaskConical,
   GitCompareArrows,
   Loader2,
   Lock,
@@ -77,9 +78,11 @@ import { AgreedPlanBanner } from "@/components/AgreedPlanBanner";
 import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
+import { ClinicalGuidelinesPanel } from "@/components/ClinicalGuidelinesPanel";
 import { DailyPillboxSchedule } from "@/components/DailyPillboxSchedule";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
 import { EmergencyWalletModal } from "@/components/EmergencyWalletModal";
+import { LabExamsModule } from "@/components/LabExamsModule";
 import { PerDrugExplorer } from "@/components/PerDrugExplorer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
@@ -233,8 +236,9 @@ export default function HomePage() {
   const [printTemplate, setPrintTemplate] = useState<PrintTemplateMode>("consultation");
   const [schedulePrintConfig, setSchedulePrintConfig] = useState<PrintableScheduleConfig | null>(null);
   const [activeModule, setActiveModule] = useState<
-    "summary" | "by_drug" | "schedule" | "interactions" | "symptoms"
+    "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms"
   >("summary");
+  const [highlightedExamId, setHighlightedExamId] = useState<string | null>(null);
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
 
@@ -456,7 +460,7 @@ export default function HomePage() {
       scrollToResults = false,
       quickDrug: string | null = null,
       overrideScheduleConfig: PrintableScheduleConfig | null = null,
-      targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms" = "summary",
+      targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms" = "summary",
     ) => {
       const effectiveMeds =
         quickDrug && !medsToAnalyze.some((m) => m.toLowerCase() === quickDrug.toLowerCase())
@@ -1807,9 +1811,12 @@ export default function HomePage() {
                 (i) => i.actionability_tier === "avoid_modify",
               ).length;
               const hasUrgentAdr = result.passive_adr_assessment?.triage_level === "urgent_er";
+              const labExamsList = result.lab_exam_guides ?? [];
+              const clinicalGuidelinesList = result.clinical_guidelines ?? [];
+              const hasHoldBeforeDrawLab = labExamsList.some((ex) => ex.hold_pill_until_after_draw);
 
               const jumpToModule = (
-                mod: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms",
+                mod: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms",
               ) => {
                 setActiveModule(mod);
                 setTimeout(() => {
@@ -1823,7 +1830,7 @@ export default function HomePage() {
               };
 
               const moduleTabs: Array<{
-                id: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms";
+                id: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms";
                 label: string;
                 badge?: string;
                 badgeTone?: "rose" | "amber" | "teal" | "slate" | "emerald";
@@ -1861,6 +1868,18 @@ export default function HomePage() {
                   label: "Cruces y mapa",
                   badge: String(interactionCount),
                   badgeTone: tier1InterCount > 0 ? "rose" : interactionCount > 0 ? "amber" : "emerald",
+                },
+                {
+                  id: "exams",
+                  label: viewMode === "professional" ? "Exámenes y Guías" : "Exámenes",
+                  badge: hasHoldBeforeDrawLab
+                    ? "Día Examen"
+                    : labExamsList.length > 0
+                      ? String(labExamsList.length)
+                      : viewMode === "professional" && clinicalGuidelinesList.length > 0
+                        ? String(clinicalGuidelinesList.length)
+                        : undefined,
+                  badgeTone: hasHoldBeforeDrawLab ? "amber" : "teal",
                 },
                 {
                   id: "symptoms",
@@ -1938,6 +1957,7 @@ export default function HomePage() {
                               {tab.id === "by_drug" && <Pill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "schedule" && <CalendarRange className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "interactions" && <GitCompareArrows className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "exams" && <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "symptoms" && <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               <span>{tab.label}</span>
                               {tab.badge && (
@@ -2111,8 +2131,8 @@ export default function HomePage() {
                             </div>
                           </div>
 
-                          {/* 3 Quick Module Cards */}
-                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-3">
+                          {/* 4 Quick Module Cards */}
+                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
                             <button
                               type="button"
                               onClick={() => jumpToModule("schedule")}
@@ -2139,6 +2159,26 @@ export default function HomePage() {
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
                                   Interacciones PK/PD, sinergias, ACB y vías CYP450.
+                                </div>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("exams")}
+                              className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-left transition hover:bg-emerald-100/70"
+                            >
+                              <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-emerald-950">
+                                  {viewMode === "professional"
+                                    ? `Exámenes y Guías (${labExamsList.length}/${clinicalGuidelinesList.length})`
+                                    : `Exámenes (${labExamsList.length})`}
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-slate-700">
+                                  {viewMode === "professional"
+                                    ? "Umbrales No-SaMD y guías internacionales + locales bajo demanda."
+                                    : "Para qué se piden, preparación «Día de Examen» y preguntas al médico."}
                                 </div>
                               </div>
                             </button>
@@ -2235,7 +2275,33 @@ export default function HomePage() {
                       </div>
                     )}
 
-                    {/* MODULE 5: PASSIVE SYMPTOM CHECKER & HOME SYMPTOM COMPASS */}
+                    {/* MODULE 5: DUAL-LENS EXAMS (NO-SaMD) & CLINICAL GUIDELINES (INTERNATIONAL + LOCAL ON-DEMAND) */}
+                    {activeModule === "exams" && (
+                      <div className="space-y-6">
+                        {viewMode === "professional" && (
+                          <ClinicalGuidelinesPanel
+                            matchedGuidelines={clinicalGuidelinesList}
+                            defaultCountryIso2={result.country_context.iso2}
+                            defaultCountryNameEs={result.country_context.country_name_es}
+                            onJumpToExam={(examId) => {
+                              setHighlightedExamId(examId);
+                              const el = document.getElementById("pascal-lab-exams-anchor");
+                              el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                          />
+                        )}
+                        <div id="pascal-lab-exams-anchor">
+                          <LabExamsModule
+                            exams={labExamsList}
+                            monitoringOrders={result.monitoring_orders}
+                            viewMode={viewMode}
+                            highlightedExamId={highlightedExamId}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* MODULE 6: PASSIVE SYMPTOM CHECKER & HOME SYMPTOM COMPASS */}
                     {activeModule === "symptoms" && (
                       <div className="space-y-4">
                         <PassiveAdrChecker
@@ -2308,14 +2374,15 @@ export default function HomePage() {
                 )}
               </button>
             ) : result ? (
-              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-5 gap-1">
+              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-6 gap-0.5">
                 {(
                   [
                     { id: "summary", label: "Resumen", Icon: ShieldCheck },
-                    { id: "by_drug", label: viewMode === "professional" ? "Fármacos" : "Remedios", Icon: Pill },
+                    { id: "by_drug", label: "Meds", Icon: Pill },
                     { id: "schedule", label: "Horario", Icon: CalendarRange },
                     { id: "interactions", label: "Cruces", Icon: GitCompareArrows },
-                    { id: "symptoms", label: "Síntomas", Icon: Activity },
+                    { id: "exams", label: "Exám.", Icon: FlaskConical },
+                    { id: "symptoms", label: "Sínt.", Icon: Activity },
                   ] as const
                 ).map(({ id, label, Icon }) => {
                   const active = activeModule === id;
@@ -2330,7 +2397,7 @@ export default function HomePage() {
                           resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                         }, 40);
                       }}
-                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition ${
+                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[10px] font-bold transition ${
                         active
                           ? "bg-teal-800 text-white shadow-xs"
                           : "text-slate-700 hover:bg-slate-100"

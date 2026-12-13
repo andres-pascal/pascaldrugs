@@ -84,7 +84,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Drugs Concomitant Pascal (v1.5.0) · Seguridad clínica gratuita · 0 % PHI</span>
+            <span>Concomitant Pascal (v1.6.0) · Seguridad clínica gratuita · 0 % PHI</span>
           </div>
           <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
             <Link
@@ -312,7 +312,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-12 (versión <strong>v1.5.0 · Cubo Comercial Limpio</strong> · 382
+                <strong>Última revisión clínica médica:</strong> 2026-12-12 (versión <strong>v1.6.0 · Cubo Comercial Limpio</strong> · 382
                 principios activos · 125 combinaciones fijas · 248 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
               </p>
               <p>

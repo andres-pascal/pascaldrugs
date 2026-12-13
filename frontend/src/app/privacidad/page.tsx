@@ -5,7 +5,7 @@ import { ArrowLeft, EyeOff, KeyRound, Lock, ServerOff, ShieldCheck } from "lucid
 export const metadata: Metadata = {
   title: "Privacidad y Cero Datos Personales (0 % PHI)",
   description:
-    "Política de privacidad de Pascal v1.5.0: sin cuentas, 0% PHI en servidor, licencias Zero-PHI Ed25519, procesamiento efímero en RAM y cifrado AES-256-GCM.",
+    "Política de privacidad de Pascal v1.6.0: sin cuentas, 0% PHI en servidor, licencias Zero-PHI Ed25519, procesamiento efímero en RAM y cifrado AES-256-GCM.",
   alternates: {
     canonical: "/privacidad",
   },
@@ -118,7 +118,7 @@ export default function PrivacidadPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>Drugs Concomitant Pascal · v1.5.0 · 0 % PHI en servidor</span>
+          <span>Concomitant Pascal · v1.6.0 · 0 % PHI en servidor</span>
           <Link href="/aviso-clinico" className="font-semibold text-teal-800 underline hover:text-teal-950">
             Ver Aviso Clínico y Licencias →
           </Link>

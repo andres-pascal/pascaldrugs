@@ -767,8 +767,93 @@ class SuggestTermRequest(BaseModel):
     term: str = Field(..., min_length=2, max_length=60)
 
 
+class ClinicalGuidelineLocalDelta(BaseModel):
+    country_iso2: str
+    country_name_es: str
+    authority_name_es: str
+    program_label_es: str
+    formulary_alignment_es: str
+    key_local_nuances_es: list[str] = Field(default_factory=list)
+    official_portal_url: str
+    last_reviewed_iso: str = "2026-12-13"
+
+
+class ClinicalGuidelineRef(BaseModel):
+    guideline_id: str
+    domain_code: str
+    domain_label_es: str
+    title_es: str
+    organization: str
+    evidence_year: int
+    official_source_url: str
+    license_class: Literal["public_domain_cc0", "citation_only_original_synthesis"] = "citation_only_original_synthesis"
+    verbatim_text_allowed: bool = False
+    last_clinical_review_iso: str = "2026-12-13"
+    matched_drugs_es: list[str] = Field(default_factory=list)
+    first_line_summary_es: str
+    key_decision_anchors_es: list[str] = Field(default_factory=list)
+    avoid_or_caution_es: list[str] = Field(default_factory=list)
+    monitoring_anchors_es: list[str] = Field(default_factory=list)
+    related_exam_ids: list[str] = Field(default_factory=list)
+    local_delta: ClinicalGuidelineLocalDelta | None = None
+
+
+class LabThresholdBracket(BaseModel):
+    bracket_id: str
+    bracket_label_es: str
+    severity_tone: Literal["normal", "caution", "warning", "critical"] = "normal"
+    clinical_meaning_es: str
+    drug_considerations_es: str
+    source_citation_es: str
+
+
+class LabExamReferenceItem(BaseModel):
+    """Strictly No-SaMD dual-lens laboratory guide (zero patient numeric inputs)."""
+    exam_id: str
+    category_code: Literal["organ_safety", "therapeutic_monitoring", "efficacy_control", "micronutrients"]
+    category_label_es: str
+    title_clinical_es: str
+    title_patient_es: str
+    short_code: str
+    typical_timing_es: str
+    linked_drugs_es: list[str] = Field(default_factory=list)
+    linked_reason_es: str = ""
+    one_sentence_es: str
+    what_it_is_es: str
+    what_it_is_not_es: str
+    hold_pill_until_after_draw: bool = False
+    hold_pill_instruction_es: str | None = None
+    fasting_required_es: str = ""
+    exam_day_prep_steps_es: list[str] = Field(default_factory=list)
+    expected_timeline_es: str = ""
+    do_not_stop_reminder_es: str = ""
+    doctor_questions_es: list[str] = Field(default_factory=list)
+    reference_brackets: list[LabThresholdBracket] = Field(default_factory=list)
+    reference_source_label_es: str = ""
+    reference_source_url: str = ""
+    evidence_year: int = 2024
+    no_samd_note_es: str = (
+        "Referencia bibliográfica de guías y fichas técnicas (No-SaMD). "
+        "Concomitant Pascal no recibe ni interpreta cifras numéricas personales de laboratorio."
+    )
+
+
+class GuidelineCatalogResponse(BaseModel):
+    country_iso2: str
+    country_name_es: str
+    include_local_delta: bool = False
+    supported_local_countries: list[dict[str, str]] = Field(default_factory=list)
+    guidelines: list[ClinicalGuidelineRef] = Field(default_factory=list)
+
+
+class LabReferenceCatalogResponse(BaseModel):
+    no_samd_notice_es: str
+    matched_only: bool = False
+    exams: list[LabExamReferenceItem] = Field(default_factory=list)
+
+
 class AnalyzeResponse(BaseModel):
-    app_name: str = "Drugs Concomitant Pascal"
+    app_name: str = "Concomitant Pascal"
     disclaimer_es: str
     overall_vigilance_level: VigilanceLevel
     overall_headline_patient_es: str
@@ -795,6 +880,8 @@ class AnalyzeResponse(BaseModel):
     symptom_triage: list[SymptomTriageItem] = Field(default_factory=list)
     passive_adr_assessment: PassiveAdrAssessment | None = None
     monitoring_orders: list[MonitoringOrder] = Field(default_factory=list)
+    lab_exam_guides: list[LabExamReferenceItem] = Field(default_factory=list)
+    clinical_guidelines: list[ClinicalGuidelineRef] = Field(default_factory=list)
     clinical_brief_30s: ClinicalBrief30s | None = None
     teach_back_points_es: list[str] = Field(default_factory=list)
     combo_expansions_es: list[str] = Field(default_factory=list)

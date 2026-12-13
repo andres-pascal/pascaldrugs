@@ -102,7 +102,7 @@ export default async function ComboDetailPage({
             name: `¿Cómo revisar las interacciones de ${combo.short_name} con otros medicamentos?`,
             acceptedAnswer: {
               "@type": "Answer",
-              text: `Al escribir "${combo.short_name}" en Drugs Concomitant Pascal, el motor desempaqueta automáticamente ${ingNames} y cruza cada uno contra el resto de tus medicamentos, edad, país y farmacogenómica poblacional.`,
+              text: `Al escribir "${combo.short_name}" en Concomitant Pascal, el motor desempaqueta automáticamente ${ingNames} y cruza cada uno contra el resto de tus medicamentos, edad, país y farmacogenómica poblacional.`,
             },
           },
         ],

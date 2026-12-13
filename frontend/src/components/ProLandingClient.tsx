@@ -459,16 +459,18 @@ export function ProLandingClient() {
       {/* Clean-Room Regulatory & Commercial Transparency */}
       <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs leading-relaxed text-slate-700">
         <h2 className="font-extrabold text-slate-900">
-          Cumplimiento regulatorio, fuentes limpias y privacidad (v1.5.0)
+          Cumplimiento regulatorio, fuentes limpias y privacidad (v1.6.0)
         </h2>
         <p className="mt-1.5">
-          El <strong>Cubo Comercial Limpio</strong> de Pascal v1.5.0 se construye exclusivamente sobre fuentes públicas y
+          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v1.6.0</strong> se construye exclusivamente sobre fuentes públicas y
           regulatorias de libre reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
           <strong>OpenFDA FAERS &amp; Drug Labels (SPL, dominio público EE. UU.)</strong>,{" "}
           <strong>AEMPS CIMA &amp; Base de Biomarcadores MUH 16/2024 (RISP Ley 37/2007)</strong>,{" "}
-          <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong> y curación farmacológica propia de Pascal.
-          Pascal opera como herramienta de referencia bibliográfica y productividad documental (<strong>No-SaMD</strong>,
-          criterios MDCG 2019-11 Rev. 1 y FDA CDS), sin emitir diagnósticos ni prescripciones automáticas.
+          <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong>, 12 síntesis editoriales originales de guías clínicas
+          internacionales (con capa local bajo demanda) y 17 fichas bibliográficas de laboratorio sin ingreso de cifras
+          numéricas del paciente. Concomitant Pascal opera como herramienta de referencia bibliográfica y productividad
+          documental (<strong>No-SaMD</strong>, criterios MDCG 2019-11 Rev. 1 Jun 2025 y FDA CDS rev. Ene 2026), sin
+          emitir diagnósticos ni prescripciones automáticas.
         </p>
         <div className="mt-3 flex flex-wrap gap-4 font-semibold text-teal-800">
           <Link href="/aviso-clinico" className="underline hover:text-teal-950">

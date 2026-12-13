@@ -144,7 +144,7 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
   const icsBody = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Drugs Concomitant Pascal//Recordatorio Local//ES",
+    "PRODID:-//Concomitant Pascal//Recordatorio Local//ES",
     "CALSCALE:GREGORIAN",
     ...events,
     "END:VCALENDAR",
@@ -226,7 +226,7 @@ export function downloadPillboxAlarmsIcs(
               row.duration_days
                 ? `Duración del ciclo: ${row.duration_days} días (${row.duration_label_es})`
                 : `Duración: ${row.duration_label_es}`,
-              "Alarma creada localmente por Drugs Concomitant Pascal (0% datos en servidor). Confirmar siempre con tu receta.",
+              "Alarma creada localmente por Concomitant Pascal (0% datos en servidor). Confirmar siempre con tu receta.",
             ].filter(Boolean);
 
         const alarmNow = discreetMode
@@ -267,7 +267,7 @@ export function downloadPillboxAlarmsIcs(
   const icsBody = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Drugs Concomitant Pascal//Pastillero Alarmas//ES",
+    "PRODID:-//Concomitant Pascal//Pastillero Alarmas//ES",
     "CALSCALE:GREGORIAN",
     "X-WR-CALNAME:Pastillero Pascal",
     ...events,
@@ -357,7 +357,7 @@ export function buildGoogleCalendarAlarmLinks(
               `Horario: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
               row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
               row.recommendation_es.trim() ? `Indicación: ${row.recommendation_es.trim()}` : "",
-              "Creado localmente con Drugs Concomitant Pascal (0% PHI).",
+              "Creado localmente con Concomitant Pascal (0% PHI).",
             ]
               .filter(Boolean)
               .join("\n");

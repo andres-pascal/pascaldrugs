@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpenCheck, Database, Scale, ShieldCheck, Stethoscope } f
 export const metadata: Metadata = {
   title: "Aviso Clínico y Gobernanza",
   description:
-    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), Cubo Comercial Limpio offline-first y postura No-SaMD de Pascal v1.5.0.",
+    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), Cubo Comercial Limpio offline-first y postura No-SaMD de Pascal v1.6.0.",
   alternates: {
     canonical: "/aviso-clinico",
   },
@@ -28,13 +28,13 @@ export default function AvisoClinicoPage() {
         <header className="space-y-2 border-b border-slate-100 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
-            Gobernanza Clínica · Versión 1.5.0 · Cubo Comercial Limpio &amp; Validación Médica (2026-12)
+            Gobernanza Clínica · Versión 1.6.0 · Cubo Comercial Limpio &amp; Validación Médica (2026-12)
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Aviso Clínico, Alcance y Fuentes Científicas
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            <strong>Drugs Concomitant Pascal</strong> es una plataforma web de referencia farmacológica de acceso gratuito
+            <strong>Concomitant Pascal</strong> es una plataforma web de referencia farmacológica de acceso gratuito
             para pacientes, cuidadores y profesionales en Latinoamérica y España, con herramientas opcionales de
             productividad profesional (<Link href="/profesionales" className="font-semibold text-indigo-800 underline">Pascal Pro Clínico</Link>).
           </p>
@@ -48,10 +48,17 @@ export default function AvisoClinicoPage() {
           <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
             <li>
               Pascal tiene fines exclusivamente <strong>educativos, informativos y bibliográficos</strong> (criterios
-              editoriales DISCERN).
+              editoriales DISCERN), operando estrictamente fuera de la clasificación de producto sanitario software
+              (<strong>No-SaMD</strong> bajo <strong>FDA Clinical Decision Support Software Guidance, 2022 / rev. Ene 2026</strong>{" "}
+              y <strong>EU MDR MDCG 2019-11 Rev. 1, Jun 2025</strong>).
             </li>
             <li>
               <strong>No diagnostica enfermedades, no prescribe ni ajusta dosis y no descarta urgencias médicas.</strong>
+            </li>
+            <li>
+              <strong>Cero ingreso de cifras de laboratorio personales:</strong> el módulo de exámenes ofrece exclusivamente
+              tablas bibliográficas de umbrales publicados indexadas al régimen farmacológico y educación pre-analítica
+              («Día de Examen») para pacientes y cuidadores, sin recibir ni procesar valores numéricos del paciente.
             </li>
             <li>
               <strong>Nunca suspendas ni modifiques de golpe</strong> un medicamento crónico esencial (anticoagulantes,
@@ -101,11 +108,18 @@ export default function AvisoClinicoPage() {
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Catálogo curado ES/LATAM (v1.5.0):</strong> 382 principios activos y suplementos de alta rotación
+              <strong>Catálogo curado ES/LATAM (v1.6.0):</strong> 382 principios activos y suplementos de alta rotación
               y subespecialidad oral, 125 combinaciones a dosis fija (FDC: incluyendo VIH/PrEP, tuberculosis, hepatitis C,
               H. pylori, Parkinson, cardiometabolismo y anticoncepción), marcas locales de España y LATAM con 0
               colisiones de alias, 64 pares con guías farmacogenómicas CPIC/FDA/AEMPS y 248 reglas DDI curadas de alto
               impacto.
+            </li>
+            <li>
+              <strong>Guías Clínicas Internacionales + Capa Local bajo demanda (v1.6.0):</strong> 12 síntesis editoriales
+              originales de guías internacionales de referencia (ESC, ADA, KDIGO, GINA, GOLD, Maastricht VI, OMS AWaRe/VIH-TB,
+              CPIC CC0, ATA, ACR y USPSTF) junto a deltas locales bajo demanda para 10 jurisdicciones (MINSAL/GES, GuíaSalud/IPT,
+              CENETEC, RIAS/PBS, MSAL, MINSA, CONITEC/SUS, DGS, NICE y ACC-AHA/FDA) más referencia OPS/OMS HEARTS, siempre con
+              trazabilidad de año y enlace directo a la fuente oficial y sin copia literal de textos con derechos reservados.
             </li>
             <li>
               <strong>Respaldo regulatorio 100 % apto para uso comercial:</strong> perfiles precalculados globales de{" "}
@@ -142,7 +156,7 @@ export default function AvisoClinicoPage() {
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>Drugs Concomitant Pascal · v1.5.0 · Cubo Comercial Limpio &amp; Validación Clínica (2026-12)</span>
+          <span>Concomitant Pascal · v1.6.0 · Cubo Comercial Limpio &amp; Validación Clínica (2026-12)</span>
           <Link href="/privacidad" className="font-semibold text-teal-800 underline hover:text-teal-950">
             Ver Política de Privacidad (0 % PHI) →
           </Link>

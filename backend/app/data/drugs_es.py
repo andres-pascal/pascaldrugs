@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import re
+import unicodedata
 
 
 @dataclass(frozen=True)
@@ -2942,9 +2943,13 @@ def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
     return " ".join(cleaned.split()), parsed_mg, raw_dose
 
 
+def _strip_diacritics(value: str) -> str:
+    decomposed = unicodedata.normalize("NFD", value.replace("ß", "ss"))
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
 def normalize_text(value: str) -> str:
-    replacements = str.maketrans("áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN")
-    cleaned = value.strip().lower().translate(replacements)
+    cleaned = _strip_diacritics(value.strip().lower())
     cleaned = _COMBO_SLASH_DOSE_REGEX.sub(" ", cleaned)
     cleaned = _DOSE_REGEX.sub(" ", cleaned)
     if not _PROTECTED_BRAND_NUMBER_RE.search(cleaned):

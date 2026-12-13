@@ -9,6 +9,7 @@ import {
   CalendarRange,
   CheckCircle2,
   Compass,
+  FlaskConical,
   GitCompareArrows,
   Globe,
   Layers,
@@ -138,6 +139,22 @@ const TOUR_STEPS: TourStep[] = [
       "Tablas comparativas de la misma familia (protectores gástricos/P-CAB, estatinas, antidepresivos, antibióticos, antihistamínicos, antiepilépticos y más).",
     ],
     proTip: "Pascal informa para decidir mejor junto a tu médico o farmacéutico; nunca suspendas tratamientos crónicos por tu cuenta.",
+  },
+  {
+    id: "exams_guidelines",
+    badge: "Nuevo · Exámenes y Guías",
+    title: "Exámenes («Día de Examen») y Guías Internacionales + Locales",
+    subtitle:
+      "Comprende para qué sirve cada examen de laboratorio sin ingresar cifras personales, y contrasta guías internacionales con locales bajo demanda.",
+    accentBg: "bg-emerald-50",
+    accentText: "text-emerald-950",
+    accentBorder: "border-emerald-200",
+    Icon: FlaskConical,
+    highlights: [
+      "Pacientes y cuidadores: explica en 1 frase para qué se pide cada examen, «Qué SÍ es y Qué NO es», trampas del Día de Examen (p. ej. Levotiroxina/Tacrolimus/Litio después del pinchazo, biotina o pausa de IBP en H. pylori) y 3 preguntas listas para el médico.",
+      "Profesionales: matriz No-SaMD de umbrales publicados (TFGe, K+, INR, QTc, Ley de Hy, CPK, RAN) y 12 guías internacionales (ESC, ADA, KDIGO, GINA, GOLD, OMS) con selector bajo demanda de guías locales (MINSAL/GES, GuíaSalud/IPT, CENETEC, SUS/PCDT, NICE, USPSTF).",
+    ],
+    proTip: "0 % datos personales y 100 % No-SaMD: nunca te pediremos subir informes ni teclear tus valores de laboratorio.",
   },
   {
     id: "symptoms_privacy",

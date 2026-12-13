@@ -36,7 +36,7 @@ def init_http_client(transport: httpx.AsyncBaseTransport | None = None) -> httpx
             timeout=settings.http_timeout_seconds,
             follow_redirects=True,
             limits=httpx.Limits(max_connections=40, max_keepalive_connections=20),
-            headers={"User-Agent": f"DrugsConcomitantPascal/{settings.app_version} (non-commercial open research)"},
+            headers={"User-Agent": f"ConcomitantPascal/{settings.app_version} (non-commercial open research)"},
             transport=transport,
         )
     return _shared_client

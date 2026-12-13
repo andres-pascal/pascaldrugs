@@ -19,6 +19,7 @@ from app.engine.burden_and_allergies import (
 from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_roles_for_drug
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.friendly_guide import build_patient_friendly_guide
+from app.engine.lab_guideline_engine import match_guidelines_for_regimen, match_labs_for_regimen
 from app.engine.normalizer import normalize_drugs
 from app.engine.passive_adr_matcher import evaluate_passive_adr_text, evaluate_passive_adr_with_holds
 from app.engine.pgx_engine import analyze_drug_pgx
@@ -64,7 +65,7 @@ from app.schemas import (
 
 
 DISCLAIMER_ES = (
-    "Pascal es una herramienta de referencia farmacológica e información poblacional basada en fuentes públicas y regulatorias "
+    "Concomitant Pascal es una herramienta de referencia farmacológica e información poblacional basada en fuentes públicas y regulatorias "
     "(CPIC CC0, FDA/OpenFDA, AEMPS CIMA, EMA y RxNorm). No constituye un dispositivo médico (No-SaMD), no realiza diagnósticos ni "
     "reemplaza el criterio clínico individualizado. Nunca suspendas ni modifiques la dosis de un medicamento sin consultarlo con tu médico o farmacéutico."
 )
@@ -2109,6 +2110,14 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         _aggregate_health("RxNav / RxNorm", rx_statuses, use_live),
     ]
 
+    lab_exam_guides = match_labs_for_regimen(active_drugs, profile)
+    clinical_guidelines = match_guidelines_for_regimen(
+        active_drugs,
+        profile,
+        country_iso2=country.iso2,
+        include_local_delta=False,
+    )
+
     return AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
@@ -2135,6 +2144,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         symptom_triage=symptom_triage,
         passive_adr_assessment=passive_adr_assessment,
         monitoring_orders=monitoring_orders,
+        lab_exam_guides=lab_exam_guides,
+        clinical_guidelines=clinical_guidelines,
         regimen_coherence=regimen_coherence,
         clinical_brief_30s=clinical_brief_30s,
         teach_back_points_es=teach_back_points,

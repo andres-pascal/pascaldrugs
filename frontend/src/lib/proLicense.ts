@@ -296,7 +296,7 @@ export function formatHceClinicalNote(
         : "",
       labs.length > 0 ? `PLAN MONITOREO: ${labs.join("; ")}.` : "",
       headerSign ? `PROFESIONAL: ${headerSign}.` : "",
-      "Ref: Drugs Concomitant Pascal v1.5.0 (CPIC/FDA/AEMPS · No-SaMD).",
+      "Ref: Concomitant Pascal v1.6.0 (CPIC/FDA/AEMPS · No-SaMD).",
     ].filter(Boolean);
     return lines.join("\n");
   }
@@ -317,7 +317,7 @@ export function formatHceClinicalNote(
       : "",
     labs.length > 0 ? `Seguimiento analítico sugerido: ${labs.join(" ; ")}` : "",
     headerSign ? `Validación clínica: ${headerSign}` : "",
-    `Fuente de apoyo informativo: Drugs Concomitant Pascal (AEMPS CIMA / EMA / FDA / CPIC CC0).`,
+    `Fuente de apoyo informativo: Concomitant Pascal (AEMPS CIMA / EMA / FDA / CPIC CC0).`,
   ].filter(Boolean);
   return lines.join("\n");
 }

@@ -1,4 +1,4 @@
-"""FastAPI application for Drugs Concomitant Pascal with rate limiting, pooled HTTP lifecycle & structured logging."""
+"""FastAPI application for Concomitant Pascal with rate limiting, pooled HTTP lifecycle & structured logging."""
 
 import asyncio
 from collections import defaultdict, deque
@@ -36,10 +36,16 @@ from app.db import (
     record_unresolved_term_anonymous,
 )
 from app.engine.analyzer import run_analysis, run_passive_adr_check
+from app.engine.lab_guideline_engine import (
+    get_guidelines_catalog_payload,
+    get_lab_reference_catalog_payload,
+)
 from app.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
     DrugSearchItem,
+    GuidelineCatalogResponse,
+    LabReferenceCatalogResponse,
     PassiveAdrAssessment,
     PassiveAdrCheckRequest,
     PilotFeedbackRequest,
@@ -454,6 +460,32 @@ async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
             headers={"Retry-After": str(retry_after)},
         )
     return await run_passive_adr_check(payload)
+
+
+@app.get("/api/v1/guidelines", response_model=GuidelineCatalogResponse)
+def list_clinical_guidelines(
+    country_iso2: str = Query(default="CL", min_length=2, max_length=2),
+    domain: str | None = Query(default=None, max_length=40),
+    include_local_delta: bool = Query(default=True),
+):
+    """Read-only international guidelines (12 core modules) + on-demand local country deltas (0% PHI, original synthesis)."""
+    return get_guidelines_catalog_payload(
+        country_iso2=country_iso2,
+        domain=domain,
+        include_local_delta=include_local_delta,
+    )
+
+
+@app.get("/api/v1/labs/reference", response_model=LabReferenceCatalogResponse)
+def list_lab_references(
+    drugs: str | None = Query(
+        default=None,
+        max_length=400,
+        description="Optional comma-separated canonical drug INNs (e.g. enalapril,metformin,levothyroxine). Zero patient numeric values.",
+    ),
+):
+    """Strictly No-SaMD dual-lens laboratory reference matrix & patient/caregiver 'Día de Examen' literacy catalog."""
+    return get_lab_reference_catalog_payload(drug_inns_csv=drugs)
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

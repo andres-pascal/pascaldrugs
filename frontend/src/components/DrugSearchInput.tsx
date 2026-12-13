@@ -32,6 +32,7 @@ import {
   Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { parseBulkMedicationList, STARTER_CLINICAL_PROTOCOLS } from "@/lib/proLicense";
 import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
 import type {
@@ -451,6 +452,7 @@ export function DrugSearchInput({
   onDeleteCustomProtocol,
   onOpenProModal,
 }: DrugSearchInputProps) {
+  const { locale, t } = useLocale();
   const [query, setQuery] = useState("");
   const [showBulkPaste, setShowBulkPaste] = useState(false);
   const [bulkPasteText, setBulkPasteText] = useState("");
@@ -531,7 +533,7 @@ export function DrugSearchInput({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await searchDrugs(trimmed, countryIso2, controller.signal);
+        const res = await searchDrugs(trimmed, countryIso2, controller.signal, locale);
         if (!controller.signal.aborted) {
           setQuickSuggestions(res.slice(0, 6));
           setQuickOpen(res.length > 0);
@@ -544,7 +546,7 @@ export function DrugSearchInput({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [quickQuery, countryIso2]);
+  }, [quickQuery, countryIso2, locale]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -560,7 +562,7 @@ export function DrugSearchInput({
       setSearching(true);
       setSearchError(false);
       try {
-        const res = await searchDrugs(trimmed, countryIso2, controller.signal);
+        const res = await searchDrugs(trimmed, countryIso2, controller.signal, locale);
         setSuggestions(res);
         setOpen(true);
         setActiveIndex(res.length > 0 ? 0 : -1);
@@ -580,7 +582,7 @@ export function DrugSearchInput({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, countryIso2]);
+  }, [query, countryIso2, locale]);
 
   const selectMedication = (name: string, preserveDoseFromQuery = false) => {
     if (atLimit) return;
@@ -788,8 +790,10 @@ export function DrugSearchInput({
                 onKeyDown={handleKeyDown}
                 placeholder={
                   atLimit
-                    ? `Máximo de ${MAX_MEDS} medicamentos alcanzado`
-                    : localizedPlaceholder
+                    ? `Max ${MAX_MEDS}`
+                    : locale === "es"
+                      ? localizedPlaceholder
+                      : t.hero.searchPlaceholder
                 }
                 className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 sm:pl-10 sm:pr-4 sm:text-sm"
               />

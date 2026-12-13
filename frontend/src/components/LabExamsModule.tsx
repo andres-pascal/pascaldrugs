@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getLabReferenceCatalog } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { LabExamReferenceItem, MonitoringOrder, ViewMode } from "@/lib/types";
 import {
   AlertTriangle,
@@ -65,14 +66,37 @@ export function LabExamsModule({
   viewMode,
   highlightedExamId,
 }: LabExamsModuleProps) {
+  const { locale, t } = useLocale();
   const isPro = viewMode === "professional";
   const isCaregiver = viewMode === "caregiver";
 
   const [showFullCatalog, setShowFullCatalog] = useState(false);
   const [fullCatalog, setFullCatalog] = useState<LabExamReferenceItem[] | null>(null);
+  const [fullCatalogLocale, setFullCatalogLocale] = useState<string | null>(null);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    if (showFullCatalog && fullCatalogLocale && fullCatalogLocale !== locale) {
+      let active = true;
+      setLoadingCatalog(true);
+      getLabReferenceCatalog(undefined, undefined, locale)
+        .then((res) => {
+          if (active) {
+            setFullCatalog(res.exams);
+            setFullCatalogLocale(locale);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (active) setLoadingCatalog(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+  }, [locale, showFullCatalog, fullCatalogLocale]);
 
   const [selectedExamId, setSelectedExamId] = useState<string | null>(
     highlightedExamId || exams[0]?.exam_id || null,
@@ -131,18 +155,19 @@ export function LabExamsModule({
       setSearchTerm("");
       return;
     }
-    if (fullCatalog) {
+    if (fullCatalog && fullCatalogLocale === locale) {
       setShowFullCatalog(true);
       return;
     }
     setLoadingCatalog(true);
     setCatalogError(null);
     try {
-      const res = await getLabReferenceCatalog();
+      const res = await getLabReferenceCatalog(undefined, undefined, locale);
       setFullCatalog(res.exams);
+      setFullCatalogLocale(locale);
       setShowFullCatalog(true);
     } catch {
-      setCatalogError("No se pudo cargar el catálogo completo de exámenes en este momento.");
+      setCatalogError(t.labs.errorLoad);
     } finally {
       setLoadingCatalog(false);
     }
@@ -150,7 +175,7 @@ export function LabExamsModule({
 
   const handleCopyQuestions = async (exam: LabExamReferenceItem) => {
     const text = [
-      `Preguntas para mi médico sobre ${exam.title_patient_es} (Concomitant Pascal):`,
+      `${t.labs.copyHeaderPrefix} ${exam.title_patient_es} (Concomitant Pascal):`,
       ...exam.doctor_questions_es.map((q, i) => `${i + 1}. ${q}`),
     ].join("\n");
     try {
@@ -175,25 +200,21 @@ export function LabExamsModule({
               <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200">
                 <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
                 {isPro
-                  ? "Matriz Laboratorio × Fármaco (No-SaMD)"
+                  ? t.labs.badgePro
                   : isCaregiver
-                    ? "Guía de Exámenes para el Cuidador"
-                    : "Tus Exámenes sin Tecnicismos"}
+                    ? t.labs.badgeCaregiver
+                    : t.labs.badgePatient}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 <ShieldCheck className="h-3 w-3 text-teal-700" aria-hidden="true" />
-                0 % datos personales · Sin ingreso de cifras
+                {t.labs.zeroDataBadge}
               </span>
             </div>
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
-              {isPro
-                ? "Umbrales de Referencia en Guías y Fichas Técnicas"
-                : "¿Para qué sirven estos exámenes y cómo prepararte el día del laboratorio?"}
+              {isPro ? t.labs.titlePro : t.labs.titlePatient}
             </h2>
             <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-              {isPro
-                ? "Referencia bibliográfica indexada al esquema activo (FDA CDS / MDCG 2019-11 Rev. 1). Explora tramos publicados de decisión sin introducir resultados numéricos del paciente y comparte la guía pre-analítica en consulta."
-                : "Explicamos en lenguaje claro qué mide cada examen vinculado a tus medicamentos, qué NO significa un valor fuera de rango, qué trampas evitar la mañana de la extracción y 3 preguntas útiles para conversar con tu médico."}
+              {isPro ? t.labs.subtitlePro : t.labs.subtitlePatient}
             </p>
           </div>
 
@@ -213,10 +234,10 @@ export function LabExamsModule({
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {showFullCatalog
-              ? `Volver a los del esquema (${exams.length})`
+              ? `${t.labs.backToRegimen} (${exams.length})`
               : isPro
-                ? "Explorar los 17 biomarcadores"
-                : "¿Te pidieron otro examen? Ver los 17"}
+                ? t.labs.exploreAll17Pro
+                : t.labs.exploreAll17Patient}
           </button>
         </div>
 
@@ -234,8 +255,8 @@ export function LabExamsModule({
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar examen o tema (ej. tiroides, biotina, potasio, riñón, H. pylori, litio, INR)…"
-              aria-label="Buscar examen de laboratorio en el catálogo"
+              placeholder={t.labs.searchPlaceholder}
+              aria-label={t.labs.searchPlaceholder}
               className="w-full bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm"
             />
           </div>
@@ -248,7 +269,7 @@ export function LabExamsModule({
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
               <div className="space-y-1.5">
                 <div className="text-xs font-extrabold uppercase tracking-wide text-amber-900">
-                  Protocolo «Día de Examen»: lleva la pastilla y tómala DESPUÉS de sacar la sangre
+                  {t.labs.holdBannerTitle}
                 </div>
                 <ul className="space-y-1 text-xs leading-relaxed text-amber-950">
                   {holdBeforeDrawExams.map((ex) => (
@@ -269,14 +290,10 @@ export function LabExamsModule({
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
           <FlaskConical className="mx-auto h-8 w-8 text-teal-700" aria-hidden="true" />
           <h3 className="mt-2 text-sm font-bold text-slate-900">
-            {searchTerm.trim()
-              ? "No encontramos exámenes con ese término"
-              : "Tu esquema actual no requiere controles especiales de laboratorio en este momento"}
+            {searchTerm.trim() ? t.labs.emptySearchTitle : t.labs.emptyRegimenTitle}
           </h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
-            {searchTerm.trim()
-              ? "Prueba con otro nombre (p. ej. riñón, hígado, tiroides, azúcar, coagulación o defensas)."
-              : "Si tu médico igualmente te entregó una orden de laboratorio, puedes explorar los 17 exámenes más frecuentes con el botón de arriba."}
+            {searchTerm.trim() ? t.labs.emptySearchDesc : t.labs.emptyRegimenDesc}
           </p>
         </div>
       ) : isPro ? (
@@ -286,7 +303,7 @@ export function LabExamsModule({
           {!showFullCatalog && monitoringOrders.length > 0 && (
             <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
               <div className="text-xs font-extrabold text-indigo-950">
-                Calendario sugerido de seguimiento para este esquema ({monitoringOrders.length})
+                {t.labs.proScheduleTitle} ({monitoringOrders.length})
               </div>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {monitoringOrders.map((m) => (
@@ -303,7 +320,7 @@ export function LabExamsModule({
                             : "bg-emerald-100 text-emerald-900"
                         }`}
                       >
-                        {m.order_purpose === "safety" ? "Seguridad" : "Eficacia"}
+                        {m.order_purpose === "safety" ? t.labs.safetyTag : t.labs.efficacyTag}
                       </span>
                     </div>
                     <div className="mt-0.5 text-[11px] font-semibold text-indigo-800">{m.timing_es}</div>
@@ -338,7 +355,7 @@ export function LabExamsModule({
                       </span>
                       {exam.hold_pill_until_after_draw && (
                         <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
-                          Extracción en valle / antes de toma
+                          {t.labs.troughBadge}
                         </span>
                       )}
                       {exam.linked_drugs_es.map((drugName) => (
@@ -354,7 +371,7 @@ export function LabExamsModule({
                       {exam.title_clinical_es}
                     </h3>
                     <p className="mt-0.5 text-xs text-slate-600">
-                      <strong>Periodicidad orientativa:</strong> {exam.typical_timing_es}
+                      <strong>{t.labs.timingLabel}</strong> {exam.typical_timing_es}
                     </p>
                   </div>
 
@@ -374,7 +391,7 @@ export function LabExamsModule({
                 {/* Clickable Published Threshold Strata (Zero numeric patient input!) */}
                 <div className="mt-3">
                   <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    Consultar tramo de referencia publicado (tabla bibliográfica — sin ingreso de cifra del paciente):
+                    {t.labs.bracketPrompt}
                   </div>
                   <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={`Tramos de ${exam.short_code}`}>
                     {exam.reference_brackets.map((b) => {
@@ -407,15 +424,15 @@ export function LabExamsModule({
                     >
                       <div className="font-extrabold">{activeBracket.bracket_label_es}</div>
                       <p className="mt-1">
-                        <strong>Significado clínico de referencia:</strong> {activeBracket.clinical_meaning_es}
+                        <strong>{t.labs.meaningLabel}</strong> {activeBracket.clinical_meaning_es}
                       </p>
                       <p className="mt-1.5">
-                        <strong>Consideraciones farmacológicas en guías/fichas:</strong>{" "}
+                        <strong>{t.labs.drugConsLabel}</strong>{" "}
                         {activeBracket.drug_considerations_es}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-1.5 text-[11px] opacity-90">
-                        <span>Fuente: {activeBracket.source_citation_es}</span>
-                        <span>Referencia No-SaMD · criterio clínico individualizado</span>
+                        <span>{t.labs.sourceLabel} {activeBracket.source_citation_es}</span>
+                        <span>{t.labs.noSamdFoot}</span>
                       </div>
                     </div>
                   )}
@@ -431,9 +448,7 @@ export function LabExamsModule({
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:text-teal-950"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    {showPrep
-                      ? "Ocultar guía pre-analítica para paciente"
-                      : "Ver instrucciones pre-analíticas («Día de Examen») para explicar al paciente"}
+                    {showPrep ? t.labs.hidePrepPro : t.labs.showPrepPro}
                   </button>
                   <span className="text-[11px] text-slate-500">{exam.fasting_required_es}</span>
                 </div>
@@ -441,7 +456,7 @@ export function LabExamsModule({
                 {showPrep && (
                   <div className="mt-2.5 rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs text-slate-800">
                     <div className="font-bold text-teal-950">
-                      Puntos clave para explicar al paciente/cuidador ({exam.title_patient_es}):
+                      {t.labs.prepProHeading} ({exam.title_patient_es}):
                     </div>
                     <p className="mt-1">{exam.one_sentence_es}</p>
                     <ul className="mt-2 list-disc space-y-1 pl-4">
@@ -450,7 +465,7 @@ export function LabExamsModule({
                       ))}
                     </ul>
                     <p className="mt-2 text-[11px] font-semibold text-teal-900">
-                      Horizonte de cambio: {exam.expected_timeline_es}
+                      {t.labs.timelineLabel} {exam.expected_timeline_es}
                     </p>
                   </div>
                 )}
@@ -486,7 +501,7 @@ export function LabExamsModule({
                         selected ? "bg-amber-400 text-amber-950" : "bg-amber-100 text-amber-950"
                       }`}
                     >
-                      Toma después
+                      {t.labs.takeAfterTag}
                     </span>
                   )}
                 </button>
@@ -507,7 +522,7 @@ export function LabExamsModule({
                       key={`pat-link-${d}`}
                       className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800"
                     >
-                      Ligado a: {d}
+                      {t.labs.linkedTo} {d}
                     </span>
                   ))}
                 </div>
@@ -520,7 +535,7 @@ export function LabExamsModule({
               {/* Block 1: En 1 frase sencilla */}
               <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
                 <div className="text-[11px] font-extrabold uppercase tracking-wide text-teal-900">
-                  1. ¿Para qué se pide? (en 1 frase)
+                  {t.labs.block1}
                 </div>
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-teal-950">
                   {activeExam.one_sentence_es}
@@ -532,7 +547,7 @@ export function LabExamsModule({
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-950">
                     <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                    2. Qué SÍ es este examen
+                    {t.labs.block2Yes}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-emerald-950 sm:text-sm">
                     {activeExam.what_it_is_es}
@@ -542,7 +557,7 @@ export function LabExamsModule({
                 <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-950">
                     <XCircle className="h-4 w-4 text-sky-700" aria-hidden="true" />
-                    Qué NO es (para evitar sustos innecesarios)
+                    {t.labs.block2No}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-sky-950 sm:text-sm">
                     {activeExam.what_it_is_not_es}
@@ -555,7 +570,7 @@ export function LabExamsModule({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-950">
                     <Clock className="h-4 w-4 text-amber-700" aria-hidden="true" />
-                    3. Preparación y trampas ocultas («Día de Examen»)
+                    {t.labs.block3Prep}
                   </div>
                   <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-200">
                     {activeExam.fasting_required_es}
@@ -570,7 +585,7 @@ export function LabExamsModule({
                         : "border border-amber-200/80 bg-white/80 text-slate-800"
                     }`}
                   >
-                    ¿Tomo mi pastilla antes o después? {activeExam.hold_pill_instruction_es}
+                    {t.labs.holdBannerQuestion} {activeExam.hold_pill_instruction_es}
                   </div>
                 )}
 
@@ -591,20 +606,20 @@ export function LabExamsModule({
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
                     <HelpCircle className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                    4. ¿Cuánto tarda en cambiar el resultado?
+                    {t.labs.block4Timeline}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
                     {activeExam.expected_timeline_es}
                   </p>
                   <p className="mt-1.5 text-[11px] font-semibold text-slate-500">
-                    Frecuencia habitual: {activeExam.typical_timing_es}
+                    {t.labs.block4Freq} {activeExam.typical_timing_es}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-rose-950">
                     <ShieldAlert className="h-4 w-4 text-rose-700" aria-hidden="true" />
-                    5. Qué NO hacer si ves un número marcado en el informe
+                    {t.labs.block5NoStop}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-rose-950 sm:text-sm">
                     {activeExam.do_not_stop_reminder_es}
@@ -617,7 +632,7 @@ export function LabExamsModule({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-950">
                     <MessageCircleQuestion className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                    6. Tres preguntas útiles para dialogar con tu médico
+                    {t.labs.block6Questions}
                   </div>
                   <button
                     type="button"
@@ -627,12 +642,12 @@ export function LabExamsModule({
                     {copiedId === activeExam.exam_id ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                        ¡Copiadas!
+                        {t.labs.copiedQuestions}
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        Copiar preguntas
+                        {t.labs.copyQuestions}
                       </>
                     )}
                   </button>

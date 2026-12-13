@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getGuidelinesCatalog } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { ClinicalGuidelineLocalDelta, ClinicalGuidelineRef } from "@/lib/types";
 import {
   AlertTriangle,
@@ -42,6 +43,7 @@ export function ClinicalGuidelinesPanel({
   defaultCountryNameEs,
   onJumpToExam,
 }: ClinicalGuidelinesPanelProps) {
+  const { locale, t } = useLocale();
   const [layerMode, setLayerMode] = useState<"international" | "local">("international");
   const [localCountryIso2, setLocalCountryIso2] = useState<string>(defaultCountryIso2 || "CL");
   const [showAll12, setShowAll12] = useState(false);
@@ -56,20 +58,29 @@ export function ClinicalGuidelinesPanel({
     }
   }, [defaultCountryIso2]);
 
-  const fetchCatalogForCountry = async (iso2: string) => {
-    const key = iso2.toUpperCase();
+  const cacheKeyFor = (iso2: string, lang: string) => `${iso2.toUpperCase()}:${lang}`;
+
+  const fetchCatalogForCountry = async (iso2: string, targetLang = locale) => {
+    const key = cacheKeyFor(iso2, targetLang);
     if (catalogCache[key]) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await getGuidelinesCatalog(key, true);
+      const res = await getGuidelinesCatalog(iso2, true, undefined, undefined, targetLang);
       setCatalogCache((prev) => ({ ...prev, [key]: res.guidelines }));
     } catch {
-      setError("No se pudo cargar la capa de guías locales en este momento.");
+      setError(t.guidelines.errorLoad);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (layerMode === "local" || showAll12) {
+      void fetchCatalogForCountry(localCountryIso2, locale);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   const handleSwitchToLocal = async () => {
     setLayerMode("local");
@@ -92,7 +103,7 @@ export function ClinicalGuidelinesPanel({
   };
 
   const localDeltaByGuidelineId = useMemo(() => {
-    const list = catalogCache[localCountryIso2.toUpperCase()] || [];
+    const list = catalogCache[cacheKeyFor(localCountryIso2, locale)] || [];
     const map: Record<string, ClinicalGuidelineLocalDelta> = {};
     for (const item of list) {
       if (item.local_delta) {
@@ -100,12 +111,11 @@ export function ClinicalGuidelinesPanel({
       }
     }
     return map;
-  }, [catalogCache, localCountryIso2]);
+  }, [catalogCache, localCountryIso2, locale]);
 
   const displayedGuidelines = useMemo(() => {
-    const cachedFull = catalogCache[localCountryIso2.toUpperCase()];
+    const cachedFull = catalogCache[cacheKeyFor(localCountryIso2, locale)];
     if (showAll12 && cachedFull) {
-      // Preserve matched drug chips from the current regimen
       const matchedMap = new Map(matchedGuidelines.map((g) => [g.guideline_id, g.matched_drugs_es]));
       return cachedFull.map((g) => ({
         ...g,
@@ -113,7 +123,7 @@ export function ClinicalGuidelinesPanel({
       }));
     }
     return matchedGuidelines;
-  }, [showAll12, catalogCache, localCountryIso2, matchedGuidelines]);
+  }, [showAll12, catalogCache, localCountryIso2, locale, matchedGuidelines]);
 
   const countryOptions = useMemo(() => {
     const exists = LOCAL_COUNTRY_OPTIONS.some((o) => o.iso2 === defaultCountryIso2.toUpperCase());
@@ -121,11 +131,11 @@ export function ClinicalGuidelinesPanel({
     return [
       {
         iso2: defaultCountryIso2.toUpperCase(),
-        label: `${defaultCountryNameEs} · Referencia OPS/OMS HEARTS`,
+        label: `${defaultCountryNameEs} · ${t.guidelines.heartsFallbackLabel}`,
       },
       ...LOCAL_COUNTRY_OPTIONS,
     ];
-  }, [defaultCountryIso2, defaultCountryNameEs]);
+  }, [defaultCountryIso2, defaultCountryNameEs, t.guidelines.heartsFallbackLabel]);
 
   return (
     <section
@@ -139,20 +149,18 @@ export function ClinicalGuidelinesPanel({
             <div className="inline-flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-200">
                 <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Guías Clínicas · Núcleo Internacional + Local bajo demanda
+                {t.guidelines.badge}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                 <ShieldCheck className="h-3 w-3 text-teal-700" aria-hidden="true" />
-                Síntesis editorial original · Enlaces oficiales
+                {t.guidelines.synthBadge}
               </span>
             </div>
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
-              Referencias Terapéuticas Internacionales y Adaptación Local
+              {t.guidelines.title}
             </h2>
             <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-              Base global homologada (ESC, ADA, KDIGO, GINA, GOLD, Maastricht VI, OMS AWaRe/VIH-TB, CPIC CC0 y
-              USPSTF/AEMPS). Activa la <strong>Guía Local bajo demanda</strong> para contrastar programas públicos,
-              vademécum y matices normativos del país elegido.
+              {t.guidelines.subtitle}
             </p>
           </div>
 
@@ -172,8 +180,8 @@ export function ClinicalGuidelinesPanel({
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {showAll12
-              ? `Solo relevantes al esquema (${matchedGuidelines.length})`
-              : "Explorar las 12 guías internacionales"}
+              ? `${t.guidelines.backToRegimen} (${matchedGuidelines.length})`
+              : t.guidelines.exploreAll12}
           </button>
         </div>
 
@@ -192,7 +200,7 @@ export function ClinicalGuidelinesPanel({
               }`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-              Capa Internacional (Estándar)
+              {t.guidelines.tabIntl}
             </button>
             <button
               type="button"
@@ -206,13 +214,13 @@ export function ClinicalGuidelinesPanel({
               }`}
             >
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              + Guía Local bajo demanda
+              {t.guidelines.tabLocal}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="local-guideline-country" className="text-[11px] font-bold text-slate-600">
-              Jurisdicción local:
+              {t.guidelines.jurisdictionLabel}
             </label>
             <select
               id="local-guideline-country"
@@ -240,12 +248,8 @@ export function ClinicalGuidelinesPanel({
       {displayedGuidelines.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
           <BookOpenCheck className="mx-auto h-8 w-8 text-indigo-700" aria-hidden="true" />
-          <h3 className="mt-2 text-sm font-bold text-slate-900">
-            No se activó una guía específica para los fármacos actuales
-          </h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
-            Pulsa «Explorar las 12 guías internacionales» arriba para revisar cualquier área terapéutica y su capa local.
-          </p>
+          <h3 className="mt-2 text-sm font-bold text-slate-900">{t.guidelines.emptyTitle}</h3>
+          <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">{t.guidelines.emptyDesc}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -284,7 +288,7 @@ export function ClinicalGuidelinesPanel({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-800 transition hover:border-indigo-300 hover:bg-indigo-50"
                   >
-                    <span>Fuente oficial</span>
+                    <span>{t.guidelines.officialSource}</span>
                     <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </a>
                 </div>
@@ -299,7 +303,7 @@ export function ClinicalGuidelinesPanel({
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-950">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                      Claves terapéuticas de referencia
+                      {t.guidelines.keysTitle}
                     </div>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-800">
                       {guide.key_decision_anchors_es.map((pt, i) => (
@@ -311,7 +315,7 @@ export function ClinicalGuidelinesPanel({
                   <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-950">
                       <AlertTriangle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-                      Evitar o vigilar estrechamente
+                      {t.guidelines.cautionTitle}
                     </div>
                     <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-800">
                       {guide.avoid_or_caution_es.map((pt, i) => (
@@ -324,7 +328,7 @@ export function ClinicalGuidelinesPanel({
                 {/* Monitoring + Jump to Lab Matrix */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs">
                   <div className="text-slate-700">
-                    <strong className="text-slate-900">Monitoreo clave:</strong>{" "}
+                    <strong className="text-slate-900">{t.guidelines.monitoringLabel}</strong>{" "}
                     {guide.monitoring_anchors_es.join(" · ")}
                   </div>
                   {onJumpToExam && guide.related_exam_ids.length > 0 && (
@@ -334,7 +338,7 @@ export function ClinicalGuidelinesPanel({
                       className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
                     >
                       <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                      Ver umbrales de laboratorio
+                      {t.guidelines.jumpToLabs}
                     </button>
                   )}
                 </div>
@@ -345,7 +349,7 @@ export function ClinicalGuidelinesPanel({
                     {loading && !delta ? (
                       <div className="flex items-center gap-2 text-teal-900">
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        Consultando guía local ({localCountryIso2})…
+                        {t.guidelines.loadingLocal} ({localCountryIso2})…
                       </div>
                     ) : delta ? (
                       <div className="space-y-1.5">
@@ -353,7 +357,7 @@ export function ClinicalGuidelinesPanel({
                           <div className="flex items-center gap-1.5 font-extrabold text-teal-950">
                             <Landmark className="h-4 w-4 text-teal-700" aria-hidden="true" />
                             <span>
-                              Adaptación Local ({delta.country_name_es}): {delta.authority_name_es}
+                              {t.guidelines.localAdaptPrefix} ({delta.country_name_es}): {delta.authority_name_es}
                             </span>
                           </div>
                           <a
@@ -362,13 +366,13 @@ export function ClinicalGuidelinesPanel({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 font-bold text-teal-900 underline hover:text-teal-950"
                           >
-                            Portal oficial
+                            {t.guidelines.officialPortal}
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </a>
                         </div>
                         <div className="font-bold text-teal-900">{delta.program_label_es}</div>
                         <p className="leading-relaxed">
-                          <strong>Vademécum / Acceso:</strong> {delta.formulary_alignment_es}
+                          <strong>{t.guidelines.formularyLabel}</strong> {delta.formulary_alignment_es}
                         </p>
                         <ul className="list-disc space-y-1 pl-4 leading-relaxed">
                           {delta.key_local_nuances_es.map((nuance, idx) => (
@@ -382,12 +386,12 @@ export function ClinicalGuidelinesPanel({
 
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                   <span>
-                    Revisión editorial: {guide.last_clinical_review_iso} ·{" "}
+                    {t.guidelines.editorialReview} {guide.last_clinical_review_iso} ·{" "}
                     {guide.license_class === "public_domain_cc0"
-                      ? "Dominio público CC0 / Bibliografía regulatoria"
-                      : "Síntesis editorial original (sin copia literal)"}
+                      ? t.guidelines.cc0Label
+                      : t.guidelines.origSynthLabel}
                   </span>
-                  <span>No sustituye guías locales vigentes ni criterio médico</span>
+                  <span>{t.guidelines.disclaimerFoot}</span>
                 </div>
               </article>
             );

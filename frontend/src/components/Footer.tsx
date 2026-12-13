@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Award, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { ViewMode } from "@/lib/types";
 
 type FeedbackCategory =
@@ -29,6 +30,7 @@ interface FooterProps {
 }
 
 export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps = {}) {
+  const { t } = useLocale();
   const [showSuggest, setShowSuggest] = useState(false);
   const [term, setTerm] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -84,7 +86,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Concomitant Pascal (v1.6.0) · Seguridad clínica gratuita · 0 % PHI</span>
+            <span>{t.footer.summaryLine}</span>
           </div>
           <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
             <Link
@@ -92,35 +94,35 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
               className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
             >
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
-              Pascal Pro Clínico
+              {t.footer.proLink}
             </Link>
             <Link
               href="/interacciones"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
             >
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-              Guía de interacciones
+              {t.footer.interactionsLink}
             </Link>
             <Link
               href="/combinaciones"
               className="inline-flex items-center gap-1 font-semibold text-indigo-800 underline hover:text-indigo-950"
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              125 combinaciones fijas
+              {t.footer.combosLink}
             </Link>
             <Link
               href="/aviso-clinico"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Aviso clínico y licencias
+              {t.footer.noticeLink}
             </Link>
             <Link
               href="/privacidad"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Privacidad (0 % PHI)
+              {t.footer.privacyLink}
             </Link>
             <button
               type="button"

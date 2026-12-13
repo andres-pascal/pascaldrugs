@@ -35,8 +35,136 @@ def _strip_diacritics_adr(text: str) -> str:
     return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
 
 
-_CLAUSE_SPLIT_RE = re.compile(r"[,.;\n]+|\b(?:pero|aunque|excepto)\b")
-_NEGATION_RE = re.compile(r"\b(?:no|sin|ni|ningun|ninguna|nunca|nada de|tampoco)\s+(?:\w+\s+){0,2}$")
+_CLAUSE_SPLIT_RE = re.compile(r"[,.;\n]+|\b(?:pero|aunque|excepto|but|except|mas|porem|exceto)\b")
+_NEGATION_RE = re.compile(r"\b(?:no|sin|ni|ningun|ninguna|nunca|nada de|tampoco|not|without|never|neither|nao|sem|nenhum|nenhuma)\s+(?:\w+\s+){0,2}$")
+
+# Multilingual EN/PT -> canonical ES symptom phrase bridge (preserves negations & clause boundaries!)
+_MULTILINGUAL_ADR_BRIDGE: tuple[tuple[str, str], ...] = (
+    # English everyday phrases -> canonical Spanish phrases matched by lexicon
+    ("dark urine", "orina oscura"),
+    ("tea colored urine", "orina color te oscuro"),
+    ("cola colored urine", "orina color te oscuro"),
+    ("brown urine", "orina oscura"),
+    ("orange urine", "orina naranja"),
+    ("muscle pain", "dolor muscular"),
+    ("muscle aches", "dolor muscular"),
+    ("muscle ache", "dolor muscular"),
+    ("muscle weakness", "debilidad muscular"),
+    ("muscle cramps", "calambres musculares"),
+    ("sore throat", "dolor de garganta"),
+    ("mouth ulcers", "llagas en la boca"),
+    ("mouth sores", "llagas en la boca"),
+    ("high fever", "fiebre"),
+    ("fever", "fiebre"),
+    ("chills", "escalofrios"),
+    ("bleeding gums", "sangrado de encias"),
+    ("nosebleed", "sangrado de nariz"),
+    ("black stools", "heces negras"),
+    ("tarry stools", "heces negras"),
+    ("dark stools", "heces oscuras"),
+    ("dark stool", "heces oscuras"),
+    ("bruising", "moretones"),
+    ("bruises", "moretones"),
+    ("bleeding", "sangrado"),
+    ("fainting", "desmayo"),
+    ("passed out", "desmayo"),
+    ("palpitations", "palpitaciones"),
+    ("racing heart", "corazon acelerado"),
+    ("slow pulse", "pulso lento"),
+    ("shortness of breath", "falta de aire"),
+    ("trouble breathing", "dificultad para respirar"),
+    ("wheezing", "silbidos en el pecho"),
+    ("dry cough", "tos seca"),
+    ("cough", "tos"),
+    ("dizziness", "mareo"),
+    ("dizzy", "mareo"),
+    ("lightheaded", "mareo"),
+    ("drowsiness", "somnolencia"),
+    ("drowsy", "somnoliento"),
+    ("sleepy", "somnoliento"),
+    ("swollen ankles", "tobillos hinchados"),
+    ("swollen legs", "piernas hinchadas"),
+    ("swollen lips", "labios hinchados"),
+    ("swollen face", "cara hinchada"),
+    ("hives", "ronchas"),
+    ("skin rash", "sarpullido"),
+    ("rash", "sarpullido"),
+    ("itching", "picazon"),
+    ("headache", "dolor de cabeza"),
+    ("stomach pain", "dolor de estomago"),
+    ("heartburn", "acidez"),
+    ("nausea", "nauseas"),
+    ("vomiting", "vomitos"),
+    ("watery diarrhea", "diarrea acuosa"),
+    ("diarrhea", "diarrea"),
+    ("constipation", "estrenimiento"),
+    ("metallic taste", "sabor metalico"),
+    ("dry mouth", "boca seca"),
+    ("blurred vision", "vision borrosa"),
+    ("tremor", "temblor"),
+    ("shaking", "temblor"),
+    ("agitation", "agitacion"),
+    ("confusion", "confusion"),
+    ("insomnia", "insomnio"),
+    ("yellow eyes", "ojos amarillos"),
+    ("yellow skin", "piel amarilla"),
+    # Portuguese everyday phrases -> canonical Spanish phrases
+    ("urina escura", "orina oscura"),
+    ("urina cor de cha", "orina color te oscuro"),
+    ("urina laranja", "orina naranja"),
+    ("dor muscular", "dolor muscular"),
+    ("dores musculares", "dolor muscular"),
+    ("fraqueza muscular", "debilidad muscular"),
+    ("caimbras", "calambres"),
+    ("dor de garganta", "dolor de garganta"),
+    ("feridas na boca", "llagas en la boca"),
+    ("febre", "fiebre"),
+    ("calafrios", "escalofrios"),
+    ("sangramento gengival", "sangrado de encias"),
+    ("sangramento", "sangrado"),
+    ("fezes pretas", "heces negras"),
+    ("fezes escuras", "heces oscuras"),
+    ("manchas roxas", "moretones"),
+    ("hematomas", "moretones"),
+    ("desmaio", "desmayo"),
+    ("palpitacoes", "palpitaciones"),
+    ("falta de ar", "falta de aire"),
+    ("chiado no peito", "silbidos en el pecho"),
+    ("tosse seca", "tos seca"),
+    ("tosse", "tos"),
+    ("tontura", "mareo"),
+    ("tonturas", "mareo"),
+    ("sonolencia", "somnolencia"),
+    ("tornozelos inchados", "tobillos hinchados"),
+    ("pernas inchadas", "piernas hinchadas"),
+    ("inchaco", "hinchazon"),
+    ("manchas na pele", "sarpullido"),
+    ("coceira", "picazon"),
+    ("dor de cabeca", "dolor de cabeza"),
+    ("dor de estomago", "dolor de estomago"),
+    ("azia", "acidez"),
+    ("nausea", "nauseas"),
+    ("vomitos", "vomitos"),
+    ("diarreia aquosa", "diarrea acuosa"),
+    ("diarreia", "diarrea"),
+    ("prisao de ventre", "estrenimiento"),
+    ("gosto metalico", "sabor metalico"),
+    ("boca seca", "boca seca"),
+    ("visao borrada", "vision borrosa"),
+    ("olhos amarelados", "ojos amarillos"),
+    ("pele amarelada", "piel amarilla"),
+    ("insonia", "insomnio"),
+    ("agitacao", "agitacion"),
+    ("confusao", "confusion"),
+)
+
+
+def _bridge_multilingual_symptom_text(normalized_text: str) -> str:
+    out = normalized_text
+    for src, dst in _MULTILINGUAL_ADR_BRIDGE:
+        if src in out:
+            out = re.sub(rf"\b{re.escape(src)}\b", dst, out)
+    return out
 _DARK_URINE_RE = re.compile(
     r"\b(?:orina|pipi|pis|meo)\b[^.,;]{0,24}\b(?:oscur[ao]s?|marron|cafe|te|cola|coca|roj[ao]s?|sangre)\b"
 )
@@ -890,7 +1018,7 @@ def evaluate_passive_adr_with_holds(
     if not symptom_text or not symptom_text.strip():
         return None, set()
 
-    normalized_full = _norm(symptom_text)
+    normalized_full = _bridge_multilingual_symptom_text(_norm(symptom_text))
     if len(normalized_full) < 2:
         return None, set()
 

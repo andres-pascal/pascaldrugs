@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, Compass, Globe, HeartHandshake, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
+import { Award, Compass, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import type { SupportedLocale } from "@/lib/i18n/types";
 import type { CountryOption, ViewMode } from "@/lib/types";
 
 interface HeaderProps {
@@ -32,6 +34,7 @@ export function Header({
   onOpenEmergencyCard,
   hasResults = false,
 }: HeaderProps) {
+  const { locale, setLocale, t, supportedLocales } = useLocale();
   return (
     <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3">
@@ -62,32 +65,50 @@ export function Header({
                   Concomitant Pascal
                 </span>
                 <span className="hidden rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200 lg:inline-block">
-                  {viewMode === "professional"
-                    ? "Guías · Exámenes · Interacciones"
-                    : "Medicamentos, exámenes y cuidado compartido"}
+                  {viewMode === "professional" ? t.header.pillPro : t.header.pillPatient}
                 </span>
               </div>
               <p className="hidden text-xs text-slate-600 sm:block">
-                {viewMode === "professional"
-                  ? "Un mismo caso en 3 lentes · Paciente, Cuidador/a y Profesional · Referencia Global (No-SaMD)"
-                  : "Guía clara de medicamentos, exámenes y horarios en casa y consulta · 0 % PHI"}
+                {viewMode === "professional" ? t.header.subtitlePro : t.header.subtitlePatient}
               </p>
             </div>
           </div>
 
-          {/* Mobile-only compact utility cluster (keeps header <= 104px tall!) */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
+          {/* Mobile-only compact utility cluster (guaranteed zero overlap with brand at 360–390px!) */}
+          <div className="flex shrink-0 items-center gap-1 sm:hidden">
+            <div className="relative inline-flex h-[34px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] font-extrabold uppercase text-slate-800">
+              <span>{locale.toUpperCase()}</span>
+              <span className="ml-0.5 text-[9px] text-slate-500" aria-hidden="true">▾</span>
+              <label htmlFor="header-lang-select-mobile" className="sr-only">
+                {t.header.langAriaLabel}
+              </label>
+              <select
+                id="header-lang-select-mobile"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as SupportedLocale)}
+                aria-label={t.header.langAriaLabel}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              >
+                {supportedLocales.map((code) => (
+                  <option key={`mob-lang-${code}`} value={code}>
+                    {code.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
             {countryIso2 && countries.length > 0 && onCountryChange && (
-              <div className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-teal-200 bg-teal-50/70 px-2 py-1 text-teal-950">
-                <Globe className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+              <div className="relative inline-flex h-[34px] items-center gap-0.5 rounded-xl border border-teal-200 bg-teal-50/80 px-2 text-[11px] font-extrabold text-teal-950">
+                <Globe className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                <span>{countryIso2}</span>
+                <span className="text-[9px] text-teal-700" aria-hidden="true">▾</span>
                 <label htmlFor="header-country-select-mobile" className="sr-only">
-                  País de referencia
+                  {t.header.countryLabel}
                 </label>
                 <select
                   id="header-country-select-mobile"
                   value={countryIso2}
                   onChange={(e) => onCountryChange(e.target.value)}
-                  className="max-w-[92px] cursor-pointer truncate bg-transparent text-base font-semibold text-teal-950 focus:outline-none"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 >
                   {countries.map((c) => (
                     <option key={c.iso2} value={c.iso2}>
@@ -102,8 +123,8 @@ export function Header({
                 type="button"
                 aria-pressed={largeText}
                 onClick={onToggleLargeText}
-                title={largeText ? "Volver a tamaño de letra normal" : "Agrandar tamaño de letra (A+)"}
-                className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border px-2 text-xs font-extrabold transition ${
+                title={largeText ? t.header.largeTextReset : t.header.largeTextTitle}
+                className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border text-[11px] font-extrabold transition ${
                   largeText
                     ? "border-teal-700 bg-teal-800 text-white"
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
@@ -116,22 +137,22 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenEmergencyCard}
-                title="Abrir Tarjeta de Urgencias"
-                aria-label="Abrir Tarjeta de Urgencias"
-                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                title={t.header.emergencyCardTitle}
+                aria-label={t.header.emergencyCardTitle}
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
               >
-                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
             {onOpenTour && (
               <button
                 type="button"
                 onClick={onOpenTour}
-                title="Ver recorrido rápido por los módulos de Pascal"
-                aria-label="Abrir recorrido rápido (Tour)"
-                className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-200 bg-white text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50"
+                title={t.header.tourTitle}
+                aria-label={t.header.tourBtn}
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-slate-200 bg-white text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50"
               >
-                <Compass className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                <Compass className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -139,6 +160,33 @@ export function Header({
 
         {/* Row 2 on mobile (single 3-col grid!) / Right cluster on sm+ */}
         <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-wrap sm:justify-end">
+          {/* Desktop ES | EN | PT Language Switcher */}
+          <div
+            className="hidden items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-0.5 sm:inline-flex"
+            role="group"
+            aria-label={t.header.langAriaLabel}
+          >
+            <Languages className="ml-1.5 h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            {supportedLocales.map((code) => {
+              const active = locale === code;
+              return (
+                <button
+                  key={`desk-lang-${code}`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setLocale(code)}
+                  className={`rounded-lg px-2 py-1 text-[11px] font-extrabold uppercase transition ${
+                    active
+                      ? "bg-teal-800 text-white shadow-2xs"
+                      : "text-slate-700 hover:bg-white hover:text-teal-950"
+                  }`}
+                >
+                  {code}
+                </button>
+              );
+            })}
+          </div>
+
           {countryIso2 && countries.length > 0 && onCountryChange && (
             <div
               className="hidden items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-semibold text-teal-950 sm:inline-flex"
@@ -170,7 +218,7 @@ export function Header({
           <div
             className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 sm:inline-flex sm:w-auto"
             role="group"
-            aria-label="Cambiar lente de visualización"
+            aria-label={t.header.lensesAriaLabel}
           >
             <button
               type="button"
@@ -183,7 +231,7 @@ export function Header({
               }`}
             >
               <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">Para mí</span>
+              <span className="truncate">{t.header.lensPatient}</span>
             </button>
             <button
               type="button"
@@ -196,7 +244,7 @@ export function Header({
               }`}
             >
               <HeartHandshake className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">Cuidador/a</span>
+              <span className="truncate">{t.header.lensCaregiver}</span>
             </button>
             <button
               type="button"
@@ -209,7 +257,7 @@ export function Header({
               }`}
             >
               <Stethoscope className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">Profesional</span>
+              <span className="truncate">{t.header.lensPro}</span>
             </button>
           </div>
 

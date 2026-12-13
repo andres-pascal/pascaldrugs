@@ -38,6 +38,7 @@ import {
   detectInitialCountry,
   saveCountryPreference,
 } from "@/lib/countryDetect";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   EMPTY_PRO_BRANDING,
   loadCustomProtocols,
@@ -190,6 +191,10 @@ const DEFAULT_CARE_CONTEXT: CareContextInput = {
 const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
 
 export default function HomePage() {
+  const { locale, t } = useLocale();
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+
   const [viewMode, setViewMode] = useState<ViewMode>("patient");
   const [proGateOpen, setProGateOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -416,9 +421,9 @@ export default function HomePage() {
     setMetaError(false);
     try {
       const [countryRes, regimenRes, contextRes] = await Promise.all([
-        getCountries(),
-        getRegimens(),
-        getCatalogContext(),
+        getCountries(locale),
+        getRegimens(locale),
+        getCatalogContext(locale),
       ]);
       if (countryRes.countries.length > 0) setCountries(countryRes.countries);
       setBiogeogGroups(countryRes.biogeographical_groups);
@@ -430,7 +435,7 @@ export default function HomePage() {
     } catch {
       setMetaError(true);
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     void loadMetadata();
@@ -527,6 +532,7 @@ export default function HomePage() {
               passive_symptom_timing: passiveSymptomRef.current.timing,
             },
             profile: profileToUse,
+            lang: localeRef.current,
           },
           controller.signal,
         );
@@ -599,6 +605,27 @@ export default function HomePage() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!result || medications.length === 0) return;
+    if ((result.lang || "es") === locale) return;
+    void runQuery(
+      medications,
+      chronicMedications,
+      stages,
+      prescriptionSources,
+      purposes,
+      doses,
+      prescribers,
+      profile,
+      careContext,
+      false,
+      quickTestDrug,
+      null,
+      activeModule,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   // Hydrate local family profiles + stateless `#case=` hash fragment (with legacy `?meds=` fallback)
   useEffect(() => {
@@ -1372,17 +1399,17 @@ export default function HomePage() {
 
   const heroTitle =
     viewMode === "caregiver"
-      ? "Organiza el botiquín familiar, los horarios 24h y qué vigilar antes de dar cada dosis"
+      ? t.hero.titleCaregiver
       : viewMode === "professional"
-        ? "Resumen clínico de 30s: farmacogenómica poblacional, DDGI, conciliación y cierre de ciclo"
-        : "Comprende cómo combinan tus medicamentos según tu edad y población";
+        ? t.hero.titlePro
+        : t.hero.titlePatient;
 
   const heroSubtitle =
     viewMode === "caregiver"
-      ? "Verifica si una receta nueva se cruza con la medicación habitual, detecta cajas repetidas con distinto nombre, arma el pastillero del día y lleva una hoja clara de 1 página a la farmacia o consulta."
+      ? t.hero.subtitleCaregiver
       : viewMode === "professional"
-        ? "Cruza normalización RxNorm/DCI, dosis, duplicidades, farmacogenómica poblacional CPIC CC0 / FDA / AEMPS MUH 16/2024 (NUDT15, HLA-B, DPYD, VKORC1), fenoconversión Capa 1×2 y señales FAERS 2×2 — con copiado para HCE, nota SEFAC/Dáder y Plan Acordado con QR."
-        : "Ingresa los medicamentos que tomas a diario junto con cualquier tratamiento nuevo (por ejemplo, erradicación de H. pylori). Pascal traduce los datos poblacionales a un lenguaje claro, sin alarmas innecesarias, para conversar con tu médico o farmacéutico.";
+        ? t.hero.subtitlePro
+        : t.hero.subtitlePatient;
 
   return (
     <>
@@ -1730,15 +1757,12 @@ export default function HomePage() {
                   {loading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      {viewMode === "professional"
-                        ? "Analizando vías, horarios, CPIC y FAERS…"
-                        : "Revisando tus medicamentos, horarios y cuidados…"}
+                      {t.hero.analyzingBtn}
                     </>
                   ) : (
                     <>
                       <SearchCheck className="h-4 w-4" aria-hidden="true" />
-                      {isStale ? "Actualizar análisis" : "Analizar esquema"} ({medications.length}{" "}
-                      {medications.length === 1 ? "medicamento" : "medicamentos"})
+                      {isStale ? t.hero.updateBtn : t.hero.analyzeBtn} ({medications.length})
                     </>
                   )}
                 </button>
@@ -1837,13 +1861,13 @@ export default function HomePage() {
               }> = [
                 {
                   id: "summary",
-                  label: viewMode === "professional" ? "Resumen 30 s" : "Resumen",
+                  label: viewMode === "professional" ? t.modules.summaryPro : t.modules.summary,
                   badge:
                     result.overall_vigilance_level === "priority"
-                      ? "Prioridad"
+                      ? t.modules.priorityBadge
                       : result.overall_vigilance_level === "moderate"
-                        ? "Moderada"
-                        : "OK",
+                        ? t.modules.moderateBadge
+                        : t.modules.okBadge,
                   badgeTone:
                     result.overall_vigilance_level === "priority"
                       ? "rose"
@@ -1853,27 +1877,27 @@ export default function HomePage() {
                 },
                 {
                   id: "by_drug",
-                  label: "Por medicamento",
+                  label: t.modules.byDrug,
                   badge: String(result.drugs.length),
                   badgeTone: "teal",
                 },
                 {
                   id: "schedule",
-                  label: "Pastillero y horario",
+                  label: t.modules.schedule,
                   badge: "PDF",
                   badgeTone: "teal",
                 },
                 {
                   id: "interactions",
-                  label: "Cruces y mapa",
+                  label: t.modules.interactions,
                   badge: String(interactionCount),
                   badgeTone: tier1InterCount > 0 ? "rose" : interactionCount > 0 ? "amber" : "emerald",
                 },
                 {
                   id: "exams",
-                  label: viewMode === "professional" ? "Exámenes y Guías" : "Exámenes",
+                  label: viewMode === "professional" ? t.modules.examsPro : t.modules.exams,
                   badge: hasHoldBeforeDrawLab
-                    ? "Día Examen"
+                    ? t.modules.examDayBadge
                     : labExamsList.length > 0
                       ? String(labExamsList.length)
                       : viewMode === "professional" && clinicalGuidelinesList.length > 0
@@ -1883,9 +1907,9 @@ export default function HomePage() {
                 },
                 {
                   id: "symptoms",
-                  label: "Síntomas",
+                  label: t.modules.symptoms,
                   badge: hasUrgentAdr
-                    ? "URGENTE"
+                    ? t.modules.urgentBadge
                     : result.symptom_correlations.length > 0
                       ? String(result.symptom_correlations.length)
                       : undefined,
@@ -1931,10 +1955,10 @@ export default function HomePage() {
                     >
                       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1.5">
                         <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                          Módulos del análisis (elige qué sección consultar sin bajar toda la página)
+                          {t.modules.navCaption}
                         </span>
                         <span className="text-[11px] text-slate-500">
-                          {result.drugs.length} principios activos · {result.country_context.country_name_es}
+                          {result.drugs.length} {t.modules.activePrinciples} · {result.country_context.country_name_es}
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Módulos de resultados">
@@ -2140,9 +2164,9 @@ export default function HomePage() {
                             >
                               <CalendarRange className="mt-0.5 h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
                               <div>
-                                <div className="text-xs font-bold text-teal-950">Pastillero y Calendario (PDF)</div>
+                                <div className="text-xs font-bold text-teal-950">{t.modules.cardScheduleTitle}</div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
-                                  Franjas del día, calendario L–D, editar comidas e imprimir.
+                                  {t.modules.cardScheduleDesc}
                                 </div>
                               </div>
                             </button>
@@ -2155,10 +2179,10 @@ export default function HomePage() {
                               <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
                               <div>
                                 <div className="text-xs font-bold text-amber-950">
-                                  Cruces y mapa ({interactionCount})
+                                  {t.modules.cardInteractionsTitle} ({interactionCount})
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
-                                  Interacciones PK/PD, sinergias, ACB y vías CYP450.
+                                  {t.modules.cardInteractionsDesc}
                                 </div>
                               </div>
                             </button>
@@ -2172,13 +2196,13 @@ export default function HomePage() {
                               <div>
                                 <div className="text-xs font-bold text-emerald-950">
                                   {viewMode === "professional"
-                                    ? `Exámenes y Guías (${labExamsList.length}/${clinicalGuidelinesList.length})`
-                                    : `Exámenes (${labExamsList.length})`}
+                                    ? `${t.modules.cardExamsProTitle} (${labExamsList.length}/${clinicalGuidelinesList.length})`
+                                    : `${t.modules.cardExamsTitle} (${labExamsList.length})`}
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
                                   {viewMode === "professional"
-                                    ? "Umbrales No-SaMD y guías internacionales + locales bajo demanda."
-                                    : "Para qué se piden, preparación «Día de Examen» y preguntas al médico."}
+                                    ? t.modules.cardExamsProDesc
+                                    : t.modules.cardExamsDesc}
                                 </div>
                               </div>
                             </button>
@@ -2190,9 +2214,9 @@ export default function HomePage() {
                             >
                               <Activity className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
                               <div>
-                                <div className="text-xs font-bold text-indigo-950">Síntomas y señales</div>
+                                <div className="text-xs font-bold text-indigo-950">{t.modules.cardSymptomsTitle}</div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
-                                  Consultar una molestia actual y brújula de urgencias.
+                                  {t.modules.cardSymptomsDesc}
                                 </div>
                               </div>
                             </button>
@@ -2361,28 +2385,28 @@ export default function HomePage() {
                   isStale ? "bg-amber-800 hover:bg-amber-900" : "bg-teal-800 hover:bg-teal-900"
                 }`}
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Analizando esquema…
-                  </>
-                ) : (
-                  <>
-                    <SearchCheck className="h-4 w-4" aria-hidden="true" />
-                    {isStale ? "Actualizar análisis" : "Analizar esquema"} ({medications.length}) →
-                  </>
-                )}
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      {t.hero.analyzingBtn}
+                    </>
+                  ) : (
+                    <>
+                      <SearchCheck className="h-4 w-4" aria-hidden="true" />
+                      {isStale ? t.hero.updateBtn : t.hero.analyzeBtn} ({medications.length}) →
+                    </>
+                  )}
               </button>
             ) : result ? (
               <nav aria-label="Navegación rápida móvil" className="grid grid-cols-6 gap-0.5">
                 {(
                   [
-                    { id: "summary", label: "Resumen", Icon: ShieldCheck },
-                    { id: "by_drug", label: "Meds", Icon: Pill },
-                    { id: "schedule", label: "Horario", Icon: CalendarRange },
-                    { id: "interactions", label: "Cruces", Icon: GitCompareArrows },
-                    { id: "exams", label: "Exám.", Icon: FlaskConical },
-                    { id: "symptoms", label: "Sínt.", Icon: Activity },
+                    { id: "summary", label: t.modules.mobSummary, Icon: ShieldCheck },
+                    { id: "by_drug", label: t.modules.mobMeds, Icon: Pill },
+                    { id: "schedule", label: t.modules.mobSchedule, Icon: CalendarRange },
+                    { id: "interactions", label: t.modules.mobInteractions, Icon: GitCompareArrows },
+                    { id: "exams", label: t.modules.mobExams, Icon: FlaskConical },
+                    { id: "symptoms", label: t.modules.mobSymptoms, Icon: Activity },
                   ] as const
                 ).map(({ id, label, Icon }) => {
                   const active = activeModule === id;

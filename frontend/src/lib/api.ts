@@ -86,28 +86,38 @@ async function fetchJson<T>(
   }
 }
 
-export async function getCountries(signal?: AbortSignal): Promise<{
+export async function getCountries(
+  lang: "es" | "en" | "pt" = "es",
+  signal?: AbortSignal,
+): Promise<{
   countries: CountryOption[];
   biogeographical_groups: BiogeogGroupOption[];
   supported_genes: SupportedGeneOption[];
 }> {
-  return fetchJson("/countries", { signal, timeoutMs: 15_000 });
+  return fetchJson(`/countries?lang=${encodeURIComponent(lang)}`, { signal, timeoutMs: 15_000 });
 }
 
-export async function getRegimens(signal?: AbortSignal): Promise<PresetRegimen[]> {
-  return fetchJson("/regimens", { signal, timeoutMs: 15_000 });
+export async function getRegimens(
+  lang: "es" | "en" | "pt" = "es",
+  signal?: AbortSignal,
+): Promise<PresetRegimen[]> {
+  return fetchJson(`/regimens?lang=${encodeURIComponent(lang)}`, { signal, timeoutMs: 15_000 });
 }
 
-export async function getCatalogContext(signal?: AbortSignal): Promise<CatalogContextResponse> {
-  return fetchJson("/catalog/context", { signal, timeoutMs: 15_000 });
+export async function getCatalogContext(
+  lang: "es" | "en" | "pt" = "es",
+  signal?: AbortSignal,
+): Promise<CatalogContextResponse> {
+  return fetchJson(`/catalog/context?lang=${encodeURIComponent(lang)}`, { signal, timeoutMs: 15_000 });
 }
 
 export async function searchDrugs(
   query: string,
   countryIso2 = "CL",
   signal?: AbortSignal,
+  lang: "es" | "en" | "pt" = "es",
 ): Promise<DrugSearchItem[]> {
-  const params = new URLSearchParams({ q: query, country_iso2: countryIso2, limit: "10" });
+  const params = new URLSearchParams({ q: query, country_iso2: countryIso2, lang, limit: "10" });
   return fetchJson(`/drugs/search?${params.toString()}`, { signal, timeoutMs: 12_000 });
 }
 
@@ -189,10 +199,12 @@ export async function getGuidelinesCatalog(
   includeLocalDelta = true,
   domain?: string,
   signal?: AbortSignal,
+  lang: "es" | "en" | "pt" = "es",
 ): Promise<GuidelineCatalogResponse> {
   const params = new URLSearchParams({
     country_iso2: countryIso2.toUpperCase(),
     include_local_delta: includeLocalDelta ? "true" : "false",
+    lang,
   });
   if (domain) {
     params.set("domain", domain);
@@ -203,11 +215,11 @@ export async function getGuidelinesCatalog(
 export async function getLabReferenceCatalog(
   drugsCsv?: string,
   signal?: AbortSignal,
+  lang: "es" | "en" | "pt" = "es",
 ): Promise<LabReferenceCatalogResponse> {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ lang });
   if (drugsCsv && drugsCsv.trim()) {
     params.set("drugs", drugsCsv.trim());
   }
-  const suffix = params.toString() ? `?${params.toString()}` : "";
-  return fetchJson(`/labs/reference${suffix}`, { signal, timeoutMs: 12_000 });
+  return fetchJson(`/labs/reference?${params.toString()}`, { signal, timeoutMs: 12_000 });
 }

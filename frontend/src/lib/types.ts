@@ -160,6 +160,7 @@ export interface AnalyzeRequest {
   medication_entries?: MedicationCaseItem[];
   care_context?: CareContextInput;
   profile: PatientProfileInput;
+  lang?: "es" | "en" | "pt";
   use_live_apis?: boolean;
 }
 
@@ -772,6 +773,7 @@ export interface PassiveAdrCheckRequest {
   symptom_text: string;
   timing: "new_after_med" | "ongoing" | "unclear";
   profile: PatientProfileInput;
+  lang?: "es" | "en" | "pt";
 }
 
 export interface ClinicalGuidelineLocalDelta {
@@ -842,6 +844,7 @@ export interface LabExamReferenceItem {
 }
 
 export interface GuidelineCatalogResponse {
+  lang?: "es" | "en" | "pt";
   country_iso2: string;
   country_name_es: string;
   include_local_delta: boolean;
@@ -854,6 +857,7 @@ export interface GuidelineCatalogResponse {
 }
 
 export interface LabReferenceCatalogResponse {
+  lang?: "es" | "en" | "pt";
   no_samd_notice_es: string;
   matched_only: boolean;
   exams: LabExamReferenceItem[];
@@ -861,6 +865,7 @@ export interface LabReferenceCatalogResponse {
 
 export interface AnalyzeResponse {
   app_name: string;
+  lang?: "es" | "en" | "pt";
   disclaimer_es: string;
   overall_vigilance_level: VigilanceLevel;
   overall_headline_patient_es: string;

@@ -20,6 +20,8 @@ from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_r
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.friendly_guide import build_patient_friendly_guide
 from app.engine.lab_guideline_engine import match_guidelines_for_regimen, match_labs_for_regimen
+from app.i18n.core import normalize_lang
+from app.i18n.response_localizer import localize_analyze_response, localize_passive_adr_assessment
 from app.engine.normalizer import normalize_drugs
 from app.engine.passive_adr_matcher import evaluate_passive_adr_text, evaluate_passive_adr_with_holds
 from app.engine.pgx_engine import analyze_drug_pgx
@@ -2110,15 +2112,17 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         _aggregate_health("RxNav / RxNorm", rx_statuses, use_live),
     ]
 
-    lab_exam_guides = match_labs_for_regimen(active_drugs, profile)
+    lang = normalize_lang(request.lang)
+    lab_exam_guides = match_labs_for_regimen(active_drugs, profile, lang=lang)
     clinical_guidelines = match_guidelines_for_regimen(
         active_drugs,
         profile,
         country_iso2=country.iso2,
         include_local_delta=False,
+        lang=lang,
     )
 
-    return AnalyzeResponse(
+    response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
         overall_headline_patient_es=overall_patient,
@@ -2159,6 +2163,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         unresolved_inputs=unresolved_inputs,
         knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
     )
+    return localize_analyze_response(response, lang)
 
 
 async def run_passive_adr_check(request: PassiveAdrCheckRequest) -> PassiveAdrAssessment:
@@ -2192,4 +2197,11 @@ async def run_passive_adr_check(request: PassiveAdrCheckRequest) -> PassiveAdrAs
         profile=profile,
     )
     assert assessment is not None
+    lang = normalize_lang(request.lang)
+    if lang != "es":
+        from app.i18n.drug_names import get_drug_display_name
+        dmap = {d.inn_es: get_drug_display_name(d.inn_en, d.inn_es, lang) for d in active_drugs}
+        localized = localize_passive_adr_assessment(assessment, lang, dmap)
+        assert localized is not None
+        return localized
     return assessment

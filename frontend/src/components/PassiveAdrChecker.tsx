@@ -18,6 +18,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { checkPassiveAdr } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import { filterSymptomSuggestions } from "@/lib/symptomSuggestions";
 import { extractPrimaryEmergencyTel } from "./EmergencyWalletModal";
@@ -52,6 +53,7 @@ export function PassiveAdrChecker({
   adrPortalUrl,
   viewMode,
 }: PassiveAdrCheckerProps) {
+  const { locale } = useLocale();
   // Open by default inside the dedicated Síntomas tab so passive anti-nocebo triage sits ABOVE side-effect lists
   const [open, setOpen] = useState(true);
   const [text, setText] = useState("");
@@ -103,6 +105,7 @@ export function PassiveAdrChecker({
         symptom_text: clean,
         timing,
         profile,
+        lang: locale,
       });
       setAssessment(res);
     } catch (err) {

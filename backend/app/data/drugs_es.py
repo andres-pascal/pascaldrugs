@@ -3207,9 +3207,65 @@ def _apply_v120_expansion() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v200_global_brands() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.global_brands_overlay import (
+        GLOBAL_BRAND_ALIASES_BY_INN_EN,
+        build_global_extra_combos_v200,
+    )
+
+    # Track ALL already-claimed single-drug & combo aliases to guarantee 0 collisions!
+    claimed_aliases: dict[str, str] = {}
+    for entry in DRUG_CATALOG:
+        inn_low = entry.inn_en.lower()
+        for tok in (entry.inn_en, entry.inn_es, *entry.aliases):
+            nt = normalize_text(tok)
+            if nt:
+                claimed_aliases.setdefault(nt, f"drug:{inn_low}")
+    for combo in COMBO_CATALOG:
+        for tok in (combo.brand_display, *combo.aliases):
+            nt = normalize_text(tok)
+            if nt:
+                claimed_aliases.setdefault(nt, f"combo:{combo.brand_display}")
+
+    for i, entry in enumerate(DRUG_CATALOG):
+        inn_key = entry.inn_en.lower()
+        extras = GLOBAL_BRAND_ALIASES_BY_INN_EN.get(inn_key)
+        if not extras:
+            continue
+        merged = list(entry.aliases)
+        seen = {normalize_text(a) for a in merged}
+        for alias in extras:
+            na = normalize_text(alias)
+            if not na or na in seen or na in COUNTRY_SCOPED_BRANDS:
+                continue
+            owner = claimed_aliases.get(na)
+            if owner and owner != f"drug:{inn_key}":
+                continue
+            merged.append(alias)
+            seen.add(na)
+            claimed_aliases[na] = f"drug:{inn_key}"
+        DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged))
+
+    existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    for new_combo in build_global_extra_combos_v200(ComboProduct):
+        if new_combo.brand_display in existing_combo_displays:
+            continue
+        safe_aliases = []
+        for alias in new_combo.aliases:
+            na = normalize_text(alias)
+            if na and na not in claimed_aliases and na not in COUNTRY_SCOPED_BRANDS:
+                safe_aliases.append(alias)
+                claimed_aliases[na] = f"combo:{new_combo.brand_display}"
+        if safe_aliases:
+            COMBO_CATALOG.append(_dc_replace(new_combo, aliases=tuple(safe_aliases)))
+            existing_combo_displays.add(new_combo.brand_display)
+
+
 _apply_v105_expansion()
 _apply_v110_expansion()
 _apply_v120_expansion()
+_apply_v200_global_brands()
 _rebuild_drug_indexes()
 
 

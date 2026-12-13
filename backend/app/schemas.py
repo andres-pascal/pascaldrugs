@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator, model
 
 
 AgeBand = Literal["0-17", "18-39", "40-64", "65-79", "80+"]
+SupportedLang = Literal["es", "en", "pt"]
 PediatricSubBand = Literal["0-2", "3-5", "6-11", "12-17"]
 SexOption = Literal["unspecified", "female", "male"]
 VigilanceLevel = Literal["priority", "moderate", "standard", "incomplete"]
@@ -178,6 +179,7 @@ class AnalyzeRequest(BaseModel):
     medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=18)
     care_context: CareContextInput = Field(default_factory=CareContextInput)
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    lang: SupportedLang = "es"
     use_live_apis: bool | None = Field(
         default=None,
         description="Optional client hint to disable live API calls (cannot enable if server disabled them)",
@@ -761,6 +763,7 @@ class PassiveAdrCheckRequest(BaseModel):
     symptom_text: str = Field(..., min_length=2, max_length=320)
     timing: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    lang: SupportedLang = "es"
 
 
 class SuggestTermRequest(BaseModel):
@@ -839,6 +842,7 @@ class LabExamReferenceItem(BaseModel):
 
 
 class GuidelineCatalogResponse(BaseModel):
+    lang: SupportedLang = "es"
     country_iso2: str
     country_name_es: str
     include_local_delta: bool = False
@@ -847,6 +851,7 @@ class GuidelineCatalogResponse(BaseModel):
 
 
 class LabReferenceCatalogResponse(BaseModel):
+    lang: SupportedLang = "es"
     no_samd_notice_es: str
     matched_only: bool = False
     exams: list[LabExamReferenceItem] = Field(default_factory=list)
@@ -854,6 +859,7 @@ class LabReferenceCatalogResponse(BaseModel):
 
 class AnalyzeResponse(BaseModel):
     app_name: str = "Concomitant Pascal"
+    lang: SupportedLang = "es"
     disclaimer_es: str
     overall_vigilance_level: VigilanceLevel
     overall_headline_patient_es: str

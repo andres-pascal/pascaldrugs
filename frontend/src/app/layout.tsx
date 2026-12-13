@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { LocaleProvider } from "@/lib/i18n/LocaleContext";
 import "./globals.css";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://drugsconcomitant.com").replace(/\/+$/, "");
@@ -15,7 +16,7 @@ const GLOBAL_JSON_LD = {
       url: SITE_URL,
       applicationCategory: "HealthApplication",
       operatingSystem: "Web",
-      inLanguage: "es",
+      inLanguage: ["es", "en", "pt"],
       isAccessibleForFree: true,
       offers: {
         "@type": "Offer",
@@ -34,7 +35,7 @@ const GLOBAL_JSON_LD = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: "Concomitant Pascal",
-      inLanguage: "es",
+      inLanguage: ["es", "en", "pt"],
       potentialAction: {
         "@type": "SearchAction",
         target: `${SITE_URL}/?meds={search_term_string}`,
@@ -133,7 +134,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_JSON_LD) }}
         />
         <ServiceWorkerRegistrar />
-        {children}
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   );

@@ -19,6 +19,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { verifyProLicense } from "@/lib/api";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   clearStoredProLicense,
   loadStoredProLicense,
@@ -27,6 +28,7 @@ import {
 import type { StoredProLicense } from "@/lib/types";
 
 export function ProLandingClient() {
+  const { t } = useLocale();
   const [region, setRegion] = useState<"latam" | "spain">("latam");
   const [storedLicense, setStoredLicense] = useState<StoredProLicense | null>(null);
   const [tokenInput, setTokenInput] = useState("");
@@ -459,11 +461,12 @@ export function ProLandingClient() {
       {/* Clean-Room Regulatory & Commercial Transparency */}
       <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs leading-relaxed text-slate-700">
         <h2 className="font-extrabold text-slate-900">
-          Cumplimiento regulatorio, fuentes limpias y privacidad (v1.6.0)
+          {t.proLanding.complianceHeading}
         </h2>
         <p className="mt-1.5">
-          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v1.6.0</strong> se construye exclusivamente sobre fuentes públicas y
-          regulatorias de libre reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
+          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.0.0</strong> (multidioma{" "}
+          <strong>ES / EN / PT</strong>) se construye exclusivamente sobre fuentes públicas y regulatorias de libre
+          reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
           <strong>OpenFDA FAERS &amp; Drug Labels (SPL, dominio público EE. UU.)</strong>,{" "}
           <strong>AEMPS CIMA &amp; Base de Biomarcadores MUH 16/2024 (RISP Ley 37/2007)</strong>,{" "}
           <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong>, 12 síntesis editoriales originales de guías clínicas
@@ -474,10 +477,10 @@ export function ProLandingClient() {
         </p>
         <div className="mt-3 flex flex-wrap gap-4 font-semibold text-teal-800">
           <Link href="/aviso-clinico" className="underline hover:text-teal-950">
-            Aviso Clínico y Fuentes →
+            {t.proLanding.noticeLink}
           </Link>
           <Link href="/privacidad" className="underline hover:text-teal-950">
-            Política de Privacidad 0 % PHI →
+            {t.proLanding.privacyLink}
           </Link>
         </div>
       </section>

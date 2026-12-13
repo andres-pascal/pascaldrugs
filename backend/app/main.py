@@ -40,6 +40,18 @@ from app.engine.lab_guideline_engine import (
     get_guidelines_catalog_payload,
     get_lab_reference_catalog_payload,
 )
+from app.i18n.catalog_i18n import (
+    get_biogeog_label,
+    get_country_display_name,
+    get_phenotype_label,
+    localize_admixture_note,
+    localize_barrier,
+    localize_indication,
+    localize_observed_symptom,
+    localize_preset_regimen,
+)
+from app.i18n.core import LANG_METADATA, PLANNED_LANGS, SUPPORTED_LANGS, normalize_lang
+from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_role
 from app.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -241,29 +253,50 @@ def suggest_missing_drug(request: Request, payload: SuggestTermRequest):
 
 
 @app.get("/api/v1/countries")
-def list_countries():
+def list_countries(
+    lang: str = Query(default="es", max_length=12),
+):
+    resolved_lang = normalize_lang(lang)
     priority_regions = {"LATAM", "EUROPE"}
     items = sorted(
         COUNTRIES.values(),
-        key=lambda c: (0 if c.region in priority_regions else 1, c.name_es),
+        key=lambda c: (0 if c.region in priority_regions else 1, get_country_display_name(c.iso2, c.name_es, resolved_lang)),
     )
     return {
+        "lang": resolved_lang,
+        "supported_languages": list(SUPPORTED_LANGS),
+        "planned_languages": list(PLANNED_LANGS),
+        "languages_meta": LANG_METADATA,
         "countries": [
             {
                 "iso2": c.iso2,
-                "name_es": c.name_es,
+                "name_es": get_country_display_name(c.iso2, c.name_es, resolved_lang),
                 "locale": c.locale,
                 "region": c.region,
                 "emergency_number_es": EMERGENCY_NUMBERS_BY_COUNTRY.get(c.iso2, "112 / 911"),
                 "primary_biogeographical_group": c.primary_group,
-                "primary_biogeographical_group_es": BIOGEOGRAPHICAL_GROUP_LABELS_ES.get(c.primary_group, c.primary_group),
+                "primary_biogeographical_group_es": get_biogeog_label(
+                    c.primary_group,
+                    BIOGEOGRAPHICAL_GROUP_LABELS_ES.get(c.primary_group, c.primary_group),
+                    resolved_lang,
+                ),
                 "secondary_groups": list(c.secondary_groups),
-                "admixture_note_es": c.admixture_note_es,
+                "admixture_note_es": localize_admixture_note(
+                    get_country_display_name(c.iso2, c.name_es, resolved_lang),
+                    get_biogeog_label(
+                        c.primary_group,
+                        BIOGEOGRAPHICAL_GROUP_LABELS_ES.get(c.primary_group, c.primary_group),
+                        resolved_lang,
+                    ),
+                    c.admixture_note_es,
+                    resolved_lang,
+                ),
             }
             for c in items
         ],
         "biogeographical_groups": [
-            {"id": k, "label_es": v} for k, v in BIOGEOGRAPHICAL_GROUP_LABELS_ES.items()
+            {"id": k, "label_es": get_biogeog_label(k, v, resolved_lang)}
+            for k, v in BIOGEOGRAPHICAL_GROUP_LABELS_ES.items()
         ],
         "supported_genes": [
             {
@@ -271,18 +304,22 @@ def list_countries():
                 "valid_phenotypes": [
                     {
                         "code": code,
-                        "label_es": GENE_PHENOTYPE_LABELS_ES.get(gene, {}).get(
+                        "label_es": get_phenotype_label(
                             code,
-                            {
-                                "PM": "PM · Metabolizador Lento",
-                                "IM": "IM · Metabolizador Intermedio",
-                                "NM": "NM · Metabolizador Normal",
-                                "RM": "RM · Metabolizador Rápido",
-                                "UM": "UM · Metabolizador Ultrarrápido",
-                                "POS": "POS · Portador Positivo",
-                                "NEG": "NEG · No Portador",
-                                "HIGH": "HIGH · Alta Sensibilidad",
-                            }.get(code, code),
+                            GENE_PHENOTYPE_LABELS_ES.get(gene, {}).get(
+                                code,
+                                {
+                                    "PM": "PM · Metabolizador Lento",
+                                    "IM": "IM · Metabolizador Intermedio",
+                                    "NM": "NM · Metabolizador Normal",
+                                    "RM": "RM · Metabolizador Rápido",
+                                    "UM": "UM · Metabolizador Ultrarrápido",
+                                    "POS": "POS · Portador Positivo",
+                                    "NEG": "NEG · No Portador",
+                                    "HIGH": "HIGH · Alta Sensibilidad",
+                                }.get(code, code),
+                            ),
+                            resolved_lang,
                         ),
                     }
                     for code in codes
@@ -294,18 +331,21 @@ def list_countries():
 
 
 @app.get("/api/v1/regimens", response_model=list[PresetRegimen])
-def list_preset_regimens():
-    return PRESET_REGIMENS
+def list_preset_regimens(lang: str = Query(default="es", max_length=12)):
+    resolved_lang = normalize_lang(lang)
+    return [localize_preset_regimen(p, resolved_lang) for p in PRESET_REGIMENS]
 
 
 @app.get("/api/v1/catalog/context")
-def get_catalog_context():
+def get_catalog_context(lang: str = Query(default="es", max_length=12)):
+    resolved_lang = normalize_lang(lang)
     return {
+        "lang": resolved_lang,
         "indications": [
             {
                 "code": spec.code,
-                "plain_es": spec.plain_es,
-                "clinical_es": spec.clinical_es,
+                "plain_es": localize_indication(spec.code, spec.plain_es, spec.clinical_es, resolved_lang)[0],
+                "clinical_es": localize_indication(spec.code, spec.plain_es, spec.clinical_es, resolved_lang)[1],
                 "implies_duration": spec.implies_duration,
             }
             for spec in INDICATION_CATALOG.values()
@@ -313,14 +353,15 @@ def get_catalog_context():
         "observed_symptoms": [
             {
                 "code": s.code,
-                "label_es": s.label_es,
-                "caregiver_cue_es": s.caregiver_cue_es,
+                "label_es": localize_observed_symptom(s.code, s.label_es, s.caregiver_cue_es, resolved_lang)[0],
+                "caregiver_cue_es": localize_observed_symptom(s.code, s.label_es, s.caregiver_cue_es, resolved_lang)[1],
                 "default_urgency": s.default_urgency,
             }
             for s in OBSERVED_SYMPTOM_CATALOG
         ],
         "adherence_barriers": [
-            {"code": k, "label_es": v} for k, v in ADHERENCE_BARRIERS_ES.items()
+            {"code": k, "label_es": localize_barrier(k, v, resolved_lang)}
+            for k, v in ADHERENCE_BARRIERS_ES.items()
         ],
         "emergency_numbers": EMERGENCY_NUMBERS_BY_COUNTRY,
     }
@@ -331,9 +372,11 @@ async def search_drugs(
     request: Request,
     q: str = Query(default="", max_length=80),
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
+    lang: str = Query(default="es", max_length=12),
     limit: int = Query(default=10, ge=1, le=20),
     include_live: bool = Query(default=True),
 ):
+    resolved_lang = normalize_lang(lang)
     ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
     if not ok:
         raise HTTPException(
@@ -348,19 +391,31 @@ async def search_drugs(
 
     for obj, alias in local_hits:
         if isinstance(obj, ComboProduct):
-            ing_names = [DRUG_BY_INN_EN[i].inn_es for i in obj.ingredients_en if i in DRUG_BY_INN_EN]
+            ing_names = [
+                get_drug_display_name(i, DRUG_BY_INN_EN[i].inn_es, resolved_lang)
+                for i in obj.ingredients_en
+                if i in DRUG_BY_INN_EN
+            ]
             first_meta = get_transversal_meta(obj.ingredients_en[0]) if obj.ingredients_en else None
-            combo_role = obj.note_es or (
-                f"Combinación fija de {' + '.join(ing_names)}"
-                if len(ing_names) >= 2
-                else (first_meta.patient_role_es if first_meta else "Combinación fija")
+            combo_prefix = {"es": "Combinación fija", "en": "Fixed-dose combination", "pt": "Combinação fixa"}[resolved_lang]
+            combo_role = (
+                f"{combo_prefix}: {' + '.join(ing_names)}"
+                if resolved_lang != "es"
+                else (
+                    obj.note_es
+                    or (
+                        f"Combinación fija de {' + '.join(ing_names)}"
+                        if len(ing_names) >= 2
+                        else (first_meta.patient_role_es if first_meta else "Combinación fija")
+                    )
+                )
             )
             results.append(
                 DrugSearchItem(
                     inn_en=obj.brand_display.lower(),
                     inn_es=obj.brand_display,
                     rxcui=None,
-                    therapeutic_class_es=f"Combinación fija ({' + '.join(ing_names)})",
+                    therapeutic_class_es=f"{combo_prefix} ({' + '.join(ing_names)})",
                     patient_role_es=combo_role,
                     default_indications=list(first_meta.default_indications) if first_meta else [],
                     matched_alias=alias,
@@ -376,10 +431,10 @@ async def search_drugs(
             results.append(
                 DrugSearchItem(
                     inn_en=obj.inn_en,
-                    inn_es=obj.inn_es,
+                    inn_es=get_drug_display_name(obj.inn_en, obj.inn_es, resolved_lang),
                     rxcui=obj.rxcui,
-                    therapeutic_class_es=obj.therapeutic_class_es,
-                    patient_role_es=meta.patient_role_es,
+                    therapeutic_class_es=localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang),
+                    patient_role_es=localize_drug_class_or_role(meta.patient_role_es, resolved_lang),
                     default_indications=list(meta.default_indications),
                     matched_alias=alias,
                     has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
@@ -467,12 +522,14 @@ def list_clinical_guidelines(
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
     domain: str | None = Query(default=None, max_length=40),
     include_local_delta: bool = Query(default=True),
+    lang: str = Query(default="es", max_length=12),
 ):
-    """Read-only international guidelines (12 core modules) + on-demand local country deltas (0% PHI, original synthesis)."""
+    """Read-only international guidelines (12 core modules) + on-demand local country deltas (ES/EN/PT, 0% PHI)."""
     return get_guidelines_catalog_payload(
         country_iso2=country_iso2,
         domain=domain,
         include_local_delta=include_local_delta,
+        lang=normalize_lang(lang),
     )
 
 
@@ -483,9 +540,10 @@ def list_lab_references(
         max_length=400,
         description="Optional comma-separated canonical drug INNs (e.g. enalapril,metformin,levothyroxine). Zero patient numeric values.",
     ),
+    lang: str = Query(default="es", max_length=12),
 ):
-    """Strictly No-SaMD dual-lens laboratory reference matrix & patient/caregiver 'Día de Examen' literacy catalog."""
-    return get_lab_reference_catalog_payload(drug_inns_csv=drugs)
+    """Strictly No-SaMD dual-lens laboratory reference matrix & patient/caregiver 'Exam Day' literacy catalog (ES/EN/PT)."""
+    return get_lab_reference_catalog_payload(drug_inns_csv=drugs, lang=normalize_lang(lang))
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

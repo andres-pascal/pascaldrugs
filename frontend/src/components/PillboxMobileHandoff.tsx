@@ -27,6 +27,7 @@ import {
   copyTextSafe,
   generatePillboxCardPngBlob,
   isMobileViewportOrTouch,
+  loadDailyTakenDoses,
   shareNativeMobile,
 } from "@/lib/mobileUtils";
 import type {
@@ -47,6 +48,7 @@ interface PillboxMobileHandoffProps {
   pinProtected?: boolean;
   proBranding?: ProClinicBranding | null;
   isProActive?: boolean;
+  profileKey?: string;
 }
 
 export function PillboxMobileHandoff({
@@ -58,6 +60,7 @@ export function PillboxMobileHandoff({
   pinProtected = false,
   proBranding = null,
   isProActive = false,
+  profileKey = "default",
 }: PillboxMobileHandoffProps) {
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
   const [showGoogleCal, setShowGoogleCal] = useState(false);
@@ -86,6 +89,8 @@ export function PillboxMobileHandoff({
     setAlarmsCount(count);
   };
 
+  const takenTodayMap = typeof window !== "undefined" ? loadDailyTakenDoses(profileKey) : null;
+
   const whatsappText = buildPillboxWhatsappText(
     schedule,
     config,
@@ -93,6 +98,7 @@ export function PillboxMobileHandoff({
     caregiverShareUrl,
     includeWaLink || pinProtected,
     pinProtected,
+    takenTodayMap,
   );
 
   const handleOpenWhatsapp = () => {

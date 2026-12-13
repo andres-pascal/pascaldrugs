@@ -9,9 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.1.0"
+    app_version: str = "2.2.0"
     knowledge_last_reviewed_iso: str = "2026-12-13"
-    cube_version: str = "2026.12.13-v210-ios-scanner-ocr"
+    cube_version: str = "2026.12.13-v220-blindaje-qr-multiline"
     cube_refresh_cadence: str = "quincenal/mensual"
     sqlite_path: Path = BASE_DIR / "pascal_cache.db"
     ddinter_csv_dir: Path = BASE_DIR / "ddinter_data"
@@ -46,10 +46,12 @@ class Settings(BaseSettings):
     rate_limit_analyze_per_min: int = 25
     rate_limit_search_per_min: int = 90
 
-    # CORS
+    # CORS (includes Capacitor iOS & Android WebView origins for future native builds)
     cors_origins: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "capacitor://localhost",
+        "https://localhost",
     ]
 
 

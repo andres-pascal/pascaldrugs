@@ -181,7 +181,7 @@ def verify_pro_license_token(
             issued_at_iso=iat_str or None,
             expires_at_iso=exp_str,
             days_remaining=days_remaining,
-            detail_es=f"Licencia expirada el {exp_str}. Renueva en drugsconcomitant.com/profesionales para mantener tu membrete y dossier Pro.",
+            detail_es=f"Licencia expirada el {exp_str}. Actualiza o renueva tu suscripción para continuar usando las funciones de productividad Pro.",
         )
 
     plan_labels = {

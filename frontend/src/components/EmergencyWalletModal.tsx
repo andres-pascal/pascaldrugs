@@ -8,10 +8,13 @@ import {
   Copy,
   PhoneCall,
   Pill,
+  QrCode,
   Share2,
   ShieldAlert,
   X,
 } from "lucide-react";
+import { QrCodeSvg } from "@/components/QrCodeSvg";
+import { SITE_URL } from "@/lib/brand";
 import {
   copyTextSafe,
   formatProfileClinicalMarkersEs,
@@ -28,6 +31,7 @@ interface EmergencyWalletModalProps {
   data: AnalyzeResponse;
   profileKey: string;
   scheduleConfig?: PrintableScheduleConfig | null;
+  proShareUrl?: string;
 }
 
 export function extractPrimaryEmergencyTel(emergencyText: string): string {
@@ -41,6 +45,7 @@ export function EmergencyWalletModal({
   data,
   profileKey,
   scheduleConfig,
+  proShareUrl,
 }: EmergencyWalletModalProps) {
   const [takenToday, setTakenToday] = useState<DailyTakenDoseMap>({});
   const [copied, setCopied] = useState(false);
@@ -109,6 +114,8 @@ export function EmergencyWalletModal({
           : "";
       lines.push(`- ${ds.drug.inn_es}${dose}${status}`);
     }
+    lines.push("");
+    lines.push(`Generado gratis (0 % PHI) con Concomitant Pascal · ${SITE_URL}`);
     return lines.join("\n");
   };
 
@@ -280,6 +287,25 @@ export function EmergencyWalletModal({
               })}
             </ul>
           </div>
+
+          {/* 2-Second Clinician / ER QR Handoff (stateless #case= opening directly in Professional lens) */}
+          {proShareUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5">
+              <div className="min-w-[180px] flex-1 space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-950">
+                  <QrCode className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                  QR Rápido para Médico / Urgencias (2 s)
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-700">
+                  El profesional puede escanear este QR desde su cámara o desde el escáner de Pascal para abrir esta lista
+                  directamente en <strong>Vista Profesional</strong> sin tipear nada (0 % PHI en servidor).
+                </p>
+              </div>
+              <div className="rounded-xl bg-white p-2 shadow-2xs ring-1 ring-indigo-200">
+                <QrCodeSvg value={proShareUrl} size={96} label="QR Médico de conciliación rápida" />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer actions */}

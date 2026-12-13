@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
 import {
   Award,
   Building2,
@@ -253,13 +254,15 @@ export function ProBrandingModal({
                     <span className="text-[11px] text-indigo-900">
                       <strong>Nota ética:</strong> toda la seguridad clínica (interacciones, alergias, PGx y pastillero) sigue siendo 100 % gratuita.
                     </span>
-                    <Link
-                      href="/profesionales"
-                      onClick={onClose}
-                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900"
-                    >
-                      Ver planes Fundador →
-                    </Link>
+                    {!IS_NATIVE_SHELL && (
+                      <Link
+                        href="/profesionales"
+                        onClick={onClose}
+                        className="inline-flex items-center gap-1 rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900"
+                      >
+                        Ver planes Fundador →
+                      </Link>
+                    )}
                   </div>
                 </div>
               )}

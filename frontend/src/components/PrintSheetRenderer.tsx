@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
 import { formatResumeDateEs } from "@/lib/calendarIcs";
 import { formatProfileClinicalMarkersEs } from "@/lib/mobileUtils";
 import {
@@ -908,7 +909,11 @@ export function PrintSheetRenderer({
         </div>
         <div className="flex flex-col items-center">
           <QrCodeSvg value={proQrUrl} size={90} label="QR Vista Profesional para médico o farmacéutico" />
-          <span className="mt-0.5 text-[9px] font-bold text-slate-700">Abrir Vista Profesional</span>
+          <span className="mt-0.5 text-[9px] font-bold text-slate-700">Escanea → Vista Profesional (2 s)</span>
+          <span className="mt-0.5 max-w-[140px] text-center text-[8px] leading-tight text-slate-500">
+            Gratis y 0 % PHI en {SITE_URL.replace(/^https?:\/\//, "")}
+            {!IS_NATIVE_SHELL ? " · Membrete y HCE en /profesionales" : ""}
+          </span>
         </div>
       </div>
 

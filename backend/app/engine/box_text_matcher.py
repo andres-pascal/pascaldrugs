@@ -1,7 +1,9 @@
-"""Ephemeral, 0%-PHI medication box OCR text matcher (382 INNs + 134 FDC combos + 34-country global brands).
+"""Ephemeral, 0%-PHI medication box & multi-line prescription OCR text matcher
+(382 INNs + 134 FDC combos + 34-country global brands).
 
 Receives ONLY short text strings extracted locally on the user's device (NEVER receives images,
-NEVER logs or persists the submitted text). Designed to handle real-world OCR noise across ES/EN/PT.
+NEVER logs or persists the submitted text). Handles both single-box labels and multi-drug
+prescription photos line-by-line across ES / EN / PT.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ _DOSE_EXTRACT_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Common packaging / box noise tokens across ES, EN & PT that must never be matched as drugs
+# Common packaging / box / prescription noise tokens across ES, EN & PT that must never be matched as drugs
 _BOX_STOPWORDS = frozenset({
     "comprimido", "comprimidos", "comprimido recubierto", "recubiertos", "recubierto",
     "revestido", "revestidos", "capsula", "capsulas", "tableta", "tabletas", "tablet", "tablets",
@@ -46,6 +48,8 @@ _BOX_STOPWORDS = frozenset({
     "dihidrato", "anidra", "anhidra", "calcio", "magnesio", "hierro", "sodio", "potasio",
     "pain reliever", "fever reducer", "antipiretico", "analgesico", "antiinflamatorio",
     "mantener fuera", "alcance", "ninos", "children", "criancas", "conservar", "temperatura",
+    "tomar", "manana", "noche", "desayuno", "almuerzo", "cena", "horas", "dias", "semanas",
+    "paciente", "doctor", "medico", "clinica", "hospital", "fecha", "indicaciones", "posologia",
 })
 
 # Precomputed safe single-word keys >=6 chars for bounded 1-edit OCR rescue
@@ -67,13 +71,12 @@ def _extract_first_dose(raw_text: str) -> str | None:
     if not m:
         return None
     val = " ".join(m.group(1).split())
-    # Normalize common OCR slip "ug" -> "mcg"
     val = re.sub(r"\bug\b", "mcg", val, flags=re.IGNORECASE)
     return val[:28]
 
 
-def _extract_candidate_phrases(raw_text: str) -> list[str]:
-    """Generate ordered clean lines and 1/2/3-word n-grams from OCR text."""
+def _extract_line_phrases(line: str) -> list[str]:
+    """Generate clean candidate phrases (full stripped line + 3/2/1-word n-grams) for a single line."""
     phrases: list[str] = []
     seen: set[str] = set()
 
@@ -84,168 +87,207 @@ def _extract_candidate_phrases(raw_text: str) -> list[str]:
         seen.add(p)
         phrases.append(p)
 
-    for line in re.split(r"[\r\n|,;]+", raw_text):
-        norm_line = normalize_text(line)
-        if not norm_line:
-            continue
-        # Strip dose fragments from line copy for clean drug-name matching
-        stripped_line = normalize_text(_DOSE_EXTRACT_RE.sub(" ", line))
-        if stripped_line:
-            _add(stripped_line)
-        words = [w for w in stripped_line.split() if len(w) >= 2 and not w.isdigit()]
-        # 3-grams, 2-grams, then 1-grams (favor multi-word brands like "puran t4", "aradois h", "advil dual action")
-        for n in (3, 2, 1):
-            for i in range(0, max(0, len(words) - n + 1)):
-                gram = " ".join(words[i : i + n])
-                if len(gram) >= 3:
-                    _add(gram)
-    return phrases[:180]
+    stripped_line = normalize_text(_DOSE_EXTRACT_RE.sub(" ", line))
+    if not stripped_line:
+        return phrases
+    _add(stripped_line)
+    words = [w for w in stripped_line.split() if len(w) >= 2 and not w.isdigit()]
+    for n in (3, 2, 1):
+        for i in range(0, max(0, len(words) - n + 1)):
+            gram = " ".join(words[i : i + n])
+            if len(gram) >= 3:
+                _add(gram)
+    return phrases[:40]
 
 
 def match_box_ocr_text(
     raw_text: str,
     country_iso2: str = "CL",
     lang: SupportedLang = "es",
-    max_matches: int = 5,
+    max_matches: int = 18,
 ) -> BoxTextMatchResponse:
-    """Match locally-OCR'd medication box text against our 382-drug + 134-combo global catalog."""
+    """Match locally-OCR'd medication box or multi-line prescription text against our global catalog."""
     iso = (country_iso2 or "CL").strip().upper()
-    detected_dose = _extract_first_dose(raw_text)
-    phrases = _extract_candidate_phrases(raw_text)
+    global_dose = _extract_first_dose(raw_text)
+    raw_lines = [ln.strip() for ln in re.split(r"[\r\n|;]+", raw_text) if ln.strip()][:60]
 
+    # tuple: (line_idx, priority, -len(phrase), key, item)
     # priority: 0 = exact combo brand, 1 = country-scoped brand, 2 = exact INN/global brand, 3 = 1-edit OCR rescue
-    scored: list[tuple[int, int, str, BoxTextMatchItem]] = []
+    scored: list[tuple[int, int, int, str, BoxTextMatchItem]] = []
     seen_keys: set[str] = set()
+    matched_lines: set[int] = set()
 
     combo_prefix = {"es": "Combinación fija", "en": "Fixed-dose combination", "pt": "Combinação fixa"}[lang]
 
-    for phrase in phrases:
-        # 1. Country-scoped brands (prevents LATAM/Spain brand collisions!)
-        scoped = COUNTRY_SCOPED_BRANDS.get(phrase)
-        if scoped and iso in scoped:
-            ing_list = scoped[iso]
-            key = f"scoped:{'+'.join(ing_list)}"
-            if key not in seen_keys:
-                seen_keys.add(key)
-                ing_disp = [
-                    get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es, lang)
-                    for inn in ing_list
-                    if inn in DRUG_BY_INN_EN
-                ]
-                is_combo = len(ing_disp) > 1
-                first_entry = DRUG_BY_INN_EN.get(ing_list[0])
-                scored.append((
-                    1,
-                    -len(phrase),
-                    key,
-                    BoxTextMatchItem(
-                        display_name=phrase.title() if is_combo else (ing_disp[0] if ing_disp else phrase.title()),
-                        inn_en=phrase if is_combo else ing_list[0],
-                        is_combo=is_combo,
-                        ingredients_display=ing_disp,
-                        matched_text_token=phrase,
-                        detected_dose_text=detected_dose,
-                        therapeutic_class=(
-                            f"{combo_prefix} ({' + '.join(ing_disp)})"
-                            if is_combo
-                            else localize_drug_class_or_role(first_entry.therapeutic_class_es, lang) if first_entry else "Medication"
-                        ),
-                        confidence="high",
-                    ),
-                ))
-            continue
+    for line_idx, line in enumerate(raw_lines):
+        line_dose = _extract_first_dose(line)
+        phrases = _extract_line_phrases(line)
+        line_had_exact = False
 
-        # 2. Exact FDC combo brand
-        combo = COMBO_BY_ALIAS.get(phrase)
-        if combo is not None:
-            key = f"combo:{combo.brand_display}"
-            if key not in seen_keys:
-                seen_keys.add(key)
-                ing_disp = [
-                    get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es, lang)
-                    for inn in combo.ingredients_en
-                    if inn in DRUG_BY_INN_EN
-                ]
-                scored.append((
-                    0,
-                    -len(phrase),
-                    key,
-                    BoxTextMatchItem(
-                        display_name=combo.brand_display,
-                        inn_en=combo.brand_display.lower(),
-                        is_combo=True,
-                        ingredients_display=ing_disp,
-                        matched_text_token=phrase,
-                        detected_dose_text=detected_dose,
-                        therapeutic_class=f"{combo_prefix} ({' + '.join(ing_disp)})",
-                        confidence="high",
-                    ),
-                ))
-            continue
-
-        # 3. Exact single-drug INN or global brand
-        drug = DRUG_BY_ALIAS.get(phrase) or DRUG_BY_INN_EN.get(phrase)
-        if drug is not None:
-            key = f"drug:{drug.inn_en}"
-            if key not in seen_keys:
-                seen_keys.add(key)
-                disp = get_drug_display_name(drug.inn_en, drug.inn_es, lang)
-                scored.append((
-                    2,
-                    -len(phrase),
-                    key,
-                    BoxTextMatchItem(
-                        display_name=disp,
-                        inn_en=drug.inn_en,
-                        is_combo=False,
-                        ingredients_display=[disp],
-                        matched_text_token=phrase,
-                        detected_dose_text=detected_dose,
-                        therapeutic_class=localize_drug_class_or_role(drug.therapeutic_class_es, lang),
-                        confidence="high",
-                    ),
-                ))
-
-    # 4. Bounded 1-edit OCR typo rescue ONLY if <2 high-confidence hits were found (e.g. "Levotiroxlna" -> levothyroxine)
-    if len(scored) < 2:
-        single_words = [p for p in phrases if " " not in p and len(p) >= 6 and p.isalpha()]
-        for token in single_words[:25]:
-            for cand_key, inn_en in _OCR_FUZZY_KEYS:
-                if abs(len(token) - len(cand_key)) > 1:
-                    continue
-                if token[0] != cand_key[0]:
-                    continue
-                if _levenshtein_bounded(token, cand_key, 1) == 1:
-                    key = f"drug:{inn_en}"
-                    if key not in seen_keys:
-                        seen_keys.add(key)
-                        drug = DRUG_BY_INN_EN[inn_en]
-                        disp = get_drug_display_name(drug.inn_en, drug.inn_es, lang)
-                        scored.append((
-                            3,
-                            -len(token),
-                            key,
-                            BoxTextMatchItem(
-                                display_name=disp,
-                                inn_en=drug.inn_en,
-                                is_combo=False,
-                                ingredients_display=[disp],
-                                matched_text_token=token,
-                                detected_dose_text=detected_dose,
-                                therapeutic_class=localize_drug_class_or_role(drug.therapeutic_class_es, lang),
-                                confidence="medium",
+        for phrase in phrases:
+            # 1. Country-scoped brands (prevents LATAM/Spain brand collisions!)
+            scoped = COUNTRY_SCOPED_BRANDS.get(phrase)
+            if scoped and iso in scoped:
+                ing_list = scoped[iso]
+                key = f"scoped:{'+'.join(ing_list)}"
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    matched_lines.add(line_idx)
+                    line_had_exact = True
+                    ing_disp = [
+                        get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es, lang)
+                        for inn in ing_list
+                        if inn in DRUG_BY_INN_EN
+                    ]
+                    is_combo = len(ing_disp) > 1
+                    first_entry = DRUG_BY_INN_EN.get(ing_list[0])
+                    scored.append((
+                        line_idx,
+                        1,
+                        -len(phrase),
+                        key,
+                        BoxTextMatchItem(
+                            display_name=phrase.title() if is_combo else (ing_disp[0] if ing_disp else phrase.title()),
+                            inn_en=phrase if is_combo else ing_list[0],
+                            is_combo=is_combo,
+                            ingredients_display=ing_disp,
+                            matched_text_token=phrase,
+                            detected_dose_text=line_dose,
+                            therapeutic_class=(
+                                f"{combo_prefix} ({' + '.join(ing_disp)})"
+                                if is_combo
+                                else localize_drug_class_or_role(first_entry.therapeutic_class_es, lang)
+                                if first_entry
+                                else "Medication"
                             ),
-                        ))
-                    break
+                            confidence="high",
+                        ),
+                    ))
+                continue
 
-    scored.sort(key=lambda item: (item[0], item[1]))
-    matches = [item for _, _, _, item in scored[:max_matches]]
+            # 2. Exact FDC combo brand
+            combo = COMBO_BY_ALIAS.get(phrase)
+            if combo is not None:
+                key = f"combo:{combo.brand_display}"
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    matched_lines.add(line_idx)
+                    line_had_exact = True
+                    ing_disp = [
+                        get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es, lang)
+                        for inn in combo.ingredients_en
+                        if inn in DRUG_BY_INN_EN
+                    ]
+                    scored.append((
+                        line_idx,
+                        0,
+                        -len(phrase),
+                        key,
+                        BoxTextMatchItem(
+                            display_name=combo.brand_display,
+                            inn_en=combo.brand_display.lower(),
+                            is_combo=True,
+                            ingredients_display=ing_disp,
+                            matched_text_token=phrase,
+                            detected_dose_text=line_dose,
+                            therapeutic_class=f"{combo_prefix} ({' + '.join(ing_disp)})",
+                            confidence="high",
+                        ),
+                    ))
+                continue
+
+            # 3. Exact single-drug INN or global brand
+            drug = DRUG_BY_ALIAS.get(phrase) or DRUG_BY_INN_EN.get(phrase)
+            if drug is not None:
+                key = f"drug:{drug.inn_en}"
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    matched_lines.add(line_idx)
+                    line_had_exact = True
+                    disp = get_drug_display_name(drug.inn_en, drug.inn_es, lang)
+                    scored.append((
+                        line_idx,
+                        2,
+                        -len(phrase),
+                        key,
+                        BoxTextMatchItem(
+                            display_name=disp,
+                            inn_en=drug.inn_en,
+                            is_combo=False,
+                            ingredients_display=[disp],
+                            matched_text_token=phrase,
+                            detected_dose_text=line_dose,
+                            therapeutic_class=localize_drug_class_or_role(drug.therapeutic_class_es, lang),
+                            confidence="high",
+                        ),
+                    ))
+
+        # 4. Bounded 1-edit OCR typo rescue on lines with no exact hit (e.g. "Levotiroxlna 100 mcg")
+        if not line_had_exact:
+            single_words = [p for p in phrases if " " not in p and len(p) >= 6 and p.isalpha()]
+            for token in single_words[:6]:
+                for cand_key, inn_en in _OCR_FUZZY_KEYS:
+                    if abs(len(token) - len(cand_key)) > 1:
+                        continue
+                    if token[0] != cand_key[0]:
+                        continue
+                    if _levenshtein_bounded(token, cand_key, 1) == 1:
+                        key = f"drug:{inn_en}"
+                        if key not in seen_keys:
+                            seen_keys.add(key)
+                            matched_lines.add(line_idx)
+                            drug = DRUG_BY_INN_EN[inn_en]
+                            disp = get_drug_display_name(drug.inn_en, drug.inn_es, lang)
+                            scored.append((
+                                line_idx,
+                                3,
+                                -len(token),
+                                key,
+                                BoxTextMatchItem(
+                                    display_name=disp,
+                                    inn_en=drug.inn_en,
+                                    is_combo=False,
+                                    ingredients_display=[disp],
+                                    matched_text_token=token,
+                                    detected_dose_text=line_dose,
+                                    therapeutic_class=localize_drug_class_or_role(drug.therapeutic_class_es, lang),
+                                    confidence="medium",
+                                ),
+                            ))
+                        break
+
+    # Multi-line prescription vs single-box ordering & dose fallback:
+    # - Single-box photo (all hits share 1 line or only 1 distinct match): prioritize combo/brand & inherit global_dose if line lacked dose
+    # - Multi-line prescription (>=2 distinct lines matched): preserve top-to-bottom order and NEVER cross-contaminate doses between drugs!
+    is_multi_line_rx = len(matched_lines) >= 2 and len(scored) >= 2
+    if is_multi_line_rx:
+        scored.sort(key=lambda item: (item[0], item[1], item[2]))
+    else:
+        scored.sort(key=lambda item: (item[1], item[2], item[0]))
+        if global_dose:
+            for _, _, _, _, item in scored:
+                if not item.detected_dose_text:
+                    item.detected_dose_text = global_dose
+
+    matches = [item for _, _, _, _, item in scored[:max_matches]]
 
     if matches:
         note = {
-            "es": "Revisa y confirma el medicamento detectado antes de agregarlo a tu lista (el texto se procesó de forma efímera, 0 % PHI).",
-            "en": "Review and confirm the detected medication before adding it to your list (text processed ephemerally, Zero-PHI).",
-            "pt": "Revise e confirme o medicamento identificado antes de adicioná-lo à lista (processamento efêmero, 0% PHI).",
+            "es": (
+                f"Detectamos {len(matches)} medicamentos en la receta/foto (cada uno con su dosis). Revisa y confirma antes de agregar (procesamiento efímero, 0 % PHI)."
+                if len(matches) > 1
+                else "Revisa y confirma el medicamento detectado antes de agregarlo a tu lista (el texto se procesó de forma efímera, 0 % PHI)."
+            ),
+            "en": (
+                f"Detected {len(matches)} medications from your prescription/photo (each with its own strength). Review and confirm before adding (ephemeral, Zero-PHI)."
+                if len(matches) > 1
+                else "Review and confirm the detected medication before adding it to your list (text processed ephemerally, Zero-PHI)."
+            ),
+            "pt": (
+                f"Identificamos {len(matches)} medicamentos na receita/foto (cada um com sua dose). Revise e confirme antes de adicionar (processamento efêmero, 0% PHI)."
+                if len(matches) > 1
+                else "Revise e confirme o medicamento identificado antes de adicioná-lo à lista (processamento efêmero, 0% PHI)."
+            ),
         }[lang]
     else:
         note = {
@@ -256,7 +298,7 @@ def match_box_ocr_text(
 
     return BoxTextMatchResponse(
         lang=lang,
-        detected_dose_text=detected_dose,
+        detected_dose_text=global_dose,
         matches=matches,
         note_es=note,
     )

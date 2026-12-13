@@ -1714,6 +1714,7 @@ export function DailyPillboxSchedule({
         pinProtected={pinProtected}
         proBranding={proBranding}
         isProActive={isProActive}
+        profileKey={profileKey}
       />
     </section>
   );

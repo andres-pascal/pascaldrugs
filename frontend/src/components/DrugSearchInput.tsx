@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import {
   Award,
   Bookmark,
@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Clock,
   Dna,
+  Download,
   FlaskConical,
   FolderHeart,
   HeartPulse,
@@ -27,11 +28,16 @@ import {
   Store,
   Tag,
   Trash2,
+  Upload,
   UserRound,
   X,
   Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
+import {
+  exportEncryptedProfilesBackup,
+  importEncryptedProfilesBackup,
+} from "@/lib/durableStore";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { parseBulkMedicationList, STARTER_CLINICAL_PROTOCOLS } from "@/lib/proLicense";
 import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
@@ -78,10 +84,12 @@ interface DrugSearchInputProps {
   onSaveProfile: (label: string) => void;
   onLoadProfile: (profileId: string) => void;
   onDeleteProfile: (profileId: string) => void;
+  onReplaceSavedProfiles?: (profiles: LocalFamilyProfile[]) => void;
   onPurgeLocalData: () => void;
   isProActive?: boolean;
   customProtocols?: CustomClinicalProtocol[];
   onBulkAddMedications?: (items: Array<{ name: string; dose: string }>) => void;
+  onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
   onSaveCustomProtocol?: (name: string) => void;
   onLoadCustomProtocol?: (proto: CustomClinicalProtocol) => void;
   onDeleteCustomProtocol?: (id: string) => void;
@@ -443,10 +451,12 @@ export function DrugSearchInput({
   onSaveProfile,
   onLoadProfile,
   onDeleteProfile,
+  onReplaceSavedProfiles,
   onPurgeLocalData,
   isProActive = false,
   customProtocols = [],
   onBulkAddMedications,
+  onImportPascalCaseUrl,
   onSaveCustomProtocol,
   onLoadCustomProtocol,
   onDeleteCustomProtocol,
@@ -468,6 +478,60 @@ export function DrugSearchInput({
   const [searchError, setSearchError] = useState(false);
   const [editingMed, setEditingMed] = useState<string | null>(null);
   const [showScanner, setShowScanner] = useState(false);
+  const [showBackupBox, setShowBackupBox] = useState(false);
+  const [backupPin, setBackupPin] = useState("");
+  const [backupStatus, setBackupStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const backupFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleExportProfilesBackup = async () => {
+    setBackupStatus(null);
+    if (savedProfiles.length === 0) {
+      setBackupStatus({ ok: false, text: "Primero guarda al menos 1 botiquín en este dispositivo." });
+      return;
+    }
+    try {
+      const jsonStr = await exportEncryptedProfilesBackup(savedProfiles, backupPin);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pascal-botiquines-${new Date().toISOString().slice(0, 10)}.pascal-backup.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBackupStatus({
+        ok: true,
+        text: `Respaldo cifrado AES-256-GCM descargado (${savedProfiles.length} botiquines). Guarda tu PIN en un lugar seguro.`,
+      });
+    } catch (err) {
+      setBackupStatus({
+        ok: false,
+        text: err instanceof Error ? err.message : "No se pudo generar el respaldo cifrado.",
+      });
+    }
+  };
+
+  const handleImportBackupFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !onReplaceSavedProfiles) return;
+    setBackupStatus(null);
+    try {
+      const text = await file.text();
+      const restored = await importEncryptedProfilesBackup(text, backupPin);
+      onReplaceSavedProfiles(restored);
+      setBackupStatus({
+        ok: true,
+        text: `Restaurados ${restored.length} botiquín(es) en este dispositivo (guardados en IndexedDB y localStorage).`,
+      });
+    } catch (err) {
+      setBackupStatus({
+        ok: false,
+        text: err instanceof Error ? err.message : "No se pudo restaurar el respaldo.",
+      });
+    }
+  };
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [profileLabelInput, setProfileLabelInput] = useState("");
   const [confirmDeleteProfileId, setConfirmDeleteProfileId] = useState<string | null>(null);
@@ -835,25 +899,44 @@ export function DrugSearchInput({
                 {locale === "en" ? "Scan box" : locale === "pt" ? "Escanear caixa" : "Escanear caja"}
               </span>
             </button>
-            {viewMode === "professional" && onBulkAddMedications && (
+            {onBulkAddMedications && (
               <button
                 type="button"
                 disabled={atLimit}
                 onClick={() => setShowBulkPaste((s) => !s)}
-                aria-label="Pegar lista rápida de medicamentos"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-2.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 disabled:opacity-40 sm:px-3"
+                aria-label={
+                  locale === "en"
+                    ? "Paste medication list or prescription"
+                    : locale === "pt"
+                      ? "Colar lista de medicamentos ou receita"
+                      : "Pegar lista rápida de medicamentos o receta"
+                }
+                title={
+                  locale === "en"
+                    ? "Paste a medication list from WhatsApp, email, or prescription"
+                    : locale === "pt"
+                      ? "Colar lista de remédios do WhatsApp ou receita"
+                      : "Pegar una lista de remedios desde WhatsApp o receta"
+                }
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-2.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 disabled:opacity-40 sm:px-3"
               >
                 <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Pegar lista</span>
+                <span className="hidden sm:inline">
+                  {locale === "en" ? "Paste list" : locale === "pt" ? "Colar lista" : "Pegar lista"}
+                </span>
               </button>
             )}
           </div>
 
-          {viewMode === "professional" && showBulkPaste && onBulkAddMedications && (
+          {showBulkPaste && onBulkAddMedications && (
             <div className="mt-2 space-y-2 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-indigo-950">
-                  Pegar lista o epicrisis (separados por coma o salto de línea · se extraen dosis automáticamente)
+                  {locale === "en"
+                    ? "Paste medication list or prescription (comma or new line · doses extracted automatically · Zero-PHI)"
+                    : locale === "pt"
+                      ? "Colar lista de medicamentos ou receita (vírgula ou linha · doses extraídas automaticamente · 0% PHI)"
+                      : "Pegar lista, receta o mensaje de WhatsApp (separados por coma o línea · se extraen dosis automáticamente)"}
                 </span>
                 <button
                   type="button"
@@ -873,7 +956,12 @@ export function DrugSearchInput({
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] text-indigo-900">
-                  {parseBulkMedicationList(bulkPasteText).length} fármaco(s) detectado(s) · 0 % PHI en servidor
+                  {parseBulkMedicationList(bulkPasteText).length}{" "}
+                  {locale === "en"
+                    ? "medication(s) detected · Zero-PHI"
+                    : locale === "pt"
+                      ? "medicamento(s) detectado(s) · 0% PHI"
+                      : "fármaco(s) detectado(s) · 0 % PHI en servidor"}
                 </span>
                 <button
                   type="button"
@@ -890,7 +978,11 @@ export function DrugSearchInput({
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-900 disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Cargar lista al esquema
+                  {locale === "en"
+                    ? "Load list into regimen"
+                    : locale === "pt"
+                      ? "Carregar lista no esquema"
+                      : "Cargar lista al esquema"}
                 </button>
               </div>
             </div>
@@ -1015,6 +1107,8 @@ export function DrugSearchInput({
                   if (doseText && ings.length === 1) onSetDose(ing, doseText);
                 });
               }}
+              onBulkResolvedItems={onBulkAddMedications}
+              onImportPascalCaseUrl={onImportPascalCaseUrl}
               onClose={() => setShowScanner(false)}
             />
           </div>
@@ -1045,7 +1139,7 @@ export function DrugSearchInput({
               <Layers className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
               <span>Combinaciones en 1 pastilla</span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200">
-                125 FDC · Pylera · VIH · TB · Cardio
+                134 FDC · Pylera · VIH · TB · Cardio
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -1209,6 +1303,19 @@ export function DrugSearchInput({
                 </button>
               </>
             )}
+            {onReplaceSavedProfiles && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBackupBox((b) => !b);
+                  setBackupStatus(null);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-teal-200 bg-teal-50/80 px-2.5 py-1.5 text-xs font-semibold text-teal-950 hover:bg-teal-100"
+              >
+                <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                Respaldo PIN
+              </button>
+            )}
             {savedProfiles.length > 0 &&
               (confirmPurge ? (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-xs">
@@ -1242,6 +1349,71 @@ export function DrugSearchInput({
               ))}
           </div>
         </div>
+
+        {showBackupBox && onReplaceSavedProfiles && (
+          <div className="space-y-2 rounded-lg border border-teal-200 bg-white p-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-teal-950">
+                Respaldo cifrado AES-256-GCM (protege tus botiquines si cambias de celular o Safari limpia caché · 0 % PHI)
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowBackupBox(false)}
+                className="text-slate-500 hover:text-slate-800"
+                aria-label="Cerrar respaldo cifrado"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            <input
+              ref={backupFileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => void handleImportBackupFile(e)}
+              className="hidden"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                value={backupPin}
+                onChange={(e) => setBackupPin(e.target.value)}
+                placeholder="PIN (mín. 4 caracteres)"
+                aria-label="PIN para cifrar o descifrar respaldo de botiquines"
+                className="min-h-[38px] w-44 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+              />
+              <button
+                type="button"
+                disabled={backupPin.trim().length < 4 || savedProfiles.length === 0}
+                onClick={() => void handleExportProfilesBackup()}
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-teal-800 px-3 py-1.5 font-bold text-white hover:bg-teal-900 disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Exportar ({savedProfiles.length})
+              </button>
+              <button
+                type="button"
+                disabled={backupPin.trim().length < 4}
+                onClick={() => backupFileInputRef.current?.click()}
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 font-bold text-teal-950 hover:bg-teal-100 disabled:opacity-40"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Restaurar archivo
+              </button>
+            </div>
+            {backupStatus && (
+              <p
+                role="status"
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${
+                  backupStatus.ok
+                    ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200"
+                    : "bg-rose-50 text-rose-900 ring-1 ring-rose-200"
+                }`}
+              >
+                {backupStatus.text}
+              </p>
+            )}
+          </div>
+        )}
 
         {showSavePrompt && (
           <div className="space-y-2 rounded-lg bg-white p-2.5 ring-1 ring-teal-300">

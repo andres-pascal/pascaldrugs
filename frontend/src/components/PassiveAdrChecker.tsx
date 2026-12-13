@@ -132,7 +132,7 @@ export function PassiveAdrChecker({
         return {
           box: "border-rose-400 bg-rose-50/90",
           badge: "bg-rose-800 text-white",
-          badgeText: `Evaluar HOY / Urgencias (${emergencyNumber})`,
+          badgeText: `Señal descrita en prospecto · valorar urgencias (${emergencyNumber})`,
           Icon: AlertOctagon,
           iconClass: "text-rose-800",
         };
@@ -140,7 +140,7 @@ export function PassiveAdrChecker({
         return {
           box: "border-amber-300 bg-amber-50/85",
           badge: "bg-amber-800 text-white",
-          badgeText: "Comentar en 24–48 h",
+          badgeText: "Efecto descrito en ficha técnica · comentar en consulta",
           Icon: Clock,
           iconClass: "text-amber-800",
         };
@@ -148,7 +148,7 @@ export function PassiveAdrChecker({
         return {
           box: "border-emerald-300 bg-emerald-50/80",
           badge: "bg-emerald-800 text-white",
-          badgeText: "Efecto esperable habitual",
+          badgeText: "Efecto frecuente documentado en prospecto",
           Icon: CheckCircle2,
           iconClass: "text-emerald-800",
         };
@@ -156,7 +156,7 @@ export function PassiveAdrChecker({
         return {
           box: "border-slate-300 bg-slate-50/90",
           badge: "bg-slate-700 text-white",
-          badgeText: "Sin vínculo directo habitual",
+          badgeText: "Sin mención directa habitual en prospecto",
           Icon: HelpCircle,
           iconClass: "text-slate-700",
         };

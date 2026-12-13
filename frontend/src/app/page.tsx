@@ -12,6 +12,7 @@ import {
   Loader2,
   Lock,
   Pill,
+  QrCode,
   RefreshCw,
   SearchCheck,
   ShieldAlert,
@@ -26,6 +27,7 @@ import {
   getCountries,
   getRegimens,
 } from "@/lib/api";
+import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
 import {
   buildCaseShareUrl,
   decodeCaseHash,
@@ -38,6 +40,14 @@ import {
   detectInitialCountry,
   saveCountryPreference,
 } from "@/lib/countryDetect";
+import {
+  IDB_PROFILES_KEY,
+  idbClearAll,
+  idbGet,
+  idbSet,
+  loadProfileOfflineResult,
+  saveProfileOfflineResult,
+} from "@/lib/durableStore";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   EMPTY_PRO_BRANDING,
@@ -286,6 +296,8 @@ export default function HomePage() {
   }, []);
 
   const activeAbortRef = useRef<AbortController | null>(null);
+  const activeProfileIdRef = useRef<string | null>(null);
+  activeProfileIdRef.current = activeProfileId;
   const [heroMood, setHeroMood] = useState<CompanionMood>("calm");
   const heroMoodMeta = getPascalMoodMeta(heroMood);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -562,6 +574,9 @@ export default function HomePage() {
             profile: profileToUse,
           };
           window.localStorage.setItem(OFFLINE_RESULT_STORAGE_KEY, JSON.stringify(cachedPayload));
+          if (activeProfileIdRef.current) {
+            void saveProfileOfflineResult(activeProfileIdRef.current, response);
+          }
         } catch {
           // Ignore quota errors
         }
@@ -572,21 +587,34 @@ export default function HomePage() {
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        // Graceful offline fallback: show last saved local analysis if offline
+        // Graceful offline fallback: try per-profile IndexedDB cache first, then global localStorage cache
         try {
-          const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
-          if (rawOffline && typeof navigator !== "undefined" && !navigator.onLine) {
-            const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
-            if (parsed?.result) {
-              setResult(parsed.result);
-              setSchedulePrintConfig(
-                parsed.scheduleConfig ??
-                  buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
-              );
-              setAnalyzedAt(parsed.analyzedAt || "");
-              setIsOfflineFallback(true);
-              setError(null);
-              return;
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            if (activeProfileIdRef.current) {
+              const idbHit = await loadProfileOfflineResult(activeProfileIdRef.current);
+              if (idbHit?.result) {
+                setResult(idbHit.result);
+                setSchedulePrintConfig(buildDefaultPrintableScheduleConfig(idbHit.result.daily_schedule));
+                setAnalyzedAt(idbHit.saved_at_iso.slice(0, 16).replace("T", " "));
+                setIsOfflineFallback(true);
+                setError(null);
+                return;
+              }
+            }
+            const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
+            if (rawOffline) {
+              const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
+              if (parsed?.result) {
+                setResult(parsed.result);
+                setSchedulePrintConfig(
+                  parsed.scheduleConfig ??
+                    buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
+                );
+                setAnalyzedAt(parsed.analyzedAt || "");
+                setIsOfflineFallback(true);
+                setError(null);
+                return;
+              }
             }
           }
         } catch {
@@ -629,7 +657,7 @@ export default function HomePage() {
 
   // Hydrate local family profiles + stateless `#case=` hash fragment (with legacy `?meds=` fallback)
   useEffect(() => {
-    setOriginHref(window.location.href);
+    setOriginHref(IS_NATIVE_SHELL ? SITE_URL : window.location.href);
 
     // 0. Restore A+ large text preference & persisted lens
     try {
@@ -654,6 +682,18 @@ export default function HomePage() {
         const parsed = JSON.parse(rawV2) as LocalFamilyProfile[];
         if (Array.isArray(parsed)) setSavedProfiles(parsed.slice(0, 5));
       } else {
+        // Recover automatically from durable IndexedDB mirror if Safari cleared localStorage!
+        void idbGet<LocalFamilyProfile[]>(IDB_PROFILES_KEY).then((idbProfiles) => {
+          if (Array.isArray(idbProfiles) && idbProfiles.length > 0) {
+            const safeList = idbProfiles.slice(0, 5);
+            setSavedProfiles(safeList);
+            try {
+              window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(safeList));
+            } catch {
+              // Ignore quota errors
+            }
+          }
+        });
         const rawLegacy = window.localStorage.getItem(LEGACY_CABINET_KEY);
         if (rawLegacy) {
           const leg = JSON.parse(rawLegacy) as {
@@ -1096,6 +1136,54 @@ export default function HomePage() {
     } catch {
       // Ignore storage quota errors
     }
+    void idbSet(IDB_PROFILES_KEY, nextList);
+  };
+
+  /** 2-second Bidirectional QR Handoff: open any scanned `#case=` Pascal QR directly inside the app! */
+  const handleImportPascalCaseUrl = async (rawCaseUrl: string) => {
+    const hashIdx = rawCaseUrl.indexOf("#");
+    const hashPart = hashIdx >= 0 ? rawCaseUrl.slice(hashIdx) : rawCaseUrl;
+    const decoded = await decodeCaseHash(hashPart);
+    if (decoded?.needsPin) {
+      setPendingEncryptedHash(hashPart);
+      return;
+    }
+    if (!decoded) return;
+    if (decoded.role) handleRequestViewMode(decoded.role);
+    const decStages = decoded.state.stages || {};
+    const decSources = decoded.state.prescriptionSources || {};
+    const decPrescribers = decoded.state.prescribers || {};
+    const targetMod =
+      decoded.targetTab === "pillbox"
+        ? "schedule"
+        : decoded.targetTab === "symptoms"
+          ? "symptoms"
+          : "summary";
+    setMedications(decoded.state.medications);
+    setChronicMedications(decoded.state.chronicMedications);
+    setStages(decStages);
+    setPrescriptionSources(decSources);
+    setPurposes(decoded.state.purposes);
+    setDoses(decoded.state.doses);
+    setPrescribers(decPrescribers);
+    setProfile(decoded.state.profile);
+    setCareContext(decoded.state.careContext);
+    setAgreedPlan(decoded.state.agreedPlan);
+    void runQuery(
+      decoded.state.medications,
+      decoded.state.chronicMedications,
+      decStages,
+      decSources,
+      decoded.state.purposes,
+      decoded.state.doses,
+      decPrescribers,
+      decoded.state.profile,
+      decoded.state.careContext,
+      true,
+      null,
+      decoded.state.scheduleConfig ?? null,
+      targetMod,
+    );
   };
 
   const handleSaveProfile = (label: string) => {
@@ -1216,6 +1304,7 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
+    void idbClearAll();
     setSavedProfiles([]);
     setActiveProfileId(null);
     setJournalEntries([]);
@@ -1693,10 +1782,15 @@ export default function HomePage() {
                 onSaveProfile={handleSaveProfile}
                 onLoadProfile={handleLoadProfile}
                 onDeleteProfile={handleDeleteProfile}
+                onReplaceSavedProfiles={(restored) => {
+                  persistProfiles(restored);
+                  setActiveProfileId(restored[0]?.id ?? null);
+                }}
                 onPurgeLocalData={handlePurgeLocalData}
                 isProActive={isProActive}
                 customProtocols={customProtocols}
                 onBulkAddMedications={handleBulkAddMedications}
+                onImportPascalCaseUrl={(rawUrl) => void handleImportPascalCaseUrl(rawUrl)}
                 onSaveCustomProtocol={handleSaveCustomProtocol}
                 onLoadCustomProtocol={handleLoadCustomProtocol}
                 onDeleteCustomProtocol={handleDeleteCustomProtocol}
@@ -1957,9 +2051,23 @@ export default function HomePage() {
                         <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                           {t.modules.navCaption}
                         </span>
-                        <span className="text-[11px] text-slate-500">
-                          {result.drugs.length} {t.modules.activePrinciples} · {result.country_context.country_name_es}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] text-slate-500">
+                            {result.drugs.length} {t.modules.activePrinciples} · {result.country_context.country_name_es}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEmergencyCardOpen(true)}
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-950 transition hover:bg-indigo-100"
+                          >
+                            <QrCode className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                            {locale === "en"
+                              ? "Clinician QR / ER"
+                              : locale === "pt"
+                                ? "QR Médico / Urgência"
+                                : "QR Médico / Urgencias"}
+                          </button>
+                        </div>
                       </div>
                       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Módulos de resultados">
                         {moduleTabs.map((tab) => {
@@ -2445,6 +2553,7 @@ export default function HomePage() {
           data={result}
           profileKey={activeProfileId || "default"}
           scheduleConfig={schedulePrintConfig}
+          proShareUrl={proShareUrl}
         />
       )}
 

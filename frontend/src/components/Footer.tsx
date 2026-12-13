@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Award, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
+import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { ViewMode } from "@/lib/types";
 
@@ -89,13 +90,15 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
             <span>{t.footer.summaryLine}</span>
           </div>
           <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/profesionales"
-              className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
-            >
-              <Award className="h-3.5 w-3.5" aria-hidden="true" />
-              {t.footer.proLink}
-            </Link>
+            {!IS_NATIVE_SHELL && (
+              <Link
+                href="/profesionales"
+                className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
+              >
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.footer.proLink}
+              </Link>
+            )}
             <Link
               href="/interacciones"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
@@ -314,17 +317,23 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-12 (versión <strong>v1.6.0 · Cubo Comercial Limpio</strong> · 382
-                principios activos · 125 combinaciones fijas · 248 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
+                <strong>Última revisión clínica médica:</strong> 2026-12-13 (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · 382
+                principios activos · 134 combinaciones fijas · 248 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
               </p>
               <p>
                 <strong>Financiación y conflictos de interés:</strong> iniciativa 100 % independiente, sin
-                publicidad, sin patrocinio de la industria farmacéutica y sin venta de pruebas genéticas; sostenida
-                mediante suscripciones opcionales de productividad profesional (
-                <Link href="/profesionales" className="font-semibold text-indigo-800 underline">
-                  Pascal Pro Clínico
-                </Link>
-                ).
+                publicidad, sin patrocinio de la industria farmacéutica y sin venta de pruebas genéticas
+                {!IS_NATIVE_SHELL ? (
+                  <>
+                    ; sostenida mediante suscripciones opcionales de productividad profesional (
+                    <Link href="/profesionales" className="font-semibold text-indigo-800 underline">
+                      Pascal Pro Clínico
+                    </Link>
+                    ).
+                  </>
+                ) : (
+                  "."
+                )}
               </p>
               <p>
                 <strong>Propiedad intelectual y fuentes públicas:</strong> código fuente, catálogo curado e ilustraciones bajo

@@ -3,7 +3,8 @@ import {
   parseDoseLinesForRow,
   resolveScheduleRow,
 } from "./schedulePrintUtils";
-import { formatProfileClinicalMarkersEs } from "./mobileUtils";
+import { SITE_URL } from "./brand";
+import { formatProfileClinicalMarkersEs, type DailyTakenDoseMap } from "./mobileUtils";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
@@ -423,7 +424,7 @@ function groupEffectiveScheduleRows(
   return { bySlot, holdItems };
 }
 
-/** Build a clean, structured WhatsApp message directly from the personalized Virtual Pillbox. */
+/** Build a clean, structured WhatsApp message directly from the personalized Virtual Pillbox (with optional today's taken checkmarks). */
 export function buildPillboxWhatsappText(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
@@ -431,6 +432,7 @@ export function buildPillboxWhatsappText(
   caregiverShareUrl?: string,
   includeLink = false,
   pinProtected = false,
+  takenToday?: DailyTakenDoseMap | null,
 ): string {
   // Privacy guard (RGPD Art. 9): when PIN AES-256-GCM is active, NEVER leak medications in plaintext!
   if (pinProtected && includeLink && caregiverShareUrl) {
@@ -480,8 +482,16 @@ export function buildPillboxWhatsappText(
           ? ` [Día fijo: ${row.weekly_day_es || "Domingo"}]`
           : "";
       const durTag = row.duration_days ? ` · ${row.duration_days} días` : "";
+      const drugPrefix = `${item.drug_inn_es.trim().toLowerCase()}::`;
+      const takenEntries = takenToday
+        ? Object.entries(takenToday)
+            .filter(([k]) => k.startsWith(drugPrefix))
+            .map(([, v]) => v)
+        : [];
+      const takenBadge =
+        takenEntries.length > 0 ? ` ✅ *[Tomado hoy: ${takenEntries.join(", ")}]*` : "";
       lines.push(
-        `• *${item.drug_inn_es}*${row.dose_text ? ` (${row.dose_text})` : ""}${weeklyTag} — ${row.times_text}${durTag}\n  🍽️ ${row.food_instruction_es}${
+        `• *${item.drug_inn_es}*${row.dose_text ? ` (${row.dose_text})` : ""}${weeklyTag} — ${row.times_text}${durTag}${takenBadge}\n  🍽️ ${row.food_instruction_es}${
           row.recommendation_es.trim() ? `\n  📝 ${row.recommendation_es.trim()}` : ""
         }`,
       );
@@ -510,8 +520,14 @@ export function buildPillboxWhatsappText(
     }
   }
 
+  const takenTotal = takenToday ? Object.keys(takenToday).length : 0;
+  if (takenTotal > 0) {
+    lines.push(`✅ *Relevo del día:* ${takenTotal} toma(s) ya marcada(s) como administrada(s) hoy.`);
+    lines.push("");
+  }
+
   lines.push(
-    "ℹ️ Guía informativa generada con Pascal (sin guardar datos personales). Seguir siempre la receta médica.",
+    `ℹ️ Guía informativa gratuita generada con Concomitant Pascal (0 % PHI): ${SITE_URL} — Seguir siempre la receta médica.`,
   );
   return lines.join("\n").trim();
 }
@@ -637,6 +653,8 @@ export function buildCaregiverEmailPayload(
   } else {
     lines.push("Un saludo cordial.");
   }
+  lines.push("");
+  lines.push(`Plan horario generado gratis (0 % PHI) con Concomitant Pascal · ${SITE_URL}`);
 
   return { subject, body: lines.join("\n") };
 }

@@ -772,7 +772,7 @@ class SuggestTermRequest(BaseModel):
 
 class BoxTextMatchRequest(BaseModel):
     """Ephemeral on-device OCR text lines (NEVER images, NEVER persisted/logged, 0% PHI)."""
-    raw_text: str = Field(..., min_length=2, max_length=1200)
+    raw_text: str = Field(..., min_length=2, max_length=2500)
     country_iso2: str = Field(default="CL", min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
     lang: SupportedLang = "es"
 

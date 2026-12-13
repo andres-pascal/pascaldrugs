@@ -83,7 +83,7 @@ function buildFamilyHandoffText(
     }
     lines.push(``);
   }
-  lines.push(`Abrir pastillero y brújula en Pascal (sin registro):`);
+  lines.push(`Abrir pastillero y guía de prospectos en Concomitant Pascal (0 % PHI):`);
   lines.push(caregiverUrl);
   return lines.join("\n");
 }

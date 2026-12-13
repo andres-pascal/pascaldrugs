@@ -135,7 +135,7 @@ export function HomeSymptomTriage({
       id: `${now.getTime()}`,
       dateIso: now.toLocaleDateString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
       tag: selectedSymptomForLog || "Observación en casa",
-      note: noteInput.trim() || "Registrado desde brújula de síntomas",
+      note: noteInput.trim() || "Registrado desde guía de señales del prospecto",
     };
     persistJournal([entry, ...journal].slice(0, 14));
     setNoteInput("");
@@ -155,11 +155,12 @@ export function HomeSymptomTriage({
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
             <Activity className="h-5 w-5 text-rose-700" aria-hidden="true" />
             {viewMode === "caregiver"
-              ? "Brújula de síntomas en casa: cuándo ir a urgencias, cuándo llamar y qué es normal"
-              : "Brújula de síntomas: cómo distinguir una alarma de un efecto esperable"}
+              ? "Guía de señales del prospecto oficial en casa: alertas descritas y efectos frecuentes"
+              : "Guía de señales del prospecto oficial: alertas descritas y efectos documentados"}
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            Referencia educativa basada en fichas técnicas y prospectos. <strong>Pascal no diagnostica ni descarta urgencias</strong>: ante cualquier molestia nueva, intensa o que te preocupe, consulta con un profesional.
+            Referencia bibliográfica basada en fichas técnicas y prospectos públicos (<strong>AEMPS CIMA · OpenFDA SPL · EMA EPAR</strong>).{" "}
+            <strong>Pascal no diagnostica, no realiza triaje clínico ni descarta urgencias</strong>: ante cualquier molestia nueva, intensa o que te preocupe, consulta con un profesional.
           </p>
         </div>
         <a
@@ -194,10 +195,10 @@ export function HomeSymptomTriage({
                   }`}
                 >
                   {corr.urgency_tier === "urgent_er"
-                    ? "Evaluar HOY / Urgencias"
+                    ? "Señal de alerta en prospecto · atención médica"
                     : corr.urgency_tier === "call_clinic_48h"
-                      ? "Consultar en 24–48 h"
-                      : "Efecto esperable habitual"}
+                      ? "Descrito en ficha técnica · comentar en consulta"
+                      : "Efecto frecuente documentado en prospecto"}
                 </span>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-800">

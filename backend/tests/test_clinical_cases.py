@@ -1579,7 +1579,7 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "2.1.0"
+    assert body_ready["version"] == "2.2.0"
     assert body_ready["commercial_clean_cube"] is True
     assert body_ready["ddinter_enabled"] is False
     assert body_ready["cima_barcode_lookup_enabled"] is True

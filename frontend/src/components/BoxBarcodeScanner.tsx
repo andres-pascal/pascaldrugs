@@ -21,6 +21,8 @@ import type { BoxTextMatchItem, CimaBarcodeResult } from "@/lib/types";
 interface BoxBarcodeScannerProps {
   countryIso2?: string;
   onResolvedIngredients: (ingredients: string[], doseText?: string | null) => void;
+  onBulkResolvedItems?: (items: Array<{ name: string; dose: string }>) => void;
+  onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
   onClose: () => void;
 }
 
@@ -134,22 +136,23 @@ const SCANNER_COPY = {
   es: {
     title: "Escáner universal de cajas (iPhone, Android y PC)",
     privacyBadge: "100 % en tu teléfono · 0 fotos en servidores",
-    tabPhoto: "Foto del nombre (34 países)",
-    tabBarcode: "Código de barras / DataMatrix",
+    tabPhoto: "Foto caja / receta (34 países)",
+    tabBarcode: "Código / DataMatrix / QR",
     photoIntro:
-      "Toma o elige una foto nítida del frente de la caja (ej. Eutirox 50 mcg, Puran T4, Losartán, Dorflex, Synthroid). Leemos el texto dentro de tu dispositivo y te mostramos las coincidencias para confirmar.",
-    takePhotoBtn: "Tomar / elegir foto de la caja",
-    ocrReading: "Leyendo texto de la caja en tu dispositivo…",
-    ocrMatching: "Buscando coincidencia en 382 principios activos y 134 combos…",
-    ocrMatchesTitle: "Coincidencias detectadas (pulsa para agregar):",
+      "Toma o elige una foto nítida de una caja (ej. Eutirox 50 mcg, Puran T4, Losartán, Dorflex) o de una receta con varios remedios. Leemos el texto 100 % en tu dispositivo y extraemos cada medicamento con su dosis.",
+    takePhotoBtn: "Tomar / elegir foto de caja o receta",
+    ocrReading: "Leyendo texto en tu dispositivo…",
+    ocrMatching: "Buscando coincidencias línea por línea en 382 activos y 134 combos…",
+    ocrMatchesTitle: "Coincidencias detectadas (revisa y confirma):",
     addBtn: "Agregar",
     addedBtn: "Agregado",
-    doseBadge: "Dosis detectada:",
+    addAllBtn: "Agregar todos los confirmados",
+    doseBadge: "Dosis:",
     ocrError: "No se pudo leer la foto en este dispositivo. Intenta con buena luz o escribe el nombre en el buscador.",
     barcodeIntroSpain:
-      "Escanea en vivo (también en iPhone/Safari gracias al motor WASM local) el DataMatrix o código de barras de la caja, o escribe el Código Nacional (6 dígitos) de España.",
+      "Escanea en vivo (también en iPhone/Safari vía WASM local) un DataMatrix/EAN-13 de España o un QR Pascal (#case=) de otro teléfono para abrir el caso en 2 segundos.",
     barcodeIntroGlobal:
-      "Lector óptico universal (compatible con iPhone/Safari vía WASM local). La resolución automática de código de barras consulta hoy el registro español CIMA AEMPS; para cajas de LATAM, Brasil o EE. UU., usa la pestaña «Foto del nombre».",
+      "Escáner óptico universal (compatible iPhone/Safari vía WASM local). Lee QR Pascal (#case=) de pacientes/médicos en 2 s y códigos CIMA (España). Para cajas o recetas de los 34 países, usa «Foto caja / receta».",
     openCamera: "Abrir cámara en vivo",
     stopCamera: "Detener cámara",
     photoBarcodeBtn: "Foto del código",
@@ -167,22 +170,23 @@ const SCANNER_COPY = {
   en: {
     title: "Universal Medication Box Scanner (iPhone, Android & Desktop)",
     privacyBadge: "100% on-device · Zero photos uploaded",
-    tabPhoto: "Box label photo (34 countries)",
-    tabBarcode: "Barcode / DataMatrix",
+    tabPhoto: "Box / Rx photo (34 countries)",
+    tabBarcode: "Barcode / DataMatrix / QR",
     photoIntro:
-      "Snap or choose a clear photo of the front of any medication box (e.g. Synthroid, Lipitor, Tylenol, Eliquis, Co-amoxiclav). Text is read locally on your device and matched against 382 INNs & 134 combos.",
-    takePhotoBtn: "Snap / choose box photo",
+      "Snap or choose a clear photo of a medication box (e.g. Synthroid, Lipitor, Tylenol, Eliquis) or a multi-drug prescription list. Text is read 100% on your device line-by-line.",
+    takePhotoBtn: "Snap / choose box or Rx photo",
     ocrReading: "Reading label text locally on your device…",
-    ocrMatching: "Matching against 382 active ingredients & 134 combos…",
-    ocrMatchesTitle: "Detected matches (tap to confirm & add):",
+    ocrMatching: "Matching line-by-line against 382 INNs & 134 combos…",
+    ocrMatchesTitle: "Detected matches (review & confirm):",
     addBtn: "Add",
     addedBtn: "Added",
-    doseBadge: "Detected strength:",
+    addAllBtn: "Add all confirmed",
+    doseBadge: "Strength:",
     ocrError: "Could not read that photo on this device. Try brighter lighting or type the name in the search box.",
     barcodeIntroSpain:
-      "Scan DataMatrix or barcodes live (works on iPhone/Safari via self-hosted WASM) or enter Spain's 6-digit National Code (CN).",
+      "Scan DataMatrix/barcodes live (works on iPhone/Safari via self-hosted WASM) or scan a Pascal #case= QR code to open a regimen in 2 seconds.",
     barcodeIntroGlobal:
-      "Universal optical scanner (works on iPhone/Safari via self-hosted WASM). Barcode lookup currently queries Spain's CIMA registry; for US, UK, LATAM, or Brazil boxes, use the 'Box label photo' tab.",
+      "Universal optical scanner (iPhone/Safari ready via self-hosted WASM). Scans Pascal #case= QR handoff codes in 2 s and Spain CIMA barcodes. For boxes or Rx photos across 34 countries, use 'Box / Rx photo'.",
     openCamera: "Open live camera",
     stopCamera: "Stop camera",
     photoBarcodeBtn: "Photo of barcode",
@@ -200,22 +204,23 @@ const SCANNER_COPY = {
   pt: {
     title: "Leitor Universal de Caixas (iPhone, Android e PC)",
     privacyBadge: "100% no seu aparelho · 0 fotos enviadas",
-    tabPhoto: "Foto do nome (34 países)",
-    tabBarcode: "Código de barras / DataMatrix",
+    tabPhoto: "Foto caixa / receita (34 países)",
+    tabBarcode: "Código / DataMatrix / QR",
     photoIntro:
-      "Tire ou escolha uma foto nítida da frente da caixa (ex. Puran T4, Glifage, Aradois, Dorflex, Losartana). O texto é lido no seu aparelho e cruzado com 382 princípios ativos e 134 combinações.",
-    takePhotoBtn: "Tirar / escolher foto da caixa",
-    ocrReading: "Lendo texto da caixa no seu dispositivo…",
-    ocrMatching: "Cruzando com 382 princípios ativos e 134 combinações…",
-    ocrMatchesTitle: "Correspondências encontradas (toque para adicionar):",
+      "Tire ou escolha uma foto nítida da caixa (ex. Puran T4, Glifage, Aradois, Dorflex) ou de uma receita com vários remédios. O texto é lido 100% no seu aparelho linha por linha.",
+    takePhotoBtn: "Tirar / escolher foto de caixa ou receita",
+    ocrReading: "Lendo texto no seu dispositivo…",
+    ocrMatching: "Cruzando linha por linha com 382 ativos e 134 combinações…",
+    ocrMatchesTitle: "Correspondências encontradas (revise e confirme):",
     addBtn: "Adicionar",
     addedBtn: "Adicionado",
-    doseBadge: "Dose detectada:",
+    addAllBtn: "Adicionar todos os confirmados",
+    doseBadge: "Dose:",
     ocrError: "Não foi possível ler a foto neste aparelho. Tente com boa iluminação ou digite o nome no buscador.",
     barcodeIntroSpain:
-      "Escaneie ao vivo (também no iPhone/Safari via motor WASM local) o DataMatrix/código de barras ou digite o Código Nacional (6 dígitos).",
+      "Escaneie ao vivo (também no iPhone/Safari via WASM local) o DataMatrix/código de barras ou um QR Pascal (#case=) para abrir o caso em 2 segundos.",
     barcodeIntroGlobal:
-      "Leitor óptico universal (compatível com iPhone/Safari via WASM local). A consulta automática de código de barras usa hoje o registro CIMA (Espanha); para caixas do Brasil/LATAM, use a aba «Foto do nome».",
+      "Leitor óptico universal (iPhone/Safari via WASM local). Lê QR Pascal (#case=) de pacientes/médicos em 2 s e códigos CIMA (Espanha). Para caixas ou receitas dos 34 países, use «Foto caixa / receita».",
     openCamera: "Abrir câmera ao vivo",
     stopCamera: "Parar câmera",
     photoBarcodeBtn: "Foto do código",
@@ -235,6 +240,8 @@ const SCANNER_COPY = {
 export function BoxBarcodeScanner({
   countryIso2 = "CL",
   onResolvedIngredients,
+  onBulkResolvedItems,
+  onImportPascalCaseUrl,
   onClose,
 }: BoxBarcodeScannerProps) {
   const { locale } = useLocale();
@@ -294,6 +301,13 @@ export function BoxBarcodeScanner({
     async (raw: string) => {
       const clean = raw.trim();
       if (!clean) return;
+      // 2-second Bidirectional QR Handoff: intercept Concomitant Pascal `#case=` QR codes before CIMA lookup!
+      if (onImportPascalCaseUrl && /#case=[A-Za-z0-9._~%-]+/i.test(clean)) {
+        stopCamera();
+        onImportPascalCaseUrl(clean);
+        onClose();
+        return;
+      }
       setLoading(true);
       setScanResult(null);
       try {
@@ -307,13 +321,13 @@ export function BoxBarcodeScanner({
           found: false,
           cn: null,
           detail_es:
-            "No se pudo consultar el registro CIMA AEMPS en este momento. Puedes usar «Foto del nombre» o escribir el medicamento en el buscador.",
+            "No se pudo consultar el registro CIMA AEMPS en este momento. Puedes usar «Foto caja / receta» o escribir el medicamento en el buscador.",
         });
       } finally {
         setLoading(false);
       }
     },
-    [onResolvedIngredients],
+    [onClose, onImportPascalCaseUrl, onResolvedIngredients, stopCamera],
   );
 
   // Attach MediaStream to <video> and run universal native-or-WASM detector on offscreen canvas frames (works on iOS Safari!)
@@ -471,6 +485,9 @@ export function BoxBarcodeScanner({
       const { createWorker } = await import("tesseract.js");
       const tessLang = locale === "pt" ? "por" : locale === "en" ? "eng" : "spa";
       const worker = await createWorker(tessLang, 1, {
+        workerPath: "/tesseract/worker.min.js",
+        corePath: "/tesseract/tesseract-core-lstm.wasm.js",
+        workerBlobURL: false,
         logger: (m) => {
           if (typeof m?.progress === "number") {
             setOcrProgress(Math.max(10, Math.min(95, Math.round(m.progress * 100))));
@@ -508,6 +525,27 @@ export function BoxBarcodeScanner({
     const labelToAdd = item.is_combo ? item.display_name : item.ingredients_display[0] || item.display_name;
     onResolvedIngredients([labelToAdd], item.detected_dose_text || null);
     setAddedKeys((prev) => ({ ...prev, [item.inn_en]: true }));
+  };
+
+  const handleConfirmAllOcrItems = () => {
+    const pending = ocrMatches.filter((m) => !addedKeys[m.inn_en]);
+    if (pending.length === 0) return;
+    if (onBulkResolvedItems) {
+      onBulkResolvedItems(
+        pending.map((m) => ({
+          name: m.is_combo ? m.display_name : m.ingredients_display[0] || m.display_name,
+          dose: m.detected_dose_text || "",
+        })),
+      );
+    } else {
+      for (const m of pending) {
+        const labelToAdd = m.is_combo ? m.display_name : m.ingredients_display[0] || m.display_name;
+        onResolvedIngredients([labelToAdd], m.detected_dose_text || null);
+      }
+    }
+    const nextAdded: Record<string, boolean> = { ...addedKeys };
+    for (const m of pending) nextAdded[m.inn_en] = true;
+    setAddedKeys(nextAdded);
   };
 
   const toggleTorch = async () => {
@@ -636,7 +674,19 @@ export function BoxBarcodeScanner({
 
           {ocrMatches.length > 0 && (
             <div className="space-y-2 rounded-xl border border-emerald-200 bg-white p-3">
-              <div className="text-xs font-extrabold text-emerald-950">{copy.ocrMatchesTitle}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-extrabold text-emerald-950">{copy.ocrMatchesTitle}</div>
+                {ocrMatches.length >= 2 && ocrMatches.some((m) => !addedKeys[m.inn_en]) && (
+                  <button
+                    type="button"
+                    onClick={handleConfirmAllOcrItems}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-800 px-3 py-1 text-[11px] font-bold text-white shadow-xs transition hover:bg-emerald-900"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    {copy.addAllBtn} ({ocrMatches.filter((m) => !addedKeys[m.inn_en]).length})
+                  </button>
+                )}
+              </div>
               <div className="space-y-1.5">
                 {ocrMatches.map((m) => {
                   const isAdded = Boolean(addedKeys[m.inn_en]);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
+import { Award, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import type { ViewMode } from "@/lib/types";
 
@@ -84,9 +84,16 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-semibold text-slate-800">
             <HeartHandshake className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <span>Drugs Concomitant Pascal (v1.4.0) · Acceso público gratuito y no comercial</span>
+            <span>Drugs Concomitant Pascal (v1.5.0) · Seguridad clínica gratuita · 0 % PHI</span>
           </div>
           <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/profesionales"
+              className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
+            >
+              <Award className="h-3.5 w-3.5" aria-hidden="true" />
+              Pascal Pro Clínico
+            </Link>
             <Link
               href="/interacciones"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
@@ -241,7 +248,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
             <h2 className="font-bold text-slate-800">Fuentes científicas abiertas y licencias</h2>
             <ul className="space-y-1 leading-relaxed">
               <li>
-                <strong>CPIC Guidelines &amp; API:</strong>{" "}
+                <strong>CPIC Guidelines &amp; API (Frecuencias Biogeográficas):</strong>{" "}
                 <a
                   href="https://cpicpgx.org"
                   target="_blank"
@@ -250,24 +257,11 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 >
                   cpicpgx.org <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>{" "}
-                (CC BY 4.0 / CC0).
+                (dominio público CC0) + evidencia regional <strong>RIBEF-CEIBA / SEFF</strong>.
               </li>
               <li>
-                <strong>ClinPGx (PharmGKB + CPIC + PharmCAT) &amp; DPWG:</strong> guías clínicas y frecuencias
-                biogeográficas (
-                <a
-                  href="https://www.clinpgx.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-teal-800 underline hover:text-teal-950"
-                >
-                  clinpgx.org
-                </a>
-                ) + evidencia regional <strong>RIBEF-CEIBA / SEFF</strong>.
-              </li>
-              <li>
-                <strong>AEMPS CIMA &amp; Biomarcadores Farmacogenómicos (España):</strong> prospectos,
-                desabastecimientos y Cartera SNS (
+                <strong>AEMPS CIMA &amp; Biomarcadores Farmacogenómicos (MUH 16/2024):</strong> prospectos,
+                desabastecimientos y Cartera SNS España (
                 <a
                   href="https://cima.aemps.es"
                   target="_blank"
@@ -285,32 +279,11 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 >
                   cgen.sanidad.gob.es
                 </a>
-                ).
+                ) + fichas oficiales <strong>EMA EPAR</strong>.
               </li>
               <li>
-                <strong>DDInter 2.0:</strong> base abierta de interacciones (
-                <a
-                  href="https://ddinter2.scbdd.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-teal-800 underline hover:text-teal-950"
-                >
-                  ddinter2.scbdd.com
-                </a>
-                , licencia{" "}
-                <a
-                  href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-teal-800 underline hover:text-teal-950"
-                >
-                  CC BY-NC-SA 4.0 — uso no comercial
-                </a>
-                ).
-              </li>
-              <li>
-                <strong>RxNav / RxNorm</strong> (U.S. National Library of Medicine) y{" "}
-                <strong>FDA Table of Substrates, Inhibitors &amp; Inducers</strong> (dominio público).
+                <strong>FDA / OpenFDA (FAERS, Drug Labels SPL &amp; CYP/PGx Tables)</strong> y{" "}
+                <strong>RxNav / RxNorm</strong> (U.S. National Library of Medicine, dominio público EE. UU.).
               </li>
             </ul>
           </div>
@@ -339,20 +312,22 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-12 (versión <strong>v1.4.0</strong> · 382
-                principios activos · 125 combinaciones fijas · 192.566 pares DDInter 2.0 · modo <em>offline-first</em> sin bloqueos por APIs de terceros,
-                actualización periódica quincenal/mensual).
+                <strong>Última revisión clínica médica:</strong> 2026-12-12 (versión <strong>v1.5.0 · Cubo Comercial Limpio</strong> · 382
+                principios activos · 125 combinaciones fijas · 248 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
               </p>
               <p>
                 <strong>Financiación y conflictos de interés:</strong> iniciativa 100 % independiente, sin
-                publicidad, sin patrocinio de la industria farmacéutica y sin venta de pruebas genéticas.
+                publicidad, sin patrocinio de la industria farmacéutica y sin venta de pruebas genéticas; sostenida
+                mediante suscripciones opcionales de productividad profesional (
+                <Link href="/profesionales" className="font-semibold text-indigo-800 underline">
+                  Pascal Pro Clínico
+                </Link>
+                ).
               </p>
               <p>
-                <strong>Separación de licencias:</strong> código fuente, catálogo curado e ilustraciones bajo licencia{" "}
-                <strong>propietaria en repositorio privado</strong> (ver archivo <code>LICENSE</code>) con acceso web
-                público gratuito y no comercial; datasets científicos regidos por sus licencias de origen (
-                <strong>DDInter 2.0: CC BY-NC-SA 4.0</strong> estrictamente no comercial; CPIC/ClinPGx: CC BY 4.0 /
-                CC0).
+                <strong>Propiedad intelectual y fuentes públicas:</strong> código fuente, catálogo curado e ilustraciones bajo
+                propiedad intelectual reservada; fuentes científicas 100 % aptas para uso comercial (CPIC CC0, FDA/OpenFDA y
+                RxNorm en dominio público, AEMPS CIMA y Base Biomarcadores MUH 16/2024 bajo Ley 37/2007 RISP, y EMA EPAR).
               </p>
             </div>
             <div className="space-y-1">

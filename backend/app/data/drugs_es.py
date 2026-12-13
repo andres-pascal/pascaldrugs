@@ -784,7 +784,7 @@ DRUG_CATALOG: list[DrugEntry] = [
         aliases=("glibenclamida", "glibenclamide", "glyburide", "daonil", "euglucon"),
         red_flag_symptoms_es=("sudor frío, temblor, hambre súbita, mareo o confusión (hipoglucemia / azúcar muy baja)",),
         common_effects_es=("mayor riesgo de baja de azúcar en mayores de 65 años o si se salta una comida",),
-        practical_tips_es=("Tomar junto al desayuno y no saltarse comidas; Criterios de Beers sugieren alternativas con menor hipoglucemia en >65 años.",),
+        practical_tips_es=("Tomar junto al desayuno y no saltarse comidas; las guías geriátricas (AEMPS/FDA) sugieren alternativas con menor hipoglucemia en >65 años.",),
     ),
     DrugEntry(
         inn_en="metamizole",
@@ -2860,6 +2860,11 @@ COUNTRY_SCOPED_BRANDS: dict[str, dict[str, str]] = {
 }
 
 
+# 0. Concentration & BSA doses BEFORE combo-slash regex (e.g. "250 mg/5 mL", "100 mg/5ml", "1000 mg/m2", "180 mg/m²")
+_LIQUID_CONC_DOSE_REGEX = re.compile(
+    r"\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui)\s*/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|día|dia|24\s*h|h))\b",
+    re.IGNORECASE,
+)
 # 1. Combo slash-dose ratio regex (e.g. "500/125", "875/125 mg", "10/160", "50/12.5", "37.5/325")
 # MUST be extracted BEFORE split_multi_drug_input() so numeric slashes never spawn phantom drugs!
 _COMBO_SLASH_DOSE_REGEX = re.compile(
@@ -2883,10 +2888,17 @@ _MCG_DRUG_HINT_RE = re.compile(
 
 
 def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
-    """Extract optional numeric dose (mg/mcg or slash ratio) without breaking combo doses or brand numbers."""
+    """Extract optional numeric dose (mg/mcg, pediatric mg/5 mL, oncologic mg/m2, or combo slash ratio)."""
     raw_in = value.strip()
     parsed_mg: float | None = None
     raw_dose: str | None = None
+
+    # 0. Liquid concentrations (e.g. "Amoxicilina 250 mg/5 mL") & BSA doses (e.g. "Capecitabina 1000 mg/m2") FIRST!
+    m_conc = _LIQUID_CONC_DOSE_REGEX.search(raw_in)
+    if m_conc:
+        raw_dose = " ".join(m_conc.group(1).split())
+        cleaned = _LIQUID_CONC_DOSE_REGEX.sub(" ", raw_in)
+        return " ".join(cleaned.split()), None, raw_dose
 
     # A. Combo slash-dose ratio first (e.g., "Augmentine 500/125", "Exforge 10/160 mg", "Zaldiar 37.5/325")
     m_ratio = _COMBO_SLASH_DOSE_REGEX.search(raw_in)

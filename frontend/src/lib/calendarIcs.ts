@@ -9,6 +9,7 @@ import type {
   AnalyzeResponse,
   DailySchedulePlan,
   PrintableScheduleConfig,
+  ProClinicBranding,
   ScheduleSlotId,
 } from "./types";
 
@@ -157,6 +158,7 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
 export function downloadPillboxAlarmsIcs(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
+  discreetMode = false,
 ): number {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
@@ -198,16 +200,41 @@ export function downloadPillboxAlarmsIcs(
         }
 
         const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
-        const summary = `Tomar ${item.drug_inn_es}${doseSuffix}`;
-        const descParts = [
-          `Horario orientativo: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
-          row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
-          row.recommendation_es ? `Indicación práctica: ${row.recommendation_es}` : "",
-          row.duration_days
-            ? `Duración del ciclo: ${row.duration_days} días (${row.duration_label_es})`
-            : `Duración: ${row.duration_label_es}`,
-          "Alarma creada localmente por Drugs Concomitant Pascal (0% datos en servidor). Confirmar siempre con tu receta.",
-        ].filter(Boolean);
+        const discreetBandLabel =
+          hour < 7
+            ? "Ayunas"
+            : hour < 12
+              ? "Mañana"
+              : hour < 17
+                ? "Mediodía"
+                : hour < 21
+                  ? "Tarde / Cena"
+                  : "Noche";
+        const summary = discreetMode
+          ? `Toma ${discreetBandLabel} 💊 (${dose.suggestedTime_es})`
+          : `Tomar ${item.drug_inn_es}${doseSuffix}`;
+        const descParts = discreetMode
+          ? [
+              `Recordatorio discreto · Horario: ${dose.suggestedTime_es}`,
+              row.food_instruction_es ? `Indicación de comida: ${row.food_instruction_es}` : "",
+              "Alarma privada creada localmente en Pascal (nombres de medicamentos ocultos para pantalla bloqueada).",
+            ].filter(Boolean)
+          : [
+              `Horario orientativo: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
+              row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
+              row.recommendation_es ? `Indicación práctica: ${row.recommendation_es}` : "",
+              row.duration_days
+                ? `Duración del ciclo: ${row.duration_days} días (${row.duration_label_es})`
+                : `Duración: ${row.duration_label_es}`,
+              "Alarma creada localmente por Drugs Concomitant Pascal (0% datos en servidor). Confirmar siempre con tu receta.",
+            ].filter(Boolean);
+
+        const alarmNow = discreetMode
+          ? `Toma ${discreetBandLabel} 💊 (${dose.suggestedTime_es})`
+          : `Hora de ${item.drug_inn_es}${doseSuffix}`;
+        const alarmPre = discreetMode
+          ? `En 10 min toca tu toma ${discreetBandLabel} 💊`
+          : `En 10 min toca ${item.drug_inn_es}${doseSuffix}`;
 
         const lines = [
           "BEGIN:VEVENT",
@@ -221,12 +248,12 @@ export function downloadPillboxAlarmsIcs(
           "BEGIN:VALARM",
           "TRIGGER:PT0M",
           "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeIcsText(`Hora de ${item.drug_inn_es}${doseSuffix}`)}`,
+          `DESCRIPTION:${escapeIcsText(alarmNow)}`,
           "END:VALARM",
           "BEGIN:VALARM",
           "TRIGGER:-PT10M",
           "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeIcsText(`En 10 min toca ${item.drug_inn_es}${doseSuffix}`)}`,
+          `DESCRIPTION:${escapeIcsText(alarmPre)}`,
           "END:VALARM",
           "END:VEVENT",
         ];
@@ -264,6 +291,7 @@ export interface GoogleCalendarAlarmLink {
 export function buildGoogleCalendarAlarmLinks(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
+  discreetMode = false,
 ): GoogleCalendarAlarmLink[] {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const startDate = parseLocalIsoDate(
@@ -304,15 +332,35 @@ export function buildGoogleCalendarAlarmLinks(
         }
 
         const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
-        const text = `Tomar ${item.drug_inn_es}${row.dose_text ? ` ${row.dose_text}` : ""}${doseSuffix}`;
-        const details = [
-          `Horario: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
-          row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
-          row.recommendation_es.trim() ? `Indicación: ${row.recommendation_es.trim()}` : "",
-          "Creado localmente con Drugs Concomitant Pascal (0% PHI).",
-        ]
-          .filter(Boolean)
-          .join("\n");
+        const discreetBandLabel =
+          hour < 7
+            ? "Ayunas"
+            : hour < 12
+              ? "Mañana"
+              : hour < 17
+                ? "Mediodía"
+                : hour < 21
+                  ? "Tarde / Cena"
+                  : "Noche";
+        const text = discreetMode
+          ? `Toma ${discreetBandLabel} 💊 (${dose.suggestedTime_es})`
+          : `Tomar ${item.drug_inn_es}${row.dose_text ? ` ${row.dose_text}` : ""}${doseSuffix}`;
+        const details = discreetMode
+          ? [
+              `Recordatorio discreto · Horario: ${dose.suggestedTime_es}`,
+              row.food_instruction_es ? `Indicación de comida: ${row.food_instruction_es}` : "",
+              "Alarma privada creada localmente con Pascal (nombres ocultos en pantalla bloqueada).",
+            ]
+              .filter(Boolean)
+              .join("\n")
+          : [
+              `Horario: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
+              row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
+              row.recommendation_es.trim() ? `Indicación: ${row.recommendation_es.trim()}` : "",
+              "Creado localmente con Drugs Concomitant Pascal (0% PHI).",
+            ]
+              .filter(Boolean)
+              .join("\n");
 
         const qParts = [
           "action=TEMPLATE",
@@ -324,7 +372,9 @@ export function buildGoogleCalendarAlarmLinks(
 
         links.push({
           id: `${item.drug_inn_en}-${doseIdx}`,
-          label_es: `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
+          label_es: discreetMode
+            ? `Toma ${discreetBandLabel} 💊 (modo discreto)`
+            : `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
           time_es: dose.suggestedTime_es,
           url: `https://calendar.google.com/calendar/render?${qParts.join("&")}`,
           isChronic: !finiteDays && !isSingle,
@@ -475,11 +525,14 @@ export function buildCaregiverEmailPayload(
   caregiverGreeting = "Familia / Cuidador/a",
   clinicianNote = "",
   includePrivateLink = false,
+  proBranding?: ProClinicBranding | null,
 ): { subject: string; body: string } {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const markers = formatProfileClinicalMarkersEs(fullData?.profile_echo);
   const { bySlot, holdItems } = groupEffectiveScheduleRows(schedule, effectiveConfig);
-  const subject = "Horario de medicamentos e indicaciones de cuidado en casa (Pascal)";
+  const subject = proBranding?.clinic_or_pharmacy?.trim()
+    ? `Horario de medicamentos e indicaciones · ${proBranding.clinic_or_pharmacy.trim()}`
+    : "Horario de medicamentos e indicaciones de cuidado en casa (Pascal)";
 
   const lines: string[] = [
     `Estimado/a ${caregiverGreeting.trim() || "Familia / Cuidador/a"},`,
@@ -570,7 +623,20 @@ export function buildCaregiverEmailPayload(
     "Recordatorio: no suspender medicamentos crónicos sin consulta médica previa. Si desean adjuntar la hoja imprimible para la nevera o el archivo de alarmas del calendario (.ics), pueden descargarlos desde el Pastillero de Pascal.",
   );
   lines.push("");
-  lines.push("Un saludo cordial.");
+  if (proBranding && (proBranding.clinician_name.trim() || proBranding.clinic_or_pharmacy.trim())) {
+    lines.push("Atentamente,");
+    const sigParts = [
+      proBranding.clinician_name.trim(),
+      proBranding.specialty_or_role.trim(),
+      proBranding.registration_number.trim(),
+    ].filter(Boolean);
+    if (sigParts.length > 0) lines.push(sigParts.join(" · "));
+    if (proBranding.clinic_or_pharmacy.trim()) lines.push(proBranding.clinic_or_pharmacy.trim());
+    if (proBranding.contact_line.trim()) lines.push(proBranding.contact_line.trim());
+    if (proBranding.footer_signature.trim()) lines.push(proBranding.footer_signature.trim());
+  } else {
+    lines.push("Un saludo cordial.");
+  }
 
   return { subject, body: lines.join("\n") };
 }

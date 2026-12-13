@@ -1,4 +1,4 @@
-"""Layer 1: Population Pharmacogenomics (PGx) engine combining CPIC API + ClinPGx/DPWG biogeographical frequencies."""
+"""Layer 1: Population Pharmacogenomics (PGx) engine combining CPIC API (CC0) + FDA/AEMPS curated biogeographical frequencies."""
 
 from app.clients.cpic import fetch_cpic_pairs, fetch_cpic_recommendations
 from app.db import async_cube_get_cpic
@@ -374,7 +374,7 @@ def _summarize_curated_pair(
         clinical_detail_es=pair.clinical_summary_es,
         structured_alternatives=_structured_alts(drug.inn_en, pair.gene),
         cpic_recommendations_raw=filtered_recs[:6],
-        data_source="hybrid" if has_live_cpic else "clinpgx_curated",
+        data_source="hybrid" if has_live_cpic else "curated_population",
     )
 
 
@@ -439,7 +439,7 @@ async def analyze_drug_pgx(
     findings: list[PgxFinding] = []
     covered_keys: set[tuple[str, str]] = set()
 
-    # 1. Curated CPIC/DPWG pairs enriched with live CPIC recommendations
+    # 1. Curated CPIC/FDA/AEMPS pairs enriched with live CPIC recommendations
     for curated in CURATED_CPIC_BY_DRUG.get(drug.inn_en, []):
         gene_up = curated.gene.upper()
         base_gene = gene_up.split("*")[0]

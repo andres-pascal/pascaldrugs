@@ -73,7 +73,9 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
           </span>
           {isPro && (
             <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-teal-950 ring-1 ring-teal-300">
-              {pgx.cpic_level.startsWith("DPWG") ? pgx.cpic_level : `CPIC Nivel ${pgx.cpic_level}`}
+              {pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS")
+                ? pgx.cpic_level
+                : `CPIC Nivel ${pgx.cpic_level}`}
             </span>
           )}
           {pgx.actionability_tier === "avoid_modify" ? (
@@ -213,7 +215,7 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
               <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
                 <Globe2 className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
                 {isPro
-                  ? `Comparador biogeográfico ClinPGx (${pgx.gene})`
+                  ? `Comparador biogeográfico poblacional (${pgx.gene} · CPIC CC0)`
                   : `Ver detalle por tipo de respuesta en ${pgx.reference_population_es}`}
               </span>
             </div>

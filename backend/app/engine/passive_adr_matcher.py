@@ -1235,6 +1235,14 @@ def evaluate_passive_adr_with_holds(
                 and cl_triage != "urgent_er"
                 and not (cl.code == "gi_bleeding_melena" and any(k in normalized_full for k in ("sangre", "vomito")))
             )
+            mech_txt = cl.mechanism_template_es
+            if cl.code == "headache_flushing":
+                if inn in {"isosorbide mononitrate", "nitroglycerin", "nicorandil", "sildenafil", "tadalafil", "amlodipine", "cilostazol"}:
+                    mech_txt = f"Muy habitual por vasodilatación al iniciar o ajustar {drug.inn_es}; suele disminuir tras los primeros días de adaptación."
+                elif inn == "isotretinoin" or (inn in {"doxycycline", "tetracycline"} and "isotretinoin" in active_inns):
+                    mech_txt = "Con isotretinoína (especialmente junto a tetraciclinas como doxiciclina/tetraciclina), un dolor de cabeza intenso o con visión borrosa exige evaluación urgente para descartar hipertensión intracraneal."
+                else:
+                    mech_txt = f"El dolor de cabeza figura entre las molestias descritas al iniciar o ajustar {drug.inn_es}; suele ser leve y transitorio, pero consulta hoy si es súbito, muy intenso o con visión borrosa."
             item_k = PassiveAdrCauseItem(
                 source_label_es=drug.inn_es,
                 inn_en=inn,
@@ -1245,9 +1253,9 @@ def evaluate_passive_adr_with_holds(
                     and inn not in suspend_culprits_en
                 ),
                 explanation_es=(
-                    f"Efecto esperado y habitualmente inofensivo con {drug.inn_es}. {cl.mechanism_template_es}"
+                    f"Efecto esperado y habitualmente inofensivo con {drug.inn_es}. {mech_txt}"
                     if is_harmless
-                    else f"Asociación descrita con {drug.inn_es}. {cl.mechanism_template_es}"
+                    else f"Asociación descrita con {drug.inn_es}. {mech_txt}"
                 ),
             )
             causes.append(item_k)

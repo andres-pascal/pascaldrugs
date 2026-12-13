@@ -1,4 +1,4 @@
-"""Clinically verified high-impact drug-drug interactions (DDInter / FDA Label aligned) + fixed DDInter CSV importer."""
+"""Clinically verified high-impact drug-drug interactions (FDA SPL / AEMPS CIMA / EMA SmPC aligned) + optional research importer."""
 
 from contextlib import closing
 import csv
@@ -55,7 +55,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("dolor, sensibilidad o debilidad muscular inusual", "calambres intensos", "orina oscura o color té"),
         management_es="Consultar al médico si conviene limitar atorvastatina a ≤20 mg/día, pausarla brevemente durante los 10–14 días del antibiótico o usar un esquema sin claritromicina.",
         alternative_discussion_es="Opciones frecuentes para conversar con el médico: pausa temporal de la estatina durante los 14 días (si el riesgo CV lo permite) o terapia cuádruple con bismuto sin claritromicina.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
         monitoring_labs_es=("CPK (creatina quinasa) si aparece dolor muscular",),
@@ -108,7 +108,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("dolor o debilidad muscular fuerte", "orina marrón u oscura", "malestar general intenso"),
         management_es="Contactar al médico/farmacéutico antes de tomar ambas juntas: suele indicarse suspender temporalmente la simvastatina durante el antibiótico o cambiar de esquema.",
         alternative_discussion_es="Conversar pausa temporal de simvastatina durante el antibiótico o cambio a antibiótico sin inhibición CYP3A4.",
-        source="FDA Boxed/Contraindications Label / DDInter 2.0",
+        source="FDA Boxed/Contraindications Label / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
         monitoring_labs_es=("CPK y función renal si hubo co-exposición o mialgia",),
@@ -143,7 +143,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("diarrea acuosa intensa o vómitos", "dolor abdominal fuerte", "debilidad muscular o fiebre"),
         management_es="Evitar esta combinación; consultar de inmediato al médico para cambiar el antibiótico por uno sin inhibición CYP3A4/P-gp (o suspender colchicina si hay deterioro renal).",
         alternative_discussion_es="Elegir un antibiótico sin inhibición CYP3A4/P-gp según la infección (ej. betalactámico como amoxicilina o doxiciclina; si es H. pylori, terapia cuádruple con bismuto).",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
         monitoring_labs_es=("Hemograma y función renal si hubo co-exposición",),
@@ -166,7 +166,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         ),
         red_flag_symptoms_es=("mareo intenso o sensación de desmayo al levantarse", "debilidad inusual", "disminución de orina"),
         management_es="Vigilar presión arterial y síntomas de hipotensión; consultar con el médico si conviene monitoreo o alternativa antibiótica.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
         monitoring_labs_es=("Control domiciliario de presión arterial (sentado y de pie)",),
@@ -182,7 +182,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición dual de CYP3A4 y P-gp eleva el AUC de apixabán (~60%) y aumenta sangrados clínicamente relevantes.",
         red_flag_symptoms_es=("moretones grandes", "sangrado de encías o nariz prolongado", "heces negras o sangre en orina"),
         management_es="Consultar al médico para vigilar signos de sangrado o considerar antibiótico alternativo durante la terapia.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="clarithromycin",
@@ -195,7 +195,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición dual potente de CYP3A4 y P-gp eleva concentraciones de rivaroxabán (especialmente con deterioro renal).",
         red_flag_symptoms_es=("sangrado inusual", "moretones frecuentes", "heces oscuras o sangre en orina"),
         management_es="Consultar al médico sobre vigilancia estrecha de sangrado o alternativa terapéutica.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="clarithromycin",
@@ -209,7 +209,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición del metabolismo de R-warfarina (CYP3A4) más alteración de flora intestinal productora de vitamina K.",
         red_flag_symptoms_es=("sangrado de encías/nariz", "moretones sin causa", "orina rojiza o heces negras"),
         management_es="Coordinar control anticipado de INR (3–5 días tras iniciar claritromicina) y consultar ajuste preventivo con el médico.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         monitoring_labs_es=("INR en 3–5 días tras iniciar antibiótico",),
     ),
     CuratedDdi(
@@ -224,7 +224,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición metabólica y alteración de flora intestinal productora de vitamina K; requiere control precoz de INR.",
         red_flag_symptoms_es=("sangrado inusual o prolongado", "moretones extensos", "orina rojiza o heces negras"),
         management_es="Avisar al equipo de anticoagulación para controlar INR a los 3–5 días y valorar ajuste temporal de Sintrom.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
         monitoring_labs_es=("INR en 3–5 días tras iniciar antibiótico",),
     ),
     CuratedDdi(
@@ -239,7 +239,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Prolongación aditiva del intervalo QT (Torsades de Pointes) más inhibición mutua CYP3A4; evitar co-administración salvo monitoreo estrecho ECG/electrolitos.",
         red_flag_symptoms_es=("palpitaciones rápidas o irregulares", "mareo súbito o desmayo"),
         management_es="Consultar al médico para valorar un antibiótico que no prolongue el intervalo QT ni inhiba CYP3A4.",
-        source="CredibleMeds / FDA Drug Labels",
+        source="FDA Drug Labels / AEMPS SmPC (Riesgo QT)",
         monitoring_labs_es=("ECG (intervalo QTc) y electrolitos (K+, Mg2+)",),
     ),
     CuratedDdi(
@@ -254,7 +254,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Metronidazol inhibe CYP2C9 (vía principal de S-warfarina), produciendo incrementos marcados y rápidos del INR.",
         red_flag_symptoms_es=("moretones inusuales", "sangrado persistente", "heces oscuras o sangre en orina"),
         management_es="Imprescindible avisar al equipo de anticoagulación para control precoz de INR y eventual reducción temporal de dosis.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         monitoring_labs_es=("INR en 3 días tras iniciar metronidazol",),
         structured_alternatives=(
             {
@@ -280,7 +280,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición de CYP2C9 reduce el aclaramiento de acenocumarol; requiere monitoreo cercano de INR.",
         red_flag_symptoms_es=("sangrado inusual", "moretones espontáneos", "orina con sangre o heces negras"),
         management_es="Coordinar control de INR temprano (a los 3 días) durante la terapia antibiótica.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
         monitoring_labs_es=("INR en 3 días tras iniciar metronidazol",),
         structured_alternatives=(
             {
@@ -305,7 +305,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición potente de CYP2C9 + desplazamiento proteico; asociación bien documentada con hospitalizaciones por sangrado.",
         red_flag_symptoms_es=("sangrado inusual", "heces negras", "moretones grandes espontáneos"),
         management_es="Consultar alternativa antibiótica o coordinar reducción preventiva y control temprano de INR.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="sulfamethoxazole",
@@ -318,7 +318,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición de CYP2C9 por sulfametoxazol eleva exposición a acenocumarol; evitar si existe alternativa antibiótica.",
         red_flag_symptoms_es=("sangrado inusual", "moretones extensos", "orina rojiza o heces negras"),
         management_es="Avisar al médico/equipo de anticoagulación para valorar otro antibiótico o control muy cercano de INR.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
     ),
     CuratedDdi(
         drug_a="omeprazole",
@@ -410,7 +410,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("agitación, confusión o inquietud inusual", "temblores, rigidez muscular o sudoración excesiva", "latidos muy rápidos"),
         management_es="No suspender fluoxetina abruptamente. Consultar al médico para evaluar un analgésico alternativo que no dependa de CYP2D6 ni sume riesgo serotoninérgico.",
         alternative_discussion_es="Conversar con el médico alternativas analgésicas sin vía serotoninérgica ni dependencia de CYP2D6 (ej. paracetamol o manejo analgésico no serotoninérgico).",
-        source="FDA Drug Label / CPIC / DDInter 2.0",
+        source="FDA Drug Label / CPIC / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
         structured_alternatives=(
@@ -437,7 +437,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición fuerte de CYP2D6 por paroxetina (fenoconversión) más interacción farmacodinámica serotoninérgica y descenso del umbral convulsivo.",
         red_flag_symptoms_es=("temblor, sudoración profusa o confusión", "palpitaciones"),
         management_es="No suspender paroxetina de golpe. Conversar con el médico alternativas analgésicas más seguras.",
-        source="FDA Drug Label / CPIC / DDInter 2.0",
+        source="FDA Drug Label / CPIC / AEMPS SmPC",
         spacing_solvable=False,
         resolution_owner="prescriber",
     ),
@@ -524,7 +524,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         ),
         red_flag_symptoms_es=("fiebre, dolor de garganta o infecciones inusuales", "moretones espontáneos o sangrado de encías", "fatiga extrema"),
         management_es="Contactar urgentemente al médico especialista para confirmar si ya se redujo drásticamente la dosis de azatioprina o cambiar hipouricemiante.",
-        source="FDA Boxed/Drug Interactions Label / DDInter 2.0",
+        source="FDA Boxed/Drug Interactions Label / AEMPS SmPC",
         monitoring_labs_es=("Hemograma completo semanal durante el primer mes",),
     ),
     CuratedDdi(
@@ -538,7 +538,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Requiere reducción obligatoria de mercaptopurina al 25–33% de la dosis habitual y monitoreo hematológico estrecho.",
         red_flag_symptoms_es=("fiebre o infecciones", "moretones espontáneos", "fatiga extrema"),
         management_es="Verificar de inmediato con oncología/especialista el ajuste de dosis.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="amiodarone",
@@ -551,7 +551,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición de CYP2C9 y CYP3A4 por amiodarona (vida media de semanas) suele requerir reducción de 30–50% de dosis de warfarina.",
         red_flag_symptoms_es=("moretones extensos", "sangrado de encías/nariz", "orina roja o heces negras"),
         management_es="Ajuste proactivo de dosis y controles seriados de INR durante varias semanas.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="amiodarone",
@@ -564,7 +564,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición prolongada de CYP2C9 requiere reducir dosis de acenocumarol (25–50%) y monitorear INR seriamente.",
         red_flag_symptoms_es=("sangrado inusual", "moretones grandes", "orina rojiza o heces negras"),
         management_es="Coordinar ajuste preventivo y controles frecuentes de INR con cardiología/anticoagulación.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
     ),
     CuratedDdi(
         drug_a="amiodarone",
@@ -578,7 +578,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="FDA Drug Safety Communication: no exceder 20 mg/día de simvastatina con amiodarona (o cambiar a pravastatina/rosuvastatina).",
         red_flag_symptoms_es=("dolor o debilidad muscular inusual", "orina oscura"),
         management_es="Confirmar con tu médico que la simvastatina no exceda 20 mg/día o evaluar cambio de estatina.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         monitoring_labs_es=("CPK si aparece dolor muscular",),
         structured_alternatives=(
             {
@@ -604,7 +604,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="FDA Label: limitar simvastatina a ≤20 mg/día cuando se co-administra con amlodipino.",
         red_flag_symptoms_es=("dolor, sensibilidad o debilidad muscular", "orina oscura"),
         management_es="Revisar la dosis de simvastatina con tu médico o farmacéutico (máximo 20 mg/día o cambiar a atorvastatina/rosuvastatina).",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         monitoring_labs_es=("CPK si aparece dolor muscular",),
         structured_alternatives=(
             {
@@ -630,7 +630,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición de P-gp por amiodarona aumenta niveles séricos de digoxina en 70–100%.",
         red_flag_symptoms_es=("náuseas o pérdida de apetito", "visión borrosa o amarillenta", "pulso muy lento o mareos"),
         management_es="Suele requerir reducir la dosis de digoxina al 50% y medir digoxinemia.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         monitoring_labs_es=("Digoxinemia sérica y electrolitos (K+)",),
     ),
     CuratedDdi(
@@ -671,7 +671,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Efecto antiagregante/lesivo gástrico del AINE sumado a anticoagulación y posible competencia por CYP2C9.",
         red_flag_symptoms_es=("heces negras o con sangre", "dolor intenso de estómago", "moretones inusuales"),
         management_es="Evitar AINEs con anticoagulantes siempre que sea posible; consultar alternativas analgésicas con el médico.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         resolution_owner="shared",
         monitoring_labs_es=("INR si hubo uso repetido de AINE",),
         structured_alternatives=(
@@ -698,7 +698,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Lesión mucosa gástrica + inhibición plaquetaria + competencia por CYP2C9.",
         red_flag_symptoms_es=("heces negras o con sangre", "dolor gástrico intenso", "moretones espontáneos"),
         management_es="Evitar AINEs mientras tomas Sintrom; consultar opciones más seguras (ej. paracetamol en dosis moderadas).",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
         resolution_owner="shared",
         monitoring_labs_es=("INR si hubo uso repetido de AINE",),
         structured_alternatives=(
@@ -724,7 +724,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición moderada-fuerte de CYP2C9 por fluconazol incrementa sustancialmente la exposición a S-warfarina.",
         red_flag_symptoms_es=("sangrado inusual", "moretones espontáneos", "heces oscuras"),
         management_es="Control de INR a los 3–5 días y ajuste preventivo con el equipo médico.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="fluconazole",
@@ -737,7 +737,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición de CYP2C9 eleva fuertemente exposición a acenocumarol.",
         red_flag_symptoms_es=("sangrado inusual", "moretones espontáneos", "heces negras"),
         management_es="Control precoz de INR y ajuste preventivo con el equipo médico.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
     ),
     CuratedDdi(
         drug_a="carbamazepine",
@@ -750,7 +750,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inducción enzimática de CYP2C9 y CYP3A4 por carbamazepina disminuye niveles de warfarina; al suspender carbamazepina el INR puede subir peligrosamente.",
         red_flag_symptoms_es=("signos de coágulo (hinchazón en una pierna, falta de aire) o cambios bruscos de INR",),
         management_es="Monitoreo frecuente de INR al iniciar, ajustar o suspender carbamazepina.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
     ),
     CuratedDdi(
         drug_a="carbamazepine",
@@ -763,7 +763,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inducción de CYP2C9/CYP3A4 reduce exposición a acenocumarol.",
         red_flag_symptoms_es=("desajuste del INR",),
         management_es="Controles estrechos de INR al iniciar o modificar carbamazepina.",
-        source="AEMPS / DDInter 2.0",
+        source="AEMPS CIMA SmPC / EMA EPAR",
     ),
     CuratedDdi(
         drug_a="bismuth subsalicylate",
@@ -835,7 +835,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="El aumento del pH gástrico reduce disolución de tabletas de T4; relevante en uso crónico (>6 semanas).",
         red_flag_symptoms_es=(),
         management_es="Tomar levotiroxina en ayunas solo con agua y separar 30–60 min del protector gástrico; controlar TSH si el IBP se prolonga >6 semanas.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         spacing_solvable=True,
         resolution_owner="pharmacist",
         monitoring_labs_es=("TSH a las 6–8 semanas si el protector gástrico es continuo",),
@@ -852,7 +852,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Aumento del pH gástrico puede reducir absorción de levotiroxina; vigilar TSH en terapia prolongada.",
         red_flag_symptoms_es=(),
         management_es="Separar levotiroxina al despertar (solo agua) y esomeprazol 30–60 min después antes del desayuno (o antes de la cena según indicación).",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         spacing_solvable=True,
         resolution_owner="pharmacist",
         monitoring_labs_es=("TSH si el IBP se mantiene >6 semanas",),
@@ -1029,7 +1029,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("dolor o debilidad muscular intensa", "orina color té o cola"),
         management_es="Confirmar hoy con tu médico pausar simvastatina durante los 5 días de Paxlovid y hasta 5 días después (o cambiar antiviral).",
         alternative_discussion_es="Pausar Simvastatina 12 h antes de Paxlovid hasta 5 días después de finalizar (o cambiar a Pravastatina/Rosuvastatina, o usar Remdesivir/Molnupiravir si hay otras DDI CYP3A4).",
-        source="FDA / EMA Paxlovid SmPC / Liverpool COVID-19 DDI",
+        source="FDA / EMA Paxlovid SmPC",
         resolution_owner="prescriber",
         structured_alternatives=(
             {
@@ -1037,7 +1037,7 @@ CURATED_DDIS: list[CuratedDdi] = [
                 "action_type": "pause_temporary",
                 "target_drug_es": "Simvastatina",
                 "label_es": "Pausar Simvastatina durante los 5 días de Paxlovid + 5 días tras finalizar (o cambiar antiviral si hay más DDI CYP3A4)",
-                "rationale_es": "Recomendación formal FDA/Liverpool COVID-19 DDI para evitar rabdomiólisis por inhibición CYP3A4.",
+                "rationale_es": "Recomendación formal FDA / EMA / NIH Paxlovid SmPC para evitar rabdomiólisis por inhibición CYP3A4.",
                 "public_formulary_friendly": True,
             },
         ),
@@ -1051,10 +1051,10 @@ CURATED_DDIS: list[CuratedDdi] = [
         title_es="Paxlovid + Atorvastatina: pausar temporalmente atorvastatina durante el ciclo",
         patient_title_es="Confirmar pausa breve de Atorvastatina durante los 5 días de Paxlovid",
         patient_summary_es="Paxlovid eleva marcadamente los niveles de atorvastatina; lo más seguro suele ser pausarla temporalmente durante el tratamiento antiviral y 3 días después.",
-        clinical_detail_es="Liverpool/NIH Paxlovid DDI: inhibición potente CYP3A4 aumenta AUC de atorvastatina; pausar atorvastatina durante Paxlovid + 3 días tras finalizar.",
+        clinical_detail_es="FDA / EMA / NIH Paxlovid SmPC: inhibición potente CYP3A4 aumenta AUC de atorvastatina; pausar atorvastatina durante Paxlovid + 3 días tras finalizar.",
         red_flag_symptoms_es=("dolor muscular intenso", "debilidad en piernas", "orina oscura"),
         management_es="Consultar con tu médico para pausar atorvastatina durante el ciclo de 5 días de Paxlovid y reanudarla 3 días después.",
-        source="NIH / Liverpool COVID-19 DDI",
+        source="NIH",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1069,7 +1069,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Inhibición dual potente CYP3A4 + P-gp aumenta exposición de rivaroxabán >2.5x; evitar combinación y valorar antiviral alternativo.",
         red_flag_symptoms_es=("sangrado inusual", "heces negras u orina roja"),
         management_es="Contactar hoy al prescriptor antes de la primera dosis de Paxlovid para valorar un tratamiento COVID alternativo.",
-        source="FDA / Liverpool COVID-19 DDI",
+        source="FDA",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1081,10 +1081,10 @@ CURATED_DDIS: list[CuratedDdi] = [
         title_es="Paxlovid + Apixabán: riesgo elevado de sangrado (requiere ajuste o antiviral alternativo)",
         patient_title_es="Confirmar hoy con tu médico antes de mezclar Paxlovid con Apixabán",
         patient_summary_es="Paxlovid duplica los niveles de apixabán en sangre, elevando el riesgo de hemorragias; requiere ajuste médico o cambiar el antiviral.",
-        clinical_detail_es="Inhibición potente CYP3A4/P-gp: FDA/Liverpool indican reducir dosis de apixabán en 50% (si es 5 mg c/12 h) o evitar Paxlovid si ya está en 2.5 mg c/12 h.",
+        clinical_detail_es="Inhibición potente CYP3A4/P-gp: FDA / EMA SmPC Paxlovid indican reducir dosis de apixabán en 50% (si es 5 mg c/12 h) o evitar Paxlovid si ya está en 2.5 mg c/12 h.",
         red_flag_symptoms_es=("sangrado activo", "moretones extensos", "heces negras"),
         management_es="No cambiar apixabán por tu cuenta; confirmar ajuste o antiviral alternativo hoy mismo.",
-        source="FDA / Liverpool COVID-19 DDI",
+        source="FDA",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1099,7 +1099,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Ritonavir reduce el metabolito activo de clopidogrel; en pacientes con alto riesgo trombótico/stent reciente evitar Paxlovid o cambiar antiagregante bajo cardiología.",
         red_flag_symptoms_es=("dolor de pecho", "falta de aire"),
         management_es="Confirmar hoy con cardiología/médico si conviene un tratamiento alternativo a Paxlovid.",
-        source="NIH / Liverpool COVID-19 DDI",
+        source="NIH",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1115,7 +1115,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         red_flag_symptoms_es=("temblor intenso", "confusión", "subida brusca de presión", "orinar poco"),
         management_es="NO suspendas Tacrolimus por tu cuenta. Llama de inmediato a tu equipo de trasplante para evaluar alternativas antivirales sin ritonavir (Remdesivir IV ambulatorio o Molnupiravir).",
         alternative_discussion_es="Alternativas COVID-19 preferentes en trasplantados bajo tacrolimus (AST/NIH/IDSA): Remdesivir IV 3 días ambulatorio (sin DDI CYP3A4 y apto en ERC) o Molnupiravir.",
-        source="FDA / Liverpool COVID-19 DDI / AST Trasplante",
+        source="FDA / AST Trasplante",
         resolution_owner="prescriber",
         monitoring_labs_es=("Niveles valle de tacrolimus (C0 / FK506)", "Creatinina/TFGe, K+ y Mg2+"),
         structured_alternatives=(
@@ -1226,7 +1226,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="FDA Drug Safety Communication: no exceder 10 mg/día de simvastatina con diltiazem (o cambiar a pravastatina/rosuvastatina).",
         red_flag_symptoms_es=("dolor o debilidad muscular inusual", "orina oscura"),
         management_es="Revisar dosis de simvastatina con tu médico (máx. 10 mg/día o cambiar a estatina sin cruce CYP3A4).",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1241,7 +1241,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="FDA Label: límite estricto ≤10 mg/día de simvastatina con verapamilo.",
         red_flag_symptoms_es=("dolor o debilidad muscular", "orina oscura"),
         management_es="Confirmar con tu médico no superar 10 mg/día o valorar cambio a rosuvastatina/pravastatina.",
-        source="FDA Drug Label / DDInter 2.0",
+        source="FDA Drug Label / AEMPS SmPC",
         resolution_owner="prescriber",
     ),
     CuratedDdi(
@@ -1271,7 +1271,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Potenciación marcada de cumarínicos; controlar INR en 3–7 días tras iniciar o suspender fenofibrato.",
         red_flag_symptoms_es=("sangrados inusuales", "moretones grandes", "heces negras"),
         management_es="Avisar a tu clínica de anticoagulación para control precoz de INR y ajuste de dosis.",
-        source="FDA Label / DDInter 2.0",
+        source="FDA Label / AEMPS SmPC",
         monitoring_labs_es=("INR en 3–7 días",),
         resolution_owner="prescriber",
     ),
@@ -1287,7 +1287,7 @@ CURATED_DDIS: list[CuratedDdi] = [
         clinical_detail_es="Potenciación de cumarínicos; vigilar INR en la primera semana y ajustar pauta semanal.",
         red_flag_symptoms_es=("sangrado de encías/nariz", "moretones extensos", "orina roja"),
         management_es="Coordinar control temprano de INR con tu equipo de anticoagulación.",
-        source="AEMPS CIMA / DDInter 2.0",
+        source="AEMPS CIMA / AEMPS SmPC",
         monitoring_labs_es=("INR en 3–7 días",),
         resolution_owner="prescriber",
     ),

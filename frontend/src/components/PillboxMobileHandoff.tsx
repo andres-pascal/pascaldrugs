@@ -33,6 +33,7 @@ import type {
   AnalyzeResponse,
   DailySchedulePlan,
   PrintableScheduleConfig,
+  ProClinicBranding,
   ViewMode,
 } from "@/lib/types";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -44,6 +45,8 @@ interface PillboxMobileHandoffProps {
   caregiverShareUrl?: string;
   viewMode: ViewMode;
   pinProtected?: boolean;
+  proBranding?: ProClinicBranding | null;
+  isProActive?: boolean;
 }
 
 export function PillboxMobileHandoff({
@@ -53,9 +56,12 @@ export function PillboxMobileHandoff({
   caregiverShareUrl,
   viewMode,
   pinProtected = false,
+  proBranding = null,
+  isProActive = false,
 }: PillboxMobileHandoffProps) {
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
   const [showGoogleCal, setShowGoogleCal] = useState(false);
+  const [discreetCalendar, setDiscreetCalendar] = useState(false);
   const [includeWaLink, setIncludeWaLink] = useState(pinProtected);
   const [showQr, setShowQr] = useState(viewMode === "professional");
   const [pngBusy, setPngBusy] = useState(false);
@@ -71,12 +77,12 @@ export function PillboxMobileHandoff({
   const [mailtoTruncatedNote, setMailtoTruncatedNote] = useState(false);
 
   const googleCalLinks = useMemo(
-    () => buildGoogleCalendarAlarmLinks(schedule, config),
-    [schedule, config],
+    () => buildGoogleCalendarAlarmLinks(schedule, config, discreetCalendar),
+    [schedule, config, discreetCalendar],
   );
 
   const handleDownloadAlarms = () => {
-    const count = downloadPillboxAlarmsIcs(schedule, config);
+    const count = downloadPillboxAlarmsIcs(schedule, config, discreetCalendar);
     setAlarmsCount(count);
   };
 
@@ -111,7 +117,12 @@ export function PillboxMobileHandoff({
   const handleDownloadOrSharePng = async () => {
     setPngBusy(true);
     try {
-      const blob = await generatePillboxCardPngBlob(schedule, config, fullData);
+      const blob = await generatePillboxCardPngBlob(
+        schedule,
+        config,
+        fullData,
+        isProActive ? proBranding : null,
+      );
       if (!blob) return;
       const file = new File([blob], "pascal-pastillero.png", { type: "image/png" });
       const shared = await shareNativeMobile({
@@ -142,6 +153,7 @@ export function PillboxMobileHandoff({
     recipientGreeting,
     clinicianNote,
     includeEmailLink,
+    isProActive ? proBranding : null,
   );
 
   const handleOpenMailto = () => {
@@ -257,6 +269,18 @@ export function PillboxMobileHandoff({
             </button>
           )}
         </div>
+
+        <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-teal-200/80 bg-white/90 px-3 py-2 text-xs text-slate-800">
+          <input
+            type="checkbox"
+            checked={discreetCalendar}
+            onChange={(e) => setDiscreetCalendar(e.target.checked)}
+            className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
+          />
+          <span>
+            <strong>Modo discreto en alarmas de calendario</strong> (muestra &ldquo;Toma Mañana 💊&rdquo; en lugar del nombre del medicamento en pantalla bloqueada)
+          </span>
+        </label>
 
         {/* Direct Android-Friendly Google Calendar 1-Tap Alarm List */}
         {showGoogleCal && googleCalLinks.length > 0 && (

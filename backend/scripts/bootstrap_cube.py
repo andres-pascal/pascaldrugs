@@ -37,6 +37,20 @@ def _ddinter_count(db_path: Path) -> int:
         return 0
 
 
+def _has_cube_rows(db_path: Path) -> bool:
+    if not db_path.exists() or db_path.stat().st_size == 0:
+        return False
+    try:
+        conn = sqlite3.connect(str(db_path), timeout=3.0)
+        try:
+            row = conn.execute("SELECT COUNT(*) FROM cube_cima").fetchone()
+            return bool(row and int(row[0]) > 0)
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return False
+
+
 def bootstrap_cube() -> dict:
     target = settings.sqlite_path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -45,7 +59,7 @@ def bootstrap_cube() -> dict:
         Path("/app/seed/pascal_cache.db"),
         BACKEND_DIR / "seed" / "pascal_cache.db",
     ]
-    if _ddinter_count(target) == 0:
+    if not _has_cube_rows(target):
         for seed in seed_candidates:
             if seed.exists() and seed.stat().st_size > 0 and seed.resolve() != target.resolve():
                 tmp = target.with_suffix(".db.seedtmp")
@@ -55,9 +69,9 @@ def bootstrap_cube() -> dict:
                 break
 
     init_db(target)
-    if _ddinter_count(target) == 0:
+    if settings.enable_ddinter and _ddinter_count(target) == 0:
         csv_files = list(settings.ddinter_csv_dir.glob("*.csv")) if settings.ddinter_csv_dir.exists() else []
-        if not csv_files and os.getenv("PASCAL_BOOTSTRAP_DOWNLOAD_DDINTER", "true").lower() == "true":
+        if not csv_files and os.getenv("PASCAL_BOOTSTRAP_DOWNLOAD_DDINTER", "false").lower() == "true":
             print("[bootstrap_cube] No local DDInter CSVs found; downloading DDInter 2.0 ATC datasets once...")
             from scripts.refresh_knowledge_cube import _refresh_ddinter
             _refresh_ddinter()
@@ -67,7 +81,7 @@ def bootstrap_cube() -> dict:
 
     stats = cache_stats(target)
     print(
-        f"[bootstrap_cube] Ready: ddinter={stats['ddinter_pairs_loaded']:,} "
+        f"[bootstrap_cube] Ready (commercial_clean_cube={not settings.enable_ddinter}): "
         f"faers={stats['cube_faers_drugs']} cima={stats['cube_cima_drugs']} cpic={stats['cube_cpic_drugs']}"
     )
     return stats

@@ -1,6 +1,10 @@
-# Environment secrets
+# Environment secrets & local Ed25519 private signing keys (NEVER commit!)
 .env
+.env.*
 backend/.env
+backend/.env.*
+*.key
+*.pem
 frontend/.env.local
 
 # Python

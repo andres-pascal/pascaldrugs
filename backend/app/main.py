@@ -44,8 +44,11 @@ from app.schemas import (
     PassiveAdrCheckRequest,
     PilotFeedbackRequest,
     PresetRegimen,
+    ProLicenseVerifyRequest,
+    ProLicenseVerifyResponse,
     SuggestTermRequest,
 )
+from app.services.pro_license import verify_pro_license_token
 
 logging.basicConfig(
     level=logging.INFO,
@@ -81,8 +84,14 @@ rate_limiter = SlidingWindowRateLimiter()
 async def lifespan(_app: FastAPI):
     init_db()
     init_http_client()
-    await asyncio.to_thread(ingest_ddinter_csvs)
-    logger.info("Pascal API v%s started (live_apis=%s)", settings.app_version, settings.enable_live_apis)
+    if settings.enable_ddinter:
+        await asyncio.to_thread(ingest_ddinter_csvs)
+    logger.info(
+        "Pascal API v%s started (live_apis=%s, commercial_clean_cube=%s)",
+        settings.app_version,
+        settings.enable_live_apis,
+        not settings.enable_ddinter,
+    )
     yield
     await close_http_client()
     logger.info("Pascal API shut down cleanly")
@@ -92,9 +101,10 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "Motor abierto y no comercial de farmacogenómica poblacional (CPIC/DPWG/ClinPGx), "
-        "interacciones concomitantes con fenoconversión Capa 1×2 (FDA CYP/DDInter) y farmacovigilancia "
-        "estratificada por edad y país (OpenFDA FAERS & Rx Labels)."
+        "Plataforma de referencia bibliográfica farmacológica y flujo clínico (No-SaMD, 0 % PHI): "
+        "farmacogenómica poblacional (CPIC CC0 / FDA PGx / AEMPS Biomarcadores MUH 16/2024), "
+        "interacciones concomitantes con fenoconversión Capa 1×2 (FDA SPL / AEMPS CIMA SmPC / EMA EPAR) "
+        "y farmacovigilancia estratificada por edad y país (OpenFDA FAERS)."
     ),
     docs_url="/docs" if settings.enable_docs else None,
     openapi_url="/openapi.json" if settings.enable_docs else None,
@@ -154,9 +164,11 @@ def health_ready():
     except Exception as exc:
         logger.error("Readiness DB check failed: %s", exc)
         return JSONResponse(status_code=503, content={"status": "degraded", "detail": "SQLite storage unavailable"})
-    ddinter_ready = int(storage.get("ddinter_pairs_loaded", 0)) > 0
+    ddinter_ready = bool(settings.enable_ddinter and int(storage.get("ddinter_pairs_loaded", 0)) > 0)
     return {
         "status": "ok",
+        "commercial_clean_cube": not settings.enable_ddinter,
+        "ddinter_enabled": settings.enable_ddinter,
         "ddinter_ready": ddinter_ready,
         "app": settings.app_name,
         "version": settings.app_version,
@@ -442,3 +454,16 @@ async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
             headers={"Retry-After": str(retry_after)},
         )
     return await run_passive_adr_check(payload)
+
+
+@app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)
+async def verify_license(request: Request, payload: ProLicenseVerifyRequest):
+    """Stateless Zero-PHI Ed25519 license verification for Pascal Pro Clínico (zero DB / zero PII)."""
+    ok, retry_after = rate_limiter.check(f"license:{_client_ip(request)}", 20)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiados intentos de verificación de licencia. Espera un minuto.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return verify_pro_license_token(payload.token)

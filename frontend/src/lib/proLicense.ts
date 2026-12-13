@@ -1,0 +1,323 @@
+import type {
+  AnalyzeResponse,
+  CustomClinicalProtocol,
+  HceFormatMode,
+  ProClinicBranding,
+  StoredProLicense,
+} from "./types";
+
+const LICENSE_STORAGE_KEY = "pascal_pro_license_v1";
+const BRANDING_STORAGE_KEY = "pascal_pro_branding_v1";
+const PROTOCOLS_STORAGE_KEY = "pascal_pro_protocols_v1";
+const PRO_CHANGE_EVENT = "pascal-pro-state-changed";
+
+export const EMPTY_PRO_BRANDING: ProClinicBranding = {
+  clinician_name: "",
+  specialty_or_role: "",
+  registration_number: "",
+  clinic_or_pharmacy: "",
+  contact_line: "",
+  footer_signature: "",
+  logo_data_url: null,
+};
+
+export const STARTER_CLINICAL_PROTOCOLS: CustomClinicalProtocol[] = [
+  {
+    id: "proto-post-iam",
+    name: "Post-IAM / Stent (DAPT + Estatina + IBP)",
+    medications: ["Aspirina", "Clopidogrel", "Atorvastatina", "Bisoprolol", "Pantoprazol"],
+    chronic_medications: ["Aspirina", "Clopidogrel", "Atorvastatina", "Bisoprolol", "Pantoprazol"],
+    doses: {
+      aspirina: "100 mg",
+      clopidogrel: "75 mg",
+      atorvastatina: "80 mg",
+      bisoprolol: "2.5 mg",
+      pantoprazol: "40 mg",
+    },
+    age_band: "65-79",
+    created_at_iso: "2026-12-12",
+  },
+  {
+    id: "proto-dm2-hta",
+    name: "DM2 + HTA + Dislipidemia (APS)",
+    medications: ["Metformina", "Empagliflozina", "Losartán", "Atorvastatina"],
+    chronic_medications: ["Metformina", "Empagliflozina", "Losartán", "Atorvastatina"],
+    doses: {
+      metformina: "850 mg",
+      empagliflozina: "10 mg",
+      "losartán": "50 mg",
+      atorvastatina: "20 mg",
+    },
+    age_band: "40-64",
+    created_at_iso: "2026-12-12",
+  },
+  {
+    id: "proto-hpylori",
+    name: "Erradicación H. pylori (Cuádruple con Bismuto)",
+    medications: ["Pylera", "Esomeprazol"],
+    chronic_medications: [],
+    doses: { esomeprazol: "40 mg" },
+    age_band: "40-64",
+    created_at_iso: "2026-12-12",
+  },
+];
+
+function emitProStateChanged(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(PRO_CHANGE_EVENT));
+  }
+}
+
+export function subscribeProStateChanges(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(PRO_CHANGE_EVENT, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(PRO_CHANGE_EVENT, cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+export function loadStoredProLicense(): StoredProLicense | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LICENSE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredProLicense;
+    if (!parsed?.token || !parsed?.verified?.valid) return null;
+    if (parsed.verified.expires_at_iso) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (parsed.verified.expires_at_iso < todayIso) {
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredProLicense(stored: StoredProLicense): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(stored));
+    emitProStateChanged();
+  } catch {
+    // Ignore restricted storage
+  }
+}
+
+export function clearStoredProLicense(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LICENSE_STORAGE_KEY);
+    emitProStateChanged();
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadProBranding(): ProClinicBranding {
+  if (typeof window === "undefined") return { ...EMPTY_PRO_BRANDING };
+  try {
+    const raw = window.localStorage.getItem(BRANDING_STORAGE_KEY);
+    if (!raw) return { ...EMPTY_PRO_BRANDING };
+    const parsed = JSON.parse(raw) as Partial<ProClinicBranding>;
+    return {
+      clinician_name: parsed.clinician_name || "",
+      specialty_or_role: parsed.specialty_or_role || "",
+      registration_number: parsed.registration_number || "",
+      clinic_or_pharmacy: parsed.clinic_or_pharmacy || "",
+      contact_line: parsed.contact_line || "",
+      footer_signature: parsed.footer_signature || "",
+      logo_data_url: typeof parsed.logo_data_url === "string" ? parsed.logo_data_url : null,
+    };
+  } catch {
+    return { ...EMPTY_PRO_BRANDING };
+  }
+}
+
+export function saveProBranding(branding: ProClinicBranding): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(BRANDING_STORAGE_KEY, JSON.stringify(branding));
+    emitProStateChanged();
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function hasActiveBrandingContent(branding: ProClinicBranding | null | undefined): boolean {
+  if (!branding) return false;
+  return Boolean(
+    branding.clinician_name.trim() ||
+      branding.clinic_or_pharmacy.trim() ||
+      branding.logo_data_url,
+  );
+}
+
+/** Resize an uploaded logo image locally to <= 220px PNG so localStorage stays fast & tiny (0% server upload). */
+export async function compressLogoFileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Formato de imagen no compatible (usa PNG, JPG o WebP)."));
+      img.onload = () => {
+        const maxSide = 220;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas no disponible en este navegador."));
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function loadCustomProtocols(): CustomClinicalProtocol[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(PROTOCOLS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CustomClinicalProtocol[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomProtocols(list: CustomClinicalProtocol[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PROTOCOLS_STORAGE_KEY, JSON.stringify(list.slice(0, 40)));
+    emitProStateChanged();
+  } catch {
+    // Ignore
+  }
+}
+
+/** Parse quick pasted prescription / medication lists ("Losartán 50 mg, Metformina 850\nAtorvastatina 40") cleanly. */
+export function parseBulkMedicationList(rawText: string): Array<{ name: string; dose: string }> {
+  const tokens = rawText
+    .replace(/\r/g, "\n")
+    .split(/[\n,;•·]+/)
+    .map((s) =>
+      s
+        .replace(/^\s*(?:\d+[.)]\s*|[-*]\s*)/, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter((s) => s.length >= 2);
+
+  const seen = new Set<string>();
+  const out: Array<{ name: string; dose: string }> = [];
+  const doseRe =
+    /\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui)\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|h)|\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g)?|\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ml|ui))\b/i;
+
+  for (const tok of tokens) {
+    if (out.length >= 18) break;
+    const m = doseRe.exec(tok);
+    const dose = m ? m[1].trim() : "";
+    const cleanName = (m ? tok.replace(m[0], " ") : tok)
+      .replace(/\s+(?:c\/\d+\s*h|cada\s+\d+\s*h|vo|oral|diario|día|dia|noche|mañana|manana|ayunas)\b.*$/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const finalName = cleanName.length >= 2 ? cleanName : tok;
+    const key = finalName.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push({ name: finalName, dose });
+    }
+  }
+  return out;
+}
+
+/** Format EHR / HCE clinical note for common LATAM & Spain Electronic Health Record systems. */
+export function formatHceClinicalNote(
+  data: AnalyzeResponse,
+  mode: HceFormatMode,
+  branding?: ProClinicBranding | null,
+): string {
+  const brief = data.clinical_brief_30s;
+  if (!brief) return "";
+
+  const headerSign =
+    branding && branding.clinician_name.trim()
+      ? `${branding.clinician_name.trim()}${branding.registration_number.trim() ? ` (${branding.registration_number.trim()})` : ""}${branding.clinic_or_pharmacy.trim() ? ` · ${branding.clinic_or_pharmacy.trim()}` : ""}`
+      : null;
+
+  if (mode === "standard") {
+    return headerSign ? `${brief.ehr_copy_text_es}\n- Revisado por: ${headerSign}` : brief.ehr_copy_text_es;
+  }
+
+  if (mode === "sbar_sefac") {
+    return headerSign
+      ? `${brief.pharmacist_referral_sbar_es}\nFirma profesional: ${headerSign}`
+      : brief.pharmacist_referral_sbar_es;
+  }
+
+  const medsList = data.drugs
+    .map(
+      (d) =>
+        `${d.drug.inn_es}${d.drug.raw_dose_text ? ` ${d.drug.raw_dose_text}` : ""}${d.drug.is_paused_by_md ? " [PAUSADO]" : ""}`,
+    )
+    .join(" · ");
+  const tier1 = data.interactions.filter((i) => i.actionability_tier === "avoid_modify");
+  const tier2 = data.interactions.filter((i) => i.actionability_tier === "adjust_monitor");
+  const labs = data.monitoring_orders.slice(0, 6).map((m) => `${m.test_name_es} (${m.timing_es})`);
+
+  const allergiesArr = data.profile_echo.allergies || [];
+  if (mode === "rayen_trakcare") {
+    // Compact single-block APS / Hospital Chile-LATAM format (RAYEN / TrakCare)
+    const lines = [
+      `CONCILIACIÓN FARMACOLÓGICA (${data.profile_echo.age_band} · ${data.profile_echo.country_iso2}${data.profile_echo.renal_status !== "normal" ? ` · Renal:${data.profile_echo.renal_status}` : ""}${allergiesArr.length > 0 ? ` · Alergias:${allergiesArr.join(",")}` : ""})`,
+      `FÁRMACOS (${data.drugs.length}): ${medsList}.`,
+      tier1.length > 0
+        ? `ALERTAS TIER 1 (${tier1.length}): ${tier1.map((i) => `${i.drug_a_es}+${i.drug_b_es} [${i.title_es}]`).join(" | ")}.`
+        : "ALERTAS TIER 1: Sin contraindicaciones mayores detectadas.",
+      tier2.length > 0
+        ? `VIGILAR/AJUSTAR (${tier2.length}): ${tier2.slice(0, 5).map((i) => `${i.drug_a_es}+${i.drug_b_es}`).join(", ")}.`
+        : "",
+      data.anticholinergic_burden && data.anticholinergic_burden.total_acb_score >= 2
+        ? `CARGA ANTICOLINÉRGICA/SEDANTE: ACB=${data.anticholinergic_burden.total_acb_score} (${data.anticholinergic_burden.sedative_count} sedantes).`
+        : "",
+      labs.length > 0 ? `PLAN MONITOREO: ${labs.join("; ")}.` : "",
+      headerSign ? `PROFESIONAL: ${headerSign}.` : "",
+      "Ref: Drugs Concomitant Pascal v1.5.0 (CPIC/FDA/AEMPS · No-SaMD).",
+    ].filter(Boolean);
+    return lines.join("\n");
+  }
+
+  // "selene_diraya" — Spain SNS / Hospital structured SOAP-like conciliation block
+  const prmSafety = brief.prm_safety_bullets_es || [];
+  const prmEff = brief.prm_effectiveness_bullets_es || [];
+  const prmNeed = brief.prm_need_bullets_es || [];
+  const lines = [
+    `[REVISIÓN DE CONCILIACIÓN FARMACOTERAPÉUTICA · SNS / HCE]`,
+    `Perfil: ${data.profile_echo.age_band} | País: ${data.country_context.country_name_es} | Renal: ${data.profile_echo.renal_status} | Hepático: ${data.profile_echo.hepatic_status}${allergiesArr.length > 0 ? ` | RAM/Alergias: ${allergiesArr.join(", ")}` : ""}`,
+    `Tratamiento evaluado (${data.drugs.length}): ${medsList}`,
+    `PRM Seguridad: ${prmSafety.length > 0 ? prmSafety.join(" ; ") : "Sin PRM críticos"}`,
+    prmEff.length > 0 ? `PRM Efectividad: ${prmEff.join(" ; ")}` : "",
+    prmNeed.length > 0 ? `PRM Necesidad: ${prmNeed.join(" ; ")}` : "",
+    tier1.length > 0
+      ? `Interacciones prioritarias (${tier1.length}): ${tier1.map((i) => `${i.drug_a_es}+${i.drug_b_es} (${i.source})`).join(" ; ")}`
+      : "",
+    labs.length > 0 ? `Seguimiento analítico sugerido: ${labs.join(" ; ")}` : "",
+    headerSign ? `Validación clínica: ${headerSign}` : "",
+    `Fuente de apoyo informativo: Drugs Concomitant Pascal (AEMPS CIMA / EMA / FDA / CPIC CC0).`,
+  ].filter(Boolean);
+  return lines.join("\n");
+}

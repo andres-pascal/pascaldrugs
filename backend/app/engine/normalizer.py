@@ -170,7 +170,8 @@ async def normalize_single_input(
                     _enrich_drug(
                         d,
                         None,
-                        raw_dose,
+                        # Do NOT clone combined FDC dose ratios (e.g. "50/12.5 mg", "300/300/50 mg") onto individual ingredients!
+                        None if len(combo.ingredients_en) > 1 else raw_dose,
                         purpose_code,
                         purpose_free_es,
                         prescriber_tag,

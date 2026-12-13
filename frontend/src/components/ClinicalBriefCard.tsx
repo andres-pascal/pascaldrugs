@@ -3,34 +3,67 @@
 import { useState } from "react";
 import {
   AlertOctagon,
+  Award,
   Check,
   ClipboardCopy,
   FileSpreadsheet,
+  FileText,
   FlaskConical,
+  Lock,
   Send,
   Stethoscope,
 } from "lucide-react";
 import { copyTextSafe } from "@/lib/mobileUtils";
-import type { AnalyzeResponse, SymptomJournalEntry } from "@/lib/types";
+import { formatHceClinicalNote } from "@/lib/proLicense";
+import type {
+  AnalyzeResponse,
+  HceFormatMode,
+  ProClinicBranding,
+  SymptomJournalEntry,
+} from "@/lib/types";
 
 interface ClinicalBriefCardProps {
   data: AnalyzeResponse;
   journalEntries?: SymptomJournalEntry[];
+  isProActive?: boolean;
+  proBranding?: ProClinicBranding | null;
+  onPrintClinicalDossier?: () => void;
+  onOpenProModal?: (tab?: "license" | "branding") => void;
 }
 
-export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCardProps) {
+const HCE_FORMAT_OPTIONS: Array<{
+  id: HceFormatMode;
+  label: string;
+  proOnly?: boolean;
+}> = [
+  { id: "standard", label: "Estándar" },
+  { id: "sbar_sefac", label: "SBAR SEFAC" },
+  { id: "rayen_trakcare", label: "RAYEN / TrakCare", proOnly: true },
+  { id: "selene_diraya", label: "Selene / Diraya", proOnly: true },
+];
+
+export function ClinicalBriefCard({
+  data,
+  journalEntries = [],
+  isProActive = false,
+  proBranding = null,
+  onPrintClinicalDossier,
+  onOpenProModal,
+}: ClinicalBriefCardProps) {
   const brief = data.clinical_brief_30s;
   const [copiedMode, setCopiedMode] = useState<"ehr" | "sbar" | null>(null);
+  const [hceMode, setHceMode] = useState<HceFormatMode>("standard");
 
   if (!brief) return null;
 
-  const buildEhrWithJournal = () => {
-    if (journalEntries.length === 0) return brief.ehr_copy_text_es;
+  const buildEhrWithJournal = (mode: HceFormatMode) => {
+    const base = formatHceClinicalNote(data, mode, isProActive ? proBranding : null);
+    if (journalEntries.length === 0) return base;
     const recent = journalEntries
       .slice(0, 4)
       .map((j) => `[${j.dateIso}] (${j.tag}) ${j.note}`)
       .join("; ");
-    return `${brief.ehr_copy_text_es}\n- Bitácora domiciliaria del paciente/cuidador: ${recent}.`;
+    return `${base}\n- Bitácora domiciliaria del paciente/cuidador: ${recent}.`;
   };
 
   const prmNeed = brief.prm_need_bullets_es || [];
@@ -111,32 +144,109 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
           )}
         </div>
 
-        {/* 1-click Copy for EHR (RAYEN / TrakCare / Selene / Diraya) & SEFAC/Dáder Pharmacy Referral */}
-        <div className="no-print flex w-full flex-wrap gap-2 sm:w-auto">
-          <button
-            type="button"
-            onClick={() => void handleCopy(buildEhrWithJournal(), "ehr")}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-teal-900 sm:flex-none"
-          >
-            {copiedMode === "ehr" ? (
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
+        {/* 1-click Copy for EHR (Estándar / SBAR / RAYEN-TrakCare / Selene-Diraya) + Pro Dossier & Branding */}
+        <div className="no-print flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Formato de copia para HCE">
+            <span className="mr-1 text-[11px] font-semibold text-slate-500">Formato HCE:</span>
+            {HCE_FORMAT_OPTIONS.map((opt) => {
+              const locked = Boolean(opt.proOnly && !isProActive);
+              const active = hceMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    if (locked) {
+                      onOpenProModal?.("license");
+                      return;
+                    }
+                    setHceMode(opt.id);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                    active
+                      ? "bg-teal-900 text-white shadow-2xs"
+                      : locked
+                        ? "bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {locked && <Lock className="h-2.5 w-2.5 text-indigo-700" aria-hidden="true" />}
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopy(buildEhrWithJournal(hceMode), "ehr")}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-teal-900 sm:flex-none"
+            >
+              {copiedMode === "ehr" ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {copiedMode === "ehr"
+                ? "¡Copiado para HCE!"
+                : `Copiar ${HCE_FORMAT_OPTIONS.find((o) => o.id === hceMode)?.label || "HCE"}`}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopy(buildEhrWithJournal("sbar_sefac"), "sbar")}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 sm:flex-none"
+            >
+              {copiedMode === "sbar" ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {copiedMode === "sbar" ? "¡SBAR copiada!" : "Nota SBAR"}
+            </button>
+            {onPrintClinicalDossier && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isProActive) {
+                    onPrintClinicalDossier();
+                  } else {
+                    onOpenProModal?.("license");
+                  }
+                }}
+                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition sm:flex-none ${
+                  isProActive
+                    ? "bg-indigo-800 text-white shadow-2xs hover:bg-indigo-900"
+                    : "border border-indigo-300 bg-indigo-50 text-indigo-950 hover:bg-indigo-100"
+                }`}
+              >
+                {isProActive ? (
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                )}
+                Dossier Clínico PDF
+                {!isProActive && (
+                  <span className="rounded bg-indigo-200 px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-950">
+                    PRO
+                  </span>
+                )}
+              </button>
             )}
-            {copiedMode === "ehr" ? "¡Copiado para HCE!" : "Copiar para Ficha Clínica (HCE)"}
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleCopy(brief.pharmacist_referral_sbar_es, "sbar")}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 sm:flex-none"
-          >
-            {copiedMode === "sbar" ? (
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            {onOpenProModal && (
+              <button
+                type="button"
+                onClick={() => onOpenProModal(isProActive ? "branding" : "license")}
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                  isProActive
+                    ? "border border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"
+                    : "border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                }`}
+              >
+                <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                {isProActive ? "Membrete Pro" : "Activar Pro"}
+              </button>
             )}
-            {copiedMode === "sbar" ? "¡Nota SBAR copiada!" : "Nota Derivación (SEFAC/Dáder)"}
-          </button>
+          </div>
         </div>
       </div>
 

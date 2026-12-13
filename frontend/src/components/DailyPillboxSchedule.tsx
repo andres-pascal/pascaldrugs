@@ -57,6 +57,7 @@ import type {
   DailySchedulePlan,
   PrintableScheduleConfig,
   PrintableScheduleRowOverride,
+  ProClinicBranding,
   ScheduleSlotGroup,
   ScheduleSlotId,
   ScheduleSlotItem,
@@ -77,6 +78,8 @@ interface DailyPillboxScheduleProps {
   caregiverShareUrl?: string;
   pinProtected?: boolean;
   profileKey?: string;
+  proBranding?: ProClinicBranding | null;
+  isProActive?: boolean;
 }
 
 const BAND_STYLES: Record<
@@ -182,6 +185,8 @@ export function DailyPillboxSchedule({
   caregiverShareUrl,
   pinProtected = false,
   profileKey = "default",
+  proBranding = null,
+  isProActive = false,
 }: DailyPillboxScheduleProps) {
   const [showEditor, setShowEditor] = useState(false);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
@@ -460,6 +465,8 @@ export function DailyPillboxSchedule({
                 analyzedAt={analyzedAt}
                 scheduleConfig={activeConfig}
                 viewMode={viewMode}
+                proBranding={proBranding}
+                isProActive={isProActive}
               />
             </div>
           </div>
@@ -1590,30 +1597,58 @@ export function DailyPillboxSchedule({
                   </span>
                 </div>
                 <div className="space-y-2">
-                  {prnEntries.map(({ item, row }) => (
-                    <div key={`prn-card-${item.drug_inn_en}`} className="rounded-lg bg-white p-2.5 ring-1 ring-amber-200">
-                      <div className="text-xs font-bold text-slate-900">
-                        {item.drug_inn_es} {row.dose_text ? `(${row.dose_text})` : ""}
-                      </div>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        <FoodTagBadge foodInstruction={row.food_instruction_es} />
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
-                          {row.duration_label_es}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-700">{row.food_instruction_es}</p>
-                      {viewMode === "professional" && (
-                        <p className="mt-1 flex items-start gap-1 rounded bg-indigo-50/75 px-1.5 py-1 text-[10px] text-indigo-950 ring-1 ring-indigo-200">
-                          <Stethoscope className="mt-0.5 h-3 w-3 shrink-0 text-indigo-700" aria-hidden="true" />
-                          <span>
-                            <strong>Sugerencia de toma:</strong>{" "}
-                            {buildClinicianDosingSuggestionEs(item, "prn_as_needed", row)}
+                  {prnEntries.map(({ item, row }) => {
+                    const prnDoseKey = `prn:${item.drug_inn_en}`;
+                    const prnTakenAt = takenToday[prnDoseKey];
+                    return (
+                      <div
+                        key={`prn-card-${item.drug_inn_en}`}
+                        className={`rounded-lg p-2.5 ring-1 transition ${
+                          prnTakenAt
+                            ? "bg-emerald-50/70 ring-emerald-300"
+                            : "bg-white ring-amber-200"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="text-xs font-bold text-slate-900">
+                            {item.drug_inn_es} {row.dose_text ? `(${row.dose_text})` : ""}
+                          </div>
+                          {viewMode !== "professional" && (
+                            <button
+                              type="button"
+                              aria-pressed={Boolean(prnTakenAt)}
+                              onClick={() => handleToggleTaken(prnDoseKey)}
+                              className={`no-print inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                                prnTakenAt
+                                  ? "bg-emerald-700 text-white shadow-2xs"
+                                  : "bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200"
+                              }`}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              {prnTakenAt ? `Dada hoy (${prnTakenAt})` : "Marcar toma hoy"}
+                            </button>
+                          )}
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          <FoodTagBadge foodInstruction={row.food_instruction_es} />
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950">
+                            {row.duration_label_es}
                           </span>
-                        </p>
-                      )}
-                      {row.recommendation_es && <p className="mt-1 text-[10px] text-slate-600">• {row.recommendation_es}</p>}
-                    </div>
-                  ))}
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-700">{row.food_instruction_es}</p>
+                        {viewMode === "professional" && (
+                          <p className="mt-1 flex items-start gap-1 rounded bg-indigo-50/75 px-1.5 py-1 text-[10px] text-indigo-950 ring-1 ring-indigo-200">
+                            <Stethoscope className="mt-0.5 h-3 w-3 shrink-0 text-indigo-700" aria-hidden="true" />
+                            <span>
+                              <strong>Sugerencia de toma:</strong>{" "}
+                              {buildClinicianDosingSuggestionEs(item, "prn_as_needed", row)}
+                            </span>
+                          </p>
+                        )}
+                        {row.recommendation_es && <p className="mt-1 text-[10px] text-slate-600">• {row.recommendation_es}</p>}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1677,6 +1712,8 @@ export function DailyPillboxSchedule({
         caregiverShareUrl={caregiverShareUrl}
         viewMode={viewMode}
         pinProtected={pinProtected}
+        proBranding={proBranding}
+        isProActive={isProActive}
       />
     </section>
   );

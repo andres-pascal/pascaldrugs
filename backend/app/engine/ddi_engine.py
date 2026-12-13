@@ -13,8 +13,9 @@ from app.data.cyp_phenoconversion import (
     STRENGTH_LABELS_ES,
     EnzymeRoleSpec,
 )
+from app.config import settings
 from app.data.ddi_curated import find_curated_ddi
-from app.db import lookup_ddinter_pairs_batch
+from app.db import lookup_ddinter_pairs_batch, lookup_openfda_spl_interaction_pairs_batch
 from app.schemas import (
     ActionabilityTier,
     EnzymeRoleItem,
@@ -413,7 +414,7 @@ def _detect_pharmacodynamic_interactions(
                 symptoms_to_watch_es=["palpitaciones rápidas o irregulares", "mareo súbito o sensación de desmayo"],
                 management_es="Consultar con el médico si se requiere control de electrolitos/ECG o elegir alternativa sin efecto QT.",
                 monitoring_labs_es=["ECG (intervalo QTc) y electrolitos (K+, Mg2+)"],
-                source="CredibleMeds / FDA Drug Labels",
+                source="FDA Drug Labels / AEMPS SmPC (Riesgo QT)",
             ),
         )
 
@@ -443,7 +444,7 @@ def _detect_pharmacodynamic_interactions(
                     red_flag_symptoms_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
                     symptoms_to_watch_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
                     management_es="Vigilar electrolitos (K+, Mg2+) especialmente ante diarrea o deshidratación.",
-                    source="CredibleMeds / Farmacología Clínica",
+                    source="FDA Drug Labels / Farmacología Clínica (Riesgo QT)",
                 ),
             )
 
@@ -622,7 +623,7 @@ def _detect_pharmacodynamic_interactions(
                 red_flag_symptoms_es=["dolor gástrico intenso", "heces negras", "disminución de orina"],
                 symptoms_to_watch_es=["dolor gástrico intenso", "heces negras", "disminución de orina"],
                 management_es="Consultar al médico o farmacéutico para utilizar solo un antiinflamatorio a la vez.",
-                source="Guías de Seguridad Farmacológica / Criterios de Beers",
+                source="Guías de Seguridad Farmacológica / AEMPS SmPC",
             ),
         )
 
@@ -701,7 +702,7 @@ def _detect_pharmacodynamic_interactions(
             src_cns = (
                 "FDA Boxed Warning"
                 if is_opioid_benzo
-                else ("AEMPS / FDA Clozapine SmPC" if is_cloz_benzo else ("Criterios de Beers" if is_older else "Farmacología Clínica"))
+                else ("AEMPS / FDA Clozapine SmPC" if is_cloz_benzo else ("Farmacología Clínica Geriátrica / AEMPS SmPC" if is_older else "Farmacología Clínica"))
             )
 
         _merge_or_append_pd(
@@ -940,15 +941,15 @@ def _detect_pharmacodynamic_interactions(
                     actionability_tier="adjust_monitor",
                     resolution_owner="prescriber",
                     mechanism_type="PD",
-                    shared_pathways=["Carga anticolinérgica (Criterios de Beers)"],
+                    shared_pathways=["Carga anticolinérgica en adulto mayor (≥65 años)"],
                     title_es="Carga anticolinérgica acumulada en adulto mayor",
                     patient_title_es="Dos remedios que pueden sumar confusión, boca seca o caídas",
                     patient_summary_es=f"Usar {a.inn_es} junto a {b.inn_es} después de los 65 años aumenta el riesgo de confusión, estreñimiento, retención urinaria y caídas.",
-                    clinical_detail_es="Criterios de Beers AGS: evitar combinación de fármacos con fuerte actividad anticolinérgica en mayores de 65 años.",
+                    clinical_detail_es="Seguridad geriátrica (AEMPS / FDA Geriatric Use): evitar la combinación de fármacos con fuerte actividad anticolinérgica en mayores de 65 años.",
                     red_flag_symptoms_es=["confusión o desorientación nueva", "dificultad para orinar", "mareo con caídas"],
                     symptoms_to_watch_es=["boca muy seca o estreñimiento", "confusión nueva"],
                     management_es="Revisar con el médico si alguno puede sustituirse por una alternativa con menor efecto anticolinérgico.",
-                    source="AGS Beers Criteria",
+                    source="Farmacología Clínica Geriátrica / AEMPS SmPC",
                 ),
             )
 
@@ -1226,11 +1227,11 @@ def _detect_pharmacodynamic_interactions(
                 patient_summary_es=(
                     f"Tomar {a.inn_es} junto con {b.inn_es} suma sedación, enlentece los reflejos y eleva mucho el riesgo de caídas o confusión."
                 ),
-                clinical_detail_es=f"Duplicidad de clase (Benzodiazepinas): {a.inn_es} + {b.inn_es} (Criterios STOPP/Beers). Evaluar simplificación gradual.",
+                clinical_detail_es=f"Duplicidad de clase (Benzodiazepinas): {a.inn_es} + {b.inn_es} (seguridad geriátrica / fichas técnicas AEMPS-FDA). Evaluar simplificación gradual.",
                 red_flag_symptoms_es=["somnolencia extrema", "caídas o desorientación"],
                 symptoms_to_watch_es=["mareo matutino", "somnolencia diurna"],
                 management_es="NO suspender de golpe (riesgo de rebote/abstinencia); conversar con tu médico cómo simplificar el esquema gradualmente.",
-                source="Criterios STOPP / AGS Beers Criteria",
+                source="Farmacología Clínica Geriátrica / AEMPS SmPC",
             ),
         )
 
@@ -1287,7 +1288,7 @@ def _detect_pharmacodynamic_interactions(
                 red_flag_symptoms_es=["rigidez muscular marcada", "mareo súbito o palpitaciones", "caídas"],
                 symptoms_to_watch_es=["somnolencia marcada", "temblor o rigidez"],
                 management_es="No suspender bruscamente; confirmar pauta vigente con psiquiatría/neurología.",
-                source="Criterios STOPP / Beers",
+                source="Farmacología Clínica Geriátrica / AEMPS SmPC",
             ),
         )
 
@@ -1921,7 +1922,7 @@ def analyze_concomitant_interactions(
         if tuple(sorted([a.inn_en, b.inn_en])) not in all_covered
         and not (a.source_combo_brand and a.source_combo_brand == b.source_combo_brand)
     ]
-    if uncovered_pairs:
+    if uncovered_pairs and settings.enable_ddinter:
         ddinter_hits = lookup_ddinter_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
         sev_es_map = {"major": "mayor", "moderate": "moderada", "minor": "menor"}
         for a, b in uncovered_pairs:
@@ -1957,6 +1958,43 @@ def analyze_concomitant_interactions(
                         source="DDInter 2.0 (CC BY-NC-SA 4.0)",
                     )
                 )
+    elif uncovered_pairs:
+        # Commercial-clean fallback: OpenFDA Drug Label (SPL section 7 drug_interactions, US Public Domain)
+        spl_hits = lookup_openfda_spl_interaction_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
+        for a, b in uncovered_pairs:
+            hit = spl_hits.get(tuple(sorted([a.inn_en, b.inn_en])))
+            if hit:
+                sev = hit["severity"]
+                sev_es = "mayor" if sev == "major" else "moderada"
+                interactions.append(
+                    InteractionFinding(
+                        drug_a_es=a.inn_es,
+                        drug_b_es=b.inn_es,
+                        drug_a_en=a.inn_en,
+                        drug_b_en=b.inn_en,
+                        involved_drugs_en=[a.inn_en, b.inn_en],
+                        severity=sev,  # type: ignore[arg-type]
+                        actionability_tier="adjust_monitor",
+                        resolution_owner="shared",
+                        mechanism_type="PK+PD",
+                        shared_pathways=["Ficha Técnica FDA (OpenFDA SPL)"],
+                        title_es=f"Interacción ({sev_es}) mencionada en ficha técnica oficial FDA",
+                        patient_title_es=f"Posible cruce entre {a.inn_es} y {b.inn_es} citado en ficha oficial",
+                        patient_summary_es=(
+                            f"La ficha técnica oficial de la FDA menciona una posible interacción entre {a.inn_es} y {b.inn_es}. "
+                            f"Conviene confirmar con tu farmacéutico o médico si requiere ajuste de dosis o vigilancia."
+                        ),
+                        clinical_detail_es=(
+                            f"Referencia en sección 7 (Drug Interactions) de OpenFDA SPL ({hit['matched_in_drug']}): "
+                            f"\"{hit['excerpt']}\""
+                        ),
+                        red_flag_symptoms_es=[],
+                        symptoms_to_watch_es=[],
+                        management_es="Revisar sección de interacciones en la ficha técnica con el médico o farmacéutico para confirmar manejo.",
+                        source="OpenFDA Drug Label (SPL · Dominio Público)",
+                        evidence_url="https://labels.fda.gov/",
+                    )
+                )
 
     # 4. Final transversal post-pass: guarantee finding_id, interaction_context, patient_title_es, caregiver_summary_es & spacing_note_es
     for inter in interactions:
@@ -1986,14 +2024,16 @@ def analyze_concomitant_interactions(
             inter.alternative_discussion_es = suggest_alternatives_for_interaction(inter, drugs, profile)
         if not inter.evidence_url:
             src_low = inter.source.lower()
-            if "ddinter" in src_low:
-                inter.evidence_url = "https://ddinter2.scbdd.com/"
-            elif "cpic" in src_low or "clinpgx" in src_low:
-                inter.evidence_url = "https://www.clinpgx.org/"
-            elif "beers" in src_low or "stopp" in src_low:
-                inter.evidence_url = "https://www.americangeriatrics.org/"
-            elif "crediblemeds" in src_low or "qt" in inter.title_es.lower():
-                inter.evidence_url = "https://crediblemeds.org/"
+            if "cpic" in src_low:
+                inter.evidence_url = "https://cpicpgx.org/guidelines/"
+            elif "aemps" in src_low or "cima" in src_low or "muh" in src_low:
+                inter.evidence_url = "https://cima.aemps.es/cima/publico/home.html"
+            elif "ema" in src_low:
+                inter.evidence_url = "https://www.ema.europa.eu/en/medicines"
+            elif "oms" in src_low or "who" in src_low:
+                inter.evidence_url = "https://www.who.int/publications"
+            elif "openfda" in src_low or "spl" in src_low:
+                inter.evidence_url = "https://labels.fda.gov/"
             else:
                 inter.evidence_url = "https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems"
 

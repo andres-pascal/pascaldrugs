@@ -37,6 +37,14 @@ import {
   detectInitialCountry,
   saveCountryPreference,
 } from "@/lib/countryDetect";
+import {
+  EMPTY_PRO_BRANDING,
+  loadCustomProtocols,
+  loadProBranding,
+  loadStoredProLicense,
+  saveCustomProtocols,
+  subscribeProStateChanges,
+} from "@/lib/proLicense";
 import { buildDefaultPrintableScheduleConfig } from "@/lib/schedulePrintUtils";
 import type {
   AgeBand,
@@ -46,6 +54,7 @@ import type {
   CareContextInput,
   CompanionMood,
   CountryOption,
+  CustomClinicalProtocol,
   IndicationOption,
   LocalFamilyProfile,
   MedicationCaseItem,
@@ -55,7 +64,9 @@ import type {
   PresetRegimen,
   PrintableScheduleConfig,
   PrintTemplateMode,
+  ProClinicBranding,
   QuickEverydayScenario,
+  StoredProLicense,
   SupportedGeneOption,
   SymptomJournalEntry,
   TreatmentStage,
@@ -90,6 +101,7 @@ import { PathwayDiagram } from "@/components/PathwayDiagram";
 import { PrintSheetRenderer } from "@/components/PrintSheetRenderer";
 import { PrintableReport } from "@/components/PrintableReport";
 import { PriorityBanner } from "@/components/PriorityBanner";
+import { ProBrandingModal } from "@/components/ProBrandingModal";
 import {
   isProfessionalAttestedInSession,
   ProfessionalGateModal,
@@ -135,7 +147,7 @@ const FALLBACK_COUNTRIES: CountryOption[] = [
     primary_biogeographical_group_es: "Latino / Mestizo Americano",
     secondary_groups: ["American", "European"],
     admixture_note_es:
-      "Los porcentajes reflejan estimaciones poblacionales del grupo ClinPGx 'Latino', no un genotipo individual.",
+      "Los porcentajes reflejan estimaciones poblacionales del grupo biogeográfico 'Latino' (CPIC CC0), no un genotipo individual.",
   },
   {
     iso2: "ES",
@@ -147,7 +159,7 @@ const FALLBACK_COUNTRIES: CountryOption[] = [
     primary_biogeographical_group_es: "Europeo",
     secondary_groups: ["Near Eastern", "Latino"],
     admixture_note_es:
-      "Se utiliza el grupo biogeográfico ClinPGx 'European' como referencia poblacional.",
+      "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional.",
   },
 ];
 
@@ -240,6 +252,29 @@ export default function HomePage() {
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
+
+  // Pascal Pro Clínico (Zero-PHI Ed25519 local license, local clinic branding & clinical protocols)
+  const [proLicense, setProLicense] = useState<StoredProLicense | null>(null);
+  const [proBranding, setProBranding] = useState<ProClinicBranding>(EMPTY_PRO_BRANDING);
+  const [customProtocols, setCustomProtocols] = useState<CustomClinicalProtocol[]>([]);
+  const [proModalOpen, setProModalOpen] = useState(false);
+  const [proModalTab, setProModalTab] = useState<"license" | "branding">("license");
+  const isProActive = Boolean(proLicense?.verified?.valid);
+
+  useEffect(() => {
+    const syncPro = () => {
+      setProLicense(loadStoredProLicense());
+      setProBranding(loadProBranding());
+      setCustomProtocols(loadCustomProtocols());
+    };
+    syncPro();
+    return subscribeProStateChanges(syncPro);
+  }, []);
+
+  const handleOpenProModal = useCallback((tab: "license" | "branding" = "license") => {
+    setProModalTab(tab);
+    setProModalOpen(true);
+  }, []);
 
   const activeAbortRef = useRef<AbortController | null>(null);
   const [heroMood, setHeroMood] = useState<CompanionMood>("calm");
@@ -944,6 +979,85 @@ export default function HomePage() {
     handleChangePassiveSymptom("", "new_after_med");
   };
 
+  const handleBulkAddMedications = (items: Array<{ name: string; dose: string }>) => {
+    if (items.length === 0) return;
+    const nextMeds = [...medications];
+    const nextDoses = { ...doses };
+    const nextStages = { ...stages };
+    const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
+    for (const it of items) {
+      if (nextMeds.length >= 18) break;
+      const key = it.name.toLowerCase();
+      if (!existing.has(key)) {
+        existing.add(key);
+        nextMeds.push(it.name);
+        if (!nextStages[key]) nextStages[key] = "to_start";
+      }
+      if (it.dose.trim()) {
+        nextDoses[key] = it.dose.trim();
+      }
+    }
+    setMedications(nextMeds);
+    setDoses(nextDoses);
+    setStages(nextStages);
+  };
+
+  const handleSaveCustomProtocol = (name: string) => {
+    const nextProto: CustomClinicalProtocol = {
+      id: `proto-custom-${Date.now()}`,
+      name,
+      medications: [...medications],
+      chronic_medications: [...chronicMedications],
+      doses: { ...doses },
+      purposes: { ...purposes },
+      age_band: profile.age_band,
+      created_at_iso: new Date().toISOString().slice(0, 10),
+    };
+    const nextList = [nextProto, ...customProtocols.filter((p) => p.name.toLowerCase() !== name.toLowerCase())];
+    setCustomProtocols(nextList);
+    saveCustomProtocols(nextList);
+  };
+
+  const handleLoadCustomProtocol = (proto: CustomClinicalProtocol) => {
+    const nextStages: Record<string, TreatmentStage> = {};
+    const chrSet = new Set((proto.chronic_medications || []).map((c) => c.toLowerCase()));
+    for (const m of proto.medications) {
+      nextStages[m.toLowerCase()] = chrSet.has(m.toLowerCase()) ? "chronic_months" : "to_start";
+    }
+    const nextProfile: PatientProfileInput = proto.age_band
+      ? { ...profile, age_band: proto.age_band }
+      : profile;
+    setMedications(proto.medications);
+    setChronicMedications(proto.chronic_medications || []);
+    setStages(nextStages);
+    setDoses(proto.doses || {});
+    setPurposes(proto.purposes || {});
+    setPrescribers({});
+    setPrescriptionSources({});
+    setQuickTestDrug(null);
+    setAgreedPlan(null);
+    setProfile(nextProfile);
+    void runQuery(
+      proto.medications,
+      proto.chronic_medications || [],
+      nextStages,
+      {},
+      proto.purposes || {},
+      proto.doses || {},
+      {},
+      nextProfile,
+      careContext,
+      true,
+      null,
+    );
+  };
+
+  const handleDeleteCustomProtocol = (id: string) => {
+    const nextList = customProtocols.filter((p) => p.id !== id);
+    setCustomProtocols(nextList);
+    saveCustomProtocols(nextList);
+  };
+
   const persistProfiles = (nextList: LocalFamilyProfile[]) => {
     setSavedProfiles(nextList);
     try {
@@ -1263,7 +1377,7 @@ export default function HomePage() {
     viewMode === "caregiver"
       ? "Verifica si una receta nueva se cruza con la medicación habitual, detecta cajas repetidas con distinto nombre, arma el pastillero del día y lleva una hoja clara de 1 página a la farmacia o consulta."
       : viewMode === "professional"
-        ? "Cruza normalización RxNorm/DCI, dosis, duplicidades, frecuencias ClinPGx/CPIC/DPWG (incluyendo NUDT15, HLA-B, DPYD, VKORC1), fenoconversión Capa 1×2 y señales FAERS 2×2 — con copiado para HCE, nota SEFAC/Dáder y Plan Acordado con QR de retorno."
+        ? "Cruza normalización RxNorm/DCI, dosis, duplicidades, farmacogenómica poblacional CPIC CC0 / FDA / AEMPS MUH 16/2024 (NUDT15, HLA-B, DPYD, VKORC1), fenoconversión Capa 1×2 y señales FAERS 2×2 — con copiado para HCE, nota SEFAC/Dáder y Plan Acordado con QR."
         : "Ingresa los medicamentos que tomas a diario junto con cualquier tratamiento nuevo (por ejemplo, erradicación de H. pylori). Pascal traduce los datos poblacionales a un lenguaje claro, sin alarmas innecesarias, para conversar con tu médico o farmacéutico.";
 
   return (
@@ -1397,7 +1511,7 @@ export default function HomePage() {
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-100 ring-1 ring-white/15 sm:px-3 sm:py-1 sm:text-xs">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {viewMode === "professional"
-                    ? "Un mismo caso compartido · CPIC · DPWG · ClinPGx · RxNorm · OpenFDA · CIMA"
+                    ? "Un mismo caso compartido · CPIC CC0 · FDA/OpenFDA · AEMPS CIMA · EMA · RxNorm"
                     : "Hola, soy Pascal · Gratis, sin registro y con evidencia científica"}
                 </div>
                 <h1 className="text-lg font-bold tracking-tight sm:text-3xl">{heroTitle}</h1>
@@ -1549,6 +1663,13 @@ export default function HomePage() {
                 onLoadProfile={handleLoadProfile}
                 onDeleteProfile={handleDeleteProfile}
                 onPurgeLocalData={handlePurgeLocalData}
+                isProActive={isProActive}
+                customProtocols={customProtocols}
+                onBulkAddMedications={handleBulkAddMedications}
+                onSaveCustomProtocol={handleSaveCustomProtocol}
+                onLoadCustomProtocol={handleLoadCustomProtocol}
+                onDeleteCustomProtocol={handleDeleteCustomProtocol}
+                onOpenProModal={handleOpenProModal}
               />
 
               <div className="border-t border-slate-100 pt-5">
@@ -1864,7 +1985,14 @@ export default function HomePage() {
 
                         {viewMode === "professional" ? (
                           <>
-                            <ClinicalBriefCard data={result} journalEntries={journalEntries} />
+                            <ClinicalBriefCard
+                              data={result}
+                              journalEntries={journalEntries}
+                              isProActive={isProActive}
+                              proBranding={proBranding}
+                              onPrintClinicalDossier={() => handlePrintTemplate("clinical_dossier")}
+                              onOpenProModal={handleOpenProModal}
+                            />
                             <ActionPlanBuilder
                               data={result}
                               agreedPlan={agreedPlan}
@@ -2061,6 +2189,8 @@ export default function HomePage() {
                           caregiverShareUrl={caregiverShareUrl}
                           pinProtected={sharePin.trim().length >= 4}
                           profileKey={activeProfileId || "default"}
+                          proBranding={proBranding}
+                          isProActive={isProActive}
                         />
                         <PrintableReport
                           data={result}
@@ -2182,7 +2312,7 @@ export default function HomePage() {
                 {(
                   [
                     { id: "summary", label: "Resumen", Icon: ShieldCheck },
-                    { id: "by_drug", label: "Remedios", Icon: Pill },
+                    { id: "by_drug", label: viewMode === "professional" ? "Fármacos" : "Remedios", Icon: Pill },
                     { id: "schedule", label: "Horario", Icon: CalendarRange },
                     { id: "interactions", label: "Cruces", Icon: GitCompareArrows },
                     { id: "symptoms", label: "Síntomas", Icon: Activity },
@@ -2227,6 +2357,15 @@ export default function HomePage() {
         />
       )}
 
+      <ProBrandingModal
+        open={proModalOpen}
+        initialTab={proModalTab}
+        proLicense={proLicense}
+        onLicenseChange={setProLicense}
+        onBrandingChange={setProBranding}
+        onClose={() => setProModalOpen(false)}
+      />
+
       {/* Decoupled 1-Page Dedicated Print Sheet (ONLY visible in @media print!) */}
       {result && (
         <PrintSheetRenderer
@@ -2239,6 +2378,8 @@ export default function HomePage() {
           journalEntries={journalEntries}
           scheduleConfig={schedulePrintConfig}
           viewMode={viewMode}
+          proBranding={proBranding}
+          isProActive={isProActive}
         />
       )}
     </>

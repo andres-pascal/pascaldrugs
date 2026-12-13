@@ -56,6 +56,8 @@ ACB_SCORE_BY_INN: dict[str, int] = {
     "mirtazapine": 1,
     "trazodone": 1,
     "haloperidol": 1,
+    "risperidone": 1,
+    "paliperidone": 1,
     "aripiprazole": 1,
     "metoclopramide": 1,
     "colchicine": 1,
@@ -70,7 +72,7 @@ SEDATIVE_BURDEN_INNS: set[str] = {
     "alprazolam", "diazepam", "lorazepam", "clonazepam", "bromazepam",
     "zolpidem", "zopiclone", "codeine", "tramadol", "morphine", "oxycodone",
     "fentanyl", "tapentadol", "amitriptyline", "mirtazapine", "trazodone",
-    "quetiapine", "olanzapine", "haloperidol", "pregabalin", "gabapentin",
+    "quetiapine", "olanzapine", "haloperidol", "risperidone", "paliperidone", "pregabalin", "gabapentin",
     "cyclobenzaprine", "chlorpheniramine", "hydroxyzine", "tizanidine", "baclofen",
     "oxybutynin", "solifenacin",
 }
@@ -200,8 +202,14 @@ _SULFA_NON_ABX = {"furosemide", "hydrochlorothiazide", "gliclazide", "glibenclam
 _NSAID_ASPIRIN_GROUP = {
     "aspirin", "ibuprofen", "naproxen", "diclofenac", "ketorolac", "ketoprofen",
     "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib", "nimesulide",
-    "metamizole", "lysine clonixinate",
+    "metamizole", "lysine clonixinate", "aceclofenac", "piroxicam",
 }
+_MACROLIDE_GROUP = {"clarithromycin", "azithromycin", "erythromycin"}
+_FLUOROQUINOLONE_GROUP = {"ciprofloxacin", "levofloxacin", "moxifloxacin"}
+_OPIOID_GROUP = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol", "buprenorphine"}
+_ACE_INHIBITOR_GROUP = {"enalapril", "lisinopril", "ramipril", "captopril", "perindopril"}
+_STATIN_GROUP = {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "pitavastatin"}
+_IODINE_HIGH_CONTENT = {"amiodarone"}
 
 
 def evaluate_allergies_and_excipients(
@@ -297,6 +305,123 @@ def evaluate_allergies_and_excipients(
                     clinical_detail_es=f"Inhibidor COX ({d.inn_es}) en paciente con hipersensibilidad reportada a AINEs/AAS; valorar paracetamol u opción evaluada por alergología.",
                 )
             )
+
+        if "macrolides" in allergies and d.inn_en in _MACROLIDE_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="macrolides",
+                    label_es="Alergia a macrólidos",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="major",
+                    patient_summary_es=(
+                        f"¡ATENCIÓN ALERGIA! Marcaste alergia a macrólidos y {d.inn_es} pertenece directamente a esa familia antibiótica. "
+                        "NO tomar sin confirmar hoy una alternativa con tu médico."
+                    ),
+                    clinical_detail_es=f"Macrólido ({d.inn_es}) contraindicado ante antecedente documentado de alergia a macrólidos.",
+                )
+            )
+
+        if "fluoroquinolones" in allergies and d.inn_en in _FLUOROQUINOLONE_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="fluoroquinolones",
+                    label_es="Alergia a fluoroquinolonas",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="major",
+                    patient_summary_es=(
+                        f"¡ATENCIÓN ALERGIA! {d.inn_es} es una fluoroquinolona. No tomar sin confirmar hoy un antibiótico alternativo con tu médico."
+                    ),
+                    clinical_detail_es=f"Fluoroquinolona ({d.inn_es}) en paciente con alergia reportada a quinolonas (posible reactividad cruzada de clase).",
+                )
+            )
+
+        if "opioids" in allergies and d.inn_en in _OPIOID_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="opioids",
+                    label_es="Alergia o intolerancia grave a opioides",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="major",
+                    patient_summary_es=(
+                        f"¡ATENCIÓN! {d.inn_es} es un analgésico opioide y marcaste alergia a este grupo. "
+                        "Confirmar con tu médico antes de administrarlo (diferenciar alergia real de picazón/náuseas)."
+                    ),
+                    clinical_detail_es=f"Opioide ({d.inn_es}) con antecedente reportado de alergia/intolerancia a opioides; verificar clase estructural y gravedad previa.",
+                )
+            )
+
+        if "ace_inhibitors" in allergies and d.inn_en in _ACE_INHIBITOR_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="ace_inhibitors",
+                    label_es="Antecedente de angioedema / alergia a IECA",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="major",
+                    patient_summary_es=(
+                        f"¡ATENCIÓN! {d.inn_es} pertenece a la familia IECA (enalapril/lisinopril/ramipril). "
+                        "Si tuviste hinchazón de labios, lengua o alergia a IECA, está CONTRAINDICADO."
+                    ),
+                    clinical_detail_es=f"IECA ({d.inn_es}) contraindicado ante antecedente de angioedema o hipersensibilidad a inhibidores de la ECA.",
+                )
+            )
+
+        if "statins" in allergies and d.inn_en in _STATIN_GROUP:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="statins",
+                    label_es="Intolerancia grave / alergia previa a estatinas",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="moderate",
+                    patient_summary_es=(
+                        f"{d.inn_es} pertenece a la familia de estatinas y registraste alergia/intolerancia previa. "
+                        "Confirmar con tu médico si esta estatina distinta está pautada intencionalmente o requiere alternativa (ej. ezetimiba)."
+                    ),
+                    clinical_detail_es=f"Estatina ({d.inn_es}) en paciente con antecedente reportado de alergia o miopatía grave previa a estatinas.",
+                )
+            )
+
+        if "iodine_contrast" in allergies and d.inn_en in _IODINE_HIGH_CONTENT:
+            alerts.append(
+                AllergyAlert(
+                    alert_kind="drug_allergy",
+                    tag="iodine_contrast",
+                    label_es="Antecedente de alergia a yodo / contraste (alto contenido de yodo en Amiodarona)",
+                    drug_inn_es=d.inn_es,
+                    drug_inn_en=d.inn_en,
+                    severity="moderate",
+                    patient_summary_es=(
+                        f"{d.inn_es} contiene una alta proporción de yodo en su molécula. Aunque la alergia al contraste yodado rara vez impide su uso, "
+                        "debes confirmarlo con tu cardiólogo antes de iniciar."
+                    ),
+                    clinical_detail_es=f"Amiodarona (~37 % yodo por peso) en paciente con alergia reportada a contraste yodado; confirmar tolerancia con cardiología.",
+                )
+            )
+
+    if active_drugs and "latex" in allergies:
+        alerts.append(
+            AllergyAlert(
+                alert_kind="excipient_intolerance",
+                tag="latex",
+                label_es="Alergia al látex (verificar tapones y dispositivos inyectables)",
+                drug_inn_es="Envases / dispositivos de administración",
+                drug_inn_en="all",
+                severity="minor",
+                patient_summary_es=(
+                    "Confirmar en la farmacia o consulta que los tapones de viales, plumas o jeringas (si usa inyectables) estén certificados libres de látex natural."
+                ),
+                clinical_detail_es="Alergia al látex registrada: verificar declaración 'libre de látex' en ficha técnica/envase si existen presentaciones parenterales o inhaladas.",
+            )
+        )
 
     # Excipient intolerances (mandatory verification on the specific brand box / CIMA prospecto)
     if active_drugs and excipients:

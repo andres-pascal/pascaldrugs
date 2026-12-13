@@ -42,7 +42,17 @@ export type HorizonClass =
 
 export type OrderPurpose = "safety" | "efficacy";
 export type PrmCategory = "need" | "effectiveness" | "safety";
-export type AllergyTag = "penicillin_betalactam" | "sulfonamide" | "nsaid_aspirin";
+export type AllergyTag =
+  | "penicillin_betalactam"
+  | "sulfonamide"
+  | "nsaid_aspirin"
+  | "macrolides"
+  | "fluoroquinolones"
+  | "opioids"
+  | "ace_inhibitors"
+  | "statins"
+  | "iodine_contrast"
+  | "latex";
 export type ExcipientTag = "lactose" | "gluten" | "sulfites";
 export type PrescriptionSource = "prescribed_md" | "pharmacy_suggested" | "self_or_other";
 export type CompanionMood = "calm" | "attentive" | "guardian";
@@ -322,7 +332,7 @@ export interface PgxFinding {
   clinical_detail_es: string;
   structured_alternatives: TherapeuticOption[];
   cpic_recommendations_raw: string[];
-  data_source: "cpic_live" | "clinpgx_curated" | "hybrid";
+  data_source: "cpic_live" | "curated_population" | "hybrid";
 }
 
 export interface PhenoconversionEvent {
@@ -916,7 +926,53 @@ export interface LocalFamilyProfile {
   updated_at: string;
 }
 
-export type PrintTemplateMode = "consultation" | "fridge_pillbox" | "agreed_plan";
+export type PrintTemplateMode =
+  | "consultation"
+  | "fridge_pillbox"
+  | "agreed_plan"
+  | "clinical_dossier";
+
+export type HceFormatMode = "standard" | "rayen_trakcare" | "selene_diraya" | "sbar_sefac";
+
+export type ProPlanTier = "pro_clinico" | "farmacia" | "campus";
+
+export interface ProLicenseVerifyResponse {
+  valid: boolean;
+  plan: ProPlanTier | null;
+  holder_hint: string | null;
+  seats: number;
+  issued_at_iso: string | null;
+  expires_at_iso: string | null;
+  days_remaining: number | null;
+  detail_es: string;
+}
+
+export interface StoredProLicense {
+  token: string;
+  verified: ProLicenseVerifyResponse;
+  verified_at_iso: string;
+}
+
+export interface ProClinicBranding {
+  clinician_name: string;
+  specialty_or_role: string;
+  registration_number: string;
+  clinic_or_pharmacy: string;
+  contact_line: string;
+  footer_signature: string;
+  logo_data_url: string | null;
+}
+
+export interface CustomClinicalProtocol {
+  id: string;
+  name: string;
+  medications: string[];
+  chronic_medications: string[];
+  doses?: Record<string, string>;
+  purposes?: Record<string, string>;
+  age_band?: AgeBand;
+  created_at_iso: string;
+}
 
 export interface QuickEverydayScenario {
   id: string;

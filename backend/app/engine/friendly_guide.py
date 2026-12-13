@@ -806,11 +806,19 @@ def _build_lifestyle_guidance(
     elif food_items:
         food_status = "caution"
         food_headline = "Conviene acompañar algunos con comida"
-        food_tip = "Tomarlos junto a las comidas mejora la tolerancia del estómago (y el té o café con leche no choca con esta lista salvo que se indique arriba)."
+        food_tip = (
+            "Darlos junto a las comidas o la toma habitual de leche/alimento según la edad ayuda a proteger el estómago (salvo las excepciones indicadas arriba)."
+            if profile.age_band == "0-17"
+            else "Tomarlos junto a las comidas mejora la tolerancia del estómago (y el té o café con leche no choca con esta lista salvo que se indique arriba)."
+        )
     else:
         food_status = "flexible"
         food_headline = "Sin restricciones estrictas con alimentos ni lácteos"
-        food_tip = "Puedes tomarlos con o sin comida (incluyendo té con leche o desayuno habitual), idealmente con agua y a la misma hora."
+        food_tip = (
+            "Pueden administrarse con o sin alimento (con agua o la toma habitual según la edad), idealmente a la misma hora."
+            if profile.age_band == "0-17"
+            else "Puedes tomarlos con o sin comida (incluyendo té con leche o desayuno habitual), idealmente con agua y a la misma hora."
+        )
 
     food_summary = LifestyleRuleSummary(
         status=food_status,  # type: ignore[arg-type]
@@ -1143,7 +1151,7 @@ def _build_lifestyle_guidance(
         )
     if daily_schedule and daily_schedule.cannot_fix_by_spacing_es:
         other_notes.append(
-            "Horarios: separar las pastillas por 2 horas ayuda con la absorción de minerales/lácteos, pero NO elimina interacciones hepáticas ni efectos sumados."
+            "Horarios: separar las tomas por 2 horas ayuda con la absorción de minerales/lácteos, pero NO elimina interacciones hepáticas ni efectos sumados."
         )
 
     return LifestyleGuidanceSummary(
@@ -1290,7 +1298,7 @@ def _build_non_prescription_guidance(
             steps.append("Pide en la farmacia una opción apta para hipertensión (sin fenilefrina ni pseudoefedrina).")
         elif is_sedative_geriatric_high:
             reasons.append(
-                f"En personas mayores o frágiles, {d.inn_es} suma carga sedante/anticolinérgica (Criterios de Beers), elevando mucho el riesgo de mareo, confusión y caídas."
+                f"En personas mayores o frágiles, {d.inn_es} suma carga sedante y anticolinérgica (seguridad geriátrica AEMPS/FDA), elevando mucho el riesgo de mareo, confusión y caídas."
             )
             if inn in ("chlorpheniramine", "dexchlorpheniramine"):
                 safer_opts.append("Para alergia sin sueño: cetirizina, loratadina o bilastina (consultar con médico o farmacéutico)")

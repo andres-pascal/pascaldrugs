@@ -385,7 +385,7 @@ def _build_drug_recommendation(
     if cat and cat.practical_tips_es and len(tips) < 2:
         first_tip = cat.practical_tips_es[0]
         tip_l = first_tip.lower()
-        is_geriatric_tip = any(k in tip_l for k in ("beers", ">65", "mayores de 65"))
+        is_geriatric_tip = any(k in tip_l for k in ("geriátrica", "geriatrica", ">65", "mayores de 65"))
         is_mtx_tip = "metotrexato" in tip_l and not has_methotrexate
         if not (is_geriatric_tip and not is_older_or_frail) and not is_mtx_tip:
             tips.append(first_tip)
@@ -714,7 +714,7 @@ def build_daily_schedule(
             elif drug.inn_en in contraindicated_hold_inns:
                 badges.append("Cruce prioritario · Confirmar antes")
             elif drug.inn_en in geriatric_beers_hold_inns:
-                badges.append("Sedante Beers (>65a) · Evitar")
+                badges.append("Sedante alto riesgo (>65a) · Evitar")
             elif drug.inn_en in alcohol_high_sed_hold:
                 badges.append("Alta carga sedante + alcohol · Evitar")
             elif drug.inn_en in dup_ppi_hold_inns:

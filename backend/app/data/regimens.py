@@ -93,7 +93,7 @@ PRESET_REGIMENS: list[PresetRegimen] = [
             "Prioriza evitar el ibuprofeno, prohibir alcohol por 72 h tras metronidazol y coordinar control anticipado de INR en 3–5 días."
         ),
         clinical_focus_es=(
-            "Demuestra farmacogenómica CYP2C9 + VKORC1 (DPWG/SEFF), inhibición CYP2C9 por metronidazol y sangrado GI por AINE."
+            "Demuestra farmacogenómica CYP2C9 + VKORC1 (AEMPS MUH 16/2024 / CPIC), inhibición CYP2C9 por metronidazol y sangrado GI por AINE."
         ),
     ),
     PresetRegimen(
@@ -116,7 +116,7 @@ PRESET_REGIMENS: list[PresetRegimen] = [
             "Organiza el pastillero de mañana (ayunas vs comidas vs lácteos/Ensure®) y resuelve dudas de tolerancia sin falsas alarmas."
         ),
         clinical_focus_es=(
-            "Demuestra expansión 1→3 de FDC (Pylera), guía DPWG CYP2C19 de esomeprazol, horarios de absorción con levotiroxina y vigilancia sin falsos DDI internos."
+            "Demuestra expansión 1→3 de FDC (Pylera), farmacogenómica CYP2C19 de esomeprazol (CPIC/FDA), horarios de absorción con levotiroxina y vigilancia sin falsos DDI internos."
         ),
     ),
     PresetRegimen(

@@ -9,6 +9,7 @@ import type {
   DailySchedulePlan,
   PatientProfileInput,
   PrintableScheduleConfig,
+  ProClinicBranding,
 } from "./types";
 
 const ALLERGY_LABELS_ES: Record<string, string> = {
@@ -246,6 +247,7 @@ export async function generatePillboxCardPngBlob(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
   fullData?: AnalyzeResponse | null,
+  proBranding?: ProClinicBranding | null,
 ): Promise<Blob | null> {
   if (typeof document === "undefined") return null;
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
@@ -339,22 +341,38 @@ export async function generatePillboxCardPngBlob(
   ctx.fillStyle = "#f8fafc";
   ctx.fillRect(0, 0, width, estHeight);
 
-  // Header banner
-  ctx.fillStyle = "#0f766e";
+  // Header banner (customizable by Pascal Pro Clínico local letterhead!)
+  const brandTitle =
+    proBranding && (proBranding.clinic_or_pharmacy.trim() || proBranding.clinician_name.trim())
+      ? `${proBranding.clinic_or_pharmacy.trim() || "Pastillero Diario"} · ${proBranding.clinician_name.trim() || "Pascal Pro"}`
+      : "Pastillero Diario · Pascal";
+  const brandMeta =
+    proBranding && (proBranding.specialty_or_role.trim() || proBranding.registration_number.trim() || proBranding.contact_line.trim())
+      ? [
+          proBranding.specialty_or_role.trim(),
+          proBranding.registration_number.trim(),
+          proBranding.contact_line.trim(),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+
+  ctx.fillStyle = proBranding && brandMeta ? "#312e81" : "#0f766e";
   ctx.fillRect(0, 0, width, 168);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 40px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Pastillero Diario · Pascal", pad, 74);
-  ctx.font = "500 24px system-ui, -apple-system, sans-serif";
+  ctx.font = "bold 36px system-ui, -apple-system, sans-serif";
+  drawWrapped(brandTitle, pad, 66, width - pad * 2, 40, 1);
+  ctx.font = "500 22px system-ui, -apple-system, sans-serif";
   ctx.fillStyle = "#ccfbf1";
   const subHeader = [
+    brandMeta,
     fullData?.country_context?.country_name_es || "",
     markers.pediatricText || (fullData?.profile_echo?.age_band ? `${fullData.profile_echo.age_band} años` : ""),
     fullData?.country_context?.emergency_number_es ? `Urgencias: ${fullData.country_context.emergency_number_es}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
-  ctx.fillText(subHeader || "Guía orientativa de horarios (0% datos personales)", pad, 122);
+  drawWrapped(subHeader || "Guía orientativa de horarios (0% datos personales)", pad, 120, width - pad * 2, 28, 1);
 
   let y = 204;
 
@@ -437,12 +455,11 @@ export async function generatePillboxCardPngBlob(
 
   // Footer
   ctx.fillStyle = "#64748b";
-  ctx.font = "500 20px system-ui, -apple-system, sans-serif";
-  ctx.fillText(
-    "drugsconcomitant.com · Guía orientativa sin datos personales · Confirmar siempre con la receta médica.",
-    pad,
-    estHeight - 36,
-  );
+  ctx.font = "500 19px system-ui, -apple-system, sans-serif";
+  const footerTxt = proBranding?.footer_signature?.trim()
+    ? `${proBranding.footer_signature.trim()} · drugsconcomitant.com`
+    : "drugsconcomitant.com · Guía orientativa sin datos personales · Confirmar siempre con la receta médica.";
+  drawWrapped(footerTxt, pad, estHeight - 36, width - pad * 2, 24, 1);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), "image/png");

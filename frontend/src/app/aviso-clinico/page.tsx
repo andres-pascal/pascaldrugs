@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpenCheck, Database, Scale, ShieldCheck, Stethoscope } f
 export const metadata: Metadata = {
   title: "Aviso Clínico y Gobernanza",
   description:
-    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), arquitectura Cubo Curado offline-first y separación de licencias de Pascal v1.4.0.",
+    "Alcance clínico ambulatorio, validación médica (40 casos trazadores, 28 corridas multi-rol y 20 escenarios del ciclo vital), Cubo Comercial Limpio offline-first y postura No-SaMD de Pascal v1.5.0.",
   alternates: {
     canonical: "/aviso-clinico",
   },
@@ -28,15 +28,15 @@ export default function AvisoClinicoPage() {
         <header className="space-y-2 border-b border-slate-100 pb-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
             <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
-            Gobernanza Clínica · Versión 1.4.0 · Validación médica y ciclo vital (2026-12)
+            Gobernanza Clínica · Versión 1.5.0 · Cubo Comercial Limpio &amp; Validación Médica (2026-12)
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Aviso Clínico, Alcance y Fuentes Científicas
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            <strong>Drugs Concomitant Pascal</strong> es una herramienta web de acceso público gratuito y estrictamente
-            no comercial diseñada para facilitar una conversación más clara y segura entre pacientes, cuidadores y
-            profesionales de la salud en Latinoamérica y España.
+            <strong>Drugs Concomitant Pascal</strong> es una plataforma web de referencia farmacológica de acceso gratuito
+            para pacientes, cuidadores y profesionales en Latinoamérica y España, con herramientas opcionales de
+            productividad profesional (<Link href="/profesionales" className="font-semibold text-indigo-800 underline">Pascal Pro Clínico</Link>).
           </p>
         </header>
 
@@ -60,7 +60,7 @@ export default function AvisoClinicoPage() {
             </li>
             <li>
               Las probabilidades farmacogenómicas mostradas sin un examen ingresado corresponden a frecuencias
-              <strong> poblacionales</strong> (ClinPGx/CPIC) y no equivalen a un estudio genético personal.
+              <strong> poblacionales</strong> (CPIC CC0 / AEMPS MUH 16/2024 / FDA PGx) y no equivalen a un estudio genético personal.
             </li>
           </ul>
         </section>
@@ -101,18 +101,17 @@ export default function AvisoClinicoPage() {
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Catálogo curado ES/LATAM (v1.4.0):</strong> 382 principios activos y suplementos de alta rotación
+              <strong>Catálogo curado ES/LATAM (v1.5.0):</strong> 382 principios activos y suplementos de alta rotación
               y subespecialidad oral, 125 combinaciones a dosis fija (FDC: incluyendo VIH/PrEP, tuberculosis, hepatitis C,
               H. pylori, Parkinson, cardiometabolismo y anticoncepción), marcas locales de España y LATAM con 0
-              colisiones de alias, 64 pares con guías farmacogenómicas CPIC/FDA y 242 reglas DDI curadas de alto
+              colisiones de alias, 64 pares con guías farmacogenómicas CPIC/FDA/AEMPS y 248 reglas DDI curadas de alto
               impacto.
             </li>
             <li>
-              <strong>Respaldo abierto de cola larga:</strong> 192 566 pares normalizados de{" "}
-              <strong>DDInter 2.0</strong> (todas las clases ATC, con puente automático de sinónimos INN) + perfiles
-              precalculados globales de <strong>OpenFDA FAERS / Labels</strong>, <strong>AEMPS CIMA</strong> (prospectos
-              y suministro exclusivo para España) y guías <strong>CPIC / ClinPGx</strong> (incluyendo los 17
-              biomarcadores de la Cartera Común SNS España / AEMPS MUH 16/2024).
+              <strong>Respaldo regulatorio 100 % apto para uso comercial:</strong> perfiles precalculados globales de{" "}
+              <strong>OpenFDA FAERS y Drug Labels (SPL sección 7)</strong>, <strong>AEMPS CIMA</strong> (prospectos
+              y suministro para España), <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong> y guías{" "}
+              <strong>CPIC (CC0)</strong> junto a los 17 biomarcadores de la Cartera Común SNS España (AEMPS MUH 16/2024).
             </li>
           </ul>
         </section>
@@ -125,32 +124,25 @@ export default function AvisoClinicoPage() {
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
               <strong>Sin conflictos de interés:</strong> proyecto 100 % independiente, sin publicidad, sin patrocinio
-              de laboratorios ni venta de pruebas genéticas.
+              de laboratorios ni venta de pruebas genéticas; financiado de forma transparente mediante licencias opcionales
+              de productividad profesional (Pascal Pro Clínico). La seguridad clínica esencial permanece 100 % gratuita.
             </li>
             <li>
               <strong>Código fuente, catálogo curado e ilustraciones:</strong> propiedad intelectual reservada
-              (repositorio privado; acceso web público 100 % gratuito y no comercial para pacientes, cuidadores y
-              profesionales).
+              (repositorio privado). Herramienta de referencia bibliográfica y productividad documental (No-SaMD bajo
+              criterios MDCG 2019-11 Rev. 1 y FDA CDS).
             </li>
             <li>
-              <strong>Datasets científicos de terceros:</strong> regidos por sus licencias originales, especialmente{" "}
-              <strong>DDInter 2.0</strong> bajo{" "}
-              <a
-                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-teal-800 underline"
-              >
-                CC BY-NC-SA 4.0 (uso estrictamente no comercial)
-              </a>
-              , <strong>CPIC / ClinPGx</strong> (CC BY 4.0 / CC0) y <strong>RxNorm / OpenFDA</strong> (dominio
-              público; datos de OpenFDA no avalados ni certificados por la FDA).
+              <strong>Datasets públicos y regulatorios:</strong> <strong>CPIC</strong> (dominio público CC0),{" "}
+              <strong>RxNorm / OpenFDA / FDA CYP &amp; PGx Tables</strong> (dominio público EE. UU.; datos de OpenFDA no
+              avalados ni certificados por la FDA), <strong>AEMPS CIMA y Base de Biomarcadores MUH 16/2024</strong>{" "}
+              (reutilización RISP Ley 37/2007) y <strong>EMA EPAR / Guías OMS</strong>.
             </li>
           </ul>
         </section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>Drugs Concomitant Pascal · v1.4.0 · Validación clínica y ciclo vital (2026-12)</span>
+          <span>Drugs Concomitant Pascal · v1.5.0 · Cubo Comercial Limpio &amp; Validación Clínica (2026-12)</span>
           <Link href="/privacidad" className="font-semibold text-teal-800 underline hover:text-teal-950">
             Ver Política de Privacidad (0 % PHI) →
           </Link>

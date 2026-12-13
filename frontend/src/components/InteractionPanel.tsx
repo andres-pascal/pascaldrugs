@@ -1,19 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import {
   Activity,
   AlertOctagon,
   AlertTriangle,
   ArrowRightLeft,
+  Check,
   CheckCircle2,
   Clock,
   Coffee,
+  Copy,
+  ExternalLink,
   Info,
   Lightbulb,
   Siren,
   Stethoscope,
   Store,
 } from "lucide-react";
+import { copyTextSafe } from "@/lib/mobileUtils";
 import type {
   ExposureAlert,
   FaersPairSignal,
@@ -60,22 +65,37 @@ export function InteractionPanel({
 }: InteractionPanelProps) {
   const showEmptyDrugPair = interactions.length === 0;
   const isPro = viewMode === "professional";
+  const [copiedCiteKey, setCopiedCiteKey] = useState<string | null>(null);
 
-  const isGenericSecondaryDdinter = (inter: InteractionFinding) =>
+  // NEVER collapse any severity === "major" or actionability_tier === "avoid_modify" interaction!
+  const isGenericSecondaryReference = (inter: InteractionFinding) =>
+    inter.severity !== "major" &&
     inter.actionability_tier !== "avoid_modify" &&
-    inter.source.toLowerCase().includes("ddinter") &&
     !inter.spacing_solvable &&
-    inter.shared_pathways.some((p) => p.toLowerCase().includes("ddinter"));
+    (inter.actionability_tier === "reference_only" ||
+      inter.source.toLowerCase().includes("openfda drug label") ||
+      inter.source.toLowerCase().includes("ddinter"));
 
   const shouldCollapseSecondary =
     interactions.length > 4 ||
     interactions.some((i) => i.actionability_tier === "avoid_modify");
   const primaryInteractions = shouldCollapseSecondary
-    ? interactions.filter((i) => !isGenericSecondaryDdinter(i))
+    ? interactions.filter((i) => !isGenericSecondaryReference(i))
     : interactions;
   const secondaryInteractions = shouldCollapseSecondary
-    ? interactions.filter((i) => isGenericSecondaryDdinter(i))
+    ? interactions.filter((i) => isGenericSecondaryReference(i))
     : [];
+
+  const handleCopyCitation = async (inter: InteractionFinding, key: string) => {
+    const cite = `${inter.drug_a_es} + ${inter.drug_b_es} — ${inter.title_es}. Fuente: ${inter.source}${
+      inter.evidence_url ? ` (${inter.evidence_url})` : ""
+    }`;
+    const ok = await copyTextSafe(cite);
+    if (ok) {
+      setCopiedCiteKey(key);
+      setTimeout(() => setCopiedCiteKey((prev) => (prev === key ? null : prev)), 2200);
+    }
+  };
 
   const renderInteractionCard = (inter: InteractionFinding, idx: number) => {
     const isTier1 = inter.actionability_tier === "avoid_modify";
@@ -227,8 +247,38 @@ export function InteractionPanel({
               </div>
             )}
             {isPro && (
-              <div className="mt-1.5 text-xs font-medium text-slate-600">
-                Fuente: {inter.source}
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs font-medium text-slate-600">
+                <span>Fuente: {inter.source}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {inter.evidence_url && (
+                    <a
+                      href={inter.evidence_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-teal-800 underline decoration-teal-400 underline-offset-2 hover:text-teal-950"
+                    >
+                      Fuente oficial
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyCitation(inter, `${inter.finding_id || idx}`)}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200"
+                  >
+                    {copiedCiteKey === `${inter.finding_id || idx}` ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                        Cita copiada
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        Copiar cita
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -273,7 +323,7 @@ export function InteractionPanel({
           {secondaryInteractions.length > 0 && (
             <details className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs">
               <summary className="cursor-pointer font-bold text-slate-800">
-                Ver {secondaryInteractions.length} interacciones secundarias / de referencia adicional (DDInter 2.0)
+                Ver {secondaryInteractions.length} interacciones secundarias / notas de referencia en ficha oficial
               </summary>
               <div className="mt-3 space-y-3">
                 {secondaryInteractions.map((inter, idx) => renderInteractionCard(inter, idx + 100))}

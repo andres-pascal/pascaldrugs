@@ -1579,7 +1579,9 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "1.4.0"
+    assert body_ready["version"] == "1.5.0"
+    assert body_ready["commercial_clean_cube"] is True
+    assert body_ready["ddinter_enabled"] is False
     assert body_ready["cima_barcode_lookup_enabled"] is True
 
 
@@ -2488,6 +2490,181 @@ async def test_v120_fdc_hiv_tb_hcv_parkinson_naltrexone_expansion():
     assert {"levodopa", "entacapone", "ferrous sulfate", "orphenadrine", "acetaminophen"}.issubset({c.drug.inn_en for c in r_pk.drugs})
     assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"entacapone", "ferrous sulfate"}) for i in r_pk.interactions)
     assert r_pk.anticholinergic_burden.total_acb_score >= 3
+
+
+@pytest.mark.asyncio
+async def test_v150_clean_room_commercial_cube_clinical_fixes_and_ed25519_license():
+    import re
+    from datetime import date, timedelta
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.services.pro_license import (
+        generate_ed25519_keypair_b64,
+        issue_pro_license_token,
+        verify_pro_license_token,
+    )
+
+    # 1. TLD + RHZE -> Dolutegravir + Rifampin Tier 1 major (50 mg c/12 h) + Dolutegravir enzyme roles non-empty
+    r_hiv_tb = await run_analysis(
+        AnalyzeRequest(
+            medications=["TLD", "RHZE"],
+            chronic_medications=["TLD"],
+            profile=PatientProfileInput(age_band="40-64", sex="male", country_iso2="PE"),
+            use_live_apis=False,
+        )
+    )
+    dtg_rif = [
+        i for i in r_hiv_tb.interactions
+        if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"dolutegravir", "rifampin"})
+    ]
+    assert dtg_rif and dtg_rif[0].severity == "major" and dtg_rif[0].actionability_tier == "avoid_modify"
+    assert "50 mg" in (dtg_rif[0].clinical_detail_es + dtg_rif[0].title_es).lower()
+    dtg_card = next(d for d in r_hiv_tb.drugs if d.drug.inn_en == "dolutegravir")
+    assert len(dtg_card.enzyme_roles) >= 1
+
+    # 2. Biktarvy + Magnesio -> Tier 1 spacing_solvable chelation
+    r_bik = await run_analysis(
+        AnalyzeRequest(
+            medications=["Biktarvy", "Magnesio"],
+            chronic_medications=["Biktarvy"],
+            profile=PatientProfileInput(age_band="18-39", sex="male", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    bik_mg = [
+        i for i in r_bik.interactions
+        if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"bictegravir", "magnesium"})
+    ]
+    assert bik_mg and bik_mg[0].severity == "major" and bik_mg[0].spacing_solvable is True
+
+    # 3. Levotiroxina + Metformina -> calm reference_only/minor note (no alarm!)
+    r_lt4 = await run_analysis(
+        AnalyzeRequest(
+            medications=["Levotiroxina 50 mcg", "Metformina 850 mg"],
+            chronic_medications=["Levotiroxina 50 mcg", "Metformina 850 mg"],
+            profile=PatientProfileInput(age_band="40-64", sex="female", country_iso2="MX"),
+            use_live_apis=False,
+        )
+    )
+    lt4_met = [
+        i for i in r_lt4.interactions
+        if frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"levothyroxine", "metformin"})
+    ]
+    assert lt4_met and lt4_met[0].severity == "minor" and lt4_met[0].actionability_tier == "reference_only"
+    assert r_lt4.overall_vigilance_level == "standard"
+
+    # 4. Risperidona included in ACB + sedative burden
+    r_risp = await run_analysis(
+        AnalyzeRequest(
+            medications=["Risperidona", "Clonazepam", "Quetiapina"],
+            chronic_medications=["Risperidona", "Clonazepam", "Quetiapina"],
+            profile=PatientProfileInput(age_band="65-79", sex="male", country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    assert r_risp.anticholinergic_burden is not None
+    risp_acb = [it for it in r_risp.anticholinergic_burden.items if it.drug_inn_en == "risperidone"]
+    assert risp_acb and risp_acb[0].acb_score >= 1 and risp_acb[0].is_sedative is True
+
+    # 5. Pediatric syrup "250 mg/5 mL", oncologic "1000 mg/m2", and FDC no-cloning of "50/12.5 mg"
+    r_doses = await run_analysis(
+        AnalyzeRequest(
+            medications=["Amoxicilina 250 mg/5 mL", "Paracetamol 100 mg/5 mL"],
+            profile=PatientProfileInput(age_band="0-17", pediatric_sub_band="3-5", weight_kg=16.0, country_iso2="CL"),
+            use_live_apis=False,
+        )
+    )
+    amox = next(d.drug for d in r_doses.drugs if d.drug.inn_en == "amoxicillin")
+    assert amox.raw_dose_text == "250 mg/5 mL"
+    # Pediatric friendly guide should NOT mention "té o café" anywhere!
+    assert "té o café" not in r_doses.friendly_guide.model_dump_json().lower()
+
+    r_fdc_dose = await run_analysis(
+        AnalyzeRequest(
+            medications=["Losartán/Hidroclorotiazida 50/12.5 mg", "Calcio + Vit D"],
+            chronic_medications=["Losartán/Hidroclorotiazida 50/12.5 mg"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+            use_live_apis=False,
+        )
+    )
+    for d in r_fdc_dose.drugs:
+        if d.drug.inn_en in ("losartan", "hydrochlorothiazide"):
+            assert d.drug.raw_dose_text is None
+    assert {"calcium carbonate", "vitamin d"}.issubset({d.drug.inn_en for d in r_fdc_dose.drugs})
+
+    # 6. 11-drug SBAR includes ALL 11 drugs (no silent [:10] drop!) + expanded macrolides allergy
+    meds_11 = [
+        "Enalapril", "Furosemida", "Espironolactona", "Atorvastatina", "Metformina",
+        "Omeprazol", "Aspirina", "Bisoprolol", "Levotiroxina", "Alopurinol", "Claritromicina",
+    ]
+    r_11 = await run_analysis(
+        AnalyzeRequest(
+            medications=meds_11,
+            chronic_medications=meds_11[:10],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="CL", allergies=["macrolides"]),
+            use_live_apis=False,
+        )
+    )
+    assert "claritromicina" in r_11.clinical_brief_30s.pharmacist_referral_sbar_es.lower()
+    assert any(al.tag == "macrolides" and al.drug_inn_en == "clarithromycin" for al in r_11.allergy_alerts)
+
+    # 7. Headache ADR on Omeprazol does NOT leak unrelated nitrates/amlodipine/isotretinoin text
+    from app.engine.analyzer import run_passive_adr_check
+    from app.schemas import PassiveAdrCheckRequest
+
+    r_ha = await run_passive_adr_check(
+        PassiveAdrCheckRequest(
+            medications=["Omeprazol"],
+            symptom_text="Tengo un poco de dolor de cabeza desde ayer",
+            timing="new_after_med",
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CL"),
+        )
+    )
+    for cause in r_ha.plausible_causes:
+        low_exp = cause.explanation_es.lower()
+        assert "nitratos" not in low_exp and "amlodipino" not in low_exp and "isotretino" not in low_exp
+
+    # 8. Clean-Room Commercial JSON Audit: ZERO restricted non-commercial sources in API output!
+    restricted_re = re.compile(
+        r"DDInter|Liverpool|Beers|CredibleMeds|DPWG|ClinPGx|PharmGKB|scbdd\.com|americangeriatrics|crediblemeds",
+        re.IGNORECASE,
+    )
+    for resp in (r_hiv_tb, r_bik, r_lt4, r_risp, r_doses, r_fdc_dose, r_11):
+        dumped = resp.model_dump_json()
+        m = restricted_re.search(dumped)
+        assert m is None, f"Restricted non-commercial reference leaked in API response: {m.group(0)}"
+
+    # 9. Zero-PHI Ed25519 License Issuance & Verification (unit + FastAPI endpoint)
+    priv_b64, pub_b64 = generate_ed25519_keypair_b64()
+    tok_ok = issue_pro_license_token(
+        private_key_b64=priv_b64,
+        plan="pro_clinico",
+        holder_hint="Dra. Prueba Unitaria",
+        days_valid=180,
+    )
+    v_ok = verify_pro_license_token(tok_ok, public_key_b64=pub_b64)
+    assert v_ok.valid is True and v_ok.plan == "pro_clinico" and v_ok.holder_hint == "Dra. Prueba Unitaria"
+
+    # Tampered signature -> invalid
+    tampered = tok_ok[:-4] + ("AAAA" if not tok_ok.endswith("AAAA") else "BBBB")
+    assert verify_pro_license_token(tampered, public_key_b64=pub_b64).valid is False
+
+    # Expired token -> invalid
+    tok_exp = issue_pro_license_token(
+        private_key_b64=priv_b64,
+        plan="pro_clinico",
+        holder_hint="Expirado",
+        days_valid=5,
+        issued_on=date.today() - timedelta(days=30),
+    )
+    v_exp = verify_pro_license_token(tok_exp, public_key_b64=pub_b64)
+    assert v_exp.valid is False and "expirada" in v_exp.detail_es.lower()
+
+    # FastAPI endpoint check
+    client = TestClient(app)
+    r_bad = client.post("/api/v1/license/verify", json={"token": "PASCAL-PRO.invalid.sig"})
+    assert r_bad.status_code == 200 and r_bad.json()["valid"] is False
+
 
 
 

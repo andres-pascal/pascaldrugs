@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  Award,
   Bookmark,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   Clock,
   Dna,
   FlaskConical,
@@ -30,8 +32,10 @@ import {
   Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
+import { parseBulkMedicationList, STARTER_CLINICAL_PROTOCOLS } from "@/lib/proLicense";
 import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
 import type {
+  CustomClinicalProtocol,
   DrugSearchItem,
   IndicationOption,
   LocalFamilyProfile,
@@ -74,6 +78,13 @@ interface DrugSearchInputProps {
   onLoadProfile: (profileId: string) => void;
   onDeleteProfile: (profileId: string) => void;
   onPurgeLocalData: () => void;
+  isProActive?: boolean;
+  customProtocols?: CustomClinicalProtocol[];
+  onBulkAddMedications?: (items: Array<{ name: string; dose: string }>) => void;
+  onSaveCustomProtocol?: (name: string) => void;
+  onLoadCustomProtocol?: (proto: CustomClinicalProtocol) => void;
+  onDeleteCustomProtocol?: (id: string) => void;
+  onOpenProModal?: (tab?: "license" | "branding") => void;
 }
 
 const MAX_MEDS = 18;
@@ -432,8 +443,19 @@ export function DrugSearchInput({
   onLoadProfile,
   onDeleteProfile,
   onPurgeLocalData,
+  isProActive = false,
+  customProtocols = [],
+  onBulkAddMedications,
+  onSaveCustomProtocol,
+  onLoadCustomProtocol,
+  onDeleteCustomProtocol,
+  onOpenProModal,
 }: DrugSearchInputProps) {
   const [query, setQuery] = useState("");
+  const [showBulkPaste, setShowBulkPaste] = useState(false);
+  const [bulkPasteText, setBulkPasteText] = useState("");
+  const [showSaveProtocol, setShowSaveProtocol] = useState(false);
+  const [protocolNameInput, setProtocolNameInput] = useState("");
   const [quickQuery, setQuickQuery] = useState("");
   const [quickSuggestions, setQuickSuggestions] = useState<DrugSearchItem[]>([]);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -447,6 +469,7 @@ export function DrugSearchInput({
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [profileLabelInput, setProfileLabelInput] = useState("");
   const [confirmDeleteProfileId, setConfirmDeleteProfileId] = useState<string | null>(null);
+  const [confirmOverwriteOldest, setConfirmOverwriteOldest] = useState(false);
   const [confirmPurge, setConfirmPurge] = useState(false);
   const [cabinetFeedback, setCabinetFeedback] = useState<string | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
@@ -464,6 +487,8 @@ export function DrugSearchInput({
     if (/\b(?:xl\s*-?\s*3|t\s*-?\s*4|b\s*-?\s*12|b\s*-?\s*6|d\s*-?\s*3|omega\s*-?\s*3)\s*$/i.test(trimmed)) {
       return null;
     }
+    const conc = trimmed.match(/\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui)\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|día|dia|24\s*h|h))\b/i);
+    if (conc) return conc[1].replace(/\s+/g, " ").trim();
     const ratio = trimmed.match(/\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g)?\s*\/\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|ug|g)?)\b/i);
     if (ratio) return ratio[1].replace(/\s+/g, " ").trim();
     const explicit = trimmed.match(/\b(\d+(?:[.,]\d+)?)\s*(mg|mcg|ug|g|ml|ui)\b/i);
@@ -647,11 +672,19 @@ export function DrugSearchInput({
     }
   };
 
-  const handleConfirmSaveProfile = () => {
+  const handleConfirmSaveProfile = (forceOverwrite = false) => {
     const clean = profileLabelInput.trim() || (viewMode === "caregiver" ? "Familiar en casa" : "Mi botiquín");
+    const isUpdatingExisting = savedProfiles.some(
+      (p) => p.label.toLowerCase() === clean.toLowerCase(),
+    );
+    if (!isUpdatingExisting && savedProfiles.length >= 5 && !forceOverwrite) {
+      setConfirmOverwriteOldest(true);
+      return;
+    }
     onSaveProfile(clean);
     setProfileLabelInput("");
     setShowSavePrompt(false);
+    setConfirmOverwriteOldest(false);
     setCabinetFeedback(`Botiquín "${clean}" guardado solo en este dispositivo.`);
     setTimeout(() => setCabinetFeedback(null), 2800);
   };
@@ -786,7 +819,66 @@ export function DrugSearchInput({
               <ScanBarcode className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Escanear caja</span>
             </button>
+            {viewMode === "professional" && onBulkAddMedications && (
+              <button
+                type="button"
+                disabled={atLimit}
+                onClick={() => setShowBulkPaste((s) => !s)}
+                aria-label="Pegar lista rápida de medicamentos"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-2.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 disabled:opacity-40 sm:px-3"
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Pegar lista</span>
+              </button>
+            )}
           </div>
+
+          {viewMode === "professional" && showBulkPaste && onBulkAddMedications && (
+            <div className="mt-2 space-y-2 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-indigo-950">
+                  Pegar lista o epicrisis (separados por coma o salto de línea · se extraen dosis automáticamente)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowBulkPaste(false)}
+                  className="text-slate-500 hover:text-slate-800"
+                  aria-label="Cerrar pegado rápido"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <textarea
+                rows={3}
+                value={bulkPasteText}
+                onChange={(e) => setBulkPasteText(e.target.value)}
+                placeholder={"Ej:\nLosartán 50 mg\nMetformina 850 mg\nAtorvastatina 40 mg\nClopidogrel 75 mg"}
+                className="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-indigo-900">
+                  {parseBulkMedicationList(bulkPasteText).length} fármaco(s) detectado(s) · 0 % PHI en servidor
+                </span>
+                <button
+                  type="button"
+                  disabled={parseBulkMedicationList(bulkPasteText).length === 0}
+                  onClick={() => {
+                    const parsed = parseBulkMedicationList(bulkPasteText);
+                    if (parsed.length > 0) {
+                      onBulkAddMedications(parsed);
+                      setBulkPasteText("");
+                      setShowBulkPaste(false);
+                      setSearchNotice(`Agregados ${parsed.length} fármacos desde lista pegada.`);
+                    }
+                  }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-900 disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Cargar lista al esquema
+                </button>
+              </div>
+            </div>
+          )}
 
           {open && (
             <div
@@ -1011,7 +1103,7 @@ export function DrugSearchInput({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
               <FolderHeart className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-              Botiquines en este dispositivo:
+              Botiquines en este dispositivo ({savedProfiles.length}/5):
             </span>
             {savedProfiles.length === 0 ? (
               <span className="text-xs text-slate-500">ninguno guardado aún</span>
@@ -1136,30 +1228,65 @@ export function DrugSearchInput({
         </div>
 
         {showSavePrompt && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-white p-2.5 ring-1 ring-teal-300">
-            <input
-              type="text"
-              maxLength={32}
-              value={profileLabelInput}
-              onChange={(e) => setProfileLabelInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleConfirmSaveProfile()}
-              placeholder='Alias sin nombre real (ej. "Papá 78", "Mi botiquín")'
-              className="min-h-[42px] min-w-48 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-base text-slate-900 sm:text-xs"
-            />
-            <button
-              type="button"
-              onClick={handleConfirmSaveProfile}
-              className="min-h-[42px] rounded-lg bg-teal-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
-            >
-              Guardar solo aquí
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSavePrompt(false)}
-              className="min-h-[42px] rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100"
-            >
-              Cancelar
-            </button>
+          <div className="space-y-2 rounded-lg bg-white p-2.5 ring-1 ring-teal-300">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                maxLength={32}
+                value={profileLabelInput}
+                onChange={(e) => {
+                  setProfileLabelInput(e.target.value);
+                  setConfirmOverwriteOldest(false);
+                }}
+                onKeyDown={(e) => e.key === "Enter" && handleConfirmSaveProfile(false)}
+                placeholder='Alias sin nombre real (ej. "Papá 78", "Mi botiquín")'
+                className="min-h-[42px] min-w-48 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-base text-slate-900 sm:text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => handleConfirmSaveProfile(false)}
+                className="min-h-[42px] rounded-lg bg-teal-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
+              >
+                Guardar solo aquí
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSavePrompt(false);
+                  setConfirmOverwriteOldest(false);
+                }}
+                className="min-h-[42px] rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100"
+              >
+                Cancelar
+              </button>
+            </div>
+            {confirmOverwriteOldest && savedProfiles.length >= 5 && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+              >
+                <span>
+                  Ya tienes <strong>5/5 botiquines guardados</strong>. Si guardas uno nuevo, se
+                  reemplazará el más antiguo (<strong>{savedProfiles[savedProfiles.length - 1]?.label}</strong>).
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleConfirmSaveProfile(true)}
+                    className="rounded-lg bg-amber-800 px-3 py-1.5 font-bold text-white hover:bg-amber-900"
+                  >
+                    Sí, reemplazar más antiguo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmOverwriteOldest(false)}
+                    className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 font-semibold text-amber-950 hover:bg-amber-100"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -1482,86 +1609,183 @@ export function DrugSearchInput({
               </div>
             )}
 
-            {/* Pocket Quick-Check: Test adding 1 OTC / new drug today (hidden in professional mode) */}
-            {viewMode !== "professional" && (
-              <div ref={quickBoxRef} className="relative rounded-xl border border-indigo-200 bg-indigo-50/50 p-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
-                    <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-                    ¿Puedo sumar 1 remedio puntual hoy a este botiquín?
+            {/* Pocket Quick-Check / What-If Candidate Drug Simulator (Available in ALL modes including Professional!) */}
+            <div ref={quickBoxRef} className="relative rounded-xl border border-indigo-200 bg-indigo-50/50 p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
+                  <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                  {viewMode === "professional"
+                    ? "Simulador What-If: probar +1 fármaco candidato sin alterar la lista base"
+                    : "¿Puedo sumar 1 remedio puntual hoy a este botiquín?"}
+                </div>
+                {quickTestDrug && (
+                  <button
+                    type="button"
+                    onClick={onClearQuickTest}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Quitar prueba ({quickTestDrug})
+                  </button>
+                )}
+              </div>
+              <div className="relative mt-2 flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  onFocus={() => quickSuggestions.length > 0 && setQuickOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setQuickOpen(false);
+                      handleSubmitQuickTest();
+                    }
+                  }}
+                  placeholder={
+                    viewMode === "professional"
+                      ? "Evaluar candidato: ej. Claritromicina, Paxlovid, Fluconazol, Apixabán..."
+                      : "Probar sin guardar: ej. Ibuprofeno, Tapsin, Frenadol, Almax..."
+                  }
+                  className="min-h-[42px] min-w-44 flex-1 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none sm:min-h-0 sm:text-xs"
+                />
+                <button
+                  type="button"
+                  disabled={!quickQuery.trim() || loading}
+                  onClick={() => {
+                    setQuickOpen(false);
+                    handleSubmitQuickTest();
+                  }}
+                  className="inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-900 disabled:opacity-40 sm:min-h-0"
+                >
+                  <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                  {viewMode === "professional" ? "Simular +1" : "Probar hoy"}
+                </button>
+
+                {quickOpen && quickSuggestions.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-indigo-300 bg-white p-1 shadow-xl">
+                    {quickSuggestions.map((item, idx) => {
+                      const label = suggestionChipLabel(item);
+                      return (
+                        <button
+                          key={`qt-${item.inn_en}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            setQuickOpen(false);
+                            setQuickQuery("");
+                            onQuickTestDrug(label);
+                          }}
+                          className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-indigo-50"
+                        >
+                          <span className="font-semibold text-slate-900">{item.inn_es}</span>
+                          {item.matched_alias && (
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
+                              {item.matched_alias}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {quickTestDrug && (
+                )}
+              </div>
+              {quickTestDrug && (
+                <p className="mt-1.5 text-xs font-medium text-indigo-900">
+                  Simulando sumar <strong>{quickTestDrug}</strong> sobre el esquema actual sin modificar tu lista ni tus botiquines guardados.
+                </p>
+              )}
+            </div>
+
+            {/* Professional Saved Clinical Protocols Strip (Starter + Unlimited local custom protocols in Pascal Pro) */}
+            {viewMode === "professional" && onLoadCustomProtocol && (
+              <div className="space-y-2 rounded-xl border border-indigo-200 bg-white p-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-indigo-950">
+                    <Award className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                    Protocolos clínicos rápidos ({STARTER_CLINICAL_PROTOCOLS.length + customProtocols.length})
+                  </span>
+                  {medications.length > 0 && onSaveCustomProtocol && (
                     <button
                       type="button"
-                      onClick={onClearQuickTest}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                      onClick={() => {
+                        if (!isProActive && customProtocols.length >= 2) {
+                          onOpenProModal?.("license");
+                          return;
+                        }
+                        setShowSaveProtocol((s) => !s);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
                     >
-                      <X className="h-3.5 w-3.5" aria-hidden="true" />
-                      Quitar prueba ({quickTestDrug})
+                      {!isProActive && customProtocols.length >= 2 && (
+                        <Lock className="h-3 w-3 text-indigo-700" aria-hidden="true" />
+                      )}
+                      + Guardar esquema como protocolo
                     </button>
                   )}
                 </div>
-                <div className="relative mt-2 flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    maxLength={60}
-                    value={quickQuery}
-                    onChange={(e) => setQuickQuery(e.target.value)}
-                    onFocus={() => quickSuggestions.length > 0 && setQuickOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        setQuickOpen(false);
-                        handleSubmitQuickTest();
-                      }
-                    }}
-                    placeholder="Probar sin guardar: ej. Ibuprofeno, Tapsin, Frenadol, Almax..."
-                    className="min-h-[42px] min-w-44 flex-1 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none sm:min-h-0 sm:text-xs"
-                  />
-                  <button
-                    type="button"
-                    disabled={!quickQuery.trim() || loading}
-                    onClick={() => {
-                      setQuickOpen(false);
-                      handleSubmitQuickTest();
-                    }}
-                    className="inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-900 disabled:opacity-40 sm:min-h-0"
-                  >
-                    <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-                    Probar hoy
-                  </button>
 
-                  {quickOpen && quickSuggestions.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-indigo-300 bg-white p-1 shadow-xl">
-                      {quickSuggestions.map((item, idx) => {
-                        const label = suggestionChipLabel(item);
-                        return (
-                          <button
-                            key={`qt-${item.inn_en}-${idx}`}
-                            type="button"
-                            onClick={() => {
-                              setQuickOpen(false);
-                              setQuickQuery("");
-                              onQuickTestDrug(label);
-                            }}
-                            className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-indigo-50"
-                          >
-                            <span className="font-semibold text-slate-900">{item.inn_es}</span>
-                            {item.matched_alias && (
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
-                                {item.matched_alias}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-                {quickTestDrug && (
-                  <p className="mt-1.5 text-xs font-medium text-indigo-900">
-                    Simulando sumar <strong>{quickTestDrug}</strong> (uso puntual hoy) sobre tu lista actual sin modificar tus botiquines guardados.
-                  </p>
+                {showSaveProtocol && onSaveCustomProtocol && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-lg bg-indigo-50/70 p-2">
+                    <input
+                      type="text"
+                      maxLength={50}
+                      value={protocolNameInput}
+                      onChange={(e) => setProtocolNameInput(e.target.value)}
+                      placeholder="Nombre del protocolo (ej. Alta IC + FA)"
+                      className="min-h-[36px] flex-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      disabled={!protocolNameInput.trim()}
+                      onClick={() => {
+                        onSaveCustomProtocol(protocolNameInput.trim());
+                        setProtocolNameInput("");
+                        setShowSaveProtocol(false);
+                      }}
+                      className="min-h-[36px] rounded-lg bg-indigo-800 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-900 disabled:opacity-40"
+                    >
+                      Guardar protocolo
+                    </button>
+                  </div>
                 )}
+
+                <div className="flex flex-wrap gap-1.5">
+                  {STARTER_CLINICAL_PROTOCOLS.map((proto) => (
+                    <button
+                      key={proto.id}
+                      type="button"
+                      onClick={() => onLoadCustomProtocol(proto)}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-950"
+                    >
+                      <Sparkles className="h-3 w-3 text-indigo-600" aria-hidden="true" />
+                      {proto.name}
+                    </button>
+                  ))}
+                  {customProtocols.map((proto) => (
+                    <span
+                      key={proto.id}
+                      className="inline-flex min-h-[34px] items-center rounded-lg bg-indigo-50 text-[11px] font-bold text-indigo-950 ring-1 ring-indigo-300"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onLoadCustomProtocol(proto)}
+                        className="px-2.5 py-1 hover:underline"
+                      >
+                        {proto.name} ({proto.medications.length})
+                      </button>
+                      {onDeleteCustomProtocol && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCustomProtocol(proto.id)}
+                          aria-label={`Eliminar protocolo ${proto.name}`}
+                          className="px-1.5 py-1 text-indigo-600 hover:text-rose-700"
+                        >
+                          <X className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
           </div>

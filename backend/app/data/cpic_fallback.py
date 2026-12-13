@@ -1,4 +1,4 @@
-"""CPIC / DPWG / ClinPGx biogeographical phenotype distributions and high-evidence guideline summaries.
+"""CPIC (CC0), FDA PGx & AEMPS Biomarcadores (MUH 16/2024) biogeographical phenotype distributions and guideline summaries.
 
 Includes critical LATAM + Spain pharmacogenes: CYP2C19, CYP2D6, CYP2C9, VKORC1, SLCO1B1, ABCG2,
 CYP3A5, TPMT, NUDT15, DPYD, HLA-B*58:01, HLA-B*15:02, HLA-A*31:01.
@@ -395,7 +395,7 @@ PGX_ALTERNATIVES_SPEC: dict[tuple[str, str], list[dict]] = {
 }
 
 
-# Frequencies (%) by gene -> ClinPGx biogeographical group -> phenotype code
+# Frequencies (%) by gene -> CPIC (CC0) biogeographical reference group -> phenotype code
 GENE_PHENOTYPE_FREQUENCIES: dict[str, dict[str, dict[str, float]]] = {
     "CYP2C19": {
         "Latino": {"PM": 2.1, "IM": 21.2, "NM": 52.8, "RM": 20.8, "UM": 3.1},
@@ -643,10 +643,10 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
     CuratedCpicPair(
         drug_inn_en="esomeprazole",
         gene="CYP2C19",
-        cpic_level="DPWG-1A",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="moderate",
-        guideline_name="DPWG Guideline for Esomeprazole and CYP2C19 (PharmGKB/ClinPGx)",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="CPIC / FDA & AEMPS Biomarcadores (Esomeprazol · CYP2C19)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal", "RM": "efficacy_loss", "UM": "efficacy_loss"},
         actionable_phenotypes=("UM", "RM"),
         patient_note_efficacy_es=(
@@ -655,7 +655,7 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
         ),
         patient_note_exposure_es="",
         clinical_summary_es=(
-            "Guía DPWG (ClinPGx): en CYP2C19 UM considerar aumentar dosis de esomeprazol (50–100% en H. pylori) "
+            "Referencia PGx (CPIC/FDA/AEMPS): en CYP2C19 UM considerar aumentar dosis de esomeprazol (50–100% en H. pylori) "
             "y vigilar respuesta clínica. Además inhibe CYP2C19 (evitar con clopidogrel)."
         ),
     ),
@@ -923,13 +923,13 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
         gene="CYP2D6",
         cpic_level="B",
         clinical_severity="moderate",
-        guideline_name="CPIC / DPWG Guideline for Venlafaxine and CYP2D6 (2023)",
+        guideline_name="CPIC & FDA Table of PGx Associations (Venlafaxina · CYP2D6, 2023)",
         guideline_url="https://cpicpgx.org/guidelines/cpic-guideline-for-ssri-and-snri-antidepressants/",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal", "UM": "normal"},
         actionable_phenotypes=("PM",),
         patient_note_efficacy_es="",
         patient_note_exposure_es="Un {exp_pct:.1f}% (CYP2D6 PM) puede experimentar más efectos adversos cardiovasculares/gastrointestinales o menor tolerancia.",
-        clinical_summary_es="CPIC 2023 / DPWG: en CYP2D6 PM considerar antidepresivo alternativo o monitorear presión arterial y tolerabilidad.",
+        clinical_summary_es="CPIC 2023 / FDA PGx: en CYP2D6 PM considerar antidepresivo alternativo o monitorear presión arterial y tolerabilidad.",
     ),
     CuratedCpicPair(
         drug_inn_en="amitriptyline",
@@ -960,28 +960,28 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
     CuratedCpicPair(
         drug_inn_en="metoprolol",
         gene="CYP2D6",
-        cpic_level="DPWG-1A",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="moderate",
-        guideline_name="DPWG Guideline for Metoprolol and CYP2D6",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="FDA Table of PGx Associations / AEMPS Biomarcadores (Metoprolol · CYP2D6)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "increased_exposure", "NM": "normal", "UM": "efficacy_loss"},
         actionable_phenotypes=("PM", "UM"),
         patient_note_efficacy_es="Un {eff_pct:.1f}% (CYP2D6 UM) puede notar menor control de frecuencia cardíaca o presión.",
         patient_note_exposure_es="En metabolizadores lentos (PM, ~{exp_pct:.1f}% incluyendo IM) puede presentarse pulso más lento (bradicardia) y fatiga.",
-        clinical_summary_es="Guía DPWG (Nivel 1A): en CYP2D6 PM reducir dosis máxima a 25% y titular lento (riesgo de bradicardia); en UM vigilar eficacia o elegir bisoprolol/atenolol.",
+        clinical_summary_es="FDA Table of PGx Associations / AEMPS MUH 16/2024: en CYP2D6 PM reducir dosis máxima a 25% y titular lento (riesgo de bradicardia); en UM vigilar eficacia o elegir bisoprolol/atenolol.",
     ),
     CuratedCpicPair(
         drug_inn_en="risperidone",
         gene="CYP2D6",
-        cpic_level="DPWG-1A",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="high_impact",
-        guideline_name="DPWG Guideline for Risperidone and CYP2D6",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="FDA Table of PGx Associations / AEMPS Biomarcadores (Risperidona · CYP2D6)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal", "UM": "efficacy_loss"},
         actionable_phenotypes=("PM", "UM"),
         patient_note_efficacy_es="Un {eff_pct:.1f}% (CYP2D6 UM) puede presentar menor eficacia terapéutica.",
         patient_note_exposure_es="Un {exp_pct:.1f}% (CYP2D6 PM) tiene mayor riesgo de rigidez muscular, temblor o sedación.",
-        clinical_summary_es="Guía DPWG (Nivel 1A): en CYP2D6 PM reducir dosis a 67% (50% si aparecen efectos extrapiramidales); en UM considerar alternativa.",
+        clinical_summary_es="FDA PGx / AEMPS MUH 16/2024: en CYP2D6 PM reducir dosis a 67% (50% si aparecen efectos extrapiramidales); en UM considerar alternativa.",
     ),
     CuratedCpicPair(
         drug_inn_en="warfarin",
@@ -1023,10 +1023,10 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
     CuratedCpicPair(
         drug_inn_en="acenocoumarol",
         gene="CYP2C9",
-        cpic_level="DPWG-1A",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="fatal_toxicity",
-        guideline_name="DPWG / SEFF Guideline for Acenocoumarol (Sintrom) and CYP2C9/VKORC1",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="AEMPS Base de Biomarcadores (MUH 16/2024) / SEFF (Acenocumarol · CYP2C9/VKORC1)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "increased_exposure", "NM": "normal"},
         actionable_phenotypes=("PM", "IM"),
         patient_note_efficacy_es="",
@@ -1035,16 +1035,16 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
             "lo que aumenta la sensibilidad al anticoagulante y el riesgo de INR elevado."
         ),
         clinical_summary_es=(
-            "Guía DPWG / Cartera Común SNS España (SEFF): CYP2C9 *2/*3 reducen aclaramiento de acenocumarol; reducir dosis inicial y estrechar controles de INR."
+            "Base de Biomarcadores AEMPS (MUH 16/2024) / Cartera Común SNS España: CYP2C9 *2/*3 reducen aclaramiento de acenocumarol; reducir dosis inicial y estrechar controles de INR."
         ),
     ),
     CuratedCpicPair(
         drug_inn_en="acenocoumarol",
         gene="VKORC1",
-        cpic_level="DPWG-1A",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="fatal_toxicity",
-        guideline_name="DPWG / SEFF Guideline for Acenocoumarol (Sintrom) and CYP2C9/VKORC1",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="AEMPS Base de Biomarcadores (MUH 16/2024) / SEFF (Acenocumarol · CYP2C9/VKORC1)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"HIGH": "increased_exposure", "IM": "increased_exposure", "NM": "normal"},
         actionable_phenotypes=("HIGH", "IM"),
         patient_note_efficacy_es="",
@@ -1053,7 +1053,7 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
             "requiriendo dosis iniciales más bajas de Sintrom y controles tempranos de INR."
         ),
         clinical_summary_es=(
-            "Guía DPWG / SEFF: en VKORC1 A/A reducir dosis inicial de acenocumarol ~40–50% y vigilar INR estrechamente durante las primeras semanas."
+            "Base de Biomarcadores AEMPS (MUH 16/2024) / SEFF: en VKORC1 A/A reducir dosis inicial de acenocumarol ~40–50% y vigilar INR estrechamente durante las primeras semanas."
         ),
     ),
     CuratedCpicPair(
@@ -1321,15 +1321,15 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
     CuratedCpicPair(
         drug_inn_en="irinotecan",
         gene="UGT1A1",
-        cpic_level="A (DPWG / AEMPS)",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="high_impact",
-        guideline_name="DPWG / AEMPS / SEFF Guideline for Irinotecan and UGT1A1",
-        guideline_url="https://www.clinpgx.org/",
+        guideline_name="AEMPS Biomarcadores (MUH 16/2024) / FDA PGx (Irinotecán · UGT1A1)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal"},
         actionable_phenotypes=("PM",),
         patient_note_efficacy_es="",
         patient_note_exposure_es="Alrededor de un {exp_pct:.1f}% (UGT1A1 PM, ej. *28/*28) elimina más lento el metabolito activo SN-38 de irinotecán, elevando el riesgo de neutropenia y diarrea intensa.",
-        clinical_summary_es="Guía DPWG / AEMPS / SEFF: reducir dosis inicial de irinotecán un 30% en UGT1A1 PM (*28/*28) cuando se indican dosis ≥180 mg/m².",
+        clinical_summary_es="AEMPS MUH 16/2024 / FDA PGx: reducir dosis inicial de irinotecán un 30% en UGT1A1 PM (*28/*28) cuando se indican dosis ≥180 mg/m².",
     ),
     CuratedCpicPair(
         drug_inn_en="atazanavir",

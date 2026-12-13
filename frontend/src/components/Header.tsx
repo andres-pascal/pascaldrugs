@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Compass, Globe, HeartHandshake, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
+import Link from "next/link";
+import { Award, Compass, Globe, HeartHandshake, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
 import type { CountryOption, ViewMode } from "@/lib/types";
 
 interface HeaderProps {
@@ -243,6 +244,15 @@ export function Header({
               Tour
             </button>
           )}
+
+          <Link
+            href="/profesionales"
+            title="Conoce Pascal Pro Clínico (membrete propio, Dossier PDF y perfiles HCE · 0 % PHI)"
+            className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
+          >
+            <Award className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+            Pro
+          </Link>
 
           <span className="hidden items-center gap-1 text-xs font-medium text-slate-600 xl:inline-flex">
             <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />

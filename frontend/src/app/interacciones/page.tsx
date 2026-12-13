@@ -82,7 +82,7 @@ export default function InteraccionesIndexPage() {
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-700">
           Cada ficha responde con lenguaje claro para pacientes, cuidadores y profesionales si dos medicamentos pueden
           tomarse juntos, si separar horarios resuelve el cruce y qué alternativas comentar con el médico o químico
-          farmacéutico. Además, en el analizador principal puedes cruzar hasta 18 medicamentos contra <strong>192.566 pares DDInter 2.0</strong> y farmacogenómica poblacional.
+          farmacéutico. Además, en el analizador principal puedes cruzar hasta 18 medicamentos contra <strong>reglas curadas FDA / AEMPS / EMA, fichas técnicas OpenFDA SPL</strong> y farmacogenómica poblacional (CPIC CC0).
         </p>
         <div className="mt-4">
           <Link

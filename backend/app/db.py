@@ -516,6 +516,68 @@ def lookup_ddinter_pair(drug_a: str, drug_b: str, db_path: Path | None = None) -
     return res.get(key)
 
 
+_OPENFDA_SPL_CONTRA_RE = re.compile(
+    r"\b(?:contraindicated|do\s+not\s+co-?administer|avoid\s+concomitant|avoid\s+co-?administration|avoid\s+use\s+with)\b",
+    re.IGNORECASE,
+)
+
+
+def lookup_openfda_spl_interaction_pairs_batch(
+    pairs: list[tuple[str, str]],
+    db_path: Path | None = None,
+) -> dict[tuple[str, str], dict[str, Any]]:
+    """Commercial-clean OpenFDA Drug Label (SPL, US Public Domain) fallback for uncovered drug pairs."""
+    if not pairs:
+        return {}
+    canonical_pairs = [tuple(sorted([a.strip().lower(), b.strip().lower()])) for a, b in pairs if a and b]
+    inns = sorted({inn for pair in canonical_pairs for inn in pair})
+    if not inns:
+        return {}
+    excerpts_by_inn: dict[str, str] = {}
+    try:
+        with closing(_connect(db_path)) as conn:
+            placeholders = ",".join("?" for _ in inns)
+            rows = conn.execute(
+                f"SELECT drug_inn_en, payload_json FROM cube_faers_profiles WHERE scope_key = 'label' AND drug_inn_en IN ({placeholders})",
+                inns,
+            ).fetchall()
+            for row in rows:
+                try:
+                    payload = json.loads(row["payload_json"])
+                    excerpt = str(payload.get("drug_interactions_excerpt") or "").strip()
+                    if excerpt:
+                        excerpts_by_inn[str(row["drug_inn_en"]).lower()] = excerpt
+                except (ValueError, TypeError):
+                    continue
+    except sqlite3.Error as exc:
+        logger.warning("lookup_openfda_spl_interaction_pairs_batch failed: %s", exc)
+        return {}
+
+    hits: dict[tuple[str, str], dict[str, Any]] = {}
+    for a, b in canonical_pairs:
+        if len(a) < 5 or len(b) < 5:
+            continue
+        matched_excerpt: str | None = None
+        matched_in_drug: str | None = None
+        exc_a = excerpts_by_inn.get(a)
+        if exc_a and re.search(rf"\b{re.escape(b)}\b", exc_a, re.IGNORECASE):
+            matched_excerpt = exc_a
+            matched_in_drug = a
+        else:
+            exc_b = excerpts_by_inn.get(b)
+            if exc_b and re.search(rf"\b{re.escape(a)}\b", exc_b, re.IGNORECASE):
+                matched_excerpt = exc_b
+                matched_in_drug = b
+        if matched_excerpt and matched_in_drug:
+            is_major = bool(_OPENFDA_SPL_CONTRA_RE.search(matched_excerpt))
+            hits[(a, b)] = {
+                "severity": "major" if is_major else "moderate",
+                "matched_in_drug": matched_in_drug,
+                "excerpt": matched_excerpt[:340],
+            }
+    return hits
+
+
 def record_pilot_feedback_anonymous(
     role: str,
     country_iso2: str,

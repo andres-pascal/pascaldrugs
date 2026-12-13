@@ -1,4 +1,4 @@
-"""Country to ClinPGx/CPIC biogeographical group mapping with admixture transparency."""
+"""Country to CPIC (CC0) biogeographical reference group mapping with admixture transparency."""
 
 from dataclasses import dataclass
 
@@ -37,7 +37,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("European", "American"),
         admixture_note_es=(
             "La población chilena presenta mestizaje principalmente europeo e indígena americano "
-            "(con menor aporte africano). Se usa el grupo de referencia ClinPGx 'Latino' y se "
+            "(con menor aporte africano). Se usa el grupo biogeográfico de referencia 'Latino' (CPIC CC0) y se "
             "muestra la comparación con 'Europeo' e 'Indígena Americano' en la vista profesional."
         ),
     ),
@@ -51,7 +51,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         admixture_note_es=(
             "La población mexicana combina ancestría indígena americana, europea y africana en "
             "proporciones variables según la región. Los porcentajes reflejan estimaciones poblacionales "
-            "del grupo ClinPGx 'Latino', no un genotipo individual."
+            "del grupo biogeográfico 'Latino' (CPIC CC0), no un genotipo individual."
         ),
     ),
     "ES": CountryInfo(
@@ -62,7 +62,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern", "Latino"),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico ClinPGx 'European'. Debido a diversidad "
+            "Se utiliza el grupo de referencia biogeográfico 'European' (CPIC CC0). Debido a diversidad "
             "regional y migratoria, el riesgo individual solo puede confirmarse mediante un examen farmacogenético."
         ),
     ),
@@ -87,7 +87,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("European", "American", "African American/Afro-Caribbean"),
         admixture_note_es=(
             "Colombia posee un mestizaje tri-ancestral (europeo, indígena americano y afrodescendiente) "
-            "con amplia variabilidad entre regiones. Las frecuencias corresponden al grupo 'Latino' de ClinPGx."
+            "con amplia variabilidad entre regiones. Las frecuencias corresponden al grupo biogeográfico 'Latino' (CPIC CC0)."
         ),
     ),
     "PE": CountryInfo(
@@ -159,7 +159,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("American", "European"),
         admixture_note_es=(
             "Paraguay refleja un mestizaje estrecho entre ancestría indígena guaraní y europea. "
-            "Las estimaciones corresponden al grupo 'Latino' de ClinPGx."
+            "Las estimaciones corresponden al grupo biogeográfico 'Latino' (CPIC CC0)."
         ),
     ),
     "VE": CountryInfo(
@@ -171,7 +171,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("European", "African American/Afro-Caribbean", "American"),
         admixture_note_es=(
             "Venezuela combina ancestría europea, indígena americana y africana. Los datos reflejan "
-            "frecuencias poblacionales del grupo 'Latino' de ClinPGx."
+            "frecuencias poblacionales del grupo biogeográfico 'Latino' (CPIC CC0)."
         ),
     ),
     "CR": CountryInfo(
@@ -183,7 +183,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("European", "American"),
         admixture_note_es=(
             "Costa Rica presenta mestizaje europeo, indígena americano y afrocaribeño. "
-            "Se emplea el grupo 'Latino' de ClinPGx como referencia poblacional."
+            "Se emplea el grupo biogeográfico 'Latino' (CPIC CC0) como referencia poblacional."
         ),
     ),
     "PA": CountryInfo(
@@ -243,7 +243,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("American", "European", "African American/Afro-Caribbean"),
         admixture_note_es=(
             "Honduras combina ancestría indígena americana, europea y afrocaribeña. "
-            "Las estimaciones corresponden al grupo 'Latino' de ClinPGx."
+            "Las estimaciones corresponden al grupo biogeográfico 'Latino' (CPIC CC0)."
         ),
     ),
     "SV": CountryInfo(
@@ -267,7 +267,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("American", "European", "African American/Afro-Caribbean"),
         admixture_note_es=(
             "Nicaragua presenta mestizaje indígena americano, europeo y afrocaribeño. "
-            "Las cifras corresponden al grupo 'Latino' de referencia ClinPGx."
+            "Las cifras corresponden al grupo biogeográfico de referencia 'Latino' (CPIC CC0)."
         ),
     ),
     "PR": CountryInfo(
@@ -279,7 +279,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         secondary_groups=("European", "African American/Afro-Caribbean", "American"),
         admixture_note_es=(
             "Puerto Rico posee mestizaje tri-ancestral (europeo, africano e indígena taíno). "
-            "Las cifras son estimaciones del grupo 'Latino' de ClinPGx."
+            "Las cifras son estimaciones del grupo biogeográfico 'Latino' (CPIC CC0)."
         ),
     ),
     "US": CountryInfo(
@@ -302,7 +302,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="East Asian",
         secondary_groups=("Central/South Asian",),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia ClinPGx 'East Asian', que presenta diferencias marcadas "
+            "Se utiliza el grupo de referencia biogeográfico 'East Asian' (CPIC CC0), que presenta diferencias marcadas "
             "respecto a poblaciones europeas/latinoamericanas en genes como CYP2C19 y HLA-B."
         ),
     ),
@@ -314,7 +314,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="East Asian",
         secondary_groups=("Central/South Asian",),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia ClinPGx 'East Asian'. La variación regional interna existe, "
+            "Se utiliza el grupo de referencia biogeográfico 'East Asian' (CPIC CC0). La variación regional interna existe, "
             "pero ofrece una referencia robusta para variantes frecuentes como CYP2C19*2/*3 y HLA-B*15:02."
         ),
     ),
@@ -326,7 +326,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="Central/South Asian",
         secondary_groups=("East Asian", "Near Eastern"),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia ClinPGx 'Central/South Asian', que refleja altas frecuencias "
+            "Se utiliza el grupo de referencia biogeográfico 'Central/South Asian' (CPIC CC0), que refleja altas frecuencias "
             "intermedias de variantes en CYP2C19 y CYP2C9."
         ),
     ),
@@ -353,11 +353,11 @@ REGION_LABELS_ES: dict[str, str] = {
 
 
 # Regional Iberoamerican pharmacogenomics context (RIBEF-CEIBA / MESTIFAR / INMEGEN / RELIVAF / Refargen / SEFF)
-# Supplements ClinPGx's single aggregated "Latino" bucket with documented tri-ancestral heterogeneity.
+# Supplements CPIC's aggregated "Latino" bucket with documented tri-ancestral heterogeneity.
 _RIBEF_ANDINO_MESO = (
     "Evidencia RIBEF-CEIBA / INMEGEN (Mesoamérica y Región Andina): en poblaciones con alta ancestría indígena americana "
     "el alelo NUDT15*3 (tiopurinas) alcanza 10–19% (vs <1% en Europa) y CYP2C19*17 (RM/UM) es menos frecuente que en el promedio "
-    "ClinPGx 'Latino'; contrastar siempre el comparador con 'Indígena Americano'."
+    "poblacional 'Latino' (CPIC CC0); contrastar siempre el comparador con 'Indígena Americano'."
 )
 _RIBEF_CONO_SUR = (
     "Evidencia RIBEF / RELIVAF (Cono Sur): gradiente europeo-amerindio relevante según región; alta sensibilidad poblacional "

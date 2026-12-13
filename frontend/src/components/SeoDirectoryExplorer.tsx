@@ -118,7 +118,7 @@ export function SeoDirectoryExplorer({ placeholder, items, groups }: SeoDirector
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
           No encontramos coincidencias directas para &ldquo;{query}&rdquo; en este directorio.{" "}
           <Link href={`/?meds=${encodeURIComponent(query)}`} className="font-bold text-teal-800 underline">
-            Búscalo en el analizador completo Pascal (192.566 pares DDInter 2.0) →
+            Búscalo en el analizador completo Pascal (382 fármacos · 125 combinaciones · FDA/AEMPS/CPIC) →
           </Link>
         </div>
       ) : (

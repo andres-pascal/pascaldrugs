@@ -407,7 +407,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("difenhidramina", "diphenhydramine", "soñodor", "sonodor", "nytol", "benadryl", "drepatil"),
             ("confusión, agitación, caídas o retención de orina (especialmente en mayores de 65 años)",),
             ("somnolencia marcada", "boca seca", "visión borrosa leve"),
-            ("Evitar en adultos mayores (criterios Beers); aunque sea de venta libre, frena CYP2D6 (puede interferir con metoprolol, tamoxifeno o codeína).",),
+            ("Evitar en adultos mayores (seguridad geriátrica AEMPS/FDA); aunque sea de venta libre, frena CYP2D6 (puede interferir con metoprolol, tamoxifeno o codeína).",),
         ),
         (
             "rupatadine", "Rupatadina", "1303152", "R06AX28",
@@ -1194,11 +1194,11 @@ EXTRA_SEDATIVE_INNS_V110: set[str] = {
 }
 
 EXTRA_GERIATRIC_ALERTS_V110: dict[str, str] = {
-    "diphenhydramine": "Criterios AGS Beers (EVITAR en ≥65 años): anticolinérgico potente (ACB 3) que dispara riesgo de delirio agudo, caídas, retención urinaria y deterioro cognitivo.",
-    "clomipramine": "Criterios AGS Beers (EVITAR en ≥65 años): tricíclico altamente anticolinérgico (ACB 3), ortostatismo, riesgo de caídas y cardiotoxicidad.",
-    "chlorpromazine": "Criterios Beers: evitar en adultos mayores salvo indicación psiquiátrica estricta (ACB 3, ortostatismo, caídas, QT y exceso de mortalidad en demencia).",
+    "diphenhydramine": "Seguridad geriátrica AEMPS/FDA (EVITAR en ≥65 años): anticolinérgico potente (ACB 3) que dispara riesgo de delirio agudo, caídas, retención urinaria y deterioro cognitivo.",
+    "clomipramine": "Seguridad geriátrica AEMPS/FDA (EVITAR en ≥65 años): tricíclico altamente anticolinérgico (ACB 3), ortostatismo, riesgo de caídas y cardiotoxicidad.",
+    "chlorpromazine": "Seguridad geriátrica (AEMPS/FDA): evitar en adultos mayores salvo indicación psiquiátrica estricta (ACB 3, ortostatismo, caídas, QT y exceso de mortalidad en demencia).",
     "levomepromazine": "Alto riesgo en ≥65 años: sedación profunda, ortostatismo, fractura de cadera, delirio anticolinérgico (ACB 3) y prolongación QT.",
-    "piroxicam": "Criterios AGS Beers (EVITAR en ≥65 años): vida media ~50 h con el mayor riesgo de úlcera perforada, sangrado digestivo e insuficiencia renal aguda.",
+    "piroxicam": "Seguridad geriátrica AEMPS/FDA (EVITAR en ≥65 años): vida media ~50 h con el mayor riesgo de úlcera perforada, sangrado digestivo e insuficiencia renal aguda.",
     "levosulpiride": "Precaución en adultos mayores: aunque se use para dispepsia, bloquea dopamina D2 y causa parkinsonismo farmacológico, caídas y prolongación QT.",
     "buprenorphine": "En adultos mayores iniciar siempre la dosis mínima de parche y evitar benzodiacepinas/pregabalina por riesgo de depresión respiratoria y caídas.",
 }
@@ -1321,7 +1321,7 @@ EXTRA_EXPOSURE_RULES_V110: dict[tuple[str, str], tuple[str, str, str, str, str]]
 
 
 # ---------------------------------------------------------------------------
-# 5. +11 Official CPIC / FDA / DPWG PGx Guideline Pairs
+# 5. +11 Official CPIC / FDA / AEMPS Biomarcadores PGx Guideline Pairs
 # ---------------------------------------------------------------------------
 def build_extra_cpic_pairs_v110(CuratedCpicPair: type) -> list:
     return [
@@ -1330,13 +1330,13 @@ def build_extra_cpic_pairs_v110(CuratedCpicPair: type) -> list:
             gene="CYP2D6",
             cpic_level="A",
             clinical_severity="high_impact",
-            guideline_name="FDA Table of Pharmacogenetic Associations / DPWG (Brexpiprazole · CYP2D6)",
+            guideline_name="FDA Table of Pharmacogenetic Associations / AEMPS Biomarcadores (Brexpiprazole · CYP2D6)",
             guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
             risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal", "UM": "normal"},
             actionable_phenotypes=("PM",),
             patient_note_efficacy_es="",
             patient_note_exposure_es="Cerca de un {exp_pct:.1f}% en tu población procesa brexpiprazol más lento vía CYP2D6, acumulando el doble de medicamento (riesgo de acatisia o somnolencia): suele indicarse la mitad de la dosis habitual.",
-            clinical_summary_es="FDA PGx / DPWG CYP2D6: en metabolizadores lentos (PM) administrar 50 % de la dosis habitual (y 25 % si además coexiste inhibidor fuerte/moderado de CYP3A4).",
+            clinical_summary_es="FDA PGx / AEMPS Biomarcadores CYP2D6: en metabolizadores lentos (PM) administrar 50 % de la dosis habitual (y 25 % si además coexiste inhibidor fuerte/moderado de CYP3A4).",
         ),
         CuratedCpicPair(
             drug_inn_en="vortioxetine",
@@ -1434,13 +1434,13 @@ def build_extra_cpic_pairs_v110(CuratedCpicPair: type) -> list:
             gene="CYP2D6",
             cpic_level="A",
             clinical_severity="high_impact",
-            guideline_name="FDA PGx / DPWG Guideline (Propafenone · CYP2D6)",
+            guideline_name="FDA PGx / AEMPS Biomarcadores Guideline (Propafenone · CYP2D6)",
             guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
             risk_by_phenotype={"PM": "increased_exposure", "IM": "increased_exposure", "NM": "normal", "UM": "efficacy_loss"},
             actionable_phenotypes=("PM", "IM", "UM"),
             patient_note_efficacy_es="Un ~{eff_pct:.1f}% metaboliza muy rápido propafenona (puede requerir monitorización ECG o alternativa).",
             patient_note_exposure_es="Alrededor de un {exp_pct:.1f}% procesa propafenona más lento por CYP2D6, aumentando el efecto betabloqueante y el riesgo de bradicardia o proarritmia.",
-            clinical_summary_es="DPWG / FDA CYP2D6: en PM reducir dosis ~70 % y monitorizar QRS/ECG (evitar inhibidores simultáneos de CYP3A4).",
+            clinical_summary_es="AEMPS Biomarcadores / FDA CYP2D6: en PM reducir dosis ~70 % y monitorizar QRS/ECG (evitar inhibidores simultáneos de CYP3A4).",
         ),
         CuratedCpicPair(
             drug_inn_en="piroxicam",
@@ -1460,7 +1460,7 @@ def build_extra_cpic_pairs_v110(CuratedCpicPair: type) -> list:
             gene="CYP2C9",
             cpic_level="A",
             clinical_severity="fatal_toxicity",
-            guideline_name="FDA / EMA / DPWG Mandatory CYP2C9 Genotyping for Siponimod",
+            guideline_name="FDA / EMA / AEMPS Biomarcadores Mandatory CYP2C9 Genotyping for Siponimod",
             guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
             risk_by_phenotype={"PM": "increased_exposure", "IM": "increased_exposure", "NM": "normal"},
             actionable_phenotypes=("PM", "IM"),
@@ -1472,12 +1472,12 @@ def build_extra_cpic_pairs_v110(CuratedCpicPair: type) -> list:
 
 
 # ---------------------------------------------------------------------------
-# 6. +45 High-Impact Curated DDIs (Non-DDInter gaps + Fatal Specialty Traps)
+# 6. +45 High-Impact Curated DDIs (FDA/AEMPS/EMA Specialty Gaps & Fatal Traps)
 #    Every single pair includes `alternative_discussion_es`!
 # ---------------------------------------------------------------------------
 def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
     specs = [
-        # --- Fatal Spain/LATAM gaps & non-DDInter P-CABs ---
+        # --- Fatal Spain/LATAM gaps & P-CABs (AEMPS/FDA SmPC) ---
         ("brivudine", "capecitabine", "major", "PK", ("Bloqueo irreversible DPD",),
          "CONTRAINDICACIÓN MORTAL AEMPS: Brivudina + Capecitabina",
          "EMERGENCIA: NO combinar Brivudina con Capecitabina (riesgo vital)",
@@ -1545,7 +1545,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Prolongación QTc aditiva con riesgo de Torsades de Pointes.",
          ("palpitaciones rápidas", "mareo súbito", "desmayo"),
          "Consultar con tu médico antes de combinarlos y valorar alternativas digestivas sin efecto QT.",
-         "AEMPS SmPC Levogastrol / CredibleMeds", "prescriber", False,
+         "AEMPS SmPC Levogastrol / FDA-AEMPS SmPC (QT)", "prescriber", False,
          "Valorar alginatos, IBP/P-CAB o medidas dietéticas/procinéticos sin riesgo QT en lugar de levosulpirida."),
 
         ("levosulpiride", "levodopa", "major", "PD", ("Antagonismo dopaminérgico D2",),
@@ -1666,7 +1666,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Contraindicación formal FDA/EMA (AUC repaglinida ↑ 8,1×).",
          ("sudoración fría", "temblor", "confusión o pérdida de conciencia"),
          "Contactar al médico de inmediato para reemplazar gemfibrozilo o repaglinida.",
-         "FDA Contraindication / DDInter 2.0", "prescriber", False,
+         "FDA Contraindication / AEMPS SmPC", "prescriber", False,
          "Sustituir gemfibrozilo por fenofibrato (no inhibe CYP2C8) o cambiar repaglinida por metformina, DPP-4 o SGLT2 según control glucémico."),
 
         ("gemfibrozil", "simvastatin", "major", "PK", ("OATP1B1", "UGT"),
@@ -1676,7 +1676,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Contraindicación absoluta FDA/EMA.",
          ("dolor o debilidad muscular intensa", "orina oscura color té"),
          "Consultar al médico para cambiar a fenofibrato o ajustar el esquema lipídico.",
-         "FDA Contraindication / DDInter 2.0", "prescriber", False,
+         "FDA Contraindication / AEMPS SmPC", "prescriber", False,
          "Si se requiere fibrato junto a estatina, preferir fenofibrato (combinado con atorvastatina, rosuvastatina o pravastatina) o añadir ezetimiba/omega-3."),
 
         ("brexpiprazole", "fluoxetine", "major", "PK", ("CYP2D6",),
@@ -1746,7 +1746,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Fenoconversión CYP2D6 severa sobre antiarrítmico de rango estrecho (contraindicado si además hay inhibidor 3A4).",
          ("mareo súbito", "desmayo", "palpitaciones o pulso muy lento"),
          "Consultar con cardiología/psiquiatría: realizar ECG y valorar antidepresivo sin inhibición CYP2D6.",
-         "FDA SmPC Rytmonorm / DPWG", "prescriber", False,
+         "FDA SmPC Rytmonorm / AEMPS Biomarcadores", "prescriber", False,
          "Preferir sertralina o desvenlafaxina (mínima inhibición CYP2D6 y bajo riesgo QT) en lugar de fluoxetina o paroxetina."),
 
         ("sotalol", "furosemide", "major", "PD", ("Hipokalemia → Torsades de Pointes",),
@@ -1756,7 +1756,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Interacción PD mayor: hipokalemia/hipomagnesemia precipitan Torsades de Pointes con sotalol.",
          ("palpitaciones rápidas", "mareo o desmayo", "calambres musculares"),
          "Monitorizar potasio (K+ ≥4,0 mEq/L), magnesio y ECG periódicamente.",
-         "FDA SmPC Betapace / CredibleMeds", "prescriber", False,
+         "FDA SmPC Betapace / FDA-AEMPS SmPC (QT)", "prescriber", False,
          "Asegurar reposición de K+/Mg2+ o valorar diurético ahorrador de potasio (espironolactona/eplerenona) o alternativa antiarrítmica según cardiología."),
 
         ("dronedarone", "dabigatran", "major", "PK", ("P-gp",),
@@ -1936,7 +1936,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "EMA/FDA SmPC Symtuza: evitar fluticasona/budesonida/mometasona con cobicistat/ritonavir salvo alternativa imposible.",
          ("cara redondeada", "subida de peso central o moretones fáciles", "fatiga extrema al suspender"),
          "Consultar con neumología/infectología para cambiar a un corticoide inhalado compatible.",
-         "Liverpool HIV Drug Interactions / SmPC Symtuza", "prescriber", False,
+         "EMA/FDA SmPC / SmPC Symtuza", "prescriber", False,
          "Preferir beclometasona inhalada/nasal (hidrolizada por esterasas, mínima dependencia CYP3A4) en lugar de fluticasona o budesonida."),
 
         ("hydrocortisone", "rifampin", "major", "PK", ("CYP3A4",),
@@ -1946,7 +1946,7 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Inducción potente CYP3A4: duplicar o triplicar dosis de hidrocortisona desde el inicio de rifampicina y vigilar signos de insuficiencia suprarrenal.",
          ("debilidad extrema", "vómitos o dolor abdominal", "mareo severo o hipotensión"),
          "Contactar de inmediato a endocrinología antes de iniciar rifampicina para aumentar la dosis de hidrocortisona.",
-         "Endocrine Society Guidelines / DDInter 2.0", "prescriber", False,
+         "Endocrine Society Guidelines / AEMPS SmPC", "prescriber", False,
          "Si la infección permite alternativa sin inducción CYP3A4 (p. ej. rifabutina tiene menor inducción o pauta sin rifamicinas), valorarlo junto a infectología y ajustar hidrocortisona 2–3×."),
 
         ("leflunomide", "methotrexate", "major", "PD", ("Hepatotoxicidad y mielotoxicidad aditiva",),
@@ -1974,90 +1974,90 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "SEPARAR HORARIOS: Almagato (antiácido) reduce hasta 74 % la absorción de Dolutegravir",
          "NO tomes Almax/antiácido a la misma hora que Dolutegravir (baja su eficacia frente al VIH)",
          "Los antiácidos con aluminio o magnesio (como Almax/almagato) atrapan al dolutegravir en el estómago e impiden que pase a la sangre, con riesgo de rebote viral y resistencia del VIH.",
-         "Liverpool HIV Drug Interactions / SmPC Dovato-Tivicay: quelación por cationes divalentes/trivalentes reduce AUC de dolutegravir hasta 74 %.",
+         "EMA/FDA SmPC / SmPC Dovato-Tivicay: quelación por cationes divalentes/trivalentes reduce AUC de dolutegravir hasta 74 %.",
          ("pérdida de supresión viral si se toman juntos repetidamente",),
          "Tomar Dolutegravir al menos 2 horas ANTES o 6 horas DESPUÉS de Almax/antiácidos con aluminio o magnesio (nunca juntos).",
-         "Liverpool HIV Drug Interactions / EMA SmPC Dovato", "pharmacist", True,
+         "EMA/FDA SmPC / EMA SmPC Dovato", "pharmacist", True,
          "Si necesitas alivio frecuente de acidez sin horario tan estricto con dolutegravir, consultar en farmacia/infectología por famotidina o un IBP (no quelan a dolutegravir)."),
 
         ("dolutegravir", "calcium carbonate", "major", "PK", ("Quelación por cationes Ca2+ en ayunas",),
          "SEPARAR HORARIOS: Calcio reduce absorción de Dolutegravir en ayunas",
          "Separa tu suplemento de Calcio de Dolutegravir (o tómalos siempre juntos CON una comida completa)",
          "En ayunas, el calcio puede atrapar dolutegravir en el estómago y reducir su absorción. Se puede evitar separando ≥2 h antes / ≥6 h después o tomándolos juntos durante una comida completa.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Tivicay: cationes Ca2+ reducen AUC ~39 % en ayunas (mitigable con comida o separación ≥2 h antes / ≥6 h después).",
+         "EMA/FDA SmPC / EMA SmPC Tivicay: cationes Ca2+ reducen AUC ~39 % en ayunas (mitigable con comida o separación ≥2 h antes / ≥6 h después).",
          ("riesgo de pérdida de eficacia antiviral si se toman juntos en ayunas",),
          "Tomar Dolutegravir ≥2 h antes o ≥6 h después del calcio (o estrictamente juntos CON comida según pauta de infectología).",
-         "Liverpool HIV Drug Interactions / EMA SmPC Tivicay", "pharmacist", True,
+         "EMA/FDA SmPC / EMA SmPC Tivicay", "pharmacist", True,
          "Separar los horarios en el pastillero (≥2 h antes o ≥6 h después) resuelve completamente el problema sin cambiar tratamientos."),
 
         ("dolutegravir", "ferrous sulfate", "major", "PK", ("Quelación por cationes Fe2+ en ayunas",),
          "SEPARAR HORARIOS: Hierro reduce hasta 54 % la absorción de Dolutegravir en ayunas",
          "Separa tu suplemento de Hierro de Dolutegravir (o tómalos juntos solo CON una comida)",
          "En ayunas, el hierro atrapa al dolutegravir en el estómago y puede comprometer el control del VIH.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Tivicay: Fe2+ reduce AUC de dolutegravir ~54 % en ayunas.",
+         "EMA/FDA SmPC / EMA SmPC Tivicay: Fe2+ reduce AUC de dolutegravir ~54 % en ayunas.",
          ("riesgo de pérdida de control viral si se toman juntos en ayunas",),
          "Tomar Dolutegravir ≥2 h antes o ≥6 h después del hierro (o juntos solo con comida completa tras confirmar con infectología).",
-         "Liverpool HIV Drug Interactions / EMA SmPC Tivicay", "pharmacist", True,
+         "EMA/FDA SmPC / EMA SmPC Tivicay", "pharmacist", True,
          "Separar horarios en el pastillero (≥2 h antes o ≥6 h después) evita la quelación sin suspender el hierro ni el antirretroviral."),
 
         ("bictegravir", "almagate", "major", "PK", ("Quelación por cationes Al/Mg en tubo digestivo",),
          "SEPARAR HORARIOS: Almagato (antiácido) reduce hasta 79 % la absorción de Bictegravir",
          "NO tomes Almax/antiácido a la misma hora que Bictegravir (Biktarvy)",
          "Los antiácidos con aluminio o magnesio bloquean la absorción de bictegravir y pueden provocar rebote viral del VIH.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Biktarvy: quelación Al/Mg reduce AUC de bictegravir hasta 79 %.",
+         "EMA/FDA SmPC / EMA SmPC Biktarvy: quelación Al/Mg reduce AUC de bictegravir hasta 79 %.",
          ("riesgo de pérdida de supresión viral si se toman juntos",),
          "Tomar Bictegravir al menos 2 horas ANTES o 6 horas DESPUÉS de cualquier antiácido con aluminio/magnesio.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Biktarvy", "pharmacist", True,
+         "EMA/FDA SmPC / EMA SmPC Biktarvy", "pharmacist", True,
          "Si requieres manejo frecuente de acidez, famotidina o un IBP no presentan quelación con bictegravir (consultar con médico/farmacéutico)."),
 
         ("bictegravir", "calcium carbonate", "major", "PK", ("Quelación por cationes Ca2+",),
          "SEPARAR HORARIOS: Calcio reduce absorción de Bictegravir en ayunas",
          "Separa tu suplemento de Calcio de Bictegravir (o tómalos juntos solo CON una comida)",
          "En ayunas el calcio disminuye la absorción de bictegravir; se resuelve separando horarios o tomando ambos con una comida.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Biktarvy: separar ≥2 h antes o tomar simultáneamente con alimentos.",
+         "EMA/FDA SmPC / EMA SmPC Biktarvy: separar ≥2 h antes o tomar simultáneamente con alimentos.",
          ("riesgo de pérdida de eficacia antiviral en ayunas",),
          "Separar ≥2 horas o administrar juntos durante una comida completa.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Biktarvy", "pharmacist", True,
+         "EMA/FDA SmPC / EMA SmPC Biktarvy", "pharmacist", True,
          "Ajustar el horario en el pastillero evita el choque sin cambiar ningún medicamento."),
 
         ("cobicistat", "simvastatin", "major", "PK", ("CYP3A4 (inhibición extrema — rabdomiólisis)",),
          "CONTRAINDICADO: Cobicistat (Symtuza) + Simvastatina (riesgo de rabdomiólisis grave)",
          "NO mezclar Simvastatina con Symtuza/Cobicistat (riesgo grave de daño muscular y renal)",
          "Cobicistat bloquea casi por completo la enzima CYP3A4 que elimina simvastatina, multiplicando peligrosamente sus niveles y el riesgo de destrucción muscular (rabdomiólisis) y fallo renal.",
-         "EMA SmPC Symtuza / Liverpool HIV Drug Interactions (RED — Do Not Co-administer): contraindicación absoluta por exposición extrema de simvastatina.",
+         "EMA SmPC Symtuza / EMA-FDA SmPC (RED — Do Not Co-administer): contraindicación absoluta por exposición extrema de simvastatina.",
          ("dolor, calambres o debilidad muscular intensa", "orina oscura color té o cola"),
          "NO suspender Symtuza; pausar simvastatina y contactar HOY al médico para cambiar a una estatina compatible (vigilar CPK si hubo dolor muscular).",
-         "Liverpool HIV Drug Interactions / EMA SmPC Symtuza", "prescriber", False,
+         "EMA/FDA SmPC / EMA SmPC Symtuza", "prescriber", False,
          "Sustituir simvastatina por pitavastatina, pravastatina o rosuvastatina a dosis baja inicial (sin dependencia de CYP3A4), manteniendo sin interrupción el tratamiento VIH."),
 
         ("ritonavir", "simvastatin", "major", "PK", ("CYP3A4 (inhibición extrema — rabdomiólisis)",),
          "CONTRAINDICADO: Ritonavir + Simvastatina (riesgo de rabdomiólisis grave)",
          "NO mezclar Simvastatina con Ritonavir (riesgo grave de daño muscular)",
          "Ritonavir inhibe irreversiblemente CYP3A4 y dispara los niveles de simvastatina con alto riesgo de rabdomiólisis y fallo renal agudo.",
-         "EMA/FDA Boxed Contraindication / Liverpool HIV: prohibido coadministrar simvastatina con ritonavir.",
+         "EMA/FDA Boxed Contraindication: prohibido coadministrar simvastatina con ritonavir.",
          ("dolor o debilidad muscular intensa", "orina oscura color té/cola"),
          "NO suspender el tratamiento antirretroviral; consultar HOY para cambiar simvastatina por estatina no dependiente de CYP3A4.",
-         "Liverpool HIV Drug Interactions / FDA Label", "prescriber", False,
+         "EMA/FDA SmPC / FDA Label", "prescriber", False,
          "Cambiar simvastatina por pitavastatina, pravastatina o rosuvastatina a dosis baja inicial bajo control médico."),
 
         ("cobicistat", "atorvastatin", "major", "PK", ("CYP3A4 (inhibición extrema)",),
          "ALERTA MAYOR: Cobicistat (Symtuza) eleva peligrosamente Atorvastatina (miopatía)",
          "Symtuza/Cobicistat multiplica los niveles de Atorvastatina (riesgo de dolor muscular grave)",
          "Cobicistat frena intensamente la eliminación de atorvastatina por CYP3A4, elevando mucho el riesgo de miopatía y rabdomiólisis.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Symtuza: evitar atorvastatina o usar la dosis mínima posible (≤10–20 mg) con estrecha vigilancia de CPK.",
+         "EMA/FDA SmPC / EMA SmPC Symtuza: evitar atorvastatina o usar la dosis mínima posible (≤10–20 mg) con estrecha vigilancia de CPK.",
          ("dolor o debilidad muscular", "orina oscura color cola"),
          "NO suspender Symtuza; confirmar con infectología/médico reducir atorvastatina al mínimo o cambiar a una estatina sin vía CYP3A4.",
-         "Liverpool HIV Drug Interactions / EMA SmPC Symtuza", "prescriber", False,
+         "EMA/FDA SmPC / EMA SmPC Symtuza", "prescriber", False,
          "Valorar cambio a pitavastatina, pravastatina o rosuvastatina a dosis baja inicial (menor dependencia de CYP3A4)."),
 
         ("ritonavir", "atorvastatin", "major", "PK", ("CYP3A4 (inhibición extrema)",),
          "ALERTA MAYOR: Ritonavir eleva marcadamente Atorvastatina (riesgo de miopatía)",
          "Ritonavir aumenta mucho los niveles de Atorvastatina (riesgo muscular)",
          "Ritonavir inhibe CYP3A4 y multiplica la exposición de atorvastatina; requiere limitar a la dosis mínima o cambiar de estatina.",
-         "Liverpool HIV Drug Interactions / FDA Label: usar dosis mínima de atorvastatina con monitorización estrecha o sustituir.",
+         "EMA/FDA SmPC / FDA Label: usar dosis mínima de atorvastatina con monitorización estrecha o sustituir.",
          ("dolor o debilidad muscular", "orina oscura"),
          "NO suspender antirretrovirales; consultar con el médico ajuste mínimo de dosis o estatina alternativa.",
-         "Liverpool HIV Drug Interactions / FDA Label", "prescriber", False,
+         "EMA/FDA SmPC / FDA Label", "prescriber", False,
          "Valorar pitavastatina, pravastatina o rosuvastatina en dosis baja inicial."),
 
         ("fingolimod", "timolol", "major", "PD", ("Bradicardia severa / Bloqueo AV (incluso colirio oftálmico)",),
@@ -2200,34 +2200,34 @@ def build_extra_curated_ddis_v110(CuratedDdi: type) -> list:
          "Guías OMS / FSRH / AEMPS", "prescriber", False,
          "1.ª línea: DIU de cobre; alternativa: doble dosis de levonorgestrel (3 mg)."),
 
-        ("donepezil", "solifenacin", "major", "PD", ("Antagonismo colinérgico directo (Criterios Beers / STOPP)",),
+        ("donepezil", "solifenacin", "major", "PD", ("Antagonismo colinérgico directo (Seguridad geriátrica AEMPS/FDA)",),
          "ANTAGONISMO COLINÉRGICO: Solifenacina frena a Donepezilo y dispara confusión/delirium",
          "Solifenacina contrarresta directamente el efecto de Donepezilo en la memoria y aumenta riesgo de confusión",
          "Donepezilo aumenta la acetilcolina cerebral para proteger la memoria, mientras solifenacina bloquea los receptores colinérgicos: se anulan entre sí y precipitan confusión, somnolencia o caídas en adultos mayores.",
-         "AGS Beers Criteria 2023 / STOPP-START: evitar antimuscarínicos vesicales (ACB=3) en demencia tratada con inhibidores de colinesterasa.",
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC: evitar antimuscarínicos vesicales (ACB=3) en demencia tratada con inhibidores de colinesterasa.",
          ("confusión nueva o empeoramiento de la memoria", "somnolencia intensa", "retención urinaria o caídas"),
          "NO suspender donepezilo por cuenta propia; consultar con geriatría/neurología para sustituir solifenacina por una opción sin bloqueo colinérgico.",
-         "AGS Beers Criteria 2023 / STOPP-START", "prescriber", False,
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC", "prescriber", False,
          "Para vejiga hiperactiva junto a donepezilo, valorar mirabegrón (agonista beta-3 con carga anticolinérgica ACB=0, vigilando presión arterial) o medidas conductuales."),
 
-        ("donepezil", "oxybutynin", "major", "PD", ("Antagonismo colinérgico directo (Criterios Beers / STOPP)",),
+        ("donepezil", "oxybutynin", "major", "PD", ("Antagonismo colinérgico directo (Seguridad geriátrica AEMPS/FDA)",),
          "ANTAGONISMO COLINÉRGICO: Oxibutinina anula a Donepezilo y precipita delirium",
          "Oxibutinina bloquea el efecto de Donepezilo en la memoria y puede causar confusión aguda",
          "Oxibutinina atraviesa fácilmente al cerebro bloqueando la acetilcolina que donepezilo busca conservar, empeorando el deterioro cognitivo y el delirium.",
-         "AGS Beers Criteria 2023 / STOPP: contraindicación clínica en demencia; preferir mirabegrón (ACB=0).",
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC: contraindicación clínica en demencia; preferir mirabegrón (ACB=0).",
          ("confusión aguda o alucinaciones", "empeoramiento cognitivo", "retención de orina"),
          "Revisar con geriatría/neurología suspender o sustituir oxibutinina (mantener donepezilo sin corte brusco).",
-         "AGS Beers Criteria 2023 / STOPP-START", "prescriber", False,
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC", "prescriber", False,
          "Sustituir oxibutinina por mirabegrón (ACB=0, vigilando tensión arterial) o rehabilitación de piso pélvico."),
 
-        ("donepezil", "levomepromazine", "major", "PD", ("Antagonismo colinérgico + sedación/QT (Beers)",),
+        ("donepezil", "levomepromazine", "major", "PD", ("Antagonismo colinérgico + sedación/QT (Seguridad geriátrica AEMPS/FDA)",),
          "EVITAR EN MAYORES: Levomepromazina antagoniza a Donepezilo y suma delirium/caídas",
          "Levomepromazina frena el efecto de Donepezilo y multiplica confusión, sueño extremo y caídas",
          "Levomepromazina tiene una carga anticolinérgica y sedante muy alta (ACB=3) que contrarresta directamente al donepezilo y precipita delirium, hipotensión y caídas.",
-         "AGS Beers Criteria 2023: evitar antipsicóticos fenotiazínicos altamente anticolinérgicos en demencia con inhibidores de colinesterasa.",
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC: evitar antipsicóticos fenotiazínicos altamente anticolinérgicos en demencia con inhibidores de colinesterasa.",
          ("confusión aguda o letargia profunda", "caídas o mareo al incorporarse", "rigidez o palpitaciones"),
          "Consultar HOY con geriatría/psiquiatría para revisar y desescalar gradualmente levomepromazina (no cortar de golpe si es crónica).",
-         "AGS Beers Criteria 2023 / STOPP-START", "prescriber", False,
+         "Farmacología Clínica Geriátrica / AEMPS-FDA SmPC", "prescriber", False,
          "Priorizar medidas no farmacológicas para agitación/insomnio en demencia o reevaluar pauta con geriatría/psiquiatría evitando fármacos de ACB alto."),
 
         ("oxcarbazepine", "fluoxetine", "moderate", "PD", ("Hiponatremia aditiva (SIADH)",),

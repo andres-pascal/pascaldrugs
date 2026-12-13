@@ -64,9 +64,9 @@ from app.schemas import (
 
 
 DISCLAIMER_ES = (
-    "Pascal es un recurso informativo abierto y no comercial basado en datos poblacionales (CPIC, DPWG, ClinPGx, FDA/OpenFDA y RxNorm). "
-    "Las probabilidades poblacionales no equivalen a un examen farmacogenético personal ni reemplazan el criterio médico. "
-    "Nunca suspendas ni modifiques la dosis de un medicamento sin consultarlo con tu médico o farmacéutico."
+    "Pascal es una herramienta de referencia farmacológica e información poblacional basada en fuentes públicas y regulatorias "
+    "(CPIC CC0, FDA/OpenFDA, AEMPS CIMA, EMA y RxNorm). No constituye un dispositivo médico (No-SaMD), no realiza diagnósticos ni "
+    "reemplaza el criterio clínico individualizado. Nunca suspendas ni modifiques la dosis de un medicamento sin consultarlo con tu médico o farmacéutico."
 )
 
 
@@ -447,9 +447,15 @@ def _build_before_first_dose(
             "Sigue los horarios sugeridos abajo y las señales generales de cuidado en casa."
         ),
         clashing_pairs_es=[],
-        patient_quick_questions_es=["¿Hay algún horario especial con comidas o bebidas que deba respetar?"],
+        patient_quick_questions_es=[
+            "¿Cuál es la dosis exacta en mL o gotas según el peso actual (kg) y con qué jeringa dosificadora debo medirla?"
+            if profile.age_band == "0-17"
+            else "¿Hay algún horario especial con comidas o bebidas que deba respetar?"
+        ],
         pharmacist_quick_questions_es=[
-            "¿Alguna de estas pastillas no se puede partir ni triturar si cuesta tragarla?"
+            "¿Alguna de estas suspensiones o jarabes requiere refrigeración o agitarse antes de cada toma?"
+            if profile.age_band == "0-17"
+            else "¿Alguna de estas pastillas no se puede partir ni triturar si cuesta tragarla?"
         ],
     )
 
@@ -1084,13 +1090,13 @@ def _build_clinical_brief_30s(
     if tier1_ddis:
         ehr_lines.append(
             "- DDI Tier 1 (Evitar/Modificar): " + "; ".join(
-                f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in tier1_ddis[:5]
+                f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in tier1_ddis
             )
         )
     if tier2_ddis:
         ehr_lines.append(
             "- DDI Tier 2 (Ajustar/Vigilar): " + "; ".join(
-                f"{i.drug_a_es}+{i.drug_b_es} ({i.title_es})" for i in tier2_ddis[:3]
+                f"{i.drug_a_es}+{i.drug_b_es} ({i.title_es})" for i in tier2_ddis[:6]
             )
         )
     pgx_actionable_ehr = sorted(
@@ -1160,15 +1166,15 @@ def _build_clinical_brief_30s(
         "NOTA DE DERIVACIÓN / COMUNICACIÓN FARMACÉUTICA (Formato SBAR · SEFAC/Dáder)",
         f"S (Situación): Paciente ({profile_header}) en tratamiento con " + ", ".join(
             f"{d.inn_es}" + (f" {d.raw_dose_text}" if d.raw_dose_text else "") + (" [PAUSADO]" if d.is_paused_by_md else "")
-            for d in drugs[:10]
+            for d in drugs
         ) + ".",
         "A (Antecedentes/Hallazgos PRM Dáder): " + (
             "; ".join(sbar_findings) if sbar_findings else "Sin interacciones mayores; solicitud de confirmación de pauta/vigilancia."
         ) + ".",
         "R (Recomendación / Opciones a valorar por prescriptor): " + (
-            "; ".join(_dedup(sbar_options)[:5]) if sbar_options else "Valorar confirmación de esquema, dosis y plan de seguimiento clínico."
+            "; ".join(_dedup(sbar_options)[:6]) if sbar_options else "Valorar confirmación de esquema, dosis y plan de seguimiento clínico."
         ) + ".",
-        "Se educa al paciente/cuidador para NO suspender medicación crónica esencial sin su indicación (salvo alergia, teratogenicidad o urgencia clínica). Quedamos a disposición para coordinar dispensación.",
+        "Conducta provisional informada: mantener adherencia a terapia crónica esencial hasta resolución médica (salvo alergia confirmada, teratogenicidad o urgencia clínica). A disposición para coordinar dispensación y seguimiento.",
     ]
     sbar_text = "\n".join(sbar_lines)
 
@@ -1365,7 +1371,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
     drug_summaries: list[DrugVigilanceSummary] = []
     sources_used: set[str] = {
         "Catálogo DCI ES/EN (Pascal)",
-        "ClinPGx Grupos Biogeográficos",
+        "Frecuencias Biogeográficas Poblacionales (CPIC CC0)",
         "FDA Table of Substrates, Inhibitors & Inducers",
     }
     dup_by_inn = {dup.inn_en: dup for dup in duplicate_alerts}
@@ -1382,11 +1388,11 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             sources_used.add("OpenFDA FAERS & Drug Labels")
         for pgx in pgx_list:
             if pgx.data_source in ("cpic_live", "hybrid"):
-                sources_used.add("CPIC API (api.cpicpgx.org/v1)")
-            elif "DPWG" in pgx.cpic_level:
-                sources_used.add("Guías DPWG / SEFF (ClinPGx)")
+                sources_used.add("CPIC API (api.cpicpgx.org/v1 · CC0)")
+            elif "AEMPS" in pgx.cpic_level or "FDA" in pgx.cpic_level:
+                sources_used.add("FDA Table of PGx Associations / AEMPS Biomarcadores (MUH 16/2024)")
             else:
-                sources_used.add("Guías CPIC / ClinPGx")
+                sources_used.add("Guías CPIC (CC0) & Referencias Regulatorias PGx")
 
         is_curated = drug.inn_en in DRUG_BY_INN_EN or drug.inn_en in ENZYME_ROLES_BY_DRUG
         data_coverage = "full_curated" if is_curated else "partial_live_only"

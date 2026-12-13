@@ -24,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${SITE_URL}/profesionales`,
+      lastModified: lastMod,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_URL}/aviso-clinico`,
       lastModified: lastMod,
       changeFrequency: "monthly",

@@ -67,7 +67,18 @@ HorizonClass = Literal[
 ]
 OrderPurpose = Literal["safety", "efficacy"]
 PrmCategory = Literal["need", "effectiveness", "safety"]
-AllergyTag = Literal["penicillin_betalactam", "sulfonamide", "nsaid_aspirin"]
+AllergyTag = Literal[
+    "penicillin_betalactam",
+    "sulfonamide",
+    "nsaid_aspirin",
+    "macrolides",
+    "fluoroquinolones",
+    "opioids",
+    "ace_inhibitors",
+    "statins",
+    "iodine_contrast",
+    "latex",
+]
 ExcipientTag = Literal["lactose", "gluten", "sulfites"]
 PrescriptionSource = Literal["prescribed_md", "pharmacy_suggested", "self_or_other"]
 CompanionMood = Literal["calm", "attentive", "guardian"]
@@ -131,7 +142,7 @@ class PatientProfileInput(BaseModel):
     biogeographical_group: str | None = Field(
         default=None,
         max_length=60,
-        description="Optional override among ClinPGx biogeographical groups",
+        description="Optional override among CPIC biogeographical reference groups",
     )
     sex: SexOption = "unspecified"
     pregnant: bool = False
@@ -141,7 +152,7 @@ class PatientProfileInput(BaseModel):
     hepatic_status: HepaticStatus = "normal"
     treatment_duration: TreatmentDuration = "short_course"
     exposures: list[ExposureTag] = Field(default_factory=list, max_length=9)
-    allergies: list[AllergyTag] = Field(default_factory=list, max_length=6)
+    allergies: list[AllergyTag] = Field(default_factory=list, max_length=10)
     excipient_intolerances: list[ExcipientTag] = Field(default_factory=list, max_length=6)
     is_frail_older_adult: bool = False
     known_genotypes: list[KnownGenotypeInput] = Field(default_factory=list, max_length=20)
@@ -338,7 +349,7 @@ class PgxFinding(BaseModel):
     clinical_detail_es: str
     structured_alternatives: list[TherapeuticOption] = Field(default_factory=list)
     cpic_recommendations_raw: list[str] = Field(default_factory=list)
-    data_source: Literal["cpic_live", "clinpgx_curated", "hybrid"] = "clinpgx_curated"
+    data_source: Literal["cpic_live", "curated_population", "hybrid"] = "curated_population"
 
 
 class PhenoconversionEvent(BaseModel):
@@ -839,3 +850,18 @@ class PilotFeedbackRequest(BaseModel):
         "confusing_ui",
         "other",
     ] = "very_clear"
+
+
+class ProLicenseVerifyRequest(BaseModel):
+    token: str = Field(..., min_length=16, max_length=600)
+
+
+class ProLicenseVerifyResponse(BaseModel):
+    valid: bool
+    plan: Literal["pro_clinico", "farmacia", "campus"] | None = None
+    holder_hint: str | None = None
+    seats: int = 1
+    issued_at_iso: str | None = None
+    expires_at_iso: str | None = None
+    days_remaining: int | None = None
+    detail_es: str = ""

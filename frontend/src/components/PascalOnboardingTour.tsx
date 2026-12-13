@@ -133,7 +133,7 @@ const TOUR_STEPS: TourStep[] = [
     accentBorder: "border-rose-200",
     Icon: GitCompareArrows,
     highlights: [
-      "Cruza más de 192.000 pares DDInter 2.0, reglas curadas AEMPS/FDA/CPIC, fenoconversión CYP450 y carga anticolinérgica/sedante (ACB).",
+      "Cruza 382 principios activos, 125 combinaciones fijas, 248 reglas curadas FDA/AEMPS/EMA/CPIC, respaldo OpenFDA SPL, fenoconversión CYP450 y carga anticolinérgica/sedante (ACB).",
       "Cada interacción relevante incluye «Opciones con menor riesgo de cruce» filtradas frente al resto de tu esquema (p. ej. evita sugerir un fármaco QT si ya tomas amiodarona).",
       "Tablas comparativas de la misma familia (protectores gástricos/P-CAB, estatinas, antidepresivos, antibióticos, antihistamínicos, antiepilépticos y más).",
     ],

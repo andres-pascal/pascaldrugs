@@ -9,6 +9,7 @@ import type {
   PassiveAdrAssessment,
   PassiveAdrCheckRequest,
   PresetRegimen,
+  ProLicenseVerifyResponse,
   SupportedGeneOption,
 } from "./types";
 
@@ -166,5 +167,17 @@ export async function submitPilotFeedback(
     body: JSON.stringify(payload),
     signal,
     timeoutMs: 10_000,
+  });
+}
+
+export async function verifyProLicense(
+  token: string,
+  signal?: AbortSignal,
+): Promise<ProLicenseVerifyResponse> {
+  return fetchJson("/license/verify", {
+    method: "POST",
+    body: JSON.stringify({ token: token.trim() }),
+    signal,
+    timeoutMs: 12_000,
   });
 }

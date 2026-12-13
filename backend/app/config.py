@@ -9,18 +9,21 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Drugs Concomitant Pascal API"
-    app_version: str = "1.4.0"
+    app_version: str = "1.5.0"
     knowledge_last_reviewed_iso: str = "2026-12-12"
-    cube_version: str = "2026.12.12-v140"
+    cube_version: str = "2026.12.12-v150-commercial"
     cube_refresh_cadence: str = "quincenal/mensual"
     sqlite_path: Path = BASE_DIR / "pascal_cache.db"
     ddinter_csv_dir: Path = BASE_DIR / "ddinter_data"
+    enable_ddinter: bool = False  # Clean-Room Commercial default: DDInter (CC BY-NC-SA) disabled
     enable_docs: bool = True
+
+    # Zero-PHI Ed25519 Public Key for Pascal Pro Clinico offline license verification (Base64url raw 32-byte key)
+    pro_license_public_key_b64: str = "l5FKV6LMgZEn1cupbmWcvigO_DQ02eqHgvvUMHgCrlc"
 
     # External API base URLs (used by offline batch ETL refresh_knowledge_cube.py, NOT blocking live user queries)
     rxnav_base_url: str = "https://rxnav.nlm.nih.gov/REST"
     cpic_base_url: str = "https://api.cpicpgx.org/v1"
-    clinpgx_base_url: str = "https://api.clinpgx.org"
     openfda_base_url: str = "https://api.fda.gov"
     cima_base_url: str = "https://cima.aemps.es/cima/rest"
     openfda_api_key: str | None = None

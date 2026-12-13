@@ -15,11 +15,13 @@ import {
   WEEKDAY_COLUMNS_ES,
   type VisualPillboxBandId,
 } from "@/lib/schedulePrintUtils";
+import { hasActiveBrandingContent } from "@/lib/proLicense";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
   PrintableScheduleConfig,
   PrintTemplateMode,
+  ProClinicBranding,
   SymptomJournalEntry,
   ViewMode,
 } from "@/lib/types";
@@ -35,6 +37,51 @@ interface PrintSheetRendererProps {
   journalEntries?: SymptomJournalEntry[];
   scheduleConfig?: PrintableScheduleConfig | null;
   viewMode?: ViewMode;
+  proBranding?: ProClinicBranding | null;
+  isProActive?: boolean;
+}
+
+function PrintProLetterhead({
+  branding,
+  isProActive,
+}: {
+  branding?: ProClinicBranding | null;
+  isProActive?: boolean;
+}) {
+  if (!isProActive || !branding || !hasActiveBrandingContent(branding)) return null;
+  return (
+    <div className="mb-2.5 flex items-center justify-between gap-3 rounded-lg border-2 border-indigo-900 bg-indigo-50/40 px-3 py-2">
+      <div className="flex items-center gap-3">
+        {branding.logo_data_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={branding.logo_data_url}
+            alt="Logo clínica"
+            className="h-11 w-11 rounded object-contain"
+          />
+        )}
+        <div>
+          {branding.clinic_or_pharmacy.trim() && (
+            <div className="text-xs font-extrabold uppercase tracking-wide text-slate-950">
+              {branding.clinic_or_pharmacy.trim()}
+            </div>
+          )}
+          <div className="text-[11px] font-bold text-indigo-950">
+            {branding.clinician_name.trim()}
+            {branding.specialty_or_role.trim() ? ` · ${branding.specialty_or_role.trim()}` : ""}
+            {branding.registration_number.trim() ? ` · ${branding.registration_number.trim()}` : ""}
+          </div>
+          {branding.contact_line.trim() && (
+            <div className="text-[10px] text-slate-700">{branding.contact_line.trim()}</div>
+          )}
+        </div>
+      </div>
+      <div className="text-right text-[9.5px] font-semibold text-indigo-900">
+        Documento emitido con<br />
+        <strong>Pascal Pro Clínico</strong>
+      </div>
+    </div>
+  );
 }
 
 const LEVEL_ES: Record<string, string> = {
@@ -49,11 +96,15 @@ export function PrintableScheduleSheetBody({
   analyzedAt,
   scheduleConfig,
   viewMode = "patient",
+  proBranding = null,
+  isProActive = false,
 }: {
   data: AnalyzeResponse;
   analyzedAt: string;
   scheduleConfig?: PrintableScheduleConfig | null;
   viewMode?: ViewMode;
+  proBranding?: ProClinicBranding | null;
+  isProActive?: boolean;
 }) {
   const drugMetaByEn = new Map(data.drugs.map((d) => [d.drug.inn_en, d.drug]));
   const pausedDrugs = data.drugs.filter((d) => d.drug.is_paused_by_md);
@@ -117,6 +168,7 @@ export function PrintableScheduleSheetBody({
 
   return (
     <div className="text-slate-950">
+      <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
       {/* Header */}
       <div className="flex items-start justify-between border-b-2 border-slate-900 pb-2">
         <div>
@@ -427,7 +479,10 @@ export function PrintableScheduleSheetBody({
                 .join(", ") || "Confirmar cualquier cambio con tu médico o farmacéutico."}
             </p>
             <p className="mt-1.5 text-[9.5px] text-slate-600">
-              Guía orientativa de horarios y pastillero Pascal v1.4.0 · Confirmar siempre con la receta médica vigente.
+              {isProActive && proBranding?.footer_signature?.trim()
+                ? `${proBranding.footer_signature.trim()} · `
+                : ""}
+              Guía orientativa de horarios y pastillero Pascal v1.5.0 · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>
@@ -446,6 +501,8 @@ export function PrintSheetRenderer({
   journalEntries = [],
   scheduleConfig,
   viewMode = "patient",
+  proBranding = null,
+  isProActive = false,
 }: PrintSheetRendererProps) {
   const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const profileLine = [
@@ -454,6 +511,214 @@ export function PrintSheetRenderer({
   ]
     .filter(Boolean)
     .join(" · ");
+
+  // 0. DOSSIER CLÍNICO COMPLETO / PASE DE VISITA (Pascal Pro Clínico — cero recortes en Tier 1/2!)
+  if (templateMode === "clinical_dossier") {
+    const brief = data.clinical_brief_30s;
+    const tier1 = data.interactions.filter((i) => i.actionability_tier === "avoid_modify");
+    const tier2 = data.interactions.filter((i) => i.actionability_tier === "adjust_monitor");
+    const pheno = data.phenoconversions || [];
+    const pgxAll = data.drugs.flatMap((d) => d.pgx_findings || []);
+    return (
+      <div className="print-sheet-root hidden text-slate-950">
+        <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
+        <div className="flex items-start justify-between border-b-2 border-slate-900 pb-2">
+          <div>
+            <h1 className="text-base font-extrabold tracking-tight">
+              DOSSIER CLÍNICO DE CONCILIACIÓN FARMACOTERAPÉUTICA · PASE DE VISITA
+            </h1>
+            <p className="text-[11px] text-slate-700">
+              Perfil anónimo: <strong>{profileLine}</strong> · Fecha: {analyzedAt} · Nivel global:{" "}
+              <strong>{LEVEL_ES[data.overall_vigilance_level] || data.overall_vigilance_level}</strong>
+            </p>
+          </div>
+          {proQrUrl && (
+            <div className="flex flex-col items-center">
+              <QrCodeSvg value={proQrUrl} size={58} />
+              <span className="mt-0.5 text-[8px] font-bold">Abrir caso (0 % PHI)</span>
+            </div>
+          )}
+        </div>
+
+        {/* Critical Allergies & Duplicates */}
+        {((data.allergy_alerts?.length || 0) > 0 || (data.duplicate_alerts?.length || 0) > 0) && (
+          <div className="mt-2 rounded border-2 border-rose-700 bg-rose-50/70 p-2 text-[10.5px]">
+            <div className="font-extrabold text-rose-950">
+              ALERTAS CRÍTICAS DE CONCILIACIÓN (ALERGIA / DUPLICIDAD):
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {(data.allergy_alerts || []).map((al, i) => (
+                <li key={`dos-al-${i}`}>
+                  • <strong>{al.label_es}</strong> ({al.drug_inn_es}): {al.clinical_detail_es}
+                </li>
+              ))}
+              {(data.duplicate_alerts || []).map((dup, i) => (
+                <li key={`dos-dup-${i}`}>
+                  • <strong>{dup.title_es}</strong> ({dup.source_inputs.join(" + ")}): {dup.clinical_detail_es}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Complete Reconciliation Table */}
+        <table className="mt-2.5 w-full border-collapse text-[10px]">
+          <thead>
+            <tr className="bg-slate-200 text-left">
+              <th className="border border-slate-400 px-1.5 py-1">Principio activo (DCI / ATC)</th>
+              <th className="border border-slate-400 px-1.5 py-1">Dosis / Etapa</th>
+              <th className="border border-slate-400 px-1.5 py-1">Indicación / Prescriptor</th>
+              <th className="border border-slate-400 px-1.5 py-1">Vigilancia y alertas clave</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.drugs.map((ds) => (
+              <tr key={`dos-med-${ds.drug.inn_en}`}>
+                <td className="border border-slate-300 px-1.5 py-1 font-bold">
+                  {ds.drug.inn_es}
+                  {ds.drug.atc_code ? ` [${ds.drug.atc_code}]` : ""}
+                  {ds.drug.is_paused_by_md ? " [PAUSADO]" : ""}
+                </td>
+                <td className="border border-slate-300 px-1.5 py-1">
+                  {ds.drug.raw_dose_text || "—"} · {ds.drug.is_chronic ? "Crónico" : "Nuevo/Agudo"}
+                </td>
+                <td className="border border-slate-300 px-1.5 py-1">
+                  {ds.drug.purpose_clinical_es || ds.drug.therapeutic_class_es}
+                  {ds.drug.prescriber_tag ? ` (${ds.drug.prescriber_tag})` : ""}
+                </td>
+                <td className="border border-slate-300 px-1.5 py-1">
+                  <strong>{LEVEL_ES[ds.vigilance_level] || ds.vigilance_level}</strong>
+                  {ds.reasons_clinical_es.length > 0
+                    ? `: ${ds.reasons_clinical_es.slice(0, 2).join(" | ")}`
+                    : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* PRM Dáder + ACB/Sedative Burden */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-[10px]">
+          <div className="rounded border border-slate-400 p-2">
+            <div className="font-extrabold text-slate-900">
+              Clasificación PRM (Método Dáder / SEFAC)
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {(brief?.prm_safety_bullets_es || []).map((b, i) => (
+                <li key={`s-${i}`}>• <strong>[Seguridad]</strong> {b}</li>
+              ))}
+              {(brief?.prm_effectiveness_bullets_es || []).map((b, i) => (
+                <li key={`e-${i}`}>• <strong>[Efectividad]</strong> {b}</li>
+              ))}
+              {(brief?.prm_need_bullets_es || []).map((b, i) => (
+                <li key={`n-${i}`}>• <strong>[Necesidad]</strong> {b}</li>
+              ))}
+              {(!brief ||
+                ((brief.prm_safety_bullets_es?.length ?? 0) === 0 &&
+                  (brief.prm_effectiveness_bullets_es?.length ?? 0) === 0 &&
+                  (brief.prm_need_bullets_es?.length ?? 0) === 0)) && (
+                <li>Sin PRM críticos identificados en este esquema.</li>
+              )}
+            </ul>
+          </div>
+          <div className="space-y-2">
+            {data.anticholinergic_burden && (
+              <div className="rounded border border-slate-400 p-2">
+                <div className="font-extrabold text-slate-900">
+                  Carga Anticolinérgica y Sedante (ACB = {data.anticholinergic_burden.total_acb_score} ·{" "}
+                  {data.anticholinergic_burden.sedative_count} sedantes)
+                </div>
+                <p className="mt-0.5">{data.anticholinergic_burden.clinical_detail_es}</p>
+              </div>
+            )}
+            {data.monitoring_orders.length > 0 && (
+              <div className="rounded border border-indigo-400 bg-indigo-50/40 p-2">
+                <div className="font-extrabold text-indigo-950">
+                  Plan de Monitoreo y Laboratorios ({data.monitoring_orders.length})
+                </div>
+                <ul className="mt-0.5 list-disc pl-4">
+                  {data.monitoring_orders.map((m) => (
+                    <li key={`dos-lab-${m.test_name_es}`}>
+                      <strong>{m.test_name_es}</strong> ({m.timing_es}) — {m.rationale_es}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ALL Tier 1 & Tier 2 DDIs (ZERO truncation!) */}
+        <div className="mt-2.5 rounded border border-slate-500 p-2 text-[10px]">
+          <div className="font-extrabold text-slate-900">
+            Interacciones Concomitantes Completas (Tier 1: {tier1.length} · Tier 2: {tier2.length})
+          </div>
+          {tier1.length === 0 && tier2.length === 0 ? (
+            <p className="mt-1">Sin interacciones mayores o moderadas detectadas en este listado.</p>
+          ) : (
+            <ul className="mt-1 space-y-1">
+              {[...tier1, ...tier2].map((inter, idx) => (
+                <li key={`dos-ddi-${idx}`} className="border-b border-slate-200 pb-1 last:border-0">
+                  <strong>
+                    [{inter.actionability_tier === "avoid_modify" ? "TIER 1" : "TIER 2"}]{" "}
+                    {inter.drug_a_es} + {inter.drug_b_es}
+                  </strong>{" "}
+                  ({inter.mechanism_type} · {inter.shared_pathways.join(", ")}): {inter.title_es}.{" "}
+                  <span>{inter.clinical_detail_es}</span>{" "}
+                  {inter.alternative_discussion_es && (
+                    <em> · Alternativa: {inter.alternative_discussion_es}</em>
+                  )}{" "}
+                  <span className="text-slate-600">[{inter.source}]</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Phenoconversion & PGx Summary */}
+        {(pheno.length > 0 || pgxAll.length > 0) && (
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-[10px]">
+            {pheno.length > 0 && (
+              <div className="rounded border border-slate-400 p-2">
+                <div className="font-extrabold text-slate-900">Fenoconversión CYP / Transportadores</div>
+                <ul className="mt-1 space-y-0.5">
+                  {pheno.map((ev, i) => (
+                    <li key={`dos-ph-${i}`}>
+                      • <strong>{ev.perpetrator_es} → {ev.victim_es}</strong> ({ev.enzyme}):{" "}
+                      {ev.effective_phenotype_shift}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {pgxAll.length > 0 && (
+              <div className="rounded border border-slate-400 p-2">
+                <div className="font-extrabold text-slate-900">
+                  Contexto Farmacogenómico ({data.country_context.primary_biogeographical_group_es})
+                </div>
+                <ul className="mt-1 space-y-0.5">
+                  {pgxAll.slice(0, 6).map((p, i) => (
+                    <li key={`dos-pgx-${i}`}>
+                      • <strong>{p.drug_inn_es} / {p.gene}</strong> (
+                      {p.using_known_genotype
+                        ? `Genotipo: ${p.known_phenotype}`
+                        : `~${p.actionable_population_pct.toFixed(0)}% accionable`}
+                      ): {p.clinical_detail_es}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        <p className="mt-2.5 border-t border-slate-300 pt-1.5 text-[9px] text-slate-600">
+          {proBranding?.footer_signature?.trim() ? `${proBranding.footer_signature.trim()} · ` : ""}
+          Fuentes: {data.data_sources_used.join(" · ")}. {data.disclaimer_es}
+        </p>
+      </div>
+    );
+  }
 
   // 1. HOJA DE HORARIOS Y PASTILLERO OPTIMIZADA (DÍAS · HORARIOS · COMIDAS · INTERACCIONES · RECOMENDACIONES)
   if (templateMode === "fridge_pillbox") {
@@ -464,6 +729,8 @@ export function PrintSheetRenderer({
           analyzedAt={analyzedAt}
           scheduleConfig={scheduleConfig}
           viewMode={viewMode}
+          proBranding={proBranding}
+          isProActive={isProActive}
         />
       </div>
     );
@@ -473,6 +740,7 @@ export function PrintSheetRenderer({
   if (templateMode === "agreed_plan") {
     return (
       <div className="print-sheet-root hidden text-slate-950">
+        <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
         <div className="flex items-start justify-between gap-3 border-b-2 border-indigo-900 pb-2.5">
           <div>
             <h1 className="text-lg font-extrabold text-indigo-950">
@@ -608,6 +876,7 @@ export function PrintSheetRenderer({
   // 3. HOJA CLÍNICA DE CONSULTA / FARMACIA (1 PÁGINA CON QR PROFESIONAL)
   return (
     <div className="print-sheet-root hidden text-slate-950">
+      <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
       <div className="flex items-start justify-between gap-3 border-b-2 border-slate-900 pb-2">
         <div>
           <h1 className="text-lg font-extrabold tracking-tight text-slate-950">

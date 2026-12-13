@@ -78,10 +78,20 @@ const EXPOSURE_OPTIONS: { id: ExposureTag; label: string }[] = [
   { id: "smoking", label: "Tabaco" },
 ];
 
-const ALLERGY_OPTIONS: { id: AllergyTag; label: string }[] = [
+const PRIMARY_ALLERGY_OPTIONS: { id: AllergyTag; label: string }[] = [
   { id: "penicillin_betalactam", label: "Penicilinas / betalactámicos" },
   { id: "sulfonamide", label: "Sulfamidas" },
   { id: "nsaid_aspirin", label: "AINEs / Aspirina" },
+];
+
+const EXTRA_ALLERGY_OPTIONS: { id: AllergyTag; label: string }[] = [
+  { id: "macrolides", label: "Macrólidos" },
+  { id: "fluoroquinolones", label: "Fluoroquinolonas" },
+  { id: "opioids", label: "Opioides" },
+  { id: "ace_inhibitors", label: "IECA (angioedema)" },
+  { id: "statins", label: "Estatinas" },
+  { id: "iodine_contrast", label: "Yodo / contraste" },
+  { id: "latex", label: "Látex" },
 ];
 
 const EXCIPIENT_OPTIONS: { id: ExcipientTag; label: string }[] = [
@@ -99,6 +109,7 @@ export function ProfileForm({
   supportedGenes,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showMoreAllergies, setShowMoreAllergies] = useState(false);
   const geneOptions = supportedGenes.length > 0 ? supportedGenes : FALLBACK_GENES;
   const [newGene, setNewGene] = useState(geneOptions[0].gene);
   const [newPheno, setNewPheno] = useState<PhenotypeCode>(geneOptions[0].valid_phenotypes[0].code);
@@ -419,8 +430,8 @@ export function ProfileForm({
             <ShieldAlert className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
             ¿Alergia conocida?
           </span>
-          <div className="flex flex-wrap gap-1.5">
-            {ALLERGY_OPTIONS.map((al) => {
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRIMARY_ALLERGY_OPTIONS.map((al) => {
               const active = (profile.allergies || []).includes(al.id);
               return (
                 <button
@@ -428,7 +439,7 @@ export function ProfileForm({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleAllergy(al.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                     active
                       ? "bg-rose-800 text-white shadow-2xs"
                       : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-rose-50"
@@ -438,6 +449,33 @@ export function ProfileForm({
                 </button>
               );
             })}
+            {(showMoreAllergies ||
+              EXTRA_ALLERGY_OPTIONS.some((al) => (profile.allergies || []).includes(al.id))) &&
+              EXTRA_ALLERGY_OPTIONS.map((al) => {
+                const active = (profile.allergies || []).includes(al.id);
+                return (
+                  <button
+                    key={al.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleAllergy(al.id)}
+                    className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      active
+                        ? "bg-rose-800 text-white shadow-2xs"
+                        : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-rose-50"
+                    }`}
+                  >
+                    {al.label}
+                  </button>
+                );
+              })}
+            <button
+              type="button"
+              onClick={() => setShowMoreAllergies((s) => !s)}
+              className="min-h-[34px] rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+            >
+              {showMoreAllergies ? "Menos alergias" : "+ Más alergias (macrólidos, IECA, yodo…)"}
+            </button>
           </div>
         </div>
 
@@ -479,17 +517,34 @@ export function ProfileForm({
             )}
 
             {isOlderAdult && (
-              <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={Boolean(profile.is_frail_older_adult)}
-                  onChange={(e) =>
-                    onChange({ ...profile, is_frail_older_adult: e.target.checked })
-                  }
-                  className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
-                />
-                Fragilidad / prevención de caídas
-              </label>
+              <>
+                <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(profile.is_frail_older_adult)}
+                    onChange={(e) =>
+                      onChange({ ...profile, is_frail_older_adult: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
+                  />
+                  Fragilidad / prevención de caídas
+                </label>
+                <label className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+                  <span>Riñón:</span>
+                  <select
+                    aria-label="Función renal rápida adulto mayor"
+                    value={profile.renal_status}
+                    onChange={(e) =>
+                      onChange({ ...profile, renal_status: e.target.value as RenalStatus })
+                    }
+                    className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900"
+                  >
+                    <option value="normal">Normal / sin diagnóstico</option>
+                    <option value="moderate_ckd">ERC moderada</option>
+                    <option value="severe_ckd">ERC avanzada (TFG &lt;30)</option>
+                  </select>
+                </label>
+              </>
             )}
           </div>
 
@@ -507,7 +562,7 @@ export function ProfileForm({
             )}
             <span>
               {isPro
-                ? "Exposiciones (alcohol/CBD/lácteos), excipientes, ClinPGx o genotipo"
+                ? "Exposiciones (alcohol/CBD/lácteos), excipientes, grupo CPIC o genotipo"
                 : "Riñón, hígado, lácteos/calcio, alcohol, hierbas o examen genético (opcional)"}
             </span>
             {extraActiveCount > 0 ? (
@@ -638,7 +693,7 @@ export function ProfileForm({
 
             <div>
               <label htmlFor="biogeog-override" className="mb-1 block text-xs font-semibold text-slate-800">
-                Grupo biogeográfico ClinPGx
+                Grupo biogeográfico (CPIC CC0)
               </label>
               <select
                 id="biogeog-override"

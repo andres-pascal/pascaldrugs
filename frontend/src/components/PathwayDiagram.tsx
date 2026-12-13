@@ -31,6 +31,71 @@ export function PathwayDiagram({ pathways, phenoconversions, viewMode }: Pathway
         </div>
       </div>
 
+      {/* Phenoconversion events FIRST so clinicians on mobile see active CYP shift before benign pathways! */}
+      {phenoconversions.length > 0 && (
+        <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50/75 p-4">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-950">
+            <Zap className="h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
+            {isPro
+              ? "Eventos de Fenoconversión Detectados (Acoplamiento Capa 1 × Capa 2)"
+              : "Efecto dominó entre medicamentos (separar horarios no lo evita)"}
+          </div>
+          <div className="space-y-2.5">
+            {phenoconversions.map((ph, idx) => (
+              <div
+                key={`${ph.finding_id || ph.perpetrator_en}-${idx}`}
+                className="rounded-lg bg-white p-3 text-xs shadow-2xs ring-1 ring-amber-300/80"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-slate-900">
+                    {ph.perpetrator_es} → {ph.victim_es}
+                  </span>
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-xs font-semibold text-slate-800">
+                    {ph.enzyme}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      ph.clinical_effect === "efficacy_loss"
+                        ? "bg-indigo-100 text-indigo-950"
+                        : ph.clinical_effect === "no_change_genetic_floor"
+                          ? "bg-amber-200 text-amber-950"
+                          : "bg-rose-100 text-rose-950"
+                    }`}
+                  >
+                    {ph.clinical_effect === "efficacy_loss"
+                      ? "Riesgo: menor eficacia"
+                      : ph.clinical_effect === "no_change_genetic_floor"
+                        ? "Efecto suelo genético (PM)"
+                        : "Riesgo: acumulación / efectos adversos"}
+                  </span>
+                </div>
+
+                {isPro && (
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono-code text-xs text-slate-700">
+                    <span>Basal: {ph.baseline_phenotype_example}</span>
+                    <span>→ Efectivo: {ph.effective_phenotype_shift}</span>
+                  </div>
+                )}
+
+                <p className="mt-1.5 leading-relaxed text-slate-800">
+                  {viewMode === "caregiver"
+                    ? ph.caregiver_summary_es || ph.patient_summary_es
+                    : isPro
+                      ? ph.clinical_detail_es
+                      : ph.patient_summary_es}
+                </p>
+
+                {isPro && ph.shifted_population_note_es && (
+                  <p className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-xs font-medium text-amber-950">
+                    {ph.shifted_population_note_es}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {pathways.map((node) => (
           <div
@@ -43,9 +108,9 @@ export function PathwayDiagram({ pathways, phenoconversions, viewMode }: Pathway
                   : "border-slate-200 bg-slate-50/60"
             }`}
           >
-            <div className="mb-2.5 flex items-center justify-between gap-2">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
               <span className="font-mono-code text-sm font-bold text-slate-900">{node.enzyme}</span>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {node.pgx_variable_gene && (
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-950">
                     <Dna className="h-3 w-3" aria-hidden="true" />
@@ -127,70 +192,6 @@ export function PathwayDiagram({ pathways, phenoconversions, viewMode }: Pathway
           </div>
         ))}
       </div>
-
-      {phenoconversions.length > 0 && (
-        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50/70 p-4">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-amber-950">
-            <Zap className="h-4 w-4 text-amber-800" aria-hidden="true" />
-            {isPro
-              ? "Eventos de Fenoconversión Detectados (Acoplamiento Capa 1 × Capa 2)"
-              : "Efecto dominó entre medicamentos (separar horarios no lo evita)"}
-          </div>
-          <div className="space-y-2.5">
-            {phenoconversions.map((ph, idx) => (
-              <div
-                key={`${ph.finding_id || ph.perpetrator_en}-${idx}`}
-                className="rounded-lg bg-white p-3 text-xs shadow-2xs ring-1 ring-amber-300/80"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-slate-900">
-                    {ph.perpetrator_es} → {ph.victim_es}
-                  </span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-xs font-semibold text-slate-800">
-                    {ph.enzyme}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      ph.clinical_effect === "efficacy_loss"
-                        ? "bg-indigo-100 text-indigo-950"
-                        : ph.clinical_effect === "no_change_genetic_floor"
-                          ? "bg-amber-200 text-amber-950"
-                          : "bg-rose-100 text-rose-950"
-                    }`}
-                  >
-                    {ph.clinical_effect === "efficacy_loss"
-                      ? "Riesgo: menor eficacia"
-                      : ph.clinical_effect === "no_change_genetic_floor"
-                        ? "Efecto suelo genético (PM)"
-                        : "Riesgo: acumulación / efectos adversos"}
-                  </span>
-                </div>
-
-                {isPro && (
-                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono-code text-xs text-slate-700">
-                    <span>Basal: {ph.baseline_phenotype_example}</span>
-                    <span>→ Efectivo: {ph.effective_phenotype_shift}</span>
-                  </div>
-                )}
-
-                <p className="mt-1.5 leading-relaxed text-slate-800">
-                  {viewMode === "caregiver"
-                    ? ph.caregiver_summary_es || ph.patient_summary_es
-                    : isPro
-                      ? ph.clinical_detail_es
-                      : ph.patient_summary_es}
-                </p>
-
-                {isPro && ph.shifted_population_note_es && (
-                  <p className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-xs font-medium text-amber-950">
-                    {ph.shifted_population_note_es}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

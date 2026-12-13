@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -60,6 +60,7 @@ export function PerDrugExplorer({
   onJumpToInteractions,
 }: PerDrugExplorerProps) {
   const [showAllTogether, setShowAllTogether] = useState(false);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   if (data.drugs.length === 0) return null;
 
@@ -130,10 +131,10 @@ export function PerDrugExplorer({
           )}
         </div>
 
-        {/* Visual Per-Medication Selector Cards */}
+        {/* Visual Per-Medication Selector: Horizontal snap-scroll bar on mobile, grid on sm+ */}
         {!showAllTogether && (
           <div
-            className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-3 flex snap-x gap-2 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3"
             role="tablist"
             aria-label="Seleccionar medicamento para ver detalle"
           >
@@ -152,8 +153,15 @@ export function PerDrugExplorer({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => onSelectInnEn(ds.drug.inn_en)}
-                  className={`flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition ${
+                  onClick={() => {
+                    onSelectInnEn(ds.drug.inn_en);
+                    if (typeof window !== "undefined" && window.innerWidth < 640) {
+                      setTimeout(() => {
+                        detailRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                      }, 40);
+                    }
+                  }}
+                  className={`flex min-h-[48px] min-w-[200px] shrink-0 snap-start flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition sm:min-w-0 ${
                     isSelected
                       ? "border-teal-600 bg-teal-50/75 shadow-xs ring-2 ring-teal-500/30"
                       : "border-slate-200 bg-slate-50/50 hover:border-teal-300 hover:bg-white"
@@ -221,7 +229,7 @@ export function PerDrugExplorer({
 
       {/* Focused Single-Medication Dossier (Schedule Snapshot + Specific DDIs + Full DrugCard) */}
       {!showAllTogether ? (
-        <div className="space-y-3">
+        <div ref={detailRef} className="scroll-mt-28 space-y-3">
           {/* Quick-Glance Contextual Strip for the selected medication */}
           <div className="grid gap-3 md:grid-cols-2">
             {/* Schedule & Food Card for THIS drug */}

@@ -216,28 +216,28 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
                   ? `Comparador biogeográfico ClinPGx (${pgx.gene})`
                   : `Ver detalle por tipo de respuesta en ${pgx.reference_population_es}`}
               </span>
-
-              {isPro && pgx.population_comparison.length > 1 && (
-                <div className="no-print flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
-                  {pgx.population_comparison.map((comp) => (
-                    <button
-                      key={comp.biogeographical_group}
-                      type="button"
-                      aria-pressed={selectedGroup === comp.biogeographical_group}
-                      onClick={() => setSelectedGroup(comp.biogeographical_group)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                        selectedGroup === comp.biogeographical_group
-                          ? "bg-teal-800 text-white"
-                          : "bg-slate-100 text-slate-800 hover:bg-slate-200"
-                      }`}
-                    >
-                      {comp.label_es}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           </summary>
+
+          {isPro && pgx.population_comparison.length > 1 && (
+            <div className="no-print mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Comparar grupo biogeográfico">
+              {pgx.population_comparison.map((comp) => (
+                <button
+                  key={comp.biogeographical_group}
+                  type="button"
+                  aria-pressed={selectedGroup === comp.biogeographical_group}
+                  onClick={() => setSelectedGroup(comp.biogeographical_group)}
+                  className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    selectedGroup === comp.biogeographical_group
+                      ? "bg-teal-800 text-white"
+                      : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+                  }`}
+                >
+                  {comp.label_es}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="mt-3 space-y-2">
             {distribution.map((item) => {

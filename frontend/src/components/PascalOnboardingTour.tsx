@@ -68,7 +68,7 @@ const TOUR_STEPS: TourStep[] = [
       "País de referencia (arriba a la izquierda): ajusta marcas comerciales locales, horarios de comidas (LATAM vs España), números de urgencia y portal sanitario.",
       "Para mí: explica con lenguaje cotidiano, tranquilo y sin tecnicismos qué revisar primero.",
       "Cuidador/a: organiza el cuidado en casa, alertas de caídas/sedación y hoja impresa con registro de horas.",
-      "Profesional: desbloquea fenoconversión CYP/PGx, sugerencias clínicas de toma, editor de pautas y correo a cuidadores (previa rectificación de profesional habilitado).",
+      "Profesional: desbloquea fenoconversión CYP/PGx, sugerencias clínicas de toma, editor de pautas y correo a cuidadores (previa ratificación de profesional habilitado).",
     ],
     proTip: "Puedes cambiar de lente en cualquier momento sin volver a ingresar los medicamentos.",
   },
@@ -118,7 +118,7 @@ const TOUR_STEPS: TourStep[] = [
     highlights: [
       "Pastillero visual en 5 franjas (Ayunas → Noche) y Calendario semanal (L–D) con separaciones seguras (ej. calcio/hierro vs levotiroxina).",
       "Hoja imprimible PDF para Cuidador/a: desglosa fármacos de 2 o más tomas diarias con espacio en blanco («Hora dada: ____ : ____» y «☐ __:__») para anotar la hora real.",
-      "Llevar al celular ($0 · 0 % PHI): descarga alarmas recurrentes al calendario (.ics), envía la pauta por WhatsApp o escanea el QR en consulta.",
+      "Llevar al celular (Gratis · 0 % PHI): descarga alarmas recurrentes al calendario (.ics o Google Calendar), tarjeta PNG, WhatsApp o QR en consulta.",
     ],
     proTip: "En modo Profesional incluye «Sugerencia clínica de toma», editor de horarios/comidas y redactor de correo para familiares/cuidadores.",
   },
@@ -205,13 +205,13 @@ export function PascalOnboardingTour({
   if (stage === "welcome") {
     return (
       <div
-        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-xs sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="pascal-welcome-title"
       >
-        <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-teal-200 bg-white shadow-2xl">
-          <div className="bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 px-6 py-5 text-white">
+        <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-teal-200 bg-white shadow-2xl">
+          <div className="shrink-0 bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 px-5 py-4 text-white sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <PascalCompanion
@@ -225,7 +225,7 @@ export function PascalOnboardingTour({
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
                     Guía abierta y gratuita · 0 % PHI
                   </span>
-                  <h2 id="pascal-welcome-title" className="mt-1 text-xl font-bold tracking-tight">
+                  <h2 id="pascal-welcome-title" className="mt-1 text-lg font-bold tracking-tight sm:text-xl">
                     ¡Bienvenido/a a Pascal!
                   </h2>
                 </div>
@@ -234,14 +234,14 @@ export function PascalOnboardingTour({
                 type="button"
                 onClick={finishAndClose}
                 aria-label="Cerrar bienvenida e ir directo a Pascal"
-                className="rounded-lg p-1.5 text-teal-100 hover:bg-white/10 hover:text-white"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-teal-100 hover:bg-white/10 hover:text-white"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          <div className="space-y-4 p-6">
+          <div className="flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
             <p className="text-sm leading-relaxed text-slate-800">
               ¿Quieres hacer un <strong>recorrido rápido de 1 minuto</strong> por los módulos para
               ver qué hace cada uno, o <strong>ya los conoces</strong> y prefieres pasar directo a
@@ -253,7 +253,7 @@ export function PascalOnboardingTour({
                 { Icon: Globe, label: "País y 3 lentes (Paciente, Cuidador, Profesional)" },
                 { Icon: Pill, label: "Buscador marcas/genéricos y síntomas" },
                 { Icon: Layers, label: "Resumen y vista Por medicamento" },
-                { Icon: CalendarRange, label: "Pastillero, PDF, alarmas .ics, QR y correo" },
+                { Icon: CalendarRange, label: "Pastillero, PNG, PDF, alarmas, QR y correo" },
                 { Icon: GitCompareArrows, label: "Cruces, vías CYP y alternativas" },
                 { Icon: ShieldCheck, label: "Síntomas sin alarmismo y privacidad 0 % PHI" },
               ].map(({ Icon, label }) => (
@@ -267,33 +267,33 @@ export function PascalOnboardingTour({
               ))}
             </div>
 
-            <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end">
-              <button
-                type="button"
-                onClick={finishAndClose}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
-              >
-                <CheckCircle2 className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                Ya los conozco, pasar directo a usar Pascal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStepIdx(0);
-                  setStage("tour");
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-900"
-              >
-                <Compass className="h-4 w-4" aria-hidden="true" />
-                Sí, hacer el recorrido rápido (6 pasos)
-              </button>
-            </div>
-
             <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-              <Lock className="h-3 w-3 text-teal-700" aria-hidden="true" />
+              <Lock className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
               Solo te lo preguntaremos la primera vez; siempre podrás reabrirlo desde el botón{" "}
               <strong>Tour</strong> arriba.
             </p>
+          </div>
+
+          <div className="shrink-0 flex flex-col gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+            <button
+              type="button"
+              onClick={finishAndClose}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
+            >
+              <CheckCircle2 className="h-4 w-4 text-slate-600" aria-hidden="true" />
+              Ya los conozco, pasar directo a usar Pascal
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStepIdx(0);
+                setStage("tour");
+              }}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-teal-900"
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              Sí, hacer el recorrido rápido (6 pasos)
+            </button>
           </div>
         </div>
       </div>
@@ -307,19 +307,19 @@ export function PascalOnboardingTour({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-xs sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pascal-tour-step-title"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
-        {/* Progress bar & top strip */}
-        <div className="border-b border-slate-100 bg-slate-50/90 px-6 py-3.5">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+        {/* Progress bar & top strip (pinned) */}
+        <div className="shrink-0 border-b border-slate-100 bg-slate-50/90 px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                <Compass className="h-3 w-3" aria-hidden="true" />
-                Paso {stepIdx + 1} de {TOUR_STEPS.length} · {current.badge}
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex items-center gap-1 truncate rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                Paso {stepIdx + 1}/{TOUR_STEPS.length} · {current.badge}
               </span>
               <span className="hidden text-[11px] font-medium text-slate-500 sm:inline">
                 Recorrido guiado por los módulos de Pascal
@@ -328,10 +328,10 @@ export function PascalOnboardingTour({
             <button
               type="button"
               onClick={finishAndClose}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/70 hover:text-slate-900"
             >
-              Saltar tour
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Saltar
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -342,7 +342,7 @@ export function PascalOnboardingTour({
                 type="button"
                 onClick={() => setStepIdx(idx)}
                 aria-label={`Ir al paso ${idx + 1}: ${st.title}`}
-                className={`h-2 flex-1 rounded-full transition-all ${
+                className={`h-2.5 flex-1 rounded-full transition-all ${
                   idx === stepIdx
                     ? "bg-teal-700"
                     : idx < stepIdx
@@ -354,18 +354,18 @@ export function PascalOnboardingTour({
           </div>
         </div>
 
-        {/* Step body */}
-        <div className="space-y-4 p-6">
-          <div className="flex items-start gap-3.5">
+        {/* Scrollable Step body — never pushes footer off-screen on 390px phones */}
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          <div className="flex items-start gap-3">
             <span
-              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${current.accentBg} ${current.accentBorder} ${current.accentText}`}
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border sm:h-11 sm:w-11 ${current.accentBg} ${current.accentBorder} ${current.accentText}`}
             >
               <StepIcon className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h2
                 id="pascal-tour-step-title"
-                className="text-lg font-bold tracking-tight text-slate-900"
+                className="text-base font-bold tracking-tight text-slate-900 sm:text-lg"
               >
                 {current.title}
               </h2>
@@ -375,7 +375,7 @@ export function PascalOnboardingTour({
             </div>
           </div>
 
-          <div className={`rounded-2xl border p-4 ${current.accentBg} ${current.accentBorder}`}>
+          <div className={`rounded-2xl border p-3.5 sm:p-4 ${current.accentBg} ${current.accentBorder}`}>
             <ul className="space-y-2 text-xs leading-relaxed text-slate-800 sm:text-[13px]">
               {current.highlights.map((item) => (
                 <li key={item} className="flex items-start gap-2">
@@ -406,13 +406,13 @@ export function PascalOnboardingTour({
           </div>
         </div>
 
-        {/* Footer controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5">
+        {/* Pinned Footer controls — always reachable on mobile! */}
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/90 px-4 py-3 sm:px-6 sm:py-3.5">
           <button
             type="button"
             disabled={isFirst}
             onClick={() => setStepIdx((prev) => Math.max(0, prev - 1))}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Anterior
@@ -423,7 +423,7 @@ export function PascalOnboardingTour({
               <button
                 type="button"
                 onClick={finishAndClose}
-                className="rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 hover:text-slate-900"
+                className="hidden min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 sm:inline-flex"
               >
                 Ir directo a usar Pascal
               </button>
@@ -432,16 +432,16 @@ export function PascalOnboardingTour({
               <button
                 type="button"
                 onClick={finishAndClose}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-900"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-800 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-900"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                ¡Entendido, empezar a usar Pascal!
+                ¡Entendido, empezar!
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setStepIdx((prev) => Math.min(TOUR_STEPS.length - 1, prev + 1))}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-900"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-900"
               >
                 Siguiente
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

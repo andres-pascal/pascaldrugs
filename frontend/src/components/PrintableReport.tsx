@@ -6,18 +6,28 @@ import {
   ClipboardList,
   Clock,
   Copy,
+  ImageDown,
   Link2,
   Lock,
   MessageCircle,
   MessageSquareHeart,
   Printer,
   QrCode,
+  Share2,
   ShieldCheck,
   Siren,
   Stethoscope,
   Store,
 } from "lucide-react";
-import type { AnalyzeResponse, PrintTemplateMode, ViewMode } from "@/lib/types";
+import { buildPillboxWhatsappText } from "@/lib/calendarIcs";
+import {
+  copyTextSafe,
+  formatProfileClinicalMarkersEs,
+  generatePillboxCardPngBlob,
+  isMobileViewportOrTouch,
+  shareNativeMobile,
+} from "@/lib/mobileUtils";
+import type { AnalyzeResponse, PrintableScheduleConfig, PrintTemplateMode, ViewMode } from "@/lib/types";
 import { QrCodeSvg } from "./QrCodeSvg";
 
 interface PrintableReportProps {
@@ -26,32 +36,44 @@ interface PrintableReportProps {
   isStale: boolean;
   proShareUrl: string;
   caregiverShareUrl: string;
+  scheduleConfig?: PrintableScheduleConfig | null;
   sharePin?: string;
   onSharePinChange?: (pin: string) => void;
   hasAgreedPlan: boolean;
   onPrintTemplate: (template: PrintTemplateMode) => void;
 }
 
-function buildFamilyHandoffText(data: AnalyzeResponse, caregiverUrl: string): string {
+function buildFamilyHandoffText(
+  data: AnalyzeResponse,
+  caregiverUrl: string,
+  scheduleConfig?: PrintableScheduleConfig | null,
+  pinProtected = false,
+): string {
+  if (pinProtected) {
+    return [
+      "🔐 *Relevo de medicamentos protegido con PIN (Pascal)*",
+      "",
+      "Para proteger la privacidad, la lista de medicamentos y horarios viaja cifrada (AES-256-GCM) dentro del enlace. Te envío el PIN por separado.",
+      "",
+      caregiverUrl,
+    ].join("\n");
+  }
+  if (data.daily_schedule && data.daily_schedule.slots.length > 0) {
+    return buildPillboxWhatsappText(data.daily_schedule, scheduleConfig, data, caregiverUrl, true, false);
+  }
+  const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const meds = data.drugs
     .map((d) => `${d.drug.inn_es}${d.drug.raw_dose_text ? ` ${d.drug.raw_dose_text}` : ""}`)
     .join(", ");
   const lines: string[] = [
     `*Relevo de medicamentos en casa (Pascal)*`,
+    ...(markers.summaryTokens.length > 0 ? [`• Perfil: ${markers.summaryTokens.join(" · ")}`] : []),
     `• Lista (${data.drugs.length}): ${meds}`,
     `• Urgencias locales: ${data.country_context.emergency_number_es}`,
     ``,
   ];
   if (data.duplicate_alerts.length > 0) {
     lines.push(`*⚠️ DUPLICIDAD DE CAJAS:* ${data.duplicate_alerts[0].title_es}`);
-    lines.push(``);
-  }
-  if (data.daily_schedule && data.daily_schedule.slots.length > 0) {
-    lines.push(`*Horarios sugeridos:*`);
-    for (const slot of data.daily_schedule.slots) {
-      const names = slot.items.map((it) => it.drug_inn_es).join(", ");
-      lines.push(`- ${slot.suggested_time_es} (${slot.label_es}): ${names}`);
-    }
     lines.push(``);
   }
   if (data.red_flag_checklist_es.length > 0) {
@@ -66,9 +88,20 @@ function buildFamilyHandoffText(data: AnalyzeResponse, caregiverUrl: string): st
   return lines.join("\n");
 }
 
-function buildClinicalHandoffText(data: AnalyzeResponse, proUrl: string): string {
+function buildClinicalHandoffText(data: AnalyzeResponse, proUrl: string, pinProtected = false): string {
+  if (pinProtected) {
+    return [
+      "🔐 *Resumen farmacológico protegido con PIN (Pascal)*",
+      "",
+      "El caso clínico viaja cifrado localmente (AES-256-GCM) sin datos en servidor. Solicita el PIN al paciente/cuidador para abrirlo:",
+      "",
+      proUrl,
+    ].join("\n");
+  }
+  const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const lines: string[] = [
     `*Resumen farmacológico para consulta / farmacia (Pascal)*`,
+    ...(markers.summaryTokens.length > 0 ? [`Perfil: ${markers.summaryTokens.join(" · ")}`] : []),
     data.clinical_brief_30s?.reconciliation_summary_es ||
       `Medicamentos: ${data.drugs.map((d) => d.drug.inn_es).join(", ")}`,
     ``,
@@ -98,30 +131,79 @@ export function PrintableReport({
   isStale,
   proShareUrl,
   caregiverShareUrl,
+  scheduleConfig,
   sharePin = "",
   onSharePinChange,
   hasAgreedPlan,
   onPrintTemplate,
 }: PrintableReportProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
+  const [pngBusy, setPngBusy] = useState(false);
+
+  const isPinActive = sharePin.trim().length >= 4;
 
   const copyText = async (text: string, id: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextSafe(text);
+    if (ok) {
+      setCopyErrorId(null);
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2500);
-    } catch {
-      // Clipboard unavailable
+    } else {
+      setCopyErrorId(id);
+      setTimeout(() => setCopyErrorId(null), 3500);
     }
   };
 
   const openWhatsapp = (text: string) => {
     const encoded = encodeURIComponent(text);
-    window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener,noreferrer");
+    const url = `https://wa.me/?text=${encoded}`;
+    if (isMobileViewportOrTouch()) {
+      window.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
   };
 
-  const familyText = buildFamilyHandoffText(data, caregiverShareUrl);
-  const clinicalText = buildClinicalHandoffText(data, proShareUrl);
+  const handleNativeShareFamily = async () => {
+    const res = await shareNativeMobile({
+      title: "Horario de medicamentos (Pascal)",
+      text: familyText,
+    });
+    if (res === "unsupported") {
+      openWhatsapp(familyText);
+    }
+  };
+
+  const handleShareOrDownloadPng = async () => {
+    if (!data.daily_schedule) return;
+    setPngBusy(true);
+    try {
+      const blob = await generatePillboxCardPngBlob(data.daily_schedule, scheduleConfig, data);
+      if (!blob) return;
+      const file = new File([blob], "pascal-pastillero.png", { type: "image/png" });
+      const shared = await shareNativeMobile({
+        title: "Pastillero Diario · Pascal",
+        text: "Tarjeta de horario de medicamentos generada con Pascal (0% datos personales).",
+        file,
+      });
+      if (shared === "unsupported") {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pascal-pastillero.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 15_000);
+      }
+    } finally {
+      setPngBusy(false);
+    }
+  };
+
+  const familyText = buildFamilyHandoffText(data, caregiverShareUrl, scheduleConfig, isPinActive);
+  const clinicalText = buildClinicalHandoffText(data, proShareUrl, isPinActive);
 
   return (
     <section className="no-print space-y-5 rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
@@ -210,11 +292,11 @@ export function PrintableReport({
               onChange={(e) => onSharePinChange(e.target.value)}
               placeholder="PIN opcional (4+ car.)"
               aria-label="PIN opcional para cifrar enlace y código QR"
-              className="w-40 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              className="min-h-[44px] w-44 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:text-sm"
             />
-            {sharePin.trim().length >= 4 && (
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950 ring-1 ring-emerald-300">
-                Cifrado AES activo
+            {isPinActive && (
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-950 ring-1 ring-emerald-300">
+                Cifrado AES activo (sin texto plano en WhatsApp)
               </span>
             )}
           </div>
@@ -236,24 +318,39 @@ export function PrintableReport({
               <p className="mt-0.5 text-[11px] text-slate-700">
                 Envía horarios, alertas clave y enlace que abre directo en lente Cuidador/a.
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={isStale}
-                  onClick={() => openWhatsapp(familyText)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
+                  onClick={() => void handleNativeShareFamily()}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900 disabled:opacity-50"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  Abrir WhatsApp
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  Compartir / WhatsApp
                 </button>
+                {data.daily_schedule && (
+                  <button
+                    type="button"
+                    disabled={isStale || pngBusy}
+                    onClick={() => void handleShareOrDownloadPng()}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-50 disabled:opacity-50"
+                  >
+                    <ImageDown className="h-4 w-4" aria-hidden="true" />
+                    {pngBusy ? "Generando..." : "Tarjeta PNG"}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={isStale}
                   onClick={() => void copyText(familyText, "wa_fam")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-50"
                 >
-                  {copiedId === "wa_fam" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedId === "wa_fam" ? "Copiado" : "Copiar texto"}
+                  {copiedId === "wa_fam" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  {copiedId === "wa_fam"
+                    ? "Copiado"
+                    : copyErrorId === "wa_fam"
+                      ? "No se pudo copiar"
+                      : "Copiar texto"}
                 </button>
               </div>
             </div>
@@ -261,42 +358,52 @@ export function PrintableReport({
             {/* Telehealth / Pharmacy Handoff */}
             <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3">
               <div className="text-xs font-bold text-teal-950">Resumen Teleconsulta / Farmacia</div>
-              <p className="mt-0.5 text-[11px] text-slate-700">
+              <p className="mt-0.5 text-xs text-slate-700">
                 Envía lista conciliada, cruces clave y enlace que abre directo en lente Profesional.
               </p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={isStale}
                   onClick={() => openWhatsapp(clinicalText)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-teal-800 px-3 py-2 text-xs font-bold text-white hover:bg-teal-900 disabled:opacity-50"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Abrir WhatsApp
                 </button>
                 <button
                   type="button"
                   onClick={() => void copyText(proShareUrl, "link_pro")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-950 hover:bg-teal-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-bold text-teal-950 hover:bg-teal-50"
                 >
-                  {copiedId === "link_pro" ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-                  {copiedId === "link_pro" ? "Enlace copiado" : "Copiar enlace"}
+                  {copiedId === "link_pro" ? <Check className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                  {copiedId === "link_pro"
+                    ? "Enlace copiado"
+                    : copyErrorId === "link_pro"
+                      ? "No se pudo copiar"
+                      : "Copiar enlace"}
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Live QR on Screen for Showing at Pharmacy / Clinic */}
+        {/* Live QR on Screen for Showing at Pharmacy / Clinic (tap to enlarge full-screen!) */}
         <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-          <QrCodeSvg value={proShareUrl} size={96} label="Código QR para abrir este caso en Vista Profesional" />
+          <QrCodeSvg
+            value={proShareUrl}
+            size={112}
+            expandable
+            label="QR para abrir en consulta o farmacia"
+            fullscreenCaption="Muestra este código al médico o farmacéutico para abrir tu Resumen Clínico de 30 s sin dictar tus medicamentos."
+          />
           <div className="space-y-1 text-xs">
             <div className="inline-flex items-center gap-1 font-bold text-slate-900">
-              <QrCode className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              <QrCode className="h-4 w-4 text-teal-800" aria-hidden="true" />
               Muestra este QR en consulta o farmacia
             </div>
-            <p className="text-[11px] leading-snug text-slate-600">
-              El médico o farmacéutico lo escanea y abre al instante tu Resumen Clínico de 30s con todos los medicamentos y dosis.
+            <p className="text-xs leading-snug text-slate-600">
+              Toca el QR para ampliarlo a pantalla completa: el médico o farmacéutico lo escanea y abre al instante tu lista conciliada y dosis.
             </p>
           </div>
         </div>

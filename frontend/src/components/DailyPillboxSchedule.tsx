@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
   CalendarDays,
   CalendarRange,
+  Check,
   CheckCircle2,
   Clock,
   Droplets,
@@ -14,6 +15,7 @@ import {
   LayoutGrid,
   Moon,
   Pill,
+  Plus,
   Printer,
   RotateCcw,
   ShieldAlert,
@@ -24,8 +26,15 @@ import {
   Sunrise,
   Sunset,
   Utensils,
+  X,
   Zap,
 } from "lucide-react";
+import {
+  getTodayLocalYmd,
+  loadDailyTakenDoses,
+  toggleDailyTakenDose,
+  type DailyTakenDoseMap,
+} from "@/lib/mobileUtils";
 import {
   buildClinicianDosingSuggestionEs,
   buildDefaultPrintableScheduleConfig,
@@ -66,6 +75,8 @@ interface DailyPillboxScheduleProps {
   onChangeScheduleConfig?: (next: PrintableScheduleConfig) => void;
   onPrintFridgeSheet?: () => void;
   caregiverShareUrl?: string;
+  pinProtected?: boolean;
+  profileKey?: string;
 }
 
 const BAND_STYLES: Record<
@@ -145,6 +156,20 @@ function FoodTagBadge({ foodInstruction }: { foodInstruction: string }) {
   );
 }
 
+function extractEditableTimes(timesText: string): string[] {
+  const matches = timesText.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g);
+  if (!matches || matches.length === 0) return [];
+  return matches.map((t) => {
+    const [h, m] = t.split(":");
+    return `${h.padStart(2, "0")}:${m}`;
+  });
+}
+
+function getTodayWeekdayIndexMon0(): number {
+  const jsDay = new Date().getDay(); // 0=Sun..6=Sat
+  return jsDay === 0 ? 6 : jsDay - 1;
+}
+
 export function DailyPillboxSchedule({
   schedule,
   viewMode,
@@ -155,10 +180,23 @@ export function DailyPillboxSchedule({
   onChangeScheduleConfig,
   onPrintFridgeSheet,
   caregiverShareUrl,
+  pinProtected = false,
+  profileKey = "default",
 }: DailyPillboxScheduleProps) {
   const [showEditor, setShowEditor] = useState(false);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [displayTab, setDisplayTab] = useState<"pillbox" | "weekly_calendar">("pillbox");
+  const [mobileDayIdx, setMobileDayIdx] = useState<number>(() => getTodayWeekdayIndexMon0());
+  const [takenToday, setTakenToday] = useState<DailyTakenDoseMap>({});
+
+  useEffect(() => {
+    setTakenToday(loadDailyTakenDoses(profileKey));
+  }, [profileKey]);
+
+  const handleToggleTaken = (doseKey: string) => {
+    const next = toggleDailyTakenDose(profileKey, doseKey);
+    setTakenToday(next);
+  };
 
   if (!schedule || schedule.slots.length === 0) return null;
 
@@ -223,6 +261,23 @@ export function DailyPillboxSchedule({
 
   const activeVisualBands = VISUAL_PILLBOX_BANDS.filter((b) => bandBuckets[b.id].length > 0);
   const hasNonDaily = weeklyEntries.length > 0 || singleDoseEntries.length > 0 || prnEntries.length > 0;
+  const totalScheduledDailyDoses = activeVisualBands.reduce(
+    (acc, b) => acc + bandBuckets[b.id].length,
+    0,
+  );
+  const takenCountToday = activeVisualBands.reduce(
+    (acc, b) =>
+      acc +
+      bandBuckets[b.id].filter(
+        (entry) =>
+          Boolean(
+            takenToday[
+              `${entry.item.drug_inn_es.trim().toLowerCase()}::${b.id}::${entry.timeLabel}`
+            ],
+          ),
+      ).length,
+    0,
+  );
 
   const updateConfig = (patch: Partial<PrintableScheduleConfig>) => {
     if (!onChangeScheduleConfig) return;
@@ -336,67 +391,77 @@ export function DailyPillboxSchedule({
       {/* View Switcher: Visual Pillbox (by Day Moments) vs 7-Day Weekly Calendar (L–D) */}
       {(activeVisualBands.length > 0 || hasNonDaily) && (
         <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-1.5 ring-1 ring-slate-200/80">
-          <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-slate-200" role="tablist" aria-label="Formato visual del horario">
+          <div className="grid w-full grid-cols-2 gap-1 rounded-lg bg-white p-1 ring-1 ring-slate-200 sm:inline-flex sm:w-auto" role="tablist" aria-label="Formato visual del horario">
             <button
               type="button"
               role="tab"
               aria-selected={displayTab === "pillbox"}
               onClick={() => setDisplayTab("pillbox")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 displayTab === "pillbox"
-                  ? "bg-teal-800 text-white shadow-2xs"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-teal-800 !text-white shadow-2xs"
+                  : "bg-transparent text-slate-800 hover:bg-slate-100"
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-              Pastillero visual (franjas del día)
+              <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Pastillero visual</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={displayTab === "weekly_calendar"}
               onClick={() => setDisplayTab("weekly_calendar")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition ${
                 displayTab === "weekly_calendar"
-                  ? "bg-teal-800 text-white shadow-2xs"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "bg-teal-800 !text-white shadow-2xs"
+                  : "bg-transparent text-slate-800 hover:bg-slate-100"
               }`}
             >
-              <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
-              Calendario semanal (L–D)
+              <CalendarRange className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Calendario (L–D)</span>
             </button>
           </div>
-          <span className="px-2 text-[11px] text-slate-600">
-            Inicio: <strong>{formatShortDateEs(activeConfig.startDateIso)}</strong> · Ambos formatos se incluyen en el PDF imprimible
-          </span>
+          <div className="flex flex-wrap items-center gap-2 px-1 text-xs text-slate-600">
+            <span>
+              Inicio: <strong>{formatShortDateEs(activeConfig.startDateIso)}</strong>
+            </span>
+            {totalScheduledDailyDoses > 0 && viewMode !== "professional" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                Hoy ({getTodayLocalYmd()}): {takenCountToday}/{totalScheduledDailyDoses} tomas dadas
+              </span>
+            )}
+          </div>
         </div>
       )}
 
       {/* LIVE ON-SCREEN PAPER PREVIEW OF THE EXACT PRINTED SHEET */}
       {showPrintPreview && fullData && (
-        <div className="no-print space-y-2.5 rounded-2xl border-2 border-slate-300 bg-slate-100/90 p-4">
+        <div className="no-print space-y-2.5 rounded-2xl border-2 border-slate-300 bg-slate-100/90 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-bold text-slate-800">
-              Vista previa exacta de la hoja imprimible (pastillero visual + tabla/calendario — se actualiza en vivo)
+              Vista previa exacta de la hoja imprimible (desliza horizontalmente en celular o usa «Tarjeta PNG» abajo)
             </span>
             {onPrintFridgeSheet && (
               <button
                 type="button"
                 onClick={onPrintFridgeSheet}
-                className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-teal-800"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                 Imprimir / Guardar PDF
               </button>
             )}
           </div>
-          <div className="rounded-xl border border-slate-300 bg-white p-5 shadow-md">
-            <PrintableScheduleSheetBody
-              data={fullData}
-              analyzedAt={analyzedAt}
-              scheduleConfig={activeConfig}
-              viewMode={viewMode}
-            />
+          <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-4 shadow-md sm:p-5">
+            <div className="min-w-[640px]">
+              <PrintableScheduleSheetBody
+                data={fullData}
+                analyzedAt={analyzedAt}
+                scheduleConfig={activeConfig}
+                viewMode={viewMode}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -438,7 +503,7 @@ export function DailyPillboxSchedule({
                 type="date"
                 value={activeConfig.startDateIso}
                 onChange={(e) => updateConfig({ startDateIso: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-base text-slate-900 focus:border-teal-600 focus:outline-none sm:min-h-0 sm:text-xs"
               />
               <span className="block text-[10px] text-slate-500">
                 Calcula automáticamente el día de término para ciclos finitos.
@@ -664,20 +729,81 @@ export function DailyPillboxSchedule({
                       </select>
                     </div>
 
-                    {/* Exact Times */}
+                    {/* Exact Times — Native mobile <input type="time"> pickers! */}
                     <div className="space-y-1">
                       <label className="block text-[11px] font-bold text-slate-700">Horarios exactos</label>
-                      <input
-                        type="text"
-                        value={row.times_text}
-                        onChange={(e) =>
+                      {effectiveSlot === "weekly_fixed" || effectiveSlot === "prn_as_needed" ? (
+                        <input
+                          type="text"
+                          value={row.times_text}
+                          onChange={(e) =>
+                            updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                              times_text: e.target.value,
+                            })
+                          }
+                          placeholder="Ej: Todos los Domingo"
+                          className="min-h-[42px] w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono-code text-base text-slate-900 focus:border-teal-600 focus:outline-none sm:min-h-0 sm:text-xs"
+                        />
+                      ) : (() => {
+                        const parsedTimes = extractEditableTimes(row.times_text);
+                        const activeTimes = parsedTimes.length > 0 ? parsedTimes : ["08:00"];
+                        const commitTimes = (nextArr: string[]) => {
                           updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
-                            times_text: e.target.value,
-                          })
-                        }
-                        placeholder="Ej: 08:00 · 20:00"
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono-code text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
-                      />
+                            times_text: nextArr.join(" · "),
+                          });
+                        };
+                        return (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {activeTimes.map((tVal, tIdx) => (
+                              <div
+                                key={`${item.drug_inn_en}-time-${tIdx}`}
+                                className="inline-flex items-center rounded-lg border border-slate-300 bg-white pr-1"
+                              >
+                                <input
+                                  type="time"
+                                  aria-label={`Hora toma ${tIdx + 1} de ${item.drug_inn_es}`}
+                                  value={tVal}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (!val) return;
+                                    const copy = [...activeTimes];
+                                    copy[tIdx] = val;
+                                    commitTimes(copy);
+                                  }}
+                                  className="min-h-[40px] rounded-lg bg-transparent px-2 py-1 font-mono-code text-base text-slate-900 focus:outline-none sm:min-h-[32px] sm:text-xs"
+                                />
+                                {activeTimes.length > 1 && (
+                                  <button
+                                    type="button"
+                                    aria-label={`Quitar toma ${tIdx + 1}`}
+                                    onClick={() =>
+                                      commitTimes(activeTimes.filter((_, idx) => idx !== tIdx))
+                                    }
+                                    className="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                                  >
+                                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                            {activeTimes.length < 4 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextDefaults = ["08:00", "20:00", "14:00", "23:00"];
+                                  const nextCandidate =
+                                    nextDefaults.find((d) => !activeTimes.includes(d)) || "16:00";
+                                  commitTimes([...activeTimes, nextCandidate]);
+                                }}
+                                className="inline-flex min-h-[38px] items-center gap-0.5 rounded-lg border border-teal-300 bg-teal-50 px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100 sm:min-h-[32px]"
+                              >
+                                <Plus className="h-3 w-3" aria-hidden="true" />
+                                Toma
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Duration in days */}
@@ -983,12 +1109,18 @@ export function DailyPillboxSchedule({
                   {itemsInBand.map(({ slot, item, row, timeLabel, totalBands }) => {
                     const endShort = computeEndDateShortEs(activeConfig.startDateIso, row.duration_days);
                     const purpose = drugPurposeMap.get(item.drug_inn_en);
+                    const doseKey = `${item.drug_inn_es.trim().toLowerCase()}::${band.id}::${timeLabel}`;
+                    const takenEntry = takenToday[doseKey];
                     return (
                       <div
-                        key={`${band.id}-${item.drug_inn_en}`}
-                        className="rounded-xl bg-white p-2.5 shadow-2xs ring-1 ring-slate-200/90"
+                        key={`${band.id}-${item.drug_inn_en}-${timeLabel}`}
+                        className={`rounded-xl p-2.5 shadow-2xs ring-1 transition ${
+                          takenEntry
+                            ? "bg-emerald-50/75 ring-emerald-400"
+                            : "bg-white ring-slate-200/90"
+                        }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <span className="inline-flex items-center gap-1 text-xs font-extrabold text-slate-900">
                             <Pill className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
                             {item.drug_inn_es}
@@ -998,10 +1130,40 @@ export function DailyPillboxSchedule({
                               </span>
                             )}
                           </span>
-                          <span className="rounded-md bg-slate-900 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-white">
+                          <span className="rounded-md bg-slate-900 px-1.5 py-0.5 font-mono-code text-[11px] font-bold text-white">
                             {timeLabel}
                           </span>
                         </div>
+
+                        {viewMode !== "professional" && (
+                          <div className="mt-2">
+                            <button
+                              type="button"
+                              aria-pressed={Boolean(takenEntry)}
+                              onClick={() => handleToggleTaken(doseKey)}
+                              className={`inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                                takenEntry
+                                  ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                                  : "border border-slate-300 bg-slate-50 text-slate-800 hover:border-emerald-400 hover:bg-emerald-50"
+                              }`}
+                            >
+                              {takenEntry ? (
+                                <>
+                                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                  Toma dada hoy a las {takenEntry} (toca para desmarcar)
+                                </>
+                              ) : (
+                                <>
+                                  <span
+                                    className="inline-block h-3.5 w-3.5 rounded border border-slate-500 bg-white"
+                                    aria-hidden="true"
+                                  />
+                                  Marcar toma dada hoy
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
 
                         {purpose && (
                           <div className="mt-0.5 text-[10.5px] font-semibold text-teal-900">
@@ -1083,23 +1245,130 @@ export function DailyPillboxSchedule({
         </div>
       )}
 
-      {/* TAB 2: VISUAL 7-DAY WEEKLY CALENDAR (L–D × Franjas del día) */}
+      {/* TAB 2: VISUAL 7-DAY WEEKLY CALENDAR (Mobile Day-Picker + Desktop L–D Sticky Table) */}
       {displayTab === "weekly_calendar" && (activeVisualBands.length > 0 || hasNonDaily) && (
         <div className="space-y-3">
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          {/* Mobile Day-Pill Selector (< 640px): readable 12px+ vertical cards, zero horizontal clipping! */}
+          <div className="space-y-3 sm:hidden">
+            <div
+              className="grid grid-cols-7 gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1"
+              role="tablist"
+              aria-label="Seleccionar día de la semana"
+            >
+              {WEEKDAY_COLUMNS_ES.map((day, idx) => {
+                const selected = mobileDayIdx === idx;
+                return (
+                  <button
+                    key={`mob-day-${day.code}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setMobileDayIdx(idx)}
+                    className={`flex min-h-[42px] flex-col items-center justify-center rounded-lg text-xs font-bold transition ${
+                      selected
+                        ? "bg-teal-800 !text-white shadow-2xs"
+                        : "bg-white text-slate-700 hover:bg-teal-50"
+                    }`}
+                  >
+                    <span>{day.name.slice(0, 3)}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {(() => {
+              const activeDay = WEEKDAY_COLUMNS_ES[mobileDayIdx] || WEEKDAY_COLUMNS_ES[0];
+              const wkMatched = weeklyEntries.filter(
+                (e) =>
+                  (e.row.weekly_day_es || "Domingo").toLowerCase() === activeDay.name.toLowerCase(),
+              );
+              return (
+                <div className="space-y-2.5">
+                  <div className="text-xs font-bold text-slate-700">
+                    Tomas para el <strong>{activeDay.name}</strong>:
+                  </div>
+                  {activeVisualBands.map((band) => {
+                    const st = BAND_STYLES[band.id];
+                    const itemsForDay = bandBuckets[band.id].filter(({ row }) => {
+                      if (
+                        typeof row.duration_days === "number" &&
+                        row.duration_days < 7 &&
+                        mobileDayIdx + 1 > row.duration_days
+                      ) {
+                        return false;
+                      }
+                      return true;
+                    });
+                    if (itemsForDay.length === 0) return null;
+                    return (
+                      <div key={`mob-cal-${band.id}`} className={`rounded-xl border p-3 ${st.box}`}>
+                        <div className="mb-2 flex items-center justify-between gap-2 text-xs font-extrabold text-slate-900">
+                          <span className="inline-flex items-center gap-1.5">
+                            <BandIcon bandId={band.id} className={`h-4 w-4 ${st.iconColor}`} />
+                            {band.label_es}
+                          </span>
+                          <span className="font-mono-code text-[11px] font-semibold text-slate-600">
+                            {band.hours_hint_es}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {itemsForDay.map(({ item, row, timeLabel }) => (
+                            <div
+                              key={`mob-cal-${band.id}-${item.drug_inn_en}-${timeLabel}`}
+                              className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs ring-1 ring-slate-200"
+                            >
+                              <div>
+                                <div className="font-bold text-slate-900">
+                                  {item.drug_inn_es} {row.dose_text ? `(${row.dose_text})` : ""}
+                                </div>
+                                <div className="text-xs text-slate-600">
+                                  {getShortFoodTag(row.food_instruction_es).label}
+                                </div>
+                              </div>
+                              <span className="shrink-0 rounded-md bg-slate-900 px-2 py-0.5 font-mono-code text-xs font-bold text-white">
+                                {timeLabel}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {wkMatched.length > 0 && (
+                    <div className="rounded-xl border border-indigo-300 bg-indigo-50 p-3">
+                      <div className="mb-1.5 text-xs font-extrabold text-indigo-950">
+                        1 vez por semana ({activeDay.name})
+                      </div>
+                      {wkMatched.map(({ item, row }) => (
+                        <div
+                          key={`mob-wk-${item.drug_inn_en}`}
+                          className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-indigo-950 ring-1 ring-indigo-200"
+                        >
+                          {item.drug_inn_es} · {getShortFoodTag(row.food_instruction_es).label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Desktop 7-Day L–D Table (sm+) with sticky first column */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 sm:block">
             <table className="w-full min-w-[680px] border-collapse text-xs">
               <thead>
                 <tr className="bg-slate-900 text-white">
-                  <th className="w-44 border border-slate-700 px-3 py-2 text-left text-[11px] font-bold">
+                  <th className="sticky left-0 z-10 w-44 border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs font-bold">
                     Momento del día
                   </th>
                   {WEEKDAY_COLUMNS_ES.map((day) => (
                     <th
                       key={day.code}
-                      className="border border-slate-700 px-2 py-2 text-center text-[11px] font-bold"
+                      className="border border-slate-700 px-2 py-2 text-center text-xs font-bold"
                     >
                       <span className="block">{day.name.slice(0, 3)}</span>
-                      <span className="text-[10px] font-normal text-slate-300">{day.code}</span>
+                      <span className="text-[11px] font-normal text-slate-300">{day.code}</span>
                     </th>
                   ))}
                 </tr>
@@ -1110,12 +1379,12 @@ export function DailyPillboxSchedule({
                   const itemsInBand = bandBuckets[band.id];
                   return (
                     <tr key={`cal-${band.id}`} className="align-top">
-                      <td className={`border border-slate-200 p-2.5 ${st.box}`}>
+                      <td className={`sticky left-0 z-10 border border-slate-200 bg-white p-2.5 ${st.box}`}>
                         <div className="flex items-center gap-1.5 font-extrabold text-slate-900">
                           <BandIcon bandId={band.id} className={`h-4 w-4 shrink-0 ${st.iconColor}`} />
                           <span>{band.short_es}</span>
                         </div>
-                        <div className="mt-0.5 font-mono-code text-[10px] text-slate-600">
+                        <div className="mt-0.5 font-mono-code text-[11px] text-slate-600">
                           {band.hours_hint_es}
                         </div>
                       </td>
@@ -1133,8 +1402,8 @@ export function DailyPillboxSchedule({
                               if (outOfShortCourse) {
                                 return (
                                   <div
-                                    key={`${day.code}-${item.drug_inn_en}`}
-                                    className="rounded bg-slate-50 px-1.5 py-0.5 text-center text-[10px] text-slate-300"
+                                    key={`${day.code}-${item.drug_inn_en}-${timeLabel}`}
+                                    className="rounded bg-slate-50 px-1.5 py-0.5 text-center text-xs text-slate-300"
                                   >
                                     —
                                   </div>
@@ -1143,8 +1412,8 @@ export function DailyPillboxSchedule({
                               const foodTag = getShortFoodTag(row.food_instruction_es);
                               return (
                                 <div
-                                  key={`${day.code}-${item.drug_inn_en}`}
-                                  className="rounded-lg border border-teal-200 bg-teal-50/60 px-1.5 py-1 text-[10px] leading-tight text-slate-900"
+                                  key={`${day.code}-${item.drug_inn_en}-${timeLabel}`}
+                                  className="rounded-lg border border-teal-200 bg-teal-50/60 px-1.5 py-1 text-[11px] leading-tight text-slate-900"
                                 >
                                   <div className="flex items-center justify-between gap-1 font-bold">
                                     <span className="truncate">{item.drug_inn_es.split(" (")[0]}</span>
@@ -1152,7 +1421,7 @@ export function DailyPillboxSchedule({
                                       ☐
                                     </span>
                                   </div>
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[9px] text-slate-600">
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-slate-600">
                                     <span className="font-mono-code font-semibold text-teal-900">{timeLabel}</span>
                                     <span>· {foodTag.label}</span>
                                   </div>
@@ -1169,12 +1438,12 @@ export function DailyPillboxSchedule({
                 {/* Weekly Fixed row inside the 7-day calendar (ONLY highlighted on the chosen weekday!) */}
                 {weeklyEntries.length > 0 && (
                   <tr className="align-top">
-                    <td className="border border-slate-200 bg-indigo-50/70 p-2.5">
+                    <td className="sticky left-0 z-10 border border-slate-200 bg-indigo-50 p-2.5">
                       <div className="flex items-center gap-1.5 font-extrabold text-indigo-950">
                         <CalendarDays className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
                         <span>1 vez / semana</span>
                       </div>
-                      <div className="mt-0.5 text-[10px] font-semibold text-indigo-800">
+                      <div className="mt-0.5 text-[11px] font-semibold text-indigo-800">
                         Solo 1 día fijo (NO diario)
                       </div>
                     </td>
@@ -1190,19 +1459,19 @@ export function DailyPillboxSchedule({
                           }`}
                         >
                           {matched.length === 0 ? (
-                            <div className="py-1 text-center text-[10px] text-slate-300">—</div>
+                            <div className="py-1 text-center text-xs text-slate-300">—</div>
                           ) : (
                             <div className="space-y-1">
                               {matched.map(({ item, row }) => (
                                 <div
                                   key={`wk-${day.code}-${item.drug_inn_en}`}
-                                  className="rounded-lg border border-indigo-300 bg-indigo-100/80 px-1.5 py-1 text-[10px] font-bold text-indigo-950"
+                                  className="rounded-lg border border-indigo-300 bg-indigo-100/80 px-1.5 py-1 text-[11px] font-bold text-indigo-950"
                                 >
                                   <div className="flex items-center justify-between gap-1">
                                     <span className="truncate">{item.drug_inn_es.split(" (")[0]}</span>
                                     <span>☐</span>
                                   </div>
-                                  <div className="mt-0.5 text-[9px] font-medium text-indigo-900">
+                                  <div className="mt-0.5 text-[10px] font-medium text-indigo-900">
                                     {getShortFoodTag(row.food_instruction_es).label}
                                   </div>
                                 </div>
@@ -1217,8 +1486,8 @@ export function DailyPillboxSchedule({
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-slate-600">
-            Consejo práctico: al imprimir, el paciente o cuidador puede marcar cada casilla <strong>☐</strong> al tomar su dosis y llevar la hoja al próximo control médico.
+          <p className="text-xs text-slate-600">
+            Consejo práctico: al imprimir o descargar la tarjeta PNG, puedes llevar la pauta a la nevera o al próximo control médico.
           </p>
         </div>
       )}
@@ -1400,13 +1669,14 @@ export function DailyPillboxSchedule({
         </div>
       )}
 
-      {/* Mobile Handoff (Recurring .ics Alarms + WhatsApp + QR) & Physician Email to Family/Caregiver */}
+      {/* Mobile Handoff (Recurring .ics Alarms + Google Calendar + PNG + WhatsApp + QR + Email) */}
       <PillboxMobileHandoff
         schedule={schedule}
         config={activeConfig}
         fullData={fullData}
         caregiverShareUrl={caregiverShareUrl}
         viewMode={viewMode}
+        pinProtected={pinProtected}
       />
     </section>
   );

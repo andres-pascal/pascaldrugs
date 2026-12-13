@@ -3,11 +3,13 @@ import {
   parseDoseLinesForRow,
   resolveScheduleRow,
 } from "./schedulePrintUtils";
+import { formatProfileClinicalMarkersEs } from "./mobileUtils";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
   DailySchedulePlan,
   PrintableScheduleConfig,
+  ScheduleSlotId,
 } from "./types";
 
 function parseLocalIsoDate(isoDate: string): Date {
@@ -64,7 +66,7 @@ function triggerIcsDownload(icsBody: string, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 20_000);
 }
 
 const WEEKDAY_ES_TO_ICS: Record<string, string> = {
@@ -174,7 +176,7 @@ export function downloadPillboxAlarmsIcs(
       const doseLines = parseDoseLinesForRow(row, effectiveSlot);
       const isWeekly = effectiveSlot === "weekly_fixed";
       const isSingle = effectiveSlot === "single_dose";
-      const repeatDays = row.duration_days && row.duration_days > 0 ? row.duration_days : 30;
+      const finiteDays = row.duration_days && row.duration_days > 0 ? row.duration_days : null;
 
       doseLines.forEach((dose, doseIdx) => {
         const { hour, minute } = parseHourMinute(dose.suggestedTime_es);
@@ -186,9 +188,13 @@ export function downloadPillboxAlarmsIcs(
         if (isWeekly) {
           const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
           const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
-          rrule = `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=12`;
+          rrule = finiteDays
+            ? `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${Math.max(1, Math.ceil(finiteDays / 7))}`
+            : `RRULE:FREQ=WEEKLY;BYDAY=${byday}`;
         } else if (!isSingle) {
-          rrule = `RRULE:FREQ=DAILY;COUNT=${Math.max(1, Math.min(90, repeatDays))}`;
+          rrule = finiteDays
+            ? `RRULE:FREQ=DAILY;COUNT=${Math.max(1, Math.min(365, finiteDays))}`
+            : `RRULE:FREQ=DAILY`;
         }
 
         const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
@@ -246,6 +252,127 @@ export function downloadPillboxAlarmsIcs(
   return events.length;
 }
 
+export interface GoogleCalendarAlarmLink {
+  id: string;
+  label_es: string;
+  time_es: string;
+  url: string;
+  isChronic: boolean;
+}
+
+/** Build direct Google Calendar template links (essential on Android Chrome where .ics files do not open natively). */
+export function buildGoogleCalendarAlarmLinks(
+  schedule: DailySchedulePlan,
+  config?: PrintableScheduleConfig | null,
+): GoogleCalendarAlarmLink[] {
+  const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
+  const startDate = parseLocalIsoDate(
+    effectiveConfig.startDateIso || new Date().toISOString().slice(0, 10),
+  );
+  const links: GoogleCalendarAlarmLink[] = [];
+
+  for (const slot of schedule.slots) {
+    if (slot.slot_id === "prn_as_needed" || slot.slot_id === "hold_confirm") continue;
+    for (const item of slot.items) {
+      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
+      const effectiveSlot = row.slot_override || slot.slot_id;
+      if (effectiveSlot === "prn_as_needed" || effectiveSlot === "hold_confirm") continue;
+
+      const doseLines = parseDoseLinesForRow(row, effectiveSlot);
+      const isWeekly = effectiveSlot === "weekly_fixed";
+      const isSingle = effectiveSlot === "single_dose";
+      const finiteDays = row.duration_days && row.duration_days > 0 ? row.duration_days : null;
+
+      doseLines.forEach((dose, doseIdx) => {
+        const { hour, minute } = parseHourMinute(dose.suggestedTime_es);
+        const endTotal = hour * 60 + minute + 15;
+        const endHour = Math.floor(endTotal / 60) % 24;
+        const endMinute = endTotal % 60;
+        const dates = `${toIcsLocalDateTime(startDate, hour, minute)}/${toIcsLocalDateTime(startDate, endHour, endMinute)}`;
+
+        let recur = "";
+        if (isWeekly) {
+          const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
+          const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
+          recur = finiteDays
+            ? `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${Math.max(1, Math.ceil(finiteDays / 7))}`
+            : `RRULE:FREQ=WEEKLY;BYDAY=${byday}`;
+        } else if (!isSingle) {
+          recur = finiteDays
+            ? `RRULE:FREQ=DAILY;COUNT=${Math.max(1, Math.min(365, finiteDays))}`
+            : `RRULE:FREQ=DAILY`;
+        }
+
+        const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
+        const text = `Tomar ${item.drug_inn_es}${row.dose_text ? ` ${row.dose_text}` : ""}${doseSuffix}`;
+        const details = [
+          `Horario: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
+          row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
+          row.recommendation_es.trim() ? `Indicación: ${row.recommendation_es.trim()}` : "",
+          "Creado localmente con Drugs Concomitant Pascal (0% PHI).",
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        const qParts = [
+          "action=TEMPLATE",
+          `text=${encodeURIComponent(text)}`,
+          `dates=${encodeURIComponent(dates)}`,
+          `details=${encodeURIComponent(details)}`,
+          ...(recur ? [`recur=${encodeURIComponent(recur)}`] : []),
+        ];
+
+        links.push({
+          id: `${item.drug_inn_en}-${doseIdx}`,
+          label_es: `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
+          time_es: dose.suggestedTime_es,
+          url: `https://calendar.google.com/calendar/render?${qParts.join("&")}`,
+          isChronic: !finiteDays && !isSingle,
+        });
+      });
+    }
+  }
+  return links;
+}
+
+const SLOT_LABELS_ORDERED: Array<{ id: ScheduleSlotId; label: string }> = [
+  { id: "fasting_early", label: "Al despertar (en ayunas)" },
+  { id: "before_breakfast", label: "Antes del desayuno" },
+  { id: "with_breakfast", label: "Con el desayuno (Mañana)" },
+  { id: "midday", label: "Mediodía / Almuerzo" },
+  { id: "with_dinner", label: "Cena" },
+  { id: "bedtime", label: "Antes de dormir (Noche)" },
+  { id: "weekly_fixed", label: "1 vez por semana" },
+  { id: "single_dose", label: "Dosis única" },
+  { id: "prn_as_needed", label: "Solo si hay molestia (PRN)" },
+];
+
+function groupEffectiveScheduleRows(
+  schedule: DailySchedulePlan,
+  effectiveConfig: PrintableScheduleConfig,
+) {
+  const bySlot = new Map<
+    ScheduleSlotId,
+    Array<{ item: DailySchedulePlan["slots"][number]["items"][number]; row: ReturnType<typeof resolveScheduleRow> }>
+  >();
+  const holdItems: Array<{ item: DailySchedulePlan["slots"][number]["items"][number]; row: ReturnType<typeof resolveScheduleRow> }> = [];
+
+  for (const slot of schedule.slots) {
+    for (const item of slot.items) {
+      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
+      const effSlot = row.slot_override || slot.slot_id;
+      if (effSlot === "hold_confirm") {
+        holdItems.push({ item, row });
+        continue;
+      }
+      const arr = bySlot.get(effSlot) || [];
+      arr.push({ item, row });
+      bySlot.set(effSlot, arr);
+    }
+  }
+  return { bySlot, holdItems };
+}
+
 /** Build a clean, structured WhatsApp message directly from the personalized Virtual Pillbox. */
 export function buildPillboxWhatsappText(
   schedule: DailySchedulePlan,
@@ -253,18 +380,53 @@ export function buildPillboxWhatsappText(
   fullData?: AnalyzeResponse | null,
   caregiverShareUrl?: string,
   includeLink = false,
+  pinProtected = false,
 ): string {
-  const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
-  const lines: string[] = ["💊 *HORARIO DE MEDICAMENTOS (Pascal)*", ""];
+  // Privacy guard (RGPD Art. 9): when PIN AES-256-GCM is active, NEVER leak medications in plaintext!
+  if (pinProtected && includeLink && caregiverShareUrl) {
+    return [
+      "🔐 *HORARIO DE MEDICAMENTOS PROTEGIDO CON PIN (Pascal)*",
+      "",
+      "Para cuidar la privacidad, los medicamentos y horarios viajan cifrados (AES-256-GCM) dentro de este enlace. Te envío el PIN por separado.",
+      "",
+      caregiverShareUrl,
+      "",
+      "ℹ️ Guía informativa sin registro ni datos en servidor (drugsconcomitant.com).",
+    ].join("\n");
+  }
 
-  for (const slot of schedule.slots) {
-    if (slot.items.length === 0) continue;
-    lines.push(`🕒 *${slot.label_es}* (${slot.suggested_time_es})`);
-    for (const item of slot.items) {
-      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
-      const effectiveSlot = row.slot_override || slot.slot_id;
+  const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
+  const markers = formatProfileClinicalMarkersEs(fullData?.profile_echo);
+  const { bySlot, holdItems } = groupEffectiveScheduleRows(schedule, effectiveConfig);
+
+  const lines: string[] = ["💊 *HORARIO DE MEDICAMENTOS (Pascal)*"];
+  if (markers.summaryTokens.length > 0) {
+    lines.push(`👤 ${markers.summaryTokens.join(" · ")}`);
+  }
+  if (fullData?.country_context?.emergency_number_es) {
+    lines.push(`🚨 Urgencias locales: ${fullData.country_context.emergency_number_es}`);
+  }
+  lines.push("");
+
+  if (holdItems.length > 0) {
+    lines.push("⛔ *RETENIDO — NO TOMAR SIN CONFIRMAR CON MÉDICO/FARMACÉUTICO:*");
+    for (const { item, row } of holdItems) {
+      lines.push(
+        `• *${item.drug_inn_es}*${row.dose_text ? ` (${row.dose_text})` : ""}${
+          row.recommendation_es.trim() ? ` — ${row.recommendation_es.trim()}` : " — Revisar alerta de seguridad antes de tomar"
+        }`,
+      );
+    }
+    lines.push("");
+  }
+
+  for (const slotMeta of SLOT_LABELS_ORDERED) {
+    const rows = bySlot.get(slotMeta.id);
+    if (!rows || rows.length === 0) continue;
+    lines.push(`🕒 *${slotMeta.label}*`);
+    for (const { item, row } of rows) {
       const weeklyTag =
-        effectiveSlot === "weekly_fixed"
+        slotMeta.id === "weekly_fixed"
           ? ` [Día fijo: ${row.weekly_day_es || "Domingo"}]`
           : "";
       const durTag = row.duration_days ? ` · ${row.duration_days} días` : "";
@@ -288,9 +450,14 @@ export function buildPillboxWhatsappText(
     lines.push("");
   }
 
-  if (includeLink && caregiverShareUrl && caregiverShareUrl.length < 1800) {
-    lines.push(`📱 Ver pastillero interactivo y descargar alarmas al calendario:\n${caregiverShareUrl}`);
-    lines.push("");
+  if (includeLink && caregiverShareUrl) {
+    if (caregiverShareUrl.length <= 2400) {
+      lines.push(`📱 Abrir pastillero interactivo y alarmas en el celular:\n${caregiverShareUrl}`);
+      lines.push("");
+    } else {
+      lines.push("ℹ️ (Esquema extenso: usa el botón 'Copiar enlace' o el código QR en pantalla para abrirlo en otro celular.)");
+      lines.push("");
+    }
   }
 
   lines.push(
@@ -299,7 +466,7 @@ export function buildPillboxWhatsappText(
   return lines.join("\n").trim();
 }
 
-/** Build a warm, clear email payload for a physician sending instructions to family/caregivers (100% browser-side, 0% PHI). */
+/** Build a warm, clear email payload for a physician/caregiver sending instructions to family (100% browser-side, 0% PHI). */
 export function buildCaregiverEmailPayload(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
@@ -310,6 +477,8 @@ export function buildCaregiverEmailPayload(
   includePrivateLink = false,
 ): { subject: string; body: string } {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
+  const markers = formatProfileClinicalMarkersEs(fullData?.profile_echo);
+  const { bySlot, holdItems } = groupEffectiveScheduleRows(schedule, effectiveConfig);
   const subject = "Horario de medicamentos e indicaciones de cuidado en casa (Pascal)";
 
   const lines: string[] = [
@@ -319,21 +488,37 @@ export function buildCaregiverEmailPayload(
     "",
   ];
 
+  if (markers.summaryTokens.length > 0) {
+    lines.push(`PERFIL ORIENTATIVO: ${markers.summaryTokens.join(" · ")}`);
+    lines.push("");
+  }
+
   if (clinicianNote.trim()) {
     lines.push("INDICACIÓN ESPECIAL DE CONSULTA:");
     lines.push(clinicianNote.trim());
     lines.push("");
   }
 
-  lines.push("PAUTA HORARIA (PASTILLERO):");
-  for (const slot of schedule.slots) {
-    if (slot.items.length === 0) continue;
-    lines.push(`- ${slot.label_es} (${slot.suggested_time_es}):`);
-    for (const item of slot.items) {
-      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
-      const effectiveSlot = row.slot_override || slot.slot_id;
+  if (holdItems.length > 0) {
+    lines.push("RETENIDO — NO ADMINISTRAR SIN CONFIRMACIÓN MÉDICA:");
+    for (const { item, row } of holdItems) {
+      lines.push(
+        `  * ${item.drug_inn_es}${row.dose_text ? ` (${row.dose_text})` : ""}: ${
+          row.recommendation_es.trim() || "Revisar alerta de seguridad antes de tomar."
+        }`,
+      );
+    }
+    lines.push("");
+  }
+
+  lines.push("PAUTA HORARIA ACTIVA (PASTILLERO):");
+  for (const slotMeta of SLOT_LABELS_ORDERED) {
+    const rows = bySlot.get(slotMeta.id);
+    if (!rows || rows.length === 0) continue;
+    lines.push(`- ${slotMeta.label}:`);
+    for (const { item, row } of rows) {
       const weeklyTag =
-        effectiveSlot === "weekly_fixed"
+        slotMeta.id === "weekly_fixed"
           ? ` [1 vez por semana: ${row.weekly_day_es || "Domingo"}]`
           : "";
       const durTag = row.duration_days
@@ -375,7 +560,7 @@ export function buildCaregiverEmailPayload(
     lines.push("");
   }
 
-  if (includePrivateLink && caregiverShareUrl && caregiverShareUrl.length < 1800) {
+  if (includePrivateLink && caregiverShareUrl && caregiverShareUrl.length <= 2400) {
     lines.push("ENLACE PARA ABRIR EL PASTILLERO EN EL CELULAR (incluye alarmas de calendario):");
     lines.push(caregiverShareUrl);
     lines.push("");

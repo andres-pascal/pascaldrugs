@@ -1,23 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BellRing,
+  CalendarPlus,
   Check,
   Copy,
+  ImageDown,
   Lock,
   Mail,
   MessageCircle,
   QrCode,
   Send,
+  Share2,
   Smartphone,
   Stethoscope,
 } from "lucide-react";
 import {
   buildCaregiverEmailPayload,
+  buildGoogleCalendarAlarmLinks,
   buildPillboxWhatsappText,
   downloadPillboxAlarmsIcs,
 } from "@/lib/calendarIcs";
+import {
+  buildSafeMailtoUrl,
+  copyTextSafe,
+  generatePillboxCardPngBlob,
+  isMobileViewportOrTouch,
+  shareNativeMobile,
+} from "@/lib/mobileUtils";
 import type {
   AnalyzeResponse,
   DailySchedulePlan,
@@ -32,6 +43,7 @@ interface PillboxMobileHandoffProps {
   fullData?: AnalyzeResponse | null;
   caregiverShareUrl?: string;
   viewMode: ViewMode;
+  pinProtected?: boolean;
 }
 
 export function PillboxMobileHandoff({
@@ -40,34 +52,86 @@ export function PillboxMobileHandoff({
   fullData,
   caregiverShareUrl,
   viewMode,
+  pinProtected = false,
 }: PillboxMobileHandoffProps) {
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
-  const [includeWaLink, setIncludeWaLink] = useState(false);
+  const [showGoogleCal, setShowGoogleCal] = useState(false);
+  const [includeWaLink, setIncludeWaLink] = useState(pinProtected);
   const [showQr, setShowQr] = useState(viewMode === "professional");
+  const [pngBusy, setPngBusy] = useState(false);
 
-  // Physician -> Caregiver/Family Email Composer (100% browser memory, 0% PHI server-side)
+  // Email Composer (100% browser memory, 0% PHI server-side — available for Clinician & Caregiver!)
   const [emailOpen, setEmailOpen] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState("");
   const [recipientGreeting, setRecipientGreeting] = useState("Familia / Cuidador/a");
   const [clinicianNote, setClinicianNote] = useState("");
   const [includeEmailLink, setIncludeEmailLink] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [mailtoTruncatedNote, setMailtoTruncatedNote] = useState(false);
+
+  const googleCalLinks = useMemo(
+    () => buildGoogleCalendarAlarmLinks(schedule, config),
+    [schedule, config],
+  );
 
   const handleDownloadAlarms = () => {
     const count = downloadPillboxAlarmsIcs(schedule, config);
     setAlarmsCount(count);
   };
 
+  const whatsappText = buildPillboxWhatsappText(
+    schedule,
+    config,
+    fullData,
+    caregiverShareUrl,
+    includeWaLink || pinProtected,
+    pinProtected,
+  );
+
   const handleOpenWhatsapp = () => {
-    const text = buildPillboxWhatsappText(
-      schedule,
-      config,
-      fullData,
-      caregiverShareUrl,
-      includeWaLink,
-    );
-    const encoded = encodeURIComponent(text);
-    window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener,noreferrer");
+    const url = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
+    if (isMobileViewportOrTouch()) {
+      window.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  const handleNativeShare = async () => {
+    const res = await shareNativeMobile({
+      title: "Pastillero Diario · Pascal",
+      text: whatsappText,
+    });
+    if (res === "unsupported") {
+      handleOpenWhatsapp();
+    }
+  };
+
+  const handleDownloadOrSharePng = async () => {
+    setPngBusy(true);
+    try {
+      const blob = await generatePillboxCardPngBlob(schedule, config, fullData);
+      if (!blob) return;
+      const file = new File([blob], "pascal-pastillero.png", { type: "image/png" });
+      const shared = await shareNativeMobile({
+        title: "Pastillero Diario · Pascal",
+        text: "Horario de medicamentos (sin datos personales).",
+        file,
+      });
+      if (shared === "unsupported") {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pascal-pastillero.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 15_000);
+      }
+    } finally {
+      setPngBusy(false);
+    }
   };
 
   const emailPayload = buildCaregiverEmailPayload(
@@ -81,167 +145,231 @@ export function PillboxMobileHandoff({
   );
 
   const handleOpenMailto = () => {
-    const cleanTo = recipientEmail.trim();
-    const params = new URLSearchParams({
-      subject: emailPayload.subject,
-      body: emailPayload.body,
-    });
-    window.location.href = `mailto:${encodeURIComponent(cleanTo)}?${params.toString()}`;
+    const { url, wasTruncated } = buildSafeMailtoUrl(
+      recipientEmail,
+      emailPayload.subject,
+      emailPayload.body,
+    );
+    setMailtoTruncatedNote(wasTruncated);
+    window.location.href = url;
   };
 
   const handleOpenGmail = () => {
     const cleanTo = recipientEmail.trim();
-    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(cleanTo)}&su=${encodeURIComponent(emailPayload.subject)}&body=${encodeURIComponent(emailPayload.body)}`;
+    const { wasTruncated } = buildSafeMailtoUrl(
+      cleanTo,
+      emailPayload.subject,
+      emailPayload.body,
+      1900,
+    );
+    const bodyForUrl = wasTruncated
+      ? `${emailPayload.body.slice(0, 1250)}\n\n[Resumen acortado — usa 'Copiar correo listo' en Pascal para el texto completo.]`
+      : emailPayload.body;
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(cleanTo)}&su=${encodeURIComponent(emailPayload.subject)}&body=${encodeURIComponent(bodyForUrl)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `Asunto: ${emailPayload.subject}\n\n${emailPayload.body}`,
-      );
+    const ok = await copyTextSafe(`Asunto: ${emailPayload.subject}\n\n${emailPayload.body}`);
+    if (ok) {
+      setCopyError(false);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2600);
-    } catch {
-      // Ignore clipboard failures
+    } else {
+      setCopyError(true);
+      setTimeout(() => setCopyError(false), 3500);
     }
   };
 
   return (
     <div className="no-print space-y-3 border-t border-slate-200 pt-4">
-      {/* 1. Mobile Pillbox Handoff: Alarms (.ics) + WhatsApp + QR */}
+      {/* 1. Mobile Pillbox Handoff: Google Calendar + .ics + Native Share/WhatsApp + PNG Card + Expandable QR */}
       <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50/80 via-white to-sky-50/50 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl space-y-1">
             <div className="flex items-center gap-2 text-sm font-bold text-teal-950">
-              <Smartphone className="h-4 w-4 text-teal-700" aria-hidden="true" />
-              Llevar este pastillero al celular (Alarmas · WhatsApp · QR)
+              <Smartphone className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              Alarmas en el celular, WhatsApp, tarjeta PNG y QR
             </div>
-            <p className="text-xs leading-relaxed text-slate-700">
-              Crea <strong>alarmas automáticas recurrentes en tu celular (.ics)</strong> para iPhone
-              y Android sin guardar datos ni depender de internet, comparte la pauta por{" "}
-              <strong>WhatsApp</strong> con tu familia/cuidador o escanea el <strong>QR</strong> en
-              consulta.
+            <p className="text-sm leading-relaxed text-slate-700 sm:text-xs">
+              Activa <strong>alarmas diarias en Google Calendar (Android)</strong> o{" "}
+              <strong>Apple Calendar (.ics)</strong>, comparte la pauta por{" "}
+              <strong>WhatsApp / tarjeta imagen</strong> (sin impresora) o muestra el{" "}
+              <strong>QR en pantalla completa</strong>.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-teal-900 ring-1 ring-teal-200">
-            <Lock className="h-3 w-3 text-teal-700" aria-hidden="true" />
-            100 % local · $0 · 0 % PHI
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-teal-900 ring-1 ring-teal-200">
+            <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+            100 % local · 0 % PHI
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3 grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+          {googleCalLinks.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowGoogleCal((prev) => !prev)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-teal-900"
+            >
+              <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {showGoogleCal
+                ? "Ocultar alarmas Google Calendar"
+                : `Alarmas Google Calendar (${googleCalLinks.length} tomas)`}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleDownloadAlarms}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-teal-900"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3.5 py-2.5 text-xs font-bold text-teal-950 shadow-2xs transition hover:bg-teal-50"
           >
-            <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-            Descargar alarmas al calendario (.ics)
+            <BellRing className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            Apple Calendar / .ics
           </button>
 
           <button
             type="button"
-            onClick={handleOpenWhatsapp}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800"
+            onClick={() => void handleNativeShare()}
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800"
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            Enviar pastillero por WhatsApp
+            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Compartir / WhatsApp
+          </button>
+
+          <button
+            type="button"
+            disabled={pngBusy}
+            onClick={() => void handleDownloadOrSharePng()}
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-emerald-50 disabled:opacity-50"
+          >
+            <ImageDown className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+            {pngBusy ? "Generando imagen..." : "Tarjeta PNG (sin impresora)"}
           </button>
 
           {caregiverShareUrl && (
             <button
               type="button"
               onClick={() => setShowQr((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50"
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50"
             >
-              <QrCode className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              {showQr ? "Ocultar QR del pastillero" : "Mostrar QR para escanear"}
+              <QrCode className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              {showQr ? "Ocultar QR" : "QR para otro celular"}
             </button>
           )}
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
-          <label className="inline-flex cursor-pointer items-center gap-1.5">
-            <input
-              type="checkbox"
-              checked={includeWaLink}
-              onChange={(e) => setIncludeWaLink(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-teal-700"
-            />
-            <span>Incluir enlace interactivo del pastillero al abrir WhatsApp</span>
-          </label>
-          <span className="text-slate-500">
-            Nota: WhatsApp no envía alarmas programadas gratuitas sin guardar tu número; para
-            recordatorios con sonido usa el botón <strong>Alarmas (.ics)</strong>.
-          </span>
+        {/* Direct Android-Friendly Google Calendar 1-Tap Alarm List */}
+        {showGoogleCal && googleCalLinks.length > 0 && (
+          <div className="mt-3 space-y-2 rounded-xl border border-teal-200 bg-white p-3">
+            <div className="text-xs font-bold text-teal-950">
+              Añadir cada toma directo a Google Calendar (ideal en Android Chrome):
+            </div>
+            <p className="text-xs text-slate-600">
+              Toca cada medicamento para guardarlo con repetición automática (los crónicos quedan activos sin cortarse a los 30 días; los ciclos cortos terminan solos).
+            </p>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              {googleCalLinks.map((lnk) => (
+                <a
+                  key={lnk.id}
+                  href={lnk.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/50 px-3 py-2 text-xs font-semibold text-teal-950 transition hover:bg-teal-100"
+                >
+                  <span className="truncate">
+                    <strong className="text-teal-800">{lnk.time_es}</strong> · {lnk.label_es}
+                  </span>
+                  <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-teal-800 ring-1 ring-teal-200">
+                    + Añadir
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-700">
+          {!pinProtected && (
+            <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                checked={includeWaLink}
+                onChange={(e) => setIncludeWaLink(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-teal-700"
+              />
+              <span>Incluir enlace interactivo del pastillero al compartir</span>
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={handleOpenWhatsapp}
+            className="inline-flex min-h-[36px] items-center gap-1 font-semibold text-emerald-800 underline hover:text-emerald-950"
+          >
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            Abrir directo en WhatsApp
+          </button>
         </div>
 
         {alarmsCount !== null && (
-          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
+          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950">
             <strong>
               {alarmsCount > 0
-                ? `Listo: se generó el archivo con ${alarmsCount} ${alarmsCount === 1 ? "alarma programada" : "alarmas programadas"} (aviso 10 min antes y a la hora exacta).`
-                : "No hay tomas con horario fijo para generar alarmas (solo medicamentos PRN o por confirmar)."}
+                ? `Archivo .ics listo con ${alarmsCount} ${alarmsCount === 1 ? "alarma" : "alarmas"} (aviso 10 min antes y a la hora exacta).`
+                : "No hay tomas con horario fijo para generar alarmas (solo PRN o retenidos por confirmar)."}
             </strong>{" "}
             {alarmsCount > 0 &&
-              "Ábrelo desde tu teléfono para importar todas las alertas a Google Calendar o Apple Calendar (los tratamientos cortos terminan solos al cumplir los días)."}
+              "En iPhone/Mac se importa directo a Apple Calendar. Si usas Android y no abre el archivo .ics, usa el botón verde 'Alarmas Google Calendar' de arriba."}
           </div>
         )}
 
         {showQr && caregiverShareUrl && (
           <div className="mt-3 flex flex-col items-start gap-3 rounded-xl border border-teal-200/80 bg-white p-3.5 sm:flex-row sm:items-center">
-            <div className="shrink-0 rounded-lg bg-white p-1.5 ring-1 ring-slate-200">
-              <QrCodeSvg
-                value={caregiverShareUrl}
-                size={112}
-                label="Código QR del pastillero Pascal para abrir en el celular"
-              />
-            </div>
+            <QrCodeSvg
+              value={caregiverShareUrl}
+              size={128}
+              expandable
+              label="QR del pastillero Pascal"
+              fullscreenCaption="Muestra este código a tu familiar o paciente para abrir el pastillero con horarios editados directamente en su celular."
+            />
             <div className="space-y-1 text-xs text-slate-700">
               <div className="font-bold text-slate-900">
-                Escanea con la cámara del celular para llevar este pastillero a casa
+                Toca «Ampliar QR» para escanearlo de celular a celular
               </div>
               <p className="leading-relaxed">
-                Abre directamente la vista <strong>Cuidador/a</strong> con este esquema y permite
-                descargar las <strong>alarmas (.ics)</strong> o reenviar la pauta por WhatsApp sin
-                escribir nada de nuevo.
-              </p>
-              <p className="text-[11px] text-slate-500">
-                El QR codifica los datos únicamente dentro del enlace local (<code>#case=</code>): el
-                servidor de Pascal nunca los almacena.
+                Abre directamente el <strong>Pastillero en vista Cuidador/a</strong> conservando tus horarios, dosis y notas personalizadas (<code>#case=</code>, 0 % datos en servidor).
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* 2. Physician-Exclusive Email Composer to Family / Caregivers */}
-      {viewMode === "professional" && (
+      {/* 2. Email Composer to Family / Caregivers / Nurses (Clinician & Caregiver!) */}
+      {(viewMode === "professional" || viewMode === "caregiver") && (
         <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-800">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-800">
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
                 <div className="flex items-center gap-1.5 text-sm font-bold text-indigo-950">
                   <Stethoscope className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-                  Enviar pauta por correo a familiares o cuidadores
+                  {viewMode === "professional"
+                    ? "Enviar pauta por correo a familiares o cuidadores"
+                    : "Enviar pauta por correo a otro familiar, enfermera o colegio"}
                 </div>
-                <p className="text-[11px] text-indigo-900/80">
-                  Sale desde tu propio correo profesional (Outlook, Mail o Gmail) · 0 % datos en
-                  servidores de Pascal.
+                <p className="text-xs text-indigo-900/80">
+                  Sale desde tu propia app de correo · 0 % datos en servidores de Pascal.
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setEmailOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-800"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
-              {emailOpen ? "Ocultar redactor de correo" : "Redactar correo para cuidador/familia"}
+              {emailOpen ? "Ocultar redactor" : "Redactar correo"}
             </button>
           </div>
 
@@ -251,9 +379,9 @@ export function PillboxMobileHandoff({
                 <div>
                   <label
                     htmlFor="caregiver-email-to"
-                    className="mb-1 block text-[11px] font-bold text-indigo-950"
+                    className="mb-1 block text-xs font-bold text-indigo-950"
                   >
-                    Correo del familiar / cuidador (opcional, solo en memoria):
+                    Correo destinatario (opcional, solo en memoria):
                   </label>
                   <input
                     id="caregiver-email-to"
@@ -261,13 +389,13 @@ export function PillboxMobileHandoff({
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder="ej. cuidador@correo.com"
-                    className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-base text-slate-900 focus:border-indigo-600 focus:outline-none sm:text-sm"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="caregiver-email-greeting"
-                    className="mb-1 block text-[11px] font-bold text-indigo-950"
+                    className="mb-1 block text-xs font-bold text-indigo-950"
                   >
                     Saludo / destinatario:
                   </label>
@@ -278,7 +406,7 @@ export function PillboxMobileHandoff({
                     value={recipientGreeting}
                     onChange={(e) => setRecipientGreeting(e.target.value)}
                     placeholder="Familia / Cuidador/a"
-                    className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-base text-slate-900 focus:border-indigo-600 focus:outline-none sm:text-sm"
                   />
                 </div>
               </div>
@@ -286,10 +414,9 @@ export function PillboxMobileHandoff({
               <div>
                 <label
                   htmlFor="caregiver-email-note"
-                  className="mb-1 block text-[11px] font-bold text-indigo-950"
+                  className="mb-1 block text-xs font-bold text-indigo-950"
                 >
-                  Indicación especial de tu consulta (opcional — aparece destacada arriba del
-                  pastillero):
+                  Indicación especial (opcional — aparece destacada arriba):
                 </label>
                 <textarea
                   id="caregiver-email-note"
@@ -297,72 +424,73 @@ export function PillboxMobileHandoff({
                   maxLength={350}
                   value={clinicianNote}
                   onChange={(e) => setClinicianNote(e.target.value)}
-                  placeholder="Ej.: Controlar presión arterial mañana y noche esta semana; si aparece mareo intenso o sangrado, acudir a control."
-                  className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  placeholder="Ej.: Controlar presión mañana y noche esta semana; si aparece mareo intenso o sangrado, acudir a control."
+                  className="w-full rounded-xl border border-indigo-200 bg-white px-3 py-2 text-base text-slate-900 focus:border-indigo-600 focus:outline-none sm:text-sm"
                 />
               </div>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-indigo-950">
+              <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs text-indigo-950">
                 <input
                   type="checkbox"
                   checked={includeEmailLink}
                   onChange={(e) => setIncludeEmailLink(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-indigo-300 text-indigo-700"
+                  className="h-4 w-4 rounded border-indigo-300 text-indigo-700"
                 />
                 <span>
-                  Incluir enlace privado a la vista Cuidador/a (<code>#case=</code>; confirmar
-                  autorización del paciente antes de enviar información de salud por correo)
+                  Incluir enlace privado al Pastillero (<code>#case=</code>; confirmar autorización antes de enviar datos de salud)
                 </span>
               </label>
 
-              <details className="rounded-xl border border-indigo-200 bg-white p-2.5 text-xs">
+              <details className="rounded-xl border border-indigo-200 bg-white p-3 text-xs">
                 <summary className="cursor-pointer font-semibold text-indigo-950">
                   Ver vista previa del texto del correo
                 </summary>
-                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 font-sans text-[11px] leading-relaxed text-slate-800">
+                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 font-sans text-xs leading-relaxed text-slate-800">
                   {`Asunto: ${emailPayload.subject}\n\n${emailPayload.body}`}
                 </pre>
               </details>
 
-              <div className="flex flex-wrap items-center gap-2">
+              {mailtoTruncatedNote && (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                  El correo era muy extenso para el límite móvil de Mail/Gmail, por lo que se envió un resumen compacto. Usa <strong>Copiar correo listo</strong> si deseas pegar la versión íntegra.
+                </p>
+              )}
+
+              <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={handleOpenMailto}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-800"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-800"
                 >
-                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  Abrir en mi correo (Outlook / Mail)
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  Abrir app de correo (Mail / Outlook)
                 </button>
                 <button
                   type="button"
                   onClick={handleOpenGmail}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100/70"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100/70"
                 >
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  Abrir borrador en Gmail
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  Borrador en Gmail
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleCopyEmail()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                      <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                       Correo copiado
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
-                      Copiar correo listo
+                      <Copy className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                      {copyError ? "No se pudo copiar" : "Copiar correo listo"}
                     </>
                   )}
                 </button>
               </div>
-              <p className="text-[11px] text-slate-600">
-                Tip: si deseas adjuntar la hoja imprimible para la nevera o las alarmas{" "}
-                <code>.ics</code>, descárgalas arriba y adjúntalas en tu borrador de correo.
-              </p>
             </div>
           )}
         </div>

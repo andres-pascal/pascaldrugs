@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { CalendarClock, CalendarPlus, CheckCircle2, FlaskConical, Printer, X } from "lucide-react";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import type { AgreedActionPlan } from "@/lib/types";
@@ -15,6 +16,8 @@ export function AgreedPlanBanner({
   onPrintAgreedPlan,
   onDismiss,
 }: AgreedPlanBannerProps) {
+  const [confirmDismiss, setConfirmDismiss] = useState(false);
+
   if (
     !plan ||
     (plan.decisions.length === 0 &&
@@ -25,7 +28,7 @@ export function AgreedPlanBanner({
   }
 
   return (
-    <section className="rounded-2xl border-2 border-indigo-400 bg-indigo-50/90 p-5 shadow-sm">
+    <section className="rounded-2xl border-2 border-indigo-400 bg-indigo-50/90 p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -48,7 +51,7 @@ export function AgreedPlanBanner({
             <button
               type="button"
               onClick={() => downloadPlanIcs(plan)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100"
             >
               <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
               Recordatorio (.ics)
@@ -57,19 +60,42 @@ export function AgreedPlanBanner({
           <button
             type="button"
             onClick={onPrintAgreedPlan}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             Imprimir Plan (1 pág.)
           </button>
-          <button
-            type="button"
-            onClick={onDismiss}
-            aria-label="Cerrar plan acordado"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-900"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {confirmDismiss ? (
+            <span className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-white px-2 py-1 text-xs">
+              <span className="font-semibold text-rose-900">¿Ocultar plan?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDismiss(false);
+                  onDismiss();
+                }}
+                className="min-h-[32px] rounded-lg bg-rose-700 px-2.5 py-1 font-bold text-white hover:bg-rose-800"
+              >
+                Sí
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDismiss(false)}
+                className="min-h-[32px] rounded-lg px-2 py-1 font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                No
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDismiss(true)}
+              aria-label="Cerrar plan acordado"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-slate-600 hover:bg-white hover:text-slate-900"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 

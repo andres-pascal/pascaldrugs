@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  AlertOctagon,
   Check,
   ClipboardCopy,
   FileSpreadsheet,
@@ -9,6 +10,7 @@ import {
   Send,
   Stethoscope,
 } from "lucide-react";
+import { copyTextSafe } from "@/lib/mobileUtils";
 import type { AnalyzeResponse, SymptomJournalEntry } from "@/lib/types";
 
 interface ClinicalBriefCardProps {
@@ -37,12 +39,10 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
   const hasPrmDader = prmNeed.length > 0 || prmEff.length > 0 || prmSafety.length > 0;
 
   const handleCopy = async (text: string, mode: "ehr" | "sbar") => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextSafe(text);
+    if (ok) {
       setCopiedMode(mode);
       setTimeout(() => setCopiedMode(null), 2400);
-    } catch {
-      // Clipboard fallback ignored cleanly
     }
   };
 
@@ -112,11 +112,11 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
         </div>
 
         {/* 1-click Copy for EHR (RAYEN / TrakCare / Selene / Diraya) & SEFAC/Dáder Pharmacy Referral */}
-        <div className="no-print flex flex-wrap gap-2">
+        <div className="no-print flex w-full flex-wrap gap-2 sm:w-auto">
           <button
             type="button"
-            onClick={() => handleCopy(buildEhrWithJournal(), "ehr")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-3 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-teal-900"
+            onClick={() => void handleCopy(buildEhrWithJournal(), "ehr")}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-teal-900 sm:flex-none"
           >
             {copiedMode === "ehr" ? (
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -127,18 +127,44 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
           </button>
           <button
             type="button"
-            onClick={() => handleCopy(brief.pharmacist_referral_sbar_es, "sbar")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-950 transition hover:bg-teal-100"
+            onClick={() => void handleCopy(brief.pharmacist_referral_sbar_es, "sbar")}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 sm:flex-none"
           >
             {copiedMode === "sbar" ? (
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {copiedMode === "sbar" ? "¡Nota SBAR copiada!" : "Nota Derivación Farmacéutica (SEFAC/Dáder)"}
+            {copiedMode === "sbar" ? "¡Nota SBAR copiada!" : "Nota Derivación (SEFAC/Dáder)"}
           </button>
         </div>
       </div>
+
+      {/* Critical Red Allergy & Therapeutic Duplicate Strip in Professional View */}
+      {((data.allergy_alerts?.length || 0) > 0 || (data.duplicate_alerts?.length || 0) > 0) && (
+        <div className="space-y-2 rounded-xl border-2 border-rose-400 bg-rose-50/90 p-3.5 text-xs text-rose-950">
+          <div className="flex items-center gap-1.5 font-extrabold text-rose-900">
+            <AlertOctagon className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+            Alertas críticas de conciliación (Alergia / Duplicidad terapéutica)
+          </div>
+          {(data.allergy_alerts || []).map((al, idx) => (
+            <div key={`pro-al-${idx}`} className="rounded-lg bg-white p-2.5 ring-1 ring-rose-300">
+              <div className="font-bold text-rose-950">
+                {al.label_es}: {al.drug_inn_es}
+              </div>
+              <p className="mt-0.5 text-slate-800">{al.clinical_detail_es}</p>
+            </div>
+          ))}
+          {(data.duplicate_alerts || []).map((dup, idx) => (
+            <div key={`pro-dup-${idx}`} className="rounded-lg bg-white p-2.5 ring-1 ring-rose-300">
+              <div className="font-bold text-rose-950">
+                {dup.title_es}: {dup.inn_es} ({dup.source_inputs.join(" + ")})
+              </div>
+              <p className="mt-0.5 text-slate-800">{dup.clinical_detail_es}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* 4-Tier Actionability Counters & Scope Split */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -235,8 +261,71 @@ export function ClinicalBriefCard({ data, journalEntries = [] }: ClinicalBriefCa
         </div>
       )}
 
-      {/* Compact Med Reconciliation Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      {/* Mobile Stacked Reconciliation Cards (< 640px — zero horizontal overflow!) */}
+      <div className="space-y-2 sm:hidden">
+        {data.drugs.map((ds) => (
+          <div
+            key={`mob-rec-${ds.drug.inn_en}`}
+            className="rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-2xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div>
+                <span className="text-sm font-bold text-slate-900">{ds.drug.inn_es}</span>
+                {ds.drug.raw_dose_text && (
+                  <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-[11px] text-slate-800">
+                    {ds.drug.raw_dose_text}
+                  </span>
+                )}
+              </div>
+              <span
+                className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                  ds.drug.is_paused_by_md
+                    ? "bg-rose-100 text-rose-900"
+                    : ds.drug.treatment_stage === "prn_otc"
+                      ? "bg-amber-100 text-amber-900"
+                      : ds.drug.is_chronic
+                        ? "bg-slate-200 text-slate-800"
+                        : "bg-teal-100 text-teal-900"
+                }`}
+              >
+                {ds.drug.is_paused_by_md
+                  ? "Pausado (MD)"
+                  : ds.drug.treatment_stage === "prn_otc"
+                    ? "Puntual/OTC"
+                    : ds.drug.treatment_stage === "starting_weeks"
+                      ? "Inicio reciente"
+                      : ds.drug.is_chronic
+                        ? "Habitual"
+                        : "Nuevo/Actual"}
+              </span>
+            </div>
+            <div className="mt-1.5 text-slate-700">
+              <strong className="text-slate-900">Indicación:</strong>{" "}
+              {ds.drug.purpose_clinical_es || ds.drug.therapeutic_class_es}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+              <span>
+                <strong className="text-slate-800">Suspensión:</strong>{" "}
+                {ds.drug.discontinuation_class === "never_stop_abruptly" ? (
+                  <span className="font-bold text-rose-800">No suspender abruptamente</span>
+                ) : ds.drug.discontinuation_class === "complete_full_course" ? (
+                  <span className="font-semibold text-amber-900">Completar ciclo</span>
+                ) : (
+                  <span className="text-slate-600">Pausa/ajuste evaluable</span>
+                )}
+              </span>
+              {ds.drug.rxcui && (
+                <span className="font-mono-code text-[10px] text-slate-500">
+                  RxCUI {ds.drug.rxcui}
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Compact Med Reconciliation Table (sm+) */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 sm:block">
         <table className="w-full border-collapse text-left text-xs">
           <thead className="bg-slate-100 text-[11px] font-bold uppercase text-slate-700">
             <tr>

@@ -135,7 +135,7 @@ export default async function InteractionDetailPage({
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-4xl px-4 pt-8 pb-24 sm:px-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -342,6 +342,17 @@ export default async function InteractionDetailPage({
           .
         </footer>
       </article>
+
+      {/* Sticky Mobile Bottom CTA — immediate 1-tap auto-analysis on phones */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pt-2.5 pb-safe shadow-[0_-4px_18px_-6px_rgba(15,23,42,0.18)] backdrop-blur-md sm:hidden">
+        <Link
+          href={`/?meds=${encodeURIComponent(item.analyze_meds)}`}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-teal-900"
+        >
+          <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Analizar {item.drug_a_es} + {item.drug_b_es} en Pascal →
+        </Link>
+      </div>
     </main>
   );
 }

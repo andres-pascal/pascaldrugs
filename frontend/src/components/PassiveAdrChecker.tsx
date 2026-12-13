@@ -14,10 +14,13 @@ import {
   Loader2,
   Lock,
   MessageCircleQuestion,
+  PhoneCall,
   ShieldAlert,
 } from "lucide-react";
 import { checkPassiveAdr } from "@/lib/api";
+import { copyTextSafe } from "@/lib/mobileUtils";
 import { filterSymptomSuggestions } from "@/lib/symptomSuggestions";
+import { extractPrimaryEmergencyTel } from "./EmergencyWalletModal";
 import type {
   PassiveAdrAssessment,
   PatientProfileInput,
@@ -49,8 +52,8 @@ export function PassiveAdrChecker({
   adrPortalUrl,
   viewMode,
 }: PassiveAdrCheckerProps) {
-  // Strictly passive & anti-nocebo: collapsed by default unless an assessment already arrived
-  const [open, setOpen] = useState(Boolean(initialAssessment));
+  // Open by default inside the dedicated Síntomas tab so passive anti-nocebo triage sits ABOVE side-effect lists
+  const [open, setOpen] = useState(true);
   const [text, setText] = useState("");
   const [timing, setTiming] = useState<"new_after_med" | "ongoing" | "unclear">("new_after_med");
   const [loading, setLoading] = useState(false);
@@ -113,12 +116,10 @@ export function PassiveAdrChecker({
 
   const handleCopySummary = async () => {
     if (!assessment?.anonymous_report_summary_es) return;
-    try {
-      await navigator.clipboard.writeText(assessment.anonymous_report_summary_es);
+    const ok = await copyTextSafe(assessment.anonymous_report_summary_es);
+    if (ok) {
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2600);
-    } catch {
-      // Ignore clipboard failures
     }
   };
 
@@ -211,7 +212,7 @@ export function PassiveAdrChecker({
                 }
               }}
               placeholder="Escribe aquí con tus propias palabras si notas alguna molestia (al escribir verás sugerencias)..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
             />
 
             {liveSuggestions.length > 0 && (
@@ -261,7 +262,7 @@ export function PassiveAdrChecker({
                   type="button"
                   disabled={loading || text.trim().length < 2}
                   onClick={() => void handleCheck()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-bold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {loading ? (
                     <>
@@ -291,9 +292,20 @@ export function PassiveAdrChecker({
                   <div className="flex items-start gap-2">
                     <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${tone.iconClass}`} aria-hidden="true" />
                     <div>
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone.badge}`}>
-                        {tone.badgeText}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tone.badge}`}>
+                          {tone.badgeText}
+                        </span>
+                        {assessment.triage_level === "urgent_er" && (
+                          <a
+                            href={`tel:${extractPrimaryEmergencyTel(emergencyNumber)}`}
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-rose-700 px-3 py-1 text-[11px] font-extrabold text-white shadow-xs hover:bg-rose-800"
+                          >
+                            <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                            Llamar {extractPrimaryEmergencyTel(emergencyNumber)}
+                          </a>
+                        )}
+                      </div>
                       <h3 className="mt-1.5 text-sm font-bold text-slate-900">
                         {assessment.headline_es}
                       </h3>

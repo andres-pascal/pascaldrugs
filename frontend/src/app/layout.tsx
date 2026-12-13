@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://drugsconcomitant.com").replace(/\/+$/, "");
@@ -71,8 +72,16 @@ export const metadata: Metadata = {
     "España",
   ],
   icons: {
-    icon: "/pascal/pascal-welcome.jpg",
-    apple: "/pascal/pascal-welcome.jpg",
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Pascal Meds",
+    statusBarStyle: "default",
   },
   openGraph: {
     type: "website",
@@ -108,6 +117,7 @@ export const viewport: Viewport = {
   themeColor: "#0f766e",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -122,6 +132,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_JSON_LD) }}
         />
+        <ServiceWorkerRegistrar />
         {children}
       </body>
     </html>

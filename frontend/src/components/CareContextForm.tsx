@@ -208,14 +208,14 @@ export function CareContextForm({
                         }
                       }}
                       placeholder="Ej.: temblor en manos, inquietud, sabor metálico, calambres, orina oscura, insomnio…"
-                      className="w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                      className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2 pl-8 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:min-h-0 sm:text-xs"
                     />
                   </div>
                   <button
                     type="button"
                     disabled={symptomDraft.trim().length < 2}
                     onClick={() => addFreeSymptomText(symptomDraft)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-teal-800 px-3 py-2 text-xs font-bold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Agregar
@@ -267,7 +267,7 @@ export function CareContextForm({
                           e.target.value as "new_after_med" | "ongoing" | "unclear",
                         )
                       }
-                      className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800"
+                      className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-base font-medium text-slate-800 sm:min-h-0 sm:text-[11px]"
                     >
                       <option value="new_after_med">Empezó hace poco</option>
                       <option value="ongoing">Ya lo tenía antes</option>
@@ -334,7 +334,7 @@ export function CareContextForm({
                         onChange={(e) =>
                           updateOnset(obs.code, e.target.value as ObservedSymptomInput["onset"])
                         }
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs"
+                        className="min-h-[38px] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-base sm:min-h-0 sm:text-xs"
                       >
                         <option value="new_after_med">Recién empezó con el remedio</option>
                         <option value="ongoing">Ya lo tenía desde antes</option>
@@ -344,7 +344,7 @@ export function CareContextForm({
                         aria-label={`Hace cuántos días notas ${meta?.label_es || obs.code}`}
                         value={obs.onset_days != null ? String(obs.onset_days) : ""}
                         onChange={(e) => updateOnsetDays(obs.code, e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs"
+                        className="min-h-[38px] rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-base sm:min-h-0 sm:text-xs"
                       >
                         <option value="">¿Hace cuánto?</option>
                         <option value="2">1–2 días</option>

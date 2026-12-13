@@ -13,7 +13,10 @@ import {
   PhoneCall,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
+import { copyTextSafe } from "@/lib/mobileUtils";
+import { extractPrimaryEmergencyTel } from "./EmergencyWalletModal";
 import type {
   SymptomCorrelation,
   SymptomJournalEntry,
@@ -29,10 +32,11 @@ interface HomeSymptomTriageProps {
   adrPortalUrl?: string;
   medicationsList?: string[];
   viewMode: ViewMode;
+  profileKey?: string;
   onJournalChange?: (entries: SymptomJournalEntry[]) => void;
 }
 
-const JOURNAL_STORAGE_KEY = "pascal_symptom_journal_v1";
+const LEGACY_JOURNAL_STORAGE_KEY = "pascal_symptom_journal_v1";
 
 export function HomeSymptomTriage({
   correlations,
@@ -42,12 +46,19 @@ export function HomeSymptomTriage({
   adrPortalUrl,
   medicationsList = [],
   viewMode,
+  profileKey = "default",
   onJournalChange,
 }: HomeSymptomTriageProps) {
   const [journal, setJournal] = useState<SymptomJournalEntry[]>([]);
   const [noteInput, setNoteInput] = useState("");
   const [selectedSymptomForLog, setSelectedSymptomForLog] = useState("");
   const [copiedAdr, setCopiedAdr] = useState(false);
+
+  const storageKey =
+    profileKey === "default"
+      ? LEGACY_JOURNAL_STORAGE_KEY
+      : `${LEGACY_JOURNAL_STORAGE_KEY}_${profileKey}`;
+  const emergencyTel = extractPrimaryEmergencyTel(emergencyNumber);
 
   const handleCopyAndOpenAdr = async () => {
     const lines = [
@@ -67,12 +78,10 @@ export function HomeSymptomTriage({
           .join(" | ")}`,
       );
     }
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
+    const ok = await copyTextSafe(lines.join("\n"));
+    if (ok) {
       setCopiedAdr(true);
       setTimeout(() => setCopiedAdr(false), 3000);
-    } catch {
-      // Ignore clipboard error
     }
     if (adrPortalUrl) {
       window.open(adrPortalUrl, "_blank", "noopener,noreferrer");
@@ -81,7 +90,7 @@ export function HomeSymptomTriage({
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(JOURNAL_STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as Array<
           Partial<SymptomJournalEntry> & { dateLabel?: string; symptomTitle?: string }
@@ -98,18 +107,21 @@ export function HomeSymptomTriage({
             .slice(0, 14);
           setJournal(normalized);
           onJournalChange?.(normalized);
+          return;
         }
       }
+      setJournal([]);
+      onJournalChange?.([]);
     } catch {
       // Ignore localStorage failures
     }
-  }, [onJournalChange]);
+  }, [storageKey, onJournalChange]);
 
   const persistJournal = (next: SymptomJournalEntry[]) => {
     setJournal(next);
     onJournalChange?.(next);
     try {
-      window.localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(next));
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors
     }
@@ -150,10 +162,13 @@ export function HomeSymptomTriage({
             Referencia educativa basada en fichas técnicas y prospectos. <strong>Pascal no diagnostica ni descarta urgencias</strong>: ante cualquier molestia nueva, intensa o que te preocupe, consulta con un profesional.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-950 ring-1 ring-rose-300">
-          <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
-          Emergencias: {emergencyNumber}
-        </span>
+        <a
+          href={`tel:${emergencyTel}`}
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-rose-700 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-rose-800"
+        >
+          <PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Llamar Emergencias: {emergencyNumber}
+        </a>
       </div>
 
       {/* Active Observed-Symptom Correlations (when user ticked symptoms in form!) */}
@@ -325,12 +340,12 @@ export function HomeSymptomTriage({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <select
               aria-label="Seleccionar señal para registrar"
               value={selectedSymptomForLog}
               onChange={(e) => setSelectedSymptomForLog(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:text-xs"
             >
               <option value="">Elegir síntoma o nota libre…</option>
               {triageItems.map((it) => (
@@ -346,28 +361,36 @@ export function HomeSymptomTriage({
               onChange={(e) => setNoteInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addJournalEntry()}
               placeholder="Ej: Dolor leve en muslos al 3° día · presión 115/70"
-              className="min-w-48 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+              className="min-h-[42px] min-w-48 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:text-xs"
             />
             <button
               type="button"
               onClick={addJournalEntry}
               disabled={!selectedSymptomForLog && !noteInput.trim()}
-              className="rounded-lg bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-40"
+              className="min-h-[42px] rounded-lg bg-teal-800 px-4 py-1.5 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-40 sm:min-h-0"
             >
               Anotar hoy
             </button>
           </div>
 
           {journal.length > 0 && (
-            <ul className="mt-2.5 space-y-1 text-xs text-slate-700">
+            <ul className="mt-2.5 space-y-1.5 text-xs text-slate-700">
               {journal.slice(0, 6).map((j) => (
                 <li
                   key={j.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200"
+                  className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-slate-200"
                 >
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <strong className="text-slate-900">{j.dateIso}:</strong> {j.tag} — {j.note}
                   </span>
+                  <button
+                    type="button"
+                    aria-label={`Eliminar registro ${j.tag}`}
+                    onClick={() => persistJournal(journal.filter((x) => x.id !== j.id))}
+                    className="inline-flex min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </li>
               ))}
             </ul>

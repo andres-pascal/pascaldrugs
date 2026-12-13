@@ -435,6 +435,8 @@ export function DrugSearchInput({
 }: DrugSearchInputProps) {
   const [query, setQuery] = useState("");
   const [quickQuery, setQuickQuery] = useState("");
+  const [quickSuggestions, setQuickSuggestions] = useState<DrugSearchItem[]>([]);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<DrugSearchItem[]>([]);
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -444,11 +446,14 @@ export function DrugSearchInput({
   const [showScanner, setShowScanner] = useState(false);
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [profileLabelInput, setProfileLabelInput] = useState("");
+  const [confirmDeleteProfileId, setConfirmDeleteProfileId] = useState<string | null>(null);
+  const [confirmPurge, setConfirmPurge] = useState(false);
   const [cabinetFeedback, setCabinetFeedback] = useState<string | null>(null);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const [suggestStatus, setSuggestStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [activeFdcTab, setActiveFdcTab] = useState<string>("hiv");
   const boxRef = useRef<HTMLDivElement>(null);
+  const quickBoxRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
   const atLimit = medications.length >= MAX_MEDS;
@@ -483,10 +488,38 @@ export function DrugSearchInput({
         setOpen(false);
         setActiveIndex(-1);
       }
+      if (quickBoxRef.current && !quickBoxRef.current.contains(e.target as Node)) {
+        setQuickOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    const trimmed = quickQuery.trim();
+    if (trimmed.length < 2) {
+      setQuickSuggestions([]);
+      setQuickOpen(false);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchDrugs(trimmed, countryIso2, controller.signal);
+        if (!controller.signal.aborted) {
+          setQuickSuggestions(res.slice(0, 6));
+          setQuickOpen(res.length > 0);
+        }
+      } catch {
+        // Ignore live quick-test autocomplete failures
+      }
+    }, 240);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [quickQuery, countryIso2]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -674,7 +707,7 @@ export function DrugSearchInput({
 
   return (
     <div className="space-y-4">
-      <div ref={boxRef} className="relative">
+      <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="drug-search" className="text-sm font-semibold text-slate-900">
             {headingLabel}
@@ -684,69 +717,190 @@ export function DrugSearchInput({
           </span>
         </div>
 
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-              aria-hidden="true"
-            />
-            <input
-              id="drug-search"
-              type="text"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={open}
-              aria-controls={listboxId}
-              aria-activedescendant={
-                open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
-              }
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="search"
-              disabled={atLimit}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSuggestStatus("idle");
-              }}
-              onFocus={() => (suggestions.length > 0 || searchError) && setOpen(true)}
-              onKeyDown={handleKeyDown}
-              placeholder={
-                atLimit
-                  ? `Máximo de ${MAX_MEDS} medicamentos alcanzado`
-                  : localizedPlaceholder
-              }
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 sm:text-sm"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => query.trim() && selectMedication(query.trim())}
-            disabled={!query.trim() || atLimit}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Agregar
-          </button>
-          {countryIso2.toUpperCase() === "ES" && (
+        {/* Isolated relative container: dropdown ALWAYS anchors right below #drug-search! */}
+        <div ref={boxRef} className="relative">
+          <div className="flex gap-1.5 sm:gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+              <input
+                id="drug-search"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={open}
+                aria-controls={listboxId}
+                aria-activedescendant={
+                  open && activeIndex >= 0 ? `${listboxId}-opt-${activeIndex}` : undefined
+                }
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="search"
+                disabled={atLimit}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSuggestStatus("idle");
+                }}
+                onFocus={(e) => {
+                  if (suggestions.length > 0 || searchError) setOpen(true);
+                  if (typeof window !== "undefined" && window.innerWidth < 640) {
+                    e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  }
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder={
+                  atLimit
+                    ? `Máximo de ${MAX_MEDS} medicamentos alcanzado`
+                    : localizedPlaceholder
+                }
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 sm:pl-10 sm:pr-4 sm:text-sm"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => query.trim() && selectMedication(query.trim())}
+              disabled={!query.trim() || atLimit}
+              aria-label="Agregar medicamento"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden xs:inline sm:inline">Agregar</span>
+            </button>
             <button
               type="button"
               disabled={atLimit}
               onClick={() => setShowScanner((s) => !s)}
-              title="Escanear DataMatrix o Código Nacional (CIMA AEMPS España)"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-40"
+              aria-label="Escanear caja o código de barras"
+              title={
+                countryIso2.toUpperCase() === "ES"
+                  ? "Escanear DataMatrix o Código Nacional (CIMA AEMPS España)"
+                  : "Abrir lector de cajas / código de barras"
+              }
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-2.5 py-2.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-40 sm:px-3"
             >
               <ScanBarcode className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Escanear caja</span>
             </button>
+          </div>
+
+          {open && (
+            <div
+              id={listboxId}
+              role="listbox"
+              className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-[38dvh] overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 shadow-2xl sm:max-h-72"
+            >
+              {searching && (
+                <div className="px-3 py-2.5 text-xs text-slate-600">Buscando principios activos y marcas…</div>
+              )}
+              {!searching && searchError && (
+                <div className="px-3 py-2.5 text-xs text-amber-900">
+                  No se pudieron cargar sugerencias en línea. Igualmente puedes presionar <strong>Enter</strong> o <strong>+</strong> con el principio activo de la caja.
+                </div>
+              )}
+              {!searching && !searchError && suggestions.length === 0 && query.trim().length >= 2 && (
+                <div className="space-y-2 px-3 py-2.5 text-xs text-slate-700">
+                  <p>
+                    {viewMode === "professional" ? (
+                      <>
+                        Sin coincidencias directas en el Cubo Curado para &ldquo;{query.trim()}&rdquo;. Prueba escribiendo la <strong>DCI / principio activo</strong> (p. ej. <em>paracetamol</em>, <em>losartán</em>, <em>amoxicilina</em>) o presiona <strong>Enter</strong> para intentarlo igual.
+                      </>
+                    ) : (
+                      <>
+                        No reconocí la marca &ldquo;{query.trim()}&rdquo; directamente. Mira en la caja la <strong>letra pequeña debajo de la marca</strong> (principio activo, p. ej. <em>paracetamol</em>, <em>ibuprofeno</em>, <em>losartán</em>) o presiona <strong>Enter</strong> para intentarlo igual.
+                      </>
+                    )}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {suggestStatus === "sent" ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Sugerencia anónima registrada para la próxima actualización del Cubo.
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={suggestStatus === "sending"}
+                        onClick={() => void handleSuggestFromEmpty()}
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-50"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        {suggestStatus === "sending" ? "Enviando..." : "Sugerir esta marca al Cubo (0 % PHI)"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {suggestions.map((item, index) => {
+                const highlighted = index === activeIndex;
+                const chipLabel = suggestionChipLabel(item);
+                const alreadyListed = isMedicationAlreadyListed(chipLabel) || isMedicationAlreadyListed(item.inn_es);
+                return (
+                  <button
+                    key={`${item.inn_en}-${item.rxcui ?? item.inn_es}-${index}`}
+                    id={`${listboxId}-opt-${index}`}
+                    role="option"
+                    aria-selected={highlighted}
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => selectMedication(chipLabel, true)}
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition ${
+                      highlighted ? "bg-teal-50 ring-1 ring-teal-300" : "hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-semibold text-slate-900">{item.inn_es}</span>
+                        {alreadyListed && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            Ya en tu lista
+                          </span>
+                        )}
+                        {item.is_combo && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-semibold text-indigo-900">
+                            <Layers className="h-3 w-3" aria-hidden="true" />
+                            Combinado
+                          </span>
+                        )}
+                        {item.matched_alias && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
+                            {item.matched_alias.startsWith("¿") ? item.matched_alias : `marca: ${item.matched_alias}`}
+                          </span>
+                        )}
+                        {viewMode === "professional" && item.has_cpic_guideline && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-teal-100 px-1.5 py-0.5 text-xs font-semibold text-teal-900">
+                            <Dna className="h-3 w-3" aria-hidden="true" />
+                            PGx
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        {viewMode === "professional"
+                          ? item.therapeutic_class_es
+                          : item.patient_role_es || item.therapeutic_class_es}
+                      </p>
+                    </div>
+                    {viewMode === "professional" && (
+                      <span className="shrink-0 font-mono-code text-xs text-slate-600">
+                        {item.source === "rxnorm_live" ? "RxNorm" : item.rxcui ? `RxCUI ${item.rxcui}` : ""}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
-        {showScanner && countryIso2.toUpperCase() === "ES" && (
+        {showScanner && (
           <div className="mt-2.5">
             <BoxBarcodeScanner
+              countryIso2={countryIso2}
               onResolvedIngredients={(ings, doseText) => {
                 ings.forEach((ing) => {
                   onAddMedication(ing);
@@ -766,12 +920,11 @@ export function DrugSearchInput({
         )}
 
         <p className="mt-1.5 text-xs text-slate-600">
-          Puedes escribir marca, principio activo o <strong>combinación en 1 pastilla</strong> (ej.{" "}
-          <em>Pylera</em>, <em>Biktarvy</em>, <em>TLD</em>, <em>Truvada</em>, <em>Exforge</em>,{" "}
-          <em>Janumet</em>, <em>Augmentine 500/125</em>, <em>Tapsin</em>, o escribe <em>&ldquo;VIH&rdquo;</em> /{" "}
-          <em>&ldquo;tuberculosis&rdquo;</em> / <em>&ldquo;hepatitis c&rdquo;</em>).{" "}
+          Escribe marca, principio activo o <strong>combinación en 1 pastilla</strong> (ej.{" "}
+          <em>Pylera</em>, <em>Biktarvy</em>, <em>TLD</em>, <em>Exforge</em>,{" "}
+          <em>Janumet</em>, <em>Tapsin</em>).{" "}
           {viewMode !== "professional" && (
-            <span className="font-medium text-teal-900">
+            <span className="hidden font-medium text-teal-900 sm:inline">
               Si alguno fue sugerido en la farmacia o por un conocido, márcalo abajo sin juicios: Pascal te orienta con evidencia.
             </span>
           )}
@@ -779,19 +932,19 @@ export function DrugSearchInput({
 
         {/* Collapsible Fixed-Dose Combination (FDC) Quick Explorer */}
         <details className="group mt-2 rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-3 py-2 text-xs">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-indigo-950 hover:text-indigo-800">
+          <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-indigo-950 hover:text-indigo-800">
             <span className="inline-flex flex-wrap items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
-              <span>Combinaciones que ya vienen juntas en 1 pastilla</span>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-200">
-                125 FDC: Pylera · VIH/PrEP · TB · Hep C · Cardio · Diabetes
+              <span>Combinaciones en 1 pastilla</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200">
+                125 FDC · Pylera · VIH · TB · Cardio
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
 
           <div className="mt-2.5 space-y-2.5 border-t border-indigo-200/70 pt-2.5">
-            <p className="text-[11px] text-slate-700">
+            <p className="text-xs text-slate-700">
               Al agregar cualquiera de estas presentaciones, <strong>Pascal la desempaqueta automáticamente</strong> en todos sus principios activos para revisar interacciones ocultas y horarios.
             </p>
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Categorías de combinaciones fijas">
@@ -804,7 +957,7 @@ export function DrugSearchInput({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveFdcTab(grp.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`min-h-[36px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                       active
                         ? "bg-indigo-800 text-white shadow-2xs"
                         : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-100/70"
@@ -830,16 +983,16 @@ export function DrugSearchInput({
                         onAddMedication(item.addValue);
                         setSearchNotice(`Agregado: ${item.display} (${item.hint}).`);
                       }}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                         alreadyIn
                           ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300"
                           : "bg-white text-slate-800 ring-1 ring-indigo-200 hover:border-indigo-400 hover:bg-indigo-100/60 hover:text-indigo-950 disabled:opacity-50"
                       }`}
                     >
                       {alreadyIn ? (
-                        <CheckCircle2 className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
                       ) : (
-                        <Plus className="h-3 w-3 text-indigo-700" aria-hidden="true" />
+                        <Plus className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                       )}
                       <span>{item.display}</span>
                     </button>
@@ -849,114 +1002,6 @@ export function DrugSearchInput({
             ))}
           </div>
         </details>
-
-        {open && (
-          <div
-            id={listboxId}
-            role="listbox"
-            className="absolute left-0 right-0 z-20 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-slate-300 bg-white p-1.5 shadow-xl"
-          >
-            {searching && (
-              <div className="px-3 py-2 text-xs text-slate-600">Buscando principios activos y marcas…</div>
-            )}
-            {!searching && searchError && (
-              <div className="px-3 py-2 text-xs text-amber-900">
-                No se pudieron cargar sugerencias en línea. Igualmente puedes presionar <strong>Enter</strong> o <strong>Agregar</strong> con el principio activo de la caja.
-              </div>
-            )}
-            {!searching && !searchError && suggestions.length === 0 && query.trim().length >= 2 && (
-              <div className="space-y-2 px-3 py-2.5 text-xs text-slate-700">
-                <p>
-                  {viewMode === "professional" ? (
-                    <>
-                      Sin coincidencias directas en el Cubo Curado para &ldquo;{query.trim()}&rdquo;. Prueba escribiendo la <strong>DCI / principio activo</strong> (p. ej. <em>paracetamol</em>, <em>losartán</em>, <em>amoxicilina</em>) o presiona <strong>Enter</strong> para intentarlo igual.
-                    </>
-                  ) : (
-                    <>
-                      No reconocí la marca &ldquo;{query.trim()}&rdquo; directamente. Mira en la caja la <strong>letra pequeña debajo de la marca</strong> (principio activo, p. ej. <em>paracetamol</em>, <em>ibuprofeno</em>, <em>losartán</em>) o presiona <strong>Enter</strong> para intentarlo igual.
-                    </>
-                  )}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {suggestStatus === "sent" ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-teal-800">
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Sugerencia anónima registrada para la próxima actualización del Cubo.
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={suggestStatus === "sending"}
-                      onClick={() => void handleSuggestFromEmpty()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-50"
-                    >
-                      <Plus className="h-3 w-3" aria-hidden="true" />
-                      {suggestStatus === "sending" ? "Enviando..." : "Sugerir esta marca al Cubo (0 % PHI)"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-            {suggestions.map((item, index) => {
-              const highlighted = index === activeIndex;
-              const chipLabel = suggestionChipLabel(item);
-              const alreadyListed = isMedicationAlreadyListed(chipLabel) || isMedicationAlreadyListed(item.inn_es);
-              return (
-                <button
-                  key={`${item.inn_en}-${item.rxcui ?? item.inn_es}-${index}`}
-                  id={`${listboxId}-opt-${index}`}
-                  role="option"
-                  aria-selected={highlighted}
-                  type="button"
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onClick={() => selectMedication(chipLabel, true)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition ${
-                    highlighted ? "bg-teal-50 ring-1 ring-teal-300" : "hover:bg-slate-50"
-                  }`}
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-semibold text-slate-900">{item.inn_es}</span>
-                      {alreadyListed && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900">
-                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                          Ya en tu lista
-                        </span>
-                      )}
-                      {item.is_combo && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-semibold text-indigo-900">
-                          <Layers className="h-3 w-3" aria-hidden="true" />
-                          Combinado
-                        </span>
-                      )}
-                      {item.matched_alias && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
-                          {item.matched_alias.startsWith("¿") ? item.matched_alias : `marca: ${item.matched_alias}`}
-                        </span>
-                      )}
-                      {viewMode === "professional" && item.has_cpic_guideline && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-teal-100 px-1.5 py-0.5 text-xs font-semibold text-teal-900">
-                          <Dna className="h-3 w-3" aria-hidden="true" />
-                          PGx
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-600">
-                      {viewMode === "professional"
-                        ? item.therapeutic_class_es
-                        : item.patient_role_es || item.therapeutic_class_es}
-                    </p>
-                  </div>
-                  {viewMode === "professional" && (
-                    <span className="shrink-0 font-mono-code text-xs text-slate-600">
-                      {item.source === "rxnorm_live" ? "RxNorm" : item.rxcui ? `RxCUI ${item.rxcui}` : ""}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {/* Multi-profile local family cabinets + selected medications with 1-tap Purpose & Dose */}
@@ -973,10 +1018,11 @@ export function DrugSearchInput({
             ) : (
               savedProfiles.map((prof) => {
                 const isActive = prof.id === activeProfileId;
+                const confirming = confirmDeleteProfileId === prof.id;
                 return (
                   <span
                     key={prof.id}
-                    className={`inline-flex items-center rounded-lg text-xs font-semibold ring-1 ${
+                    className={`inline-flex min-h-[38px] items-center rounded-lg text-xs font-semibold ring-1 ${
                       isActive
                         ? "bg-amber-100 text-amber-950 ring-amber-400"
                         : "bg-white text-slate-800 ring-slate-300"
@@ -984,19 +1030,44 @@ export function DrugSearchInput({
                   >
                     <button
                       type="button"
-                      onClick={() => onLoadProfile(prof.id)}
-                      className="px-2.5 py-1 hover:underline"
+                      onClick={() => {
+                        setConfirmDeleteProfileId(null);
+                        onLoadProfile(prof.id);
+                      }}
+                      className="min-h-[38px] px-2.5 py-1 hover:underline"
                     >
                       {prof.label} ({prof.medications.length})
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteProfile(prof.id)}
-                      aria-label={`Borrar perfil ${prof.label}`}
-                      className="px-1.5 py-1 text-slate-500 hover:text-rose-800"
-                    >
-                      <X className="h-3 w-3" aria-hidden="true" />
-                    </button>
+                    {confirming ? (
+                      <span className="inline-flex items-center gap-1 border-l border-rose-200 bg-rose-50 px-1.5 py-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmDeleteProfileId(null);
+                            onDeleteProfile(prof.id);
+                          }}
+                          className="rounded bg-rose-700 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-rose-800"
+                        >
+                          Borrar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteProfileId(null)}
+                          className="rounded px-1.5 py-0.5 text-[11px] text-slate-600 hover:bg-white"
+                        >
+                          No
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteProfileId(prof.id)}
+                        aria-label={`Borrar perfil ${prof.label}`}
+                        className="inline-flex min-h-[38px] min-w-[34px] items-center justify-center px-1.5 text-slate-500 hover:text-rose-800"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    )}
                   </span>
                 );
               })
@@ -1008,31 +1079,59 @@ export function DrugSearchInput({
               <>
                 <button
                   type="button"
-                  onClick={() => setShowSavePrompt((s) => !s)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                  onClick={() => {
+                    const activeProf = savedProfiles.find((p) => p.id === activeProfileId);
+                    if (!showSavePrompt && activeProf) {
+                      setProfileLabelInput(activeProf.label);
+                    }
+                    setShowSavePrompt((s) => !s);
+                  }}
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
                 >
                   <Bookmark className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  Guardar botiquín
+                  {activeProfileId ? "Actualizar botiquín" : "Guardar botiquín"}
                 </button>
                 <button
                   type="button"
                   onClick={onClearAll}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-50"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Limpiar lista
                 </button>
               </>
             )}
-            {savedProfiles.length > 0 && (
-              <button
-                type="button"
-                onClick={onPurgeLocalData}
-                className="rounded-lg px-2 py-1 text-xs font-medium text-slate-600 underline hover:text-rose-800"
-              >
-                Borrar datos locales
-              </button>
-            )}
+            {savedProfiles.length > 0 &&
+              (confirmPurge ? (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-1 text-xs">
+                  <span className="font-semibold text-rose-900">¿Borrar todo?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmPurge(false);
+                      onPurgeLocalData();
+                    }}
+                    className="rounded bg-rose-700 px-2 py-0.5 font-bold text-white hover:bg-rose-800"
+                  >
+                    Sí
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmPurge(false)}
+                    className="rounded px-1.5 py-0.5 font-semibold text-slate-700 hover:bg-white"
+                  >
+                    No
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmPurge(true)}
+                  className="min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-medium text-slate-600 underline hover:text-rose-800"
+                >
+                  Borrar datos locales
+                </button>
+              ))}
           </div>
         </div>
 
@@ -1045,19 +1144,19 @@ export function DrugSearchInput({
               onChange={(e) => setProfileLabelInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleConfirmSaveProfile()}
               placeholder='Alias sin nombre real (ej. "Papá 78", "Mi botiquín")'
-              className="min-w-48 flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+              className="min-h-[42px] min-w-48 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-base text-slate-900 sm:text-xs"
             />
             <button
               type="button"
               onClick={handleConfirmSaveProfile}
-              className="rounded-lg bg-teal-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
+              className="min-h-[42px] rounded-lg bg-teal-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-900"
             >
               Guardar solo aquí
             </button>
             <button
               type="button"
               onClick={() => setShowSavePrompt(false)}
-              className="rounded-lg px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-100"
+              className="min-h-[42px] rounded-lg px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-100"
             >
               Cancelar
             </button>
@@ -1100,7 +1199,7 @@ export function DrugSearchInput({
                 Propia / tercero
               </span>
             </div>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-2.5">
               {medications.map((med) => {
                 const stage = getStage(med);
                 const key = med.toLowerCase();
@@ -1111,6 +1210,8 @@ export function DrugSearchInput({
                 const isEditing = editingMed === med;
                 const purposeText = indicationLabel(curPurpose);
                 const quickChips = !curPurpose ? getQuickPurposeChips(med) : null;
+                const activeStageMeta = STAGE_OPTIONS.find((s) => s.value === stage) || STAGE_OPTIONS[0];
+                const activeSourceMeta = SOURCE_OPTIONS.find((s) => s.value === curSource) || SOURCE_OPTIONS[0];
                 return (
                   <div
                     key={med}
@@ -1124,7 +1225,7 @@ export function DrugSearchInput({
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Pill
-                        className={`h-3.5 w-3.5 ${
+                        className={`h-3.5 w-3.5 shrink-0 ${
                           stage === "paused_md"
                             ? "text-rose-600"
                             : curSource !== "prescribed_md"
@@ -1145,17 +1246,43 @@ export function DrugSearchInput({
                           {curDose}
                         </span>
                       )}
+
+                      {/* Compact mobile status pills (tapping opens full stage/origin/dose editor!) */}
+                      {!isEditing && (
+                        <div className="flex flex-wrap items-center gap-1 sm:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setEditingMed(med)}
+                            className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${stagePillClass(stage, true)}`}
+                          >
+                            <StageIcon stage={stage} className="h-3 w-3 shrink-0" />
+                            {activeStageMeta.short}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingMed(med)}
+                            className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${pillSourceClass(curSource, true)}`}
+                          >
+                            <SourceIcon source={curSource} className="h-3 w-3 shrink-0" />
+                            {activeSourceMeta.pill}
+                          </button>
+                        </div>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => setEditingMed(isEditing ? null : med)}
-                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-200"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:min-h-[30px] sm:text-[11px]"
                       >
                         <Tag className="h-3 w-3" aria-hidden="true" />
-                        {purposeText || curPrescriber ? "Editar" : "¿Para qué / Dosis?"}
+                        <span className="sm:hidden">{isEditing ? "Listo" : "Ajustar"}</span>
+                        <span className="hidden sm:inline">
+                          {purposeText || curPrescriber ? "Editar" : "¿Para qué / Dosis?"}
+                        </span>
                         {isEditing ? (
-                          <ChevronUp className="h-3 w-3" aria-hidden="true" />
+                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                         ) : (
-                          <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
                       </button>
                       <button
@@ -1165,15 +1292,17 @@ export function DrugSearchInput({
                           onRemoveMedication(med);
                         }}
                         aria-label={`Quitar ${med}`}
-                        className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-rose-100 hover:text-rose-900"
+                        className="ml-auto inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-slate-600 hover:bg-rose-100 hover:text-rose-900 sm:min-h-[30px] sm:min-w-[30px]"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
 
-                    {/* Row 2: Visual Didactic Stage Pills (Clock / Repeat / Zap / Pause) */}
+                    {/* Row 2: Visual Didactic Stage Pills (always shown on sm+, toggleable on mobile to avoid 1400px scroll!) */}
                     <div
-                      className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1.5"
+                      className={`${
+                        isEditing ? "flex" : "hidden sm:flex"
+                      } flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5`}
                       role="group"
                       aria-label={`Etapa temporal de ${med}`}
                     >
@@ -1190,7 +1319,7 @@ export function DrugSearchInput({
                             aria-pressed={active}
                             title={`${opt.label} — ${opt.hint}`}
                             onClick={() => onSetStage(med, opt.value)}
-                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] transition ${stagePillClass(
+                            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition sm:min-h-[28px] sm:px-2 sm:py-0.5 sm:text-[11px] ${stagePillClass(
                               opt.value,
                               active,
                             )}`}
@@ -1202,9 +1331,11 @@ export function DrugSearchInput({
                       })}
                     </div>
 
-                    {/* Row 3: Visual Didactic Source Pills (Doctor / Pharmacy / Self) */}
+                    {/* Row 3: Visual Didactic Source Pills (always shown on sm+, toggleable on mobile!) */}
                     <div
-                      className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5"
+                      className={`${
+                        isEditing ? "flex" : "hidden sm:flex"
+                      } flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5`}
                       role="group"
                       aria-label={`Quién indicó ${med}`}
                     >
@@ -1221,7 +1352,7 @@ export function DrugSearchInput({
                             aria-pressed={active}
                             title={opt.title}
                             onClick={() => onSetPrescriptionSource(med, opt.value)}
-                            className={`inline-flex min-h-[28px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] transition ${pillSourceClass(
+                            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition sm:min-h-[28px] sm:px-2 sm:py-0.5 sm:text-[11px] ${pillSourceClass(
                               opt.value,
                               active,
                             )}`}
@@ -1234,7 +1365,7 @@ export function DrugSearchInput({
                     </div>
 
                     {!isEditing && (purposeText || curPrescriber) && (
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] text-teal-900">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-teal-900 sm:text-[11px]">
                         {purposeText && <span>Motivo: {purposeText}</span>}
                         {curPrescriber && (
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
@@ -1246,14 +1377,14 @@ export function DrugSearchInput({
 
                     {/* Inline 1-tap disambiguation chips for multipurpose drugs */}
                     {!isEditing && quickChips && (
-                      <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5 text-xs sm:text-[11px]">
                         <span className="text-slate-500">¿Para qué?:</span>
                         {quickChips.map((chip) => (
                           <button
                             key={chip.code}
                             type="button"
                             onClick={() => onSetPurpose(med, chip.code)}
-                            className="rounded-md bg-teal-50 px-1.5 py-0.5 font-medium text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
+                            className="min-h-[32px] rounded-md bg-teal-50 px-2 py-1 font-medium text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100 sm:min-h-0 sm:px-1.5 sm:py-0.5"
                           >
                             {chip.label}
                           </button>
@@ -1262,12 +1393,12 @@ export function DrugSearchInput({
                     )}
 
                     {isEditing && (
-                      <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2">
+                      <div className="mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
                         <select
                           aria-label={`Motivo de ${med}`}
                           value={curPurpose}
                           onChange={(e) => onSetPurpose(med, e.target.value || null)}
-                          className="max-w-56 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:max-w-56 sm:text-xs"
                         >
                           <option value="">¿Para qué lo toma? (opcional)</option>
                           {indications.map((ind) => (
@@ -1283,7 +1414,7 @@ export function DrugSearchInput({
                           value={curDose}
                           onChange={(e) => onSetDose(med, e.target.value)}
                           placeholder="Dosis (ej. 20 mg)"
-                          className="w-28 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-28 sm:text-xs"
                         />
                         <input
                           type="text"
@@ -1292,7 +1423,7 @@ export function DrugSearchInput({
                           value={curPrescriber}
                           onChange={(e) => onSetPrescriber(med, e.target.value)}
                           placeholder="¿Quién lo recetó? (ej. Cardiólogo)"
-                          className="w-44 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs text-slate-900"
+                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-44 sm:text-xs"
                         />
                       </div>
                     )}
@@ -1351,50 +1482,88 @@ export function DrugSearchInput({
               </div>
             )}
 
-            {/* Pocket Quick-Check: Test adding 1 OTC / new drug today without changing saved cabinet */}
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
-                  <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-                  ¿Puedo sumar 1 remedio puntual hoy a este botiquín?
+            {/* Pocket Quick-Check: Test adding 1 OTC / new drug today (hidden in professional mode) */}
+            {viewMode !== "professional" && (
+              <div ref={quickBoxRef} className="relative rounded-xl border border-indigo-200 bg-indigo-50/50 p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
+                    <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                    ¿Puedo sumar 1 remedio puntual hoy a este botiquín?
+                  </div>
+                  {quickTestDrug && (
+                    <button
+                      type="button"
+                      onClick={onClearQuickTest}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Quitar prueba ({quickTestDrug})
+                    </button>
+                  )}
                 </div>
-                {quickTestDrug && (
+                <div className="relative mt-2 flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={quickQuery}
+                    onChange={(e) => setQuickQuery(e.target.value)}
+                    onFocus={() => quickSuggestions.length > 0 && setQuickOpen(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setQuickOpen(false);
+                        handleSubmitQuickTest();
+                      }
+                    }}
+                    placeholder="Probar sin guardar: ej. Ibuprofeno, Tapsin, Frenadol, Almax..."
+                    className="min-h-[42px] min-w-44 flex-1 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none sm:min-h-0 sm:text-xs"
+                  />
                   <button
                     type="button"
-                    onClick={onClearQuickTest}
-                    className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                    disabled={!quickQuery.trim() || loading}
+                    onClick={() => {
+                      setQuickOpen(false);
+                      handleSubmitQuickTest();
+                    }}
+                    className="inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-900 disabled:opacity-40 sm:min-h-0"
                   >
-                    <X className="h-3 w-3" aria-hidden="true" />
-                    Quitar prueba ({quickTestDrug})
+                    <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                    Probar hoy
                   </button>
+
+                  {quickOpen && quickSuggestions.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-indigo-300 bg-white p-1 shadow-xl">
+                      {quickSuggestions.map((item, idx) => {
+                        const label = suggestionChipLabel(item);
+                        return (
+                          <button
+                            key={`qt-${item.inn_en}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              setQuickOpen(false);
+                              setQuickQuery("");
+                              onQuickTestDrug(label);
+                            }}
+                            className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-indigo-50"
+                          >
+                            <span className="font-semibold text-slate-900">{item.inn_es}</span>
+                            {item.matched_alias && (
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
+                                {item.matched_alias}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                {quickTestDrug && (
+                  <p className="mt-1.5 text-xs font-medium text-indigo-900">
+                    Simulando sumar <strong>{quickTestDrug}</strong> (uso puntual hoy) sobre tu lista actual sin modificar tus botiquines guardados.
+                  </p>
                 )}
               </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <input
-                  type="text"
-                  maxLength={60}
-                  value={quickQuery}
-                  onChange={(e) => setQuickQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleSubmitQuickTest()}
-                  placeholder="Probar sin guardar en el botiquín: ej. Ibuprofeno, Tapsin, Frenadol, Almax..."
-                  className="min-w-52 flex-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={!quickQuery.trim() || loading}
-                  onClick={handleSubmitQuickTest}
-                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-900 disabled:opacity-40"
-                >
-                  <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-                  Probar hoy
-                </button>
-              </div>
-              {quickTestDrug && (
-                <p className="mt-1.5 text-[11px] font-medium text-indigo-900">
-                  Simulando sumar <strong>{quickTestDrug}</strong> (uso puntual hoy) sobre tu lista actual sin modificar tus botiquines guardados.
-                </p>
-              )}
-            </div>
+            )}
           </div>
         )}
       </div>

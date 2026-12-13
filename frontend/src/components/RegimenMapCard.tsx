@@ -338,7 +338,64 @@ export function RegimenMapCard({
                   <span className="text-[11px] font-medium text-slate-600">{comp.trigger_reason_es}</span>
                 </div>
 
-                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                {/* Mobile Stacked Comparator Cards (< 640px — zero clipped "ACB" column!) */}
+                <div className="space-y-2 sm:hidden">
+                  {comp.options.map((opt) => (
+                    <div
+                      key={`mob-opt-${opt.inn_en}`}
+                      className={`rounded-xl border p-3 text-xs ${
+                        opt.is_current_in_regimen
+                          ? "border-amber-300 bg-amber-50/70"
+                          : !opt.has_cyp_clash
+                            ? "border-emerald-300 bg-emerald-50/40"
+                            : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="text-sm font-bold text-slate-900">{opt.inn_es}</span>
+                        {opt.is_current_in_regimen && (
+                          <span className="rounded bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                            Actual
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`mt-1 text-xs font-semibold ${
+                          opt.has_cyp_clash ? "text-rose-800" : "text-emerald-800"
+                        }`}
+                      >
+                        {opt.cyp_note_es}
+                      </p>
+                      <dl className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200/70 pt-2 text-[11px]">
+                        <div>
+                          <dt className="font-semibold text-slate-500">
+                            {isPro ? "Carga ACB" : "Sueño / mareo"}
+                          </dt>
+                          <dd className="font-mono-code font-bold text-slate-900">{opt.acb_score}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-slate-500">
+                            {isPro ? "Riesgo QT" : "Ritmo cardíaco"}
+                          </dt>
+                          <dd className="text-slate-900">{opt.qt_risk_es}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-slate-500">Riñón</dt>
+                          <dd className="text-slate-900">{opt.renal_note_es}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-semibold text-slate-500">
+                            {isPro ? "Disponibilidad" : "Acceso"}
+                          </dt>
+                          <dd className="text-slate-700">{opt.public_formulary_es}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table (sm+) */}
+                <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white sm:block">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-slate-100 text-[11px] font-bold uppercase text-slate-700">
                       <tr>

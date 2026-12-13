@@ -5,6 +5,18 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
+html {
+  scroll-padding-top: 112px;
+}
+
+html.pascal-large-text {
+  font-size: 112.5%;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
 body {
   font-family: var(--font-sans);
 }

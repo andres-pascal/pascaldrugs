@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { formatResumeDateEs } from "@/lib/calendarIcs";
+import { formatProfileClinicalMarkersEs } from "@/lib/mobileUtils";
 import {
   buildDefaultPrintableScheduleConfig,
   computeEndDateShortEs,
@@ -36,12 +37,6 @@ interface PrintSheetRendererProps {
   viewMode?: ViewMode;
 }
 
-const RENAL_ES: Record<string, string> = {
-  normal: "",
-  moderate_ckd: "ERC moderada",
-  severe_ckd: "Insuficiencia renal avanzada",
-};
-
 const LEVEL_ES: Record<string, string> = {
   priority: "Vigilancia Prioritaria",
   moderate: "Atención Moderada",
@@ -62,14 +57,10 @@ export function PrintableScheduleSheetBody({
 }) {
   const drugMetaByEn = new Map(data.drugs.map((d) => [d.drug.inn_en, d.drug]));
   const pausedDrugs = data.drugs.filter((d) => d.drug.is_paused_by_md);
-  const renalLabel = RENAL_ES[data.profile_echo.renal_status] || "";
+  const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const profileLine = [
     `${data.country_context.country_name_es} (${data.country_context.primary_biogeographical_group_es})`,
-    `${data.profile_echo.age_band} años`,
-    data.profile_echo.pregnant ? "Embarazo" : "",
-    data.profile_echo.lactating ? "Lactancia" : "",
-    renalLabel,
-    data.profile_echo.hepatic_status === "impaired" ? "Enfermedad hepática" : "",
+    ...markers.summaryTokens,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -436,7 +427,7 @@ export function PrintableScheduleSheetBody({
                 .join(", ") || "Confirmar cualquier cambio con tu médico o farmacéutico."}
             </p>
             <p className="mt-1.5 text-[9.5px] text-slate-600">
-              Guía orientativa de horarios y pastillero Pascal v1.3.0 · Confirmar siempre con la receta médica vigente.
+              Guía orientativa de horarios y pastillero Pascal v1.4.0 · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>
@@ -456,14 +447,10 @@ export function PrintSheetRenderer({
   scheduleConfig,
   viewMode = "patient",
 }: PrintSheetRendererProps) {
-  const renalLabel = RENAL_ES[data.profile_echo.renal_status] || "";
+  const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const profileLine = [
     `${data.country_context.country_name_es} (${data.country_context.primary_biogeographical_group_es})`,
-    `${data.profile_echo.age_band} años`,
-    data.profile_echo.pregnant ? "Embarazo" : "",
-    data.profile_echo.lactating ? "Lactancia" : "",
-    renalLabel,
-    data.profile_echo.hepatic_status === "impaired" ? "Enfermedad hepática" : "",
+    ...markers.summaryTokens,
   ]
     .filter(Boolean)
     .join(" · ");

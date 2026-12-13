@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ChevronDown, ChevronUp, Coffee, Dna, Globe2, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Coffee, Dna, Globe2, HeartPulse, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import type {
   AgeBand,
   AllergyTag,
@@ -186,10 +186,10 @@ export function ProfileForm({
     : EXPOSURE_OPTIONS;
 
   const extraActiveCount =
-    (isPro ? 0 : profile.exposures.length) +
+    profile.exposures.length +
     (profile.excipient_intolerances?.length || 0) +
-    (profile.renal_status !== "normal" ? 1 : 0) +
-    (profile.hepatic_status !== "normal" ? 1 : 0) +
+    (isPro ? 0 : profile.renal_status !== "normal" ? 1 : 0) +
+    (isPro ? 0 : profile.hepatic_status !== "normal" ? 1 : 0) +
     profile.known_genotypes.length;
 
   const handleAgeChange = (nextAge: AgeBand) => {
@@ -223,7 +223,7 @@ export function ProfileForm({
             id="age-band"
             value={profile.age_band}
             onChange={(e) => handleAgeChange(e.target.value as AgeBand)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
           >
             {AGE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -247,7 +247,7 @@ export function ProfileForm({
                 biogeographical_group: null,
               })
             }
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
           >
             {countries.map((c) => (
               <option key={c.iso2} value={c.iso2}>
@@ -269,7 +269,7 @@ export function ProfileForm({
                 onChange={(e) =>
                   onChange({ ...profile, treatment_duration: e.target.value as TreatmentDuration })
                 }
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
               >
                 <option value="short_course">Esquema corto (ej. 7–14 días)</option>
                 <option value="chronic">Uso prolongado / crónico (&gt;8 semanas)</option>
@@ -284,7 +284,7 @@ export function ProfileForm({
                 id="sex-select"
                 value={profile.sex}
                 onChange={(e) => handleSexChange(e.target.value as SexOption)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 sm:text-sm"
               >
                 <option value="unspecified">No especificar</option>
                 <option value="female">Femenino</option>
@@ -316,7 +316,7 @@ export function ProfileForm({
                   pregnant_or_lactating: hidePreg ? false : profile.pregnant || profile.lactating,
                 });
               }}
-              className="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-teal-700 focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-base font-medium text-slate-900 focus:border-teal-700 focus:outline-none sm:text-xs"
             >
               {PEDIATRIC_SUB_BAND_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -345,39 +345,70 @@ export function ProfileForm({
                 });
               }}
               placeholder="Ej. 20 kg"
-              className="w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none"
+              className="min-h-[44px] w-full rounded-lg border border-sky-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none sm:text-xs"
             />
           </div>
         </div>
       )}
 
-      {/* Professional view keeps food/habits open; Patient & Caregiver get a clean compact toggle for fast mobile first screen */}
+      {/* Professional Point-of-Care Quick Organ Function Chips (1-tap above fold!) */}
       {isPro && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <Coffee className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-            Alimentos, infusiones o suplementos habituales (opcional — toca los que apliquen):
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {visibleExposureOptions.map((exp) => {
-              const active = profile.exposures.includes(exp.id);
-              return (
-                <button
-                  key={exp.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleExposure(exp.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? "bg-teal-800 text-white shadow-2xs"
-                      : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-100"
-                  }`}
-                >
-                  {exp.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs">
+          <span className="inline-flex items-center gap-1 font-bold text-indigo-950">
+            <HeartPulse className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+            Función orgánica rápida:
+          </span>
+          <button
+            type="button"
+            aria-pressed={profile.renal_status === "moderate_ckd"}
+            onClick={() =>
+              onChange({
+                ...profile,
+                renal_status: profile.renal_status === "moderate_ckd" ? "normal" : "moderate_ckd",
+              })
+            }
+            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              profile.renal_status === "moderate_ckd"
+                ? "bg-indigo-800 text-white shadow-2xs"
+                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+            }`}
+          >
+            ERC moderada (TFG 30–59)
+          </button>
+          <button
+            type="button"
+            aria-pressed={profile.renal_status === "severe_ckd"}
+            onClick={() =>
+              onChange({
+                ...profile,
+                renal_status: profile.renal_status === "severe_ckd" ? "normal" : "severe_ckd",
+              })
+            }
+            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              profile.renal_status === "severe_ckd"
+                ? "bg-rose-800 text-white shadow-2xs"
+                : "bg-white text-rose-950 ring-1 ring-rose-300 hover:bg-rose-50"
+            }`}
+          >
+            ERC grave (TFG &lt;30)
+          </button>
+          <button
+            type="button"
+            aria-pressed={profile.hepatic_status === "impaired"}
+            onClick={() =>
+              onChange({
+                ...profile,
+                hepatic_status: profile.hepatic_status === "impaired" ? "normal" : "impaired",
+              })
+            }
+            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              profile.hepatic_status === "impaired"
+                ? "bg-amber-800 text-white shadow-2xs"
+                : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
+            }`}
+          >
+            Hepatopatía / Cirrosis
+          </button>
         </div>
       )}
 
@@ -467,21 +498,27 @@ export function ProfileForm({
             aria-expanded={showAdvanced}
             aria-controls={advancedPanelId}
             onClick={() => setShowAdvanced((s) => !s)}
-            className="inline-flex items-center gap-1.5 font-semibold text-teal-900 hover:text-teal-950"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-left font-semibold text-teal-900 hover:text-teal-950"
           >
-            <Dna className="h-3.5 w-3.5" aria-hidden="true" />
-            {isPro
-              ? "Riñón, hígado, excipientes o examen genético"
-              : "Hábitos (alcohol/hierbas/CBD), riñón, hígado o examen genético (opcional)"}
+            {isPro ? (
+              <Dna className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <HeartPulse className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+            )}
+            <span>
+              {isPro
+                ? "Exposiciones (alcohol/CBD/lácteos), excipientes, ClinPGx o genotipo"
+                : "Riñón, hígado, lácteos/calcio, alcohol, hierbas o examen genético (opcional)"}
+            </span>
             {extraActiveCount > 0 ? (
               <span className="rounded-full bg-teal-800 px-1.5 py-0.5 text-[10px] font-bold text-white">
                 {extraActiveCount}
               </span>
             ) : null}
             {showAdvanced ? (
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -499,69 +536,67 @@ export function ProfileForm({
           id={advancedPanelId}
           className="space-y-4 rounded-xl border border-teal-200 bg-teal-50/40 p-4"
         >
-          {!isPro && (
-            <>
-              <div>
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                  <Coffee className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  Alimentos, infusiones o hábitos habituales (toca los que apliquen):
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {visibleExposureOptions.map((exp) => {
-                    const active = profile.exposures.includes(exp.id);
-                    return (
-                      <button
-                        key={exp.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => toggleExposure(exp.id)}
-                        className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                          active
-                            ? "bg-teal-800 text-white shadow-2xs"
-                            : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-100"
-                        }`}
-                      >
-                        {exp.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+          <div>
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+              <Coffee className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Alimentos, infusiones, lácteos/calcio o hábitos habituales (toca los que apliquen):
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {visibleExposureOptions.map((exp) => {
+                const active = profile.exposures.includes(exp.id);
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleExposure(exp.id)}
+                    className={`min-h-[38px] rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? "bg-teal-800 text-white shadow-2xs"
+                        : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-100"
+                    }`}
+                  >
+                    {exp.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-              <div className="grid gap-3 border-t border-teal-200/70 pt-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="duration-select" className="mb-1 block text-xs font-semibold text-slate-800">
-                    Duración general del tratamiento nuevo
-                  </label>
-                  <select
-                    id="duration-select"
-                    value={profile.treatment_duration}
-                    onChange={(e) =>
-                      onChange({ ...profile, treatment_duration: e.target.value as TreatmentDuration })
-                    }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                  >
-                    <option value="short_course">Esquema corto (ej. 7–14 días)</option>
-                    <option value="chronic">Uso prolongado / crónico (&gt;8 semanas)</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="sex-select" className="mb-1 block text-xs font-semibold text-slate-800">
-                    Sexo biológico (opcional)
-                  </label>
-                  <select
-                    id="sex-select"
-                    value={profile.sex}
-                    onChange={(e) => handleSexChange(e.target.value as SexOption)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                  >
-                    <option value="unspecified">No especificar</option>
-                    <option value="female">Femenino</option>
-                    <option value="male">Masculino</option>
-                  </select>
-                </div>
+          {!isPro && (
+            <div className="grid gap-3 border-t border-teal-200/70 pt-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="duration-select" className="mb-1 block text-xs font-semibold text-slate-800">
+                  Duración general del tratamiento nuevo
+                </label>
+                <select
+                  id="duration-select"
+                  value={profile.treatment_duration}
+                  onChange={(e) =>
+                    onChange({ ...profile, treatment_duration: e.target.value as TreatmentDuration })
+                  }
+                  className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
+                >
+                  <option value="short_course">Esquema corto (ej. 7–14 días)</option>
+                  <option value="chronic">Uso prolongado / crónico (&gt;8 semanas)</option>
+                </select>
               </div>
-            </>
+              <div>
+                <label htmlFor="sex-select" className="mb-1 block text-xs font-semibold text-slate-800">
+                  Sexo biológico (opcional)
+                </label>
+                <select
+                  id="sex-select"
+                  value={profile.sex}
+                  onChange={(e) => handleSexChange(e.target.value as SexOption)}
+                  className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
+                >
+                  <option value="unspecified">No especificar</option>
+                  <option value="female">Femenino</option>
+                  <option value="male">Masculino</option>
+                </select>
+              </div>
+            </div>
           )}
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
@@ -572,7 +607,7 @@ export function ProfileForm({
                 id="renal-select"
                 value={profile.renal_status}
                 onChange={(e) => onChange({ ...profile, renal_status: e.target.value as RenalStatus })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico renal</option>
                 <option value="moderate_ckd">
@@ -594,7 +629,7 @@ export function ProfileForm({
                 id="hepatic-select"
                 value={profile.hepatic_status}
                 onChange={(e) => onChange({ ...profile, hepatic_status: e.target.value as HepaticStatus })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico hepático</option>
                 <option value="impaired">Enfermedad hepática crónica / cirrosis</option>
@@ -611,7 +646,7 @@ export function ProfileForm({
                 onChange={(e) =>
                   onChange({ ...profile, biogeographical_group: e.target.value || null })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="">Automático según país</option>
                 {biogeogGroups.map((g) => (

@@ -13,9 +13,11 @@ import {
   Pill,
   RefreshCw,
   SearchCheck,
+  ShieldAlert,
   ShieldCheck,
   Siren,
   Sparkles,
+  WifiOff,
 } from "lucide-react";
 import {
   analyzeMedications,
@@ -66,6 +68,7 @@ import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
 import { DailyPillboxSchedule } from "@/components/DailyPillboxSchedule";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
+import { EmergencyWalletModal } from "@/components/EmergencyWalletModal";
 import { PerDrugExplorer } from "@/components/PerDrugExplorer";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
@@ -97,6 +100,17 @@ import { RegimenMapCard } from "@/components/RegimenMapCard";
 
 const PROFILES_STORAGE_KEY = "pascal_caregiver_profiles_v2";
 const LEGACY_CABINET_KEY = "pascal_local_cabinet_v1";
+const VIEW_MODE_STORAGE_KEY = "pascal_view_mode_v1";
+const LARGE_TEXT_STORAGE_KEY = "pascal_large_text_v1";
+const OFFLINE_RESULT_STORAGE_KEY = "pascal_last_offline_result_v1";
+
+interface OfflineCachedAnalysis {
+  result: AnalyzeResponse;
+  analyzedAt: string;
+  scheduleConfig: PrintableScheduleConfig | null;
+  medications: string[];
+  profile: PatientProfileInput;
+}
 
 const FALLBACK_COUNTRIES: CountryOption[] = [
   {
@@ -220,6 +234,12 @@ export default function HomePage() {
   const [pendingEncryptedHash, setPendingEncryptedHash] = useState<string | null>(null);
   const [unlockPinInput, setUnlockPinInput] = useState<string>("");
   const [unlockPinError, setUnlockPinError] = useState<boolean>(false);
+  const [unlockCryptoError, setUnlockCryptoError] = useState<boolean>(false);
+  const [largeText, setLargeText] = useState<boolean>(false);
+  const [emergencyCardOpen, setEmergencyCardOpen] = useState<boolean>(false);
+  const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
+  const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
+  const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
 
   const activeAbortRef = useRef<AbortController | null>(null);
   const [heroMood, setHeroMood] = useState<CompanionMood>("calm");
@@ -232,6 +252,26 @@ export default function HomePage() {
       return;
     }
     setViewMode(nextMode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
+
+  const handleToggleLargeText = useCallback(() => {
+    setLargeText((prev) => {
+      const next = !prev;
+      if (typeof document !== "undefined") {
+        document.documentElement.classList.toggle("pascal-large-text", next);
+      }
+      try {
+        window.localStorage.setItem(LARGE_TEXT_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
   }, []);
 
   const handleChangePassiveSymptom = useCallback(
@@ -289,6 +329,7 @@ export default function HomePage() {
       profile,
       careContext,
       agreedPlan,
+      scheduleConfig: schedulePrintConfig,
     }),
     [
       medications,
@@ -301,6 +342,7 @@ export default function HomePage() {
       profile,
       careContext,
       agreedPlan,
+      schedulePrintConfig,
     ],
   );
 
@@ -327,7 +369,7 @@ export default function HomePage() {
     [originHref, caseSnapshot, effectiveCaseToken],
   );
   const caregiverShareUrl = useMemo(
-    () => buildCaseShareUrl(originHref, caseSnapshot, "caregiver", effectiveCaseToken),
+    () => buildCaseShareUrl(originHref, caseSnapshot, "caregiver", effectiveCaseToken, "pillbox"),
     [originHref, caseSnapshot, effectiveCaseToken],
   );
 
@@ -378,6 +420,8 @@ export default function HomePage() {
       careContextToUse: CareContextInput,
       scrollToResults = false,
       quickDrug: string | null = null,
+      overrideScheduleConfig: PrintableScheduleConfig | null = null,
+      targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "symptoms" = "summary",
     ) => {
       const effectiveMeds =
         quickDrug && !medsToAnalyze.some((m) => m.toLowerCase() === quickDrug.toLowerCase())
@@ -448,17 +492,34 @@ export default function HomePage() {
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        setResult(response);
-        setSchedulePrintConfig(buildDefaultPrintableScheduleConfig(response.daily_schedule));
-        setSelectedDrugInnEn(response.drugs[0]?.drug.inn_en ?? null);
-        setActiveModule("summary");
-        setLastAnalyzedSignature(sig);
-        setAnalyzedAt(
-          new Date().toLocaleString(response.country_context.locale || "es-ES", {
+        const nextScheduleCfg =
+          overrideScheduleConfig ?? buildDefaultPrintableScheduleConfig(response.daily_schedule);
+        const nowFormatted = new Date().toLocaleString(
+          response.country_context.locale || "es-ES",
+          {
             dateStyle: "medium",
             timeStyle: "short",
-          }),
+          },
         );
+        setResult(response);
+        setIsOfflineFallback(false);
+        setSchedulePrintConfig(nextScheduleCfg);
+        setSelectedDrugInnEn(response.drugs[0]?.drug.inn_en ?? null);
+        setActiveModule(targetModuleAfter);
+        setLastAnalyzedSignature(sig);
+        setAnalyzedAt(nowFormatted);
+        try {
+          const cachedPayload: OfflineCachedAnalysis = {
+            result: response,
+            analyzedAt: nowFormatted,
+            scheduleConfig: nextScheduleCfg,
+            medications: medsToAnalyze,
+            profile: profileToUse,
+          };
+          window.localStorage.setItem(OFFLINE_RESULT_STORAGE_KEY, JSON.stringify(cachedPayload));
+        } catch {
+          // Ignore quota errors
+        }
         if (scrollToResults) {
           setTimeout(() => {
             resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -466,6 +527,26 @@ export default function HomePage() {
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
+        // Graceful offline fallback: show last saved local analysis if offline
+        try {
+          const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
+          if (rawOffline && typeof navigator !== "undefined" && !navigator.onLine) {
+            const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
+            if (parsed?.result) {
+              setResult(parsed.result);
+              setSchedulePrintConfig(
+                parsed.scheduleConfig ??
+                  buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
+              );
+              setAnalyzedAt(parsed.analyzedAt || "");
+              setIsOfflineFallback(true);
+              setError(null);
+              return;
+            }
+          }
+        } catch {
+          // Ignore cache read failures
+        }
         setError(
           err instanceof Error
             ? err.message
@@ -483,6 +564,22 @@ export default function HomePage() {
   // Hydrate local family profiles + stateless `#case=` hash fragment (with legacy `?meds=` fallback)
   useEffect(() => {
     setOriginHref(window.location.href);
+
+    // 0. Restore A+ large text preference & persisted lens
+    try {
+      if (window.localStorage.getItem(LARGE_TEXT_STORAGE_KEY) === "1") {
+        setLargeText(true);
+        document.documentElement.classList.add("pascal-large-text");
+      }
+      const savedMode = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (savedMode === "patient" || savedMode === "caregiver") {
+        setViewMode(savedMode);
+      } else if (savedMode === "professional" && isProfessionalAttestedInSession()) {
+        setViewMode("professional");
+      }
+    } catch {
+      // Ignore storage errors
+    }
 
     // 1. Load local family profiles (migrating v1 cabinet if present)
     try {
@@ -543,6 +640,12 @@ export default function HomePage() {
           const decStages = decoded.state.stages || {};
           const decSources = decoded.state.prescriptionSources || {};
           const decPrescribers = decoded.state.prescribers || {};
+          const targetMod =
+            decoded.targetTab === "pillbox"
+              ? "schedule"
+              : decoded.targetTab === "symptoms"
+                ? "symptoms"
+                : "summary";
           setMedications(decoded.state.medications);
           setChronicMedications(decoded.state.chronicMedications);
           setStages(decStages);
@@ -565,12 +668,14 @@ export default function HomePage() {
             decoded.state.careContext,
             true,
             null,
+            decoded.state.scheduleConfig ?? null,
+            targetMod,
           );
           return;
         }
       }
 
-      // 3. Legacy `?meds=` query-string fallback
+      // 3. Legacy & SEO `?meds=` query-string — auto-analyzes immediately on load!
       const params = new URLSearchParams(window.location.search);
       const medsParam = params.get("meds");
       const countryParam = params.get("country");
@@ -580,48 +685,43 @@ export default function HomePage() {
       if (modeParam === "professional" || modeParam === "patient" || modeParam === "caregiver") {
         handleRequestViewMode(modeParam);
       }
-      if (medsParam) {
-        const parsedMeds = medsParam
-          .split(",")
-          .map((m) => m.trim())
-          .filter(Boolean)
-          .slice(0, 18);
-        if (parsedMeds.length > 0) {
-          setMedications(parsedMeds);
-          setChronicMedications([]);
-          setPurposes({});
-          setDoses({});
-        }
-      }
+
+      let hydratedProfile: PatientProfileInput = { ...DEFAULT_PROFILE };
+      let hydratedCare: CareContextInput = { ...DEFAULT_CARE_CONTEXT };
+
       if (countryParam || ageParam) {
         const nextIso =
           countryParam && /^[A-Za-z]{2}$/.test(countryParam) ? countryParam.toUpperCase() : null;
-        setProfile((prev) => ({
-          ...prev,
-          country_iso2: nextIso ?? prev.country_iso2,
+        hydratedProfile = {
+          ...hydratedProfile,
+          country_iso2: nextIso ?? hydratedProfile.country_iso2,
           age_band:
             ageParam && VALID_AGES.includes(ageParam as AgeBand)
               ? (ageParam as AgeBand)
-              : prev.age_band,
-        }));
+              : hydratedProfile.age_band,
+        };
+        setProfile(hydratedProfile);
         if (nextIso) {
-          setCareContext((prev) => ({
-            ...prev,
+          hydratedCare = {
+            ...hydratedCare,
             dinner_style: nextIso === "ES" ? "spain" : "latam",
-          }));
+          };
+          setCareContext(hydratedCare);
           setCountrySourceHint("parámetro de enlace");
         }
       } else {
         // Passive 0%-PHI client-side country inference (saved preference -> IANA timezone -> locale)
         const detected = detectInitialCountry();
-        setProfile((prev) => ({
-          ...prev,
+        hydratedProfile = {
+          ...hydratedProfile,
           country_iso2: detected.iso2,
-        }));
-        setCareContext((prev) => ({
-          ...prev,
+        };
+        hydratedCare = {
+          ...hydratedCare,
           dinner_style: detected.iso2 === "ES" ? "spain" : "latam",
-        }));
+        };
+        setProfile(hydratedProfile);
+        setCareContext(hydratedCare);
         setCountrySourceHint(
           detected.source === "saved"
             ? "preferencia guardada en tu navegador"
@@ -631,6 +731,66 @@ export default function HomePage() {
                 ? "detectado por idioma del navegador"
                 : null,
         );
+      }
+
+      if (medsParam) {
+        const parsedMeds = medsParam
+          .split(",")
+          .map((m) => m.trim())
+          .filter(Boolean)
+          .slice(0, 18);
+        if (parsedMeds.length > 0) {
+          const initStages: Record<string, TreatmentStage> = {};
+          parsedMeds.forEach((m) => {
+            initStages[m.toLowerCase()] = "to_start";
+          });
+          setMedications(parsedMeds);
+          setChronicMedications([]);
+          setStages(initStages);
+          setPrescriptionSources({});
+          setPurposes({});
+          setDoses({});
+          setPrescribers({});
+          setSeoLandingNotice(
+            `Analizando automáticamente ${parsedMeds.join(" + ")} desde el enlace. Puedes ajustar edad, país o sumar otros remedios arriba.`,
+          );
+          void runQuery(
+            parsedMeds,
+            [],
+            initStages,
+            {},
+            {},
+            {},
+            {},
+            hydratedProfile,
+            hydratedCare,
+            true,
+            null,
+          );
+          return;
+        }
+      }
+
+      // 4. Offline quick restore: if user opens PWA without internet, load last saved pillbox
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        try {
+          const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
+          if (rawOffline) {
+            const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
+            if (parsed?.result) {
+              setMedications(parsed.medications || []);
+              setResult(parsed.result);
+              setSchedulePrintConfig(
+                parsed.scheduleConfig ??
+                  buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
+              );
+              setAnalyzedAt(parsed.analyzedAt || "");
+              setIsOfflineFallback(true);
+            }
+          }
+        } catch {
+          // Ignore offline cache errors
+        }
       }
     };
     void hydrate();
@@ -808,6 +968,7 @@ export default function HomePage() {
       prescribers,
       profile,
       dinner_style: careContext.dinner_style,
+      schedule_config: schedulePrintConfig,
       updated_at: new Date().toISOString(),
     };
     const nextList = [nextItem, ...savedProfiles.filter((p) => p.id !== id)].slice(0, 5);
@@ -827,19 +988,67 @@ export default function HomePage() {
       const k = m.toLowerCase();
       if (!loadedStages[k]) loadedStages[k] = chrSet.has(k) ? "chronic_months" : "to_start";
     }
+    const loadedSources = found.prescription_sources || {};
+    const loadedPurposes = found.purposes || {};
+    const loadedDoses = found.doses || {};
+    const loadedPrescribers = found.prescribers || {};
+    const cleanCare: CareContextInput = {
+      observed_symptoms: [],
+      adherence_barriers: [],
+      dinner_style: found.dinner_style || "latam",
+    };
+
+    // Strict isolation between family profiles: clear transient symptoms, agreed plan & quick tests!
     setStages(loadedStages);
-    setPrescriptionSources(found.prescription_sources || {});
-    setPurposes(found.purposes || {});
-    setDoses(found.doses || {});
-    setPrescribers(found.prescribers || {});
+    setPrescriptionSources(loadedSources);
+    setPurposes(loadedPurposes);
+    setDoses(loadedDoses);
+    setPrescribers(loadedPrescribers);
     setQuickTestDrug(null);
+    setAgreedPlan(null);
+    handleChangePassiveSymptom("", "new_after_med");
     setProfile(found.profile);
-    setCareContext((prev) => ({ ...prev, dinner_style: found.dinner_style || "latam" }));
+    setCareContext(cleanCare);
+    setSeoLandingNotice(null);
+
+    try {
+      const rawScopedJournal = window.localStorage.getItem(`pascal_symptom_journal_v1_${found.id}`);
+      if (rawScopedJournal) {
+        const parsedJ = JSON.parse(rawScopedJournal) as SymptomJournalEntry[];
+        setJournalEntries(Array.isArray(parsedJ) ? parsedJ.slice(0, 14) : []);
+      } else {
+        setJournalEntries([]);
+      }
+    } catch {
+      setJournalEntries([]);
+    }
+
+    if (found.medications.length > 0) {
+      void runQuery(
+        found.medications,
+        found.chronic_medications,
+        loadedStages,
+        loadedSources,
+        loadedPurposes,
+        loadedDoses,
+        loadedPrescribers,
+        found.profile,
+        cleanCare,
+        true,
+        null,
+        found.schedule_config ?? null,
+      );
+    }
   };
 
   const handleDeleteProfile = (profileId: string) => {
     const nextList = savedProfiles.filter((p) => p.id !== profileId);
     persistProfiles(nextList);
+    try {
+      window.localStorage.removeItem(`pascal_symptom_journal_v1_${profileId}`);
+    } catch {
+      // Ignore storage errors
+    }
     if (activeProfileId === profileId) setActiveProfileId(null);
   };
 
@@ -848,6 +1057,16 @@ export default function HomePage() {
       window.localStorage.removeItem(PROFILES_STORAGE_KEY);
       window.localStorage.removeItem(LEGACY_CABINET_KEY);
       window.localStorage.removeItem("pascal_symptom_journal_v1");
+      window.localStorage.removeItem(OFFLINE_RESULT_STORAGE_KEY);
+      window.localStorage.removeItem("pascal_daily_taken_v1");
+      window.localStorage.removeItem("pascal_pro_attested_v1");
+      window.sessionStorage.removeItem("pascal_pro_attested_v1");
+      window.localStorage.removeItem(VIEW_MODE_STORAGE_KEY);
+      window.localStorage.removeItem(LARGE_TEXT_STORAGE_KEY);
+      document.documentElement.classList.remove("pascal-large-text");
+      for (const prof of savedProfiles) {
+        window.localStorage.removeItem(`pascal_symptom_journal_v1_${prof.id}`);
+      }
       clearCountryPreference();
     } catch {
       // Ignore storage errors
@@ -855,6 +1074,8 @@ export default function HomePage() {
     setSavedProfiles([]);
     setActiveProfileId(null);
     setJournalEntries([]);
+    setIsOfflineFallback(false);
+    setLargeText(false);
   };
 
   const handleApplyPreset = (preset: PresetRegimen) => {
@@ -967,17 +1188,28 @@ export default function HomePage() {
   const handleUnlockEncryptedHash = async () => {
     if (!pendingEncryptedHash || !unlockPinInput.trim()) return;
     setUnlockPinError(false);
+    setUnlockCryptoError(false);
     const decoded = await decodeCaseHash(pendingEncryptedHash, unlockPinInput.trim());
+    if (decoded?.cryptoUnavailable) {
+      setUnlockCryptoError(true);
+      return;
+    }
     if (!decoded || decoded.pinError || decoded.needsPin) {
       setUnlockPinError(true);
       return;
     }
     setPendingEncryptedHash(null);
     setUnlockPinInput("");
-    if (decoded.role) setViewMode(decoded.role);
+    if (decoded.role) handleRequestViewMode(decoded.role);
     const decStages = decoded.state.stages || {};
     const decSources = decoded.state.prescriptionSources || {};
     const decPrescribers = decoded.state.prescribers || {};
+    const targetMod =
+      decoded.targetTab === "pillbox"
+        ? "schedule"
+        : decoded.targetTab === "symptoms"
+          ? "symptoms"
+          : "summary";
     setMedications(decoded.state.medications);
     setChronicMedications(decoded.state.chronicMedications);
     setStages(decStages);
@@ -1000,6 +1232,8 @@ export default function HomePage() {
       decoded.state.careContext,
       true,
       null,
+      decoded.state.scheduleConfig ?? null,
+      targetMod,
     );
   };
 
@@ -1042,6 +1276,10 @@ export default function HomePage() {
           countries={countries}
           onCountryChange={handleHeaderCountryChange}
           countrySourceHint={countrySourceHint}
+          largeText={largeText}
+          onToggleLargeText={handleToggleLargeText}
+          hasResults={Boolean(result)}
+          onOpenEmergencyCard={() => setEmergencyCardOpen(true)}
           onOpenTour={() => {
             setTourInitialMode("tour");
             setTourOpen(true);
@@ -1067,28 +1305,132 @@ export default function HomePage() {
           onCancel={() => setProGateOpen(false)}
         />
 
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 pt-6 sm:px-6">
-          {/* Hero / Intro — 3-Lens copy + Pascal Fila Brasileiro companion */}
-          <section className="no-print rounded-3xl border border-teal-200/80 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-6 text-white shadow-md sm:p-7">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-2xl space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 ring-1 ring-white/15">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-3 pt-4 pb-24 sm:space-y-6 sm:px-6 sm:pt-6 sm:pb-8">
+          {/* PIN Unlock Banner ALWAYS above Hero so mobile users opening a shared link see it immediately! */}
+          {pendingEncryptedHash && (
+            <section className="no-print rounded-2xl border-2 border-teal-500 bg-teal-50 p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 text-xs text-teal-950">
+                  <Lock className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" aria-hidden="true" />
+                  <div>
+                    <div className="text-sm font-bold">Caso compartido protegido con PIN (cifrado AES-256-GCM)</div>
+                    <p className="mt-0.5 text-slate-700">
+                      Ingresa el PIN que compartió quien te envió este enlace o QR para descifrar el caso localmente en tu navegador.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    value={unlockPinInput}
+                    onChange={(e) => setUnlockPinInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && void handleUnlockEncryptedHash()}
+                    placeholder="Ingresar PIN"
+                    aria-label="PIN para descifrar el caso compartido"
+                    className="min-h-[44px] flex-1 rounded-xl border border-teal-400 bg-white px-3 py-2 text-base text-slate-900 sm:w-36 sm:flex-none sm:text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleUnlockEncryptedHash()}
+                    className="min-h-[44px] rounded-xl bg-teal-800 px-4 py-2 text-xs font-bold text-white hover:bg-teal-900"
+                  >
+                    Abrir caso
+                  </button>
+                </div>
+              </div>
+              {unlockPinError && (
+                <p className="mt-2 text-xs font-semibold text-rose-800" role="alert">
+                  PIN incorrecto o enlace alterado. Verifica el código con quien compartió el caso.
+                </p>
+              )}
+              {unlockCryptoError && (
+                <p className="mt-2 text-xs font-semibold text-amber-900" role="alert">
+                  Este navegador integrado no soporta descifrado seguro (Web Crypto). Abre este enlace en Safari o Chrome.
+                </p>
+              )}
+            </section>
+          )}
+
+          {isOfflineFallback && (
+            <div
+              role="status"
+              className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-300 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-950"
+            >
+              <span className="flex items-center gap-2">
+                <WifiOff className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+                <strong>Modo sin conexión:</strong> estás viendo tu último pastillero guardado localmente ({analyzedAt || "última consulta"}).
+              </span>
+              {result && (
+                <button
+                  type="button"
+                  onClick={() => setEmergencyCardOpen(true)}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-rose-700 px-3 py-1 text-xs font-bold text-white hover:bg-rose-800"
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                  Tarjeta de Urgencias
+                </button>
+              )}
+            </div>
+          )}
+
+          {seoLandingNotice && (
+            <div
+              role="status"
+              className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-xs font-medium text-teal-950"
+            >
+              <span>{seoLandingNotice}</span>
+              <button
+                type="button"
+                onClick={() => setSeoLandingNotice(null)}
+                className="text-xs font-bold text-teal-800 underline"
+              >
+                Ocultar
+              </button>
+            </div>
+          )}
+
+          {/* Hero / Intro — Compact on mobile so #drug-search lands near the top! */}
+          <section className="no-print rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-4 text-white shadow-md sm:rounded-3xl sm:p-7">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+              <div className="max-w-2xl space-y-2">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-100 ring-1 ring-white/15 sm:px-3 sm:py-1 sm:text-xs">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {viewMode === "professional"
                     ? "Un mismo caso compartido · CPIC · DPWG · ClinPGx · RxNorm · OpenFDA · CIMA"
-                    : "Hola, soy Pascal · Gratis, sin registro y basado en evidencia científica"}
+                    : "Hola, soy Pascal · Gratis, sin registro y con evidencia científica"}
                 </div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{heroTitle}</h1>
-                <p className="text-sm leading-relaxed text-teal-50/95">{heroSubtitle}</p>
+                <h1 className="text-lg font-bold tracking-tight sm:text-3xl">{heroTitle}</h1>
+                <p className="hidden text-sm leading-relaxed text-teal-50/95 sm:block">{heroSubtitle}</p>
+                <p className="text-xs leading-relaxed text-teal-50/90 sm:hidden">
+                  {viewMode === "professional"
+                    ? "Conciliación, fenoconversión CYP/PGx, FAERS y Plan Acordado con QR (0 % PHI)."
+                    : "Revisa cruces entre remedios, horarios del pastillero y señales de alerta según tu país."}
+                </p>
                 {viewMode !== "professional" && (
-                  <p className="text-xs leading-relaxed text-teal-100/85">
+                  <p className="hidden text-xs leading-relaxed text-teal-100/85 sm:block">
                     Te explico con calma si la combinación es esperada, si conviene preguntar algo más a tu médico, el tiempo habitual y qué pasa con comidas, alcohol o fumar — incluso si algún remedio te lo sugirieron en la farmacia o un conocido.
                   </p>
+                )}
+
+                {viewMode !== "professional" && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileHeroLevels((s) => !s)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 ring-1 ring-white/20 hover:bg-white/15 sm:hidden"
+                  >
+                    <span className={`h-2 w-2 rounded-full ${heroMoodMeta.dotClass}`} aria-hidden="true" />
+                    {showMobileHeroLevels ? "Ocultar niveles de Pascal" : "Ver cómo avisa Pascal (3 niveles)"}
+                  </button>
                 )}
               </div>
 
               {viewMode !== "professional" && (
-                <div className="flex shrink-0 flex-col items-center gap-3 rounded-3xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center lg:w-[345px] lg:flex-col lg:text-center">
+                <div
+                  className={`${
+                    showMobileHeroLevels ? "flex" : "hidden sm:flex"
+                  } shrink-0 flex-col items-center gap-3 rounded-2xl bg-white/[0.08] p-3.5 ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center sm:rounded-3xl sm:p-4 lg:w-[345px] lg:flex-col lg:text-center`}
+                >
                   <div className="flex flex-col items-center gap-2">
                     <PascalCompanion
                       mood={heroMood}
@@ -1116,7 +1458,7 @@ export default function HomePage() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => setHeroMood(m)}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                               active
                                 ? "bg-white text-slate-900 shadow-sm"
                                 : "text-teal-100/90 hover:bg-white/10 hover:text-white"
@@ -1151,45 +1493,6 @@ export default function HomePage() {
               )}
             </div>
           </section>
-
-          {pendingEncryptedHash && (
-            <section className="no-print rounded-2xl border-2 border-teal-500 bg-teal-50 p-4 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-start gap-2.5 text-xs text-teal-950">
-                  <Lock className="mt-0.5 h-5 w-5 shrink-0 text-teal-800" aria-hidden="true" />
-                  <div>
-                    <div className="font-bold">Caso compartido protegido con PIN (cifrado AES-256-GCM)</div>
-                    <p className="mt-0.5 text-slate-700">
-                      Ingresa el PIN que compartió quien te envió este enlace o QR para descifrar el caso localmente en tu navegador.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="password"
-                    value={unlockPinInput}
-                    onChange={(e) => setUnlockPinInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && void handleUnlockEncryptedHash()}
-                    placeholder="Ingresar PIN"
-                    aria-label="PIN para descifrar el caso compartido"
-                    className="w-36 rounded-lg border border-teal-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleUnlockEncryptedHash()}
-                    className="rounded-lg bg-teal-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-900"
-                  >
-                    Abrir caso
-                  </button>
-                </div>
-              </div>
-              {unlockPinError && (
-                <p className="mt-2 text-xs font-semibold text-rose-800" role="alert">
-                  PIN incorrecto o enlace alterado. Verifica el código con quien compartió el caso.
-                </p>
-              )}
-            </section>
-          )}
 
           {metaError && (
             <div
@@ -1332,7 +1635,7 @@ export default function HomePage() {
           {isStale && (
             <div
               role="alert"
-              className="no-print sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400 bg-amber-100 px-4 py-3 text-xs font-semibold text-amber-950 shadow-md"
+              className="no-print sticky top-[102px] z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400 bg-amber-100 px-4 py-3 text-xs font-semibold text-amber-950 shadow-md sm:top-16"
             >
               <span className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
@@ -1365,7 +1668,7 @@ export default function HomePage() {
           )}
 
           {/* Role-Adaptive Modular Results Workspace (5 Clear Modules — Zero Endless Scroll!) */}
-          <div ref={resultsRef} id="pascal-results" aria-live="polite">
+          <div ref={resultsRef} id="pascal-results" className="scroll-mt-28" aria-live="polite">
             {result && (() => {
               const isPediatric = result.profile_echo.age_band === "0-17";
               const isChildUnder12 =
@@ -1756,6 +2059,8 @@ export default function HomePage() {
                           onChangeScheduleConfig={setSchedulePrintConfig}
                           onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
                           caregiverShareUrl={caregiverShareUrl}
+                          pinProtected={sharePin.trim().length >= 4}
+                          profileKey={activeProfileId || "default"}
                         />
                         <PrintableReport
                           data={result}
@@ -1766,6 +2071,7 @@ export default function HomePage() {
                           sharePin={sharePin}
                           onSharePinChange={setSharePin}
                           hasAgreedPlan={hasAgreedPlan}
+                          scheduleConfig={schedulePrintConfig}
                           onPrintTemplate={handlePrintTemplate}
                         />
                       </div>
@@ -1819,6 +2125,7 @@ export default function HomePage() {
                           adrPortalUrl={result.country_context.adr_portal_url}
                           medicationsList={result.drugs.map((d) => d.drug.inn_es)}
                           viewMode={viewMode}
+                          profileKey={activeProfileId || "default"}
                           onJournalChange={setJournalEntries}
                         />
                       </div>
@@ -1831,7 +2138,94 @@ export default function HomePage() {
         </main>
 
         <Footer countryIso2={profile.country_iso2} viewMode={viewMode} />
+
+        {/* Mobile Sticky Bottom Action / Navigation Bar (< 640px) */}
+        {(medications.length > 0 || result) && (
+          <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 px-2.5 pt-2 pb-safe shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.18)] backdrop-blur-md sm:hidden">
+            {medications.length > 0 && (!result || isStale) ? (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() =>
+                  void runQuery(
+                    medications,
+                    chronicMedications,
+                    stages,
+                    prescriptionSources,
+                    purposes,
+                    doses,
+                    prescribers,
+                    profile,
+                    careContext,
+                    true,
+                    quickTestDrug,
+                  )
+                }
+                className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition disabled:opacity-50 ${
+                  isStale ? "bg-amber-800 hover:bg-amber-900" : "bg-teal-800 hover:bg-teal-900"
+                }`}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Analizando esquema…
+                  </>
+                ) : (
+                  <>
+                    <SearchCheck className="h-4 w-4" aria-hidden="true" />
+                    {isStale ? "Actualizar análisis" : "Analizar esquema"} ({medications.length}) →
+                  </>
+                )}
+              </button>
+            ) : result ? (
+              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-5 gap-1">
+                {(
+                  [
+                    { id: "summary", label: "Resumen", Icon: ShieldCheck },
+                    { id: "by_drug", label: "Remedios", Icon: Pill },
+                    { id: "schedule", label: "Horario", Icon: CalendarRange },
+                    { id: "interactions", label: "Cruces", Icon: GitCompareArrows },
+                    { id: "symptoms", label: "Síntomas", Icon: Activity },
+                  ] as const
+                ).map(({ id, label, Icon }) => {
+                  const active = activeModule === id;
+                  return (
+                    <button
+                      key={`mob-nav-${id}`}
+                      type="button"
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => {
+                        setActiveModule(id);
+                        setTimeout(() => {
+                          resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }, 40);
+                      }}
+                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition ${
+                        active
+                          ? "bg-teal-800 text-white shadow-xs"
+                          : "text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : null}
+          </div>
+        )}
       </div>
+
+      {result && (
+        <EmergencyWalletModal
+          open={emergencyCardOpen}
+          onClose={() => setEmergencyCardOpen(false)}
+          data={result}
+          profileKey={activeProfileId || "default"}
+          scheduleConfig={schedulePrintConfig}
+        />
+      )}
 
       {/* Decoupled 1-Page Dedicated Print Sheet (ONLY visible in @media print!) */}
       {result && (

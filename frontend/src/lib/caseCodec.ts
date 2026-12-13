@@ -13,7 +13,10 @@ import type {
   PediatricSubBand,
   PhenotypeCode,
   PrescriptionSource,
+  PrintableScheduleConfig,
+  PrintableScheduleRowOverride,
   RenalStatus,
+  ScheduleSlotId,
   SexOption,
   TreatmentStage,
   ViewMode,
@@ -30,6 +33,7 @@ export interface CaseSnapshotState {
   profile: PatientProfileInput;
   careContext: CareContextInput;
   agreedPlan: AgreedActionPlan | null;
+  scheduleConfig?: PrintableScheduleConfig | null;
 }
 
 type ShortStage = "ts" | "sw" | "cm" | "po" | "pm";
@@ -90,6 +94,12 @@ interface CompactCaseV1 {
     nt?: string;
     fd?: number;
     dt: string;
+  };
+  prb?: Record<string, string>;
+  sc?: {
+    dt?: string;
+    ft?: string;
+    rw?: Record<string, [string, string, string, string, string, number | null, string?, string?]>;
   };
 }
 
@@ -210,6 +220,40 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
       dt: state.agreedPlan.created_date_iso,
     };
   }
+  if (state.prescribers) {
+    const cleanPrb: Record<string, string> = {};
+    for (const [k, v] of Object.entries(state.prescribers)) {
+      if (v && v.trim()) cleanPrb[k] = sanitizeNoteNoPhi(v).slice(0, 32);
+    }
+    if (Object.keys(cleanPrb).length > 0) payload.prb = cleanPrb;
+  }
+  if (state.scheduleConfig) {
+    const rw: NonNullable<NonNullable<CompactCaseV1["sc"]>["rw"]> = {};
+    for (const [inn, row] of Object.entries(state.scheduleConfig.rowOverrides || {})) {
+      if (!row) continue;
+      rw[inn] = [
+        row.dose_text || "",
+        row.frequency_label_es || "",
+        row.times_text || "",
+        row.food_instruction_es || "",
+        includePlanNote && row.recommendation_es ? sanitizeNoteNoPhi(row.recommendation_es) : "",
+        typeof row.duration_days === "number" ? row.duration_days : null,
+        row.slot_override || "",
+        row.weekly_day_es || "",
+      ];
+    }
+    const cleanFooter =
+      includePlanNote && state.scheduleConfig.customFooterNote.trim()
+        ? sanitizeNoteNoPhi(state.scheduleConfig.customFooterNote)
+        : "";
+    if (Object.keys(rw).length > 0 || cleanFooter || state.scheduleConfig.startDateIso) {
+      payload.sc = {
+        ...(state.scheduleConfig.startDateIso ? { dt: state.scheduleConfig.startDateIso } : {}),
+        ...(cleanFooter ? { ft: cleanFooter } : {}),
+        ...(Object.keys(rw).length > 0 ? { rw } : {}),
+      };
+    }
+  }
   return payload;
 }
 
@@ -262,15 +306,17 @@ export function buildCaseShareUrl(
   state: CaseSnapshotState,
   targetRole: ViewMode,
   preEncodedToken?: string,
+  targetTab?: "summary" | "pillbox" | "symptoms",
 ): string {
   const token = preEncodedToken || encodeCaseHashSync(state);
+  const tabSuffix = targetTab && targetTab !== "summary" ? `&t=${targetTab}` : "";
   try {
     const u = new URL(baseHref);
     u.search = "";
-    u.hash = `case=${token}&r=${roleToShortParam(targetRole)}`;
+    u.hash = `case=${token}&r=${roleToShortParam(targetRole)}${tabSuffix}`;
     return u.toString();
   } catch {
-    return `#case=${token}&r=${roleToShortParam(targetRole)}`;
+    return `#case=${token}&r=${roleToShortParam(targetRole)}${tabSuffix}`;
   }
 }
 
@@ -293,7 +339,7 @@ async function deriveAesKeyFromPin(pin: string, salt: Uint8Array): Promise<Crypt
   );
 }
 
-/** Optional Web Crypto AES-256-GCM authenticated encryption for sharing sensitive health cases with a short PIN. */
+/** Optional Web Crypto AES-256-GCM authenticated encryption (with pre-compression deflate-raw for compact mobile URLs/QRs). */
 export async function encodeCaseHashWithPin(state: CaseSnapshotState, pin: string): Promise<string> {
   const cleanPin = pin.trim();
   if (!cleanPin || typeof crypto === "undefined" || !crypto.subtle) {
@@ -302,9 +348,26 @@ export async function encodeCaseHashWithPin(state: CaseSnapshotState, pin: strin
   const salt = crypto.getRandomValues(new Uint8Array(12));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveAesKeyFromPin(cleanPin, salt);
-  const plaintext = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
-  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
-  return `e.${bytesToBase64Url(salt)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
+  const rawBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
+
+  let prefix = "e";
+  let payloadToEncrypt: Uint8Array = rawBytes;
+  if (typeof CompressionStream !== "undefined") {
+    try {
+      const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      const compBuf = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (compBuf.byteLength < rawBytes.byteLength) {
+        payloadToEncrypt = compBuf;
+        prefix = "ez";
+      }
+    } catch {
+      // Fallback to uncompressed encryption
+    }
+  }
+  const encBuf = new Uint8Array(payloadToEncrypt.byteLength);
+  encBuf.set(payloadToEncrypt);
+  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encBuf.buffer);
+  return `${prefix}.${bytesToBase64Url(salt)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
 }
 
 export function isEncryptedCaseHash(hashString: string): boolean {
@@ -312,27 +375,67 @@ export function isEncryptedCaseHash(hashString: string): boolean {
   if (!cleanHash || !cleanHash.includes("case=")) return false;
   const params = new URLSearchParams(cleanHash);
   const rawToken = params.get("case") || "";
-  return rawToken.startsWith("e.");
+  return rawToken.startsWith("e.") || rawToken.startsWith("ez.");
 }
 
 export async function decodeCaseHash(
   hashString: string,
   pin?: string,
-): Promise<{ state: CaseSnapshotState; role: ViewMode | null; needsPin?: boolean; pinError?: boolean } | null> {
+): Promise<{
+  state: CaseSnapshotState;
+  role: ViewMode | null;
+  targetTab?: "summary" | "pillbox" | "symptoms" | null;
+  needsPin?: boolean;
+  pinError?: boolean;
+  cryptoUnavailable?: boolean;
+} | null> {
   const cleanHash = hashString.replace(/^#/, "");
   if (!cleanHash || !cleanHash.includes("case=")) return null;
 
   const params = new URLSearchParams(cleanHash);
   const rawToken = params.get("case");
   const role = shortParamToRole(params.get("r"));
+  const rawTab = params.get("t");
+  const targetTab =
+    rawTab === "pillbox" || rawTab === "symptoms" || rawTab === "summary" ? rawTab : null;
   if (!rawToken || rawToken.length < 4) return null;
 
   try {
     let jsonStr = "";
-    if (rawToken.startsWith("e.")) {
+    const isEncCompressed = rawToken.startsWith("ez.");
+    if (rawToken.startsWith("e.") || isEncCompressed) {
+      if (typeof crypto === "undefined" || !crypto.subtle) {
+        return {
+          role,
+          targetTab,
+          needsPin: true,
+          cryptoUnavailable: true,
+          state: {
+            medications: [],
+            chronicMedications: [],
+            purposes: {},
+            doses: {},
+            profile: {
+              age_band: "40-64",
+              country_iso2: "CL",
+              sex: "unspecified",
+              pregnant: false,
+              lactating: false,
+              renal_status: "normal",
+              hepatic_status: "normal",
+              treatment_duration: "short_course",
+              exposures: [],
+              known_genotypes: [],
+            },
+            careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+            agreedPlan: null,
+          },
+        };
+      }
       if (!pin || !pin.trim()) {
         return {
           role,
+          targetTab,
           needsPin: true,
           state: {
             medications: [],
@@ -357,7 +460,7 @@ export async function decodeCaseHash(
         };
       }
       const parts = rawToken.split(".");
-      if (parts.length !== 4 || typeof crypto === "undefined" || !crypto.subtle) return null;
+      if (parts.length !== 4) return null;
       const salt = base64UrlToBytes(parts[1]);
       const ivRaw = base64UrlToBytes(parts[2]);
       const cipherRaw = base64UrlToBytes(parts[3]);
@@ -372,10 +475,17 @@ export async function decodeCaseHash(
           key,
           cipherCopy.buffer,
         );
-        jsonStr = new TextDecoder().decode(new Uint8Array(plainBuf));
+        if (isEncCompressed && typeof DecompressionStream !== "undefined") {
+          const stream = new Blob([plainBuf]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          const decomp = await new Response(stream).arrayBuffer();
+          jsonStr = new TextDecoder().decode(new Uint8Array(decomp));
+        } else {
+          jsonStr = new TextDecoder().decode(new Uint8Array(plainBuf));
+        }
       } catch {
         return {
           role,
+          targetTab,
           needsPin: true,
           pinError: true,
           state: {
@@ -520,8 +630,49 @@ export async function decodeCaseHash(
       dinner_style: parsed.dn === "s" ? "spain" : "latam",
     };
 
+    const prescribers: Record<string, string> = {};
+    if (parsed.prb && typeof parsed.prb === "object") {
+      for (const [k, v] of Object.entries(parsed.prb)) {
+        if (typeof v === "string" && v.trim()) prescribers[k] = v.trim();
+      }
+    }
+
+    let scheduleConfig: PrintableScheduleConfig | null = null;
+    if (parsed.sc && typeof parsed.sc === "object") {
+      const rowOverrides: Record<string, PrintableScheduleRowOverride> = {};
+      if (parsed.sc.rw && typeof parsed.sc.rw === "object") {
+        for (const [inn, tup] of Object.entries(parsed.sc.rw)) {
+          if (!Array.isArray(tup)) continue;
+          const durNum = typeof tup[5] === "number" ? tup[5] : null;
+          rowOverrides[inn] = {
+            drug_inn_en: inn,
+            dose_text: String(tup[0] || ""),
+            frequency_label_es: String(tup[1] || ""),
+            times_text: String(tup[2] || ""),
+            food_instruction_es: String(tup[3] || ""),
+            interaction_note_es: "",
+            recommendation_es: String(tup[4] || ""),
+            duration_days: durNum,
+            duration_label_es: durNum ? `${durNum} días` : "Uso continuo (crónico)",
+            slot_override: (tup[6] ? String(tup[6]) : undefined) as ScheduleSlotId | undefined,
+            weekly_day_es: tup[7] ? String(tup[7]) : undefined,
+          };
+        }
+      }
+      scheduleConfig = {
+        startDateIso: typeof parsed.sc.dt === "string" ? parsed.sc.dt : new Date().toISOString().slice(0, 10),
+        checklistMode: "weekdays",
+        includeInteractions: true,
+        includeRecommendations: true,
+        includeUrgentAlarms: true,
+        customFooterNote: typeof parsed.sc.ft === "string" ? parsed.sc.ft : "",
+        rowOverrides,
+      };
+    }
+
     return {
       role,
+      targetTab,
       state: {
         medications,
         chronicMedications,
@@ -529,10 +680,11 @@ export async function decodeCaseHash(
         prescriptionSources,
         purposes,
         doses,
-        prescribers: {},
+        prescribers,
         profile,
         careContext,
         agreedPlan,
+        scheduleConfig,
       },
     };
   } catch {

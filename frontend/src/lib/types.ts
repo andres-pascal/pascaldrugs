@@ -912,6 +912,7 @@ export interface LocalFamilyProfile {
   prescribers?: Record<string, string>;
   profile: PatientProfileInput;
   dinner_style: "latam" | "spain";
+  schedule_config?: PrintableScheduleConfig | null;
   updated_at: string;
 }
 

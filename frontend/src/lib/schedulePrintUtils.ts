@@ -143,7 +143,7 @@ export function resolveBandsForRow(
 
   const timeMatches = Array.from(row.times_text.matchAll(/\b(\d{1,2}):(\d{2})\b/g));
   const out: Array<{ bandId: VisualPillboxBandId; timeLabel: string }> = [];
-  const seen = new Set<VisualPillboxBandId>();
+  const seenExact = new Set<string>();
 
   if (timeMatches.length > 0) {
     for (const m of timeMatches) {
@@ -153,9 +153,11 @@ export function resolveBandsForRow(
       // Treat 00:00 / 01:00 / 02:00 dosing in q8h/q6h as late-night bedtime compartment
       const bandId: VisualPillboxBandId =
         hh <= 2 ? "noche" : bandFromHour(hh, mm, effectiveSlotId);
-      if (!seen.has(bandId)) {
-        seen.add(bandId);
-        out.push({ bandId, timeLabel: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}` });
+      const timeLabel = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      const key = `${bandId}::${timeLabel}`;
+      if (!seenExact.has(key)) {
+        seenExact.add(key);
+        out.push({ bandId, timeLabel });
       }
     }
   }

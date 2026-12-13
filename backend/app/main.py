@@ -36,6 +36,7 @@ from app.db import (
     record_unresolved_term_anonymous,
 )
 from app.engine.analyzer import run_analysis, run_passive_adr_check
+from app.engine.box_text_matcher import match_box_ocr_text
 from app.engine.lab_guideline_engine import (
     get_guidelines_catalog_payload,
     get_lab_reference_catalog_payload,
@@ -55,6 +56,8 @@ from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_ro
 from app.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
+    BoxTextMatchRequest,
+    BoxTextMatchResponse,
     DrugSearchItem,
     GuidelineCatalogResponse,
     LabReferenceCatalogResponse,
@@ -460,6 +463,23 @@ async def search_drugs(
                 )
 
     return results[:limit]
+
+
+@app.post("/api/v1/drugs/match-box-text", response_model=BoxTextMatchResponse)
+def match_medication_box_text(request: Request, payload: BoxTextMatchRequest):
+    """Ephemeral 0%-PHI matcher for short text extracted locally via on-device box photo OCR (never receives images)."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return match_box_ocr_text(
+        raw_text=payload.raw_text,
+        country_iso2=payload.country_iso2,
+        lang=normalize_lang(payload.lang),
+    )
 
 
 @app.get("/api/v1/cima/barcode")

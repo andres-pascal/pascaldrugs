@@ -770,6 +770,31 @@ class SuggestTermRequest(BaseModel):
     term: str = Field(..., min_length=2, max_length=60)
 
 
+class BoxTextMatchRequest(BaseModel):
+    """Ephemeral on-device OCR text lines (NEVER images, NEVER persisted/logged, 0% PHI)."""
+    raw_text: str = Field(..., min_length=2, max_length=1200)
+    country_iso2: str = Field(default="CL", min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
+    lang: SupportedLang = "es"
+
+
+class BoxTextMatchItem(BaseModel):
+    display_name: str
+    inn_en: str
+    is_combo: bool = False
+    ingredients_display: list[str] = Field(default_factory=list)
+    matched_text_token: str
+    detected_dose_text: str | None = None
+    therapeutic_class: str = ""
+    confidence: Literal["high", "medium"] = "high"
+
+
+class BoxTextMatchResponse(BaseModel):
+    lang: SupportedLang = "es"
+    detected_dose_text: str | None = None
+    matches: list[BoxTextMatchItem] = Field(default_factory=list)
+    note_es: str = ""
+
+
 class ClinicalGuidelineLocalDelta(BaseModel):
     country_iso2: str
     country_name_es: str

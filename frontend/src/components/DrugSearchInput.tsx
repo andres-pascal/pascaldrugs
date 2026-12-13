@@ -802,26 +802,38 @@ export function DrugSearchInput({
               type="button"
               onClick={() => query.trim() && selectMedication(query.trim())}
               disabled={!query.trim() || atLimit}
-              aria-label="Agregar medicamento"
+              aria-label={locale === "en" ? "Add medication" : locale === "pt" ? "Adicionar medicamento" : "Agregar medicamento"}
               className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">Agregar</span>
+              <span className="hidden xs:inline sm:inline">
+                {locale === "en" ? "Add" : locale === "pt" ? "Adicionar" : "Agregar"}
+              </span>
             </button>
             <button
               type="button"
               disabled={atLimit}
               onClick={() => setShowScanner((s) => !s)}
-              aria-label="Escanear caja o código de barras"
+              aria-label={
+                locale === "en"
+                  ? "Scan medication box or barcode"
+                  : locale === "pt"
+                    ? "Escanear caixa ou código de barras"
+                    : "Escanear caja o código de barras"
+              }
               title={
-                countryIso2.toUpperCase() === "ES"
-                  ? "Escanear DataMatrix o Código Nacional (CIMA AEMPS España)"
-                  : "Abrir lector de cajas / código de barras"
+                locale === "en"
+                  ? "Universal box scanner (photo OCR + barcode/DataMatrix for iPhone & Android)"
+                  : locale === "pt"
+                    ? "Leitor universal de caixas (foto OCR + código de barras para iPhone e Android)"
+                    : "Lector universal de cajas (foto OCR + código de barras para iPhone y Android)"
               }
               className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-2.5 py-2.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-40 sm:px-3"
             >
               <ScanBarcode className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Escanear caja</span>
+              <span className="hidden sm:inline">
+                {locale === "en" ? "Scan box" : locale === "pt" ? "Escanear caixa" : "Escanear caja"}
+              </span>
             </button>
             {viewMode === "professional" && onBulkAddMedications && (
               <button

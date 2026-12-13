@@ -4,7 +4,7 @@ export const enDictionary: UiDictionary = {
   common: {
     brandName: "Concomitant Pascal",
     brandShort: "Pascal",
-    appVersion: "2.0.0",
+    appVersion: "2.1.0",
     close: "Close",
     copy: "Copy",
     copied: "Copied!",
@@ -34,7 +34,7 @@ export const enDictionary: UiDictionary = {
     proBadgeActive: "Pro Clinical active",
   },
   footer: {
-    summaryLine: "Concomitant Pascal (v2.0.0) · Free clinical safety · Zero-PHI · ES / EN / PT",
+    summaryLine: "Concomitant Pascal (v2.1.0) · Free clinical safety · Zero-PHI · ES / EN / PT",
     noticeLink: "Clinical Notice & Sources",
     privacyLink: "Zero-PHI Privacy",
     proLink: "Pascal Pro Clinical",
@@ -182,7 +182,7 @@ export const enDictionary: UiDictionary = {
     title: "Clinical dossier, 1-click EHR notes, global guidelines & custom clinic branding",
     subtitle:
       "Essential clinical safety is 100% free for everyone. Pascal Pro Clinical adds documentation productivity and stateless offline Ed25519 licensing.",
-    complianceHeading: "Regulatory compliance, clean-room sources & privacy (v2.0.0)",
+    complianceHeading: "Regulatory compliance, clean-room sources & privacy (v2.1.0)",
     noticeLink: "Clinical Notice & Sources →",
     privacyLink: "Zero-PHI Privacy Policy →",
   },

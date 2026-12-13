@@ -70,6 +70,24 @@ export interface CimaBarcodeResult {
   detail_es?: string;
 }
 
+export interface BoxTextMatchItem {
+  display_name: string;
+  inn_en: string;
+  is_combo: boolean;
+  ingredients_display: string[];
+  matched_text_token: string;
+  detected_dose_text?: string | null;
+  therapeutic_class: string;
+  confidence: "high" | "medium";
+}
+
+export interface BoxTextMatchResponse {
+  lang?: "es" | "en" | "pt";
+  detected_dose_text?: string | null;
+  matches: BoxTextMatchItem[];
+  note_es: string;
+}
+
 export interface SymptomJournalEntry {
   id: string;
   dateIso: string;

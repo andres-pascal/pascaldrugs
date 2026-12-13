@@ -2,6 +2,7 @@ import type {
   AnalyzeRequest,
   AnalyzeResponse,
   BiogeogGroupOption,
+  BoxTextMatchResponse,
   CatalogContextResponse,
   CimaBarcodeResult,
   CountryOption,
@@ -127,6 +128,24 @@ export async function resolveCimaBarcode(
 ): Promise<CimaBarcodeResult> {
   const params = new URLSearchParams({ code: code.trim() });
   return fetchJson(`/cima/barcode?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function matchMedicationBoxText(
+  rawText: string,
+  countryIso2 = "CL",
+  lang: "es" | "en" | "pt" = "es",
+  signal?: AbortSignal,
+): Promise<BoxTextMatchResponse> {
+  return fetchJson("/drugs/match-box-text", {
+    method: "POST",
+    body: JSON.stringify({
+      raw_text: rawText.slice(0, 1200),
+      country_iso2: countryIso2.toUpperCase(),
+      lang,
+    }),
+    signal,
+    timeoutMs: 12_000,
+  });
 }
 
 export async function analyzeMedications(

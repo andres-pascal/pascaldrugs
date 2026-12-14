@@ -16,7 +16,9 @@ export type ExposureTag =
   | "bleeding_supplements"
   | "potassium_salt"
   | "cbd"
-  | "smoking";
+  | "smoking"
+  | "energy_drinks_caffeine"
+  | "vaping_nicotine";
 
 export type ViewMode = "patient" | "caregiver" | "professional";
 
@@ -511,6 +513,28 @@ export interface AnticholinergicBurdenSummary {
   clinical_detail_es: string;
 }
 
+export interface DrivingSafetySummary {
+  level: "low" | "moderate" | "high";
+  flagged_drugs_es: string[];
+  contributing_factors_es: string[];
+  patient_summary_es: string;
+  caregiver_summary_es: string;
+  clinical_detail_es: string;
+  safer_discussion_es?: string | null;
+  no_samd_note_es: string;
+}
+
+export interface PediatricLiquidAlert {
+  drug_inn_es: string;
+  drug_inn_en: string;
+  has_concentration_entered: boolean;
+  detected_concentration_text?: string | null;
+  common_concentrations_es: string[];
+  verification_stamp_es: string;
+  storage_reconstitution_es: string;
+  warning_es: string;
+}
+
 export interface FamilyAlternativeOption {
   inn_es: string;
   inn_en: string;
@@ -586,6 +610,7 @@ export interface ScheduleSlotItem {
   badges_es: string[];
   do_not_crush: boolean;
   swallowing_note_es: string | null;
+  liquid_verify_stamp_es?: string | null;
 }
 
 export interface ScheduleSlotGroup {
@@ -1064,6 +1089,8 @@ export interface AnalyzeResponse {
   duplicate_alerts: DuplicateIngredientAlert[];
   allergy_alerts?: AllergyAlert[];
   anticholinergic_burden?: AnticholinergicBurdenSummary | null;
+  driving_safety?: DrivingSafetySummary | null;
+  pediatric_liquid_alerts?: PediatricLiquidAlert[];
   family_comparisons?: FamilyAlternativeComparison[];
   before_first_dose: BeforeFirstDoseSummary | null;
   interactions: InteractionFinding[];

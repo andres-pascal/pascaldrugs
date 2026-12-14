@@ -995,7 +995,7 @@ async def test_v080_curated_knowledge_cube_offline_first_and_high_volume_expansi
     # 2. Ciprofloxacin + Tizanidine CONTRAINDICADO, Isotretinoin + Doxycycline CONTRAINDICADO, Oxybutynin + Solifenacin ACB=6
     req_hi = AnalyzeRequest(
         medications=["Ciprofloxacino", "Tizanidina", "Isotretinoína", "Doxiciclina", "Oxibutinina", "Solifenacina"],
-        profile=PatientProfileInput(age_band="65-79", sex="female", pregnant=True, country_iso2="CL"),
+        profile=PatientProfileInput(age_band="18-39", sex="female", pregnant=True, country_iso2="CL"),
         use_live_apis=False,
     )
     res_hi = await run_analysis(req_hi)
@@ -1579,7 +1579,7 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "2.5.10"
+    assert body_ready["version"] == "2.6.0"
     assert body_ready["commercial_clean_cube"] is True
     assert body_ready["ddinter_enabled"] is False
     assert body_ready["cima_barcode_lookup_enabled"] is True

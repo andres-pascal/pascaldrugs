@@ -416,6 +416,7 @@ SUPPLEMENT_SUBTYPE_BY_INN: dict[str, SupplementSubtype] = {
     "vitamin c": "vitamin",
     "vitamin e": "vitamin",
     "vitamin k": "vitamin",
+    "vitamin a": "vitamin",
     "thiamine": "vitamin",
     "multivitamin": "vitamin",
     # --- Minerals & Electrolytes (6) ---
@@ -448,6 +449,9 @@ SUPPLEMENT_SUBTYPE_BY_INN: dict[str, SupplementSubtype] = {
     "probiotics": "nutraceutical",
     "collagen": "nutraceutical",
     "glucosamine": "nutraceutical",
+    "creatine": "nutraceutical",
+    "pre workout": "nutraceutical",
+    "whey protein": "nutraceutical",
 }
 
 
@@ -517,6 +521,10 @@ SUPPLEMENT_NAMES_EN: dict[str, str] = {
     "ginseng": "Ginseng (Panax ginseng · Herbal)",
     "milk thistle": "Milk Thistle (Silymarin · Herbal)",
     "cranberry": "Cranberry Extract (Concentrated Supplement)",
+    "vitamin a": "Vitamin A / Retinol (Supplement)",
+    "creatine": "Creatine Monohydrate (Sports Supplement)",
+    "pre workout": "Pre-Workout Stimulant Blend (High Caffeine · Supplement)",
+    "whey protein": "Whey / Mineral-Fortified Protein Shake (Supplement)",
 }
 
 SUPPLEMENT_NAMES_PT: dict[str, str] = {
@@ -542,6 +550,10 @@ SUPPLEMENT_NAMES_PT: dict[str, str] = {
     "ginseng": "Ginseng (Panax ginseng · Fitoterápico)",
     "milk thistle": "Cardo-mariano (Silimarina · Fitoterápico)",
     "cranberry": "Cranberry / Oxicoco Concentrado (Suplemento)",
+    "vitamin a": "Vitamina A / Retinol (Suplemento)",
+    "creatine": "Creatina Monoidratada (Suplemento esportivo)",
+    "pre workout": "Pré-treino Estimulante (Alta Cafeína · Suplemento)",
+    "whey protein": "Proteína Whey / Shake Proteico (Suplemento)",
 }
 
 
@@ -789,6 +801,50 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
             red_flag_symptoms_es=("moretones o elevación de INR si se consumen grandes dosis de extracto concentrado junto a warfarina/Sintrom",),
             common_effects_es=("bien tolerado; exceso de dosis puede favorecer cálculos renales de oxalato",),
             practical_tips_es=("Si tomas warfarina o Sintrom, evita megadosis de jugo/extracto de arándano rojo o realiza control adicional de INR.",),
+        ),
+        DrugEntry(
+            inn_en="creatine",
+            inn_es="Creatina monohidrato (Suplemento deportivo)",
+            rxcui="2904",
+            atc_code="A16AA",
+            therapeutic_class_es="Suplemento deportivo ergogénico (no es fármaco)",
+            aliases=("creatina", "creatine", "creatina monohidrato", "creatine monohydrate", "creapure", "creatina gym"),
+            red_flag_symptoms_es=("si te haces un examen de creatinina en sangre, avisa SIEMPRE que tomas creatina: puede elevar falsamente la creatinina sin indicar daño renal real",),
+            common_effects_es=("ligera retención de agua intracelular (+0.5–1.5 kg) o molestia digestiva leve si se toma sin suficiente agua",),
+            practical_tips_es=("Hidratarte bien durante el entrenamiento; avisar al laboratorio o médico antes de interpretar TFGe/creatinina (valorar cistatina C si hay duda). Precaución si existe enfermedad renal previa.",),
+        ),
+        DrugEntry(
+            inn_en="pre workout",
+            inn_es="Pre-entreno estimulante (Alta cafeína · Suplemento)",
+            rxcui="1886",
+            atc_code="N06BC",
+            therapeutic_class_es="Suplemento deportivo estimulante (cafeína 150–400 mg / sinefrina)",
+            aliases=("pre entreno", "pre-entreno", "preentreno", "pre workout", "pre-workout", "preworkout", "c4 preworkout", "quemador de grasa", "termogenico", "termogénico"),
+            red_flag_symptoms_es=("palpitaciones rápidas, dolor de pecho, temblor intenso, ansiedad aguda o subida brusca de presión arterial (especialmente con fármacos para TDAH o antigripales)",),
+            common_effects_es=("taquicardia, nerviosismo, hormigueo transitorio por beta-alanina e insomnio si se toma tarde",),
+            practical_tips_es=("Revisa los mg exactos de cafeína por scoop (muchos equivalen a 3–4 cafés) y evita mezclarlo con estimulantes de TDAH (metilfenidato/lisdexanfetamina) o descongestionantes.",),
+        ),
+        DrugEntry(
+            inn_en="whey protein",
+            inn_es="Proteína Whey / Batido proteico (Suplemento)",
+            rxcui="2200011",
+            atc_code="V06DB",
+            therapeutic_class_es="Suplemento nutricional proteico (suele aportar calcio y minerales)",
+            aliases=("whey", "whey protein", "proteina whey", "proteína whey", "proteina en polvo", "proteína en polvo", "batido de proteina", "batido proteico", "isolatada", "caseina", "caseína"),
+            red_flag_symptoms_es=("reacción alérgica en alergia a proteína de leche de vaca",),
+            common_effects_es=("bien tolerada; puede causar gases o hinchazón si hay intolerancia a lactosa (elegir versión aislada/vegetal)",),
+            practical_tips_es=("Muchos batidos Whey contienen calcio/magnesio/hierro añadidos: sepáralos ≥2–4 horas de levotiroxina, doxiciclina o ciprofloxacino para no frenar su absorción.",),
+        ),
+        DrugEntry(
+            inn_en="vitamin a",
+            inn_es="Vitamina A / Retinol (Suplemento)",
+            rxcui="11246",
+            atc_code="A11CA01",
+            therapeutic_class_es="Suplemento vitamínico liposoluble (retinoide)",
+            aliases=("vitamina a", "vitamin a", "retinol", "retinol oral", "palmitato de retinol", "aceite de higado de bacalao", "cod liver oil"),
+            red_flag_symptoms_es=("dolor de cabeza intenso con visión borrosa (hipertensión intracraneal), piel muy seca o toxicidad hepática si se suma a isotretinoína; riesgo teratogénico en embarazo en dosis altas",),
+            common_effects_es=("acumulación hepática y ósea con megadosis prolongadas",),
+            practical_tips_es=("EVITAR por completo suplementos con vitamina A / retinol (incluidos multivitamínicos con vitamina A) mientras tomas isotretinoína para el acné o durante el embarazo.",),
         ),
     ]
 
@@ -1337,5 +1393,142 @@ def build_supplement_ddis_v230(CuratedDdi: type) -> list[Any]:
             spacing_solvable=True,
             resolution_owner="pharmacist",
             is_often_intentional=True,
+        ),
+        # 8. Youth / Gym / Acne Supplement-Drug Interactions (v2.6.0 Radar Joven)
+        CuratedDdi(
+            drug_a="vitamin a",
+            drug_b="isotretinoin",
+            severity="major",
+            mechanism_type="PD",
+            shared_pathways=("Toxicidad aditiva por retinoides (hipervitaminosis A / hepatotoxicidad / pseudotumor cerebral)",),
+            title_es="Vitamina A / Retinol + Isotretinoína: riesgo grave de toxicidad aditiva por retinoides",
+            patient_title_es="Evita suplementos con Vitamina A mientras tomas isotretinoína",
+            patient_summary_es=(
+                "La isotretinoína ya es un derivado potente de la vitamina A. Sumar suplementos con vitamina A o retinol "
+                "(incluidos muchos multivitamínicos) multiplica la toxicidad en piel, hígado y presión craneal."
+            ),
+            clinical_detail_es="Contraindicación clásica en ficha técnica FDA/AEMPS: hipervitaminosis A aditiva con riesgo de hepatotoxicidad, cefalea intensa/hipertensión intracraneal y sequedad severa.",
+            red_flag_symptoms_es=("dolor de cabeza persistente que empeora al acostarse", "visión doble o borrosa", "náuseas o color amarillento en ojos"),
+            management_es="Suspender cualquier suplemento o multivitamínico que contenga vitamina A / retinol durante todo el tratamiento con isotretinoína.",
+            alternative_discussion_es="Si buscas apoyo nutricional en tratamiento de acné, consultar con dermatología un suplemento sin vitamina A añadida.",
+            source="FDA Drug Label (Isotretinoin SPL §7) / AEMPS CIMA (§4.5)",
+            spacing_solvable=False,
+            resolution_owner="prescriber",
+            monitoring_labs_es=("Perfil hepático (ALT/AST) y lípidos según seguimiento de isotretinoína",),
+        ),
+        CuratedDdi(
+            drug_a="pre workout",
+            drug_b="methylphenidate",
+            severity="major",
+            mechanism_type="PD",
+            shared_pathways=("Estimulación simpaticomimética aditiva (SNC y cardiovascular)",),
+            title_es="Pre-entreno estimulante + Metilfenidato: suma riesgo de taquicardia, ansiedad y pico de presión",
+            patient_title_es="Mezclar pre-entreno con metilfenidato sobrecarga tu corazón y sistema nervioso",
+            patient_summary_es=(
+                "Tanto el metilfenidato como los pre-entrenos con alta cafeína/sinefrina activan el sistema simpático. "
+                "Juntarlos antes de entrenar puede disparar palpitaciones, mareo, temblor, ansiedad o insomnio."
+            ),
+            clinical_detail_es="Efecto simpaticomimético aditivo (frecuencia cardíaca, presión arterial, agitación y reducción del umbral de arritmias/ansiedad).",
+            red_flag_symptoms_es=("palpitaciones aceleradas o irregulares", "dolor u opresión en el pecho", "mareo al entrenar", "ansiedad intensa o temblor"),
+            management_es="Evitar pre-entrenos con cafeína/estimulantes mientras estás bajo efecto de metilfenidato; preferir fórmulas sin estimulantes (stim-free) o hidratación con electrolitos.",
+            alternative_discussion_es="Para entrenar con TDAH tratado: valorar pre-entreno sin cafeína ni sinefrina (stim-free) o ajustar la hora del entrenamiento junto a tu médico.",
+            source="FDA Drug Label (Methylphenidate SPL) / AEMPS CIMA / NIH ODS",
+            spacing_solvable=False,
+            resolution_owner="shared",
+        ),
+        CuratedDdi(
+            drug_a="pre workout",
+            drug_b="lisdexamfetamine",
+            severity="major",
+            mechanism_type="PD",
+            shared_pathways=("Estimulación simpaticomimética aditiva (SNC y cardiovascular)",),
+            title_es="Pre-entreno estimulante + Lisdexanfetamina: alto riesgo de palpitaciones, hipertensión y ansiedad",
+            patient_title_es="Evita pre-entrenos con cafeína mientras tomas lisdexanfetamina",
+            patient_summary_es=(
+                "La lisdexanfetamina tiene acción prolongada durante gran parte del día; sumarle un pre-entreno cargado de "
+                "cafeína o termogénicos puede provocar taquicardia intensa, nerviosismo, dolor de cabeza o insomnio."
+            ),
+            clinical_detail_es="Sinergia simpaticomimética entre anfetamina de acción prolongada y metilxantinas/aminas simpaticomiméticas en suplementos deportivos.",
+            red_flag_symptoms_es=("latidos muy rápidos o fuertes", "dolor de pecho", "sudoración fría o agitación marcada"),
+            management_es="Evitar suplementos pre-entreno estimulantes o quemadores de grasa; optar por entrenamiento con buena hidratación o fórmulas sin estimulantes.",
+            alternative_discussion_es="Valorar electrolitos o suplementación sin estimulantes (stim-free) y controlar pulso/presión en tu próximo control.",
+            source="FDA Drug Label (Lisdexamfetamine SPL) / AEMPS CIMA / NIH ODS",
+            spacing_solvable=False,
+            resolution_owner="shared",
+        ),
+        CuratedDdi(
+            drug_a="pre workout",
+            drug_b="atomoxetine",
+            severity="moderate",
+            mechanism_type="PD",
+            shared_pathways=("Activación noradrenérgica y cardiovascular aditiva",),
+            title_es="Pre-entreno estimulante + Atomoxetina: puede elevar pulso, presión arterial e inquietud",
+            patient_title_es="El pre-entreno con mucha cafeína puede potenciar pulso rápido e inquietud con atomoxetina",
+            patient_summary_es=(
+                "La atomoxetina aumenta la noradrenalina; añadir dosis altas de cafeína o estimulantes de gimnasio puede "
+                "causar palpitaciones, sudoración excesiva, subida de presión o dificultad para dormir."
+            ),
+            clinical_detail_es="Potenciación hemodinámica (FC/PA) y del SNC entre inhibidor de recaptación de noradrenalina y estimulantes deportivos.",
+            red_flag_symptoms_es=("palpitaciones persistentes", "mareo o dolor de cabeza intenso"),
+            management_es="Limitar o evitar pre-entrenos estimulantes y preferir hidratación/fórmulas sin cafeína.",
+            source="FDA Drug Label (Atomoxetine SPL) / NIH ODS",
+            spacing_solvable=False,
+            resolution_owner="shared",
+        ),
+        CuratedDdi(
+            drug_a="whey protein",
+            drug_b="doxycycline",
+            severity="moderate",
+            mechanism_type="PK",
+            shared_pathways=("Quelación gastrointestinal por calcio/minerales en batidos proteicos",),
+            title_es="Proteína Whey / lácteo + Doxiciclina: puede reducir la absorción del antibiótico (separar ≥2 h)",
+            patient_title_es="Separa tu batido de proteína Whey al menos 2 horas de la doxiciclina",
+            patient_summary_es=(
+                "La proteína Whey deriva del suero de leche y suele contener calcio y minerales que se unen a la doxiciclina "
+                "en el estómago, haciendo que se absorba menos. Separarlos 2 horas resuelve el problema."
+            ),
+            clinical_detail_es="Los cationes divalentes (Ca2+, Mg2+, Fe2+) presentes en suero lácteo/batidos fortificados quelan tetraciclinas y reducen su biodisponibilidad oral.",
+            red_flag_symptoms_es=("menor respuesta clínica en acné o infección si se toman siempre juntos",),
+            management_es="Tomar doxiciclina con un vaso lleno de agua (sin acostarse por 30 min) y separar el batido Whey/lácteos al menos 2 horas.",
+            source="FDA Drug Label (Doxycycline SPL §7) / AEMPS CIMA",
+            spacing_solvable=True,
+            resolution_owner="pharmacist",
+        ),
+        CuratedDdi(
+            drug_a="whey protein",
+            drug_b="levothyroxine",
+            severity="moderate",
+            mechanism_type="PK",
+            shared_pathways=("Reducción de absorción tiroidea por calcio/proteínas lácteas",),
+            title_es="Batido Whey + Levotiroxina: puede frenar la absorción de tu hormona tiroidea (separar ≥2–4 h)",
+            patient_title_es="No tomes tu batido Whey junto a la levotiroxina (sepáralos 2–4 horas)",
+            patient_summary_es=(
+                "Los batidos proteicos suelen aportar calcio, hierro y fibra que reducen la absorción de la levotiroxina. "
+                "Tomar la levotiroxina sola con agua al despertar y dejar el batido para más tarde mantiene tu tiroides estable."
+            ),
+            clinical_detail_es="El calcio y cationes añadidos en fórmulas proteicas disminuyen la absorción intestinal de levotiroxina sódica.",
+            red_flag_symptoms_es=("alza de TSH en controles si se mezclan diariamente",),
+            management_es="Tomar levotiroxina en ayunas solo con agua (30–60 min antes del desayuno) y separar el batido Whey ≥2–4 horas si contiene calcio/hierro.",
+            source="FDA Drug Label (Levothyroxine SPL §7) / AEMPS CIMA",
+            spacing_solvable=True,
+            resolution_owner="pharmacist",
+        ),
+        CuratedDdi(
+            drug_a="whey protein",
+            drug_b="ciprofloxacin",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("Quelación gastrointestinal por calcio/minerales (pérdida de eficacia antibiótica)",),
+            title_es="Batido Whey / lácteo + Ciprofloxacino: puede reducir fuertemente el efecto del antibiótico",
+            patient_title_es="Separa tu batido de proteína del ciprofloxacino (mínimo 2 h antes o 4–6 h después)",
+            patient_summary_es=(
+                "El calcio y los minerales de los batidos lácteos/Whey atrapan el ciprofloxacino en el intestino y pueden hacer que la infección no se cure bien."
+            ),
+            clinical_detail_es="Quelación marcada de fluoroquinolonas por calcio/magnesio/zinc en bebidas lácteas o fortificadas (↓AUC hasta 30–50%).",
+            red_flag_symptoms_es=("fiebre o síntomas infecciosos que no mejoran tras 48–72 h",),
+            management_es="Tomar ciprofloxacino al menos 2 horas antes o 4–6 horas después de batidos Whey, leche o minerales.",
+            source="FDA Drug Label (Ciprofloxacin SPL §7) / AEMPS CIMA",
+            spacing_solvable=True,
+            resolution_owner="pharmacist",
         ),
     ]

@@ -566,6 +566,9 @@ export function buildClinicianDosingSuggestionEs(
   if (item.do_not_crush) {
     parts.push("NO triturar ni abrir");
   }
+  if (item.liquid_verify_stamp_es) {
+    parts.push(item.liquid_verify_stamp_es);
+  }
   return `${parts.join("; ")}.`;
 }
 

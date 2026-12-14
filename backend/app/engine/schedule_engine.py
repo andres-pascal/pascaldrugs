@@ -5,7 +5,10 @@
 - Separates Iron & Calcium >=2h (and both >=4h from Levothyroxine).
 """
 
+import re
+
 from app.data.drugs_es import DRUG_BY_INN_EN
+from app.data.pack_v260_youth_and_syrups import PEDIATRIC_LIQUID_TRAP_META
 from app.data.transversal_meta import get_transversal_meta
 from app.schemas import (
     AllergyAlert,
@@ -16,10 +19,66 @@ from app.schemas import (
     NormalizedDrug,
     PatientFriendlyGuide,
     PatientProfileInput,
+    PediatricLiquidAlert,
     ScheduleSlotGroup,
     ScheduleSlotId,
     ScheduleSlotItem,
 )
+
+_LIQUID_CONC_DETECT_RE = re.compile(
+    r"\b\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g|ui)\s*/\s*\d*(?:[.,]\d+)?\s*m?l\b",
+    re.IGNORECASE,
+)
+
+
+def build_pediatric_liquid_alerts(
+    active_drugs: list[NormalizedDrug],
+    profile: PatientProfileInput,
+) -> list[PediatricLiquidAlert]:
+    """Build ISMP/AAP bottle-concentration verification alerts for pediatric patients (0-17, 100% No-SaMD)."""
+    if profile.age_band != "0-17" or not active_drugs:
+        return []
+
+    alerts: list[PediatricLiquidAlert] = []
+    seen_inns: set[str] = set()
+    for drug in active_drugs:
+        spec = PEDIATRIC_LIQUID_TRAP_META.get(drug.inn_en)
+        if spec is None or drug.inn_en in seen_inns:
+            continue
+        seen_inns.add(drug.inn_en)
+
+        text_blob = f"{drug.raw_dose_text or ''} {drug.input_query or ''}"
+        m = _LIQUID_CONC_DETECT_RE.search(text_blob)
+        conc_found = m.group(0).strip() if m else None
+        clean_name = drug.inn_es.split(" (")[0].strip()
+
+        if conc_found:
+            stamp = f"VERIFICAR FRASCO: {conc_found}"
+            warn = (
+                f"Comprueba que tu envase físico diga exactamente {conc_found} y mide SIEMPRE con jeringa oral graduada en mL "
+                f"(nunca cucharita de cocina). {spec.specific_tip_es}"
+            )
+        else:
+            conc_opts = " vs. ".join(spec.common_concentrations_es[:2])
+            stamp = f"CONFIRMAR mg/mL DEL FRASCO ({conc_opts})"
+            warn = (
+                f"Falta anotar la concentración exacta de TU frasco ({' · '.join(spec.common_concentrations_es)}). "
+                f"Anotarla antes de imprimir o entregar al jardín/colegio evita dar el doble o la mitad. {spec.specific_tip_es}"
+            )
+
+        alerts.append(
+            PediatricLiquidAlert(
+                drug_inn_es=clean_name,
+                drug_inn_en=drug.inn_en,
+                has_concentration_entered=bool(conc_found),
+                detected_concentration_text=conc_found,
+                common_concentrations_es=list(spec.common_concentrations_es),
+                verification_stamp_es=stamp,
+                storage_reconstitution_es=spec.storage_reconstitution_es,
+                warning_es=warn,
+            )
+        )
+    return alerts
 
 
 _SLOT_LABELS: dict[ScheduleSlotId, tuple[str, str, str]] = {
@@ -869,6 +928,17 @@ def build_daily_schedule(
 
         if drug.product_category == "supplement" and "Suplemento / Vitamina" not in badges:
             badges.insert(0, "Suplemento / Vitamina")
+
+        liquid_verify_stamp: str | None = None
+        if profile.age_band == "0-17" and drug.inn_en in PEDIATRIC_LIQUID_TRAP_META:
+            liq_spec = PEDIATRIC_LIQUID_TRAP_META[drug.inn_en]
+            liq_match = _LIQUID_CONC_DETECT_RE.search(f"{drug.raw_dose_text or ''} {drug.input_query or ''}")
+            if liq_match:
+                liquid_verify_stamp = f"VERIFICAR FRASCO: {liq_match.group(0).strip()} · jeringa oral mL"
+            else:
+                liquid_verify_stamp = f"CONFIRMAR mg/mL ({' vs '.join(liq_spec.common_concentrations_es[:2])}) · jeringa oral mL"
+            badges.append("Verificar mg/mL + jeringa")
+
         buckets[slot].append(
             ScheduleSlotItem(
                 drug_inn_es=drug.inn_es,
@@ -897,6 +967,7 @@ def build_daily_schedule(
                 badges_es=badges,
                 do_not_crush=sched.do_not_crush,
                 swallowing_note_es=sched.swallowing_note_es,
+                liquid_verify_stamp_es=liquid_verify_stamp,
             )
         )
 

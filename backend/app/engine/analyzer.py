@@ -14,6 +14,7 @@ from app.db import async_record_unresolved_terms
 from app.engine.burden_and_allergies import (
     ACB_SCORE_BY_INN,
     compute_anticholinergic_burden,
+    compute_driving_safety_summary,
     evaluate_allergies_and_excipients,
 )
 from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_roles_for_drug
@@ -36,6 +37,7 @@ from app.engine.schedule_engine import (
     _PEDIATRIC_U6_OTC_CONTRA_INNS,
     _PREGNANCY_TERATOGEN_INNS,
     build_daily_schedule,
+    build_pediatric_liquid_alerts,
 )
 from app.engine.symptom_matcher import build_symptom_triage, correlate_observed_symptoms
 from app.schemas import (
@@ -2154,6 +2156,16 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
     )
     drug_guideline_matches = build_drug_guideline_matches(active_drugs, lang=lang)
 
+    pv_by_inn = {ds.drug.inn_en: ds.pharmacovigilance for ds in drug_summaries}
+    driving_safety = compute_driving_safety_summary(
+        active_drugs,
+        pv_by_inn,
+        anticholinergic_burden,
+        phenoconversions,
+        profile,
+    )
+    pediatric_liquid_alerts = build_pediatric_liquid_alerts(active_drugs, profile)
+
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
@@ -2168,6 +2180,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         duplicate_alerts=duplicate_alerts,
         allergy_alerts=allergy_alerts,
         anticholinergic_burden=anticholinergic_burden,
+        driving_safety=driving_safety,
+        pediatric_liquid_alerts=pediatric_liquid_alerts,
         family_comparisons=family_comparisons,
         before_first_dose=before_first_dose,
         interactions=interactions,

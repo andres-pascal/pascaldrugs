@@ -6,8 +6,11 @@ from app.schemas import (
     AllergyAlert,
     AnticholinergicBurdenItem,
     AnticholinergicBurdenSummary,
+    DrivingSafetySummary,
+    DrugPharmacovigilance,
     NormalizedDrug,
     PatientProfileInput,
+    PhenoconversionEvent,
 )
 
 # Validated Anticholinergic Cognitive Burden (ACB) scale scores (0–3; aligned with Boustani / SEFH anticholinergicscales.es)
@@ -192,6 +195,165 @@ def compute_anticholinergic_burden(
         items=items,
         patient_summary_es=pat_summary,
         clinical_detail_es=clin_detail,
+    )
+
+
+_HYPOGLYCEMIA_DRIVING_INNS = {
+    "insulin", "insulin glargine", "insulin lispro", "insulin aspart", "insulin detemir", "insulin degludec",
+    "glibenclamide", "glimepiride", "gliclazide", "repaglinide",
+}
+_ORTHOSTASIS_START_INNS = {
+    "tamsulosin", "silodosin", "doxazosin", "prazosin", "terazosin",
+    "amlodipine", "nifedipine", "lercanidipine", "losartan", "enalapril", "lisinopril",
+    "ramipril", "valsartan", "carvedilol", "bisoprolol", "furosemide", "hydrochlorothiazide",
+}
+
+
+def compute_driving_safety_summary(
+    active_drugs: list[NormalizedDrug],
+    pv_by_inn: dict[str, DrugPharmacovigilance | None],
+    acb: AnticholinergicBurdenSummary | None,
+    phenoconversions: list[PhenoconversionEvent],
+    profile: PatientProfileInput,
+) -> DrivingSafetySummary | None:
+    """Accumulated Driving & Occupational Machinery Precaution Meter (AEMPS/FDA/DRUID · 100% No-SaMD).
+
+    Returns None when risk level is 'low' so regimens without driving impact render 0 extra UI clutter.
+    Always skipped for children <12 years.
+    """
+    is_child_under_12 = profile.age_band == "0-17" and profile.pediatric_sub_band != "12-17"
+    if is_child_under_12 or not active_drugs:
+        return None
+
+    flagged_drugs: list[str] = []
+    factors: list[str] = []
+    driving_inns_hit: set[str] = set()
+
+    def _add_drug(label: str) -> None:
+        clean = label.split(" (")[0].strip()
+        if clean and clean not in flagged_drugs:
+            flagged_drugs.append(clean)
+
+    # 1. CIMA / AEMPS official driving warning triangle (43 curated INNs + live CIMA)
+    for d in active_drugs:
+        pv = pv_by_inn.get(d.inn_en)
+        if pv and pv.cima_driving_warning:
+            driving_inns_hit.add(d.inn_en)
+            _add_drug(d.inn_es)
+
+    if driving_inns_hit:
+        factors.append(
+            f"{len(driving_inns_hit)} fármaco(s) con pictograma de advertencia para conducción (AEMPS/FDA)"
+        )
+
+    # 2. Cumulative sedative / anticholinergic burden (ACB / DBI)
+    sed_count = acb.sedative_count if acb else 0
+    total_acb = acb.total_acb_score if acb else 0
+    if sed_count >= 2:
+        factors.append(f"Efecto sedante acumulado ({sed_count} fármacos depresores del SNC)")
+    if total_acb >= 3:
+        factors.append(f"Carga anticolinérgica elevada (ACB = {total_acb}: puede causar somnolencia o visión borrosa)")
+
+    # 3. Exposures amplifying sedation (alcohol, CBD, sedative herbs)
+    exp_set = set(profile.exposures)
+    amplifying_exp: list[str] = []
+    if "alcohol" in exp_set:
+        amplifying_exp.append("alcohol")
+    if "cbd" in exp_set:
+        amplifying_exp.append("CBD/cannabis")
+    if "sedative_herbs" in exp_set:
+        amplifying_exp.append("infusiones sedantes")
+    if amplifying_exp and (driving_inns_hit or sed_count >= 1):
+        factors.append(f"Potenciación por consumo de {', '.join(amplifying_exp)}")
+
+    # 4. CYP phenoconversion prolonging next-day hangover/sedation
+    pheno_driving: list[str] = []
+    for ph in phenoconversions:
+        if ph.clinical_effect == "increased_exposure" and ph.victim_en in driving_inns_hit:
+            pheno_driving.append(f"{ph.perpetrator_es} eleva {ph.victim_es}")
+    if pheno_driving:
+        factors.append(f"Fenoconversión CYP con posible sedación prolongada al día siguiente ({'; '.join(pheno_driving[:2])})")
+
+    # 5. Non-sedating driving risks: hypoglycemia & first-dose orthostatic dizziness
+    hypo_hits = [d for d in active_drugs if d.inn_en in _HYPOGLYCEMIA_DRIVING_INNS]
+    if hypo_hits:
+        for d in hypo_hits:
+            _add_drug(d.inn_es)
+        factors.append("Riesgo de hipoglucemia al volante (insulina/sulfonilurea: llevar carbohidrato rápido)")
+
+    ortho_start_hits = [
+        d for d in active_drugs
+        if d.inn_en in _ORTHOSTASIS_START_INNS and d.treatment_stage in ("to_start", "starting_weeks")
+    ]
+    if ortho_start_hits and (driving_inns_hit or len(ortho_start_hits) >= 2):
+        for d in ortho_start_hits[:2]:
+            _add_drug(d.inn_es)
+        factors.append("Inicio reciente de fármaco hipotensor/alfabloqueador (posible mareo ortostático inicial)")
+
+    # Determine accumulated precaution level
+    if (
+        len(driving_inns_hit) >= 2
+        or sed_count >= 2
+        or (driving_inns_hit and bool(amplifying_exp))
+        or bool(pheno_driving)
+        or (driving_inns_hit and total_acb >= 3)
+    ):
+        level: str = "high"
+    elif driving_inns_hit or total_acb >= 3 or bool(hypo_hits):
+        level = "moderate"
+    else:
+        return None
+
+    drugs_txt = ", ".join(flagged_drugs[:4]) + ("…" if len(flagged_drugs) > 4 else "")
+    safer_note: str | None = None
+    if driving_inns_hit & {"chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "hydroxyzine", "doxylamine"}:
+        safer_note = (
+            "Si conduces o trabajas con maquinaria, comenta en farmacia/consulta alternativas antihistamínicas no sedantes "
+            "(como bilastina, fexofenadina o loratadina)."
+        )
+    elif driving_inns_hit & {"diazepam", "clonazepam", "alprazolam", "zolpidem", "zopiclone"}:
+        safer_note = (
+            "Evita conducir si notas somnolencia matinal o reflejos lentos (especialmente al inicio o tras subir dosis); "
+            "nunca mezcles con alcohol ni suspendas el tratamiento bruscamente."
+        )
+    elif hypo_hits:
+        safer_note = (
+            "Antes de conducir trayectos largos, verifica tu glucemia si corresponde y lleva siempre azúcar o glucosa rápida a mano."
+        )
+
+    if level == "high":
+        pat_sum = (
+            f"Precaución ALTA para conducir o manejar maquinaria ({drugs_txt}): hay efecto acumulado de somnolencia, "
+            "reflejos más lentos o potenciación entre medicamentos/hábitos. Evita conducir si notas sueño o mareo y consúltalo con tu médico o farmacéutico."
+        )
+        cg_sum = (
+            f"Precaución ALTA al volante o en actividades de riesgo ({drugs_txt}): vigila somnolencia diurna, mareo al ponerse de pie o lentitud de reacción."
+        )
+        clin_det = (
+            f"Nivel orientativo ALTO de afectación a la conducción/maquinaria (AEMPS/FDA/DRUID). "
+            f"Fármacos implicados: {drugs_txt}. Factores: {'; '.join(factors)}."
+        )
+    else:
+        pat_sum = (
+            f"Precaución MODERADA para conducir o manejar maquinaria ({drugs_txt}): observa cómo te sientes las primeras veces "
+            "(sueño, mareo, visión borrosa o bajada de azúcar) antes de conducir o trabajar en altura."
+        )
+        cg_sum = (
+            f"Precaución MODERADA al volante ({drugs_txt}): comprobar buena tolerancia sin somnolencia ni mareo antes de conducir."
+        )
+        clin_det = (
+            f"Nivel orientativo MODERADO de precaución en conducción/maquinaria (AEMPS/FDA/DRUID). "
+            f"Fármacos: {drugs_txt}. Factores: {'; '.join(factors)}."
+        )
+
+    return DrivingSafetySummary(
+        level=level,  # type: ignore[arg-type]
+        flagged_drugs_es=flagged_drugs,
+        contributing_factors_es=factors,
+        patient_summary_es=pat_sum,
+        caregiver_summary_es=cg_sum,
+        clinical_detail_es=clin_det,
+        safer_discussion_es=safer_note,
     )
 
 

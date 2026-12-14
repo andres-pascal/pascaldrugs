@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   BookOpen,
   CalendarClock,
+  Car,
   Clock,
   Database,
   ExternalLink,
@@ -195,6 +196,15 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: Dru
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-950 ring-1 ring-amber-400">
                 <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                 Desabastecimiento AEMPS
+              </span>
+            )}
+            {pv?.cima_driving_warning && (
+              <span
+                title="Pictograma oficial AEMPS/FDA: puede afectar la capacidad para conducir o manejar maquinaria."
+                className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-950 ring-1 ring-amber-300"
+              >
+                <Car className="h-3 w-3 shrink-0 text-amber-800" aria-hidden="true" />
+                Precaución conducción
               </span>
             )}
           </div>

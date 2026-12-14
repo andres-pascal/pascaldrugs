@@ -1318,10 +1318,17 @@ def _apply_v230_supplements_ddi_expansion() -> None:
     CURATED_DDIS.extend(build_supplement_ddis_v230(CuratedDdi))
 
 
+def _apply_v260_youth_ddi_expansion() -> None:
+    from app.data.pack_v260_youth_and_syrups import build_youth_ddis_v260
+
+    CURATED_DDIS.extend(build_youth_ddis_v260(CuratedDdi))
+
+
 _apply_v105_ddi_expansion()
 _apply_v110_ddi_expansion()
 _apply_v120_ddi_expansion()
 _apply_v230_supplements_ddi_expansion()
+_apply_v260_youth_ddi_expansion()
 
 
 def _pair_key(a: str, b: str) -> tuple[str, str]:

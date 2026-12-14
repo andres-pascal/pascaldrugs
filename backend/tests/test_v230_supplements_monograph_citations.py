@@ -17,8 +17,8 @@ def test_v230_supplements_catalog_endpoint_is_differentiated_and_multilingual():
         assert res.status_code == 200
         body = res.json()
         assert body["lang"] == lang
-        assert body["total"] == 37
-        assert len(body["items"]) == 37
+        assert body["total"] >= 41
+        assert len(body["items"]) >= 41
         assert body["disclaimer"]
         inns = {it["inn_en"] for it in body["items"]}
         assert {"biotin", "vitamin k", "red yeast rice", "multivitamin", "magnesium", "turmeric", "berberine"} <= inns

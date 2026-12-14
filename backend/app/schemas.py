@@ -23,6 +23,8 @@ ExposureTag = Literal[
     "potassium_salt",
     "cbd",
     "smoking",
+    "energy_drinks_caffeine",
+    "vaping_nicotine",
 ]
 ViewRole = Literal["patient", "caregiver", "professional"]
 DiscontinuationClass = Literal[
@@ -154,7 +156,7 @@ class PatientProfileInput(BaseModel):
     renal_status: RenalStatus = "normal"
     hepatic_status: HepaticStatus = "normal"
     treatment_duration: TreatmentDuration = "short_course"
-    exposures: list[ExposureTag] = Field(default_factory=list, max_length=9)
+    exposures: list[ExposureTag] = Field(default_factory=list, max_length=11)
     allergies: list[AllergyTag] = Field(default_factory=list, max_length=10)
     excipient_intolerances: list[ExcipientTag] = Field(default_factory=list, max_length=6)
     is_frail_older_adult: bool = False
@@ -166,7 +168,9 @@ class PatientProfileInput(BaseModel):
         if self.pregnant_or_lactating and not (self.pregnant or self.lactating):
             self.pregnant = True
             self.lactating = True
-        if self.sex == "male":
+        if self.sex == "male" or self.age_band in ("65-79", "80+") or (
+            self.age_band == "0-17" and self.pediatric_sub_band in ("0-2", "3-5", "6-11")
+        ):
             self.pregnant = False
             self.lactating = False
             self.pregnant_or_lactating = False
@@ -441,6 +445,30 @@ class AnticholinergicBurdenSummary(BaseModel):
     clinical_detail_es: str = ""
 
 
+class DrivingSafetySummary(BaseModel):
+    level: Literal["low", "moderate", "high"] = "low"
+    flagged_drugs_es: list[str] = Field(default_factory=list)
+    contributing_factors_es: list[str] = Field(default_factory=list)
+    patient_summary_es: str = ""
+    caregiver_summary_es: str = ""
+    clinical_detail_es: str = ""
+    safer_discussion_es: str | None = None
+    no_samd_note_es: str = (
+        "Orientación farmacológica basada en pictogramas AEMPS/FDA/DRUID; no certifica aptitud legal para conducir ni operar maquinaria."
+    )
+
+
+class PediatricLiquidAlert(BaseModel):
+    drug_inn_es: str
+    drug_inn_en: str
+    has_concentration_entered: bool = False
+    detected_concentration_text: str | None = None
+    common_concentrations_es: list[str] = Field(default_factory=list)
+    verification_stamp_es: str
+    storage_reconstitution_es: str
+    warning_es: str
+
+
 class FamilyAlternativeOption(BaseModel):
     inn_es: str
     inn_en: str
@@ -511,6 +539,7 @@ class ScheduleSlotItem(BaseModel):
     badges_es: list[str] = Field(default_factory=list)
     do_not_crush: bool = False
     swallowing_note_es: str | None = None
+    liquid_verify_stamp_es: str | None = None
 
 
 class ScheduleSlotGroup(BaseModel):
@@ -1003,6 +1032,8 @@ class AnalyzeResponse(BaseModel):
     duplicate_alerts: list[DuplicateIngredientAlert] = Field(default_factory=list)
     allergy_alerts: list[AllergyAlert] = Field(default_factory=list)
     anticholinergic_burden: AnticholinergicBurdenSummary | None = None
+    driving_safety: DrivingSafetySummary | None = None
+    pediatric_liquid_alerts: list[PediatricLiquidAlert] = Field(default_factory=list)
     family_comparisons: list[FamilyAlternativeComparison] = Field(default_factory=list)
     before_first_dose: BeforeFirstDoseSummary | None = None
     interactions: list[InteractionFinding]

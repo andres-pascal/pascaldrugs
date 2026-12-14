@@ -69,6 +69,8 @@ const FALLBACK_GENES: SupportedGeneOption[] = [
 const EXPOSURE_OPTIONS: { id: ExposureTag; label: string }[] = [
   { id: "dairy_supplements", label: "Lácteos / Ensure® / calcio / hierro / Almax" },
   { id: "alcohol", label: "Alcohol" },
+  { id: "energy_drinks_caffeine", label: "Bebidas energéticas / pre-entreno / alta cafeína" },
+  { id: "vaping_nicotine", label: "Vapeo / nicotina sin humo" },
   { id: "grapefruit", label: "Pomelo / toronja" },
   { id: "potassium_salt", label: "Sal con potasio (Biosal / Sal Light)" },
   { id: "sedative_herbs", label: "Infusiones relajantes (valeriana / tilo)" },
@@ -190,10 +192,20 @@ export function ProfileForm({
   const isChildUnder12 =
     isPediatric && (!profile.pediatric_sub_band || profile.pediatric_sub_band !== "12-17");
   const isOlderAdult = profile.age_band === "65-79" || profile.age_band === "80+";
-  const showPregLact = profile.sex !== "male" && !isChildUnder12;
+  const showPregLact = profile.sex !== "male" && !isChildUnder12 && !isOlderAdult;
 
   const visibleExposureOptions = isChildUnder12
-    ? EXPOSURE_OPTIONS.filter((e) => !["alcohol", "smoking", "cbd", "st_johns_wort"].includes(e.id))
+    ? EXPOSURE_OPTIONS.filter(
+        (e) =>
+          ![
+            "alcohol",
+            "smoking",
+            "cbd",
+            "st_johns_wort",
+            "energy_drinks_caffeine",
+            "vaping_nicotine",
+          ].includes(e.id),
+      )
     : EXPOSURE_OPTIONS;
 
   const extraActiveCount =
@@ -208,7 +220,8 @@ export function ProfileForm({
     const nextSubBand: PediatricSubBand | null = nextIsChild
       ? profile.pediatric_sub_band || "6-11"
       : null;
-    const hidePreg = nextIsChild && nextSubBand !== "12-17";
+    const hidePreg =
+      (nextIsChild && nextSubBand !== "12-17") || nextAge === "65-79" || nextAge === "80+";
     onChange({
       ...profile,
       age_band: nextAge,

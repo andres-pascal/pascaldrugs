@@ -1471,6 +1471,17 @@ def _apply_v120_cyp_expansion() -> None:
     EXPOSURE_RULES.update(EXTRA_EXPOSURE_RULES_V120)
 
 
+def _apply_v260_youth_expansion() -> None:
+    from app.data.pack_v260_youth_and_syrups import (
+        EXTRA_EXPOSURE_LABELS_V260,
+        EXTRA_EXPOSURE_RULES_V260,
+    )
+
+    EXPOSURE_LABELS_ES.update(EXTRA_EXPOSURE_LABELS_V260)
+    EXPOSURE_RULES.update(EXTRA_EXPOSURE_RULES_V260)
+
+
 _apply_v105_cyp_expansion()
 _apply_v110_cyp_expansion()
 _apply_v120_cyp_expansion()
+_apply_v260_youth_expansion()

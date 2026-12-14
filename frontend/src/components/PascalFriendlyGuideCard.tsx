@@ -5,6 +5,7 @@ import {
   AlertOctagon,
   AlertTriangle,
   Baby,
+  Car,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -18,6 +19,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sun,
+  Syringe,
   Utensils,
   Wine,
 } from "lucide-react";
@@ -29,8 +31,10 @@ import {
 } from "./PascalCompanion";
 import type {
   AllergyAlert,
+  DrivingSafetySummary,
   DuplicateIngredientAlert,
   PatientFriendlyGuide,
+  PediatricLiquidAlert,
   ViewMode,
 } from "@/lib/types";
 
@@ -39,6 +43,8 @@ interface PascalFriendlyGuideCardProps {
   viewMode: ViewMode;
   allergyAlerts?: AllergyAlert[];
   duplicateAlerts?: DuplicateIngredientAlert[];
+  drivingSafety?: DrivingSafetySummary | null;
+  pediatricLiquidAlerts?: PediatricLiquidAlert[];
   comboExpansions?: string[];
   unresolvedInputs?: string[];
   isChildUnder12?: boolean;
@@ -76,6 +82,8 @@ export function PascalFriendlyGuideCard({
   viewMode,
   allergyAlerts = [],
   duplicateAlerts = [],
+  drivingSafety = null,
+  pediatricLiquidAlerts = [],
   comboExpansions = [],
   unresolvedInputs = [],
   isChildUnder12 = false,
@@ -599,6 +607,102 @@ export function PascalFriendlyGuideCard({
             })}
           </div>
         </details>
+      )}
+
+      {/* 5A. Escudo Anti-Trampa de Jarabes y Concentraciones (mg/mL) — solo 0-17 cuando hay líquidos pediátricos */}
+      {pediatricLiquidAlerts.length > 0 && (
+        <div className="mt-5 space-y-2.5 rounded-2xl border-2 border-sky-300 bg-sky-50/80 p-4 text-xs shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-extrabold text-sky-950">
+              <Syringe className="h-4 w-4 shrink-0 text-sky-800" aria-hidden="true" />
+              Escudo de Jarabes y Concentraciones (mg/mL) — Verificación de frasco y jeringa
+            </div>
+            <span className="rounded-full bg-sky-800 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+              Seguridad pediátrica (ISMP/AAP · No calcula dosis)
+            </span>
+          </div>
+          <p className="text-[11px] leading-relaxed text-sky-950/90">
+            El error más frecuente en medicamentos infantiles en casa o colegio es confundir la concentración del frasco (p. ej. 100 vs. 200 mg/5 mL) o medir con cucharita. Confirma siempre estos sellos contra tu envase original:
+          </p>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {pediatricLiquidAlerts.map((liq) => (
+              <div
+                key={`ped-liq-${liq.drug_inn_en}`}
+                className={`rounded-xl border bg-white p-3 shadow-2xs ${
+                  liq.has_concentration_entered ? "border-emerald-300" : "border-amber-300"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="font-extrabold text-slate-950">{liq.drug_inn_es}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
+                      liq.has_concentration_entered
+                        ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
+                        : "bg-amber-100 text-amber-950 ring-amber-300"
+                    }`}
+                  >
+                    {liq.verification_stamp_es}
+                  </span>
+                </div>
+                <p className="mt-1.5 leading-relaxed text-slate-800">{liq.warning_es}</p>
+                <p className="mt-1.5 rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200/80">
+                  <strong>Conservación / preparación:</strong> {liq.storage_reconstitution_es}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 5B. Semáforo Acumulado de Conducción y Seguridad Laboral — 0 px cuando no hay riesgo */}
+      {drivingSafety && drivingSafety.level !== "low" && (
+        <div
+          className={`mt-5 rounded-2xl border-2 p-4 text-xs shadow-2xs ${
+            drivingSafety.level === "high"
+              ? "border-rose-300 bg-rose-50/85 text-rose-950"
+              : "border-amber-300 bg-amber-50/85 text-amber-950"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-extrabold">
+              <Car
+                className={`h-4 w-4 shrink-0 ${
+                  drivingSafety.level === "high" ? "text-rose-800" : "text-amber-800"
+                }`}
+                aria-hidden="true"
+              />
+              Semáforo de Conducción y Seguridad Laboral
+            </div>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white ${
+                drivingSafety.level === "high" ? "bg-rose-800" : "bg-amber-700"
+              }`}
+            >
+              {drivingSafety.level === "high" ? "Precaución ALTA" : "Precaución MODERADA"}
+            </span>
+          </div>
+          <p className="mt-2 leading-relaxed text-slate-900">
+            {viewMode === "caregiver" ? drivingSafety.caregiver_summary_es : drivingSafety.patient_summary_es}
+          </p>
+          {drivingSafety.contributing_factors_es.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {drivingSafety.contributing_factors_es.map((fac, idx) => (
+                <span
+                  key={`drv-fac-${idx}`}
+                  className="rounded-lg bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-300"
+                >
+                  • {fac}
+                </span>
+              ))}
+            </div>
+          )}
+          {drivingSafety.safer_discussion_es && (
+            <p className="mt-2 rounded-lg bg-white/90 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-200">
+              {drivingSafety.safer_discussion_es}
+            </p>
+          )}
+          <p className="mt-1.5 text-[10px] font-medium text-slate-600">{drivingSafety.no_samd_note_es}</p>
+        </div>
       )}
 
       {/* 5. Everyday Lifestyle Guide: Food · Alcohol · Smoking (or Pediatric Hydration & Safety when <12!) */}

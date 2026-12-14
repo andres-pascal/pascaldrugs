@@ -2608,6 +2608,8 @@ export default function HomePage() {
                               <PascalFriendlyGuideCard
                                 guide={result.friendly_guide}
                                 viewMode={viewMode}
+                                drivingSafety={result.driving_safety}
+                                pediatricLiquidAlerts={result.pediatric_liquid_alerts}
                                 comboExpansions={result.combo_expansions_es}
                                 unresolvedInputs={result.unresolved_inputs}
                                 isChildUnder12={isChildUnder12}
@@ -2652,6 +2654,8 @@ export default function HomePage() {
                             viewMode={viewMode}
                             allergyAlerts={result.allergy_alerts}
                             duplicateAlerts={result.duplicate_alerts}
+                            drivingSafety={result.driving_safety}
+                            pediatricLiquidAlerts={result.pediatric_liquid_alerts}
                             comboExpansions={result.combo_expansions_es}
                             unresolvedInputs={result.unresolved_inputs}
                             isChildUnder12={isChildUnder12}

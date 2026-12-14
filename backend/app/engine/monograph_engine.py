@@ -19,9 +19,11 @@ from app.data.cyp_phenoconversion import (
 )
 from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry, find_local_drug
 from app.data.supplements_catalog import (
+    get_dual_status_profile,
     get_product_category,
     get_product_category_label,
     get_supplement_subtype,
+    resolve_effective_product_category,
 )
 from app.data.transversal_meta import get_transversal_meta
 from app.engine.lab_guideline_engine import build_single_drug_guideline_matches
@@ -592,15 +594,18 @@ def build_quick_monograph(
     if not clean:
         return None
     entry: DrugEntry | None = DRUG_BY_INN_EN.get(clean.lower())
+    matched_alias: str | None = None
     if entry is None:
-        entry, _ = find_local_drug(clean, country_iso2=country_iso2)
+        entry, matched_alias = find_local_drug(clean, country_iso2=country_iso2)
     if entry is None:
         return None
 
-    cat = get_product_category(entry.inn_en)
-    sub = get_supplement_subtype(entry.inn_en)
+    cat, sub, is_dual, reg_note, rx_disp_override = resolve_effective_product_category(
+        entry.inn_en, clean, matched_alias, lang=lang
+    )
+    dual_prof = get_dual_status_profile(entry.inn_en)
     meta = get_transversal_meta(entry.inn_en, entry.therapeutic_class_es)
-    display_name = get_drug_display_name(entry.inn_en, entry.inn_es, lang)
+    display_name = rx_disp_override or get_drug_display_name(entry.inn_en, entry.inn_es, lang)
     renal_brackets, renal_note = _build_renal_section(entry, lang)
     hepatic_brackets, hepatic_note = _build_hepatic_section(entry, lang)
     pregnancy = _build_pregnancy_section(entry, lang)
@@ -619,6 +624,20 @@ def build_quick_monograph(
             "en": "Dietary Supplement / Vitamin / Herbal — NOT a prescription drug and never replaces medical treatment, yet it CAN interact with medications or skew lab tests.",
             "pt": "Suplemento / Vitamina / Fitoterápico — NÃO é um medicamento e não substitui tratamentos médicos, mas PODE interagir com remédios ou alterar exames de sangue.",
         }[lang]
+
+    cat_label = get_product_category_label(cat, sub, lang)
+    if is_dual and cat == "medication":
+        cat_label = {
+            "es": "Medicamento registrado (doble estatus)",
+            "en": "Registered Medication (dual status)",
+            "pt": "Medicamento registrado (duplo status)",
+        }[lang]
+
+    therapeutic_cls = localize_drug_class_or_role(entry.therapeutic_class_es, lang)
+    patient_role = localize_drug_class_or_role(meta.patient_role_es, lang)
+    if is_dual and cat == "medication":
+        therapeutic_cls = therapeutic_cls.replace("Suplemento", "Medicamento registrado").replace("suplemento", "medicamento registrado")
+        patient_role = patient_role.replace("Suplemento", "Medicamento").replace("suplemento", "medicamento")
 
     q_en = quote_plus(entry.inn_en)
     q_es = quote_plus(entry.inn_es.split("(")[0].strip())
@@ -653,10 +672,14 @@ def build_quick_monograph(
         rxcui=entry.rxcui,
         product_category=cat,
         supplement_subtype=sub,
-        category_label=get_product_category_label(cat, sub, lang),
+        dual_regulatory_status=is_dual,
+        regulatory_status_note_es=reg_note,
+        rx_brand_examples=list(dual_prof.rx_examples_es) if dual_prof else [],
+        supplement_examples=list(dual_prof.supp_examples_es) if dual_prof else [],
+        category_label=cat_label,
         supplement_disclaimer=supp_disclaimer,
-        therapeutic_class=localize_drug_class_or_role(entry.therapeutic_class_es, lang),
-        patient_role=localize_drug_class_or_role(meta.patient_role_es, lang),
+        therapeutic_class=therapeutic_cls,
+        patient_role=patient_role,
         practical_tips=list(entry.practical_tips_es),
         red_flag_symptoms=list(entry.red_flag_symptoms_es),
         common_effects=list(entry.common_effects_es),

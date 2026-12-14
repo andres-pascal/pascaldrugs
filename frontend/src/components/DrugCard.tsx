@@ -157,7 +157,7 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: Dru
             {onOpenMonograph && (
               <button
                 type="button"
-                onClick={() => onOpenMonograph(item.drug.inn_en)}
+                onClick={() => onOpenMonograph(item.drug.input_query || item.drug.inn_en)}
                 className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-teal-300 bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-950 transition hover:bg-teal-100"
               >
                 <BookOpen className="h-3 w-3 text-teal-700" aria-hidden="true" />
@@ -219,6 +219,16 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: Dru
               </span>
             )}
           </p>
+          {item.drug.dual_regulatory_status && item.drug.regulatory_status_note_es && (
+            <div className="mt-2 rounded-xl border border-indigo-200/90 bg-indigo-50/70 px-3 py-2 text-[11px] leading-relaxed text-indigo-950">
+              <strong className="font-extrabold">
+                {item.drug.product_category === "medication"
+                  ? "Medicamento registrado (doble estatus): "
+                  : "Doble estatus (suplemento / medicamento): "}
+              </strong>
+              {item.drug.regulatory_status_note_es}
+            </div>
+          )}
         </div>
 
         {isPro && (

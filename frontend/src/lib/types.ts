@@ -89,6 +89,10 @@ export interface QuickMonographResponse {
   rxcui?: string | null;
   product_category: ProductCategory;
   supplement_subtype?: SupplementSubtype | null;
+  dual_regulatory_status?: boolean;
+  regulatory_status_note_es?: string | null;
+  rx_brand_examples?: string[];
+  supplement_examples?: string[];
   category_label: string;
   supplement_disclaimer?: string | null;
   therapeutic_class: string;
@@ -258,6 +262,8 @@ export interface NormalizedDrug {
   atc_code: string | null;
   product_category?: ProductCategory;
   supplement_subtype?: SupplementSubtype | null;
+  dual_regulatory_status?: boolean;
+  regulatory_status_note_es?: string | null;
   therapeutic_class_es: string;
   patient_role_es: string;
   matched_brand_or_synonym: string | null;
@@ -1086,6 +1092,9 @@ export interface DrugSearchItem {
   rxcui: string | null;
   product_category?: ProductCategory;
   supplement_subtype?: SupplementSubtype | null;
+  dual_regulatory_status?: boolean;
+  regulatory_status_note_es?: string | null;
+  preferred_add_value?: string | null;
   therapeutic_class_es: string;
   patient_role_es: string;
   default_indications: string[];

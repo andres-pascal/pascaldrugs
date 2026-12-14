@@ -184,12 +184,16 @@ export function PerDrugExplorer({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1 text-[10px]">
-                    {ds.drug.product_category === "supplement" && (
+                    {ds.drug.product_category === "supplement" ? (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 font-extrabold text-emerald-950 ring-1 ring-emerald-300">
                         <Leaf className="h-2.5 w-2.5" aria-hidden="true" />
                         Suplemento
                       </span>
-                    )}
+                    ) : ds.drug.dual_regulatory_status ? (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-indigo-100 px-1.5 py-0.5 font-extrabold text-indigo-950 ring-1 ring-indigo-300">
+                        Medicamento reg.
+                      </span>
+                    ) : null}
                     {ds.drug.raw_dose_text && (
                       <span className="rounded bg-white px-1.5 py-0.5 font-mono-code font-semibold text-slate-700 ring-1 ring-slate-200">
                         {ds.drug.raw_dose_text}

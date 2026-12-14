@@ -3323,6 +3323,7 @@ def _apply_v200_global_brands() -> None:
 def _apply_v230_supplements() -> None:
     from dataclasses import replace as _dc_replace
     from app.data.supplements_catalog import (
+        DUAL_STATUS_RX_EXTRA_ALIASES_BY_INN,
         SUPPLEMENT_SUBTYPE_BY_INN,
         build_extra_supplements_v230,
     )
@@ -3333,14 +3334,33 @@ def _apply_v230_supplements() -> None:
             DRUG_CATALOG.append(new_supp)
             existing_inns.add(new_supp.inn_en.lower())
 
+    # Collect existing combo aliases so dual-status Rx brands NEVER collide with FDC combos (e.g. Ideos)
+    combo_claimed = {
+        normalize_text(tok)
+        for c in COMBO_CATALOG
+        for tok in (c.brand_display, *c.aliases)
+    }
+
     for i, entry in enumerate(DRUG_CATALOG):
-        sub = SUPPLEMENT_SUBTYPE_BY_INN.get(entry.inn_en.lower())
+        inn_low = entry.inn_en.lower()
+        sub = SUPPLEMENT_SUBTYPE_BY_INN.get(inn_low)
+        rx_extras = DUAL_STATUS_RX_EXTRA_ALIASES_BY_INN.get(inn_low, ())
+        merged_aliases = list(entry.aliases)
+        seen_a = {normalize_text(a) for a in merged_aliases}
+        for rx_a in rx_extras:
+            na = normalize_text(rx_a)
+            if na and na not in seen_a and na not in COUNTRY_SCOPED_BRANDS and na not in combo_claimed:
+                merged_aliases.append(rx_a)
+                seen_a.add(na)
         if sub is not None:
             DRUG_CATALOG[i] = _dc_replace(
                 entry,
+                aliases=tuple(merged_aliases),
                 product_category="supplement",
                 supplement_subtype=sub,
             )
+        elif len(merged_aliases) > len(entry.aliases):
+            DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged_aliases))
 
 
 _apply_v105_expansion()
@@ -3712,17 +3732,24 @@ def search_local_drugs(
                 scored.append((8 + best_d, combo, f"¿Quisiste decir {best_k}?", combo.brand_display))
 
     scored.sort(key=lambda item: (item[0], item[3]))
+    from app.data.supplements_catalog import get_dual_status_profile, is_rx_medication_input
+
     cat = (category or "all").strip().lower()
     if cat == "supplement":
         scored = [
             item
             for item in scored
-            if isinstance(item[1], DrugEntry) and item[1].product_category == "supplement"
+            if isinstance(item[1], DrugEntry)
+            and item[1].product_category == "supplement"
+            and not is_rx_medication_input(item[1].inn_en, query, item[2])
         ]
     elif cat == "medication":
         scored = [
             item
             for item in scored
-            if isinstance(item[1], ComboProduct) or item[1].product_category != "supplement"
+            if isinstance(item[1], ComboProduct)
+            or item[1].product_category != "supplement"
+            or is_rx_medication_input(item[1].inn_en, query, item[2])
+            or get_dual_status_profile(item[1].inn_en) is not None
         ]
     return [(obj, alias) for _, obj, alias, _ in scored[:limit]]

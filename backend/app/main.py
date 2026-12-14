@@ -435,21 +435,83 @@ async def search_drugs(
         else:
             seen_inns.add(obj.inn_en.lower())
             meta = get_transversal_meta(obj.inn_en, obj.therapeutic_class_es)
-            results.append(
-                DrugSearchItem(
+            from app.data.supplements_catalog import (
+                get_dual_status_profile,
+                is_rx_medication_input,
+                resolve_effective_product_category,
+            )
+
+            dual_prof = get_dual_status_profile(obj.inn_en)
+            is_explicit_rx = is_rx_medication_input(obj.inn_en, q, alias)
+            eff_cat, eff_sub, is_dual, reg_note, rx_disp = resolve_effective_product_category(
+                obj.inn_en, q, alias, lang=resolved_lang
+            )
+
+            def _build_rx_dual_item(matched_brand_lbl: str | None, preferred_val: str) -> DrugSearchItem:
+                assert dual_prof is not None
+                rx_title = {"es": dual_prof.rx_display_es, "en": dual_prof.rx_display_en, "pt": dual_prof.rx_display_pt}.get(
+                    resolved_lang, dual_prof.rx_display_es
+                )
+                rx_note_loc = {"es": dual_prof.rx_note_es, "en": dual_prof.rx_note_en, "pt": dual_prof.rx_note_pt}.get(
+                    resolved_lang, dual_prof.rx_note_es
+                )
+                rx_cls = localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang).replace(
+                    "Suplemento", "Medicamento registrado"
+                ).replace("suplemento", "medicamento registrado")
+                rx_role = localize_drug_class_or_role(meta.patient_role_es, resolved_lang).replace(
+                    "Suplemento", "Medicamento"
+                ).replace("suplemento", "medicamento")
+                return DrugSearchItem(
                     inn_en=obj.inn_en,
-                    inn_es=get_drug_display_name(obj.inn_en, obj.inn_es, resolved_lang),
+                    inn_es=rx_title,
                     rxcui=obj.rxcui,
-                    product_category=obj.product_category,  # type: ignore[arg-type]
-                    supplement_subtype=obj.supplement_subtype,  # type: ignore[arg-type]
-                    therapeutic_class_es=localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang),
-                    patient_role_es=localize_drug_class_or_role(meta.patient_role_es, resolved_lang),
+                    product_category="medication",
+                    supplement_subtype=None,
+                    dual_regulatory_status=True,
+                    regulatory_status_note_es=rx_note_loc,
+                    preferred_add_value=preferred_val,
+                    therapeutic_class_es=rx_cls,
+                    patient_role_es=rx_role,
                     default_indications=list(meta.default_indications),
-                    matched_alias=alias,
+                    matched_alias=matched_brand_lbl,
                     has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
                     source="local",
                 )
-            )
+
+            if dual_prof is not None and (is_explicit_rx or category == "medication"):
+                pref_brand = (
+                    alias.title()
+                    if alias and not alias.startswith("¿") and is_rx_medication_input(obj.inn_en, alias)
+                    else (q.strip().title() if is_explicit_rx and q.strip() else dual_prof.primary_rx_brand)
+                )
+                results.append(_build_rx_dual_item(alias or dual_prof.primary_rx_brand, pref_brand))
+            else:
+                results.append(
+                    DrugSearchItem(
+                        inn_en=obj.inn_en,
+                        inn_es=get_drug_display_name(obj.inn_en, obj.inn_es, resolved_lang),
+                        rxcui=obj.rxcui,
+                        product_category=eff_cat,  # type: ignore[arg-type]
+                        supplement_subtype=eff_sub,  # type: ignore[arg-type]
+                        dual_regulatory_status=is_dual,
+                        regulatory_status_note_es=reg_note,
+                        therapeutic_class_es=localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang),
+                        patient_role_es=localize_drug_class_or_role(meta.patient_role_es, resolved_lang),
+                        default_indications=list(meta.default_indications),
+                        matched_alias=alias,
+                        has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
+                        source="local",
+                    )
+                )
+                # When searching in 'all' for a dual-status substance by generic name (e.g. "melatonina"),
+                # also surface the registered pharmaceutical formulation right below so the user can choose accurately!
+                if dual_prof is not None and category == "all" and len(q.strip()) >= 3 and len(results) < limit:
+                    results.append(
+                        _build_rx_dual_item(
+                            " / ".join(dual_prof.rx_examples_es[:2]),
+                            dual_prof.primary_rx_brand,
+                        )
+                    )
 
     if include_live and settings.enable_live_apis and len(q.strip()) >= 3 and len(results) < limit:
         rx_hits = await search_rxnorm_suggestions(q, limit=limit - len(results), use_live=True)
@@ -477,6 +539,8 @@ def list_supplements_catalog(
 ):
     """Differentiated catalog of Supplements, Vitamins, Minerals & Herbal products (never mixed with Rx drugs)."""
     resolved_lang = normalize_lang(lang)
+    from app.data.supplements_catalog import get_dual_status_profile
+
     supp_entries = [d for d in DRUG_CATALOG if d.product_category == "supplement"]
     items = [
         {
@@ -486,6 +550,8 @@ def list_supplements_catalog(
             "category_label": get_product_category_label("supplement", d.supplement_subtype, resolved_lang),  # type: ignore[arg-type]
             "therapeutic_class": localize_drug_class_or_role(d.therapeutic_class_es, resolved_lang),
             "practical_tip": d.practical_tips_es[0] if d.practical_tips_es else "",
+            "dual_regulatory_status": get_dual_status_profile(d.inn_en) is not None,
+            "rx_brand_examples": list(get_dual_status_profile(d.inn_en).rx_examples_es) if get_dual_status_profile(d.inn_en) else [],
         }
         for d in supp_entries
     ]

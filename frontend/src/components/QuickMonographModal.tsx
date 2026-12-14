@@ -182,6 +182,48 @@ export function QuickMonographModal({
                 </div>
               )}
 
+              {/* Dual Regulatory Status Callout (Registered Medication vs. OTC Supplement, e.g. Vigisom vs. Melatonina) */}
+              {data.dual_regulatory_status && data.regulatory_status_note_es && (
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-indigo-950">
+                  <div className="flex flex-wrap items-center gap-1.5 font-extrabold">
+                    <Pill className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                    <span>
+                      {locale === "en"
+                        ? "Dual Regulatory Status: Registered Medication vs. Dietary Supplement"
+                        : locale === "pt"
+                          ? "Duplo Status Regulatório: Medicamento Registrado vs. Suplemento"
+                          : "Doble estatus regulatorio: Medicamento registrado vs. Suplemento"}
+                    </span>
+                  </div>
+                  <p className="mt-1 leading-relaxed text-slate-800">{data.regulatory_status_note_es}</p>
+                  {((data.rx_brand_examples && data.rx_brand_examples.length > 0) ||
+                    (data.supplement_examples && data.supplement_examples.length > 0)) && (
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {data.rx_brand_examples && data.rx_brand_examples.length > 0 && (
+                        <div className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-indigo-200">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-800">
+                            {locale === "en" ? "Registered medication forms" : "Como medicamento registrado"}
+                          </div>
+                          <div className="mt-0.5 text-[11px] font-semibold text-slate-900">
+                            {data.rx_brand_examples.join(" · ")}
+                          </div>
+                        </div>
+                      )}
+                      {data.supplement_examples && data.supplement_examples.length > 0 && (
+                        <div className="rounded-lg bg-white px-2.5 py-1.5 ring-1 ring-emerald-200">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">
+                            {locale === "en" ? "Dietary supplement forms" : "Como suplemento / venta libre"}
+                          </div>
+                          <div className="mt-0.5 text-[11px] font-semibold text-slate-900">
+                            {data.supplement_examples.join(" · ")}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Practical tips & red flags */}
               {(data.practical_tips.length > 0 || data.red_flag_symptoms.length > 0) && (
                 <div className="grid gap-3 sm:grid-cols-2">

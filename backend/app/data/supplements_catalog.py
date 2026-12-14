@@ -9,10 +9,401 @@ Clinically distinct from prescription/OTC medications (`product_category = "supp
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Literal
+import re
+import unicodedata
 
 ProductCategory = Literal["medication", "supplement"]
 SupplementSubtype = Literal["vitamin", "mineral", "herbal", "nutraceutical"]
+
+
+@dataclass(frozen=True)
+class DualStatusRegulatoryProfile:
+    """Substance that exists BOTH as a registered pharmaceutical medication (Rx/OTC drug) AND as a dietary supplement."""
+    inn_en: str
+    primary_rx_brand: str
+    rx_brands: tuple[str, ...]
+    rx_display_es: str
+    rx_display_en: str
+    rx_display_pt: str
+    rx_examples_es: tuple[str, ...]
+    supp_examples_es: tuple[str, ...]
+    rx_note_es: str
+    supp_note_es: str
+    rx_note_en: str
+    supp_note_en: str
+    rx_note_pt: str
+    supp_note_pt: str
+
+
+DUAL_STATUS_REGULATORY_PROFILES: dict[str, DualStatusRegulatoryProfile] = {
+    "melatonin": DualStatusRegulatoryProfile(
+        inn_en="melatonin",
+        primary_rx_brand="Vigisom",
+        rx_brands=(
+            "vigisom", "circadin", "slenyto", "melatonina lp",
+            "melatonina liberacion prolongada", "melatonina 2 mg lp",
+            "melatonina 2 mg liberacion prolongada", "melatonin pr",
+        ),
+        rx_display_es="Melatonina LP (Medicamento · Vigisom / Circadin)",
+        rx_display_en="Melatonin PR (Registered Medication · Circadin / Vigisom)",
+        rx_display_pt="Melatonina LP (Medicamento · Circadin / Vigisom)",
+        rx_examples_es=("Vigisom 2 mg LP", "Circadin 2 mg LP", "Slenyto"),
+        supp_examples_es=("Melatonina venta libre", "Aquilea Sueño", "Armonía / gomitas"),
+        rx_note_es=(
+            "Presentación farmacéutica con registro sanitario (p. ej. Vigisom, Circadin o Slenyto de liberación prolongada), "
+            "con control estricto de dosis e indicación clínica. Comparte principio activo e interacciones (CYP1A2, sedantes, alcohol) "
+            "con la melatonina suplemento: no duplicar ambas."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: la melatonina existe como suplemento de venta libre (dosis más variable) y también como "
+            "medicamento registrado de liberación prolongada (p. ej. Vigisom, Circadin o Slenyto). Confirma en el envase cuál usas y evita sumar ambos."
+        ),
+        rx_note_en=(
+            "Registered pharmaceutical medication (e.g. Vigisom, Circadin, or Slenyto prolonged-release) with regulated dosing and clinical indication. "
+            "Shares active ingredient and CYP1A2/sedative interactions with OTC melatonin supplements: do not double up."
+        ),
+        supp_note_en=(
+            "Dual regulatory status: melatonin is sold both as an OTC dietary supplement and as a registered prolonged-release medication "
+            "(e.g. Vigisom, Circadin, Slenyto). Check your box and avoid duplicating both."
+        ),
+        rx_note_pt=(
+            "Medicamento registrado de liberação prolongada (ex.: Vigisom, Circadin ou Slenyto) com controle farmacêutico de dose. "
+            "Compartilha princípio ativo e interações (CYP1A2, sedativos) com suplementos de melatonina: não duplicar."
+        ),
+        supp_note_pt=(
+            "Duplo status regulatório: a melatonina existe como suplemento e também como medicamento registrado de liberação prolongada "
+            "(ex.: Vigisom, Circadin, Slenyto). Verifique a embalagem e evite somar os dois."
+        ),
+    ),
+    "omega 3": DualStatusRegulatoryProfile(
+        inn_en="omega 3",
+        primary_rx_brand="Vascepa",
+        rx_brands=("vascepa", "vazkepa", "omacor", "lovaza", "icosapento", "icosapento de etilo"),
+        rx_display_es="Omega-3 farmacéutico (Medicamento · Vascepa / Omacor)",
+        rx_display_en="Prescription Omega-3 (Medication · Vascepa / Omacor)",
+        rx_display_pt="Ômega-3 farmacêutico (Medicamento · Vascepa / Omacor)",
+        rx_examples_es=("Vascepa / Vazkepa (icosapento)", "Omacor / Lovaza"),
+        supp_examples_es=("Aceite de pescado OTC", "Cápsulas Omega-3 suplemento"),
+        rx_note_es=(
+            "Medicamento purificado con registro sanitario (Vascepa/Vazkepa u Omacor/Lovaza) para hipertrigliceridemia o prevención cardiovascular; "
+            "no es intercambiable con suplementos genéricos de aceite de pescado."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: los suplementos de aceite de pescado no equivalen a medicamentos purificados con receta "
+            "(Vascepa/Vazkepa, Omacor/Lovaza). Ambos pueden sumar ligero riesgo de sangrado con anticoagulantes."
+        ),
+        rx_note_en="Purified prescription medication (Vascepa/Vazkepa or Omacor/Lovaza); not interchangeable with OTC fish oil supplements.",
+        supp_note_en="Dual regulatory status: OTC fish oil supplements are not equivalent to prescription omega-3 drugs (Vascepa/Omacor).",
+        rx_note_pt="Medicamento purificado sob prescrição (Vascepa/Omacor); não é intercambiável com suplementos comuns de óleo de peixe.",
+        supp_note_pt="Duplo status regulatório: suplementos de óleo de peixe não equivalem a medicamentos purificados (Vascepa/Omacor).",
+    ),
+    "cannabidiol": DualStatusRegulatoryProfile(
+        inn_en="cannabidiol",
+        primary_rx_brand="Epidiolex",
+        rx_brands=("epidiolex", "epidyolex", "cannabidiol farmaceutico", "cbd farmaceutico"),
+        rx_display_es="Cannabidiol farmacéutico (Medicamento · Epidiolex)",
+        rx_display_en="Pharmaceutical Cannabidiol (Medication · Epidiolex)",
+        rx_display_pt="Canabidiol farmacêutico (Medicamento · Epidiolex)",
+        rx_examples_es=("Epidiolex / Epidyolex solución oral",),
+        supp_examples_es=("Aceite de CBD venta libre", "Gotas de cannabidiol"),
+        rx_note_es=(
+            "Medicamento aprobado (Epidiolex/Epidyolex) con dosis estandarizada para epilepsias refractarias. "
+            "Inhibidor potente de CYP2C19/CYP2C9: vigilar clobazam, valproato y transaminasas hepáticas."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como medicamento farmacéutico aprobado (Epidiolex/Epidyolex) y como aceites OTC de potencia variable. "
+            "Ambos inhiben CYP2C19/CYP3A4 y pueden interactuar con antiepilépticos o anticoagulantes."
+        ),
+        rx_note_en="Approved pharmaceutical medication (Epidiolex/Epidyolex). Strong CYP2C19/CYP2C9 inhibitor: monitor clobazam, valproate, and liver enzymes.",
+        supp_note_en="Dual regulatory status: exists as FDA/EMA-approved Epidiolex and as unregulated OTC CBD oils; both carry major CYP interactions.",
+        rx_note_pt="Medicamento farmacêutico aprovado (Epidiolex/Epidyolex). Inibidor potente de CYP2C19/CYP2C9: vigiar clobazam, valproato e fígado.",
+        supp_note_pt="Duplo status regulatório: existe como medicamento aprovado (Epidiolex) e como óleos OTC; ambos têm interações relevantes no fígado.",
+    ),
+    "vitamin d": DualStatusRegulatoryProfile(
+        inn_en="vitamin d",
+        primary_rx_brand="Hidroferol",
+        rx_brands=("hidroferol", "deltius", "thorens", "raquiferol", "eligen d", "adisterol", "calcifediol"),
+        rx_display_es="Vitamina D terapéutica (Medicamento · Hidroferol / Deltius)",
+        rx_display_en="Therapeutic Vitamin D (Medication · Calcifediol / High-dose D3)",
+        rx_display_pt="Vitamina D terapêutica (Medicamento · Hidroferol / Addera alta dose)",
+        rx_examples_es=("Hidroferol (calcifediol)", "Deltius / Thorens / Raquiferol"),
+        supp_examples_es=("Vitamina D3 400–2000 UI suplemento",),
+        rx_note_es=(
+            "Presentación farmacéutica de dosis terapéutica (Hidroferol, Deltius, Thorens, Raquiferol): respetar estrictamente la frecuencia "
+            "recetada (semanal/quincenal/mensual) para evitar hipercalcemia e intoxicación."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como suplemento diario en dosis bajas y como medicamento de alta potencia con receta "
+            "(Hidroferol, Deltius, Raquiferol). Evitar duplicar dosis semanales/mensuales con multivitamínicos."
+        ),
+        rx_note_en="Prescription-strength therapeutic vitamin D (calcifediol/high-dose cholecalciferol): strictly follow weekly/monthly dosing to prevent hypercalcemia.",
+        supp_note_en="Dual regulatory status: sold both as low-dose daily supplements and high-potency prescription medications (e.g. Hidroferol/Deltius).",
+        rx_note_pt="Apresentação farmacêutica de alta dose (Hidroferol, Deltius): respeitar estritamente o intervalo prescrito para evitar hipercalcemia.",
+        supp_note_pt="Duplo status regulatório: existe como suplemento diário e como medicamento de alta potência sob receita (Hidroferol/Deltius).",
+    ),
+    "ferrous sulfate": DualStatusRegulatoryProfile(
+        inn_en="ferrous sulfate",
+        primary_rx_brand="Tardyferon",
+        rx_brands=("tardyferon", "ferrogradumet", "fero gradumet", "fer in sol", "maltofer", "fisiofer", "folifer", "kilofer", "ferganic", "confer"),
+        rx_display_es="Hierro terapéutico (Medicamento · Tardyferon / Maltofer)",
+        rx_display_en="Therapeutic Iron (Medication · Ferrous Sulfate Rx)",
+        rx_display_pt="Ferro terapêutico (Medicamento · Sulfato Ferroso / Noripurum)",
+        rx_examples_es=("Tardyferon", "Maltofer", "Ferrogradumet", "Fer-In-Sol"),
+        supp_examples_es=("Hierro suplemento nutricional", "Multivitamínicos con hierro"),
+        rx_note_es=(
+            "Medicamento antianémico con dosis terapéutica de hierro elemental (Tardyferon, Maltofer, Ferrogradumet). "
+            "Separar ≥2–4 h de levotiroxina, calcio, antiácidos, quinolonas y tetraciclinas."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: disponible como medicamento antianémico (Tardyferon, Maltofer, Fer-In-Sol) y como suplemento nutricional. "
+            "Ambos reducen la absorción de levotiroxina y ciertos antibióticos si se toman juntos."
+        ),
+        rx_note_en="Therapeutic anti-anemic medication (e.g. Tardyferon, Maltofer). Separate ≥2–4 h from levothyroxine, calcium, antacids, and quinolones/tetracyclines.",
+        supp_note_en="Dual regulatory status: exists both as therapeutic prescription iron (Tardyferon/Maltofer) and as OTC supplements; both chelate levothyroxine and antibiotics.",
+        rx_note_pt="Medicamento antianêmico em dose terapêutica (Tardyferon, Maltofer). Separar ≥2–4 h de levotiroxina, cálcio e antibióticos.",
+        supp_note_pt="Duplo status regulatório: existe como medicamento antianêmico e como suplemento; ambos reduzem a absorção de levotiroxina.",
+    ),
+    "folic acid": DualStatusRegulatoryProfile(
+        inn_en="folic acid",
+        primary_rx_brand="Acfol",
+        rx_brands=("acfol", "zolico", "folisanin", "folacin"),
+        rx_display_es="Ácido fólico terapéutico (Medicamento · Acfol 5 mg)",
+        rx_display_en="Therapeutic Folic Acid (Medication · High-dose 5 mg)",
+        rx_display_pt="Ácido fólico terapêutico (Medicamento · 5 mg)",
+        rx_examples_es=("Acfol 5 mg", "Zolico", "Ácido fólico 5 mg"),
+        supp_examples_es=("Ácido fólico 400 mcg / folato suplemento",),
+        rx_note_es=(
+            "Medicamento en dosis terapéutica (p. ej. Acfol 5 mg) para anemia megaloblástica, embarazo de alto riesgo o protección con metotrexato "
+            "(en días distintos al metotrexato)."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: disponible como suplemento (400 mcg) y como medicamento en dosis altas (Acfol 5 mg). "
+            "No sustituye la vitamina B12 cuando coexiste déficit."
+        ),
+        rx_note_en="Therapeutic high-dose medication (e.g. Acfol 5 mg) for megaloblastic anemia or methotrexate co-therapy (taken on different days from MTX).",
+        supp_note_en="Dual regulatory status: sold as low-dose supplements (400 mcg) and prescription 5 mg medications (Acfol).",
+        rx_note_pt="Medicamento em dose terapêutica (ex.: 5 mg) para anemia megaloblástica ou proteção com metotrexato (em dias diferentes).",
+        supp_note_pt="Duplo status regulatório: existe como suplemento (400 mcg) e como medicamento em dose alta (5 mg).",
+    ),
+    "vitamin b12": DualStatusRegulatoryProfile(
+        inn_en="vitamin b12",
+        primary_rx_brand="Optovite B12",
+        rx_brands=("optovite", "optovite b12", "neurobion", "bedoyecta", "hidroxil", "cromatonbic", "hidroxocobalamina"),
+        rx_display_es="Vitamina B12 farmacéutica (Medicamento · Optovite / Neurobión)",
+        rx_display_en="Pharmaceutical Vitamin B12 (Medication · Cyanocobalamin Rx)",
+        rx_display_pt="Vitamina B12 farmacêutica (Medicamento · Citoneurin / Optovite)",
+        rx_examples_es=("Optovite B12", "Neurobión", "Bedoyecta", "Hidroxil"),
+        supp_examples_es=("Vitamina B12 suplemento oral/sublingual",),
+        rx_note_es=(
+            "Medicamento en dosis terapéutica (Optovite B12, Neurobión, Bedoyecta) para déficit confirmado, neuropatía o malabsorción "
+            "(incluido uso prolongado de metformina o inhibidores de bomba de protones)."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como suplemento nutricional y como medicamento oral/inyectable de dosis alta (Optovite B12, Neurobión, Bedoyecta)."
+        ),
+        rx_note_en="Therapeutic pharmaceutical B12 (oral high-dose or injectable) for confirmed deficiency, neuropathy, or malabsorption.",
+        supp_note_en="Dual regulatory status: available both as dietary supplements and high-dose pharmaceutical medications (Optovite B12, Neurobion).",
+        rx_note_pt="Medicamento em dose terapêutica (Optovite B12, Neurobion) para deficiência confirmada ou neuropatia.",
+        supp_note_pt="Duplo status regulatório: disponível como suplemento nutricional e como medicamento oral ou injetável.",
+    ),
+    "potassium chloride": DualStatusRegulatoryProfile(
+        inn_en="potassium chloride",
+        primary_rx_brand="Slow-K",
+        rx_brands=("potasion", "boi k", "slow k", "klor con", "kaon"),
+        rx_display_es="Cloruro de potasio (Medicamento · Slow-K / Potasion / Boi-K)",
+        rx_display_en="Potassium Chloride (Prescription Medication · Slow-K / Klor-Con)",
+        rx_display_pt="Cloreto de potássio (Medicamento · Slow-K / Potasion)",
+        rx_examples_es=("Slow-K", "Potasion", "Boi-K", "Klor-Con"),
+        supp_examples_es=("Sales o suplementos con potasio OTC",),
+        rx_note_es=(
+            "Medicamento electrolítico de margen estrecho (Slow-K, Potasion, Boi-K): vigilar potasio sérico y función renal, "
+            "especialmente con IECA, ARA-II o espironolactona."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: el cloruro de potasio suele prescribirse como medicamento (Slow-K, Potasion, Boi-K) y también aparece en sales/suplementos. "
+            "Evitar exceso con IECA, ARA-II o ahorradores de potasio."
+        ),
+        rx_note_en="Prescription electrolyte medication (Slow-K, Klor-Con): monitor serum K+ and renal function, especially with ACEi/ARB/spironolactone.",
+        supp_note_en="Dual regulatory status: potassium chloride is commonly a prescription drug (Slow-K/Klor-Con) and also found in OTC potassium salts.",
+        rx_note_pt="Medicamento eletrolítico sob prescrição (Slow-K): vigiar potássio sérico e função renal com IECA/BRA/espironolactona.",
+        supp_note_pt="Duplo status regulatório: existe como medicamento sob receita (Slow-K) e em sais/suplementos OTC.",
+    ),
+    "calcium carbonate": DualStatusRegulatoryProfile(
+        inn_en="calcium carbonate",
+        primary_rx_brand="Mastical",
+        rx_brands=("mastical", "natecal", "caltrate", "calsup", "calcimax", "os cal"),
+        rx_display_es="Calcio farmacéutico (Medicamento · Mastical / Natecal / Caltrate)",
+        rx_display_en="Pharmaceutical Calcium (Medication · Caltrate / Os-Cal)",
+        rx_display_pt="Cálcio farmacêutico (Medicamento · Caltrate / Os-Cal)",
+        rx_examples_es=("Mastical", "Natecal", "Caltrate", "Os-Cal"),
+        supp_examples_es=("Carbonato/citrato de calcio suplemento",),
+        rx_note_es=(
+            "Medicamento suplementador óseo/antiácido con dosis estandarizada de calcio elemental. "
+            "Separar ≥2–4 h de levotiroxina, bisfosfonatos, dolutegravir/bictegravir y antibióticos."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: comercializado como medicamento (Mastical, Natecal, Caltrate) y como suplemento nutricional. "
+            "Ambos quelan y reducen la absorción de levotiroxina, hierro y ciertos antibióticos/VIH."
+        ),
+        rx_note_en="Standardized pharmaceutical calcium medication. Separate ≥2–4 h from levothyroxine, bisphosphonates, INSTIs, and antibiotics.",
+        supp_note_en="Dual regulatory status: available both as pharmaceutical calcium medications and dietary supplements; both chelate levothyroxine and antibiotics.",
+        rx_note_pt="Medicamento com dose padronizada de cálcio elementar. Separar ≥2–4 h de levotiroxina, bisfosfonatos e antibióticos.",
+        supp_note_pt="Duplo status regulatório: vendido como medicamento (Caltrate) e como suplemento; ambos reduzem absorção de levotiroxina.",
+    ),
+    "vitamin k": DualStatusRegulatoryProfile(
+        inn_en="vitamin k",
+        primary_rx_brand="Konakion",
+        rx_brands=("konakion", "fitomenadiona", "mephyton"),
+        rx_display_es="Fitomenadiona / Vitamina K1 (Medicamento · Konakion)",
+        rx_display_en="Phytomenadione / Vitamin K1 (Medication · Konakion / Mephyton)",
+        rx_display_pt="Fitomenadiona / Vitamina K1 (Medicamento · Kanakion / Konakion)",
+        rx_examples_es=("Konakion (fitomenadiona)",),
+        supp_examples_es=("Vitamina K2 / menaquinona suplemento",),
+        rx_note_es=(
+            "Medicamento clínico (Konakion / fitomenadiona) utilizado bajo supervisión médica para reversión de cumarínicos o trastornos de coagulación."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como medicamento clínico (Konakion, vitamina K1) y como suplemento (vitamina K2). "
+            "Ambos antagonizan directamente warfarina y acenocumarol."
+        ),
+        rx_note_en="Clinical medication (Konakion / phytonadione) used under medical supervision for warfarin reversal or coagulopathy.",
+        supp_note_en="Dual regulatory status: clinical medication (Konakion K1) vs. OTC supplement (vitamin K2); both antagonize warfarin.",
+        rx_note_pt="Medicamento clínico (Konakion / fitomenadiona) sob supervisão médica. Antagoniza diretamente varfarina.",
+        supp_note_pt="Duplo status regulatório: medicamento clínico (Konakion K1) vs. suplemento (vitamina K2); ambos antagonizam varfarina.",
+    ),
+    "ginkgo biloba": DualStatusRegulatoryProfile(
+        inn_en="ginkgo biloba",
+        primary_rx_brand="Tebokan",
+        rx_brands=("tebokan", "tanakan", "rokan", "egb 761", "egb761"),
+        rx_display_es="Ginkgo biloba EGb 761 (Medicamento fitoterápico · Tebokan / Tanakan)",
+        rx_display_en="Standardized Ginkgo EGb 761 (Registered Herbal Medicine · Tebokan)",
+        rx_display_pt="Ginkgo biloba EGb 761 (Medicamento fitoterápico · Tebokan / Tanakan)",
+        rx_examples_es=("Tebokan", "Tanakan", "Extracto EGb 761"),
+        supp_examples_es=("Ginkgo biloba cápsulas/infusión suplemento",),
+        rx_note_es=(
+            "Medicamento fitoterápico estandarizado (extracto EGb 761: Tebokan/Tanakan) registrado en varios países de Europa y LATAM. "
+            "Mantiene precaución de sangrado con anticoagulantes o antiagregantes."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como medicamento fitoterápico estandarizado (Tebokan/Tanakan EGb 761) y como suplemento herbolario. "
+            "Ambos requieren precaución junto a warfarina, ACOD o aspirina."
+        ),
+        rx_note_en="Standardized registered herbal medicine (EGb 761: Tebokan/Tanakan) in several countries; still requires bleeding caution with anticoagulants.",
+        supp_note_en="Dual regulatory status: standardized registered herbal drug (Tebokan/Tanakan) vs. OTC herbal supplement.",
+        rx_note_pt="Medicamento fitoterápico padronizado (EGb 761: Tebokan/Tanakan); manter cautela de sangramento com anticoagulantes.",
+        supp_note_pt="Duplo status regulatório: medicamento fitoterápico padronizado (Tebokan) vs. suplemento herbal.",
+    ),
+    "glucosamine": DualStatusRegulatoryProfile(
+        inn_en="glucosamine",
+        primary_rx_brand="Xicil",
+        rx_brands=("xicil", "dona", "viatril", "viatril s", "hespercorbin"),
+        rx_display_es="Glucosamina farmacéutica (Medicamento · Xicil / Dona)",
+        rx_display_en="Pharmaceutical Glucosamine (Medication · Dona / Xicil)",
+        rx_display_pt="Glicosamina farmacêutica (Medicamento · Dona / Artrolive)",
+        rx_examples_es=("Xicil", "Dona", "Viatril-S"),
+        supp_examples_es=("Glucosamina / condroitina suplemento",),
+        rx_note_es=(
+            "Medicamento sintomático de acción lenta registrado en varios países (Xicil, Dona, Viatril-S). Vigilar INR si se combina con warfarina o acenocumarol."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: comercializada como medicamento registrado en varios países (Xicil, Dona) y como suplemento articular OTC. "
+            "En ambos casos, vigilar INR junto a warfarina o acenocumarol."
+        ),
+        rx_note_en="Registered pharmaceutical glucosamine sulfate (Xicil/Dona) in several countries; monitor INR if co-administered with warfarin.",
+        supp_note_en="Dual regulatory status: registered pharmaceutical drug (Xicil/Dona) in some jurisdictions vs. OTC joint supplement.",
+        rx_note_pt="Medicamento registrado em vários países (Xicil/Dona); monitorar INR se associado a varfarina.",
+        supp_note_pt="Duplo status regulatório: medicamento registrado (Xicil/Dona) vs. suplemento articular OTC.",
+    ),
+    "st johns wort": DualStatusRegulatoryProfile(
+        inn_en="st johns wort",
+        primary_rx_brand="Laif 900",
+        rx_brands=("laif 900", "jarsin", "neuroplant"),
+        rx_display_es="Hipérico estandarizado (Medicamento fitoterápico · Laif 900 / Jarsin)",
+        rx_display_en="Standardized St. John's Wort (Herbal Medicine · Laif 900 / Jarsin)",
+        rx_display_pt="Hipérico padronizado (Medicamento fitoterápico · Laif 900 / Jarsin)",
+        rx_examples_es=("Laif 900", "Jarsin", "Neuroplant"),
+        supp_examples_es=("Hierba de San Juan suplemento / infusión",),
+        rx_note_es=(
+            "Medicamento fitoterápico estandarizado registrado en varios países europeos. Inductor EXTREMO de CYP3A4 y P-gp: "
+            "anula anticonceptivos, anticoagulantes, tratamientos VIH y trasplante."
+        ),
+        supp_note_es=(
+            "Doble estatus regulatorio: existe como medicamento fitoterápico estandarizado (Laif 900, Jarsin) y como suplemento/infusión. "
+            "En ambos formatos es un inductor EXTREMO de CYP3A4/P-gp con riesgo de interacciones graves."
+        ),
+        rx_note_en="Standardized registered herbal medicine (Laif 900/Jarsin). EXTREME CYP3A4/P-gp inducer that can abolish contraceptives, DOACs, HIV, and transplant drugs.",
+        supp_note_en="Dual regulatory status: standardized registered herbal medicine (Laif 900/Jarsin) vs. OTC herbal supplement; extreme CYP3A4/P-gp inducer in both forms.",
+        rx_note_pt="Medicamento fitoterápico padronizado (Laif 900/Jarsin). Indutor EXTREMO de CYP3A4/P-gp com risco de anular anticoncepcionais, anticoagulantes e HIV.",
+        supp_note_pt="Duplo status regulatório: medicamento fitoterápico padronizado vs. suplemento; indutor EXTREMO de CYP3A4/P-gp em ambos.",
+    ),
+}
+
+DUAL_STATUS_RX_EXTRA_ALIASES_BY_INN: dict[str, tuple[str, ...]] = {
+    inn: prof.rx_brands for inn, prof in DUAL_STATUS_REGULATORY_PROFILES.items()
+}
+
+
+def _norm_reg_token(text: str) -> str:
+    nfd = unicodedata.normalize("NFD", (text or "").strip().lower())
+    stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+    cleaned = re.sub(r"[-–—.,/()·]+", " ", stripped)
+    return " ".join(cleaned.split())
+
+
+def get_dual_status_profile(inn_en: str) -> DualStatusRegulatoryProfile | None:
+    return DUAL_STATUS_REGULATORY_PROFILES.get((inn_en or "").strip().lower())
+
+
+def is_rx_medication_input(
+    inn_en: str,
+    raw_query: str = "",
+    matched_alias: str | None = None,
+) -> bool:
+    """Return True when a dual-status substance was queried/entered via a registered pharmaceutical brand or Rx formulation."""
+    prof = get_dual_status_profile(inn_en)
+    if prof is None:
+        return False
+    candidates = [_norm_reg_token(raw_query), _norm_reg_token(matched_alias or "")]
+    rx_norms = [_norm_reg_token(b) for b in prof.rx_brands]
+    for cand in candidates:
+        if not cand:
+            continue
+        for rb in rx_norms:
+            if not rb:
+                continue
+            if " " in rb:
+                # Multi-word Rx formulation (e.g. "melatonina lp", "slow k", "laif 900") requires full phrase match
+                if cand == rb or rb in cand:
+                    return True
+            else:
+                # Single-word distinctive pharma brand (e.g. "vigisom", "circadin", "vascepa", "epidiolex")
+                if cand == rb or cand.startswith(rb + " ") or rb in cand.split() or (len(cand) >= 4 and rb.startswith(cand)):
+                    return True
+        if any(marker in cand for marker in ("medicamento", "liberacion prolongada", "receta", "farmaceutico", "terapeutico")):
+            return True
+    return False
+
+
+def resolve_effective_product_category(
+    inn_en: str,
+    raw_query: str = "",
+    matched_alias: str | None = None,
+    lang: str = "es",
+) -> tuple[ProductCategory, SupplementSubtype | None, bool, str | None, str | None]:
+    """Resolve (category, subtype, is_dual_status, regulatory_note, rx_display_override) honoring registered pharma brands like Vigisom vs OTC Melatonin."""
+    prof = get_dual_status_profile(inn_en)
+    if prof is None:
+        return get_product_category(inn_en), get_supplement_subtype(inn_en), False, None, None
+
+    if is_rx_medication_input(inn_en, raw_query, matched_alias):
+        note = {"es": prof.rx_note_es, "en": prof.rx_note_en, "pt": prof.rx_note_pt}.get(lang, prof.rx_note_es)
+        disp = {"es": prof.rx_display_es, "en": prof.rx_display_en, "pt": prof.rx_display_pt}.get(lang, prof.rx_display_es)
+        return "medication", None, True, note, disp
+
+    note = {"es": prof.supp_note_es, "en": prof.supp_note_en, "pt": prof.supp_note_pt}.get(lang, prof.supp_note_es)
+    return "supplement", get_supplement_subtype(inn_en), True, note, None
 
 # Authoritative classification of ALL 37 supplements/vitamins/minerals/herbals in the Cube
 SUPPLEMENT_SUBTYPE_BY_INN: dict[str, SupplementSubtype] = {

@@ -196,6 +196,8 @@ class NormalizedDrug(BaseModel):
     atc_code: str | None = None
     product_category: ProductCategory = "medication"
     supplement_subtype: SupplementSubtype | None = None
+    dual_regulatory_status: bool = False
+    regulatory_status_note_es: str | None = None
     therapeutic_class_es: str = "Medicamento"
     patient_role_es: str = "Medicamento"
     matched_brand_or_synonym: str | None = None
@@ -1029,6 +1031,9 @@ class DrugSearchItem(BaseModel):
     rxcui: str | None = None
     product_category: ProductCategory = "medication"
     supplement_subtype: SupplementSubtype | None = None
+    dual_regulatory_status: bool = False
+    regulatory_status_note_es: str | None = None
+    preferred_add_value: str | None = None
     therapeutic_class_es: str
     patient_role_es: str = ""
     default_indications: list[str] = Field(default_factory=list)
@@ -1100,6 +1105,10 @@ class QuickMonographResponse(BaseModel):
     rxcui: str | None = None
     product_category: ProductCategory = "medication"
     supplement_subtype: SupplementSubtype | None = None
+    dual_regulatory_status: bool = False
+    regulatory_status_note_es: str | None = None
+    rx_brand_examples: list[str] = Field(default_factory=list)
+    supplement_examples: list[str] = Field(default_factory=list)
     category_label: str = "Medicamento"
     supplement_disclaimer: str | None = None
     therapeutic_class: str

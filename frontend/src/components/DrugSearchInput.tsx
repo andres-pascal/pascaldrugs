@@ -699,6 +699,9 @@ export function DrugSearchInput({
   };
 
   const suggestionChipLabel = (item: DrugSearchItem): string => {
+    if (item.preferred_add_value) {
+      return item.preferred_add_value;
+    }
     if (item.is_combo) {
       const alias =
         item.matched_alias && !item.matched_alias.startsWith("¿")
@@ -1112,14 +1115,37 @@ export function DrugSearchInput({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-sm font-semibold text-slate-900">{item.inn_es}</span>
                         {item.product_category === "supplement" ? (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
-                            <Leaf className="h-3 w-3" aria-hidden="true" />
-                            {locale === "en" ? "Supplement" : "Suplemento"}
-                          </span>
+                          <>
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                              <Leaf className="h-3 w-3" aria-hidden="true" />
+                              {locale === "en" ? "Supplement" : "Suplemento"}
+                            </span>
+                            {item.dual_regulatory_status && (
+                              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-950 ring-1 ring-amber-300">
+                                {locale === "en"
+                                  ? "Also exists as Rx drug"
+                                  : locale === "pt"
+                                    ? "Também existe como medicamento"
+                                    : "También existe como medicamento"}
+                              </span>
+                            )}
+                          </>
                         ) : (
                           !item.is_combo && (
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                              {locale === "en" ? "Medication" : "Medicamento"}
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                item.dual_regulatory_status
+                                  ? "bg-indigo-100 text-indigo-950 ring-1 ring-indigo-300"
+                                  : "bg-slate-100 font-semibold text-slate-600"
+                              }`}
+                            >
+                              {item.dual_regulatory_status
+                                ? locale === "en"
+                                  ? "Registered Medication"
+                                  : "Medicamento registrado"
+                                : locale === "en"
+                                  ? "Medication"
+                                  : "Medicamento"}
                             </span>
                           )
                         )}

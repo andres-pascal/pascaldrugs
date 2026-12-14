@@ -92,7 +92,7 @@ SafeMedicationStr = Annotated[
         strip_whitespace=True,
         min_length=2,
         max_length=140,
-        pattern=r"^[\w\s\-./+(),;'áéíóúüñÁÉÍÓÚÜÑ]+$",
+        pattern=r"^[\w\s\-–—·./+(),;:'’%&µ\[\]áéíóúüñçãõâêôÁÉÍÓÚÜÑÇÃÕÂÊÔ]+$",
     ),
 ]
 

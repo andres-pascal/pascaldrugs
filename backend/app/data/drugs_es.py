@@ -3053,6 +3053,8 @@ COMBO_BY_ALIAS: dict[str, ComboProduct] = {}
 
 
 def _rebuild_drug_indexes() -> None:
+    from app.i18n.drug_names import get_drug_display_name
+
     DRUG_BY_INN_EN.clear()
     DRUG_BY_ALIAS.clear()
     DRUG_BY_PHONETIC.clear()
@@ -3060,16 +3062,22 @@ def _rebuild_drug_indexes() -> None:
 
     for entry in DRUG_CATALOG:
         DRUG_BY_INN_EN[entry.inn_en.lower()] = entry
+        disp_en = get_drug_display_name(entry.inn_en, entry.inn_es, "en")
+        disp_pt = get_drug_display_name(entry.inn_en, entry.inn_es, "pt")
         keys = {
             normalize_text(entry.inn_en),
             normalize_text(entry.inn_es),
             _base_inn_es(entry.inn_es),
+            normalize_text(disp_en),
+            _base_inn_es(disp_en),
+            normalize_text(disp_pt),
+            _base_inn_es(disp_pt),
             *(normalize_text(a) for a in entry.aliases),
         }
         for k in keys:
             if not k or k in COUNTRY_SCOPED_BRANDS:
                 continue
-            DRUG_BY_ALIAS[k] = entry
+            DRUG_BY_ALIAS.setdefault(k, entry)
             if " " not in k and len(k) >= 5:
                 pk = _phonetic_es(k)
                 lst = DRUG_BY_PHONETIC.setdefault(pk, [])

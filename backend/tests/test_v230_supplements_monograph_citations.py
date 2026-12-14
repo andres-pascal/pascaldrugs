@@ -120,3 +120,42 @@ def test_v230_quick_monograph_endpoint_for_medication_and_supplement():
     assert ryr["lactation"]["status"] == "avoid"
     assert any("ods.od.nih.gov" in lnk["url"] for lnk in ryr["official_links"])
     assert restricted_re.search(r_ryr.text) is None
+
+
+def test_v231_all_localized_catalog_names_and_combos_pass_schema_and_resolve():
+    """Permanent invariant: 100% of ES/EN/PT drug & supplement display names + combos must pass SafeMedicationStr & resolve."""
+    from app.data.drugs_es import COMBO_CATALOG, DRUG_CATALOG, find_local_combo, find_local_drug
+    from app.i18n.drug_names import get_drug_display_name
+    from app.schemas import AnalyzeRequest
+
+    for d in DRUG_CATALOG:
+        for lang in ("es", "en", "pt"):
+            display = get_drug_display_name(d.inn_en, d.inn_es, lang)
+            req = AnalyzeRequest(medications=[display])
+            assert req.medications == [display]
+            resolved, _ = find_local_drug(display)
+            assert resolved is not None and resolved.inn_en == d.inn_en, (
+                f"Failed resolving localized display name ({lang}): {display}"
+            )
+    for combo in COMBO_CATALOG:
+        req = AnalyzeRequest(medications=[combo.brand_display])
+        assert req.medications == [combo.brand_display]
+        assert find_local_combo(combo.brand_display) is not None
+
+    # End-to-end POST /api/v1/analyze with middle-dot display names from search dropdown
+    res = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": [
+                "Biotina (Vitamina B7 · Suplemento)",
+                "Hierba de San Juan (Hipérico · Natural)",
+                "Levotiroxina",
+                "Vitamina K (K1 / K2 · Suplemento)",
+            ],
+            "profile": {"age_band": "40-64", "country_iso2": "CL"},
+            "use_live_apis": False,
+        },
+    )
+    assert res.status_code == 200
+    assert len(res.json()["drugs"]) == 4
+

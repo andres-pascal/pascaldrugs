@@ -1,3 +1,4 @@
+import { APP_VERSION } from "./brand";
 import type {
   AnalyzeResponse,
   CustomClinicalProtocol,
@@ -296,7 +297,7 @@ export function formatHceClinicalNote(
         : "",
       labs.length > 0 ? `PLAN MONITOREO: ${labs.join("; ")}.` : "",
       headerSign ? `PROFESIONAL: ${headerSign}.` : "",
-      "Ref: Concomitant Pascal v2.6.0 (CPIC/FDA/AEMPS · No-SaMD).",
+      `Ref: Concomitant Pascal v${APP_VERSION} (CPIC/FDA/AEMPS · No-SaMD).`,
     ].filter(Boolean);
     return lines.join("\n");
   }

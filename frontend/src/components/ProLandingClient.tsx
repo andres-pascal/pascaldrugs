@@ -19,6 +19,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { verifyProLicense } from "@/lib/api";
+import { APP_VERSION } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   clearStoredProLicense,
@@ -464,7 +465,7 @@ export function ProLandingClient() {
           {t.proLanding.complianceHeading}
         </h2>
         <p className="mt-1.5">
-          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.6.0</strong> (multidioma{" "}
+          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v{APP_VERSION}</strong> (multidioma{" "}
           <strong>ES / EN / PT</strong>) se construye exclusivamente sobre fuentes públicas y regulatorias de libre
           reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
           <strong>OpenFDA FAERS &amp; Drug Labels (SPL, dominio público EE. UU.)</strong>,{" "}

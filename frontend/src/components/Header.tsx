@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
+import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
 import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
@@ -157,6 +157,14 @@ export function Header({
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
+            <Link
+              href="/vacunas"
+              title="Vacunas por edad, medicamentos, alergias y calendario local"
+              aria-label="Vacunas"
+              className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-teal-300 bg-teal-50 text-teal-800 shadow-2xs transition hover:bg-teal-100"
+            >
+              <Syringe className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
             {onOpenTour && (
               <button
                 type="button"
@@ -338,13 +346,24 @@ export function Header({
           )}
 
           <Link
-            href="/guias"
-            title={t.header.guidelinesTitle}
-            className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
+            href="/vacunas"
+            title="Vacunas por edad, medicamentos activos, alergias y calendario local"
+            className="hidden items-center gap-1 rounded-xl border border-teal-200 bg-teal-50/80 px-2.5 py-1.5 text-xs font-bold text-teal-950 transition hover:bg-teal-100 sm:inline-flex"
           >
-            <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-            {t.header.guidelinesBtn}
+            <Syringe className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+            Vacunas
           </Link>
+
+          {viewMode === "professional" && (
+            <Link
+              href="/guias"
+              title={t.header.guidelinesTitle}
+              className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+              {t.header.guidelinesBtn}
+            </Link>
+          )}
 
           {onOpenTour && (
             <button

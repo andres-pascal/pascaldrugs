@@ -286,9 +286,12 @@ def build_extra_combos_v120(ComboProduct: type) -> list:
         ),
         ComboProduct(
             brand_display="Kaletra / Aluvia (Lopinavir + Ritonavir)",
-            aliases=("kaletra", "aluvia", "lopinavir ritonavir", "lopinavir/ritonavir", "lpv rtv"),
+            aliases=(
+                "kaletra", "aluvia", "lopinavir ritonavir", "ritonavir lopinavir",
+                "lopinavir/ritonavir", "ritonavir/lopinavir", "lpv rtv", "lpv/r",
+            ),
             ingredients_en=("lopinavir", "ritonavir"),
-            note_es="Antirretroviral VIH expandido a lopinavir + RITONAVIR (inhibidor extremo CYP3A4: revisar SIEMPRE estatinas, anticoagulantes, fluticasona, quetiapina y sildenafilo).",
+            note_es="Antirretroviral VIH expandido a lopinavir + RITONAVIR (potenciación CYP3A4 intencional: revisar SIEMPRE otros fármacos añadidos como estatinas, anticoagulantes, fluticasona, quetiapina y sildenafilo).",
         ),
         ComboProduct(
             brand_display="Genvoya (Elvitegravir + Cobicistat + Emtricitabina + TAF)",
@@ -315,26 +318,70 @@ def build_extra_combos_v120(ComboProduct: type) -> list:
             note_es="Tratamiento VIH en comprimido único expandido a doravirina (evitar rifampicina/carbamazepina/hierba de San Juan) + lamivudina + TDF (vigilar riñón con AINEs).",
         ),
         ComboProduct(
+            brand_display="Darunavir + Ritonavir (DRV/r · Esquema VIH potenciado)",
+            aliases=(
+                "darunavir ritonavir", "ritonavir darunavir",
+                "darunavir/ritonavir", "ritonavir/darunavir",
+                "drv rtv", "drv/r", "drv r", "prezista ritonavir", "prezista norvir",
+            ),
+            ingredients_en=("darunavir", "ritonavir"),
+            note_es="Esquema VIH potenciado (DRV/r) expandido a darunavir + ritonavir (potenciación farmacocinética CYP3A4 intencional: tomar juntos CON comida; vigilar cualquier otro medicamento añadido como estatinas, corticoides inhalados, ACOD o rifampicina).",
+        ),
+        ComboProduct(
+            brand_display="Atazanavir + Ritonavir (ATV/r · Esquema VIH potenciado)",
+            aliases=(
+                "atazanavir ritonavir", "ritonavir atazanavir",
+                "atazanavir/ritonavir", "ritonavir/atazanavir",
+                "atv rtv", "atv/r", "atv r", "reyataz ritonavir", "reyataz norvir",
+            ),
+            ingredients_en=("atazanavir", "ritonavir"),
+            note_es="Esquema VIH potenciado (ATV/r) expandido a atazanavir (PGx UGT1A1; evitar omeprazol/IBP) + ritonavir (potenciación farmacocinética CYP3A4 intencional: tomar juntos CON comida y revisar otros fármacos concomitantes).",
+        ),
+        ComboProduct(
             brand_display="Rezolsta / Prezcobix (Darunavir + Cobicistat)",
-            aliases=("rezolsta", "prezcobix", "darunavir cobicistat solo", "drv cobi"),
+            aliases=(
+                "rezolsta", "prezcobix", "darunavir cobicistat", "cobicistat darunavir",
+                "darunavir/cobicistat", "cobicistat/darunavir",
+                "darunavir cobicistat solo", "drv cobi", "drv/c",
+            ),
             ingredients_en=("darunavir", "cobicistat"),
-            note_es="Antirretroviral VIH expandido a darunavir (con comida) + COBICISTAT (inhibidor extremo CYP3A4: alto riesgo con estatinas, ACOD, corticoides inhalados y psicofármacos).",
+            note_es="Antirretroviral VIH expandido a darunavir (con comida) + COBICISTAT (potenciación CYP3A4 intencional: alto riesgo solo con otros medicamentos externos como estatinas, ACOD, corticoides inhalados y psicofármacos).",
         ),
         ComboProduct(
             brand_display="Evotaz (Atazanavir + Cobicistat)",
-            aliases=("evotaz", "atazanavir cobicistat", "atv cobi"),
+            aliases=(
+                "evotaz", "atazanavir cobicistat", "cobicistat atazanavir",
+                "atazanavir/cobicistat", "cobicistat/atazanavir", "atv cobi", "atv/c",
+            ),
             ingredients_en=("atazanavir", "cobicistat"),
-            note_es="Antirretroviral VIH expandido a atazanavir (PGx UGT1A1, con comida y evitar omeprazol/IBP) + COBICISTAT (inhibidor extremo CYP3A4).",
+            note_es="Antirretroviral VIH expandido a atazanavir (PGx UGT1A1, con comida y evitar omeprazol/IBP) + COBICISTAT (potenciación CYP3A4 intencional: vigilar fármacos externos añadidos).",
         ),
         ComboProduct(
             brand_display="Kivexa / Epzicom (Abacavir + Lamivudina)",
-            aliases=("kivexa", "epzicom", "abacavir lamivudina", "abc 3tc"),
+            aliases=(
+                "kivexa", "epzicom", "abacavir lamivudina", "lamivudina abacavir",
+                "abacavir/lamivudina", "lamivudina/abacavir",
+                "abc 3tc", "3tc abc", "abc/3tc", "3tc/abc",
+            ),
             ingredients_en=("abacavir", "lamivudine"),
-            note_es="Backbone VIH expandido a abacavir (PGx obligatorio HLA-B*57:01) + lamivudina (evitar duplicidad con Dovato/TLD/Triumeq).",
+            note_es="Combinación nucleosídica VIH (ITIAN) expandida a abacavir (PGx obligatorio HLA-B*57:01 antes de iniciar) + lamivudina (evitar duplicidad con Dovato/TLD/Triumeq).",
+        ),
+        ComboProduct(
+            brand_display="Cimduo / Temixys (Tenofovir disoproxilo TDF + Lamivudina)",
+            aliases=(
+                "cimduo", "temixys", "tenofovir lamivudina", "lamivudina tenofovir",
+                "tenofovir disoproxilo lamivudina", "lamivudina tenofovir disoproxilo",
+                "tdf 3tc", "3tc tdf", "tdf/3tc", "3tc/tdf",
+            ),
+            ingredients_en=("tenofovir disoproxil", "lamivudine"),
+            note_es="Combinación nucleosídica VIH (ITIAN) expandida a tenofovir disoproxilo TDF (vigilar función renal y evitar AINEs frecuentes) + lamivudina.",
         ),
         ComboProduct(
             brand_display="Combivir (Zidovudina + Lamivudina)",
-            aliases=("combivir", "zidovudina lamivudina", "azt 3tc"),
+            aliases=(
+                "combivir", "zidovudina lamivudina", "lamivudina zidovudina",
+                "zidovudina/lamivudina", "lamivudina/zidovudina", "azt 3tc", "3tc azt",
+            ),
             ingredients_en=("zidovudine", "lamivudine"),
             note_es="Antirretroviral VIH expandido a zidovudina (vigilar anemia/hemograma) + lamivudina.",
         ),

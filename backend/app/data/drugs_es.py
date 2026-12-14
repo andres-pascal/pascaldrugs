@@ -3050,6 +3050,33 @@ DRUG_BY_INN_EN: dict[str, DrugEntry] = {}
 DRUG_BY_ALIAS: dict[str, DrugEntry] = {}
 DRUG_BY_PHONETIC: dict[str, list[DrugEntry]] = {}
 COMBO_BY_ALIAS: dict[str, ComboProduct] = {}
+COMBO_BY_INGREDIENT_SET: dict[frozenset[str], ComboProduct] = {}
+_COMBO_SEARCH_META: dict[str, tuple[set[str], list[set[str]]]] = {}
+
+_COMBO_STOP_WORDS: set[str] = {
+    "con", "y", "e", "and", "with", "plus", "mas", "de", "del", "la", "el", "en", "para", "mg", "mcg", "ml", "ui",
+}
+
+
+def _tokenize_combo_text(raw: str) -> list[str]:
+    """Extract normalized alphanumeric tokens from a combo/query string (order-independent, preserves codes like 3tc, b12, d3)."""
+    if not raw:
+        return []
+    cleaned = _strip_diacritics(raw.strip().lower())
+    cleaned = _COMBO_SLASH_DOSE_REGEX.sub(" ", cleaned)
+    cleaned = _DOSE_REGEX.sub(" ", cleaned)
+    parts = re.split(r"[\s+/;,()·&\-–—.]+", cleaned)
+    out: list[str] = []
+    seen: set[str] = set()
+    for p in parts:
+        if len(p) < 2 or p in _COMBO_STOP_WORDS:
+            continue
+        if not any(ch.isalpha() for ch in p):
+            continue
+        if p not in seen:
+            seen.add(p)
+            out.append(p)
+    return out
 
 
 def _rebuild_drug_indexes() -> None:
@@ -3059,6 +3086,8 @@ def _rebuild_drug_indexes() -> None:
     DRUG_BY_ALIAS.clear()
     DRUG_BY_PHONETIC.clear()
     COMBO_BY_ALIAS.clear()
+    COMBO_BY_INGREDIENT_SET.clear()
+    _COMBO_SEARCH_META.clear()
 
     for entry in DRUG_CATALOG:
         DRUG_BY_INN_EN[entry.inn_en.lower()] = entry
@@ -3090,6 +3119,25 @@ def _rebuild_drug_indexes() -> None:
             k = normalize_text(alias)
             if k:
                 COMBO_BY_ALIAS[k] = combo
+
+        ing_set = frozenset(i.lower() for i in combo.ingredients_en)
+        if len(ing_set) >= 2:
+            COMBO_BY_INGREDIENT_SET.setdefault(ing_set, combo)
+
+        all_tokens: set[str] = set(_tokenize_combo_text(combo.brand_display))
+        for alias in combo.aliases:
+            all_tokens.update(_tokenize_combo_text(alias))
+        ing_token_sets: list[set[str]] = []
+        for inn in combo.ingredients_en:
+            entry = DRUG_BY_INN_EN.get(inn.lower())
+            ing_toks: set[str] = set(_tokenize_combo_text(inn))
+            if entry:
+                ing_toks.update(_tokenize_combo_text(entry.inn_es))
+                ing_toks.update(_tokenize_combo_text(get_drug_display_name(entry.inn_en, entry.inn_es, "en")))
+                ing_toks.update(_tokenize_combo_text(get_drug_display_name(entry.inn_en, entry.inn_es, "pt")))
+            all_tokens.update(ing_toks)
+            ing_token_sets.append(ing_toks)
+        _COMBO_SEARCH_META[combo.brand_display] = (all_tokens, ing_token_sets)
 
 
 def _apply_v105_expansion() -> None:
@@ -3322,8 +3370,42 @@ def _levenshtein_bounded(a: str, b: str, max_dist: int = 2) -> int:
     return prev[-1]
 
 
+def _match_combo_by_ingredient_parts(raw: str) -> ComboProduct | None:
+    """Resolve explicit multi-ingredient queries in ANY order (e.g. 'lamivudina + abacavir', 'ritonavir/darunavir') to an exact ComboProduct."""
+    raw_no_ratio = _COMBO_SLASH_DOSE_REGEX.sub(" ", raw.strip())
+    explicit_parts = re.split(r"\s*(?:\+|/|;|\bcon\b|\by\b|\band\b|\bplus\b)\s*", raw_no_ratio.strip(), flags=re.IGNORECASE)
+    cleaned_parts = [p.strip() for p in explicit_parts if p.strip() and not re.fullmatch(r"\d+(?:[.,]\d+)?", p.strip())]
+
+    candidate_lists: list[list[str]] = []
+    if len(cleaned_parts) >= 2:
+        candidate_lists.append(cleaned_parts)
+    else:
+        space_parts = _tokenize_combo_text(raw_no_ratio)
+        if 2 <= len(space_parts) <= 4:
+            candidate_lists.append(space_parts)
+
+    for parts in candidate_lists:
+        resolved_inns: set[str] = set()
+        all_resolved = True
+        for part in parts:
+            pn = normalize_text(part)
+            if not pn:
+                all_resolved = False
+                break
+            entry = DRUG_BY_ALIAS.get(pn) or DRUG_BY_ALIAS.get(_strip_safe_packaging_tokens(pn))
+            if entry is None:
+                all_resolved = False
+                break
+            resolved_inns.add(entry.inn_en.lower())
+        if all_resolved and len(resolved_inns) >= 2:
+            combo_hit = COMBO_BY_INGREDIENT_SET.get(frozenset(resolved_inns))
+            if combo_hit is not None:
+                return combo_hit
+    return None
+
+
 def split_multi_drug_input(raw: str) -> list[str]:
-    """Split explicit user-entered combination strings like 'Losartán + Hidroclorotiazida' WITHOUT breaking numeric slash-doses like 'Augmentine 500/125'."""
+    """Split explicit user-entered combination strings like 'Omeprazol + Ibuprofeno' WITHOUT breaking known combos or numeric slash-doses like 'Augmentine 500/125'."""
     norm = normalize_text(raw)
     stripped = _strip_safe_packaging_tokens(norm)
     if norm in COMBO_BY_ALIAS or norm in DRUG_BY_ALIAS or stripped in COMBO_BY_ALIAS or stripped in DRUG_BY_ALIAS:
@@ -3332,6 +3414,8 @@ def split_multi_drug_input(raw: str) -> list[str]:
     raw_no_ratio = _COMBO_SLASH_DOSE_REGEX.sub(" ", raw.strip())
     norm_no_ratio = normalize_text(raw_no_ratio)
     if norm_no_ratio in COMBO_BY_ALIAS or norm_no_ratio in DRUG_BY_ALIAS:
+        return [raw.strip()]
+    if _match_combo_by_ingredient_parts(raw) is not None:
         return [raw.strip()]
     parts = re.split(r"\s*(?:\+|/|;|\bcon\b)\s*", raw_no_ratio.strip(), flags=re.IGNORECASE)
     cleaned = [p.strip() for p in parts if p.strip() and not re.fullmatch(r"\d+(?:[.,]\d+)?", p.strip())]
@@ -3347,8 +3431,10 @@ def find_local_combo(query: str) -> ComboProduct | None:
         return hit
     stripped = _strip_safe_packaging_tokens(norm)
     if stripped and stripped != norm:
-        return COMBO_BY_ALIAS.get(stripped)
-    return None
+        hit2 = COMBO_BY_ALIAS.get(stripped)
+        if hit2:
+            return hit2
+    return _match_combo_by_ingredient_parts(query)
 
 
 def find_local_drug(query: str, country_iso2: str = "CL") -> tuple[DrugEntry | None, str | None]:
@@ -3523,6 +3609,8 @@ def search_local_drugs(
             discovery_needles = _COMBO_DISCOVERY_MAP[qv]
             break
 
+    q_combo_tokens = _tokenize_combo_text(query)
+
     for combo in COMBO_CATALOG:
         key = f"combo:{combo.brand_display}"
         if key in seen_keys:
@@ -3541,6 +3629,36 @@ def search_local_drugs(
                     best, matched_alias = 7, alias
             if best == 1:
                 break
+
+        # Order-independent multi-token ingredient/combo matching (e.g. "lamivudina + abacavir",
+        # "ritonavir/darunavir", "hidroclorotiazida + losartan", "tenofovir + lamivudina")!
+        if len(q_combo_tokens) >= 2 and best > 1:
+            meta = _COMBO_SEARCH_META.get(combo.brand_display)
+            if meta is not None:
+                all_toks, ing_tok_sets = meta
+                if all(
+                    any(ct == qt or (len(qt) >= 3 and ct.startswith(qt)) for ct in all_toks)
+                    for qt in q_combo_tokens
+                ):
+                    matched_ings = sum(
+                        1
+                        for its in ing_tok_sets
+                        if any(
+                            ct == qt or (len(qt) >= 3 and ct.startswith(qt))
+                            for qt in q_combo_tokens
+                            for ct in its
+                        )
+                    )
+                    if matched_ings == len(ing_tok_sets) and len(q_combo_tokens) >= len(ing_tok_sets):
+                        best = 1
+                        matched_alias = None
+                    elif matched_ings >= 2 and best > 3:
+                        best = 3
+                        matched_alias = None
+                    elif best > 5:
+                        best = 5
+                        matched_alias = None
+
         if best == 999 and discovery_needles is not None:
             haystack = normalize_text(f"{combo.brand_display} {combo.note_es}")
             if any(not needle or needle in haystack for needle in discovery_needles):

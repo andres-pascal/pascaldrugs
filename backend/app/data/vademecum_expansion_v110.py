@@ -883,7 +883,12 @@ def build_extra_combos_v110(ComboProduct: type) -> list:
         ),
         ComboProduct(
             brand_display="Symtuza (Darunavir + Cobicistat + Emtricitabina + Tenofovir alafenamida)",
-            aliases=("symtuza", "darunavir cobicistat"),
+            aliases=(
+                "symtuza",
+                "darunavir cobicistat emtricitabina taf",
+                "drv cobi ftc taf",
+                "darunavir/cobicistat/emtricitabina/taf",
+            ),
             ingredients_en=("darunavir", "cobicistat", "emtricitabine", "tenofovir alafenamide"),
             note_es="Tratamiento VIH expandido a darunavir + COBICISTAT (inhibidor extremo CYP3A4 permanente) + emtricitabina + TAF.",
         ),

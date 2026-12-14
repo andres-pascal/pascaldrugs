@@ -31,6 +31,10 @@ _DIABETES_INNS = {"metformin", "glibenclamide", "gliclazide", "glimepiride", "re
 _RAAS_INNS = {"enalapril", "ramipril", "lisinopril", "perindopril", "losartan", "valsartan", "olmesartan", "candesartan", "telmisartan", "irbesartan", "sacubitril/valsartan"}
 _DIURETIC_INNS = {"furosemide", "hydrochlorothiazide", "chlorthalidone", "spironolactone", "eplerenone", "indapamide", "torasemide"}
 _ANTIHYP_INNS = _RAAS_INNS | _DIURETIC_INNS | _BETA_BLOCKER_INNS | {"amlodipine", "nifedipine", "lercanidipine", "methyldopa"}
+_HIV_NRTI_INNS = {"abacavir", "lamivudine", "emtricitabine", "tenofovir disoproxil", "tenofovir alafenamide", "zidovudine"}
+_HIV_BOOSTER_INNS = {"ritonavir", "cobicistat"}
+_HIV_BOOSTED_TARGET_INNS = {"darunavir", "atazanavir", "lopinavir", "elvitegravir", "nirmatrelvir"}
+_HIV_ANCHOR_INNS = {"darunavir", "atazanavir", "lopinavir", "dolutegravir", "bictegravir", "elvitegravir", "doravirine", "rilpivirine", "efavirenz"}
 
 
 def _detect_synergies(drugs: list[NormalizedDrug]) -> list[SynergyExplanation]:
@@ -89,6 +93,62 @@ def _detect_synergies(drugs: list[NormalizedDrug]) -> list[SynergyExplanation]:
                     "para controlar el azúcar (HbA1c) y cuidar el corazón/peso con bajo riesgo de bajadas bruscas de azúcar."
                 ),
                 clinical_rationale_es="Terapia combinada ADA/EASD de primera línea (metformina + agonista GLP-1 o iSGLT2).",
+            )
+        )
+
+    # 1C. HIV Combined Antiretroviral Therapy (WHO / DHHS / EACS) & Intentional PK Boosting
+    hiv_nrtis = [d for d in drugs if d.inn_en in _HIV_NRTI_INNS]
+    hiv_anchors = [d for d in drugs if d.inn_en in _HIV_ANCHOR_INNS]
+    hiv_boosters = [d for d in drugs if d.inn_en in _HIV_BOOSTER_INNS]
+    hiv_boosted_targets = [d for d in drugs if d.inn_en in _HIV_BOOSTED_TARGET_INNS]
+    is_full_hiv_combo = (
+        (len(hiv_nrtis) >= 2 and bool(hiv_anchors))
+        or {"dolutegravir", "lamivudine"}.issubset(inns)
+        or {"dolutegravir", "rilpivirine"}.issubset(inns)
+    )
+    if is_full_hiv_combo:
+        hiv_team_objs = hiv_anchors + hiv_boosters + hiv_nrtis
+        hiv_team_names = list(dict.fromkeys(d.inn_es for d in hiv_team_objs))
+        has_boost = bool(hiv_boosters and hiv_boosted_targets)
+        boost_pat = (
+            f" Además, {hiv_boosters[0].inn_es} potencia intencionalmente a {hiv_boosted_targets[0].inn_es} para mantener niveles activos todo el día (no es un error ni una alerta entre ellos; solo obliga a revisar cualquier otro remedio externo que agregues)."
+            if has_boost
+            else ""
+        )
+        boost_clin = (
+            f" Incluye potenciación farmacocinética deliberada ({hiv_boosters[0].inn_es} + {hiv_boosted_targets[0].inn_es}) vía CYP3A4: no suspender ni separar; cribar fármacos externos concomitantes."
+            if has_boost
+            else ""
+        )
+        synergies.append(
+            SynergyExplanation(
+                synergy_id="synergy_hiv_art_regimen",
+                title_es="Esquema antirretroviral combinado para VIH (guías OMS / DHHS / EACS)",
+                drugs_es=hiv_team_names,
+                patient_explanation_es=(
+                    "Estos medicamentos antirretrovirales trabajan juntos a propósito desde frentes distintos para mantener el VIH "
+                    f"controlado (carga viral indetectable) y evitar resistencia.{boost_pat} Mantén las tomas constantes sin suspender por tu cuenta."
+                ),
+                clinical_rationale_es=(
+                    "Terapia antirretroviral combinada (TAR) acorde a guías OMS / DHHS / EACS (base nucleosídica ITIAN + tercer agente ancla o terapia dual validada)."
+                    f"{boost_clin}"
+                ),
+            )
+        )
+    elif hiv_boosters and hiv_boosted_targets:
+        synergies.append(
+            SynergyExplanation(
+                synergy_id="synergy_pk_boosting",
+                title_es="Potenciación farmacocinética intencional (trabajan juntos a propósito)",
+                drugs_es=[hiv_boosted_targets[0].inn_es, hiv_boosters[0].inn_es],
+                patient_explanation_es=(
+                    f"{hiv_boosters[0].inn_es} se toma a propósito junto a {hiv_boosted_targets[0].inn_es} para que el antiviral dure más tiempo "
+                    "y mantenga niveles eficaces en tu cuerpo. NO los separes ni los suspendas; solo recuerda revisar cualquier otro medicamento o suplemento que agregues."
+                ),
+                clinical_rationale_es=(
+                    f"Potenciación farmacocinética intencional ({hiv_boosted_targets[0].inn_es} + {hiv_boosters[0].inn_es}) por inhibición deliberada de CYP3A4 "
+                    "según guías OMS / DHHS / EACS / fichas FDA-EMA. Cribar toda medicación externa añadida."
+                ),
             )
         )
 

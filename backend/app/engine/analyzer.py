@@ -1926,10 +1926,26 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         )
         names_clause = f" ({', '.join(priority_names[:4])})" if priority_names else ""
         has_any_chronic_active = any(d.is_chronic for d in active_drugs)
+        is_pre_rx_pgx_only = (
+            not passive_adr_urgent
+            and not duplicate_alerts
+            and not has_major_allergy
+            and not has_high_acb_geriatric
+            and not non_rx_high_inns
+            and not any(i.actionability_tier == "avoid_modify" for i in interactions)
+            and not any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts)
+            and before_first_dose.verdict == "no_major_new_clash"
+            and any(p.actionability_tier == "avoid_modify" and not p.using_known_genotype for p in active_pgx_findings)
+        )
         if passive_adr_urgent and passive_adr_assessment:
             overall_patient = (
                 f"ATENCIÓN URGENTE HOY: {passive_adr_assessment.headline_es}. "
                 "Revisa las indicaciones de seguridad abajo y lleva la lista completa de tus cajas a valoración médica."
+            )
+        elif is_pre_rx_pgx_only:
+            overall_patient = (
+                f"Antes de iniciar por primera vez{names_clause}, las guías internacionales recomiendan confirmar una prueba farmacogenética preventiva "
+                "(si ya lo tomas desde hace meses sin problemas, marca la etapa como 'Crónico')."
             )
         elif has_any_chronic_active:
             overall_patient = (

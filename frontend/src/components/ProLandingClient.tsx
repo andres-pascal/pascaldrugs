@@ -464,12 +464,12 @@ export function ProLandingClient() {
           {t.proLanding.complianceHeading}
         </h2>
         <p className="mt-1.5">
-          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.5.0</strong> (multidioma{" "}
+          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.5.1</strong> (multidioma{" "}
           <strong>ES / EN / PT</strong>) se construye exclusivamente sobre fuentes públicas y regulatorias de libre
           reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
           <strong>OpenFDA FAERS &amp; Drug Labels (SPL, dominio público EE. UU.)</strong>,{" "}
           <strong>AEMPS CIMA &amp; Base de Biomarcadores MUH 16/2024 (RISP Ley 37/2007)</strong>,{" "}
-          <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong>, 12 síntesis editoriales originales de guías clínicas
+          <strong>EMA EPAR</strong>, <strong>RxNorm (NLM)</strong>, 13 síntesis editoriales originales de guías clínicas
           internacionales (con capa local bajo demanda) y 17 fichas bibliográficas de laboratorio sin ingreso de cifras
           numéricas del paciente. Concomitant Pascal opera como herramienta de referencia bibliográfica y productividad
           documental (<strong>No-SaMD</strong>, criterios MDCG 2019-11 Rev. 1 Jun 2025 y FDA CDS rev. Ene 2026), sin

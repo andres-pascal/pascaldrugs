@@ -317,6 +317,9 @@ const FDC_QUICK_GROUPS: {
       { addValue: "Dovato", display: "Dovato", hint: "Dolutegravir + Lamivudina" },
       { addValue: "Triumeq", display: "Triumeq", hint: "Abacavir + Dolutegravir + Lamivudina" },
       { addValue: "Symtuza", display: "Symtuza", hint: "Darunavir + Cobicistat + FTC + TAF" },
+      { addValue: "Darunavir + Ritonavir", display: "Darunavir + Ritonavir (DRV/r)", hint: "Inhibidor de proteasa potenciado" },
+      { addValue: "Rezolsta", display: "Rezolsta / Prezcobix", hint: "Darunavir + Cobicistat" },
+      { addValue: "Atazanavir + Ritonavir", display: "Atazanavir + Ritonavir (ATV/r)", hint: "Inhibidor de proteasa potenciado" },
       { addValue: "Kaletra", display: "Kaletra", hint: "Lopinavir + Ritonavir" },
       { addValue: "Genvoya", display: "Genvoya", hint: "Elvitegravir + Cobicistat + FTC + TAF" },
       { addValue: "Odefsey", display: "Odefsey", hint: "Emtricitabina + Rilpivirina + TAF" },
@@ -324,7 +327,8 @@ const FDC_QUICK_GROUPS: {
       { addValue: "Atripla", display: "Atripla", hint: "Efavirenz + Emtricitabina + TDF" },
       { addValue: "Delstrigo", display: "Delstrigo", hint: "Doravirina + Lamivudina + TDF" },
       { addValue: "Evotaz", display: "Evotaz", hint: "Atazanavir + Cobicistat" },
-      { addValue: "Kivexa", display: "Kivexa", hint: "Abacavir + Lamivudina" },
+      { addValue: "Kivexa", display: "Kivexa / Epzicom", hint: "Abacavir + Lamivudina" },
+      { addValue: "Cimduo", display: "Cimduo / Temixys", hint: "Tenofovir TDF + Lamivudina" },
     ],
   },
   {
@@ -1204,8 +1208,8 @@ export function DrugSearchInput({
               <span>Combinaciones en 1 pastilla</span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200">
                 {viewMode === "professional"
-                  ? "134 FDC · Pylera · VIH · TB · Cardio"
-                  : "134 combinados · Pylera · Cardio · VIH"}
+                  ? "137 FDC · Pylera · VIH · TB · Cardio"
+                  : "137 combinados · Pylera · Cardio · VIH"}
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />

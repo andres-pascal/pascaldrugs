@@ -1655,32 +1655,112 @@ def evaluate_exposure_alerts(
     return alerts
 
 
+# Intentional pharmacokinetic boosting pairs (WHO / DHHS / EACS / FDA / EMA):
+# Ritonavir and Cobicistat deliberately inhibit CYP3A4 (and P-gp) to sustain therapeutic
+# exposure of their partner HIV protease/integrase inhibitor or COVID-19 antiviral.
+# They must NEVER generate an adverse Tier 1 phenoconversion or "pause regimen" alarm!
+INTENTIONAL_PK_BOOSTER_PAIRS: dict[tuple[str, str], dict[str, str]] = {
+    ("darunavir", "ritonavir"): {
+        "code": "DRV/r",
+        "indication": "VIH (esquema potenciado con inhibidor de proteasa)",
+        "admin_tip": "Se toman juntos y siempre CON comida para asegurar absorción adecuada.",
+        "source": "Guías OMS / DHHS / EACS VIH · Ficha técnica FDA/EMA",
+    },
+    ("cobicistat", "darunavir"): {
+        "code": "DRV/c (Rezolsta / Prezcobix / Symtuza)",
+        "indication": "VIH (esquema potenciado con inhibidor de proteasa)",
+        "admin_tip": "Se toman juntos y siempre CON comida para asegurar absorción adecuada.",
+        "source": "Guías OMS / DHHS / EACS VIH · Ficha técnica FDA/EMA",
+    },
+    ("atazanavir", "ritonavir"): {
+        "code": "ATV/r",
+        "indication": "VIH (esquema potenciado con inhibidor de proteasa)",
+        "admin_tip": "Se toman juntos CON comida; evitar omeprazol/IBP salvo indicación especializada.",
+        "source": "Guías OMS / DHHS / EACS VIH · Ficha técnica FDA/EMA",
+    },
+    ("atazanavir", "cobicistat"): {
+        "code": "ATV/c (Evotaz)",
+        "indication": "VIH (esquema potenciado con inhibidor de proteasa)",
+        "admin_tip": "Se toman juntos CON comida; evitar omeprazol/IBP salvo indicación especializada.",
+        "source": "Guías OMS / DHHS / EACS VIH · Ficha técnica FDA/EMA",
+    },
+    ("lopinavir", "ritonavir"): {
+        "code": "LPV/r (Kaletra / Aluvia)",
+        "indication": "VIH (esquema potenciado con inhibidor de proteasa)",
+        "admin_tip": "Se administran juntos según la pauta prescrita para mantener niveles efectivos.",
+        "source": "Guías OMS / DHHS VIH · Ficha técnica FDA/EMA",
+    },
+    ("cobicistat", "elvitegravir"): {
+        "code": "EVG/c (Genvoya / Stribild)",
+        "indication": "VIH (inhibidor de integrasa potenciado)",
+        "admin_tip": "Se toman juntos CON comida y separados de calcio, hierro, magnesio o antiácidos.",
+        "source": "Guías DHHS / EACS VIH · Ficha técnica FDA/EMA",
+    },
+    ("nirmatrelvir", "ritonavir"): {
+        "code": "Paxlovid (Nirmatrelvir/Ritonavir)",
+        "indication": "COVID-19 (antiviral potenciado de curso corto)",
+        "admin_tip": "Se toman juntos cada 12 h durante 5 días completos según receta médica.",
+        "source": "Ficha técnica FDA / EMA Paxlovid · Guías OMS COVID-19",
+    },
+}
+
+# Intentional boosted-PI + TAF pairs (when entered separately, e.g. Descovy + DRV/r):
+# Ritonavir/Cobicistat inhibits intestinal P-gp and raises TAF absorption (~2x); standard in WHO/DHHS/EACS
+# guidelines — NEVER an adverse "pause HIV regimen" red alert, just a TAF tablet-strength verification (10 mg vs 25 mg).
+INTENTIONAL_BOOSTER_TAF_PAIRS: set[tuple[str, str]] = {
+    ("ritonavir", "tenofovir alafenamide"),
+    ("cobicistat", "tenofovir alafenamide"),
+}
+
+
 def build_pathway_map(drugs: list[NormalizedDrug]) -> list[PathwayNode]:
     by_enzyme: dict[str, dict[str, list[str]]] = {}
+    inns_by_enzyme: dict[str, dict[str, set[str]]] = {}
     for drug in drugs:
         for spec in ENZYME_ROLES_BY_DRUG.get(drug.inn_en, []):
             bucket = by_enzyme.setdefault(spec.enzyme, {"substrates": [], "inhibitors": [], "inducers": []})
+            inn_bucket = inns_by_enzyme.setdefault(spec.enzyme, {"substrates": set(), "inhibitors": set(), "inducers": set()})
             label = drug.inn_es
             if spec.role == "substrate":
                 suffix = " (profármaco)" if spec.is_prodrug_activation else ""
                 if f"{label}{suffix}" not in bucket["substrates"]:
                     bucket["substrates"].append(f"{label}{suffix}")
+                inn_bucket["substrates"].add(drug.inn_en)
             elif spec.role == "inhibitor":
                 tag = f"{label} ({STRENGTH_LABELS_ES.get(spec.strength, spec.strength)})"
                 if tag not in bucket["inhibitors"]:
                     bucket["inhibitors"].append(tag)
+                inn_bucket["inhibitors"].add(drug.inn_en)
             elif spec.role == "inducer":
                 tag = f"{label} ({STRENGTH_LABELS_ES.get(spec.strength, spec.strength)})"
                 if tag not in bucket["inducers"]:
                     bucket["inducers"].append(tag)
+                inn_bucket["inducers"].add(drug.inn_en)
 
     nodes: list[PathwayNode] = []
     for enzyme, buckets in sorted(by_enzyme.items()):
         # Require at least 2 distinct drugs between substrates and modulators (prevents Duloxetine self-conflict on CYP2D6!)
-        sub_names = {s.split(" (")[0] for s in buckets["substrates"]}
-        mod_names = {m.split(" (")[0] for m in (buckets["inhibitors"] + buckets["inducers"])}
-        distinct_cross = bool(sub_names and mod_names and any(s != m for s in sub_names for m in mod_names))
-        has_conflict = distinct_cross
+        # Exclude intentional PK booster pairs (e.g. Ritonavir/Cobicistat + Darunavir on CYP3A4 or + TAF on P-gp)
+        # from being misclassified as adverse bottlenecks when no external victim drug is present.
+        inn_b = inns_by_enzyme[enzyme]
+        adverse_cross = False
+        intentional_boost_only = False
+        for s_inn in inn_b["substrates"]:
+            for m_inn in inn_b["inhibitors"]:
+                if s_inn == m_inn:
+                    continue
+                pk = tuple(sorted([s_inn, m_inn]))
+                if (enzyme == "CYP3A4" and pk in INTENTIONAL_PK_BOOSTER_PAIRS) or (
+                    enzyme == "P-gp" and pk in INTENTIONAL_BOOSTER_TAF_PAIRS
+                ):
+                    intentional_boost_only = True
+                else:
+                    adverse_cross = True
+            for m_inn in inn_b["inducers"]:
+                if s_inn != m_inn:
+                    adverse_cross = True
+
+        has_conflict = adverse_cross
         tech_summary: str | None = None
         pat_summary: str | None = None
         if has_conflict:
@@ -1696,6 +1776,15 @@ def build_pathway_map(drugs: list[NormalizedDrug]) -> list[PathwayNode]:
                 pat_summary = (
                     f"{', '.join(buckets['inducers'])} acelera este carril y puede acortar el efecto de {', '.join(buckets['substrates'])}."
                 )
+        elif intentional_boost_only:
+            tech_summary = (
+                f"Potenciación farmacocinética intencional en {enzyme}: {', '.join(buckets['inhibitors'])} "
+                f"sostiene deliberadamente los niveles de {', '.join(buckets['substrates'])} (verificar cualquier otro sustrato externo añadido)."
+            )
+            pat_summary = (
+                f"Potenciación prevista en {enzyme}: trabajan juntos a propósito para mantener activo tu tratamiento; "
+                "recuerda revisar con Pascal cualquier medicamento nuevo antes de agregarlo."
+            )
         elif len(buckets["substrates"]) >= 2:
             tech_summary = f"Vía compartida por {len(buckets['substrates'])} sustratos ({', '.join(buckets['substrates'])})."
             pat_summary = f"Compartida por {', '.join(buckets['substrates'])}."
@@ -1742,6 +1831,101 @@ def analyze_concomitant_interactions(
         # boosted/packaged together and must NEVER crowd out true external DDIs!
         if a.source_combo_brand and a.source_combo_brand == b.source_combo_brand:
             pk_covered_pairs.add(pair_key)
+            continue
+
+        # Intentional PK booster synergy when entered as separate tablets (e.g., Darunavir 800 mg + Ritonavir 100 mg,
+        # Atazanavir + Ritonavir, Lopinavir + Ritonavir, Darunavir + Cobicistat, Elvitegravir + Cobicistat, Paxlovid):
+        # NEVER emit a false red Tier 1 phenoconversion alarm telling the patient to pause their HIV/antiviral regimen!
+        if pair_key in INTENTIONAL_PK_BOOSTER_PAIRS:
+            pk_covered_pairs.add(pair_key)
+            meta = INTENTIONAL_PK_BOOSTER_PAIRS[pair_key]
+            booster = a if a.inn_en in ("ritonavir", "cobicistat") else b
+            partner = b if booster is a else a
+            interactions.append(
+                InteractionFinding(
+                    drug_a_es=booster.inn_es,
+                    drug_b_es=partner.inn_es,
+                    drug_a_en=booster.inn_en,
+                    drug_b_en=partner.inn_en,
+                    involved_drugs_en=[booster.inn_en, partner.inn_en],
+                    severity="minor",
+                    actionability_tier="reference_only",
+                    resolution_owner="shared",
+                    spacing_solvable=False,
+                    is_often_intentional=True,
+                    mechanism_type="PK",
+                    shared_pathways=["CYP3A4 (potenciación farmacocinética intencional)"],
+                    title_es=f"Potenciación farmacocinética intencional ({meta['code']}): sinergia prevista en guías",
+                    patient_title_es=f"{booster.inn_es} potencia a propósito a {partner.inn_es} (combinación prevista en guías)",
+                    patient_summary_es=(
+                        f"Esta combinación ({meta['code']}) es intencional y habitual en {meta['indication']}: "
+                        f"{booster.inn_es} frena deliberadamente la enzima CYP3A4 para que {partner.inn_es} mantenga niveles "
+                        f"activos todo el día. NO los suspendas ni los separes. {meta['admin_tip']} "
+                        f"Lo único importante es revisar con Pascal o tu médico cualquier OTRO medicamento o suplemento que agregues, "
+                        f"porque el potenciador sí puede frenar a otros fármacos."
+                    ),
+                    clinical_detail_es=(
+                        f"Potenciación farmacocinética deliberada vía inhibición CYP3A4 ({meta['code']}): no constituye una "
+                        f"interacción adversa entre ambos principios activos. Mantener coadministración ({meta['admin_tip']}) y "
+                        f"cribar toda medicación concomitante externa dependiente de CYP3A4/P-gp (estatinas, corticoides inhalados o "
+                        f"nasales, anticoagulantes orales directos, rifampicina o psicofármacos)."
+                    ),
+                    red_flag_symptoms_es=[],
+                    symptoms_to_watch_es=[],
+                    management_es=(
+                        f"Mantener juntos según receta médica ({meta['admin_tip']}). NO pausar ni separar; "
+                        "revisar siempre cualquier otro fármaco o suplemento añadido al esquema."
+                    ),
+                    spacing_note_es="Deben tomarse JUNTOS en el mismo horario (no separarlos): el potenciador necesita coincidir para mantener activo al antiviral.",
+                    source=meta["source"],
+                )
+            )
+            continue
+
+        # Intentional boosted-PI + TAF combination entered separately (e.g., Descovy + Darunavir/Ritonavir):
+        # Standard guideline regimen — do NOT fire red P-gp phenoconversion; guide TAF tablet-strength verification (10 mg vs 25 mg).
+        if pair_key in INTENTIONAL_BOOSTER_TAF_PAIRS:
+            pk_covered_pairs.add(pair_key)
+            booster = a if a.inn_en in ("ritonavir", "cobicistat") else b
+            taf = b if booster is a else a
+            interactions.append(
+                InteractionFinding(
+                    drug_a_es=booster.inn_es,
+                    drug_b_es=taf.inn_es,
+                    drug_a_en=booster.inn_en,
+                    drug_b_en=taf.inn_en,
+                    involved_drugs_en=[booster.inn_en, taf.inn_en],
+                    severity="moderate",
+                    actionability_tier="adjust_monitor",
+                    resolution_owner="prescriber",
+                    spacing_solvable=False,
+                    is_often_intentional=True,
+                    mechanism_type="PK",
+                    shared_pathways=["P-gp (ajuste de presentación TAF con potenciador VIH)"],
+                    title_es=f"Combinación prevista en guías VIH ({booster.inn_es} + Tenofovir alafenamida): verificar dosis de TAF",
+                    patient_title_es=f"Esquema VIH habitual ({booster.inn_es} + TAF): confirmar dosis de la caja sin suspender",
+                    patient_summary_es=(
+                        f"{taf.inn_es} se combina frecuentemente en guías de VIH con potenciadores como {booster.inn_es}. "
+                        f"Como el potenciador aumenta la absorción de TAF, en muchos países se usa la presentación ajustada de 10 mg "
+                        f"(en lugar de 25 mg). NO suspendas tu tratamiento: solo confirma con tu infectólogo o farmacia que la "
+                        f"concentración entregada corresponde a tu esquema."
+                    ),
+                    clinical_detail_es=(
+                        f"Inhibición intestinal de P-gp por {booster.inn_es} incrementa la exposición sistémica de TAF (~2×). "
+                        f"Combinación prevista en guías OMS/DHHS/EACS (como en Symtuza/Genvoya o Descovy + DRV/r): confirmar "
+                        f"presentación recomendada según ficha local (TAF 10 mg con potenciador en EMA/OMS; 25 mg admitido en "
+                        f"ficha FDA con DRV/r o DRV/c) y mantener control renal habitual."
+                    ),
+                    red_flag_symptoms_es=[],
+                    symptoms_to_watch_es=[],
+                    management_es=(
+                        "NO suspender el esquema antirretroviral; verificar que la dosis de TAF (10 mg vs. 25 mg según "
+                        "presentación local y ficha técnica) esté alineada con el potenciador."
+                    ),
+                    spacing_note_es="No requiere separar tomas; la verificación es únicamente sobre la concentración de TAF recetada.",
+                    source="Guías OMS / DHHS / EACS VIH · Ficha técnica EMA/FDA Descovy",
+                )
+            )
             continue
 
         curated = find_curated_ddi(a.inn_en, b.inn_en)

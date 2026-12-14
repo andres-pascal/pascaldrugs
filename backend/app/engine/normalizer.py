@@ -5,6 +5,7 @@ import asyncio
 from app.clients.http_cache import FetchStatus
 from app.clients.rxnorm import lookup_ingredients_by_name
 from app.data.conditions_es import INDICATION_CATALOG
+from app.data.supplements_catalog import get_product_category, get_supplement_subtype
 from app.data.drugs_es import (
     DRUG_BY_INN_EN,
     extract_dose_info,
@@ -106,6 +107,8 @@ def _enrich_drug(
         washout_es,
         narrow_ti_es,
     ) = resolve_horizon_and_goal(drug.inn_en, drug.purpose_code, drug.is_chronic)
+    drug.product_category = get_product_category(drug.inn_en)
+    drug.supplement_subtype = get_supplement_subtype(drug.inn_en)
     drug.therapeutic_goal = goal  # type: ignore[assignment]
     drug.therapeutic_goal_label_es = goal_label
     drug.onset_short_es = onset_es

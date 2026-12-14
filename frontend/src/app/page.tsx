@@ -122,6 +122,7 @@ import {
   ProfessionalPersistentBanner,
 } from "@/components/ProfessionalGateModal";
 import { ProfileForm } from "@/components/ProfileForm";
+import { QuickMonographModal } from "@/components/QuickMonographModal";
 import { RegimenMapCard } from "@/components/RegimenMapCard";
 
 const PROFILES_STORAGE_KEY = "pascal_caregiver_profiles_v2";
@@ -268,6 +269,7 @@ export default function HomePage() {
   const [unlockCryptoError, setUnlockCryptoError] = useState<boolean>(false);
   const [largeText, setLargeText] = useState<boolean>(false);
   const [emergencyCardOpen, setEmergencyCardOpen] = useState<boolean>(false);
+  const [monographQuery, setMonographQuery] = useState<string | null>(null);
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
@@ -1791,6 +1793,7 @@ export default function HomePage() {
                 customProtocols={customProtocols}
                 onBulkAddMedications={handleBulkAddMedications}
                 onImportPascalCaseUrl={(rawUrl) => void handleImportPascalCaseUrl(rawUrl)}
+                onOpenMonograph={setMonographQuery}
                 onSaveCustomProtocol={handleSaveCustomProtocol}
                 onLoadCustomProtocol={handleLoadCustomProtocol}
                 onDeleteCustomProtocol={handleDeleteCustomProtocol}
@@ -2343,6 +2346,7 @@ export default function HomePage() {
                         scheduleConfig={schedulePrintConfig}
                         onJumpToSchedule={() => jumpToModule("schedule")}
                         onJumpToInteractions={() => jumpToModule("interactions")}
+                        onOpenMonograph={setMonographQuery}
                       />
                     )}
 
@@ -2556,6 +2560,12 @@ export default function HomePage() {
           proShareUrl={proShareUrl}
         />
       )}
+
+      <QuickMonographModal
+        query={monographQuery}
+        countryIso2={profile.country_iso2}
+        onClose={() => setMonographQuery(null)}
+      />
 
       <ProBrandingModal
         open={proModalOpen}

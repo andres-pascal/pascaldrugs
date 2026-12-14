@@ -83,6 +83,8 @@ AllergyTag = Literal[
 ExcipientTag = Literal["lactose", "gluten", "sulfites"]
 PrescriptionSource = Literal["prescribed_md", "pharmacy_suggested", "self_or_other"]
 CompanionMood = Literal["calm", "attentive", "guardian"]
+ProductCategory = Literal["medication", "supplement"]
+SupplementSubtype = Literal["vitamin", "mineral", "herbal", "nutraceutical"]
 
 SafeMedicationStr = Annotated[
     str,
@@ -192,6 +194,8 @@ class NormalizedDrug(BaseModel):
     inn_es: str
     rxcui: str | None = None
     atc_code: str | None = None
+    product_category: ProductCategory = "medication"
+    supplement_subtype: SupplementSubtype | None = None
     therapeutic_class_es: str = "Medicamento"
     patient_role_es: str = "Medicamento"
     matched_brand_or_synonym: str | None = None
@@ -403,6 +407,8 @@ class InteractionFinding(BaseModel):
     structured_alternatives: list[TherapeuticOption] = Field(default_factory=list)
     monitoring_labs_es: list[str] = Field(default_factory=list)
     source: str
+    source_section: str | None = None
+    last_reviewed_iso: str = "2026-12-13"
     evidence_url: str | None = None
 
 
@@ -481,6 +487,8 @@ class BeforeFirstDoseSummary(BaseModel):
 class ScheduleSlotItem(BaseModel):
     drug_inn_es: str
     drug_inn_en: str
+    product_category: ProductCategory = "medication"
+    supplement_subtype: SupplementSubtype | None = None
     is_chronic: bool = False
     dose_text: str | None = None
     food_rule_code: Literal[
@@ -780,6 +788,8 @@ class BoxTextMatchRequest(BaseModel):
 class BoxTextMatchItem(BaseModel):
     display_name: str
     inn_en: str
+    product_category: ProductCategory = "medication"
+    supplement_subtype: SupplementSubtype | None = None
     is_combo: bool = False
     ingredients_display: list[str] = Field(default_factory=list)
     matched_text_token: str
@@ -930,6 +940,8 @@ class DrugSearchItem(BaseModel):
     inn_en: str
     inn_es: str
     rxcui: str | None = None
+    product_category: ProductCategory = "medication"
+    supplement_subtype: SupplementSubtype | None = None
     therapeutic_class_es: str
     patient_role_es: str = ""
     default_indications: list[str] = Field(default_factory=list)
@@ -968,6 +980,54 @@ class PilotFeedbackRequest(BaseModel):
         "confusing_ui",
         "other",
     ] = "very_clear"
+
+
+class OrganBracketRow(BaseModel):
+    bracket_label: str
+    status: Literal["standard", "adjust_caution", "avoid_contraindicated", "specialist_dialysis"] = "standard"
+    guidance_text: str
+
+
+class PregnancyTrimesterGuide(BaseModel):
+    overall_status: Literal["compatible_preferred", "caution_benefit_risk", "avoid_contraindicated", "limited_data"] = "limited_data"
+    overall_label: str
+    trimester_1: str
+    trimester_2: str
+    trimester_3: str
+    clinical_summary: str
+
+
+class LactationGuide(BaseModel):
+    status: Literal["compatible", "caution", "avoid", "limited_data"] = "limited_data"
+    status_label: str
+    summary: str
+    practical_tip: str
+
+
+class QuickMonographResponse(BaseModel):
+    """Bibliographic 1-drug or 1-supplement quick reference card (100% No-SaMD, 0% PHI)."""
+    lang: SupportedLang = "es"
+    inn_en: str
+    display_name: str
+    atc_code: str | None = None
+    rxcui: str | None = None
+    product_category: ProductCategory = "medication"
+    supplement_subtype: SupplementSubtype | None = None
+    category_label: str = "Medicamento"
+    supplement_disclaimer: str | None = None
+    therapeutic_class: str
+    patient_role: str
+    practical_tips: list[str] = Field(default_factory=list)
+    red_flag_symptoms: list[str] = Field(default_factory=list)
+    common_effects: list[str] = Field(default_factory=list)
+    renal_brackets: list[OrganBracketRow] = Field(default_factory=list)
+    renal_note: str
+    hepatic_brackets: list[OrganBracketRow] = Field(default_factory=list)
+    hepatic_note: str
+    pregnancy: PregnancyTrimesterGuide
+    lactation: LactationGuide
+    official_links: list[dict[str, str]] = Field(default_factory=list)
+    last_reviewed_iso: str = "2026-12-13"
 
 
 class ProLicenseVerifyRequest(BaseModel):

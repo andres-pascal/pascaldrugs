@@ -72,7 +72,7 @@ def test_global_fdc_combos_expand_accurately(combo_query: str, expected_ingredie
 
 
 def test_all_382_drugs_have_clean_en_and_pt_display_names():
-    assert len(DRUG_CATALOG) == 382
+    assert len(DRUG_CATALOG) == 404
     assert len(COMBO_CATALOG) >= 134
     for d in DRUG_CATALOG:
         en_name = get_drug_display_name(d.inn_en, d.inn_es, "en")

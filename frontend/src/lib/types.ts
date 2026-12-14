@@ -56,6 +56,71 @@ export type AllergyTag =
 export type ExcipientTag = "lactose" | "gluten" | "sulfites";
 export type PrescriptionSource = "prescribed_md" | "pharmacy_suggested" | "self_or_other";
 export type CompanionMood = "calm" | "attentive" | "guardian";
+export type ProductCategory = "medication" | "supplement";
+export type SupplementSubtype = "vitamin" | "mineral" | "herbal" | "nutraceutical";
+
+export interface OrganBracketRow {
+  bracket_label: string;
+  status: "standard" | "adjust_caution" | "avoid_contraindicated" | "specialist_dialysis";
+  guidance_text: string;
+}
+
+export interface PregnancyTrimesterGuide {
+  overall_status: "compatible_preferred" | "caution_benefit_risk" | "avoid_contraindicated" | "limited_data";
+  overall_label: string;
+  trimester_1: string;
+  trimester_2: string;
+  trimester_3: string;
+  clinical_summary: string;
+}
+
+export interface LactationGuide {
+  status: "compatible" | "caution" | "avoid" | "limited_data";
+  status_label: string;
+  summary: string;
+  practical_tip: string;
+}
+
+export interface QuickMonographResponse {
+  lang: "es" | "en" | "pt";
+  inn_en: string;
+  display_name: string;
+  atc_code?: string | null;
+  rxcui?: string | null;
+  product_category: ProductCategory;
+  supplement_subtype?: SupplementSubtype | null;
+  category_label: string;
+  supplement_disclaimer?: string | null;
+  therapeutic_class: string;
+  patient_role: string;
+  practical_tips: string[];
+  red_flag_symptoms: string[];
+  common_effects: string[];
+  renal_brackets: OrganBracketRow[];
+  renal_note: string;
+  hepatic_brackets: OrganBracketRow[];
+  hepatic_note: string;
+  pregnancy: PregnancyTrimesterGuide;
+  lactation: LactationGuide;
+  official_links: Array<{ label: string; url: string }>;
+  last_reviewed_iso: string;
+}
+
+export interface SupplementCatalogItem {
+  inn_en: string;
+  display_name: string;
+  supplement_subtype: SupplementSubtype;
+  category_label: string;
+  therapeutic_class: string;
+  practical_tip: string;
+}
+
+export interface SupplementsCatalogResponse {
+  lang: "es" | "en" | "pt";
+  total: number;
+  disclaimer: string;
+  items: SupplementCatalogItem[];
+}
 
 export interface CimaBarcodeResult {
   found: boolean;
@@ -73,6 +138,8 @@ export interface CimaBarcodeResult {
 export interface BoxTextMatchItem {
   display_name: string;
   inn_en: string;
+  product_category?: ProductCategory;
+  supplement_subtype?: SupplementSubtype | null;
   is_combo: boolean;
   ingredients_display: string[];
   matched_text_token: string;
@@ -188,6 +255,8 @@ export interface NormalizedDrug {
   inn_es: string;
   rxcui: string | null;
   atc_code: string | null;
+  product_category?: ProductCategory;
+  supplement_subtype?: SupplementSubtype | null;
   therapeutic_class_es: string;
   patient_role_es: string;
   matched_brand_or_synonym: string | null;
@@ -403,6 +472,8 @@ export interface InteractionFinding {
   structured_alternatives: TherapeuticOption[];
   monitoring_labs_es: string[];
   source: string;
+  source_section?: string | null;
+  last_reviewed_iso?: string;
   evidence_url?: string | null;
 }
 
@@ -488,6 +559,8 @@ export type FoodRuleCode =
 export interface ScheduleSlotItem {
   drug_inn_es: string;
   drug_inn_en: string;
+  product_category?: ProductCategory;
+  supplement_subtype?: SupplementSubtype | null;
   is_chronic: boolean;
   dose_text: string | null;
   food_rule_code?: FoodRuleCode;
@@ -531,6 +604,10 @@ export interface PrintableScheduleRowOverride {
   recommendation_es: string;
   slot_override?: ScheduleSlotId;
   weekly_day_es?: string;
+  cadence_mode?: "daily" | "alternate_days" | "specific_weekdays" | "tapering";
+  weekdays?: string[];
+  taper_note_es?: string;
+  stock_days_left?: number | null;
 }
 
 export interface PrintableScheduleConfig {
@@ -929,6 +1006,8 @@ export interface DrugSearchItem {
   inn_en: string;
   inn_es: string;
   rxcui: string | null;
+  product_category?: ProductCategory;
+  supplement_subtype?: SupplementSubtype | null;
   therapeutic_class_es: string;
   patient_role_es: string;
   default_indications: string[];

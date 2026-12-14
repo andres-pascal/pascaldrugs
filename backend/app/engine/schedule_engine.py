@@ -731,6 +731,8 @@ def build_daily_schedule(
                 ScheduleSlotItem(
                     drug_inn_es=drug.inn_es,
                     drug_inn_en=drug.inn_en,
+                    product_category=drug.product_category,
+                    supplement_subtype=drug.supplement_subtype,
                     is_chronic=drug.is_chronic,
                     dose_text=drug.raw_dose_text,
                     food_rule_code="either",
@@ -865,10 +867,14 @@ def build_daily_schedule(
             if sched.separate_cations_h and slot != "prn_as_needed":
                 food_inst = f"{food_inst} · Separar ≥{sched.separate_cations_h} h de lácteos, calcio, hierro o antiácidos."
 
+        if drug.product_category == "supplement" and "Suplemento / Vitamina" not in badges:
+            badges.insert(0, "Suplemento / Vitamina")
         buckets[slot].append(
             ScheduleSlotItem(
                 drug_inn_es=drug.inn_es,
                 drug_inn_en=drug.inn_en,
+                product_category=drug.product_category,
+                supplement_subtype=drug.supplement_subtype,
                 is_chronic=drug.is_chronic,
                 dose_text=drug.raw_dose_text,
                 food_rule_code=food_code,  # type: ignore[arg-type]

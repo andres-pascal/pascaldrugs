@@ -2022,20 +2022,41 @@ def analyze_concomitant_interactions(
             from app.engine.family_comparator import suggest_alternatives_for_interaction
 
             inter.alternative_discussion_es = suggest_alternatives_for_interaction(inter, drugs, profile)
-        if not inter.evidence_url:
+        if not inter.source_section:
             src_low = inter.source.lower()
-            if "cpic" in src_low:
-                inter.evidence_url = "https://cpicpgx.org/guidelines/"
-            elif "aemps" in src_low or "cima" in src_low or "muh" in src_low:
-                inter.evidence_url = "https://cima.aemps.es/cima/publico/home.html"
+            if "biotin" in inter.drug_a_en.lower() or "biotin" in inter.drug_b_en.lower():
+                inter.source_section = "FDA Safety Communication (Biotin Lab Interference)"
+            elif "cpic" in src_low:
+                inter.source_section = "CPIC Clinical Pharmacogenetics Guideline (CC0)"
+            elif "hmpc" in src_low or "ods" in src_low or "efsa" in src_low:
+                inter.source_section = "EMA HMPC Monograph / NIH ODS / FDA SPL"
+            elif "aemps" in src_low or "cima" in src_low:
+                inter.source_section = "AEMPS CIMA SmPC §4.5 / FDA SPL §7"
             elif "ema" in src_low:
-                inter.evidence_url = "https://www.ema.europa.eu/en/medicines"
+                inter.source_section = "EMA EPAR SmPC §4.5 / FDA SPL §7"
+            else:
+                inter.source_section = "FDA Drug Label (SPL §7) / AEMPS SmPC §4.5"
+        inter.last_reviewed_iso = "2026-12-13"
+        if not inter.evidence_url:
+            from urllib.parse import quote_plus as _qp
+
+            src_low = inter.source.lower()
+            if "biotin" in inter.drug_a_en.lower() or "biotin" in inter.drug_b_en.lower():
+                inter.evidence_url = "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference"
+            elif "cpic" in src_low:
+                inter.evidence_url = "https://cpicpgx.org/guidelines/"
+            elif "hmpc" in src_low:
+                inter.evidence_url = f"https://www.ema.europa.eu/en/search?search_api_fulltext={_qp(inter.drug_a_en)}"
+            elif "ods" in src_low:
+                inter.evidence_url = "https://ods.od.nih.gov/factsheets/list-all/"
+            elif "aemps" in src_low or "cima" in src_low or "muh" in src_low:
+                inter.evidence_url = f"https://cima.aemps.es/cima/publico/lista.html?texto={_qp(inter.drug_a_es.split('(')[0].strip())}"
+            elif "ema" in src_low:
+                inter.evidence_url = f"https://www.ema.europa.eu/en/search?search_api_fulltext={_qp(inter.drug_a_en)}"
             elif "oms" in src_low or "who" in src_low:
                 inter.evidence_url = "https://www.who.int/publications"
-            elif "openfda" in src_low or "spl" in src_low:
-                inter.evidence_url = "https://labels.fda.gov/"
             else:
-                inter.evidence_url = "https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems"
+                inter.evidence_url = f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={_qp(inter.drug_a_en)}"
 
     tier_rank = {"avoid_modify": 0, "adjust_monitor": 1, "pgx_population_context": 2, "reference_only": 3}
     sev_rank = {"major": 0, "moderate": 1, "minor": 2}

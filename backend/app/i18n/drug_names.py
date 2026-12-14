@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import re
 
+from app.data.supplements_catalog import SUPPLEMENT_NAMES_EN, SUPPLEMENT_NAMES_PT
 from app.i18n.core import SupportedLang
 
 # Explicit English clinical display names (highlighting USAN/BAN dualities where helpful!)
 INN_DISPLAY_EN: dict[str, str] = {
+    **SUPPLEMENT_NAMES_EN,
     "acetaminophen": "Acetaminophen (Paracetamol)",
     "salbutamol": "Salbutamol (Albuterol)",
     "metamizole": "Metamizole (Dipyrone)",
@@ -39,6 +41,7 @@ INN_DISPLAY_EN: dict[str, str] = {
 
 # Curated Brazilian/Portuguese DCB/DCI overrides for drugs whose spelling diverges from simple suffix rules
 INN_DISPLAY_PT: dict[str, str] = {
+    **SUPPLEMENT_NAMES_PT,
     "acetaminophen": "Paracetamol",
     "metamizole": "Dipirona (Metamizol)",
     "aspirin": "Ácido Acetilsalicílico (AAS)",

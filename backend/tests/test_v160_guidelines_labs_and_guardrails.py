@@ -28,7 +28,7 @@ client = TestClient(app)
 
 def test_global_rebrand_version_and_34_countries():
     assert settings.app_name == "Concomitant Pascal API"
-    assert settings.app_version == "2.2.0"
+    assert settings.app_version == "2.3.0"
     assert len(COUNTRIES) == 34
 
     # Check newly added global countries
@@ -39,7 +39,7 @@ def test_global_rebrand_version_and_34_countries():
     assert res.status_code == 200
     body = res.json()
     assert body["app"] == "Concomitant Pascal API"
-    assert body["version"] == "2.2.0"
+    assert body["version"] == "2.3.0"
     assert body["commercial_clean_cube"] is True
 
 

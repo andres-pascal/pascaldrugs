@@ -4,12 +4,14 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
+  BookOpen,
   CalendarClock,
   Clock,
   Database,
   ExternalLink,
   Eye,
   HeartPulse,
+  Leaf,
   Lock,
   PauseCircle,
   Pill,
@@ -24,6 +26,7 @@ interface DrugCardProps {
   item: DrugVigilanceSummary;
   viewMode: ViewMode;
   countryLocale: string;
+  onOpenMonograph?: (innEn: string) => void;
 }
 
 const BADGE_MAP = {
@@ -75,10 +78,11 @@ const DISCONT_STYLE: Record<DiscontinuationClass, { box: string; badge: string }
   },
 };
 
-export function DrugCard({ item, viewMode, countryLocale }: DrugCardProps) {
+export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: DrugCardProps) {
   const style = BADGE_MAP[item.vigilance_level];
   const pv = item.pharmacovigilance;
   const isPro = viewMode === "professional";
+  const isSupplement = item.drug.product_category === "supplement";
   const tierInfo = TIER_PILL[item.actionability_tier] || TIER_PILL.reference_only;
   const discInfo = DISCONT_STYLE[item.drug.discontinuation_class] || DISCONT_STYLE.md_guided_pause_possible;
 
@@ -109,7 +113,11 @@ export function DrugCard({ item, viewMode, countryLocale }: DrugCardProps) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Pill className="h-4 w-4 text-teal-800" aria-hidden="true" />
+            {isSupplement ? (
+              <Leaf className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            ) : (
+              <Pill className="h-4 w-4 text-teal-800" aria-hidden="true" />
+            )}
             <h3 className="text-base font-bold text-slate-900">
               {item.drug.inn_es}
               {item.drug.raw_dose_text && (
@@ -118,9 +126,28 @@ export function DrugCard({ item, viewMode, countryLocale }: DrugCardProps) {
                 </span>
               )}
             </h3>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                isSupplement
+                  ? "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300"
+                  : "bg-slate-100 text-slate-700 ring-1 ring-slate-200"
+              }`}
+            >
+              {isSupplement ? "Suplemento / Vitamina" : "Medicamento"}
+            </span>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${style.pill}`}>
               {style.label}
             </span>
+            {onOpenMonograph && (
+              <button
+                type="button"
+                onClick={() => onOpenMonograph(item.drug.inn_en)}
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-teal-300 bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-950 transition hover:bg-teal-100"
+              >
+                <BookOpen className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                Ficha: Renal · Hepático · Emb/Lact
+              </button>
+            )}
             {item.drug.is_paused_by_md ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-950 ring-1 ring-rose-300">
                 <PauseCircle className="h-3 w-3" aria-hidden="true" />

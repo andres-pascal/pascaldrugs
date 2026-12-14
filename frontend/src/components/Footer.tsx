@@ -317,8 +317,8 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-13 (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · 382
-                principios activos · 134 combinaciones fijas · 248 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
+                <strong>Última revisión clínica médica:</strong> 2026-12-13 (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · 404
+                activos: 367 medicamentos y 37 suplementos/vitaminas diferenciados · 134 combinaciones fijas · 276 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
               </p>
               <p>
                 <strong>Financiación y conflictos de interés:</strong> iniciativa 100 % independiente, sin

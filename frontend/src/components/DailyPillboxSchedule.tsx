@@ -13,6 +13,7 @@ import {
   Eye,
   Info,
   LayoutGrid,
+  Leaf,
   Moon,
   Pill,
   Plus,
@@ -587,8 +588,17 @@ export function DailyPillboxSchedule({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                      {item.product_category === "supplement" ? (
+                        <Leaf className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      ) : (
+                        <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                      )}
                       <span className="text-xs font-extrabold text-slate-900">{item.drug_inn_es}</span>
+                      {item.product_category === "supplement" && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                          Suplemento / Vitamina
+                        </span>
+                      )}
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                           item.is_chronic ? "bg-slate-100 text-slate-700" : "bg-teal-100 text-teal-900"
@@ -597,6 +607,17 @@ export function DailyPillboxSchedule({
                         {item.is_chronic ? "Habitual" : "Nuevo"}
                       </span>
                       <FoodTagBadge foodInstruction={row.food_instruction_es} />
+                      {typeof row.stock_days_left === "number" && row.stock_days_left > 0 && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            row.stock_days_left <= 7
+                              ? "bg-amber-100 text-amber-950 ring-1 ring-amber-400"
+                              : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          Stock: ~{row.stock_days_left} d{row.stock_days_left <= 7 ? " · renovar receta" : ""}
+                        </span>
+                      )}
                     </div>
                     {endShort && row.duration_days ? (
                       <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200">
@@ -877,6 +898,120 @@ export function DailyPillboxSchedule({
                         {opt.label}
                       </button>
                     ))}
+                  </div>
+
+                  {/* Advanced Complex Schedule Cadence (Alternate days, Specific L-D weekdays, Variable/Tapering dose & Lightweight Stock) */}
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-[11px] space-y-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-slate-700">Pauta / cadencia:</span>
+                      {(
+                        [
+                          { id: "daily", label: "Diario" },
+                          { id: "alternate_days", label: "Días alternos (c/2 d)" },
+                          { id: "specific_weekdays", label: "Días específicos (L–D)" },
+                          { id: "tapering", label: "Dosis variable / descenso" },
+                        ] as const
+                      ).map((cad) => {
+                        const activeCad = (row.cadence_mode || "daily") === cad.id;
+                        return (
+                          <button
+                            key={cad.id}
+                            type="button"
+                            onClick={() =>
+                              updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                                cadence_mode: cad.id,
+                                weekdays:
+                                  cad.id === "specific_weekdays" && (!row.weekdays || row.weekdays.length === 0)
+                                    ? ["L", "X", "V"]
+                                    : row.weekdays,
+                                frequency_label_es:
+                                  cad.id === "alternate_days"
+                                    ? "Días alternos (cada 2 días)"
+                                    : cad.id === "specific_weekdays"
+                                      ? `Días: ${(row.weekdays && row.weekdays.length > 0 ? row.weekdays : ["L", "X", "V"]).join("-")}`
+                                      : cad.id === "tapering"
+                                        ? "Pauta variable / descenso"
+                                        : row.frequency_label_es,
+                              })
+                            }
+                            className={`rounded-lg px-2 py-1 font-semibold transition ${
+                              activeCad
+                                ? "bg-teal-800 text-white"
+                                : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-teal-50"
+                            }`}
+                          >
+                            {cad.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {row.cadence_mode === "specific_weekdays" && (
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-[10px] font-semibold text-slate-600">Marcar días:</span>
+                        {WEEKDAY_COLUMNS_ES.map((wd) => {
+                          const curDays = row.weekdays || ["L", "X", "V"];
+                          const checked = curDays.includes(wd.code);
+                          return (
+                            <button
+                              key={wd.code}
+                              type="button"
+                              onClick={() => {
+                                const nextDays = checked
+                                  ? curDays.filter((c) => c !== wd.code)
+                                  : [...curDays, wd.code];
+                                const ordered = WEEKDAY_COLUMNS_ES.map((w) => w.code).filter((c) =>
+                                  nextDays.includes(c),
+                                );
+                                updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                                  weekdays: ordered,
+                                  frequency_label_es:
+                                    ordered.length > 0 ? `Días: ${ordered.join("-")}` : "Días específicos",
+                                });
+                              }}
+                              className={`min-h-[28px] min-w-[28px] rounded-md px-1.5 text-[11px] font-bold transition ${
+                                checked
+                                  ? "bg-indigo-800 text-white"
+                                  : "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-indigo-50"
+                              }`}
+                            >
+                              {wd.code}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="grid gap-2 sm:grid-cols-[1fr_170px]">
+                      <input
+                        type="text"
+                        value={row.taper_note_es || ""}
+                        onChange={(e) =>
+                          updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                            taper_note_es: e.target.value,
+                          })
+                        }
+                        placeholder="Nota dosis variable / descenso (ej. L-X-V: 5 mg · M-J-S-D: 2.5 mg · o Días 1-5: 40 mg)"
+                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] text-slate-900 placeholder:text-slate-400"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <span className="shrink-0 text-[10px] font-semibold text-slate-600">Stock (días):</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={365}
+                          value={row.stock_days_left ?? ""}
+                          onChange={(e) => {
+                            const v = e.target.value.trim();
+                            updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                              stock_days_left: v ? Math.max(1, Math.min(365, Number(v) || 1)) : null,
+                            });
+                          }}
+                          placeholder="ej. 14"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-900"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   {/* Food 1-Click Chips + Preloaded Interaction/Recommendation notes */}
@@ -1599,34 +1734,74 @@ export function DailyPillboxSchedule({
                 <div className="space-y-2">
                   {prnEntries.map(({ item, row }) => {
                     const prnDoseKey = `prn:${item.drug_inn_en}`;
-                    const prnTakenAt = takenToday[prnDoseKey];
+                    const prnRaw = takenToday[prnDoseKey] || "";
+                    const prnParts = prnRaw ? prnRaw.split("|") : [];
+                    const prnCount = prnParts.length > 0 ? prnParts.length : 0;
+                    const prnLastTime = prnParts.length > 0 ? prnParts[prnParts.length - 1] : "";
+                    const handleAddPrnDose = () => {
+                      const nowStr = new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+                      const nextTimes = [...prnParts, nowStr].slice(-8);
+                      const nextMap = { ...takenToday, [prnDoseKey]: nextTimes.join("|") };
+                      setTakenToday(nextMap);
+                      try {
+                        const raw = window.localStorage.getItem("pascal_daily_taken_v1");
+                        const parsed = raw ? (JSON.parse(raw) as Record<string, Record<string, string>>) : {};
+                        const today = getTodayLocalYmd();
+                        parsed[`${profileKey}::${today}`] = nextMap;
+                        window.localStorage.setItem("pascal_daily_taken_v1", JSON.stringify(parsed));
+                      } catch {
+                        // Ignore storage errors
+                      }
+                    };
                     return (
                       <div
                         key={`prn-card-${item.drug_inn_en}`}
                         className={`rounded-lg p-2.5 ring-1 transition ${
-                          prnTakenAt
+                          prnCount > 0
                             ? "bg-emerald-50/70 ring-emerald-300"
                             : "bg-white ring-amber-200"
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="text-xs font-bold text-slate-900">
-                            {item.drug_inn_es} {row.dose_text ? `(${row.dose_text})` : ""}
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
+                            {item.product_category === "supplement" && (
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-950">
+                                <Leaf className="h-3 w-3" aria-hidden="true" />
+                                Suplemento
+                              </span>
+                            )}
+                            <span>
+                              {item.drug_inn_es} {row.dose_text ? `(${row.dose_text})` : ""}
+                            </span>
                           </div>
                           {viewMode !== "professional" && (
-                            <button
-                              type="button"
-                              aria-pressed={Boolean(prnTakenAt)}
-                              onClick={() => handleToggleTaken(prnDoseKey)}
-                              className={`no-print inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                                prnTakenAt
-                                  ? "bg-emerald-700 text-white shadow-2xs"
-                                  : "bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200"
-                              }`}
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              {prnTakenAt ? `Dada hoy (${prnTakenAt})` : "Marcar toma hoy"}
-                            </button>
+                            <div className="no-print flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={handleAddPrnDose}
+                                className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                                  prnCount > 0
+                                    ? "bg-emerald-700 text-white shadow-2xs hover:bg-emerald-800"
+                                    : "bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200"
+                                }`}
+                              >
+                                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                {prnCount > 0
+                                  ? `${prnCount} toma${prnCount > 1 ? "s" : ""} hoy (últ. ${prnLastTime})`
+                                  : "+1 toma hoy"}
+                              </button>
+                              {prnCount > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleTaken(prnDoseKey)}
+                                  title="Reiniciar contador de hoy"
+                                  aria-label="Reiniciar contador de tomas hoy"
+                                  className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-[10px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
+                                >
+                                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
                           )}
                         </div>
                         <div className="mt-1 flex flex-wrap gap-1">

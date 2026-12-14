@@ -4,6 +4,7 @@ import { ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import {
   Award,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -15,6 +16,7 @@ import {
   FolderHeart,
   HeartPulse,
   Layers,
+  Leaf,
   Lock,
   PauseCircle,
   Pill,
@@ -90,6 +92,7 @@ interface DrugSearchInputProps {
   customProtocols?: CustomClinicalProtocol[];
   onBulkAddMedications?: (items: Array<{ name: string; dose: string }>) => void;
   onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
+  onOpenMonograph?: (query: string) => void;
   onSaveCustomProtocol?: (name: string) => void;
   onLoadCustomProtocol?: (proto: CustomClinicalProtocol) => void;
   onDeleteCustomProtocol?: (id: string) => void;
@@ -457,6 +460,7 @@ export function DrugSearchInput({
   customProtocols = [],
   onBulkAddMedications,
   onImportPascalCaseUrl,
+  onOpenMonograph,
   onSaveCustomProtocol,
   onLoadCustomProtocol,
   onDeleteCustomProtocol,
@@ -464,6 +468,8 @@ export function DrugSearchInput({
 }: DrugSearchInputProps) {
   const { locale, t } = useLocale();
   const [query, setQuery] = useState("");
+  const [searchCategory, setSearchCategory] = useState<"all" | "medication" | "supplement">("all");
+  const [activeSuppTab, setActiveSuppTab] = useState<"vitamin" | "mineral" | "herbal" | "nutraceutical">("vitamin");
   const [showBulkPaste, setShowBulkPaste] = useState(false);
   const [bulkPasteText, setBulkPasteText] = useState("");
   const [showSaveProtocol, setShowSaveProtocol] = useState(false);
@@ -626,7 +632,7 @@ export function DrugSearchInput({
       setSearching(true);
       setSearchError(false);
       try {
-        const res = await searchDrugs(trimmed, countryIso2, controller.signal, locale);
+        const res = await searchDrugs(trimmed, countryIso2, controller.signal, locale, searchCategory);
         setSuggestions(res);
         setOpen(true);
         setActiveIndex(res.length > 0 ? 0 : -1);
@@ -646,7 +652,7 @@ export function DrugSearchInput({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, countryIso2, locale]);
+  }, [query, countryIso2, locale, searchCategory]);
 
   const selectMedication = (name: string, preserveDoseFromQuery = false) => {
     if (atLimit) return;
@@ -812,8 +818,54 @@ export function DrugSearchInput({
             {headingLabel}
           </label>
           <span className="text-xs text-slate-600">
-            {medications.length}/{MAX_MEDS} medicamentos
+            {medications.length}/{MAX_MEDS} activos
           </span>
+        </div>
+
+        {/* Clear Category Filter: All vs Medications vs Supplements/Vitamins */}
+        <div className="mb-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar buscador por categoría">
+          {(
+            [
+              {
+                id: "all",
+                label: locale === "en" ? "All" : locale === "pt" ? "Todos" : "Todos",
+              },
+              {
+                id: "medication",
+                label: locale === "en" ? "Medications" : locale === "pt" ? "Medicamentos" : "Medicamentos",
+              },
+              {
+                id: "supplement",
+                label:
+                  locale === "en"
+                    ? "Supplements & Vitamins"
+                    : locale === "pt"
+                      ? "Suplementos e Vitaminas"
+                      : "Suplementos y Vitaminas",
+              },
+            ] as const
+          ).map((catOpt) => {
+            const active = searchCategory === catOpt.id;
+            return (
+              <button
+                key={catOpt.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSearchCategory(catOpt.id)}
+                className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                  active
+                    ? catOpt.id === "supplement"
+                      ? "bg-emerald-800 text-white shadow-2xs"
+                      : "bg-slate-900 text-white shadow-2xs"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {catOpt.id === "supplement" && <Leaf className="h-3 w-3" aria-hidden="true" />}
+                {catOpt.id === "medication" && <Pill className="h-3 w-3" aria-hidden="true" />}
+                {catOpt.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Isolated relative container: dropdown ALWAYS anchors right below #drug-search! */}
@@ -1055,6 +1107,18 @@ export function DrugSearchInput({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-sm font-semibold text-slate-900">{item.inn_es}</span>
+                        {item.product_category === "supplement" ? (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                            <Leaf className="h-3 w-3" aria-hidden="true" />
+                            {locale === "en" ? "Supplement" : "Suplemento"}
+                          </span>
+                        ) : (
+                          !item.is_combo && (
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {locale === "en" ? "Medication" : "Medicamento"}
+                            </span>
+                          )
+                        )}
                         {alreadyListed && (
                           <span className="inline-flex items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-900">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -1202,6 +1266,137 @@ export function DrugSearchInput({
                 })}
               </div>
             ))}
+          </div>
+        </details>
+
+        {/* Collapsible Differentiated Explorer: Supplements, Vitamins & Herbal Products (37) */}
+        <details className="group mt-2 rounded-xl border border-emerald-200/90 bg-emerald-50/45 px-3 py-2 text-xs">
+          <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 font-semibold text-emerald-950 hover:text-emerald-800">
+            <span className="inline-flex flex-wrap items-center gap-1.5">
+              <Leaf className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>
+                {locale === "en"
+                  ? "Supplements, Vitamins & Herbals"
+                  : locale === "pt"
+                    ? "Suplementos, Vitaminas e Fitoterápicos"
+                    : "Suplementos, Vitaminas y Fitoterápicos"}
+              </span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-300">
+                37 · Biotina · Vit. K · Magnesio · Cúrcuma · Levadura roja
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-emerald-700 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+
+          <div className="mt-2.5 space-y-2.5 border-t border-emerald-200/70 pt-2.5">
+            <p className="rounded-lg bg-white/90 px-2.5 py-1.5 text-[11px] leading-relaxed text-emerald-950 ring-1 ring-emerald-200">
+              <strong>Diferenciación clara:</strong> los suplementos, vitaminas y plantas medicinales{" "}
+              <strong>NO son medicamentos</strong> ni sustituyen tratamientos médicos, pero <strong>SÍ pueden bloquear la absorción</strong> de fármacos, duplicar efectos o alterar exámenes de sangre (ej. biotina en TSH/troponina).
+            </p>
+            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Categorías de suplementos y vitaminas">
+              {(
+                [
+                  { id: "vitamin", label: "Vitaminas (10)" },
+                  { id: "mineral", label: "Minerales (6)" },
+                  { id: "herbal", label: "Fitoterápicos / Plantas (12)" },
+                  { id: "nutraceutical", label: "Nutracéuticos / Fibra (9)" },
+                ] as const
+              ).map((tab) => {
+                const active = activeSuppTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveSuppTab(tab.id)}
+                    className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      active
+                        ? "bg-emerald-800 text-white shadow-2xs"
+                        : "bg-white text-emerald-950 ring-1 ring-emerald-200 hover:bg-emerald-100/70"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {(
+              {
+                vitamin: [
+                  { add: "Biotina", label: "Biotina (Vit. B7)", hint: "Altera TSH/troponina" },
+                  { add: "Vitamina D3", label: "Vitamina D3", hint: "Hueso / inmunidad" },
+                  { add: "Vitamina B12", label: "Vitamina B12", hint: "Metformina / IBP" },
+                  { add: "Ácido fólico", label: "Ácido fólico (B9)", hint: "Embarazo / Metotrexato" },
+                  { add: "Vitamina K", label: "Vitamina K (K1/K2)", hint: "Antagoniza warfarina" },
+                  { add: "Vitamina C", label: "Vitamina C", hint: "Ayuda absorción hierro" },
+                  { add: "Vitamina E", label: "Vitamina E", hint: "Sangrado en dosis altas" },
+                  { add: "Complejo B", label: "Vitamina B1 / Complejo B", hint: "Neurobión / B-complex" },
+                  { add: "Piridoxina", label: "Vitamina B6", hint: "Embarazo / neuropatía" },
+                  { add: "Multivitamínico", label: "Multivitamínico (Centrum/Supradyn)", hint: "Contiene Ca/Fe/Mg/Zn" },
+                ],
+                mineral: [
+                  { add: "Magnesio", label: "Magnesio", hint: "Quelación tiroides/VIH" },
+                  { add: "Calcio", label: "Calcio", hint: "Separar ≥4 h levotiroxina" },
+                  { add: "Hierro", label: "Hierro (sulfato ferroso)", hint: "Separar ≥4 h levotiroxina" },
+                  { add: "Zinc", label: "Zinc", hint: "Separar antibióticos" },
+                  { add: "Cloruro de potasio", label: "Potasio (suplemento)", hint: "Vigilar con IECA/ARA-II" },
+                  { add: "Selenio", label: "Selenio", hint: "Soporte tiroideo" },
+                ],
+                herbal: [
+                  { add: "Arroz de levadura roja", label: "Arroz de levadura roja", hint: "Estatina oculta (Monacolina K)" },
+                  { add: "Hierba de San Juan", label: "Hierba de San Juan", hint: "Inductor fuerte CYP3A4" },
+                  { add: "Ginkgo biloba", label: "Ginkgo biloba", hint: "Riesgo sangrado" },
+                  { add: "Cúrcuma", label: "Cúrcuma / Curcumina", hint: "Precaución anticoagulantes" },
+                  { add: "Berberina", label: "Berberina", hint: "Inhibidor CYP3A4 / glucosa" },
+                  { add: "Ashwagandha", label: "Ashwagandha", hint: "Tiroides / sedación" },
+                  { add: "Valeriana", label: "Valeriana / Pasiflora", hint: "Sedación aditiva" },
+                  { add: "Ginseng", label: "Ginseng", hint: "Reduce INR warfarina" },
+                  { add: "Ajo concentrado", label: "Ajo concentrado", hint: "Antiplaquetario" },
+                  { add: "Extracto de té verde", label: "Extracto té verde (EGCG)", hint: "OATP1A2 / hígado" },
+                  { add: "Cardo mariano", label: "Cardo mariano", hint: "Silimarina" },
+                  { add: "Arándano rojo", label: "Arándano rojo (Cranberry)", hint: "Control INR con warfarina" },
+                ],
+                nutraceutical: [
+                  { add: "Omega-3", label: "Omega-3 / Aceite pescado", hint: "Vigilar sangrado dosis altas" },
+                  { add: "Melatonina", label: "Melatonina", hint: "Sueño / CYP1A2" },
+                  { add: "Coenzima Q10", label: "Coenzima Q10", hint: "Vigilar INR con warfarina" },
+                  { add: "Glucosamina", label: "Glucosamina / Condroitina", hint: "Sube INR con warfarina" },
+                  { add: "Carbón activado", label: "Carbón activado", hint: "Separar ≥3 h de TODO fármaco" },
+                  { add: "Psyllium", label: "Psyllium / Fibra (Metamucil)", hint: "Separar ≥2 h levotiroxina" },
+                  { add: "Probióticos", label: "Probióticos (Floratil/BioGaia)", hint: "Separar ≥2 h antibióticos" },
+                  { add: "CBD", label: "CBD / Cannabidiol", hint: "Inhibidor CYP2C19/3A4" },
+                  { add: "Colágeno", label: "Colágeno hidrolizado", hint: "Bajo riesgo interacción" },
+                ],
+              } as const
+            )[activeSuppTab].map((s) => {
+              const alreadyIn = isMedicationAlreadyListed(s.add);
+              return (
+                <button
+                  key={s.add}
+                  type="button"
+                  disabled={atLimit && !alreadyIn}
+                  title={s.hint}
+                  onClick={() => {
+                    onAddMedication(s.add);
+                    setSearchNotice(`Suplemento agregado: ${s.label} (${s.hint}).`);
+                  }}
+                  className={`mr-1.5 mb-1.5 inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    alreadyIn
+                      ? "bg-emerald-200 text-emerald-950 ring-1 ring-emerald-400"
+                      : "bg-white text-slate-800 ring-1 ring-emerald-200 hover:bg-emerald-100/70 disabled:opacity-50"
+                  }`}
+                >
+                  {alreadyIn ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" />
+                  ) : (
+                    <Leaf className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  )}
+                  <span>{s.label}</span>
+                </button>
+              );
+            })}
           </div>
         </details>
       </div>
@@ -1584,6 +1779,17 @@ export function DrugSearchInput({
                         </div>
                       )}
 
+                      {onOpenMonograph && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMonograph(med)}
+                          title="Abrir Ficha Rápida (Renal · Hepático · Embarazo · Lactancia)"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 sm:min-h-[30px] sm:text-[11px]"
+                        >
+                          <BookOpen className="h-3 w-3" aria-hidden="true" />
+                          <span>Ficha</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setEditingMed(isEditing ? null : med)}

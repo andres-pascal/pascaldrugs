@@ -248,7 +248,11 @@ export function InteractionPanel({
             )}
             {isPro && (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs font-medium text-slate-600">
-                <span>Fuente: {inter.source}</span>
+                <span>
+                  Fuente: {inter.source}
+                  {inter.source_section ? ` · ${inter.source_section}` : ""}
+                  {inter.last_reviewed_iso ? ` (rev. ${inter.last_reviewed_iso})` : ""}
+                </span>
                 <div className="flex flex-wrap items-center gap-2">
                   {inter.evidence_url && (
                     <a

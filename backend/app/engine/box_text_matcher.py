@@ -19,6 +19,7 @@ from app.data.drugs_es import (
     _levenshtein_bounded,
     normalize_text,
 )
+from app.data.supplements_catalog import get_product_category, get_supplement_subtype
 from app.i18n.core import SupportedLang
 from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_role
 from app.schemas import BoxTextMatchItem, BoxTextMatchResponse
@@ -149,6 +150,8 @@ def match_box_ocr_text(
                         BoxTextMatchItem(
                             display_name=phrase.title() if is_combo else (ing_disp[0] if ing_disp else phrase.title()),
                             inn_en=phrase if is_combo else ing_list[0],
+                            product_category="medication" if is_combo else get_product_category(ing_list[0]),
+                            supplement_subtype=None if is_combo else get_supplement_subtype(ing_list[0]),
                             is_combo=is_combo,
                             ingredients_display=ing_disp,
                             matched_text_token=phrase,
@@ -213,6 +216,8 @@ def match_box_ocr_text(
                         BoxTextMatchItem(
                             display_name=disp,
                             inn_en=drug.inn_en,
+                            product_category=get_product_category(drug.inn_en),
+                            supplement_subtype=get_supplement_subtype(drug.inn_en),
                             is_combo=False,
                             ingredients_display=[disp],
                             matched_text_token=phrase,
@@ -246,6 +251,8 @@ def match_box_ocr_text(
                                 BoxTextMatchItem(
                                     display_name=disp,
                                     inn_en=drug.inn_en,
+                                    product_category=get_product_category(drug.inn_en),
+                                    supplement_subtype=get_supplement_subtype(drug.inn_en),
                                     is_combo=False,
                                     ingredients_display=[disp],
                                     matched_text_token=token,

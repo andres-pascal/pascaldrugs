@@ -187,8 +187,30 @@ export function downloadPillboxAlarmsIcs(
         const endHour = Math.floor(endMinuteTotal / 60) % 24;
         const endMinute = endMinuteTotal % 60;
 
+        const WEEKDAY_CODE_TO_ICS: Record<string, string> = {
+          L: "MO",
+          M: "TU",
+          X: "WE",
+          J: "TH",
+          V: "FR",
+          S: "SA",
+          D: "SU",
+        };
         let rrule = "";
-        if (isWeekly) {
+        if (row.cadence_mode === "alternate_days" && !isSingle) {
+          rrule = finiteDays
+            ? `RRULE:FREQ=DAILY;INTERVAL=2;COUNT=${Math.max(1, Math.ceil(finiteDays / 2))}`
+            : `RRULE:FREQ=DAILY;INTERVAL=2`;
+        } else if (row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && !isSingle) {
+          const bydays = row.weekdays
+            .map((w) => WEEKDAY_CODE_TO_ICS[w.toUpperCase()])
+            .filter(Boolean);
+          if (bydays.length > 0) {
+            rrule = finiteDays
+              ? `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")};COUNT=${Math.max(1, Math.ceil((finiteDays / 7) * bydays.length))}`
+              : `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")}`;
+          }
+        } else if (isWeekly) {
           const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
           const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
           rrule = finiteDays
@@ -222,6 +244,7 @@ export function downloadPillboxAlarmsIcs(
             ].filter(Boolean)
           : [
               `Horario orientativo: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
+              row.taper_note_es ? `Pauta variable / descenso: ${row.taper_note_es}` : "",
               row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
               row.recommendation_es ? `Indicación práctica: ${row.recommendation_es}` : "",
               row.duration_days

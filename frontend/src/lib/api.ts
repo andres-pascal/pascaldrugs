@@ -13,6 +13,8 @@ import type {
   PassiveAdrCheckRequest,
   PresetRegimen,
   ProLicenseVerifyResponse,
+  QuickMonographResponse,
+  SupplementsCatalogResponse,
   SupportedGeneOption,
 } from "./types";
 
@@ -117,9 +119,33 @@ export async function searchDrugs(
   countryIso2 = "CL",
   signal?: AbortSignal,
   lang: "es" | "en" | "pt" = "es",
+  category: "all" | "medication" | "supplement" = "all",
 ): Promise<DrugSearchItem[]> {
-  const params = new URLSearchParams({ q: query, country_iso2: countryIso2, lang, limit: "10" });
+  const params = new URLSearchParams({
+    q: query,
+    country_iso2: countryIso2,
+    lang,
+    category,
+    limit: "10",
+  });
   return fetchJson(`/drugs/search?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function getSupplementsCatalog(
+  lang: "es" | "en" | "pt" = "es",
+  signal?: AbortSignal,
+): Promise<SupplementsCatalogResponse> {
+  return fetchJson(`/supplements?lang=${encodeURIComponent(lang)}`, { signal, timeoutMs: 15_000 });
+}
+
+export async function getDrugQuickMonograph(
+  query: string,
+  lang: "es" | "en" | "pt" = "es",
+  countryIso2 = "CL",
+  signal?: AbortSignal,
+): Promise<QuickMonographResponse> {
+  const params = new URLSearchParams({ q: query.trim(), lang, country_iso2: countryIso2 });
+  return fetchJson(`/drugs/monograph?${params.toString()}`, { signal, timeoutMs: 12_000 });
 }
 
 export async function resolveCimaBarcode(
@@ -139,7 +165,7 @@ export async function matchMedicationBoxText(
   return fetchJson("/drugs/match-box-text", {
     method: "POST",
     body: JSON.stringify({
-      raw_text: rawText.slice(0, 1200),
+      raw_text: rawText.slice(0, 2500),
       country_iso2: countryIso2.toUpperCase(),
       lang,
     }),

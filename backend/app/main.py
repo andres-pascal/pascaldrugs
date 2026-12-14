@@ -24,8 +24,9 @@ from app.data.conditions_es import (
 from app.data.countries import BIOGEOGRAPHICAL_GROUP_LABELS_ES, COUNTRIES
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG, GENE_PHENOTYPE_LABELS_ES, VALID_PHENOTYPES_BY_GENE
 from app.data.ddi_curated import ingest_ddinter_csvs
-from app.data.drugs_es import DRUG_BY_INN_EN, ComboProduct, search_local_drugs
+from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, ComboProduct, search_local_drugs
 from app.data.regimens import PRESET_REGIMENS
+from app.data.supplements_catalog import get_product_category_label
 from app.data.transversal_meta import get_transversal_meta
 from app.db import (
     cache_stats,
@@ -41,6 +42,7 @@ from app.engine.lab_guideline_engine import (
     get_guidelines_catalog_payload,
     get_lab_reference_catalog_payload,
 )
+from app.engine.monograph_engine import build_quick_monograph
 from app.i18n.catalog_i18n import (
     get_biogeog_label,
     get_country_display_name,
@@ -67,6 +69,7 @@ from app.schemas import (
     PresetRegimen,
     ProLicenseVerifyRequest,
     ProLicenseVerifyResponse,
+    QuickMonographResponse,
     SuggestTermRequest,
 )
 from app.services.pro_license import verify_pro_license_token
@@ -376,6 +379,7 @@ async def search_drugs(
     q: str = Query(default="", max_length=80),
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
     lang: str = Query(default="es", max_length=12),
+    category: str = Query(default="all", pattern=r"^(all|medication|supplement)$"),
     limit: int = Query(default=10, ge=1, le=20),
     include_live: bool = Query(default=True),
 ):
@@ -388,7 +392,7 @@ async def search_drugs(
             headers={"Retry-After": str(retry_after)},
         )
 
-    local_hits = search_local_drugs(q, limit=limit, country_iso2=country_iso2)
+    local_hits = search_local_drugs(q, limit=limit, country_iso2=country_iso2, category=category)
     results: list[DrugSearchItem] = []
     seen_inns: set[str] = set()
 
@@ -436,6 +440,8 @@ async def search_drugs(
                     inn_en=obj.inn_en,
                     inn_es=get_drug_display_name(obj.inn_en, obj.inn_es, resolved_lang),
                     rxcui=obj.rxcui,
+                    product_category=obj.product_category,  # type: ignore[arg-type]
+                    supplement_subtype=obj.supplement_subtype,  # type: ignore[arg-type]
                     therapeutic_class_es=localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang),
                     patient_role_es=localize_drug_class_or_role(meta.patient_role_es, resolved_lang),
                     default_indications=list(meta.default_indications),
@@ -463,6 +469,61 @@ async def search_drugs(
                 )
 
     return results[:limit]
+
+
+@app.get("/api/v1/supplements")
+def list_supplements_catalog(
+    lang: str = Query(default="es", max_length=12),
+):
+    """Differentiated catalog of Supplements, Vitamins, Minerals & Herbal products (never mixed with Rx drugs)."""
+    resolved_lang = normalize_lang(lang)
+    supp_entries = [d for d in DRUG_CATALOG if d.product_category == "supplement"]
+    items = [
+        {
+            "inn_en": d.inn_en,
+            "display_name": get_drug_display_name(d.inn_en, d.inn_es, resolved_lang),
+            "supplement_subtype": d.supplement_subtype or "nutraceutical",
+            "category_label": get_product_category_label("supplement", d.supplement_subtype, resolved_lang),  # type: ignore[arg-type]
+            "therapeutic_class": localize_drug_class_or_role(d.therapeutic_class_es, resolved_lang),
+            "practical_tip": d.practical_tips_es[0] if d.practical_tips_es else "",
+        }
+        for d in supp_entries
+    ]
+    return {
+        "lang": resolved_lang,
+        "total": len(items),
+        "disclaimer": {
+            "es": "Los suplementos, vitaminas y plantas medicinales NO son medicamentos ni sustituyen tratamientos médicos, pero SÍ pueden causar interacciones o alterar exámenes de sangre.",
+            "en": "Dietary supplements, vitamins, and herbal products are NOT medications and never replace medical treatments, yet they CAN cause real drug interactions or skew lab tests.",
+            "pt": "Suplementos, vitaminas e fitoterápicos NÃO são medicamentos nem substituem tratamentos médicos, mas PODEM causar interações reais ou alterar exames de sangue.",
+        }[resolved_lang],
+        "items": items,
+    }
+
+
+@app.get("/api/v1/drugs/monograph", response_model=QuickMonographResponse)
+def get_drug_quick_monograph(
+    request: Request,
+    q: str = Query(..., min_length=2, max_length=80),
+    lang: str = Query(default="es", max_length=12),
+    country_iso2: str = Query(default="CL", min_length=2, max_length=2),
+):
+    """Bibliographic 1-drug or 1-supplement quick reference card (Renal, Hepatic, Pregnancy, Lactation · No-SaMD)."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    resolved_lang = normalize_lang(lang)
+    monograph = build_quick_monograph(q, lang=resolved_lang, country_iso2=country_iso2)
+    if monograph is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No encontramos una ficha rápida curada para ese principio activo o suplemento.",
+        )
+    return monograph
 
 
 @app.post("/api/v1/drugs/match-box-text", response_model=BoxTextMatchResponse)

@@ -16,6 +16,8 @@ class DrugEntry:
     red_flag_symptoms_es: tuple[str, ...]
     common_effects_es: tuple[str, ...]
     practical_tips_es: tuple[str, ...] = ()
+    product_category: str = "medication"  # "medication" | "supplement"
+    supplement_subtype: str | None = None  # "vitamin" | "mineral" | "herbal" | "nutraceutical"
 
 
 @dataclass(frozen=True)
@@ -3262,10 +3264,34 @@ def _apply_v200_global_brands() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v230_supplements() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.supplements_catalog import (
+        SUPPLEMENT_SUBTYPE_BY_INN,
+        build_extra_supplements_v230,
+    )
+
+    existing_inns = {d.inn_en.lower() for d in DRUG_CATALOG}
+    for new_supp in build_extra_supplements_v230(DrugEntry):
+        if new_supp.inn_en.lower() not in existing_inns:
+            DRUG_CATALOG.append(new_supp)
+            existing_inns.add(new_supp.inn_en.lower())
+
+    for i, entry in enumerate(DRUG_CATALOG):
+        sub = SUPPLEMENT_SUBTYPE_BY_INN.get(entry.inn_en.lower())
+        if sub is not None:
+            DRUG_CATALOG[i] = _dc_replace(
+                entry,
+                product_category="supplement",
+                supplement_subtype=sub,
+            )
+
+
 _apply_v105_expansion()
 _apply_v110_expansion()
 _apply_v120_expansion()
 _apply_v200_global_brands()
+_apply_v230_supplements()
 _rebuild_drug_indexes()
 
 
@@ -3390,7 +3416,12 @@ def find_local_drug(query: str, country_iso2: str = "CL") -> tuple[DrugEntry | N
     return None, None
 
 
-def search_local_drugs(query: str, limit: int = 10, country_iso2: str = "CL") -> list[tuple[DrugEntry | ComboProduct, str | None]]:
+def search_local_drugs(
+    query: str,
+    limit: int = 10,
+    country_iso2: str = "CL",
+    category: str = "all",
+) -> list[tuple[DrugEntry | ComboProduct, str | None]]:
     norm = normalize_text(query)
     if not norm:
         return [(d, None) for d in DRUG_CATALOG[:limit]]
@@ -3555,4 +3586,17 @@ def search_local_drugs(query: str, limit: int = 10, country_iso2: str = "CL") ->
                 scored.append((8 + best_d, combo, f"¿Quisiste decir {best_k}?", combo.brand_display))
 
     scored.sort(key=lambda item: (item[0], item[3]))
+    cat = (category or "all").strip().lower()
+    if cat == "supplement":
+        scored = [
+            item
+            for item in scored
+            if isinstance(item[1], DrugEntry) and item[1].product_category == "supplement"
+        ]
+    elif cat == "medication":
+        scored = [
+            item
+            for item in scored
+            if isinstance(item[1], ComboProduct) or item[1].product_category != "supplement"
+        ]
     return [(obj, alias) for _, obj, alias, _ in scored[:limit]]

@@ -1,13 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CalendarPlus, Check, ClipboardCheck, Link2, Printer, QrCode, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Award,
+  BookOpenCheck,
+  CalendarPlus,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Compass,
+  ExternalLink,
+  Globe,
+  Landmark,
+  Link2,
+  Printer,
+  QrCode,
+  ShieldCheck,
+} from "lucide-react";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import type {
   AgreedActionPlan,
   AgreedPlanDecision,
   AnalyzeResponse,
+  PlanEvidenceBasisKind,
   TherapeuticOption,
 } from "@/lib/types";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -18,6 +35,48 @@ interface ActionPlanBuilderProps {
   onChangePlan: (plan: AgreedActionPlan | null) => void;
   returnShareUrl: string;
   onPrintAgreedPlan: () => void;
+  onJumpToGuidelines?: () => void;
+}
+
+type PlanCategoryTab = "all" | "guidelines" | "mbe" | "ddi_pgx";
+
+interface EnrichedPlanCandidate extends TherapeuticOption {
+  category: Exclude<PlanCategoryTab, "all">;
+  evidence_kind: PlanEvidenceBasisKind;
+  evidence_basis_es: string;
+  evidence_grade_es?: string;
+  linked_guideline_ref?: string;
+  local_country_badge?: string;
+  mbe_safety_status?: "compatible_basic" | "caution_in_profile" | "already_active" | "not_evaluated";
+}
+
+const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }> = {
+  local_guideline: {
+    label: "Guía Int. + Local",
+    style: "bg-teal-100 text-teal-950 ring-teal-300",
+  },
+  international_guideline: {
+    label: "Guía Internacional",
+    style: "bg-indigo-100 text-indigo-950 ring-indigo-300",
+  },
+  ebm_exploratory: {
+    label: "Alternativa MBE",
+    style: "bg-violet-100 text-violet-950 ring-violet-300",
+  },
+  ddi_pgx: {
+    label: "Cruce / PGx",
+    style: "bg-amber-100 text-amber-950 ring-amber-300",
+  },
+  clinical_monitoring: {
+    label: "Seguimiento clínico",
+    style: "bg-slate-100 text-slate-800 ring-slate-300",
+  },
+};
+
+function formatOrgWithYear(organization: string, year: number): string {
+  const cleanOrg = organization.trim();
+  if (!year || cleanOrg.includes(String(year))) return cleanOrg;
+  return `${cleanOrg} (${year})`;
 }
 
 export function ActionPlanBuilder({
@@ -26,43 +85,282 @@ export function ActionPlanBuilder({
   onChangePlan,
   returnShareUrl,
   onPrintAgreedPlan,
+  onJumpToGuidelines,
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
+  const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
+  const [showAllInAllTab, setShowAllInAllTab] = useState(false);
 
-  const candidateOptions = useMemo<TherapeuticOption[]>(() => {
-    const opts: TherapeuticOption[] = [];
+  const availableGuidelineRefs = useMemo(() => {
+    const guides = data.clinical_guidelines || [];
+    return guides.map((g) => {
+      const orgLabel = formatOrgWithYear(g.organization, g.evidence_year);
+      const localPart = g.local_delta
+        ? `Local (${g.local_delta.country_name_es}): ${g.local_delta.authority_name_es}`
+        : null;
+      const shortRef = localPart
+        ? `${g.domain_label_es} · ${orgLabel} + ${g.local_delta!.authority_name_es} (${g.local_delta!.country_iso2})`
+        : `${g.domain_label_es} · ${orgLabel}`;
+      return {
+        guideline_id: g.guideline_id,
+        domain_label_es: g.domain_label_es,
+        orgLabel,
+        localPart,
+        localCountryIso2: g.local_delta?.country_iso2 || null,
+        localCountryName: g.local_delta?.country_name_es || null,
+        localProgram: g.local_delta?.program_label_es || null,
+        shortRef,
+        matchedDrugs: g.matched_drugs_es,
+        officialUrl: g.official_source_url,
+      };
+    });
+  }, [data.clinical_guidelines]);
+
+  const { ddiOptions, guideOptions, mbeOptions, allOptions } = useMemo(() => {
+    const ddiList: EnrichedPlanCandidate[] = [];
+    const guideList: EnrichedPlanCandidate[] = [];
+    const mbeList: EnrichedPlanCandidate[] = [];
     const seen = new Set<string>();
+
+    // 1. DDI & PGx structured therapeutic options (explicitly citing DDI pathway / CPIC source)
     for (const inter of data.interactions) {
+      const pathwayTag = inter.shared_pathways[0] ? ` (${inter.shared_pathways[0]})` : "";
+      const srcLabel = inter.source?.trim() || "Referencia clínica DDI";
+      const ddiBasis = `Interacción ${inter.drug_a_es} + ${inter.drug_b_es}${pathwayTag} · ${srcLabel}`;
+      const ddiGrade =
+        inter.severity === "major"
+          ? "Prioridad alta DDI"
+          : inter.severity === "moderate"
+            ? "Ajuste / vigilancia DDI"
+            : "Seguridad DDI";
       for (const alt of inter.structured_alternatives) {
         if (!seen.has(alt.option_id)) {
           seen.add(alt.option_id);
-          opts.push(alt);
+          ddiList.push({
+            ...alt,
+            category: "ddi_pgx",
+            evidence_kind: "ddi_pgx",
+            evidence_basis_es: ddiBasis,
+            evidence_grade_es: ddiGrade,
+          });
         }
       }
     }
     for (const ds of data.drugs) {
       for (const pgx of ds.pgx_findings) {
+        const pgxBasis = `Farmacogenética ${pgx.gene} · CPIC / FDA-AEMPS`;
         for (const alt of pgx.structured_alternatives) {
           if (!seen.has(alt.option_id)) {
             seen.add(alt.option_id);
-            opts.push(alt);
+            ddiList.push({
+              ...alt,
+              category: "ddi_pgx",
+              evidence_kind: "ddi_pgx",
+              evidence_basis_es: pgxBasis,
+              evidence_grade_es: "CPIC Nivel A",
+            });
           }
         }
       }
     }
-    if (opts.length === 0) {
-      opts.push({
+
+    // Index drug -> recommendation grade from drug_guideline_matches for crisp grade badges
+    const gradeByGuidelineId = new Map<string, string>();
+    for (const dm of data.drug_guideline_matches || []) {
+      if (dm.guideline_id && dm.recommendation_grade_es && !gradeByGuidelineId.has(dm.guideline_id)) {
+        gradeByGuidelineId.set(dm.guideline_id, dm.recommendation_grade_es);
+      }
+    }
+
+    // 2. International + Local Country Guideline Conductas
+    for (const guide of (data.clinical_guidelines || []).slice(0, 5)) {
+      const orgLabel = formatOrgWithYear(guide.organization, guide.evidence_year);
+      const hasLocal = Boolean(guide.local_delta);
+      const basisLabel = hasLocal
+        ? `${orgLabel} + Local (${guide.local_delta!.country_name_es}): ${guide.local_delta!.authority_name_es}`
+        : `Guía Internacional ${orgLabel}`;
+      const shortRef = hasLocal
+        ? `${guide.domain_label_es} · ${orgLabel} + ${guide.local_delta!.authority_name_es} (${guide.local_delta!.country_iso2})`
+        : `${guide.domain_label_es} · ${orgLabel}`;
+      const targetDrugs = guide.matched_drugs_es.slice(0, 2).join(" + ") || guide.domain_label_es;
+      const gradeLabel = gradeByGuidelineId.get(guide.guideline_id) || "Guía oficial vigente";
+
+      const alignId = `guide_align_${guide.guideline_id}`;
+      if (!seen.has(alignId)) {
+        seen.add(alignId);
+        const goalSnippet = guide.reference_goals_es?.[0]
+          ? `Meta de referencia: ${guide.reference_goals_es[0]}. `
+          : "";
+        const localSnippet = guide.local_delta
+          ? `Cobertura local (${guide.local_delta.country_name_es}): ${guide.local_delta.formulary_alignment_es}`
+          : guide.first_line_summary_es;
+        guideList.push({
+          option_id: alignId,
+          action_type: "monitor_keep",
+          target_drug_es: targetDrugs,
+          label_es: hasLocal
+            ? `Alinear esquema a ${guide.domain_label_es} (${orgLabel}) y adaptación local (${guide.local_delta!.country_name_es})`
+            : `Alinear esquema a guía ${guide.domain_label_es} (${orgLabel})`,
+          rationale_es: `${goalSnippet}${localSnippet}`.trim(),
+          public_formulary_friendly: hasLocal,
+          monitoring_labs: guide.monitoring_anchors_es.slice(0, 2),
+          category: "guidelines",
+          evidence_kind: hasLocal ? "local_guideline" : "international_guideline",
+          evidence_basis_es: basisLabel,
+          evidence_grade_es: gradeLabel,
+          linked_guideline_ref: shortRef,
+          local_country_badge: hasLocal
+            ? `${guide.local_delta!.country_name_es} · ${guide.local_delta!.authority_name_es}`
+            : undefined,
+        });
+      }
+
+      if (guide.avoid_or_caution_es.length > 0) {
+        const cautionId = `guide_caution_${guide.guideline_id}`;
+        if (!seen.has(cautionId)) {
+          seen.add(cautionId);
+          const cautionText = guide.avoid_or_caution_es[0];
+          const trimmedCaution =
+            cautionText.length > 102 ? `${cautionText.slice(0, 99).trim()}…` : cautionText;
+          guideList.push({
+            option_id: cautionId,
+            action_type: "monitor_keep",
+            target_drug_es: guide.matched_drugs_es[0] || guide.domain_label_es,
+            label_es: `Precaución clave de guía: ${trimmedCaution}`,
+            rationale_es:
+              guide.monitoring_anchors_es[0] ||
+              guide.key_decision_anchors_es[0] ||
+              `Seguimiento recomendado por ${orgLabel}.`,
+            public_formulary_friendly: false,
+            monitoring_labs: guide.monitoring_anchors_es.slice(0, 1),
+            category: "guidelines",
+            evidence_kind: hasLocal ? "local_guideline" : "international_guideline",
+            evidence_basis_es: basisLabel,
+            evidence_grade_es: "Seguridad de guía",
+            linked_guideline_ref: shortRef,
+          });
+        }
+      }
+
+      // 3. Exploratory EBM (MBE) Alternatives for this guideline
+      const sortedMbe = [...(guide.exploratory_alternatives || [])]
+        .filter((alt) => !alt.already_in_regimen)
+        .sort((a, b) => {
+          const rank = (s: string) => (s === "compatible_basic" ? 0 : s === "not_evaluated" ? 1 : 2);
+          return rank(a.profile_safety_status) - rank(b.profile_safety_status);
+        });
+
+      for (const alt of sortedMbe) {
+        const mbeId = `mbe_${alt.option_id}`;
+        if (seen.has(mbeId)) continue;
+        seen.add(mbeId);
+        const linkedTarget =
+          alt.linked_active_drugs_es && alt.linked_active_drugs_es.length > 0
+            ? alt.linked_active_drugs_es.slice(0, 2).join(" / ")
+            : guide.matched_drugs_es[0] || guide.domain_label_es;
+        const shortClass = alt.drug_or_class_es.split(" (")[0].trim();
+        const shortWhen =
+          alt.when_absent_or_needed_es.length > 74
+            ? `${alt.when_absent_or_needed_es.slice(0, 71).trim()}…`
+            : alt.when_absent_or_needed_es;
+        mbeList.push({
+          option_id: mbeId,
+          action_type: "switch_drug",
+          target_drug_es: linkedTarget,
+          label_es: `Ajuste MBE — valorar ${shortClass}: ${shortWhen}`,
+          rationale_es: alt.benefit_vs_first_line_es,
+          public_formulary_friendly: hasLocal,
+          monitoring_labs: [],
+          category: "mbe",
+          evidence_kind: "ebm_exploratory",
+          evidence_basis_es: hasLocal
+            ? `MBE (${orgLabel} + ${guide.local_delta!.country_name_es})`
+            : `MBE · ${orgLabel}`,
+          evidence_grade_es: alt.evidence_grade_es,
+          linked_guideline_ref: shortRef,
+          mbe_safety_status: alt.profile_safety_status,
+        });
+      }
+    }
+
+    const combined: EnrichedPlanCandidate[] = [...ddiList, ...guideList, ...mbeList];
+    if (combined.length === 0) {
+      const fallback: EnrichedPlanCandidate = {
         option_id: "monitor_keep_current",
         action_type: "monitor_keep",
         target_drug_es: "Esquema completo",
         label_es: "Mantener esquema actual respetando horarios del pastillero y señales de vigilancia",
-        rationale_es: "Sin modificaciones obligatorias; seguimiento clínico habitual.",
+        rationale_es: "Sin modificaciones obligatorias detectadas; seguimiento clínico habitual.",
         public_formulary_friendly: true,
         monitoring_labs: [],
+        category: "ddi_pgx",
+        evidence_kind: "clinical_monitoring",
+        evidence_basis_es: "Revisión farmacoterapéutica en consulta · Concomitant Pascal",
+        evidence_grade_es: "Seguimiento habitual",
+      };
+      ddiList.push(fallback);
+      combined.push(fallback);
+    }
+
+    return {
+      ddiOptions: ddiList,
+      guideOptions: guideList,
+      mbeOptions: mbeList,
+      allOptions: combined,
+    };
+  }, [data]);
+
+  const displayedOptions = useMemo(() => {
+    if (categoryTab === "guidelines") return guideOptions;
+    if (categoryTab === "mbe") return mbeOptions;
+    if (categoryTab === "ddi_pgx") return ddiOptions;
+    if (showAllInAllTab || allOptions.length <= 8) return allOptions;
+    // Balanced preview across all 3 pillars so DDI/PGx + International/Local Guidelines + MBE are ALL visible immediately!
+    const picked: EnrichedPlanCandidate[] = [];
+    const seenIds = new Set<string>();
+    const addSlice = (list: EnrichedPlanCandidate[], maxN: number) => {
+      for (const item of list.slice(0, maxN)) {
+        if (!seenIds.has(item.option_id)) {
+          seenIds.add(item.option_id);
+          picked.push(item);
+        }
+      }
+    };
+    addSlice(ddiOptions, 2);
+    addSlice(guideOptions, 3);
+    addSlice(mbeOptions, 3);
+    for (const item of allOptions) {
+      if (picked.length >= 8) break;
+      if (!seenIds.has(item.option_id)) {
+        seenIds.add(item.option_id);
+        picked.push(item);
+      }
+    }
+    return picked;
+  }, [categoryTab, showAllInAllTab, allOptions, ddiOptions, guideOptions, mbeOptions]);
+
+  // Combine DDI monitoring orders + Guideline-linked lab exam references (deduplicated!)
+  const availableLabOptions = useMemo(() => {
+    const list: Array<{ label: string; sourceHint: string }> = [];
+    const seen = new Set<string>();
+    for (const ord of data.monitoring_orders || []) {
+      const k = ord.test_name_es.trim().toLowerCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      list.push({ label: ord.test_name_es.trim(), sourceHint: ord.timing_es || "Cruce / perfil" });
+    }
+    for (const exam of data.lab_exam_guides || []) {
+      const label = exam.title_clinical_es.trim();
+      const k = label.toLowerCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      list.push({
+        label,
+        sourceHint: exam.reference_source_label_es || "Guía clínica",
       });
     }
-    return opts.slice(0, 8);
-  }, [data]);
+    return list;
+  }, [data.monitoring_orders, data.lab_exam_guides]);
 
   const currentPlan: AgreedActionPlan = agreedPlan || {
     decisions: [],
@@ -70,14 +368,30 @@ export function ActionPlanBuilder({
     clinician_note_es: "",
     follow_up_days: 14,
     created_date_iso: new Date().toISOString().slice(0, 10),
+    guideline_references_es: [],
   };
+
+  const selectedRefs = currentPlan.guideline_references_es || [];
 
   const hasPlanContent =
     currentPlan.decisions.length > 0 ||
     currentPlan.follow_up_labs.length > 0 ||
+    selectedRefs.length > 0 ||
     currentPlan.clinician_note_es.trim().length > 0;
 
-  const toggleOption = (opt: TherapeuticOption) => {
+  const toggleGuidelineRef = (shortRef: string) => {
+    const exists = selectedRefs.includes(shortRef);
+    const nextRefs = exists
+      ? selectedRefs.filter((r) => r !== shortRef)
+      : [...selectedRefs, shortRef].slice(0, 4);
+    onChangePlan({
+      ...currentPlan,
+      guideline_references_es: nextRefs,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    });
+  };
+
+  const toggleOption = (opt: EnrichedPlanCandidate) => {
     const exists = currentPlan.decisions.some((d) => d.option_id === opt.option_id);
     const nextDecisions: AgreedPlanDecision[] = exists
       ? currentPlan.decisions.filter((d) => d.option_id !== opt.option_id)
@@ -89,11 +403,21 @@ export function ActionPlanBuilder({
             target_drug_es: opt.target_drug_es,
             label_es: opt.label_es,
             resume_days: opt.action_type === "pause_temporary" ? 14 : null,
+            evidence_basis_es: opt.evidence_basis_es,
+            evidence_kind: opt.evidence_kind,
+            evidence_grade_es: opt.evidence_grade_es,
           },
         ];
+
+    let nextRefs = [...selectedRefs];
+    if (!exists && opt.linked_guideline_ref && !nextRefs.includes(opt.linked_guideline_ref)) {
+      nextRefs = [...nextRefs, opt.linked_guideline_ref].slice(0, 4);
+    }
+
     onChangePlan({
       ...currentPlan,
       decisions: nextDecisions,
+      guideline_references_es: nextRefs,
       created_date_iso: new Date().toISOString().slice(0, 10),
     });
   };
@@ -135,7 +459,7 @@ export function ActionPlanBuilder({
             Constructor de Plan Acordado en Consulta (Cierre de ciclo con casa)
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Marca las conductas acordadas con el paciente/cuidador en 1 clic: Pascal genera un <strong>QR de retorno sin datos personales</strong> y una hoja de 1 página para el hogar.
+            Marca conductas respaldadas por <strong>guías internacionales, guías locales ({data.country_context.country_name_es}), alternativas MBE y cruces</strong>: cada decisión deja explícita su base clínica en el <strong>QR de retorno sin datos personales</strong> y en la hoja de 1 página para casa.
           </p>
         </div>
 
@@ -150,20 +474,116 @@ export function ActionPlanBuilder({
         )}
       </div>
 
+      {/* Active International + Local Country Guideline Reference Strip */}
+      {availableGuidelineRefs.length > 0 && (
+        <div className="rounded-xl border border-teal-200 bg-white/95 p-3 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-950">
+              <BookOpenCheck className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+              Guías disponibles para este caso (Internacional + Local · {data.country_context.country_name_es}):
+            </div>
+            {onJumpToGuidelines && (
+              <button
+                type="button"
+                onClick={onJumpToGuidelines}
+                className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200 transition hover:bg-teal-100"
+              >
+                <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                Explorar Guías y MBE completas
+              </button>
+            )}
+          </div>
+          <p className="mt-1 text-[11px] text-slate-600">
+            Toca cualquier guía para citarla explícitamente como respaldo del plan (también se adjunta automáticamente al marcar una conducta de guía o MBE):
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {availableGuidelineRefs.map((ref) => {
+              const active = selectedRefs.includes(ref.shortRef);
+              return (
+                <button
+                  key={ref.guideline_id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleGuidelineRef(ref.shortRef)}
+                  className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    active
+                      ? "bg-teal-800 text-white shadow-2xs ring-2 ring-teal-300"
+                      : "bg-teal-50/70 text-teal-950 ring-1 ring-teal-200 hover:bg-teal-100"
+                  }`}
+                >
+                  {active ? (
+                    <Check className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
+                  ) : ref.localPart ? (
+                    <Landmark className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                  ) : (
+                    <Globe className="h-3 w-3 shrink-0 text-indigo-700" aria-hidden="true" />
+                  )}
+                  <span>{ref.shortRef}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Left 2 columns: structured options + labs + short note */}
+        {/* Left 2 columns: structured options (DDI/PGx + Guidelines + MBE) + labs + short note */}
         <div className="space-y-3 lg:col-span-2">
           <div className="space-y-2">
-            <div className="text-xs font-bold text-slate-800">1. Conductas acordadas (selección rápida):</div>
-            {candidateOptions.map((opt) => {
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-slate-800">
+                1. Conductas acordadas (con respaldo explícito de Guía o MBE):
+              </div>
+              <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filtrar origen de conductas">
+                {(
+                  [
+                    { id: "all", label: `Todas (${allOptions.length})` },
+                    ...(guideOptions.length > 0
+                      ? [{ id: "guidelines" as const, label: `Guías Int. + Local (${guideOptions.length})` }]
+                      : []),
+                    ...(mbeOptions.length > 0
+                      ? [{ id: "mbe" as const, label: `Alternativas MBE (${mbeOptions.length})` }]
+                      : []),
+                    ...(ddiOptions.length > 0
+                      ? [{ id: "ddi_pgx" as const, label: `Cruces / PGx (${ddiOptions.length})` }]
+                      : []),
+                  ] as Array<{ id: PlanCategoryTab; label: string }>
+                ).map((tab) => {
+                  const active = categoryTab === tab.id;
+                  return (
+                    <button
+                      key={`plan-cat-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setCategoryTab(tab.id)}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${
+                        active
+                          ? tab.id === "mbe"
+                            ? "bg-violet-800 text-white"
+                            : tab.id === "guidelines"
+                              ? "bg-teal-800 text-white"
+                              : "bg-indigo-800 text-white"
+                          : "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-indigo-50"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {displayedOptions.map((opt) => {
               const selected = currentPlan.decisions.find((d) => d.option_id === opt.option_id);
+              const kindBadge = KIND_BADGE[opt.evidence_kind];
               return (
                 <div
                   key={opt.option_id}
                   className={`rounded-xl border p-3 transition ${
                     selected
                       ? "border-indigo-500 bg-white ring-1 ring-indigo-300"
-                      : "border-slate-200 bg-white/80 hover:bg-white"
+                      : "border-slate-200 bg-white/85 hover:bg-white"
                   }`}
                 >
                   <label className="flex cursor-pointer items-start gap-2.5 text-xs">
@@ -173,16 +593,58 @@ export function ActionPlanBuilder({
                       onChange={() => toggleOption(opt)}
                       className="mt-0.5 h-4 w-4 rounded border-slate-400 text-indigo-700"
                     />
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900">
-                        <span>{opt.label_es}</span>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${kindBadge.style}`}
+                        >
+                          {opt.evidence_kind === "ebm_exploratory" ? (
+                            <Compass className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : opt.evidence_kind === "local_guideline" ? (
+                            <Landmark className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : opt.evidence_kind === "ddi_pgx" ? (
+                            <ShieldCheck className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <BookOpenCheck className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          )}
+                          {kindBadge.label}
+                        </span>
+                        {opt.evidence_grade_es && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                            <Award className="h-2.5 w-2.5 text-amber-300" aria-hidden="true" />
+                            {opt.evidence_grade_es}
+                          </span>
+                        )}
                         {opt.public_formulary_friendly && (
                           <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900">
-                            Formulario público
+                            {opt.local_country_badge ? "Adaptación local" : "Formulario público"}
+                          </span>
+                        )}
+                        {opt.mbe_safety_status === "compatible_basic" && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 ring-1 ring-emerald-200">
+                            <CheckCircle2 className="h-2.5 w-2.5 text-emerald-700" aria-hidden="true" />
+                            Perfil compatible
+                          </span>
+                        )}
+                        {opt.mbe_safety_status === "caution_in_profile" && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-900 ring-1 ring-rose-200">
+                            <AlertTriangle className="h-2.5 w-2.5 text-rose-700" aria-hidden="true" />
+                            Revisar precaución
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-[11px] text-slate-600">{opt.rationale_es}</p>
+
+                      <div className="font-bold text-slate-900">
+                        <span className="text-teal-900">[{opt.target_drug_es}]</span> {opt.label_es}
+                      </div>
+
+                      <div className="text-[11px] font-semibold text-indigo-950">
+                        Basado en: <span className="font-bold">{opt.evidence_basis_es}</span>
+                      </div>
+
+                      {opt.rationale_es && (
+                        <p className="text-[11px] leading-relaxed text-slate-600">{opt.rationale_es}</p>
+                      )}
                     </div>
                   </label>
 
@@ -214,27 +676,67 @@ export function ActionPlanBuilder({
                 </div>
               );
             })}
+
+            {categoryTab === "all" && allOptions.length > displayedOptions.length && (
+              <button
+                type="button"
+                onClick={() => setShowAllInAllTab(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 transition hover:bg-indigo-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                Ver todas las conductas disponibles ({allOptions.length})
+              </button>
+            )}
           </div>
 
-          {data.monitoring_orders.length > 0 && (
+          {/* Live Preview of Selected Plan with Explicit Guideline / MBE Attribution */}
+          {currentPlan.decisions.length > 0 && (
+            <div className="rounded-xl border border-indigo-300 bg-white p-3 text-xs shadow-2xs">
+              <div className="flex items-center gap-1.5 font-extrabold text-indigo-950">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                Resumen del plan ajustado ({currentPlan.decisions.length}{" "}
+                {currentPlan.decisions.length === 1 ? "conducta" : "conductas"} — visible en QR y hoja impresa):
+              </div>
+              <ul className="mt-2 space-y-1.5">
+                {currentPlan.decisions.map((dec) => (
+                  <li key={`sel-prev-${dec.option_id}`} className="rounded-lg bg-indigo-50/60 px-2.5 py-1.5">
+                    <div className="font-bold text-slate-900">
+                      • [{dec.target_drug_es}] {dec.label_es}
+                    </div>
+                    {(dec.evidence_basis_es || dec.evidence_grade_es) && (
+                      <div className="mt-0.5 text-[11px] font-semibold text-indigo-900">
+                        Respaldo: <strong>{dec.evidence_basis_es || "Guía clínica"}</strong>
+                        {dec.evidence_grade_es ? ` · ${dec.evidence_grade_es}` : ""}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {availableLabOptions.length > 0 && (
             <div className="space-y-1.5">
-              <div className="text-xs font-bold text-slate-800">2. Exámenes de control solicitados:</div>
+              <div className="text-xs font-bold text-slate-800">
+                2. Exámenes de control solicitados (según guías y cruces):
+              </div>
               <div className="flex flex-wrap gap-1.5">
-                {data.monitoring_orders.map((ord) => {
-                  const active = currentPlan.follow_up_labs.includes(ord.test_name_es);
+                {availableLabOptions.map((ord) => {
+                  const active = currentPlan.follow_up_labs.includes(ord.label);
                   return (
                     <button
-                      key={ord.test_name_es}
+                      key={ord.label}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => toggleLab(ord.test_name_es)}
+                      title={ord.sourceHint}
+                      onClick={() => toggleLab(ord.label)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                         active
                           ? "bg-indigo-800 text-white"
                           : "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-indigo-50"
                       }`}
                     >
-                      {ord.test_name_es}
+                      {ord.label}
                     </button>
                   );
                 })}
@@ -258,7 +760,7 @@ export function ActionPlanBuilder({
                   created_date_iso: new Date().toISOString().slice(0, 10),
                 })
               }
-              placeholder="Ej: Pausar atorvastatina 14 días durante Pylera y retomar el día 15. Control en 3 semanas."
+              placeholder="Ej: Ajuste basado en guía ESC/EAS 2025 + cobertura local. Control lipídico en 8 semanas."
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:text-xs"
             />
           </div>
@@ -272,7 +774,7 @@ export function ActionPlanBuilder({
               QR de retorno para Paciente / Cuidador
             </div>
             <p className="text-[11px] text-slate-600">
-              Al escanearlo en casa, Pascal abre la vista Cuidador con este Plan Acordado destacado arriba.
+              Al escanearlo en casa, Pascal abre la vista Cuidador con este Plan Acordado y su respaldo de guía / MBE destacado arriba.
             </p>
           </div>
 

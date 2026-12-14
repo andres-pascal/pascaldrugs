@@ -102,7 +102,8 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
       const start = addDaysToIso(baseDate, dec.resume_days);
       const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
       const summary = `Reanudar ${dec.target_drug_es} (plan acordado)`;
-      const desc = `${dec.label_es}. Recordatorio generado localmente por Pascal (sin datos personales). Confirmar siempre ante cualquier duda médica.`;
+      const basisNote = dec.evidence_basis_es ? ` Respaldo clínico: ${dec.evidence_basis_es}.` : "";
+      const desc = `${dec.label_es}.${basisNote} Recordatorio generado localmente por Pascal (sin datos personales). Confirmar siempre ante cualquier duda médica.`;
       events.push(
         [
           "BEGIN:VEVENT",

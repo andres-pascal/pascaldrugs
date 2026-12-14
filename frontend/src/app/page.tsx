@@ -1789,6 +1789,7 @@ export default function HomePage() {
     agreedPlan &&
       (agreedPlan.decisions.length > 0 ||
         agreedPlan.follow_up_labs.length > 0 ||
+        (agreedPlan.guideline_references_es && agreedPlan.guideline_references_es.length > 0) ||
         agreedPlan.clinician_note_es.trim().length > 0),
   );
 
@@ -2592,6 +2593,7 @@ export default function HomePage() {
                               onChangePlan={setAgreedPlan}
                               returnShareUrl={caregiverShareUrl}
                               onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
+                              onJumpToGuidelines={() => jumpToModule("guidelines")}
                             />
                           </>
                         ) : viewMode === "caregiver" ? (

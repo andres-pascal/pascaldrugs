@@ -12,6 +12,7 @@ import type {
   PatientProfileInput,
   PediatricSubBand,
   PhenotypeCode,
+  PlanEvidenceBasisKind,
   PrescriptionSource,
   PrintableScheduleConfig,
   PrintableScheduleRowOverride,
@@ -89,11 +90,21 @@ interface CompactCaseV1 {
   sy?: [string, "n" | "o" | "u", number?][];
   br?: string[];
   pl?: {
-    dc: [string, AgreedPlanDecision["action_type"], string, string, number?][];
+    dc: [
+      string,
+      AgreedPlanDecision["action_type"],
+      string,
+      string,
+      number?,
+      string?,
+      string?,
+      string?,
+    ][];
     lb?: string[];
     nt?: string;
     fd?: number;
     dt: string;
+    gl?: string[];
   };
   prb?: Record<string, string>;
   sc?: {
@@ -102,6 +113,22 @@ interface CompactCaseV1 {
     rw?: Record<string, [string, string, string, string, string, number | null, string?, string?]>;
   };
 }
+
+const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
+  ddi_pgx: "d",
+  international_guideline: "i",
+  local_guideline: "l",
+  ebm_exploratory: "m",
+  clinical_monitoring: "c",
+};
+
+const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
+  d: "ddi_pgx",
+  i: "international_guideline",
+  l: "local_guideline",
+  m: "ebm_exploratory",
+  c: "clinical_monitoring",
+};
 
 const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
 const VALID_PED_BANDS: PediatricSubBand[] = ["0-2", "3-5", "6-11", "12-17"];
@@ -204,20 +231,64 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
     state.agreedPlan &&
     (state.agreedPlan.decisions.length > 0 ||
       state.agreedPlan.follow_up_labs.length > 0 ||
+      (state.agreedPlan.guideline_references_es && state.agreedPlan.guideline_references_es.length > 0) ||
       state.agreedPlan.clinician_note_es.trim().length > 0)
   ) {
+    const cleanGuidelines = includePlanNote
+      ? (state.agreedPlan.guideline_references_es || [])
+          .map((g) => g.trim().slice(0, 72))
+          .filter(Boolean)
+          .slice(0, 4)
+      : [];
     payload.pl = {
-      dc: state.agreedPlan.decisions.slice(0, 6).map((dec) =>
-        dec.resume_days
+      dc: state.agreedPlan.decisions.slice(0, 6).map((dec) => {
+        const basis = dec.evidence_basis_es?.trim().slice(0, 72) || "";
+        const kind = dec.evidence_kind ? EVIDENCE_KIND_TO_SHORT[dec.evidence_kind] || "" : "";
+        const grade = includePlanNote ? dec.evidence_grade_es?.trim().slice(0, 42) || "" : "";
+        if (grade) {
+          return [
+            dec.option_id,
+            dec.action_type,
+            dec.target_drug_es,
+            dec.label_es.slice(0, 95),
+            dec.resume_days || 0,
+            basis,
+            kind,
+            grade,
+          ];
+        }
+        if (kind) {
+          return [
+            dec.option_id,
+            dec.action_type,
+            dec.target_drug_es,
+            dec.label_es.slice(0, 95),
+            dec.resume_days || 0,
+            basis,
+            kind,
+          ];
+        }
+        if (basis) {
+          return [
+            dec.option_id,
+            dec.action_type,
+            dec.target_drug_es,
+            dec.label_es.slice(0, 95),
+            dec.resume_days || 0,
+            basis,
+          ];
+        }
+        return dec.resume_days
           ? [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95), dec.resume_days]
-          : [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95)],
-      ),
+          : [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95)];
+      }),
       lb: state.agreedPlan.follow_up_labs.length > 0 ? state.agreedPlan.follow_up_labs.slice(0, 5) : undefined,
       nt: includePlanNote && state.agreedPlan.clinician_note_es.trim()
         ? sanitizeNoteNoPhi(state.agreedPlan.clinician_note_es)
         : undefined,
       fd: state.agreedPlan.follow_up_days || undefined,
       dt: state.agreedPlan.created_date_iso,
+      gl: cleanGuidelines.length > 0 ? cleanGuidelines : undefined,
     };
   }
   if (state.prescribers) {
@@ -589,7 +660,13 @@ export async function decodeCaseHash(
               action_type: (d[1] || "monitor_keep") as AgreedPlanDecision["action_type"],
               target_drug_es: String(d[2] || ""),
               label_es: String(d[3] || ""),
-              resume_days: typeof d[4] === "number" ? d[4] : null,
+              resume_days: typeof d[4] === "number" && d[4] > 0 ? d[4] : null,
+              evidence_basis_es: typeof d[5] === "string" && d[5].trim() ? d[5].trim() : undefined,
+              evidence_kind:
+                typeof d[6] === "string" && SHORT_TO_EVIDENCE_KIND[d[6]]
+                  ? SHORT_TO_EVIDENCE_KIND[d[6]]
+                  : undefined,
+              evidence_grade_es: typeof d[7] === "string" && d[7].trim() ? d[7].trim() : undefined,
             }))
           : [],
         follow_up_labs: Array.isArray(parsed.pl.lb) ? parsed.pl.lb.map(String) : [],
@@ -597,6 +674,7 @@ export async function decodeCaseHash(
         follow_up_days: typeof parsed.pl.fd === "number" ? parsed.pl.fd : null,
         created_date_iso:
           typeof parsed.pl.dt === "string" ? parsed.pl.dt : new Date().toISOString().slice(0, 10),
+        guideline_references_es: Array.isArray(parsed.pl.gl) ? parsed.pl.gl.map(String).filter(Boolean) : undefined,
       };
     }
 

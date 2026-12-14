@@ -1173,6 +1173,13 @@ export interface PresetRegimen {
   clinical_focus_es: string;
 }
 
+export type PlanEvidenceBasisKind =
+  | "ddi_pgx"
+  | "international_guideline"
+  | "local_guideline"
+  | "ebm_exploratory"
+  | "clinical_monitoring";
+
 /** Clinician-built closed-loop plan encoded in `#case=` Return QR (zero PII) */
 export interface AgreedPlanDecision {
   option_id: string;
@@ -1180,6 +1187,9 @@ export interface AgreedPlanDecision {
   target_drug_es: string;
   label_es: string;
   resume_days?: number | null;
+  evidence_basis_es?: string;
+  evidence_kind?: PlanEvidenceBasisKind;
+  evidence_grade_es?: string;
 }
 
 export interface AgreedActionPlan {
@@ -1188,6 +1198,7 @@ export interface AgreedActionPlan {
   clinician_note_es: string;
   follow_up_days?: number | null;
   created_date_iso: string;
+  guideline_references_es?: string[];
 }
 
 export interface LocalFamilyProfile {

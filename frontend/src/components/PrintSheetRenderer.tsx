@@ -779,13 +779,21 @@ export function PrintSheetRenderer({
             1. Decisiones acordadas hoy con el profesional de salud
           </div>
           {agreedPlan && agreedPlan.decisions.length > 0 ? (
-            <ul className="mt-1.5 space-y-1 text-xs">
+            <ul className="mt-1.5 space-y-1.5 text-xs">
               {agreedPlan.decisions.map((dec) => (
                 <li key={dec.option_id} className="font-semibold">
-                  ☑ [{dec.target_drug_es}] {dec.label_es}
-                  {dec.resume_days
-                    ? ` — REANUDAR EL ${formatResumeDateEs(agreedPlan.created_date_iso, dec.resume_days).toUpperCase()} (tras ${dec.resume_days} días)`
-                    : ""}
+                  <div>
+                    ☑ [{dec.target_drug_es}] {dec.label_es}
+                    {dec.resume_days
+                      ? ` — REANUDAR EL ${formatResumeDateEs(agreedPlan.created_date_iso, dec.resume_days).toUpperCase()} (tras ${dec.resume_days} días)`
+                      : ""}
+                  </div>
+                  {(dec.evidence_basis_es || dec.evidence_grade_es) && (
+                    <div className="pl-4 text-[10px] font-medium text-indigo-950">
+                      Respaldo clínico / MBE: <strong>{dec.evidence_basis_es || "Guía clínica"}</strong>
+                      {dec.evidence_grade_es ? ` · ${dec.evidence_grade_es}` : ""}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -797,6 +805,13 @@ export function PrintSheetRenderer({
               <div className="border-b border-dashed border-slate-400 pb-2">
                 Fecha de reanudación o próximo control: _________________________________________________
               </div>
+            </div>
+          )}
+
+          {agreedPlan?.guideline_references_es && agreedPlan.guideline_references_es.length > 0 && (
+            <div className="mt-2 rounded border border-teal-400 bg-teal-50/50 px-2 py-1 text-[10px] text-teal-950">
+              <strong>Guías internacionales y locales aplicadas:</strong>{" "}
+              {agreedPlan.guideline_references_es.join(" · ")}
             </div>
           )}
 

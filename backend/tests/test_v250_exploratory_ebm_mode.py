@@ -201,11 +201,14 @@ def test_v255_contextual_exploratory_scoping_blocks_off_topic_ibp_aine_ssri_on_h
     tb_g = next(g for g in res_tb.json()["clinical_guidelines"] if g["guideline_id"] == "hiv_tb_who_consolidated")
     assert [a["option_id"] for a in tb_g["exploratory_alternatives"]] == ["tb_alt_rifabutin"]
 
-    # 4. Clopidogrel + Omeprazol shows ONLY Pantoprazol/Rabeprazol in PGx (zero Abacavir, zero Analgesia, zero Sertralina!)
+    # 4. Clopidogrel + Omeprazol shows ONLY gastroprotection CYP2C19 alternatives (Pantoprazol/Rabeprazol + Fexuprazán P-CAB; zero Abacavir, zero Analgesia, zero Sertralina!)
     res_clop = client.post("/api/v1/analyze", json={"medications": ["Clopidogrel", "Omeprazol"], "use_live_apis": False})
     assert res_clop.status_code == 200
     pgx_clop = next(g for g in res_clop.json()["clinical_guidelines"] if g["guideline_id"] == "pgx_cpic_fda_aemps")
-    assert [a["option_id"] for a in pgx_clop["exploratory_alternatives"]] == ["pgx_alt_pantoprazole_clopidogrel"]
+    assert [a["option_id"] for a in pgx_clop["exploratory_alternatives"]] == [
+        "pgx_alt_pantoprazole_clopidogrel",
+        "pgx_alt_pcab_fexuprazan_clopidogrel",
+    ]
 
     # 5. Gout-only regimen (Alopurinol, 45yo) shows ONLY Febuxostat in Ambulatory Core (zero Denosumab, zero Melatonin!)
     res_gout = client.post(
@@ -328,3 +331,35 @@ def test_v258_family_comparator_selectable_query_values_resolve_locally():
                 for q in opt["selectable_query_values"]:
                     hit, _ = find_local_drug(q)
                     assert hit is not None, f"Unresolvable family comparator query value: {q}"
+
+
+def test_v2510_clopidogrel_omeprazole_surfaces_fexuprazan_mechanism_and_mbe():
+    """v2.5.10: Clopidogrel + Omeprazol must expose therapeutic_function_es + mechanism_of_action_es (including Fexuprazán P-CAB) in family_comparisons AND MBE."""
+    res = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Losartán", "Clopidogrel", "Omeprazol"],
+            "profile": {"age_band": "40-64"},
+            "use_live_apis": False,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+
+    # 1. Family comparator exposes Fexuprazán P-CAB with explicit therapeutic function & mechanism of action (no CYP2C19 clash)
+    gastro_comp = next(c for c in body["family_comparisons"] if c["family_id"] == "family_gastroprotection")
+    assert "Supresión ácida" in gastro_comp["therapeutic_function_es"]
+    fexu = next(o for o in gastro_comp["options"] if o["inn_en"] == "fexuprazan")
+    assert fexu["has_cyp_clash"] is False
+    assert "P-CAB" in fexu["mechanism_of_action_es"]
+    assert "CYP2C19" in fexu["mechanism_of_action_es"]
+    assert fexu["therapeutic_function_es"] == gastro_comp["therapeutic_function_es"]
+
+    # 2. Exploratory MBE under PGx also includes Fexuprazán P-CAB cleanly linked to Clopidogrel
+    pgx_guide = next(g for g in body["clinical_guidelines"] if g["guideline_id"] == "pgx_cpic_fda_aemps")
+    opt_ids = [a["option_id"] for a in pgx_guide["exploratory_alternatives"]]
+    assert "pgx_alt_pantoprazole_clopidogrel" in opt_ids
+    assert "pgx_alt_pcab_fexuprazan_clopidogrel" in opt_ids
+    fexu_mbe = next(a for a in pgx_guide["exploratory_alternatives"] if a["option_id"] == "pgx_alt_pcab_fexuprazan_clopidogrel")
+    assert fexu_mbe["linked_active_drugs_en"] == ["clopidogrel"]
+    assert [sd["query_value"] for sd in fexu_mbe["selectable_drugs"]] == ["Fexuprazán"]

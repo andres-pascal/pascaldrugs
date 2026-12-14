@@ -30,6 +30,10 @@ const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: s
     label: "Base MBE",
     style: "bg-violet-50 text-violet-950 ring-violet-300",
   },
+  mechanism_function: {
+    label: "Función / Mecanismo",
+    style: "bg-sky-50 text-sky-950 ring-sky-300",
+  },
   ddi_pgx: {
     label: "Seguridad DDI / PGx",
     style: "bg-amber-50 text-amber-950 ring-amber-300",
@@ -167,6 +171,8 @@ export function AgreedPlanBanner({
                       >
                         {dec.evidence_kind === "ebm_exploratory" ? (
                           <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        ) : dec.evidence_kind === "mechanism_function" ? (
+                          <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
                         ) : dec.evidence_kind === "local_guideline" ? (
                           <Landmark className="h-3 w-3 shrink-0" aria-hidden="true" />
                         ) : dec.evidence_kind === "ddi_pgx" ? (

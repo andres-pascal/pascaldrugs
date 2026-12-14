@@ -464,7 +464,7 @@ export function ProLandingClient() {
           {t.proLanding.complianceHeading}
         </h2>
         <p className="mt-1.5">
-          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.5.9</strong> (multidioma{" "}
+          El <strong>Cubo Comercial Limpio</strong> de <strong>Concomitant Pascal v2.5.10</strong> (multidioma{" "}
           <strong>ES / EN / PT</strong>) se construye exclusivamente sobre fuentes públicas y regulatorias de libre
           reutilización comercial: <strong>CPIC (CC0)</strong>,{" "}
           <strong>OpenFDA FAERS &amp; Drug Labels (SPL, dominio público EE. UU.)</strong>,{" "}

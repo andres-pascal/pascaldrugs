@@ -116,6 +116,7 @@ interface CompactCaseV1 {
 
 const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
   ddi_pgx: "d",
+  mechanism_function: "f",
   international_guideline: "i",
   local_guideline: "l",
   ebm_exploratory: "m",
@@ -124,6 +125,7 @@ const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
 
 const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
   d: "ddi_pgx",
+  f: "mechanism_function",
   i: "international_guideline",
   l: "local_guideline",
   m: "ebm_exploratory",

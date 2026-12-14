@@ -452,11 +452,14 @@ class FamilyAlternativeOption(BaseModel):
     renal_note_es: str = "Habitual"
     public_formulary_es: str = "Disponible genérico"
     selectable_query_values: list[str] = Field(default_factory=list)
+    therapeutic_function_es: str = ""
+    mechanism_of_action_es: str = ""
 
 
 class FamilyAlternativeComparison(BaseModel):
     family_id: str
     family_label_es: str
+    therapeutic_function_es: str = ""
     trigger_drug_es: str
     trigger_drug_en: str = ""
     trigger_reason_es: str

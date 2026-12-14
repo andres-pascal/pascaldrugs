@@ -29,6 +29,51 @@ def _active_inhibitors_for_enzyme(active_drugs: list[NormalizedDrug], enzyme: st
 
 _FORMULATION_SUFFIXES = (" tópico", " tópica", " oral", " gel", " nasal")
 
+_THERAPEUTIC_FUNCTION_BY_FAMILY_ES: dict[str, str] = {
+    "family_gastroprotection": "Supresión ácida / gastroprotección",
+    "family_statins": "Control de colesterol LDL / prevención cardiovascular",
+    "family_ssri": "Antidepresivo / ansiolítico serotoninérgico (ISRS)",
+    "family_analgesics": "Analgesia / control del dolor",
+    "family_antibiotics": "Terapia antibiótica (según foco infeccioso)",
+    "family_ccb_bp": "Control de presión arterial / calcioantagonista",
+    "family_antiepileptics": "Control antiepiléptico / estabilización neuronal",
+    "family_antihistamines": "Alivio alérgico / bloqueo histaminérgico H1",
+    "family_antifungals": "Tratamiento antifúngico (según localización)",
+}
+
+_MECHANISM_BY_INN_ES: dict[str, str] = {
+    "fexuprazan": "Bloqueador ácido competitivo de potasio (P-CAB) · sin inhibición CYP2C19 (vía CYP3A4)",
+    "rabeprazole": "IBP con metabolismo mayoritariamente no enzimático (mínima interacción CYP2C19)",
+    "pantoprazole": "IBP de mínima inhibición CYP2C19",
+    "famotidine": "Antagonista de receptores H2 · sin inhibición CYP2C19",
+    "omeprazole": "IBP con inhibición significativa de CYP2C19",
+    "esomeprazole": "IBP (S-isómero) con inhibición significativa de CYP2C19",
+    "lansoprazole": "IBP metabolizado por CYP2C19/CYP3A4",
+    "rosuvastatin": "Estatina hidrofílica (inhibidor HMG-CoA reductasa sin dependencia CYP3A4)",
+    "pravastatin": "Estatina hidrofílica de eliminación no dependiente de CYP450",
+    "pitavastatin": "Estatina con metabolismo CYP mínimo (vía glucuronidación)",
+    "simvastatin": "Estatina lipofílica altamente dependiente de CYP3A4 y SLCO1B1",
+    "atorvastatin": "Estatina lipofílica metabolizada por CYP3A4",
+    "sertraline": "ISRS con perfil mínimo sobre CYP2D6 y bajo impacto en QT",
+    "escitalopram": "ISRS selectivo de bajo impacto CYP2D6 (vigilar QT dosis-dependiente)",
+    "fluoxetine": "ISRS inhibidor potente de CYP2D6 con vida media muy prolongada",
+    "paroxetine": "ISRS inhibidor potente de CYP2D6 con alta carga anticolinérgica (ACB 3)",
+    "acetaminophen": "Analgésico/antipirético central no AINE (respeta mucosa gástrica y flujo renal)",
+    "topical_nsaid": "Antiinflamatorio tópico de acción local con mínima absorción sistémica",
+    "azithromycin": "Macrólido azálido sin inhibición CYP3A4 (vigilar QT si hay otros fármacos QT)",
+    "doxycycline": "Tetraciclina sin inhibición CYP3A4 ni prolongación QT",
+    "amoxicillin": "Betalactámico (penicilina) sin inhibición CYP450 ni efecto QT",
+    "amlodipine": "Calcioantagonista dihidropiridínico periférico (sin bloqueo AV ni inhibición CYP3A4/P-gp)",
+    "losartan": "Antagonista de receptores AT1 de angiotensina II (ARA-II) sin inhibición CYP3A4",
+    "levetiracetam": "Modulador de proteína vesicular sináptica SV2A (cero inducción/inhibición CYP450)",
+    "lamotrigine": "Bloqueador de canales de sodio dependientes de voltaje sin inducción CYP3A4",
+    "bilastine": "Antihistamínico H1 2.ª generación no sedante (sin metabolismo CYP ni carga ACB)",
+    "cetirizine": "Antihistamínico H1 2.ª generación selectivo (sin vía CYP3A4 ni prolongación QT)",
+    "fexofenadine": "Antihistamínico H1 2.ª generación periférico (sin paso BHE, sin CYP, ACB 0)",
+    "clotrimazole": "Antifúngico tópico/local sin absorción sistémica (cero bloqueo CYP3A4/2C9)",
+    "terbinafine": "Alilamina inhibidora de escualeno epoxidasa (sin bloqueo CYP3A4 ni CYP2C9)",
+}
+
 
 def _resolve_selectable_queries(opt: FamilyAlternativeOption) -> list[str]:
     """Return concrete, locally resolvable drug names for interactive re-analysis (zero unresolved inputs)."""
@@ -681,6 +726,10 @@ def build_family_comparisons(
     final_comps = comparisons[:4]
     es_to_en = {d.inn_es.lower(): d.inn_en for d in active_drugs}
     for comp in final_comps:
+        if not comp.therapeutic_function_es:
+            comp.therapeutic_function_es = _THERAPEUTIC_FUNCTION_BY_FAMILY_ES.get(
+                comp.family_id, comp.family_label_es
+            )
         if not comp.trigger_drug_en:
             comp.trigger_drug_en = es_to_en.get(comp.trigger_drug_es.lower(), "")
             if not comp.trigger_drug_en:
@@ -689,6 +738,12 @@ def build_family_comparisons(
                     comp.trigger_drug_en = cur_opt.inn_en
         for opt in comp.options:
             opt.selectable_query_values = _resolve_selectable_queries(opt)
+            if not opt.therapeutic_function_es:
+                opt.therapeutic_function_es = comp.therapeutic_function_es
+            if not opt.mechanism_of_action_es:
+                opt.mechanism_of_action_es = _MECHANISM_BY_INN_ES.get(
+                    opt.inn_en, opt.cyp_note_es
+                )
     return final_comps
 
 

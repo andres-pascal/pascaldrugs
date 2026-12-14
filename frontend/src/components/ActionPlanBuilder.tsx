@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   Compass,
   ExternalLink,
+  FlaskConical,
   Globe,
   Landmark,
   Link2,
@@ -38,7 +39,7 @@ interface ActionPlanBuilderProps {
   onJumpToGuidelines?: () => void;
 }
 
-type PlanCategoryTab = "all" | "guidelines" | "mbe" | "ddi_pgx";
+type PlanCategoryTab = "all" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
 
 interface EnrichedPlanCandidate extends TherapeuticOption {
   category: Exclude<PlanCategoryTab, "all">;
@@ -48,7 +49,15 @@ interface EnrichedPlanCandidate extends TherapeuticOption {
   linked_guideline_ref?: string;
   local_country_badge?: string;
   mbe_safety_status?: "compatible_basic" | "caution_in_profile" | "already_active" | "not_evaluated";
+  is_duplicate_of_ddi?: boolean;
 }
+
+const UMBRELLA_GUIDELINE_IDS = new Set([
+  "pgx_cpic_fda_aemps",
+  "hiv_tb_who_consolidated",
+  "ambulatory_thyroid_gout_geriatrics",
+  "common_infections_who_aware_idsa",
+]);
 
 const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }> = {
   local_guideline: {
@@ -62,6 +71,10 @@ const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }
   ebm_exploratory: {
     label: "Alternativa MBE",
     style: "bg-violet-100 text-violet-950 ring-violet-300",
+  },
+  mechanism_function: {
+    label: "Función / Mecanismo",
+    style: "bg-sky-100 text-sky-950 ring-sky-300",
   },
   ddi_pgx: {
     label: "Cruce / PGx",
@@ -116,8 +129,9 @@ export function ActionPlanBuilder({
     });
   }, [data.clinical_guidelines]);
 
-  const { ddiOptions, guideOptions, mbeOptions, allOptions } = useMemo(() => {
+  const { ddiOptions, mechOptions, guideOptions, mbeOptions, allOptions } = useMemo(() => {
     const ddiList: EnrichedPlanCandidate[] = [];
+    const mechList: EnrichedPlanCandidate[] = [];
     const guideList: EnrichedPlanCandidate[] = [];
     const mbeList: EnrichedPlanCandidate[] = [];
     const seen = new Set<string>();
@@ -164,11 +178,50 @@ export function ActionPlanBuilder({
       }
     }
 
-    // Index drug -> recommendation grade from drug_guideline_matches for crisp grade badges
+    // 1B. Function & Mechanism-of-Action clean alternatives from live same-family comparator (e.g., Fexuprazán P-CAB & Rabeprazol for Clopidogrel + Omeprazol!)
+    const ddiMentionBlob = ddiList.map((d) => `${d.label_es} ${d.rationale_es}`).join(" ").toLowerCase();
+    for (const comp of data.family_comparisons || []) {
+      const fnLabel = comp.therapeutic_function_es?.trim() || comp.family_label_es;
+      const cleanOpts = (comp.options || []).filter(
+        (opt) => !opt.is_current_in_regimen && !opt.has_cyp_clash,
+      );
+      for (const opt of cleanOpts) {
+        const mechId = `mech_${comp.family_id}_${opt.inn_en}`;
+        if (seen.has(mechId)) continue;
+        seen.add(mechId);
+        const cleanDrugTok = opt.inn_es.split(" (")[0].split(" / ")[0].trim().toLowerCase();
+        const alreadyMentionedInDdi = Boolean(cleanDrugTok && ddiMentionBlob.includes(cleanDrugTok));
+        const mechDetail = opt.mechanism_of_action_es?.trim() || opt.cyp_note_es;
+        const isPublicFriendly =
+          /genérico|financiado|sns|cesfam|pública|universal/i.test(opt.public_formulary_es);
+        mechList.push({
+          option_id: mechId,
+          action_type: "switch_drug",
+          target_drug_es: comp.trigger_drug_es,
+          label_es: `Sustituir ${comp.trigger_drug_es} por ${opt.inn_es} — misma función (${fnLabel})`,
+          rationale_es: `${opt.cyp_note_es}. ${opt.public_formulary_es}.`,
+          public_formulary_friendly: isPublicFriendly,
+          monitoring_labs: [],
+          category: "mechanism",
+          evidence_kind: "mechanism_function",
+          evidence_basis_es: `Función (${fnLabel}) · Mecanismo: ${mechDetail}`,
+          evidence_grade_es: "Mecanismo sin cruce CYP",
+          is_duplicate_of_ddi: alreadyMentionedInDdi,
+        });
+      }
+    }
+    // Prioritize distinct-mechanism alternatives (e.g. Fexuprazán P-CAB, Rabeprazol) before options already listed in Cruces / PGx
+    mechList.sort((a, b) => Number(Boolean(a.is_duplicate_of_ddi)) - Number(Boolean(b.is_duplicate_of_ddi)));
+
+    // Index drug -> recommendation grade & drug-specific rationale from drug_guideline_matches
     const gradeByGuidelineId = new Map<string, string>();
+    const rationaleByGuidelineId = new Map<string, string>();
     for (const dm of data.drug_guideline_matches || []) {
       if (dm.guideline_id && dm.recommendation_grade_es && !gradeByGuidelineId.has(dm.guideline_id)) {
         gradeByGuidelineId.set(dm.guideline_id, dm.recommendation_grade_es);
+      }
+      if (dm.guideline_id && dm.clinical_rationale_es && !rationaleByGuidelineId.has(dm.guideline_id)) {
+        rationaleByGuidelineId.set(dm.guideline_id, dm.clinical_rationale_es);
       }
     }
 
@@ -176,6 +229,7 @@ export function ActionPlanBuilder({
     for (const guide of (data.clinical_guidelines || []).slice(0, 5)) {
       const orgLabel = formatOrgWithYear(guide.organization, guide.evidence_year);
       const hasLocal = Boolean(guide.local_delta);
+      const isUmbrella = UMBRELLA_GUIDELINE_IDS.has(guide.guideline_id);
       const basisLabel = hasLocal
         ? `${orgLabel} + Local (${guide.local_delta!.country_name_es}): ${guide.local_delta!.authority_name_es}`
         : `Guía Internacional ${orgLabel}`;
@@ -188,9 +242,12 @@ export function ActionPlanBuilder({
       const alignId = `guide_align_${guide.guideline_id}`;
       if (!seen.has(alignId)) {
         seen.add(alignId);
-        const goalSnippet = guide.reference_goals_es?.[0]
-          ? `Meta de referencia: ${guide.reference_goals_es[0]}. `
-          : "";
+        const drugSpecificNote = rationaleByGuidelineId.get(guide.guideline_id);
+        const goalSnippet = isUmbrella && drugSpecificNote
+          ? `${drugSpecificNote} `
+          : guide.reference_goals_es?.[0]
+            ? `Meta de referencia: ${guide.reference_goals_es[0].replace(/\.+$/, "")}. `
+            : "";
         const localSnippet = guide.local_delta
           ? `Cobertura local (${guide.local_delta.country_name_es}): ${guide.local_delta.formulary_alignment_es}`
           : guide.first_line_summary_es;
@@ -215,7 +272,8 @@ export function ActionPlanBuilder({
         });
       }
 
-      if (guide.avoid_or_caution_es.length > 0) {
+      // Skip generic multi-condition umbrella cautions that list unrelated drugs (e.g. thiopurines/tacrolimus on a Clopidogrel case!)
+      if (!isUmbrella && guide.avoid_or_caution_es.length > 0) {
         const cautionId = `guide_caution_${guide.guideline_id}`;
         if (!seen.has(cautionId)) {
           seen.add(cautionId);
@@ -283,7 +341,8 @@ export function ActionPlanBuilder({
       }
     }
 
-    const combined: EnrichedPlanCandidate[] = [...ddiList, ...guideList, ...mbeList];
+    const nonDupMech = mechList.filter((m) => !m.is_duplicate_of_ddi);
+    const combined: EnrichedPlanCandidate[] = [...ddiList, ...nonDupMech, ...guideList, ...mbeList];
     if (combined.length === 0) {
       const fallback: EnrichedPlanCandidate = {
         option_id: "monitor_keep_current",
@@ -304,6 +363,7 @@ export function ActionPlanBuilder({
 
     return {
       ddiOptions: ddiList,
+      mechOptions: mechList,
       guideOptions: guideList,
       mbeOptions: mbeList,
       allOptions: combined,
@@ -311,11 +371,12 @@ export function ActionPlanBuilder({
   }, [data]);
 
   const displayedOptions = useMemo(() => {
+    if (categoryTab === "mechanism") return mechOptions;
     if (categoryTab === "guidelines") return guideOptions;
     if (categoryTab === "mbe") return mbeOptions;
     if (categoryTab === "ddi_pgx") return ddiOptions;
     if (showAllInAllTab || allOptions.length <= 8) return allOptions;
-    // Balanced preview across all 3 pillars so DDI/PGx + International/Local Guidelines + MBE are ALL visible immediately!
+    // Balanced preview across all 4 pillars: DDI/PGx + Function/Mechanism + International/Local Guidelines + MBE!
     const picked: EnrichedPlanCandidate[] = [];
     const seenIds = new Set<string>();
     const addSlice = (list: EnrichedPlanCandidate[], maxN: number) => {
@@ -326,9 +387,11 @@ export function ActionPlanBuilder({
         }
       }
     };
+    const novelMech = mechOptions.filter((m) => !m.is_duplicate_of_ddi);
     addSlice(ddiOptions, 2);
-    addSlice(guideOptions, 3);
-    addSlice(mbeOptions, 3);
+    addSlice(novelMech.length > 0 ? novelMech : mechOptions, 2);
+    addSlice(guideOptions, 2);
+    addSlice(mbeOptions, 2);
     for (const item of allOptions) {
       if (picked.length >= 8) break;
       if (!seenIds.has(item.option_id)) {
@@ -337,7 +400,7 @@ export function ActionPlanBuilder({
       }
     }
     return picked;
-  }, [categoryTab, showAllInAllTab, allOptions, ddiOptions, guideOptions, mbeOptions]);
+  }, [categoryTab, showAllInAllTab, allOptions, ddiOptions, mechOptions, guideOptions, mbeOptions]);
 
   // Combine DDI monitoring orders + Guideline-linked lab exam references (deduplicated!)
   const availableLabOptions = useMemo(() => {
@@ -459,7 +522,7 @@ export function ActionPlanBuilder({
             Constructor de Plan Acordado en Consulta (Cierre de ciclo con casa)
           </h2>
           <p className="mt-0.5 text-xs text-slate-700">
-            Marca conductas respaldadas por <strong>guías internacionales, guías locales ({data.country_context.country_name_es}), alternativas MBE y cruces</strong>: cada decisión deja explícita su base clínica en el <strong>QR de retorno sin datos personales</strong> y en la hoja de 1 página para casa.
+            Marca conductas respaldadas por <strong>guías internacionales, guías locales ({data.country_context.country_name_es}), función y mecanismo de acción (ej. P-CAB, estatinas no CYP3A4), alternativas MBE y cruces</strong>: cada decisión deja explícita su base clínica en el <strong>QR de retorno sin datos personales</strong> y en la hoja de 1 página para casa.
           </p>
         </div>
 
@@ -532,12 +595,15 @@ export function ActionPlanBuilder({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-slate-800">
-                1. Conductas acordadas (con respaldo explícito de Guía o MBE):
+                1. Conductas acordadas (con respaldo explícito de Guía, MBE o Función/Mecanismo):
               </div>
               <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filtrar origen de conductas">
                 {(
                   [
                     { id: "all", label: `Todas (${allOptions.length})` },
+                    ...(mechOptions.length > 0
+                      ? [{ id: "mechanism" as const, label: `Función / Mecanismo (${mechOptions.length})` }]
+                      : []),
                     ...(guideOptions.length > 0
                       ? [{ id: "guidelines" as const, label: `Guías Int. + Local (${guideOptions.length})` }]
                       : []),
@@ -561,9 +627,11 @@ export function ActionPlanBuilder({
                         active
                           ? tab.id === "mbe"
                             ? "bg-violet-800 text-white"
-                            : tab.id === "guidelines"
-                              ? "bg-teal-800 text-white"
-                              : "bg-indigo-800 text-white"
+                            : tab.id === "mechanism"
+                              ? "bg-sky-800 text-white"
+                              : tab.id === "guidelines"
+                                ? "bg-teal-800 text-white"
+                                : "bg-indigo-800 text-white"
                           : "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-indigo-50"
                       }`}
                     >
@@ -600,6 +668,8 @@ export function ActionPlanBuilder({
                         >
                           {opt.evidence_kind === "ebm_exploratory" ? (
                             <Compass className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : opt.evidence_kind === "mechanism_function" ? (
+                            <FlaskConical className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                           ) : opt.evidence_kind === "local_guideline" ? (
                             <Landmark className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                           ) : opt.evidence_kind === "ddi_pgx" ? (

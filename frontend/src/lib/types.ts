@@ -522,11 +522,14 @@ export interface FamilyAlternativeOption {
   renal_note_es: string;
   public_formulary_es: string;
   selectable_query_values?: string[];
+  therapeutic_function_es?: string;
+  mechanism_of_action_es?: string;
 }
 
 export interface FamilyAlternativeComparison {
   family_id: string;
   family_label_es: string;
+  therapeutic_function_es?: string;
   trigger_drug_es: string;
   trigger_drug_en?: string;
   trigger_reason_es: string;
@@ -1175,6 +1178,7 @@ export interface PresetRegimen {
 
 export type PlanEvidenceBasisKind =
   | "ddi_pgx"
+  | "mechanism_function"
   | "international_guideline"
   | "local_guideline"
   | "ebm_exploratory"

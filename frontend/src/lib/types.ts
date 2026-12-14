@@ -923,6 +923,26 @@ export interface DrugGuidelineMatchItem {
   secondary_matches_es: string[];
 }
 
+export interface ExploratoryAlternativeItem {
+  option_id: string;
+  scenario_codes: Array<"unavailable" | "intolerance" | "contraindication" | "add_on_control">;
+  when_absent_or_needed_es: string;
+  drug_or_class_es: string;
+  example_inns_en: string[];
+  example_drugs_es: string[];
+  evidence_grade_es: string;
+  evidence_certainty_tier: "high" | "moderate" | "conditional" | "limited";
+  evidence_scale_note_es: string;
+  benefit_vs_first_line_es: string;
+  usage_recommendations_es: string[];
+  cautions_and_monitoring_es: string[];
+  patient_plain_es: string;
+  official_source_url: string;
+  already_in_regimen: boolean;
+  profile_safety_status: "compatible_basic" | "caution_in_profile" | "already_active" | "not_evaluated";
+  profile_safety_notes_es: string[];
+}
+
 export interface ClinicalGuidelineRef {
   guideline_id: string;
   domain_code: string;
@@ -948,6 +968,7 @@ export interface ClinicalGuidelineRef {
   reference_goals_es?: string[];
   patient_plain_summary_es?: string;
   patient_questions_es?: string[];
+  exploratory_alternatives?: ExploratoryAlternativeItem[];
 }
 
 export interface LabThresholdBracket {

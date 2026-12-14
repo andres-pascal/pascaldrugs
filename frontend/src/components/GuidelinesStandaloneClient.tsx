@@ -94,14 +94,15 @@ export function GuidelinesStandaloneClient() {
         <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-900 via-teal-800 to-indigo-900 p-5 text-white shadow-sm">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-            13 Guías Internacionales · Escaleras 1.ª / 2.ª / 3.ª Línea · 10 Capas Locales
+            13 Guías Internacionales · Modo Explorativo MBE · Escaleras 1.ª / 2.ª / 3.ª Línea · 10 Capas Locales
           </div>
           <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-2xl">
-            Guías Clínicas y Líneas de Tratamiento (Acceso Abierto · No-SaMD)
+            Guías Clínicas, Líneas de Tratamiento y Modo Explorativo (MBE · No-SaMD)
           </h1>
           <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-teal-50 sm:text-sm">
-            Explora escaleras terapéuticas de referencia, grados de recomendación y adaptación local por país sin
-            necesidad de cargar un caso, o prueba un esquema real en 1 clic para ver el match exacto por medicamento.
+            Explora escaleras terapéuticas, grados de recomendación, adaptación local y el{" "}
+            <strong>Modo Explorativo MBE</strong> (alternativas con nivel de evidencia y recomendaciones de uso
+            cuando falta o no se tolera el medicamento de 1.ª línea).
           </p>
           <div className="mt-3.5 flex flex-wrap gap-2">
             {QUICK_GUIDELINE_EXAMPLES.map((ex) => (

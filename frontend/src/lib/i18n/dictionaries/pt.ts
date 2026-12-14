@@ -4,7 +4,7 @@ export const ptDictionary: UiDictionary = {
   common: {
     brandName: "Concomitant Pascal",
     brandShort: "Pascal",
-    appVersion: "2.4.0",
+    appVersion: "2.5.0",
     close: "Fechar",
     copy: "Copiar",
     copied: "Copiado!",
@@ -39,7 +39,7 @@ export const ptDictionary: UiDictionary = {
     countryTooltip: "País de referência: ajusta marcas locais, horários, urgência e diretriz sanitária local.",
   },
   footer: {
-    summaryLine: "Concomitant Pascal (v2.4.0) · Segurança de medicamentos gratuita · Sem cadastro · ES / EN / PT",
+    summaryLine: "Concomitant Pascal (v2.5.0) · Segurança de medicamentos gratuita · Sem cadastro · ES / EN / PT",
     noticeLink: "Aviso Clínico e Fontes",
     privacyLink: "Privacidade (Sem dados pessoais)",
     proLink: "Pascal Pro Clínico",
@@ -211,7 +211,7 @@ export const ptDictionary: UiDictionary = {
     title: "Dossiê clínico, prontuário em 1 clique, diretrizes globais e marca própria",
     subtitle:
       "A segurança clínica essencial é 100% gratuita para todos. O Pascal Pro Clínico adiciona ferramentas de produtividade documental com licenças offline Ed25519.",
-    complianceHeading: "Conformidade regulatória, fontes limpas e privacidade (v2.4.0)",
+    complianceHeading: "Conformidade regulatória, fontes limpas e privacidade (v2.5.0)",
     noticeLink: "Aviso Clínico e Fontes →",
     privacyLink: "Política de Privacidade 0% PHI →",
   },

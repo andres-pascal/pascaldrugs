@@ -858,6 +858,34 @@ class DrugGuidelineMatchItem(BaseModel):
     secondary_matches_es: list[str] = Field(default_factory=list)
 
 
+class ExploratoryAlternativeItem(BaseModel):
+    """Evidence-Based Medicine (MBE) exploratory alternative when primary 1st-line drug is unavailable/not tolerated."""
+    option_id: str
+    scenario_codes: list[Literal["unavailable", "intolerance", "contraindication", "add_on_control"]] = Field(
+        default_factory=list
+    )
+    when_absent_or_needed_es: str
+    drug_or_class_es: str
+    example_inns_en: list[str] = Field(default_factory=list)
+    example_drugs_es: list[str] = Field(default_factory=list)
+    evidence_grade_es: str
+    evidence_certainty_tier: Literal["high", "moderate", "conditional", "limited"] = "high"
+    evidence_scale_note_es: str = ""
+    benefit_vs_first_line_es: str
+    usage_recommendations_es: list[str] = Field(default_factory=list)
+    cautions_and_monitoring_es: list[str] = Field(default_factory=list)
+    patient_plain_es: str
+    official_source_url: str
+    already_in_regimen: bool = False
+    profile_safety_status: Literal[
+        "compatible_basic",
+        "caution_in_profile",
+        "already_active",
+        "not_evaluated",
+    ] = "not_evaluated"
+    profile_safety_notes_es: list[str] = Field(default_factory=list)
+
+
 class ClinicalGuidelineRef(BaseModel):
     guideline_id: str
     domain_code: str
@@ -883,6 +911,7 @@ class ClinicalGuidelineRef(BaseModel):
     reference_goals_es: list[str] = Field(default_factory=list)
     patient_plain_summary_es: str = ""
     patient_questions_es: list[str] = Field(default_factory=list)
+    exploratory_alternatives: list[ExploratoryAlternativeItem] = Field(default_factory=list)
 
 
 class LabThresholdBracket(BaseModel):

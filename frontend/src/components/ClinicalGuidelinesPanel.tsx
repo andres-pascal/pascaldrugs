@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getGuidelinesCatalog } from "@/lib/api";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -7,6 +8,7 @@ import type {
   ClinicalGuidelineLocalDelta,
   ClinicalGuidelineRef,
   DrugGuidelineMatchItem,
+  ExploratoryAlternativeItem,
   TreatmentLineStep,
   ViewMode,
 } from "@/lib/types";
@@ -16,6 +18,8 @@ import {
   BookOpenCheck,
   Check,
   CheckCircle2,
+  ChevronDown,
+  Compass,
   Copy,
   ExternalLink,
   FlaskConical,
@@ -27,10 +31,13 @@ import {
   Loader2,
   MapPin,
   Pill,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Target,
 } from "lucide-react";
+
+type ExploratoryScenarioFilter = "all" | "unavailable" | "intolerance" | "contraindication" | "add_on_control";
 
 interface ClinicalGuidelinesPanelProps {
   matchedGuidelines: ClinicalGuidelineRef[];
@@ -39,8 +46,27 @@ interface ClinicalGuidelinesPanelProps {
   defaultCountryIso2: string;
   defaultCountryNameEs: string;
   onJumpToExam?: (examId: string) => void;
+  onTestAlternativeDrug?: (drugName: string) => void;
   defaultShowAll?: boolean;
 }
+
+const SCENARIO_LABELS_ES: Record<ExploratoryScenarioFilter, string> = {
+  all: "Todos los escenarios",
+  unavailable: "No disponible / sin stock",
+  intolerance: "Intolerancia / efecto adverso",
+  contraindication: "Contraindicación / perfil",
+  add_on_control: "Complemento de control",
+};
+
+const CERTAINTY_BADGE: Record<
+  ExploratoryAlternativeItem["evidence_certainty_tier"],
+  { label: string; style: string }
+> = {
+  high: { label: "Evidencia alta", style: "bg-emerald-100 text-emerald-950 ring-emerald-300" },
+  moderate: { label: "Evidencia moderada", style: "bg-sky-100 text-sky-950 ring-sky-300" },
+  conditional: { label: "Condicional / 2.ª línea", style: "bg-amber-100 text-amber-950 ring-amber-300" },
+  limited: { label: "Evidencia limitada", style: "bg-slate-100 text-slate-800 ring-slate-300" },
+};
 
 const LOCAL_COUNTRY_OPTIONS: Array<{ iso2: string; label: string }> = [
   { iso2: "CL", label: "Chile · MINSAL / GES / PSCV" },
@@ -100,6 +126,7 @@ export function ClinicalGuidelinesPanel({
   defaultCountryIso2,
   defaultCountryNameEs,
   onJumpToExam,
+  onTestAlternativeDrug,
   defaultShowAll = false,
 }: ClinicalGuidelinesPanelProps) {
   const { locale, t } = useLocale();
@@ -108,7 +135,11 @@ export function ClinicalGuidelinesPanel({
   const [showLocalDelta, setShowLocalDelta] = useState<boolean>(true);
   const [localCountryIso2, setLocalCountryIso2] = useState<string>(defaultCountryIso2 || "CL");
   const [showAllCatalog, setShowAllCatalog] = useState<boolean>(defaultShowAll);
+  const [exploratoryOpenAll, setExploratoryOpenAll] = useState<boolean>(false);
+  const [expandedExploratoryIds, setExpandedExploratoryIds] = useState<Record<string, boolean>>({});
+  const [scenarioFilter, setScenarioFilter] = useState<ExploratoryScenarioFilter>("all");
   const [copiedGuideId, setCopiedGuideId] = useState<string | null>(null);
+  const [copiedAltId, setCopiedAltId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   const [catalogCache, setCatalogCache] = useState<Record<string, ClinicalGuidelineRef[]>>({});
@@ -187,6 +218,9 @@ export function ClinicalGuidelinesPanel({
               matched_drugs_es: hit.matched_drugs_es,
               match_reason_es: hit.match_reason_es,
               treatment_lines: hit.treatment_lines?.length ? hit.treatment_lines : g.treatment_lines,
+              exploratory_alternatives: hit.exploratory_alternatives?.length
+                ? hit.exploratory_alternatives
+                : g.exploratory_alternatives,
             }
           : { ...g, matched_drugs_es: [], match_reason_es: "" };
       });
@@ -234,6 +268,21 @@ export function ClinicalGuidelinesPanel({
     } catch {
       /* clipboard blocked */
     }
+  };
+
+  const copyExploratoryQuestion = async (guide: ClinicalGuidelineRef, alt: ExploratoryAlternativeItem) => {
+    const text = `Consulta para mi médico (${guide.title_es}):\nSi no está disponible o no tolero el medicamento habitual (${alt.when_absent_or_needed_es.toLowerCase()}), ¿podría evaluarse ${alt.drug_or_class_es} para mi caso? (Ref. ${alt.evidence_grade_es} · Concomitant Pascal No-SaMD).`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAltId(alt.option_id);
+      setTimeout(() => setCopiedAltId((cur) => (cur === alt.option_id ? null : cur)), 2200);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  const toggleExploratoryForGuide = (guidelineId: string) => {
+    setExpandedExploratoryIds((prev) => ({ ...prev, [guidelineId]: !prev[guidelineId] }));
   };
 
   return (
@@ -482,6 +531,63 @@ export function ClinicalGuidelinesPanel({
           </div>
         </div>
 
+        {/* Exploratory EBM Mode Control Bar ("¿Falta o no se tolera el fármaco principal?") */}
+        <div className="mt-3 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50/80 via-white to-indigo-50/60 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2">
+              <Compass className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" aria-hidden="true" />
+              <div className="text-xs">
+                <div className="font-extrabold text-violet-950">
+                  Modo Explorativo (MBE): ¿Falta o no se tolera el medicamento principal?
+                </div>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-700">
+                  Explora alternativas basadas en evidencia para el control de la enfermedad con su{" "}
+                  <strong>nivel de evidencia oficial</strong>, comparación honesta frente a la 1.ª línea,{" "}
+                  <strong>recomendaciones de uso</strong> y cruce automático de seguridad con tu perfil.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-pressed={exploratoryOpenAll}
+              onClick={() => setExploratoryOpenAll((prev) => !prev)}
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition ${
+                exploratoryOpenAll
+                  ? "bg-violet-800 text-white shadow-xs hover:bg-violet-900"
+                  : "border border-violet-300 bg-white text-violet-950 hover:bg-violet-100"
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              {exploratoryOpenAll ? "Modo Explorativo activo ✓" : "Activar Modo Explorativo MBE"}
+            </button>
+          </div>
+
+          {exploratoryOpenAll && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-violet-200/70 pt-2.5">
+              <span className="text-[11px] font-bold text-violet-950">Filtrar motivo:</span>
+              {(["all", "unavailable", "intolerance", "contraindication", "add_on_control"] as const).map(
+                (sc) => {
+                  const active = scenarioFilter === sc;
+                  return (
+                    <button
+                      key={`sc-${sc}`}
+                      type="button"
+                      onClick={() => setScenarioFilter(sc)}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                        active
+                          ? "bg-violet-800 text-white"
+                          : "bg-white text-slate-700 ring-1 ring-violet-200 hover:bg-violet-100"
+                      }`}
+                    >
+                      {SCENARIO_LABELS_ES[sc]}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+          )}
+        </div>
+
         {error && (
           <p className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-900">
             {error}
@@ -506,6 +612,12 @@ export function ClinicalGuidelinesPanel({
             const avoidCombos = guide.avoid_combinations_es || [];
             const goals = guide.reference_goals_es || [];
             const patientQs = guide.patient_questions_es || [];
+            const allExploratory = guide.exploratory_alternatives || [];
+            const filteredExploratory =
+              scenarioFilter === "all"
+                ? allExploratory
+                : allExploratory.filter((alt) => alt.scenario_codes.includes(scenarioFilter));
+            const isExploratoryExpanded = exploratoryOpenAll || Boolean(expandedExploratoryIds[guide.guideline_id]);
 
             return (
               <article
@@ -741,6 +853,248 @@ export function ClinicalGuidelinesPanel({
                     </button>
                   )}
                 </div>
+
+                {/* MODO EXPLORATIVO MBE: Alternatives when 1st-line is unavailable / not tolerated / contraindicated */}
+                {allExploratory.length > 0 && (
+                  <div className="mt-3 rounded-2xl border border-violet-200 bg-violet-50/40 p-3.5">
+                    <button
+                      type="button"
+                      aria-expanded={isExploratoryExpanded}
+                      onClick={() => toggleExploratoryForGuide(guide.guideline_id)}
+                      className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-violet-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          Modo Explorativo MBE ({allExploratory.length})
+                        </span>
+                        <span className="text-xs font-extrabold text-violet-950">
+                          ¿Falta o no se tolera el fármaco principal? Ver alternativas basadas en evidencia
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-violet-800 transition-transform ${
+                          isExploratoryExpanded ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {isExploratoryExpanded && (
+                      <div className="mt-3 space-y-3 border-t border-violet-200/70 pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-violet-950">
+                          <span>
+                            Referencia bibliográfica para valorar en consulta cuando la 1.ª línea habitual no está
+                            disponible, no se tolera o está contraindicada (<strong>No-SaMD</strong> · nunca sustituye la
+                            receta médica).
+                          </span>
+                          {!exploratoryOpenAll && (
+                            <div className="flex flex-wrap gap-1">
+                              {(["all", "unavailable", "intolerance", "contraindication", "add_on_control"] as const).map(
+                                (sc) => (
+                                  <button
+                                    key={`${guide.guideline_id}-sc-${sc}`}
+                                    type="button"
+                                    onClick={() => setScenarioFilter(sc)}
+                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+                                      scenarioFilter === sc
+                                        ? "bg-violet-800 text-white"
+                                        : "bg-white text-slate-700 ring-1 ring-violet-200 hover:bg-violet-100"
+                                    }`}
+                                  >
+                                    {SCENARIO_LABELS_ES[sc]}
+                                  </button>
+                                ),
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        {filteredExploratory.length === 0 ? (
+                          <div className="rounded-xl border border-violet-200 bg-white p-3 text-xs text-slate-600">
+                            No hay alternativas en esta guía bajo el filtro{" "}
+                            <strong>{SCENARIO_LABELS_ES[scenarioFilter]}</strong>. Prueba con «Todos los escenarios».
+                          </div>
+                        ) : (
+                          <div className="grid gap-3 md:grid-cols-2">
+                            {filteredExploratory.map((alt) => {
+                              const cert = CERTAINTY_BADGE[alt.evidence_certainty_tier] || CERTAINTY_BADGE.moderate;
+                              const firstExampleDrug = alt.example_drugs_es[0] || "";
+                              const cleanTestToken = firstExampleDrug.split(" / ")[0].split(" (")[0].trim();
+                              return (
+                                <div
+                                  key={alt.option_id}
+                                  className="flex flex-col justify-between rounded-xl border border-violet-200/90 bg-white p-3.5 text-xs shadow-2xs"
+                                >
+                                  <div className="space-y-2">
+                                    {/* Scenario & Evidence Badges */}
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                      <div className="flex flex-wrap items-center gap-1">
+                                        <span
+                                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${cert.style}`}
+                                        >
+                                          {cert.label}
+                                        </span>
+                                        <span
+                                          title={alt.evidence_scale_note_es}
+                                          className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white"
+                                        >
+                                          <Award className="h-2.5 w-2.5 text-amber-300" aria-hidden="true" />
+                                          {alt.evidence_grade_es}
+                                        </span>
+                                      </div>
+                                      <a
+                                        href={alt.official_source_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={t.guidelines.officialSource}
+                                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-800 hover:underline"
+                                      >
+                                        Fuente
+                                        <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                                      </a>
+                                    </div>
+
+                                    {/* When absent / trigger scenario */}
+                                    <div className="rounded-lg bg-violet-50 px-2.5 py-1.5 text-[11px] font-semibold text-violet-950">
+                                      <span className="font-extrabold">Cuándo se valora:</span>{" "}
+                                      {alt.when_absent_or_needed_es}
+                                    </div>
+
+                                    {/* Drug / Class Name + Example Chips */}
+                                    <div>
+                                      <h4 className="text-sm font-extrabold text-slate-950">{alt.drug_or_class_es}</h4>
+                                      {alt.example_drugs_es.length > 0 && (
+                                        <div className="mt-1 flex flex-wrap gap-1">
+                                          {alt.example_drugs_es.map((ex) => (
+                                            <span
+                                              key={`${alt.option_id}-ex-${ex}`}
+                                              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800"
+                                            >
+                                              <Pill className="h-2.5 w-2.5 text-teal-700" aria-hidden="true" />
+                                              {ex}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+
+                                    {/* Live Profile & DDI Safety Cross-Check Banner */}
+                                    {alt.profile_safety_status === "caution_in_profile" && (
+                                      <div className="rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-2 text-[11px] text-rose-950">
+                                        <div className="flex items-center gap-1 font-extrabold">
+                                          <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />
+                                          Precaución detectada en tu perfil actual:
+                                        </div>
+                                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                                          {alt.profile_safety_notes_es.map((note, idx) => (
+                                            <li key={`${alt.option_id}-sn-${idx}`}>{note}</li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    )}
+                                    {alt.profile_safety_status === "compatible_basic" && (
+                                      <div className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-950">
+                                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+                                        <span>{alt.profile_safety_notes_es[0]}</span>
+                                      </div>
+                                    )}
+                                    {alt.profile_safety_status === "already_active" && (
+                                      <div className="flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-bold text-teal-950">
+                                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                                        <span>Ya presente en tu consulta actual.</span>
+                                      </div>
+                                    )}
+
+                                    {/* Honest EBM Benefit Comparison vs 1st-Line */}
+                                    <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-[11px] leading-relaxed text-slate-800 ring-1 ring-slate-200/70">
+                                      <strong className="text-slate-950">Balance frente a 1.ª línea:</strong>{" "}
+                                      {alt.benefit_vs_first_line_es}
+                                    </div>
+
+                                    {/* Dual Lens: Patient Plain vs Clinical Usage Recommendations */}
+                                    {!isPro && (
+                                      <p className="rounded-lg bg-teal-50/70 px-2.5 py-2 text-xs leading-relaxed text-teal-950 ring-1 ring-teal-200/70">
+                                        {alt.patient_plain_es}
+                                      </p>
+                                    )}
+
+                                    <div className="space-y-1.5">
+                                      <div className="text-[11px] font-extrabold text-slate-900">
+                                        Recomendaciones prácticas de uso:
+                                      </div>
+                                      <ul className="list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-slate-700">
+                                        {alt.usage_recommendations_es.map((rec, idx) => (
+                                          <li key={`${alt.option_id}-u-${idx}`}>{rec}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+
+                                    <div className="space-y-1 rounded-lg border border-amber-200/80 bg-amber-50/40 px-2.5 py-2">
+                                      <div className="flex items-center gap-1 text-[11px] font-extrabold text-amber-950">
+                                        <AlertTriangle className="h-3 w-3 text-amber-700" aria-hidden="true" />
+                                        Precauciones y seguimiento:
+                                      </div>
+                                      <ul className="list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-slate-800">
+                                        {alt.cautions_and_monitoring_es.map((c, idx) => (
+                                          <li key={`${alt.option_id}-c-${idx}`}>{c}</li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+
+                                  {/* Action Footer: Simulate in Pascal (+1) OR Copy Question for Doctor */}
+                                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                                    {onTestAlternativeDrug && cleanTestToken && !alt.already_in_regimen ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => onTestAlternativeDrug(cleanTestToken)}
+                                        className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                      >
+                                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                        Probar {cleanTestToken} en Pascal (+1)
+                                      </button>
+                                    ) : defaultShowAll && cleanTestToken ? (
+                                      <Link
+                                        href={`/?meds=${encodeURIComponent(cleanTestToken)}`}
+                                        className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                      >
+                                        <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                        Simular {cleanTestToken} en Pascal →
+                                      </Link>
+                                    ) : (
+                                      <span className="text-[10px] font-semibold text-slate-500">
+                                        {alt.evidence_scale_note_es.slice(0, 72)}…
+                                      </span>
+                                    )}
+
+                                    <button
+                                      type="button"
+                                      onClick={() => void copyExploratoryQuestion(guide, alt)}
+                                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-950 hover:bg-violet-100"
+                                    >
+                                      {copiedAltId === alt.option_id ? (
+                                        <>
+                                          <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                                          ¡Pregunta copiada!
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Copy className="h-3 w-3" aria-hidden="true" />
+                                          {isPro ? "Copiar nota MBE" : "Copiar pregunta al médico"}
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Local Country Adaptation Block (ACTIVE by default!) */}
                 {showLocalDelta && (

@@ -2654,6 +2654,7 @@ export default function HomePage() {
                         viewMode={viewMode}
                         defaultCountryIso2={result.country_context.iso2}
                         defaultCountryNameEs={result.country_context.country_name_es}
+                        onTestAlternativeDrug={handleQuickTestDrug}
                         onJumpToExam={(examId) => {
                           setHighlightedExamId(examId);
                           jumpToModule("exams");

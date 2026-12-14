@@ -1,0 +1,117 @@
+"""v2.5.0: Evidence-Based Medicine (MBE) Exploratory Mode — curated alternatives when 1st-line is absent,
+official evidence grades, honest benefit vs. 1st-line, live profile/DDI safety cross-check & Clean-Room guardrails.
+"""
+
+import json
+import re
+
+from fastapi.testclient import TestClient
+
+from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
+from app.data.guidelines_catalog import INTERNATIONAL_GUIDELINES
+from app.main import app
+
+client = TestClient(app)
+
+FORBIDDEN_CLEAN_ROOM = re.compile(
+    r"\b(DDInter|Liverpool|Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB)\b",
+    re.IGNORECASE,
+)
+
+
+def test_v250_all_13_guidelines_have_curated_ebm_exploratory_alternatives_and_clean_room():
+    assert len(INTERNATIONAL_GUIDELINES) == 13
+    total = 0
+    for g in INTERNATIONAL_GUIDELINES:
+        opts = EXPLORATORY_ALTERNATIVES_BY_GUIDELINE.get(g.guideline_id, ())
+        assert len(opts) >= 2, f"Guideline {g.guideline_id} needs >=2 EBM exploratory alternatives"
+        total += len(opts)
+        for o in opts:
+            assert o.evidence_grade_es
+            assert o.benefit_vs_first_line_es
+            assert len(o.usage_recommendations_es) >= 1
+            assert len(o.cautions_and_monitoring_es) >= 1
+            assert o.patient_plain_es
+            assert o.official_source_url.startswith("https://")
+            blob = json.dumps(
+                {
+                    "when": o.when_absent_or_needed_es,
+                    "cls": o.drug_or_class_es,
+                    "grade": o.evidence_grade_es,
+                    "ben": o.benefit_vs_first_line_es,
+                    "use": o.usage_recommendations_es,
+                    "cau": o.cautions_and_monitoring_es,
+                    "pat": o.patient_plain_es,
+                },
+                ensure_ascii=False,
+            )
+            assert not FORBIDDEN_CLEAN_ROOM.search(blob), f"Clean-room leak in {o.option_id}"
+    assert total >= 35
+
+
+def test_v250_guidelines_catalog_exposes_exploratory_alternatives_standalone():
+    res = client.get("/api/v1/guidelines?country_iso2=CO&include_local_delta=true&lang=es")
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["guidelines"]) == 13
+    for g in body["guidelines"]:
+        assert len(g["exploratory_alternatives"]) >= 2
+        assert all(alt["profile_safety_status"] == "not_evaluated" for alt in g["exploratory_alternatives"])
+
+
+def test_v250_exploratory_mode_live_safety_crosscheck_pregnancy_allergy_and_ddi():
+    # 1. Pregnant patient taking Metildopa (hypertension): spironolactone must be flagged caution_in_profile, CCB compatible_basic!
+    res_preg = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Metildopa"],
+            "lang": "es",
+            "profile": {"country_iso2": "CL", "age_band": "18-39", "sex": "female", "pregnant": True},
+        },
+    )
+    assert res_preg.status_code == 200
+    hta = next(g for g in res_preg.json()["clinical_guidelines"] if g["guideline_id"] == "hypertension_esc_2024")
+    alts_hta = {a["option_id"]: a for a in hta["exploratory_alternatives"]}
+    assert alts_hta["hta_alt_spironolactone_resistant"]["profile_safety_status"] == "caution_in_profile"
+    assert any("embarazo" in n.lower() for n in alts_hta["hta_alt_spironolactone_resistant"]["profile_safety_notes_es"])
+    assert alts_hta["hta_alt_ccb_monotherapy"]["profile_safety_status"] == "compatible_basic"
+    assert alts_hta["hta_alt_pregnancy_labetalol"]["already_in_regimen"] is True
+
+    # 2. Patient with penicillin allergy & Simvastatina on Pylera (H. pylori):
+    #    - hp_alt_pcab_dual (Amoxicillin) must flag allergy!
+    #    - hp_alt_concomitant_non_bismuth (Clarithromycin + Amoxicillin) must flag BOTH allergy & Simvastatin DDI!
+    res_hp = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Pylera", "Esomeprazol", "Simvastatina"],
+            "lang": "es",
+            "profile": {
+                "country_iso2": "ES",
+                "age_band": "40-64",
+                "allergies": ["penicillin_betalactam"],
+            },
+        },
+    )
+    assert res_hp.status_code == 200
+    hp = next(g for g in res_hp.json()["clinical_guidelines"] if g["guideline_id"] == "h_pylori_maastricht_vi")
+    alts_hp = {a["option_id"]: a for a in hp["exploratory_alternatives"]}
+    assert alts_hp["hp_alt_pcab_dual"]["profile_safety_status"] == "caution_in_profile"
+    assert any("alergia" in n.lower() for n in alts_hp["hp_alt_pcab_dual"]["profile_safety_notes_es"])
+    assert alts_hp["hp_alt_concomitant_non_bismuth"]["profile_safety_status"] == "caution_in_profile"
+    assert any("interacción mayor" in n.lower() for n in alts_hp["hp_alt_concomitant_non_bismuth"]["profile_safety_notes_es"])
+
+
+def test_v250_exploratory_marks_already_active_drug_in_user_query():
+    res = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Semaglutida", "Cetirizina", "Rosuvastatina"],
+            "lang": "es",
+            "profile": {"country_iso2": "CO", "age_band": "40-64"},
+        },
+    )
+    assert res.status_code == 200
+    ckd = next(g for g in res.json()["clinical_guidelines"] if g["guideline_id"] == "ckd_kdigo_2024")
+    alts_ckd = {a["option_id"]: a for a in ckd["exploratory_alternatives"]}
+    assert alts_ckd["ckd_alt_glp1_semaglutide"]["already_in_regimen"] is True
+    assert alts_ckd["ckd_alt_glp1_semaglutide"]["profile_safety_status"] == "already_active"

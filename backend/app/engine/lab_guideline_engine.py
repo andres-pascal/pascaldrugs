@@ -1,6 +1,8 @@
 """Deterministic engine matching international/local guidelines & dual-lens No-SaMD lab references (ES/EN/PT)."""
 
 from app.data.countries import get_country
+from app.data.ddi_curated import find_curated_ddi
+from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
 from app.data.guideline_treatment_lines import (
     DRUG_GUIDELINE_ROLES,
     GUIDELINE_ENRICHMENT,
@@ -25,6 +27,7 @@ from app.schemas import (
     ClinicalGuidelineLocalDelta,
     ClinicalGuidelineRef,
     DrugGuidelineMatchItem,
+    ExploratoryAlternativeItem,
     LabExamReferenceItem,
     LabThresholdBracket,
     NormalizedDrug,
@@ -35,6 +38,87 @@ from app.schemas import (
 NO_SAMD_LAB_NOTICE_ES = NO_SAMD_LAB_NOTICE_BY_LANG["es"]
 
 
+def _build_exploratory_alternatives(
+    guideline_id: str,
+    active_inns_to_disp: dict[str, str] | None = None,
+    profile: PatientProfileInput | None = None,
+) -> list[ExploratoryAlternativeItem]:
+    """Attach curated EBM exploratory alternatives with live profile & DDI safety cross-check."""
+    specs = EXPLORATORY_ALTERNATIVES_BY_GUIDELINE.get(guideline_id, ())
+    if not specs:
+        return []
+    inns_map = active_inns_to_disp or {}
+    has_eval_context = profile is not None or bool(inns_map)
+    items: list[ExploratoryAlternativeItem] = []
+
+    for opt in specs:
+        in_regimen = any(inn in inns_map for inn in opt.example_inns_en)
+        notes: list[str] = []
+
+        if has_eval_context:
+            if profile is not None:
+                if profile.pregnant and opt.avoid_in_pregnancy:
+                    notes.append("Evitar en embarazo según tu perfil activo (consultar alternativa gestacional).")
+                if profile.renal_status != "normal" and opt.renal_caution_ckd:
+                    notes.append("Requiere ajuste o cautela renal según tu perfil de función renal disminuida.")
+                if profile.hepatic_status != "normal" and opt.hepatic_caution:
+                    notes.append("Requiere cautela hepática según tu perfil activo.")
+                if opt.allergy_tags and set(profile.allergies) & set(opt.allergy_tags):
+                    notes.append("Posible cruce con alergia declarada en tu perfil: evitar o confirmar con médico.")
+                if profile.age_band in ("65-79", "80+") and opt.older_adult_caution:
+                    notes.append("Precaución reforzada en adultos mayores (≥65 años).")
+
+            # Cross-check curated major DDIs against OTHER medications currently in user's regimen
+            ddi_partners: list[str] = []
+            for cand_inn in opt.example_inns_en:
+                for active_inn, active_disp in inns_map.items():
+                    if active_inn == cand_inn or active_inn in opt.example_inns_en:
+                        continue
+                    rule = find_curated_ddi(cand_inn, active_inn)
+                    if rule is not None and rule.severity == "major":
+                        clean_disp = active_disp.split(" (")[0]
+                        if clean_disp not in ddi_partners:
+                            ddi_partners.append(clean_disp)
+            if ddi_partners:
+                notes.append(
+                    f"Posible interacción mayor con {', '.join(ddi_partners[:3])} de tu esquema actual: revisar antes de valorar."
+                )
+
+        if in_regimen and not notes:
+            safety_status = "already_active"
+            notes.append("Ya presente en tu esquema actual.")
+        elif notes:
+            safety_status = "caution_in_profile"
+        elif has_eval_context:
+            safety_status = "compatible_basic"
+            notes.append("Sin alertas mayores detectadas frente a tu esquema y perfil actuales (validar siempre en consulta).")
+        else:
+            safety_status = "not_evaluated"
+
+        items.append(
+            ExploratoryAlternativeItem(
+                option_id=opt.option_id,
+                scenario_codes=list(opt.scenario_codes),  # type: ignore[arg-type]
+                when_absent_or_needed_es=opt.when_absent_or_needed_es,
+                drug_or_class_es=opt.drug_or_class_es,
+                example_inns_en=list(opt.example_inns_en),
+                example_drugs_es=list(opt.example_drugs_es),
+                evidence_grade_es=opt.evidence_grade_es,
+                evidence_certainty_tier=opt.evidence_certainty_tier,  # type: ignore[arg-type]
+                evidence_scale_note_es=opt.evidence_scale_note_es,
+                benefit_vs_first_line_es=opt.benefit_vs_first_line_es,
+                usage_recommendations_es=list(opt.usage_recommendations_es),
+                cautions_and_monitoring_es=list(opt.cautions_and_monitoring_es),
+                patient_plain_es=opt.patient_plain_es,
+                official_source_url=opt.official_source_url,
+                already_in_regimen=in_regimen,
+                profile_safety_status=safety_status,  # type: ignore[arg-type]
+                profile_safety_notes_es=notes,
+            )
+        )
+    return items
+
+
 def _to_guideline_model(
     spec: InternationalGuidelineSpec,
     matched_drugs_es: list[str],
@@ -43,6 +127,7 @@ def _to_guideline_model(
     lang: SupportedLang = "es",
     match_reason_es: str = "",
     active_inns_to_disp: dict[str, str] | None = None,
+    profile: PatientProfileInput | None = None,
 ) -> ClinicalGuidelineRef:
     local_delta_model: ClinicalGuidelineLocalDelta | None = None
     if include_local_delta and country_iso2:
@@ -103,6 +188,11 @@ def _to_guideline_model(
         reference_goals_es=list(enrich.reference_goals_es) if enrich else [],
         patient_plain_summary_es=enrich.patient_plain_summary_es if enrich else "",
         patient_questions_es=list(enrich.patient_questions_es) if enrich else [],
+        exploratory_alternatives=_build_exploratory_alternatives(
+            spec.guideline_id,
+            active_inns_to_disp=active_inns_to_disp,
+            profile=profile,
+        ),
     )
     return localize_guideline_ref(base, lang)
 
@@ -232,6 +322,7 @@ def match_guidelines_for_regimen(
             lang=lang,
             match_reason_es=reason_str,
             active_inns_to_disp=inns_to_disp,
+            profile=profile,
         )
         for _, _, spec, matched_disp, reason_str in scored[:max_items]
     ]

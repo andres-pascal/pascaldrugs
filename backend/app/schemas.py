@@ -1016,6 +1016,102 @@ class LabReferenceCatalogResponse(BaseModel):
     exams: list[LabExamReferenceItem] = Field(default_factory=list)
 
 
+class VaccineSafetyAlert(BaseModel):
+    alert_id: str
+    severity: Literal["priority", "moderate", "info"]
+    category: Literal[
+        "live_vaccine_block",
+        "timing_optimization",
+        "injection_safety",
+        "pediatric_safety",
+        "pregnancy",
+        "allergy",
+        "preventive_myth",
+    ]
+    trigger_drugs_es: list[str] = Field(default_factory=list)
+    headline_es: str
+    patient_message_es: str
+    clinical_message_es: str
+    action_es: str
+    evidence_basis_es: str
+
+
+class VaccineCatalogItem(BaseModel):
+    vaccine_id: str
+    name_es: str
+    short_label_es: str
+    vaccine_type: Literal["inactivated_recombinant_mrna", "live_attenuated"]
+    platform_label_es: str
+    target_diseases_es: str
+    relevance_tier: Literal["priority", "avoid_live", "routine_stage", "optional_travel"]
+    match_reasons_es: list[str] = Field(default_factory=list)
+    pregnancy_status: Literal["recommended", "contraindicated", "case_by_case"]
+    pregnancy_note_es: str
+    schedule_summary_es: str
+    patient_summary_es: str
+    clinical_notes_es: str
+    allergy_guidance_es: str
+    expected_side_effects_es: list[str] = Field(default_factory=list)
+    red_flag_side_effects_es: list[str] = Field(default_factory=list)
+    local_country_note_es: str | None = None
+    evidence_basis_es: str
+    official_source_url: str
+
+
+class VaccineAllergyItem(BaseModel):
+    allergy_id: str
+    title_es: str
+    is_myth: bool
+    matches_user_profile: bool = False
+    badge_es: str
+    summary_patient_es: str
+    summary_clinical_es: str
+    affected_vaccines_es: str
+    action_es: str
+
+
+class VaccineSideEffectTier(BaseModel):
+    tier: Literal["expected_24_48h", "urgent_immediate_or_delayed"]
+    title_es: str
+    timeframe_es: str
+    items_es: list[str] = Field(default_factory=list)
+    guidance_patient_es: str
+    guidance_clinical_es: str
+
+
+class LocalVaccineProgramOverlay(BaseModel):
+    country_iso2: str
+    country_name_es: str
+    authority_name_es: str
+    program_label_es: str
+    overview_es: str
+    highlights_es: list[str] = Field(default_factory=list)
+    official_portal_url: str
+    last_reviewed_iso: str = "2026-12-14"
+
+
+class VaccineGuidancePayload(BaseModel):
+    lang: SupportedLang = "es"
+    disclaimer_es: str
+    stage_label_es: str
+    inferred_risk_labels_es: list[str] = Field(default_factory=list)
+    has_summary_banner_alert: bool = False
+    summary_banner_headline_es: str | None = None
+    summary_banner_detail_es: str | None = None
+    summary_banner_severity: Literal["priority", "moderate", "info"] = "info"
+    local_program: LocalVaccineProgramOverlay
+    supported_countries: list[dict[str, str]] = Field(default_factory=list)
+    safety_alerts: list[VaccineSafetyAlert] = Field(default_factory=list)
+    vaccines: list[VaccineCatalogItem] = Field(default_factory=list)
+    allergy_matrix: list[VaccineAllergyItem] = Field(default_factory=list)
+    side_effects_guide: list[VaccineSideEffectTier] = Field(default_factory=list)
+    questions_for_clinic_es: list[str] = Field(default_factory=list)
+    emergency_number_es: str = "112 / 911"
+    adr_portal_name_es: str = ""
+    adr_portal_url: str = ""
+    last_reviewed_iso: str = "2026-12-14"
+
+
 class AnalyzeResponse(BaseModel):
     app_name: str = "Concomitant Pascal"
     lang: SupportedLang = "es"
@@ -1048,6 +1144,7 @@ class AnalyzeResponse(BaseModel):
     passive_adr_assessment: PassiveAdrAssessment | None = None
     monitoring_orders: list[MonitoringOrder] = Field(default_factory=list)
     lab_exam_guides: list[LabExamReferenceItem] = Field(default_factory=list)
+    vaccine_guidance: VaccineGuidancePayload | None = None
     clinical_guidelines: list[ClinicalGuidelineRef] = Field(default_factory=list)
     drug_guideline_matches: list[DrugGuidelineMatchItem] = Field(default_factory=list)
     clinical_brief_30s: ClinicalBrief30s | None = None

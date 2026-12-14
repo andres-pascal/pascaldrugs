@@ -43,6 +43,7 @@ from app.engine.lab_guideline_engine import (
     get_lab_reference_catalog_payload,
 )
 from app.engine.monograph_engine import build_quick_monograph
+from app.engine.vaccine_engine import build_standalone_vaccine_catalog
 from app.i18n.catalog_i18n import (
     get_biogeog_label,
     get_country_display_name,
@@ -71,6 +72,7 @@ from app.schemas import (
     ProLicenseVerifyResponse,
     QuickMonographResponse,
     SuggestTermRequest,
+    VaccineGuidancePayload,
 )
 from app.services.pro_license import verify_pro_license_token
 
@@ -691,6 +693,30 @@ def list_lab_references(
 ):
     """Strictly No-SaMD dual-lens laboratory reference matrix & patient/caregiver 'Exam Day' literacy catalog (ES/EN/PT)."""
     return get_lab_reference_catalog_payload(drug_inns_csv=drugs, lang=normalize_lang(lang))
+
+
+@app.get("/api/v1/vaccines/catalog", response_model=VaccineGuidancePayload)
+def list_vaccines_catalog(
+    country_iso2: str = Query(default="CL", min_length=2, max_length=2),
+    age_band: str = Query(default="40-64", max_length=16),
+    pediatric_sub_band: str | None = Query(default=None, max_length=16),
+    pregnant: bool = Query(default=False),
+    immunosuppressed: bool = Query(default=False),
+    anticoagulated: bool = Query(default=False),
+    latex_allergy: bool = Query(default=False),
+    lang: str = Query(default="es", max_length=12),
+):
+    """Strictly No-SaMD 0%-PHI dual-lens vaccines schedule, drug safety, allergies & local program catalog."""
+    return build_standalone_vaccine_catalog(
+        country_iso2=country_iso2,
+        age_band=age_band,
+        pediatric_sub_band=pediatric_sub_band,
+        pregnant=pregnant,
+        immunosuppressed=immunosuppressed,
+        anticoagulated=anticoagulated,
+        latex_allergy=latex_allergy,
+        lang=normalize_lang(lang),
+    )
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

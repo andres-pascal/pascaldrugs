@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Siren,
   Sparkles,
+  Syringe,
   WifiOff,
   X,
 } from "lucide-react";
@@ -138,6 +139,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { QuickMonographModal } from "@/components/QuickMonographModal";
 import { RegimenMapCard } from "@/components/RegimenMapCard";
 import { TodayQuickBar } from "@/components/TodayQuickBar";
+import { VaccinesGuidancePanel } from "@/components/VaccinesGuidancePanel";
 
 const PROFILES_STORAGE_KEY = "pascal_caregiver_profiles_v2";
 const ACTIVE_PROFILE_STORAGE_KEY = "pascal_active_profile_id_v1";
@@ -288,6 +290,7 @@ export default function HomePage() {
     }
   }, [viewMode, activeModule]);
   const [highlightedExamId, setHighlightedExamId] = useState<string | null>(null);
+  const [examsSubTab, setExamsSubTab] = useState<"labs" | "vaccines">("labs");
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
 
@@ -2432,13 +2435,21 @@ export default function HomePage() {
                   : []),
                 {
                   id: "exams",
-                  label: viewMode === "professional" ? t.modules.examsPro : t.modules.exams,
-                  badge: hasHoldBeforeDrawLab
-                    ? t.modules.examDayBadge
-                    : labExamsList.length > 0
-                      ? String(labExamsList.length)
-                      : undefined,
-                  badgeTone: hasHoldBeforeDrawLab ? "amber" : "teal",
+                  label: `${viewMode === "professional" ? t.modules.examsPro : t.modules.exams} y Vacunas`,
+                  badge: result.vaccine_guidance?.has_summary_banner_alert
+                    ? "Vacunas"
+                    : hasHoldBeforeDrawLab
+                      ? t.modules.examDayBadge
+                      : labExamsList.length > 0
+                        ? String(labExamsList.length)
+                        : undefined,
+                  badgeTone:
+                    result.vaccine_guidance?.has_summary_banner_alert &&
+                    result.vaccine_guidance.summary_banner_severity === "priority"
+                      ? "rose"
+                      : result.vaccine_guidance?.has_summary_banner_alert || hasHoldBeforeDrawLab
+                        ? "amber"
+                        : "teal",
                 },
                 {
                   id: "symptoms",
@@ -2576,6 +2587,53 @@ export default function HomePage() {
                             </button>
                           </div>
                         )}
+
+                        {/* Contextual Vaccine × Drug/Profile Alert Strip (ONLY shown when a real rule triggers) */}
+                        {result.vaccine_guidance?.has_summary_banner_alert &&
+                          result.vaccine_guidance.summary_banner_headline_es && (
+                            <div
+                              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 text-xs shadow-2xs ${
+                                result.vaccine_guidance.summary_banner_severity === "priority"
+                                  ? "border-rose-300 bg-rose-50/90 text-rose-950"
+                                  : "border-amber-300 bg-amber-50/90 text-amber-950"
+                              }`}
+                            >
+                              <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                                <Syringe
+                                  className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                    result.vaccine_guidance.summary_banner_severity === "priority"
+                                      ? "text-rose-700"
+                                      : "text-amber-700"
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <div className="min-w-0">
+                                  <div className="text-xs font-extrabold sm:text-sm">
+                                    Cruce con vacunas: {result.vaccine_guidance.summary_banner_headline_es}
+                                  </div>
+                                  {result.vaccine_guidance.summary_banner_detail_es && (
+                                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed opacity-90 sm:text-xs">
+                                      {result.vaccine_guidance.summary_banner_detail_es}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setExamsSubTab("vaccines");
+                                  jumpToModule("exams");
+                                }}
+                                className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold text-white transition ${
+                                  result.vaccine_guidance.summary_banner_severity === "priority"
+                                    ? "bg-rose-700 hover:bg-rose-800"
+                                    : "bg-amber-800 hover:bg-amber-900"
+                                }`}
+                              >
+                                Ver vacunas y seguridad →
+                              </button>
+                            </div>
+                          )}
 
                         {viewMode === "professional" ? (
                           <>
@@ -2905,21 +2963,93 @@ export default function HomePage() {
                         onTestAlternativeDrug={handleQuickTestDrug}
                         onIntegrateExploratoryDrugs={handleIntegrateExploratoryDrugs}
                         onJumpToExam={(examId) => {
+                          setExamsSubTab("labs");
                           setHighlightedExamId(examId);
                           jumpToModule("exams");
                         }}
                       />
                     )}
 
-                    {/* MODULE 6: DUAL-LENS EXAMS (NO-SaMD) */}
+                    {/* MODULE 6: DUAL-LENS EXAMS & VACCINES (ZERO-OVERLOAD 2-PILL SWITCHER · NO-SaMD) */}
                     {activeModule === "exams" && (
-                      <div id="pascal-lab-exams-anchor">
-                        <LabExamsModule
-                          exams={labExamsList}
-                          monitoringOrders={result.monitoring_orders}
-                          viewMode={viewMode}
-                          highlightedExamId={highlightedExamId}
-                        />
+                      <div id="pascal-lab-exams-anchor" className="space-y-4">
+                        <div
+                          role="tablist"
+                          aria-label="Submódulos de exámenes y vacunas"
+                          className="inline-flex w-full flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs sm:w-auto"
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={examsSubTab === "labs"}
+                            onClick={() => setExamsSubTab("labs")}
+                            className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition sm:flex-none ${
+                              examsSubTab === "labs"
+                                ? "bg-teal-800 text-white shadow-xs"
+                                : "text-slate-700 hover:bg-slate-100"
+                            }`}
+                          >
+                            <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            Exámenes de laboratorio
+                            {labExamsList.length > 0 && (
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                  examsSubTab === "labs"
+                                    ? "bg-white/20 text-white"
+                                    : "bg-slate-200 text-slate-700"
+                                }`}
+                              >
+                                {labExamsList.length}
+                              </span>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={examsSubTab === "vaccines"}
+                            onClick={() => setExamsSubTab("vaccines")}
+                            className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition sm:flex-none ${
+                              examsSubTab === "vaccines"
+                                ? "bg-teal-800 text-white shadow-xs"
+                                : "text-slate-700 hover:bg-slate-100"
+                            }`}
+                          >
+                            <Syringe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            Vacunas y seguridad
+                            {result.vaccine_guidance?.has_summary_banner_alert && (
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                  examsSubTab === "vaccines"
+                                    ? "bg-white/20 text-white"
+                                    : result.vaccine_guidance.summary_banner_severity === "priority"
+                                      ? "bg-rose-600 text-white"
+                                      : "bg-amber-600 text-white"
+                                }`}
+                              >
+                                Alerta
+                              </span>
+                            )}
+                          </button>
+                        </div>
+
+                        {examsSubTab === "labs" ? (
+                          <LabExamsModule
+                            exams={labExamsList}
+                            monitoringOrders={result.monitoring_orders}
+                            viewMode={viewMode}
+                            highlightedExamId={highlightedExamId}
+                          />
+                        ) : result.vaccine_guidance ? (
+                          <VaccinesGuidancePanel
+                            guidance={result.vaccine_guidance}
+                            viewMode={viewMode}
+                          />
+                        ) : (
+                          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
+                            Actualiza el análisis para cargar la orientación vacunal para tu esquema y país.
+                          </div>
+                        )}
                       </div>
                     )}
 

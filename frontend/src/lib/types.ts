@@ -1073,6 +1073,101 @@ export interface LabReferenceCatalogResponse {
   exams: LabExamReferenceItem[];
 }
 
+export interface VaccineSafetyAlert {
+  alert_id: string;
+  severity: "priority" | "moderate" | "info";
+  category:
+    | "live_vaccine_block"
+    | "timing_optimization"
+    | "injection_safety"
+    | "pediatric_safety"
+    | "pregnancy"
+    | "allergy"
+    | "preventive_myth";
+  trigger_drugs_es: string[];
+  headline_es: string;
+  patient_message_es: string;
+  clinical_message_es: string;
+  action_es: string;
+  evidence_basis_es: string;
+}
+
+export interface VaccineCatalogItem {
+  vaccine_id: string;
+  name_es: string;
+  short_label_es: string;
+  vaccine_type: "inactivated_recombinant_mrna" | "live_attenuated";
+  platform_label_es: string;
+  target_diseases_es: string;
+  relevance_tier: "priority" | "avoid_live" | "routine_stage" | "optional_travel";
+  match_reasons_es: string[];
+  pregnancy_status: "recommended" | "contraindicated" | "case_by_case";
+  pregnancy_note_es: string;
+  schedule_summary_es: string;
+  patient_summary_es: string;
+  clinical_notes_es: string;
+  allergy_guidance_es: string;
+  expected_side_effects_es: string[];
+  red_flag_side_effects_es: string[];
+  local_country_note_es?: string | null;
+  evidence_basis_es: string;
+  official_source_url: string;
+}
+
+export interface VaccineAllergyItem {
+  allergy_id: string;
+  title_es: string;
+  is_myth: boolean;
+  matches_user_profile: boolean;
+  badge_es: string;
+  summary_patient_es: string;
+  summary_clinical_es: string;
+  affected_vaccines_es: string;
+  action_es: string;
+}
+
+export interface VaccineSideEffectTier {
+  tier: "expected_24_48h" | "urgent_immediate_or_delayed";
+  title_es: string;
+  timeframe_es: string;
+  items_es: string[];
+  guidance_patient_es: string;
+  guidance_clinical_es: string;
+}
+
+export interface LocalVaccineProgramOverlay {
+  country_iso2: string;
+  country_name_es: string;
+  authority_name_es: string;
+  program_label_es: string;
+  overview_es: string;
+  highlights_es: string[];
+  official_portal_url: string;
+  last_reviewed_iso: string;
+}
+
+export interface VaccineGuidancePayload {
+  lang?: "es" | "en" | "pt";
+  disclaimer_es: string;
+  stage_label_es: string;
+  inferred_risk_labels_es: string[];
+  has_summary_banner_alert: boolean;
+  summary_banner_headline_es?: string | null;
+  summary_banner_detail_es?: string | null;
+  summary_banner_severity: "priority" | "moderate" | "info";
+  local_program: LocalVaccineProgramOverlay;
+  supported_countries: Array<{ iso2: string; name_es: string; program_es: string }>;
+  safety_alerts: VaccineSafetyAlert[];
+  vaccines: VaccineCatalogItem[];
+  allergy_matrix: VaccineAllergyItem[];
+  side_effects_guide: VaccineSideEffectTier[];
+  questions_for_clinic_es: string[];
+  emergency_number_es: string;
+  adr_portal_name_es: string;
+  adr_portal_url: string;
+  last_reviewed_iso: string;
+}
+
 export interface AnalyzeResponse {
   app_name: string;
   lang?: "es" | "en" | "pt";
@@ -1104,6 +1199,7 @@ export interface AnalyzeResponse {
   passive_adr_assessment?: PassiveAdrAssessment | null;
   monitoring_orders: MonitoringOrder[];
   lab_exam_guides?: LabExamReferenceItem[];
+  vaccine_guidance?: VaccineGuidancePayload | null;
   clinical_guidelines?: ClinicalGuidelineRef[];
   drug_guideline_matches?: DrugGuidelineMatchItem[];
   regimen_coherence?: RegimenCoherenceSummary | null;

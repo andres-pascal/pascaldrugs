@@ -40,6 +40,7 @@ from app.engine.schedule_engine import (
     build_pediatric_liquid_alerts,
 )
 from app.engine.symptom_matcher import build_symptom_triage, correlate_observed_symptoms
+from app.engine.vaccine_engine import build_vaccine_guidance
 from app.schemas import (
     ActionabilityTier,
     AllergyAlert,
@@ -2165,6 +2166,16 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         profile,
     )
     pediatric_liquid_alerts = build_pediatric_liquid_alerts(active_drugs, profile)
+    vaccine_guidance = build_vaccine_guidance(
+        active_drugs,
+        profile,
+        country_iso2=country.iso2,
+        country_region=country.region,
+        emergency_number_es=country_ctx.emergency_number_es,
+        adr_portal_name_es=country_ctx.adr_portal_name_es,
+        adr_portal_url=country_ctx.adr_portal_url,
+        lang=lang,
+    )
 
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
@@ -2195,6 +2206,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         passive_adr_assessment=passive_adr_assessment,
         monitoring_orders=monitoring_orders,
         lab_exam_guides=lab_exam_guides,
+        vaccine_guidance=vaccine_guidance,
         clinical_guidelines=clinical_guidelines,
         drug_guideline_matches=drug_guideline_matches,
         regimen_coherence=regimen_coherence,

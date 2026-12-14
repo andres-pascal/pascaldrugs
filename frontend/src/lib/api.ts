@@ -16,6 +16,7 @@ import type {
   QuickMonographResponse,
   SupplementsCatalogResponse,
   SupportedGeneOption,
+  VaccineGuidancePayload,
 } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
@@ -267,4 +268,32 @@ export async function getLabReferenceCatalog(
     params.set("drugs", drugsCsv.trim());
   }
   return fetchJson(`/labs/reference?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function getVaccinesCatalog(
+  options: {
+    countryIso2?: string;
+    ageBand?: string;
+    pediatricSubBand?: string | null;
+    pregnant?: boolean;
+    immunosuppressed?: boolean;
+    anticoagulated?: boolean;
+    latexAllergy?: boolean;
+    lang?: "es" | "en" | "pt";
+  } = {},
+  signal?: AbortSignal,
+): Promise<VaccineGuidancePayload> {
+  const params = new URLSearchParams({
+    country_iso2: (options.countryIso2 || "CL").toUpperCase(),
+    age_band: options.ageBand || "40-64",
+    lang: options.lang || "es",
+  });
+  if (options.pediatricSubBand) {
+    params.set("pediatric_sub_band", options.pediatricSubBand);
+  }
+  if (options.pregnant) params.set("pregnant", "true");
+  if (options.immunosuppressed) params.set("immunosuppressed", "true");
+  if (options.anticoagulated) params.set("anticoagulated", "true");
+  if (options.latexAllergy) params.set("latex_allergy", "true");
+  return fetchJson(`/vaccines/catalog?${params.toString()}`, { signal, timeoutMs: 12_000 });
 }

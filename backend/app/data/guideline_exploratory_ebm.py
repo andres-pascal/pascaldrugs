@@ -43,11 +43,14 @@ class ExploratoryOptionSpec:
     relevant_when_profile_flags: tuple[str, ...] = field(default_factory=tuple)
 
 
-_HIV_SCOPE_INNS: tuple[str, ...] = (
-    "abacavir", "lamivudine", "emtricitabine", "tenofovir disoproxil", "tenofovir alafenamide",
-    "zidovudine", "darunavir", "atazanavir", "lopinavir", "ritonavir", "cobicistat",
+_HIV_NRTI_SCOPE_INNS: tuple[str, ...] = (
+    "abacavir", "lamivudine", "emtricitabine", "tenofovir disoproxil", "tenofovir alafenamide", "zidovudine",
+)
+_HIV_ANCHOR_SCOPE_INNS: tuple[str, ...] = (
+    "darunavir", "atazanavir", "lopinavir", "ritonavir", "cobicistat",
     "dolutegravir", "bictegravir", "elvitegravir", "doravirine", "rilpivirine", "efavirenz",
 )
+_HIV_SCOPE_INNS: tuple[str, ...] = _HIV_NRTI_SCOPE_INNS + _HIV_ANCHOR_SCOPE_INNS
 _TB_SCOPE_INNS: tuple[str, ...] = ("rifampin", "isoniazid", "pyrazinamide", "ethambutol", "rifabutin")
 
 
@@ -802,7 +805,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Si tu esquema actual genera muchas interacciones con otros medicamentos o el especialista evalúa simplificar a una tableta diaria con alta protección frente a resistencia, los esquemas con dolutegravir o bictegravir son referentes internacionales.",
             official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
-            relevant_when_inns=_HIV_SCOPE_INNS,
+            relevant_when_inns=_HIV_ANCHOR_SCOPE_INNS,
         ),
         ExploratoryOptionSpec(
             option_id="hiv_alt_backbone_tenofovir_vs_abacavir",
@@ -825,7 +828,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Cuando abacavir no puede usarse (por resultado HLA-B*57:01, corazón o falta de stock), las combinaciones con tenofovir y emtricitabina/lamivudina son la alternativa principal avalada por guías internacionales.",
             official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
             renal_caution_ckd=True,
-            relevant_when_inns=_HIV_SCOPE_INNS,
+            relevant_when_inns=_HIV_NRTI_SCOPE_INNS,
         ),
         ExploratoryOptionSpec(
             option_id="hiv_alt_doravirine_efavirenz",
@@ -847,7 +850,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Existen esquemas alternativos eficaces ante resistencia o intolerancia; cualquier ajuste debe coordinarse siempre con el equipo de infectología revisando interacciones y genotipo viral.",
             official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
-            relevant_when_inns=_HIV_SCOPE_INNS,
+            relevant_when_inns=_HIV_ANCHOR_SCOPE_INNS,
         ),
         ExploratoryOptionSpec(
             option_id="tb_alt_rifabutin",

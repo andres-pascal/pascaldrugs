@@ -9,9 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.5.5"
+    app_version: str = "2.5.7"
     knowledge_last_reviewed_iso: str = "2026-12-14"
-    cube_version: str = "2026.12.14-v255-contextual-ebm-scoping"
+    cube_version: str = "2026.12.14-v257-per-drug-mbe-explorer"
     cube_refresh_cadence: str = "quincenal/mensual"
     sqlite_path: Path = BASE_DIR / "pascal_cache.db"
     ddinter_csv_dir: Path = BASE_DIR / "ddinter_data"

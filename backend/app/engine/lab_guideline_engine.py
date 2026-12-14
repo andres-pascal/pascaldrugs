@@ -44,6 +44,7 @@ def _build_exploratory_alternatives(
     guideline_id: str,
     active_inns_to_disp: dict[str, str] | None = None,
     profile: PatientProfileInput | None = None,
+    guideline_trigger_inns: tuple[str, ...] = (),
 ) -> list[ExploratoryAlternativeItem]:
     """Attach curated EBM exploratory alternatives with live profile & DDI safety cross-check."""
     specs = EXPLORATORY_ALTERNATIVES_BY_GUIDELINE.get(guideline_id, ())
@@ -148,6 +149,20 @@ def _build_exploratory_alternatives(
                     )
                 )
 
+        if inns_map:
+            if opt.relevant_when_inns:
+                linked_inns = [inn for inn in inns_map if inn in opt.relevant_when_inns]
+                if not linked_inns and guideline_trigger_inns:
+                    linked_inns = [inn for inn in inns_map if inn in guideline_trigger_inns]
+            elif guideline_trigger_inns:
+                linked_inns = [inn for inn in inns_map if inn in guideline_trigger_inns]
+            else:
+                linked_inns = []
+            linked_disp = list(dict.fromkeys(inns_map[inn].split(" (")[0].strip() for inn in linked_inns))
+        else:
+            linked_inns = []
+            linked_disp = []
+
         items.append(
             ExploratoryAlternativeItem(
                 option_id=opt.option_id,
@@ -168,6 +183,8 @@ def _build_exploratory_alternatives(
                 already_in_regimen=in_regimen,
                 profile_safety_status=safety_status,  # type: ignore[arg-type]
                 profile_safety_notes_es=notes,
+                linked_active_drugs_en=linked_inns,
+                linked_active_drugs_es=linked_disp,
             )
         )
     return items
@@ -246,6 +263,7 @@ def _to_guideline_model(
             spec.guideline_id,
             active_inns_to_disp=active_inns_to_disp,
             profile=profile,
+            guideline_trigger_inns=spec.trigger_drug_inns,
         ),
     )
     return localize_guideline_ref(base, lang)

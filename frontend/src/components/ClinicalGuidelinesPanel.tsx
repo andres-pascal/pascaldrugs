@@ -45,6 +45,12 @@ import {
 
 type ExploratoryScenarioFilter = "all" | "unavailable" | "intolerance" | "contraindication" | "add_on_control";
 
+interface ActiveDrugSummaryItem {
+  inn_en: string;
+  inn_es: string;
+  input_query: string;
+}
+
 interface SelectedExploratoryChoice {
   queryValue: string;
   labelEs: string;
@@ -54,6 +60,7 @@ interface SelectedExploratoryChoice {
 interface ClinicalGuidelinesPanelProps {
   matchedGuidelines: ClinicalGuidelineRef[];
   drugGuidelineMatches?: DrugGuidelineMatchItem[];
+  activeDrugsSummary?: ActiveDrugSummaryItem[];
   currentMedications?: string[];
   viewMode?: ViewMode;
   defaultCountryIso2: string;
@@ -68,11 +75,26 @@ interface ClinicalGuidelinesPanelProps {
 }
 
 const SCENARIO_LABELS_ES: Record<ExploratoryScenarioFilter, string> = {
-  all: "Todos los escenarios",
-  unavailable: "No disponible / sin stock",
-  intolerance: "Intolerancia / efecto adverso",
-  contraindication: "Contraindicación / perfil",
+  all: "Todos los motivos",
+  unavailable: "Sin stock / no disponible",
+  intolerance: "Efecto adverso / intolerancia",
+  contraindication: "Contraindicado / perfil",
   add_on_control: "Complemento de control",
+};
+
+const SCENARIO_CHIP_SHORT_ES: Record<Exclude<ExploratoryScenarioFilter, "all">, string> = {
+  unavailable: "Sin stock",
+  intolerance: "Efecto adverso",
+  contraindication: "Contraindicado",
+  add_on_control: "Complemento",
+};
+
+const SCENARIO_CONTEXT_DESC_ES: Record<ExploratoryScenarioFilter, string> = {
+  all: "Mostrando alternativas MBE útiles si falta en stock, genera efecto adverso, está contraindicado o requiere apoyo terapéutico.",
+  unavailable: "Opciones con evidencia oficial para mantener control terapéutico cuando el fármaco habitual no está disponible en stock o farmacia.",
+  intolerance: "Alternativas respaldadas por guías para valorar sustitución ante efectos adversos o mala tolerancia clínica.",
+  contraindication: "Opciones con perfil de seguridad diferenciado ante contraindicación, comorbilidades, embarazo, función renal/hepática o farmacogenética.",
+  add_on_control: "Fármacos complementarios con respaldo de guías para potenciar el control clínico cuando un agente no basta.",
 };
 
 const CERTAINTY_BADGE: Record<
@@ -139,6 +161,7 @@ const STEP_STYLE: Record<TreatmentLineStep["line_code"], { border: string; badge
 export function ClinicalGuidelinesPanel({
   matchedGuidelines,
   drugGuidelineMatches = [],
+  activeDrugsSummary = [],
   currentMedications = [],
   viewMode = "professional",
   defaultCountryIso2,
@@ -156,6 +179,7 @@ export function ClinicalGuidelinesPanel({
   const [showAllCatalog, setShowAllCatalog] = useState<boolean>(defaultShowAll);
   const [exploratoryOpenAll, setExploratoryOpenAll] = useState<boolean>(false);
   const [expandedExploratoryIds, setExpandedExploratoryIds] = useState<Record<string, boolean>>({});
+  const [selectedDrugFocus, setSelectedDrugFocus] = useState<string>("all");
   const [scenarioFilter, setScenarioFilter] = useState<ExploratoryScenarioFilter>("all");
   const [selectedExploratory, setSelectedExploratory] = useState<SelectedExploratoryChoice[]>([]);
   const [cardQuickChoice, setCardQuickChoice] = useState<Record<string, string>>({});
@@ -227,7 +251,60 @@ export function ClinicalGuidelinesPanel({
     return map;
   }, [catalogCache, localCountryIso2, locale]);
 
-  const displayedGuidelines = useMemo(() => {
+  const normalizedActiveDrugs = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Array<{ inn_en: string; displayName: string; input_query: string }> = [];
+    const source =
+      activeDrugsSummary.length > 0
+        ? activeDrugsSummary.map((d) => ({
+            inn_en: d.inn_en.toLowerCase().trim(),
+            displayName: d.inn_es.split(" (")[0].trim(),
+            input_query: d.input_query,
+          }))
+        : drugGuidelineMatches.map((m) => ({
+            inn_en: m.drug_inn_en.toLowerCase().trim(),
+            displayName: m.drug_display_es.split(" (")[0].trim(),
+            input_query: m.drug_display_es,
+          }));
+
+    for (const item of source) {
+      if (!item.inn_en || seen.has(item.inn_en)) continue;
+      seen.add(item.inn_en);
+      list.push(item);
+    }
+    return list;
+  }, [activeDrugsSummary, drugGuidelineMatches]);
+
+  useEffect(() => {
+    if (
+      selectedDrugFocus !== "all" &&
+      !normalizedActiveDrugs.some((d) => d.inn_en === selectedDrugFocus)
+    ) {
+      setSelectedDrugFocus("all");
+    }
+  }, [normalizedActiveDrugs, selectedDrugFocus]);
+
+  const focusedDrugObj = useMemo(
+    () =>
+      selectedDrugFocus === "all"
+        ? null
+        : normalizedActiveDrugs.find((d) => d.inn_en === selectedDrugFocus) || null,
+    [normalizedActiveDrugs, selectedDrugFocus],
+  );
+
+  const focusedCurrentMedMatch = useMemo(() => {
+    if (!focusedDrugObj || currentMedications.length === 0) return "";
+    const qLow = focusedDrugObj.input_query.trim().toLowerCase();
+    const dispLow = focusedDrugObj.displayName.trim().toLowerCase();
+    const exactQuery = currentMedications.find((m) => m.trim().toLowerCase() === qLow);
+    if (exactQuery) return exactQuery;
+    const exactDisp = currentMedications.find((m) => m.trim().toLowerCase() === dispLow);
+    if (exactDisp) return exactDisp;
+    const partial = currentMedications.find((m) => m.trim().toLowerCase().includes(dispLow));
+    return partial || "";
+  }, [focusedDrugObj, currentMedications]);
+
+  const baseGuidelines = useMemo(() => {
     const cachedFull = catalogCache[cacheKeyFor(localCountryIso2, locale)];
     let baseList: ClinicalGuidelineRef[];
     if (showAllCatalog && cachedFull) {
@@ -266,6 +343,117 @@ export function ClinicalGuidelinesPanel({
       return hay.includes(q);
     });
   }, [showAllCatalog, catalogCache, localCountryIso2, locale, matchedGuidelines, searchTerm]);
+
+  const altMatchesDrugInn = (
+    guide: ClinicalGuidelineRef,
+    alt: ExploratoryAlternativeItem,
+    innEn: string,
+  ): boolean => {
+    if (innEn === "all") return true;
+    if (alt.linked_active_drugs_en && alt.linked_active_drugs_en.length > 0) {
+      return alt.linked_active_drugs_en.some((x) => x.toLowerCase() === innEn);
+    }
+    const drug = normalizedActiveDrugs.find((d) => d.inn_en === innEn);
+    if (!drug) return false;
+    const dispLow = drug.displayName.toLowerCase();
+    return (guide.matched_drugs_es || []).some((md) => md.split(" (")[0].trim().toLowerCase() === dispLow);
+  };
+
+  const mbeStats = useMemo(() => {
+    const allUniqueIds = new Set<string>();
+    const drugIdSets: Record<string, Set<string>> = {};
+    for (const d of normalizedActiveDrugs) {
+      drugIdSets[d.inn_en] = new Set<string>();
+    }
+    const scenarioIdSets: Record<ExploratoryScenarioFilter, Set<string>> = {
+      all: new Set<string>(),
+      unavailable: new Set<string>(),
+      intolerance: new Set<string>(),
+      contraindication: new Set<string>(),
+      add_on_control: new Set<string>(),
+    };
+
+    for (const guide of baseGuidelines) {
+      for (const alt of guide.exploratory_alternatives || []) {
+        allUniqueIds.add(alt.option_id);
+        for (const d of normalizedActiveDrugs) {
+          if (altMatchesDrugInn(guide, alt, d.inn_en)) {
+            drugIdSets[d.inn_en].add(alt.option_id);
+          }
+        }
+        if (altMatchesDrugInn(guide, alt, selectedDrugFocus)) {
+          scenarioIdSets.all.add(alt.option_id);
+          for (const sc of alt.scenario_codes) {
+            if (scenarioIdSets[sc]) {
+              scenarioIdSets[sc].add(alt.option_id);
+            }
+          }
+        }
+      }
+    }
+
+    const byDrugInn: Record<string, number> = {};
+    for (const d of normalizedActiveDrugs) {
+      byDrugInn[d.inn_en] = drugIdSets[d.inn_en].size;
+    }
+
+    const byScenario: Record<ExploratoryScenarioFilter, number> = {
+      all: scenarioIdSets.all.size,
+      unavailable: scenarioIdSets.unavailable.size,
+      intolerance: scenarioIdSets.intolerance.size,
+      contraindication: scenarioIdSets.contraindication.size,
+      add_on_control: scenarioIdSets.add_on_control.size,
+    };
+
+    return {
+      totalOptions: allUniqueIds.size,
+      byDrugInn,
+      byScenario,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseGuidelines, normalizedActiveDrugs, selectedDrugFocus]);
+
+  const displayedGuidelines = useMemo(() => {
+    if (selectedDrugFocus === "all" || !focusedDrugObj) {
+      return baseGuidelines;
+    }
+    const dispLow = focusedDrugObj.displayName.toLowerCase();
+    return baseGuidelines.filter((guide) => {
+      const hasMbeForDrug = (guide.exploratory_alternatives || []).some((alt) =>
+        altMatchesDrugInn(guide, alt, selectedDrugFocus),
+      );
+      const hasMatchedDrug = (guide.matched_drugs_es || []).some(
+        (md) => md.split(" (")[0].trim().toLowerCase() === dispLow,
+      );
+      return hasMbeForDrug || hasMatchedDrug;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseGuidelines, selectedDrugFocus, focusedDrugObj]);
+
+  const handleSelectDrugFocus = (innEn: string) => {
+    setSelectedDrugFocus(innEn);
+    if (innEn !== "all") {
+      setExploratoryOpenAll(true);
+      if (scenarioFilter !== "all") {
+        // Keep the clinical motive filter if the newly focused drug has options under it; otherwise reset cleanly to "all".
+        const hasSameScenario = baseGuidelines.some((guide) =>
+          (guide.exploratory_alternatives || []).some(
+            (alt) => altMatchesDrugInn(guide, alt, innEn) && alt.scenario_codes.includes(scenarioFilter),
+          ),
+        );
+        if (!hasSameScenario) {
+          setScenarioFilter("all");
+        }
+      }
+    } else if (selectedExploratory.length === 0) {
+      setReplaceTarget("");
+    }
+  };
+
+  const handleSelectScenario = (sc: ExploratoryScenarioFilter) => {
+    setScenarioFilter(sc);
+    setExploratoryOpenAll(true);
+  };
 
   const countryOptions = useMemo(() => {
     const exists = LOCAL_COUNTRY_OPTIONS.some((o) => o.iso2 === defaultCountryIso2.toUpperCase());
@@ -345,6 +533,10 @@ export function ClinicalGuidelinesPanel({
     const clean = queryValue.trim();
     if (!clean) return;
     const key = clean.toLowerCase();
+    const alreadyExists = selectedExploratory.some((item) => item.queryValue.toLowerCase() === key);
+    if (!alreadyExists && selectedDrugFocus !== "all" && scenarioFilter !== "add_on_control" && !replaceTarget && focusedCurrentMedMatch) {
+      setReplaceTarget(focusedCurrentMedMatch);
+    }
     setSelectedExploratory((prev) => {
       const exists = prev.some((item) => item.queryValue.toLowerCase() === key);
       if (exists) {
@@ -481,20 +673,39 @@ export function ClinicalGuidelinesPanel({
                     )}
                   </div>
 
-                  {m.matched && m.guideline_id && (
-                    <div className="mt-2.5 border-t border-slate-100 pt-2">
-                      <a
-                        href={`#guideline-${m.guideline_id}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline"
-                      >
-                        {locale === "en"
-                          ? "Jump to full treatment ladder ↓"
-                          : locale === "pt"
-                            ? "Ver escada completa abaixo ↓"
-                            : "Ver escalera completa y guía local ↓"}
-                      </a>
+                  {(m.matched && m.guideline_id) || (mbeStats.byDrugInn[m.drug_inn_en.toLowerCase()] || 0) > 0 ? (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                      {m.matched && m.guideline_id ? (
+                        <a
+                          href={`#guideline-${m.guideline_id}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 hover:text-teal-950 hover:underline"
+                        >
+                          {locale === "en"
+                            ? "Jump to full treatment ladder ↓"
+                            : locale === "pt"
+                              ? "Ver escada completa abaixo ↓"
+                              : "Ver escalera y guía local ↓"}
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      {(mbeStats.byDrugInn[m.drug_inn_en.toLowerCase()] || 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSelectDrugFocus(m.drug_inn_en.toLowerCase());
+                            document
+                              .getElementById("pascal-mbe-console")
+                              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-extrabold text-violet-950 ring-1 ring-violet-300 transition hover:bg-violet-200"
+                        >
+                          <Compass className="h-3 w-3 shrink-0 text-violet-700" aria-hidden="true" />
+                          Explorar MBE ({mbeStats.byDrugInn[m.drug_inn_en.toLowerCase()]})
+                        </button>
+                      )}
                     </div>
-                  )}
+                  ) : null}
                 </div>
               );
             })}
@@ -614,19 +825,22 @@ export function ClinicalGuidelinesPanel({
           </div>
         </div>
 
-        {/* Exploratory EBM Mode Control Bar ("¿Falta o no se tolera el fármaco principal?") */}
-        <div className="mt-3 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50/80 via-white to-indigo-50/60 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {/* Exploratory EBM Mode Control Console — Ordered 2-Step Filters: (1) Per-Drug or All + (2) Clinical Motive */}
+        <div
+          id="pascal-mbe-console"
+          className="mt-3 scroll-mt-24 rounded-2xl border-2 border-violet-200 bg-gradient-to-br from-violet-50/85 via-white to-indigo-50/50 p-3.5 sm:p-4"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
             <div className="flex items-start gap-2">
               <Compass className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" aria-hidden="true" />
               <div className="text-xs">
                 <div className="font-extrabold text-violet-950">
-                  Modo Explorativo (MBE): ¿Falta o no se tolera el medicamento principal?
+                  Modo Explorativo (MBE) · Explorador ordenado de alternativas
                 </div>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-slate-700">
-                  Explora alternativas basadas en evidencia para el control de la enfermedad con su{" "}
-                  <strong>nivel de evidencia oficial</strong>, comparación honesta frente a la 1.ª línea,{" "}
-                  <strong>recomendaciones de uso</strong> y cruce automático de seguridad con tu perfil.
+                  Selecciona un <strong>medicamento puntual</strong> (o <strong>Todos</strong>) y el{" "}
+                  <strong>motivo clínico</strong> (sin stock, efecto adverso, contraindicado o complemento) para ver
+                  alternativas con evidencia oficial y cruce de seguridad con el perfil.
                 </p>
               </div>
             </div>
@@ -641,32 +855,174 @@ export function ClinicalGuidelinesPanel({
               }`}
             >
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              {exploratoryOpenAll ? "Modo Explorativo activo ✓" : "Activar Modo Explorativo MBE"}
+              {exploratoryOpenAll
+                ? `Modo Explorativo abierto (${mbeStats.byScenario[scenarioFilter]}) ✓`
+                : `Abrir Modo Explorativo MBE (${mbeStats.totalOptions})`}
             </button>
           </div>
 
-          {exploratoryOpenAll && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-violet-200/70 pt-2.5">
-              <span className="text-[11px] font-bold text-violet-950">Filtrar motivo:</span>
+          {/* Step 1: Select Medication to Explore (All or Drug-by-Drug) */}
+          {normalizedActiveDrugs.length > 0 && (
+            <div className="mt-3 space-y-1.5 border-t border-violet-200/70 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-violet-950">
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-violet-800 text-[10px] font-extrabold text-white">
+                    1
+                  </span>
+                  Medicamento a explorar
+                </span>
+                {selectedDrugFocus !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDrugFocus("all");
+                      setScenarioFilter("all");
+                      if (selectedExploratory.length === 0) setReplaceTarget("");
+                    }}
+                    className="text-[11px] font-bold text-violet-800 underline decoration-dotted hover:text-violet-950"
+                  >
+                    Restablecer a todos
+                  </button>
+                )}
+              </div>
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Seleccionar medicamento para explorar alternativas MBE"
+              >
+                <button
+                  type="button"
+                  aria-pressed={selectedDrugFocus === "all"}
+                  onClick={() => handleSelectDrugFocus("all")}
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition ${
+                    selectedDrugFocus === "all"
+                      ? "bg-violet-900 text-white shadow-2xs"
+                      : "bg-white text-slate-800 ring-1 ring-violet-200 hover:bg-violet-100"
+                  }`}
+                >
+                  <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Todos ({mbeStats.totalOptions})</span>
+                </button>
+                {normalizedActiveDrugs.map((drug) => {
+                  const count = mbeStats.byDrugInn[drug.inn_en] || 0;
+                  const active = selectedDrugFocus === drug.inn_en;
+                  return (
+                    <button
+                      key={`mbe-drug-${drug.inn_en}`}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleSelectDrugFocus(drug.inn_en)}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
+                        active
+                          ? "bg-teal-800 text-white shadow-2xs ring-2 ring-teal-300"
+                          : count > 0
+                            ? "bg-white text-slate-800 ring-1 ring-slate-300 hover:border-teal-400 hover:bg-teal-50 hover:text-teal-950"
+                            : "bg-slate-50 text-slate-500 ring-1 ring-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      <Pill className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{drug.displayName}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                          active
+                            ? "bg-teal-950/60 text-amber-200"
+                            : count > 0
+                              ? "bg-violet-100 text-violet-900"
+                              : "bg-slate-200/80 text-slate-600"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Select Clinical Motive (Stockout / Adverse Effect / Contraindication / Add-on) */}
+          <div className="mt-2.5 space-y-1.5 border-t border-violet-200/60 pt-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-violet-950">
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-violet-800 text-[10px] font-extrabold text-white">
+                {normalizedActiveDrugs.length > 0 ? "2" : "1"}
+              </span>
+              Motivo clínico {focusedDrugObj ? `para ${focusedDrugObj.displayName}` : "(esquema completo)"}
+            </span>
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Filtrar alternativas MBE por motivo clínico"
+            >
               {(["all", "unavailable", "intolerance", "contraindication", "add_on_control"] as const).map(
                 (sc) => {
                   const active = scenarioFilter === sc;
+                  const count = mbeStats.byScenario[sc];
                   return (
                     <button
                       key={`sc-${sc}`}
                       type="button"
-                      onClick={() => setScenarioFilter(sc)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                      aria-pressed={active}
+                      onClick={() => handleSelectScenario(sc)}
+                      className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                         active
-                          ? "bg-violet-800 text-white"
-                          : "bg-white text-slate-700 ring-1 ring-violet-200 hover:bg-violet-100"
+                          ? "bg-violet-800 text-white shadow-2xs"
+                          : count > 0
+                            ? "bg-white text-slate-700 ring-1 ring-violet-200 hover:bg-violet-100"
+                            : "bg-slate-50 text-slate-400 ring-1 ring-slate-200 hover:bg-slate-100 hover:text-slate-600"
                       }`}
                     >
-                      {SCENARIO_LABELS_ES[sc]}
+                      <span>{SCENARIO_LABELS_ES[sc]}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                          active
+                            ? "bg-violet-950/60 text-violet-100"
+                            : count > 0
+                              ? "bg-slate-100 text-slate-700"
+                              : "bg-slate-200/70 text-slate-500"
+                        }`}
+                      >
+                        {count}
+                      </span>
                     </button>
                   );
                 },
               )}
+            </div>
+          </div>
+
+          {/* Contextual Clinical Focus Banner when inspecting a single medication */}
+          {focusedDrugObj && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-300 bg-teal-50/80 px-3 py-2 text-xs text-teal-950">
+              <div className="space-y-0.5">
+                <div className="flex flex-wrap items-center gap-1.5 font-extrabold">
+                  <Pill className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                  <span>
+                    Enfoque activo: {focusedDrugObj.displayName}
+                    {scenarioFilter !== "all" ? ` · ${SCENARIO_LABELS_ES[scenarioFilter]}` : ""}
+                  </span>
+                  <span className="rounded-full bg-teal-800 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                    {mbeStats.byScenario[scenarioFilter]}{" "}
+                    {mbeStats.byScenario[scenarioFilter] === 1 ? "alternativa MBE" : "alternativas MBE"}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-teal-900">
+                  {SCENARIO_CONTEXT_DESC_ES[scenarioFilter]}
+                  {focusedCurrentMedMatch && scenarioFilter !== "add_on_control"
+                    ? ` Al tocar una opción, podrás reemplazar «${focusedCurrentMedMatch}» o sumarla al esquema.`
+                    : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDrugFocus("all");
+                  setScenarioFilter("all");
+                  if (selectedExploratory.length === 0) setReplaceTarget("");
+                }}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-teal-400 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-teal-950 transition hover:bg-teal-100"
+              >
+                Ver todos los medicamentos
+              </button>
             </div>
           )}
         </div>
@@ -682,8 +1038,32 @@ export function ClinicalGuidelinesPanel({
       {displayedGuidelines.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
           <BookOpenCheck className="mx-auto h-8 w-8 text-indigo-700" aria-hidden="true" />
-          <h3 className="mt-2 text-sm font-bold text-slate-900">{t.guidelines.emptyTitle}</h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">{t.guidelines.emptyDesc}</p>
+          {focusedDrugObj ? (
+            <>
+              <h3 className="mt-2 text-sm font-bold text-slate-900">
+                Sin alternativas MBE específicas en las 13 guías núcleo para {focusedDrugObj.displayName}
+              </h3>
+              <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
+                Este principio activo o suplemento no tiene una alternativa exploratoria estructurada en las guías
+                cargadas para esta consulta. Puedes revisar el esquema completo o cambiar de medicamento arriba.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDrugFocus("all");
+                  setScenarioFilter("all");
+                }}
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-violet-800 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-violet-900"
+              >
+                Ver todos los medicamentos ({mbeStats.totalOptions})
+              </button>
+            </>
+          ) : (
+            <>
+              <h3 className="mt-2 text-sm font-bold text-slate-900">{t.guidelines.emptyTitle}</h3>
+              <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">{t.guidelines.emptyDesc}</p>
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -696,11 +1076,18 @@ export function ClinicalGuidelinesPanel({
             const goals = guide.reference_goals_es || [];
             const patientQs = guide.patient_questions_es || [];
             const allExploratory = guide.exploratory_alternatives || [];
+            const drugScopedExploratory =
+              selectedDrugFocus === "all"
+                ? allExploratory
+                : allExploratory.filter((alt) => altMatchesDrugInn(guide, alt, selectedDrugFocus));
             const filteredExploratory =
               scenarioFilter === "all"
-                ? allExploratory
-                : allExploratory.filter((alt) => alt.scenario_codes.includes(scenarioFilter));
-            const isExploratoryExpanded = exploratoryOpenAll || Boolean(expandedExploratoryIds[guide.guideline_id]);
+                ? drugScopedExploratory
+                : drugScopedExploratory.filter((alt) => alt.scenario_codes.includes(scenarioFilter));
+            const isExploratoryExpanded =
+              exploratoryOpenAll ||
+              selectedDrugFocus !== "all" ||
+              Boolean(expandedExploratoryIds[guide.guideline_id]);
 
             return (
               <article
@@ -938,7 +1325,7 @@ export function ClinicalGuidelinesPanel({
                 </div>
 
                 {/* MODO EXPLORATIVO MBE: Alternatives when 1st-line is unavailable / not tolerated / contraindicated */}
-                {allExploratory.length > 0 && (
+                {drugScopedExploratory.length > 0 && (
                   <div className="mt-3 rounded-2xl border border-violet-200 bg-violet-50/40 p-3.5">
                     <button
                       type="button"
@@ -949,10 +1336,16 @@ export function ClinicalGuidelinesPanel({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-violet-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
                           <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          Modo Explorativo MBE ({allExploratory.length})
+                          Modo Explorativo MBE ({filteredExploratory.length}
+                          {filteredExploratory.length !== drugScopedExploratory.length
+                            ? `/${drugScopedExploratory.length}`
+                            : ""}
+                          )
                         </span>
                         <span className="text-xs font-extrabold text-violet-950">
-                          ¿Falta o no se tolera el fármaco principal? Ver alternativas basadas en evidencia
+                          {focusedDrugObj
+                            ? `Alternativas basadas en evidencia para ${focusedDrugObj.displayName}`
+                            : "¿Falta o no se tolera el fármaco principal? Ver alternativas basadas en evidencia"}
                         </span>
                       </div>
                       <ChevronDown
@@ -965,38 +1358,26 @@ export function ClinicalGuidelinesPanel({
 
                     {isExploratoryExpanded && (
                       <div className="mt-3 space-y-3 border-t border-violet-200/70 pt-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-violet-950">
-                          <span>
-                            Referencia bibliográfica para valorar en consulta cuando la 1.ª línea habitual no está
-                            disponible, no se tolera o está contraindicada (<strong>No-SaMD</strong> · nunca sustituye la
-                            receta médica).
-                          </span>
-                          {!exploratoryOpenAll && (
-                            <div className="flex flex-wrap gap-1">
-                              {(["all", "unavailable", "intolerance", "contraindication", "add_on_control"] as const).map(
-                                (sc) => (
-                                  <button
-                                    key={`${guide.guideline_id}-sc-${sc}`}
-                                    type="button"
-                                    onClick={() => setScenarioFilter(sc)}
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
-                                      scenarioFilter === sc
-                                        ? "bg-violet-800 text-white"
-                                        : "bg-white text-slate-700 ring-1 ring-violet-200 hover:bg-violet-100"
-                                    }`}
-                                  >
-                                    {SCENARIO_LABELS_ES[sc]}
-                                  </button>
-                                ),
-                              )}
-                            </div>
-                          )}
+                        <div className="text-[11px] text-violet-950">
+                          Referencia bibliográfica para valorar en consulta cuando la 1.ª línea habitual no está
+                          disponible, no se tolera o está contraindicada (<strong>No-SaMD</strong> · nunca sustituye la
+                          receta médica).
                         </div>
 
                         {filteredExploratory.length === 0 ? (
-                          <div className="rounded-xl border border-violet-200 bg-white p-3 text-xs text-slate-600">
-                            No hay alternativas en esta guía bajo el filtro{" "}
-                            <strong>{SCENARIO_LABELS_ES[scenarioFilter]}</strong>. Prueba con «Todos los escenarios».
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200 bg-white p-3 text-xs text-slate-600">
+                            <span>
+                              No hay alternativas en esta guía para{" "}
+                              <strong>{focusedDrugObj ? focusedDrugObj.displayName : "este esquema"}</strong> bajo el
+                              motivo <strong>{SCENARIO_LABELS_ES[scenarioFilter]}</strong>.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setScenarioFilter("all")}
+                              className="inline-flex shrink-0 items-center rounded-lg bg-violet-100 px-2.5 py-1 text-[11px] font-extrabold text-violet-950 hover:bg-violet-200"
+                            >
+                              Ver todos los motivos
+                            </button>
                           </div>
                         ) : (
                           <div className="grid gap-3 md:grid-cols-2">
@@ -1023,32 +1404,56 @@ export function ClinicalGuidelinesPanel({
                                   }`}
                                 >
                                   <div className="space-y-2">
-                                    {/* Scenario & Evidence Badges */}
+                                    {/* Per-Drug Attribution + Scenario Tags (crystal-clear context!) */}
                                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                                       <div className="flex flex-wrap items-center gap-1">
-                                        <span
-                                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${cert.style}`}
-                                        >
-                                          {cert.label}
-                                        </span>
-                                        <span
-                                          title={alt.evidence_scale_note_es}
-                                          className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white"
-                                        >
-                                          <Award className="h-2.5 w-2.5 text-amber-300" aria-hidden="true" />
-                                          {alt.evidence_grade_es}
-                                        </span>
+                                        {selectedDrugFocus === "all" &&
+                                          alt.linked_active_drugs_es &&
+                                          alt.linked_active_drugs_es.length > 0 && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-900 ring-1 ring-teal-300">
+                                              <Pill className="h-2.5 w-2.5 shrink-0 text-teal-700" aria-hidden="true" />
+                                              Para: {alt.linked_active_drugs_es.join(" · ")}
+                                            </span>
+                                          )}
+                                        {alt.scenario_codes.map((sc) => (
+                                          <span
+                                            key={`${alt.option_id}-stag-${sc}`}
+                                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                              scenarioFilter === sc
+                                                ? "bg-violet-800 text-white"
+                                                : "bg-violet-50 text-violet-900 ring-1 ring-violet-200"
+                                            }`}
+                                          >
+                                            {SCENARIO_CHIP_SHORT_ES[sc]}
+                                          </span>
+                                        ))}
                                       </div>
                                       <a
                                         href={alt.official_source_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         title={t.guidelines.officialSource}
-                                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-800 hover:underline"
+                                        className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-bold text-indigo-800 hover:underline"
                                       >
                                         Fuente
                                         <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                                       </a>
+                                    </div>
+
+                                    {/* Evidence Certainty & Official Grade Badges */}
+                                    <div className="flex flex-wrap items-center gap-1">
+                                      <span
+                                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${cert.style}`}
+                                      >
+                                        {cert.label}
+                                      </span>
+                                      <span
+                                        title={alt.evidence_scale_note_es}
+                                        className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white"
+                                      >
+                                        <Award className="h-2.5 w-2.5 text-amber-300" aria-hidden="true" />
+                                        {alt.evidence_grade_es}
+                                      </span>
                                     </div>
 
                                     {/* When absent / trigger scenario */}
@@ -1213,21 +1618,31 @@ export function ClinicalGuidelinesPanel({
                                                   ? [activeSingleChip.query_value]
                                                   : [];
                                             if (targets.length === 0) return;
-                                            onIntegrateExploratoryDrugs(targets, { runImmediately: true });
+                                            const shouldReplace =
+                                              selectedInThisCard.length > 0 && replaceTarget ? replaceTarget : null;
+                                            onIntegrateExploratoryDrugs(targets, {
+                                              runImmediately: true,
+                                              replaceMedication: shouldReplace,
+                                            });
                                             if (selectedInThisCard.length > 0) {
                                               const removedSet = new Set(targets.map((v) => v.toLowerCase()));
                                               setSelectedExploratory((prev) =>
                                                 prev.filter((p) => !removedSet.has(p.queryValue.toLowerCase())),
                                               );
+                                              if (shouldReplace) setReplaceTarget("");
                                             }
                                           }}
                                           className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
                                         >
                                           <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
                                           {selectedInThisCard.length > 1
-                                            ? `Integrar seleccionadas (${selectedInThisCard.length}) y re-analizar`
+                                            ? replaceTarget
+                                              ? `Reemplazar y re-analizar (${selectedInThisCard.length})`
+                                              : `Integrar seleccionadas (${selectedInThisCard.length}) y re-analizar`
                                             : selectedInThisCard.length === 1
-                                              ? `Integrar ${selectedInThisCard[0].query_value} y re-analizar`
+                                              ? replaceTarget
+                                                ? `Reemplazar por ${selectedInThisCard[0].query_value} y re-analizar`
+                                                : `Integrar ${selectedInThisCard[0].query_value} y re-analizar`
                                               : `Integrar ${activeSingleChip?.query_value || ""} y re-analizar`}
                                         </button>
                                       </div>

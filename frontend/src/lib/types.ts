@@ -955,6 +955,8 @@ export interface ExploratoryAlternativeItem {
   already_in_regimen: boolean;
   profile_safety_status: "compatible_basic" | "caution_in_profile" | "already_active" | "not_evaluated";
   profile_safety_notes_es: string[];
+  linked_active_drugs_en?: string[];
+  linked_active_drugs_es?: string[];
 }
 
 export interface ClinicalGuidelineRef {

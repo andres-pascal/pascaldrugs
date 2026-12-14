@@ -215,3 +215,66 @@ def test_v255_contextual_exploratory_scoping_blocks_off_topic_ibp_aine_ssri_on_h
     assert res_gout.status_code == 200
     amb_gout = next(g for g in res_gout.json()["clinical_guidelines"] if g["guideline_id"] == "ambulatory_thyroid_gout_geriatrics")
     assert [a["option_id"] for a in amb_gout["exploratory_alternatives"]] == ["amb_alt_febuxostat_gout"]
+
+
+def test_v257_exploratory_linked_active_drugs_en_and_es_for_per_drug_filter():
+    """v2.5.7: Every exploratory MBE alternative must expose exact linked_active_drugs_en/es for drug-by-drug filtering."""
+    # 1. HIV regimen: Abacavir + Lamivudina + Darunavir + Ritonavir -> crisp separation NRTI backbone vs Anchor/Booster vs PGx Abacavir!
+    res_hiv = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Lamivudina", "Abacavir", "Darunavir", "Ritonavir"],
+            "profile": {"age_band": "40-64"},
+            "use_live_apis": False,
+        },
+    )
+    assert res_hiv.status_code == 200
+    hiv_by_opt: dict[str, dict] = {}
+    for g in res_hiv.json()["clinical_guidelines"]:
+        for alt in g.get("exploratory_alternatives", []):
+            hiv_by_opt[alt["option_id"]] = alt
+
+    assert "pgx_alt_abacavir_hla_b5701" in hiv_by_opt
+    assert hiv_by_opt["pgx_alt_abacavir_hla_b5701"]["linked_active_drugs_en"] == ["abacavir"]
+    assert hiv_by_opt["pgx_alt_abacavir_hla_b5701"]["linked_active_drugs_es"] == ["Abacavir"]
+
+    assert "hiv_alt_backbone_tenofovir_vs_abacavir" in hiv_by_opt
+    assert set(hiv_by_opt["hiv_alt_backbone_tenofovir_vs_abacavir"]["linked_active_drugs_en"]) == {
+        "lamivudine",
+        "abacavir",
+    }
+    assert "darunavir" not in hiv_by_opt["hiv_alt_backbone_tenofovir_vs_abacavir"]["linked_active_drugs_en"]
+
+    assert "hiv_alt_insti_high_barrier" in hiv_by_opt
+    assert set(hiv_by_opt["hiv_alt_insti_high_barrier"]["linked_active_drugs_en"]) == {
+        "darunavir",
+        "ritonavir",
+    }
+    assert "abacavir" not in hiv_by_opt["hiv_alt_insti_high_barrier"]["linked_active_drugs_en"]
+
+    # 2. Cardiometabolic multi-drug regimen: Atorvastatina + Losartán + Metformina -> each disease guideline links strictly to its drug!
+    res_cm = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Atorvastatina", "Losartán", "Metformina"],
+            "profile": {"age_band": "40-64"},
+            "use_live_apis": False,
+        },
+    )
+    assert res_cm.status_code == 200
+    cm_guides = {g["guideline_id"]: g for g in res_cm.json()["clinical_guidelines"]}
+
+    assert "dyslipidemia_esc_eas_2025" in cm_guides
+    for alt in cm_guides["dyslipidemia_esc_eas_2025"]["exploratory_alternatives"]:
+        assert alt["linked_active_drugs_en"] == ["atorvastatin"]
+        assert alt["linked_active_drugs_es"] == ["Atorvastatina"]
+
+    assert "hypertension_esc_2024" in cm_guides
+    for alt in cm_guides["hypertension_esc_2024"]["exploratory_alternatives"]:
+        assert alt["linked_active_drugs_en"] == ["losartan"]
+        assert alt["linked_active_drugs_es"] == ["Losartán"]
+
+    assert "diabetes_t2_ada_2026" in cm_guides
+    for alt in cm_guides["diabetes_t2_ada_2026"]["exploratory_alternatives"]:
+        assert alt["linked_active_drugs_en"] == ["metformin"]
+        assert alt["linked_active_drugs_es"] == ["Metformina"]

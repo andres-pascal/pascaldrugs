@@ -2873,6 +2873,13 @@ export default function HomePage() {
                       <ClinicalGuidelinesPanel
                         matchedGuidelines={clinicalGuidelinesList}
                         drugGuidelineMatches={drugGuidelineMatchesList}
+                        activeDrugsSummary={result.drugs
+                          .filter((d) => !d.drug.is_paused_by_md && d.drug.resolved)
+                          .map((d) => ({
+                            inn_en: d.drug.inn_en,
+                            inn_es: d.drug.inn_es,
+                            input_query: d.drug.input_query,
+                          }))}
                         currentMedications={medications}
                         viewMode={viewMode}
                         defaultCountryIso2={result.country_context.iso2}

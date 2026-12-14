@@ -887,6 +887,8 @@ class ExploratoryAlternativeItem(BaseModel):
     patient_plain_es: str
     official_source_url: str
     already_in_regimen: bool = False
+    linked_active_drugs_en: list[str] = Field(default_factory=list)
+    linked_active_drugs_es: list[str] = Field(default_factory=list)
     profile_safety_status: Literal[
         "compatible_basic",
         "caution_in_profile",

@@ -858,6 +858,13 @@ class DrugGuidelineMatchItem(BaseModel):
     secondary_matches_es: list[str] = Field(default_factory=list)
 
 
+class ExploratorySelectableDrug(BaseModel):
+    label_es: str
+    query_value: str
+    inn_en: str = ""
+    already_in_regimen: bool = False
+
+
 class ExploratoryAlternativeItem(BaseModel):
     """Evidence-Based Medicine (MBE) exploratory alternative when primary 1st-line drug is unavailable/not tolerated."""
     option_id: str
@@ -868,6 +875,7 @@ class ExploratoryAlternativeItem(BaseModel):
     drug_or_class_es: str
     example_inns_en: list[str] = Field(default_factory=list)
     example_drugs_es: list[str] = Field(default_factory=list)
+    selectable_drugs: list[ExploratorySelectableDrug] = Field(default_factory=list)
     evidence_grade_es: str
     evidence_certainty_tier: Literal["high", "moderate", "conditional", "limited"] = "high"
     evidence_scale_note_es: str = ""

@@ -115,3 +115,54 @@ def test_v250_exploratory_marks_already_active_drug_in_user_query():
     alts_ckd = {a["option_id"]: a for a in ckd["exploratory_alternatives"]}
     assert alts_ckd["ckd_alt_glp1_semaglutide"]["already_in_regimen"] is True
     assert alts_ckd["ckd_alt_glp1_semaglutide"]["profile_safety_status"] == "already_active"
+
+
+
+def test_v252_all_exploratory_selectable_drugs_resolve_and_reanalyze_cleanly():
+    """Every selectable_drugs chip across all 13 guidelines must resolve cleanly and re-analyze via /api/v1/analyze."""
+    from app.data.drugs_es import find_local_combo, find_local_drug
+
+    res = client.get("/api/v1/guidelines", params={"country_iso2": "CO", "include_local_delta": "true", "lang": "es"})
+    assert res.status_code == 200
+    guidelines = res.json()["guidelines"]
+    assert len(guidelines) == 13
+
+    total_chips = 0
+    for g in guidelines:
+        for alt in g["exploratory_alternatives"]:
+            chips = alt.get("selectable_drugs") or []
+            assert chips, f"Expected selectable_drugs on {alt['option_id']}"
+            for ch in chips:
+                total_chips += 1
+                q = ch["query_value"]
+                d, _ = find_local_drug(q)
+                c = find_local_combo(q)
+                assert d is not None or c is not None, f"Unresolvable exploratory selectable chip: {ch}"
+
+    assert total_chips >= 75
+
+    # End-to-end re-analysis simulation: Atorvastatina + Losartan -> integrate Ezetimiba & Amlodipino from exploratory mode!
+    r1 = client.post(
+        "/api/v1/analyze",
+        json={"medications": ["Atorvastatina", "Losartán"], "use_live_apis": False},
+    )
+    assert r1.status_code == 200
+    g_dys = next(g for g in r1.json()["clinical_guidelines"] if g["guideline_id"] == "dyslipidemia_esc_eas_2025")
+    ez_alt = next(a for a in g_dys["exploratory_alternatives"] if "ezetimibe" in a["example_inns_en"])
+    ez_chip = next(c for c in ez_alt["selectable_drugs"] if c["inn_en"] == "ezetimibe")
+    assert ez_chip["query_value"].lower() == "ezetimiba"
+    assert ez_chip["already_in_regimen"] is False
+
+    # Re-analyze with Ezetimiba integrated into medications!
+    r2 = client.post(
+        "/api/v1/analyze",
+        json={"medications": ["Atorvastatina", "Losartán", ez_chip["query_value"]], "use_live_apis": False},
+    )
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["unresolved_inputs"] == []
+    assert "ezetimibe" in {x["drug"]["inn_en"] for x in d2["drugs"]}
+    g_dys2 = next(g for g in d2["clinical_guidelines"] if g["guideline_id"] == "dyslipidemia_esc_eas_2025")
+    ez_alt2 = next(a for a in g_dys2["exploratory_alternatives"] if "ezetimibe" in a["example_inns_en"])
+    ez_chip2 = next(c for c in ez_alt2["selectable_drugs"] if c["inn_en"] == "ezetimibe")
+    assert ez_chip2["already_in_regimen"] is True

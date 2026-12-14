@@ -225,6 +225,14 @@ def build_extra_drugs_v120(DrugEntry: type) -> list:
             ("náuseas al inicio del tratamiento", "sensación de saciedad rápida"),
             ("Aplicar dentro de la hora previa a una comida; retrasa el vaciamiento gástrico (tomar antibióticos o anticonceptivos ≥1 h antes o ≥11 h después si requieren absorción rápida).",),
         ),
+        (
+            "azelastine", "Azelastina (spray nasal)", "18603", "R01AC03",
+            "Antihistamínico intranasal de acción rápida para rinitis alérgica (ARIA)",
+            ("azelastina", "azelastine", "azelastina nasal", "azelastina spray", "astepro", "astelin", "afluon", "allergodil"),
+            ("somnolencia intensa inusual si se combina con sedantes centrales o alcohol", "sangrado nasal persistente o irritación marcada"),
+            ("sabor amargo pasajero en garganta", "leve picor nasal o estornudo tras aplicar"),
+            ("Inclinar ligeramente la cabeza hacia adelante al aplicar para reducir el sabor amargo; inicio de alivio nasal en 15–30 minutos.",),
+        ),
     ]
     return [
         DrugEntry(

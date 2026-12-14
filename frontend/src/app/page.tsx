@@ -16,12 +16,14 @@ import {
   Pill,
   QrCode,
   RefreshCw,
+  RotateCcw,
   SearchCheck,
   ShieldAlert,
   ShieldCheck,
   Siren,
   Sparkles,
   WifiOff,
+  X,
 } from "lucide-react";
 import {
   analyzeMedications,
@@ -241,6 +243,18 @@ export default function HomePage() {
   const [doses, setDoses] = useState<Record<string, string>>({});
   const [prescribers, setPrescribers] = useState<Record<string, string>>({});
   const [quickTestDrug, setQuickTestDrug] = useState<string | null>(null);
+  const [lastExploratoryIntegration, setLastExploratoryIntegration] = useState<{
+    added: string[];
+    replaced: string | null;
+    ranImmediately: boolean;
+    prevMedications: string[];
+    prevChronic: string[];
+    prevStages: Record<string, TreatmentStage>;
+    prevSources: Record<string, PrescriptionSource>;
+    prevPurposes: Record<string, string>;
+    prevDoses: Record<string, string>;
+    prevPrescribers: Record<string, string>;
+  } | null>(null);
   const [profile, setProfile] = useState<PatientProfileInput>(DEFAULT_PROFILE);
   const [careContext, setCareContext] = useState<CareContextInput>(DEFAULT_CARE_CONTEXT);
   const [agreedPlan, setAgreedPlan] = useState<AgreedActionPlan | null>(null);
@@ -1134,8 +1148,133 @@ export default function HomePage() {
     setDoses({});
     setPrescribers({});
     setQuickTestDrug(null);
+    setLastExploratoryIntegration(null);
     setAgreedPlan(null);
     handleChangePassiveSymptom("", "new_after_med");
+  };
+
+  const handleIntegrateExploratoryDrugs = (
+    drugsToAdd: string[],
+    options: { runImmediately: boolean; replaceMedication?: string | null },
+  ) => {
+    const cleanedList = drugsToAdd.map((d) => d.trim()).filter(Boolean);
+    if (cleanedList.length === 0) return;
+
+    const snapshot = {
+      prevMedications: [...medications],
+      prevChronic: [...chronicMedications],
+      prevStages: { ...stages },
+      prevSources: { ...prescriptionSources },
+      prevPurposes: { ...purposes },
+      prevDoses: { ...doses },
+      prevPrescribers: { ...prescribers },
+    };
+
+    const replaceClean = options.replaceMedication?.trim() || null;
+    const replaceKey = replaceClean ? replaceClean.toLowerCase() : null;
+
+    let nextMeds = [...medications];
+    let nextChronic = [...chronicMedications];
+    const nextStages: Record<string, TreatmentStage> = { ...stages };
+    const nextSources: Record<string, PrescriptionSource> = { ...prescriptionSources };
+    const nextPurposes: Record<string, string> = { ...purposes };
+    const nextDoses: Record<string, string> = { ...doses };
+    const nextPrescribers: Record<string, string> = { ...prescribers };
+
+    if (replaceKey) {
+      nextMeds = nextMeds.filter((m) => m.toLowerCase() !== replaceKey);
+      nextChronic = nextChronic.filter((m) => m.toLowerCase() !== replaceKey);
+      delete nextStages[replaceKey];
+      delete nextSources[replaceKey];
+      delete nextPurposes[replaceKey];
+      delete nextDoses[replaceKey];
+      delete nextPrescribers[replaceKey];
+    }
+
+    const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
+    const actuallyAdded: string[] = [];
+    for (const drugName of cleanedList) {
+      if (nextMeds.length >= 18) break;
+      const key = drugName.toLowerCase();
+      if (!existing.has(key)) {
+        existing.add(key);
+        nextMeds.push(drugName);
+        nextStages[key] = "to_start";
+        nextSources[key] = "prescribed_md";
+        actuallyAdded.push(drugName);
+      }
+    }
+
+    if (actuallyAdded.length === 0 && !replaceClean) return;
+
+    setQuickTestDrug(null);
+    setSeoLandingNotice(null);
+    setMedications(nextMeds);
+    setChronicMedications(nextChronic);
+    setStages(nextStages);
+    setPrescriptionSources(nextSources);
+    setPurposes(nextPurposes);
+    setDoses(nextDoses);
+    setPrescribers(nextPrescribers);
+    setLastExploratoryIntegration({
+      added: actuallyAdded.length > 0 ? actuallyAdded : cleanedList,
+      replaced: replaceClean,
+      ranImmediately: options.runImmediately,
+      ...snapshot,
+    });
+
+    if (options.runImmediately) {
+      void runQuery(
+        nextMeds,
+        nextChronic,
+        nextStages,
+        nextSources,
+        nextPurposes,
+        nextDoses,
+        nextPrescribers,
+        profile,
+        careContext,
+        true,
+        null,
+        null,
+        "summary",
+      );
+    } else if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        const el = document.getElementById("pascal-meds-search-anchor");
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
+
+  const handleUndoExploratoryIntegration = () => {
+    if (!lastExploratoryIntegration) return;
+    const snap = lastExploratoryIntegration;
+    setMedications(snap.prevMedications);
+    setChronicMedications(snap.prevChronic);
+    setStages(snap.prevStages);
+    setPrescriptionSources(snap.prevSources);
+    setPurposes(snap.prevPurposes);
+    setDoses(snap.prevDoses);
+    setPrescribers(snap.prevPrescribers);
+    setLastExploratoryIntegration(null);
+    if (snap.ranImmediately && snap.prevMedications.length > 0) {
+      void runQuery(
+        snap.prevMedications,
+        snap.prevChronic,
+        snap.prevStages,
+        snap.prevSources,
+        snap.prevPurposes,
+        snap.prevDoses,
+        snap.prevPrescribers,
+        profile,
+        careContext,
+        false,
+        null,
+        null,
+        "guidelines",
+      );
+    }
   };
 
   const handleBulkAddMedications = (items: Array<{ name: string; dose: string }>) => {
@@ -1954,7 +2093,46 @@ export default function HomePage() {
           )}
 
           {/* Input Form Card */}
-          <section className="no-print rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+          <section
+            id="pascal-meds-search-anchor"
+            className="no-print scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+          >
+            {lastExploratoryIntegration && !lastExploratoryIntegration.ranImmediately && (
+              <div
+                role="status"
+                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-300 bg-violet-50 px-3.5 py-2.5 text-xs text-violet-950"
+              >
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-violet-700" aria-hidden="true" />
+                  <span>
+                    Agregadas desde <strong>Modo Explorativo</strong>:{" "}
+                    <strong>{lastExploratoryIntegration.added.join(", ")}</strong>
+                    {lastExploratoryIntegration.replaced
+                      ? ` (en reemplazo de ${lastExploratoryIntegration.replaced})`
+                      : ""}
+                    . Ajusta etapa o dosis si deseas y presiona <strong>Actualizar análisis</strong>.
+                  </span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleUndoExploratoryIntegration}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-violet-950 ring-1 ring-violet-300 hover:bg-violet-100"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Deshacer
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Cerrar aviso"
+                    onClick={() => setLastExploratoryIntegration(null)}
+                    className="rounded-lg p-1 text-violet-700 hover:bg-violet-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="space-y-6">
               <DrugSearchInput
                 medications={medications}
@@ -2118,6 +2296,41 @@ export default function HomePage() {
 
           {/* Role-Adaptive Modular Results Workspace (5 Clear Modules — Zero Endless Scroll!) */}
           <div ref={resultsRef} id="pascal-results" className="scroll-mt-28" aria-live="polite">
+            {lastExploratoryIntegration && lastExploratoryIntegration.ranImmediately && (
+              <div
+                role="status"
+                className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-xs text-teal-950 shadow-2xs"
+              >
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                  <span>
+                    <strong>Modo Explorativo integrado y re-analizado:</strong> se{" "}
+                    {lastExploratoryIntegration.replaced
+                      ? `reemplazó ${lastExploratoryIntegration.replaced} por `
+                      : "integró "}
+                    <strong>{lastExploratoryIntegration.added.join(", ")}</strong> en tu búsqueda y en este informe.
+                  </span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleUndoExploratoryIntegration}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Deshacer y volver al esquema anterior
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Cerrar aviso"
+                    onClick={() => setLastExploratoryIntegration(null)}
+                    className="rounded-lg p-1 text-teal-700 hover:bg-teal-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
             {result && (() => {
               const isPediatric = result.profile_echo.age_band === "0-17";
               const isChildUnder12 =
@@ -2651,10 +2864,12 @@ export default function HomePage() {
                       <ClinicalGuidelinesPanel
                         matchedGuidelines={clinicalGuidelinesList}
                         drugGuidelineMatches={drugGuidelineMatchesList}
+                        currentMedications={medications}
                         viewMode={viewMode}
                         defaultCountryIso2={result.country_context.iso2}
                         defaultCountryNameEs={result.country_context.country_name_es}
                         onTestAlternativeDrug={handleQuickTestDrug}
+                        onIntegrateExploratoryDrugs={handleIntegrateExploratoryDrugs}
                         onJumpToExam={(examId) => {
                           setHighlightedExamId(examId);
                           jumpToModule("exams");

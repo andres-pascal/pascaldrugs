@@ -923,6 +923,13 @@ export interface DrugGuidelineMatchItem {
   secondary_matches_es: string[];
 }
 
+export interface ExploratorySelectableDrug {
+  label_es: string;
+  query_value: string;
+  inn_en: string;
+  already_in_regimen: boolean;
+}
+
 export interface ExploratoryAlternativeItem {
   option_id: string;
   scenario_codes: Array<"unavailable" | "intolerance" | "contraindication" | "add_on_control">;
@@ -930,6 +937,7 @@ export interface ExploratoryAlternativeItem {
   drug_or_class_es: string;
   example_inns_en: string[];
   example_drugs_es: string[];
+  selectable_drugs?: ExploratorySelectableDrug[];
   evidence_grade_es: string;
   evidence_certainty_tier: "high" | "moderate" | "conditional" | "limited";
   evidence_scale_note_es: string;

@@ -2,6 +2,7 @@
 
 from app.data.countries import get_country
 from app.data.ddi_curated import find_curated_ddi
+from app.data.drugs_es import DRUG_BY_INN_EN, find_local_combo, find_local_drug
 from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
 from app.data.guideline_treatment_lines import (
     DRUG_GUIDELINE_ROLES,
@@ -28,6 +29,7 @@ from app.schemas import (
     ClinicalGuidelineRef,
     DrugGuidelineMatchItem,
     ExploratoryAlternativeItem,
+    ExploratorySelectableDrug,
     LabExamReferenceItem,
     LabThresholdBracket,
     NormalizedDrug,
@@ -95,6 +97,42 @@ def _build_exploratory_alternatives(
         else:
             safety_status = "not_evaluated"
 
+        selectable_drugs: list[ExploratorySelectableDrug] = []
+        seen_q: set[str] = set()
+        for idx, raw_lbl in enumerate(opt.example_drugs_es):
+            clean_tok = raw_lbl.split(" / ")[0].split(" (")[0].strip()
+            q_val = clean_tok
+            inn_val = opt.example_inns_en[idx] if idx < len(opt.example_inns_en) else ""
+            chip_in_reg = False
+
+            combo_hit = find_local_combo(clean_tok)
+            if combo_hit is not None:
+                q_val = clean_tok
+                inn_val = "+".join(combo_hit.ingredients_en)
+                chip_in_reg = all(ci in inns_map for ci in combo_hit.ingredients_en)
+            else:
+                drug_hit, _ = find_local_drug(clean_tok)
+                if drug_hit is not None:
+                    q_val = clean_tok
+                    inn_val = drug_hit.inn_en
+                    chip_in_reg = drug_hit.inn_en in inns_map
+                elif inn_val and inn_val in DRUG_BY_INN_EN:
+                    fallback_entry = DRUG_BY_INN_EN[inn_val]
+                    q_val = fallback_entry.inn_es.split(" (")[0].strip()
+                    chip_in_reg = fallback_entry.inn_en in inns_map
+
+            q_key = q_val.lower()
+            if q_key and q_key not in seen_q:
+                seen_q.add(q_key)
+                selectable_drugs.append(
+                    ExploratorySelectableDrug(
+                        label_es=raw_lbl,
+                        query_value=q_val,
+                        inn_en=inn_val,
+                        already_in_regimen=chip_in_reg,
+                    )
+                )
+
         items.append(
             ExploratoryAlternativeItem(
                 option_id=opt.option_id,
@@ -103,6 +141,7 @@ def _build_exploratory_alternatives(
                 drug_or_class_es=opt.drug_or_class_es,
                 example_inns_en=list(opt.example_inns_en),
                 example_drugs_es=list(opt.example_drugs_es),
+                selectable_drugs=selectable_drugs,
                 evidence_grade_es=opt.evidence_grade_es,
                 evidence_certainty_tier=opt.evidence_certainty_tier,  # type: ignore[arg-type]
                 evidence_scale_note_es=opt.evidence_scale_note_es,

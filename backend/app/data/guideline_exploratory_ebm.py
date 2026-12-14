@@ -753,7 +753,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             when_absent_or_needed_es="Intolerancia infrecuente a inhibidores de integrasa (dolutegravir/bictegravir) o falta de stock",
             drug_or_class_es="Esquema basado en NNRTI (Doravirina o Efavirenz 400 mg) o IP potenciado (Darunavir/r)",
             example_inns_en=("doravirine", "efavirenz", "darunavir"),
-            example_drugs_es=("Doravirina", "Efavirenz", "Darunavir potenciado"),
+            example_drugs_es=("Doravirina", "Efavirenz", "Darunavir + Ritonavir"),
             evidence_grade_es="GRADE Recomendación condicional · Certeza moderada (OMS VIH 2024–2025)",
             evidence_certainty_tier="moderate",
             evidence_scale_note_es="Alternativas avaladas por la OMS/DHHS bajo supervisión de infectología cuando INSTI no es opción.",

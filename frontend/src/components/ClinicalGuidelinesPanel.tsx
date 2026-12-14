@@ -9,11 +9,13 @@ import type {
   ClinicalGuidelineRef,
   DrugGuidelineMatchItem,
   ExploratoryAlternativeItem,
+  ExploratorySelectableDrug,
   TreatmentLineStep,
   ViewMode,
 } from "@/lib/types";
 import {
   AlertTriangle,
+  ArrowRightLeft,
   Award,
   BookOpenCheck,
   Check,
@@ -31,22 +33,37 @@ import {
   Loader2,
   MapPin,
   Pill,
+  Plus,
+  PlusCircle,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Target,
+  X,
 } from "lucide-react";
 
 type ExploratoryScenarioFilter = "all" | "unavailable" | "intolerance" | "contraindication" | "add_on_control";
 
+interface SelectedExploratoryChoice {
+  queryValue: string;
+  labelEs: string;
+  sourceGuideTitle: string;
+}
+
 interface ClinicalGuidelinesPanelProps {
   matchedGuidelines: ClinicalGuidelineRef[];
   drugGuidelineMatches?: DrugGuidelineMatchItem[];
+  currentMedications?: string[];
   viewMode?: ViewMode;
   defaultCountryIso2: string;
   defaultCountryNameEs: string;
   onJumpToExam?: (examId: string) => void;
   onTestAlternativeDrug?: (drugName: string) => void;
+  onIntegrateExploratoryDrugs?: (
+    drugsToAdd: string[],
+    options: { runImmediately: boolean; replaceMedication?: string | null },
+  ) => void;
   defaultShowAll?: boolean;
 }
 
@@ -122,11 +139,13 @@ const STEP_STYLE: Record<TreatmentLineStep["line_code"], { border: string; badge
 export function ClinicalGuidelinesPanel({
   matchedGuidelines,
   drugGuidelineMatches = [],
+  currentMedications = [],
   viewMode = "professional",
   defaultCountryIso2,
   defaultCountryNameEs,
   onJumpToExam,
   onTestAlternativeDrug,
+  onIntegrateExploratoryDrugs,
   defaultShowAll = false,
 }: ClinicalGuidelinesPanelProps) {
   const { locale, t } = useLocale();
@@ -138,6 +157,8 @@ export function ClinicalGuidelinesPanel({
   const [exploratoryOpenAll, setExploratoryOpenAll] = useState<boolean>(false);
   const [expandedExploratoryIds, setExpandedExploratoryIds] = useState<Record<string, boolean>>({});
   const [scenarioFilter, setScenarioFilter] = useState<ExploratoryScenarioFilter>("all");
+  const [selectedExploratory, setSelectedExploratory] = useState<SelectedExploratoryChoice[]>([]);
+  const [replaceTarget, setReplaceTarget] = useState<string>("");
   const [copiedGuideId, setCopiedGuideId] = useState<string | null>(null);
   const [copiedAltId, setCopiedAltId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -283,6 +304,67 @@ export function ClinicalGuidelinesPanel({
 
   const toggleExploratoryForGuide = (guidelineId: string) => {
     setExpandedExploratoryIds((prev) => ({ ...prev, [guidelineId]: !prev[guidelineId] }));
+  };
+
+  const currentMedsLower = useMemo(
+    () => new Set(currentMedications.map((m) => m.trim().toLowerCase())),
+    [currentMedications],
+  );
+
+  const selectedLowerSet = useMemo(
+    () => new Set(selectedExploratory.map((s) => s.queryValue.toLowerCase())),
+    [selectedExploratory],
+  );
+
+  const maxAdditionalAllowed = Math.max(0, 18 - currentMedications.length + (replaceTarget ? 1 : 0));
+
+  const getSelectableChips = (alt: ExploratoryAlternativeItem): ExploratorySelectableDrug[] => {
+    if (alt.selectable_drugs && alt.selectable_drugs.length > 0) {
+      return alt.selectable_drugs.map((sd) => ({
+        ...sd,
+        already_in_regimen:
+          sd.already_in_regimen ||
+          currentMedsLower.has(sd.query_value.trim().toLowerCase()) ||
+          currentMedsLower.has(sd.label_es.trim().toLowerCase()),
+      }));
+    }
+    return alt.example_drugs_es.map((ex, idx) => {
+      const cleanTok = ex.split(" / ")[0].split(" (")[0].trim();
+      return {
+        label_es: ex,
+        query_value: cleanTok,
+        inn_en: alt.example_inns_en[idx] || "",
+        already_in_regimen:
+          currentMedsLower.has(cleanTok.toLowerCase()) || currentMedsLower.has(ex.trim().toLowerCase()),
+      };
+    });
+  };
+
+  const toggleSelectExploratoryDrug = (queryValue: string, labelEs: string, sourceGuideTitle: string) => {
+    const clean = queryValue.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    setSelectedExploratory((prev) => {
+      const exists = prev.some((item) => item.queryValue.toLowerCase() === key);
+      if (exists) {
+        return prev.filter((item) => item.queryValue.toLowerCase() !== key);
+      }
+      if (!defaultShowAll && currentMedications.length + prev.length >= 18 && !replaceTarget) {
+        return prev;
+      }
+      return [...prev, { queryValue: clean, labelEs, sourceGuideTitle }];
+    });
+  };
+
+  const handleCommitExploratorySelection = (runImmediately: boolean) => {
+    if (!onIntegrateExploratoryDrugs || selectedExploratory.length === 0) return;
+    const values = selectedExploratory.map((s) => s.queryValue);
+    onIntegrateExploratoryDrugs(values, {
+      runImmediately,
+      replaceMedication: replaceTarget || null,
+    });
+    setSelectedExploratory([]);
+    setReplaceTarget("");
   };
 
   return (
@@ -919,12 +1001,20 @@ export function ClinicalGuidelinesPanel({
                           <div className="grid gap-3 md:grid-cols-2">
                             {filteredExploratory.map((alt) => {
                               const cert = CERTAINTY_BADGE[alt.evidence_certainty_tier] || CERTAINTY_BADGE.moderate;
-                              const firstExampleDrug = alt.example_drugs_es[0] || "";
-                              const cleanTestToken = firstExampleDrug.split(" / ")[0].split(" (")[0].trim();
+                              const selectableChips = getSelectableChips(alt);
+                              const firstAvailableChip = selectableChips.find((c) => !c.already_in_regimen) || selectableChips[0];
+                              const cleanTestToken = firstAvailableChip?.query_value || "";
+                              const selectedInThisCard = selectableChips.filter((c) =>
+                                selectedLowerSet.has(c.query_value.toLowerCase()),
+                              );
                               return (
                                 <div
                                   key={alt.option_id}
-                                  className="flex flex-col justify-between rounded-xl border border-violet-200/90 bg-white p-3.5 text-xs shadow-2xs"
+                                  className={`flex flex-col justify-between rounded-xl border bg-white p-3.5 text-xs shadow-2xs transition ${
+                                    selectedInThisCard.length > 0
+                                      ? "border-teal-500 ring-1 ring-teal-300"
+                                      : "border-violet-200/90"
+                                  }`}
                                 >
                                   <div className="space-y-2">
                                     {/* Scenario & Evidence Badges */}
@@ -961,20 +1051,61 @@ export function ClinicalGuidelinesPanel({
                                       {alt.when_absent_or_needed_es}
                                     </div>
 
-                                    {/* Drug / Class Name + Example Chips */}
+                                    {/* Drug / Class Name + Interactive Selectable Drug Chips */}
                                     <div>
                                       <h4 className="text-sm font-extrabold text-slate-950">{alt.drug_or_class_es}</h4>
-                                      {alt.example_drugs_es.length > 0 && (
-                                        <div className="mt-1 flex flex-wrap gap-1">
-                                          {alt.example_drugs_es.map((ex) => (
-                                            <span
-                                              key={`${alt.option_id}-ex-${ex}`}
-                                              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800"
-                                            >
-                                              <Pill className="h-2.5 w-2.5 text-teal-700" aria-hidden="true" />
-                                              {ex}
-                                            </span>
-                                          ))}
+                                      {selectableChips.length > 0 && (
+                                        <div className="mt-1.5 space-y-1">
+                                          <div className="text-[10px] font-bold text-violet-900">
+                                            {locale === "en"
+                                              ? "Tap to select and add to your analysis:"
+                                              : locale === "pt"
+                                                ? "Toque para selecionar e integrar à análise:"
+                                                : "Toca una o más opciones para agregarlas a tu análisis:"}
+                                          </div>
+                                          <div className="flex flex-wrap gap-1.5">
+                                            {selectableChips.map((chip) => {
+                                              const isSelected = selectedLowerSet.has(chip.query_value.toLowerCase());
+                                              if (chip.already_in_regimen) {
+                                                return (
+                                                  <span
+                                                    key={`${alt.option_id}-chip-${chip.query_value}`}
+                                                    className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 ring-1 ring-teal-300"
+                                                  >
+                                                    <CheckCircle2 className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                                                    {chip.label_es}
+                                                    <span className="text-[10px] font-semibold text-teal-700">(en tu lista)</span>
+                                                  </span>
+                                                );
+                                              }
+                                              return (
+                                                <button
+                                                  key={`${alt.option_id}-chip-${chip.query_value}`}
+                                                  type="button"
+                                                  aria-pressed={isSelected}
+                                                  onClick={() =>
+                                                    toggleSelectExploratoryDrug(
+                                                      chip.query_value,
+                                                      chip.label_es,
+                                                      guide.title_es,
+                                                    )
+                                                  }
+                                                  className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                                                    isSelected
+                                                      ? "bg-teal-800 text-white ring-2 ring-teal-400 shadow-2xs"
+                                                      : "bg-slate-100 text-slate-900 ring-1 ring-slate-300 hover:bg-teal-50 hover:text-teal-950 hover:ring-teal-400"
+                                                  }`}
+                                                >
+                                                  {isSelected ? (
+                                                    <Check className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
+                                                  ) : (
+                                                    <Plus className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                                                  )}
+                                                  {chip.label_es}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
                                         </div>
                                       )}
                                     </div>
@@ -1043,9 +1174,22 @@ export function ClinicalGuidelinesPanel({
                                     </div>
                                   </div>
 
-                                  {/* Action Footer: Simulate in Pascal (+1) OR Copy Question for Doctor */}
+                                  {/* Action Footer: Integrate Directly OR Select Multi-Drug + Copy Question for Doctor */}
                                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                                    {onTestAlternativeDrug && cleanTestToken && !alt.already_in_regimen ? (
+                                    {onIntegrateExploratoryDrugs && firstAvailableChip && !firstAvailableChip.already_in_regimen ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onIntegrateExploratoryDrugs([firstAvailableChip.query_value], {
+                                            runImmediately: true,
+                                          })
+                                        }
+                                        className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                      >
+                                        <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                        Integrar {firstAvailableChip.query_value} y re-analizar
+                                      </button>
+                                    ) : onTestAlternativeDrug && cleanTestToken && !alt.already_in_regimen ? (
                                       <button
                                         type="button"
                                         onClick={() => onTestAlternativeDrug(cleanTestToken)}
@@ -1060,7 +1204,7 @@ export function ClinicalGuidelinesPanel({
                                         className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
                                       >
                                         <Sparkles className="h-3 w-3" aria-hidden="true" />
-                                        Simular {cleanTestToken} en Pascal →
+                                        Analizar {cleanTestToken} en Pascal →
                                       </Link>
                                     ) : (
                                       <span className="text-[10px] font-semibold text-slate-500">
@@ -1149,6 +1293,128 @@ export function ClinicalGuidelinesPanel({
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* STICKY EXPLORATORY SELECTION & INTEGRATION BAR (Multi-Select -> Integrate & Re-Analyze OR Add to Search!) */}
+      {selectedExploratory.length > 0 && (
+        <div
+          role="region"
+          aria-label="Opciones exploratorias seleccionadas para integrar"
+          className="sticky bottom-16 z-20 rounded-2xl border-2 border-teal-600 bg-white/98 p-3.5 shadow-xl backdrop-blur-md sm:bottom-3 sm:p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+              <Sparkles className="h-3 w-3 text-amber-300" aria-hidden="true" />
+              Selección exploratoria ({selectedExploratory.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedExploratory([]);
+                setReplaceTarget("");
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+              Limpiar
+            </button>
+          </div>
+          <p className="mt-1 text-xs font-semibold text-slate-700">
+            {onIntegrateExploratoryDrugs
+              ? "Intégralas a tu búsqueda actual para re-analizar interacciones, horarios y guías."
+              : "Ábrelas juntas en el analizador de Concomitant Pascal."}
+          </p>
+
+          {/* Removable selected drug pills */}
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {selectedExploratory.map((item) => (
+              <span
+                key={`tray-${item.queryValue}`}
+                className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-extrabold text-teal-950 ring-1 ring-teal-300"
+              >
+                <Pill className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                {item.labelEs}
+                <button
+                  type="button"
+                  aria-label={`Quitar ${item.labelEs}`}
+                  onClick={() =>
+                    setSelectedExploratory((prev) =>
+                      prev.filter((p) => p.queryValue.toLowerCase() !== item.queryValue.toLowerCase()),
+                    )
+                  }
+                  className="ml-0.5 rounded-full p-0.5 text-teal-800 hover:bg-teal-200/70"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+          </div>
+
+          {/* Optional Replace Absent/Intolerated Drug Selector (when active regimen exists) */}
+          {onIntegrateExploratoryDrugs && currentMedications.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-violet-200/80 bg-violet-50/50 px-2.5 py-2 text-[11px]">
+              <label
+                htmlFor="pascal-exploratory-replace-select"
+                className="inline-flex items-center gap-1 font-extrabold text-violet-950"
+              >
+                <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-violet-700" aria-hidden="true" />
+                ¿Reemplazar un medicamento ausente o no tolerado?
+              </label>
+              <select
+                id="pascal-exploratory-replace-select"
+                value={replaceTarget}
+                onChange={(e) => setReplaceTarget(e.target.value)}
+                className="min-w-0 max-w-full flex-1 rounded-lg border border-violet-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus:border-teal-600 focus:outline-none sm:flex-none"
+              >
+                <option value="">No reemplazar — solo sumar al esquema actual</option>
+                {currentMedications.map((med) => (
+                  <option key={`rep-${med}`} value={med}>
+                    Reemplazar «{med}»
+                  </option>
+                ))}
+              </select>
+              {maxAdditionalAllowed < selectedExploratory.length && (
+                <span className="font-bold text-amber-800">
+                  (Tope 18 medicamentos por consulta)
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Primary & Secondary Action Buttons */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {onIntegrateExploratoryDrugs ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleCommitExploratorySelection(true)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {replaceTarget
+                    ? `Reemplazar y re-analizar esquema (${selectedExploratory.length})`
+                    : `Integrar y re-analizar esquema (+${selectedExploratory.length})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCommitExploratorySelection(false)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-950 transition hover:bg-indigo-100"
+                >
+                  <PlusCircle className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                  Solo agregar a la búsqueda (+{selectedExploratory.length})
+                </button>
+              </>
+            ) : (
+              <Link
+                href={`/?meds=${encodeURIComponent(selectedExploratory.map((s) => s.queryValue).join(","))}`}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                Analizar seleccionadas en Pascal ({selectedExploratory.length}) →
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </section>

@@ -158,6 +158,7 @@ export function ClinicalGuidelinesPanel({
   const [expandedExploratoryIds, setExpandedExploratoryIds] = useState<Record<string, boolean>>({});
   const [scenarioFilter, setScenarioFilter] = useState<ExploratoryScenarioFilter>("all");
   const [selectedExploratory, setSelectedExploratory] = useState<SelectedExploratoryChoice[]>([]);
+  const [cardQuickChoice, setCardQuickChoice] = useState<Record<string, string>>({});
   const [replaceTarget, setReplaceTarget] = useState<string>("");
   const [copiedGuideId, setCopiedGuideId] = useState<string | null>(null);
   const [copiedAltId, setCopiedAltId] = useState<string | null>(null);
@@ -1002,8 +1003,13 @@ export function ClinicalGuidelinesPanel({
                             {filteredExploratory.map((alt) => {
                               const cert = CERTAINTY_BADGE[alt.evidence_certainty_tier] || CERTAINTY_BADGE.moderate;
                               const selectableChips = getSelectableChips(alt);
-                              const firstAvailableChip = selectableChips.find((c) => !c.already_in_regimen) || selectableChips[0];
-                              const cleanTestToken = firstAvailableChip?.query_value || "";
+                              const availableChips = selectableChips.filter((c) => !c.already_in_regimen);
+                              const chosenFromDropdown = cardQuickChoice[alt.option_id];
+                              const activeSingleChip =
+                                availableChips.find((c) => c.query_value === chosenFromDropdown) ||
+                                availableChips[0] ||
+                                selectableChips[0];
+                              const cleanTestToken = activeSingleChip?.query_value || "";
                               const selectedInThisCard = selectableChips.filter((c) =>
                                 selectedLowerSet.has(c.query_value.toLowerCase()),
                               );
@@ -1174,21 +1180,57 @@ export function ClinicalGuidelinesPanel({
                                     </div>
                                   </div>
 
-                                  {/* Action Footer: Integrate Directly OR Select Multi-Drug + Copy Question for Doctor */}
+                                  {/* Action Footer: Pick ANY drug from this pool OR Integrate Selected Chips + Copy Note */}
                                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
-                                    {onIntegrateExploratoryDrugs && firstAvailableChip && !firstAvailableChip.already_in_regimen ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          onIntegrateExploratoryDrugs([firstAvailableChip.query_value], {
-                                            runImmediately: true,
-                                          })
-                                        }
-                                        className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
-                                      >
-                                        <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                        Integrar {firstAvailableChip.query_value} y re-analizar
-                                      </button>
+                                    {onIntegrateExploratoryDrugs && availableChips.length > 0 ? (
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        {selectedInThisCard.length === 0 && availableChips.length > 1 && (
+                                          <select
+                                            aria-label={`Elegir medicamento de ${alt.drug_or_class_es}`}
+                                            value={activeSingleChip?.query_value || ""}
+                                            onChange={(e) =>
+                                              setCardQuickChoice((prev) => ({
+                                                ...prev,
+                                                [alt.option_id]: e.target.value,
+                                              }))
+                                            }
+                                            className="min-h-[32px] max-w-[170px] rounded-lg border border-teal-300 bg-teal-50/70 px-2 py-1 text-[11px] font-bold text-teal-950 focus:border-teal-600 focus:outline-none"
+                                          >
+                                            {availableChips.map((chip) => (
+                                              <option key={`${alt.option_id}-opt-${chip.query_value}`} value={chip.query_value}>
+                                                {chip.label_es}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            const targets =
+                                              selectedInThisCard.length > 0
+                                                ? selectedInThisCard.map((c) => c.query_value)
+                                                : activeSingleChip
+                                                  ? [activeSingleChip.query_value]
+                                                  : [];
+                                            if (targets.length === 0) return;
+                                            onIntegrateExploratoryDrugs(targets, { runImmediately: true });
+                                            if (selectedInThisCard.length > 0) {
+                                              const removedSet = new Set(targets.map((v) => v.toLowerCase()));
+                                              setSelectedExploratory((prev) =>
+                                                prev.filter((p) => !removedSet.has(p.queryValue.toLowerCase())),
+                                              );
+                                            }
+                                          }}
+                                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                        >
+                                          <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                          {selectedInThisCard.length > 1
+                                            ? `Integrar seleccionadas (${selectedInThisCard.length}) y re-analizar`
+                                            : selectedInThisCard.length === 1
+                                              ? `Integrar ${selectedInThisCard[0].query_value} y re-analizar`
+                                              : `Integrar ${activeSingleChip?.query_value || ""} y re-analizar`}
+                                        </button>
+                                      </div>
                                     ) : onTestAlternativeDrug && cleanTestToken && !alt.already_in_regimen ? (
                                       <button
                                         type="button"
@@ -1198,14 +1240,45 @@ export function ClinicalGuidelinesPanel({
                                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                                         Probar {cleanTestToken} en Pascal (+1)
                                       </button>
-                                    ) : defaultShowAll && cleanTestToken ? (
-                                      <Link
-                                        href={`/?meds=${encodeURIComponent(cleanTestToken)}`}
-                                        className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
-                                      >
-                                        <Sparkles className="h-3 w-3" aria-hidden="true" />
-                                        Analizar {cleanTestToken} en Pascal →
-                                      </Link>
+                                    ) : defaultShowAll && selectableChips.length > 0 ? (
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        {selectedInThisCard.length === 0 && selectableChips.length > 1 && (
+                                          <select
+                                            aria-label={`Elegir medicamento de ${alt.drug_or_class_es}`}
+                                            value={activeSingleChip?.query_value || ""}
+                                            onChange={(e) =>
+                                              setCardQuickChoice((prev) => ({
+                                                ...prev,
+                                                [alt.option_id]: e.target.value,
+                                              }))
+                                            }
+                                            className="min-h-[32px] max-w-[170px] rounded-lg border border-teal-300 bg-teal-50/70 px-2 py-1 text-[11px] font-bold text-teal-950 focus:border-teal-600 focus:outline-none"
+                                          >
+                                            {selectableChips.map((chip) => (
+                                              <option key={`${alt.option_id}-gopt-${chip.query_value}`} value={chip.query_value}>
+                                                {chip.label_es}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        )}
+                                        <Link
+                                          href={`/?meds=${encodeURIComponent(
+                                            selectedInThisCard.length > 0
+                                              ? selectedInThisCard.map((c) => c.query_value).join(",")
+                                              : cleanTestToken,
+                                          )}`}
+                                          className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                        >
+                                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                          {selectedInThisCard.length > 1
+                                            ? `Analizar (${selectedInThisCard.length}) en Pascal →`
+                                            : `Analizar ${
+                                                selectedInThisCard.length === 1
+                                                  ? selectedInThisCard[0].query_value
+                                                  : cleanTestToken
+                                              } en Pascal →`}
+                                        </Link>
+                                      </div>
                                     ) : (
                                       <span className="text-[10px] font-semibold text-slate-500">
                                         {alt.evidence_scale_note_es.slice(0, 72)}…

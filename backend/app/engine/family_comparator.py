@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PD_RISK_TAGS
+from app.data.drugs_es import DRUG_BY_INN_EN, find_local_drug
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN
 from app.schemas import (
     FamilyAlternativeComparison,
@@ -24,6 +25,36 @@ def _active_inhibitors_for_enzyme(active_drugs: list[NormalizedDrug], enzyme: st
             if role.enzyme == enzyme and role.role == "inhibitor" and role.strength in ("strong", "moderate"):
                 out.append(d.inn_es)
     return out
+
+
+_FORMULATION_SUFFIXES = (" tópico", " tópica", " oral", " gel", " nasal")
+
+
+def _resolve_selectable_queries(opt: FamilyAlternativeOption) -> list[str]:
+    """Return concrete, locally resolvable drug names for interactive re-analysis (zero unresolved inputs)."""
+    if opt.inn_en in ("topical_nsaid",):
+        return []
+    resolved: list[str] = []
+    seen_inns: set[str] = set()
+    for raw_part in opt.inn_es.split("/"):
+        cleaned = raw_part.split("(")[0].strip()
+        low = cleaned.lower()
+        for suf in _FORMULATION_SUFFIXES:
+            if low.endswith(suf):
+                cleaned = cleaned[: -len(suf)].strip()
+                low = cleaned.lower()
+                break
+        if not cleaned:
+            continue
+        hit, _ = find_local_drug(cleaned)
+        if hit is not None and hit.inn_en not in seen_inns:
+            seen_inns.add(hit.inn_en)
+            resolved.append(cleaned)
+    if not resolved and opt.inn_en in DRUG_BY_INN_EN:
+        fallback_es = DRUG_BY_INN_EN[opt.inn_en].inn_es.split(" (")[0].strip()
+        if fallback_es:
+            resolved.append(fallback_es)
+    return resolved
 
 
 def build_family_comparisons(
@@ -647,7 +678,18 @@ def build_family_comparisons(
             )
         )
 
-    return comparisons[:4]
+    final_comps = comparisons[:4]
+    es_to_en = {d.inn_es.lower(): d.inn_en for d in active_drugs}
+    for comp in final_comps:
+        if not comp.trigger_drug_en:
+            comp.trigger_drug_en = es_to_en.get(comp.trigger_drug_es.lower(), "")
+            if not comp.trigger_drug_en:
+                cur_opt = next((o for o in comp.options if o.is_current_in_regimen), None)
+                if cur_opt is not None:
+                    comp.trigger_drug_en = cur_opt.inn_en
+        for opt in comp.options:
+            opt.selectable_query_values = _resolve_selectable_queries(opt)
+    return final_comps
 
 
 # ---------------------------------------------------------------------------

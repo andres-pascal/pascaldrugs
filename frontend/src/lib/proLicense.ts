@@ -296,7 +296,7 @@ export function formatHceClinicalNote(
         : "",
       labs.length > 0 ? `PLAN MONITOREO: ${labs.join("; ")}.` : "",
       headerSign ? `PROFESIONAL: ${headerSign}.` : "",
-      "Ref: Concomitant Pascal v2.5.7 (CPIC/FDA/AEMPS · No-SaMD).",
+      "Ref: Concomitant Pascal v2.5.8 (CPIC/FDA/AEMPS · No-SaMD).",
     ].filter(Boolean);
     return lines.join("\n");
   }

@@ -247,6 +247,7 @@ export default function HomePage() {
     added: string[];
     replaced: string | null;
     ranImmediately: boolean;
+    sourceLabel?: string;
     prevMedications: string[];
     prevChronic: string[];
     prevStages: Record<string, TreatmentStage>;
@@ -1160,7 +1161,7 @@ export default function HomePage() {
 
   const handleIntegrateExploratoryDrugs = (
     drugsToAdd: string[],
-    options: { runImmediately: boolean; replaceMedication?: string | null },
+    options: { runImmediately: boolean; replaceMedication?: string | null; sourceLabel?: string },
   ) => {
     const cleanedList = drugsToAdd.map((d) => d.trim()).filter(Boolean);
     if (cleanedList.length === 0) return;
@@ -1225,6 +1226,7 @@ export default function HomePage() {
       added: actuallyAdded.length > 0 ? actuallyAdded : cleanedList,
       replaced: replaceClean,
       ranImmediately: options.runImmediately,
+      sourceLabel: options.sourceLabel || "Modo Explorativo",
       ...snapshot,
     });
 
@@ -2106,7 +2108,7 @@ export default function HomePage() {
                 <span className="flex items-center gap-1.5 font-semibold">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-violet-700" aria-hidden="true" />
                   <span>
-                    Agregadas desde <strong>Modo Explorativo</strong>:{" "}
+                    Agregadas desde <strong>{lastExploratoryIntegration.sourceLabel || "Modo Explorativo"}</strong>:{" "}
                     <strong>{lastExploratoryIntegration.added.join(", ")}</strong>
                     {lastExploratoryIntegration.replaced
                       ? ` (en reemplazo de ${lastExploratoryIntegration.replaced})`
@@ -2305,7 +2307,10 @@ export default function HomePage() {
                 <span className="flex items-center gap-1.5 font-semibold">
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
                   <span>
-                    <strong>Modo Explorativo integrado y re-analizado:</strong> se{" "}
+                    <strong>
+                      {lastExploratoryIntegration.sourceLabel || "Modo Explorativo"} integrado y re-analizado:
+                    </strong>{" "}
+                    se{" "}
                     {lastExploratoryIntegration.replaced
                       ? `reemplazó ${lastExploratoryIntegration.replaced} por `
                       : "integró "}
@@ -2857,6 +2862,13 @@ export default function HomePage() {
                           anticholinergicBurden={result.anticholinergic_burden}
                           hideAcb={isPediatric}
                           familyComparisons={result.family_comparisons}
+                          currentMedications={medications}
+                          onIntegrateFamilyDrugs={(drugsToAdd, opts) =>
+                            handleIntegrateExploratoryDrugs(drugsToAdd, {
+                              ...opts,
+                              sourceLabel: "Comparador de familia",
+                            })
+                          }
                           ribefSubregionNote={result.country_context.ribef_subregion_note_es}
                           viewMode={viewMode}
                         />

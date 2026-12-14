@@ -278,3 +278,53 @@ def test_v257_exploratory_linked_active_drugs_en_and_es_for_per_drug_filter():
     for alt in cm_guides["diabetes_t2_ada_2026"]["exploratory_alternatives"]:
         assert alt["linked_active_drugs_en"] == ["metformin"]
         assert alt["linked_active_drugs_es"] == ["Metformina"]
+
+
+def test_v258_family_comparator_selectable_query_values_resolve_locally():
+    """v2.5.8: Same-family comparator options expose locally resolvable selectable_query_values for re-analysis."""
+    from app.data.drugs_es import find_local_drug
+
+    # 1. Clopidogrel + Omeprazol -> PPI comparator with clean Pantoprazol, Rabeprazol, Famotidina, Fexuprazán
+    res_ppi = client.post(
+        "/api/v1/analyze",
+        json={"medications": ["Clopidogrel", "Omeprazol"], "profile": {"age_band": "40-64"}, "use_live_apis": False},
+    )
+    assert res_ppi.status_code == 200
+    ppi_comp = next(c for c in res_ppi.json()["family_comparisons"] if c["family_id"] == "family_gastroprotection")
+    assert ppi_comp["trigger_drug_en"] == "omeprazole"
+    opts_by_inn = {o["inn_en"]: o for o in ppi_comp["options"]}
+    assert opts_by_inn["pantoprazole"]["selectable_query_values"] == ["Pantoprazol"]
+    assert opts_by_inn["fexuprazan"]["selectable_query_values"] == ["Fexuprazán"]
+
+    # 2. Triple Whammy (Losartán + Hidroclorotiazida + Ibuprofeno) -> NSAID comparator: Paracetamol selectable, topical gel NOT selectable
+    res_nsaid = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Losartán", "Hidroclorotiazida", "Ibuprofeno"],
+            "profile": {"age_band": "65-79"},
+            "use_live_apis": False,
+        },
+    )
+    assert res_nsaid.status_code == 200
+    nsaid_comp = next(c for c in res_nsaid.json()["family_comparisons"] if c["family_id"] == "family_analgesics")
+    nsaid_by_inn = {o["inn_en"]: o for o in nsaid_comp["options"]}
+    assert nsaid_by_inn["acetaminophen"]["selectable_query_values"] == ["Paracetamol"]
+    assert nsaid_by_inn["topical_nsaid"]["selectable_query_values"] == []
+
+    # 3. Antihistamines in older adult (Hidroxicina) -> dual option "Cetirizina / Levocetirizina" splits cleanly into 2 resolvable drugs!
+    res_ah = client.post(
+        "/api/v1/analyze",
+        json={"medications": ["Hidroxicina"], "profile": {"age_band": "65-79"}, "use_live_apis": False},
+    )
+    assert res_ah.status_code == 200
+    ah_comp = next(c for c in res_ah.json()["family_comparisons"] if c["family_id"] == "family_antihistamines")
+    ah_by_inn = {o["inn_en"]: o for o in ah_comp["options"]}
+    assert ah_by_inn["cetirizine"]["selectable_query_values"] == ["Cetirizina", "Levocetirizina"]
+
+    # 4. Every selectable_query_value across all 3 scenarios resolves 100% locally in catalog (ZERO unresolved inputs!)
+    for payload in (res_ppi.json(), res_nsaid.json(), res_ah.json()):
+        for comp in payload["family_comparisons"]:
+            for opt in comp["options"]:
+                for q in opt["selectable_query_values"]:
+                    hit, _ = find_local_drug(q)
+                    assert hit is not None, f"Unresolvable family comparator query value: {q}"

@@ -1,8 +1,11 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
+  ArrowRightLeft,
   Brain,
   CalendarClock,
+  Check,
   CheckCircle2,
   Compass,
   Droplets,
@@ -12,24 +15,41 @@ import {
   HelpCircle,
   ListChecks,
   MessageSquarePlus,
+  Pill,
+  Plus,
+  PlusCircle,
+  RefreshCw,
   Scale,
   Sparkles,
   Target,
+  X,
 } from "lucide-react";
 import type {
   AnticholinergicBurdenSummary,
   FamilyAlternativeComparison,
+  FamilyAlternativeOption,
   RegimenCoherenceSummary,
   RegimenOptimizationPrompt,
   TherapeuticGoal,
   ViewMode,
 } from "@/lib/types";
 
+interface SelectedFamilyOption {
+  queryValue: string;
+  familyLabel: string;
+  triggerDrugEs: string;
+}
+
 interface RegimenMapCardProps {
   coherence: RegimenCoherenceSummary | null | undefined;
   anticholinergicBurden?: AnticholinergicBurdenSummary | null;
   hideAcb?: boolean;
   familyComparisons?: FamilyAlternativeComparison[];
+  currentMedications?: string[];
+  onIntegrateFamilyDrugs?: (
+    drugsToAdd: string[],
+    options: { runImmediately: boolean; replaceMedication?: string | null },
+  ) => void;
   ribefSubregionNote?: string | null;
   viewMode: ViewMode;
 }
@@ -60,9 +80,77 @@ export function RegimenMapCard({
   anticholinergicBurden,
   hideAcb = false,
   familyComparisons = [],
+  currentMedications = [],
+  onIntegrateFamilyDrugs,
   ribefSubregionNote,
   viewMode,
 }: RegimenMapCardProps) {
+  const [selectedFamilyOpts, setSelectedFamilyOpts] = useState<SelectedFamilyOption[]>([]);
+  const [replaceTarget, setReplaceTarget] = useState<string>("");
+
+  const currentMedsLower = useMemo(
+    () => new Set(currentMedications.map((m) => m.trim().toLowerCase())),
+    [currentMedications],
+  );
+
+  const selectedLowerSet = useMemo(
+    () => new Set(selectedFamilyOpts.map((s) => s.queryValue.toLowerCase())),
+    [selectedFamilyOpts],
+  );
+
+  const triggerMedsLowerSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const item of selectedFamilyOpts) {
+      if (item.triggerDrugEs) {
+        s.add(item.triggerDrugEs.split(" (")[0].trim().toLowerCase());
+      }
+    }
+    return s;
+  }, [selectedFamilyOpts]);
+
+  const getSelectableQueries = (opt: FamilyAlternativeOption): string[] => {
+    if (Array.isArray(opt.selectable_query_values)) {
+      return opt.selectable_query_values;
+    }
+    if (opt.inn_en === "topical_nsaid") return [];
+    return opt.inn_es
+      .split("/")
+      .map((part) => part.split("(")[0].replace(/\s+(tópico|tópica|oral|gel|nasal)$/i, "").trim())
+      .filter(Boolean);
+  };
+
+  const toggleSelectFamilyOption = (
+    queryValue: string,
+    familyLabel: string,
+    triggerDrugEs: string,
+  ) => {
+    const clean = queryValue.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    setSelectedFamilyOpts((prev) => {
+      if (prev.some((p) => p.queryValue.toLowerCase() === key)) {
+        return prev.filter((p) => p.queryValue.toLowerCase() !== key);
+      }
+      if (currentMedications.length + prev.length >= 18 && !replaceTarget) {
+        return prev;
+      }
+      return [...prev, { queryValue: clean, familyLabel, triggerDrugEs }];
+    });
+  };
+
+  const handleCommitFamilySelection = (runImmediately: boolean) => {
+    if (!onIntegrateFamilyDrugs || selectedFamilyOpts.length === 0) return;
+    const targets = selectedFamilyOpts.map((s) => s.queryValue);
+    onIntegrateFamilyDrugs(targets, {
+      runImmediately,
+      replaceMedication: replaceTarget || null,
+    });
+    setSelectedFamilyOpts([]);
+    setReplaceTarget("");
+  };
+
+  const maxAdditionalAllowed = Math.max(0, 18 - currentMedications.length + (replaceTarget ? 1 : 0));
+
   const showAcb = Boolean(
     !hideAcb &&
       anticholinergicBurden &&
@@ -324,8 +412,8 @@ export function RegimenMapCard({
               </h2>
               <p className="mt-0.5 text-xs text-slate-600">
                 {isPro
-                  ? "Evaluado en vivo frente a tu esquema actual (interacciones CYP, carga anticolinérgica, QT y disponibilidad genérica) para conversar en consulta."
-                  : "Comparación orientativa frente a tu lista actual (cruces, mareo/sueño, ritmo cardíaco y riñón) para conversar en consulta."}
+                  ? "Evaluado en vivo frente a tu esquema actual (interacciones CYP, carga anticolinérgica, QT y disponibilidad genérica). Selecciona una o más opciones para sumarlas o probarlas dentro del análisis actual."
+                  : "Comparación orientativa frente a tu lista actual (cruces, mareo/sueño, ritmo cardíaco y riñón). Puedes seleccionar opciones para simular cómo quedarían en este análisis y conversarlo en consulta."}
               </p>
             </div>
           </div>
@@ -340,58 +428,126 @@ export function RegimenMapCard({
 
                 {/* Mobile Stacked Comparator Cards (< 640px — zero clipped "ACB" column!) */}
                 <div className="space-y-2 sm:hidden">
-                  {comp.options.map((opt) => (
-                    <div
-                      key={`mob-opt-${opt.inn_en}`}
-                      className={`rounded-xl border p-3 text-xs ${
-                        opt.is_current_in_regimen
-                          ? "border-amber-300 bg-amber-50/70"
-                          : !opt.has_cyp_clash
-                            ? "border-emerald-300 bg-emerald-50/40"
-                            : "border-slate-200 bg-white"
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="text-sm font-bold text-slate-900">{opt.inn_es}</span>
-                        {opt.is_current_in_regimen && (
-                          <span className="rounded bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950">
-                            Actual
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={`mt-1 text-xs font-semibold ${
-                          opt.has_cyp_clash ? "text-rose-800" : "text-emerald-800"
+                  {comp.options.map((opt) => {
+                    const selectable = getSelectableQueries(opt);
+                    const available = selectable.filter(
+                      (q) => !opt.is_current_in_regimen && !currentMedsLower.has(q.toLowerCase()),
+                    );
+                    const anySelected = available.some((q) => selectedLowerSet.has(q.toLowerCase()));
+                    return (
+                      <div
+                        key={`mob-opt-${opt.inn_en}`}
+                        className={`rounded-xl border p-3 text-xs transition ${
+                          anySelected
+                            ? "border-teal-500 bg-teal-50/50 ring-1 ring-teal-300"
+                            : opt.is_current_in_regimen
+                              ? "border-amber-300 bg-amber-50/70"
+                              : !opt.has_cyp_clash
+                                ? "border-emerald-300 bg-emerald-50/40"
+                                : "border-slate-200 bg-white"
                         }`}
                       >
-                        {opt.cyp_note_es}
-                      </p>
-                      <dl className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200/70 pt-2 text-[11px]">
-                        <div>
-                          <dt className="font-semibold text-slate-500">
-                            {isPro ? "Carga ACB" : "Sueño / mareo"}
-                          </dt>
-                          <dd className="font-mono-code font-bold text-slate-900">{opt.acb_score}</dd>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="text-sm font-bold text-slate-900">{opt.inn_es}</span>
+                          {opt.is_current_in_regimen && (
+                            <span className="rounded bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                              Actual
+                            </span>
+                          )}
                         </div>
-                        <div>
-                          <dt className="font-semibold text-slate-500">
-                            {isPro ? "Riesgo QT" : "Ritmo cardíaco"}
-                          </dt>
-                          <dd className="text-slate-900">{opt.qt_risk_es}</dd>
-                        </div>
-                        <div>
-                          <dt className="font-semibold text-slate-500">Riñón</dt>
-                          <dd className="text-slate-900">{opt.renal_note_es}</dd>
-                        </div>
-                        <div>
-                          <dt className="font-semibold text-slate-500">
-                            {isPro ? "Disponibilidad" : "Acceso"}
-                          </dt>
-                          <dd className="text-slate-700">{opt.public_formulary_es}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  ))}
+                        <p
+                          className={`mt-1 text-xs font-semibold ${
+                            opt.has_cyp_clash ? "text-rose-800" : "text-emerald-800"
+                          }`}
+                        >
+                          {opt.cyp_note_es}
+                        </p>
+                        <dl className="mt-2 grid grid-cols-2 gap-1.5 border-t border-slate-200/70 pt-2 text-[11px]">
+                          <div>
+                            <dt className="font-semibold text-slate-500">
+                              {isPro ? "Carga ACB" : "Sueño / mareo"}
+                            </dt>
+                            <dd className="font-mono-code font-bold text-slate-900">{opt.acb_score}</dd>
+                          </div>
+                          <div>
+                            <dt className="font-semibold text-slate-500">
+                              {isPro ? "Riesgo QT" : "Ritmo cardíaco"}
+                            </dt>
+                            <dd className="text-slate-900">{opt.qt_risk_es}</dd>
+                          </div>
+                          <div>
+                            <dt className="font-semibold text-slate-500">Riñón</dt>
+                            <dd className="text-slate-900">{opt.renal_note_es}</dd>
+                          </div>
+                          <div>
+                            <dt className="font-semibold text-slate-500">
+                              {isPro ? "Disponibilidad" : "Acceso"}
+                            </dt>
+                            <dd className="text-slate-700">{opt.public_formulary_es}</dd>
+                          </div>
+                        </dl>
+
+                        {onIntegrateFamilyDrugs && !opt.is_current_in_regimen && (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/70 pt-2.5">
+                            {available.length === 0 ? (
+                              <span className="text-[11px] font-medium text-slate-500">
+                                {selectable.length === 0 ? "Uso local orientativo" : "Ya está en tu lista"}
+                              </span>
+                            ) : (
+                              <>
+                                {available.map((q) => {
+                                  const isSel = selectedLowerSet.has(q.toLowerCase());
+                                  return (
+                                    <button
+                                      key={`mob-sel-${opt.inn_en}-${q}`}
+                                      type="button"
+                                      aria-pressed={isSel}
+                                      onClick={() =>
+                                        toggleSelectFamilyOption(q, comp.family_label_es, comp.trigger_drug_es)
+                                      }
+                                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                                        isSel
+                                          ? "bg-teal-800 text-white shadow-2xs ring-2 ring-teal-300"
+                                          : "bg-white text-teal-950 ring-1 ring-teal-300 hover:bg-teal-50"
+                                      }`}
+                                    >
+                                      {isSel ? (
+                                        <Check className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                                      ) : (
+                                        <Plus className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                                      )}
+                                      {available.length > 1
+                                        ? isSel
+                                          ? `${q} seleccionado`
+                                          : `Seleccionar ${q}`
+                                        : isSel
+                                          ? "Seleccionado"
+                                          : "Seleccionar"}
+                                    </button>
+                                  );
+                                })}
+                                {available.length === 1 && !anySelected && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onIntegrateFamilyDrugs([available[0]], {
+                                        runImmediately: true,
+                                        replaceMedication: null,
+                                      })
+                                    }
+                                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-teal-900"
+                                  >
+                                    <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    Sumar y re-analizar
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Desktop Table (sm+) */}
@@ -405,45 +561,114 @@ export function RegimenMapCard({
                         <th className="px-2.5 py-2">{isPro ? "QT" : "Ritmo cardíaco"}</th>
                         <th className="px-2.5 py-2">Riñón</th>
                         <th className="px-2.5 py-2">{isPro ? "Disponibilidad pública" : "Acceso habitual"}</th>
+                        {onIntegrateFamilyDrugs && (
+                          <th className="px-2.5 py-2 text-right">Probar en análisis</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
-                      {comp.options.map((opt) => (
-                        <tr
-                          key={opt.inn_en}
-                          className={
-                            opt.is_current_in_regimen
-                              ? "bg-amber-50/60"
-                              : !opt.has_cyp_clash
-                                ? "bg-emerald-50/30"
-                                : ""
-                          }
-                        >
-                          <td className="px-2.5 py-2 font-bold text-slate-900">
-                            {opt.inn_es}
-                            {opt.is_current_in_regimen && (
-                              <span className="ml-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
-                                Actual
+                      {comp.options.map((opt) => {
+                        const selectable = getSelectableQueries(opt);
+                        const available = selectable.filter(
+                          (q) => !opt.is_current_in_regimen && !currentMedsLower.has(q.toLowerCase()),
+                        );
+                        const anySelected = available.some((q) => selectedLowerSet.has(q.toLowerCase()));
+                        return (
+                          <tr
+                            key={opt.inn_en}
+                            className={
+                              anySelected
+                                ? "bg-teal-50/70"
+                                : opt.is_current_in_regimen
+                                  ? "bg-amber-50/60"
+                                  : !opt.has_cyp_clash
+                                    ? "bg-emerald-50/30"
+                                    : ""
+                            }
+                          >
+                            <td className="px-2.5 py-2 font-bold text-slate-900">
+                              {opt.inn_es}
+                              {opt.is_current_in_regimen && (
+                                <span className="ml-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                                  Actual
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-2.5 py-2">
+                              <span
+                                className={
+                                  opt.has_cyp_clash
+                                    ? "font-semibold text-rose-800"
+                                    : "font-semibold text-emerald-800"
+                                }
+                              >
+                                {opt.cyp_note_es}
                               </span>
+                            </td>
+                            <td className="px-2.5 py-2 font-mono-code">{opt.acb_score}</td>
+                            <td className="px-2.5 py-2">{opt.qt_risk_es}</td>
+                            <td className="px-2.5 py-2">{opt.renal_note_es}</td>
+                            <td className="px-2.5 py-2 text-[11px] text-slate-700">{opt.public_formulary_es}</td>
+                            {onIntegrateFamilyDrugs && (
+                              <td className="px-2.5 py-2 text-right">
+                                {opt.is_current_in_regimen ? (
+                                  <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                                    En tu esquema
+                                  </span>
+                                ) : available.length === 0 ? (
+                                  <span className="text-[10px] font-medium text-slate-500">
+                                    {selectable.length === 0 ? "Uso local" : "En tu lista"}
+                                  </span>
+                                ) : (
+                                  <div className="inline-flex flex-wrap items-center justify-end gap-1">
+                                    {available.map((q) => {
+                                      const isSel = selectedLowerSet.has(q.toLowerCase());
+                                      return (
+                                        <button
+                                          key={`desk-sel-${opt.inn_en}-${q}`}
+                                          type="button"
+                                          aria-pressed={isSel}
+                                          onClick={() =>
+                                            toggleSelectFamilyOption(q, comp.family_label_es, comp.trigger_drug_es)
+                                          }
+                                          className={`inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                                            isSel
+                                              ? "bg-teal-800 text-white ring-2 ring-teal-300"
+                                              : "bg-white text-teal-950 ring-1 ring-teal-300 hover:bg-teal-50"
+                                          }`}
+                                        >
+                                          {isSel ? (
+                                            <Check className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
+                                          ) : (
+                                            <Plus className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                                          )}
+                                          {available.length > 1 ? q : isSel ? "Seleccionado" : "Seleccionar"}
+                                        </button>
+                                      );
+                                    })}
+                                    {available.length === 1 && !anySelected && (
+                                      <button
+                                        type="button"
+                                        title={`Sumar ${available[0]} al análisis actual y re-analizar ahora`}
+                                        onClick={() =>
+                                          onIntegrateFamilyDrugs([available[0]], {
+                                            runImmediately: true,
+                                            replaceMedication: null,
+                                          })
+                                        }
+                                        className="inline-flex min-h-[28px] items-center gap-1 whitespace-nowrap rounded-lg bg-teal-800 px-2 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                                      >
+                                        <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                        Probar
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
                             )}
-                          </td>
-                          <td className="px-2.5 py-2">
-                            <span
-                              className={
-                                opt.has_cyp_clash
-                                  ? "font-semibold text-rose-800"
-                                  : "font-semibold text-emerald-800"
-                              }
-                            >
-                              {opt.cyp_note_es}
-                            </span>
-                          </td>
-                          <td className="px-2.5 py-2 font-mono-code">{opt.acb_score}</td>
-                          <td className="px-2.5 py-2">{opt.qt_risk_es}</td>
-                          <td className="px-2.5 py-2">{opt.renal_note_es}</td>
-                          <td className="px-2.5 py-2 text-[11px] text-slate-700">{opt.public_formulary_es}</td>
-                        </tr>
-                      ))}
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -452,6 +677,115 @@ export function RegimenMapCard({
               </div>
             ))}
           </div>
+
+          {/* Sticky Selection & Re-Analysis Action Bar for Same-Family Comparator */}
+          {onIntegrateFamilyDrugs && selectedFamilyOpts.length > 0 && (
+            <div
+              role="region"
+              aria-label="Opciones seleccionadas del comparador de familia para re-analizar"
+              className="sticky bottom-16 z-20 rounded-2xl border-2 border-teal-600 bg-white/98 p-3.5 shadow-xl backdrop-blur-md sm:bottom-3 sm:p-4"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  <Scale className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                  Seleccionados del comparador ({selectedFamilyOpts.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFamilyOpts([]);
+                    setReplaceTarget("");
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  Limpiar
+                </button>
+              </div>
+
+              <p className="mt-1 text-xs font-semibold text-slate-700">
+                {isPro
+                  ? "Intégralos al análisis actual como nuevos fármacos (o en reemplazo de uno existente) para re-evaluar interacciones, horarios y seguridad."
+                  : "Simulación orientativa para comparar cómo encajan en tu análisis actual y llevarlo a consulta (no cambies tu tratamiento sin indicación médica)."}
+              </p>
+
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {selectedFamilyOpts.map((item) => (
+                  <span
+                    key={`fam-tray-${item.queryValue}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-extrabold text-teal-950 ring-1 ring-teal-300"
+                  >
+                    <Pill className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
+                    {item.queryValue}
+                    <button
+                      type="button"
+                      aria-label={`Quitar ${item.queryValue}`}
+                      onClick={() =>
+                        setSelectedFamilyOpts((prev) =>
+                          prev.filter((p) => p.queryValue.toLowerCase() !== item.queryValue.toLowerCase()),
+                        )
+                      }
+                      className="ml-0.5 rounded-full p-0.5 text-teal-800 hover:bg-teal-200/70"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              {currentMedications.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/40 px-2.5 py-2 text-[11px]">
+                  <label
+                    htmlFor="pascal-family-replace-select"
+                    className="inline-flex items-center gap-1 font-extrabold text-teal-950"
+                  >
+                    <ArrowRightLeft className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                    ¿Cómo integrarlo?
+                  </label>
+                  <select
+                    id="pascal-family-replace-select"
+                    value={replaceTarget}
+                    onChange={(e) => setReplaceTarget(e.target.value)}
+                    className="min-w-0 max-w-full flex-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus:border-teal-600 focus:outline-none sm:flex-none"
+                  >
+                    <option value="">Sumar como nuevo remedio al análisis actual</option>
+                    {currentMedications.map((med) => {
+                      const isTrigger = triggerMedsLowerSet.has(med.trim().toLowerCase());
+                      return (
+                        <option key={`fam-rep-${med}`} value={med}>
+                          Reemplazar «{med}»{isTrigger ? " (misma familia)" : ""}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  {maxAdditionalAllowed < selectedFamilyOpts.length && (
+                    <span className="font-bold text-amber-800">(Tope 18 medicamentos por consulta)</span>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCommitFamilySelection(true)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {replaceTarget
+                    ? `Reemplazar y re-analizar esquema (${selectedFamilyOpts.length})`
+                    : `Sumar y re-analizar esquema (+${selectedFamilyOpts.length})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCommitFamilySelection(false)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-extrabold text-indigo-950 transition hover:bg-indigo-100"
+                >
+                  <PlusCircle className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                  Solo agregar a la búsqueda (+{selectedFamilyOpts.length})
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       )}
 

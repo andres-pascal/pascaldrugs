@@ -521,12 +521,14 @@ export interface FamilyAlternativeOption {
   qt_risk_es: string;
   renal_note_es: string;
   public_formulary_es: string;
+  selectable_query_values?: string[];
 }
 
 export interface FamilyAlternativeComparison {
   family_id: string;
   family_label_es: string;
   trigger_drug_es: string;
+  trigger_drug_en?: string;
   trigger_reason_es: string;
   options: FamilyAlternativeOption[];
   shared_decision_note_es: string;

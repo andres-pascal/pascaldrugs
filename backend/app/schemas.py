@@ -451,12 +451,14 @@ class FamilyAlternativeOption(BaseModel):
     qt_risk_es: str = "Bajo"
     renal_note_es: str = "Habitual"
     public_formulary_es: str = "Disponible genérico"
+    selectable_query_values: list[str] = Field(default_factory=list)
 
 
 class FamilyAlternativeComparison(BaseModel):
     family_id: str
     family_label_es: str
     trigger_drug_es: str
+    trigger_drug_en: str = ""
     trigger_reason_es: str
     options: list[FamilyAlternativeOption] = Field(default_factory=list)
     shared_decision_note_es: str

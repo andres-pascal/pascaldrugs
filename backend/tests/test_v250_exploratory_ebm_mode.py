@@ -166,3 +166,52 @@ def test_v252_all_exploratory_selectable_drugs_resolve_and_reanalyze_cleanly():
     ez_alt2 = next(a for a in g_dys2["exploratory_alternatives"] if "ezetimibe" in a["example_inns_en"])
     ez_chip2 = next(c for c in ez_alt2["selectable_drugs"] if c["inn_en"] == "ezetimibe")
     assert ez_chip2["already_in_regimen"] is True
+
+
+
+def test_v255_contextual_exploratory_scoping_blocks_off_topic_ibp_aine_ssri_on_hiv():
+    """Exact user bug: Lamivudina + Abacavir + Darunavir + Ritonavir MUST NEVER show PPIs, NSAIDs, Sertraline or TB Rifabutin in MBE."""
+    res_hiv = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Lamivudina", "Abacavir", "Darunavir", "Ritonavir"],
+            "chronic_medications": ["Abacavir"],
+            "use_live_apis": False,
+        },
+    )
+    assert res_hiv.status_code == 200
+    guides = {g["guideline_id"]: g for g in res_hiv.json()["clinical_guidelines"]}
+
+    # 1. PGx guideline card must show ONLY the Abacavir HLA-B*57:01 alternative (zero IBP, zero Paracetamol/AINE, zero Sertralina!)
+    assert "pgx_cpic_fda_aemps" in guides
+    pgx_ids = [a["option_id"] for a in guides["pgx_cpic_fda_aemps"]["exploratory_alternatives"]]
+    assert pgx_ids == ["pgx_alt_abacavir_hla_b5701"], f"Off-topic PGx options leaked onto HIV case: {pgx_ids}"
+
+    # 2. HIV/TB guideline card must show ONLY HIV options (resistance/INSTI, TDF/TAF backbone, NNRTI/PI) and ZERO TB Rifabutin!
+    assert "hiv_tb_who_consolidated" in guides
+    hiv_ids = [a["option_id"] for a in guides["hiv_tb_who_consolidated"]["exploratory_alternatives"]]
+    assert "hiv_alt_insti_high_barrier" in hiv_ids
+    assert "hiv_alt_backbone_tenofovir_vs_abacavir" in hiv_ids
+    assert "hiv_alt_doravirine_efavirenz" in hiv_ids
+    assert "tb_alt_rifabutin" not in hiv_ids
+
+    # 3. Conversely, TB-only regimen (RHZE) shows ONLY Rifabutin (zero HIV antiretrovirals!)
+    res_tb = client.post("/api/v1/analyze", json={"medications": ["RHZE"], "use_live_apis": False})
+    assert res_tb.status_code == 200
+    tb_g = next(g for g in res_tb.json()["clinical_guidelines"] if g["guideline_id"] == "hiv_tb_who_consolidated")
+    assert [a["option_id"] for a in tb_g["exploratory_alternatives"]] == ["tb_alt_rifabutin"]
+
+    # 4. Clopidogrel + Omeprazol shows ONLY Pantoprazol/Rabeprazol in PGx (zero Abacavir, zero Analgesia, zero Sertralina!)
+    res_clop = client.post("/api/v1/analyze", json={"medications": ["Clopidogrel", "Omeprazol"], "use_live_apis": False})
+    assert res_clop.status_code == 200
+    pgx_clop = next(g for g in res_clop.json()["clinical_guidelines"] if g["guideline_id"] == "pgx_cpic_fda_aemps")
+    assert [a["option_id"] for a in pgx_clop["exploratory_alternatives"]] == ["pgx_alt_pantoprazole_clopidogrel"]
+
+    # 5. Gout-only regimen (Alopurinol, 45yo) shows ONLY Febuxostat in Ambulatory Core (zero Denosumab, zero Melatonin!)
+    res_gout = client.post(
+        "/api/v1/analyze",
+        json={"medications": ["Alopurinol"], "profile": {"age_band": "40-64"}, "use_live_apis": False},
+    )
+    assert res_gout.status_code == 200
+    amb_gout = next(g for g in res_gout.json()["clinical_guidelines"] if g["guideline_id"] == "ambulatory_thyroid_gout_geriatrics")
+    assert [a["option_id"] for a in amb_gout["exploratory_alternatives"]] == ["amb_alt_febuxostat_gout"]

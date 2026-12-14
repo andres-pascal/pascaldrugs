@@ -54,6 +54,21 @@ def _build_exploratory_alternatives(
     items: list[ExploratoryAlternativeItem] = []
 
     for opt in specs:
+        # Strict contextual clinical scoping for multi-condition umbrella guidelines (PGx, HIV/TB, HF/AF, AWaRe, Ambulatory Core):
+        # In an active patient consultation (inns_map non-empty), NEVER show off-topic alternatives
+        # (e.g. never show PPI/Clopidogrel, Paracetamol/Codeine, or Sertraline on an HIV Abacavir regimen!).
+        # In standalone /guias catalog browsing (inns_map empty), keep all options visible for reference.
+        if inns_map and (opt.relevant_when_inns or opt.relevant_when_profile_flags):
+            inn_hit = bool(set(opt.relevant_when_inns) & set(inns_map.keys()))
+            flag_hit = False
+            if profile is not None and opt.relevant_when_profile_flags:
+                if "older_adult_65" in opt.relevant_when_profile_flags and profile.age_band in ("65-79", "80+"):
+                    flag_hit = True
+                if "penicillin_allergy" in opt.relevant_when_profile_flags and "penicillin_betalactam" in profile.allergies:
+                    flag_hit = True
+            if not inn_hit and not flag_hit:
+                continue
+
         in_regimen = any(inn in inns_map for inn in opt.example_inns_en)
         notes: list[str] = []
 

@@ -35,6 +35,20 @@ class ExploratoryOptionSpec:
     hepatic_caution: bool = False
     allergy_tags: tuple[str, ...] = field(default_factory=tuple)
     older_adult_caution: bool = False
+    # Contextual scoping for multi-condition umbrella guidelines (PGx, HIV/TB, HF/AF, AWaRe, Ambulatory Core):
+    # When non-empty during an active patient consultation, this option is shown ONLY if the active regimen
+    # intersects `relevant_when_inns` (or matches `relevant_when_profile_flags`). In standalone /guias catalog
+    # browsing (no active regimen), all options remain browsable.
+    relevant_when_inns: tuple[str, ...] = field(default_factory=tuple)
+    relevant_when_profile_flags: tuple[str, ...] = field(default_factory=tuple)
+
+
+_HIV_SCOPE_INNS: tuple[str, ...] = (
+    "abacavir", "lamivudine", "emtricitabine", "tenofovir disoproxil", "tenofovir alafenamide",
+    "zidovudine", "darunavir", "atazanavir", "lopinavir", "ritonavir", "cobicistat",
+    "dolutegravir", "bictegravir", "elvitegravir", "doravirine", "rilpivirine", "efavirenz",
+)
+_TB_SCOPE_INNS: tuple[str, ...] = ("rifampin", "isoniazid", "pyrazinamide", "ethambutol", "rifabutin")
 
 
 EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ...]] = {
@@ -166,6 +180,12 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             official_source_url="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Acute-and-Chronic-Heart-Failure",
             avoid_in_pregnancy=True,
             renal_caution_ckd=True,
+            relevant_when_inns=(
+                "sacubitril/valsartan", "enalapril", "ramipril", "lisinopril", "perindopril",
+                "candesartan", "valsartan", "losartan", "spironolactone", "eplerenone",
+                "furosemide", "torasemide", "bisoprolol", "carvedilol", "metoprolol", "nebivolol",
+                "empagliflozin", "dapagliflozin", "digoxin", "ivabradine",
+            ),
         ),
         ExploratoryOptionSpec(
             option_id="af_alt_vka_for_doac",
@@ -190,6 +210,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Cuando los anticoagulantes directos no están disponibles o no corresponden por el tipo de válvula, warfarina o acenocumarol bien controlados con examen de INR ofrecen protección muy sólida.",
             official_source_url="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Atrial-Fibrillation",
             avoid_in_pregnancy=True,
+            relevant_when_inns=("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "acenocoumarol"),
         ),
         ExploratoryOptionSpec(
             option_id="hf_alt_ivabradine_digoxin",
@@ -215,6 +236,11 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             official_source_url="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Acute-and-Chronic-Heart-Failure",
             renal_caution_ckd=True,
             older_adult_caution=True,
+            relevant_when_inns=(
+                "bisoprolol", "carvedilol", "metoprolol", "nebivolol", "digoxin", "ivabradine",
+                "furosemide", "torasemide", "sacubitril/valsartan", "spironolactone", "eplerenone",
+                "amiodarone", "diltiazem", "verapamil",
+            ),
         ),
     ),
 
@@ -719,6 +745,10 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Para infecciones urinarias bajas sin fiebre, fosfomicina en sobre único nocturno es una alternativa de primera línea muy cómoda cuando no se puede usar nitrofurantoína.",
             official_source_url="https://www.who.int/publications/i/item/9789240062382",
+            relevant_when_inns=(
+                "nitrofurantoin", "fosfomycin", "trimethoprim", "sulfamethoxazole",
+                "ciprofloxacin", "norfloxacin", "cephalexin", "cefadroxil",
+            ),
         ),
         ExploratoryOptionSpec(
             option_id="inf_alt_penicillin_allergy_doxy_macro",
@@ -741,31 +771,83 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si eres alérgico a la amoxicilina o penicilina, tu médico suele evaluar alternativas seguras como doxiciclina o azitromicina según el tipo exacto de infección.",
             official_source_url="https://www.who.int/publications/i/item/9789240062382",
             avoid_in_pregnancy=True,
+            relevant_when_inns=(
+                "amoxicillin", "clavulanic acid", "azithromycin", "clarithromycin",
+                "doxycycline", "clindamycin", "cefuroxime", "levofloxacin", "moxifloxacin", "erythromycin",
+            ),
+            relevant_when_profile_flags=("penicillin_allergy",),
         ),
     ),
 
     # 11. HIV & TB (WHO CONSOLIDATED)
     "hiv_tb_who_consolidated": (
         ExploratoryOptionSpec(
+            option_id="hiv_alt_insti_high_barrier",
+            guideline_id="hiv_tb_who_consolidated",
+            scenario_codes=("intolerance", "contraindication", "unavailable"),
+            when_absent_or_needed_es="Simplificación de esquema potenciado, resistencia a otras clases o necesidad de evitar interacciones CYP3A4 (ritonavir/cobicistat)",
+            drug_or_class_es="Inhibidor de integrasa de 2.ª generación (Dolutegravir / Bictegravir · TLD / Biktarvy / Dovato)",
+            example_inns_en=("dolutegravir", "bictegravir"),
+            example_drugs_es=("TLD", "Biktarvy", "Dovato", "Dolutegravir"),
+            evidence_grade_es="GRADE Recomendación fuerte · Certeza alta (OMS / DHHS / EACS 2024–2025)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="1.ª línea global en guías OMS, DHHS y EACS por altísima barrera genética frente a resistencia y mínimo perfil de interacciones CYP3A4.",
+            benefit_vs_first_line_es="Evita el bloqueo CYP3A4 de ritonavir/cobicistat (compatible con estatinas y corticoides inhalados) con alta eficacia virológica y 1 toma diaria; revisar genotipo de resistencia previo antes de cambiar.",
+            usage_recommendations_es=(
+                "Separar siempre ≥2–6 h de suplementos o antiácidos con calcio, hierro, magnesio o aluminio (evita caída de absorción por quelación).",
+                "Con dolutegravir, limitar metformina a ≤1000 mg/día por inhibición de OCT2/MATE1.",
+            ),
+            cautions_and_monitoring_es=(
+                "Confirmar ausencia de mutaciones de resistencia a integrasa/ITIAN antes de simplificar a terapia dual (Dovato); vigilar carga viral a las 4–12 semanas tras cualquier cambio.",
+            ),
+            patient_plain_es="Si tu esquema actual genera muchas interacciones con otros medicamentos o el especialista evalúa simplificar a una tableta diaria con alta protección frente a resistencia, los esquemas con dolutegravir o bictegravir son referentes internacionales.",
+            official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
+            relevant_when_inns=_HIV_SCOPE_INNS,
+        ),
+        ExploratoryOptionSpec(
+            option_id="hiv_alt_backbone_tenofovir_vs_abacavir",
+            guideline_id="hiv_tb_who_consolidated",
+            scenario_codes=("contraindication", "intolerance", "unavailable"),
+            when_absent_or_needed_es="Alternativa a Abacavir ante HLA-B*57:01 positivo, riesgo cardiovascular elevado, resistencia o desabastecimiento",
+            drug_or_class_es="Base nucleosídica alternativa con Tenofovir (TDF/TAF + Emtricitabina o Lamivudina: Truvada / Descovy / Cimduo)",
+            example_inns_en=("tenofovir disoproxil", "tenofovir alafenamide", "emtricitabine", "lamivudine"),
+            example_drugs_es=("Truvada", "Descovy", "Cimduo"),
+            evidence_grade_es="GRADE Recomendación fuerte · Certeza alta (OMS / DHHS / EACS)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Reemplazo estándar de Abacavir + Lamivudina sin riesgo de hipersensibilidad HLA-B*57:01 y con cobertura adicional frente a Hepatitis B.",
+            benefit_vs_first_line_es="Elimina el riesgo de reacción grave por HLA-B*57:01 y suele preferirse en alto riesgo cardiovascular o coinfección VHB; TDF exige vigilar riñón/hueso y TAF requiere confirmar presentación (10 mg vs. 25 mg) si se combina con potenciador.",
+            usage_recommendations_es=(
+                "Revisar función renal (TFGe y proteinuria) antes de elegir entre TDF (Truvada/Cimduo) y TAF (Descovy); evitar uso frecuente de AINEs con TDF.",
+            ),
+            cautions_and_monitoring_es=(
+                "Si se combina Descovy (TAF) con ritonavir o cobicistat, confirmar presentación recomendada según guía local (10 mg vs. 25 mg); nunca suspender sin coordinar con infectología.",
+            ),
+            patient_plain_es="Cuando abacavir no puede usarse (por resultado HLA-B*57:01, corazón o falta de stock), las combinaciones con tenofovir y emtricitabina/lamivudina son la alternativa principal avalada por guías internacionales.",
+            official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
+            renal_caution_ckd=True,
+            relevant_when_inns=_HIV_SCOPE_INNS,
+        ),
+        ExploratoryOptionSpec(
             option_id="hiv_alt_doravirine_efavirenz",
             guideline_id="hiv_tb_who_consolidated",
             scenario_codes=("intolerance", "unavailable"),
-            when_absent_or_needed_es="Intolerancia infrecuente a inhibidores de integrasa (dolutegravir/bictegravir) o falta de stock",
+            when_absent_or_needed_es="Intolerancia a inhibidores de integrasa, resistencia documentada a otras clases o falta de stock",
             drug_or_class_es="Esquema basado en NNRTI (Doravirina o Efavirenz 400 mg) o IP potenciado (Darunavir/r)",
             example_inns_en=("doravirine", "efavirenz", "darunavir"),
             example_drugs_es=("Doravirina", "Efavirenz", "Darunavir + Ritonavir"),
             evidence_grade_es="GRADE Recomendación condicional · Certeza moderada (OMS VIH 2024–2025)",
             evidence_certainty_tier="moderate",
-            evidence_scale_note_es="Alternativas avaladas por la OMS/DHHS bajo supervisión de infectología cuando INSTI no es opción.",
-            benefit_vs_first_line_es="Doravirina ofrece buena tolerabilidad neurológica y metabólica; darunavir potenciado mantiene barrera genética alta pero presenta fuertes interacciones por CYP3A4 (ritonavir/cobicistat).",
+            evidence_scale_note_es="Alternativas avaladas por la OMS/DHHS bajo supervisión de infectología cuando INSTI no es opción o en escenarios guiados por resistencia.",
+            benefit_vs_first_line_es="Doravirina ofrece buena tolerabilidad neurológica y metabólica; darunavir potenciado mantiene barrera genética muy alta frente a resistencia aunque suma interacciones CYP3A4 por ritonavir/cobicistat.",
             usage_recommendations_es=(
                 "Confirmar siempre genotipo de resistencia y revisar todas las interacciones antes de cualquier cambio de esquema ARV.",
             ),
             cautions_and_monitoring_es=(
                 "Efavirenz puede producir sueños vívidos/mareo (tomar al acostarse en ayunas); darunavir/ritonavir choca con estatinas, fluticasona y rifampicina.",
             ),
-            patient_plain_es="Existen esquemas alternativos eficaces si un tratamiento de primera línea no se tolera; cualquier ajuste debe coordinarse siempre con el equipo de infectología revisando interacciones.",
+            patient_plain_es="Existen esquemas alternativos eficaces ante resistencia o intolerancia; cualquier ajuste debe coordinarse siempre con el equipo de infectología revisando interacciones y genotipo viral.",
             official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
+            relevant_when_inns=_HIV_SCOPE_INNS,
         ),
         ExploratoryOptionSpec(
             option_id="tb_alt_rifabutin",
@@ -787,11 +869,35 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Cuando rifampicina choca fuertemente con otros medicamentos esenciales, el especialista puede evaluar rifabutina como alternativa más compatible.",
             official_source_url="https://www.who.int/teams/global-hiv-hepatitis-and-stis-programmes/guidelines/hiv-guidelines",
+            relevant_when_inns=_TB_SCOPE_INNS,
         ),
     ),
 
     # 12. PHARMACOGENOMICS (CPIC CC0 / FDA / AEMPS)
     "pgx_cpic_fda_aemps": (
+        ExploratoryOptionSpec(
+            option_id="pgx_alt_abacavir_hla_b5701",
+            guideline_id="pgx_cpic_fda_aemps",
+            scenario_codes=("contraindication", "intolerance"),
+            when_absent_or_needed_es="Resultado HLA-B*57:01 positivo, reacción de hipersensibilidad previa o imposibilidad de tamizaje antes de iniciar Abacavir",
+            drug_or_class_es="Alternativa antirretroviral sin Abacavir (Tenofovir TDF/TAF + Emtricitabina/Lamivudina o terapia dual con Dolutegravir)",
+            example_inns_en=("tenofovir disoproxil", "tenofovir alafenamide", "dolutegravir", "lamivudine"),
+            example_drugs_es=("Truvada", "Descovy", "Cimduo", "Dovato"),
+            evidence_grade_es="CPIC Nivel A · FDA / AEMPS / OMS (Recomendación fuerte)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Guía CPIC CC0 para HLA-B*57:01: contraindicación absoluta de Abacavir en portadores por reacción de hipersensibilidad potencialmente mortal.",
+            benefit_vs_first_line_es="Elimina por completo el riesgo de hipersensibilidad mediada por HLA-B*57:01 manteniendo supresión viral equivalente acorde a guías OMS/DHHS.",
+            usage_recommendations_es=(
+                "Coordinar el cambio con infectología verificando carga viral, función renal (para elegir entre TDF y TAF) y posibles resistencias previas.",
+            ),
+            cautions_and_monitoring_es=(
+                "Nunca reexponer a Abacavir tras una sospecha de hipersensibilidad; con TDF vigilar función renal y con TAF + ritonavir/cobicistat confirmar dosis local de TAF.",
+            ),
+            patient_plain_es="Si la prueba genética HLA-B*57:01 sale positiva (o no está disponible antes de empezar), existen combinaciones antirretrovirales muy eficaces sin abacavir para coordinar con tu infectólogo.",
+            official_source_url="https://cpicpgx.org/guidelines/",
+            renal_caution_ckd=True,
+            relevant_when_inns=("abacavir",),
+        ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_pantoprazole_clopidogrel",
             guideline_id="pgx_cpic_fda_aemps",
@@ -812,6 +918,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Si tomas clopidogrel y necesitas protector gástrico, pantoprazol o rabeprazol protegen tu estómago sin interferir con el efecto de clopidogrel.",
             official_source_url="https://cpicpgx.org/guidelines/",
+            relevant_when_inns=("clopidogrel", "omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole", "prasugrel", "ticagrelor"),
         ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_non_cyp2d6_analgesia",
@@ -834,6 +941,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si codeína o tramadol no te hacen efecto o chocan con tus otros remedios, existen opciones de alivio del dolor que no dependen de esa misma enzima; consúltalo en tu próxima visita.",
             official_source_url="https://cpicpgx.org/guidelines/",
             hepatic_caution=True,
+            relevant_when_inns=("codeine", "tramadol", "oxycodone", "hydrocodone"),
         ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_ssri_sertraline",
@@ -855,6 +963,78 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Cuando otro antidepresivo choca con tus medicamentos del corazón o tamoxifeno, sertralina suele ser una alternativa de primera línea más compatible para conversar con tu médico.",
             official_source_url="https://cpicpgx.org/guidelines/",
+            relevant_when_inns=(
+                "citalopram", "escitalopram", "fluoxetine", "paroxetine", "sertraline", "fluvoxamine",
+                "amitriptyline", "nortriptyline", "clomipramine", "venlafaxine", "desvenlafaxine", "duloxetine", "tamoxifen",
+            ),
+        ),
+        ExploratoryOptionSpec(
+            option_id="pgx_alt_statin_slco1b1",
+            guideline_id="pgx_cpic_fda_aemps",
+            scenario_codes=("intolerance", "contraindication"),
+            when_absent_or_needed_es="Variante SLCO1B1 de función reducida o mialgias con simvastatina/atorvastatina",
+            drug_or_class_es="Estatina menos sensible a SLCO1B1 (Pravastatina / Rosuvastatina dosis ajustada) ± Ezetimiba",
+            example_inns_en=("pravastatin", "rosuvastatin", "ezetimibe"),
+            example_drugs_es=("Pravastatina", "Rosuvastatina", "Ezetimiba"),
+            evidence_grade_es="CPIC Nivel A (Guía SLCO1B1 / Estatinas 2022)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Reduce el riesgo de miopatía inducida por estatinas en portadores de función SLCO1B1 disminuida o pobre.",
+            benefit_vs_first_line_es="Mantiene control de colesterol LDL con menor riesgo muscular cuando simvastatina o dosis altas de atorvastatina producen intolerancia o variante SLCO1B1.",
+            usage_recommendations_es=(
+                "Titular de menor a mayor dosis y combinar con ezetimiba si se requiere potencia adicional sin subir carga muscular.",
+            ),
+            cautions_and_monitoring_es=(
+                "Vigilar dolor muscular proximal persistente, orina oscura o elevación de CK.",
+            ),
+            patient_plain_es="Si simvastatina o atorvastatina te generan dolor muscular o existe sensibilidad genética SLCO1B1, cambiar a pravastatina/rosuvastatina o sumar ezetimiba suele tolerarse mucho mejor.",
+            official_source_url="https://cpicpgx.org/guidelines/",
+            relevant_when_inns=("simvastatin", "atorvastatin", "rosuvastatin", "pravastatin", "pitavastatin", "fluvastatin", "lovastatin"),
+        ),
+        ExploratoryOptionSpec(
+            option_id="pgx_alt_carbamazepine_hla_b1502",
+            guideline_id="pgx_cpic_fda_aemps",
+            scenario_codes=("contraindication", "intolerance"),
+            when_absent_or_needed_es="Portador HLA-B*15:02 / HLA-A*31:01 o antecedente de rash grave con carbamazepina/oxcarbazepina/fenitoína",
+            drug_or_class_es="Antiepiléptico alternativo sin reactividad cruzada HLA-B*15:02 (Levetiracetam / Valproato según perfil)",
+            example_inns_en=("levetiracetam", "valproic acid"),
+            example_drugs_es=("Levetiracetam", "Valproato"),
+            evidence_grade_es="CPIC Nivel A · FDA / AEMPS (Recomendación fuerte)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Evita reacciones cutáneas severas (síndrome de Stevens-Johnson / NET) asociadas a carbamazepina en portadores HLA-B*15:02.",
+            benefit_vs_first_line_es="Levetiracetam aporta además mínimas interacciones enzimáticas CYP450; valproato debe evitarse estrictamente en embarazo o mujeres en edad fértil sin plan de prevención.",
+            usage_recommendations_es=(
+                "Cualquier transición entre antiepilépticos debe realizarse de forma escalonada bajo supervisión neurológica.",
+            ),
+            cautions_and_monitoring_es=(
+                "Vigilar irritabilidad/ánimo y función renal con levetiracetam; contraindicación estricta de valproato en embarazo.",
+            ),
+            patient_plain_es="Cuando carbamazepina conlleva riesgo genético de reacción grave en la piel, el neurólogo puede evaluar alternativas eficaces como levetiracetam sin ese riesgo.",
+            official_source_url="https://cpicpgx.org/guidelines/",
+            avoid_in_pregnancy=True,
+            relevant_when_inns=("carbamazepine", "oxcarbazepine", "phenytoin"),
+        ),
+        ExploratoryOptionSpec(
+            option_id="pgx_alt_allopurinol_hla_b5801",
+            guideline_id="pgx_cpic_fda_aemps",
+            scenario_codes=("contraindication", "intolerance"),
+            when_absent_or_needed_es="Portador HLA-B*58:01 positivo (alto riesgo de SCAR/DRESS con alopurinol)",
+            drug_or_class_es="Febuxostat (inhibidor alternativo no purínico de xantina oxidasa)",
+            example_inns_en=("febuxostat",),
+            example_drugs_es=("Febuxostat",),
+            evidence_grade_es="CPIC Nivel A · ACR Gota (Recomendación fuerte de evitar alopurinol en HLA-B*58:01+)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Previene síndrome de hipersensibilidad cutánea severa por alopurinol en portadores HLA-B*58:01.",
+            benefit_vs_first_line_es="Eficacia hipouricemiante sólida sin reactividad cruzada con HLA-B*58:01; valorar siempre perfil cardiovascular.",
+            usage_recommendations_es=(
+                "Nunca combinar febuxostat con azatioprina o mercaptopurina.",
+            ),
+            cautions_and_monitoring_es=(
+                "Controlar ácido úrico, perfil hepático y riesgo cardiovascular.",
+            ),
+            patient_plain_es="Si existe riesgo genético HLA-B*58:01 o alergia a alopurinol, febuxostat permite controlar el ácido úrico sin esa reacción cutánea grave.",
+            official_source_url="https://cpicpgx.org/guidelines/",
+            hepatic_caution=True,
+            relevant_when_inns=("allopurinol",),
         ),
     ),
 
@@ -881,6 +1061,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si eres alérgico a alopurinol o no logró bajar suficiente el ácido úrico, febuxostat es una alternativa eficaz que tu médico evalúa considerando tu salud cardiovascular.",
             official_source_url="https://rheumatology.org/gout-guideline",
             hepatic_caution=True,
+            relevant_when_inns=("allopurinol", "colchicine", "febuxostat"),
         ),
         ExploratoryOptionSpec(
             option_id="amb_alt_denosumab_osteoporosis",
@@ -904,6 +1085,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si alendronato produce acidez o no se puede tomar por los riñones, denosumab aplicado cada 6 meses protege eficazmente los huesos manteniendo siempre las fechas al día.",
             official_source_url="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics",
             avoid_in_pregnancy=True,
+            relevant_when_inns=("alendronate", "risedronate", "ibandronate", "denosumab", "zoledronic acid", "calcium carbonate", "vitamin d"),
         ),
         ExploratoryOptionSpec(
             option_id="amb_alt_insomnia_non_benzo",
@@ -925,6 +1107,12 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Para dormir mejor sin el riesgo de mareos o caídas de los calmantes antiguos, la terapia de hábitos de sueño (TCC-I) y, en algunos casos, melatonina son opciones más seguras para conversar con tu médico.",
             official_source_url="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics",
+            relevant_when_inns=(
+                "diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam",
+                "clorazepate", "clotiazepam", "zolpidem", "zopiclone", "hydroxyzine",
+                "diphenhydramine", "chlorpheniramine", "melatonin", "amitriptyline", "quetiapine", "trazodone",
+            ),
+            relevant_when_profile_flags=("older_adult_65",),
         ),
     ),
 }

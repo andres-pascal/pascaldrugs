@@ -5,6 +5,7 @@ import {
 } from "./schedulePrintUtils";
 import { SITE_URL } from "./brand";
 import { formatProfileClinicalMarkersEs, type DailyTakenDoseMap } from "./mobileUtils";
+import { formatNumberClean, WEEKDAY_FULL_ES } from "./posologySafety";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
@@ -91,14 +92,139 @@ function parseHourMinute(raw: string): { hour: number; minute: number } {
   return { hour: 9, minute: 0 };
 }
 
-/** Generate and download a strictly local, zero-PII RFC 5545 .ics calendar file for paused meds & labs. */
+/** Generate and download a strictly local, zero-PII RFC 5545 .ics calendar file for agreed posology, paused meds & labs. */
 export function downloadPlanIcs(plan: AgreedActionPlan): void {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const baseDate = plan.created_date_iso || new Date().toISOString().slice(0, 10);
+  const startDate = parseLocalIsoDate(baseDate);
   const events: string[] = [];
+  const resumedKeys = new Set<string>();
+
+  const FREQ_TIMES: Record<string, Array<{ hour: number; minute: number }>> = {
+    q24h_fasting: [{ hour: 7, minute: 0 }],
+    q24h_am: [{ hour: 8, minute: 30 }],
+    q24h_pm: [{ hour: 21, minute: 30 }],
+    q12h: [
+      { hour: 8, minute: 0 },
+      { hour: 20, minute: 0 },
+    ],
+    q8h: [
+      { hour: 7, minute: 0 },
+      { hour: 15, minute: 0 },
+      { hour: 23, minute: 0 },
+    ],
+    q6h: [
+      { hour: 6, minute: 0 },
+      { hour: 12, minute: 0 },
+      { hour: 18, minute: 0 },
+      { hour: 23, minute: 55 },
+    ],
+    q48h: [{ hour: 8, minute: 30 }],
+    weekly: [{ hour: 9, minute: 0 }],
+    non_mtx_days: [{ hour: 9, minute: 0 }],
+    single_dose: [{ hour: 9, minute: 0 }],
+  };
+  const WD_TO_ICS: Record<string, string> = {
+    L: "MO",
+    M: "TU",
+    X: "WE",
+    J: "TH",
+    V: "FR",
+    S: "SA",
+    D: "SU",
+  };
+
+  // 1. Recurring timed reminders from Agreed Posologies (active scheduled drugs, excluding PRN/stop/pause)
+  (plan.posologies || []).forEach((p, idx) => {
+    if (p.status === "pause" && p.resume_days && p.resume_days > 0) {
+      const k = p.drug_display_es.trim().toLowerCase();
+      if (!resumedKeys.has(k)) {
+        resumedKeys.add(k);
+        const start = addDaysToIso(baseDate, p.resume_days);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+        events.push(
+          [
+            "BEGIN:VEVENT",
+            `UID:pascal-pos-resume-${idx}-${toIcsDateValue(start)}@pascal.local`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;VALUE=DATE:${toIcsDateValue(start)}`,
+            `DTEND;VALUE=DATE:${toIcsDateValue(end)}`,
+            `SUMMARY:${escapeIcsText(`Reanudar ${p.drug_display_es} (plan acordado)`)}`,
+            `DESCRIPTION:${escapeIcsText("Recordatorio de reanudación generado localmente por Concomitant Pascal (0 % PHI). Confirmar ante cualquier duda.")}`,
+            "END:VEVENT",
+          ].join("\r\n"),
+        );
+      }
+      return;
+    }
+
+    if (p.status === "stop" || !p.frequency_code || p.frequency_code === "prn") return;
+    const times = FREQ_TIMES[p.frequency_code];
+    if (!times || times.length === 0) return;
+
+    const doseStr =
+      typeof p.dose_value === "number" && p.dose_value > 0
+        ? `${formatNumberClean(p.dose_value)} ${p.dose_unit || "mg"}`
+        : "";
+    const concStr =
+      p.conc_mg && p.conc_ml
+        ? ` (frasco ${formatNumberClean(p.conc_mg)} mg/${formatNumberClean(p.conc_ml)} mL)`
+        : "";
+    const isLiquid =
+      p.dose_unit === "mL" || p.dose_unit === "gotas" || Boolean(p.conc_mg && p.conc_ml);
+    const extraSafety =
+      p.frequency_code === "weekly"
+        ? ` SOLO 1 VEZ POR SEMANA (${p.weekly_day ? WEEKDAY_FULL_ES[p.weekly_day] : "día fijo"}) — NO tomar a diario.`
+        : isLiquid
+          ? " Medir SIEMPRE con jeringa oral graduada en mL (nunca cuchara de cocina)."
+          : "";
+    const durNote = p.duration_days ? ` Duración: ${p.duration_days} días.` : "";
+    const customNote = p.timing_note_es ? ` ${p.timing_note_es}.` : "";
+
+    let rrule = "";
+    if (p.frequency_code === "weekly") {
+      const byDay = p.weekly_day && WD_TO_ICS[p.weekly_day] ? `;BYDAY=${WD_TO_ICS[p.weekly_day]}` : "";
+      const weeks = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 7))}` : "";
+      rrule = `RRULE:FREQ=WEEKLY${byDay}${weeks}`;
+    } else if (p.frequency_code === "q48h") {
+      const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 2))}` : "";
+      rrule = `RRULE:FREQ=DAILY;INTERVAL=2${cnt}`;
+    } else if (p.frequency_code !== "single_dose") {
+      const cnt = p.duration_days ? `;COUNT=${Math.max(1, p.duration_days)}` : "";
+      rrule = `RRULE:FREQ=DAILY${cnt}`;
+    }
+
+    times.forEach((tm, tIdx) => {
+      const dtStart = toIcsLocalDateTime(startDate, tm.hour, tm.minute);
+      const dtEnd = toIcsLocalDateTime(startDate, tm.hour, Math.min(59, tm.minute + 15));
+      const summary = `Tomar ${p.drug_display_es}${doseStr ? ` ${doseStr}` : ""}${concStr}`;
+      const desc = `Plan acordado en consulta (Concomitant Pascal · 0 % PHI).${extraSafety}${durNote}${customNote} No reemplaza la receta médica oficial vigente.`;
+      events.push(
+        [
+          "BEGIN:VEVENT",
+          `UID:pascal-pos-${idx}-${tIdx}-${toIcsDateValue(startDate)}@pascal.local`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          ...(rrule ? [rrule] : []),
+          `SUMMARY:${escapeIcsText(summary)}`,
+          `DESCRIPTION:${escapeIcsText(desc)}`,
+          "BEGIN:VALARM",
+          "TRIGGER:PT0M",
+          "ACTION:DISPLAY",
+          `DESCRIPTION:${escapeIcsText(summary)}`,
+          "END:VALARM",
+          "END:VEVENT",
+        ].join("\r\n"),
+      );
+    });
+  });
 
   plan.decisions.forEach((dec, idx) => {
     if (dec.resume_days && dec.resume_days > 0) {
+      const k = dec.target_drug_es.trim().toLowerCase();
+      if (resumedKeys.has(k)) return;
+      resumedKeys.add(k);
       const start = addDaysToIso(baseDate, dec.resume_days);
       const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
       const summary = `Reanudar ${dec.target_drug_es} (plan acordado)`;

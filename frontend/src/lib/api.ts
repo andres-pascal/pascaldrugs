@@ -6,6 +6,7 @@ import type {
   CatalogContextResponse,
   CimaBarcodeResult,
   CountryOption,
+  DrugPosologyReference,
   DrugSearchItem,
   GuidelineCatalogResponse,
   LabReferenceCatalogResponse,
@@ -296,4 +297,18 @@ export async function getVaccinesCatalog(
   if (options.anticoagulated) params.set("anticoagulated", "true");
   if (options.latexAllergy) params.set("latex_allergy", "true");
   return fetchJson(`/vaccines/catalog?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function getDrugPosologyReference(
+  query: string,
+  options: { ageBand?: string; renalStatus?: string; hepaticStatus?: string } = {},
+  signal?: AbortSignal,
+): Promise<DrugPosologyReference> {
+  const params = new URLSearchParams({
+    q: query.trim(),
+    age_band: options.ageBand || "40-64",
+    renal_status: options.renalStatus || "normal",
+    hepatic_status: options.hepaticStatus || "normal",
+  });
+  return fetchJson(`/posology/reference?${params.toString()}`, { signal, timeoutMs: 10_000 });
 }

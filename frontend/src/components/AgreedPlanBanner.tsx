@@ -2,19 +2,30 @@
 
 import { useState } from "react";
 import {
+  AlertOctagon,
   Award,
   BookOpenCheck,
   CalendarClock,
   CalendarPlus,
   CheckCircle2,
   Compass,
+  Droplets,
   FlaskConical,
   Landmark,
+  Pill,
   Printer,
   ShieldCheck,
   X,
 } from "lucide-react";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
+import {
+  computeLiquidEquivalence,
+  formatNumberClean,
+  getFrequencyLabel,
+  hasAgreedPlanContent,
+  POSOLOGY_STATUS_META,
+  WEEKDAY_FULL_ES,
+} from "@/lib/posologySafety";
 import type { AgreedActionPlan, PlanEvidenceBasisKind } from "@/lib/types";
 
 const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: string }> = {
@@ -57,15 +68,20 @@ export function AgreedPlanBanner({
 }: AgreedPlanBannerProps) {
   const [confirmDismiss, setConfirmDismiss] = useState(false);
 
-  if (
-    !plan ||
-    (plan.decisions.length === 0 &&
-      plan.follow_up_labs.length === 0 &&
-      !(plan.guideline_references_es && plan.guideline_references_es.length > 0) &&
-      !plan.clinician_note_es.trim())
-  ) {
+  if (!plan || !hasAgreedPlanContent(plan)) {
     return null;
   }
+  const safePlan = plan;
+  const allPosologies = safePlan.posologies || [];
+  const statusRank = { start: 0, adjust: 1, keep: 2, pause: 3, stop: 4 };
+  const activePosologies = allPosologies
+    .filter((p) => p.status === "start" || p.status === "adjust" || p.status === "keep")
+    .sort((a, b) => statusRank[a.status] - statusRank[b.status]);
+  const stoppedOrPaused = allPosologies.filter((p) => p.status === "stop" || p.status === "pause");
+  const canDownloadIcs =
+    safePlan.decisions.some((d) => Boolean(d.resume_days)) ||
+    allPosologies.some((p) => p.status !== "stop" && p.frequency_code !== "prn") ||
+    safePlan.follow_up_labs.length > 0;
 
   return (
     <section className="rounded-2xl border-2 border-indigo-400 bg-indigo-50/90 p-4 shadow-sm sm:p-5">
@@ -86,11 +102,10 @@ export function AgreedPlanBanner({
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          {(plan.decisions.some((d) => Boolean(d.resume_days)) ||
-            plan.follow_up_labs.length > 0) && (
+          {canDownloadIcs && (
             <button
               type="button"
-              onClick={() => downloadPlanIcs(plan)}
+              onClick={() => downloadPlanIcs(safePlan)}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100"
             >
               <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -139,7 +154,112 @@ export function AgreedPlanBanner({
         </div>
       </div>
 
-      {plan.decisions.length > 0 && (
+      {/* Agreed Posology Summary Block (Top Priority for Home Caregiver / Patient!) */}
+      {(activePosologies.length > 0 || stoppedOrPaused.length > 0) && (
+        <div className="mt-3 space-y-2.5">
+          {activePosologies.length > 0 && (
+            <div className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-indigo-200">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-indigo-950">
+                <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                Pauta acordada por medicamento ({activePosologies.length})
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {activePosologies.map((p) => {
+                  const isLiquid =
+                    p.dose_unit === "mL" || p.dose_unit === "gotas" || Boolean(p.conc_mg && p.conc_ml);
+                  const eq = computeLiquidEquivalence(p);
+                  const isWeekly = p.frequency_code === "weekly";
+                  return (
+                    <div
+                      key={`banner-pos-${p.drug_inn_en}`}
+                      className="space-y-1 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <strong className="text-slate-900">{p.drug_display_es}</strong>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${POSOLOGY_STATUS_META[p.status].badgeCls}`}
+                        >
+                          {POSOLOGY_STATUS_META[p.status].short_es}
+                        </span>
+                      </div>
+
+                      <div className="font-extrabold text-teal-950">
+                        {typeof p.dose_value === "number" && p.dose_value > 0
+                          ? `${formatNumberClean(p.dose_value)} ${p.dose_unit || "mg"}`
+                          : "Confirmar dosis"}
+                        {p.frequency_code ? ` · ${getFrequencyLabel(p.frequency_code)}` : ""}
+                        {p.duration_days && p.duration_days > 0
+                          ? ` · ${p.duration_days} días (hasta ${formatResumeDateEs(safePlan.created_date_iso, p.duration_days)})`
+                          : " · Continuo"}
+                      </div>
+
+                      {isWeekly && (
+                        <div className="rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                          SOLO 1 DÍA POR SEMANA: Todos los{" "}
+                          {p.weekly_day ? WEEKDAY_FULL_ES[p.weekly_day] : "(confirmar día)"} — NO tomar a diario
+                        </div>
+                      )}
+
+                      {isLiquid && (
+                        <div className="flex items-start gap-1.5 rounded-lg bg-sky-100/80 px-2 py-1 text-[11px] font-bold text-sky-950 ring-1 ring-sky-300">
+                          <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-800" aria-hidden="true" />
+                          <span>
+                            {p.conc_mg && p.conc_ml
+                              ? `FRASCO: ${formatNumberClean(p.conc_mg)} mg/${formatNumberClean(p.conc_ml)} mL`
+                              : "Confirmar concentración del frasco"}
+                            {eq.mgPerDose !== null ? ` (= ${formatNumberClean(eq.mgPerDose)} mg/toma)` : ""} · Medir SIEMPRE con jeringa oral graduada en mL (nunca cuchara de cocina).
+                          </span>
+                        </div>
+                      )}
+
+                      {p.timing_note_es && (
+                        <div className="text-[11px] text-slate-700">• {p.timing_note_es}</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {stoppedOrPaused.length > 0 && (
+            <div className="space-y-1.5 rounded-xl border-2 border-rose-400 bg-rose-50/90 p-3 text-xs text-rose-950">
+              <div className="flex items-center gap-1.5 font-extrabold">
+                <AlertOctagon className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                Medicamentos SUSPENDIDOS o PAUSADOS (retirar / no tomar hoy)
+              </div>
+              <ul className="space-y-1">
+                {stoppedOrPaused.map((p) => (
+                  <li key={`banner-stop-${p.drug_inn_en}`} className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        p.status === "stop"
+                          ? "bg-rose-700 text-white"
+                          : "bg-amber-700 text-white"
+                      }`}
+                    >
+                      {p.status === "stop" ? "SUSPENDIDO" : "PAUSADO"}
+                    </span>
+                    <strong className={p.status === "stop" ? "line-through" : ""}>
+                      {p.drug_display_es}
+                    </strong>
+                    <span>
+                      {p.status === "stop"
+                        ? "— Dejar de tomar y retirar del pastillero"
+                        : p.resume_days
+                          ? `— No tomar hoy · Reanudar el ${formatResumeDateEs(safePlan.created_date_iso, p.resume_days)} (tras ${p.resume_days} días)`
+                          : "— No tomar hoy · Confirmar fecha de reanudación"}
+                    </span>
+                    {p.timing_note_es ? <span className="italic">({p.timing_note_es})</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {safePlan.decisions.length > 0 && (
         <ul className="mt-3 space-y-2">
           {plan.decisions.map((dec) => {
             const kindStyle = dec.evidence_kind
@@ -225,13 +345,13 @@ export function AgreedPlanBanner({
         </div>
       )}
 
-      {plan.follow_up_labs.length > 0 && (
+      {safePlan.follow_up_labs.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1 font-bold text-indigo-950">
             <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
             Exámenes pendientes:
           </span>
-          {plan.follow_up_labs.map((lab) => (
+          {safePlan.follow_up_labs.map((lab) => (
             <span
               key={lab}
               className="rounded-lg bg-white px-2.5 py-0.5 font-semibold text-indigo-950 ring-1 ring-indigo-300"
@@ -241,6 +361,10 @@ export function AgreedPlanBanner({
           ))}
         </div>
       )}
+
+      <p className="mt-3 border-t border-indigo-200 pt-2 text-[11px] leading-relaxed text-slate-600">
+        <strong>Hoja informativa del plan acordado — no reemplaza la receta médica oficial vigente.</strong> Ante cualquier diferencia con el envase (especialmente concentración <code>mg/mL</code> en jarabes/gotas), confirma con tu médico o farmacéutico antes de administrar.
+      </p>
     </section>
   );
 }

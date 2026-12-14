@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  AlertOctagon,
   AlertTriangle,
   Award,
   BookOpenCheck,
@@ -13,21 +14,32 @@ import {
   ExternalLink,
   FlaskConical,
   Globe,
+  GraduationCap,
   Landmark,
   Link2,
+  Lock,
   Printer,
   QrCode,
   ShieldCheck,
 } from "lucide-react";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { copyTextSafe } from "@/lib/mobileUtils";
+import {
+  buildCriticalAlertsFingerprint,
+  evaluatePosologyAlerts,
+  hasAgreedPlanContent,
+} from "@/lib/posologySafety";
 import type {
   AgreedActionPlan,
+  AgreedDrugPosology,
   AgreedPlanDecision,
   AnalyzeResponse,
+  DrugPosologyReference,
   PlanEvidenceBasisKind,
   TherapeuticOption,
 } from "@/lib/types";
+import { PosologyPlanEditor } from "./PosologyPlanEditor";
+import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
 
 interface ActionPlanBuilderProps {
@@ -103,6 +115,8 @@ export function ActionPlanBuilder({
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
   const [showAllInAllTab, setShowAllInAllTab] = useState(false);
+  const [extraPosologyRefs, setExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
+  const attestedRole = getProfessionalAttestedRole();
 
   const availableGuidelineRefs = useMemo(() => {
     const guides = data.clinical_guidelines || [];
@@ -427,20 +441,54 @@ export function ActionPlanBuilder({
 
   const currentPlan: AgreedActionPlan = agreedPlan || {
     decisions: [],
+    posologies: [],
     follow_up_labs: [],
     clinician_note_es: "",
     follow_up_days: 14,
     created_date_iso: new Date().toISOString().slice(0, 10),
     guideline_references_es: [],
+    critical_override_fingerprint: null,
   };
 
   const selectedRefs = currentPlan.guideline_references_es || [];
+  const currentPosologies = useMemo(
+    () => currentPlan.posologies || [],
+    [currentPlan.posologies],
+  );
 
-  const hasPlanContent =
-    currentPlan.decisions.length > 0 ||
-    currentPlan.follow_up_labs.length > 0 ||
-    selectedRefs.length > 0 ||
-    currentPlan.clinician_note_es.trim().length > 0;
+  const posologyAlerts = useMemo(
+    () => evaluatePosologyAlerts(currentPosologies, data, extraPosologyRefs),
+    [currentPosologies, data, extraPosologyRefs],
+  );
+  const criticalAlerts = useMemo(
+    () => posologyAlerts.filter((a) => a.severity === "critical"),
+    [posologyAlerts],
+  );
+  const criticalFingerprint = useMemo(
+    () => buildCriticalAlertsFingerprint(criticalAlerts),
+    [criticalAlerts],
+  );
+  const hasUnackedCritical =
+    criticalAlerts.length > 0 &&
+    currentPlan.critical_override_fingerprint !== criticalFingerprint;
+
+  const hasPlanContent = hasAgreedPlanContent(currentPlan);
+
+  const handlePosologiesChange = (nextPosologies: AgreedDrugPosology[]) => {
+    onChangePlan({
+      ...currentPlan,
+      posologies: nextPosologies,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    });
+  };
+
+  const toggleCriticalOverride = (checked: boolean) => {
+    onChangePlan({
+      ...currentPlan,
+      critical_override_fingerprint: checked ? criticalFingerprint : null,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    });
+  };
 
   const toggleGuidelineRef = (shortRef: string) => {
     const exists = selectedRefs.includes(shortRef);
@@ -477,9 +525,38 @@ export function ActionPlanBuilder({
       nextRefs = [...nextRefs, opt.linked_guideline_ref].slice(0, 4);
     }
 
+    // Auto-sync Step 1 pause/switch decisions cleanly with Step 2 Posology status (never overwriting authored doses)
+    const nextPosologies = [...currentPosologies];
+    if (!exists && (opt.action_type === "pause_temporary" || opt.action_type === "switch_drug")) {
+      const targetLower = opt.target_drug_es.trim().toLowerCase();
+      const matchedDrug = data.drugs.find(
+        (ds) =>
+          ds.drug.inn_es.toLowerCase() === targetLower ||
+          ds.drug.inn_en.toLowerCase() === targetLower,
+      );
+      if (matchedDrug) {
+        const key = matchedDrug.drug.inn_en.toLowerCase();
+        const existingIdx = nextPosologies.findIndex((p) => p.drug_inn_en.toLowerCase() === key);
+        const mappedStatus = opt.action_type === "pause_temporary" ? "pause" : "stop";
+        const syncedEntry: AgreedDrugPosology = {
+          drug_inn_en: key,
+          drug_display_es: matchedDrug.drug.inn_es,
+          status: mappedStatus,
+          resume_days: mappedStatus === "pause" ? 14 : null,
+          timing_note_es: mappedStatus === "stop" ? opt.label_es.slice(0, 52) : null,
+        };
+        if (existingIdx >= 0) {
+          nextPosologies[existingIdx] = { ...nextPosologies[existingIdx], ...syncedEntry };
+        } else {
+          nextPosologies.push(syncedEntry);
+        }
+      }
+    }
+
     onChangePlan({
       ...currentPlan,
       decisions: nextDecisions,
+      posologies: nextPosologies,
       guideline_references_es: nextRefs,
       created_date_iso: new Date().toISOString().slice(0, 10),
     });
@@ -536,6 +613,31 @@ export function ActionPlanBuilder({
           </button>
         )}
       </div>
+
+      {/* Trainee / Resident Supervision Banner when student_resident is active */}
+      {attestedRole === "student_resident" && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+          <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
+          <div>
+            <strong>Perfil Estudiante / Residente (práctica supervisada):</strong> uso estrictamente académico o bajo supervisión clínica directa; no emitir ni entregar como indicación terapéutica autónoma.
+          </div>
+        </div>
+      )}
+
+      {/* Pre-entered Initial Dose Alerts (from Step 1 medication chips) */}
+      {(data.initial_posology_alerts?.length || 0) > 0 && currentPosologies.length === 0 && (
+        <div className="space-y-1.5 rounded-xl border border-rose-300 bg-rose-50/90 p-3 text-xs text-rose-950">
+          <div className="flex items-center gap-1.5 font-extrabold">
+            <AlertOctagon className="h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+            Alertas detectadas en las dosis ingresadas al inicio ({data.initial_posology_alerts!.length}):
+          </div>
+          {data.initial_posology_alerts!.map((al) => (
+            <div key={al.alert_id} className="rounded-lg bg-white/90 px-2.5 py-1.5 text-[11px] ring-1 ring-rose-200">
+              <strong className="text-rose-950">{al.title_es}:</strong> {al.detail_es}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Active International + Local Country Guideline Reference Strip */}
       {availableGuidelineRefs.length > 0 && (
@@ -785,10 +887,22 @@ export function ActionPlanBuilder({
             </div>
           )}
 
+          {/* STEP 2: Structured Posology & Real-Time Prescribing-Error Alerts */}
+          <PosologyPlanEditor
+            data={data}
+            posologies={currentPosologies}
+            alerts={posologyAlerts}
+            extraRefs={extraPosologyRefs}
+            onAddExtraRef={(ref) =>
+              setExtraPosologyRefs((prev) => ({ ...prev, [ref.inn_en.toLowerCase()]: ref }))
+            }
+            onChangePosologies={handlePosologiesChange}
+          />
+
           {availableLabOptions.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-bold text-slate-800">
-                2. Exámenes de control solicitados (según guías y cruces):
+                3. Exámenes de control solicitados (según guías y cruces):
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {availableLabOptions.map((ord) => {
@@ -816,7 +930,7 @@ export function ActionPlanBuilder({
 
           <div>
             <label htmlFor="clinician-note" className="mb-1 block text-xs font-bold text-slate-800">
-              3. Indicación breve para casa (anónima — NO escribir nombre ni RUT/DNI):
+              4. Indicación breve para casa (anónima — NO escribir nombre ni RUT/DNI):
             </label>
             <textarea
               id="clinician-note"
@@ -836,43 +950,79 @@ export function ActionPlanBuilder({
           </div>
         </div>
 
-        {/* Right column: Return QR + 1-page Print & Copy Link */}
-        <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-white p-4 text-center">
+        {/* Right column: Sticky Return QR + Critical Alert Gate + 1-page Print & Copy Link */}
+        <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-white p-4 text-center lg:sticky lg:top-20 lg:self-start">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1 text-xs font-bold text-indigo-950">
               <QrCode className="h-4 w-4 text-indigo-800" aria-hidden="true" />
               QR de retorno para Paciente / Cuidador
             </div>
             <p className="text-[11px] text-slate-600">
-              Al escanearlo en casa, Pascal abre la vista Cuidador con este Plan Acordado y su respaldo de guía / MBE destacado arriba.
+              Al escanearlo en casa, Pascal abre la vista Cuidador con la <strong>posología acordada</strong>, conductas y respaldo de guía destacados arriba.
             </p>
           </div>
 
-          <QrCodeSvg value={returnShareUrl} size={148} expandable label="Código QR con el Plan Acordado en Consulta" />
+          {hasUnackedCritical ? (
+            <div className="w-full space-y-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-left text-xs text-rose-950">
+              <div className="flex items-start gap-2">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                <div>
+                  <div className="font-extrabold">
+                    QR e impresión bloqueados ({criticalAlerts.length} alerta{criticalAlerts.length > 1 ? "s" : ""} crítica{criticalAlerts.length > 1 ? "s" : ""})
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-relaxed">
+                    Corrige la dosis/unidad marcada en rojo (1 clic) o confirma abajo si es una pauta excepcional bajo tu criterio clínico.
+                  </p>
+                </div>
+              </div>
+              <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-2 text-[11px] font-bold text-rose-950 ring-1 ring-rose-300">
+                <input
+                  type="checkbox"
+                  checked={false}
+                  onChange={(e) => toggleCriticalOverride(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-rose-700"
+                />
+                <span>Verifiqué esta dosis excepcional bajo criterio clínico</span>
+              </label>
+            </div>
+          ) : (
+            <>
+              <QrCodeSvg value={returnShareUrl} size={148} expandable label="Código QR con el Plan Acordado en Consulta" />
+              {criticalAlerts.length > 0 && (
+                <div className="w-full rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-950">
+                  Dosis excepcional verificada por profesional ({criticalAlerts.length} alerta{criticalAlerts.length > 1 ? "s" : ""} confirmada{criticalAlerts.length > 1 ? "s" : ""}).
+                </div>
+              )}
+            </>
+          )}
 
           <div className="flex w-full flex-col gap-2">
             <button
               type="button"
+              disabled={hasUnackedCritical}
               onClick={onPrintAgreedPlan}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-900"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-900 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Imprimir Plan Acordado (1 pág.)
             </button>
             <button
               type="button"
+              disabled={hasUnackedCritical}
               onClick={() => void handleCopyReturn()}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950 hover:bg-indigo-100"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45"
             >
               {copiedReturn ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Link2 className="h-3.5 w-3.5" />}
               {copiedReturn ? "¡Enlace de retorno copiado!" : "Copiar enlace de retorno (#case=)"}
             </button>
             {(currentPlan.decisions.some((d) => Boolean(d.resume_days)) ||
+              currentPosologies.some((p) => p.status !== "stop" && p.frequency_code !== "prn") ||
               currentPlan.follow_up_labs.length > 0) && (
               <button
                 type="button"
+                disabled={hasUnackedCritical}
                 onClick={() => downloadPlanIcs(currentPlan)}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <CalendarPlus className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                 Descargar recordatorio (.ics)
@@ -886,6 +1036,11 @@ export function ActionPlanBuilder({
           </p>
         </div>
       </div>
+
+      {/* Persistent No-SaMD Clinical Authoring Governance Strip */}
+      <p className="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-[11px] leading-relaxed text-slate-600">
+        <strong>Referencia orientativa de ficha técnica (No-SaMD · 0 % PHI):</strong> los rangos posológicos y alertas deterministas provienen de fuentes regulatorias públicas (FDA SPL, AEMPS CIMA, EMA EPAR, OMS) y <strong>no constituyen prescripción automática</strong>. Cada dosis, unidad, frecuencia y duración es definida y verificada exclusivamente por el profesional habilitado según su criterio clínico individual.
+      </p>
     </section>
   );
 }

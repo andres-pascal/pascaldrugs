@@ -72,6 +72,7 @@ import {
   buildDefaultPrintableScheduleConfig,
   mergePrintableScheduleConfigs,
 } from "@/lib/schedulePrintUtils";
+import { hasAgreedPlanContent } from "@/lib/posologySafety";
 import type {
   AgeBand,
   AgreedActionPlan,
@@ -1788,13 +1789,7 @@ export default function HomePage() {
     }, 90);
   };
 
-  const hasAgreedPlan = Boolean(
-    agreedPlan &&
-      (agreedPlan.decisions.length > 0 ||
-        agreedPlan.follow_up_labs.length > 0 ||
-        (agreedPlan.guideline_references_es && agreedPlan.guideline_references_es.length > 0) ||
-        agreedPlan.clinician_note_es.trim().length > 0),
-  );
+  const hasAgreedPlan = hasAgreedPlanContent(agreedPlan);
 
   const heroTitle =
     viewMode === "caregiver"

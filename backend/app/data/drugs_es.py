@@ -2874,7 +2874,7 @@ _COMBO_SLASH_DOSE_REGEX = re.compile(
     r"\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g)?\s*/\s*\d+(?:[.,]\d+)?(?:\s*/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|ug|g)?)\b",
     re.IGNORECASE,
 )
-_DOSE_REGEX = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*(mg|mcg|ug|g|ml|ui)\b", re.IGNORECASE)
+_DOSE_REGEX = re.compile(r"\b(\d+(?:[.,]\d+)?)\s*(mg|mcg|µg|μg|ug|g|ml|ui)\b", re.IGNORECASE)
 _BARE_DOSE_SUFFIX_REGEX = re.compile(
     r"(?<=\s)(0[.,]25|0[.,]4|0[.,]5|1|2|2[.,]5|4|5|7[.,]5|10|12[.,]5|15|20|25|30|40|50|60|75|80|81|88|100|112|125|137|150|160|200|250|300|320|400|500|575|600|650|750|800|850|875|1000)\s*$"
 )

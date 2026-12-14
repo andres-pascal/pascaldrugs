@@ -1,6 +1,7 @@
 import type {
   AgeBand,
   AgreedActionPlan,
+  AgreedDrugPosology,
   AgreedPlanDecision,
   AllergyTag,
   CareContextInput,
@@ -13,6 +14,9 @@ import type {
   PediatricSubBand,
   PhenotypeCode,
   PlanEvidenceBasisKind,
+  PosologyFrequencyCode,
+  PosologyStatus,
+  PosologyUnit,
   PrescriptionSource,
   PrintableScheduleConfig,
   PrintableScheduleRowOverride,
@@ -105,6 +109,19 @@ interface CompactCaseV1 {
     fd?: number;
     dt: string;
     gl?: string[];
+    // Compact posology tuples (v2.8.0, 100% backward-compatible):
+    // [medIdxOrName, status1c, doseVal?, unit1c?, freq1c?, durDays?, concStr?, note60?, dayOrResume?]
+    px?: [
+      number | string,
+      string,
+      number?,
+      string?,
+      string?,
+      number?,
+      string?,
+      string?,
+      (string | number)?,
+    ][];
   };
   prb?: Record<string, string>;
   sc?: {
@@ -131,6 +148,62 @@ const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
   m: "ebm_exploratory",
   c: "clinical_monitoring",
 };
+
+const POS_STATUS_TO_SHORT: Record<PosologyStatus, string> = {
+  keep: "k",
+  adjust: "a",
+  start: "n",
+  pause: "p",
+  stop: "x",
+};
+const SHORT_TO_POS_STATUS: Record<string, PosologyStatus> = {
+  k: "keep",
+  a: "adjust",
+  n: "start",
+  p: "pause",
+  x: "stop",
+};
+
+const POS_UNIT_TO_SHORT: Record<string, string> = {
+  mg: "m",
+  mcg: "u",
+  g: "g",
+  mL: "l",
+  unidades: "U",
+  UI: "i",
+  gotas: "d",
+  puff: "p",
+  gota_oft: "o",
+  "mcg/h": "h",
+  "comp.": "c",
+  "cáps.": "k",
+  sobre: "s",
+  parche: "t",
+  "aplicación": "a",
+};
+const SHORT_TO_POS_UNIT: Record<string, PosologyUnit> = Object.fromEntries(
+  Object.entries(POS_UNIT_TO_SHORT).map(([k, v]) => [v, k as PosologyUnit]),
+);
+
+const POS_FREQ_TO_SHORT: Record<string, string> = {
+  q24h_am: "1",
+  q24h_pm: "n",
+  q24h_fasting: "a",
+  q12h: "2",
+  q8h: "3",
+  q6h: "4",
+  q48h: "e",
+  weekly: "w",
+  q6m: "6",
+  patch_q72h: "7",
+  patch_q7d: "y",
+  single_dose: "u",
+  prn: "r",
+  non_mtx_days: "f",
+};
+const SHORT_TO_POS_FREQ: Record<string, PosologyFrequencyCode> = Object.fromEntries(
+  Object.entries(POS_FREQ_TO_SHORT).map(([k, v]) => [v, k as PosologyFrequencyCode]),
+);
 
 const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
 const VALID_PED_BANDS: PediatricSubBand[] = ["0-2", "3-5", "6-11", "12-17"];
@@ -232,6 +305,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   if (
     state.agreedPlan &&
     (state.agreedPlan.decisions.length > 0 ||
+      (state.agreedPlan.posologies && state.agreedPlan.posologies.length > 0) ||
       state.agreedPlan.follow_up_labs.length > 0 ||
       (state.agreedPlan.guideline_references_es && state.agreedPlan.guideline_references_es.length > 0) ||
       state.agreedPlan.clinician_note_es.trim().length > 0)
@@ -242,6 +316,60 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
           .filter(Boolean)
           .slice(0, 4)
       : [];
+    const medLowerList = state.medications.slice(0, 18).map((nm) => nm.toLowerCase());
+    const compactPx: NonNullable<NonNullable<CompactCaseV1["pl"]>["px"]> = (
+      state.agreedPlan.posologies || []
+    )
+      .slice(0, 14)
+      .map((px) => {
+        const idx = medLowerList.findIndex(
+          (nm) => nm === px.drug_display_es.toLowerCase() || nm === px.drug_inn_en.toLowerCase(),
+        );
+        const refId: number | string = idx >= 0 ? idx : px.drug_display_es.slice(0, 32);
+        const st = POS_STATUS_TO_SHORT[px.status] || "k";
+        if (px.status === "stop") {
+          return px.timing_note_es?.trim()
+            ? [refId, st, 0, "", "", 0, "", sanitizeNoteNoPhi(px.timing_note_es).slice(0, 48)]
+            : [refId, st];
+        }
+        if (px.status === "pause") {
+          return px.resume_days && px.resume_days > 0
+            ? [refId, st, 0, "", "", 0, "", "", px.resume_days]
+            : [refId, st];
+        }
+        const val = typeof px.dose_value === "number" && px.dose_value > 0 ? px.dose_value : 0;
+        const uCode = px.dose_unit ? POS_UNIT_TO_SHORT[px.dose_unit] || px.dose_unit : "";
+        const fCode = px.frequency_code ? POS_FREQ_TO_SHORT[px.frequency_code] || px.frequency_code : "";
+        const dur = typeof px.duration_days === "number" && px.duration_days > 0 ? px.duration_days : 0;
+        const conc =
+          px.conc_mg && px.conc_ml && px.conc_mg > 0 && px.conc_ml > 0
+            ? `${px.conc_mg}/${px.conc_ml}`
+            : "";
+        const note =
+          includePlanNote && px.timing_note_es?.trim()
+            ? sanitizeNoteNoPhi(px.timing_note_es).slice(0, 56)
+            : "";
+        const dayOrRes = px.weekly_day || "";
+        const tuple: [
+          number | string,
+          string,
+          number?,
+          string?,
+          string?,
+          number?,
+          string?,
+          string?,
+          (string | number)?,
+        ] = [refId, st, val, uCode, fCode, dur, conc, note, dayOrRes];
+        while (
+          tuple.length > 2 &&
+          (tuple[tuple.length - 1] === "" || tuple[tuple.length - 1] === 0 || tuple[tuple.length - 1] === undefined)
+        ) {
+          tuple.pop();
+        }
+        return tuple;
+      });
+
     payload.pl = {
       dc: state.agreedPlan.decisions.slice(0, 6).map((dec) => {
         const basis = dec.evidence_basis_es?.trim().slice(0, 72) || "";
@@ -291,6 +419,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
       fd: state.agreedPlan.follow_up_days || undefined,
       dt: state.agreedPlan.created_date_iso,
       gl: cleanGuidelines.length > 0 ? cleanGuidelines : undefined,
+      px: compactPx.length > 0 ? compactPx : undefined,
     };
   }
   if (state.prescribers) {
@@ -300,10 +429,12 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
     }
     if (Object.keys(cleanPrb).length > 0) payload.prb = cleanPrb;
   }
-  if (state.scheduleConfig) {
+  if (state.scheduleConfig && !(payload.pl?.px && payload.pl.px.length > 0 && !includePlanNote)) {
     const rw: NonNullable<NonNullable<CompactCaseV1["sc"]>["rw"]> = {};
     for (const [inn, row] of Object.entries(state.scheduleConfig.rowOverrides || {})) {
       if (!row) continue;
+      // When agreed posologies are present, avoid duplicating untouched verbose schedule rows into QR budget
+      if (payload.pl?.px && payload.pl.px.length > 0 && !includePlanNote) continue;
       rw[inn] = [
         row.dose_text || "",
         row.frequency_label_es || "",
@@ -677,6 +808,58 @@ export async function decodeCaseHash(
         created_date_iso:
           typeof parsed.pl.dt === "string" ? parsed.pl.dt : new Date().toISOString().slice(0, 10),
         guideline_references_es: Array.isArray(parsed.pl.gl) ? parsed.pl.gl.map(String).filter(Boolean) : undefined,
+        posologies: Array.isArray(parsed.pl.px)
+          ? parsed.pl.px
+              .filter((row) => Array.isArray(row) && row.length >= 2)
+              .map((row): AgreedDrugPosology => {
+                const rawRef = row[0];
+                const drugName =
+                  typeof rawRef === "number" && medications[rawRef]
+                    ? medications[rawRef]
+                    : String(rawRef || "");
+                const status = SHORT_TO_POS_STATUS[String(row[1] || "k")] || "keep";
+                const doseVal = typeof row[2] === "number" && row[2] > 0 ? row[2] : null;
+                const rawUnit = typeof row[3] === "string" ? row[3] : "";
+                const doseUnit = rawUnit ? SHORT_TO_POS_UNIT[rawUnit] || rawUnit : null;
+                const rawFreq = typeof row[4] === "string" ? row[4] : "";
+                const freqCode = rawFreq ? SHORT_TO_POS_FREQ[rawFreq] || rawFreq : null;
+                const durDays = typeof row[5] === "number" && row[5] > 0 ? row[5] : null;
+                const rawConc = typeof row[6] === "string" ? row[6] : "";
+                let concMg: number | null = null;
+                let concMl: number | null = null;
+                if (rawConc.includes("/")) {
+                  const [mPart, vPart] = rawConc.split("/");
+                  const mNum = Number(mPart);
+                  const vNum = Number(vPart);
+                  if (Number.isFinite(mNum) && Number.isFinite(vNum) && mNum > 0 && vNum > 0) {
+                    concMg = mNum;
+                    concMl = vNum;
+                  }
+                }
+                const note = typeof row[7] === "string" && row[7].trim() ? row[7].trim() : null;
+                const dayOrRes = row[8];
+                const weeklyDay =
+                  typeof dayOrRes === "string" && ["L", "M", "X", "J", "V", "S", "D"].includes(dayOrRes)
+                    ? (dayOrRes as AgreedDrugPosology["weekly_day"])
+                    : null;
+                const resumeDays =
+                  status === "pause" && typeof dayOrRes === "number" && dayOrRes > 0 ? dayOrRes : null;
+                return {
+                  drug_inn_en: drugName.toLowerCase(),
+                  drug_display_es: drugName,
+                  status,
+                  dose_value: doseVal,
+                  dose_unit: doseUnit,
+                  frequency_code: freqCode,
+                  duration_days: durDays,
+                  conc_mg: concMg,
+                  conc_ml: concMl,
+                  weekly_day: weeklyDay,
+                  resume_days: resumeDays,
+                  timing_note_es: note,
+                };
+              })
+          : undefined,
       };
     }
 

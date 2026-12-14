@@ -28,7 +28,7 @@ client = TestClient(app)
 
 def test_global_rebrand_version_and_34_countries():
     assert settings.app_name == "Concomitant Pascal API"
-    assert settings.app_version == "2.7.1"
+    assert settings.app_version == "2.8.0"
     assert len(COUNTRIES) == 34
 
     # Check newly added global countries
@@ -39,7 +39,7 @@ def test_global_rebrand_version_and_34_countries():
     assert res.status_code == 200
     body = res.json()
     assert body["app"] == "Concomitant Pascal API"
-    assert body["version"] == "2.7.1"
+    assert body["version"] == "2.8.0"
     assert body["commercial_clean_cube"] is True
 
 
@@ -207,12 +207,12 @@ def test_analyze_gout_and_statin_triggers_uric_acid_cpk_liver():
 
 
 RESTRICTED_SOURCE_PATTERN = re.compile(
-    r"\b(UpToDate|DynaMed|Lexicomp|Micromedex|Sanford|DDInter|Liverpool|Beers|CredibleMeds|DPWG|ClinPGx|PharmGKB)\b",
+    r"\b(UpToDate|DynaMed|Lexicomp|Micromedex|Sanford|BNF|BNFc|Martindale|AHFS|Stockley|DrugBank|Medscape|Epocrates|ClinicalKey|DDInter|Liverpool|Beers|CredibleMeds|DPWG|ClinPGx|PharmGKB)\b",
     re.IGNORECASE,
 )
 
 FORBIDDEN_IMPERATIVE_SAMD_PATTERN = re.compile(
-    r"(suspenda inmediatamente|suspende inmediatamente|reduzca su dosis a|administre \d+\s*mg|debe suspender|tome \d+\s*mg)",
+    r"(suspenda inmediatamente|suspende inmediatamente|reduzca su dosis a|administre \d+\s*mg|debe suspender|tome \d+\s*mg|prescriba \d+|indique \d+\s*mg|aumente a \d+)",
     re.IGNORECASE,
 )
 

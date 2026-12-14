@@ -5,6 +5,13 @@ import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
 import { formatResumeDateEs } from "@/lib/calendarIcs";
 import { formatProfileClinicalMarkersEs } from "@/lib/mobileUtils";
 import {
+  computeLiquidEquivalence,
+  formatNumberClean,
+  getFrequencyLabel,
+  POSOLOGY_STATUS_META,
+  WEEKDAY_FULL_ES,
+} from "@/lib/posologySafety";
+import {
   buildDefaultPrintableScheduleConfig,
   computeEndDateShortEs,
   formatShortDateEs,
@@ -753,6 +760,18 @@ export function PrintSheetRenderer({
 
   // 2. PLAN ACORDADO EN CONSULTA (1 PÁGINA PARA CASA CON QR DE RETORNO)
   if (templateMode === "agreed_plan") {
+    const posologies = agreedPlan?.posologies || [];
+    const activePos = posologies.filter(
+      (p) => p.status === "start" || p.status === "adjust" || p.status === "keep",
+    );
+    const stoppedOrPausedPos = posologies.filter(
+      (p) => p.status === "stop" || p.status === "pause",
+    );
+    const hasLiquidPos = activePos.some(
+      (p) => p.dose_unit === "mL" || p.dose_unit === "gotas" || Boolean(p.conc_mg && p.conc_ml),
+    );
+    const createdIso = agreedPlan?.created_date_iso || new Date().toISOString().slice(0, 10);
+
     return (
       <div className="print-sheet-root hidden text-slate-950">
         <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
@@ -769,14 +788,105 @@ export function PrintSheetRenderer({
             </p>
           </div>
           <div className="flex flex-col items-center">
-            <QrCodeSvg value={caregiverQrUrl} size={92} label="QR Plan Acordado para casa" />
+            <QrCodeSvg value={caregiverQrUrl} size={104} label="QR Plan Acordado para casa" />
             <span className="mt-0.5 text-[9px] font-bold text-slate-700">Abrir en casa (Cuidador)</span>
           </div>
         </div>
 
-        <div className="mt-3 rounded border-2 border-indigo-700 bg-indigo-50/50 p-3">
+        {/* Section 1: High-legibility Agreed Posology Table (when clinician defined doses) */}
+        {activePos.length > 0 && (
+          <div className="mt-2.5 rounded border-2 border-teal-800 p-2.5">
+            <div className="text-xs font-extrabold uppercase text-teal-950">
+              1. Pauta posológica acordada por medicamento
+            </div>
+            <table className="mt-1.5 w-full border-collapse text-[11px]">
+              <thead>
+                <tr className="border-b border-slate-400 bg-slate-100 text-left font-extrabold">
+                  <th className="px-1.5 py-1">Medicamento y estado</th>
+                  <th className="px-1.5 py-1">Dosis exacta</th>
+                  <th className="px-1.5 py-1">Frecuencia / horario</th>
+                  <th className="px-1.5 py-1">Duración</th>
+                  <th className="px-1.5 py-1">Indicaciones / Frasco</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activePos.map((p) => {
+                  const eq = computeLiquidEquivalence(p);
+                  const isWeekly = p.frequency_code === "weekly";
+                  return (
+                    <tr key={`print-pos-${p.drug_inn_en}`} className="border-b border-slate-200 align-top">
+                      <td className="px-1.5 py-1 font-bold">
+                        {p.drug_display_es}{" "}
+                        <span className="text-[10px] font-extrabold uppercase text-indigo-900">
+                          [{POSOLOGY_STATUS_META[p.status].short_es}]
+                        </span>
+                      </td>
+                      <td className="px-1.5 py-1 font-extrabold">
+                        {typeof p.dose_value === "number" && p.dose_value > 0
+                          ? `${formatNumberClean(p.dose_value)} ${p.dose_unit || "mg"}`
+                          : "Confirmar"}
+                      </td>
+                      <td className="px-1.5 py-1">
+                        {isWeekly ? (
+                          <strong className="text-rose-900">
+                            SOLO {p.weekly_day ? WEEKDAY_FULL_ES[p.weekly_day].toUpperCase() : "1 DÍA"} (1×/SEM — NUNCA DIARIO)
+                          </strong>
+                        ) : (
+                          getFrequencyLabel(p.frequency_code)
+                        )}
+                      </td>
+                      <td className="px-1.5 py-1">
+                        {p.duration_days && p.duration_days > 0
+                          ? `${p.duration_days} días (hasta ${formatResumeDateEs(createdIso, p.duration_days)})`
+                          : "Continuo"}
+                      </td>
+                      <td className="px-1.5 py-1">
+                        {p.conc_mg && p.conc_ml ? (
+                          <div className="font-bold text-sky-950">
+                            FRASCO: {formatNumberClean(p.conc_mg)} mg/{formatNumberClean(p.conc_ml)} mL
+                            {eq.mgPerDose !== null ? ` (= ${formatNumberClean(eq.mgPerDose)} mg/toma)` : ""}
+                          </div>
+                        ) : null}
+                        {p.timing_note_es ? <div>{p.timing_note_es}</div> : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {hasLiquidPos && (
+              <div className="mt-1.5 rounded border border-sky-700 bg-sky-50 px-2 py-1 text-[10px] font-extrabold text-sky-950">
+                JERINGA ORAL: medir los jarabes o gotas SIEMPRE con jeringa graduada en mL (nunca cucharita de cocina) y verificar que la concentración del envase coincida exactamente.
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Isolated Crimson Box for Stopped / Paused Medications */}
+        {stoppedOrPausedPos.length > 0 && (
+          <div className="mt-2 rounded border-2 border-rose-700 bg-rose-50/70 p-2 text-[11px] text-rose-950">
+            <div className="font-extrabold uppercase">
+              SUSPENDIDOS / PAUSADOS — RETIRAR DEL PASTILLERO / NO TOMAR HOY
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {stoppedOrPausedPos.map((p) => (
+                <li key={`print-stop-${p.drug_inn_en}`} className="font-bold">
+                  • [{p.status === "stop" ? "SUSPENDIDO" : "PAUSADO"}] {p.drug_display_es}
+                  {p.status === "stop"
+                    ? " — Dejar de tomar definitivamente"
+                    : p.resume_days
+                      ? ` — Reanudar el ${formatResumeDateEs(createdIso, p.resume_days)} (tras ${p.resume_days} días)`
+                      : " — Confirmar fecha de reanudación"}
+                  {p.timing_note_es ? ` (${p.timing_note_es})` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="mt-2.5 rounded border-2 border-indigo-700 bg-indigo-50/50 p-2.5">
           <div className="text-xs font-extrabold uppercase text-indigo-950">
-            1. Decisiones acordadas hoy con el profesional de salud
+            {activePos.length > 0 ? "2." : "1."} Conductas acordadas y respaldo clínico
           </div>
           {agreedPlan && agreedPlan.decisions.length > 0 ? (
             <ul className="mt-1.5 space-y-1.5 text-xs">
@@ -896,8 +1006,8 @@ export function PrintSheetRenderer({
           </div>
         </div>
 
-        <p className="mt-3 border-t border-slate-300 pt-1.5 text-[10px] text-slate-600">
-          {data.disclaimer_es}
+        <p className="mt-3 border-t border-slate-300 pt-1.5 text-[10px] leading-snug text-slate-700">
+          <strong>Hoja informativa del plan acordado — no reemplaza la receta médica oficial vigente.</strong> Las dosis, horarios y controles reflejan lo acordado en consulta y deben coincidir con tu receta formal. Ante cualquier diferencia con el envase (especialmente concentración mg/mL en jarabes o gotas) o señal de alarma, confirma con tu médico o farmacéutico antes de administrar; nunca modifiques ni suspendas tratamientos crónicos por cuenta propia. Documento anónimo (0 % PHI en servidor) · Concomitant Pascal (No-SaMD).
         </p>
       </div>
     );

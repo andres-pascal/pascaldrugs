@@ -30,6 +30,7 @@ from app.i18n.response_localizer import localize_analyze_response, localize_pass
 from app.engine.normalizer import normalize_drugs
 from app.engine.passive_adr_matcher import evaluate_passive_adr_text, evaluate_passive_adr_with_holds
 from app.engine.pgx_engine import analyze_drug_pgx
+from app.engine.posology_engine import build_posology_references, validate_initial_doses
 from app.engine.pv_engine import analyze_drug_pharmacovigilance
 from app.engine.regimen_coherence import build_regimen_coherence
 from app.engine.schedule_engine import (
@@ -2176,6 +2177,13 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         adr_portal_url=country_ctx.adr_portal_url,
         lang=lang,
     )
+    posology_references = build_posology_references(normalized_drugs, profile)
+    initial_posology_alerts = validate_initial_doses(
+        active_drugs,
+        posology_references,
+        profile,
+        allergy_alerts=allergy_alerts,
+    )
 
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
@@ -2207,6 +2215,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         monitoring_orders=monitoring_orders,
         lab_exam_guides=lab_exam_guides,
         vaccine_guidance=vaccine_guidance,
+        posology_references=posology_references,
+        initial_posology_alerts=initial_posology_alerts,
         clinical_guidelines=clinical_guidelines,
         drug_guideline_matches=drug_guideline_matches,
         regimen_coherence=regimen_coherence,

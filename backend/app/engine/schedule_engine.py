@@ -117,7 +117,7 @@ _SLOT_ORDER: list[ScheduleSlotId] = [
 ]
 
 _PPI_INNS = {"omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole"}
-_WEEKLY_INNS = {"alendronate", "methotrexate", "semaglutide", "tirzepatide"}
+_WEEKLY_INNS = {"alendronate", "methotrexate", "semaglutide", "tirzepatide", "dulaglutide"}
 _STEROID_INNS = {"prednisone", "prednisolone", "dexamethasone", "methylprednisolone", "deflazacort"}
 
 _ANTIBIOTIC_INNS = {

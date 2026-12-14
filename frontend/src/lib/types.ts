@@ -1168,6 +1168,152 @@ export interface VaccineGuidancePayload {
   last_reviewed_iso: string;
 }
 
+export interface TypicalRegimenItem {
+  regimen_id: string;
+  label_es: string;
+  indication_es: string;
+  dose_value: number;
+  unit: string;
+  frequency_code: string;
+  duration_days_hint?: number | null;
+  population: "adult" | "older_adult" | "pediatric" | "renal_ckd";
+  note_es?: string | null;
+}
+
+export interface LiquidConcentrationItem {
+  conc_id: string;
+  label_es: string;
+  conc_mg: number;
+  conc_ml: number;
+  mg_per_ml: number;
+  is_concentrated_drops: boolean;
+  storage_note_es: string;
+}
+
+export interface PosologyCapBreakdown {
+  source_kind: "adult_label" | "renal" | "hepatic" | "older_adult" | "pediatric" | "ddi" | "exposure";
+  max_daily_dose: number;
+  unit: string;
+  reason_es: string;
+  source: string;
+}
+
+export interface DrugPosologyReference {
+  inn_en: string;
+  inn_es: string;
+  coverage_tier: "curated_v1" | "class_reference";
+  coverage_badge_es: string;
+  canonical_unit: string;
+  allowed_units: string[];
+  confusable_units: string[];
+  default_frequency_code: string;
+  allowed_frequencies: string[];
+  forbidden_frequencies: string[];
+  typical_regimens: TypicalRegimenItem[];
+  min_plausible_single_dose?: number | null;
+  max_single_dose?: number | null;
+  max_daily_dose?: number | null;
+  max_weekly_dose?: number | null;
+  max_course_days?: number | null;
+  effective_max_daily_dose?: number | null;
+  effective_cap_reason_es?: string | null;
+  is_contraindicated_in_profile: boolean;
+  contraindication_reason_es?: string | null;
+  cap_breakdown: PosologyCapBreakdown[];
+  requires_concentration_for_ml: boolean;
+  liquid_concentrations: LiquidConcentrationItem[];
+  pediatric_mg_kg_day_range?: number[] | null;
+  pediatric_mg_kg_day_max?: number | null;
+  pediatric_max_single_mg_kg?: number | null;
+  pediatric_absolute_max_daily_mg?: number | null;
+  pediatric_contra_note_es?: string | null;
+  allow_tablet_split: boolean;
+  is_narrow_ti: boolean;
+  high_alert_note_es?: string | null;
+  organ_and_age_cues_es: string[];
+  fdc_known_acetaminophen_mg?: number | null;
+  official_source: string;
+  official_reference_url?: string | null;
+  last_reviewed_iso: string;
+}
+
+export interface PosologyAlert {
+  alert_id: string;
+  rule_id:
+    | "WEEKLY_AS_DAILY_TRAP"
+    | "TENFOLD_DECIMAL_OUTLIER"
+    | "UNIT_SCALE_MISMATCH"
+    | "CEILING_OR_DURATION_EXCEEDED"
+    | "ORGAN_OR_AGE_CAP_EXCEEDED"
+    | "PEDIATRIC_MG_KG_AND_LIQUID_TRAP"
+    | "DUPLICATE_INGREDIENT_DAILY_SUM"
+    | "DDI_DEPENDENT_MAX_DOSE"
+    | "FORMULATION_SPLIT_OR_TIMING_TRAP"
+    | "SAME_CLASS_DUPLICATE_POSOLOGY"
+    | "ALLERGY_OR_CONTRAINDICATION"
+    | "ISMP_NOTATION_OR_HIGH_ALERT";
+  severity: "critical" | "major" | "caution";
+  drug_inn_en: string;
+  drug_inn_es: string;
+  title_es: string;
+  detail_es: string;
+  suggested_check_es: string;
+  source: string;
+  quick_fix_label_es?: string;
+  quick_fix_patch?: Partial<AgreedDrugPosology>;
+}
+
+export type PosologyStatus = "keep" | "adjust" | "start" | "pause" | "stop";
+
+export type PosologyUnit =
+  | "mg"
+  | "mcg"
+  | "g"
+  | "mL"
+  | "unidades"
+  | "UI"
+  | "gotas"
+  | "puff"
+  | "gota_oft"
+  | "mcg/h"
+  | "comp."
+  | "cáps."
+  | "sobre"
+  | "parche"
+  | "aplicación";
+
+export type PosologyFrequencyCode =
+  | "q24h_am"
+  | "q24h_pm"
+  | "q24h_fasting"
+  | "q12h"
+  | "q8h"
+  | "q6h"
+  | "q48h"
+  | "weekly"
+  | "q6m"
+  | "patch_q72h"
+  | "patch_q7d"
+  | "single_dose"
+  | "prn"
+  | "non_mtx_days";
+
+export interface AgreedDrugPosology {
+  drug_inn_en: string;
+  drug_display_es: string;
+  status: PosologyStatus;
+  dose_value?: number | null;
+  dose_unit?: PosologyUnit | string | null;
+  frequency_code?: PosologyFrequencyCode | string | null;
+  duration_days?: number | null;
+  conc_mg?: number | null;
+  conc_ml?: number | null;
+  weekly_day?: "L" | "M" | "X" | "J" | "V" | "S" | "D" | null;
+  resume_days?: number | null;
+  timing_note_es?: string | null;
+  raw_dose_input_str?: string | null;
+}
+
 export interface AnalyzeResponse {
   app_name: string;
   lang?: "es" | "en" | "pt";
@@ -1200,6 +1346,8 @@ export interface AnalyzeResponse {
   monitoring_orders: MonitoringOrder[];
   lab_exam_guides?: LabExamReferenceItem[];
   vaccine_guidance?: VaccineGuidancePayload | null;
+  posology_references?: DrugPosologyReference[];
+  initial_posology_alerts?: PosologyAlert[];
   clinical_guidelines?: ClinicalGuidelineRef[];
   drug_guideline_matches?: DrugGuidelineMatchItem[];
   regimen_coherence?: RegimenCoherenceSummary | null;
@@ -1321,11 +1469,13 @@ export interface AgreedPlanDecision {
 
 export interface AgreedActionPlan {
   decisions: AgreedPlanDecision[];
+  posologies?: AgreedDrugPosology[];
   follow_up_labs: string[];
   clinician_note_es: string;
   follow_up_days?: number | null;
   created_date_iso: string;
   guideline_references_es?: string[];
+  critical_override_fingerprint?: string | null;
 }
 
 export interface LocalFamilyProfile {

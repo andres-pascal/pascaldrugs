@@ -43,6 +43,7 @@ from app.engine.lab_guideline_engine import (
     get_lab_reference_catalog_payload,
 )
 from app.engine.monograph_engine import build_quick_monograph
+from app.engine.posology_engine import build_posology_reference_for_drug
 from app.engine.vaccine_engine import build_standalone_vaccine_catalog
 from app.i18n.catalog_i18n import (
     get_biogeog_label,
@@ -61,6 +62,7 @@ from app.schemas import (
     AnalyzeResponse,
     BoxTextMatchRequest,
     BoxTextMatchResponse,
+    DrugPosologyReference,
     DrugSearchItem,
     GuidelineCatalogResponse,
     LabReferenceCatalogResponse,
@@ -717,6 +719,44 @@ def list_vaccines_catalog(
         latex_allergy=latex_allergy,
         lang=normalize_lang(lang),
     )
+
+
+@app.get("/api/v1/posology/reference", response_model=DrugPosologyReference)
+def get_posology_reference_by_inn(
+    q: str = Query(..., min_length=2, max_length=80, description="Canonical drug name or alias (0% PHI)."),
+    age_band: str = Query(default="40-64", max_length=16),
+    renal_status: str = Query(default="normal", max_length=20),
+    hepatic_status: str = Query(default="normal", max_length=20),
+):
+    """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""
+    from app.data.drugs_es import find_local_drug
+    from app.schemas import NormalizedDrug, PatientProfileInput
+
+    found = find_local_drug(q.strip())
+    entry = found[0] if isinstance(found, tuple) else found
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No se encontró el principio activo en el Cubo curado.",
+        )
+    valid_age = age_band if age_band in ("0-17", "18-39", "40-64", "65-79", "80+") else "40-64"
+    valid_renal = renal_status if renal_status in ("normal", "moderate_ckd", "severe_ckd") else "normal"
+    valid_hep = hepatic_status if hepatic_status in ("normal", "impaired") else "normal"
+    profile = PatientProfileInput(
+        age_band=valid_age,  # type: ignore[arg-type]
+        renal_status=valid_renal,  # type: ignore[arg-type]
+        hepatic_status=valid_hep,  # type: ignore[arg-type]
+    )
+    norm = NormalizedDrug(
+        input_query=q.strip(),
+        inn_en=entry.inn_en,
+        inn_es=entry.inn_es,
+        rxcui=entry.rxcui,
+        atc_code=entry.atc_code,
+        resolved=True,
+        therapeutic_class_es=entry.therapeutic_class_es,
+    )
+    return build_posology_reference_for_drug(norm, profile, {entry.inn_en})
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

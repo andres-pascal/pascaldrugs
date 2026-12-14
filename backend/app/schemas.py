@@ -1112,6 +1112,100 @@ class VaccineGuidancePayload(BaseModel):
     last_reviewed_iso: str = "2026-12-14"
 
 
+class TypicalRegimenItem(BaseModel):
+    regimen_id: str
+    label_es: str
+    indication_es: str
+    dose_value: float
+    unit: str
+    frequency_code: str
+    duration_days_hint: int | None = None
+    population: Literal["adult", "older_adult", "pediatric", "renal_ckd"] = "adult"
+    note_es: str | None = None
+
+
+class LiquidConcentrationItem(BaseModel):
+    conc_id: str
+    label_es: str
+    conc_mg: float
+    conc_ml: float
+    mg_per_ml: float
+    is_concentrated_drops: bool = False
+    storage_note_es: str = ""
+
+
+class PosologyCapBreakdown(BaseModel):
+    source_kind: Literal["adult_label", "renal", "hepatic", "older_adult", "pediatric", "ddi", "exposure"]
+    max_daily_dose: float
+    unit: str
+    reason_es: str
+    source: str
+
+
+class DrugPosologyReference(BaseModel):
+    inn_en: str
+    inn_es: str
+    coverage_tier: Literal["curated_v1", "class_reference"]
+    coverage_badge_es: str
+    canonical_unit: str
+    allowed_units: list[str]
+    confusable_units: list[str] = Field(default_factory=list)
+    default_frequency_code: str
+    allowed_frequencies: list[str]
+    forbidden_frequencies: list[str] = Field(default_factory=list)
+    typical_regimens: list[TypicalRegimenItem] = Field(default_factory=list)
+    min_plausible_single_dose: float | None = None
+    max_single_dose: float | None = None
+    max_daily_dose: float | None = None
+    max_weekly_dose: float | None = None
+    max_course_days: int | None = None
+    effective_max_daily_dose: float | None = None
+    effective_cap_reason_es: str | None = None
+    is_contraindicated_in_profile: bool = False
+    contraindication_reason_es: str | None = None
+    cap_breakdown: list[PosologyCapBreakdown] = Field(default_factory=list)
+    requires_concentration_for_ml: bool = False
+    liquid_concentrations: list[LiquidConcentrationItem] = Field(default_factory=list)
+    pediatric_mg_kg_day_range: list[float] | None = None
+    pediatric_mg_kg_day_max: float | None = None
+    pediatric_max_single_mg_kg: float | None = None
+    pediatric_absolute_max_daily_mg: float | None = None
+    pediatric_contra_note_es: str | None = None
+    allow_tablet_split: bool = True
+    is_narrow_ti: bool = False
+    high_alert_note_es: str | None = None
+    organ_and_age_cues_es: list[str] = Field(default_factory=list)
+    fdc_known_acetaminophen_mg: float | None = None
+    official_source: str
+    official_reference_url: str | None = None
+    last_reviewed_iso: str = "2026-12-14"
+
+
+class PosologyAlert(BaseModel):
+    alert_id: str
+    rule_id: Literal[
+        "WEEKLY_AS_DAILY_TRAP",
+        "TENFOLD_DECIMAL_OUTLIER",
+        "UNIT_SCALE_MISMATCH",
+        "CEILING_OR_DURATION_EXCEEDED",
+        "ORGAN_OR_AGE_CAP_EXCEEDED",
+        "PEDIATRIC_MG_KG_AND_LIQUID_TRAP",
+        "DUPLICATE_INGREDIENT_DAILY_SUM",
+        "DDI_DEPENDENT_MAX_DOSE",
+        "FORMULATION_SPLIT_OR_TIMING_TRAP",
+        "SAME_CLASS_DUPLICATE_POSOLOGY",
+        "ALLERGY_OR_CONTRAINDICATION",
+        "ISMP_NOTATION_OR_HIGH_ALERT",
+    ]
+    severity: Literal["critical", "major", "caution"]
+    drug_inn_en: str
+    drug_inn_es: str
+    title_es: str
+    detail_es: str
+    suggested_check_es: str
+    source: str
+
+
 class AnalyzeResponse(BaseModel):
     app_name: str = "Concomitant Pascal"
     lang: SupportedLang = "es"
@@ -1145,6 +1239,8 @@ class AnalyzeResponse(BaseModel):
     monitoring_orders: list[MonitoringOrder] = Field(default_factory=list)
     lab_exam_guides: list[LabExamReferenceItem] = Field(default_factory=list)
     vaccine_guidance: VaccineGuidancePayload | None = None
+    posology_references: list[DrugPosologyReference] = Field(default_factory=list)
+    initial_posology_alerts: list[PosologyAlert] = Field(default_factory=list)
     clinical_guidelines: list[ClinicalGuidelineRef] = Field(default_factory=list)
     drug_guideline_matches: list[DrugGuidelineMatchItem] = Field(default_factory=list)
     clinical_brief_30s: ClinicalBrief30s | None = None

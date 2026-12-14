@@ -158,7 +158,8 @@ export function ProfessionalGateModal({
             </div>
             <p>
               Esta vista habilita herramientas técnicas de referencia farmacológica (fenoconversión
-              CYP/PGx, notas HCE/SBAR, comparador de alternativas, edición de pautas horarias y
+              CYP/PGx, notas HCE/SBAR, comparador de alternativas, rangos posológicos orientativos de
+              ficha técnica con alertas deterministas de topes/unidades, edición de pautas horarias y
               envío de indicaciones a cuidadores). No constituye un dispositivo médico (No-SaMD).
             </p>
             <p className="font-medium">

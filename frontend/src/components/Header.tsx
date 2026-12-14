@@ -67,10 +67,10 @@ export function Header({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="flex flex-col leading-none sm:hidden">
-                  <span className="text-[9px] font-extrabold uppercase tracking-wider text-teal-700">
+                  <span className="text-[8px] font-extrabold uppercase tracking-tight text-teal-700">
                     Concomitant
                   </span>
-                  <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
+                  <span className="text-[14px] font-extrabold tracking-tight text-slate-900">
                     Pascal
                   </span>
                 </span>
@@ -88,10 +88,10 @@ export function Header({
           </div>
 
           {/* Mobile-only compact utility cluster (guaranteed zero overlap with brand at 360–390px!) */}
-          <div className="flex shrink-0 items-center gap-1 sm:hidden">
-            <div className="relative inline-flex h-[34px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-2 text-[11px] font-extrabold uppercase text-slate-800">
+          <div className="flex shrink-0 items-center gap-0.5 sm:hidden">
+            <div className="relative inline-flex h-[32px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-1.5 text-[10px] font-extrabold uppercase text-slate-800">
               <span>{locale.toUpperCase()}</span>
-              <span className="ml-0.5 text-[9px] text-slate-500" aria-hidden="true">▾</span>
+              <span className="ml-0.5 text-[8px] text-slate-500" aria-hidden="true">▾</span>
               <label htmlFor="header-lang-select-mobile" className="sr-only">
                 {t.header.langAriaLabel}
               </label>
@@ -110,10 +110,10 @@ export function Header({
               </select>
             </div>
             {countryIso2 && countries.length > 0 && onCountryChange && (
-              <div className="relative inline-flex h-[34px] items-center gap-0.5 rounded-xl border border-teal-200 bg-teal-50/80 px-2 text-[11px] font-extrabold text-teal-950">
+              <div className="relative inline-flex h-[32px] items-center gap-0.5 rounded-lg border border-teal-200 bg-teal-50/80 px-1.5 text-[10px] font-extrabold text-teal-950">
                 <Globe className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
                 <span>{countryIso2}</span>
-                <span className="text-[9px] text-teal-700" aria-hidden="true">▾</span>
+                <span className="text-[8px] text-teal-700" aria-hidden="true">▾</span>
                 <label htmlFor="header-country-select-mobile" className="sr-only">
                   {t.header.countryLabel}
                 </label>
@@ -137,7 +137,7 @@ export function Header({
                 aria-pressed={largeText}
                 onClick={onToggleLargeText}
                 title={largeText ? t.header.largeTextReset : t.header.largeTextTitle}
-                className={`inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border text-[11px] font-extrabold transition ${
+                className={`inline-flex h-[32px] w-[30px] items-center justify-center rounded-lg border text-[10px] font-extrabold transition ${
                   largeText
                     ? "border-teal-700 bg-teal-800 text-white"
                     : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
@@ -152,7 +152,7 @@ export function Header({
                 onClick={onOpenEmergencyCard}
                 title={t.header.emergencyCardTitle}
                 aria-label={t.header.emergencyCardTitle}
-                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
+                className="inline-flex h-[32px] w-[30px] items-center justify-center rounded-lg border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100"
               >
                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -161,7 +161,7 @@ export function Header({
               href="/vacunas"
               title="Vacunas por edad, medicamentos, alergias y calendario local"
               aria-label="Vacunas"
-              className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-teal-300 bg-teal-50 text-teal-800 shadow-2xs transition hover:bg-teal-100"
+              className="inline-flex h-[32px] w-[30px] items-center justify-center rounded-lg border border-teal-300 bg-teal-50 text-teal-800 shadow-2xs transition hover:bg-teal-100"
             >
               <Syringe className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -171,7 +171,7 @@ export function Header({
                 onClick={onOpenTour}
                 title={t.header.tourTitle}
                 aria-label={t.header.tourBtn}
-                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-xl border border-slate-200 bg-white text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50"
+                className="inline-flex h-[32px] w-[30px] items-center justify-center rounded-lg border border-slate-200 bg-white text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50"
               >
                 <Compass className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
               </button>

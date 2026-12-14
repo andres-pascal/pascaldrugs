@@ -283,6 +283,29 @@ GUIDELINES_EN: dict[str, dict] = {
             "TSH and free T4 6–8 weeks after levothyroxine adjustment; serum uric acid 4–6 weeks after urate-lowering titration; vitamin B12, magnesium, and ferritin on chronic PPIs.",
         ],
     },
+    "allergic_rhinitis_urticaria_aria": {
+        "domain_label_es": "Allergy · Allergic Rhinitis & Urticaria",
+        "title_es": "Allergic Rhinitis & Chronic Urticaria Management",
+        "organization": "ARIA (Allergic Rhinitis) & EAACI / GA²LEN (Urticaria · 2024)",
+        "first_line_summary_es": (
+            "International ARIA and EAACI guidelines position non-sedating second-generation oral H1 antihistamines "
+            "(cetirizine, levocetirizine, loratadine, desloratadine, fexofenadine, bilastine, rupatadine) as first-line therapy "
+            "for allergic rhinitis and chronic spontaneous urticaria, with intranasal corticosteroids as first-line anchor in persistent nasal congestion."
+        ),
+        "key_decision_anchors_es": [
+            "Prefer second-generation non-sedating H1 antihistamines over sedating first-generation agents for daytime alertness and driving safety.",
+            "Fexofenadine and bilastine show markedly reduced absorption with fruit juices (grapefruit, orange, apple); take with plain water.",
+            "In persistent moderate-to-severe allergic rhinitis with congestion, daily intranasal corticosteroids provide superior local anti-inflammatory control.",
+        ],
+        "avoid_or_caution_es": [
+            "Avoid routine use of first-generation sedating antihistamines (chlorpheniramine, diphenhydramine, hydroxyzine), especially in adults ≥65 due to sedation and anticholinergic burden.",
+            "Avoid combining two different oral H1 antihistamines simultaneously without medical instruction.",
+            "Limit topical nasal decongestants (oxymetazoline/xylometazoline) to a few days to avoid rebound rhinitis medicamentosa.",
+        ],
+        "monitoring_anchors_es": [
+            "Clinical control of nasal/skin symptoms, daytime drowsiness, and renal dose adjustment for cetirizine or levocetirizine if eGFR is reduced.",
+        ],
+    },
 }
 
 GUIDELINES_PT: dict[str, dict] = {
@@ -560,6 +583,29 @@ GUIDELINES_PT: dict[str, dict] = {
             "TSH e T4 livre 6–8 semanas após ajuste de levotiroxina; ácido úrico 4–6 semanas após titular alopurinol/febuxostate; B12, magnésio e ferritina em IBP crônico.",
         ],
     },
+    "allergic_rhinitis_urticaria_aria": {
+        "domain_label_es": "Alergia · Rinite Alérgica e Urticária",
+        "title_es": "Manejo da Rinite Alérgica e Urticária Crônica",
+        "organization": "ARIA (Rinite Alérgica) & EAACI / GA²LEN (Urticária · 2024)",
+        "first_line_summary_es": (
+            "As diretrizes internacionais ARIA e EAACI posicionam anti-histamínicos H1 orais de segunda geração não sedantes "
+            "(cetirizina, levocetirizina, loratadina, desloratadina, fexofenadina, bilastina, rupatadina) como primeira linha em rinite "
+            "alérgica e urticária crônica, reservando corticoide intranasal como pilar na rinite persistente com congestão."
+        ),
+        "key_decision_anchors_es": [
+            "Preferir anti-histamínicos de 2.ª geração não sedantes em vez de 1.ª geração para preservar alerta diurno e segurança ao dirigir.",
+            "Fexofenadina e bilastina têm absorção reduzida com sucos cítricos (toranja, laranja, maçã); tomar com água.",
+            "Na rinite persistente moderada-grave com obstrução nasal, o corticoide intranasal diário oferece maior controle anti-inflamatório.",
+        ],
+        "avoid_or_caution_es": [
+            "Evitar uso rotineiro de anti-histamínicos sedantes de 1.ª geração (clorfenamina, difenidramina, hidroxizina), especialmente em idosos ≥65 anos.",
+            "Evitar duplicar dois anti-histamínicos orais simultaneamente sem orientação médica.",
+            "Limitar descongestionantes nasais tópicos a poucos dias para evitar rinite medicamentosa de rebote.",
+        ],
+        "monitoring_anchors_es": [
+            "Controle clínico dos sintomas nasais/cutâneos, sonolência diurna e ajuste renal de cetirizina/levocetirizina se TFGe reduzida.",
+        ],
+    },
 }
 
 _LOCAL_COUNTRY_NAMES_EN: dict[str, str] = {
@@ -662,10 +708,31 @@ def _localize_delta(delta: ClinicalGuidelineLocalDelta, lang: SupportedLang) -> 
             ],
         })
 
-    # Portuguese (PT) — BR & PT deltas are already written natively in Portuguese!
+    # Portuguese (PT)
     c_name_pt = _LOCAL_COUNTRY_NAMES_PT.get(iso, delta.country_name_es)
-    if iso in ("BR", "PT"):
-        return delta.model_copy(update={"country_name_es": c_name_pt})
+    if iso == "BR":
+        return delta.model_copy(update={
+            "country_name_es": c_name_pt,
+            "authority_name_es": "Ministério da Saúde (SUS) · CONITEC / RENAME",
+            "formulary_alignment_es": (
+                "Acesso gratuito via SUS / Farmácia Popular conforme RENAME e PCDT vigentes "
+                "(ex.: anti-hipertensivos, antidiabéticos, estatinas e broncodilatadores da atenção primária)."
+            ),
+            "key_local_nuances_es": [
+                "Consultar o portal da CONITEC (PCDT/SUS) e a lista RENAME para critérios clínicos de acesso gratuito na UBS e no componente especializado (CEAF).",
+            ],
+        })
+    if iso == "PT":
+        return delta.model_copy(update={
+            "country_name_es": c_name_pt,
+            "authority_name_es": "Direção-Geral da Saúde (DGS) · INFARMED / SNS",
+            "formulary_alignment_es": (
+                "Alinhamento direto com diretrizes europeias (ESC) e prescrição por Denominação Comum Internacional (DCI) com comparticipação no SNS."
+            ),
+            "key_local_nuances_es": [
+                "Consultar o portal INFARMED (Infomed) e as Normas da DGS para confirmar RCM/FI oficiais e escalões de comparticipação.",
+            ],
+        })
     if iso == "RL":
         return delta.model_copy(update={
             "country_name_es": c_name_pt,

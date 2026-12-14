@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  Award,
   Baby,
   BookOpen,
   ExternalLink,
   HeartHandshake,
+  Layers,
   Leaf,
   Loader2,
   Pill,
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 import { getDrugQuickMonograph } from "@/lib/api";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { getMissedDoseAdvice } from "@/lib/missedDoseGuide";
 import type { OrganBracketRow, QuickMonographResponse } from "@/lib/types";
 
 interface QuickMonographModalProps {
@@ -218,6 +221,61 @@ export function QuickMonographModal({
                 </div>
               )}
 
+              {/* 0. GUIDELINE MATCH & RECOMMENDATION GRADE (if matched) */}
+              {data.guideline_matches && data.guideline_matches.length > 0 && (
+                <section className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-indigo-950">
+                      <Layers className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                      {locale === "en"
+                        ? "Guideline Position & Recommendation Grade"
+                        : locale === "pt"
+                          ? "Posição em Diretrizes e Grau de Recomendação"
+                          : "Línea de Tratamiento y Grado de Recomendación en Guías"}
+                    </h3>
+                  </div>
+                  {data.guideline_matches.map((gm) => (
+                    <div
+                      key={`mono-gm-${gm.drug_inn_en}`}
+                      className="rounded-xl border border-indigo-200/80 bg-white p-3 space-y-1.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-extrabold text-slate-900">{gm.condition_label_es}</span>
+                        {gm.official_source_url && (
+                          <a
+                            href={gm.official_source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-800 hover:underline"
+                          >
+                            {gm.guideline_short_es}
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                          {gm.treatment_line_label_es}
+                        </span>
+                        {gm.recommendation_grade_es && (
+                          <span
+                            title={gm.grade_system_note_es}
+                            className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white"
+                          >
+                            <Award className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                            {gm.recommendation_grade_es}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs leading-relaxed text-slate-700">{gm.clinical_rationale_es}</p>
+                      {gm.grade_system_note_es && (
+                        <p className="text-[10px] text-slate-500">{gm.grade_system_note_es}</p>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+
               {/* 1. RENAL TABLE (eGFR/CrCl — No-SaMD bibliographic) */}
               <section className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -316,6 +374,21 @@ export function QuickMonographModal({
                   </p>
                 </section>
               </div>
+
+              {/* Missed Dose Bibliographic Guide ("¿Olvidé una toma?") */}
+              {data.product_category !== "supplement" && (() => {
+                const missed = getMissedDoseAdvice(data.inn_en);
+                return (
+                  <section className="space-y-1.5 rounded-2xl border border-amber-200 bg-amber-50/50 p-3.5 text-xs">
+                    <h3 className="font-extrabold text-amber-950">
+                      ¿Olvidé una toma? · {missed.group_label_es}
+                    </h3>
+                    <p className="leading-relaxed text-slate-800">{missed.short_rule_es}</p>
+                    <p className="font-bold text-rose-900">{missed.never_double_note_es}</p>
+                    <p className="text-[11px] text-slate-600">{missed.when_to_call_md_es}</p>
+                  </section>
+                );
+              })()}
 
               {/* Official Regulator Links */}
               <div className="rounded-xl border border-slate-200 bg-white p-3">

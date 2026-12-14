@@ -102,6 +102,7 @@ export interface QuickMonographResponse {
   hepatic_note: string;
   pregnancy: PregnancyTrimesterGuide;
   lactation: LactationGuide;
+  guideline_matches?: DrugGuidelineMatchItem[];
   official_links: Array<{ label: string; url: string }>;
   last_reviewed_iso: string;
 }
@@ -608,6 +609,7 @@ export interface PrintableScheduleRowOverride {
   weekdays?: string[];
   taper_note_es?: string;
   stock_days_left?: number | null;
+  stock_updated_at_iso?: string | null;
 }
 
 export interface PrintableScheduleConfig {
@@ -882,6 +884,45 @@ export interface ClinicalGuidelineLocalDelta {
   last_reviewed_iso: string;
 }
 
+export interface TreatmentLineStep {
+  line_code:
+    | "first_line"
+    | "second_line"
+    | "third_line_special"
+    | "rescue_symptomatic"
+    | "avoid_caution";
+  line_label_es: string;
+  summary_es: string;
+  example_agents_es: string[];
+  evidence_grade_es: string;
+  matched_user_drugs_es: string[];
+}
+
+export interface DrugGuidelineMatchItem {
+  drug_inn_en: string;
+  drug_display_es: string;
+  product_category: ProductCategory;
+  matched: boolean;
+  guideline_id?: string | null;
+  condition_label_es: string;
+  treatment_line_code:
+    | "first_line"
+    | "first_line_comorbidity"
+    | "second_line"
+    | "third_line_special"
+    | "rescue_symptomatic"
+    | "avoid_caution"
+    | "no_guideline_match";
+  treatment_line_label_es: string;
+  guideline_short_es: string;
+  recommendation_grade_es: string;
+  grade_system_note_es: string;
+  clinical_rationale_es: string;
+  patient_plain_es: string;
+  official_source_url?: string | null;
+  secondary_matches_es: string[];
+}
+
 export interface ClinicalGuidelineRef {
   guideline_id: string;
   domain_code: string;
@@ -900,6 +941,13 @@ export interface ClinicalGuidelineRef {
   monitoring_anchors_es: string[];
   related_exam_ids: string[];
   local_delta?: ClinicalGuidelineLocalDelta | null;
+  match_reason_es?: string;
+  treatment_lines?: TreatmentLineStep[];
+  preferred_combinations_es?: string[];
+  avoid_combinations_es?: string[];
+  reference_goals_es?: string[];
+  patient_plain_summary_es?: string;
+  patient_questions_es?: string[];
 }
 
 export interface LabThresholdBracket {
@@ -988,6 +1036,7 @@ export interface AnalyzeResponse {
   monitoring_orders: MonitoringOrder[];
   lab_exam_guides?: LabExamReferenceItem[];
   clinical_guidelines?: ClinicalGuidelineRef[];
+  drug_guideline_matches?: DrugGuidelineMatchItem[];
   regimen_coherence?: RegimenCoherenceSummary | null;
   clinical_brief_30s: ClinicalBrief30s | null;
   teach_back_points_es: string[];

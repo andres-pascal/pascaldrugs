@@ -62,7 +62,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern", "Latino"),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico 'European' (CPIC CC0). Debido a diversidad "
+            "Se utiliza el grupo de referencia biogeográfico 'Europeo' (CPIC CC0). Debido a diversidad "
             "regional y migratoria, el riesgo individual solo puede confirmarse mediante un examen farmacogenético."
         ),
     ),
@@ -302,7 +302,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="East Asian",
         secondary_groups=("Central/South Asian",),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico 'East Asian' (CPIC CC0), que presenta diferencias marcadas "
+            "Se utiliza el grupo de referencia biogeográfico 'Asia Oriental' (CPIC CC0), que presenta diferencias marcadas "
             "respecto a poblaciones europeas/latinoamericanas en genes como CYP2C19 y HLA-B."
         ),
     ),
@@ -314,7 +314,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="East Asian",
         secondary_groups=("Central/South Asian",),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico 'East Asian' (CPIC CC0). La variación regional interna existe, "
+            "Se utiliza el grupo de referencia biogeográfico 'Asia Oriental' (CPIC CC0). La variación regional interna existe, "
             "pero ofrece una referencia robusta para variantes frecuentes como CYP2C19*2/*3 y HLA-B*15:02."
         ),
     ),
@@ -326,7 +326,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="Central/South Asian",
         secondary_groups=("East Asian", "Near Eastern"),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico 'Central/South Asian' (CPIC CC0), que refleja altas frecuencias "
+            "Se utiliza el grupo de referencia biogeográfico 'Asia Central y del Sur' (CPIC CC0), que refleja altas frecuencias "
             "intermedias de variantes en CYP2C19 y CYP2C9."
         ),
     ),
@@ -338,7 +338,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern", "Sub-Saharan African", "Latino"),
         admixture_note_es=(
-            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional base para Portugal."
+            "Se utiliza el grupo biogeográfico 'Europeo' (CPIC CC0) como referencia poblacional base para Portugal."
         ),
     ),
     "GB": CountryInfo(
@@ -349,7 +349,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Central/South Asian", "Sub-Saharan African", "East Asian"),
         admixture_note_es=(
-            "Reino Unido es altamente multiétnico; se toma 'European' (CPIC CC0) como referencia base y puedes contrastar otros grupos en el comparador técnico."
+            "Reino Unido es altamente multiétnico; se toma 'Europeo' (CPIC CC0) como referencia base y puedes contrastar otros grupos en el comparador técnico."
         ),
     ),
     "CA": CountryInfo(
@@ -360,7 +360,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("East Asian", "Central/South Asian", "American"),
         admixture_note_es=(
-            "Canadá presenta alta diversidad ancestral; se usa 'European' (CPIC CC0) como referencia inicial con comparador multiétnico."
+            "Canadá presenta alta diversidad ancestral; se usa 'Europeo' (CPIC CC0) como referencia inicial con comparador multiétnico."
         ),
     ),
     "AU": CountryInfo(
@@ -382,7 +382,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern", "Sub-Saharan African"),
         admixture_note_es=(
-            "Se utiliza el grupo de referencia biogeográfico 'European' (CPIC CC0) con comparador regional en la vista profesional."
+            "Se utiliza el grupo de referencia biogeográfico 'Europeo' (CPIC CC0) con comparador regional en la vista profesional."
         ),
     ),
     "DE": CountryInfo(
@@ -393,7 +393,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern",),
         admixture_note_es=(
-            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional."
+            "Se utiliza el grupo biogeográfico 'Europeo' (CPIC CC0) como referencia poblacional."
         ),
     ),
     "IT": CountryInfo(
@@ -404,7 +404,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="European",
         secondary_groups=("Near Eastern",),
         admixture_note_es=(
-            "Se utiliza el grupo biogeográfico 'European' (CPIC CC0) como referencia poblacional."
+            "Se utiliza el grupo biogeográfico 'Europeo' (CPIC CC0) como referencia poblacional."
         ),
     ),
     "PH": CountryInfo(
@@ -415,7 +415,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="East Asian",
         secondary_groups=("Oceanian", "Central/South Asian"),
         admixture_note_es=(
-            "Se utiliza el grupo 'East Asian' (CPIC CC0) como referencia poblacional (alta relevancia en CYP2C19 y HLA-B*15:02)."
+            "Se utiliza el grupo 'Asia Oriental' (CPIC CC0) como referencia poblacional (alta relevancia en CYP2C19 y HLA-B*15:02)."
         ),
     ),
     "ZA": CountryInfo(
@@ -426,7 +426,7 @@ COUNTRIES: dict[str, CountryInfo] = {
         primary_group="Sub-Saharan African",
         secondary_groups=("European", "Central/South Asian"),
         admixture_note_es=(
-            "Sudáfrica es altamente diversa; se usa 'Sub-Saharan African' (CPIC CC0) como referencia base con comparador multiétnico."
+            "Sudáfrica es altamente diversa; se usa 'África Subsahariana' (CPIC CC0) como referencia base con comparador multiétnico."
         ),
     ),
 }

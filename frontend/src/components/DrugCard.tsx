@@ -52,11 +52,27 @@ const BADGE_MAP = {
   },
 };
 
-const TIER_PILL: Record<ActionabilityTier, { label: string; style: string }> = {
-  avoid_modify: { label: "Tier 1 · Evitar/Modificar", style: "bg-rose-100 text-rose-950 ring-rose-300" },
-  adjust_monitor: { label: "Tier 2 · Ajustar/Vigilar", style: "bg-amber-100 text-amber-950 ring-amber-300" },
-  pgx_population_context: { label: "Tier 3 · Contexto PGx", style: "bg-teal-50 text-teal-950 ring-teal-300" },
-  reference_only: { label: "Tier 4 · Referencia", style: "bg-slate-100 text-slate-800 ring-slate-300" },
+const TIER_PILL: Record<ActionabilityTier, { labelPro: string; labelLay: string; style: string }> = {
+  avoid_modify: {
+    labelPro: "Tier 1 · Evitar/Modificar",
+    labelLay: "Prioridad alta · Confirmar hoy",
+    style: "bg-rose-100 text-rose-950 ring-rose-300",
+  },
+  adjust_monitor: {
+    labelPro: "Tier 2 · Ajustar/Vigilar",
+    labelLay: "Vigilar o ajustar horario",
+    style: "bg-amber-100 text-amber-950 ring-amber-300",
+  },
+  pgx_population_context: {
+    labelPro: "Tier 3 · Contexto PGx",
+    labelLay: "Contexto poblacional",
+    style: "bg-teal-50 text-teal-950 ring-teal-300",
+  },
+  reference_only: {
+    labelPro: "Tier 4 · Referencia",
+    labelLay: "Dato útil",
+    style: "bg-slate-100 text-slate-800 ring-slate-300",
+  },
 };
 
 const DISCONT_STYLE: Record<DiscontinuationClass, { box: string; badge: string }> = {
@@ -218,7 +234,7 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: Dru
               </span>
             )}
             <span className={`rounded px-2 py-0.5 font-sans font-bold ring-1 ${tierInfo.style}`}>
-              {tierInfo.label}
+              {isPro ? tierInfo.labelPro : tierInfo.labelLay}
             </span>
           </div>
         )}

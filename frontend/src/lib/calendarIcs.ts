@@ -155,18 +155,50 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
   triggerIcsDownload(icsBody, "pascal-recordatorio-plan.ics");
 }
 
-/** Generate recurring daily/weekly medication alarm events (.ics with VALARM) directly from the Virtual Pillbox (0% PHI). */
+/** Generate recurring daily/weekly medication alarm events (.ics with VALARM) directly from the Virtual Pillbox (0% PHI).
+ * When `groupedBySlot` is true (default — anti alarm-fatigue!), medications sharing the same HH:MM & recurrence rule
+ * collapse into 1 clean event per time slot with 1 VALARM instead of flooding the phone with 12+ alerts/day.
+ */
 export function downloadPillboxAlarmsIcs(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
   discreetMode = false,
+  groupedBySlot = true,
 ): number {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const startDate = parseLocalIsoDate(
     effectiveConfig.startDateIso || new Date().toISOString().slice(0, 10),
   );
-  const events: string[] = [];
+  const WEEKDAY_CODE_TO_ICS: Record<string, string> = {
+    L: "MO",
+    M: "TU",
+    X: "WE",
+    J: "TH",
+    V: "FR",
+    S: "SA",
+    D: "SU",
+  };
+
+  interface PendingAlarm {
+    groupKey: string;
+    hour: number;
+    minute: number;
+    timeLabel: string;
+    bandLabel: string;
+    rrule: string;
+    drugDisplay: string;
+    drugKey: string;
+    doseSuffix: string;
+    food: string;
+    rec: string;
+    taper: string;
+    freq: string;
+    durationLine: string;
+    doseIdx: number;
+  }
+
+  const pending: PendingAlarm[] = [];
 
   for (const slot of schedule.slots) {
     if (slot.slot_id === "prn_as_needed" || slot.slot_id === "hold_confirm") continue;
@@ -183,19 +215,6 @@ export function downloadPillboxAlarmsIcs(
 
       doseLines.forEach((dose, doseIdx) => {
         const { hour, minute } = parseHourMinute(dose.suggestedTime_es);
-        const endMinuteTotal = hour * 60 + minute + 15;
-        const endHour = Math.floor(endMinuteTotal / 60) % 24;
-        const endMinute = endMinuteTotal % 60;
-
-        const WEEKDAY_CODE_TO_ICS: Record<string, string> = {
-          L: "MO",
-          M: "TU",
-          X: "WE",
-          J: "TH",
-          V: "FR",
-          S: "SA",
-          D: "SU",
-        };
         let rrule = "";
         if (row.cadence_mode === "alternate_days" && !isSingle) {
           rrule = finiteDays
@@ -222,8 +241,7 @@ export function downloadPillboxAlarmsIcs(
             : `RRULE:FREQ=DAILY`;
         }
 
-        const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
-        const discreetBandLabel =
+        const bandLabel =
           hour < 7
             ? "Ayunas"
             : hour < 12
@@ -233,40 +251,79 @@ export function downloadPillboxAlarmsIcs(
                 : hour < 21
                   ? "Tarde / Cena"
                   : "Noche";
-        const summary = discreetMode
-          ? `Toma ${discreetBandLabel} 💊 (${dose.suggestedTime_es})`
-          : `Tomar ${item.drug_inn_es}${doseSuffix}`;
-        const descParts = discreetMode
-          ? [
-              `Recordatorio discreto · Horario: ${dose.suggestedTime_es}`,
-              row.food_instruction_es ? `Indicación de comida: ${row.food_instruction_es}` : "",
-              "Alarma privada creada localmente en Pascal (nombres de medicamentos ocultos para pantalla bloqueada).",
-            ].filter(Boolean)
-          : [
-              `Horario orientativo: ${dose.suggestedTime_es} · ${row.frequency_label_es}`,
-              row.taper_note_es ? `Pauta variable / descenso: ${row.taper_note_es}` : "",
-              row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
-              row.recommendation_es ? `Indicación práctica: ${row.recommendation_es}` : "",
-              row.duration_days
-                ? `Duración del ciclo: ${row.duration_days} días (${row.duration_label_es})`
-                : `Duración: ${row.duration_label_es}`,
-              "Alarma creada localmente por Concomitant Pascal (0% datos en servidor). Confirmar siempre con tu receta.",
-            ].filter(Boolean);
+        const hhmm = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+        pending.push({
+          groupKey: `${hhmm}::${rrule || "SINGLE"}`,
+          hour,
+          minute,
+          timeLabel: dose.suggestedTime_es,
+          bandLabel,
+          rrule,
+          drugDisplay: `${item.drug_inn_es}${row.dose_text ? ` (${row.dose_text})` : ""}`,
+          drugKey: item.drug_inn_en,
+          doseSuffix: doseLines.length > 1 ? ` (${dose.label_es})` : "",
+          food: row.food_instruction_es,
+          rec: row.recommendation_es,
+          taper: row.taper_note_es || "",
+          freq: row.frequency_label_es,
+          durationLine: row.duration_days
+            ? `Duración del ciclo: ${row.duration_days} días (${row.duration_label_es})`
+            : `Duración: ${row.duration_label_es}`,
+          doseIdx,
+        });
+      });
+    }
+  }
 
-        const alarmNow = discreetMode
-          ? `Toma ${discreetBandLabel} 💊 (${dose.suggestedTime_es})`
-          : `Hora de ${item.drug_inn_es}${doseSuffix}`;
-        const alarmPre = discreetMode
-          ? `En 10 min toca tu toma ${discreetBandLabel} 💊`
-          : `En 10 min toca ${item.drug_inn_es}${doseSuffix}`;
+  const events: string[] = [];
 
-        const lines = [
+  if (groupedBySlot) {
+    const groups = new Map<string, PendingAlarm[]>();
+    for (const p of pending) {
+      const arr = groups.get(p.groupKey) || [];
+      arr.push(p);
+      groups.set(p.groupKey, arr);
+    }
+    let gIdx = 0;
+    for (const [, list] of groups.entries()) {
+      gIdx += 1;
+      const first = list[0];
+      const endMinuteTotal = first.hour * 60 + first.minute + 15;
+      const endHour = Math.floor(endMinuteTotal / 60) % 24;
+      const endMinute = endMinuteTotal % 60;
+      const countLabel = list.length === 1 ? "1 medicamento" : `${list.length} medicamentos`;
+      const summary = discreetMode
+        ? `Toma ${first.bandLabel} · ${first.timeLabel} (${countLabel})`
+        : list.length === 1
+          ? `Tomar ${first.drugDisplay}${first.doseSuffix}`
+          : `Toma ${first.bandLabel} · ${first.timeLabel} (${list.length} remedios)`;
+      const descParts = discreetMode
+        ? [
+            `Recordatorio discreto por franja · Horario: ${first.timeLabel} (${countLabel})`,
+            "Alarma privada creada localmente en Concomitant Pascal (nombres ocultos para pantalla bloqueada).",
+          ]
+        : [
+            `Franja ${first.bandLabel} (${first.timeLabel}):`,
+            ...list.map(
+              (m) =>
+                `• ${m.drugDisplay}${m.doseSuffix}${m.food ? ` — ${m.food}` : ""}${m.taper ? ` [${m.taper}]` : ""}`,
+            ),
+            "Alarma agrupada creada localmente por Concomitant Pascal (sin datos en servidor). Confirmar siempre con tu receta.",
+          ];
+      const alarmNow = discreetMode
+        ? `Toma ${first.bandLabel} (${first.timeLabel})`
+        : list.length === 1
+          ? `Hora de ${first.drugDisplay}`
+          : `Hora de tu franja ${first.bandLabel}: ${list.map((m) => m.drugDisplay.split(" (")[0]).join(", ")}`;
+
+      events.push(
+        [
           "BEGIN:VEVENT",
-          `UID:pascal-pillbox-${item.drug_inn_en.replace(/[^a-z0-9]+/gi, "-")}-${doseIdx}-${toIcsDateValue(startDate)}@pascal.local`,
+          `UID:pascal-slot-${gIdx}-${first.hour}${first.minute}-${toIcsDateValue(startDate)}@pascal.local`,
           `DTSTAMP:${stamp}`,
-          `DTSTART:${toIcsLocalDateTime(startDate, hour, minute)}`,
+          `DTSTART:${toIcsLocalDateTime(startDate, first.hour, first.minute)}`,
           `DTEND:${toIcsLocalDateTime(startDate, endHour, endMinute)}`,
-          ...(rrule ? [rrule] : []),
+          ...(first.rrule ? [first.rrule] : []),
           `SUMMARY:${escapeIcsText(summary)}`,
           `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
           "BEGIN:VALARM",
@@ -274,15 +331,50 @@ export function downloadPillboxAlarmsIcs(
           "ACTION:DISPLAY",
           `DESCRIPTION:${escapeIcsText(alarmNow)}`,
           "END:VALARM",
+          "END:VEVENT",
+        ].join("\r\n"),
+      );
+    }
+  } else {
+    for (const p of pending) {
+      const endMinuteTotal = p.hour * 60 + p.minute + 15;
+      const endHour = Math.floor(endMinuteTotal / 60) % 24;
+      const endMinute = endMinuteTotal % 60;
+      const summary = discreetMode
+        ? `Toma ${p.bandLabel} (${p.timeLabel})`
+        : `Tomar ${p.drugDisplay}${p.doseSuffix}`;
+      const descParts = discreetMode
+        ? [
+            `Recordatorio discreto · Horario: ${p.timeLabel}`,
+            p.food ? `Indicación de comida: ${p.food}` : "",
+            "Alarma privada creada localmente en Concomitant Pascal.",
+          ].filter(Boolean)
+        : [
+            `Horario orientativo: ${p.timeLabel} · ${p.freq}`,
+            p.taper ? `Pauta variable / descenso: ${p.taper}` : "",
+            p.food ? `Comidas: ${p.food}` : "",
+            p.rec ? `Indicación práctica: ${p.rec}` : "",
+            p.durationLine,
+            "Alarma creada localmente por Concomitant Pascal. Confirmar siempre con tu receta.",
+          ].filter(Boolean);
+      events.push(
+        [
+          "BEGIN:VEVENT",
+          `UID:pascal-pillbox-${p.drugKey.replace(/[^a-z0-9]+/gi, "-")}-${p.doseIdx}-${toIcsDateValue(startDate)}@pascal.local`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${toIcsLocalDateTime(startDate, p.hour, p.minute)}`,
+          `DTEND:${toIcsLocalDateTime(startDate, endHour, endMinute)}`,
+          ...(p.rrule ? [p.rrule] : []),
+          `SUMMARY:${escapeIcsText(summary)}`,
+          `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
           "BEGIN:VALARM",
-          "TRIGGER:-PT10M",
+          "TRIGGER:PT0M",
           "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeIcsText(alarmPre)}`,
+          `DESCRIPTION:${escapeIcsText(summary)}`,
           "END:VALARM",
           "END:VEVENT",
-        ];
-        events.push(lines.join("\r\n"));
-      });
+        ].join("\r\n"),
+      );
     }
   }
 
@@ -342,8 +434,30 @@ export function buildGoogleCalendarAlarmLinks(
         const endMinute = endTotal % 60;
         const dates = `${toIcsLocalDateTime(startDate, hour, minute)}/${toIcsLocalDateTime(startDate, endHour, endMinute)}`;
 
+        const WEEKDAY_CODE_TO_GCAL: Record<string, string> = {
+          L: "MO",
+          M: "TU",
+          X: "WE",
+          J: "TH",
+          V: "FR",
+          S: "SA",
+          D: "SU",
+        };
         let recur = "";
-        if (isWeekly) {
+        if (row.cadence_mode === "alternate_days" && !isSingle) {
+          recur = finiteDays
+            ? `RRULE:FREQ=DAILY;INTERVAL=2;COUNT=${Math.max(1, Math.ceil(finiteDays / 2))}`
+            : `RRULE:FREQ=DAILY;INTERVAL=2`;
+        } else if (row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && !isSingle) {
+          const bydays = row.weekdays
+            .map((w) => WEEKDAY_CODE_TO_GCAL[w.toUpperCase()])
+            .filter(Boolean);
+          if (bydays.length > 0) {
+            recur = finiteDays
+              ? `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")};COUNT=${Math.max(1, Math.ceil((finiteDays / 7) * bydays.length))}`
+              : `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")}`;
+          }
+        } else if (isWeekly) {
           const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
           const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
           recur = finiteDays
@@ -418,7 +532,7 @@ const SLOT_LABELS_ORDERED: Array<{ id: ScheduleSlotId; label: string }> = [
   { id: "bedtime", label: "Antes de dormir (Noche)" },
   { id: "weekly_fixed", label: "1 vez por semana" },
   { id: "single_dose", label: "Dosis única" },
-  { id: "prn_as_needed", label: "Solo si hay molestia (PRN)" },
+  { id: "prn_as_needed", label: "Solo si hay molestia" },
 ];
 
 function groupEffectiveScheduleRows(

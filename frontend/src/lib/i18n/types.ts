@@ -41,11 +41,16 @@ export interface UiDictionary {
     tourBtn: string;
     tourTitle: string;
     emergencyCardTitle: string;
+    emergencyBtn: string;
+    guidelinesBtn: string;
+    guidelinesTitle: string;
+    noRegTag: string;
     largeTextTitle: string;
     largeTextReset: string;
     langAriaLabel: string;
     lensesAriaLabel: string;
     proBadgeActive: string;
+    countryTooltip: string;
   };
   footer: {
     summaryLine: string;
@@ -54,6 +59,9 @@ export interface UiDictionary {
     proLink: string;
     interactionsLink: string;
     combosLink: string;
+    guidelinesLink: string;
+    suggestBtn: string;
+    pilotBtn: string;
     nonSamdNote: string;
   };
   hero: {
@@ -80,6 +88,7 @@ export interface UiDictionary {
     interactions: string;
     exams: string;
     examsPro: string;
+    guidelines: string;
     symptoms: string;
     examDayBadge: string;
     urgentBadge: string;
@@ -91,15 +100,20 @@ export interface UiDictionary {
     mobSchedule: string;
     mobInteractions: string;
     mobExams: string;
+    mobGuidelines: string;
     mobSymptoms: string;
     cardScheduleTitle: string;
     cardScheduleDesc: string;
     cardInteractionsTitle: string;
     cardInteractionsDesc: string;
+    cardInteractionsDescPatient: string;
     cardExamsTitle: string;
     cardExamsProTitle: string;
     cardExamsDesc: string;
     cardExamsProDesc: string;
+    cardGuidelinesTitle: string;
+    cardGuidelinesDescPatient: string;
+    cardGuidelinesDescPro: string;
     cardSymptomsTitle: string;
     cardSymptomsDesc: string;
   };
@@ -178,6 +192,21 @@ export interface UiDictionary {
     loadingLocal: string;
     errorLoad: string;
     heartsFallbackLabel: string;
+    drugMatchHeading: string;
+    drugMatchSubPro: string;
+    drugMatchSubPatient: string;
+    drugMatchNoGuideline: string;
+    linesHeading: string;
+    preferredCombosTitle: string;
+    avoidCombosTitle: string;
+    goalsHeading: string;
+    patientViewTitle: string;
+    patientQuestionsTitle: string;
+    copyPatientQuestions: string;
+    copiedPatientQuestions: string;
+    gradeInfoLabel: string;
+    matchedByProfile: string;
+    notInRegimenTag: string;
   };
   calendar: {
     icsTitlePrefix: string;

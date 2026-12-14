@@ -9,6 +9,7 @@ import {
   Info,
   Printer,
 } from "lucide-react";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { AnalyzeResponse, ViewMode } from "@/lib/types";
 
 interface PriorityBannerProps {
@@ -49,6 +50,14 @@ const LEVEL_STYLES = {
   },
 };
 
+const HEALTH_STATUS_LABELS: Record<string, Record<"es" | "en" | "pt", string>> = {
+  live: { es: "en vivo", en: "live", pt: "ao vivo" },
+  cached: { es: "en caché", en: "cached", pt: "em cache" },
+  curated_only: { es: "catálogo curado", en: "curated catalog", pt: "catálogo curado" },
+  degraded: { es: "modo respaldo", en: "fallback mode", pt: "modo reserva" },
+  offline: { es: "sin conexión", en: "offline", pt: "sem conexão" },
+};
+
 const HEALTH_BADGE: Record<string, string> = {
   live: "bg-emerald-100 text-emerald-950 ring-emerald-300",
   cached: "bg-teal-100 text-teal-950 ring-teal-300",
@@ -63,6 +72,7 @@ export function PriorityBanner({
   isStale,
   onPrintConsultation,
 }: PriorityBannerProps) {
+  const { locale } = useLocale();
   const cfg = LEVEL_STYLES[data.overall_vigilance_level];
   const Icon = cfg.Icon;
 
@@ -155,7 +165,7 @@ export function PriorityBanner({
                 HEALTH_BADGE[sh.status] || HEALTH_BADGE.curated_only
               }`}
             >
-              {sh.source}: {sh.status}
+              {sh.source}: {HEALTH_STATUS_LABELS[sh.status]?.[locale] || sh.status}
             </span>
           ))}
         </div>

@@ -210,11 +210,11 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
         verbatim_text_allowed=False,
         last_clinical_review_iso="2026-12-13",
         trigger_drug_inns=(
-            "empagliflozin", "dapagliflozin", "finerenone", "enalapril", "lisinopril", "ramipril",
+            "empagliflozin", "dapagliflozin", "finerenone", "semaglutide", "enalapril", "lisinopril", "ramipril",
             "losartan", "valsartan", "irbesartan", "telmisartan", "candesartan",
             "metformin", "furosemide", "torasemide", "spironolactone", "allopurinol", "colchicine", "lithium", "digoxin", "gabapentin", "pregabalin",
         ),
-        trigger_indications=("hypertension_hf", "diabetes"),
+        trigger_indications=(),
         first_line_summary_es=(
             "KDIGO 2024 promueve la estratificación conjunta por TFGe y albuminuria (uACR) y la nefroprotección escalonada con bloqueo "
             "del sistema renina-angiotensina (IECA/ARA-II), inhibidores SGLT2 (iniciables hasta TFGe ≥20 mL/min según ficha técnica) "
@@ -250,7 +250,7 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "budesonide", "beclometasone", "fluticasone", "mometasone",
             "formoterol", "salmeterol", "vilanterol", "salbutamol", "montelukast", "prednisone", "prednisolone",
         ),
-        trigger_indications=("allergy_asthma",),
+        trigger_indications=(),
         first_line_summary_es=(
             "GINA enfatiza que el asma es una enfermedad inflamatoria: desaconseja el uso exclusivo de broncodilatadores de acción corta "
             "(SABA como salbutamol) en monoterapia y prioriza inhaladores con corticoide inhalado (ICS), idealmente en vía preferente "
@@ -286,7 +286,7 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "tiotropium", "umeclidinium", "glycopyrronium", "ipratropium",
             "formoterol", "salmeterol", "vilanterol", "budesonide", "fluticasone", "beclometasone", "salbutamol",
         ),
-        trigger_indications=("allergy_asthma",),
+        trigger_indications=(),
         first_line_summary_es=(
             "GOLD organiza el abordaje inicial en grupos ABE según carga de síntomas e historial de exacerbaciones: los broncodilatadores "
             "de acción prolongada (LABA y LAMA, frecuentemente en doble broncodilatación LABA+LAMA) constituyen la base terapéutica, "
@@ -305,6 +305,43 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "Hemograma con recuento de eosinófilos para estratificar beneficio de ICS; espirometría de control y revisión de técnica inhalatoria en cada visita.",
         ),
         related_exam_ids=("cbc_anc", "potassium"),
+    ),
+    InternationalGuidelineSpec(
+        guideline_id="allergic_rhinitis_urticaria_aria",
+        domain_code="allergy_rhinitis",
+        domain_label_es="Alergia · Rinitis Alérgica y Urticaria",
+        title_es="Manejo de Rinitis Alérgica y Urticaria Crónica",
+        organization="ARIA (Rinitis Alérgica) & EAACI / GA²LEN (Urticaria · 2024)",
+        evidence_year=2024,
+        official_source_url="https://www.eaaci.org/guidelines/",
+        license_class="citation_only_original_synthesis",
+        verbatim_text_allowed=False,
+        last_clinical_review_iso="2026-12-13",
+        trigger_drug_inns=(
+            "cetirizine", "levocetirizine", "loratadine", "desloratadine",
+            "fexofenadine", "bilastine", "rupatadine", "azelastine",
+            "chlorpheniramine", "diphenhydramine", "hydroxyzine",
+        ),
+        trigger_indications=(),
+        first_line_summary_es=(
+            "Las guías internacionales ARIA y EAACI posicionan a los antihistamínicos H1 orales de segunda generación no sedantes "
+            "(cetirizina, levocetirizina, loratadina, desloratadina, fexofenadina, bilastina, rupatadina) como primera línea en rinitis "
+            "alérgica leve-intermitente y urticaria crónica, reservando el corticoide intranasal como pilar en rinitis persistente con congestión."
+        ),
+        key_decision_anchors_es=(
+            "Preferir antihistamínicos de 2.ª generación frente a los de 1.ª generación sedantes por mejor perfil de alerta diurna y seguridad al conducir.",
+            "Fexofenadina y bilastina disminuyen su absorción cuando se ingieren con jugos cítricos (pomelo, naranja, manzana); tomar con agua.",
+            "En rinitis persistente con obstrucción nasal predominante, el corticoide intranasal diario ofrece mayor control antiinflamatorio local.",
+        ),
+        avoid_or_caution_es=(
+            "Evitar antihistamínicos de 1.ª generación (clorfenamina, difenhidramina, hidroxicina) como uso rutinario, especialmente en mayores de 65 años por sedación y carga anticolinérgica.",
+            "Evitar duplicar dos antihistamínicos orales distintos simultáneamente sin indicación médica específica.",
+            "Limitar descongestionantes nasales tópicos (oximetazolina/xilometazolina) a pocos días para evitar rinitis medicamentosa de rebote.",
+        ),
+        monitoring_anchors_es=(
+            "Control clínico de síntomas nasales/cutáneos, somnolencia diurna y ajuste de dosis renal si TFGe está disminuida en cetirizina o levocetirizina.",
+        ),
+        related_exam_ids=("egfr_creatinine",),
     ),
     InternationalGuidelineSpec(
         guideline_id="h_pylori_maastricht_vi",
@@ -396,7 +433,7 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "darunavir", "atazanavir", "lopinavir", "ritonavir", "cobicistat", "elvitegravir", "zidovudine",
             "rifampin", "rifabutin", "isoniazid", "pyrazinamide", "ethambutol",
         ),
-        trigger_indications=("infection_acute",),
+        trigger_indications=(),
         first_line_summary_es=(
             "Las guías consolidadas de la OMS establecen regímenes basados en inhibidores de integrasa de segunda generación "
             "(especialmente TLD: tenofovir disoproxilo + lamivudina + dolutegravir, o esquemas con bictegravir/TAF) como estándar de "
@@ -751,33 +788,33 @@ LOCAL_GUIDELINE_DELTAS: dict[str, dict[str, LocalGuidelineDeltaSpec]] = {
         "hypertension": LocalGuidelineDeltaSpec(
             country_iso2="BR",
             country_name_es="Brasil",
-            authority_name_es="Ministério da Saúde (SUS) · CONITEC / RENAME",
-            program_label_es="PCDT / Linha de Cuidado HAS · Farmácia Popular",
-            formulary_alignment_es="Acesso gratuito via SUS/Farmácia Popular: losartana, enalapril, captopril, anlodipino, hidroclorotiazida, atenolol, espironolactona.",
+            authority_name_es="Ministerio de Salud (SUS) · CONITEC / RENAME",
+            program_label_es="PCDT / Línea de Cuidado HTA · Farmácia Popular",
+            formulary_alignment_es="Acceso gratuito vía SUS / Farmácia Popular: losartán, enalapril, captopril, amlodipino, hidroclorotiazida, atenolol y espironolactona.",
             key_local_nuances_es=(
-                "A Relação Nacional de Medicamentos Essenciais (RENAME) e o programa Farmácia Popular garantem continuidade sem custo de anti-hipertensivos de primeira linha.",
+                "La Relación Nacional de Medicamentos Esenciales (RENAME) y el programa Farmácia Popular aseguran continuidad sin costo de antihipertensivos de primera línea.",
             ),
             official_portal_url="https://www.gov.br/conitec/pt-br/assuntos/avaliacao-de-tecnologias-em-saude/protocolos-clinicos-e-diretrizes-terapeuticas",
         ),
         "diabetes_t2": LocalGuidelineDeltaSpec(
             country_iso2="BR",
             country_name_es="Brasil",
-            authority_name_es="Ministério da Saúde · CONITEC PCDT DM2",
-            program_label_es="PCDT Diabete Melito Tipo 2 · SUS / Farmácia Popular",
-            formulary_alignment_es="RENAME / Farmácia Popular: metformina, gliclazida, glibenclamida, insulinas e dapagliflozina (conforme critérios PCDT de alto risco CV/idade/ERC).",
+            authority_name_es="Ministerio de Salud · CONITEC PCDT DM2",
+            program_label_es="PCDT Diabetes Mellitus Tipo 2 · SUS / Farmácia Popular",
+            formulary_alignment_es="RENAME / Farmácia Popular: metformina, gliclazida, glibenclamida, insulinas y dapagliflozina (según criterios PCDT de alto riesgo CV, edad o ERC).",
             key_local_nuances_es=(
-                "O PCDT do SUS contempla dapagliflozina mediante critérios clínicos específicos de risco cardiovascular e doença renal, integrando-se à Atenção Primária (UBS).",
+                "El protocolo clínico del SUS incorpora dapagliflozina bajo criterios específicos de riesgo cardiovascular y enfermedad renal, integrado a la atención primaria (UBS).",
             ),
             official_portal_url="https://www.gov.br/conitec/pt-br/",
         ),
         "asthma": LocalGuidelineDeltaSpec(
             country_iso2="BR",
             country_name_es="Brasil",
-            authority_name_es="Ministério da Saúde · CONITEC PCDT Asma",
-            program_label_es="PCDT Asma · Farmácia Popular & CEAF",
-            formulary_alignment_es="Beclometasona, salbutamol e ipratrópio na Farmácia Popular; budesonida/formoterol disponibilizado via componente especializado (CEAF) conforme PCDT.",
+            authority_name_es="Ministerio de Salud · CONITEC PCDT Asma",
+            program_label_es="PCDT Asma · Farmácia Popular y CEAF",
+            formulary_alignment_es="Beclometasona, salbutamol e ipratropio en Farmácia Popular; budesonida/formoterol disponible vía componente especializado (CEAF) según protocolo.",
             key_local_nuances_es=(
-                "Alinhado à estratégia anti-inflamatória GINA, priorizando corticoide inalatório e evitando uso isolado de SABA.",
+                "Alineado a la estrategia antiinflamatoria GINA, priorizando corticoide inhalado y evitando el uso aislado de salbutamol.",
             ),
             official_portal_url="https://www.gov.br/conitec/pt-br/",
         ),
@@ -786,11 +823,11 @@ LOCAL_GUIDELINE_DELTAS: dict[str, dict[str, LocalGuidelineDeltaSpec]] = {
         "hypertension": LocalGuidelineDeltaSpec(
             country_iso2="PT",
             country_name_es="Portugal",
-            authority_name_es="Direção-Geral da Saúde (DGS) · INFARMED / SNS",
-            program_label_es="Normas de Orientação Clínica DGS · Comparticipação SNS",
-            formulary_alignment_es="Alinhamento direto com diretrizes ESC e prescrição por Denominação Comum Internacional (DCI) obrigatória no SNS português.",
+            authority_name_es="Dirección General de Salud (DGS) · INFARMED / SNS",
+            program_label_es="Normas de Orientación Clínica DGS · Financiamiento SNS",
+            formulary_alignment_es="Alineación directa con directrices ESC y prescripción obligatoria por Denominación Común Internacional (DCI) en el sistema público portugués (SNS).",
             key_local_nuances_es=(
-                "Consultar o portal INFARMED (Infomed) para confirmar RCM/FI oficiais e disponibilidade de genéricos comparticipados.",
+                "Consultar el portal INFARMED (Infomed) para confirmar fichas técnicas oficiales y disponibilidad de genéricos con cobertura pública.",
             ),
             official_portal_url="https://normas.dgs.min-saude.pt/",
         ),
@@ -798,10 +835,10 @@ LOCAL_GUIDELINE_DELTAS: dict[str, dict[str, LocalGuidelineDeltaSpec]] = {
             country_iso2="PT",
             country_name_es="Portugal",
             authority_name_es="DGS Portugal · INFARMED / SNS",
-            program_label_es="Norma DGS Abordagem Terapêutica DM2 · SNS",
-            formulary_alignment_es="Comparticipação escalonada no SNS para metformina, iSGLT2, iDPP-4 e agonistas GLP-1 segundo critérios clínicos vigentes.",
+            program_label_es="Norma DGS Abordaje Terapéutico DM2 · SNS",
+            formulary_alignment_es="Cobertura escalonada en el SNS para metformina, iSGLT2, iDPP-4 y agonistas GLP-1 según criterios clínicos vigentes.",
             key_local_nuances_es=(
-                "A prescrição por DCI reduz duplicidades entre marcas equivalentes na farmácia comunitária.",
+                "La prescripción por nombre genérico (DCI) ayuda a reducir duplicidades entre marcas equivalentes en farmacia comunitaria.",
             ),
             official_portal_url="https://normas.dgs.min-saude.pt/",
         ),
@@ -810,22 +847,22 @@ LOCAL_GUIDELINE_DELTAS: dict[str, dict[str, LocalGuidelineDeltaSpec]] = {
         "hypertension": LocalGuidelineDeltaSpec(
             country_iso2="GB",
             country_name_es="Reino Unido",
-            authority_name_es="NICE (National Institute for Health and Care Excellence) · NHS",
-            program_label_es="NICE NG136 Hypertension in Adults",
-            formulary_alignment_es="NICE NG136 estratifica el paso 1 por edad (<55 años o diabetes: IECA/ARA-II; ≥55 años o ascendencia africana/caribeña sin DM2: calcioantagonista) y confirma con ABPM/HBPM.",
+            authority_name_es="NICE (Instituto Nacional de Excelencia en Salud) · NHS",
+            program_label_es="Guía NICE NG136 · Hipertensión en Adultos",
+            formulary_alignment_es="NICE NG136 estratifica el paso 1 por edad (<55 años o diabetes: IECA/ARA-II; ≥55 años o ascendencia africana/caribeña sin DM2: calcioantagonista) y confirma con MAPA/AMPA.",
             key_local_nuances_es=(
-                "A diferencia de ESC 2024 (combinación inicial amplia), NICE NG136 contempla inicio escalonado secuencial con confirmación sistemática mediante MAPA.",
+                "A diferencia de ESC 2024 (combinación inicial amplia), NICE NG136 contempla inicio escalonado secuencial con confirmación sistemática mediante monitoreo ambulatorio.",
             ),
             official_portal_url="https://www.nice.org.uk/guidance/ng136",
         ),
         "diabetes_t2": LocalGuidelineDeltaSpec(
             country_iso2="GB",
             country_name_es="Reino Unido",
-            authority_name_es="NICE · NHS Medicines Formulary",
-            program_label_es="NICE NG28 Type 2 Diabetes in Adults",
-            formulary_alignment_es="Metformina + iSGLT2 precoz en personas con enfermedad CV establecida, IC crónica o alto riesgo QRISK2/3 ≥10 %.",
+            authority_name_es="NICE · Formulario de Medicamentos NHS",
+            program_label_es="Guía NICE NG28 · Diabetes Tipo 2 en Adultos",
+            formulary_alignment_es="Metformina + inhibidor SGLT2 precoz en personas con enfermedad CV establecida, insuficiencia cardíaca crónica o riesgo cardiovascular elevado.",
             key_local_nuances_es=(
-                "NICE integra la evaluación de riesgo CV a 10 años para introducir inhibidores SGLT2 tempranamente junto a metformina.",
+                "NICE integra la evaluación de riesgo cardiovascular a 10 años para introducir inhibidores SGLT2 tempranamente junto a metformina.",
             ),
             official_portal_url="https://www.nice.org.uk/guidance/ng28",
         ),
@@ -835,21 +872,21 @@ LOCAL_GUIDELINE_DELTAS: dict[str, dict[str, LocalGuidelineDeltaSpec]] = {
             country_iso2="US",
             country_name_es="Estados Unidos",
             authority_name_es="ACC / AHA · FDA DailyMed · USPSTF",
-            program_label_es="ACC/AHA High Blood Pressure Guideline · FDA Labeling",
-            formulary_alignment_es="Primera línea con tiazidas (especialmente clortalidona/indapamida o HCTZ), CCB, IECA o ARA-II; umbral diagnóstico de hipertensión etapa 1 en ≥130/80 mmHg.",
+            program_label_es="Guía ACC/AHA de Presión Arterial · Fichas FDA",
+            formulary_alignment_es="Primera línea con tiazidas (especialmente clortalidona/indapamida o hidroclorotiazida), calcioantagonistas, IECA o ARA-II; umbral diagnóstico de etapa 1 en ≥130/80 mmHg.",
             key_local_nuances_es=(
-                "Comprobar etiquetas oficiales vigentes (SPL) en FDA DailyMed para recuadros de advertencia (Boxed Warnings) y criterios de ajuste renal.",
+                "Comprobar etiquetas oficiales vigentes en FDA DailyMed para advertencias mayores y criterios de ajuste renal.",
             ),
             official_portal_url="https://dailymed.nlm.nih.gov/dailymed/",
         ),
         "diabetes_t2": LocalGuidelineDeltaSpec(
             country_iso2="US",
             country_name_es="Estados Unidos",
-            authority_name_es="ADA Standards of Care · FDA DailyMed",
+            authority_name_es="Estándares de Cuidado ADA · FDA DailyMed",
             program_label_es="ADA 2025/2026 · Cobertura por Formulario",
-            formulary_alignment_es="Amplia adopción de SGLT2 y GLP-1/GIP duales con protección cardiorrenal; verificar cobertura del formulario de seguros (prior authorization) para evitar abandono por costo.",
+            formulary_alignment_es="Amplia adopción de inhibidores SGLT2 y agonistas GLP-1/GIP con protección cardiorrenal; verificar cobertura del plan de salud para evitar abandono por costo.",
             key_local_nuances_es=(
-                "Revisar fichas FDA DailyMed para advertencias perioperatorias (riesgo de aspiración con GLP-1 / cetoacidosis con SGLT2).",
+                "Revisar fichas FDA DailyMed para advertencias perioperatorias (riesgo de aspiración con GLP-1 o cetoacidosis con SGLT2).",
             ),
             official_portal_url="https://diabetesjournals.org/care/standards-of-care",
         ),

@@ -46,7 +46,7 @@ export const PILLBOX_SLOT_OPTIONS: Array<{
   { id: "bedtime", label_es: "Noche / antes de dormir", defaultTime: "22:00" },
   { id: "weekly_fixed", label_es: "1 vez por semana (día fijo)", defaultTime: "1 día fijo/sem" },
   { id: "single_dose", label_es: "Dosis única", defaultTime: "Toma única" },
-  { id: "prn_as_needed", label_es: "Solo si hay molestia (PRN)", defaultTime: "Según necesidad" },
+  { id: "prn_as_needed", label_es: "Solo si hay molestia", defaultTime: "Según necesidad" },
 ];
 
 export const FOOD_QUICK_CHIPS: Array<{ short: string; full: string }> = [
@@ -72,24 +72,59 @@ export const FOOD_QUICK_CHIPS: Array<{ short: string; full: string }> = [
   },
 ];
 
-export function getShortFoodTag(foodInstruction: string): {
+export function getShortFoodTag(
+  foodInstruction: string,
+  locale: "es" | "en" | "pt" = "es"
+): {
   label: string;
   tone: "fasting" | "before" | "with_food" | "separate" | "either";
 } {
   const low = foodInstruction.toLowerCase();
-  if (low.includes("ayunas") || low.includes("estómago vacío") || low.includes("estomago vacio")) {
-    return { label: "En ayunas", tone: "fasting" };
+  if (
+    low.includes("ayunas") ||
+    low.includes("estómago vacío") ||
+    low.includes("estomago vacio") ||
+    low.includes("jejum") ||
+    low.includes("empty stomach") ||
+    low.includes("fasting")
+  ) {
+    return {
+      label: locale === "en" ? "Fasting" : locale === "pt" ? "Em jejum" : "En ayunas",
+      tone: "fasting",
+    };
   }
-  if (low.includes("antes de")) {
-    return { label: "Antes de comer", tone: "before" };
+  if (low.includes("antes de") || low.includes("before meal") || low.includes("before food") || low.includes("before breakfast")) {
+    return {
+      label: locale === "en" ? "Before meals" : locale === "pt" ? "Antes de comer" : "Antes de comer",
+      tone: "before",
+    };
   }
-  if (low.includes("separar")) {
-    return { label: "Separar lácteos/hierro", tone: "separate" };
+  if (low.includes("separar") || low.includes("space") || low.includes("separate")) {
+    return {
+      label: locale === "en" ? "Space from dairy/iron" : locale === "pt" ? "Separar laticínios/ferro" : "Separar lácteos/hierro",
+      tone: "separate",
+    };
   }
-  if (low.includes("con comida") || low.includes("después de las comidas") || low.includes("junto a una comida")) {
-    return { label: "Con comida", tone: "with_food" };
+  if (
+    low.includes("con comida") ||
+    low.includes("después de las comidas") ||
+    low.includes("junto a una comida") ||
+    low.includes("with food") ||
+    low.includes("with a meal") ||
+    low.includes("with meals") ||
+    low.includes("com alimentos") ||
+    low.includes("com comida") ||
+    low.includes("com refeição")
+  ) {
+    return {
+      label: locale === "en" ? "With food" : locale === "pt" ? "Com alimentos" : "Con comida",
+      tone: "with_food",
+    };
   }
-  return { label: "Con o sin comida", tone: "either" };
+  return {
+    label: locale === "en" ? "With or without food" : locale === "pt" ? "Com ou sem alimentos" : "Con o sin comida",
+    tone: "either",
+  };
 }
 
 function bandFromHour(hour: number, minute: number, baseSlot: ScheduleSlotId): VisualPillboxBandId {
@@ -532,4 +567,34 @@ export function buildClinicianDosingSuggestionEs(
     parts.push("NO triturar ni abrir");
   }
   return `${parts.join("; ")}.`;
+}
+
+/** Non-destructive merge: preserve existing user/clinician Pillbox edits (hours, cadences, food, stock) when re-analyzing a regimen! */
+export function mergePrintableScheduleConfigs(
+  fresh: PrintableScheduleConfig,
+  previous: PrintableScheduleConfig | null | undefined,
+): PrintableScheduleConfig {
+  if (!previous) return fresh;
+  const mergedRows: Record<string, PrintableScheduleRowOverride> = { ...fresh.rowOverrides };
+  for (const [drugKey, freshRow] of Object.entries(fresh.rowOverrides)) {
+    const prevRow = previous.rowOverrides?.[drugKey];
+    if (prevRow) {
+      mergedRows[drugKey] = {
+        ...freshRow,
+        ...prevRow,
+        // Keep fresh interaction safety notes from the latest analysis if user didn't customize them
+        interaction_note_es: prevRow.interaction_note_es || freshRow.interaction_note_es,
+      };
+    }
+  }
+  return {
+    ...fresh,
+    startDateIso: previous.startDateIso || fresh.startDateIso,
+    checklistMode: previous.checklistMode || fresh.checklistMode,
+    includeInteractions: previous.includeInteractions,
+    includeRecommendations: previous.includeRecommendations,
+    includeUrgentAlarms: previous.includeUrgentAlarms,
+    customFooterNote: previous.customFooterNote || fresh.customFooterNote,
+    rowOverrides: mergedRows,
+  };
 }

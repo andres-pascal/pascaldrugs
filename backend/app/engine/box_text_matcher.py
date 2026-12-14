@@ -161,7 +161,7 @@ def match_box_ocr_text(
                                 if is_combo
                                 else localize_drug_class_or_role(first_entry.therapeutic_class_es, lang)
                                 if first_entry
-                                else "Medication"
+                                else ("Medication" if lang == "en" else "Medicamento")
                             ),
                             confidence="high",
                         ),

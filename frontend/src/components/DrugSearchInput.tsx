@@ -1203,7 +1203,9 @@ export function DrugSearchInput({
               <Layers className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
               <span>Combinaciones en 1 pastilla</span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200">
-                134 FDC · Pylera · VIH · TB · Cardio
+                {viewMode === "professional"
+                  ? "134 FDC · Pylera · VIH · TB · Cardio"
+                  : "134 combinados · Pylera · Cardio · VIH"}
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />

@@ -390,7 +390,7 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
         ),
         DrugEntry(
             inn_en="cranberry",
-            inn_es="Arándano rojo (Cranberry concentrado · Suplemento)",
+            inn_es="Arándano rojo concentrado (Suplemento)",
             rxcui="261261",
             atc_code="G04BX",
             therapeutic_class_es="Suplemento fitoterápico urinario",

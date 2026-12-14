@@ -28,7 +28,7 @@ client = TestClient(app)
 
 def test_global_rebrand_version_and_34_countries():
     assert settings.app_name == "Concomitant Pascal API"
-    assert settings.app_version == "2.3.1"
+    assert settings.app_version == "2.4.0"
     assert len(COUNTRIES) == 34
 
     # Check newly added global countries
@@ -39,7 +39,7 @@ def test_global_rebrand_version_and_34_countries():
     assert res.status_code == 200
     body = res.json()
     assert body["app"] == "Concomitant Pascal API"
-    assert body["version"] == "2.3.1"
+    assert body["version"] == "2.4.0"
     assert body["commercial_clean_cube"] is True
 
 
@@ -60,7 +60,7 @@ def test_guidelines_endpoint_returns_12_international_and_local_deltas():
     data = res.json()
     assert data["country_iso2"] == "CL"
     assert data["include_local_delta"] is True
-    assert len(data["guidelines"]) == 12
+    assert len(data["guidelines"]) == 13
     assert len(data["supported_local_countries"]) == 10
 
     hta = next(g for g in data["guidelines"] if g["domain_code"] == "hypertension")
@@ -101,7 +101,7 @@ def test_guidelines_international_only_mode_omits_local_delta():
     res = client.get("/api/v1/guidelines?country_iso2=ES&include_local_delta=false")
     assert res.status_code == 200
     body = res.json()
-    assert len(body["guidelines"]) == 12
+    assert len(body["guidelines"]) == 13
     assert all(g["local_delta"] is None for g in body["guidelines"])
 
 
@@ -255,7 +255,7 @@ def test_ci_guardrail_openapi_has_zero_patient_numeric_lab_input_fields():
 
 def test_ci_guardrail_guidelines_and_labs_copyright_clean_and_non_prescriptive():
     """Verify 100% original editorial synthesis, valid official URLs, zero restricted sources, zero imperative SaMD text."""
-    assert len(INTERNATIONAL_GUIDELINES) == 12
+    assert len(INTERNATIONAL_GUIDELINES) == 13
     assert len(SUPPORTED_LOCAL_DELTA_COUNTRIES) == 10
     assert len(LAB_EXAMS_CATALOG) == 17
 

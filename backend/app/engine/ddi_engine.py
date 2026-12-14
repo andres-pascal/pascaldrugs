@@ -252,6 +252,17 @@ def _evaluate_phenoconversion_pair(
                 source="FDA CYP/Transporter Table + Fenoconversión Capa 1×2",
             )
 
+    _strength_es = {
+        "strong": "fuerte",
+        "moderate": "moderado",
+        "weak": "débil",
+        "sensitive": "sensible",
+        "major": "principal",
+        "minor": "menor",
+    }
+    perp_strength_es = _strength_es.get(perp_spec.strength, perp_spec.strength)
+    victim_strength_es = _strength_es.get(victim_spec.strength, victim_spec.strength)
+
     # 2. Inhibition branch
     if "inhibition" in mechanism:
         is_strong = mechanism == "strong_inhibition" or (mechanism == "moderate_inhibition" and baseline_code == "IM")
@@ -263,7 +274,7 @@ def _evaluate_phenoconversion_pair(
                 f"reduciendo de forma importante el efecto de {victim.inn_es}."
             )
             clinical_txt = (
-                f"Fenoconversión DDGI ({enzyme}): {perp.inn_es} (inhibidor {perp_spec.strength}) desplaza desde {baseline_label} "
+                f"Fenoconversión DDGI ({enzyme}): {perp.inn_es} (inhibidor {perp_strength_es}) desplaza desde {baseline_label} "
                 f"hacia {shift_label}, disminuyendo la bioactivación del profármaco {victim.inn_es}."
             )
         else:
@@ -274,8 +285,8 @@ def _evaluate_phenoconversion_pair(
                 f"se acumule más de lo habitual y eleve el riesgo de efectos adversos."
             )
             clinical_txt = (
-                f"Fenoconversión DDGI ({enzyme}): {perp.inn_es} (inhibidor {perp_spec.strength}) desplaza desde {baseline_label} "
-                f"hacia {shift_label}, elevando el AUC de {victim.inn_es} (sustrato {victim_spec.strength})."
+                f"Fenoconversión DDGI ({enzyme}): {perp.inn_es} (inhibidor {perp_strength_es}) desplaza desde {baseline_label} "
+                f"hacia {shift_label}, elevando el AUC de {victim.inn_es} (sustrato {victim_strength_es})."
             )
     else:
         # 3. Induction branch — FIX: respect is_prodrug_activation polarity!
@@ -287,7 +298,7 @@ def _evaluate_phenoconversion_pair(
                 f"más metabolito activo de lo habitual y elevar el riesgo de efectos adversos (como sangrado o sedación)."
             )
             clinical_txt = (
-                f"Fenoconversión por inducción en profármaco ({enzyme}): {perp.inn_es} (inductor {perp_spec.strength}) "
+                f"Fenoconversión por inducción en profármaco ({enzyme}): {perp.inn_es} (inductor {perp_strength_es}) "
                 f"acelera la bioactivación de {victim.inn_es} hacia {shift_label}, incrementando exposición al metabolito activo."
             )
         else:
@@ -298,7 +309,7 @@ def _evaluate_phenoconversion_pair(
                 f"y pueda perder eficacia terapéutica."
             )
             clinical_txt = (
-                f"Fenoconversión por inducción ({enzyme}): {perp.inn_es} (inductor {perp_spec.strength}) desplaza desde {baseline_label} "
+                f"Fenoconversión por inducción ({enzyme}): {perp.inn_es} (inductor {perp_strength_es}) desplaza desde {baseline_label} "
                 f"hacia {shift_label}, reduciendo concentraciones plasmáticas de {victim.inn_es}."
             )
 
@@ -1985,8 +1996,8 @@ def analyze_concomitant_interactions(
                             f"Conviene confirmar con tu farmacéutico o médico si requiere ajuste de dosis o vigilancia."
                         ),
                         clinical_detail_es=(
-                            f"Referencia en sección 7 (Drug Interactions) de OpenFDA SPL ({hit['matched_in_drug']}): "
-                            f"\"{hit['excerpt']}\""
+                            f"Referencia en sección 7 (Interacciones farmacológicas) de ficha oficial FDA "
+                            f"({hit['matched_in_drug']}) · [Extracto original FDA (EN)]: \"{hit['excerpt']}\""
                         ),
                         red_flag_symptoms_es=[],
                         symptoms_to_watch_es=[],

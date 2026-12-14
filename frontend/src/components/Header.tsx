@@ -2,11 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, Compass, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
+import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, User } from "lucide-react";
 import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
 import type { CountryOption, ViewMode } from "@/lib/types";
+
+export interface HeaderProfileOption {
+  id: string;
+  label: string;
+  medCount: number;
+}
 
 interface HeaderProps {
   viewMode: ViewMode;
@@ -20,6 +26,9 @@ interface HeaderProps {
   onToggleLargeText?: () => void;
   onOpenEmergencyCard?: () => void;
   hasResults?: boolean;
+  savedProfiles?: HeaderProfileOption[];
+  activeProfileId?: string | null;
+  onSelectProfile?: (profileId: string) => void;
 }
 
 export function Header({
@@ -34,6 +43,9 @@ export function Header({
   onToggleLargeText,
   onOpenEmergencyCard,
   hasResults = false,
+  savedProfiles = [],
+  activeProfileId = null,
+  onSelectProfile,
 }: HeaderProps) {
   const { locale, setLocale, t, supportedLocales } = useLocale();
   return (
@@ -92,7 +104,7 @@ export function Header({
               >
                 {supportedLocales.map((code) => (
                   <option key={`mob-lang-${code}`} value={code}>
-                    {code.toUpperCase()}
+                    {code === "es" ? "ES" : `${code.toUpperCase()} (beta)`}
                   </option>
                 ))}
               </select>
@@ -170,11 +182,17 @@ export function Header({
             <Languages className="ml-1.5 h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             {supportedLocales.map((code) => {
               const active = locale === code;
+              const isBeta = code !== "es";
               return (
                 <button
                   key={`desk-lang-${code}`}
                   type="button"
                   aria-pressed={active}
+                  title={
+                    isBeta
+                      ? `${code.toUpperCase()} (beta · traducción en evolución)`
+                      : "Español (idioma principal 100 % curado)"
+                  }
                   onClick={() => setLocale(code)}
                   className={`rounded-lg px-2 py-1 text-[11px] font-extrabold uppercase transition ${
                     active
@@ -183,6 +201,11 @@ export function Header({
                   }`}
                 >
                   {code}
+                  {isBeta && (
+                    <span className={`ml-0.5 text-[8px] font-bold lowercase ${active ? "text-teal-100" : "text-slate-400"}`}>
+                      β
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -193,13 +216,13 @@ export function Header({
               className="hidden items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-semibold text-teal-950 sm:inline-flex"
               title={
                 countrySourceHint
-                  ? `País de referencia (${countrySourceHint}). Ajusta marcas comerciales, horarios, urgencias y portal sanitario.`
-                  : "País de referencia: ajusta marcas comerciales, horarios, urgencias y portal sanitario."
+                  ? `${t.header.countryLabel} (${countrySourceHint}). ${t.header.countryTooltip}`
+                  : t.header.countryTooltip
               }
             >
               <Globe className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
               <label htmlFor="header-country-select" className="sr-only">
-                País de referencia
+                {t.header.countryLabel}
               </label>
               <select
                 id="header-country-select"
@@ -262,12 +285,36 @@ export function Header({
             </button>
           </div>
 
+          {savedProfiles.length > 0 && onSelectProfile && (
+            <div className="hidden items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-xs font-semibold text-amber-950 md:inline-flex">
+              <FolderHeart className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+              <label htmlFor="header-profile-select" className="sr-only">
+                Botiquín familiar
+              </label>
+              <select
+                id="header-profile-select"
+                value={activeProfileId || ""}
+                onChange={(e) => {
+                  if (e.target.value) onSelectProfile(e.target.value);
+                }}
+                className="max-w-[130px] cursor-pointer truncate bg-transparent pr-1 text-xs font-bold text-amber-950 focus:outline-none"
+              >
+                {!activeProfileId && <option value="">Mis botiquines ({savedProfiles.length})</option>}
+                {savedProfiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label} ({p.medCount})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {onToggleLargeText && (
             <button
               type="button"
               aria-pressed={largeText}
               onClick={onToggleLargeText}
-              title={largeText ? "Volver a tamaño de letra normal" : "Agrandar tamaño de letra (A+)"}
+              title={largeText ? t.header.largeTextReset : t.header.largeTextTitle}
               className={`hidden items-center justify-center rounded-xl border px-2.5 py-1.5 text-xs font-extrabold transition sm:inline-flex ${
                 largeText
                   ? "border-teal-700 bg-teal-800 text-white"
@@ -282,30 +329,39 @@ export function Header({
             <button
               type="button"
               onClick={onOpenEmergencyCard}
-              title="Mostrar Tarjeta de Urgencias en pantalla"
+              title={t.header.emergencyCardTitle}
               className="hidden items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-900 transition hover:bg-rose-100 sm:inline-flex"
             >
               <ShieldAlert className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
-              Urgencias
+              {t.header.emergencyBtn}
             </button>
           )}
+
+          <Link
+            href="/guias"
+            title={t.header.guidelinesTitle}
+            className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
+          >
+            <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+            {t.header.guidelinesBtn}
+          </Link>
 
           {onOpenTour && (
             <button
               type="button"
               onClick={onOpenTour}
-              title="Ver recorrido rápido por los módulos de Pascal"
+              title={t.header.tourTitle}
               className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-900 shadow-2xs transition hover:border-teal-300 hover:bg-teal-50 sm:inline-flex"
             >
               <Compass className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Tour
+              {t.header.tourBtn}
             </button>
           )}
 
           {!IS_NATIVE_SHELL && (
             <Link
               href="/profesionales"
-              title="Conoce Pascal Pro Clínico (membrete propio, Dossier PDF y perfiles HCE · 0 % PHI)"
+              title="Pascal Pro Clínico"
               className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
             >
               <Award className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
@@ -315,7 +371,7 @@ export function Header({
 
           <span className="hidden items-center gap-1 text-xs font-medium text-slate-600 xl:inline-flex">
             <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            Sin registro · 0 % PHI
+            {viewMode === "professional" ? t.common.zeroPhiTag : t.header.noRegTag}
           </span>
         </div>
       </div>

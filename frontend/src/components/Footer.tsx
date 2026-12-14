@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Award, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
+import { Award, BookOpenCheck, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -100,6 +100,13 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
               </Link>
             )}
             <Link
+              href="/guias"
+              className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.footer.guidelinesLink}
+            </Link>
+            <Link
               href="/interacciones"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
             >
@@ -137,7 +144,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
               className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
             >
               <PlusCircle className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Sugerir medicamento faltante
+              {t.footer.suggestBtn}
             </button>
             <button
               type="button"
@@ -149,7 +156,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
               className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-900"
             >
               <MessageSquareHeart className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              Opinión del piloto (0 % PHI)
+              {t.footer.pilotBtn}
             </button>
           </nav>
         </div>

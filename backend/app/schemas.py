@@ -816,6 +816,48 @@ class ClinicalGuidelineLocalDelta(BaseModel):
     last_reviewed_iso: str = "2026-12-13"
 
 
+class TreatmentLineStep(BaseModel):
+    line_code: Literal[
+        "first_line",
+        "second_line",
+        "third_line_special",
+        "rescue_symptomatic",
+        "avoid_caution",
+    ]
+    line_label_es: str
+    summary_es: str
+    example_agents_es: list[str] = Field(default_factory=list)
+    evidence_grade_es: str = ""
+    matched_user_drugs_es: list[str] = Field(default_factory=list)
+
+
+class DrugGuidelineMatchItem(BaseModel):
+    """Exact bibliographic association between a queried drug and international guideline/line/grade."""
+    drug_inn_en: str
+    drug_display_es: str
+    product_category: ProductCategory = "medication"
+    matched: bool = True
+    guideline_id: str | None = None
+    condition_label_es: str
+    treatment_line_code: Literal[
+        "first_line",
+        "first_line_comorbidity",
+        "second_line",
+        "third_line_special",
+        "rescue_symptomatic",
+        "avoid_caution",
+        "no_guideline_match",
+    ] = "no_guideline_match"
+    treatment_line_label_es: str
+    guideline_short_es: str
+    recommendation_grade_es: str = ""
+    grade_system_note_es: str = ""
+    clinical_rationale_es: str = ""
+    patient_plain_es: str = ""
+    official_source_url: str | None = None
+    secondary_matches_es: list[str] = Field(default_factory=list)
+
+
 class ClinicalGuidelineRef(BaseModel):
     guideline_id: str
     domain_code: str
@@ -834,6 +876,13 @@ class ClinicalGuidelineRef(BaseModel):
     monitoring_anchors_es: list[str] = Field(default_factory=list)
     related_exam_ids: list[str] = Field(default_factory=list)
     local_delta: ClinicalGuidelineLocalDelta | None = None
+    match_reason_es: str = ""
+    treatment_lines: list[TreatmentLineStep] = Field(default_factory=list)
+    preferred_combinations_es: list[str] = Field(default_factory=list)
+    avoid_combinations_es: list[str] = Field(default_factory=list)
+    reference_goals_es: list[str] = Field(default_factory=list)
+    patient_plain_summary_es: str = ""
+    patient_questions_es: list[str] = Field(default_factory=list)
 
 
 class LabThresholdBracket(BaseModel):
@@ -923,6 +972,7 @@ class AnalyzeResponse(BaseModel):
     monitoring_orders: list[MonitoringOrder] = Field(default_factory=list)
     lab_exam_guides: list[LabExamReferenceItem] = Field(default_factory=list)
     clinical_guidelines: list[ClinicalGuidelineRef] = Field(default_factory=list)
+    drug_guideline_matches: list[DrugGuidelineMatchItem] = Field(default_factory=list)
     clinical_brief_30s: ClinicalBrief30s | None = None
     teach_back_points_es: list[str] = Field(default_factory=list)
     combo_expansions_es: list[str] = Field(default_factory=list)
@@ -1026,6 +1076,7 @@ class QuickMonographResponse(BaseModel):
     hepatic_note: str
     pregnancy: PregnancyTrimesterGuide
     lactation: LactationGuide
+    guideline_matches: list[DrugGuidelineMatchItem] = Field(default_factory=list)
     official_links: list[dict[str, str]] = Field(default_factory=list)
     last_reviewed_iso: str = "2026-12-13"
 

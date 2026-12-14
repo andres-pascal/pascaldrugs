@@ -77,7 +77,7 @@ NATIONAL_PORTALS_BY_ISO2: dict[str, NationalPortals] = {
         adr_portal_url="https://primaryreporting.who-umc.org/Reporting/Reporter?OrganizationID=BR",
         registry_name_es="Bulário Eletrônico ANVISA",
         registry_base_url="https://consultas.anvisa.gov.br/#/bulario/",
-        formulary_note_es="Verificar disponibilidade no SUS / Farmácia Popular (RENAME).",
+        formulary_note_es="Verificar disponibilidad en SUS / Farmácia Popular (RENAME).",
     ),
     "CR": NationalPortals(
         adr_portal_name_es="Centro Nacional de Farmacovigilancia (Ministerio de Salud CR)",
@@ -98,7 +98,7 @@ NATIONAL_PORTALS_BY_ISO2: dict[str, NationalPortals] = {
         adr_portal_url="https://www.infarmed.pt/web/infarmed/submissaoram",
         registry_name_es="Infomed (INFARMED)",
         registry_base_url="https://extranet.infarmed.pt/INFOMED-fo/",
-        formulary_note_es="Verificar comparticipação SNS e genéricos DCI no Infomed (INFARMED).",
+        formulary_note_es="Verificar cobertura pública SNS y genéricos DCI en Infomed (INFARMED).",
     ),
     "GB": NationalPortals(
         adr_portal_name_es="MHRA Yellow Card (Reino Unido)",

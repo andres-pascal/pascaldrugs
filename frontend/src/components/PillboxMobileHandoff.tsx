@@ -65,6 +65,7 @@ export function PillboxMobileHandoff({
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
   const [showGoogleCal, setShowGoogleCal] = useState(false);
   const [discreetCalendar, setDiscreetCalendar] = useState(false);
+  const [groupedAlarms, setGroupedAlarms] = useState(true);
   const [includeWaLink, setIncludeWaLink] = useState(pinProtected);
   const [showQr, setShowQr] = useState(viewMode === "professional");
   const [pngBusy, setPngBusy] = useState(false);
@@ -85,7 +86,7 @@ export function PillboxMobileHandoff({
   );
 
   const handleDownloadAlarms = () => {
-    const count = downloadPillboxAlarmsIcs(schedule, config, discreetCalendar);
+    const count = downloadPillboxAlarmsIcs(schedule, config, discreetCalendar, groupedAlarms);
     setAlarmsCount(count);
   };
 
@@ -276,17 +277,30 @@ export function PillboxMobileHandoff({
           )}
         </div>
 
-        <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-teal-200/80 bg-white/90 px-3 py-2 text-xs text-slate-800">
-          <input
-            type="checkbox"
-            checked={discreetCalendar}
-            onChange={(e) => setDiscreetCalendar(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
-          />
-          <span>
-            <strong>Modo discreto en alarmas de calendario</strong> (muestra &ldquo;Toma Mañana 💊&rdquo; en lugar del nombre del medicamento en pantalla bloqueada)
-          </span>
-        </label>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-teal-200/80 bg-white/90 px-3 py-2 text-xs text-slate-800">
+            <input
+              type="checkbox"
+              checked={groupedAlarms}
+              onChange={(e) => setGroupedAlarms(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
+            />
+            <span>
+              <strong>Agrupar por franja horaria</strong> (1 aviso por horario · evita fatiga de alarmas)
+            </span>
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-teal-200/80 bg-white/90 px-3 py-2 text-xs text-slate-800">
+            <input
+              type="checkbox"
+              checked={discreetCalendar}
+              onChange={(e) => setDiscreetCalendar(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
+            />
+            <span>
+              <strong>Modo discreto en alarmas de calendario</strong> (muestra &ldquo;Toma Mañana 💊&rdquo; en lugar del nombre del medicamento en pantalla bloqueada)
+            </span>
+          </label>
+        </div>
 
         {/* Direct Android-Friendly Google Calendar 1-Tap Alarm List */}
         {showGoogleCal && googleCalLinks.length > 0 && (

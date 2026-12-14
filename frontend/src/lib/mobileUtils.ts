@@ -229,16 +229,187 @@ export function toggleDailyTakenDose(
       current[doseKey] = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     }
     parsed[bucketKey] = current;
-    const keys = Object.keys(parsed);
-    if (keys.length > 28) {
-      for (const k of keys.slice(0, keys.length - 28)) {
-        delete parsed[k];
+    // Prune per-profile (keep last 14 days for EACH profile independently so 5 profiles never overwrite each other!)
+    const byProfile: Record<string, string[]> = {};
+    for (const k of Object.keys(parsed)) {
+      const sep = k.lastIndexOf("::");
+      const pKey = sep > 0 ? k.slice(0, sep) : "default";
+      if (!byProfile[pKey]) byProfile[pKey] = [];
+      byProfile[pKey].push(k);
+    }
+    for (const pKeys of Object.values(byProfile)) {
+      pKeys.sort();
+      if (pKeys.length > 14) {
+        for (const oldKey of pKeys.slice(0, pKeys.length - 14)) {
+          delete parsed[oldKey];
+        }
       }
     }
     window.localStorage.setItem(DAILY_TAKEN_STORAGE_KEY, JSON.stringify(parsed));
     return current;
   } catch {
     return {};
+  }
+}
+
+/** Migrate today's taken checkmarks when a user saves their first named family profile. */
+export function migrateDailyTakenDoses(
+  fromProfileKey: string,
+  toProfileKey: string,
+  dateYmd = getTodayLocalYmd(),
+): void {
+  if (typeof window === "undefined" || !fromProfileKey || !toProfileKey || fromProfileKey === toProfileKey) {
+    return;
+  }
+  try {
+    const raw = window.localStorage.getItem(DAILY_TAKEN_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Record<string, Record<string, string>>;
+    const srcKey = `${fromProfileKey}::${dateYmd}`;
+    const dstKey = `${toProfileKey}::${dateYmd}`;
+    if (!parsed[srcKey] || Object.keys(parsed[srcKey]).length === 0) return;
+    parsed[dstKey] = { ...(parsed[dstKey] || {}), ...parsed[srcKey] };
+    window.localStorage.setItem(DAILY_TAKEN_STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/** Mark an entire time-band's doses as taken in 1 tap (or unmark all if already complete). */
+export function markSlotDosesTaken(
+  profileKey: string,
+  doseKeys: string[],
+  dateYmd = getTodayLocalYmd(),
+): Record<string, string> {
+  if (typeof window === "undefined" || doseKeys.length === 0) return {};
+  try {
+    const raw = window.localStorage.getItem(DAILY_TAKEN_STORAGE_KEY);
+    const parsed: Record<string, Record<string, string>> = raw ? JSON.parse(raw) : {};
+    const bucketKey = `${profileKey}::${dateYmd}`;
+    const current = { ...(parsed[bucketKey] || {}) };
+    const allDone = doseKeys.every((dk) => Boolean(current[dk]));
+    const now = new Date();
+    const stamp = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    for (const dk of doseKeys) {
+      if (allDone) {
+        delete current[dk];
+      } else if (!current[dk]) {
+        current[dk] = stamp;
+      }
+    }
+    parsed[bucketKey] = current;
+    window.localStorage.setItem(DAILY_TAKEN_STORAGE_KEY, JSON.stringify(parsed));
+    return current;
+  } catch {
+    return {};
+  }
+}
+
+export interface AdherenceDayPoint {
+  ymd: string;
+  dayCode: string;
+  labelShort: string;
+  takenCount: number;
+  expectedCount: number;
+  pct: number;
+  isToday: boolean;
+}
+
+const JS_DAY_TO_CODE_ES = ["D", "L", "M", "X", "J", "V", "S"];
+
+/** Return the last 7 local calendar days of adherence for a profile (0% PHI, strictly localStorage). */
+export function get7DayAdherenceSummary(
+  profileKey: string,
+  expectedDailyDoses: number,
+): AdherenceDayPoint[] {
+  const safeExpected = Math.max(1, expectedDailyDoses);
+  let parsed: Record<string, Record<string, string>> = {};
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem(DAILY_TAKEN_STORAGE_KEY);
+      if (raw) parsed = JSON.parse(raw) as Record<string, Record<string, string>>;
+    } catch {
+      parsed = {};
+    }
+  }
+  const today = new Date();
+  const points: AdherenceDayPoint[] = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+    const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const bucket = parsed[`${profileKey}::${ymd}`] || {};
+    const takenCount = Object.keys(bucket).filter((k) => !k.startsWith("prn:")).length;
+    const pct = Math.min(100, Math.round((takenCount / safeExpected) * 100));
+    points.push({
+      ymd,
+      dayCode: JS_DAY_TO_CODE_ES[d.getDay()] || "?",
+      labelShort: `${d.getDate()}/${d.getMonth() + 1}`,
+      takenCount,
+      expectedCount: safeExpected,
+      pct,
+      isToday: offset === 0,
+    });
+  }
+  return points;
+}
+
+/** Auto-decrement stored stock_days_left based on elapsed local calendar days since last update. */
+export function computeLiveStockDaysLeft(
+  stockDaysLeft: number | null | undefined,
+  stockUpdatedAtIso: string | null | undefined,
+): number | null {
+  if (typeof stockDaysLeft !== "number" || Number.isNaN(stockDaysLeft)) return null;
+  if (!stockUpdatedAtIso) return Math.max(0, Math.round(stockDaysLeft));
+  const parts = stockUpdatedAtIso.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return Math.max(0, Math.round(stockDaysLeft));
+  const savedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  const now = new Date();
+  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const elapsedDays = Math.max(0, Math.round((todayDate.getTime() - savedDate.getTime()) / 86_400_000));
+  return Math.max(0, Math.round(stockDaysLeft) - elapsedDays);
+}
+
+/** Lightweight local regimen change mini-log ("Qué cambió hoy", 0% PHI on server). */
+export const REGIMEN_CHANGELOG_STORAGE_KEY = "pascal_regimen_changelog_v1";
+
+export interface RegimenChangeLogEntry {
+  date_iso: string;
+  date_label: string;
+  summary: string;
+}
+
+export function loadRegimenChangelog(profileKey: string): RegimenChangeLogEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(REGIMEN_CHANGELOG_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Record<string, RegimenChangeLogEntry[]>;
+    return parsed[profileKey || "default"] || [];
+  } catch {
+    return [];
+  }
+}
+
+export function appendRegimenChange(profileKey: string, summary: string): RegimenChangeLogEntry[] {
+  if (typeof window === "undefined" || !summary.trim()) return [];
+  const key = profileKey || "default";
+  try {
+    const raw = window.localStorage.getItem(REGIMEN_CHANGELOG_STORAGE_KEY);
+    const parsed: Record<string, RegimenChangeLogEntry[]> = raw ? JSON.parse(raw) : {};
+    const existing = parsed[key] || [];
+    const now = new Date();
+    const date_iso = getTodayLocalYmd();
+    const date_label = now.toLocaleDateString("es-CL", { day: "numeric", month: "short" });
+    // Avoid duplicate consecutive identical log entries on the same day
+    if (existing[0]?.date_iso === date_iso && existing[0]?.summary === summary.trim()) {
+      return existing;
+    }
+    const next = [{ date_iso, date_label, summary: summary.trim() }, ...existing].slice(0, 10);
+    parsed[key] = next;
+    window.localStorage.setItem(REGIMEN_CHANGELOG_STORAGE_KEY, JSON.stringify(parsed));
+    return next;
+  } catch {
+    return [];
   }
 }
 
@@ -263,7 +434,7 @@ export async function generatePillboxCardPngBlob(
     bedtime: { title: "Antes de dormir (Noche)", time: "22:30" },
     weekly_fixed: { title: "1 vez por semana", time: "Día fijo" },
     single_dose: { title: "Dosis única", time: "Toma única" },
-    prn_as_needed: { title: "Solo si hay molestia (PRN)", time: "Según necesidad" },
+    prn_as_needed: { title: "Solo si hay molestia", time: "Según necesidad" },
   };
   const orderedIds = Object.keys(slotLabels);
   const grouped = new Map<string, Array<{ name: string; meta: string; food: string; note: string }>>();

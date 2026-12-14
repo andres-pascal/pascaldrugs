@@ -115,7 +115,7 @@ def test_guidelines_and_labs_have_100_percent_coverage_across_3_languages(lang: 
     assert g_res.status_code == 200
     g_body = g_res.json()
     assert g_body["lang"] == lang
-    assert len(g_body["guidelines"]) == 12
+    assert len(g_body["guidelines"]) == 13
 
     l_res = client.get(f"/api/v1/labs/reference?lang={lang}")
     assert l_res.status_code == 200
@@ -221,8 +221,8 @@ def _flatten_strings(obj) -> list[str]:
 
 
 def test_ci_guardrail_en_pt_overlays_100_percent_clean_and_non_prescriptive():
-    assert len(GUIDELINES_EN) == 12
-    assert len(GUIDELINES_PT) == 12
+    assert len(GUIDELINES_EN) == 13
+    assert len(GUIDELINES_PT) == 13
     assert len(LABS_EN) == 17
     assert len(LABS_PT) == 17
 

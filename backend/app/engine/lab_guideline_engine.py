@@ -1,7 +1,12 @@
 """Deterministic engine matching international/local guidelines & dual-lens No-SaMD lab references (ES/EN/PT)."""
 
 from app.data.countries import get_country
+from app.data.guideline_treatment_lines import (
+    DRUG_GUIDELINE_ROLES,
+    GUIDELINE_ENRICHMENT,
+)
 from app.data.guidelines_catalog import (
+    GUIDELINE_BY_ID,
     INTERNATIONAL_GUIDELINES,
     SUPPORTED_LOCAL_DELTA_COUNTRIES,
     InternationalGuidelineSpec,
@@ -19,10 +24,12 @@ from app.i18n.labs_i18n import (
 from app.schemas import (
     ClinicalGuidelineLocalDelta,
     ClinicalGuidelineRef,
+    DrugGuidelineMatchItem,
     LabExamReferenceItem,
     LabThresholdBracket,
     NormalizedDrug,
     PatientProfileInput,
+    TreatmentLineStep,
 )
 
 NO_SAMD_LAB_NOTICE_ES = NO_SAMD_LAB_NOTICE_BY_LANG["es"]
@@ -34,6 +41,8 @@ def _to_guideline_model(
     country_iso2: str | None = None,
     include_local_delta: bool = False,
     lang: SupportedLang = "es",
+    match_reason_es: str = "",
+    active_inns_to_disp: dict[str, str] | None = None,
 ) -> ClinicalGuidelineRef:
     local_delta_model: ClinicalGuidelineLocalDelta | None = None
     if include_local_delta and country_iso2:
@@ -49,6 +58,25 @@ def _to_guideline_model(
             official_portal_url=delta.official_portal_url,
             last_reviewed_iso=delta.last_reviewed_iso,
         )
+
+    enrich = GUIDELINE_ENRICHMENT.get(spec.guideline_id)
+    inns_map = active_inns_to_disp or {}
+    treatment_lines: list[TreatmentLineStep] = []
+    if enrich:
+        for step in enrich.treatment_lines:
+            step_hits = list(
+                dict.fromkeys(inns_map[inn] for inn in step.member_inns if inn in inns_map)
+            )
+            treatment_lines.append(
+                TreatmentLineStep(
+                    line_code=step.line_code,  # type: ignore[arg-type]
+                    line_label_es=step.line_label_es,
+                    summary_es=step.summary_es,
+                    example_agents_es=list(step.example_agents_es),
+                    evidence_grade_es=step.evidence_grade_es,
+                    matched_user_drugs_es=step_hits,
+                )
+            )
 
     base = ClinicalGuidelineRef(
         guideline_id=spec.guideline_id,
@@ -68,6 +96,13 @@ def _to_guideline_model(
         monitoring_anchors_es=list(spec.monitoring_anchors_es),
         related_exam_ids=list(spec.related_exam_ids),
         local_delta=local_delta_model,
+        match_reason_es=match_reason_es,
+        treatment_lines=treatment_lines,
+        preferred_combinations_es=list(enrich.preferred_combinations_es) if enrich else [],
+        avoid_combinations_es=list(enrich.avoid_combinations_es) if enrich else [],
+        reference_goals_es=list(enrich.reference_goals_es) if enrich else [],
+        patient_plain_summary_es=enrich.patient_plain_summary_es if enrich else "",
+        patient_questions_es=list(enrich.patient_questions_es) if enrich else [],
     )
     return localize_guideline_ref(base, lang)
 
@@ -121,41 +156,71 @@ def match_guidelines_for_regimen(
     drugs: list[NormalizedDrug],
     profile: PatientProfileInput,
     country_iso2: str,
-    include_local_delta: bool = False,
-    max_items: int = 5,
+    include_local_delta: bool = True,
+    max_items: int = 6,
     lang: SupportedLang = "es",
 ) -> list[ClinicalGuidelineRef]:
-    """Match the most relevant international clinical guidelines for the active regimen."""
+    """Match international + local guidelines with strict traceability (ZERO unattributed false positives)."""
     active_drugs = [d for d in drugs if not d.is_paused_by_md]
     inns_to_disp = {d.inn_en: get_drug_display_name(d.inn_en, d.inn_es, lang) for d in active_drugs}
     purposes = {d.purpose_code for d in active_drugs if d.purpose_code}
 
-    scored: list[tuple[int, int, InternationalGuidelineSpec, list[str]]] = []
+    scored: list[tuple[int, int, InternationalGuidelineSpec, list[str], str]] = []
     for idx, spec in enumerate(INTERNATIONAL_GUIDELINES):
         matched_disp = list(dict.fromkeys(inns_to_disp[inn] for inn in spec.trigger_drug_inns if inn in inns_to_disp))
-        purpose_hit = bool(purposes & set(spec.trigger_indications))
+        purpose_hit = bool(spec.trigger_indications and (purposes & set(spec.trigger_indications)))
+        profile_reasons: list[str] = []
 
-        score = len(matched_disp) * 10 + (6 if purpose_hit else 0)
+        score = len(matched_disp) * 10
+        if purpose_hit and matched_disp:
+            score += 6
+
         if spec.domain_code == "ckd_renal" and profile.renal_status != "normal":
             score += 18
+            profile_reasons.append(
+                {
+                    "es": "perfil clínico: función renal disminuida",
+                    "en": "clinical profile: reduced kidney function",
+                    "pt": "perfil clínico: função renal reduzida",
+                }[lang]
+            )
         if spec.domain_code == "ambulatory_core" and profile.age_band in ("65-79", "80+") and len(active_drugs) >= 4:
             score += 8
-        if spec.domain_code == "h_pylori" and (
-            ("bismuth subcitrate" in inns_to_disp or "bismuth subsalicylate" in inns_to_disp)
-            or ("clarithromycin" in inns_to_disp and "amoxicillin" in inns_to_disp)
-            or "h_pylori" in purposes
-        ):
-            score += 20
-        if spec.domain_code == "h_pylori" and "h_pylori" not in purposes:
+            profile_reasons.append(
+                {
+                    "es": "perfil clínico: polifarmacia en adulto mayor (≥65 años)",
+                    "en": "clinical profile: older-adult polypharmacy (≥65 yrs)",
+                    "pt": "perfil clínico: polifarmácia em idoso (≥65 anos)",
+                }[lang]
+            )
+        if spec.domain_code == "h_pylori":
+            has_hp_signature = (
+                ("bismuth subcitrate" in inns_to_disp or "bismuth subsalicylate" in inns_to_disp)
+                or ("clarithromycin" in inns_to_disp and "amoxicillin" in inns_to_disp)
+                or "h_pylori" in purposes
+            )
             non_ppi_hits = [
                 inn for inn in ("bismuth subcitrate", "bismuth subsalicylate", "tetracycline", "metronidazole", "clarithromycin", "amoxicillin")
                 if inn in inns_to_disp
             ]
-            if len(non_ppi_hits) < 2 and not ("bismuth subcitrate" in inns_to_disp or "bismuth subsalicylate" in inns_to_disp):
+            if has_hp_signature:
+                score += 20
+            elif len(non_ppi_hits) < 2:
                 score = 0
 
+        # Strict traceability invariant: NEVER return an unattributed card without matched drug(s) OR explicit profile reason!
+        if not matched_disp and not profile_reasons:
+            score = 0
+
         if score > 0:
-            scored.append((score, -idx, spec, matched_disp))
+            reason_parts: list[str] = []
+            if matched_disp:
+                prefix = {"es": "Asociada a", "en": "Matched to", "pt": "Associada a"}[lang]
+                reason_parts.append(f"{prefix} {', '.join(matched_disp)}")
+            if profile_reasons:
+                p_prefix = {"es": "Activada por", "en": "Triggered by", "pt": "Ativada por"}[lang]
+                reason_parts.append(f"{p_prefix} {', '.join(profile_reasons)}")
+            scored.append((score, -idx, spec, matched_disp, " · ".join(reason_parts)))
 
     scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
     return [
@@ -165,9 +230,114 @@ def match_guidelines_for_regimen(
             country_iso2=country_iso2,
             include_local_delta=include_local_delta,
             lang=lang,
+            match_reason_es=reason_str,
+            active_inns_to_disp=inns_to_disp,
         )
-        for _, _, spec, matched_disp in scored[:max_items]
+        for _, _, spec, matched_disp, reason_str in scored[:max_items]
     ]
+
+
+def build_single_drug_guideline_matches(
+    inn_en: str,
+    display_name: str,
+    product_category: str = "medication",
+    lang: SupportedLang = "es",
+) -> list[DrugGuidelineMatchItem]:
+    """Return exact Drug -> Guideline / Condition / Treatment Line / Official Grade match for 1 molecule."""
+    role = DRUG_GUIDELINE_ROLES.get(inn_en.lower().strip())
+    if role is not None:
+        g_spec = GUIDELINE_BY_ID.get(role.guideline_id)
+        return [
+            DrugGuidelineMatchItem(
+                drug_inn_en=inn_en,
+                drug_display_es=display_name,
+                product_category=product_category,  # type: ignore[arg-type]
+                matched=True,
+                guideline_id=role.guideline_id,
+                condition_label_es=role.condition_label_es,
+                treatment_line_code=role.treatment_line_code,  # type: ignore[arg-type]
+                treatment_line_label_es=role.treatment_line_label_es,
+                guideline_short_es=role.guideline_short_es,
+                recommendation_grade_es=role.recommendation_grade_es,
+                grade_system_note_es=role.grade_system_note_es,
+                clinical_rationale_es=role.clinical_rationale_es,
+                patient_plain_es=role.patient_plain_es,
+                official_source_url=g_spec.official_source_url if g_spec else None,
+                secondary_matches_es=list(role.secondary_matches_es),
+            )
+        ]
+
+    # Transparent honest fallback when drug/supplement is not in a structured first-line guideline
+    if product_category == "supplement":
+        cond = {
+            "es": "Suplemento / Vitamina / Fitoterápico (no es fármaco de línea terapéutica)",
+            "en": "Dietary Supplement / Vitamin / Herbal (not a first-line prescription drug)",
+            "pt": "Suplemento / Vitamina / Fitoterápico (não é fármaco de linha terapêutica)",
+        }[lang]
+        line_lbl = {"es": "Suplemento nutricional", "en": "Nutritional supplement", "pt": "Suplemento nutricional"}[lang]
+        patient_note = {
+            "es": "Los suplementos no reemplazan tratamientos médicos de primera línea, aunque sí se revisan sus cruces con medicamentos y exámenes.",
+            "en": "Supplements do not replace first-line medical therapies, though Pascal checks their drug and lab interactions.",
+            "pt": "Suplementos não substituem terapias médicas de primeira linha, embora o Pascal verifique suas interações.",
+        }[lang]
+    else:
+        cond = {
+            "es": "Sin guía terapéutica general asignada en las 13 áreas principales",
+            "en": "No general guideline assigned across the 13 core areas",
+            "pt": "Sem diretriz terapêutica geral atribuída nas 13 áreas principais",
+        }[lang]
+        line_lbl = {"es": "Uso según indicación médica", "en": "Use per clinical indication", "pt": "Uso conforme indicação médica"}[lang]
+        patient_note = {
+            "es": "Este medicamento no corresponde a ninguna de las 13 guías crónicas principales aquí indexadas; consulta su Ficha rápida o confirma la indicación con tu médico.",
+            "en": "This medication is outside the 13 core guidelines indexed here; check its Quick Monograph or confirm its indication with your clinician.",
+            "pt": "Este medicamento está fora das 13 diretrizes principais indexadas aqui; consulte sua Ficha rápida ou confirme com seu médico.",
+        }[lang]
+
+    return [
+        DrugGuidelineMatchItem(
+            drug_inn_en=inn_en,
+            drug_display_es=display_name,
+            product_category=product_category,  # type: ignore[arg-type]
+            matched=False,
+            guideline_id=None,
+            condition_label_es=cond,
+            treatment_line_code="no_guideline_match",
+            treatment_line_label_es=line_lbl,
+            guideline_short_es="Ficha técnica oficial (AEMPS / FDA / EMA)",
+            recommendation_grade_es="",
+            grade_system_note_es="",
+            clinical_rationale_es="Evaluado en interacciones, horarios y farmacovigilancia; sin mapa de línea terapéutica en las 13 guías núcleo.",
+            patient_plain_es=patient_note,
+            official_source_url=None,
+            secondary_matches_es=[],
+        )
+    ]
+
+
+def build_drug_guideline_matches(
+    drugs: list[NormalizedDrug],
+    lang: SupportedLang = "es",
+) -> list[DrugGuidelineMatchItem]:
+    """Build ordered Drug -> Guideline / Line / Grade list for every active drug in the query."""
+    results: list[DrugGuidelineMatchItem] = []
+    seen_inns: set[str] = set()
+    for d in drugs:
+        if d.is_paused_by_md or not d.resolved:
+            continue
+        inn = d.inn_en.lower().strip()
+        if inn in seen_inns:
+            continue
+        seen_inns.add(inn)
+        disp = get_drug_display_name(d.inn_en, d.inn_es, lang)
+        results.extend(
+            build_single_drug_guideline_matches(
+                inn_en=d.inn_en,
+                display_name=disp,
+                product_category=d.product_category,
+                lang=lang,
+            )
+        )
+    return results
 
 
 def match_labs_for_regimen(

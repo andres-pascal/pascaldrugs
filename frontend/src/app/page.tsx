@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   AlertCircle,
   AlertTriangle,
+  BookOpenCheck,
   Brain,
   CalendarRange,
   FlaskConical,
@@ -57,7 +59,16 @@ import {
   saveCustomProtocols,
   subscribeProStateChanges,
 } from "@/lib/proLicense";
-import { buildDefaultPrintableScheduleConfig } from "@/lib/schedulePrintUtils";
+import {
+  appendRegimenChange,
+  computeLiveStockDaysLeft,
+  getTodayLocalYmd,
+  migrateDailyTakenDoses,
+} from "@/lib/mobileUtils";
+import {
+  buildDefaultPrintableScheduleConfig,
+  mergePrintableScheduleConfigs,
+} from "@/lib/schedulePrintUtils";
 import type {
   AgeBand,
   AgreedActionPlan,
@@ -124,8 +135,10 @@ import {
 import { ProfileForm } from "@/components/ProfileForm";
 import { QuickMonographModal } from "@/components/QuickMonographModal";
 import { RegimenMapCard } from "@/components/RegimenMapCard";
+import { TodayQuickBar } from "@/components/TodayQuickBar";
 
 const PROFILES_STORAGE_KEY = "pascal_caregiver_profiles_v2";
+const ACTIVE_PROFILE_STORAGE_KEY = "pascal_active_profile_id_v1";
 const LEGACY_CABINET_KEY = "pascal_local_cabinet_v1";
 const VIEW_MODE_STORAGE_KEY = "pascal_view_mode_v1";
 const LARGE_TEXT_STORAGE_KEY = "pascal_large_text_v1";
@@ -252,7 +265,7 @@ export default function HomePage() {
   const [printTemplate, setPrintTemplate] = useState<PrintTemplateMode>("consultation");
   const [schedulePrintConfig, setSchedulePrintConfig] = useState<PrintableScheduleConfig | null>(null);
   const [activeModule, setActiveModule] = useState<
-    "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms"
+    "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms"
   >("summary");
   const [highlightedExamId, setHighlightedExamId] = useState<string | null>(null);
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
@@ -300,6 +313,9 @@ export default function HomePage() {
   const activeAbortRef = useRef<AbortController | null>(null);
   const activeProfileIdRef = useRef<string | null>(null);
   activeProfileIdRef.current = activeProfileId;
+  const schedulePrintConfigRef = useRef<PrintableScheduleConfig | null>(null);
+  schedulePrintConfigRef.current = schedulePrintConfig;
+  const prevMedsSnapshotRef = useRef<{ meds: string[]; doses: Record<string, string> } | null>(null);
   const [heroMood, setHeroMood] = useState<CompanionMood>("calm");
   const heroMoodMeta = getPascalMoodMeta(heroMood);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -479,7 +495,7 @@ export default function HomePage() {
       scrollToResults = false,
       quickDrug: string | null = null,
       overrideScheduleConfig: PrintableScheduleConfig | null = null,
-      targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms" = "summary",
+      targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms" = "summary",
     ) => {
       const effectiveMeds =
         quickDrug && !medsToAnalyze.some((m) => m.toLowerCase() === quickDrug.toLowerCase())
@@ -551,8 +567,10 @@ export default function HomePage() {
           controller.signal,
         );
         if (controller.signal.aborted) return;
+        const freshScheduleCfg = buildDefaultPrintableScheduleConfig(response.daily_schedule);
         const nextScheduleCfg =
-          overrideScheduleConfig ?? buildDefaultPrintableScheduleConfig(response.daily_schedule);
+          overrideScheduleConfig ??
+          mergePrintableScheduleConfigs(freshScheduleCfg, schedulePrintConfigRef.current);
         const nowFormatted = new Date().toLocaleString(
           response.country_context.locale || "es-ES",
           {
@@ -560,6 +578,32 @@ export default function HomePage() {
             timeStyle: "short",
           },
         );
+        // Record concise local change mini-log ("Qué cambió hoy") when meds or doses changed
+        if (prevMedsSnapshotRef.current) {
+          const prevMedsLow = new Map(prevMedsSnapshotRef.current.meds.map((m) => [m.toLowerCase(), m]));
+          const nextMedsLow = new Map(medsToAnalyze.map((m) => [m.toLowerCase(), m]));
+          const diffs: string[] = [];
+          for (const [k, label] of nextMedsLow.entries()) {
+            if (!prevMedsLow.has(k)) {
+              diffs.push(`+${label.split(" (")[0]}`);
+            } else {
+              const oldD = (prevMedsSnapshotRef.current.doses[k] || "").trim();
+              const newD = (dosesToUse[k] || "").trim();
+              if (newD && newD !== oldD) {
+                diffs.push(`${label.split(" (")[0]} ${oldD || "sin dosis"}→${newD}`);
+              }
+            }
+          }
+          for (const [k, label] of prevMedsLow.entries()) {
+            if (!nextMedsLow.has(k)) {
+              diffs.push(`-${label.split(" (")[0]}`);
+            }
+          }
+          if (diffs.length > 0) {
+            appendRegimenChange(activeProfileIdRef.current || "default", diffs.join(" · "));
+          }
+        }
+        prevMedsSnapshotRef.current = { meds: [...medsToAnalyze], doses: { ...dosesToUse } };
         setResult(response);
         setIsOfflineFallback(false);
         setSchedulePrintConfig(nextScheduleCfg);
@@ -879,26 +923,68 @@ export default function HomePage() {
         }
       }
 
-      // 4. Offline quick restore: if user opens PWA without internet, load last saved pillbox
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        try {
-          const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
-          if (rawOffline) {
-            const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
-            if (parsed?.result) {
-              setMedications(parsed.medications || []);
-              setResult(parsed.result);
-              setSchedulePrintConfig(
-                parsed.scheduleConfig ??
-                  buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
-              );
-              setAnalyzedAt(parsed.analyzedAt || "");
-              setIsOfflineFallback(true);
-            }
+      // 4. Day-2+ Instant Restore (ONLINE & OFFLINE!): restore last saved botiquín / active profile immediately
+      try {
+        const lastActiveProfId = window.localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY);
+        const isOfflineNow = typeof navigator !== "undefined" && !navigator.onLine;
+        const rawProfilesAfter = window.localStorage.getItem(PROFILES_STORAGE_KEY);
+        const parsedProfs: LocalFamilyProfile[] = rawProfilesAfter
+          ? (JSON.parse(rawProfilesAfter) as LocalFamilyProfile[])
+          : [];
+        const targetProf =
+          (lastActiveProfId ? parsedProfs.find((p) => p.id === lastActiveProfId) : null) ||
+          parsedProfs[0] ||
+          null;
+
+        if (targetProf) {
+          setActiveProfileId(targetProf.id);
+          setMedications(targetProf.medications || []);
+          setChronicMedications(targetProf.chronic_medications || []);
+          setStages(targetProf.stages || {});
+          setPrescriptionSources(targetProf.prescription_sources || {});
+          setPurposes(targetProf.purposes || {});
+          setDoses(targetProf.doses || {});
+          setPrescribers(targetProf.prescribers || {});
+          if (targetProf.profile) setProfile(targetProf.profile);
+          if (targetProf.schedule_config) setSchedulePrintConfig(targetProf.schedule_config);
+          prevMedsSnapshotRef.current = {
+            meds: [...(targetProf.medications || [])],
+            doses: { ...(targetProf.doses || {}) },
+          };
+          const idbCached = await loadProfileOfflineResult(targetProf.id);
+          if (idbCached?.result) {
+            setResult(idbCached.result);
+            setSchedulePrintConfig(
+              targetProf.schedule_config ??
+                buildDefaultPrintableScheduleConfig(idbCached.result.daily_schedule),
+            );
+            setSelectedDrugInnEn(idbCached.result.drugs[0]?.drug.inn_en ?? null);
+            setAnalyzedAt(idbCached.saved_at_iso.slice(0, 16).replace("T", " "));
+            setIsOfflineFallback(isOfflineNow);
+            return;
           }
-        } catch {
-          // Ignore offline cache errors
         }
+
+        const rawOffline = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
+        if (rawOffline && (isOfflineNow || targetProf)) {
+          const parsed = JSON.parse(rawOffline) as OfflineCachedAnalysis;
+          if (parsed?.result) {
+            if (!targetProf) {
+              setMedications(parsed.medications || []);
+            }
+            setResult(parsed.result);
+            setSchedulePrintConfig(
+              targetProf?.schedule_config ??
+                parsed.scheduleConfig ??
+                buildDefaultPrintableScheduleConfig(parsed.result.daily_schedule),
+            );
+            setSelectedDrugInnEn(parsed.result.drugs[0]?.drug.inn_en ?? null);
+            setAnalyzedAt(parsed.analyzedAt || "");
+            setIsOfflineFallback(isOfflineNow);
+          }
+        }
+      } catch {
+        // Ignore cache restore errors
       }
     };
     void hydrate();
@@ -1208,13 +1294,85 @@ export default function HomePage() {
     };
     const nextList = [nextItem, ...savedProfiles.filter((p) => p.id !== id)].slice(0, 5);
     persistProfiles(nextList);
+    migrateDailyTakenDoses(activeProfileId || "default", id);
     setActiveProfileId(id);
+    try {
+      window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, id);
+    } catch {
+      /* ignore */
+    }
+    if (result) {
+      void saveProfileOfflineResult(id, result);
+    }
   };
+
+  /** Auto-save every Pillbox edit (hours, cadences, food, stock) into active profile & offline snapshot (zero lost edits!). */
+  const handleChangeScheduleConfig = useCallback(
+    (nextCfg: PrintableScheduleConfig) => {
+      setSchedulePrintConfig(nextCfg);
+      const curProfId = activeProfileIdRef.current;
+      if (curProfId) {
+        setSavedProfiles((prev) => {
+          const updated = prev.map((p) =>
+            p.id === curProfId
+              ? { ...p, schedule_config: nextCfg, updated_at: new Date().toISOString() }
+              : p,
+          );
+          try {
+            window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(updated));
+          } catch {
+            /* ignore */
+          }
+          void idbSet(IDB_PROFILES_KEY, updated);
+          return updated;
+        });
+      }
+      try {
+        const raw = window.localStorage.getItem(OFFLINE_RESULT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as OfflineCachedAnalysis;
+          parsed.scheduleConfig = nextCfg;
+          window.localStorage.setItem(OFFLINE_RESULT_STORAGE_KEY, JSON.stringify(parsed));
+        }
+      } catch {
+        /* ignore */
+      }
+    },
+    [],
+  );
+
+  const handleRefillDrugStock = useCallback(
+    (drugInnEn: string, addDays: number) => {
+      if (!result?.daily_schedule) return;
+      const base = schedulePrintConfigRef.current || buildDefaultPrintableScheduleConfig(result.daily_schedule);
+      const curRow = base.rowOverrides[drugInnEn];
+      if (!curRow) return;
+      const liveNow = computeLiveStockDaysLeft(curRow.stock_days_left, curRow.stock_updated_at_iso) ?? 0;
+      const nextCfg: PrintableScheduleConfig = {
+        ...base,
+        rowOverrides: {
+          ...base.rowOverrides,
+          [drugInnEn]: {
+            ...curRow,
+            stock_days_left: Math.min(365, liveNow + addDays),
+            stock_updated_at_iso: getTodayLocalYmd(),
+          },
+        },
+      };
+      handleChangeScheduleConfig(nextCfg);
+    },
+    [result, handleChangeScheduleConfig],
+  );
 
   const handleLoadProfile = (profileId: string) => {
     const found = savedProfiles.find((p) => p.id === profileId);
     if (!found) return;
     setActiveProfileId(found.id);
+    try {
+      window.localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, found.id);
+    } catch {
+      /* ignore */
+    }
     setMedications(found.medications);
     setChronicMedications(found.chronic_medications);
     const loadedStages: Record<string, TreatmentStage> = { ...(found.stages || {}) };
@@ -1516,6 +1674,13 @@ export default function HomePage() {
           onToggleLargeText={handleToggleLargeText}
           hasResults={Boolean(result)}
           onOpenEmergencyCard={() => setEmergencyCardOpen(true)}
+          savedProfiles={savedProfiles.map((p) => ({
+            id: p.id,
+            label: p.label,
+            medCount: p.medications.length,
+          }))}
+          activeProfileId={activeProfileId}
+          onSelectProfile={handleLoadProfile}
           onOpenTour={() => {
             setTourInitialMode("tour");
             setTourOpen(true);
@@ -1626,6 +1791,31 @@ export default function HomePage() {
             </div>
           )}
 
+          {/* Day-2+ Instant "Hoy · Mis tomas" Bar (appears immediately whenever a regimen/botiquín is loaded!) */}
+          {result && viewMode !== "professional" && (
+            <TodayQuickBar
+              result={result}
+              scheduleConfig={schedulePrintConfig}
+              activeProfileLabel={
+                savedProfiles.find((p) => p.id === activeProfileId)?.label || null
+              }
+              profileKey={activeProfileId || "default"}
+              onJumpToPillbox={() => {
+                setActiveModule("schedule");
+                setTimeout(() => {
+                  resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 40);
+              }}
+              onJumpToGuidelines={() => {
+                setActiveModule("guidelines");
+                setTimeout(() => {
+                  resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 40);
+              }}
+              onRefillDrugStock={handleRefillDrugStock}
+            />
+          )}
+
           {/* Hero / Intro — Compact on mobile so #drug-search lands near the top! */}
           <section className="no-print rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-4 text-white shadow-md sm:rounded-3xl sm:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -1649,16 +1839,29 @@ export default function HomePage() {
                   </p>
                 )}
 
-                {viewMode !== "professional" && (
-                  <button
-                    type="button"
-                    onClick={() => setShowMobileHeroLevels((s) => !s)}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 ring-1 ring-white/20 hover:bg-white/15 sm:hidden"
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <Link
+                    href="/guias"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-white/12 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
                   >
-                    <span className={`h-2 w-2 rounded-full ${heroMoodMeta.dotClass}`} aria-hidden="true" />
-                    {showMobileHeroLevels ? "Ocultar niveles de Pascal" : "Ver cómo avisa Pascal (3 niveles)"}
-                  </button>
-                )}
+                    <BookOpenCheck className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                    {locale === "en"
+                      ? "Explore 13 Clinical Guidelines & Lines →"
+                      : locale === "pt"
+                        ? "Explorar 13 Diretrizes e Linhas →"
+                        : "Explorar 13 Guías y Líneas de Tratamiento →"}
+                  </Link>
+                  {viewMode !== "professional" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileHeroLevels((s) => !s)}
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1 text-xs font-semibold text-teal-100 ring-1 ring-white/20 hover:bg-white/15 sm:hidden"
+                    >
+                      <span className={`h-2 w-2 rounded-full ${heroMoodMeta.dotClass}`} aria-hidden="true" />
+                      {showMobileHeroLevels ? "Ocultar niveles" : "3 niveles de Pascal"}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {viewMode !== "professional" && (
@@ -1934,10 +2137,12 @@ export default function HomePage() {
               const hasUrgentAdr = result.passive_adr_assessment?.triage_level === "urgent_er";
               const labExamsList = result.lab_exam_guides ?? [];
               const clinicalGuidelinesList = result.clinical_guidelines ?? [];
+              const drugGuidelineMatchesList = result.drug_guideline_matches ?? [];
+              const matchedDrugGuideCount = drugGuidelineMatchesList.filter((m) => m.matched).length;
               const hasHoldBeforeDrawLab = labExamsList.some((ex) => ex.hold_pill_until_after_draw);
 
               const jumpToModule = (
-                mod: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms",
+                mod: "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms",
               ) => {
                 setActiveModule(mod);
                 setTimeout(() => {
@@ -1951,7 +2156,7 @@ export default function HomePage() {
               };
 
               const moduleTabs: Array<{
-                id: "summary" | "by_drug" | "schedule" | "interactions" | "exams" | "symptoms";
+                id: "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms";
                 label: string;
                 badge?: string;
                 badgeTone?: "rose" | "amber" | "teal" | "slate" | "emerald";
@@ -1991,15 +2196,24 @@ export default function HomePage() {
                   badgeTone: tier1InterCount > 0 ? "rose" : interactionCount > 0 ? "amber" : "emerald",
                 },
                 {
+                  id: "guidelines",
+                  label: t.modules.guidelines,
+                  badge:
+                    clinicalGuidelinesList.length > 0
+                      ? String(clinicalGuidelinesList.length)
+                      : matchedDrugGuideCount > 0
+                        ? String(matchedDrugGuideCount)
+                        : "13",
+                  badgeTone: clinicalGuidelinesList.length > 0 ? "teal" : "slate",
+                },
+                {
                   id: "exams",
                   label: viewMode === "professional" ? t.modules.examsPro : t.modules.exams,
                   badge: hasHoldBeforeDrawLab
                     ? t.modules.examDayBadge
                     : labExamsList.length > 0
                       ? String(labExamsList.length)
-                      : viewMode === "professional" && clinicalGuidelinesList.length > 0
-                        ? String(clinicalGuidelinesList.length)
-                        : undefined,
+                      : undefined,
                   badgeTone: hasHoldBeforeDrawLab ? "amber" : "teal",
                 },
                 {
@@ -2092,6 +2306,7 @@ export default function HomePage() {
                               {tab.id === "by_drug" && <Pill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "schedule" && <CalendarRange className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "interactions" && <GitCompareArrows className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                              {tab.id === "guidelines" && <BookOpenCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "exams" && <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               {tab.id === "symptoms" && <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                               <span>{tab.label}</span>
@@ -2266,8 +2481,8 @@ export default function HomePage() {
                             </div>
                           </div>
 
-                          {/* 4 Quick Module Cards */}
-                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+                          {/* 5 Quick Module Cards */}
+                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-5">
                             <button
                               type="button"
                               onClick={() => jumpToModule("schedule")}
@@ -2293,7 +2508,27 @@ export default function HomePage() {
                                   {t.modules.cardInteractionsTitle} ({interactionCount})
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
-                                  {t.modules.cardInteractionsDesc}
+                                  {viewMode === "professional"
+                                    ? t.modules.cardInteractionsDesc
+                                    : t.modules.cardInteractionsDescPatient}
+                                </div>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => jumpToModule("guidelines")}
+                              className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-left transition hover:bg-indigo-100/80"
+                            >
+                              <BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
+                              <div>
+                                <div className="text-xs font-bold text-indigo-950">
+                                  {t.modules.cardGuidelinesTitle} ({clinicalGuidelinesList.length})
+                                </div>
+                                <div className="mt-0.5 text-[11px] text-slate-700">
+                                  {viewMode === "professional"
+                                    ? t.modules.cardGuidelinesDescPro
+                                    : t.modules.cardGuidelinesDescPatient}
                                 </div>
                               </div>
                             </button>
@@ -2307,7 +2542,7 @@ export default function HomePage() {
                               <div>
                                 <div className="text-xs font-bold text-emerald-950">
                                   {viewMode === "professional"
-                                    ? `${t.modules.cardExamsProTitle} (${labExamsList.length}/${clinicalGuidelinesList.length})`
+                                    ? `${t.modules.cardExamsProTitle} (${labExamsList.length})`
                                     : `${t.modules.cardExamsTitle} (${labExamsList.length})`}
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
@@ -2321,11 +2556,11 @@ export default function HomePage() {
                             <button
                               type="button"
                               onClick={() => jumpToModule("symptoms")}
-                              className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-left transition hover:bg-indigo-100/70"
+                              className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/50 p-3 text-left transition hover:bg-rose-100/60"
                             >
-                              <Activity className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
+                              <Activity className="mt-0.5 h-4 w-4 shrink-0 text-rose-800" aria-hidden="true" />
                               <div>
-                                <div className="text-xs font-bold text-indigo-950">{t.modules.cardSymptomsTitle}</div>
+                                <div className="text-xs font-bold text-rose-950">{t.modules.cardSymptomsTitle}</div>
                                 <div className="mt-0.5 text-[11px] text-slate-700">
                                   {t.modules.cardSymptomsDesc}
                                 </div>
@@ -2360,7 +2595,7 @@ export default function HomePage() {
                           fullData={result}
                           analyzedAt={analyzedAt}
                           scheduleConfig={schedulePrintConfig}
-                          onChangeScheduleConfig={setSchedulePrintConfig}
+                          onChangeScheduleConfig={handleChangeScheduleConfig}
                           onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
                           caregiverShareUrl={caregiverShareUrl}
                           pinProtected={sharePin.trim().length >= 4}
@@ -2411,29 +2646,30 @@ export default function HomePage() {
                       </div>
                     )}
 
-                    {/* MODULE 5: DUAL-LENS EXAMS (NO-SaMD) & CLINICAL GUIDELINES (INTERNATIONAL + LOCAL ON-DEMAND) */}
+                    {/* MODULE 5: CLINICAL GUIDELINES, DRUG MATCH MATRIX & TREATMENT LINES (VISIBLE IN ALL 3 LENSES!) */}
+                    {activeModule === "guidelines" && (
+                      <ClinicalGuidelinesPanel
+                        matchedGuidelines={clinicalGuidelinesList}
+                        drugGuidelineMatches={drugGuidelineMatchesList}
+                        viewMode={viewMode}
+                        defaultCountryIso2={result.country_context.iso2}
+                        defaultCountryNameEs={result.country_context.country_name_es}
+                        onJumpToExam={(examId) => {
+                          setHighlightedExamId(examId);
+                          jumpToModule("exams");
+                        }}
+                      />
+                    )}
+
+                    {/* MODULE 6: DUAL-LENS EXAMS (NO-SaMD) */}
                     {activeModule === "exams" && (
-                      <div className="space-y-6">
-                        {viewMode === "professional" && (
-                          <ClinicalGuidelinesPanel
-                            matchedGuidelines={clinicalGuidelinesList}
-                            defaultCountryIso2={result.country_context.iso2}
-                            defaultCountryNameEs={result.country_context.country_name_es}
-                            onJumpToExam={(examId) => {
-                              setHighlightedExamId(examId);
-                              const el = document.getElementById("pascal-lab-exams-anchor");
-                              el?.scrollIntoView({ behavior: "smooth", block: "start" });
-                            }}
-                          />
-                        )}
-                        <div id="pascal-lab-exams-anchor">
-                          <LabExamsModule
-                            exams={labExamsList}
-                            monitoringOrders={result.monitoring_orders}
-                            viewMode={viewMode}
-                            highlightedExamId={highlightedExamId}
-                          />
-                        </div>
+                      <div id="pascal-lab-exams-anchor">
+                        <LabExamsModule
+                          exams={labExamsList}
+                          monitoringOrders={result.monitoring_orders}
+                          viewMode={viewMode}
+                          highlightedExamId={highlightedExamId}
+                        />
                       </div>
                     )}
 
@@ -2510,13 +2746,14 @@ export default function HomePage() {
                   )}
               </button>
             ) : result ? (
-              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-6 gap-0.5">
+              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-7 gap-0.5">
                 {(
                   [
                     { id: "summary", label: t.modules.mobSummary, Icon: ShieldCheck },
                     { id: "by_drug", label: t.modules.mobMeds, Icon: Pill },
                     { id: "schedule", label: t.modules.mobSchedule, Icon: CalendarRange },
                     { id: "interactions", label: t.modules.mobInteractions, Icon: GitCompareArrows },
+                    { id: "guidelines", label: t.modules.mobGuidelines, Icon: BookOpenCheck },
                     { id: "exams", label: t.modules.mobExams, Icon: FlaskConical },
                     { id: "symptoms", label: t.modules.mobSymptoms, Icon: Activity },
                   ] as const

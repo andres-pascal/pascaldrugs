@@ -19,7 +19,11 @@ from app.engine.burden_and_allergies import (
 from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_roles_for_drug
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.friendly_guide import build_patient_friendly_guide
-from app.engine.lab_guideline_engine import match_guidelines_for_regimen, match_labs_for_regimen
+from app.engine.lab_guideline_engine import (
+    build_drug_guideline_matches,
+    match_guidelines_for_regimen,
+    match_labs_for_regimen,
+)
 from app.i18n.core import normalize_lang
 from app.i18n.response_localizer import localize_analyze_response, localize_passive_adr_assessment
 from app.engine.normalizer import normalize_drugs
@@ -190,7 +194,7 @@ def _build_before_first_dose(
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es=f"ATENCIÓN URGENTE HOY: {passive_adr_assessment.headline_es}.",
-            headline_caregiver_es=f"ATENCIÓN URGENTE HOY ({sym_txt}): llevar hoy a valoración médica / urgencias con todas las cajas; NO dar nuevas dosis de medicamentos sospechosos ni OTC.",
+            headline_caregiver_es=f"ATENCIÓN URGENTE HOY ({sym_txt}): llevar hoy a valoración médica / urgencias con todas las cajas; NO dar nuevas dosis de medicamentos sospechosos ni de venta libre (sin receta).",
             clashing_pairs_es=_dedup(
                 [f"Síntoma urgente: {s}" for s in passive_adr_assessment.detected_symptoms_es[:2]]
                 + [f"{i.drug_a_es} + {i.drug_b_es}" for i in (fatal_t1 or tier1_ddis)[:2]]
@@ -379,7 +383,7 @@ def _build_before_first_dose(
     if high_acb_geriatric or major_exposures or non_rx_high_names:
         pairs_extra: list[str] = []
         if high_acb_geriatric and anticholinergic_burden:
-            pairs_extra.append(f"Carga sedante alta (ACB={anticholinergic_burden.total_acb_score}) en adulto mayor")
+            pairs_extra.append(f"Riesgo alto de somnolencia, mareo o caídas (carga sedante acumulada {anticholinergic_burden.total_acb_score}) en adulto mayor")
             quick_cg.append("¿Qué medicamentos sedantes o comprados sin receta podemos retirar hoy para reducir el riesgo de caídas?")
             quick_pat.append("¿Qué medicamentos sedantes podemos simplificar o retirar para reducir mareos y riesgo de caídas?")
         for ex in major_exposures[:2]:
@@ -1421,7 +1425,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                 f"Pausado temporalmente por indicación médica (mantener fuera del pastillero activo hoy; confirmar fecha de reanudación)."
             )
             reasons_clinical.append(
-                f"Fármaco en pausa temporal por indicación médica (excluded from active DDI/phenoconversion scoring)."
+                "Fármaco en pausa temporal por indicación médica (excluido del cálculo activo de interacciones y fenoconversión)."
             )
             catalog_entry = DRUG_BY_INN_EN.get(drug.inn_en)
             if catalog_entry:
@@ -1484,6 +1488,15 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             if i.actionability_tier == "reference_only"
             and (drug.inn_en in i.involved_drugs_en or drug.inn_en in (i.drug_a_en, i.drug_b_en))
         ]
+        _mech_es = {
+            "pharmacokinetic": "farmacocinética",
+            "pharmacodynamic": "farmacodinámica",
+            "mixed": "mixta PK+PD",
+            "PK": "farmacocinética",
+            "PD": "farmacodinámica",
+            "PK+PD": "mixta PK+PD",
+            "absorption": "absorción",
+        }
         ddi_partner_set: set[str] = set()
         if t1_ddis:
             score += 55 + min(len(t1_ddis) - 1, 3) * 10
@@ -1491,9 +1504,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             for ddi in t1_ddis:
                 ddi_partner_set.update(ddi.involved_drugs_en)
                 other = ddi.drug_b_es if ddi.drug_a_en == drug.inn_en else ddi.drug_a_es
+                mech_lbl = _mech_es.get(ddi.mechanism_type, ddi.mechanism_type)
                 reasons_patient.append(f"Cruce prioritario con {other}: {ddi.patient_title_es or ddi.title_es}.")
                 reasons_caregiver.append(ddi.caregiver_summary_es or f"Revisar con el médico antes de juntar con {other}.")
-                reasons_clinical.append(f"DDI Tier 1 ({ddi.mechanism_type}) con {other}: {ddi.clinical_detail_es}")
+                reasons_clinical.append(f"Interacción Nivel 1 ({mech_lbl}) con {other}: {ddi.clinical_detail_es}")
                 red_flags.extend(ddi.red_flag_symptoms_es)
         if t2_ddis:
             score += 22 + min(len(t2_ddis) - 1, 2) * 5
@@ -1501,9 +1515,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             for ddi in t2_ddis:
                 ddi_partner_set.update(ddi.involved_drugs_en)
                 other = ddi.drug_b_es if ddi.drug_a_en == drug.inn_en else ddi.drug_a_es
+                mech_lbl = _mech_es.get(ddi.mechanism_type, ddi.mechanism_type)
                 reasons_patient.append(f"Atención al combinar con {other}: {ddi.patient_title_es or ddi.title_es}.")
                 reasons_caregiver.append(ddi.caregiver_summary_es or f"Vigilar combinación con {other}.")
-                reasons_clinical.append(f"DDI Tier 2 ({ddi.mechanism_type}) con {other}: {ddi.clinical_detail_es}")
+                reasons_clinical.append(f"Interacción Nivel 2 ({mech_lbl}) con {other}: {ddi.clinical_detail_es}")
                 red_flags.extend(ddi.red_flag_symptoms_es)
         for ddi in t4_ddis:
             ddi_partner_set.update(ddi.involved_drugs_en)
@@ -1677,7 +1692,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                 f"Sin cruces mayores detectados para {drug.inn_es}; mantener el horario del pastillero."
             )
             reasons_clinical.append(
-                f"Sin DDI mayores ni alertas PGx/etarias de alto impacto detectadas para {drug.inn_en}."
+                f"Sin interacciones mayores ni alertas farmacogenéticas/etarias de alto impacto detectadas para {drug.inn_es}."
             )
 
         dedup_red = _dedup(red_flags)[:6]
@@ -2118,9 +2133,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         active_drugs,
         profile,
         country_iso2=country.iso2,
-        include_local_delta=False,
+        include_local_delta=True,
         lang=lang,
     )
+    drug_guideline_matches = build_drug_guideline_matches(active_drugs, lang=lang)
 
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
@@ -2150,6 +2166,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         monitoring_orders=monitoring_orders,
         lab_exam_guides=lab_exam_guides,
         clinical_guidelines=clinical_guidelines,
+        drug_guideline_matches=drug_guideline_matches,
         regimen_coherence=regimen_coherence,
         clinical_brief_30s=clinical_brief_30s,
         teach_back_points_es=teach_back_points,

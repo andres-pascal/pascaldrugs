@@ -696,7 +696,7 @@ def build_daily_schedule(
             if drug.inn_en in major_allergy_inns:
                 badges.append("ALERTA ALERGIA · NO tomar")
             elif drug.inn_en in adr_hold:
-                badges.append("ADR URGENTE · NO tomar hasta valoración HOY")
+                badges.append("SEÑAL DE ALARMA HOY · Consultar antes de tomar")
             elif drug.inn_en in pediatric_u6_otc_hold:
                 badges.append("CONTRAINDICADO <6 años · NO dar")
             elif drug.inn_en in pregnancy_teratogen_hold_inns:

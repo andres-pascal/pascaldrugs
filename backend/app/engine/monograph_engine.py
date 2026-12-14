@@ -24,6 +24,7 @@ from app.data.supplements_catalog import (
     get_supplement_subtype,
 )
 from app.data.transversal_meta import get_transversal_meta
+from app.engine.lab_guideline_engine import build_single_drug_guideline_matches
 from app.i18n.core import SupportedLang
 from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_role
 from app.schemas import (
@@ -604,6 +605,12 @@ def build_quick_monograph(
     hepatic_brackets, hepatic_note = _build_hepatic_section(entry, lang)
     pregnancy = _build_pregnancy_section(entry, lang)
     lactation = _build_lactation_section(entry, lang)
+    guideline_matches = build_single_drug_guideline_matches(
+        inn_en=entry.inn_en,
+        display_name=display_name,
+        product_category=cat,
+        lang=lang,
+    )
 
     supp_disclaimer: str | None = None
     if cat == "supplement":
@@ -659,6 +666,7 @@ def build_quick_monograph(
         hepatic_note=hepatic_note,
         pregnancy=pregnancy,
         lactation=lactation,
+        guideline_matches=guideline_matches,
         official_links=links,
         last_reviewed_iso="2026-12-13",
     )

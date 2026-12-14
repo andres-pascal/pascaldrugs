@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, BookOpenCheck, Sparkles, Stethoscope, User } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, Sparkles, Stethoscope } from "lucide-react";
 import { ClinicalGuidelinesPanel } from "@/components/ClinicalGuidelinesPanel";
 import { Footer } from "@/components/Footer";
 import { useLocale } from "@/lib/i18n/LocaleContext";
-import type { ViewMode } from "@/lib/types";
 
 const QUICK_GUIDELINE_EXAMPLES = [
   { label: "Hipertensión + Colesterol", meds: "Losartán,Amlodipino,Rosuvastatina" },
@@ -18,7 +17,7 @@ const QUICK_GUIDELINE_EXAMPLES = [
 
 export function GuidelinesStandaloneClient() {
   const { locale, setLocale, t } = useLocale();
-  const [viewMode, setViewMode] = useState<ViewMode>("professional");
+  const viewMode = "professional" as const;
   const [countryIso2, setCountryIso2] = useState<string>("CL");
 
   useEffect(() => {
@@ -49,28 +48,10 @@ export function GuidelinesStandaloneClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-slate-300 bg-slate-100 p-0.5 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setViewMode("patient")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
-                  viewMode !== "professional" ? "bg-white text-teal-950 shadow-2xs" : "text-slate-600"
-                }`}
-              >
-                <User className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.header.lensPatient}
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("professional")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
-                  viewMode === "professional" ? "bg-teal-800 text-white shadow-2xs" : "text-slate-600"
-                }`}
-              >
-                <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.header.lensPro}
-              </button>
-            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-3 py-1.5 text-xs font-bold text-white shadow-2xs">
+              <Stethoscope className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.header.lensPro}
+            </span>
 
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-extrabold uppercase">
               {(["es", "en", "pt"] as const).map((code) => (

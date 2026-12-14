@@ -99,13 +99,15 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 {t.footer.proLink}
               </Link>
             )}
-            <Link
-              href="/guias"
-              className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
-            >
-              <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              {t.footer.guidelinesLink}
-            </Link>
+            {viewMode === "professional" && (
+              <Link
+                href="/guias"
+                className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.footer.guidelinesLink}
+              </Link>
+            )}
             <Link
               href="/interacciones"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"

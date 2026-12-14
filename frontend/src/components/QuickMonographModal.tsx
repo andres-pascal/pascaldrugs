@@ -18,11 +18,12 @@ import {
 import { getDrugQuickMonograph } from "@/lib/api";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { getMissedDoseAdvice } from "@/lib/missedDoseGuide";
-import type { OrganBracketRow, QuickMonographResponse } from "@/lib/types";
+import type { OrganBracketRow, QuickMonographResponse, ViewMode } from "@/lib/types";
 
 interface QuickMonographModalProps {
   query: string | null;
   countryIso2?: string;
+  viewMode?: ViewMode;
   onClose: () => void;
 }
 
@@ -50,6 +51,7 @@ const PREG_TONE = {
 export function QuickMonographModal({
   query,
   countryIso2 = "CL",
+  viewMode = "patient",
   onClose,
 }: QuickMonographModalProps) {
   const { locale } = useLocale();
@@ -263,8 +265,8 @@ export function QuickMonographModal({
                 </div>
               )}
 
-              {/* 0. GUIDELINE MATCH & RECOMMENDATION GRADE (if matched) */}
-              {data.guideline_matches && data.guideline_matches.length > 0 && (
+              {/* 0. GUIDELINE MATCH & RECOMMENDATION GRADE (Professional lens ONLY!) */}
+              {viewMode === "professional" && data.guideline_matches && data.guideline_matches.length > 0 && (
                 <section className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-indigo-950">

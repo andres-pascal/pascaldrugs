@@ -39,7 +39,8 @@ interface TodayQuickBarProps {
   activeProfileLabel: string | null;
   profileKey: string;
   onJumpToPillbox: () => void;
-  onJumpToGuidelines: () => void;
+  onJumpToGuidelines?: () => void;
+  showGuidelinesButton?: boolean;
   onRefillDrugStock?: (drugInnEn: string, addDays: number) => void;
 }
 
@@ -59,6 +60,7 @@ export function TodayQuickBar({
   profileKey,
   onJumpToPillbox,
   onJumpToGuidelines,
+  showGuidelinesButton = false,
   onRefillDrugStock,
 }: TodayQuickBarProps) {
   const [dismissed, setDismissed] = useState(false);
@@ -182,14 +184,16 @@ export function TodayQuickBar({
             <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
             Abrir Pastillero
           </button>
-          <button
-            type="button"
-            onClick={onJumpToGuidelines}
-            className="hidden min-h-[34px] items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100 sm:inline-flex"
-          >
-            <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-            Guías y líneas
-          </button>
+          {showGuidelinesButton && onJumpToGuidelines && (
+            <button
+              type="button"
+              onClick={onJumpToGuidelines}
+              className="hidden min-h-[34px] items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100 sm:inline-flex"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+              Guías y líneas
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setDismissed(true)}

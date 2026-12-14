@@ -281,6 +281,11 @@ export default function HomePage() {
   const [activeModule, setActiveModule] = useState<
     "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms"
   >("summary");
+  useEffect(() => {
+    if (viewMode !== "professional" && activeModule === "guidelines") {
+      setActiveModule("summary");
+    }
+  }, [viewMode, activeModule]);
   const [highlightedExamId, setHighlightedExamId] = useState<string | null>(null);
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
@@ -1945,12 +1950,6 @@ export default function HomePage() {
                   resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }, 40);
               }}
-              onJumpToGuidelines={() => {
-                setActiveModule("guidelines");
-                setTimeout(() => {
-                  resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }, 40);
-              }}
               onRefillDrugStock={handleRefillDrugStock}
             />
           )}
@@ -1979,17 +1978,19 @@ export default function HomePage() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  <Link
-                    href="/guias"
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-white/12 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
-                  >
-                    <BookOpenCheck className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                    {locale === "en"
-                      ? "Explore 13 Clinical Guidelines & Lines →"
-                      : locale === "pt"
-                        ? "Explorar 13 Diretrizes e Linhas →"
-                        : "Explorar 13 Guías y Líneas de Tratamiento →"}
-                  </Link>
+                  {viewMode === "professional" && (
+                    <Link
+                      href="/guias"
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-white/12 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 transition hover:bg-white/20"
+                    >
+                      <BookOpenCheck className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                      {locale === "en"
+                        ? "Explore 13 Clinical Guidelines & Lines →"
+                        : locale === "pt"
+                          ? "Explorar 13 Diretrizes e Linhas →"
+                          : "Explorar 13 Guías y Líneas de Tratamiento →"}
+                    </Link>
+                  )}
                   {viewMode !== "professional" && (
                     <button
                       type="button"
@@ -2408,17 +2409,21 @@ export default function HomePage() {
                   badge: String(interactionCount),
                   badgeTone: tier1InterCount > 0 ? "rose" : interactionCount > 0 ? "amber" : "emerald",
                 },
-                {
-                  id: "guidelines",
-                  label: t.modules.guidelines,
-                  badge:
-                    clinicalGuidelinesList.length > 0
-                      ? String(clinicalGuidelinesList.length)
-                      : matchedDrugGuideCount > 0
-                        ? String(matchedDrugGuideCount)
-                        : "13",
-                  badgeTone: clinicalGuidelinesList.length > 0 ? "teal" : "slate",
-                },
+                ...(viewMode === "professional"
+                  ? [
+                      {
+                        id: "guidelines" as const,
+                        label: t.modules.guidelines,
+                        badge:
+                          clinicalGuidelinesList.length > 0
+                            ? String(clinicalGuidelinesList.length)
+                            : matchedDrugGuideCount > 0
+                              ? String(matchedDrugGuideCount)
+                              : "13",
+                        badgeTone: (clinicalGuidelinesList.length > 0 ? "teal" : "slate") as "teal" | "slate",
+                      },
+                    ]
+                  : []),
                 {
                   id: "exams",
                   label: viewMode === "professional" ? t.modules.examsPro : t.modules.exams,
@@ -2694,8 +2699,12 @@ export default function HomePage() {
                             </div>
                           </div>
 
-                          {/* 5 Quick Module Cards */}
-                          <div className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-5">
+                          {/* Quick Module Cards (Guidelines card ONLY in Professional lens!) */}
+                          <div
+                            className={`grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-2 ${
+                              viewMode === "professional" ? "lg:grid-cols-5" : "lg:grid-cols-4"
+                            }`}
+                          >
                             <button
                               type="button"
                               onClick={() => jumpToModule("schedule")}
@@ -2728,23 +2737,23 @@ export default function HomePage() {
                               </div>
                             </button>
 
-                            <button
-                              type="button"
-                              onClick={() => jumpToModule("guidelines")}
-                              className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-left transition hover:bg-indigo-100/80"
-                            >
-                              <BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
-                              <div>
-                                <div className="text-xs font-bold text-indigo-950">
-                                  {t.modules.cardGuidelinesTitle} ({clinicalGuidelinesList.length})
+                            {viewMode === "professional" && (
+                              <button
+                                type="button"
+                                onClick={() => jumpToModule("guidelines")}
+                                className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-left transition hover:bg-indigo-100/80"
+                              >
+                                <BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
+                                <div>
+                                  <div className="text-xs font-bold text-indigo-950">
+                                    {t.modules.cardGuidelinesTitle} ({clinicalGuidelinesList.length})
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-slate-700">
+                                    {t.modules.cardGuidelinesDescPro}
+                                  </div>
                                 </div>
-                                <div className="mt-0.5 text-[11px] text-slate-700">
-                                  {viewMode === "professional"
-                                    ? t.modules.cardGuidelinesDescPro
-                                    : t.modules.cardGuidelinesDescPatient}
-                                </div>
-                              </div>
-                            </button>
+                              </button>
+                            )}
 
                             <button
                               type="button"
@@ -2859,8 +2868,8 @@ export default function HomePage() {
                       </div>
                     )}
 
-                    {/* MODULE 5: CLINICAL GUIDELINES, DRUG MATCH MATRIX & TREATMENT LINES (VISIBLE IN ALL 3 LENSES!) */}
-                    {activeModule === "guidelines" && (
+                    {/* MODULE 5: CLINICAL GUIDELINES, DRUG MATCH MATRIX & TREATMENT LINES (PROFESSIONAL LENS ONLY!) */}
+                    {activeModule === "guidelines" && viewMode === "professional" && (
                       <ClinicalGuidelinesPanel
                         matchedGuidelines={clinicalGuidelinesList}
                         drugGuidelineMatches={drugGuidelineMatchesList}
@@ -2962,17 +2971,22 @@ export default function HomePage() {
                   )}
               </button>
             ) : result ? (
-              <nav aria-label="Navegación rápida móvil" className="grid grid-cols-7 gap-0.5">
+              <nav
+                aria-label="Navegación rápida móvil"
+                className={`grid gap-0.5 ${viewMode === "professional" ? "grid-cols-7" : "grid-cols-6"}`}
+              >
                 {(
                   [
-                    { id: "summary", label: t.modules.mobSummary, Icon: ShieldCheck },
-                    { id: "by_drug", label: t.modules.mobMeds, Icon: Pill },
-                    { id: "schedule", label: t.modules.mobSchedule, Icon: CalendarRange },
-                    { id: "interactions", label: t.modules.mobInteractions, Icon: GitCompareArrows },
-                    { id: "guidelines", label: t.modules.mobGuidelines, Icon: BookOpenCheck },
-                    { id: "exams", label: t.modules.mobExams, Icon: FlaskConical },
-                    { id: "symptoms", label: t.modules.mobSymptoms, Icon: Activity },
-                  ] as const
+                    { id: "summary" as const, label: t.modules.mobSummary, Icon: ShieldCheck },
+                    { id: "by_drug" as const, label: t.modules.mobMeds, Icon: Pill },
+                    { id: "schedule" as const, label: t.modules.mobSchedule, Icon: CalendarRange },
+                    { id: "interactions" as const, label: t.modules.mobInteractions, Icon: GitCompareArrows },
+                    ...(viewMode === "professional"
+                      ? [{ id: "guidelines" as const, label: t.modules.mobGuidelines, Icon: BookOpenCheck }]
+                      : []),
+                    { id: "exams" as const, label: t.modules.mobExams, Icon: FlaskConical },
+                    { id: "symptoms" as const, label: t.modules.mobSymptoms, Icon: Activity },
+                  ]
                 ).map(({ id, label, Icon }) => {
                   const active = activeModule === id;
                   return (
@@ -3017,6 +3031,7 @@ export default function HomePage() {
       <QuickMonographModal
         query={monographQuery}
         countryIso2={profile.country_iso2}
+        viewMode={viewMode}
         onClose={() => setMonographQuery(null)}
       />
 

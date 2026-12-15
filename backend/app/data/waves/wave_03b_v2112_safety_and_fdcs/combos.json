@@ -1,0 +1,358 @@
+[
+  {
+    "brand_display": "Percocet (Oxicodona + Paracetamol)",
+    "aliases": ["percocet", "oxicodona paracetamol", "oxycodone acetaminophen", "endocet"],
+    "ingredients_en": ["oxycodone", "acetaminophen"],
+    "note_es": "Analgésico opioide combinado con paracetamol (325 mg por comprimido): vigilar depresión respiratoria con benzodiacepinas/alcohol y sumar siempre el paracetamol al tope diario.",
+    "acetaminophen_mg_per_unit": 325,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Migranol (Ergotamina + Cafeína + Metamizol + Clorfenamina)",
+    "aliases": ["migranol", "ergotamina cafeina metamizol clorfenamina"],
+    "ingredients_en": ["ergotamine", "caffeine", "metamizole", "chlorpheniramine"],
+    "note_es": "Antimigrañoso compuesto de 4 activos (Chile/LATAM): riesgo grave de ergotismo con inhibidores CYP3A4 (claritromicina, ritonavir, azoles), somnolencia anticolinérgica y duplicidad con analgésicos.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Cafiaspirina / Aspirina Forte (Ácido acetilsalicílico + Cafeína)",
+    "aliases": ["cafiaspirina", "aspirina forte", "aspirina cafeina", "aspirin caffeine"],
+    "ingredients_en": ["aspirin", "caffeine"],
+    "note_es": "Analgésico OTC con aspirina + cafeína: vigilar riesgo de sangrado con anticoagulantes/AINEs, evitar en menores de 18 años por síndrome de Reye y contar la cafeína nocturna.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Airsupra (Salbutamol + Budesonida inhalada)",
+    "aliases": ["airsupra", "salbutamol budesonida", "albuterol budesonide"],
+    "ingredients_en": ["salbutamol", "budesonide"],
+    "note_es": "Inhalador de rescate antiinflamatorio (estrategia AIR GINA): combina broncodilatador rápido + corticoide inhalado; enjuagar la boca tras su uso.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Flutiform (Fluticasona + Formoterol)",
+    "aliases": ["flutiform", "fluticasona formoterol", "fluticasone formoterol"],
+    "ingredients_en": ["fluticasone", "formoterol"],
+    "note_es": "Inhalador controlador de asma (corticoide inhalado + LABA): enjuagar la boca tras cada inhalación y evitar inhibidores potentes de CYP3A4 (ritonavir/cobicistat).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Dulera / Zenhale (Mometasona + Formoterol)",
+    "aliases": ["dulera", "zenhale", "mometasona formoterol", "mometasone formoterol"],
+    "ingredients_en": ["mometasone", "formoterol"],
+    "note_es": "Inhalador controlador de asma (mometasona + formoterol): enjuagar la boca tras su uso y vigilar duplicidad con otros corticoides inhalados o broncodilatadores LABA.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Ryaltris (Olopatadina + Mometasona nasal)",
+    "aliases": ["ryaltris", "olopatadina mometasona", "olopatadine mometasone"],
+    "ingredients_en": ["olopatadine", "mometasone"],
+    "note_es": "Spray nasal combinado para rinitis alérgica (antihistamínico + corticoide nasal): apuntar hacia el exterior de la fosa nasal para reducir sangrado local.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Bevespi Aerosphere (Glicopirronio + Formoterol)",
+    "aliases": ["bevespi", "bevespi aerosphere", "glicopirronio formoterol", "glycopyrrolate formoterol"],
+    "ingredients_en": ["glycopyrronium", "formoterol"],
+    "note_es": "Broncodilatador dual LAMA + LABA para EPOC: evitar duplicar con otros inhaladores anticolinérgicos (tiotropio, umeclidinio, ipratropio).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lobivon Plus / Nebilet Plus (Nebivolol + Hidroclorotiazida)",
+    "aliases": ["lobivon plus", "nebilet plus", "nebivolol hidroclorotiazida", "nebivolol hctz"],
+    "ingredients_en": ["nebivolol", "hydrochlorothiazide"],
+    "note_es": "Antihipertensivo combinado (betabloqueador + diurético tiazídico): tomar por la mañana para evitar levantarse a orinar de noche y nunca suspender el betabloqueador bruscamente.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Egiramlon (Ramipril + Amlodipino)",
+    "aliases": ["egiramlon", "ramipril amlodipino", "ramipril amlodipine", "ramipril anlodipino"],
+    "ingredients_en": ["ramipril", "amlodipine"],
+    "note_es": "Antihipertensivo dual IECA + calcioantagonista: vigilar potasio/función renal, evitar en embarazo y evitar Triple Whammy con AINEs + diuréticos.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Sinergen (Enalapril + Amlodipino)",
+    "aliases": ["sinergen", "enalapril amlodipino", "enalapril anlodipino", "enalapril amlodipine"],
+    "ingredients_en": ["enalapril", "amlodipine"],
+    "note_es": "Antihipertensivo combinado (IECA + calcioantagonista frecuente en Brasil/LATAM): contraindicado en embarazo y en antecedente de angioedema por IECA.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Candesartán + Amlodipino + Hidroclorotiazida",
+    "aliases": ["candesartan amlodipino hidroclorotiazida", "candesartan amlodipino hctz", "candesartana anlodipino hidroclorotiazida"],
+    "ingredients_en": ["candesartan", "amlodipine", "hydrochlorothiazide"],
+    "note_es": "Polipíldora triple antihipertensiva: tomar preferentemente por la mañana, vigilar electrolitos/función renal y evitar AINEs frecuentes (Triple Whammy).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Aldactazide (Espironolactona + Hidroclorotiazida)",
+    "aliases": ["aldactazide", "espironolactona hidroclorotiazida", "spironolactone hydrochlorothiazide"],
+    "ingredients_en": ["spironolactone", "hydrochlorothiazide"],
+    "note_es": "Diurético combinado ahorrador de potasio + tiazida: controlar potasio sérico, sodio y creatinina, especialmente junto con IECA/ARA-II.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Natrixam (Amlodipino + Indapamida)",
+    "aliases": ["natrixam", "amlodipino indapamida", "amlodipine indapamide"],
+    "ingredients_en": ["amlodipine", "indapamide"],
+    "note_es": "Antihipertensivo combinado de toma matutina: vigilar potasio y sodio séricos (riesgo de hipokalemia que potencia toxicidad de digoxina y prolongación QTc).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lisonorm (Lisinopril + Amlodipino)",
+    "aliases": ["lisonorm", "lisinopril amlodipino", "lisinopril amlodipine"],
+    "ingredients_en": ["lisinopril", "amlodipine"],
+    "note_es": "Antihipertensivo combinado IECA + calcioantagonista: evitar en embarazo, vigilar potasio/creatinina y evitar duplicidad con otros IECA o ARA-II.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Selozok H / Lopresor HCT (Metoprolol + Hidroclorotiazida)",
+    "aliases": ["selozok h", "lopresor hct", "metoprolol hidroclorotiazida", "metoprolol hctz"],
+    "ingredients_en": ["metoprolol", "hydrochlorothiazide"],
+    "note_es": "Betabloqueador + diurético tiazídico: tomar por la mañana y evitar suspensión brusca; vigilar interacciones CYP2D6 (fluoxetina/paroxetina/bupropión) que potencian bradicardia.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Pravafenix (Pravastatina + Fenofibrato)",
+    "aliases": ["pravafenix", "pravastatina fenofibrato", "pravastatin fenofibrate"],
+    "ingredients_en": ["pravastatin", "fenofibrate"],
+    "note_es": "Hipolipemiante combinado estatina + fibrato (tomar con cena): vigilar dolor muscular o debilidad (CPK) y función renal.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Rosuvastatina + Fenofibrato",
+    "aliases": ["rosuvastatina fenofibrato", "rosuvastatin fenofibrate", "rosufib"],
+    "ingredients_en": ["rosuvastatin", "fenofibrate"],
+    "note_es": "Combinación estatina + fibrato para dislipidemia mixta: vigilar síntomas musculares y función renal; evitar añadir gemfibrozilo.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Invokamet / Vokanamet (Canagliflozina + Metformina)",
+    "aliases": ["invokamet", "vokanamet", "canagliflozina metformina", "canagliflozin metformin"],
+    "ingredients_en": ["canagliflozin", "metformin"],
+    "note_es": "Antidiabético dual SGLT2 + metformina: tomar con comidas, aplicar regla de días de enfermedad (deshidratación/vómitos) y revisar función renal y vitamina B12.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Gliclazida + Metformina",
+    "aliases": ["gliclazida metformina", "gliclazide metformin"],
+    "ingredients_en": ["gliclazide", "metformin"],
+    "note_es": "Antidiabético combinado sulfonilurea + metformina: tomar con alimentos para reducir riesgo de hipoglucemia (precaución al conducir y en mayores de 65 años).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Dapagliflozina + Sitagliptina",
+    "aliases": ["dapagliflozina sitagliptina", "dapagliflozin sitagliptin"],
+    "ingredients_en": ["dapagliflozin", "sitagliptin"],
+    "note_es": "Antidiabético dual SGLT2 + DPP-4 de toma diaria: vigilar hidratación, infecciones genitales y evitar duplicidad con otros iDPP-4 o iSGLT2.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "TLE (Tenofovir TDF + Lamivudina + Efavirenz)",
+    "aliases": ["tle", "tenofovir lamivudina efavirenz", "tdf 3tc efv"],
+    "ingredients_en": ["tenofovir disoproxil", "lamivudine", "efavirenz"],
+    "note_es": "Esquema antirretroviral VIH en 1 comprimido (OMS/LATAM): efavirenz es inductor CYP3A4/2B6 (puede reducir eficacia de anticonceptivos y otros fármacos) y TDF requiere control renal.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Eviplera / Complera (Emtricitabina + Rilpivirina + Tenofovir TDF)",
+    "aliases": ["eviplera", "complera", "emtricitabina rilpivirina tenofovir"],
+    "ingredients_en": ["emtricitabine", "rilpivirine", "tenofovir disoproxil"],
+    "note_es": "Esquema VIH de comprimido único: tomar SIEMPRE con comida completa; rilpivirina está CONTRAINDICADA con IBP (omeprazol/pantoprazol/esomeprazol) e inductores potentes CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Stribild (Elvitegravir + Cobicistat + Emtricitabina + Tenofovir TDF)",
+    "aliases": ["stribild", "elvitegravir cobicistat emtricitabina tenofovir"],
+    "ingredients_en": ["elvitegravir", "cobicistat", "emtricitabine", "tenofovir disoproxil"],
+    "note_es": "Esquema VIH potenciado con cobicistat (inhibidor EXTREMO de CYP3A4): revisar SIEMPRE cada nuevo fármaco o spray nasal/inhalador corticoide y separar de cationes (calcio/hierro/antiácidos).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Voquezna Dual Pak (Vonoprazán + Amoxicilina)",
+    "aliases": ["voquezna dual pak", "vonoprazan amoxicilina", "vonoprazan amoxicillin"],
+    "ingredients_en": ["vonoprazan", "amoxicillin"],
+    "note_es": "Terapia dual para erradicación de Helicobacter pylori (14 días): verificar alergia a penicilinas y completar el ciclo completo.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Ciprofloxacino + Fenazopiridina",
+    "aliases": ["ciprofloxacino fenazopiridina", "ciprofloxacin phenazopyridine", "ciproxina plus"],
+    "ingredients_en": ["ciprofloxacin", "phenazopyridine"],
+    "note_es": "Combinación frecuente en LATAM para infección urinaria: separar ≥2 h de lácteos/calcio/hierro/antiácidos, vigilar CYP1A2/QTc, coloración naranja esperada de orina y limitar fenazopiridina a ≤2 días (cautela G6PD).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Benegrip / Cimegripe (Metamizol + Clorfenamina + Cafeína)",
+    "aliases": ["benegrip", "cimegripe", "dipirona clorfeniramina cafeina", "metamizol clorfenamina cafeina"],
+    "ingredients_en": ["metamizole", "chlorpheniramine", "caffeine"],
+    "note_es": "Antigripal OTC líder en Brasil: contiene dipirona (metamizol) + antihistamínico sedante de 1.ª generación (carga anticolinérgica/sueño) + cafeína.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Bisolgrip / Propalgina Plus (Paracetamol + Dextrometorfano + Clorfenamina + Fenilefrina)",
+    "aliases": ["bisolgrip", "propalgina plus", "paracetamol dextrometorfano clorfenamina fenilefrina"],
+    "ingredients_en": ["acetaminophen", "dextromethorphan", "chlorpheniramine", "phenylephrine"],
+    "note_es": "Antigripal cuádruple frecuente en España (500 mg paracetamol por sobre): riesgo serotoninérgico con antidepresivos ISRS/IRSN (dextrometorfano), subida de tensión (fenilefrina) y duplicidad de paracetamol.",
+    "acetaminophen_mg_per_unit": 500,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Rino-Ebastel (Ebastina + Pseudoefedrina)",
+    "aliases": ["rino ebastel", "rino-ebastel", "ebastina pseudoefedrina"],
+    "ingredients_en": ["ebastine", "pseudoephedrine"],
+    "note_es": "Antihistamínico + descongestivo oral (España): pseudoefedrina puede elevar presión arterial, pulso o causar insomnio; evitar con IMAO o hipertensión no controlada.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Febrax / Flanax Plus (Naproxeno + Paracetamol)",
+    "aliases": ["febrax", "flanax plus", "naproxeno paracetamol", "naproxen acetaminophen", "dafloxen f"],
+    "ingredients_en": ["naproxen", "acetaminophen"],
+    "note_es": "Combinación antiinflamatorio + paracetamol muy usada en adultos y pediatría (México/LATAM): evitar duplicar con otros AINEs o antigripales con paracetamol y verificar concentración mg/mL en jarabe.",
+    "acetaminophen_mg_per_unit": 300,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Sinergix (Ketorolaco + Tramadol)",
+    "aliases": ["sinergix", "ketorolaco tramadol", "ketorolac tramadol", "tramadol ketorolaco"],
+    "ingredients_en": ["ketorolac", "tramadol"],
+    "note_es": "Analgésico combinado de alto riesgo (AINE potente + opioide): limitar a pocos días (máx. 5 días ketorolaco), vigilar riesgo renal/úlceras, convulsiones y síndrome serotoninérgico con ISRS.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Dolodran (Diclofenaco + Tramadol)",
+    "aliases": ["dolodran", "diclofenaco tramadol", "diclofenac tramadol", "tramadol diclofenaco"],
+    "ingredients_en": ["diclofenac", "tramadol"],
+    "note_es": "Analgésico combinado AINE + opioide: vigilar sangrado gástrico, función renal, somnolencia y riesgo serotoninérgico con antidepresivos.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Mobic Flex / Bronax Flex (Meloxicam + Pridinol)",
+    "aliases": ["mobic flex", "bronax flex", "meloxicam pridinol"],
+    "ingredients_en": ["meloxicam", "pridinol"],
+    "note_es": "Antiinflamatorio + relajante muscular anticolinérgico (Cono Sur/LATAM): precaución en mayores de 65 años (boca seca, confusión, riesgo renal/gástrico) y no duplicar AINEs.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Aeroflux (Ambroxol + Salbutamol)",
+    "aliases": ["aeroflux", "ambroxol salbutamol", "salbutamol ambroxol", "fluxol"],
+    "ingredients_en": ["ambroxol", "salbutamol"],
+    "note_es": "Jarabe mucolítico + broncodilatador oral (México/LATAM): vigilar taquicardia, temblor o agitación en niños y evitar duplicar con salbutamol inhalado sin control médico.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Montair LC / Alerfast M (Montelukast + Levocetirizina)",
+    "aliases": ["montair lc", "alerfast m", "montelukast levocetirizina", "montelukast levocetirizine"],
+    "ingredients_en": ["montelukast", "levocetirizine"],
+    "note_es": "Combinación nocturna para rinitis alérgica y asma: vigilar somnolencia leve y cambios de ánimo o pesadillas atribuibles a montelukast.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Libertrim SII / Debridat S (Trimebutina + Simeticona)",
+    "aliases": ["libertrim sii", "debridat s", "trimebutina simeticona", "trimebutine simethicone"],
+    "ingredients_en": ["trimebutine", "simethicone"],
+    "note_es": "Antiespasmódico intestinal + antiflatulento para colon irritable (LATAM): bajo potencial de interacciones sistémicas; tomar antes de comidas según indicación.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Alevian Duo (Pinaverio + Simeticona)",
+    "aliases": ["alevian duo", "pinaverio simeticona", "pinaverium simethicone"],
+    "ingredients_en": ["pinaverium", "simethicone"],
+    "note_es": "Antiespasmódico digestivo + antiflatulento: tragar entero con un vaso grande de agua durante la comida y no acostarse inmediatamente (evita irritación esofágica).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Omeprazol + Domperidona",
+    "aliases": ["omeprazol domperidona", "omeprazole domperidone", "omedom"],
+    "ingredients_en": ["omeprazole", "domperidone"],
+    "note_es": "Combinación gastroprocinética (LATAM): vigilar prolongación del intervalo QTc (domperidona, especialmente en ≥60 años o con macrólidos/azoles) e inhibición CYP2C19 (clopidogrel).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "NyQuil (Paracetamol + Dextrometorfano + Doxilamina)",
+    "aliases": ["nyquil", "vicks nyquil", "acetaminophen dextromethorphan doxylamine"],
+    "ingredients_en": ["acetaminophen", "dextromethorphan", "doxylamine"],
+    "note_es": "Antigripal nocturno (650 mg paracetamol por dosis estándar): produce somnolencia intensa (doxilamina), riesgo serotoninérgico con ISRS (dextrometorfano) y suma al tope diario de paracetamol.",
+    "acetaminophen_mg_per_unit": 650,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "DayQuil (Paracetamol + Dextrometorfano + Fenilefrina)",
+    "aliases": ["dayquil", "vicks dayquil", "acetaminophen dextromethorphan phenylephrine"],
+    "ingredients_en": ["acetaminophen", "dextromethorphan", "phenylephrine"],
+    "note_es": "Antigripal diurno (650 mg paracetamol por dosis estándar): vigilar tensión arterial (fenilefrina), antidepresivos ISRS/IMAO (dextrometorfano) y evitar otros productos con paracetamol.",
+    "acetaminophen_mg_per_unit": 650,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Advil Cold & Sinus / Ibupirac Grip (Ibuprofeno + Pseudoefedrina)",
+    "aliases": ["advil cold and sinus", "advil cold & sinus", "ibupirac grip", "nurofen cold", "ibuprofeno pseudoefedrina"],
+    "ingredients_en": ["ibuprofen", "pseudoephedrine"],
+    "note_es": "Analgésico AINE + descongestivo nasal oral: evitar en hipertensión no controlada, enfermedad renal crónica o uso conjunto con anticoagulantes/otros AINEs.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tylenol Sinus (Paracetamol + Pseudoefedrina)",
+    "aliases": ["tylenol sinus", "paracetamol pseudoefedrina", "acetaminophen pseudoephedrine"],
+    "ingredients_en": ["acetaminophen", "pseudoephedrine"],
+    "note_es": "Analgésico + descongestivo (325 mg paracetamol por comprimido): vigilar presión arterial y evitar duplicar paracetamol con otros antigripales.",
+    "acetaminophen_mg_per_unit": 325,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Allegra-D (Fexofenadina + Pseudoefedrina)",
+    "aliases": ["allegra d", "allegra-d", "fexofenadina pseudoefedrina", "fexofenadine pseudoephedrine"],
+    "ingredients_en": ["fexofenadine", "pseudoephedrine"],
+    "note_es": "Antihistamínico no sedante + descongestivo: tomar solo con agua (los jugos cítricos reducen fexofenadina), tragar entero y vigilar presión arterial o insomnio.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Quadriderm / Triderm / Baycuten / Macril (Betametasona + Clotrimazol + Gentamicina)",
+    "aliases": ["quadriderm", "triderm", "baycuten", "macril", "betametasona clotrimazol gentamicina"],
+    "ingredients_en": ["betamethasone", "clotrimazole", "gentamicin"],
+    "note_es": "Crema dermatológica triple (corticoide potente + antifúngico + antibiótico): evitar uso prolongado en rostro, pliegues o zona del pañal en lactantes por riesgo de atrofia cutánea y absorción sistémica.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Diprogenta / Celestoderm Gentamicina (Betametasona + Gentamicina)",
+    "aliases": ["diprogenta", "celestoderm gentamicina", "betametasona gentamicina"],
+    "ingredients_en": ["betamethasone", "gentamicin"],
+    "note_es": "Crema dermatológica de corticoide potente + antibiótico: usar solo en lesiones indicadas por periodos cortos; evitar aplicación extensa bajo oclusión.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Fucibet (Betametasona + Ácido fusídico)",
+    "aliases": ["fucibet", "betametasona acido fusidico", "betamethasone fusidic acid"],
+    "ingredients_en": ["betamethasone", "fusidic acid"],
+    "note_es": "Crema dermatológica combinada para eccema infectado: ciclos breves (≤2 semanas) para prevenir resistencia bacteriana y atrofia cutánea.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Flagystatin / Vagitrol-V (Metronidazol + Nistatina)",
+    "aliases": ["flagystatin", "vagitrol v", "vagitrol-v", "ovumix", "metronidazol nistatina"],
+    "ingredients_en": ["metronidazole", "nystatin"],
+    "note_es": "Óvulos ginecológicos combinados (antiparasitario/antibacteriano + antifúngico): evitar alcohol durante el tratamiento y hasta 48 h después por precaución de reacción tipo disulfiram.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Gynotran / Neo-Penotran (Metronidazol + Miconazol)",
+    "aliases": ["gynotran", "neo penotran", "neo-penotran", "metronidazol miconazol"],
+    "ingredients_en": ["metronidazole", "miconazole"],
+    "note_es": "Óvulos ginecológicos combinados: incluso por vía vaginal, miconazol y metronidazol pueden elevar el INR con warfarina/acenocumarol (vigilar sangrados y avisar al médico).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Activelle / Cliovelle / Kliogest (Estradiol + Noretisterona)",
+    "aliases": ["activelle", "cliovelle", "kliogest", "estradiol noretisterona", "estradiol norethisterone"],
+    "ingredients_en": ["estradiol", "norethisterone"],
+    "note_es": "Terapia hormonal sustitutiva continua combinada: vigilar riesgo tromboembólico (TEV), evitar con inductores fuertes CYP3A4 y consultar ante sangrado vaginal no esperado.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Bijuva (Estradiol + Progesterona micronizada)",
+    "aliases": ["bijuva", "estradiol progesterona", "estradiol progesterone"],
+    "ingredients_en": ["estradiol", "progesterone"],
+    "note_es": "Terapia hormonal oral bioidéntica combinada: tomar por la noche con alimentos (la progesterona puede dar somnolencia leve).",
+    "review_status": "approved"
+  }
+]

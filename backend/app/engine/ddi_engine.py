@@ -15,7 +15,8 @@ from app.data.cyp_phenoconversion import (
 )
 from app.config import settings
 from app.data.ddi_curated import find_curated_ddi
-from app.db import lookup_ddinter_pairs_batch, lookup_openfda_spl_interaction_pairs_batch
+from app.data.drugs_es import DRUG_BY_INN_EN
+from app.db import lookup_openfda_spl_interaction_pairs_batch
 from app.schemas import (
     ActionabilityTier,
     EnzymeRoleItem,
@@ -30,6 +31,22 @@ from app.schemas import (
     ResolutionOwner,
     TherapeuticOption,
 )
+
+
+def _drug_atc(drug: NormalizedDrug) -> str:
+    code = (drug.atc_code or "").strip().upper()
+    if not code and drug.inn_en:
+        entry = DRUG_BY_INN_EN.get(drug.inn_en.strip().lower())
+        if entry and entry.atc_code:
+            code = entry.atc_code.strip().upper()
+    return code
+
+
+def _has_enzyme_role(inn_en: str, enzyme: str, role: str, strengths: tuple[str, ...]) -> bool:
+    return any(
+        r.enzyme.upper() == enzyme.upper() and r.role == role and r.strength in strengths
+        for r in ENZYME_ROLES_BY_DRUG.get(inn_en, ())
+    )
 
 
 def _compute_interaction_context(
@@ -523,8 +540,13 @@ def _detect_pharmacodynamic_interactions(
             ),
         )
 
-    # Fluoroquinolone + NSAID seizure risk
-    fq_drugs = [d for d in drugs if d.inn_en in ("levofloxacin", "ciprofloxacin")]
+    # Fluoroquinolone + NSAID seizure risk (dynamic WHO ATC J01MA prefix + legacy INNs)
+    fq_drugs = [
+        d
+        for d in drugs
+        if d.inn_en in ("levofloxacin", "ciprofloxacin", "moxifloxacin", "norfloxacin", "ofloxacin")
+        or _drug_atc(d).startswith("J01MA")
+    ]
     nsaid_drugs = [d for d in drugs if "nsaid" in PD_RISK_TAGS.get(d.inn_en, set())]
     for fq in fq_drugs:
         for ns in nsaid_drugs:
@@ -678,10 +700,24 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 8. CNS Depression additive risk (opioids + benzodiazepines + clozapine/antipsychotics; proportionate tone for younger/pregnant adults!)
+    # 8. CNS Depression additive risk (dynamic PD tags + WHO ATC N05BA/N05CD/N02A + legacy sets)
     cns_drugs = [d for d in drugs if "cns_depression" in PD_RISK_TAGS.get(d.inn_en, set())]
-    benzos = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam", "clorazepate", "clotiazepam"}
-    opioids = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol"}
+    _legacy_benzos = {"diazepam", "clonazepam", "lorazepam", "alprazolam", "bromazepam", "lormetazepam", "clorazepate", "clotiazepam", "midazolam", "clobazam"}
+    _legacy_opioids = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol", "hydrocodone", "hydromorphone", "meperidine", "buprenorphine", "methadone"}
+    benzos = {
+        d.inn_en
+        for d in cns_drugs
+        if d.inn_en in _legacy_benzos
+        or "benzo" in PD_RISK_TAGS.get(d.inn_en, set())
+        or _drug_atc(d).startswith(("N05BA", "N05CD"))
+    }
+    opioids = {
+        d.inn_en
+        for d in cns_drugs
+        if d.inn_en in _legacy_opioids
+        or "opioid" in PD_RISK_TAGS.get(d.inn_en, set())
+        or _drug_atc(d).startswith("N02A")
+    }
     for a, b in combinations(cns_drugs, 2):
         pair_set = {a.inn_en, b.inn_en}
         is_opioid_benzo = (a.inn_en in opioids and b.inn_en in benzos) or (b.inn_en in opioids and a.inn_en in benzos)
@@ -1406,26 +1442,35 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 17. Oral Contraceptive & Progestin-Only Pill (Cerazette/Slinda) + Strong/Moderate CYP3A4 Inducers (contraceptive failure!)
-    oc_drugs = [d for d in drugs if d.inn_en in ("oral contraceptive", "progestin only pill")]
+    # 17. Oral Contraceptive & Progestin-Only Pill/Implant + Strong/Moderate CYP3A4 Inducers (dynamic ENZYME_ROLES_BY_DRUG!)
+    oc_drugs = [
+        d
+        for d in drugs
+        if d.inn_en in ("oral contraceptive", "progestin only pill", "etonogestrel", "drospirenone")
+        or _drug_atc(d).startswith(("G03AA", "G03AB", "G03AC"))
+    ]
     if oc_drugs:
         oc = oc_drugs[0]
+        _legacy_inducers = {
+            "rifampin",
+            "rifabutin",
+            "carbamazepine",
+            "oxcarbazepine",
+            "phenytoin",
+            "phenobarbital",
+            "primidone",
+            "topiramate",
+            "efavirenz",
+            "modafinil",
+            "st johns wort",
+        }
         inducers = [
             d
             for d in drugs
-            if d.inn_en
-            in (
-                "rifampin",
-                "rifabutin",
-                "carbamazepine",
-                "oxcarbazepine",
-                "phenytoin",
-                "phenobarbital",
-                "primidone",
-                "topiramate",
-                "efavirenz",
-                "modafinil",
-                "st johns wort",
+            if d.inn_en != oc.inn_en
+            and (
+                d.inn_en in _legacy_inducers
+                or _has_enzyme_role(d.inn_en, "CYP3A4", "inducer", ("strong", "moderate"))
             )
         ]
         has_teratogen = any(d.inn_en in ("carbamazepine", "topiramate", "valproic acid", "phenytoin", "isotretinoin", "methotrexate") for d in drugs)
@@ -1466,7 +1511,12 @@ def _detect_pharmacodynamic_interactions(
 
     # 18. CRITICAL LATAM/ES SAFETY RULE (v0.5.0): Ergotamine (Migranol/Cafergot) + Strong CYP3A4 inhibitors -> Ergotism/Vasospasm!
     ergots = [d for d in drugs if "ergot" in PD_RISK_TAGS.get(d.inn_en, set())]
-    strong_3a4_inhibs = [d for d in drugs if d.inn_en in ("clarithromycin", "ketoconazole", "itraconazole", "voriconazole", "atazanavir", "fluconazole")]
+    strong_3a4_inhibs = [
+        d
+        for d in drugs
+        if d.inn_en in ("clarithromycin", "ketoconazole", "itraconazole", "voriconazole", "atazanavir", "fluconazole", "ritonavir", "cobicistat", "posaconazole")
+        or _has_enzyme_role(d.inn_en, "CYP3A4", "inhibitor", ("strong",))
+    ]
     for erg in ergots:
         for inh in strong_3a4_inhibs:
             _merge_or_append_pd(
@@ -1499,7 +1549,12 @@ def _detect_pharmacodynamic_interactions(
 
     # 19. CRITICAL CARDIOLOGY SAFETY RULE: Sacubitril/Valsartan (Entresto) + ACE Inhibitor -> Angioedema!
     arnis = [d for d in drugs if "arni" in PD_RISK_TAGS.get(d.inn_en, set())]
-    aceis = [d for d in drugs if d.inn_en in ("enalapril", "ramipril", "lisinopril", "perindopril")]
+    aceis = [
+        d
+        for d in drugs
+        if d.inn_en in ("enalapril", "ramipril", "lisinopril", "perindopril", "captopril")
+        or _drug_atc(d).startswith("C09AA")
+    ]
     for arni in arnis:
         for acei in aceis:
             _merge_or_append_pd(
@@ -2284,7 +2339,7 @@ def analyze_concomitant_interactions(
                 inter.source_section = "EMA EPAR SmPC §4.5 / FDA SPL §7"
             else:
                 inter.source_section = "FDA Drug Label (SPL §7) / AEMPS SmPC §4.5"
-        inter.last_reviewed_iso = "2026-12-13"
+        inter.last_reviewed_iso = settings.knowledge_last_reviewed_iso
         if not inter.evidence_url:
             from urllib.parse import quote_plus as _qp
 

@@ -649,3 +649,105 @@ async def fetch_openfda_label(inn_en: str, use_live: bool = True) -> tuple[dict[
         },
         status,
     )
+
+
+_CYP_DOSSIER_RE = re.compile(
+    r"\b(CYP1A2|CYP2B6|CYP2C8|CYP2C9|CYP2C19|CYP2D6|CYP3A4|CYP3A5|P-gp|P-glycoprotein|OATP1B1|SLCO1B1|BCRP|ABCG2|UGT1A1|UGT1A4|MAO-A|MAO-B)\b",
+    re.IGNORECASE,
+)
+_QT_DOSSIER_RE = re.compile(r"\b(QT\s*prolong|QTc|Torsades?\s+de\s+Pointes)\b", re.IGNORECASE)
+_TERATOGEN_DOSSIER_RE = re.compile(r"\b(teratogen|embryo-?fetal\s+toxicity|pregnancy\s+category\s+X|contraindicated\s+in\s+pregnancy)\b", re.IGNORECASE)
+_NTI_DOSSIER_RE = re.compile(r"\b(narrow\s+therapeutic|therapeutic\s+drug\s+monitoring|serum\s+concentrations?\s+should\s+be\s+monitored)\b", re.IGNORECASE)
+
+
+async def fetch_openfda_curation_dossier(
+    inn_en: str,
+    use_live: bool = True,
+) -> tuple[dict[str, Any] | None, FetchStatus]:
+    """Offline Wave-CLI curation helper ONLY (never served to users, never copied verbatim to drugs.json).
+
+    Pulls public-domain FDA SPL §2/§4/§7/§8 excerpts + deterministic CYP/QTc/teratogen/NTI signals
+    for human/AI clean-room synthesis and automatic A/B/C tiering.
+    """
+    clean = escape_lucene_term(inn_en)
+    if not clean:
+        return None, "not_found"
+
+    rx_query = f'openfda.generic_name:"{clean}" AND openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
+    data, status = await cached_get_json(
+        source="openfda_label",
+        url=f"{settings.openfda_base_url}/drug/label.json",
+        params=_base_params({"search": rx_query, "limit": 15}),
+        ttl_seconds=settings.cache_ttl_openfda_seconds,
+        use_live=use_live,
+    )
+    results = (data.get("results") or []) if isinstance(data, dict) else []
+    doc = _pick_best_spl(results, inn_en=inn_en)
+    if doc is None and status not in ("rate_limited", "timeout", "offline"):
+        data, status = await cached_get_json(
+            source="openfda_label",
+            url=f"{settings.openfda_base_url}/drug/label.json",
+            params=_base_params({"search": f'openfda.generic_name:"{clean}"', "limit": 15}),
+            ttl_seconds=settings.cache_ttl_openfda_seconds,
+            use_live=use_live,
+        )
+        results = (data.get("results") or []) if isinstance(data, dict) else []
+        doc = _pick_best_spl(results, inn_en=inn_en)
+
+    if not doc:
+        return None, status
+
+    boxed = _excerpt(doc.get("boxed_warning"), max_len=900)
+    contra = _excerpt(doc.get("contraindications"), max_len=900)
+    dosage = _excerpt(doc.get("dosage_and_administration"), max_len=1400)
+    ddi_text = _excerpt(doc.get("drug_interactions"), max_len=3200)
+    clin_pharm = _excerpt(doc.get("clinical_pharmacology"), max_len=1600)
+    pregnancy = _excerpt(doc.get("pregnancy"), max_len=800)
+    lactation = _excerpt(doc.get("nursing_mothers") or doc.get("lactation"), max_len=600)
+    pediatric = _excerpt(doc.get("pediatric_use"), max_len=600)
+    geriatric = _excerpt(doc.get("geriatric_use"), max_len=600)
+    renal_hep = _excerpt(doc.get("use_in_specific_populations"), max_len=1000)
+
+    combined_signal_text = " ".join(
+        t for t in (boxed, contra, ddi_text, clin_pharm, pregnancy, renal_hep) if t
+    )
+    cyp_mentions = sorted({m.group(1).upper() for m in _CYP_DOSSIER_RE.finditer(combined_signal_text)})
+    qt_signal = bool(_QT_DOSSIER_RE.search(combined_signal_text))
+    teratogen_signal = bool(_TERATOGEN_DOSSIER_RE.search(combined_signal_text))
+    nti_signal = bool(_NTI_DOSSIER_RE.search(combined_signal_text))
+
+    openfda_meta = doc.get("openfda") or {}
+    us_brands = [
+        str(b).strip().lower()
+        for b in (openfda_meta.get("brand_name") or [])[:6]
+        if str(b).strip() and str(b).strip().lower() != inn_en.strip().lower()
+    ]
+    routes = [str(r).strip().upper() for r in (openfda_meta.get("route") or [])]
+
+    return (
+        {
+            "boxed_warning_present": bool(boxed),
+            "boxed_warning_excerpt": boxed,
+            "contraindications_excerpt": contra,
+            "dosage_excerpt": dosage,
+            "drug_interactions_full": ddi_text,
+            "pregnancy_excerpt": pregnancy,
+            "lactation_excerpt": lactation,
+            "pediatric_excerpt": pediatric,
+            "geriatric_excerpt": geriatric,
+            "specific_populations_excerpt": renal_hep,
+            "cyp_mentions": cyp_mentions,
+            "qt_signal": qt_signal,
+            "teratogen_signal": teratogen_signal,
+            "nti_signal": nti_signal,
+            "us_brands": us_brands,
+            "routes": routes,
+            "set_id": doc.get("set_id"),
+            "dailymed_url": (
+                f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={doc['set_id']}"
+                if doc.get("set_id")
+                else f"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query={inn_en.replace(' ', '+')}"
+            ),
+        },
+        status,
+    )

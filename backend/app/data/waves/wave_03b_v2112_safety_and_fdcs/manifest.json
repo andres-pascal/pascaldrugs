@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_03b_v2112_safety_and_fdcs",
+  "app_version": "2.11.2",
+  "reviewed_iso": "2026-12-15",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Fase 0.5: promoción segura de Percocet, Migranol y Cafiaspirina a FDC reales, desacople de alias tópicos Nizoral/Rozex de fármacos sistémicos extremos, y 48 combinaciones FDC zero-friction de alto volumen ES/LATAM/BR/EE.UU."
+}

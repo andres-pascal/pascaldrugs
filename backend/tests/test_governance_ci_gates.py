@@ -24,6 +24,7 @@ from app.data.drugs_es import (
     COMBO_CATALOG,
     DRUG_BY_INN_EN,
     DRUG_CATALOG,
+    find_local_combo,
     find_local_drug,
     search_local_drugs,
 )
@@ -217,6 +218,19 @@ def test_gate3_provenance_urls_freshness_and_wave_lock(tmp_path: Path):
             license_class="cc_by_nc_sa",  # type: ignore[arg-type]
         )
 
+    # Zero unresolved TODO_ markers in any approved wave JSON files
+    waves_dir = DATA_DIR / "waves"
+    if waves_dir.exists():
+        for mf in sorted(waves_dir.glob("wave_*/manifest.json")):
+            m_data = json.loads(mf.read_text(encoding="utf-8"))
+            if m_data.get("status") == "approved":
+                for jf in sorted(mf.parent.glob("*.json")):
+                    if jf.name.startswith("_"):
+                        continue
+                    assert "TODO_" not in jf.read_text(encoding="utf-8"), (
+                        f"Gate 3 violation: approved wave file {jf} contains TODO_ placeholder"
+                    )
+
     # Wave lock: needs_md_review drafts are ignored by default; approved waves load & validate cleanly
     draft_dir = tmp_path / "wave_998_draft"
     draft_dir.mkdir()
@@ -282,6 +296,24 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
 
     assert bad_atc == [], f"Invalid WHO ATC codes: {bad_atc}"
     assert bad_disc == [], f"Invalid discontinuation_class values: {bad_disc}"
+
+    # Zero duplicate ingredient-set FDCs & no new 1-ingredient legacy combos
+    seen_combo_sets: dict[frozenset[str], str] = {}
+    legacy_single_ing_allowed = {
+        "Colchimax (Colchicina + Dicicloverina)",
+        "Omeprazol + Bicarbonato",
+        "Anticonceptivo oral combinado (Etinilestradiol + Progestágeno)",
+    }
+    for combo in COMBO_CATALOG:
+        key_set = frozenset(i.lower() for i in combo.ingredients_en)
+        assert key_set not in seen_combo_sets, (
+            f"Duplicate FDC ingredient set {sorted(key_set)}: {seen_combo_sets[key_set]} vs {combo.brand_display}"
+        )
+        seen_combo_sets[key_set] = combo.brand_display
+        if len(combo.ingredients_en) < 2:
+            assert combo.brand_display in legacy_single_ing_allowed, (
+                f"New single-ingredient FDC not allowed: {combo.brand_display}"
+            )
 
     # Zero duplicate DDI pairs + global Pydantic validation of every curated DDI
     assert len(CURATED_DDIS) == len(CURATED_DDI_MAP), (
@@ -381,10 +413,21 @@ def test_gate6_search_allergy_atc_phi_and_i18n(tmp_path: Path):
             f"Exact search failed to rank {entry.inn_en} #1: got {hits}"
         )
 
-    # 6B. Acetaminophen FDC coverage check
+    # 6B. Acetaminophen FDC coverage & Phase 0.5 safety promotions (Percocet/Migranol/Cafiaspirina + Nizoral/Rozex)
     apap_combos = [c for c in COMBO_CATALOG if "acetaminophen" in c.ingredients_en]
-    assert len(apap_combos) >= 5
-    assert len(FDC_ACETAMINOPHEN_STRENGTH_MG) >= 10
+    assert len(apap_combos) >= 10
+    assert len(FDC_ACETAMINOPHEN_STRENGTH_MG) >= 30
+    assert "percocet" in FDC_ACETAMINOPHEN_STRENGTH_MG
+    percocet_c = find_local_combo("percocet")
+    assert percocet_c is not None and set(percocet_c.ingredients_en) == {"oxycodone", "acetaminophen"}
+    assert find_local_drug("percocet")[0] is None
+    migranol_c = find_local_combo("migranol")
+    assert migranol_c is not None and set(migranol_c.ingredients_en) == {"ergotamine", "caffeine", "metamizole", "chlorpheniramine"}
+    assert find_local_drug("migranol")[0] is None
+    cafia_c = find_local_combo("cafiaspirina")
+    assert cafia_c is not None and set(cafia_c.ingredients_en) == {"aspirin", "caffeine"}
+    assert find_local_drug("nizoral")[0] is None, "Topical Nizoral must not map to systemic CYP3A4 ketoconazole"
+    assert find_local_drug("rozex")[0] is None, "Topical Rozex must not map to systemic metronidazole"
 
     # 6C. ATC-prefix allergy resolver catches newly expanded class members without false positives on glucosamine
     test_drugs = [

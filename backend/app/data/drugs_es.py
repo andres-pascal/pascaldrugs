@@ -3043,7 +3043,7 @@ def _phonetic_es(token: str) -> str:
 
 
 # Explicit Look-Alike / Sound-Alike (LASA) blocklist: NEVER silently auto-map these via Levenshtein!
-_LASA_SILENT_DENYLIST = frozenset({
+_LASA_SILENT_DENYLIST: set[str] = {
     "metimazol", "methimazole", "tiamazol", "thiamazole",
     "dormidina", "doxilamina", "doxylamine",
     "eritromicina", "erythromycin",
@@ -3059,7 +3059,7 @@ _LASA_SILENT_DENYLIST = frozenset({
     "lamivudina", "lamotrigina", "lovastatina", "pravastatina",
     "olmesartan", "telmisartan", "candesartan", "irbesartan", "losartan", "valsartan",
     "lisinopril", "enalapril", "ramipril", "perindopril", "captopril",
-})
+}
 
 
 def _base_inn_es(inn_es: str) -> str:
@@ -3468,6 +3468,7 @@ def _apply_v200_global_brands() -> None:
         DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged))
 
     existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    combo_idx_by_ing_set = {frozenset(i.lower() for i in c.ingredients_en): idx for idx, c in enumerate(COMBO_CATALOG)}
     for new_combo in build_global_extra_combos_v200(ComboProduct):
         if new_combo.brand_display in existing_combo_displays:
             continue
@@ -3477,9 +3478,24 @@ def _apply_v200_global_brands() -> None:
             if na and na not in claimed_aliases and na not in COUNTRY_SCOPED_BRANDS:
                 safe_aliases.append(alias)
                 claimed_aliases[na] = f"combo:{new_combo.brand_display}"
-        if safe_aliases:
+        if not safe_aliases:
+            continue
+        ing_set = frozenset(i.lower() for i in new_combo.ingredients_en)
+        if ing_set in combo_idx_by_ing_set:
+            # Consolidate into existing canonical combo (eliminates duplicate ingredient-set FDCs!)
+            idx = combo_idx_by_ing_set[ing_set]
+            prev = COMBO_CATALOG[idx]
+            merged_aliases = list(prev.aliases)
+            seen_prev = {normalize_text(a) for a in merged_aliases}
+            for alias in safe_aliases:
+                if normalize_text(alias) not in seen_prev:
+                    merged_aliases.append(alias)
+                    seen_prev.add(normalize_text(alias))
+            COMBO_CATALOG[idx] = _dc_replace(prev, aliases=tuple(merged_aliases))
+        else:
             COMBO_CATALOG.append(_dc_replace(new_combo, aliases=tuple(safe_aliases)))
             existing_combo_displays.add(new_combo.brand_display)
+            combo_idx_by_ing_set[ing_set] = len(COMBO_CATALOG) - 1
 
 
 def _apply_v230_supplements() -> None:
@@ -3529,8 +3545,39 @@ def _apply_registered_waves() -> None:
     from app.data.wave_registry import apply_waves_to_drug_catalog
 
     apply_waves_to_drug_catalog(
-        DRUG_CATALOG, COMBO_CATALOG, DrugEntry, ComboProduct, normalize_text, COUNTRY_SCOPED_BRANDS
+        DRUG_CATALOG,
+        COMBO_CATALOG,
+        DrugEntry,
+        ComboProduct,
+        normalize_text,
+        COUNTRY_SCOPED_BRANDS,
+        lasa_denylist=_LASA_SILENT_DENYLIST,
     )
+
+
+def _deduplicate_combo_catalog() -> None:
+    """Consolidate any overlapping ingredient-set combos into a single canonical entry preserving all aliases."""
+    from dataclasses import replace as _dc_replace
+
+    deduped: list[ComboProduct] = []
+    idx_by_set: dict[frozenset[str], int] = {}
+    for combo in COMBO_CATALOG:
+        key = frozenset(i.lower() for i in combo.ingredients_en)
+        if key in idx_by_set:
+            prev_idx = idx_by_set[key]
+            prev = deduped[prev_idx]
+            merged = list(prev.aliases)
+            seen = {normalize_text(a) for a in merged}
+            for a in combo.aliases:
+                na = normalize_text(a)
+                if na and na not in seen:
+                    merged.append(a)
+                    seen.add(na)
+            deduped[prev_idx] = _dc_replace(prev, aliases=tuple(merged))
+        else:
+            idx_by_set[key] = len(deduped)
+            deduped.append(combo)
+    COMBO_CATALOG[:] = deduped
 
 
 _apply_v105_expansion()
@@ -3539,9 +3586,10 @@ _apply_v120_expansion()
 _apply_v290_expansion()
 _apply_v2100_expansion()
 _apply_v2110_expansion()
-_apply_registered_waves()
 _apply_v200_global_brands()
 _apply_v230_supplements()
+_apply_registered_waves()
+_deduplicate_combo_catalog()
 _rebuild_drug_indexes()
 
 

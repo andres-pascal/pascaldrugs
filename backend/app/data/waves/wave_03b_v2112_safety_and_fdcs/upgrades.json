@@ -1,0 +1,27 @@
+[
+  {
+    "inn_en": "oxycodone",
+    "remove_aliases": ["percocet"],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ergotamine",
+    "remove_aliases": ["migranol"],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "aspirin",
+    "remove_aliases": ["cafiaspirina"],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ketoconazole",
+    "remove_aliases": ["nizoral"],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "metronidazole",
+    "remove_aliases": ["rozex"],
+    "review_status": "approved"
+  }
+]

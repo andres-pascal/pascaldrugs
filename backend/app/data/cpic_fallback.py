@@ -1437,8 +1437,15 @@ def _apply_v120_cpic_expansion() -> None:
     CURATED_CPIC_PAIRS.extend(build_extra_cpic_pairs_v120(CuratedCpicPair))
 
 
+def _apply_registered_waves_cpic() -> None:
+    from app.data.wave_registry import apply_waves_to_cpic
+
+    apply_waves_to_cpic(CURATED_CPIC_PAIRS, CuratedCpicPair)
+
+
 _apply_v110_cpic_expansion()
 _apply_v120_cpic_expansion()
+_apply_registered_waves_cpic()
 
 CURATED_CPIC_BY_DRUG: dict[str, list[CuratedCpicPair]] = {}
 for _pair in CURATED_CPIC_PAIRS:

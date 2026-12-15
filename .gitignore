@@ -20,6 +20,10 @@ backend/ddinter_data/*.csv
 backend/cube_diff_report.md
 backend/clinical_review_pack_*.json
 backend/clinical_review_pack_*.md
+backend/wave_backlog.json
+**/_dossier_review.json
+**/_ddi_candidates.json
+**/_review_checklist.md
 
 # Node / Next.js
 frontend/node_modules/

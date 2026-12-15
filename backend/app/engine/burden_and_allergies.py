@@ -123,10 +123,21 @@ def _apply_v2110_burden_expansion() -> None:
     SEDATIVE_BURDEN_INNS.update(EXTRA_SEDATIVE_INNS_V2110)
 
 
+_HYPOGLYCEMIA_DRIVING_INNS = {
+    "insulin", "insulin glargine", "insulin lispro", "insulin aspart", "insulin detemir", "insulin degludec",
+    "glibenclamide", "glimepiride", "gliclazide", "repaglinide",
+}
+_ORTHOSTASIS_START_INNS = {
+    "tamsulosin", "silodosin", "doxazosin", "prazosin", "terazosin",
+    "amlodipine", "nifedipine", "lercanidipine", "losartan", "enalapril", "lisinopril",
+    "ramipril", "valsartan", "carvedilol", "bisoprolol", "furosemide", "hydrochlorothiazide",
+}
+
+
 def _apply_registered_waves_burden() -> None:
     from app.data.wave_registry import apply_waves_to_burden
 
-    apply_waves_to_burden(ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS)
+    apply_waves_to_burden(ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS, _HYPOGLYCEMIA_DRIVING_INNS)
 
 
 _apply_v105_burden_expansion()
@@ -227,17 +238,6 @@ def compute_anticholinergic_burden(
         patient_summary_es=pat_summary,
         clinical_detail_es=clin_detail,
     )
-
-
-_HYPOGLYCEMIA_DRIVING_INNS = {
-    "insulin", "insulin glargine", "insulin lispro", "insulin aspart", "insulin detemir", "insulin degludec",
-    "glibenclamide", "glimepiride", "gliclazide", "repaglinide",
-}
-_ORTHOSTASIS_START_INNS = {
-    "tamsulosin", "silodosin", "doxazosin", "prazosin", "terazosin",
-    "amlodipine", "nifedipine", "lercanidipine", "losartan", "enalapril", "lisinopril",
-    "ramipril", "valsartan", "carvedilol", "bisoprolol", "furosemide", "hydrochlorothiazide",
-}
 
 
 def compute_driving_safety_summary(
@@ -469,7 +469,7 @@ def evaluate_allergies_and_excipients(
                 )
 
         if "sulfonamide" in allergies:
-            if d.inn_en in _SULFA_ANTIBIOTIC_EXACT:
+            if d.inn_en in _SULFA_ANTIBIOTIC_EXACT or _has_atc_prefix(d, ("J01E",)):
                 alerts.append(
                     AllergyAlert(
                         alert_kind="drug_allergy",

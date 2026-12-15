@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  cacheMaxMemorySize: 20 * 1024 * 1024, // 20 MB ISR memory cap for 1 GB RAM VPS
   images: {
     unoptimized: true,
   },

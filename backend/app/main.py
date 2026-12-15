@@ -122,8 +122,12 @@ rate_limiter = SlidingWindowRateLimiter()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    from app.data.wave_registry import load_registered_waves
+
     init_db()
     init_http_client()
+    # All 11 runtime hubs have already been hydrated at module import time; release raw Pydantic wave cache (~15-25 MB on 1 GB VPS)
+    load_registered_waves.cache_clear()
     logger.info(
         "Pascal API v%s started (live_apis=%s, commercial_clean_cube=True)",
         settings.app_version,

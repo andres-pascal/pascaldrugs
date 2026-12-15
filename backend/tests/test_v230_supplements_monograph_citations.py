@@ -53,10 +53,12 @@ def test_v230_supplement_drug_interactions_and_clean_room_citations():
     assert cats["biotin"] == "supplement"
     assert cats["levothyroxine"] == "medication"
     assert any("tsh" in (i["title_es"] + i["clinical_detail_es"]).lower() for i in b_bio["interactions"])
+    from app.config import settings
+
     for inter in b_bio["interactions"]:
         assert inter["evidence_url"]
         assert inter["source_section"]
-        assert inter["last_reviewed_iso"] == "2026-12-13"
+        assert inter["last_reviewed_iso"] == settings.knowledge_last_reviewed_iso
 
     # 2. Red Yeast Rice + Atorvastatin -> Hidden duplicate statin major DDI
     res_ryr = client.post(

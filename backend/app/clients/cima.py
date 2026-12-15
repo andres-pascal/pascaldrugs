@@ -151,3 +151,115 @@ async def lookup_cima_by_barcode(
     parsed = _parse_cima_med_record(data)
     parsed["cn"] = cn
     return parsed, status
+
+
+_CIMA_GENERIC_TOKENS = frozenset(
+    {
+        "EFG", "CINFA", "NORMON", "STADA", "TEVA", "SANDOZ", "KERN", "PHARMA", "PENSA",
+        "MYLAN", "VIATRIS", "RATIOPHARM", "ALTER", "ARISTO", "QUALIGEN", "TARBIS",
+        "ACCORD", "KRKA", "APOTEX", "AUROBINDO", "AUROVITAS", "COMBK", "COMBIX",
+        "MABO", "BEXAL", "SUN", "ALMUS", "DAVUR", "LAREQ", "PHARMACIA", "DR", "REDDYS",
+    }
+)
+
+
+async def fetch_cima_batch_metadata_by_atc(
+    atc_code: str | None = None,
+    inn_es_hint: str | None = None,
+    use_live: bool = True,
+) -> tuple[dict[str, Any] | None, FetchStatus]:
+    """Offline Wave-CLI curation helper: query AEMPS CIMA by WHO ATC-7 (preferred) or Spanish INN.
+
+    Returns official Spanish INN, up to 6 real Spanish commercial brand roots (excluding EFG generics),
+    route/form hints (topical/local vs oral ER/gastroresistant), driving/triangle flags & SmPC URL.
+    """
+    params: dict[str, Any] | None = None
+    if atc_code and re.fullmatch(r"[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}", atc_code.strip().upper()):
+        params = {"atc": atc_code.strip().upper(), "comerc": 1, "pagina": 1}
+    elif inn_es_hint and inn_es_hint.strip():
+        clean = re.sub(r"[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s\-]", " ", inn_es_hint.strip())
+        clean = " ".join(clean.split())[:60]
+        if clean:
+            params = {"practiv1": clean, "comerc": 1, "pagina": 1}
+
+    if not params:
+        return None, "not_found"
+
+    data, status = await cached_get_json(
+        source="cima_aemps_atc",
+        url=f"{settings.cima_base_url}/medicamentos",
+        params=params,
+        ttl_seconds=settings.cache_ttl_cima_seconds,
+        use_live=use_live,
+    )
+    if not isinstance(data, dict):
+        return None, status
+    results = [r for r in (data.get("resultados") or []) if isinstance(r, dict)]
+    if not results:
+        return None, "not_found"
+
+    mono_results = [r for r in results if "," not in str(r.get("pactivos") or "")]
+    pool = mono_results or results
+    primary = _parse_cima_med_record(pool[0])
+
+    inn_es_official = (
+        primary["active_ingredients_es"][0].capitalize()
+        if primary["active_ingredients_es"]
+        else (inn_es_hint or "").strip().capitalize()
+    )
+    inn_es_low = inn_es_official.lower()
+
+    brands: list[str] = []
+    seen_brands: set[str] = set()
+    routes: set[str] = set()
+    forms: set[str] = set()
+    do_not_crush = False
+
+    for rec in pool[:20]:
+        nombre = str(rec.get("nombre") or "").strip()
+        if nombre:
+            upper_nom = nombre.upper()
+            is_generic = " EFG" in upper_nom or any(f" {g} " in f" {upper_nom} " for g in _CIMA_GENERIC_TOKENS)
+            # Extract brand prefix before first digit or dosage token
+            prefix = re.split(r"\s+\d|\s+EFG\b|\s+COMPRIMID|\s+C[ÁA]PSUL|\s+SOLUCI[ÓO]N|\s+CREMA|\s+POMADA|\s+GEL|\s+COLIRIO", nombre, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+            pref_low = prefix.lower()
+            if (
+                not is_generic
+                and prefix
+                and len(prefix) >= 3
+                and len(prefix) <= 32
+                and pref_low != inn_es_low
+                and not pref_low.startswith(inn_es_low[:6] if len(inn_es_low) >= 6 else inn_es_low)
+                and pref_low not in seen_brands
+            ):
+                seen_brands.add(pref_low)
+                brands.append(pref_low)
+
+        for v in rec.get("viasAdministracion") or []:
+            if isinstance(v, dict) and v.get("nombre"):
+                routes.add(str(v["nombre"]).strip().upper())
+        ff = rec.get("formaFarmaceutica")
+        if isinstance(ff, dict) and ff.get("nombre"):
+            ff_name = str(ff["nombre"]).strip().upper()
+            forms.add(ff_name)
+            if any(k in ff_name for k in ("GASTRORRESISTENTE", "LIBERACIÓN PROLONGADA", "LIBERACION PROLONGADA", "LIBERACIÓN MODIFICADA", "LIBERACION MODIFICADA", "RETARD")):
+                do_not_crush = True
+
+    local_routes = {"USO CUTÁNEO", "USO CUTANEO", "VÍA OFTÁLMICA", "VIA OFTALMICA", "VÍA ÓTICA", "VIA OTICA", "USO TÓPICO", "USO TOPICO", "VÍA VAGINAL", "VIA VAGINAL"}
+    is_topical_or_local = bool(routes) and routes.issubset(local_routes)
+
+    return (
+        {
+            "inn_es_official": inn_es_official,
+            "brand_examples": brands[:6],
+            "routes": sorted(routes),
+            "forms": sorted(forms)[:6],
+            "is_topical_or_local": is_topical_or_local,
+            "do_not_crush_hint": do_not_crush,
+            "driving_warning": any(bool(r.get("conduc")) for r in pool[:10]),
+            "additional_monitoring_triangle": any(bool(r.get("triangulo")) for r in pool[:10]),
+            "ficha_tecnica_url": primary.get("ficha_tecnica_url"),
+            "nregistro": primary.get("nregistro"),
+        },
+        status,
+    )

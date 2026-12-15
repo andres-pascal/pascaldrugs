@@ -30,7 +30,22 @@ class WaveEnzymeRole(BaseModel):
     enzyme: str
     role: Literal["substrate", "inhibitor", "inducer"]
     strength: Literal["strong", "moderate", "weak", "sensitive", "major", "minor"]
+    is_prodrug_activation: bool = False
     note_es: str = ""
+
+
+class WaveCpicPairSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    gene: str
+    cpic_level: Literal["A", "A/B", "B"] = "A"
+    clinical_severity: Literal["fatal_toxicity", "high", "moderate"] = "high"
+    guideline_name: str
+    guideline_url: str
+    risk_by_phenotype: dict[str, str]
+    actionable_phenotypes: list[str]
+    patient_note_efficacy_es: str = ""
+    patient_note_exposure_es: str = ""
+    clinical_summary_es: str
 
 
 class WaveTypicalRegimen(BaseModel):
@@ -113,10 +128,13 @@ class WaveTransversalMeta(BaseModel):
         "symptom_driven_prn",
     ] = "md_guided_pause_possible"
     discontinuation_note_es: str = "No suspendas ni cambies la dosis sin consultarlo con tu médico o farmacéutico."
+    expected_harmless_es: list[str] = Field(default_factory=list)
     preferred_slot: str = "with_breakfast"
     food_relation: str = "either"
     separate_cations_h: int = 0
     do_not_crush: bool = False
+    stay_upright_min: int = 0
+    avoid_bedtime_diuresis: bool = False
     swallowing_note_es: str = ""
     consistent_time_daily: bool = True
 
@@ -160,6 +178,10 @@ class WaveDrugSpec(BaseModel):
     vaccine_immunosuppressant: bool = False
     vaccine_biologic_immuno: bool = False
     vaccine_anticoagulant: bool = False
+    vaccine_s1p_or_bcell_timing: bool = False
+    hypoglycemia_driving: bool = False
+    lasa_denylist_tokens: list[str] = Field(default_factory=list)
+    cpic_pairs: list[WaveCpicPairSpec] = Field(default_factory=list)
     pediatric_liquid_trap: WavePediatricSyrupTrap | None = None
     transversal_meta: WaveTransversalMeta | None = None
     posology_tier1: WavePosologySpec | None = None
@@ -202,6 +224,8 @@ class WaveDdiSpec(BaseModel):
     source: str
     resolution_owner: Literal["prescriber", "pharmacist", "patient_self", "shared"] = "prescriber"
     spacing_solvable: bool = False
+    is_often_intentional: bool = False
+    monitoring_labs_es: list[str] = Field(default_factory=list)
     alternative_discussion_es: str = ""
     structured_alternatives: list[WaveTherapeuticOption] = Field(default_factory=list)
     license_class: LicenseClass = "risp_public_smpc"
@@ -292,12 +316,14 @@ def apply_waves_to_drug_catalog(
     ComboProduct: type,
     normalize_text,
     country_scoped_brands: dict,
+    lasa_denylist: set[str] | None = None,
 ) -> None:
     waves = load_registered_waves()
     if not waves:
         return
     existing_inns = {d.inn_en.lower() for d in drug_catalog}
     existing_combos = {c.brand_display for c in combo_catalog}
+    combo_idx_by_ing_set = {frozenset(i.lower() for i in c.ingredients_en): idx for idx, c in enumerate(combo_catalog)}
 
     for wave in waves:
         # 1. Alias upgrades & clean splits on pre-existing INNs
@@ -317,8 +343,13 @@ def apply_waves_to_drug_catalog(
                         seen.add(na)
                 drug_catalog[i] = _dc_replace(entry, aliases=tuple(merged))
 
-        # 2. Net new INNs
+        # 2. Net new INNs + LASA denylist tokens
         for d in wave.drugs:
+            if lasa_denylist is not None and d.lasa_denylist_tokens:
+                for tok in d.lasa_denylist_tokens:
+                    nt = normalize_text(tok)
+                    if nt:
+                        lasa_denylist.add(nt)
             key = d.inn_en.lower()
             if key in existing_inns:
                 continue
@@ -339,19 +370,34 @@ def apply_waves_to_drug_catalog(
             )
             existing_inns.add(key)
 
-        # 3. Net new FDC Combos
+        # 3. Net new FDC Combos (merges aliases cleanly if ingredient set already exists!)
         for c in wave.combos:
+            ing_tuple = tuple(i.lower() for i in c.ingredients_en)
+            ing_set = frozenset(ing_tuple)
+            if ing_set in combo_idx_by_ing_set:
+                idx = combo_idx_by_ing_set[ing_set]
+                prev = combo_catalog[idx]
+                merged_aliases = list(prev.aliases)
+                seen_a = {normalize_text(a) for a in merged_aliases}
+                for a in c.aliases:
+                    na = normalize_text(a)
+                    if na and na not in seen_a:
+                        merged_aliases.append(a)
+                        seen_a.add(na)
+                combo_catalog[idx] = _dc_replace(prev, aliases=tuple(merged_aliases))
+                continue
             if c.brand_display in existing_combos:
                 continue
             combo_catalog.append(
                 ComboProduct(
                     brand_display=c.brand_display,
                     aliases=tuple(c.aliases),
-                    ingredients_en=tuple(i.lower() for i in c.ingredients_en),
+                    ingredients_en=ing_tuple,
                     note_es=c.note_es,
                 )
             )
             existing_combos.add(c.brand_display)
+            combo_idx_by_ing_set[ing_set] = len(combo_catalog) - 1
 
 
 def apply_waves_to_cyp(
@@ -377,6 +423,7 @@ def apply_waves_to_cyp(
                         slco1b1_canonical if er.enzyme.upper() in ("SLCO1B1", "OATP1B1") else er.enzyme,
                         er.role,
                         er.strength,
+                        is_prodrug_activation=er.is_prodrug_activation,
                         note_es=er.note_es,
                     )
                     for er in d.enzyme_roles
@@ -421,6 +468,8 @@ def apply_waves_to_ddis(curated_ddis: list, CuratedDdi: type, pair_key_fn) -> No
                 source=ddi.source,
                 resolution_owner=ddi.resolution_owner,
                 spacing_solvable=ddi.spacing_solvable,
+                is_often_intentional=ddi.is_often_intentional,
+                monitoring_labs_es=tuple(ddi.monitoring_labs_es),
                 alternative_discussion_es=ddi.alternative_discussion_es,
                 structured_alternatives=tuple(opt.model_dump() for opt in ddi.structured_alternatives),
             )
@@ -448,11 +497,14 @@ def apply_waves_to_transversal(
                     default_indications=tuple(tm.default_indications),
                     discontinuation_class=tm.discontinuation_class,
                     discontinuation_note_es=tm.discontinuation_note_es,
+                    expected_harmless_es=tuple(tm.expected_harmless_es),
                     schedule=DrugScheduleSpec(
                         tm.preferred_slot,
                         tm.food_relation,
                         separate_cations_h=tm.separate_cations_h,
                         do_not_crush=tm.do_not_crush,
+                        stay_upright_min=tm.stay_upright_min,
+                        avoid_bedtime_diuresis=tm.avoid_bedtime_diuresis,
                         swallowing_note_es=tm.swallowing_note_es,
                         consistent_time_daily=tm.consistent_time_daily,
                     ),
@@ -548,7 +600,11 @@ def apply_waves_to_posology(
                 )
 
 
-def apply_waves_to_burden(acb_by_inn: dict, sedative_inns: set) -> None:
+def apply_waves_to_burden(
+    acb_by_inn: dict,
+    sedative_inns: set,
+    hypoglycemia_driving_inns: set | None = None,
+) -> None:
     for wave in load_registered_waves():
         for d in wave.drugs:
             inn = d.inn_en.lower()
@@ -556,6 +612,8 @@ def apply_waves_to_burden(acb_by_inn: dict, sedative_inns: set) -> None:
                 acb_by_inn[inn] = d.acb_score
             if d.is_sedative:
                 sedative_inns.add(inn)
+            if hypoglycemia_driving_inns is not None and d.hypoglycemia_driving:
+                hypoglycemia_driving_inns.add(inn)
 
 
 def apply_waves_to_schedule(schedule_sets: dict[str, set[str]]) -> None:
@@ -567,10 +625,11 @@ def apply_waves_to_schedule(schedule_sets: dict[str, set[str]]) -> None:
                     schedule_sets[bucket].add(inn)
 
 
-def get_wave_vaccine_additions() -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+def get_wave_vaccine_additions() -> tuple[frozenset[str], frozenset[str], frozenset[str], frozenset[str]]:
     immuno: set[str] = set()
     bio: set[str] = set()
     anticoag: set[str] = set()
+    s1p_bcell: set[str] = set()
     for wave in load_registered_waves():
         for d in wave.drugs:
             inn = d.inn_en.lower()
@@ -580,7 +639,36 @@ def get_wave_vaccine_additions() -> tuple[frozenset[str], frozenset[str], frozen
                 bio.add(inn)
             if d.vaccine_anticoagulant:
                 anticoag.add(inn)
-    return frozenset(immuno), frozenset(bio), frozenset(anticoag)
+            if d.vaccine_s1p_or_bcell_timing:
+                s1p_bcell.add(inn)
+    return frozenset(immuno), frozenset(bio), frozenset(anticoag), frozenset(s1p_bcell)
+
+
+def apply_waves_to_cpic(cpic_pairs: list, CuratedCpicPair: type) -> None:
+    existing = {(p.drug_inn_en.lower(), p.gene.upper()) for p in cpic_pairs}
+    for wave in load_registered_waves():
+        for d in wave.drugs:
+            inn = d.inn_en.lower()
+            for cp in d.cpic_pairs:
+                key = (inn, cp.gene.upper())
+                if key in existing:
+                    continue
+                cpic_pairs.append(
+                    CuratedCpicPair(
+                        drug_inn_en=inn,
+                        gene=cp.gene,
+                        cpic_level=cp.cpic_level,
+                        clinical_severity=cp.clinical_severity,
+                        guideline_name=cp.guideline_name,
+                        guideline_url=cp.guideline_url,
+                        risk_by_phenotype=dict(cp.risk_by_phenotype),
+                        actionable_phenotypes=tuple(cp.actionable_phenotypes),
+                        patient_note_efficacy_es=cp.patient_note_efficacy_es,
+                        patient_note_exposure_es=cp.patient_note_exposure_es,
+                        clinical_summary_es=cp.clinical_summary_es,
+                    )
+                )
+                existing.add(key)
 
 
 def apply_waves_to_syrups(syrup_meta: dict, PediatricLiquidTrapSpec: type) -> None:

@@ -482,3 +482,58 @@ def test_v282_p1_intraclass_stockout_siblings_levothyroxine_and_folic_acid_mtx()
     assert res_mtx.status_code == 200
     pos_by_inn = {p["inn_en"]: p for p in res_mtx.json()["posology_references"]}
     assert pos_by_inn["folic acid"]["default_frequency_code"] == "non_mtx_days"
+
+
+def test_v283_switch_option_replacement_enrichment_and_context_posology_ref():
+    """v2.8.3: switch_drug TherapeuticOptions resolve canonical replacement_drug_inn_en/es (ignoring negated 'sin ...')
+    and /api/v1/posology/reference folds pregnant & active_inns DDI ceilings."""
+    res = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Clopidogrel", "Omeprazol", "Rosuvastatina"],
+            "profile": {"country_iso2": "CL", "age_band": "40-64"},
+            "use_live_apis": False,
+        },
+    )
+    assert res.status_code == 200
+    alts = [
+        o
+        for inter in res.json()["interactions"]
+        for o in inter.get("structured_alternatives", [])
+        if o["action_type"] == "switch_drug"
+    ]
+    by_id = {a["option_id"]: a for a in alts}
+    assert by_id["omep_clopi_panto"]["replacement_drug_inn_en"] == "pantoprazole"
+    assert by_id["omep_clopi_panto"]["replacement_drug_es"] == "Pantoprazol"
+    # Must skip "(sin pantoprazol)" and resolve Famotidina!
+    assert by_id["omep_clopi_famo"]["replacement_drug_inn_en"] == "famotidine"
+    assert by_id["omep_clopi_famo"]["replacement_drug_es"] == "Famotidina"
+
+    # Context-folded /api/v1/posology/reference supports active_inns & pregnant
+    r_panto = client.get("/api/v1/posology/reference?q=pantoprazole&age_band=40-64&active_inns=clopidogrel")
+    assert r_panto.status_code == 200
+    assert r_panto.json()["inn_en"] == "pantoprazole"
+    assert r_panto.json()["coverage_tier"] == "curated_v1"
+
+    r_simv_rit = client.get("/api/v1/posology/reference?q=simvastatin&active_inns=ritonavir")
+    assert r_simv_rit.status_code == 200
+    assert r_simv_rit.json()["is_contraindicated_in_profile"] is True
+
+    r_valp_preg = client.get("/api/v1/posology/reference?q=valproic%20acid&pregnant=true")
+    assert r_valp_preg.status_code == 200
+    assert r_valp_preg.json()["is_contraindicated_in_profile"] is True
+
+    # MBE same-class replacement safety guard: gastroprotection options for Clopidogrel+Omeprazol MUST replace Omeprazol (NEVER Clopidogrel!)
+    all_mbe = {
+        a["option_id"]: a
+        for g in res.json()["clinical_guidelines"]
+        for a in g.get("exploratory_alternatives", [])
+    }
+    assert all_mbe["pgx_alt_pantoprazole_clopidogrel"]["replaces_active_drugs_en"] == ["omeprazole"]
+    assert all_mbe["pgx_alt_pantoprazole_clopidogrel"]["replaces_active_drugs_es"] == ["Omeprazol"]
+    assert all_mbe["pgx_alt_pcab_fexuprazan_clopidogrel"]["replaces_active_drugs_en"] == ["omeprazole"]
+    # Pure add-on Ezetimibe on Rosuvastatin must NEVER mark Rosuvastatin for suspension!
+    if "dyslip_alt_ezetimibe_addon" in all_mbe:
+        assert all_mbe["dyslip_alt_ezetimibe_addon"]["replaces_active_drugs_en"] == []
+
+

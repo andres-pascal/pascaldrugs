@@ -252,6 +252,8 @@ class TherapeuticOption(BaseModel):
     rationale_es: str
     public_formulary_friendly: bool = True
     monitoring_labs: list[str] = Field(default_factory=list)
+    replacement_drug_inn_en: str | None = None
+    replacement_drug_es: str | None = None
 
 
 class MonitoringOrder(BaseModel):
@@ -923,6 +925,8 @@ class ExploratoryAlternativeItem(BaseModel):
     already_in_regimen: bool = False
     linked_active_drugs_en: list[str] = Field(default_factory=list)
     linked_active_drugs_es: list[str] = Field(default_factory=list)
+    replaces_active_drugs_en: list[str] = Field(default_factory=list)
+    replaces_active_drugs_es: list[str] = Field(default_factory=list)
     profile_safety_status: Literal[
         "compatible_basic",
         "caution_in_profile",

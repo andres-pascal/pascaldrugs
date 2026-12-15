@@ -42,6 +42,8 @@ class ExploratoryOptionSpec:
     # browsing (no active regimen), all options remain browsable.
     relevant_when_inns: tuple[str, ...] = field(default_factory=tuple)
     relevant_when_profile_flags: tuple[str, ...] = field(default_factory=tuple)
+    # Explicit active INNs this alternative replaces when selected in ActionPlanBuilder (never replaces bystander drugs!)
+    replaces_inns_en: tuple[str, ...] = field(default_factory=tuple)
 
 
 _HIV_NRTI_SCOPE_INNS: tuple[str, ...] = (
@@ -952,6 +954,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si tomas clopidogrel y necesitas protector gástrico, pantoprazol o rabeprazol protegen tu estómago sin interferir con el efecto de clopidogrel.",
             official_source_url="https://cpicpgx.org/guidelines/",
             relevant_when_inns=("clopidogrel",),
+            replaces_inns_en=("omeprazole", "esomeprazole", "lansoprazole"),
         ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_pcab_fexuprazan_clopidogrel",
@@ -975,6 +978,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Fexuprazán pertenece a una familia moderna (P-CAB) que protege el estómago por un mecanismo distinto al omeprazol y sin frenar a clopidogrel; puede conversarse con el médico si se busca esta opción.",
             official_source_url="https://cpicpgx.org/guidelines/",
             relevant_when_inns=("clopidogrel",),
+            replaces_inns_en=("omeprazole", "esomeprazole", "lansoprazole"),
         ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_non_cyp2d6_analgesia",

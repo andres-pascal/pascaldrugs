@@ -1259,13 +1259,30 @@ export default function HomePage() {
     const nextPrescribers: Record<string, string> = { ...prescribers };
 
     if (replaceKey) {
-      nextMeds = nextMeds.filter((m) => m.toLowerCase() !== replaceKey);
-      nextChronic = nextChronic.filter((m) => m.toLowerCase() !== replaceKey);
-      delete nextStages[replaceKey];
-      delete nextSources[replaceKey];
-      delete nextPurposes[replaceKey];
-      delete nextDoses[replaceKey];
-      delete nextPrescribers[replaceKey];
+      // Match both direct input text (e.g. "Omeprazol 20 mg") AND canonical resolved drug names (e.g. "Omeprazol" / "omeprazole")
+      const resolvedQueriesToRemove = new Set<string>([replaceKey]);
+      if (result) {
+        for (const ds of result.drugs) {
+          const nEs = ds.drug.inn_es.toLowerCase();
+          const nEsBase = ds.drug.inn_es.split(" (")[0].trim().toLowerCase();
+          const nEn = ds.drug.inn_en.toLowerCase();
+          const nQ = (ds.drug.input_query || "").toLowerCase();
+          if (replaceKey === nEs || replaceKey === nEsBase || replaceKey === nEn || replaceKey === nQ) {
+            if (nQ) resolvedQueriesToRemove.add(nQ);
+            resolvedQueriesToRemove.add(nEs);
+            resolvedQueriesToRemove.add(nEsBase);
+          }
+        }
+      }
+      nextMeds = nextMeds.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
+      nextChronic = nextChronic.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
+      for (const rk of resolvedQueriesToRemove) {
+        delete nextStages[rk];
+        delete nextSources[rk];
+        delete nextPurposes[rk];
+        delete nextDoses[rk];
+        delete nextPrescribers[rk];
+      }
     }
 
     const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
@@ -2747,6 +2764,19 @@ export default function HomePage() {
                                   [ref.inn_en.toLowerCase()]: ref,
                                 }))
                               }
+                              onApplyPlanSwapToAnalysis={({
+                                addDrugName,
+                                replaceDrugName,
+                                nextPlan,
+                                sourceLabel,
+                              }) => {
+                                setAgreedPlan(nextPlan);
+                                handleIntegrateExploratoryDrugs([addDrugName], {
+                                  runImmediately: true,
+                                  replaceMedication: replaceDrugName,
+                                  sourceLabel,
+                                });
+                              }}
                               returnShareUrl={caregiverShareUrl}
                               onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
                               onJumpToGuidelines={() => jumpToModule("guidelines")}

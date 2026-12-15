@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
+  ArrowRightLeft,
   Award,
   BookOpenCheck,
   CalendarPlus,
@@ -20,10 +21,19 @@ import {
   Lock,
   Printer,
   QrCode,
+  RefreshCw,
   ShieldCheck,
+  Sparkles,
+  X,
 } from "lucide-react";
+import { getDrugPosologyReference } from "@/lib/api";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { copyTextSafe } from "@/lib/mobileUtils";
+import {
+  applySwitchConductaToPosologies,
+  findTargetDrugInRegimen,
+  type SwitchLinkRecord,
+} from "@/lib/planSwitchSync";
 import {
   buildCriticalAlertsFingerprint,
   evaluatePosologyAlerts,
@@ -35,7 +45,10 @@ import type {
   AgreedPlanDecision,
   AnalyzeResponse,
   DrugPosologyReference,
+  ExploratorySelectableDrug,
   PlanEvidenceBasisKind,
+  PosologyFrequencyCode,
+  PosologyUnit,
   TherapeuticOption,
 } from "@/lib/types";
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
@@ -48,6 +61,12 @@ interface ActionPlanBuilderProps {
   onChangePlan: (plan: AgreedActionPlan | null) => void;
   extraPosologyRefs?: Record<string, DrugPosologyReference>;
   onAddExtraPosologyRef?: (ref: DrugPosologyReference) => void;
+  onApplyPlanSwapToAnalysis?: (params: {
+    addDrugName: string;
+    replaceDrugName?: string | null;
+    nextPlan: AgreedActionPlan;
+    sourceLabel: string;
+  }) => void;
   returnShareUrl: string;
   onPrintAgreedPlan: () => void;
   onJumpToGuidelines?: () => void;
@@ -64,6 +83,9 @@ interface EnrichedPlanCandidate extends TherapeuticOption {
   local_country_badge?: string;
   mbe_safety_status?: "compatible_basic" | "caution_in_profile" | "already_active" | "not_evaluated";
   is_duplicate_of_ddi?: boolean;
+  selectable_mbe_drugs?: ExploratorySelectableDrug[];
+  /** Explicit safe same-class drug(s) to replace in MBE options; null/empty means add-on ONLY (never suspend bystander drugs!). */
+  mbe_replace_target_es?: string | null;
 }
 
 const UMBRELLA_GUIDELINE_IDS = new Set([
@@ -112,6 +134,7 @@ export function ActionPlanBuilder({
   onChangePlan,
   extraPosologyRefs: externalExtraRefs,
   onAddExtraPosologyRef,
+  onApplyPlanSwapToAnalysis,
   returnShareUrl,
   onPrintAgreedPlan,
   onJumpToGuidelines,
@@ -120,6 +143,9 @@ export function ActionPlanBuilder({
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
   const [showAllInAllTab, setShowAllInAllTab] = useState(false);
   const [localExtraPosologyRefs, setLocalExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
+  const [linkedByOption, setLinkedByOption] = useState<Record<string, SwitchLinkRecord>>({});
+  const [autoExpandInn, setAutoExpandInn] = useState<string | null>(null);
+  const [loadingRefInns, setLoadingRefInns] = useState<Record<string, boolean>>({});
   const extraPosologyRefs = externalExtraRefs ?? localExtraPosologyRefs;
   const handleAddExtraRef = (ref: DrugPosologyReference) => {
     if (onAddExtraPosologyRef) {
@@ -129,6 +155,17 @@ export function ActionPlanBuilder({
     }
   };
   const attestedRole = getProfessionalAttestedRole();
+
+  const posologyRefsByInn = useMemo(() => {
+    const map: Record<string, DrugPosologyReference> = {};
+    for (const r of data.posology_references || []) {
+      map[r.inn_en.toLowerCase()] = r;
+    }
+    for (const [k, v] of Object.entries(extraPosologyRefs)) {
+      map[k.toLowerCase()] = v;
+    }
+    return map;
+  }, [data.posology_references, extraPosologyRefs]);
 
   const availableGuidelineRefs = useMemo(() => {
     const guides = data.clinical_guidelines || [];
@@ -215,7 +252,8 @@ export function ActionPlanBuilder({
         const mechId = `mech_${comp.family_id}_${opt.inn_en}`;
         if (seen.has(mechId)) continue;
         seen.add(mechId);
-        const cleanDrugTok = opt.inn_es.split(" (")[0].split(" / ")[0].trim().toLowerCase();
+        const cleanDrugDisp = opt.inn_es.split(" (")[0].split(" / ")[0].trim();
+        const cleanDrugTok = cleanDrugDisp.toLowerCase();
         const alreadyMentionedInDdi = Boolean(cleanDrugTok && ddiMentionBlob.includes(cleanDrugTok));
         const mechDetail = opt.mechanism_of_action_es?.trim() || opt.cyp_note_es;
         const isPublicFriendly =
@@ -228,6 +266,8 @@ export function ActionPlanBuilder({
           rationale_es: `${opt.cyp_note_es}. ${opt.public_formulary_es}.`,
           public_formulary_friendly: isPublicFriendly,
           monitoring_labs: [],
+          replacement_drug_inn_en: opt.inn_en,
+          replacement_drug_es: cleanDrugDisp,
           category: "mechanism",
           evidence_kind: "mechanism_function",
           evidence_basis_es: `Función (${fnLabel}) · Mecanismo: ${mechDetail}`,
@@ -351,14 +391,22 @@ export function ActionPlanBuilder({
           alt.when_absent_or_needed_es.length > 74
             ? `${alt.when_absent_or_needed_es.slice(0, 71).trim()}…`
             : alt.when_absent_or_needed_es;
+        const availableMbeChips = (alt.selectable_drugs || []).filter((sd) => !sd.already_in_regimen);
+        const firstMbeChip = availableMbeChips[0] || null;
+        const safeReplaceTarget = alt.replaces_active_drugs_es?.[0] || null;
+        const mbeTargetLabel = safeReplaceTarget || linkedTarget;
         mbeList.push({
           option_id: mbeId,
-          action_type: "switch_drug",
-          target_drug_es: linkedTarget,
+          action_type: safeReplaceTarget ? "switch_drug" : "dose_adjust",
+          target_drug_es: mbeTargetLabel,
           label_es: `Ajuste MBE — valorar ${shortClass}: ${shortWhen}`,
           rationale_es: alt.benefit_vs_first_line_es,
           public_formulary_friendly: hasLocal,
           monitoring_labs: [],
+          replacement_drug_inn_en: firstMbeChip?.inn_en || alt.example_inns_en?.[0] || null,
+          replacement_drug_es: firstMbeChip?.query_value || null,
+          selectable_mbe_drugs: availableMbeChips,
+          mbe_replace_target_es: safeReplaceTarget,
           category: "mbe",
           evidence_kind: "ebm_exploratory",
           evidence_basis_es: hasLocal
@@ -455,16 +503,22 @@ export function ActionPlanBuilder({
     return list;
   }, [data.monitoring_orders, data.lab_exam_guides]);
 
-  const currentPlan: AgreedActionPlan = agreedPlan || {
-    decisions: [],
-    posologies: [],
-    follow_up_labs: [],
-    clinician_note_es: "",
-    follow_up_days: 14,
-    created_date_iso: new Date().toISOString().slice(0, 10),
-    guideline_references_es: [],
-    critical_override_fingerprint: null,
-  };
+  const currentPlan: AgreedActionPlan = useMemo(
+    () =>
+      agreedPlan || {
+        decisions: [],
+        posologies: [],
+        follow_up_labs: [],
+        clinician_note_es: "",
+        follow_up_days: 14,
+        created_date_iso: new Date().toISOString().slice(0, 10),
+        guideline_references_es: [],
+        critical_override_fingerprint: null,
+      },
+    [agreedPlan],
+  );
+  const latestPlanRef = useRef<AgreedActionPlan>(currentPlan);
+  latestPlanRef.current = currentPlan;
 
   const selectedRefs = currentPlan.guideline_references_es || [];
   const currentPosologies = useMemo(
@@ -518,6 +572,79 @@ export function ActionPlanBuilder({
     });
   };
 
+  const fetchAndBackfillPosologyRef = (repKey: string, repDisplay: string) => {
+    const cleanKey = repKey.trim().toLowerCase();
+    if (!cleanKey) return;
+    setLoadingRefInns((prev) => ({ ...prev, [cleanKey]: true }));
+    const activeInns = data.drugs
+      .filter((d) => d.drug.resolved && !d.drug.is_paused_by_md)
+      .map((d) => d.drug.inn_en);
+    void getDrugPosologyReference(repDisplay || cleanKey, {
+      ageBand: data.profile_echo.age_band,
+      renalStatus: data.profile_echo.renal_status,
+      hepaticStatus: data.profile_echo.hepatic_status,
+      pregnant: data.profile_echo.pregnant,
+      lactating: data.profile_echo.lactating,
+      weightKg: data.profile_echo.weight_kg,
+      activeInns,
+    })
+      .then((fetched) => {
+        handleAddExtraRef(fetched);
+        const canonKey = fetched.inn_en.toLowerCase();
+        const latest = latestPlanRef.current;
+        const latestPos = latest.posologies || [];
+        const idx = latestPos.findIndex(
+          (p) => p.drug_inn_en.toLowerCase() === cleanKey || p.drug_inn_en.toLowerCase() === canonKey,
+        );
+        if (idx >= 0) {
+          const cur = latestPos[idx];
+          const firstTyp = fetched.typical_regimens?.[0] || null;
+          const nextFreq: PosologyFrequencyCode =
+            cur.frequency_code === "q24h_am" && fetched.default_frequency_code === "q24h_fasting"
+              ? "q24h_fasting"
+              : ((cur.frequency_code as PosologyFrequencyCode | undefined) ||
+                  (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
+                  (fetched.default_frequency_code as PosologyFrequencyCode) ||
+                  "q24h_am");
+          const updatedPos = latestPos.map((p, i) =>
+            i === idx
+              ? {
+                  ...p,
+                  drug_inn_en: canonKey,
+                  drug_display_es: fetched.inn_es.split(" (")[0].trim() || p.drug_display_es,
+                  dose_value: p.dose_value ?? firstTyp?.dose_value ?? null,
+                  dose_unit:
+                    p.dose_value != null
+                      ? p.dose_unit
+                      : ((firstTyp?.unit as PosologyUnit | undefined) ||
+                          (fetched.canonical_unit as PosologyUnit) ||
+                          p.dose_unit ||
+                          "mg"),
+                  frequency_code: nextFreq,
+                  weekly_day: nextFreq === "weekly" ? p.weekly_day || "L" : p.weekly_day,
+                }
+              : p,
+          );
+          onChangePlan({
+            ...latest,
+            posologies: updatedPos,
+            created_date_iso: new Date().toISOString().slice(0, 10),
+          });
+          setAutoExpandInn(canonKey);
+        }
+      })
+      .catch(() => {
+        /* Fallback cleanly to editable row even if drug is outside Cube */
+      })
+      .finally(() => {
+        setLoadingRefInns((prev) => {
+          const next = { ...prev };
+          delete next[cleanKey];
+          return next;
+        });
+      });
+  };
+
   const toggleOption = (opt: EnrichedPlanCandidate) => {
     const exists = currentPlan.decisions.some((d) => d.option_id === opt.option_id);
     const nextDecisions: AgreedPlanDecision[] = exists
@@ -541,41 +668,150 @@ export function ActionPlanBuilder({
       nextRefs = [...nextRefs, opt.linked_guideline_ref].slice(0, 4);
     }
 
-    // Auto-sync Step 1 pause/switch decisions cleanly with Step 2 Posology status (never overwriting authored doses)
-    const nextPosologies = [...currentPosologies];
-    if (!exists && (opt.action_type === "pause_temporary" || opt.action_type === "switch_drug")) {
-      const targetLower = opt.target_drug_es.trim().toLowerCase();
-      const matchedDrug = data.drugs.find(
-        (ds) =>
-          ds.drug.inn_es.toLowerCase() === targetLower ||
-          ds.drug.inn_en.toLowerCase() === targetLower,
-      );
-      if (matchedDrug) {
-        const key = matchedDrug.drug.inn_en.toLowerCase();
-        const existingIdx = nextPosologies.findIndex((p) => p.drug_inn_en.toLowerCase() === key);
-        const mappedStatus = opt.action_type === "pause_temporary" ? "pause" : "stop";
-        const syncedEntry: AgreedDrugPosology = {
-          drug_inn_en: key,
-          drug_display_es: matchedDrug.drug.inn_es,
-          status: mappedStatus,
-          resume_days: mappedStatus === "pause" ? 14 : null,
-          timing_note_es: mappedStatus === "stop" ? opt.label_es.slice(0, 52) : null,
-        };
-        if (existingIdx >= 0) {
-          nextPosologies[existingIdx] = { ...nextPosologies[existingIdx], ...syncedEntry };
-        } else {
-          nextPosologies.push(syncedEntry);
-        }
-      }
+    // Auto-sync Step 1 switch/pause decisions -> Step 2 Posology (for MBE options, ONLY replace explicit same-class targets!)
+    const effectiveTargetForSync =
+      opt.category === "mbe" ? opt.mbe_replace_target_es || "" : opt.target_drug_es;
+    const effectiveActionForSync: TherapeuticOption["action_type"] =
+      opt.category === "mbe" && opt.replacement_drug_es ? "switch_drug" : opt.action_type;
+    const syncRes = applySwitchConductaToPosologies({
+      optionId: opt.option_id,
+      isSelecting: !exists,
+      actionType: effectiveActionForSync,
+      targetDrugEs: effectiveTargetForSync,
+      labelEs: opt.label_es,
+      replacementInnEn: opt.replacement_drug_inn_en,
+      replacementDisplayEs: opt.replacement_drug_es,
+      currentPosologies,
+      dataDrugs: data.drugs,
+      posologyRefsByInn,
+      linkedByOption,
+    });
+
+    setLinkedByOption(syncRes.nextLinkedByOption);
+    if (syncRes.addedReplacementKey) {
+      setAutoExpandInn(syncRes.addedReplacementKey);
     }
 
-    onChangePlan({
+    const nextPlan: AgreedActionPlan = {
       ...currentPlan,
       decisions: nextDecisions,
-      posologies: nextPosologies,
+      posologies: syncRes.nextPosologies,
       guideline_references_es: nextRefs,
       created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    onChangePlan(nextPlan);
+
+    if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+      fetchAndBackfillPosologyRef(
+        syncRes.addedReplacementKey,
+        syncRes.addedReplacementDisplay || syncRes.addedReplacementKey,
+      );
+    }
+  };
+
+  /** Apply a concrete replacement or MBE drug directly into BOTH Step 2 Posology AND the live Pascal analysis (1 click!). */
+  const handleApplySwapIntoAnalysis = (
+    opt: EnrichedPlanCandidate,
+    drugQuery: string,
+    drugInnEn?: string | null,
+    sourceLabel = "Plan Acordado",
+  ) => {
+    const cleanQuery = drugQuery.trim();
+    if (!cleanQuery) return;
+    const isAlreadyDecision = currentPlan.decisions.some((d) => d.option_id === opt.option_id);
+    // CRITICAL SAFETY GUARD: for MBE options, ONLY suspend/replace explicit same-class `mbe_replace_target_es` (NEVER suspend bystander drugs like Clopidogrel!)
+    const safeTargetStr = opt.category === "mbe" ? opt.mbe_replace_target_es || "" : opt.target_drug_es;
+    const matchedTarget = safeTargetStr ? findTargetDrugInRegimen(safeTargetStr, data.drugs) : null;
+    const targetLabelShort = matchedTarget
+      ? matchedTarget.drug.inn_es.split(" (")[0].trim()
+      : opt.target_drug_es;
+    const customDecisionLabel =
+      opt.category === "mbe"
+        ? matchedTarget
+          ? `Cambiar ${targetLabelShort} por ${cleanQuery} (${opt.evidence_basis_es})`
+          : `Añadir ${cleanQuery} como complemento/opción (${opt.evidence_basis_es})`
+        : opt.label_es;
+
+    const nextDecisions: AgreedPlanDecision[] = isAlreadyDecision
+      ? currentPlan.decisions.map((d) =>
+          d.option_id === opt.option_id ? { ...d, label_es: customDecisionLabel } : d,
+        )
+      : [
+          ...currentPlan.decisions,
+          {
+            option_id: opt.option_id,
+            action_type: matchedTarget ? "switch_drug" : "dose_adjust",
+            target_drug_es: targetLabelShort,
+            label_es: customDecisionLabel,
+            resume_days: null,
+            evidence_basis_es: opt.evidence_basis_es,
+            evidence_kind: opt.evidence_kind,
+            evidence_grade_es: opt.evidence_grade_es,
+          },
+        ];
+
+    let nextRefs = [...selectedRefs];
+    if (opt.linked_guideline_ref && !nextRefs.includes(opt.linked_guideline_ref)) {
+      nextRefs = [...nextRefs, opt.linked_guideline_ref].slice(0, 4);
+    }
+
+    const syncRes = applySwitchConductaToPosologies({
+      optionId: opt.option_id,
+      isSelecting: true,
+      actionType: "switch_drug",
+      targetDrugEs: safeTargetStr,
+      labelEs: opt.label_es,
+      replacementInnEn: drugInnEn || cleanQuery.toLowerCase(),
+      replacementDisplayEs: cleanQuery,
+      currentPosologies,
+      dataDrugs: data.drugs,
+      posologyRefsByInn,
+      linkedByOption,
     });
+
+    setLinkedByOption(syncRes.nextLinkedByOption);
+    if (syncRes.addedReplacementKey) {
+      setAutoExpandInn(syncRes.addedReplacementKey);
+    }
+
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: nextDecisions,
+      posologies: syncRes.nextPosologies,
+      guideline_references_es: nextRefs,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+
+    if (onApplyPlanSwapToAnalysis) {
+      onApplyPlanSwapToAnalysis({
+        addDrugName: cleanQuery,
+        replaceDrugName: syncRes.matchedTarget?.drug.input_query || null,
+        nextPlan,
+        sourceLabel,
+      });
+    } else {
+      onChangePlan(nextPlan);
+      if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+        fetchAndBackfillPosologyRef(syncRes.addedReplacementKey, cleanQuery);
+      }
+    }
+  };
+
+  const removeDecisionById = (optionId: string) => {
+    const existingOpt = allOptions.find((o) => o.option_id === optionId);
+    if (existingOpt) {
+      toggleOption(existingOpt);
+      return;
+    }
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: currentPlan.decisions.filter((d) => d.option_id !== optionId),
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    onChangePlan(nextPlan);
   };
 
   const updateResumeDays = (optionId: string, days: number | null) => {
@@ -836,6 +1072,95 @@ export function ActionPlanBuilder({
                     </div>
                   </label>
 
+                  {/* Interactive 1-Click MBE Drug Chips: clicking enters the analysis AND configures Posology (same-class swap or add-on)! */}
+                  {opt.category === "mbe" &&
+                    opt.selectable_mbe_drugs &&
+                    opt.selectable_mbe_drugs.length > 0 && (
+                      <div className="mt-2.5 space-y-1.5 border-t border-violet-100 pl-6 pt-2 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-violet-950">
+                          <Sparkles className="h-3 w-3 shrink-0 text-violet-700" aria-hidden="true" />
+                          <span>
+                            {opt.mbe_replace_target_es
+                              ? `1 clic incorpora el medicamento MBE al análisis y Posología (suspende ${opt.mbe_replace_target_es}):`
+                              : "1 clic añade este medicamento MBE al análisis y Posología (sin suspender tus medicamentos actuales):"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {opt.selectable_mbe_drugs.map((chip) => (
+                            <button
+                              key={`${opt.option_id}-mbe-chip-${chip.query_value}`}
+                              type="button"
+                              onClick={() =>
+                                handleApplySwapIntoAnalysis(
+                                  opt,
+                                  chip.query_value,
+                                  chip.inn_en,
+                                  "Alternativa MBE · Plan Acordado",
+                                )
+                              }
+                              className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-violet-800 px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs transition hover:bg-violet-900"
+                            >
+                              <ArrowRightLeft className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
+                              {opt.mbe_replace_target_es
+                                ? `Usar ${chip.query_value} en lugar de ${opt.mbe_replace_target_es}`
+                                : `Añadir ${chip.query_value} al análisis y posología`}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Live Step 1 -> Step 2 Switch Confirmation + 1-Click Re-analyze Swap Bar */}
+                  {selected &&
+                    opt.action_type === "switch_drug" &&
+                    (opt.replacement_drug_es || linkedByOption[opt.option_id]?.stoppedTargetInn) && (
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-teal-200 bg-teal-50/80 px-2.5 py-1.5 pl-3 text-[11px] text-teal-950">
+                        <span className="inline-flex flex-wrap items-center gap-1 font-bold">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                          Posología sincronizada:{" "}
+                          {(() => {
+                            const mt = findTargetDrugInRegimen(opt.target_drug_es, data.drugs);
+                            const tName = mt
+                              ? mt.drug.inn_es.split(" (")[0].trim()
+                              : opt.target_drug_es;
+                            return opt.replacement_drug_es
+                              ? `${tName} → Suspender · ${opt.replacement_drug_es} → Iniciar nuevo`
+                              : `${tName} → Suspender`;
+                          })()}
+                        </span>
+                        {onApplyPlanSwapToAnalysis &&
+                          opt.replacement_drug_es &&
+                          !data.drugs.some(
+                            (ds) =>
+                              ds.drug.resolved &&
+                              ds.drug.inn_en.toLowerCase() ===
+                                (opt.replacement_drug_inn_en || "").toLowerCase(),
+                          ) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleApplySwapIntoAnalysis(
+                                  opt,
+                                  opt.replacement_drug_es!,
+                                  opt.replacement_drug_inn_en,
+                                  opt.category === "mechanism"
+                                    ? "Función / Mecanismo · Plan Acordado"
+                                    : "Cambio DDI/PGx · Plan Acordado",
+                                )
+                              }
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-teal-900"
+                            >
+                              <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              Aplicar al análisis (dejar {opt.replacement_drug_es}
+                              {findTargetDrugInRegimen(opt.target_drug_es, data.drugs)
+                                ? ` sin ${findTargetDrugInRegimen(opt.target_drug_es, data.drugs)!.drug.inn_es.split(" (")[0]}`
+                                : ""}
+                              )
+                            </button>
+                          )}
+                      </div>
+                    )}
+
                   {selected && opt.action_type === "pause_temporary" && (
                     <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 pl-6 pt-2 text-[11px] text-indigo-950">
                       <span className="font-semibold">Reanudar tras:</span>
@@ -887,16 +1212,29 @@ export function ActionPlanBuilder({
               </div>
               <ul className="mt-2 space-y-1.5">
                 {currentPlan.decisions.map((dec) => (
-                  <li key={`sel-prev-${dec.option_id}`} className="rounded-lg bg-indigo-50/60 px-2.5 py-1.5">
-                    <div className="font-bold text-slate-900">
-                      • [{dec.target_drug_es}] {dec.label_es}
-                    </div>
-                    {(dec.evidence_basis_es || dec.evidence_grade_es) && (
-                      <div className="mt-0.5 text-[11px] font-semibold text-indigo-900">
-                        Respaldo: <strong>{dec.evidence_basis_es || "Guía clínica"}</strong>
-                        {dec.evidence_grade_es ? ` · ${dec.evidence_grade_es}` : ""}
+                  <li
+                    key={`sel-prev-${dec.option_id}`}
+                    className="flex items-start justify-between gap-2 rounded-lg bg-indigo-50/60 px-2.5 py-1.5"
+                  >
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        • [{dec.target_drug_es}] {dec.label_es}
                       </div>
-                    )}
+                      {(dec.evidence_basis_es || dec.evidence_grade_es) && (
+                        <div className="mt-0.5 text-[11px] font-semibold text-indigo-900">
+                          Respaldo: <strong>{dec.evidence_basis_es || "Guía clínica"}</strong>
+                          {dec.evidence_grade_es ? ` · ${dec.evidence_grade_es}` : ""}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeDecisionById(dec.option_id)}
+                      aria-label={`Quitar conducta ${dec.label_es}`}
+                      className="rounded-md p-1 text-slate-500 hover:bg-rose-100 hover:text-rose-800"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -911,6 +1249,8 @@ export function ActionPlanBuilder({
             extraRefs={extraPosologyRefs}
             onAddExtraRef={handleAddExtraRef}
             onChangePosologies={handlePosologiesChange}
+            autoExpandInn={autoExpandInn}
+            loadingRefInns={loadingRefInns}
           />
 
           {availableLabOptions.length > 0 && (

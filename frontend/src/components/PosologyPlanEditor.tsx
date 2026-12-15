@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -44,6 +44,8 @@ interface PosologyPlanEditorProps {
   extraRefs: Record<string, DrugPosologyReference>;
   onAddExtraRef: (ref: DrugPosologyReference) => void;
   onChangePosologies: (next: AgreedDrugPosology[]) => void;
+  autoExpandInn?: string | null;
+  loadingRefInns?: Record<string, boolean>;
 }
 
 const WEEKDAYS: Array<"L" | "M" | "X" | "J" | "V" | "S" | "D"> = ["L", "M", "X", "J", "V", "S", "D"];
@@ -89,12 +91,20 @@ export function PosologyPlanEditor({
   extraRefs,
   onAddExtraRef,
   onChangePosologies,
+  autoExpandInn,
+  loadingRefInns,
 }: PosologyPlanEditorProps) {
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [showLiquidFor, setShowLiquidFor] = useState<Record<string, boolean>>({});
   const [showAddBox, setShowAddBox] = useState(false);
   const [newDrugQuery, setNewDrugQuery] = useState("");
   const [addingDrug, setAddingDrug] = useState(false);
+
+  useEffect(() => {
+    if (autoExpandInn) {
+      setExpandedKey(autoExpandInn.toLowerCase());
+    }
+  }, [autoExpandInn]);
 
   const refByInn = useMemo(() => {
     const map: Record<string, DrugPosologyReference> = {};
@@ -178,6 +188,16 @@ export function PosologyPlanEditor({
       });
     }
 
+    // Place active/new replacements cleanly above Suspended (`stop`) rows so replacements are immediately front-and-center!
+    const statusOrder: Record<PosologyStatus, number> = {
+      start: 0,
+      adjust: 1,
+      keep: 2,
+      pause: 3,
+      stop: 4,
+    };
+    rows.sort((a, b) => statusOrder[a.entry.status] - statusOrder[b.entry.status]);
+
     return rows;
   }, [data.drugs, posologies, refByInn]);
 
@@ -241,6 +261,10 @@ export function PosologyPlanEditor({
           ageBand: data.profile_echo.age_band,
           renalStatus: data.profile_echo.renal_status,
           hepaticStatus: data.profile_echo.hepatic_status,
+          pregnant: data.profile_echo.pregnant,
+          lactating: data.profile_echo.lactating,
+          weightKg: data.profile_echo.weight_kg,
+          activeInns: data.drugs.filter((d) => d.drug.resolved && !d.drug.is_paused_by_md).map((d) => d.drug.inn_en),
         });
         onAddExtraRef(fetched);
         innKey = fetched.inn_en.toLowerCase();
@@ -459,6 +483,27 @@ export function PosologyPlanEditor({
                     <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 ring-1 ring-slate-200">
                       <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
                       {formatPosologySummary(entry)}
+                    </span>
+                  )}
+
+                  {entry.timing_note_es &&
+                    (entry.timing_note_es.startsWith("Reemplaza a ") ||
+                      entry.timing_note_es.startsWith("Sustituido por ")) && (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
+                          entry.status === "stop"
+                            ? "bg-rose-100 text-rose-900 ring-rose-300"
+                            : "bg-teal-100 text-teal-950 ring-teal-300"
+                        }`}
+                      >
+                        {entry.timing_note_es}
+                      </span>
+                    )}
+
+                  {loadingRefInns?.[key] && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-200">
+                      <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden="true" />
+                      Cargando ficha técnica…
                     </span>
                   )}
 

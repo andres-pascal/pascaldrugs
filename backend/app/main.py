@@ -759,6 +759,10 @@ def get_posology_reference_by_inn(
     age_band: str = Query(default="40-64", max_length=16),
     renal_status: str = Query(default="normal", max_length=20),
     hepatic_status: str = Query(default="normal", max_length=20),
+    pregnant: bool = Query(default=False),
+    lactating: bool = Query(default=False),
+    weight_kg: float | None = Query(default=None, ge=1.0, le=300.0),
+    active_inns: str = Query(default="", max_length=400, description="Optional comma-separated active INNs for DDI cap folding."),
 ):
     """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""
     ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
@@ -785,6 +789,9 @@ def get_posology_reference_by_inn(
         age_band=valid_age,  # type: ignore[arg-type]
         renal_status=valid_renal,  # type: ignore[arg-type]
         hepatic_status=valid_hep,  # type: ignore[arg-type]
+        pregnant=pregnant,
+        lactating=lactating,
+        weight_kg=weight_kg,
     )
     norm = NormalizedDrug(
         input_query=q.strip(),
@@ -795,7 +802,12 @@ def get_posology_reference_by_inn(
         resolved=True,
         therapeutic_class_es=entry.therapeutic_class_es,
     )
-    return build_posology_reference_for_drug(norm, profile, {entry.inn_en})
+    inns_set = {entry.inn_en}
+    for tok in active_inns.split(","):
+        clean_t = tok.strip().lower()
+        if clean_t:
+            inns_set.add(clean_t)
+    return build_posology_reference_for_drug(norm, profile, inns_set)
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

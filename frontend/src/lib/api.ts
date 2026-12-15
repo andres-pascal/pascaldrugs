@@ -301,7 +301,15 @@ export async function getVaccinesCatalog(
 
 export async function getDrugPosologyReference(
   query: string,
-  options: { ageBand?: string; renalStatus?: string; hepaticStatus?: string } = {},
+  options: {
+    ageBand?: string;
+    renalStatus?: string;
+    hepaticStatus?: string;
+    pregnant?: boolean;
+    lactating?: boolean;
+    weightKg?: number | null;
+    activeInns?: string[];
+  } = {},
   signal?: AbortSignal,
 ): Promise<DrugPosologyReference> {
   const params = new URLSearchParams({
@@ -310,5 +318,13 @@ export async function getDrugPosologyReference(
     renal_status: options.renalStatus || "normal",
     hepatic_status: options.hepaticStatus || "normal",
   });
+  if (options.pregnant) params.set("pregnant", "true");
+  if (options.lactating) params.set("lactating", "true");
+  if (typeof options.weightKg === "number" && options.weightKg > 0) {
+    params.set("weight_kg", String(options.weightKg));
+  }
+  if (options.activeInns && options.activeInns.length > 0) {
+    params.set("active_inns", options.activeInns.join(","));
+  }
   return fetchJson(`/posology/reference?${params.toString()}`, { signal, timeoutMs: 10_000 });
 }

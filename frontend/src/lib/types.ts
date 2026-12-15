@@ -316,6 +316,8 @@ export interface TherapeuticOption {
   rationale_es: string;
   public_formulary_friendly: boolean;
   monitoring_labs: string[];
+  replacement_drug_inn_en?: string | null;
+  replacement_drug_es?: string | null;
 }
 
 export interface MonitoringOrder {
@@ -987,6 +989,8 @@ export interface ExploratoryAlternativeItem {
   profile_safety_notes_es: string[];
   linked_active_drugs_en?: string[];
   linked_active_drugs_es?: string[];
+  replaces_active_drugs_en?: string[];
+  replaces_active_drugs_es?: string[];
 }
 
 export interface ClinicalGuidelineRef {

@@ -1,6 +1,8 @@
 """Main 3-layer transversal analysis orchestrator building the unified Patient · Caregiver · Professional report."""
 
 import asyncio
+import re
+import unicodedata
 
 from app.clients.http_cache import FetchStatus
 from app.clients.openfda import fetch_faers_pair_signal
@@ -8,7 +10,8 @@ from app.config import settings
 from app.data.conditions_es import EMERGENCY_NUMBERS_BY_COUNTRY
 from app.data.countries import BIOGEOGRAPHICAL_GROUP_LABELS_ES, get_country, get_ribef_subregion_note
 from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PREGNANCY_ALERTS_ES
-from app.data.drugs_es import DRUG_BY_INN_EN
+from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, find_local_drug
+from app.i18n.drug_names import get_drug_display_name
 from app.data.national_portals import get_national_portals
 from app.db import async_record_unresolved_terms
 from app.engine.burden_and_allergies import (
@@ -148,6 +151,97 @@ def _aggregate_health(name: str, statuses: list[FetchStatus], use_live: bool) ->
             detail_es=f"Cubo Curado local v{settings.cube_version} (actualización periódica sin bloqueos externos)",
         )
     return SourceHealthItem(source=name, status="curated_only", detail_es="Sin registros adicionales en vivo")
+
+
+def _norm_switch_token(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text.lower().strip())
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
+_SWITCH_DRUG_PATTERNS: list[tuple[re.Pattern[str], str, str]] = []
+_seen_switch_tokens: set[str] = set()
+for _entry in sorted(DRUG_CATALOG, key=lambda e: -len(e.inn_es)):
+    _disp_es = _entry.inn_es.split(" (")[0].strip()
+    for _raw_tok in (_disp_es, _entry.inn_en):
+        _tok = _norm_switch_token(_raw_tok)
+        if len(_tok) < 5 or _tok in _seen_switch_tokens:
+            continue
+        _seen_switch_tokens.add(_tok)
+        _SWITCH_DRUG_PATTERNS.append(
+            (re.compile(rf"\b{re.escape(_tok)}\b"), _entry.inn_en, _disp_es)
+        )
+_SWITCH_NEGATED_RE = re.compile(
+    r"\(\s*sin\s+[^)]+\)|\b(?:sin|evitar|suspender|retirar|no\s+usar|en\s+lugar\s+de|reemplazando\s+a)\s+[a-z0-9/\-]{3,}(?:\s+[a-z0-9/\-]{3,})?"
+)
+
+
+def _infer_replacement_drug_for_option(
+    opt: TherapeuticOption,
+    excluded_inns: set[str],
+    lang: str = "es",
+) -> tuple[str | None, str | None]:
+    if opt.action_type != "switch_drug":
+        return None, None
+    if opt.replacement_drug_inn_en:
+        entry = DRUG_BY_INN_EN.get(opt.replacement_drug_inn_en.lower())
+        disp = opt.replacement_drug_es or (entry.inn_es.split(" (")[0].strip() if entry else opt.replacement_drug_inn_en)
+        return opt.replacement_drug_inn_en.lower(), get_drug_display_name(opt.replacement_drug_inn_en.lower(), disp, lang)
+
+    excl = set(excluded_inns)
+    for part in re.split(r"[/+(),]+", opt.target_drug_es or ""):
+        clean_p = part.strip()
+        if len(clean_p) >= 3:
+            hit, _ = find_local_drug(clean_p)
+            if hit is not None:
+                excl.add(hit.inn_en)
+
+    norm_lbl = _norm_switch_token(opt.label_es or "")
+    cleaned_lbl = _SWITCH_NEGATED_RE.sub(" ", norm_lbl)
+
+    best_pos: int | None = None
+    best_len = 0
+    best_match: tuple[str, str] | None = None
+    for pat, inn_en, disp_es in _SWITCH_DRUG_PATTERNS:
+        if inn_en in excl:
+            continue
+        m = pat.search(cleaned_lbl)
+        if not m:
+            continue
+        pos = m.start()
+        tok_len = m.end() - m.start()
+        if best_pos is None or pos < best_pos or (pos == best_pos and tok_len > best_len):
+            best_pos = pos
+            best_len = tok_len
+            best_match = (inn_en, disp_es)
+
+    if not best_match:
+        return None, None
+    return best_match[0], get_drug_display_name(best_match[0], best_match[1], lang)
+
+
+def _enrich_switch_replacements(
+    interactions: list[InteractionFinding],
+    drug_summaries: list[DrugVigilanceSummary],
+    lang: str = "es",
+) -> None:
+    """Populate canonical replacement_drug_inn_en/es on every switch_drug TherapeuticOption (0% PHI)."""
+    for inter in interactions:
+        pair_excl = {inter.drug_a_en.lower(), inter.drug_b_en.lower()}
+        pair_excl.update(d.lower() for d in (inter.involved_drugs_en or []))
+        for opt in inter.structured_alternatives:
+            rep_en, rep_es = _infer_replacement_drug_for_option(opt, pair_excl, lang=lang)
+            if rep_en:
+                opt.replacement_drug_inn_en = rep_en
+                opt.replacement_drug_es = rep_es
+
+    for ds in drug_summaries:
+        d_excl = {ds.drug.inn_en.lower()}
+        for pgx in ds.pgx_findings:
+            for opt in pgx.structured_alternatives:
+                rep_en, rep_es = _infer_replacement_drug_for_option(opt, d_excl, lang=lang)
+                if rep_en:
+                    opt.replacement_drug_inn_en = rep_en
+                    opt.replacement_drug_es = rep_es
 
 
 def _build_before_first_dose(
@@ -2223,6 +2317,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         profile,
         allergy_alerts=allergy_alerts,
     )
+    _enrich_switch_replacements(interactions, drug_summaries, lang=lang)
 
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,

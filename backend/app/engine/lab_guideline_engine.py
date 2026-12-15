@@ -4,7 +4,10 @@ from app.data.countries import get_country
 from app.data.cyp_phenoconversion import PD_RISK_TAGS
 from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_combo, find_local_drug
-from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
+from app.data.guideline_exploratory_ebm import (
+    EXPLORATORY_ALTERNATIVES_BY_GUIDELINE,
+    ExploratoryOptionSpec,
+)
 from app.data.guideline_treatment_lines import (
     DRUG_GUIDELINE_ROLES,
     GUIDELINE_ENRICHMENT,
@@ -39,6 +42,71 @@ from app.schemas import (
 )
 
 NO_SAMD_LAB_NOTICE_ES = NO_SAMD_LAB_NOTICE_BY_LANG["es"]
+
+
+def _atc_replacement_bucket(inn_en: str) -> str | None:
+    """Map an INN to its safe therapeutic replacement family so an MBE swap NEVER suspends a different-class drug (e.g. Clopidogrel)."""
+    entry = DRUG_BY_INN_EN.get(inn_en)
+    atc = (entry.atc_code or "").upper().strip() if entry else ""
+    if not atc:
+        return None
+    # Gastroprotection (PPIs, P-CABs, H2 blockers)
+    if atc.startswith("A02B"):
+        return "A02B"
+    # Systemic antibacterials (beta-lactams, macrolides, cephalosporins, tetracyclines, quinolones)
+    if atc.startswith("J01"):
+        return "J01"
+    # RAAS blockers (ACEi / ARB)
+    if atc.startswith("C09"):
+        return "C09"
+    # Statins ONLY replace statins (never ezetimibe add-on!)
+    if atc.startswith("C10AA"):
+        return "C10AA"
+    # Oral anticoagulants (VKA / DOAC) vs antiplatelets (keep strictly separate!)
+    if atc.startswith(("B01AA", "B01AE", "B01AF")):
+        return "B01A_ANTICOAG"
+    if atc.startswith("B01AC"):
+        return "B01AC"
+    # Inhaled corticosteroids / LABA combos
+    if atc.startswith(("R03BA", "R03AK")):
+        return "R03B_ICS"
+    if atc.startswith(("R06A", "N06A", "N03A", "C08", "C07", "C03", "M05B", "H03A", "M04A")):
+        return atc[:4] if len(atc) >= 4 else atc
+    if atc.startswith("N02"):
+        return "N02"
+    # Oral antidiabetics & everything else: require exact 5-char pharmacological subgroup (e.g. A10BA != A10BK so SGLT2i never suspends Metformin!)
+    return atc[:5] if len(atc) >= 5 else atc
+
+
+def _compute_mbe_replacement_targets(
+    opt: ExploratoryOptionSpec,
+    inns_map: dict[str, str],
+) -> tuple[list[str], list[str]]:
+    if not inns_map:
+        return [], []
+    # 1. Explicit spec-declared replacement targets always win (e.g. PPI replacement on Clopidogrel!)
+    if opt.replaces_inns_en:
+        rep_en = [inn for inn in inns_map if inn in opt.replaces_inns_en]
+        rep_es = list(dict.fromkeys(inns_map[inn].split(" (")[0].strip() for inn in rep_en))
+        return rep_en, rep_es
+    # 2. Pure add-on options NEVER suspend any baseline medication!
+    if "add_on_control" in opt.scenario_codes and not (
+        set(opt.scenario_codes) & {"unavailable", "intolerance", "contraindication"}
+    ):
+        return [], []
+    # 3. Same-therapeutic-bucket match ONLY (zero bystander suspension!)
+    cand_buckets = {
+        b for b in (_atc_replacement_bucket(inn) for inn in opt.example_inns_en) if b
+    }
+    if not cand_buckets:
+        return [], []
+    rep_en = [
+        inn
+        for inn in inns_map
+        if _atc_replacement_bucket(inn) in cand_buckets
+    ]
+    rep_es = list(dict.fromkeys(inns_map[inn].split(" (")[0].strip() for inn in rep_en))
+    return rep_en, rep_es
 
 
 def _build_exploratory_alternatives(
@@ -238,6 +306,8 @@ def _build_exploratory_alternatives(
             linked_inns = []
             linked_disp = []
 
+        replaces_inns, replaces_disp = _compute_mbe_replacement_targets(opt, inns_map)
+
         items.append(
             ExploratoryAlternativeItem(
                 option_id=opt.option_id,
@@ -260,6 +330,8 @@ def _build_exploratory_alternatives(
                 profile_safety_notes_es=notes,
                 linked_active_drugs_en=linked_inns,
                 linked_active_drugs_es=linked_disp,
+                replaces_active_drugs_en=replaces_inns,
+                replaces_active_drugs_es=replaces_disp,
             )
         )
     return items

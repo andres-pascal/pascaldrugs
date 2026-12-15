@@ -86,13 +86,25 @@ logger = logging.getLogger("pascal.api")
 
 
 class SlidingWindowRateLimiter:
-    def __init__(self) -> None:
+    def __init__(self, max_keys: int = 5000) -> None:
         self._buckets: dict[str, deque[float]] = defaultdict(deque)
+        self._max_keys = max_keys
+
+    def _evict_stale(self, cutoff: float) -> None:
+        stale = [k for k, q in self._buckets.items() if not q or q[-1] < cutoff]
+        for k in stale:
+            del self._buckets[k]
+        if len(self._buckets) > self._max_keys:
+            # Drop oldest tracked keys to bound memory under high-cardinality traffic
+            for k in list(self._buckets.keys())[: len(self._buckets) - self._max_keys]:
+                del self._buckets[k]
 
     def check(self, key: str, limit: int, window_seconds: float = 60.0) -> tuple[bool, int]:
         now = time.monotonic()
-        bucket = self._buckets[key]
         cutoff = now - window_seconds
+        if len(self._buckets) > self._max_keys:
+            self._evict_stale(cutoff)
+        bucket = self._buckets[key]
         while bucket and bucket[0] < cutoff:
             bucket.popleft()
         if len(bucket) >= limit:
@@ -210,8 +222,19 @@ def health_ready():
 
 
 @app.get("/api/v1/cube/status")
-def cube_status():
+def cube_status(request: Request):
     """Read-only status of the Curated Knowledge Cube & 0%-PHI anonymous unresolved demand queue."""
+    if settings.admin_status_token:
+        provided = request.headers.get("X-Pascal-Admin-Token", "").strip()
+        if provided != settings.admin_status_token:
+            raise HTTPException(status_code=403, detail="Acceso restringido.")
+    ok, retry_after = rate_limiter.check(f"cube_status:{_client_ip(request)}", 30)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas.",
+            headers={"Retry-After": str(retry_after)},
+        )
     storage = cache_stats()
     return {
         "status": "ok",
@@ -699,6 +722,7 @@ def list_lab_references(
 
 @app.get("/api/v1/vaccines/catalog", response_model=VaccineGuidancePayload)
 def list_vaccines_catalog(
+    request: Request,
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
     age_band: str = Query(default="40-64", max_length=16),
     pediatric_sub_band: str | None = Query(default=None, max_length=16),
@@ -709,6 +733,13 @@ def list_vaccines_catalog(
     lang: str = Query(default="es", max_length=12),
 ):
     """Strictly No-SaMD 0%-PHI dual-lens vaccines schedule, drug safety, allergies & local program catalog."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
     return build_standalone_vaccine_catalog(
         country_iso2=country_iso2,
         age_band=age_band,
@@ -723,12 +754,20 @@ def list_vaccines_catalog(
 
 @app.get("/api/v1/posology/reference", response_model=DrugPosologyReference)
 def get_posology_reference_by_inn(
+    request: Request,
     q: str = Query(..., min_length=2, max_length=80, description="Canonical drug name or alias (0% PHI)."),
     age_band: str = Query(default="40-64", max_length=16),
     renal_status: str = Query(default="normal", max_length=20),
     hepatic_status: str = Query(default="normal", max_length=20),
 ):
     """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
     from app.data.drugs_es import find_local_drug
     from app.schemas import NormalizedDrug, PatientProfileInput
 

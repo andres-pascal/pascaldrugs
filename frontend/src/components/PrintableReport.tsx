@@ -40,6 +40,7 @@ interface PrintableReportProps {
   sharePin?: string;
   onSharePinChange?: (pin: string) => void;
   hasAgreedPlan: boolean;
+  hasUnackedCritical?: boolean;
   onPrintTemplate: (template: PrintTemplateMode) => void;
 }
 
@@ -135,6 +136,7 @@ export function PrintableReport({
   sharePin = "",
   onSharePinChange,
   hasAgreedPlan,
+  hasUnackedCritical = false,
   onPrintTemplate,
 }: PrintableReportProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -255,16 +257,32 @@ export function PrintableReport({
 
         <button
           type="button"
-          disabled={isStale}
+          disabled={isStale || hasUnackedCritical}
           onClick={() => onPrintTemplate("agreed_plan")}
-          className="flex items-center gap-2.5 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-left transition hover:bg-indigo-100/80 disabled:opacity-50"
+          className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-55 ${
+            hasUnackedCritical
+              ? "border-rose-400 bg-rose-50/80"
+              : "border-indigo-300 bg-indigo-50/70 hover:bg-indigo-100/80"
+          }`}
         >
-          <Printer className="h-5 w-5 shrink-0 text-indigo-800" aria-hidden="true" />
+          {hasUnackedCritical ? (
+            <Lock className="h-5 w-5 shrink-0 text-rose-700" aria-hidden="true" />
+          ) : (
+            <Printer className="h-5 w-5 shrink-0 text-indigo-800" aria-hidden="true" />
+          )}
           <div>
-            <div className="text-xs font-bold text-indigo-950">
-              {hasAgreedPlan ? "Plan Acordado en Consulta (1 pág.)" : "Hoja Plan para Casa (1 pág.)"}
+            <div className={`text-xs font-bold ${hasUnackedCritical ? "text-rose-950" : "text-indigo-950"}`}>
+              {hasUnackedCritical
+                ? "Plan Acordado bloqueado (alerta crítica)"
+                : hasAgreedPlan
+                  ? "Plan Acordado en Consulta (1 pág.)"
+                  : "Hoja Plan para Casa (1 pág.)"}
             </div>
-            <div className="text-[11px] text-slate-700">Decisiones, laboratorios, alarmas y QR de retorno</div>
+            <div className="text-[11px] text-slate-700">
+              {hasUnackedCritical
+                ? "Corrige o valida la alerta posológica crítica en Resumen antes de imprimir o emitir QR."
+                : "Decisiones, laboratorios, alarmas y QR de retorno"}
+            </div>
           </div>
         </button>
       </div>

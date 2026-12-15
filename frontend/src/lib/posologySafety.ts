@@ -11,11 +11,13 @@ import type {
   AgreedActionPlan,
   AgreedDrugPosology,
   AnalyzeResponse,
+  DailySchedulePlan,
   DrugPosologyReference,
   PosologyAlert,
   PosologyFrequencyCode,
   PosologyStatus,
   PosologyUnit,
+  ScheduleSlotId,
 } from "./types";
 
 export const POSOLOGY_UNITS: PosologyUnit[] = [
@@ -236,11 +238,298 @@ function convertSingleDoseToCanonical(
   const unit = (p.dose_unit || "").trim();
   if (unit === ref.canonical_unit) return p.dose_value;
   if (unit === "g" && ref.canonical_unit === "mg") return p.dose_value * 1000;
+  if (unit === "mg" && ref.canonical_unit === "g") return p.dose_value / 1000;
   if (unit === "mcg" && ref.canonical_unit === "mg") return p.dose_value / 1000;
+  if (unit === "mg" && ref.canonical_unit === "mcg") return p.dose_value * 1000;
   if (unit === "mL" && ref.canonical_unit === "mg" && p.conc_mg && p.conc_ml && p.conc_ml > 0) {
     return p.dose_value * (p.conc_mg / p.conc_ml);
   }
+  // Standard aqueous pediatric dropper approximation: 20 drops = 1 mL (transparent safety guardrail)
+  if (unit === "gotas" && ref.canonical_unit === "mg" && p.conc_mg && p.conc_ml && p.conc_ml > 0) {
+    const mlApprox = p.dose_value / 20;
+    return mlApprox * (p.conc_mg / p.conc_ml);
+  }
   return null;
+}
+
+/** Reconcile decoded #case= QR posologies against analyzed canonical INNs so Tier-1 rules never silently disable. */
+export function reconcileAgreedPlanPosologies(
+  plan: AgreedActionPlan | null,
+  data: AnalyzeResponse | null,
+): AgreedActionPlan | null {
+  if (!plan || !data || !plan.posologies || plan.posologies.length === 0) return plan;
+  let changed = false;
+  const reconciled = plan.posologies.map((p) => {
+    const k = p.drug_inn_en.trim().toLowerCase();
+    const disp = p.drug_display_es.trim().toLowerCase();
+    const matched = data.drugs.find((ds) => {
+      const en = ds.drug.inn_en.trim().toLowerCase();
+      const es = ds.drug.inn_es.trim().toLowerCase();
+      const q = ds.drug.input_query.trim().toLowerCase();
+      return en === k || es === k || q === k || es === disp || q === disp;
+    });
+    if (matched && matched.drug.inn_en.toLowerCase() !== k) {
+      changed = true;
+      return {
+        ...p,
+        drug_inn_en: matched.drug.inn_en.toLowerCase(),
+        drug_display_es: matched.drug.inn_es,
+      };
+    }
+    return p;
+  });
+  return changed ? { ...plan, posologies: reconciled } : plan;
+}
+
+function mapFrequencyToSlotId(freq?: string | null): ScheduleSlotId {
+  switch (freq) {
+    case "q24h_fasting":
+      return "fasting_early";
+    case "q24h_pm":
+      return "bedtime";
+    case "weekly":
+    case "patch_q7d":
+      return "weekly_fixed";
+    case "single_dose":
+      return "single_dose";
+    case "prn":
+      return "prn_as_needed";
+    default:
+      return "with_breakfast";
+  }
+}
+
+function mapFrequencyToTimesEs(freq?: string | null): string[] {
+  switch (freq) {
+    case "q24h_fasting":
+      return ["07:00"];
+    case "q24h_am":
+      return ["08:30"];
+    case "q24h_pm":
+      return ["21:30"];
+    case "q12h":
+      return ["08:00", "20:00"];
+    case "q8h":
+      return ["07:00", "15:00", "23:00"];
+    case "q6h":
+      return ["06:00", "12:00", "18:00", "00:00"];
+    case "weekly":
+      return ["1 día fijo/sem"];
+    case "patch_q72h":
+      return ["Cada 72 h"];
+    case "patch_q7d":
+      return ["1 parche/sem"];
+    case "non_mtx_days":
+      return ["08:30"];
+    case "single_dose":
+      return ["Toma única"];
+    case "prn":
+      return ["Según necesidad"];
+    case "q6m":
+      return ["Cada 6 meses"];
+    default:
+      return ["08:30"];
+  }
+}
+
+function formatAgreedDoseText(pos: AgreedDrugPosology): string | null {
+  if (typeof pos.dose_value === "number" && pos.dose_value > 0) {
+    return `${formatNumberClean(pos.dose_value)} ${pos.dose_unit || "mg"}`;
+  }
+  return null;
+}
+
+/** Pure merger applying clinician-authored AgreedActionPlan.posologies onto DailySchedulePlan (Pillbox, Fridge PDF, Today). */
+export function applyAgreedPlanToSchedule(
+  schedule: DailySchedulePlan | null,
+  plan: AgreedActionPlan | null | undefined,
+): DailySchedulePlan | null {
+  if (!schedule || !plan?.posologies || plan.posologies.length === 0) return schedule;
+  const posByKey = new Map<string, AgreedDrugPosology>();
+  for (const p of plan.posologies) {
+    posByKey.set(p.drug_inn_en.trim().toLowerCase(), p);
+    posByKey.set(p.drug_display_es.trim().toLowerCase(), p);
+  }
+
+  const movedToHold: DailySchedulePlan["slots"][number]["items"] = [];
+  const matchedPosKeys = new Set<string>();
+
+  const nextSlots = schedule.slots.map((slot) => {
+    const keptItems: typeof slot.items = [];
+    for (const item of slot.items) {
+      const enKey = item.drug_inn_en.trim().toLowerCase();
+      const esKey = item.drug_inn_es.trim().toLowerCase();
+      const pos = posByKey.get(enKey) || posByKey.get(esKey);
+      if (!pos) {
+        keptItems.push(item);
+        continue;
+      }
+      matchedPosKeys.add(pos.drug_inn_en.trim().toLowerCase());
+
+      if (pos.status === "stop" || pos.status === "pause") {
+        const holdBadge = pos.status === "stop" ? "SUSPENDIDO (Plan acordado)" : "PAUSADO (Plan acordado)";
+        const holdReason =
+          pos.status === "stop"
+            ? `SUSPENDIDO EN PLAN ACORDADO — retirar del pastillero${pos.timing_note_es ? ` (${pos.timing_note_es})` : ""}.`
+            : `PAUSADO EN PLAN ACORDADO${pos.resume_days ? ` — reanudar tras ${pos.resume_days} días` : " — confirmar reanudación"}.`;
+        const heldItem: DailySchedulePlan["slots"][number]["items"][number] = {
+          ...item,
+          recommendation_es: holdReason,
+          badges_es: [holdBadge, ...item.badges_es.filter((b) => !b.includes("Plan acordado"))],
+        };
+        if (slot.slot_id === "hold_confirm") {
+          keptItems.push(heldItem);
+        } else {
+          movedToHold.push(heldItem);
+        }
+        continue;
+      }
+
+      // Active drug with agreed posology: enrich dose, frequency, liquid verify stamp & recommendation
+      const summary = formatPosologySummary(pos);
+      const agreedDose = formatAgreedDoseText(pos);
+      const agreedTimes = pos.frequency_code ? mapFrequencyToTimesEs(pos.frequency_code) : item.suggested_times_es;
+      const liquidStamp =
+        pos.conc_mg && pos.conc_ml
+          ? `FRASCO ${formatNumberClean(pos.conc_mg)} mg/${formatNumberClean(pos.conc_ml)} mL · medir con jeringa oral`
+          : item.liquid_verify_stamp_es;
+      const statusBadge =
+        pos.status === "adjust"
+          ? "Dosis ajustada (Plan)"
+          : pos.status === "start"
+            ? "Nuevo (Plan)"
+            : "Confirmado (Plan)";
+      keptItems.push({
+        ...item,
+        dose_text: agreedDose ?? item.dose_text,
+        frequency_label_es: pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : item.frequency_label_es,
+        suggested_times_es: agreedTimes,
+        duration_days_default: pos.duration_days ?? item.duration_days_default,
+        duration_label_es:
+          pos.duration_days && pos.duration_days > 0
+            ? `${pos.duration_days} días (Plan acordado)`
+            : item.duration_label_es,
+        recommendation_es: `Plan acordado: ${summary}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
+        liquid_verify_stamp_es: liquidStamp,
+        badges_es: [statusBadge, ...item.badges_es.filter((b) => !b.includes("(Plan)"))],
+      });
+    }
+    return { ...slot, items: keptItems };
+  });
+
+  // Append moved stop/pause drugs into hold_confirm slot (creating slot if absent)
+  if (movedToHold.length > 0) {
+    const holdIdx = nextSlots.findIndex((s) => s.slot_id === "hold_confirm");
+    if (holdIdx >= 0) {
+      const existingHoldKeys = new Set(nextSlots[holdIdx].items.map((i) => i.drug_inn_en.toLowerCase()));
+      const fresh = movedToHold.filter((m) => !existingHoldKeys.has(m.drug_inn_en.toLowerCase()));
+      nextSlots[holdIdx] = { ...nextSlots[holdIdx], items: [...nextSlots[holdIdx].items, ...fresh] };
+    } else {
+      nextSlots.unshift({
+        slot_id: "hold_confirm",
+        label_es: "Pausados / Suspendidos en Plan Acordado",
+        suggested_time_es: "No tomar hoy",
+        items: movedToHold,
+      });
+    }
+  }
+
+  // Append newly started replacement drugs (status === "start") not yet present in schedule
+  for (const pos of plan.posologies) {
+    const k = pos.drug_inn_en.trim().toLowerCase();
+    if (pos.status !== "start" || matchedPosKeys.has(k)) continue;
+    const targetSlotId = mapFrequencyToSlotId(pos.frequency_code);
+    const agreedTimes = mapFrequencyToTimesEs(pos.frequency_code);
+    const newItem: DailySchedulePlan["slots"][number]["items"][number] = {
+      drug_inn_en: k,
+      drug_inn_es: pos.drug_display_es,
+      is_chronic: !pos.duration_days,
+      dose_text: formatAgreedDoseText(pos),
+      food_instruction_es: pos.timing_note_es || "Según indicación del Plan Acordado",
+      frequency_label_es: pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : "Según plan acordado",
+      suggested_times_es: agreedTimes,
+      duration_days_default: pos.duration_days ?? null,
+      duration_label_es:
+        pos.duration_days && pos.duration_days > 0
+          ? `${pos.duration_days} días (Plan acordado)`
+          : "Uso continuo (Plan acordado)",
+      recommendation_es: `NUEVO en Plan Acordado: ${formatPosologySummary(pos)}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
+      badges_es: ["Nuevo en Plan Acordado"],
+      do_not_crush: false,
+      swallowing_note_es: null,
+      liquid_verify_stamp_es:
+        pos.conc_mg && pos.conc_ml
+          ? `FRASCO ${formatNumberClean(pos.conc_mg)} mg/${formatNumberClean(pos.conc_ml)} mL · jeringa oral`
+          : null,
+    };
+    const slotIdx = nextSlots.findIndex((s) => s.slot_id === targetSlotId);
+    if (slotIdx >= 0) {
+      nextSlots[slotIdx] = { ...nextSlots[slotIdx], items: [...nextSlots[slotIdx].items, newItem] };
+    } else {
+      nextSlots.push({
+        slot_id: targetSlotId,
+        label_es:
+          targetSlotId === "fasting_early"
+            ? "Al despertar (en ayunas)"
+            : targetSlotId === "bedtime"
+              ? "Noche / Al acostarse"
+              : targetSlotId === "weekly_fixed"
+                ? "1 vez por semana (día fijo)"
+                : "Mañana / Con desayuno",
+        suggested_time_es: agreedTimes[0] || "08:30",
+        items: [newItem],
+      });
+    }
+  }
+
+  return {
+    ...schedule,
+    slots: nextSlots.filter((s) => s.items.length > 0),
+  };
+}
+
+/** Overlay active clinician-agreed posology fields onto PrintableScheduleConfig rows so pillbox edits reflect agreed doses/frequencies immediately. */
+export function applyAgreedPlanToScheduleConfig(
+  config: import("./types").PrintableScheduleConfig | null,
+  plan: AgreedActionPlan | null | undefined,
+): import("./types").PrintableScheduleConfig | null {
+  if (!config || !plan?.posologies || plan.posologies.length === 0) return config;
+  let touched = false;
+  const nextRows = { ...config.rowOverrides };
+
+  for (const pos of plan.posologies) {
+    const key = pos.drug_inn_en.trim().toLowerCase();
+    const matchedKey = Object.keys(nextRows).find((rk) => rk.toLowerCase() === key);
+    if (!matchedKey) continue;
+    if (pos.status === "stop" || pos.status === "pause") {
+      delete nextRows[matchedKey];
+      touched = true;
+      continue;
+    }
+    const existing = nextRows[matchedKey];
+    const agreedDose = formatAgreedDoseText(pos);
+    const agreedFreq = pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : existing.frequency_label_es;
+    const agreedTimes = pos.frequency_code ? mapFrequencyToTimesEs(pos.frequency_code).join(" · ") : existing.times_text;
+    const agreedSlot = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code) : existing.slot_override;
+    const agreedWeekly = pos.weekly_day ? WEEKDAY_FULL_ES[pos.weekly_day] : existing.weekly_day_es;
+    nextRows[matchedKey] = {
+      ...existing,
+      dose_text: agreedDose ?? existing.dose_text,
+      frequency_label_es: agreedFreq,
+      times_text: agreedTimes,
+      slot_override: agreedSlot,
+      weekly_day_es: agreedWeekly,
+      duration_days: pos.duration_days ?? existing.duration_days,
+      duration_label_es:
+        pos.duration_days && pos.duration_days > 0
+          ? `${pos.duration_days} días`
+          : existing.duration_label_es,
+      recommendation_es: `Plan acordado: ${formatPosologySummary(pos)}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
+    };
+    touched = true;
+  }
+
+  return touched ? { ...config, rowOverrides: nextRows } : config;
 }
 
 /** Build a deterministic fingerprint of all current critical alerts (for clinician override binding). */
@@ -663,7 +952,15 @@ export function evaluatePosologyAlerts(
       });
     }
 
-    if (inn === "folic acid" && hasActiveMtx && (freq === "q24h_am" || freq === "q24h_pm")) {
+    const DAILY_FREQS_FOR_MTX = new Set([
+      "q24h_am",
+      "q24h_pm",
+      "q24h_fasting",
+      "q12h",
+      "q8h",
+      "q6h",
+    ]);
+    if (inn === "folic acid" && hasActiveMtx && DAILY_FREQS_FOR_MTX.has(freq)) {
       alerts.push({
         alert_id: "folic_mtx_same_day",
         rule_id: "FORMULATION_SPLIT_OR_TIMING_TRAP",
@@ -695,14 +992,26 @@ export function evaluatePosologyAlerts(
     }
   }
 
-  // 6. Cumulative Paracetamol / Acetaminophen check (including expanded FDC products!)
+  // 6. Cumulative Paracetamol / Acetaminophen check (ALWAYS include expanded FDC products alongside standalone rows!)
   for (const ds of data.drugs || []) {
     if (ds.drug.inn_en === "acetaminophen" && ds.drug.is_paused_by_md === false) {
       const ref = refByInn["acetaminophen"];
-      const alreadyCounted = activeItems.some((p) => p.drug_inn_en.toLowerCase() === "acetaminophen");
-      if (!alreadyCounted && ref?.fdc_known_acetaminophen_mg) {
-        totalApapDailyMg += ref.fdc_known_acetaminophen_mg * 3;
-        apapSources.push(`${ds.drug.input_query} (~${ref.fdc_known_acetaminophen_mg * 3} mg/d est.)`);
+      const queryLower = (ds.drug.input_query || "").trim().toLowerCase();
+      const isFdcCombo =
+        Boolean(ref?.fdc_known_acetaminophen_mg) ||
+        (queryLower.length > 0 &&
+          !queryLower.includes("paracetamol") &&
+          !queryLower.includes("acetaminophen") &&
+          !queryLower.includes("acetaminofen") &&
+          !queryLower.includes("tylenol"));
+      const activeApapPos = activeItems.find((p) => p.drug_inn_en.toLowerCase() === "acetaminophen");
+      if (isFdcCombo) {
+        const fdcMgPerUnit = ref?.fdc_known_acetaminophen_mg || 500;
+        // Estimate 3 doses/day for FDC unless already reflected as the sole acetaminophen row
+        if (activeApapPos) {
+          totalApapDailyMg += fdcMgPerUnit * 3;
+          apapSources.push(`${ds.drug.input_query} (~${fdcMgPerUnit * 3} mg/d FDC est.)`);
+        }
       }
     }
   }

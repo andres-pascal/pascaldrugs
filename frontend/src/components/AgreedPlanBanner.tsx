@@ -57,12 +57,14 @@ const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: s
 
 interface AgreedPlanBannerProps {
   plan: AgreedActionPlan | null;
+  hasUnackedCritical?: boolean;
   onPrintAgreedPlan: () => void;
   onDismiss: () => void;
 }
 
 export function AgreedPlanBanner({
   plan,
+  hasUnackedCritical = false,
   onPrintAgreedPlan,
   onDismiss,
 }: AgreedPlanBannerProps) {
@@ -105,8 +107,9 @@ export function AgreedPlanBanner({
           {canDownloadIcs && (
             <button
               type="button"
+              disabled={hasUnackedCritical}
               onClick={() => downloadPlanIcs(safePlan)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
               Recordatorio (.ics)
@@ -114,8 +117,9 @@ export function AgreedPlanBanner({
           )}
           <button
             type="button"
+            disabled={hasUnackedCritical}
             onClick={onPrintAgreedPlan}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             Imprimir Plan (1 pág.)
@@ -153,6 +157,19 @@ export function AgreedPlanBanner({
           )}
         </div>
       </div>
+
+      {/* Critical Posology Lock Guard (blocks Print/ICS until clinician resolves or validates) */}
+      {hasUnackedCritical && (
+        <div
+          role="alert"
+          className="mt-3 flex items-start gap-2 rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-xs font-bold text-rose-950"
+        >
+          <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+          <span>
+            Bloqueo de seguridad activo: este borrador de plan contiene una alerta posológica crítica sin verificar por el profesional. La impresión y el calendario permanecen bloqueados hasta revisarlo en vista Profesional.
+          </span>
+        </div>
+      )}
 
       {/* Agreed Posology Summary Block (Top Priority for Home Caregiver / Patient!) */}
       {(activePosologies.length > 0 || stoppedOrPaused.length > 0) && (

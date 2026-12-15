@@ -315,7 +315,7 @@ def main() -> int:
     parser.add_argument("--cima", action="store_true", help="Refresh AEMPS CIMA snapshot")
     parser.add_argument("--cpic", action="store_true", help="Refresh CPIC snapshot")
     parser.add_argument("--openfda", action="store_true", help="Refresh OpenFDA labels & FAERS global snapshot")
-    parser.add_argument("--all", action="store_true", help="Refresh all sources (DDInter + CIMA + CPIC + OpenFDA)")
+    parser.add_argument("--all", action="store_true", help="Refresh Clean-Room Commercial sources (CIMA + CPIC + OpenFDA; excludes NC DDInter)")
     parser.add_argument("--limit", type=int, default=None, help="Optional cap on catalog drugs per source")
     parser.add_argument("--missing-only", action="store_true", help="Only fetch drugs missing from the Cube")
     parser.add_argument("--delay", type=float, default=0.25, help="Polite delay between requests (seconds)")
@@ -328,7 +328,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     if args.all or not (args.ddinter or args.cima or args.cpic or args.openfda):
-        args.ddinter = args.cima = args.cpic = args.openfda = True
+        args.cima = args.cpic = args.openfda = True
     return asyncio.run(_run(args))
 
 

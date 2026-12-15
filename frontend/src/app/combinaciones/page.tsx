@@ -5,13 +5,13 @@ import { COMBO_CATEGORY_META, seoCatalog, SITE_URL } from "@/lib/seoCatalog";
 import { SeoDirectoryExplorer, type DirectoryCardItem, type DirectoryGroup } from "@/components/SeoDirectoryExplorer";
 
 export const metadata: Metadata = {
-  title: "125 Combinaciones Fijas en 1 Pastilla (Pylera, VIH/PrEP, TB, Hep C, Cardio y Diabetes)",
+  title: `${seoCatalog.counts.combos} Combinaciones Fijas en 1 Pastilla (Pylera, VIH/PrEP, TB, Hep C, Cardio y Diabetes)`,
   description: `Descubre qué principios activos contienen ${seoCatalog.counts.combos} medicamentos combinados (Pylera, Biktarvy, TLD, Truvada, Epclusa, Maviret, RHZE, Exforge, Janumet, Symbicort, Stalevo) y revisa sus interacciones gratis.`,
   alternates: {
     canonical: "/combinaciones",
   },
   openGraph: {
-    title: "Guía de 125 Combinaciones Fijas (FDC) · Concomitant Pascal",
+    title: `Guía de ${seoCatalog.counts.combos} Combinaciones Fijas (FDC) · Concomitant Pascal`,
     description:
       "Desempaqueta medicamentos que ya vienen combinados en una sola pastilla para detectar interacciones ocultas, horarios y duplicidades.",
     url: `${SITE_URL}/combinaciones`,

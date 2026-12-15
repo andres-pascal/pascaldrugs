@@ -46,6 +46,8 @@ interface ActionPlanBuilderProps {
   data: AnalyzeResponse;
   agreedPlan: AgreedActionPlan | null;
   onChangePlan: (plan: AgreedActionPlan | null) => void;
+  extraPosologyRefs?: Record<string, DrugPosologyReference>;
+  onAddExtraPosologyRef?: (ref: DrugPosologyReference) => void;
   returnShareUrl: string;
   onPrintAgreedPlan: () => void;
   onJumpToGuidelines?: () => void;
@@ -108,6 +110,8 @@ export function ActionPlanBuilder({
   data,
   agreedPlan,
   onChangePlan,
+  extraPosologyRefs: externalExtraRefs,
+  onAddExtraPosologyRef,
   returnShareUrl,
   onPrintAgreedPlan,
   onJumpToGuidelines,
@@ -115,7 +119,15 @@ export function ActionPlanBuilder({
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
   const [showAllInAllTab, setShowAllInAllTab] = useState(false);
-  const [extraPosologyRefs, setExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
+  const [localExtraPosologyRefs, setLocalExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
+  const extraPosologyRefs = externalExtraRefs ?? localExtraPosologyRefs;
+  const handleAddExtraRef = (ref: DrugPosologyReference) => {
+    if (onAddExtraPosologyRef) {
+      onAddExtraPosologyRef(ref);
+    } else {
+      setLocalExtraPosologyRefs((prev) => ({ ...prev, [ref.inn_en.toLowerCase()]: ref }));
+    }
+  };
   const attestedRole = getProfessionalAttestedRole();
 
   const availableGuidelineRefs = useMemo(() => {
@@ -893,9 +905,7 @@ export function ActionPlanBuilder({
             posologies={currentPosologies}
             alerts={posologyAlerts}
             extraRefs={extraPosologyRefs}
-            onAddExtraRef={(ref) =>
-              setExtraPosologyRefs((prev) => ({ ...prev, [ref.inn_en.toLowerCase()]: ref }))
-            }
+            onAddExtraRef={handleAddExtraRef}
             onChangePosologies={handlePosologiesChange}
           />
 

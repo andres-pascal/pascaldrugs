@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CATALOG_METRICS } from "@/lib/brand";
 import { PascalCompanion, PascalLevelsGuide } from "./PascalCompanion";
 import {
   Activity,
@@ -134,7 +135,7 @@ const TOUR_STEPS: TourStep[] = [
     accentBorder: "border-rose-200",
     Icon: GitCompareArrows,
     highlights: [
-      "Cruza 404 principios activos (367 medicamentos + 37 suplementos diferenciados), 134 combinaciones en 1 pastilla, 276 reglas curadas FDA/AEMPS/EMA/CPIC, fenoconversión CYP450 y carga sedante (ACB).",
+      `Cruza ${CATALOG_METRICS.inns} principios activos (${CATALOG_METRICS.medications} medicamentos + ${CATALOG_METRICS.supplements} suplementos diferenciados), ${CATALOG_METRICS.combos} combinaciones en 1 pastilla, ${CATALOG_METRICS.ddis} reglas curadas FDA/AEMPS/EMA/CPIC, fenoconversión CYP450 y carga sedante (ACB).`,
       "Cada interacción relevante incluye «Opciones con menor riesgo de cruce» filtradas frente al resto de tu esquema (p. ej. evita sugerir un fármaco QT si ya tomas amiodarona).",
       "Tablas comparativas de la misma familia (protectores gástricos/P-CAB, estatinas, antidepresivos, antibióticos, antihistamínicos, antiepilépticos y más).",
     ],

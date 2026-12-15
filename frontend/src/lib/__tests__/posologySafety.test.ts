@@ -1,0 +1,388 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyAgreedPlanToSchedule,
+  applyAgreedPlanToScheduleConfig,
+  evaluatePosologyAlerts,
+  reconcileAgreedPlanPosologies,
+} from "@/lib/posologySafety";
+import type {
+  AgreedActionPlan,
+  AgreedDrugPosology,
+  AnalyzeResponse,
+  DailySchedulePlan,
+  DrugPosologyReference,
+  PrintableScheduleConfig,
+} from "@/lib/types";
+
+function makeBaseAnalyzeResponse(overrides?: Partial<AnalyzeResponse>): AnalyzeResponse {
+  return {
+    drugs: [],
+    interactions: [],
+    exposure_alerts: [],
+    duplicate_alerts: [],
+    allergy_alerts: [],
+    posology_references: [],
+    profile_echo: {
+      age_band: "40-64",
+      country_iso2: "CL",
+      sex: "unspecified",
+      pregnant: false,
+      lactating: false,
+      pregnant_or_lactating: false,
+      renal_status: "normal",
+      hepatic_status: "normal",
+      treatment_duration: "chronic",
+      exposures: [],
+      known_genotypes: [],
+    },
+    ...(overrides as AnalyzeResponse),
+  } as AnalyzeResponse;
+}
+
+function makePosologyRef(overrides: Partial<DrugPosologyReference> & { inn_en: string; inn_es: string }): DrugPosologyReference {
+  return {
+    coverage_tier: "curated_v1",
+    coverage_badge_es: "Ficha curada",
+    canonical_unit: "mg",
+    allowed_units: ["mg"],
+    confusable_units: [],
+    default_frequency_code: "q24h_am",
+    allowed_frequencies: ["q24h_am", "q24h_pm", "q12h", "q8h", "q6h"],
+    forbidden_frequencies: [],
+    typical_regimens: [],
+    min_plausible_single_dose: 1,
+    max_single_dose: 1000,
+    max_daily_dose: 4000,
+    max_weekly_dose: null,
+    max_course_days: null,
+    effective_max_daily_dose: 4000,
+    effective_cap_reason_es: null,
+    is_contraindicated_in_profile: false,
+    contraindication_reason_es: null,
+    cap_breakdown: [],
+    requires_concentration_for_ml: false,
+    liquid_concentrations: [],
+    pediatric_mg_kg_day_range: null,
+    pediatric_mg_kg_day_max: null,
+    pediatric_max_single_mg_kg: null,
+    pediatric_absolute_max_daily_mg: null,
+    pediatric_contra_note_es: null,
+    allow_tablet_split: true,
+    is_narrow_ti: false,
+    high_alert_note_es: null,
+    organ_and_age_cues_es: [],
+    fdc_known_acetaminophen_mg: null,
+    official_source: "FDA SPL · AEMPS CIMA",
+    official_reference_url: null,
+    last_reviewed_iso: "2026-12-14",
+    ...overrides,
+  };
+}
+
+describe("posologySafety — P0 prescribing-error guardrails", () => {
+  it("flags Methotrexate daily frequency as critical WEEKLY_AS_DAILY_TRAP and Folic acid daily frequencies (q24h_fasting/q12h/q8h) as folic_mtx_same_day", () => {
+    const mtxRef = makePosologyRef({
+      inn_en: "methotrexate",
+      inn_es: "Metotrexato",
+      allowed_units: ["mg", "comp."],
+      confusable_units: ["mcg"],
+      default_frequency_code: "weekly",
+      allowed_frequencies: ["weekly"],
+      forbidden_frequencies: ["q24h_am", "q24h_pm", "q24h_fasting", "q12h", "q8h", "q6h"],
+      max_single_dose: 25,
+      max_daily_dose: null,
+      max_weekly_dose: 25,
+      min_plausible_single_dose: 2.5,
+      effective_max_daily_dose: null,
+      is_narrow_ti: true,
+      high_alert_note_es: "Solo 1 vez por semana.",
+    });
+
+    const data = makeBaseAnalyzeResponse({ posology_references: [mtxRef] });
+    const posologies: AgreedDrugPosology[] = [
+      {
+        drug_inn_en: "methotrexate",
+        drug_display_es: "Metotrexato",
+        status: "keep",
+        dose_value: 15,
+        dose_unit: "mg",
+        frequency_code: "q24h_am",
+      },
+      {
+        drug_inn_en: "folic acid",
+        drug_display_es: "Ácido fólico",
+        status: "keep",
+        dose_value: 5,
+        dose_unit: "mg",
+        frequency_code: "q24h_fasting",
+      },
+    ];
+
+    const alerts = evaluatePosologyAlerts(posologies, data);
+    expect(alerts.some((a) => a.rule_id === "WEEKLY_AS_DAILY_TRAP" && a.severity === "critical")).toBe(true);
+    expect(alerts.some((a) => a.alert_id === "folic_mtx_same_day")).toBe(true);
+
+    // Also verify q12h triggers folic_mtx_same_day
+    const alertsQ12 = evaluatePosologyAlerts(
+      [
+        posologies[0],
+        { ...posologies[1], frequency_code: "q12h" },
+      ],
+      data,
+    );
+    expect(alertsQ12.some((a) => a.alert_id === "folic_mtx_same_day")).toBe(true);
+  });
+
+  it("flags Levothyroxine mg vs mcg (1000x unit mismatch) as critical", () => {
+    const levoRef = makePosologyRef({
+      inn_en: "levothyroxine",
+      inn_es: "Levotiroxina",
+      canonical_unit: "mcg",
+      allowed_units: ["mcg"],
+      confusable_units: ["mg"],
+      default_frequency_code: "q24h_fasting",
+      max_single_dose: 300,
+      max_daily_dose: 300,
+      min_plausible_single_dose: 12.5,
+      effective_max_daily_dose: 300,
+      is_narrow_ti: true,
+      high_alert_note_es: "Siempre en mcg (no mg).",
+    });
+
+    const data = makeBaseAnalyzeResponse({ posology_references: [levoRef] });
+    const alerts = evaluatePosologyAlerts(
+      [
+        {
+          drug_inn_en: "levothyroxine",
+          drug_display_es: "Levotiroxina",
+          status: "adjust",
+          dose_value: 50,
+          dose_unit: "mg",
+          frequency_code: "q24h_fasting",
+        },
+      ],
+      data,
+    );
+    expect(alerts.some((a) => a.rule_id === "UNIT_SCALE_MISMATCH" && a.severity === "critical")).toBe(true);
+  });
+
+  it("converts pediatric drops (gotas @ 20 gotas/mL) to mg and flags overdose against mg/kg/day ceiling", () => {
+    const apapRef = makePosologyRef({
+      inn_en: "acetaminophen",
+      inn_es: "Paracetamol",
+      allowed_units: ["mg", "mL", "gotas"],
+      confusable_units: ["g"],
+      default_frequency_code: "q6h",
+      requires_concentration_for_ml: true,
+      liquid_concentrations: [
+        {
+          label_es: "100 mg/mL (gotas)",
+          conc_mg: 100,
+          conc_ml: 1,
+          mg_per_ml: 100,
+          is_concentrated_drops: true,
+          storage_note_es: "Agitar bien",
+        },
+      ],
+      max_single_dose: 1000,
+      max_daily_dose: 4000,
+      min_plausible_single_dose: 40,
+      effective_max_daily_dose: 4000,
+      pediatric_mg_kg_day_range: [40, 60],
+      pediatric_mg_kg_day_max: 60,
+      pediatric_absolute_max_daily_mg: 4000,
+    });
+
+    const data = makeBaseAnalyzeResponse({
+      posology_references: [apapRef],
+      profile_echo: {
+        age_band: "0-17",
+        pediatric_sub_band: "1-5",
+        weight_kg: 10,
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        pregnant_or_lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        treatment_duration: "short_course",
+        exposures: [],
+        known_genotypes: [],
+      },
+    });
+
+    // 80 gotas = 4 mL @ 100 mg/mL = 400 mg/toma * 4/día = 1600 mg/d = 160 mg/kg/d >> 60 mg/kg/d max!
+    const alerts = evaluatePosologyAlerts(
+      [
+        {
+          drug_inn_en: "acetaminophen",
+          drug_display_es: "Paracetamol",
+          status: "start",
+          dose_value: 80,
+          dose_unit: "gotas",
+          conc_mg: 100,
+          conc_ml: 1,
+          frequency_code: "q6h",
+        },
+      ],
+      data,
+    );
+
+    expect(
+      alerts.some(
+        (a) => a.rule_id === "PEDIATRIC_MG_KG_AND_LIQUID_TRAP" && a.severity === "critical",
+      ),
+    ).toBe(true);
+  });
+
+  it("accumulates standalone Paracetamol + FDC Zaldiar to catch hidden hepatotoxic daily sum > 4000 mg/day", () => {
+    const apapRef = makePosologyRef({
+      inn_en: "acetaminophen",
+      inn_es: "Paracetamol",
+      default_frequency_code: "q8h",
+      max_single_dose: 1000,
+      max_daily_dose: 4000,
+      min_plausible_single_dose: 250,
+      effective_max_daily_dose: 4000,
+      fdc_known_acetaminophen_mg: 325,
+    });
+
+    const data = makeBaseAnalyzeResponse({
+      posology_references: [apapRef],
+      drugs: [
+        {
+          drug: {
+            inn_en: "acetaminophen",
+            inn_es: "Paracetamol",
+            input_query: "Zaldiar",
+            is_paused_by_md: false,
+            resolved: true,
+          },
+        } as unknown as AnalyzeResponse["drugs"][number],
+      ],
+    });
+
+    // 1000 mg q6h (4000 mg/d) + Zaldiar FDC (~975 mg/d) = 4975 mg/d > 4000 mg/d!
+    const alerts = evaluatePosologyAlerts(
+      [
+        {
+          drug_inn_en: "acetaminophen",
+          drug_display_es: "Paracetamol",
+          status: "keep",
+          dose_value: 1000,
+          dose_unit: "mg",
+          frequency_code: "q6h",
+        },
+      ],
+      data,
+    );
+
+    expect(
+      alerts.some(
+        (a) => a.alert_id === "cumulative_apap_sum" && a.severity === "critical",
+      ),
+    ).toBe(true);
+  });
+
+  it("reconciles QR Spanish/brand drug keys and propagates stop/start posologies into DailySchedulePlan & config", () => {
+    const data = makeBaseAnalyzeResponse({
+      drugs: [
+        {
+          drug: {
+            inn_en: "simvastatin",
+            inn_es: "Simvastatina",
+            input_query: "Zocor",
+            resolved: true,
+          },
+        } as unknown as AnalyzeResponse["drugs"][number],
+      ],
+    });
+
+    const rawPlan: AgreedActionPlan = {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "simvastatina",
+          drug_display_es: "Simvastatina",
+          status: "stop",
+          timing_note_es: "Cruce con Amlodipino",
+        },
+        {
+          drug_inn_en: "pantoprazole",
+          drug_display_es: "Pantoprazol",
+          status: "start",
+          dose_value: 40,
+          dose_unit: "mg",
+          frequency_code: "q24h_fasting",
+          duration_days: 28,
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      follow_up_days: 14,
+      created_date_iso: "2026-12-14",
+    };
+
+    const reconciled = reconcileAgreedPlanPosologies(rawPlan, data)!;
+    expect(reconciled.posologies?.[0].drug_inn_en).toBe("simvastatin");
+
+    const schedule: DailySchedulePlan = {
+      slots: [
+        {
+          slot_id: "bedtime",
+          label_es: "Noche",
+          suggested_time_es: "22:00",
+          items: [
+            {
+              drug_inn_en: "simvastatin",
+              drug_inn_es: "Simvastatina",
+              is_chronic: true,
+              dose_text: "40 mg",
+              food_instruction_es: "Con o sin comida",
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+          ],
+        },
+      ],
+      spacing_conflicts_resolved_es: [],
+      pillbox_warnings_es: [],
+      cannot_fix_by_spacing_es: [],
+    };
+
+    const nextSchedule = applyAgreedPlanToSchedule(schedule, reconciled)!;
+    // Simvastatin moved out of bedtime into hold_confirm!
+    expect(nextSchedule.slots.find((s) => s.slot_id === "bedtime")).toBeUndefined();
+    const holdSlot = nextSchedule.slots.find((s) => s.slot_id === "hold_confirm");
+    expect(holdSlot?.items.some((i) => i.drug_inn_en === "simvastatin")).toBe(true);
+    // Pantoprazole appended into fasting_early!
+    const fastingSlot = nextSchedule.slots.find((s) => s.slot_id === "fasting_early");
+    expect(fastingSlot?.items.some((i) => i.drug_inn_en === "pantoprazole" && i.dose_text === "40 mg")).toBe(true);
+
+    const cfg: PrintableScheduleConfig = {
+      startDateIso: "2026-12-14",
+      checklistMode: "weekdays",
+      includeInteractions: true,
+      includeRecommendations: true,
+      includeUrgentAlarms: true,
+      customFooterNote: "",
+      rowOverrides: {
+        simvastatin: {
+          drug_inn_en: "simvastatin",
+          dose_text: "40 mg",
+          frequency_label_es: "1 vez al día",
+          times_text: "22:00",
+          duration_days: null,
+          duration_label_es: "Continuo",
+          food_instruction_es: "Con o sin comida",
+          interaction_note_es: "",
+          recommendation_es: "",
+        },
+      },
+    };
+    const nextCfg = applyAgreedPlanToScheduleConfig(cfg, reconciled)!;
+    expect(nextCfg.rowOverrides.simvastatin).toBeUndefined();
+  });
+});

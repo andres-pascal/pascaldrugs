@@ -19,7 +19,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { verifyProLicense } from "@/lib/api";
-import { APP_VERSION } from "@/lib/brand";
+import { APP_VERSION, CATALOG_METRICS } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   clearStoredProLicense,
@@ -246,7 +246,7 @@ export function ProLandingClient() {
               </div>
               <ul className="mt-5 space-y-2 text-xs text-slate-700">
                 {[
-                  "Motor completo: 382 fármacos, 125 FDC y 248+ reglas DDI críticas",
+                  `Motor completo: ${CATALOG_METRICS.inns} principios activos, ${CATALOG_METRICS.combos} FDC y ${CATALOG_METRICS.ddis} reglas DDI críticas`,
                   "Farmacogenómica poblacional (CPIC CC0 / FDA / AEMPS MUH 16/2024)",
                   "Pastillero virtual, alarmas Google Calendar / .ics y modo discreto",
                   "Chequeo de alergias, duplicidades, carga ACB y embarazo/pediatría",

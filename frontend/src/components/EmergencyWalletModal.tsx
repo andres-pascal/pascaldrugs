@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { QrCodeSvg } from "@/components/QrCodeSvg";
 import { SITE_URL } from "@/lib/brand";
+import { formatPosologySummary } from "@/lib/posologySafety";
 import {
   copyTextSafe,
   formatProfileClinicalMarkersEs,
@@ -23,7 +24,7 @@ import {
   shareNativeMobile,
   type DailyTakenDoseMap,
 } from "@/lib/mobileUtils";
-import type { AnalyzeResponse, PrintableScheduleConfig } from "@/lib/types";
+import type { AgreedActionPlan, AnalyzeResponse, PrintableScheduleConfig } from "@/lib/types";
 
 interface EmergencyWalletModalProps {
   open: boolean;
@@ -31,6 +32,7 @@ interface EmergencyWalletModalProps {
   data: AnalyzeResponse;
   profileKey: string;
   scheduleConfig?: PrintableScheduleConfig | null;
+  agreedPlan?: AgreedActionPlan | null;
   proShareUrl?: string;
 }
 
@@ -45,6 +47,7 @@ export function EmergencyWalletModal({
   data,
   profileKey,
   scheduleConfig,
+  agreedPlan,
   proShareUrl,
 }: EmergencyWalletModalProps) {
   const [takenToday, setTakenToday] = useState<DailyTakenDoseMap>({});
@@ -66,6 +69,13 @@ export function EmergencyWalletModal({
     penicillin_betalactam: "Penicilinas / betalactámicos",
     sulfonamide: "Sulfamidas",
     nsaid_aspirin: "AINEs / Aspirina",
+    macrolides: "Macrólidos (azitromicina / claritromicina)",
+    fluoroquinolones: "Fluoroquinolonas (ciprofloxacino / levofloxacino)",
+    opioids: "Opioides (tramadol / codeína / morfina)",
+    ace_inhibitors: "IECA (enalapril / lisinopril — angioedema)",
+    statins: "Estatinas (miopatía / intolerancia severa)",
+    iodine_contrast: "Contraste yodado",
+    latex: "Látex natural",
   };
   const telDigits = extractPrimaryEmergencyTel(data.country_context.emergency_number_es);
   const allergies = (data.profile_echo.allergies || []).map((a) => ALLERGY_LABEL_ES[a] || a);
@@ -86,6 +96,20 @@ export function EmergencyWalletModal({
       }
     }
   }
+  const agreedPosByKey = new Map<string, NonNullable<AgreedActionPlan["posologies"]>[number]>();
+  for (const pos of agreedPlan?.posologies || []) {
+    const k = pos.drug_inn_en.trim().toLowerCase();
+    agreedPosByKey.set(k, pos);
+    if (pos.status === "stop" || pos.status === "pause") {
+      heldKeys.add(k);
+    } else if (pos.status === "keep" || pos.status === "adjust" || pos.status === "start") {
+      heldKeys.delete(k);
+    }
+  }
+  const existingDrugKeys = new Set(data.drugs.map((ds) => ds.drug.inn_en.trim().toLowerCase()));
+  const newlyStartedPlanDrugs = (agreedPlan?.posologies || []).filter(
+    (p) => p.status === "start" && !existingDrugKeys.has(p.drug_inn_en.trim().toLowerCase()),
+  );
 
   const takenListForDrug = (innEs: string): string[] => {
     const prefix = `${innEs.trim().toLowerCase()}::`;
@@ -104,15 +128,25 @@ export function EmergencyWalletModal({
       "MEDICAMENTOS EN CURSO:",
     ];
     for (const ds of data.drugs) {
-      const held = heldKeys.has(ds.drug.inn_en.trim().toLowerCase());
+      const key = ds.drug.inn_en.trim().toLowerCase();
+      const pos = agreedPosByKey.get(key);
+      const held = heldKeys.has(key);
       const takenTimes = takenListForDrug(ds.drug.inn_es);
       const dose = ds.drug.raw_dose_text ? ` (${ds.drug.raw_dose_text})` : "";
-      const status = held
-        ? " [RETENIDO / SIN INICIAR]"
-        : takenTimes.length > 0
-          ? ` [Tomado hoy: ${takenTimes.join(", ")}]`
-          : "";
+      const status =
+        pos?.status === "stop"
+          ? " [SUSPENDIDO (Plan acordado)]"
+          : pos?.status === "pause"
+            ? " [PAUSADO (Plan acordado)]"
+            : held
+              ? " [RETENIDO / SIN INICIAR]"
+              : takenTimes.length > 0
+                ? ` [Tomado hoy: ${takenTimes.join(", ")}]`
+                : "";
       lines.push(`- ${ds.drug.inn_es}${dose}${status}`);
+    }
+    for (const np of newlyStartedPlanDrugs) {
+      lines.push(`- ${np.drug_display_es} (${formatPosologySummary(np)}) [NUEVO (Plan acordado)]`);
     }
     lines.push("");
     lines.push(`Generado gratis (0 % PHI) con Concomitant Pascal · ${SITE_URL}`);
@@ -238,7 +272,7 @@ export function EmergencyWalletModal({
             <div className="flex items-center justify-between gap-2 text-xs font-extrabold uppercase tracking-wide text-slate-700">
               <span className="inline-flex items-center gap-1.5">
                 <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                Medicamentos en el esquema ({data.drugs.length})
+                Medicamentos en el esquema ({data.drugs.length + newlyStartedPlanDrugs.length})
               </span>
               <span className="text-[11px] font-medium normal-case text-slate-500">
                 {data.country_context.emergency_number_es}
@@ -247,13 +281,21 @@ export function EmergencyWalletModal({
 
             <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {data.drugs.map((ds) => {
-                const held = heldKeys.has(ds.drug.inn_en.trim().toLowerCase());
+                const key = ds.drug.inn_en.trim().toLowerCase();
+                const pos = agreedPosByKey.get(key);
+                const held = heldKeys.has(key);
                 const takenTimes = takenListForDrug(ds.drug.inn_es);
                 return (
                   <li key={ds.drug.inn_en} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-950">{ds.drug.inn_es}</span>
+                        <span
+                          className={`text-sm font-bold ${
+                            pos?.status === "stop" ? "text-rose-900 line-through" : "text-slate-950"
+                          }`}
+                        >
+                          {ds.drug.inn_es}
+                        </span>
                         {ds.drug.raw_dose_text && (
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-xs font-semibold text-slate-800">
                             {ds.drug.raw_dose_text}
@@ -263,7 +305,15 @@ export function EmergencyWalletModal({
                       <p className="text-xs text-slate-600">{ds.drug.therapeutic_class_es}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
-                      {held ? (
+                      {pos?.status === "stop" ? (
+                        <span className="rounded-full bg-rose-700 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          SUSPENDIDO (Plan)
+                        </span>
+                      ) : pos?.status === "pause" ? (
+                        <span className="rounded-full bg-amber-700 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                          PAUSADO (Plan)
+                        </span>
+                      ) : held ? (
                         <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-900">
                           Retenido · sin tomar
                         </span>
@@ -285,6 +335,27 @@ export function EmergencyWalletModal({
                   </li>
                 );
               })}
+              {newlyStartedPlanDrugs.map((np) => (
+                <li
+                  key={`er-plan-start-${np.drug_inn_en}`}
+                  className="flex flex-wrap items-center justify-between gap-2 bg-teal-50/40 px-3.5 py-2.5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-bold text-slate-950">{np.drug_display_es}</span>
+                      {typeof np.dose_value === "number" && np.dose_value > 0 && (
+                        <span className="rounded bg-teal-100 px-1.5 py-0.5 font-mono-code text-xs font-semibold text-teal-950">
+                          {np.dose_value} {np.dose_unit || "mg"}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600">{formatPosologySummary(np)}</p>
+                  </div>
+                  <span className="rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                    NUEVO (Plan)
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 

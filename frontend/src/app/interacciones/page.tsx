@@ -67,7 +67,7 @@ export default function InteraccionesIndexPage() {
           href="/combinaciones"
           className="text-sm font-semibold text-indigo-800 underline hover:text-indigo-950"
         >
-          Ver 125 combinaciones en 1 pastilla (FDC) →
+          Ver {seoCatalog.counts.combos} combinaciones en 1 pastilla (FDC) →
         </Link>
       </div>
 

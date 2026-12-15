@@ -43,8 +43,14 @@ def _has_cube_rows(db_path: Path) -> bool:
     try:
         conn = sqlite3.connect(str(db_path), timeout=3.0)
         try:
-            row = conn.execute("SELECT COUNT(*) FROM cube_cima").fetchone()
-            return bool(row and int(row[0]) > 0)
+            for table in ("cube_cima_profiles", "cube_faers_profiles", "cube_cpic_profiles", "cube_openfda_labels"):
+                try:
+                    row = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()
+                    if row and int(row[0]) > 0:
+                        return True
+                except sqlite3.Error:
+                    continue
+            return False
         finally:
             conn.close()
     except sqlite3.Error:

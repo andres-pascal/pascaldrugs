@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.6.0)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.8.1)
 // Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v260";
+const CACHE_NAME = "pascal-shell-v281";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
@@ -9,6 +9,20 @@ const PRECACHE_URLS = [
   "/icons/apple-touch-icon.png",
   "/pascal/pascal-welcome.jpg",
 ];
+
+const CACHEABLE_NAV_PREFIXES = [
+  "/interacciones",
+  "/combinaciones",
+  "/vacunas",
+  "/guias",
+  "/profesionales",
+  "/aviso-clinico",
+  "/privacidad",
+];
+
+function isCacheableNavigationPath(pathname) {
+  return pathname === "/" || CACHEABLE_NAV_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -41,13 +55,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname === "/sw.js") return;
 
-  // Navigation requests: network-first with cached shell fallback for offline pillbox viewing
+  // Navigation requests: network-first bypassing HTTP cache so deploys propagate immediately,
+  // with offline cached shell fallback for pillbox & core educational pages.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-cache" })
         .then((res) => {
-          if (res.ok && (url.pathname === "/" || url.pathname.startsWith("/interacciones") || url.pathname.startsWith("/combinaciones"))) {
+          if (res.ok && isCacheableNavigationPath(url.pathname)) {
             const copy = res.clone();
             void caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
@@ -58,7 +74,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static Next.js assets, icons & self-hosted WASM/OCR binaries: stale-while-revalidate
+  // Static Next.js immutable chunks, icons & self-hosted WASM/OCR binaries: stale-while-revalidate
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||

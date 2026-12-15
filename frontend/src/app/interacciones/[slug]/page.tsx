@@ -30,7 +30,8 @@ export async function generateMetadata({
   if (!item) return {};
 
   const title = `¿Se puede tomar ${item.drug_a_es} con ${item.drug_b_es}? Interacción y alternativas`;
-  const description = `${item.patient_title_es}. ${item.patient_summary_es}`.slice(0, 160);
+  const leadHeadline = item.patient_title_es?.trim() || item.title_es;
+  const description = `${leadHeadline}. ${item.patient_summary_es}`.slice(0, 160);
 
   return {
     title,
@@ -93,7 +94,7 @@ export default async function InteractionDetailPage({
             name: `¿Se puede tomar ${item.drug_a_es} junto con ${item.drug_b_es}?`,
             acceptedAnswer: {
               "@type": "Answer",
-              text: `${item.patient_title_es}. ${item.patient_summary_es}`,
+              text: `${item.patient_title_es?.trim() || item.title_es}. ${item.patient_summary_es}`,
             },
           },
           {

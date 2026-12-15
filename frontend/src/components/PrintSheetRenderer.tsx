@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
+import { APP_VERSION, IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
 import { formatResumeDateEs } from "@/lib/calendarIcs";
 import { formatProfileClinicalMarkersEs } from "@/lib/mobileUtils";
 import {
@@ -490,7 +490,7 @@ export function PrintableScheduleSheetBody({
               {isProActive && proBranding?.footer_signature?.trim()
                 ? `${proBranding.footer_signature.trim()} · `
                 : ""}
-              Guía orientativa de horarios y pastillero Pascal v1.6.0 · Confirmar siempre con la receta médica vigente.
+              Guía orientativa de horarios y pastillero Pascal v{APP_VERSION} · Confirmar siempre con la receta médica vigente.
             </p>
           </div>
         </div>
@@ -935,7 +935,9 @@ export function PrintSheetRenderer({
         {/* Summary of Medications + Follow-up Labs */}
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="rounded border border-slate-400 p-2.5 text-xs">
-            <div className="font-extrabold text-slate-900">2. Lista de medicamentos revisados</div>
+            <div className="font-extrabold text-slate-900">
+              {activePos.length > 0 ? "3." : "2."} Lista de medicamentos revisados
+            </div>
             <ul className="mt-1 space-y-0.5">
               {data.drugs.map((ds) => (
                 <li key={ds.drug.inn_en}>
@@ -948,7 +950,9 @@ export function PrintSheetRenderer({
           </div>
 
           <div className="rounded border border-slate-400 p-2.5 text-xs">
-            <div className="font-extrabold text-slate-900">3. Exámenes o controles pendientes</div>
+            <div className="font-extrabold text-slate-900">
+              {activePos.length > 0 ? "4." : "3."} Exámenes o controles pendientes
+            </div>
             {agreedPlan && agreedPlan.follow_up_labs.length > 0 ? (
               <ul className="mt-1 list-disc pl-4">
                 {agreedPlan.follow_up_labs.map((lab) => (

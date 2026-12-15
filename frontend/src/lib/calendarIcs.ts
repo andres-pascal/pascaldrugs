@@ -92,8 +92,8 @@ function parseHourMinute(raw: string): { hour: number; minute: number } {
   return { hour: 9, minute: 0 };
 }
 
-/** Generate and download a strictly local, zero-PII RFC 5545 .ics calendar file for agreed posology, paused meds & labs. */
-export function downloadPlanIcs(plan: AgreedActionPlan): void {
+/** Build a strictly local, zero-PII RFC 5545 .ics calendar payload for agreed posology, paused meds & labs. */
+export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const baseDate = plan.created_date_iso || new Date().toISOString().slice(0, 10);
   const startDate = parseLocalIsoDate(baseDate);
@@ -121,6 +121,9 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
     ],
     q48h: [{ hour: 8, minute: 30 }],
     weekly: [{ hour: 9, minute: 0 }],
+    q6m: [{ hour: 9, minute: 0 }],
+    patch_q72h: [{ hour: 9, minute: 0 }],
+    patch_q7d: [{ hour: 9, minute: 0 }],
     non_mtx_days: [{ hour: 9, minute: 0 }],
     single_dose: [{ hour: 9, minute: 0 }],
   };
@@ -133,6 +136,14 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
     S: "SA",
     D: "SU",
   };
+  const ALL_ICS_DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+  const mtxPos = (plan.posologies || []).find(
+    (item) =>
+      (item.drug_inn_en.toLowerCase() === "methotrexate" ||
+        item.drug_display_es.toLowerCase().includes("metotrexato")) &&
+      item.status !== "stop",
+  );
+  const mtxIcsDay = (mtxPos?.weekly_day && WD_TO_ICS[mtxPos.weekly_day]) || "MO";
 
   // 1. Recurring timed reminders from Agreed Posologies (active scheduled drugs, excluding PRN/stop/pause)
   (plan.posologies || []).forEach((p, idx) => {
@@ -182,10 +193,20 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
     const customNote = p.timing_note_es ? ` ${p.timing_note_es}.` : "";
 
     let rrule = "";
-    if (p.frequency_code === "weekly") {
+    if (p.frequency_code === "weekly" || p.frequency_code === "patch_q7d") {
       const byDay = p.weekly_day && WD_TO_ICS[p.weekly_day] ? `;BYDAY=${WD_TO_ICS[p.weekly_day]}` : "";
       const weeks = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 7))}` : "";
       rrule = `RRULE:FREQ=WEEKLY${byDay}${weeks}`;
+    } else if (p.frequency_code === "non_mtx_days") {
+      // Strictly EXCLUDE the Methotrexate weekday (6 non-MTX days/week, NEVER daily!)
+      const allowedDays = ALL_ICS_DAYS.filter((d) => d !== mtxIcsDay).join(",");
+      const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.round((p.duration_days * 6) / 7))}` : "";
+      rrule = `RRULE:FREQ=WEEKLY;BYDAY=${allowedDays}${cnt}`;
+    } else if (p.frequency_code === "patch_q72h") {
+      const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 3))}` : "";
+      rrule = `RRULE:FREQ=DAILY;INTERVAL=3${cnt}`;
+    } else if (p.frequency_code === "q6m") {
+      rrule = "RRULE:FREQ=MONTHLY;INTERVAL=6";
     } else if (p.frequency_code === "q48h") {
       const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 2))}` : "";
       rrule = `RRULE:FREQ=DAILY;INTERVAL=2${cnt}`;
@@ -267,9 +288,9 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
     );
   }
 
-  if (events.length === 0) return;
+  if (events.length === 0) return null;
 
-  const icsBody = [
+  return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Concomitant Pascal//Recordatorio Local//ES",
@@ -278,7 +299,12 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
     "END:VCALENDAR",
     "",
   ].join("\r\n");
+}
 
+/** Generate and download a strictly local, zero-PII RFC 5545 .ics calendar file for agreed posology, paused meds & labs. */
+export function downloadPlanIcs(plan: AgreedActionPlan): void {
+  const icsBody = buildPlanIcsString(plan);
+  if (!icsBody) return;
   triggerIcsDownload(icsBody, "pascal-recordatorio-plan.ics");
 }
 

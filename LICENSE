@@ -1,5 +1,5 @@
 PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED
-(Free, Public, Non-Commercial Web Access Model)
+(Clean-Room Commercial Hybrid Model: Free Essential Safety + Optional Pascal Pro Clínico)
 
 Copyright (c) 2025-2026 Concomitant Pascal Authors. All Rights Reserved.
 
@@ -9,25 +9,31 @@ illustrations in this repository are proprietary and confidential.
 
 No permission is granted to copy, modify, redistribute, sublicense, sell, or
 incorporate any part of this proprietary codebase or curated clinical catalog
-into third-party or commercial products without prior written authorization
-from the copyright holders.
+into third-party products without prior written authorization from the copyright
+holders.
 
 Public end-users (patients, caregivers, and healthcare professionals) are
-granted free, non-commercial access to use the official hosted web service
-subject to the Clinical Notice (/aviso-clinico) and Privacy Policy (/privacidad).
+granted free access to the essential clinical safety features of the official
+hosted web service subject to the Clinical Notice (/aviso-clinico) and Zero-PHI
+Privacy Policy (/privacidad). Optional professional documentation productivity
+features (Pascal Pro Clínico) are governed by commercial license agreements.
 
 ===============================================================================
-SEPARATION OF THIRD-PARTY OPEN SCIENTIFIC DATASETS & NON-COMMERCIAL NOTICE
+CLEAN-ROOM COMMERCIAL DATA PROVENANCE (ZERO RESTRICTED NC DATASETS IN PROD)
 ===============================================================================
-External scientific datasets optionally ingested or queried at runtime remain
-governed strictly by their respective upstream open licenses and attributions:
+Production builds of Concomitant Pascal operate exclusively on public, open,
+and commercially reusable regulatory & scientific primary sources:
 
-1. DDInter 2.0 (backend/ddinter_data/*, local CSV ingestion):
-   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
-   https://ddinter2.scbdd.com/ — STRICTLY NON-COMMERCIAL USE ONLY.
-2. CPIC Guidelines & ClinPGx / PharmGKB reference data:
-   CC BY 4.0 / CC0 — https://www.clinpgx.org/ & https://cpicpgx.org/
-3. RxNav / RxNorm (U.S. National Library of Medicine) & FDA Tables / OpenFDA:
-   Public Domain / CC0 — https://open.fda.gov/ & https://lhncbc.nlm.nih.gov/RxNav/
-4. AEMPS CIMA REST API & Base de Datos de Biomarcadores Farmacogenómicos:
-   Public official Spanish regulatory data — https://cima.aemps.es/
+1. CPIC (Clinical Pharmacogenetics Implementation Consortium):
+   CC0 1.0 Public Domain — https://cpicpgx.org/
+2. OpenFDA Drug Labels (SPL / DailyMed) & FAERS Pharmacovigilance:
+   U.S. Public Domain (data not endorsed or certified by the FDA) — https://open.fda.gov/
+3. RxNav / RxNorm (U.S. National Library of Medicine):
+   Public Domain — https://lhncbc.nlm.nih.gov/RxNav/
+4. AEMPS CIMA Fichas Técnicas & Base de Biomarcadores MUH 16/2024:
+   Official Spanish public-sector reuse (Law 37/2007 RISP) — https://cima.aemps.es/
+5. EMA EPAR SmPC & WHO SAGE / EML / AWaRe & National Immunization Programs:
+   Original editorial bibliographic syntheses with verifiable official citations.
+
+Commercial production builds exclude all Non-Commercial (CC BY-NC-SA) or
+proprietary commercial third-party databases.

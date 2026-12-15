@@ -157,3 +157,51 @@ def test_posology_reference_endpoint_by_inn_and_unknown_404():
 
     r_404 = client.get("/api/v1/posology/reference?q=MedicamentoInexistenteXYZ")
     assert r_404.status_code == 404
+
+
+def test_v281_renal_cues_never_render_raw_python_dict_repr():
+    """P0 regression guard: RENAL_ALERTS_ES dicts must extract clean localized strings, never raw Python dict repr."""
+    for drug_q in ("Metformina", "Gabapentina", "Alopurinol", "Enoxaparina"):
+        for renal_st in ("moderate_ckd", "severe_ckd"):
+            r = client.get(f"/api/v1/posology/reference?q={drug_q}&renal_status={renal_st}")
+            assert r.status_code == 200
+            body = r.json()
+            cues = body.get("organ_and_age_cues_es", [])
+            assert len(cues) >= 1
+            for cue in cues:
+                assert "{" not in cue and "}" not in cue, f"Raw dict leaked in cue for {drug_q}: {cue}"
+                assert "'moderate_ckd'" not in cue and "'severe_ckd'" not in cue
+
+
+def test_v281_bootstrap_cube_detects_populated_tables(tmp_path):
+    """P0 regression guard: bootstrap_cube._has_cube_rows must query real cube tables so restarts never wipe data."""
+    import sqlite3
+    from scripts.bootstrap_cube import _has_cube_rows
+
+    empty_db = tmp_path / "empty.db"
+    assert _has_cube_rows(empty_db) is False
+
+    pop_db = tmp_path / "populated.db"
+    conn = sqlite3.connect(pop_db)
+    conn.execute("CREATE TABLE cube_cima_profiles (inn_en TEXT PRIMARY KEY)")
+    conn.execute("INSERT INTO cube_cima_profiles (inn_en) VALUES ('omeprazole')")
+    conn.commit()
+    conn.close()
+    assert _has_cube_rows(pop_db) is True
+
+
+def test_v281_clean_room_dockerfile_and_rate_limit_hardening():
+    """P0 regression guard: commercial Docker image excludes DDInter CSVs and disables Uvicorn query access logs."""
+    from pathlib import Path
+    from app.main import SlidingWindowRateLimiter
+
+    dockerfile_text = (Path(__file__).resolve().parent.parent / "Dockerfile").read_text(encoding="utf-8")
+    assert "ddinter_data" not in dockerfile_text
+    assert "--no-access-log" in dockerfile_text
+
+    limiter = SlidingWindowRateLimiter(max_keys=10)
+    for i in range(25):
+        allowed, _ = limiter.check(f"10.0.0.{i}", limit=5, window_seconds=60.0)
+        assert allowed is True
+    assert len(limiter._buckets) <= 11
+

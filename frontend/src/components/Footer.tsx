@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Award, BookOpenCheck, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert, Syringe } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
-import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
+import { APP_VERSION, CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { ViewMode } from "@/lib/types";
 
@@ -333,8 +333,8 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
           <div className="mt-2.5 grid gap-3 border-t border-slate-200 pt-2.5 md:grid-cols-2">
             <div className="space-y-1">
               <p>
-                <strong>Última revisión clínica médica:</strong> 2026-12-13 (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · 404
-                activos: 367 medicamentos y 37 suplementos/vitaminas diferenciados · 134 combinaciones fijas · 276 reglas DDI de alto impacto · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
+                <strong>Última revisión clínica médica:</strong> {CATALOG_METRICS.reviewedIso} (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · {CATALOG_METRICS.inns}
+                {" "}activos: {CATALOG_METRICS.medications} medicamentos y {CATALOG_METRICS.supplements} suplementos/vitaminas diferenciados · {CATALOG_METRICS.combos} combinaciones fijas · {CATALOG_METRICS.ddis} reglas DDI de alto impacto · {CATALOG_METRICS.vaccines} vacunas núcleo · {CATALOG_METRICS.posologyCurated} referencias posológicas curadas · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
               </p>
               <p>
                 <strong>Financiación y conflictos de interés:</strong> iniciativa 100 % independiente, sin

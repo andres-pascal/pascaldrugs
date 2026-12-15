@@ -72,7 +72,14 @@ import {
   buildDefaultPrintableScheduleConfig,
   mergePrintableScheduleConfigs,
 } from "@/lib/schedulePrintUtils";
-import { hasAgreedPlanContent } from "@/lib/posologySafety";
+import {
+  applyAgreedPlanToSchedule,
+  applyAgreedPlanToScheduleConfig,
+  buildCriticalAlertsFingerprint,
+  evaluatePosologyAlerts,
+  hasAgreedPlanContent,
+  reconcileAgreedPlanPosologies,
+} from "@/lib/posologySafety";
 import type {
   AgeBand,
   AgreedActionPlan,
@@ -82,6 +89,7 @@ import type {
   CompanionMood,
   CountryOption,
   CustomClinicalProtocol,
+  DrugPosologyReference,
   IndicationOption,
   LocalFamilyProfile,
   MedicationCaseItem,
@@ -262,6 +270,7 @@ export default function HomePage() {
   const [profile, setProfile] = useState<PatientProfileInput>(DEFAULT_PROFILE);
   const [careContext, setCareContext] = useState<CareContextInput>(DEFAULT_CARE_CONTEXT);
   const [agreedPlan, setAgreedPlan] = useState<AgreedActionPlan | null>(null);
+  const [extraPosologyRefs, setExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
 
   const [countries, setCountries] = useState<CountryOption[]>(FALLBACK_COUNTRIES);
   const [biogeogGroups, setBiogeogGroups] = useState<BiogeogGroupOption[]>([]);
@@ -415,6 +424,64 @@ export default function HomePage() {
   const isStale =
     result !== null && lastAnalyzedSignature !== null && currentSignature !== lastAnalyzedSignature;
 
+  // Auto-reconcile decoded `#case=` QR agreedPlan posology keys against canonical backend INNs once result arrives
+  useEffect(() => {
+    if (!result || !agreedPlan?.posologies?.length) return;
+    const reconciled = reconcileAgreedPlanPosologies(agreedPlan, result);
+    if (reconciled && reconciled !== agreedPlan) {
+      setAgreedPlan(reconciled);
+    }
+  }, [result, agreedPlan]);
+
+  // Lifted critical prescribing-error lock (guards ActionPlanBuilder, PrintableReport, AgreedPlanBanner, QR & Print!)
+  const criticalPosologyAlerts = useMemo(() => {
+    if (!result || !agreedPlan?.posologies?.length) return [];
+    return evaluatePosologyAlerts(agreedPlan.posologies, result, extraPosologyRefs).filter(
+      (a) => a.severity === "critical",
+    );
+  }, [result, agreedPlan, extraPosologyRefs]);
+
+  const criticalPosologyFingerprint = useMemo(
+    () => buildCriticalAlertsFingerprint(criticalPosologyAlerts),
+    [criticalPosologyAlerts],
+  );
+
+  const hasUnackedCriticalPosology =
+    criticalPosologyAlerts.length > 0 &&
+    agreedPlan?.critical_override_fingerprint !== criticalPosologyFingerprint;
+
+  // Never leak unverified critical posology errors into QR URLs, Printed sheets, Pillbox, or ER wallet!
+  const safeAgreedPlanForShare = useMemo<AgreedActionPlan | null>(() => {
+    if (!agreedPlan) return null;
+    if (!hasUnackedCriticalPosology) return agreedPlan;
+    return { ...agreedPlan, posologies: [] };
+  }, [agreedPlan, hasUnackedCriticalPosology]);
+
+  // Propagate verified AgreedActionPlan posologies into Pillbox, TodayQuickBar, Fridge PDF & WhatsApp handoff!
+  const effectiveDailySchedule = useMemo(
+    () =>
+      applyAgreedPlanToSchedule(
+        result?.daily_schedule ?? null,
+        hasUnackedCriticalPosology ? null : agreedPlan,
+      ),
+    [result?.daily_schedule, agreedPlan, hasUnackedCriticalPosology],
+  );
+
+  const effectiveScheduleConfig = useMemo(
+    () =>
+      applyAgreedPlanToScheduleConfig(
+        schedulePrintConfig,
+        hasUnackedCriticalPosology ? null : agreedPlan,
+      ),
+    [schedulePrintConfig, agreedPlan, hasUnackedCriticalPosology],
+  );
+
+  const effectiveResultForSchedule = useMemo(() => {
+    if (!result) return null;
+    if (!effectiveDailySchedule || effectiveDailySchedule === result.daily_schedule) return result;
+    return { ...result, daily_schedule: effectiveDailySchedule };
+  }, [result, effectiveDailySchedule]);
+
   const caseSnapshot = useMemo(
     () => ({
       medications,
@@ -426,7 +493,7 @@ export default function HomePage() {
       prescribers,
       profile,
       careContext,
-      agreedPlan,
+      agreedPlan: safeAgreedPlanForShare,
       scheduleConfig: schedulePrintConfig,
     }),
     [
@@ -439,7 +506,7 @@ export default function HomePage() {
       prescribers,
       profile,
       careContext,
-      agreedPlan,
+      safeAgreedPlanForShare,
       schedulePrintConfig,
     ],
   );
@@ -1783,6 +1850,7 @@ export default function HomePage() {
 
   const handlePrintTemplate = (template: PrintTemplateMode) => {
     if (isStale || !result) return;
+    if (template === "agreed_plan" && hasUnackedCriticalPosology) return;
     setPrintTemplate(template);
     setTimeout(() => {
       window.print();
@@ -1937,10 +2005,10 @@ export default function HomePage() {
           )}
 
           {/* Day-2+ Instant "Hoy · Mis tomas" Bar (appears immediately whenever a regimen/botiquín is loaded!) */}
-          {result && viewMode !== "professional" && (
+          {effectiveResultForSchedule && viewMode !== "professional" && (
             <TodayQuickBar
-              result={result}
-              scheduleConfig={schedulePrintConfig}
+              result={effectiveResultForSchedule}
+              scheduleConfig={effectiveScheduleConfig}
               activeProfileLabel={
                 savedProfiles.find((p) => p.id === activeProfileId)?.label || null
               }
@@ -2484,6 +2552,7 @@ export default function HomePage() {
                     {viewMode !== "professional" && (
                       <AgreedPlanBanner
                         plan={agreedPlan}
+                        hasUnackedCritical={hasUnackedCriticalPosology}
                         onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
                         onDismiss={() => setAgreedPlan(null)}
                       />
@@ -2644,6 +2713,13 @@ export default function HomePage() {
                               data={result}
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
+                              extraPosologyRefs={extraPosologyRefs}
+                              onAddExtraPosologyRef={(ref) =>
+                                setExtraPosologyRefs((prev) => ({
+                                  ...prev,
+                                  [ref.inn_en.toLowerCase()]: ref,
+                                }))
+                              }
                               returnShareUrl={caregiverShareUrl}
                               onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
                               onJumpToGuidelines={() => jumpToModule("guidelines")}
@@ -2872,15 +2948,15 @@ export default function HomePage() {
                     )}
 
                     {/* MODULE 3: VISUAL PILLBOX + WEEKLY CALENDAR + PRINT/SHARE HANDOFF */}
-                    {activeModule === "schedule" && (
+                    {activeModule === "schedule" && effectiveResultForSchedule && (
                       <div className="space-y-4">
                         <DailyPillboxSchedule
-                          schedule={result.daily_schedule}
+                          schedule={effectiveDailySchedule}
                           viewMode={viewMode}
                           isChildUnder12={isChildUnder12}
-                          fullData={result}
+                          fullData={effectiveResultForSchedule}
                           analyzedAt={analyzedAt}
-                          scheduleConfig={schedulePrintConfig}
+                          scheduleConfig={effectiveScheduleConfig}
                           onChangeScheduleConfig={handleChangeScheduleConfig}
                           onPrintFridgeSheet={() => handlePrintTemplate("fridge_pillbox")}
                           caregiverShareUrl={caregiverShareUrl}
@@ -2890,7 +2966,7 @@ export default function HomePage() {
                           isProActive={isProActive}
                         />
                         <PrintableReport
-                          data={result}
+                          data={effectiveResultForSchedule}
                           viewMode={viewMode}
                           isStale={isStale}
                           proShareUrl={proShareUrl}
@@ -2898,7 +2974,8 @@ export default function HomePage() {
                           sharePin={sharePin}
                           onSharePinChange={setSharePin}
                           hasAgreedPlan={hasAgreedPlan}
-                          scheduleConfig={schedulePrintConfig}
+                          hasUnackedCritical={hasUnackedCriticalPosology}
+                          scheduleConfig={effectiveScheduleConfig}
                           onPrintTemplate={handlePrintTemplate}
                         />
                       </div>
@@ -3173,7 +3250,8 @@ export default function HomePage() {
           onClose={() => setEmergencyCardOpen(false)}
           data={result}
           profileKey={activeProfileId || "default"}
-          scheduleConfig={schedulePrintConfig}
+          scheduleConfig={effectiveScheduleConfig}
+          agreedPlan={safeAgreedPlanForShare}
           proShareUrl={proShareUrl}
         />
       )}
@@ -3195,16 +3273,16 @@ export default function HomePage() {
       />
 
       {/* Decoupled 1-Page Dedicated Print Sheet (ONLY visible in @media print!) */}
-      {result && (
+      {effectiveResultForSchedule && (
         <PrintSheetRenderer
-          data={result}
+          data={effectiveResultForSchedule}
           templateMode={printTemplate}
           analyzedAt={analyzedAt}
-          agreedPlan={agreedPlan}
+          agreedPlan={safeAgreedPlanForShare}
           proQrUrl={proShareUrl}
           caregiverQrUrl={caregiverShareUrl}
           journalEntries={journalEntries}
-          scheduleConfig={schedulePrintConfig}
+          scheduleConfig={effectiveScheduleConfig}
           viewMode={viewMode}
           proBranding={proBranding}
           isProActive={isProActive}

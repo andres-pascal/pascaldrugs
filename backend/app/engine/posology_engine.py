@@ -146,9 +146,27 @@ def _infer_tier2_units_and_freq(entry: DrugEntry | None, inn_en: str) -> tuple[s
 def _collect_organ_and_age_cues(inn_en: str, profile: PatientProfileInput) -> list[str]:
     cues: list[str] = []
     if profile.renal_status != "normal" and inn_en in RENAL_ALERTS_ES:
-        cues.append(f"Renal: {RENAL_ALERTS_ES[inn_en]}")
+        raw_renal = RENAL_ALERTS_ES[inn_en]
+        if isinstance(raw_renal, dict):
+            renal_msg = (
+                raw_renal.get(profile.renal_status)
+                or raw_renal.get("severe_ckd")
+                or raw_renal.get("moderate_ckd")
+                or next(iter(raw_renal.values()), "")
+            )
+        else:
+            renal_msg = str(raw_renal)
+        if renal_msg:
+            cues.append(f"Renal: {renal_msg}")
     if profile.hepatic_status == "impaired" and inn_en in HEPATIC_ALERTS_ES:
-        cues.append(f"Hepático: {HEPATIC_ALERTS_ES[inn_en]}")
+        raw_hep = HEPATIC_ALERTS_ES[inn_en]
+        hep_msg = (
+            raw_hep.get("impaired") or next(iter(raw_hep.values()), "")
+            if isinstance(raw_hep, dict)
+            else str(raw_hep)
+        )
+        if hep_msg:
+            cues.append(f"Hepático: {hep_msg}")
     if (profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult) and inn_en in GERIATRIC_ALERTS_ES:
         cues.append(f"Mayor ≥65 años: {GERIATRIC_ALERTS_ES[inn_en]}")
     if profile.age_band == "0-17" and inn_en in PEDIATRIC_ALERTS_ES:

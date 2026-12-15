@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { CATALOG_METRICS } from "@/lib/brand";
 import { LocaleProvider } from "@/lib/i18n/LocaleContext";
 import "./globals.css";
 
@@ -23,8 +24,7 @@ const GLOBAL_JSON_LD = {
         price: "0",
         priceCurrency: "USD",
       },
-      description:
-        "Herramienta pública, gratuita y sin registro (0 % PHI) para revisar interacciones de medicamentos, 125 combinaciones fijas (VIH/PrEP, H. pylori, tuberculosis, hepatitis C, cardiometabolismo), horarios de pastillero y farmacogenómica poblacional en España y Latinoamérica.",
+      description: `Herramienta pública, gratuita y sin registro (0 % PHI) para revisar interacciones de medicamentos, ${CATALOG_METRICS.combos} combinaciones fijas (VIH/PrEP, H. pylori, tuberculosis, hepatitis C, cardiometabolismo), horarios de pastillero y farmacogenómica poblacional en España y Latinoamérica.`,
       audience: {
         "@type": "MedicalAudience",
         audienceType: "Patients, Caregivers, Clinicians",
@@ -54,8 +54,7 @@ export const metadata: Metadata = {
     default: "Pascal · Interacciones de Medicamentos, Combinaciones y Pastillero (LATAM y España)",
     template: "%s · Pascal",
   },
-  description:
-    "Revisa gratis y sin registro si tus medicamentos tienen interacciones, duplicidades o choques de horario. Incluye 382 principios activos, 125 combinaciones fijas (Pylera, Biktarvy, TLD, Truvada, Epclusa, Exforge, Janumet) y farmacogenómica poblacional CPIC/AEMPS.",
+  description: `Revisa gratis y sin registro si tus medicamentos tienen interacciones, duplicidades o choques de horario. Incluye ${CATALOG_METRICS.inns} principios activos, ${CATALOG_METRICS.combos} combinaciones fijas (Pylera, Biktarvy, TLD, Truvada, Epclusa, Exforge, Janumet) y farmacogenómica poblacional CPIC/AEMPS.`,
   applicationName: "Concomitant Pascal",
   keywords: [
     "interacciones medicamentos",
@@ -90,8 +89,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Concomitant Pascal",
     title: "Pascal · Verificador gratuito de interacciones y seguridad de medicamentos",
-    description:
-      "Revisa tus medicamentos con lenguaje claro para pacientes, cuidadores y profesionales: interacciones, horarios, duplicidades, 125 combinaciones fijas y farmacogenómica sin registro ni datos personales.",
+    description: `Revisa tus medicamentos con lenguaje claro para pacientes, cuidadores y profesionales: interacciones, horarios, duplicidades, ${CATALOG_METRICS.combos} combinaciones fijas y farmacogenómica sin registro ni datos personales.`,
     images: [
       {
         url: "/pascal/pascal-welcome.jpg",

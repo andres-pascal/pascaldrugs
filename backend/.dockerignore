@@ -5,5 +5,10 @@ __pycache__/
 *.db-wal
 *.db-shm
 .env
+.env.*
+ddinter_data/
+*.csv
+pascal_cache.db
 tests/
+clinical_review_pack_*
 cube_diff_report*.md

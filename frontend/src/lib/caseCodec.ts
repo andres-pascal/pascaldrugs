@@ -227,10 +227,13 @@ function base64UrlToBytes(b64url: string): Uint8Array {
   return bytes;
 }
 
-/** Strip obvious PII/PHI tokens (emails, phone numbers, Chilean RUT / Spanish DNI) from shared notes. */
+/** Strip obvious PII/PHI tokens (emails, phone numbers, CL RUT, ES DNI, BR CPF, MX CURP, US SSN) from shared notes. */
 export function sanitizeNoteNoPhi(raw: string): string {
   return raw
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[correo-omitido]")
+    .replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, "[id-omitido]")
+    .replace(/\b[A-Z]{4}\d{6}[HM][A-Z]{5}[0-9A-Z]\d\b/gi, "[id-omitido]")
+    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[id-omitido]")
     .replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[0-9kK]\b/g, "[id-omitido]")
     .replace(/\b\d{8}[A-Za-z]\b/g, "[id-omitido]")
     .replace(/\+?\d[\d\s-]{7,13}\d/g, "[tel-omitido]")
@@ -481,11 +484,18 @@ export async function encodeCaseHashAsync(state: CaseSnapshotState): Promise<str
   if (syncVal.length <= 420 || typeof CompressionStream === "undefined") {
     return syncVal;
   }
-  try {
-    const jsonBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
+  const compressCompact = async (includePlanNote: boolean): Promise<string> => {
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, includePlanNote)));
     const stream = new Blob([jsonBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
     const buf = await new Response(stream).arrayBuffer();
-    const compressed = `z.${bytesToBase64Url(new Uint8Array(buf))}`;
+    return `z.${bytesToBase64Url(new Uint8Array(buf))}`;
+  };
+  try {
+    let compressed = await compressCompact(true);
+    if (compressed.length > MAX_QR_PAYLOAD_CHARS) {
+      // Progressive QR budget protection: trim optional notes & untouched schedule overrides, NEVER stripping pl.px doses!
+      compressed = await compressCompact(false);
+    }
     return compressed.length < syncVal.length ? compressed : syncVal;
   } catch {
     return syncVal;
@@ -552,26 +562,33 @@ export async function encodeCaseHashWithPin(state: CaseSnapshotState, pin: strin
   const salt = crypto.getRandomValues(new Uint8Array(12));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveAesKeyFromPin(cleanPin, salt);
-  const rawBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, true)));
-
-  let prefix = "e";
-  let payloadToEncrypt: Uint8Array = rawBytes;
-  if (typeof CompressionStream !== "undefined") {
-    try {
-      const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-      const compBuf = new Uint8Array(await new Response(stream).arrayBuffer());
-      if (compBuf.byteLength < rawBytes.byteLength) {
-        payloadToEncrypt = compBuf;
-        prefix = "ez";
+  const encryptPayload = async (includePlanNote: boolean): Promise<string> => {
+    const rawBytes = new TextEncoder().encode(JSON.stringify(toCompactPayload(state, includePlanNote)));
+    let prefix = "e";
+    let payloadToEncrypt: Uint8Array = rawBytes;
+    if (typeof CompressionStream !== "undefined") {
+      try {
+        const stream = new Blob([rawBytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        const compBuf = new Uint8Array(await new Response(stream).arrayBuffer());
+        if (compBuf.byteLength < rawBytes.byteLength) {
+          payloadToEncrypt = compBuf;
+          prefix = "ez";
+        }
+      } catch {
+        // Fallback to uncompressed encryption
       }
-    } catch {
-      // Fallback to uncompressed encryption
     }
+    const encBuf = new Uint8Array(payloadToEncrypt.byteLength);
+    encBuf.set(payloadToEncrypt);
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encBuf.buffer);
+    return `${prefix}.${bytesToBase64Url(salt)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
+  };
+
+  const fullEnc = await encryptPayload(true);
+  if (fullEnc.length > MAX_QR_PAYLOAD_CHARS) {
+    return encryptPayload(false);
   }
-  const encBuf = new Uint8Array(payloadToEncrypt.byteLength);
-  encBuf.set(payloadToEncrypt);
-  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encBuf.buffer);
-  return `${prefix}.${bytesToBase64Url(salt)}.${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(cipherBuf))}`;
+  return fullEnc;
 }
 
 export function isEncryptedCaseHash(hashString: string): boolean {

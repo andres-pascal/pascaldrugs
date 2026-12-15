@@ -1,13 +1,14 @@
 {
   "name": "concomitant-pascal-web",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
     "postbuild": "node -e \"const fs=require('fs'); if(fs.existsSync('public') && fs.existsSync('.next/standalone')) fs.cpSync('public','.next/standalone/public',{recursive:true}); if(fs.existsSync('.next/static') && fs.existsSync('.next/standalone/.next')) fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true});\"",
     "start": "next start --port 3000",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run"
   },
   "dependencies": {
     "barcode-detector": "^3.2.6",
@@ -26,7 +27,8 @@
     "eslint": "^9.25.0",
     "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "postcss": "^8.5.23"

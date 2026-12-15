@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { matchMedicationBoxText, resolveCimaBarcode } from "@/lib/api";
+import { CATALOG_METRICS } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { BoxTextMatchItem, CimaBarcodeResult } from "@/lib/types";
 
@@ -142,7 +143,7 @@ const SCANNER_COPY = {
       "Toma o elige una foto nítida de una caja (ej. Eutirox 50 mcg, Puran T4, Losartán, Dorflex) o de una receta con varios remedios. Leemos el texto 100 % en tu dispositivo y extraemos cada medicamento con su dosis.",
     takePhotoBtn: "Tomar / elegir foto de caja o receta",
     ocrReading: "Leyendo texto en tu dispositivo…",
-    ocrMatching: "Buscando coincidencias línea por línea en 382 activos y 134 combos…",
+    ocrMatching: `Buscando coincidencias línea por línea en ${CATALOG_METRICS.inns} activos y ${CATALOG_METRICS.combos} combos…`,
     ocrMatchesTitle: "Coincidencias detectadas (revisa y confirma):",
     addBtn: "Agregar",
     addedBtn: "Agregado",
@@ -176,7 +177,7 @@ const SCANNER_COPY = {
       "Snap or choose a clear photo of a medication box (e.g. Synthroid, Lipitor, Tylenol, Eliquis) or a multi-drug prescription list. Text is read 100% on your device line-by-line.",
     takePhotoBtn: "Snap / choose box or Rx photo",
     ocrReading: "Reading label text locally on your device…",
-    ocrMatching: "Matching line-by-line against 382 INNs & 134 combos…",
+    ocrMatching: `Matching line-by-line against ${CATALOG_METRICS.inns} INNs & ${CATALOG_METRICS.combos} combos…`,
     ocrMatchesTitle: "Detected matches (review & confirm):",
     addBtn: "Add",
     addedBtn: "Added",
@@ -210,7 +211,7 @@ const SCANNER_COPY = {
       "Tire ou escolha uma foto nítida da caixa (ex. Puran T4, Glifage, Aradois, Dorflex) ou de uma receita com vários remédios. O texto é lido 100% no seu aparelho linha por linha.",
     takePhotoBtn: "Tirar / escolher foto de caixa ou receita",
     ocrReading: "Lendo texto no seu dispositivo…",
-    ocrMatching: "Cruzando linha por linha com 382 ativos e 134 combinações…",
+    ocrMatching: `Cruzando linha por linha com ${CATALOG_METRICS.inns} ativos e ${CATALOG_METRICS.combos} combinações…`,
     ocrMatchesTitle: "Correspondências encontradas (revise e confirme):",
     addBtn: "Adicionar",
     addedBtn: "Adicionado",

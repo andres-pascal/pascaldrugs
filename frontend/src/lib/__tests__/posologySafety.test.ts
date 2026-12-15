@@ -5,6 +5,7 @@ import {
   evaluatePosologyAlerts,
   reconcileAgreedPlanPosologies,
 } from "@/lib/posologySafety";
+import { defaultRowFromItem, resolveBandsForRow } from "@/lib/schedulePrintUtils";
 import type {
   AgreedActionPlan,
   AgreedDrugPosology,
@@ -384,5 +385,119 @@ describe("posologySafety — P0 prescribing-error guardrails", () => {
     };
     const nextCfg = applyAgreedPlanToScheduleConfig(cfg, reconciled)!;
     expect(nextCfg.rowOverrides.simvastatin).toBeUndefined();
+  });
+
+  it("relocates frequency-changed active drugs across pillbox slots and preserves swapped-out stopped drugs in hold_confirm", () => {
+    const baseSchedule: DailySchedulePlan = {
+      slots: [
+        {
+          slot_id: "with_breakfast",
+          label_es: "Mañana",
+          suggested_time_es: "08:30",
+          items: [
+            {
+              drug_inn_en: "clopidogrel",
+              drug_inn_es: "Clopidogrel",
+              is_chronic: true,
+              dose_text: null,
+              food_instruction_es: "Con o sin comidas",
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+            {
+              drug_inn_en: "rosuvastatin",
+              drug_inn_es: "Rosuvastatina",
+              is_chronic: true,
+              dose_text: null,
+              food_instruction_es: "Con o sin comidas",
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+          ],
+        },
+      ],
+      spacing_conflicts_resolved_es: [],
+      pillbox_warnings_es: [],
+      cannot_fix_by_spacing_es: [],
+    };
+
+    const plan: AgreedActionPlan = {
+      decisions: [],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-15",
+      posologies: [
+        {
+          drug_inn_en: "pantoprazole",
+          drug_display_es: "Pantoprazol",
+          status: "start",
+          dose_value: 40,
+          dose_unit: "mg",
+          frequency_code: "q24h_fasting",
+          timing_note_es: "Reemplaza a Omeprazol",
+        },
+        {
+          drug_inn_en: "rosuvastatin",
+          drug_display_es: "Rosuvastatina",
+          status: "adjust",
+          dose_value: 10,
+          dose_unit: "mg",
+          frequency_code: "q24h_pm",
+        },
+        {
+          drug_inn_en: "omeprazole",
+          drug_display_es: "Omeprazol",
+          status: "stop",
+          timing_note_es: "Sustituido por Pantoprazol",
+        },
+      ],
+    };
+
+    const next = applyAgreedPlanToSchedule(baseSchedule, plan)!;
+    // Pantoprazol lands in fasting_early with explicit fasting instruction + 40 mg
+    const fasting = next.slots.find((s) => s.slot_id === "fasting_early");
+    expect(fasting?.items.some((i) => i.drug_inn_en === "pantoprazole" && i.dose_text === "40 mg")).toBe(true);
+    expect(fasting?.items[0].food_instruction_es.toLowerCase()).toContain("en ayunas");
+    // Rosuvastatin relocated cleanly from with_breakfast -> bedtime!
+    const breakfast = next.slots.find((s) => s.slot_id === "with_breakfast");
+    expect(breakfast?.items.some((i) => i.drug_inn_en === "rosuvastatin")).toBe(false);
+    const bedtime = next.slots.find((s) => s.slot_id === "bedtime");
+    expect(bedtime?.items.some((i) => i.drug_inn_en === "rosuvastatin" && i.dose_text === "10 mg")).toBe(true);
+    const rosuRow = defaultRowFromItem(bedtime!.items[0], bedtime!.suggested_time_es, "bedtime");
+    const rosuBands = resolveBandsForRow("bedtime", rosuRow);
+    expect(rosuBands.bands[0]).toEqual({ bandId: "noche", timeLabel: "22:00" });
+
+    // applyAgreedPlanToScheduleConfig preserves explicit "En ayunas" for q24h_fasting after live swap
+    const postSwapCfg: PrintableScheduleConfig = {
+      startDateIso: "2026-12-15",
+      checklistMode: "weekdays",
+      includeInteractions: true,
+      includeRecommendations: true,
+      includeUrgentAlarms: true,
+      customFooterNote: "",
+      rowOverrides: {
+        pantoprazole: {
+          drug_inn_en: "pantoprazole",
+          dose_text: "",
+          frequency_label_es: "1 vez al día",
+          times_text: "07:30",
+          duration_days: null,
+          duration_label_es: "Continuo",
+          food_instruction_es: "30–60 min antes del desayuno",
+          interaction_note_es: "",
+          recommendation_es: "",
+          slot_override: "before_breakfast",
+        },
+      },
+    };
+    const mergedCfg = applyAgreedPlanToScheduleConfig(postSwapCfg, plan)!;
+    expect(mergedCfg.rowOverrides.pantoprazole.food_instruction_es.toLowerCase()).toContain("en ayunas");
+
+    // Swapped-out Omeprazol STILL appears in hold_confirm as SUSPENDIDO!
+    const hold = next.slots.find((s) => s.slot_id === "hold_confirm");
+    expect(hold?.items.some((i) => i.drug_inn_en === "omeprazole")).toBe(true);
+    expect(hold?.items[0].recommendation_es).toContain("Sustituido por Pantoprazol");
   });
 });

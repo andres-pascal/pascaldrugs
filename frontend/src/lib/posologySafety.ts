@@ -306,7 +306,7 @@ function mapFrequencyToTimesEs(freq?: string | null): string[] {
     case "q24h_am":
       return ["08:30"];
     case "q24h_pm":
-      return ["21:30"];
+      return ["22:00"];
     case "q12h":
       return ["08:00", "20:00"];
     case "q8h":
@@ -339,6 +339,64 @@ function formatAgreedDoseText(pos: AgreedDrugPosology): string | null {
   return null;
 }
 
+function buildFoodInstructionForAgreedPos(
+  pos: AgreedDrugPosology,
+  fallbackFood?: string | null,
+): string {
+  const note = pos.timing_note_es?.trim() || "";
+  if (pos.frequency_code === "q24h_fasting") {
+    const base = "En ayunas (30–60 min antes del desayuno, solo agua)";
+    if (!note || note.toLowerCase().includes("ayuna")) return note || base;
+    return `${base} · ${note}`;
+  }
+  if (pos.frequency_code === "weekly") {
+    const dayTxt = pos.weekly_day ? `Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]} (SOLO 1×/semana — nunca diario)` : "1 vez por semana (mismo día fijo — nunca diario)";
+    return note ? `${dayTxt} · ${note}` : dayTxt;
+  }
+  if (fallbackFood && fallbackFood !== "Según indicación del Plan Acordado") {
+    if (!note || fallbackFood.toLowerCase().includes(note.toLowerCase())) return fallbackFood;
+    return `${fallbackFood} · ${note}`;
+  }
+  return note || "Con o sin comidas (según Plan Acordado)";
+}
+
+function buildTimesForAgreedPos(pos: AgreedDrugPosology): string[] {
+  if (pos.frequency_code === "weekly" && pos.weekly_day) {
+    return [`Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]} (1×/sem)`];
+  }
+  return mapFrequencyToTimesEs(pos.frequency_code);
+}
+
+function buildLiquidStampForAgreedPos(
+  pos: AgreedDrugPosology,
+  fallbackStamp?: string | null,
+): string | null {
+  if (pos.conc_mg && pos.conc_ml) {
+    const eq = computeLiquidEquivalence(pos);
+    const eqTxt =
+      eq.mgPerDose !== null
+        ? ` (= ${formatNumberClean(eq.mgPerDose)} mg/toma)`
+        : pos.dose_unit === "mg" && eq.mlPerDose !== null
+          ? ` (= ${formatNumberClean(eq.mlPerDose)} mL/toma)`
+          : "";
+    return `FRASCO ${formatNumberClean(pos.conc_mg)} mg/${formatNumberClean(pos.conc_ml)} mL${eqTxt} · jeringa oral mL`;
+  }
+  return fallbackStamp ?? null;
+}
+
+const SLOT_META_FALLBACK: Record<ScheduleSlotId, { label_es: string; time_es: string }> = {
+  hold_confirm: { label_es: "Pausados / Suspendidos en Plan Acordado", time_es: "No tomar hoy" },
+  fasting_early: { label_es: "Al despertar (en ayunas, solo agua)", time_es: "07:00" },
+  before_breakfast: { label_es: "30–60 min antes del desayuno", time_es: "07:30" },
+  with_breakfast: { label_es: "Con el desayuno / Mañana", time_es: "08:30" },
+  midday: { label_es: "Mediodía / Almuerzo", time_es: "13:00" },
+  with_dinner: { label_es: "Con la cena / Tarde", time_es: "19:30" },
+  bedtime: { label_es: "Antes de dormir / Noche", time_es: "22:00" },
+  weekly_fixed: { label_es: "1 vez por semana (mismo día fijo)", time_es: "1 día fijo/sem" },
+  single_dose: { label_es: "Dosis única", time_es: "Toma única" },
+  prn_as_needed: { label_es: "Solo si hay molestia (PRN)", time_es: "Según necesidad" },
+};
+
 /** Pure merger applying clinician-authored AgreedActionPlan.posologies onto DailySchedulePlan (Pillbox, Fridge PDF, Today). */
 export function applyAgreedPlanToSchedule(
   schedule: DailySchedulePlan | null,
@@ -351,11 +409,13 @@ export function applyAgreedPlanToSchedule(
     posByKey.set(p.drug_display_es.trim().toLowerCase(), p);
   }
 
-  const movedToHold: DailySchedulePlan["slots"][number]["items"] = [];
+  type SlotItem = DailySchedulePlan["slots"][number]["items"][number];
+  const movedToHold: SlotItem[] = [];
+  const relocatedActive: Array<{ targetSlotId: ScheduleSlotId; item: SlotItem }> = [];
   const matchedPosKeys = new Set<string>();
 
   const nextSlots = schedule.slots.map((slot) => {
-    const keptItems: typeof slot.items = [];
+    const keptItems: SlotItem[] = [];
     for (const item of slot.items) {
       const enKey = item.drug_inn_en.trim().toLowerCase();
       const esKey = item.drug_inn_es.trim().toLowerCase();
@@ -372,8 +432,9 @@ export function applyAgreedPlanToSchedule(
           pos.status === "stop"
             ? `SUSPENDIDO EN PLAN ACORDADO — retirar del pastillero${pos.timing_note_es ? ` (${pos.timing_note_es})` : ""}.`
             : `PAUSADO EN PLAN ACORDADO${pos.resume_days ? ` — reanudar tras ${pos.resume_days} días` : " — confirmar reanudación"}.`;
-        const heldItem: DailySchedulePlan["slots"][number]["items"][number] = {
+        const heldItem: SlotItem = {
           ...item,
+          food_instruction_es: holdReason,
           recommendation_es: holdReason,
           badges_es: [holdBadge, ...item.badges_es.filter((b) => !b.includes("Plan acordado"))],
         };
@@ -385,23 +446,21 @@ export function applyAgreedPlanToSchedule(
         continue;
       }
 
-      // Active drug with agreed posology: enrich dose, frequency, liquid verify stamp & recommendation
+      // Active drug with agreed posology: enrich dose, frequency, food rule, liquid stamp & re-route slot if frequency changed!
       const summary = formatPosologySummary(pos);
       const agreedDose = formatAgreedDoseText(pos);
-      const agreedTimes = pos.frequency_code ? mapFrequencyToTimesEs(pos.frequency_code) : item.suggested_times_es;
-      const liquidStamp =
-        pos.conc_mg && pos.conc_ml
-          ? `FRASCO ${formatNumberClean(pos.conc_mg)} mg/${formatNumberClean(pos.conc_ml)} mL · medir con jeringa oral`
-          : item.liquid_verify_stamp_es;
+      const agreedTimes = pos.frequency_code ? buildTimesForAgreedPos(pos) : item.suggested_times_es;
+      const liquidStamp = buildLiquidStampForAgreedPos(pos, item.liquid_verify_stamp_es);
       const statusBadge =
         pos.status === "adjust"
           ? "Dosis ajustada (Plan)"
           : pos.status === "start"
             ? "Nuevo (Plan)"
             : "Confirmado (Plan)";
-      keptItems.push({
+      const updatedItem: SlotItem = {
         ...item,
         dose_text: agreedDose ?? item.dose_text,
+        food_instruction_es: buildFoodInstructionForAgreedPos(pos, item.food_instruction_es),
         frequency_label_es: pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : item.frequency_label_es,
         suggested_times_es: agreedTimes,
         duration_days_default: pos.duration_days ?? item.duration_days_default,
@@ -412,40 +471,95 @@ export function applyAgreedPlanToSchedule(
         recommendation_es: `Plan acordado: ${summary}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
         liquid_verify_stamp_es: liquidStamp,
         badges_es: [statusBadge, ...item.badges_es.filter((b) => !b.includes("(Plan)"))],
-      });
+      };
+
+      const desiredSlotId = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code) : slot.slot_id;
+      const mustRelocate =
+        (slot.slot_id === "hold_confirm" && (pos.status === "start" || pos.status === "adjust")) ||
+        (Boolean(pos.frequency_code) &&
+          desiredSlotId !== slot.slot_id &&
+          !(desiredSlotId === "fasting_early" && slot.slot_id === "before_breakfast"));
+
+      if (mustRelocate) {
+        relocatedActive.push({ targetSlotId: desiredSlotId, item: updatedItem });
+      } else {
+        keptItems.push(updatedItem);
+      }
     }
     return { ...slot, items: keptItems };
   });
 
-  // Append moved stop/pause drugs into hold_confirm slot (creating slot if absent)
-  if (movedToHold.length > 0) {
-    const holdIdx = nextSlots.findIndex((s) => s.slot_id === "hold_confirm");
-    if (holdIdx >= 0) {
-      const existingHoldKeys = new Set(nextSlots[holdIdx].items.map((i) => i.drug_inn_en.toLowerCase()));
-      const fresh = movedToHold.filter((m) => !existingHoldKeys.has(m.drug_inn_en.toLowerCase()));
-      nextSlots[holdIdx] = { ...nextSlots[holdIdx], items: [...nextSlots[holdIdx].items, ...fresh] };
+  const appendToSlot = (targetSlotId: ScheduleSlotId, item: SlotItem) => {
+    const slotIdx = nextSlots.findIndex((s) => s.slot_id === targetSlotId);
+    if (slotIdx >= 0) {
+      const exists = nextSlots[slotIdx].items.some(
+        (i) => i.drug_inn_en.toLowerCase() === item.drug_inn_en.toLowerCase(),
+      );
+      if (!exists) {
+        nextSlots[slotIdx] = { ...nextSlots[slotIdx], items: [...nextSlots[slotIdx].items, item] };
+      }
     } else {
-      nextSlots.unshift({
-        slot_id: "hold_confirm",
-        label_es: "Pausados / Suspendidos en Plan Acordado",
-        suggested_time_es: "No tomar hoy",
-        items: movedToHold,
-      });
+      const meta = SLOT_META_FALLBACK[targetSlotId];
+      const newSlot = {
+        slot_id: targetSlotId,
+        label_es: meta.label_es,
+        suggested_time_es: item.suggested_times_es?.[0] || meta.time_es,
+        items: [item],
+      };
+      if (targetSlotId === "hold_confirm") {
+        nextSlots.unshift(newSlot);
+      } else {
+        nextSlots.push(newSlot);
+      }
     }
+  };
+
+  for (const rel of relocatedActive) {
+    appendToSlot(rel.targetSlotId, rel.item);
+  }
+  for (const h of movedToHold) {
+    appendToSlot("hold_confirm", h);
   }
 
-  // Append newly started replacement drugs (status === "start") not yet present in schedule
+  // Append newly started replacement drugs AND swapped-out stopped/paused drugs not currently in schedule.slots!
   for (const pos of plan.posologies) {
     const k = pos.drug_inn_en.trim().toLowerCase();
-    if (pos.status !== "start" || matchedPosKeys.has(k)) continue;
+    if (matchedPosKeys.has(k)) continue;
+    matchedPosKeys.add(k);
+
+    if (pos.status === "stop" || pos.status === "pause") {
+      const holdBadge = pos.status === "stop" ? "SUSPENDIDO (Plan acordado)" : "PAUSADO (Plan acordado)";
+      const holdReason =
+        pos.status === "stop"
+          ? `SUSPENDIDO EN PLAN ACORDADO — retirar del pastillero${pos.timing_note_es ? ` (${pos.timing_note_es})` : ""}.`
+          : `PAUSADO EN PLAN ACORDADO${pos.resume_days ? ` — reanudar tras ${pos.resume_days} días` : " — confirmar reanudación"}.`;
+      appendToSlot("hold_confirm", {
+        drug_inn_en: k,
+        drug_inn_es: pos.drug_display_es,
+        is_chronic: false,
+        dose_text: null,
+        food_instruction_es: holdReason,
+        frequency_label_es: pos.status === "stop" ? "Suspendido" : "En pausa",
+        suggested_times_es: ["No tomar hoy"],
+        duration_days_default: null,
+        duration_label_es: pos.status === "stop" ? "Retirar del pastillero" : "En pausa temporal",
+        recommendation_es: holdReason,
+        badges_es: [holdBadge],
+        do_not_crush: false,
+        swallowing_note_es: null,
+        liquid_verify_stamp_es: null,
+      });
+      continue;
+    }
+
     const targetSlotId = mapFrequencyToSlotId(pos.frequency_code);
-    const agreedTimes = mapFrequencyToTimesEs(pos.frequency_code);
-    const newItem: DailySchedulePlan["slots"][number]["items"][number] = {
+    const agreedTimes = buildTimesForAgreedPos(pos);
+    appendToSlot(targetSlotId, {
       drug_inn_en: k,
       drug_inn_es: pos.drug_display_es,
       is_chronic: !pos.duration_days,
       dose_text: formatAgreedDoseText(pos),
-      food_instruction_es: pos.timing_note_es || "Según indicación del Plan Acordado",
+      food_instruction_es: buildFoodInstructionForAgreedPos(pos),
       frequency_label_es: pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : "Según plan acordado",
       suggested_times_es: agreedTimes,
       duration_days_default: pos.duration_days ?? null,
@@ -453,33 +567,12 @@ export function applyAgreedPlanToSchedule(
         pos.duration_days && pos.duration_days > 0
           ? `${pos.duration_days} días (Plan acordado)`
           : "Uso continuo (Plan acordado)",
-      recommendation_es: `NUEVO en Plan Acordado: ${formatPosologySummary(pos)}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
-      badges_es: ["Nuevo en Plan Acordado"],
+      recommendation_es: `${pos.status === "start" ? "NUEVO" : "Plan acordado"}: ${formatPosologySummary(pos)}${pos.timing_note_es ? ` · ${pos.timing_note_es}` : ""}`,
+      badges_es: [pos.status === "start" ? "Nuevo en Plan Acordado" : "Confirmado (Plan)"],
       do_not_crush: false,
       swallowing_note_es: null,
-      liquid_verify_stamp_es:
-        pos.conc_mg && pos.conc_ml
-          ? `FRASCO ${formatNumberClean(pos.conc_mg)} mg/${formatNumberClean(pos.conc_ml)} mL · jeringa oral`
-          : null,
-    };
-    const slotIdx = nextSlots.findIndex((s) => s.slot_id === targetSlotId);
-    if (slotIdx >= 0) {
-      nextSlots[slotIdx] = { ...nextSlots[slotIdx], items: [...nextSlots[slotIdx].items, newItem] };
-    } else {
-      nextSlots.push({
-        slot_id: targetSlotId,
-        label_es:
-          targetSlotId === "fasting_early"
-            ? "Al despertar (en ayunas)"
-            : targetSlotId === "bedtime"
-              ? "Noche / Al acostarse"
-              : targetSlotId === "weekly_fixed"
-                ? "1 vez por semana (día fijo)"
-                : "Mañana / Con desayuno",
-        suggested_time_es: agreedTimes[0] || "08:30",
-        items: [newItem],
-      });
-    }
+      liquid_verify_stamp_es: buildLiquidStampForAgreedPos(pos),
+    });
   }
 
   return {
@@ -509,9 +602,10 @@ export function applyAgreedPlanToScheduleConfig(
     const existing = nextRows[matchedKey];
     const agreedDose = formatAgreedDoseText(pos);
     const agreedFreq = pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : existing.frequency_label_es;
-    const agreedTimes = pos.frequency_code ? mapFrequencyToTimesEs(pos.frequency_code).join(" · ") : existing.times_text;
+    const agreedTimes = pos.frequency_code ? buildTimesForAgreedPos(pos).join(" · ") : existing.times_text;
     const agreedSlot = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code) : existing.slot_override;
     const agreedWeekly = pos.weekly_day ? WEEKDAY_FULL_ES[pos.weekly_day] : existing.weekly_day_es;
+    const agreedFood = buildFoodInstructionForAgreedPos(pos, existing.food_instruction_es);
     nextRows[matchedKey] = {
       ...existing,
       dose_text: agreedDose ?? existing.dose_text,
@@ -519,6 +613,7 @@ export function applyAgreedPlanToScheduleConfig(
       times_text: agreedTimes,
       slot_override: agreedSlot,
       weekly_day_es: agreedWeekly,
+      food_instruction_es: agreedFood,
       duration_days: pos.duration_days ?? existing.duration_days,
       duration_label_es:
         pos.duration_days && pos.duration_days > 0

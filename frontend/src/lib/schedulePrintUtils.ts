@@ -10,17 +10,18 @@ export type VisualPillboxBandId = "ayunas" | "manana" | "mediodia" | "cena" | "n
 
 export interface VisualPillboxBandDef {
   id: VisualPillboxBandId;
+  emoji: string;
   label_es: string;
   short_es: string;
   hours_hint_es: string;
 }
 
 export const VISUAL_PILLBOX_BANDS: VisualPillboxBandDef[] = [
-  { id: "ayunas", label_es: "Al despertar / En ayunas", short_es: "Ayunas", hours_hint_es: "07:00 – 08:00" },
-  { id: "manana", label_es: "Mañana / Desayuno", short_es: "Mañana", hours_hint_es: "08:00 – 10:30" },
-  { id: "mediodia", label_es: "Mediodía / Almuerzo", short_es: "Mediodía", hours_hint_es: "12:00 – 16:00" },
-  { id: "cena", label_es: "Tarde / Cena", short_es: "Cena", hours_hint_es: "18:00 – 21:30" },
-  { id: "noche", label_es: "Noche / Antes de dormir", short_es: "Noche", hours_hint_es: "21:30 – 23:30" },
+  { id: "ayunas", emoji: "🌅", label_es: "Al despertar / En ayunas", short_es: "Ayunas", hours_hint_es: "07:00 – 08:00" },
+  { id: "manana", emoji: "☀️", label_es: "Mañana / Desayuno", short_es: "Mañana", hours_hint_es: "08:00 – 10:30" },
+  { id: "mediodia", emoji: "🌤️", label_es: "Mediodía / Almuerzo", short_es: "Mediodía", hours_hint_es: "12:00 – 16:00" },
+  { id: "cena", emoji: "🌆", label_es: "Tarde / Cena", short_es: "Cena", hours_hint_es: "18:00 – 21:30" },
+  { id: "noche", emoji: "🌙", label_es: "Noche / Antes de dormir", short_es: "Noche", hours_hint_es: "21:30 – 23:30" },
 ];
 
 export const WEEKDAY_COLUMNS_ES: Array<{ code: string; name: string }> = [
@@ -135,7 +136,8 @@ function bandFromHour(hour: number, minute: number, baseSlot: ScheduleSlotId): V
   if (mins < 7 * 60 + 30 && baseSlot !== "with_breakfast") return "ayunas";
   if (mins < 11 * 60 + 30) return "manana";
   if (mins < 17 * 60) return "mediodia";
-  if (mins < 21 * 60 + 45) return "cena";
+  if (baseSlot === "bedtime" && mins >= 21 * 60) return "noche";
+  if (mins < 21 * 60 + 30) return "cena";
   return "noche";
 }
 

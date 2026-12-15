@@ -103,6 +103,8 @@ export function PrintableScheduleSheetBody({
   data,
   analyzedAt,
   scheduleConfig,
+  agreedPlan = null,
+  caregiverQrUrl = null,
   viewMode = "patient",
   proBranding = null,
   isProActive = false,
@@ -110,10 +112,13 @@ export function PrintableScheduleSheetBody({
   data: AnalyzeResponse;
   analyzedAt: string;
   scheduleConfig?: PrintableScheduleConfig | null;
+  agreedPlan?: AgreedActionPlan | null;
+  caregiverQrUrl?: string | null;
   viewMode?: ViewMode;
   proBranding?: ProClinicBranding | null;
   isProActive?: boolean;
 }) {
+  const hasAgreedPosologies = Boolean(agreedPlan?.posologies && agreedPlan.posologies.length > 0);
   const drugMetaByEn = new Map(data.drugs.map((d) => [d.drug.inn_en, d.drug]));
   const pausedDrugs = data.drugs.filter((d) => d.drug.is_paused_by_md);
   const markers = formatProfileClinicalMarkersEs(data.profile_echo);
@@ -178,30 +183,54 @@ export function PrintableScheduleSheetBody({
     <div className="text-slate-950">
       <PrintProLetterhead branding={proBranding} isProActive={isProActive} />
       {/* Header */}
-      <div className="flex items-start justify-between border-b-2 border-slate-900 pb-2">
+      <div className="flex items-start justify-between gap-3 border-b-2 border-slate-900 pb-2">
         <div>
           <h1 className="text-lg font-extrabold tracking-tight">
-            HORARIO PERSONALIZADO DE MEDICAMENTOS (Pascal)
+            {hasAgreedPosologies
+              ? "PASTILLERO AJUSTADO EN CONSULTA — DOSIS Y FRANJAS HORARIAS (Pascal)"
+              : "HORARIO PERSONALIZADO DE MEDICAMENTOS (Pascal)"}
           </h1>
           <p className="text-xs text-slate-700">
             Inicio: <strong>{formatShortDateEs(cfg.startDateIso)}</strong> · Perfil anónimo: {profileLine} · Emitido:{" "}
             {analyzedAt}
           </p>
+          {hasAgreedPosologies && (
+            <p className="mt-0.5 text-[10px] font-extrabold text-teal-900">
+              ✓ Dosis (mg/mcg/mL), frecuencias y medicamentos suspendidos corroborados con 2. Posología acordada
+            </p>
+          )}
         </div>
-        <div className="rounded border-2 border-rose-800 px-2.5 py-1 text-right">
-          <div className="text-[10px] font-bold uppercase text-rose-900">Emergencias</div>
-          <div className="text-sm font-extrabold text-rose-950">
-            {data.country_context.emergency_number_es}
+        <div className="flex items-start gap-2">
+          {hasAgreedPosologies && caregiverQrUrl && (
+            <div className="flex flex-col items-center">
+              <QrCodeSvg value={caregiverQrUrl} size={68} label="QR Pastillero Ajustado" />
+              <span className="text-[8px] font-bold text-slate-700">Abrir en casa</span>
+            </div>
+          )}
+          <div className="rounded border-2 border-rose-800 px-2.5 py-1 text-right">
+            <div className="text-[10px] font-bold uppercase text-rose-900">Emergencias</div>
+            <div className="text-sm font-extrabold text-rose-950">
+              {data.country_context.emergency_number_es}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Hold-Confirm Exclusion Box: NEVER put held/allergic/contraindicated meds into active schedule table! */}
+      {/* Hold-Confirm Exclusion Box: NEVER put held/allergic/contraindicated/stopped meds into active schedule table! */}
       {holdSlot && (
         <div className="print-break-inside-avoid mt-2 rounded border-2 border-rose-700 bg-rose-50 p-2 text-xs text-rose-950">
-          <strong>NO INCLUIR EN EL HORARIO ACTIVO HOY (confirmar antes con médico o farmacia):</strong>{" "}
+          <strong>
+            {hasAgreedPosologies
+              ? "SUSPENDIDOS / PAUSADOS — RETIRAR DEL PASTILLERO ACTIVO / NO TOMAR HOY:"
+              : "NO INCLUIR EN EL HORARIO ACTIVO HOY (confirmar antes con médico o farmacia):"}
+          </strong>{" "}
           {holdSlot.items
-            .map((it) => `${it.drug_inn_es}${it.badges_es[0] ? ` (${it.badges_es[0]})` : ""}`)
+            .map(
+              (it) =>
+                `${it.drug_inn_es}${it.badges_es[0] ? ` (${it.badges_es[0]})` : ""}${
+                  it.recommendation_es && hasAgreedPosologies ? ` — ${it.recommendation_es}` : ""
+                }`,
+            )
             .join(" · ")}
         </div>
       )}
@@ -755,6 +784,8 @@ export function PrintSheetRenderer({
           data={data}
           analyzedAt={analyzedAt}
           scheduleConfig={scheduleConfig}
+          agreedPlan={agreedPlan}
+          caregiverQrUrl={caregiverQrUrl}
           viewMode={viewMode}
           proBranding={proBranding}
           isProActive={isProActive}
@@ -864,6 +895,64 @@ export function PrintSheetRenderer({
                 JERINGA ORAL: medir los jarabes o gotas SIEMPRE con jeringa graduada en mL (nunca cucharita de cocina) y verificar que la concentración del envase coincida exactamente.
               </div>
             )}
+            {/* Compact Visual Time-Band Strip inside Plan Acordado 1-page sheet so doses & slots are corroborated together */}
+            {(() => {
+              const cfgPlan = scheduleConfig ?? buildDefaultPrintableScheduleConfig(data.daily_schedule);
+              const slotsPlan = (data.daily_schedule?.slots || []).filter(
+                (s) => s.slot_id !== "hold_confirm" && s.items.length > 0,
+              );
+              const bandMap: Record<VisualPillboxBandId, Array<{ name: string; dose: string; time: string }>> = {
+                ayunas: [],
+                manana: [],
+                mediodia: [],
+                cena: [],
+                noche: [],
+              };
+              for (const sl of slotsPlan) {
+                for (const it of sl.items) {
+                  const row = resolveScheduleRow(it, sl.suggested_time_es, cfgPlan, sl.slot_id);
+                  const r = resolveBandsForRow(sl.slot_id, row);
+                  if (!r.isNonDaily) {
+                    for (const b of r.bands) {
+                      bandMap[b.bandId].push({
+                        name: it.drug_inn_es.split(" (")[0],
+                        dose: row.dose_text,
+                        time: b.timeLabel,
+                      });
+                    }
+                  }
+                }
+              }
+              const usedBands = VISUAL_PILLBOX_BANDS.filter((b) => bandMap[b.id].length > 0);
+              if (usedBands.length === 0) return null;
+              return (
+                <div className="mt-2 border-t border-teal-200 pt-1.5">
+                  <div className="mb-1 text-[9.5px] font-extrabold uppercase tracking-wide text-teal-950">
+                    Franjas horarias del día (Pastillero ajustado):
+                  </div>
+                  <div
+                    className="grid gap-1"
+                    style={{ gridTemplateColumns: `repeat(${Math.min(usedBands.length, 5)}, minmax(0, 1fr))` }}
+                  >
+                    {usedBands.map((b) => (
+                      <div key={`ap-band-${b.id}`} className="rounded border border-slate-400 bg-slate-50 px-1.5 py-1">
+                        <div className="border-b border-slate-300 pb-0.5 text-[9.5px] font-extrabold">
+                          {b.short_es}
+                        </div>
+                        <ul className="mt-0.5 space-y-0.5 text-[9px] leading-tight">
+                          {bandMap[b.id].map((it, idx) => (
+                            <li key={`ap-${b.id}-${it.name}-${idx}`}>
+                              <strong>{it.name}</strong>
+                              {it.dose ? ` ${it.dose}` : ""} · <span className="font-mono-code">{it.time}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

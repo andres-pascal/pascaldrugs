@@ -8,6 +8,7 @@ import {
   Award,
   BookOpenCheck,
   CalendarPlus,
+  CalendarRange,
   Check,
   CheckCircle2,
   ClipboardCheck,
@@ -35,6 +36,7 @@ import {
   type SwitchLinkRecord,
 } from "@/lib/planSwitchSync";
 import {
+  applyAgreedPlanToSchedule,
   buildCriticalAlertsFingerprint,
   evaluatePosologyAlerts,
   hasAgreedPlanContent,
@@ -49,8 +51,10 @@ import type {
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
   PosologyUnit,
+  PrintableScheduleConfig,
   TherapeuticOption,
 } from "@/lib/types";
+import { AdjustedPillboxPreview } from "./AdjustedPillboxPreview";
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
 import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -67,9 +71,12 @@ interface ActionPlanBuilderProps {
     nextPlan: AgreedActionPlan;
     sourceLabel: string;
   }) => void;
+  scheduleConfig?: PrintableScheduleConfig | null;
   returnShareUrl: string;
   onPrintAgreedPlan: () => void;
+  onPrintAdjustedPillbox?: () => void;
   onJumpToGuidelines?: () => void;
+  onJumpToSchedule?: () => void;
 }
 
 type PlanCategoryTab = "all" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
@@ -135,13 +142,17 @@ export function ActionPlanBuilder({
   extraPosologyRefs: externalExtraRefs,
   onAddExtraPosologyRef,
   onApplyPlanSwapToAnalysis,
+  scheduleConfig,
   returnShareUrl,
   onPrintAgreedPlan,
+  onPrintAdjustedPillbox,
   onJumpToGuidelines,
+  onJumpToSchedule,
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
   const [showAllInAllTab, setShowAllInAllTab] = useState(false);
+  const [pillboxPreviewOpen, setPillboxPreviewOpen] = useState(false);
   const [localExtraPosologyRefs, setLocalExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
   const [linkedByOption, setLinkedByOption] = useState<Record<string, SwitchLinkRecord>>({});
   const [autoExpandInn, setAutoExpandInn] = useState<string | null>(null);
@@ -543,6 +554,22 @@ export function ActionPlanBuilder({
     currentPlan.critical_override_fingerprint !== criticalFingerprint;
 
   const hasPlanContent = hasAgreedPlanContent(currentPlan);
+
+  // Live adjusted pillbox projection reflecting 2. Posología acordada in real time (100% WYSIWYG with printed sheet!)
+  const adjustedPreviewSchedule = useMemo(
+    () => applyAgreedPlanToSchedule(data.daily_schedule ?? null, currentPlan),
+    [data.daily_schedule, currentPlan],
+  );
+
+  const openAndScrollToAdjustedPillbox = () => {
+    setPillboxPreviewOpen(true);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        const el = document.getElementById("pascal-adjusted-pillbox-preview");
+        el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 45);
+    }
+  };
 
   const handlePosologiesChange = (nextPosologies: AgreedDrugPosology[]) => {
     onChangePlan({
@@ -1253,6 +1280,18 @@ export function ActionPlanBuilder({
             loadingRefInns={loadingRefInns}
           />
 
+          {/* LIVE ADJUSTED PILLBOX CORROBORATION & 1-CLICK PRINT (synced with 2. Posología acordada!) */}
+          <AdjustedPillboxPreview
+            schedule={adjustedPreviewSchedule}
+            scheduleConfig={scheduleConfig}
+            agreedPosologies={currentPosologies}
+            hasUnackedCritical={hasUnackedCritical}
+            isOpen={pillboxPreviewOpen}
+            onToggleOpen={() => setPillboxPreviewOpen((prev) => !prev)}
+            onPrintAdjustedPillbox={onPrintAdjustedPillbox || onPrintAgreedPlan}
+            onJumpToFullPillbox={onJumpToSchedule}
+          />
+
           {availableLabOptions.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-bold text-slate-800">
@@ -1360,6 +1399,27 @@ export function ActionPlanBuilder({
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Imprimir Plan Acordado (1 pág.)
             </button>
+            <button
+              type="button"
+              onClick={openAndScrollToAdjustedPillbox}
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-teal-600 bg-teal-50 px-3 py-2 text-xs font-extrabold text-teal-950 transition hover:bg-teal-100"
+            >
+              <CalendarRange className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              {pillboxPreviewOpen
+                ? "Ver Pastillero Ajustado (abierto)"
+                : "Abrir Pastillero Ajustado (dosis + franjas)"}
+            </button>
+            {onPrintAdjustedPillbox && (
+              <button
+                type="button"
+                disabled={hasUnackedCritical}
+                onClick={onPrintAdjustedPillbox}
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                Imprimir Pastillero Ajustado (franjas + dosis)
+              </button>
+            )}
             <button
               type="button"
               disabled={hasUnackedCritical}

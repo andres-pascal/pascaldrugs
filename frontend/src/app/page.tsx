@@ -1867,7 +1867,7 @@ export default function HomePage() {
 
   const handlePrintTemplate = (template: PrintTemplateMode) => {
     if (isStale || !result) return;
-    if (template === "agreed_plan" && hasUnackedCriticalPosology) return;
+    if ((template === "agreed_plan" || template === "fridge_pillbox") && hasUnackedCriticalPosology) return;
     setPrintTemplate(template);
     setTimeout(() => {
       window.print();
@@ -2777,9 +2777,12 @@ export default function HomePage() {
                                   sourceLabel,
                                 });
                               }}
+                              scheduleConfig={effectiveScheduleConfig}
                               returnShareUrl={caregiverShareUrl}
                               onPrintAgreedPlan={() => handlePrintTemplate("agreed_plan")}
+                              onPrintAdjustedPillbox={() => handlePrintTemplate("fridge_pillbox")}
                               onJumpToGuidelines={() => jumpToModule("guidelines")}
+                              onJumpToSchedule={() => jumpToModule("schedule")}
                             />
                           </>
                         ) : viewMode === "caregiver" ? (

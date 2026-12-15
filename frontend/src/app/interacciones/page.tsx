@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldAlert, Sparkles } from "lucide-react";
-import { seoCatalog, SITE_URL } from "@/lib/seoCatalog";
+import { CATALOG_METRICS, SITE_URL } from "@/lib/brand";
+import { getSeoCatalog } from "@/lib/seoCatalog";
 import { SeoDirectoryExplorer, type DirectoryCardItem, type DirectoryGroup } from "@/components/SeoDirectoryExplorer";
 
 export const metadata: Metadata = {
   title: "Guía de Interacciones de Medicamentos Frecuentes (España y LATAM)",
-  description: `Consulta gratis ${seoCatalog.counts.interactions} interacciones medicamentosas curadas de alto impacto clínico en español: explicación clara para pacientes, detalle profesional, signos de alerta y alternativas terapéuticas.`,
+  description: `Consulta gratis ${CATALOG_METRICS.ddis} interacciones medicamentosas curadas de alto impacto clínico en español: explicación clara para pacientes, detalle profesional, signos de alerta y alternativas terapéuticas.`,
   alternates: {
     canonical: "/interacciones",
   },
   openGraph: {
     title: "Guía de Interacciones de Medicamentos · Concomitant Pascal",
-    description: `Explora ${seoCatalog.counts.interactions} interacciones curadas y revisa tu esquema completo gratis y sin registro (0 % PHI).`,
+    description: `Explora ${CATALOG_METRICS.ddis} interacciones curadas y revisa tu esquema completo gratis y sin registro (0 % PHI).`,
     url: `${SITE_URL}/interacciones`,
   },
 };
@@ -25,6 +26,7 @@ function normForSearch(s: string): string {
 }
 
 export default function InteraccionesIndexPage() {
+  const seoCatalog = getSeoCatalog();
   const groups: DirectoryGroup[] = [
     {
       key: "major",

@@ -124,13 +124,10 @@ rate_limiter = SlidingWindowRateLimiter()
 async def lifespan(_app: FastAPI):
     init_db()
     init_http_client()
-    if settings.enable_ddinter:
-        await asyncio.to_thread(ingest_ddinter_csvs)
     logger.info(
-        "Pascal API v%s started (live_apis=%s, commercial_clean_cube=%s)",
+        "Pascal API v%s started (live_apis=%s, commercial_clean_cube=True)",
         settings.app_version,
         settings.enable_live_apis,
-        not settings.enable_ddinter,
     )
     yield
     await close_http_client()
@@ -204,12 +201,11 @@ def health_ready():
     except Exception as exc:
         logger.error("Readiness DB check failed: %s", exc)
         return JSONResponse(status_code=503, content={"status": "degraded", "detail": "SQLite storage unavailable"})
-    ddinter_ready = bool(settings.enable_ddinter and int(storage.get("ddinter_pairs_loaded", 0)) > 0)
     return {
         "status": "ok",
-        "commercial_clean_cube": not settings.enable_ddinter,
-        "ddinter_enabled": settings.enable_ddinter,
-        "ddinter_ready": ddinter_ready,
+        "commercial_clean_cube": True,
+        "ddinter_enabled": False,
+        "ddinter_ready": False,
         "app": settings.app_name,
         "version": settings.app_version,
         "knowledge_last_reviewed_iso": settings.knowledge_last_reviewed_iso,
@@ -241,7 +237,7 @@ def cube_status(request: Request):
         "app_version": settings.app_version,
         "cube_mode_offline_first": not settings.enable_live_apis,
         "storage": storage,
-        "top_unresolved_demand_anonymous": get_top_unresolved_terms(limit=20),
+        "top_unresolved_demand_anonymous": get_top_unresolved_terms(limit=20, min_hits=3),
         "pilot_feedback_summary_anonymous": get_pilot_feedback_summary(),
     }
 
@@ -612,6 +608,7 @@ def get_drug_quick_monograph(
     resolved_lang = normalize_lang(lang)
     monograph = build_quick_monograph(q, lang=resolved_lang, country_iso2=country_iso2)
     if monograph is None:
+        record_unresolved_term_anonymous(q)
         raise HTTPException(
             status_code=404,
             detail="No encontramos una ficha rápida curada para ese principio activo o suplemento.",
@@ -663,6 +660,12 @@ async def resolve_cima_barcode(
             "status": status,
             "detail_es": f"No se encontró el Código Nacional {cn} en CIMA AEMPS (o la API oficial no respondió). Puedes escribir el medicamento manualmente.",
         }
+    # Log official unmapped CIMA active ingredients anonymously (0% PHI: official regulatory INN names only)
+    for ing in record.get("active_ingredients_es") or []:
+        if isinstance(ing, str) and ing.strip():
+            hit, _ = find_local_drug(ing)
+            if hit is None:
+                record_unresolved_term_anonymous(ing)
     return {"found": True, "status": status, **record}
 
 
@@ -763,6 +766,7 @@ def get_posology_reference_by_inn(
     lactating: bool = Query(default=False),
     weight_kg: float | None = Query(default=None, ge=1.0, le=300.0),
     active_inns: str = Query(default="", max_length=400, description="Optional comma-separated active INNs for DDI cap folding."),
+    lang: str = Query(default="es", max_length=12),
 ):
     """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""
     ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
@@ -778,6 +782,7 @@ def get_posology_reference_by_inn(
     found = find_local_drug(q.strip())
     entry = found[0] if isinstance(found, tuple) else found
     if entry is None:
+        record_unresolved_term_anonymous(q)
         raise HTTPException(
             status_code=404,
             detail="No se encontró el principio activo en el Cubo curado.",
@@ -807,7 +812,7 @@ def get_posology_reference_by_inn(
         clean_t = tok.strip().lower()
         if clean_t:
             inns_set.add(clean_t)
-    return build_posology_reference_for_drug(norm, profile, inns_set)
+    return build_posology_reference_for_drug(norm, profile, inns_set, lang=normalize_lang(lang))
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

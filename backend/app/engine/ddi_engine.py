@@ -2206,43 +2206,7 @@ def analyze_concomitant_interactions(
         if tuple(sorted([a.inn_en, b.inn_en])) not in all_covered
         and not (a.source_combo_brand and a.source_combo_brand == b.source_combo_brand)
     ]
-    if uncovered_pairs and settings.enable_ddinter:
-        ddinter_hits = lookup_ddinter_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
-        sev_es_map = {"major": "mayor", "moderate": "moderada", "minor": "menor"}
-        for a, b in uncovered_pairs:
-            hit = ddinter_hits.get(tuple(sorted([a.inn_en, b.inn_en])))
-            if hit and hit["severity"] in ("major", "moderate"):
-                sev = hit["severity"]
-                sev_es = sev_es_map.get(sev, sev)
-                interactions.append(
-                    InteractionFinding(
-                        drug_a_es=a.inn_es,
-                        drug_b_es=b.inn_es,
-                        drug_a_en=a.inn_en,
-                        drug_b_en=b.inn_en,
-                        involved_drugs_en=[a.inn_en, b.inn_en],
-                        severity=sev,  # type: ignore[arg-type]
-                        actionability_tier="adjust_monitor",
-                        resolution_owner="shared",
-                        mechanism_type="PK+PD",
-                        shared_pathways=["DDInter 2.0"],
-                        title_es=f"Interacción {sev_es} registrada en DDInter 2.0",
-                        patient_title_es=f"Posible cruce ({sev_es}) entre {a.inn_es} y {b.inn_es} a confirmar",
-                        patient_summary_es=(
-                            f"La base abierta DDInter 2.0 registra una interacción {sev_es} entre {a.inn_es} y {b.inn_es}. "
-                            f"Conviene confirmar con tu farmacéutico o médico si requiere ajuste o solo vigilancia."
-                        ),
-                        clinical_detail_es=(
-                            f"Par identificado en DDInter 2.0 ({hit['ddinter_id_a']} / {hit['ddinter_id_b']}), severidad catalogada: {sev_es} "
-                            f"(sin regla curada local; confirmar relevancia clínica en ficha técnica)."
-                        ),
-                        red_flag_symptoms_es=[],
-                        symptoms_to_watch_es=[],
-                        management_es="Revisar ficha técnica con el médico o farmacéutico para confirmar si requiere ajuste de dosis o monitoreo.",
-                        source="DDInter 2.0 (CC BY-NC-SA 4.0)",
-                    )
-                )
-    elif uncovered_pairs:
+    if uncovered_pairs:
         # Commercial-clean fallback: OpenFDA Drug Label (SPL section 7 drug_interactions, US Public Domain)
         spl_hits = lookup_openfda_spl_interaction_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
         for a, b in uncovered_pairs:

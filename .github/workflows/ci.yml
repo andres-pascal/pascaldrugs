@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - run: python scripts/wave_cli.py validate
       - run: pytest -v
 
   frontend:

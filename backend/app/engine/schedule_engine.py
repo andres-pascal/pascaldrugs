@@ -263,9 +263,33 @@ def _apply_v2110_schedule_sets() -> None:
     _GI_CHELATION_TARGETS.update(EXTRA_SCHEDULE_SETS_V2110.get("gi_chelation_targets", set()))
 
 
+def _apply_registered_waves_schedule() -> None:
+    from app.data.wave_registry import apply_waves_to_schedule
+
+    apply_waves_to_schedule(
+        {
+            "weekly": _WEEKLY_INNS,
+            "q12h": _Q12H_INNS,
+            "q8h": _Q8H_INNS,
+            "q6h": _Q6H_INNS,
+            "antibiotic": _ANTIBIOTIC_INNS,
+            "antiviral": _ANTIVIRAL_INNS,
+            "nsaid": _NSAID_INNS,
+            "pregnancy_teratogen": _PREGNANCY_TERATOGEN_INNS,
+            "lactation_contra": _LACTATION_CONTRA_INNS,
+            "severe_ckd_contra": _SEVERE_CKD_CONTRA_INNS,
+            "geriatric_hold": _GERIATRIC_HOLD_BEERS_INNS,
+            "pediatric_u6_contra": _PEDIATRIC_U6_OTC_CONTRA_INNS,
+            "gi_chelation_agents": _GI_CHELATION_AGENTS,
+            "gi_chelation_targets": _GI_CHELATION_TARGETS,
+        }
+    )
+
+
 _apply_v290_schedule_sets()
 _apply_v2100_schedule_sets()
 _apply_v2110_schedule_sets()
+_apply_registered_waves_schedule()
 
 
 def _dedup(items: list[str]) -> list[str]:

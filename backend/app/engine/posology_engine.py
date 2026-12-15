@@ -39,6 +39,8 @@ from app.engine.schedule_engine import (
     _SEVERE_CKD_CONTRA_INNS,
     _WEEKLY_INNS,
 )
+from app.i18n.core import SupportedLang, normalize_lang
+from app.i18n.drug_names import get_drug_display_name
 from app.schemas import (
     AllergyAlert,
     DrugPosologyReference,
@@ -55,6 +57,18 @@ _DOSE_UNIT_PARSE_RE = re.compile(
     r"(\d+(?:[.,]\d+)?)\s*(mcg/h|mcg|µg|μg|ug|mg|g|ml|ui|unidades|gotas|puff)",
     re.IGNORECASE,
 )
+
+
+def _tr(lang: SupportedLang, es: str, en: str, pt: str) -> str:
+    if lang == "en":
+        return en
+    if lang == "pt":
+        return pt
+    return es
+
+
+def _unit_period_suffix(lang: SupportedLang) -> str:
+    return _tr(lang, "/día", "/day", "/dia")
 
 
 def _parse_tier2_liquid_concentrations(inn_en: str) -> list[LiquidConcentrationItem]:
@@ -147,7 +161,11 @@ def _infer_tier2_units_and_freq(entry: DrugEntry | None, inn_en: str) -> tuple[s
     return canonical, allowed, default_freq, allowed_freqs
 
 
-def _collect_organ_and_age_cues(inn_en: str, profile: PatientProfileInput) -> list[str]:
+def _collect_organ_and_age_cues(
+    inn_en: str,
+    profile: PatientProfileInput,
+    lang: SupportedLang = "es",
+) -> list[str]:
     cues: list[str] = []
     if profile.renal_status != "normal" and inn_en in RENAL_ALERTS_ES:
         raw_renal = RENAL_ALERTS_ES[inn_en]
@@ -161,7 +179,7 @@ def _collect_organ_and_age_cues(inn_en: str, profile: PatientProfileInput) -> li
         else:
             renal_msg = str(raw_renal)
         if renal_msg:
-            cues.append(f"Renal: {renal_msg}")
+            cues.append(f"{_tr(lang, 'Renal', 'Renal', 'Renal')}: {renal_msg}")
     if profile.hepatic_status == "impaired" and inn_en in HEPATIC_ALERTS_ES:
         raw_hep = HEPATIC_ALERTS_ES[inn_en]
         hep_msg = (
@@ -170,17 +188,31 @@ def _collect_organ_and_age_cues(inn_en: str, profile: PatientProfileInput) -> li
             else str(raw_hep)
         )
         if hep_msg:
-            cues.append(f"Hepático: {hep_msg}")
+            cues.append(f"{_tr(lang, 'Hepático', 'Hepatic', 'Hepático')}: {hep_msg}")
     if (profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult) and inn_en in GERIATRIC_ALERTS_ES:
-        cues.append(f"Mayor ≥65 años: {GERIATRIC_ALERTS_ES[inn_en]}")
+        cues.append(f"{_tr(lang, 'Mayor ≥65 años', 'Older adult ≥65 y', 'Idoso ≥65 anos')}: {GERIATRIC_ALERTS_ES[inn_en]}")
     if profile.age_band == "0-17" and inn_en in PEDIATRIC_ALERTS_ES:
-        cues.append(f"Pediatría: {PEDIATRIC_ALERTS_ES[inn_en]}")
+        cues.append(f"{_tr(lang, 'Pediatría', 'Pediatrics', 'Pediatria')}: {PEDIATRIC_ALERTS_ES[inn_en]}")
     tm = TRANSVERSAL_META_BY_INN.get(inn_en)
     if tm:
         if tm.schedule.do_not_crush:
-            cues.append("Formulación entera: no triturar ni fraccionar sin confirmar ficha técnica.")
+            cues.append(
+                _tr(
+                    lang,
+                    "Formulación entera: no triturar ni fraccionar sin confirmar ficha técnica.",
+                    "Intact formulation: do not crush or split without verifying official product labeling.",
+                    "Formulação íntegra: não triturar nem partir sem confirmar a bula oficial.",
+                )
+            )
         if tm.schedule.separate_cations_h:
-            cues.append(f"Separar ≥{tm.schedule.separate_cations_h} h de calcio, hierro, magnesio o antiácidos.")
+            cues.append(
+                _tr(
+                    lang,
+                    f"Separar ≥{tm.schedule.separate_cations_h} h de calcio, hierro, magnesio o antiácidos.",
+                    f"Separate by ≥{tm.schedule.separate_cations_h} h from calcium, iron, magnesium, or antacids.",
+                    f"Separar em ≥{tm.schedule.separate_cations_h} h de cálcio, ferro, magnésio ou antiácidos.",
+                )
+            )
     return cues[:4]
 
 
@@ -198,15 +230,18 @@ def build_posology_reference_for_drug(
     drug: NormalizedDrug,
     profile: PatientProfileInput,
     active_inns: set[str],
+    lang: str = "es",
 ) -> DrugPosologyReference:
     """Build context-folded posology reference for one drug (Tier 1 curated or Tier 2 safe fallback)."""
+    norm_lang = normalize_lang(lang)
     inn_en = drug.inn_en.strip().lower()
+    display_name = get_drug_display_name(inn_en, drug.inn_es, norm_lang)
     entry = DRUG_BY_INN_EN.get(inn_en)
     spec = POSOLOGY_CURATED_TIER1.get(inn_en)
     is_older = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
     is_ped = profile.age_band == "0-17"
     is_nti = inn_en in NARROW_THERAPEUTIC_INDEX_NOTES_ES
-    organ_cues = _collect_organ_and_age_cues(inn_en, profile)
+    organ_cues = _collect_organ_and_age_cues(inn_en, profile, lang=norm_lang)
     fdc_apap_mg = _detect_fdc_apap_mg(drug)
 
     if spec is not None:
@@ -217,7 +252,12 @@ def build_posology_reference_for_drug(
                     source_kind="adult_label",
                     max_daily_dose=spec.max_daily_dose,
                     unit=spec.canonical_unit,
-                    reason_es=f"Tope diario adulto en ficha técnica ({spec.max_daily_dose:g} {spec.canonical_unit}/día)",
+                    reason_es=_tr(
+                        norm_lang,
+                        f"Tope diario adulto en ficha técnica ({spec.max_daily_dose:g} {spec.canonical_unit}/día)",
+                        f"Official adult label daily ceiling ({spec.max_daily_dose:g} {spec.canonical_unit}/day)",
+                        f"Limite diário adulto em bula oficial ({spec.max_daily_dose:g} {spec.canonical_unit}/dia)",
+                    ),
                     source=spec.official_source,
                 )
             )
@@ -229,14 +269,24 @@ def build_posology_reference_for_drug(
         if profile.renal_status == "severe_ckd":
             if spec.renal_contra_severe_ckd:
                 is_contra = True
-                contra_reason = "Evitar / contraindicado en enfermedad renal crónica severa (TFGe <30 mL/min) según ficha técnica."
+                contra_reason = _tr(
+                    norm_lang,
+                    "Evitar / contraindicado en enfermedad renal crónica severa (TFGe <30 mL/min) según ficha técnica.",
+                    "Avoid / contraindicated in severe chronic kidney disease (eGFR <30 mL/min) per official labeling.",
+                    "Evitar / contraindicado na doença renal crônica grave (TFGe <30 mL/min) conforme bula oficial.",
+                )
             elif spec.renal_max_daily_severe_ckd is not None:
                 caps.append(
                     PosologyCapBreakdown(
                         source_kind="renal",
                         max_daily_dose=spec.renal_max_daily_severe_ckd,
                         unit=spec.canonical_unit,
-                        reason_es=f"Tope ajustado en ERC severa (≤{spec.renal_max_daily_severe_ckd:g} {spec.canonical_unit}/día)",
+                        reason_es=_tr(
+                            norm_lang,
+                            f"Tope ajustado en ERC severa (≤{spec.renal_max_daily_severe_ckd:g} {spec.canonical_unit}/día)",
+                            f"Adjusted ceiling in severe CKD (≤{spec.renal_max_daily_severe_ckd:g} {spec.canonical_unit}/day)",
+                            f"Limite ajustado na DRC grave (≤{spec.renal_max_daily_severe_ckd:g} {spec.canonical_unit}/dia)",
+                        ),
                         source=spec.official_source,
                     )
                 )
@@ -246,7 +296,12 @@ def build_posology_reference_for_drug(
                     source_kind="renal",
                     max_daily_dose=spec.renal_max_daily_moderate_ckd,
                     unit=spec.canonical_unit,
-                    reason_es=f"Tope ajustado en ERC moderada (≤{spec.renal_max_daily_moderate_ckd:g} {spec.canonical_unit}/día)",
+                    reason_es=_tr(
+                        norm_lang,
+                        f"Tope ajustado en ERC moderada (≤{spec.renal_max_daily_moderate_ckd:g} {spec.canonical_unit}/día)",
+                        f"Adjusted ceiling in moderate CKD (≤{spec.renal_max_daily_moderate_ckd:g} {spec.canonical_unit}/day)",
+                        f"Limite ajustado na DRC moderada (≤{spec.renal_max_daily_moderate_ckd:g} {spec.canonical_unit}/dia)",
+                    ),
                     source=spec.official_source,
                 )
             )
@@ -255,14 +310,24 @@ def build_posology_reference_for_drug(
         if profile.hepatic_status == "impaired":
             if spec.hepatic_contra_impaired:
                 is_contra = True
-                contra_reason = contra_reason or "Evitar / contraindicado en insuficiencia hepática significativa según ficha técnica."
+                contra_reason = contra_reason or _tr(
+                    norm_lang,
+                    "Evitar / contraindicado en insuficiencia hepática significativa según ficha técnica.",
+                    "Avoid / contraindicated in significant hepatic impairment per official labeling.",
+                    "Evitar / contraindicado na insuficiência hepática significativa conforme bula oficial.",
+                )
             elif spec.hepatic_max_daily_dose is not None:
                 caps.append(
                     PosologyCapBreakdown(
                         source_kind="hepatic",
                         max_daily_dose=spec.hepatic_max_daily_dose,
                         unit=spec.canonical_unit,
-                        reason_es=f"Tope reducido en hepatopatía (≤{spec.hepatic_max_daily_dose:g} {spec.canonical_unit}/día)",
+                        reason_es=_tr(
+                            norm_lang,
+                            f"Tope reducido en hepatopatía (≤{spec.hepatic_max_daily_dose:g} {spec.canonical_unit}/día)",
+                            f"Reduced ceiling in hepatic impairment (≤{spec.hepatic_max_daily_dose:g} {spec.canonical_unit}/day)",
+                            f"Limite reduzido na hepatopatia (≤{spec.hepatic_max_daily_dose:g} {spec.canonical_unit}/dia)",
+                        ),
                         source=spec.official_source,
                     )
                 )
@@ -274,7 +339,12 @@ def build_posology_reference_for_drug(
                     source_kind="older_adult",
                     max_daily_dose=spec.older_adult_max_daily_dose,
                     unit=spec.canonical_unit,
-                    reason_es=f"Tope prudente en ≥65 años / fragilidad (≤{spec.older_adult_max_daily_dose:g} {spec.canonical_unit}/día)",
+                    reason_es=_tr(
+                        norm_lang,
+                        f"Tope prudente en ≥65 años / fragilidad (≤{spec.older_adult_max_daily_dose:g} {spec.canonical_unit}/día)",
+                        f"Conservative ceiling in older adults ≥65 y / frailty (≤{spec.older_adult_max_daily_dose:g} {spec.canonical_unit}/day)",
+                        f"Limite prudente em idosos ≥65 anos / fragilidade (≤{spec.older_adult_max_daily_dose:g} {spec.canonical_unit}/dia)",
+                    ),
                     source=spec.official_source,
                 )
             )
@@ -286,7 +356,12 @@ def build_posology_reference_for_drug(
                     source_kind="exposure",
                     max_daily_dose=2000.0,
                     unit="mg",
-                    reason_es="Uso concomitante de alcohol: tope prudente de paracetamol ≤2000 mg/día.",
+                    reason_es=_tr(
+                        norm_lang,
+                        "Uso concomitante de alcohol: tope prudente de paracetamol ≤2000 mg/día.",
+                        "Concomitant alcohol use: conservative acetaminophen ceiling ≤2000 mg/day.",
+                        "Uso concomitante de álcool: limite prudente de paracetamol ≤2000 mg/dia.",
+                    ),
                     source="FDA SPL §5 · AEMPS CIMA",
                 )
             )
@@ -311,7 +386,7 @@ def build_posology_reference_for_drug(
         # Pediatric contraindication & weight-based daily cap folding
         if is_ped and spec.pediatric_contra_note_es:
             if profile.pediatric_sub_band in ("0-2", "3-5", "6-11") or inn_en == "aspirin":
-                organ_cues.insert(0, f"Pediatría: {spec.pediatric_contra_note_es}")
+                organ_cues.insert(0, f"{_tr(norm_lang, 'Pediatría', 'Pediatrics', 'Pediatria')}: {spec.pediatric_contra_note_es}")
         if (
             is_ped
             and profile.weight_kg
@@ -327,9 +402,11 @@ def build_posology_reference_for_drug(
                     source_kind="pediatric",
                     max_daily_dose=ped_cap,
                     unit="mg",
-                    reason_es=(
-                        f"Tope pediátrico ponderado por peso ({profile.weight_kg:g} kg × "
-                        f"{spec.pediatric_mg_kg_day_max:g} mg/kg/día = {ped_cap:g} mg/día)"
+                    reason_es=_tr(
+                        norm_lang,
+                        f"Tope pediátrico ponderado por peso ({profile.weight_kg:g} kg × {spec.pediatric_mg_kg_day_max:g} mg/kg/día = {ped_cap:g} mg/día)",
+                        f"Weight-based pediatric daily ceiling ({profile.weight_kg:g} kg × {spec.pediatric_mg_kg_day_max:g} mg/kg/day = {ped_cap:g} mg/day)",
+                        f"Limite pediátrico ponderado por peso ({profile.weight_kg:g} kg × {spec.pediatric_mg_kg_day_max:g} mg/kg/dia = {ped_cap:g} mg/dia)",
                     ),
                     source=spec.official_source,
                 )
@@ -340,22 +417,42 @@ def build_posology_reference_for_drug(
             is_contra = True
             contra_reason = (
                 PREGNANCY_ALERTS_ES.get(inn_en)
-                or f"{drug.inn_es} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico seguro."
+                if norm_lang == "es" and PREGNANCY_ALERTS_ES.get(inn_en)
+                else _tr(
+                    norm_lang,
+                    f"{display_name} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico seguro.",
+                    f"{display_name} is contraindicated during pregnancy due to fetal risk: coordinate a safe obstetric alternative promptly.",
+                    f"{display_name} é contraindicado durante a gravidez por risco fetal: coordenar alternativa obstétrica segura com prioridade.",
+                )
             )
-            organ_cues.insert(0, f"Embarazo: {contra_reason}")
+            organ_cues.insert(0, f"{_tr(norm_lang, 'Embarazo', 'Pregnancy', 'Gravidez')}: {contra_reason}")
         elif profile.lactating and inn_en in _LACTATION_CONTRA_INNS:
             is_contra = True
             contra_reason = (
                 LACTATION_ALERTS_ES.get(inn_en)
-                or f"{drug.inn_es} está contraindicado o desaconsejado durante la lactancia materna: valorar alternativa compatible."
+                if norm_lang == "es" and LACTATION_ALERTS_ES.get(inn_en)
+                else _tr(
+                    norm_lang,
+                    f"{display_name} está contraindicado o desaconsejado durante la lactancia materna: valorar alternativa compatible.",
+                    f"{display_name} is contraindicated or discouraged during breastfeeding: consider a lactation-compatible alternative.",
+                    f"{display_name} é contraindicado ou desaconselhado na amamentação: avaliar alternativa compatível.",
+                )
             )
-            organ_cues.insert(0, f"Lactancia: {contra_reason}")
+            organ_cues.insert(0, f"{_tr(norm_lang, 'Lactancia', 'Breastfeeding', 'Amamentação')}: {contra_reason}")
 
         # Folic acid paired with weekly Methotrexate -> default frequency non_mtx_days!
         effective_default_freq = spec.default_frequency_code
         if inn_en == "folic acid" and "methotrexate" in active_inns:
             effective_default_freq = "non_mtx_days"
-            organ_cues.insert(0, "Con Metotrexato semanal: indicar en días SIN metotrexato (evitar el mismo día del metotrexato).")
+            organ_cues.insert(
+                0,
+                _tr(
+                    norm_lang,
+                    "Con Metotrexato semanal: indicar en días SIN metotrexato (evitar el mismo día del metotrexato).",
+                    "With weekly Methotrexate: schedule on NON-methotrexate days (avoid taking on the same day as methotrexate).",
+                    "Com Metotrexato semanal: programar em dias SEM metotrexato (evitar no mesmo dia do metotrexato).",
+                ),
+            )
 
         # Pick tightest effective daily cap matching canonical unit (NEVER expose numeric cap on contraindicated drug!)
         matching_caps = [c for c in caps if c.unit == spec.canonical_unit and c.max_daily_dose > 0]
@@ -394,9 +491,14 @@ def build_posology_reference_for_drug(
 
         return DrugPosologyReference(
             inn_en=inn_en,
-            inn_es=drug.inn_es,
+            inn_es=display_name,
             coverage_tier="curated_v1",
-            coverage_badge_es=f"Referencia ficha técnica ({spec.official_source})",
+            coverage_badge_es=_tr(
+                norm_lang,
+                f"Referencia ficha técnica ({spec.official_source})",
+                f"Official label reference ({spec.official_source})",
+                f"Referência em bula oficial ({spec.official_source})",
+            ),
             canonical_unit=spec.canonical_unit,
             allowed_units=list(spec.allowed_units),
             confusable_units=list(spec.confusable_units),
@@ -442,30 +544,57 @@ def build_posology_reference_for_drug(
     contra_t2_reason: str | None = None
     if profile.renal_status == "severe_ckd" and inn_en in _SEVERE_CKD_CONTRA_INNS:
         is_contra_t2 = True
-        contra_t2_reason = "Señal de evitar/contraindicación en ERC severa: verificar ficha técnica oficial."
+        contra_t2_reason = _tr(
+            norm_lang,
+            "Señal de evitar/contraindicación en ERC severa: verificar ficha técnica oficial.",
+            "Avoid / contraindication signal in severe CKD: verify official product labeling.",
+            "Sinal de evitar/contraindicação na DRC grave: verificar bula oficial.",
+        )
     if is_ped and profile.pediatric_sub_band in ("0-2", "3-5") and inn_en in _PEDIATRIC_U6_OTC_CONTRA_INNS:
         is_contra_t2 = True
-        contra_t2_reason = "Evitar en menores de 6 años según alertas regulatorias pediátricas."
+        contra_t2_reason = _tr(
+            norm_lang,
+            "Evitar en menores de 6 años según alertas regulatorias pediátricas.",
+            "Avoid in children under 6 years per pediatric regulatory safety alerts.",
+            "Evitar em menores de 6 anos conforme alertas regulatórios pediátricos.",
+        )
     if profile.pregnant and inn_en in _PREGNANCY_TERATOGEN_INNS:
         is_contra_t2 = True
         contra_t2_reason = (
             PREGNANCY_ALERTS_ES.get(inn_en)
-            or f"{drug.inn_es} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico."
+            if norm_lang == "es" and PREGNANCY_ALERTS_ES.get(inn_en)
+            else _tr(
+                norm_lang,
+                f"{display_name} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico.",
+                f"{display_name} is contraindicated during pregnancy due to fetal risk: coordinate an obstetric alternative promptly.",
+                f"{display_name} é contraindicado na gravidez por risco fetal: coordenar alternativa obstétrica segura.",
+            )
         )
-        organ_cues.insert(0, f"Embarazo: {contra_t2_reason}")
+        organ_cues.insert(0, f"{_tr(norm_lang, 'Embarazo', 'Pregnancy', 'Gravidez')}: {contra_t2_reason}")
     elif profile.lactating and inn_en in _LACTATION_CONTRA_INNS:
         is_contra_t2 = True
         contra_t2_reason = (
             LACTATION_ALERTS_ES.get(inn_en)
-            or f"{drug.inn_es} está desaconsejado durante la lactancia materna: verificar alternativa compatible."
+            if norm_lang == "es" and LACTATION_ALERTS_ES.get(inn_en)
+            else _tr(
+                norm_lang,
+                f"{display_name} está desaconsejado durante la lactancia materna: verificar alternativa compatible.",
+                f"{display_name} is discouraged during breastfeeding: verify a lactation-compatible alternative.",
+                f"{display_name} é desaconselhado na amamentação: verificar alternativa compatível.",
+            )
         )
-        organ_cues.insert(0, f"Lactancia: {contra_t2_reason}")
+        organ_cues.insert(0, f"{_tr(norm_lang, 'Lactancia', 'Breastfeeding', 'Amamentação')}: {contra_t2_reason}")
 
     return DrugPosologyReference(
         inn_en=inn_en,
-        inn_es=drug.inn_es,
+        inn_es=display_name,
         coverage_tier="class_reference",
-        coverage_badge_es="Referencia de clase · verificar dosis y topes en ficha técnica oficial",
+        coverage_badge_es=_tr(
+            norm_lang,
+            "Referencia de clase · verificar dosis y topes en ficha técnica oficial",
+            "Class reference · verify dosing and ceilings in official product labeling",
+            "Referência de classe · verificar dose e limites na bula oficial",
+        ),
         canonical_unit=canonical_u,
         allowed_units=allowed_u,
         confusable_units=["g"] if canonical_u in ("mg", "mcg") else [],
@@ -482,15 +611,21 @@ def build_posology_reference_for_drug(
         high_alert_note_es=NARROW_THERAPEUTIC_INDEX_NOTES_ES.get(inn_en),
         organ_and_age_cues_es=organ_cues,
         fdc_known_acetaminophen_mg=fdc_apap_mg,
-        official_source="AEMPS CIMA / FDA DailyMed (verificar §4.2 / §2)",
+        official_source=_tr(
+            norm_lang,
+            "AEMPS CIMA / FDA DailyMed (verificar §4.2 / §2)",
+            "FDA DailyMed / EMA / AEMPS CIMA (verify §2 / §4.2)",
+            "ANVISA / FDA DailyMed / AEMPS CIMA (verificar posologia oficial)",
+        ),
         official_reference_url=AEMPS_CIMA_URL,
-        last_reviewed_iso="2026-12-14",
+        last_reviewed_iso="2026-12-15",
     )
 
 
 def build_posology_references(
     active_drugs: list[NormalizedDrug],
     profile: PatientProfileInput,
+    lang: str = "es",
 ) -> list[DrugPosologyReference]:
     """Return deduplicated context-folded posology references for all active drugs in regimen."""
     active_inns = {d.inn_en.strip().lower() for d in active_drugs if d.resolved and not d.is_paused_by_md}
@@ -503,7 +638,7 @@ def build_posology_references(
         if key in seen:
             continue
         seen.add(key)
-        refs.append(build_posology_reference_for_drug(drug, profile, active_inns))
+        refs.append(build_posology_reference_for_drug(drug, profile, active_inns, lang=lang))
     return refs
 
 
@@ -512,8 +647,11 @@ def validate_initial_doses(
     posology_refs: list[DrugPosologyReference],
     profile: PatientProfileInput,
     allergy_alerts: list[AllergyAlert] | None = None,
+    lang: str = "es",
 ) -> list[PosologyAlert]:
     """Run deterministic prescribing-error checks against any pre-entered `raw_dose_text` on /analyze."""
+    norm_lang = normalize_lang(lang)
+    day_sfx = _unit_period_suffix(norm_lang)
     ref_by_inn = {r.inn_en: r for r in posology_refs}
     major_allergy_inns = {
         a.drug_inn_en.lower() for a in (allergy_alerts or []) if a.severity == "major"
@@ -527,6 +665,7 @@ def validate_initial_doses(
         ref = ref_by_inn.get(inn_en)
         if not ref:
             continue
+        display_name = ref.inn_es or get_drug_display_name(inn_en, drug.inn_es, norm_lang)
 
         raw = drug.raw_dose_text.strip()
         m = _DOSE_UNIT_PARSE_RE.search(raw)
@@ -554,31 +693,65 @@ def validate_initial_doses(
                     rule_id="UNIT_SCALE_MISMATCH",
                     severity="critical",
                     drug_inn_en=inn_en,
-                    drug_inn_es=drug.inn_es,
-                    title_es=f"Posible error de unidad en {drug.inn_es}: «{raw}» (se espera {ref.canonical_unit})",
-                    detail_es=(
-                        f"Se ingresó {val:g} {unit_norm}, pero {drug.inn_es} se expresa habitualmente en "
-                        f"{ref.canonical_unit} (riesgo de error ×1000). {ref.high_alert_note_es or ''}"
+                    drug_inn_es=display_name,
+                    title_es=_tr(
+                        norm_lang,
+                        f"Posible error de unidad en {display_name}: «{raw}» (se espera {ref.canonical_unit})",
+                        f"Possible unit-scale error for {display_name}: '{raw}' (expected {ref.canonical_unit})",
+                        f"Possível erro de unidade em {display_name}: «{raw}» (esperado {ref.canonical_unit})",
+                    ),
+                    detail_es=_tr(
+                        norm_lang,
+                        f"Se ingresó {val:g} {unit_norm}, pero {display_name} se expresa habitualmente en {ref.canonical_unit} (riesgo de error ×1000). {ref.high_alert_note_es or ''}",
+                        f"Entered {val:g} {unit_norm}, but {display_name} is normally dosed in {ref.canonical_unit} (1000-fold scale-error risk).",
+                        f"Foi informado {val:g} {unit_norm}, mas {display_name} é habitualmente expresso em {ref.canonical_unit} (risco de erro ×1000).",
                     ).strip(),
-                    suggested_check_es=f"Verificar si la unidad correcta es {ref.canonical_unit} en ficha técnica y receta.",
+                    suggested_check_es=_tr(
+                        norm_lang,
+                        f"Verificar si la unidad correcta es {ref.canonical_unit} en ficha técnica y receta.",
+                        f"Verify whether the intended unit is {ref.canonical_unit} in the official label and prescription.",
+                        f"Verificar se a unidade correta é {ref.canonical_unit} na bula oficial e na receita.",
+                    ),
                     source=ref.official_source,
                 )
             )
             continue
 
-        # 2. Weekly-as-daily text trap (e.g., "10 mg/día" on methotrexate)
-        if ref.forbidden_frequencies and re.search(r"diari|c/24|cada\s*24|/d[ií]a|1\s*vez\s*al\s*d[ií]a", raw, re.IGNORECASE):
+        # 2. Weekly-as-daily text trap (e.g., "10 mg/día" or "10 mg daily" on methotrexate)
+        if ref.forbidden_frequencies and re.search(
+            r"diari|c/24|cada\s*24|/d[ií]a|1\s*vez\s*al\s*d[ií]a|\bdaily\b|/day\b|once\s+daily|todo\s*dia",
+            raw,
+            re.IGNORECASE,
+        ):
             alerts.append(
                 PosologyAlert(
                     alert_id=f"init_weekly_{inn_en}",
                     rule_id="WEEKLY_AS_DAILY_TRAP",
                     severity="critical",
                     drug_inn_en=inn_en,
-                    drug_inn_es=drug.inn_es,
-                    title_es=f"ALERTA CRÍTICA: {drug.inn_es} figura con pauta diaria («{raw}»)",
-                    detail_es=ref.high_alert_note_es
-                    or f"{drug.inn_es} tiene frecuencia habitual no diaria ({ref.default_frequency_code}).",
-                    suggested_check_es="Confirmar pauta semanal/no diaria antes de emitir el plan acordado.",
+                    drug_inn_es=display_name,
+                    title_es=_tr(
+                        norm_lang,
+                        f"ALERTA CRÍTICA: {display_name} figura con pauta diaria («{raw}»)",
+                        f"CRITICAL ALERT: {display_name} is entered with a daily schedule ('{raw}')",
+                        f"ALERTA CRÍTICO: {display_name} aparece com posologia diária («{raw}»)",
+                    ),
+                    detail_es=(
+                        ref.high_alert_note_es
+                        if norm_lang == "es" and ref.high_alert_note_es
+                        else _tr(
+                            norm_lang,
+                            f"{display_name} tiene frecuencia habitual no diaria ({ref.default_frequency_code}).",
+                            f"{display_name} uses a non-daily schedule ({ref.default_frequency_code}); daily administration carries severe toxicity risk.",
+                            f"{display_name} tem frequência habitual não diária ({ref.default_frequency_code}); o uso diário traz alto risco de toxicidade grave.",
+                        )
+                    ),
+                    suggested_check_es=_tr(
+                        norm_lang,
+                        "Confirmar pauta semanal/no diaria antes de emitir el plan acordado.",
+                        "Confirm weekly / non-daily frequency before finalizing the agreed plan.",
+                        "Confirmar posologia semanal/não diária antes de finalizar o plano acordado.",
+                    ),
                     source=ref.official_source,
                 )
             )
@@ -599,14 +772,25 @@ def validate_initial_doses(
                         rule_id="PEDIATRIC_MG_KG_AND_LIQUID_TRAP",
                         severity="critical",
                         drug_inn_en=inn_en,
-                        drug_inn_es=drug.inn_es,
-                        title_es=f"Dosis pediátrica por toma ({val:g} mg) supera el rango por peso para {profile.weight_kg:g} kg",
-                        detail_es=(
-                            f"Para {profile.weight_kg:g} kg, el tope orientativo por toma de {drug.inn_es} es "
-                            f"≈{max_single_w:g} mg ({ref.pediatric_max_single_mg_kg:g} mg/kg/toma). "
-                            "Verificar concentración del frasco (mg/mL) y jeringa oral."
+                        drug_inn_es=display_name,
+                        title_es=_tr(
+                            norm_lang,
+                            f"Dosis pediátrica por toma ({val:g} mg) supera el rango por peso para {profile.weight_kg:g} kg",
+                            f"Pediatric single dose ({val:g} mg) exceeds weight-based reference for {profile.weight_kg:g} kg",
+                            f"Dose pediátrica por tomada ({val:g} mg) excede a referência por peso para {profile.weight_kg:g} kg",
                         ),
-                        suggested_check_es="Confirmar dosis en mg/kg y equivalencia exacta en mL según etiqueta del envase.",
+                        detail_es=_tr(
+                            norm_lang,
+                            f"Para {profile.weight_kg:g} kg, el tope orientativo por toma de {display_name} es ≈{max_single_w:g} mg ({ref.pediatric_max_single_mg_kg:g} mg/kg/toma). Verificar concentración del frasco (mg/mL) y jeringa oral.",
+                            f"For {profile.weight_kg:g} kg, the reference single-dose ceiling for {display_name} is ≈{max_single_w:g} mg ({ref.pediatric_max_single_mg_kg:g} mg/kg/dose). Verify bottle concentration (mg/mL) and oral syringe.",
+                            f"Para {profile.weight_kg:g} kg, o limite orientativo por tomada de {display_name} é ≈{max_single_w:g} mg ({ref.pediatric_max_single_mg_kg:g} mg/kg/dose). Verificar concentração do frasco (mg/mL) e seringa oral.",
+                        ),
+                        suggested_check_es=_tr(
+                            norm_lang,
+                            "Confirmar dosis en mg/kg y equivalencia exacta en mL según etiqueta del envase.",
+                            "Verify mg/kg dose and exact mL volume against the product bottle label.",
+                            "Confirmar dose em mg/kg e equivalência exata em mL conforme o rótulo do frasco.",
+                        ),
                         source=ref.official_source,
                     )
                 )
@@ -617,13 +801,25 @@ def validate_initial_doses(
                         rule_id="TENFOLD_DECIMAL_OUTLIER",
                         severity="critical",
                         drug_inn_en=inn_en,
-                        drug_inn_es=drug.inn_es,
-                        title_es=f"Dosis atípica muy elevada en {drug.inn_es} ({val:g} {unit_norm})",
-                        detail_es=(
-                            f"El valor ingresado ({val:g} {unit_norm}) duplica o supera ampliamente la dosis "
-                            f"habitual máxima por toma ({ref.max_single_dose:g} {unit_norm}). Posible error decimal."
+                        drug_inn_es=display_name,
+                        title_es=_tr(
+                            norm_lang,
+                            f"Dosis atípica muy elevada en {display_name} ({val:g} {unit_norm})",
+                            f"Unusually high single dose for {display_name} ({val:g} {unit_norm})",
+                            f"Dose atípica muito elevada em {display_name} ({val:g} {unit_norm})",
                         ),
-                        suggested_check_es="Revisar punto decimal, concentración y unidad exacta antes de confirmar.",
+                        detail_es=_tr(
+                            norm_lang,
+                            f"El valor ingresado ({val:g} {unit_norm}) duplica o supera ampliamente la dosis habitual máxima por toma ({ref.max_single_dose:g} {unit_norm}). Posible error decimal.",
+                            f"Entered amount ({val:g} {unit_norm}) is at least double the usual maximum single dose ({ref.max_single_dose:g} {unit_norm}). Possible decimal-point error.",
+                            f"O valor informado ({val:g} {unit_norm}) é pelo menos o dobro da dose máxima habitual por tomada ({ref.max_single_dose:g} {unit_norm}). Possível erro decimal.",
+                        ),
+                        suggested_check_es=_tr(
+                            norm_lang,
+                            "Revisar punto decimal, concentración y unidad exacta antes de confirmar.",
+                            "Check decimal point, concentration, and exact unit before confirming.",
+                            "Revisar vírgula decimal, concentração e unidade exata antes de confirmar.",
+                        ),
                         source=ref.official_source,
                     )
                 )
@@ -647,11 +843,26 @@ def validate_initial_doses(
                         else ("ORGAN_OR_AGE_CAP_EXCEEDED" if is_ddi_or_organ else "CEILING_OR_DURATION_EXCEEDED"),
                         severity="critical" if val >= 1.5 * ref.effective_max_daily_dose else "major",
                         drug_inn_en=inn_en,
-                        drug_inn_es=drug.inn_es,
-                        title_es=f"{drug.inn_es} ({val:g} {unit_norm}) supera el tope de referencia ({ref.effective_max_daily_dose:g} {unit_norm}/día)",
+                        drug_inn_es=display_name,
+                        title_es=_tr(
+                            norm_lang,
+                            f"{display_name} ({val:g} {unit_norm}) supera el tope de referencia ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                            f"{display_name} ({val:g} {unit_norm}) exceeds reference ceiling ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                            f"{display_name} ({val:g} {unit_norm}) excede o limite de referência ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                        ),
                         detail_es=ref.effective_cap_reason_es
-                        or f"Tope diario de ficha técnica: {ref.effective_max_daily_dose:g} {unit_norm}/día.",
-                        suggested_check_es="Revisar ajuste posológico o alternativa terapéutica en el Constructor de Plan Acordado.",
+                        or _tr(
+                            norm_lang,
+                            f"Tope diario de ficha técnica: {ref.effective_max_daily_dose:g} {unit_norm}/día.",
+                            f"Official label daily ceiling: {ref.effective_max_daily_dose:g} {unit_norm}/day.",
+                            f"Limite diário em bula oficial: {ref.effective_max_daily_dose:g} {unit_norm}/dia.",
+                        ),
+                        suggested_check_es=_tr(
+                            norm_lang,
+                            "Revisar ajuste posológico o alternativa terapéutica en el Constructor de Plan Acordado.",
+                            "Review dose adjustment or therapeutic alternative in the Agreed Plan Builder.",
+                            "Revisar ajuste posológico ou alternativa terapêutica no Construtor de Plano Acordado.",
+                        ),
                         source=ref.official_source,
                     )
                 )
@@ -664,11 +875,31 @@ def validate_initial_doses(
                     rule_id="ALLERGY_OR_CONTRAINDICATION",
                     severity="critical",
                     drug_inn_en=inn_en,
-                    drug_inn_es=drug.inn_es,
-                    title_es=f"Dosis activa sobre alergia mayor reportada ({drug.inn_es})",
-                    detail_es=f"El perfil declara alergia compatible con {drug.inn_es}; verificar antes de mantener esta pauta.",
-                    suggested_check_es="Valorar suspensión o alternativa sin reactividad cruzada.",
-                    source="Perfil de alergias + ficha técnica",
+                    drug_inn_es=display_name,
+                    title_es=_tr(
+                        norm_lang,
+                        f"Dosis activa sobre alergia mayor reportada ({display_name})",
+                        f"Active dose despite reported major allergy ({display_name})",
+                        f"Dose ativa sobre alergia maior informada ({display_name})",
+                    ),
+                    detail_es=_tr(
+                        norm_lang,
+                        f"El perfil declara alergia compatible con {display_name}; verificar antes de mantener esta pauta.",
+                        f"Profile reports an allergy compatible with {display_name}; verify before continuing this regimen.",
+                        f"O perfil declara alergia compatível com {display_name}; verificar antes de manter esta posologia.",
+                    ),
+                    suggested_check_es=_tr(
+                        norm_lang,
+                        "Valorar suspensión o alternativa sin reactividad cruzada.",
+                        "Consider discontinuing or switching to an alternative without cross-reactivity.",
+                        "Avaliar suspensão ou alternativa sem reatividade cruzada.",
+                    ),
+                    source=_tr(
+                        norm_lang,
+                        "Perfil de alergias + ficha técnica",
+                        "Allergy profile + official labeling",
+                        "Perfil de alergias + bula oficial",
+                    ),
                 )
             )
         elif ref.is_contraindicated_in_profile:
@@ -678,11 +909,26 @@ def validate_initial_doses(
                     rule_id="ALLERGY_OR_CONTRAINDICATION",
                     severity="critical",
                     drug_inn_en=inn_en,
-                    drug_inn_es=drug.inn_es,
-                    title_es=f"Contraindicación o cruce crítico activo en {drug.inn_es}",
+                    drug_inn_es=display_name,
+                    title_es=_tr(
+                        norm_lang,
+                        f"Contraindicación o cruce crítico activo en {display_name}",
+                        f"Active contraindication or critical interaction for {display_name}",
+                        f"Contraindicação ou interação crítica ativa em {display_name}",
+                    ),
                     detail_es=ref.contraindication_reason_es
-                    or f"{drug.inn_es} figura contraindicado para este perfil o combinación.",
-                    suggested_check_es="Reevaluar indicación o reemplazo seguro en el Constructor de Plan Acordado.",
+                    or _tr(
+                        norm_lang,
+                        f"{display_name} figura contraindicado para este perfil o combinación.",
+                        f"{display_name} is flagged as contraindicated for this profile or combination.",
+                        f"{display_name} figura como contraindicado para este perfil ou combinação.",
+                    ),
+                    suggested_check_es=_tr(
+                        norm_lang,
+                        "Reevaluar indicación o reemplazo seguro en el Constructor de Plan Acordado.",
+                        "Re-evaluate indication or safe replacement in the Agreed Plan Builder.",
+                        "Reavaliar indicação ou substituição segura no Construtor de Plano Acordado.",
+                    ),
                     source=ref.official_source,
                 )
             )

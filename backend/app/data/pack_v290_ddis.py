@@ -467,7 +467,7 @@ def build_extra_curated_ddis_v290(CuratedDdi: type) -> list:
             "RIESGO GRAVE DE REBOTE: Clonidina + Propranolol → crisis hipertensiva severa y bradicardia",
             "PRECAUCIÓN ALTA: NO suspender Clonidina de golpe si tomas Propranolol (crisis hipertensiva grave)",
             "Si se combinan clonidina y propranolol, suspender clonidina bruscamente desencadena una liberación masiva de adrenalina sin freno, provocando una subida peligrosa de la presión arterial; además juntos frenan mucho el pulso.",
-            "FDA SPL Catapres §5·§7 / AEMPS CIMA: bradicardia aditiva y crisis hipertensiva de rebote grave al retirar clonidina; si debe suspenderse, retirar el betabloqueador varios días ANTES y luego descender clonidina gradualmente.",
+            "FDA SPL Catapres §5·§7 / AEMPS CIMA: bradicardia aditiva y crisis hipertensiva de rebote grave al retirar clonidina; la ficha técnica describe retirar el betabloqueador varios días ANTES y luego descender clonidina gradualmente.",
             ("dolor de cabeza explosivo o presión arterial disparada", "mareo extremo, desmayo o pulso muy lento (<50 lpm)"),
             "Nunca suspender clonidina bruscamente; si el médico decide retirarla, se suspende primero el betabloqueador gradualmente días antes.",
             "FDA SPL Catapres §5·§7 · AEMPS CIMA", "prescriber", False,

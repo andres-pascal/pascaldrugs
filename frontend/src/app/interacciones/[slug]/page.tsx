@@ -12,12 +12,19 @@ import {
   Sparkles,
   Stethoscope,
 } from "lucide-react";
-import { getComboBySlug, getInteractionBySlug, seoCatalog, SITE_URL } from "@/lib/seoCatalog";
+import {
+  getComboBySlug,
+  getInteractionBySlug,
+  getSeoCatalog,
+  getTopStaticInteractionSlugs,
+  SITE_URL,
+} from "@/lib/seoCatalog";
 
-export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = false;
 
 export function generateStaticParams() {
-  return seoCatalog.interactions.map((item) => ({ slug: item.slug }));
+  return getTopStaticInteractionSlugs(200);
 }
 
 export async function generateMetadata({
@@ -56,6 +63,7 @@ export default async function InteractionDetailPage({
   const { slug } = await params;
   const item = getInteractionBySlug(slug);
   if (!item) notFound();
+  const seoCatalog = getSeoCatalog();
 
   const isMajor = item.severity === "major";
   const relatedCombos = item.related_combo_slugs
@@ -278,7 +286,12 @@ export default async function InteractionDetailPage({
           <p className="text-sm leading-relaxed text-slate-700">{item.clinical_detail_es}</p>
           <div className="flex flex-wrap gap-2 pt-1 text-xs text-slate-600">
             <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-semibold">
-              Mecanismo: {item.mechanism_type === "PK" ? "Farmacocinético (PK)" : "Farmacodinámico (PD)"}
+              Mecanismo:{" "}
+              {item.mechanism_type === "PK"
+                ? "Farmacocinético (PK)"
+                : item.mechanism_type === "PK+PD"
+                  ? "Mixto farmacocinético + farmacodinámico (PK+PD)"
+                  : "Farmacodinámico (PD)"}
             </span>
             {item.shared_pathways.map((pw) => (
               <span key={pw} className="rounded-lg bg-slate-100 px-2.5 py-1 font-medium">

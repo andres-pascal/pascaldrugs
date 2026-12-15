@@ -123,12 +123,19 @@ def _apply_v2110_burden_expansion() -> None:
     SEDATIVE_BURDEN_INNS.update(EXTRA_SEDATIVE_INNS_V2110)
 
 
+def _apply_registered_waves_burden() -> None:
+    from app.data.wave_registry import apply_waves_to_burden
+
+    apply_waves_to_burden(ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS)
+
+
 _apply_v105_burden_expansion()
 _apply_v110_burden_expansion()
 _apply_v120_burden_expansion()
 _apply_v290_burden_expansion()
 _apply_v2100_burden_expansion()
 _apply_v2110_burden_expansion()
+_apply_registered_waves_burden()
 
 
 def compute_anticholinergic_burden(
@@ -390,12 +397,24 @@ _NSAID_ASPIRIN_GROUP = {
     "dexketoprofen", "meloxicam", "celecoxib", "etoricoxib", "nimesulide",
     "metamizole", "lysine clonixinate", "aceclofenac", "piroxicam",
 }
+_NSAID_ATC_EXCLUDED = {"glucosamine"}
 _MACROLIDE_GROUP = {"clarithromycin", "azithromycin", "erythromycin"}
 _FLUOROQUINOLONE_GROUP = {"ciprofloxacin", "levofloxacin", "moxifloxacin"}
 _OPIOID_GROUP = {"tramadol", "codeine", "morphine", "oxycodone", "fentanyl", "tapentadol", "buprenorphine"}
 _ACE_INHIBITOR_GROUP = {"enalapril", "lisinopril", "ramipril", "captopril", "perindopril"}
 _STATIN_GROUP = {"atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "pitavastatin"}
 _IODINE_HIGH_CONTENT = {"amiodarone"}
+
+
+def _has_atc_prefix(d: NormalizedDrug, prefixes: tuple[str, ...]) -> bool:
+    code = (d.atc_code or "").strip().upper()
+    if not code and d.inn_en:
+        from app.data.drugs_es import DRUG_BY_INN_EN
+
+        entry = DRUG_BY_INN_EN.get(d.inn_en.strip().lower())
+        if entry and entry.atc_code:
+            code = entry.atc_code.strip().upper()
+    return bool(code) and code.startswith(prefixes)
 
 
 def evaluate_allergies_and_excipients(
@@ -408,7 +427,15 @@ def evaluate_allergies_and_excipients(
 
     for d in active_drugs:
         if "penicillin_betalactam" in allergies:
-            if d.inn_en in _PENICILLIN_EXACT:
+            is_penicillin = d.inn_en in _PENICILLIN_EXACT or _has_atc_prefix(d, ("J01C",))
+            is_ceph_or_carb = (
+                not is_penicillin
+                and (
+                    d.inn_en in _CEPHALOSPORIN_CROSS
+                    or _has_atc_prefix(d, ("J01DB", "J01DC", "J01DD", "J01DE", "J01DH"))
+                )
+            )
+            if is_penicillin:
                 alerts.append(
                     AllergyAlert(
                         alert_kind="drug_allergy",
@@ -424,20 +451,20 @@ def evaluate_allergies_and_excipients(
                         clinical_detail_es=f"Contraindicación directa: {d.inn_es} es betalactámico tipo penicilina en paciente con antecedente de alergia reportada.",
                     )
                 )
-            elif d.inn_en in _CEPHALOSPORIN_CROSS:
+            elif is_ceph_or_carb:
                 alerts.append(
                     AllergyAlert(
                         alert_kind="drug_allergy",
                         tag="penicillin_betalactam",
-                        label_es="Posible reactividad cruzada con penicilina (cefalosporina 1.ª gen)",
+                        label_es="Posible reactividad cruzada con penicilina (betalactámico relacionado)",
                         drug_inn_es=d.inn_es,
                         drug_inn_en=d.inn_en,
                         severity="moderate",
                         patient_summary_es=(
-                            f"{d.inn_es} es una cefalosporina emparentada con la penicilina (comparte cadena lateral con amoxicilina). "
-                            "Confirma con tu médico qué tipo de reacción tuviste a la penicilina antes de tomarla."
+                            f"{d.inn_es} es un betalactámico (cefalosporina/carbapenémico) emparentado con la penicilina. "
+                            "Confirma con tu médico qué tipo de reacción tuviste a la penicilina antes de tomarlo."
                         ),
-                        clinical_detail_es=f"Cefalosporina de 1.ª generación ({d.inn_es}) con similitud de cadena lateral R1 respecto a aminopenicilinas; evaluar severidad de alergia previa (anafilaxia vs rash tardío).",
+                        clinical_detail_es=f"Betalactámico relacionado ({d.inn_es}, ATC {d.atc_code or 'J01D'}): evaluar similitud de cadena lateral R1 y severidad de la alergia previa (anafilaxia/SCAR vs rash tardío).",
                     )
                 )
 
@@ -475,7 +502,10 @@ def evaluate_allergies_and_excipients(
                     )
                 )
 
-        if "nsaid_aspirin" in allergies and d.inn_en in _NSAID_ASPIRIN_GROUP:
+        if "nsaid_aspirin" in allergies and (
+            d.inn_en in _NSAID_ASPIRIN_GROUP
+            or (_has_atc_prefix(d, ("M01A",)) and d.inn_en not in _NSAID_ATC_EXCLUDED)
+        ):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",
@@ -492,7 +522,7 @@ def evaluate_allergies_and_excipients(
                 )
             )
 
-        if "macrolides" in allergies and d.inn_en in _MACROLIDE_GROUP:
+        if "macrolides" in allergies and (d.inn_en in _MACROLIDE_GROUP or _has_atc_prefix(d, ("J01FA",))):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",
@@ -509,7 +539,7 @@ def evaluate_allergies_and_excipients(
                 )
             )
 
-        if "fluoroquinolones" in allergies and d.inn_en in _FLUOROQUINOLONE_GROUP:
+        if "fluoroquinolones" in allergies and (d.inn_en in _FLUOROQUINOLONE_GROUP or _has_atc_prefix(d, ("J01MA",))):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",
@@ -525,7 +555,7 @@ def evaluate_allergies_and_excipients(
                 )
             )
 
-        if "opioids" in allergies and d.inn_en in _OPIOID_GROUP:
+        if "opioids" in allergies and (d.inn_en in _OPIOID_GROUP or _has_atc_prefix(d, ("N02A",))):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",
@@ -542,7 +572,7 @@ def evaluate_allergies_and_excipients(
                 )
             )
 
-        if "ace_inhibitors" in allergies and d.inn_en in _ACE_INHIBITOR_GROUP:
+        if "ace_inhibitors" in allergies and (d.inn_en in _ACE_INHIBITOR_GROUP or _has_atc_prefix(d, ("C09AA",))):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",
@@ -559,7 +589,7 @@ def evaluate_allergies_and_excipients(
                 )
             )
 
-        if "statins" in allergies and d.inn_en in _STATIN_GROUP:
+        if "statins" in allergies and (d.inn_en in _STATIN_GROUP or _has_atc_prefix(d, ("C10AA",))):
             alerts.append(
                 AllergyAlert(
                     alert_kind="drug_allergy",

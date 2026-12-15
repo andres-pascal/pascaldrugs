@@ -68,7 +68,7 @@ def build_extra_drugs_v120(DrugEntry: type) -> list:
             ("OBLIGATORIO tomar siempre CON una comida completa (no batido proteico solo) y JAMÁS combinar con omeprazol/IBP (anulan su absorción).",),
         ),
         (
-            "lopinavir", "Lopinavir", "195085", "J05AR10",
+            "lopinavir", "Lopinavir", "195088", "J05AR10",
             "Inhibidor de proteasa VIH (siempre potenciado con ritonavir en Kaletra)",
             ("lopinavir", "lpv"),
             ("piel u ojos amarillos o dolor abdominal severo (pancreatitis/hígado)", "mareo intenso o pulso muy lento (PR/QT)"),
@@ -76,7 +76,7 @@ def build_extra_drugs_v120(DrugEntry: type) -> list:
             ("Siempre se administra potenciado con ritonavir: avisar en cualquier consulta/farmacia porque bloquea fuertemente CYP3A4 (choca con estatinas, anticoagulantes y corticoides inhalados).",),
         ),
         (
-            "elvitegravir", "Elvitegravir", "1306285", "J05AJ02",
+            "elvitegravir", "Elvitegravir", "1306286", "J05AJ02",
             "Inhibidor de integrasa VIH (siempre potenciado con cobicistat en Genvoya)",
             ("elvitegravir", "evg"),
             ("erupción cutánea extensa con fiebre", "cansancio extremo o ictericia"),

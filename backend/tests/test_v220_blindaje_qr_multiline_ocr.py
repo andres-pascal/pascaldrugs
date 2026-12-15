@@ -106,6 +106,8 @@ def test_v220_cors_allows_capacitor_ios_and_android_origins():
 
 
 def test_v220_health_reports_2_2_0():
+    from app.config import settings
+
     res = client.get("/api/v1/health")
     assert res.status_code == 200
-    assert res.json()["version"] == "2.11.0"
+    assert res.json()["version"] == settings.app_version

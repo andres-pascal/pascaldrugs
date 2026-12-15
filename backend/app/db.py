@@ -352,14 +352,24 @@ async def async_cube_get_cpic(drug_inn_en: str, db_path: Path | None = None) -> 
     return await asyncio.to_thread(cube_get_cpic, drug_inn_en, db_path)
 
 
+_PHI_REJECT_RAW_RE = re.compile(r"(@|://|\bwww\.|\d{5,})", re.IGNORECASE)
+_DOSE_SUFFIX_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ml|ui|%)\b", re.IGNORECASE)
+
+
 def _sanitize_unresolved_term_no_phi(raw_term: str) -> str | None:
-    """Strictly sanitize a drug token before anonymous frequency counting (0% PHI: no digits, emails, phones)."""
-    cleaned = _UNRESOLVED_SANITIZE_RE.sub(" ", raw_term.strip().lower())
-    cleaned = " ".join(cleaned.split())
-    if len(cleaned) < 3 or len(cleaned) > 40:
+    """Strictly sanitize a drug token before anonymous frequency counting (0% PHI: reject emails, URLs, phones/IDs BEFORE stripping)."""
+    raw = (raw_term or "").strip()
+    if not raw or len(raw) > 80:
         return None
-    # Reject anything that looks like a full sentence (>4 words) to avoid accidental free text
-    if len(cleaned.split()) > 4:
+    if _PHI_REJECT_RAW_RE.search(raw):
+        return None
+    without_dose = _DOSE_SUFFIX_RE.sub(" ", raw.lower())
+    cleaned = _UNRESOLVED_SANITIZE_RE.sub(" ", without_dose)
+    cleaned = " ".join(cleaned.split())
+    if len(cleaned) < 3 or len(cleaned) > 32:
+        return None
+    # Reject anything that looks like a phrase/sentence (>3 words) to avoid accidental free text
+    if len(cleaned.split()) > 3:
         return None
     return cleaned
 
@@ -392,7 +402,11 @@ async def async_record_unresolved_terms(raw_terms: list[str], db_path: Path | No
         await asyncio.to_thread(record_unresolved_term_anonymous, term, db_path)
 
 
-def get_top_unresolved_terms(limit: int = 30, db_path: Path | None = None) -> list[dict[str, Any]]:
+def get_top_unresolved_terms(
+    limit: int = 30,
+    min_hits: int = 1,
+    db_path: Path | None = None,
+) -> list[dict[str, Any]]:
     try:
         with closing(_connect(db_path)) as conn:
             rows = conn.execute(
@@ -400,10 +414,11 @@ def get_top_unresolved_terms(limit: int = 30, db_path: Path | None = None) -> li
                 SELECT term_norm, SUM(hit_count) AS total_hits, MAX(month_iso) AS last_month
                 FROM unresolved_term_counts
                 GROUP BY term_norm
+                HAVING SUM(hit_count) >= ?
                 ORDER BY total_hits DESC, term_norm ASC
                 LIMIT ?
                 """,
-                (limit,),
+                (max(1, int(min_hits)), limit),
             ).fetchall()
             return [
                 {"term": r["term_norm"], "hits": int(r["total_hits"]), "last_month": r["last_month"]}

@@ -1617,6 +1617,199 @@ def _apply_v2110_ddi_expansion() -> None:
             existing.add(key)
 
 
+def _apply_v2111_symmetry_ddis() -> None:
+    """Close all 13 Tier-1 critical posology-cap <-> DDI symmetry gaps (v2.11.1 Fase 0)."""
+    specs: list[tuple] = [
+        (
+            "lamotrigine", "valproic acid", "major", "PK",
+            ("Inhibición potente de glucuronidación UGT1A4 (↑ niveles de lamotrigina >2× · riesgo de SSJ/NET)",),
+            "ALTO RIESGO CUTÁNEO (BOXED WARNING): Ácido valproico duplica los niveles de Lamotrigina",
+            "Ácido valproico duplica la Lamotrigina en sangre: requiere titulación muy lenta y tope reducido (riesgo de reacción grave en piel)",
+            "El ácido valproico frena intensamente la eliminación de lamotrigina, multiplicando el riesgo de erupción cutánea grave (síndrome de Stevens-Johnson) si no se reduce la dosis a la mitad.",
+            "FDA SPL Lamictal Boxed Warning §2·§7 / AEMPS CIMA: al combinar con valproato la titulación inicial y la dosis de mantenimiento habitual se reducen drásticamente (tope de referencia 100–200 mg/día).",
+            ("erupción cutánea nueva, ampollas, fiebre o úlceras en boca/ojos", "inflamación de ganglios"),
+            "Confirmar pauta de titulación lenta específica para valproato y consultar de inmediato ante cualquier sarpullido.",
+            "FDA SPL Lamictal Boxed Warning §2·§7 · AEMPS CIMA", "prescriber", False,
+            "Si se mantiene la combinación en epilepsia/bipolar, aplicar tabla estricta de dosis reducida o valorar antiepiléptico sin inhibición UGT1A4 (ej. levetiracetam).",
+        ),
+        (
+            "rosuvastatin", "cyclosporine", "major", "PK",
+            ("Inhibición potente OATP1B1 y BCRP (↑ AUC rosuvastatina ~7× · riesgo de rabdomiólisis)",),
+            "ALTO RIESGO MUSCULAR: Ciclosporina multiplica ~7× la exposición a Rosuvastatina",
+            "Ciclosporina dispara los niveles de Rosuvastatina: en EMA está contraindicada y en FDA el tope absoluto es 5 mg/día",
+            "Ciclosporina bloquea los transportadores hepáticos OATP1B1/BCRP que eliminan la rosuvastatina, elevando marcadamente el riesgo de miopatía grave y rabdomiólisis.",
+            "EMA EPAR Crestor §4.3 (contraindicado) / FDA SPL Crestor §2·§7 (tope absoluto 5 mg/día); preferir pravastatina o fluvastatina en trasplante.",
+            ("dolor, sensibilidad o debilidad muscular inexplicables", "orina oscura color té"),
+            "Reevaluar estatina con cardiología/trasplante (preferir pravastatina o ezetimiba; nunca superar 5 mg/día si se mantiene bajo protocolo FDA).",
+            "EMA EPAR Crestor §4.3 · FDA SPL Crestor §2·§7", "prescriber", False,
+            "Valorar pravastatina (o ezetimiba) como alternativa de menor riesgo de rabdomiólisis con ciclosporina.",
+        ),
+        (
+            "ciprofibrate", "gemfibrozil", "major", "PD",
+            ("Duplicidad terapéutica de fibratos (riesgo severo de rabdomiólisis y toxicidad renal/biliar)",),
+            "DUPLICIDAD CONTRAINDICADA: Ciprofibrato + Gemfibrozilo → riesgo severo de rabdomiólisis",
+            "NO combinar Ciprofibrato con Gemfibrozilo: son dos medicamentos de la misma familia para triglicéridos",
+            "Tomar dos fibratos a la vez no aporta beneficio y dispara el riesgo de destrucción muscular severa (rabdomiólisis), cálculos biliares y daño renal.",
+            "AEMPS CIMA §4.3·§4.5: contraindicada la asociación de dos derivados del ácido fíbrico.",
+            ("dolor o debilidad muscular intensa", "orina oscura", "dolor abdominal superior derecho"),
+            "Confirmar cuál es el único hipolipemiante prescrito y retirar el duplicado bajo supervisión médica.",
+            "AEMPS CIMA §4.5 · MHRA SmPC", "prescriber", False,
+            "Mantener únicamente un agente hipolipemiante según perfil lipídico y función renal.",
+        ),
+        (
+            "ciprofibrate", "fenofibrate", "major", "PD",
+            ("Duplicidad terapéutica de fibratos (riesgo severo de rabdomiólisis)",),
+            "DUPLICIDAD CONTRAINDICADA: Ciprofibrato + Fenofibrato → riesgo severo de miopatía",
+            "NO combinar Ciprofibrato con Fenofibrato: son dos medicamentos de la misma familia",
+            "Ciprofibrato y fenofibrato actúan por el mismo mecanismo; usarlos juntos multiplica el riesgo de miopatía grave y elevación de transaminasas.",
+            "AEMPS CIMA §4.3·§4.5: evitar estrictamente la duplicidad de fibratos.",
+            ("dolor muscular generalizado", "orina oscura color té", "ictericia"),
+            "Verificar con el prescriptor cuál es el fibrato activo vigente y retirar el duplicado.",
+            "AEMPS CIMA §4.5 · MHRA SmPC", "prescriber", False,
+            "Mantener exclusivamente un único fibrato.",
+        ),
+        (
+            "nirmatrelvir/ritonavir", "rifampin", "major", "PK",
+            ("Inducción potente CYP3A4/P-gp (pérdida de eficacia antiviral y resistencia — CONTRAINDICADO)",),
+            "CONTRAINDICADO: Rifampicina anula el efecto de Nirmatrelvir/Ritonavir (Paxlovid)",
+            "NO usar Paxlovid si tomas Rifampicina (la rifampicina anula el tratamiento contra COVID-19)",
+            "Rifampicina acelera drásticamente la eliminación de nirmatrelvir/ritonavir (incluso semanas tras suspender rifampicina), impidiendo controlar la infección viral.",
+            "FDA SPL Paxlovid Boxed Warning §4·§7 / EMA EPAR Paxlovid §4.3: contraindicación absoluta con inductores potentes CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan).",
+            ("empeoramiento respiratorio por fracaso terapéutico COVID-19",),
+            "Valorar alternativa antiviral frente a COVID-19 sin dependencia CYP3A4 según guía infectológica.",
+            "FDA SPL Paxlovid §4·§7 · EMA EPAR §4.3", "prescriber", False,
+            "Elegir alternativa antiviral COVID-19 compatible con rifampicina bajo control médico.",
+        ),
+        (
+            "simvastatin", "cyclosporine", "major", "PK",
+            ("Inhibición OATP1B1 + CYP3A4 (↑ exposición simvastatina >6× — CONTRAINDICADO)",),
+            "CONTRAINDICADO: Ciclosporina + Simvastatina → alto riesgo de rabdomiólisis",
+            "NO combinar Simvastatina con Ciclosporina (riesgo grave de daño muscular y renal)",
+            "Ciclosporina bloquea las vías hepáticas que eliminan simvastatina, multiplicando peligrosamente su concentración y el riesgo de rabdomiólisis.",
+            "FDA SPL Zocor §4·§7 / AEMPS CIMA Simvastatina §4.3: contraindicación absoluta con ciclosporina.",
+            ("dolor o debilidad muscular intensa", "orina oscura", "cansancio extremo"),
+            "Valorar cambio a pravastatina o ezetimiba en coordinación con el equipo de trasplante/cardiología.",
+            "FDA SPL Zocor §4·§7 · AEMPS CIMA §4.3", "prescriber", False,
+            "Sustituir simvastatina por pravastatina o ezetimiba (menor interacción OATP1B1/CYP3A4).",
+        ),
+        (
+            "nortriptyline", "linezolid", "major", "PD",
+            ("Inhibición MAO reversible + tricíclico serotoninérgico/noradrenérgico (crisis serotoninérgica/HTA)",),
+            "CONTRAINDICADO: Nortriptilina + Linezolid → síndrome serotoninérgico y crisis hipertensiva",
+            "Evitar Nortriptilina durante el tratamiento con Linezolid (riesgo grave neurológico y de presión arterial)",
+            "Linezolid actúa como inhibidor MAO y potencia intensamente la serotonina y noradrenalina de nortriptilina, con riesgo de fiebre alta, rigidez, agitación y subida brusca de presión.",
+            "FDA SPL Zyvox §4·§7 / AEMPS CIMA Zyvoxid §4.3: evitar antidepresivos tricíclicos salvo monitorización hospitalaria estricta sin alternativa antibiótica.",
+            ("fiebre alta o sudoración profusa", "temblor, rigidez o confusión", "subida brusca de presión arterial"),
+            "Valorar antibiótico anti-Gram+ sin actividad IMAO (ej. vancomicina o daptomicina según foco/antibiograma).",
+            "FDA SPL Zyvox §4·§7 · AEMPS CIMA", "prescriber", False,
+            "Preferir antibiótico sin inhibición MAO cuando el paciente requiere nortriptilina.",
+        ),
+        (
+            "duloxetine", "linezolid", "major", "PD",
+            ("Inhibición MAO reversible + IRSN (riesgo vital de síndrome serotoninérgico — CONTRAINDICADO)",),
+            "CONTRAINDICADO: Duloxetina + Linezolid → síndrome serotoninérgico grave",
+            "NO combinar Duloxetina con Linezolid (riesgo grave de fiebre alta, rigidez y agitación)",
+            "Linezolid bloquea la enzima MAO que degrada la serotonina y noradrenalina acumuladas por duloxetina, pudiendo desencadenar un síndrome serotoninérgico potencialmente mortal.",
+            "FDA SPL Cymbalta §4·§7 / Zyvox §4·§7: contraindicación por riesgo grave de síndrome serotoninérgico y crisis hipertensiva.",
+            ("fiebre o sudoración excesiva", "rigidez muscular, temblor o mioclonías", "agitación o confusión"),
+            "Elegir antibiótico sin actividad IMAO (o seguimiento hospitalario estrecho con protocolo de lavado si no existe alternativa).",
+            "FDA SPL Cymbalta §4·§7 · Zyvox §4·§7", "prescriber", False,
+            "Valorar alternativa antibiótica sin efecto IMAO según cultivo y foco infeccioso.",
+        ),
+        (
+            "mirtazapine", "linezolid", "major", "PD",
+            ("Inhibición MAO reversible + antidepresivo serotoninérgico (riesgo de síndrome serotoninérgico)",),
+            "CONTRAINDICADO: Mirtazapina + Linezolid → riesgo grave de síndrome serotoninérgico",
+            "Evitar Mirtazapina junto a Linezolid (riesgo alto de toxicidad serotoninérgica)",
+            "Linezolid posee actividad inhibidora de la MAO y al combinarse con mirtazapina eleva el riesgo de fiebre, confusión, rigidez y alteraciones hemodinámicas.",
+            "FDA SPL Remeron §4·§7 / Zyvox §4·§7: evitar combinación con inhibidores MAO (incluido linezolid).",
+            ("fiebre alta", "agitación, temblor o rigidez muscular", "taquicardia o sudoración intensa"),
+            "Valorar alternativa antibiótica sin inhibición MAO según antibiograma.",
+            "FDA SPL Remeron §4·§7 · Zyvox §4·§7", "prescriber", False,
+            "Elegir antibiótico sin actividad IMAO para evitar riesgo serotoninérgico.",
+        ),
+        (
+            "ivabradine", "diltiazem", "major", "PK+PD",
+            ("Inhibición CYP3A4 (↑ ivabradina ~2–3×) + bradicardia sinusal aditiva — CONTRAINDICADO",),
+            "CONTRAINDICADO: Ivabradina + Diltiazem → bradicardia severa y bloqueo cardíaco",
+            "NO combinar Ivabradina (Procoralan) con Diltiazem (bajan peligrosamente los latidos del corazón)",
+            "Diltiazem duplica o triplica los niveles de ivabradina y además frena directamente el pulso cardíaco, disparando el riesgo de bradicardia grave y desmayos.",
+            "EMA EPAR Procoralan §4.3 / FDA SPL Corlanor §7: contraindicado con calcioantagonistas reductores de frecuencia cardíaca (diltiazem y verapamilo).",
+            ("pulso muy lento (<50 lpm)", "mareo intenso, debilidad súbita o desmayo"),
+            "Valorar calcioantagonista dihidropiridínico (ej. amlodipino) que no reduzca la frecuencia cardíaca ni inhiba CYP3A4.",
+            "EMA EPAR Procoralan §4.3 · FDA SPL Corlanor", "prescriber", False,
+            "Sustituir diltiazem por amlodipino o ajustar estrategia antianginosa/antihipertensiva con cardiología.",
+        ),
+        (
+            "ivabradine", "verapamil", "major", "PK+PD",
+            ("Inhibición CYP3A4 (↑ ivabradina ~2–3×) + bradicardia sinusal aditiva — CONTRAINDICADO",),
+            "CONTRAINDICADO: Ivabradina + Verapamilo → bradicardia severa y síncope",
+            "NO combinar Ivabradina (Procoralan) con Verapamilo (riesgo alto de pulso peligrosamente lento)",
+            "Verapamilo frena la eliminación hepática de ivabradina y suma un efecto bradicardizante directo sobre el nodo sinusal.",
+            "EMA EPAR Procoralan §4.3 / FDA SPL Corlanor §7: asociación estrictamente contraindicada.",
+            ("pulso muy lento (<50 lpm)", "mareo severo o síncope"),
+            "Reevaluar con cardiología sustitución de verapamilo por calcioantagonista dihidropiridínico (amlodipino) u otra alternativa.",
+            "EMA EPAR Procoralan §4.3 · FDA SPL Corlanor", "prescriber", False,
+            "Preferir amlodipino (no frena pulso ni inhibe CYP3A4) si se necesita calcioantagonista.",
+        ),
+        (
+            "dronedarone", "amiodarone", "major", "PD",
+            ("Duplicidad antiarrítmica clase III + prolongación aditiva QTc/bradicardia — CONTRAINDICADO",),
+            "CONTRAINDICADO: Dronedarona + Amiodarona → riesgo grave de Torsades de Pointes y bradicardia",
+            "JAMÁS combinar Dronedarona (Multaq) con Amiodarona (duplicidad antiarrítmica peligrosa)",
+            "Dronedarona y amiodarona son antiarrítmicos estrechamente emparentados; usarlos juntos (o sin lavado adecuado) dispara el riesgo de arritmias ventriculares graves y bloqueo cardíaco.",
+            "FDA SPL Multaq §4 / EMA EPAR Multaq §4.3: contraindicado con otros antiarrítmicos clase I o III prolongadores de QT.",
+            ("palpitaciones rápidas o irregulares", "mareo súbito o desmayo", "pulso muy lento"),
+            "Confirmar cuál es el único antiarrítmico vigente en cardiología y respetar periodo de lavado al cambiar.",
+            "FDA SPL Multaq §4 · EMA EPAR §4.3", "prescriber", False,
+            "Mantener únicamente un antiarrítmico bajo control cardiológico y ECG.",
+        ),
+        (
+            "dronedarone", "sotalol", "major", "PD",
+            ("Duplicidad antiarrítmica clase III + prolongación sinérgica QTc — CONTRAINDICADO",),
+            "CONTRAINDICADO: Dronedarona + Sotalol → prolongación peligrosa de QTc y Torsades",
+            "JAMÁS combinar Dronedarona (Multaq) con Sotalol (riesgo grave de arritmia cardíaca)",
+            "Ambos medicamentos prolongan intensamente el intervalo QTc y frenan el pulso cardíaco; su combinación está contraindicada por alto riesgo de Torsades de Pointes.",
+            "FDA SPL Multaq §4 / EMA EPAR Multaq §4.3: contraindicación absoluta con sotalol y otros antiarrítmicos clase III.",
+            ("palpitaciones sostenidas", "desmayo o mareo severo", "pulso muy lento"),
+            "Confirmar con cardiología el único antiarrítmico activo y vigilar ECG y potasio/magnesio.",
+            "FDA SPL Multaq §4 · EMA EPAR §4.3", "prescriber", False,
+            "Mantener un único antiarrítmico bajo supervisión cardiológica.",
+        ),
+    ]
+    existing = {_pair_key(item.drug_a, item.drug_b) for item in CURATED_DDIS}
+    for (a, b, sev, mech, pathways, title, p_title, p_sum, clin, red_flags, mgmt, src, owner, spacing, alt_es) in specs:
+        key = _pair_key(a, b)
+        entry = CuratedDdi(
+            drug_a=a,
+            drug_b=b,
+            severity=sev,
+            mechanism_type=mech,
+            shared_pathways=pathways,
+            title_es=title,
+            patient_title_es=p_title,
+            patient_summary_es=p_sum,
+            clinical_detail_es=clin,
+            red_flag_symptoms_es=red_flags,
+            management_es=mgmt,
+            source=src,
+            resolution_owner=owner,
+            spacing_solvable=spacing,
+            alternative_discussion_es=alt_es,
+        )
+        if key in existing:
+            # Upgrade existing moderate entry to major while avoiding duplicates
+            CURATED_DDIS[:] = [d for d in CURATED_DDIS if _pair_key(d.drug_a, d.drug_b) != key]
+        CURATED_DDIS.append(entry)
+        existing.add(key)
+
+
+def _apply_registered_waves_ddi() -> None:
+    from app.data.wave_registry import apply_waves_to_ddis
+
+    apply_waves_to_ddis(CURATED_DDIS, CuratedDdi, _pair_key)
+
+
 _apply_v105_ddi_expansion()
 _apply_v110_ddi_expansion()
 _apply_v120_ddi_expansion()
@@ -1626,11 +1819,14 @@ _apply_v282_clinical_safety_ddis()
 _apply_v290_ddi_expansion()
 _apply_v2100_ddi_expansion()
 _apply_v2110_ddi_expansion()
+_apply_v2111_symmetry_ddis()
+_apply_registered_waves_ddi()
 
-
+# Canonical deduplication: guarantees 1:1 parity between CURATED_DDIS and CURATED_DDI_MAP (latest pack wins)
 CURATED_DDI_MAP: dict[tuple[str, str], CuratedDdi] = {
     _pair_key(item.drug_a, item.drug_b): item for item in CURATED_DDIS
 }
+CURATED_DDIS[:] = list(CURATED_DDI_MAP.values())
 
 
 def find_curated_ddi(drug_a_en: str, drug_b_en: str) -> CuratedDdi | None:

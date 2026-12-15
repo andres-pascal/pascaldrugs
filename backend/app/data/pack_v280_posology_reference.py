@@ -2402,6 +2402,21 @@ def _apply_v2110_posology_expansion() -> None:
         POSOLOGY_CURATED_TIER1[spec.inn_en] = spec
 
 
+def _apply_registered_waves_posology() -> None:
+    from app.data.wave_registry import apply_waves_to_posology
+
+    apply_waves_to_posology(
+        POSOLOGY_CURATED_TIER1,
+        FDC_ACETAMINOPHEN_STRENGTH_MG,
+        DrugPosologySpec,
+        TypicalRegimenSpec,
+        LiquidConcentrationSpec,
+        DdiDoseCapSpec,
+        {"FDA": FDA_DAILYMED_URL, "AEMPS": AEMPS_CIMA_URL, "EMA": EMA_EPAR_URL, "WHO": WHO_EML_URL},
+    )
+
+
 _apply_v290_posology_expansion()
 _apply_v2100_posology_expansion()
 _apply_v2110_posology_expansion()
+_apply_registered_waves_posology()

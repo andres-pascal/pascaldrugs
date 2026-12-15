@@ -1,15 +1,14 @@
-"""Periodic Offline Curated Knowledge Cube Refresher & Physician Diff Generator (v0.8.0).
+"""Periodic Offline Curated Knowledge Cube Refresher & Physician Diff Generator (Clean-Room Commercial).
 
 Decouples runtime user queries (100% local SQLite, <50ms, zero external rate limits)
 from periodic (fortnightly/monthly) external knowledge ingestion:
-  - DDInter 2.0 (CC BY-NC-SA 4.0) full ATC DDI fallback pairs
-  - AEMPS CIMA Spanish leaflets, SmPC links, driving warnings & supply shortages
-  - CPIC API pairs & recommendations
-  - OpenFDA Rx Labels & Global FAERS safety profiles (polite throttled batch)
-  - 0%-PHI anonymous unresolved-term demand queue summary for clinical curation
+  - AEMPS CIMA Spanish leaflets, SmPC links, driving warnings & supply shortages (Spain RISP)
+  - CPIC API pairs & recommendations (CC0)
+  - OpenFDA Rx Labels & Global FAERS safety profiles (US Public Domain)
+  - 0%-PHI anonymous unresolved-term demand queue summary (k>=3) for clinical curation
 
 Usage (from project root):
-    backend\\.venv\\Scripts\\python.exe backend\\scripts\\refresh_knowledge_cube.py --ddinter --cima --cpic --openfda --limit 40 --diff-out backend\\cube_diff_report.md
+    backend\\.venv\\Scripts\\python.exe backend\\scripts\\refresh_knowledge_cube.py --all --limit 40 --diff-out backend\\cube_diff_report.md
 """
 
 from __future__ import annotations
@@ -20,8 +19,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sys
 import time
-import urllib.error
-import urllib.request
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
@@ -32,7 +29,6 @@ from app.clients.http_cache import close_http_client, init_http_client
 from app.clients.openfda import fetch_faers_profile, fetch_openfda_label
 from app.config import settings
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
-from app.data.ddi_curated import ingest_ddinter_csvs
 from app.data.drugs_es import DRUG_CATALOG
 from app.db import (
     cache_stats,
@@ -44,41 +40,6 @@ from app.db import (
     init_db,
     set_cube_metadata,
 )
-
-DDINTER_ATC_CODES = ["A", "B", "D", "H", "L", "P", "R", "V"]
-DDINTER_BASE_URL = "https://ddinter2.scbdd.com/static/media/download/ddinter_downloads_code_{code}.csv"
-
-
-def _refresh_ddinter() -> tuple[int, int, list[str]]:
-    """Download DDInter 2.0 ATC CSVs if missing/requested and ingest into SQLite."""
-    target_dir = settings.ddinter_csv_dir
-    target_dir.mkdir(parents=True, exist_ok=True)
-    downloaded = 0
-    notes: list[str] = []
-
-    for code in DDINTER_ATC_CODES:
-        url = DDINTER_BASE_URL.format(code=code)
-        dest = target_dir / f"ddinter_downloads_code_{code}.csv"
-        try:
-            req = urllib.request.Request(
-                url,
-                headers={"User-Agent": f"DrugsConcomitantPascal/{settings.app_version} (non-commercial research)"},
-            )
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                raw = resp.read()
-            if b"Drug_A" not in raw[:512]:
-                notes.append(f"ATC {code}: cabecera CSV inesperada, omitido.")
-                continue
-            dest.write_bytes(raw)
-            downloaded += 1
-            print(f"  [DDInter] ATC {code}: OK ({len(raw):,} bytes)")
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            notes.append(f"ATC {code}: no descargado ({exc})")
-            print(f"  [DDInter] ATC {code}: WARN {exc}")
-
-    ingested = ingest_ddinter_csvs(target_dir)
-    print(f"  [DDInter] Total pares activos en Cubo SQLite: {ingested:,}")
-    return downloaded, ingested, notes
 
 
 async def _refresh_cima(limit: int | None, delay: float, missing_only: bool = False) -> tuple[int, list[str]]:
@@ -252,10 +213,6 @@ async def _run(args: argparse.Namespace) -> int:
     cpic_extras: list[str] = []
     boxed_drugs: list[str] = []
 
-    if args.ddinter:
-        print("=== 1) Actualizando DDInter 2.0 (CC BY-NC-SA 4.0) ===")
-        _, _, ddinter_notes = _refresh_ddinter()
-
     if args.cima or args.cpic or args.openfda:
         init_http_client()
         try:
@@ -290,7 +247,7 @@ async def _run(args: argparse.Namespace) -> int:
     except Exception:
         pass
     elapsed_s = time.monotonic() - t0
-    top_unres = get_top_unresolved_terms(limit=30)
+    top_unres = get_top_unresolved_terms(limit=30, min_hits=3)
 
     if args.diff_out:
         _write_diff_report(
@@ -310,12 +267,11 @@ async def _run(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Refresh Pascal Offline Curated Knowledge Cube.")
-    parser.add_argument("--ddinter", action="store_true", help="Fetch and ingest DDInter 2.0 ATC CSVs")
+    parser = argparse.ArgumentParser(description="Refresh Pascal Offline Clean-Room Curated Knowledge Cube.")
     parser.add_argument("--cima", action="store_true", help="Refresh AEMPS CIMA snapshot")
     parser.add_argument("--cpic", action="store_true", help="Refresh CPIC snapshot")
     parser.add_argument("--openfda", action="store_true", help="Refresh OpenFDA labels & FAERS global snapshot")
-    parser.add_argument("--all", action="store_true", help="Refresh Clean-Room Commercial sources (CIMA + CPIC + OpenFDA; excludes NC DDInter)")
+    parser.add_argument("--all", action="store_true", help="Refresh Clean-Room Commercial sources (CIMA + CPIC + OpenFDA)")
     parser.add_argument("--limit", type=int, default=None, help="Optional cap on catalog drugs per source")
     parser.add_argument("--missing-only", action="store_true", help="Only fetch drugs missing from the Cube")
     parser.add_argument("--delay", type=float, default=0.25, help="Polite delay between requests (seconds)")
@@ -327,7 +283,7 @@ def main() -> int:
         help="Path for Markdown diff report for physician curation",
     )
     args = parser.parse_args()
-    if args.all or not (args.ddinter or args.cima or args.cpic or args.openfda):
+    if args.all or not (args.cima or args.cpic or args.openfda):
         args.cima = args.cpic = args.openfda = True
     return asyncio.run(_run(args))
 

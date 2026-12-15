@@ -728,7 +728,7 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
         DrugEntry(
             inn_en="probiotics",
             inn_es="Probióticos (Lactobacillus / S. boulardii · Suplemento)",
-            rxcui="35827",
+            rxcui=None,
             atc_code="A07FA01",
             therapeutic_class_es="Suplemento probiótico / microbiota intestinal",
             aliases=("probioticos", "probióticos", "probiotics", "floratil", "perenterol", "ultralevura", "ultra levura", "biogaia", "enterogermina", "saccharomyces boulardii", "lactobacillus", "multiflora", "bifidobacterium"),
@@ -761,7 +761,7 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
         DrugEntry(
             inn_en="glucosamine",
             inn_es="Glucosamina / Condroitina (Suplemento)",
-            rxcui="4832",
+            rxcui="4845",
             atc_code="M01AX05",
             therapeutic_class_es="Suplemento articular (puede elevar INR con warfarina)",
             aliases=("glucosamina", "glucosamine", "condroitina", "chondroitin", "artrilase", "dona", "flextrin", "condroflex", "movial"),
@@ -816,7 +816,7 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
         DrugEntry(
             inn_en="pre workout",
             inn_es="Pre-entreno estimulante (Alta cafeína · Suplemento)",
-            rxcui="1886",
+            rxcui=None,
             atc_code="N06BC",
             therapeutic_class_es="Suplemento deportivo estimulante (cafeína 150–400 mg / sinefrina)",
             aliases=("pre entreno", "pre-entreno", "preentreno", "pre workout", "pre-workout", "preworkout", "c4 preworkout", "quemador de grasa", "termogenico", "termogénico"),

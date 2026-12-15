@@ -153,7 +153,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "mifepristone", "warfarin", "major", "PK/PD",
+            "mifepristone", "warfarin", "major", "PK+PD",
             ("Inhibición CYP2C9 + riesgo hemorrágico uterino/sistémico severo",),
             "ALTO RIESGO HEMORRÁGICO: Mifepristona + Warfarina → sangrado mayor",
             "Evitar Mifepristona en personas anticoaguladas con Warfarina (riesgo alto de hemorragia grave)",
@@ -205,7 +205,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "mifepristone", "amiodarone", "major", "PK/PD",
+            "mifepristone", "amiodarone", "major", "PK+PD",
             ("Inhibición CYP3A4 + prolongación aditiva del intervalo QTc (riesgo de Torsades)",),
             "RIESGO ARRÍTMICO GRAVE: Mifepristona + Amiodarona → prolongación QTc y acumulación",
             "Evitar Mifepristona junto a Amiodarona por riesgo alto de arritmias cardíacas",
@@ -246,7 +246,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "bosentan", "glibenclamide", "major", "PK/PD",
+            "bosentan", "glibenclamide", "major", "PK+PD",
             ("Inhibición sinérgica de bomba BSEP biliar (↑ hepatitis colestásica) + ↓ eficacia glibenclamida — CONTRAINDICADO",),
             "CONTRAINDICADO: Bosentán + Glibenclamida → alto riesgo de hepatotoxicidad grave",
             "NO combinar Bosentán (Tracleer) con Glibenclamida (alto riesgo de daño al hígado)",
@@ -491,7 +491,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "bezafibrate", "warfarin", "major", "PK/PD",
+            "bezafibrate", "warfarin", "major", "PK+PD",
             ("Desplazamiento proteico y potenciación farmacodinámica (↑ INR y riesgo de sangrado)",),
             "RIESGO HEMORRÁGICO: Bezafibrato potencia el efecto de Warfarina (subida de INR)",
             "Bezafibrato aumenta el efecto de la Warfarina: vigilar INR y signos de sangrado",
@@ -636,7 +636,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "valganciclovir", "mycophenolate", "major", "PK/PD",
+            "valganciclovir", "mycophenolate", "major", "PK+PD",
             ("Mielosupresión sinérgica (neutropenia/leucopenia grave) + competencia secreción tubular en ERC",),
             "MIELOSUPRESIÓN SINÉRGICA: Valganciclovir + Micofenolato → neutropenia grave",
             "Valganciclovir junto a Micofenolato requiere controles frecuentes de defensas (hemograma)",
@@ -1032,7 +1032,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             ),
         ),
         (
-            "sunitinib", "clarithromycin", "major", "PK/PD",
+            "sunitinib", "clarithromycin", "major", "PK+PD",
             ("Inhibición potente CYP3A4 (↑ sunitinib + metabolito activo) + prolongación aditiva QTc",),
             "ALTO RIESGO (CYP3A4 + QT): Claritromicina dispara la toxicidad cardíaca y sistémica de Sunitinib",
             "Evitar Claritromicina durante el tratamiento con Sunitinib (riesgo de toxicidad grave y arritmias)",
@@ -1123,7 +1123,7 @@ def build_extra_curated_ddis_v2110(CuratedDdi: type) -> list:
             (),
         ),
         (
-            "benznidazole", "warfarin", "moderate", "PK/PD",
+            "benznidazole", "warfarin", "moderate", "PK+PD",
             ("Posible inhibición metabólica de cumarínicos por nitroimidazol (↑ INR y riesgo de sangrado)",),
             "VIGILAR INR: Benznidazol puede potenciar el efecto de Warfarina",
             "Si tomas Warfarina e inicias Benznidazol para Chagas, vigilar el INR con mayor frecuencia",

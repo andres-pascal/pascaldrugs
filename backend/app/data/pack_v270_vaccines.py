@@ -134,6 +134,11 @@ BIOLOGIC_IMMUNOSUPPRESSANTS: frozenset[str] = frozenset(
     }
 )
 
+from app.data.wave_registry import get_wave_vaccine_additions as _get_wave_vaccine_additions
+
+_W_IMMUNO, _W_BIO, _W_ANTICOAG = _get_wave_vaccine_additions()
+IMMUNOSUPPRESSANT_DRUGS = IMMUNOSUPPRESSANT_DRUGS | _W_IMMUNO
+BIOLOGIC_IMMUNOSUPPRESSANTS = BIOLOGIC_IMMUNOSUPPRESSANTS | _W_BIO
 ALL_LIVE_VACCINE_BLOCK_DRUGS: frozenset[str] = IMMUNOSUPPRESSANT_DRUGS | BIOLOGIC_IMMUNOSUPPRESSANTS
 
 SYSTEMIC_STEROID_DRUGS: frozenset[str] = frozenset(
@@ -146,20 +151,23 @@ S1P_OR_BCELL_TIMING_DRUGS: frozenset[str] = frozenset(
     {"fingolimod", "siponimod", "rituximab", "ocrelizumab"}
 )
 
-ANTICOAGULANT_DRUGS: frozenset[str] = frozenset(
-    {
-        "warfarin",
-        "acenocoumarol",
-        "apixaban",
-        "rivaroxaban",
-        "dabigatran",
-        "edoxaban",
-        "enoxaparin",
-        "dalteparin",
-        "tinzaparin",
-        "fondaparinux",
-        "heparin",
-    }
+ANTICOAGULANT_DRUGS: frozenset[str] = (
+    frozenset(
+        {
+            "warfarin",
+            "acenocoumarol",
+            "apixaban",
+            "rivaroxaban",
+            "dabigatran",
+            "edoxaban",
+            "enoxaparin",
+            "dalteparin",
+            "tinzaparin",
+            "fondaparinux",
+            "heparin",
+        }
+    )
+    | _W_ANTICOAG
 )
 
 VKA_ANTICOAGULANTS: frozenset[str] = frozenset({"warfarin", "acenocoumarol"})

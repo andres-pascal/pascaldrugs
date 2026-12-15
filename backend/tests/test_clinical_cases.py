@@ -1576,10 +1576,12 @@ async def test_v105_expanded_clinical_rules_country_isolation_and_pilot_feedback
     assert r_fb.status_code == 200
     assert r_fb.json()["status"] == "received"
 
+    from app.config import settings
+
     r_ready = client.get("/api/v1/health/ready")
     assert r_ready.status_code == 200
     body_ready = r_ready.json()
-    assert body_ready["version"] == "2.11.0"
+    assert body_ready["version"] == settings.app_version
     assert body_ready["commercial_clean_cube"] is True
     assert body_ready["ddinter_enabled"] is False
     assert body_ready["cima_barcode_lookup_enabled"] is True

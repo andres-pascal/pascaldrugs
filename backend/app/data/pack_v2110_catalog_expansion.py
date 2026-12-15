@@ -72,7 +72,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="aminocaproic acid",
             inn_es="Ácido aminocaproico",
-            rxcui="689",
+            rxcui="99",
             atc_code="B02AA01",
             therapeutic_class_es="Antifibrinolítico (control de sangrado agudo)",
             aliases=(
@@ -133,7 +133,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="oxytocin",
             inn_es="Oxitocina",
-            rxcui="7791",
+            rxcui="7824",
             atc_code="H01BB02",
             therapeutic_class_es="Hormona uterotónica (inducción / prevención hemorragia postparto)",
             aliases=(
@@ -376,7 +376,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="adapalene",
             inn_es="Adapaleno (Retinoide tópico)",
-            rxcui="10324",
+            rxcui="60223",
             atc_code="D10AD03",
             therapeutic_class_es="Retinoide dermatológico tópico (acné vulgar)",
             aliases=(
@@ -395,7 +395,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="olopatadine",
             inn_es="Olopatadina (Colirio antialérgico)",
-            rxcui="115264",
+            rxcui="135391",
             atc_code="S01GX09",
             therapeutic_class_es="Antihistamínico y estabilizador mastocitario oftálmico (conjuntivitis alérgica)",
             aliases=(
@@ -513,7 +513,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="mexiletine",
             inn_es="Mexiletina",
-            rxcui="6922",
+            rxcui="6926",
             atc_code="C01BB02",
             therapeutic_class_es="Antiarrítmico clase IB / bloqueador canales de sodio (arritmias ventriculares / miotonía)",
             aliases=(
@@ -553,7 +553,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="bezafibrate",
             inn_es="Bezafibrato",
-            rxcui="1514",
+            rxcui="1525",
             atc_code="C10AB02",
             therapeutic_class_es="Fibrato hipolipemiante (hipertrigliceridemia severa / dislipidemia mixta)",
             aliases=(
@@ -695,7 +695,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="trihexyphenidyl",
             inn_es="Trihexifenidilo",
-            rxcui="10814",
+            rxcui="10811",
             atc_code="N04AA01",
             therapeutic_class_es="Anticolinérgico central (parkinsonismo / síntomas extrapiramidales por antipsicóticos)",
             aliases=(
@@ -1229,16 +1229,37 @@ EXTRA_SCHEDULE_SETS_V2110: dict[str, set[str]] = {
 
 def build_extra_transversal_meta_v2110(DrugTransversalMeta: type, DrugScheduleSpec: type) -> dict[str, object]:
     """Transversal pillbox/schedule/food/swallowing metadata for all 43 Ola-3 INNs."""
-    def _m(role, food, slot, food_note="", swallow="", sep=(), driving=False, sun=False):
+    _NEVER_STOP = {
+        "tinzaparin", "epoetin alfa", "bosentan", "mexiletine", "midodrine", "ropinirole",
+        "galantamine", "trihexyphenidyl", "tocilizumab", "secukinumab", "ocrelizumab",
+        "dimethyl fumarate", "acalabrutinib", "sunitinib", "evolocumab", "inclisiran",
+        "indacaterol", "olodaterol",
+    }
+    _COMPLETE_COURSE = {"lymecycline", "cefepime", "valganciclovir", "amphotericin b", "benznidazole", "aminocaproic acid"}
+    _PRN_ONLY = {"terbutaline", "xylometazoline", "eletriptan", "rimegepant", "guaifenesin", "racecadotril"}
+
+    def _m(inn, role, food, slot, food_note="", swallow="", sep=()):
         note = " ".join(x for x in (swallow, food_note) if x).strip()
         no_crush = any(k in note.lower() for k in ("entero", "entera", "nunca tragar", "sin abrir", "sin partir", "sin masticar"))
         sep_h = 3 if sep else 0
         consistent = slot not in ("single_dose", "prn_as_needed")
+        if inn in _NEVER_STOP:
+            disc_cls = "never_stop_abruptly"
+            disc_note = "No suspender bruscamente ni omitir dosis sin evaluación del especialista."
+        elif inn in _COMPLETE_COURSE:
+            disc_cls = "complete_full_course"
+            disc_note = "Completar la duración exacta indicada por el médico sin interrumpir antes de tiempo."
+        elif inn in _PRN_ONLY:
+            disc_cls = "symptom_driven_prn"
+            disc_note = "Uso sintomático acotado; consultar si persiste o empeora el cuadro."
+        else:
+            disc_cls = "md_guided_pause_possible"
+            disc_note = "No suspendas ni cambies la dosis sin consultarlo con tu médico o farmacéutico."
         return DrugTransversalMeta(
             patient_role_es=role,
             default_indications=(),
-            discontinuation_class="md_guided_pause_possible",
-            discontinuation_note_es="No suspendas ni cambies la dosis sin consultarlo con tu médico o farmacéutico.",
+            discontinuation_class=disc_cls,
+            discontinuation_note_es=disc_note,
             schedule=DrugScheduleSpec(
                 slot,
                 food,
@@ -1250,47 +1271,47 @@ def build_extra_transversal_meta_v2110(DrugTransversalMeta: type, DrugScheduleSp
         )
 
     return {
-        "tinzaparin": _m("Anticoagulante inyectable subcutáneo (previene coágulos)", "either", "with_breakfast", "Inyección SC 1 vez/día a la misma hora rotando zonas del abdomen."),
-        "epoetin alfa": _m("Estimula la producción de glóbulos rojos en anemia renal/oncológica", "either", "weekly_fixed", "Inyección SC/IV según frecuencia pautada; conservar refrigerada 2–8 °C."),
-        "aminocaproic acid": _m("Ayuda a detener sangrados agudos evitando que se disuelvan los coágulos", "either", "with_breakfast", "Uso breve bajo control médico; hidratarse bien."),
-        "norethisterone": _m("Hormona progestágeno para regular sangrados o endometriosis", "either", "with_dinner", "Tomar a la misma hora todos los días."),
-        "mifepristone": _m("Tratamiento ginecológico o endocrinológico especializado (antiprogestágeno)", "with_food_preferred", "single_dose", "En uso ginecológico es toma única supervisada; en Cushing tomar con alimento."),
-        "oxytocin": _m("Hormona uterotónica de uso hospitalario", "either", "single_dose", "Administración exclusiva bajo monitorización clínica."),
-        "sugammadex": _m("Antídoto anestésico que revierte relajantes musculares en quirófano", "either", "single_dose", "Usar anticoncepción de barrera adicional durante 7 días tras recibirlo."),
-        "calcium folinate": _m("Rescate protector de células sanas (metotrexato) o modulador oncológico", "either", "with_breakfast", "Respetar horario exacto del protocolo médico; jamás confundir con ácido fólico en rescate."),
-        "flumazenil": _m("Antídoto hospitalario para revertir benzodiacepinas", "either", "single_dose", "Uso exclusivamente IV monitorizado; contraindicado en sobredosis con tricíclicos."),
-        "lymecycline": _m("Antibiótico tetraciclina para acné o infecciones", "either", "with_breakfast", "Separar >=2 h de calcio, hierro, magnesio y antiácidos.", "Tragar con un vaso lleno de agua estando erguido (>=30 min sin acostarse).", ("calcium carbonate", "ferrous sulfate", "magnesium", "zinc"), False, True),
-        "indacaterol": _m("Inhalador broncodilatador de mantenimiento 24 h para EPOC", "either", "with_breakfast", "Inhalar 1 vez/día a la misma hora; no es de rescate.", "Cápsulas SOLO para inhalar con Breezhaler: NUNCA tragar."),
-        "olodaterol": _m("Inhalador broncodilatador de mantenimiento 24 h para EPOC", "either", "with_breakfast", "2 pulsaciones seguidas 1 vez/día en Respimat; no es de rescate."),
-        "terbutaline": _m("Broncodilatador de alivio rápido para falta de aire", "either", "prn_as_needed", "Uso de rescate según necesidad; avisar si se requiere >2 veces/semana."),
-        "xylometazoline": _m("Spray descongestivo nasal de alivio muy breve", "either", "prn_as_needed", "Usar máximo 3–5 días seguidos para evitar congestión de rebote."),
-        "cefepime": _m("Antibiótico inyectable hospitalario de amplio espectro", "either", "with_breakfast", "Requiere ajuste estricto de dosis en enfermedad renal."),
-        "valganciclovir": _m("Antiviral para prevenir o tratar infección por citomegalovirus", "with_food_required", "with_breakfast", "Obligatorio con comidas para mejorar absorción.", "Tragar entero SIN partir ni triturar (riesgo teratogénico al contacto)."),
-        "amphotericin b": _m("Antifúngico intravenoso hospitalario para infecciones graves", "either", "with_breakfast", "Infusión hospitalaria con vigilancia diaria de riñón, potasio y magnesio."),
-        "adapalene": _m("Gel/crema retinoide nocturno para el acné", "either", "bedtime", "Aplicar capa fina por la noche sobre piel seca; usar protector solar de día.", "", (), False, True),
-        "olopatadine": _m("Gotas oftálmicas para aliviar picazón y alergia ocular", "either", "with_breakfast", "Retirar lentes de contacto 15 min y espaciar 5 min de otros colirios."),
-        "guaifenesin": _m("Expectorante para fluidificar flemas", "either", "with_breakfast", "Acompañar con abundante agua; revisar que el envase no oculte dextrometorfano."),
-        "benznidazole": _m("Tratamiento de primera línea contra la enfermedad de Chagas", "with_food_preferred", "with_breakfast", "Tomar después del desayuno y cena (0 alcohol durante 60 días).", "", (), False, False),
-        "evolocumab": _m("Inyección subcutánea quincenal/mensual para reducir colesterol LDL", "either", "weekly_fixed", "Aplicar cada 14 días (140 mg) o 1 vez/mes (420 mg); conservar en frío 2–8 °C."),
-        "inclisiran": _m("Inyección semestral para reducir colesterol LDL de forma sostenida", "either", "single_dose", "Administración profesional al inicio, a los 3 meses y luego cada 6 meses."),
-        "bosentan": _m("Tratamiento oral para hipertensión arterial pulmonar", "either", "with_breakfast", "Mañana y noche; exige control mensual de hígado y doble anticoncepción."),
-        "mexiletine": _m("Antiarrítmico oral o tratamiento para miotonía (margen estrecho)", "with_food_required", "with_breakfast", "Tomar SIEMPRE con alimentos para evitar ardor o náuseas.", "", (), True, False),
-        "midodrine": _m("Eleva la presión arterial en hipotensión ortostática grave", "either", "with_breakfast", "Última dosis >=4 HORAS ANTES de acostarse (evitar después de las 18:00 h)."),
-        "bezafibrate": _m("Reduce triglicéridos elevados en sangre", "with_food_required", "with_dinner", "Tomar con comida; ajustar o evitar en enfermedad renal."),
-        "racecadotril": _m("Reduce la pérdida de agua en diarrea aguda", "before_meal_30_60m", "with_breakfast", "Tomar antes de las comidas principales junto a suero oral; vigilar si usas IECA."),
-        "prucalopride": _m("Estimula el movimiento intestinal en estreñimiento crónico", "either", "with_breakfast", "1 vez al día (1 mg/día en ERC grave o >65 años)."),
-        "pinaverium": _m("Alivia espasmos y dolor del colon irritable", "with_food_required", "with_breakfast", "OBLIGATORIO en medio de una comida con un vaso lleno de agua.", "Tragar entero SIN masticar ni acostarse justo después (previene úlcera esofágica)."),
-        "benzbromarone": _m("Ayuda a eliminar ácido úrico por la orina en gota", "with_food_preferred", "with_breakfast", "Beber >=2 L de agua/día; controlar enzimas hepáticas e INR si tomas warfarina."),
-        "ropinirole": _m("Alivia síntomas de Parkinson o piernas inquietas", "with_food_preferred", "with_dinner", "Con comida reduce náuseas; en piernas inquietas tomar 1–3 h antes de dormir.", "", (), True, False),
-        "galantamine": _m("Apoya la memoria y atención en demencia tipo Alzheimer", "with_food_required", "with_breakfast", "Tomar con desayuno (LP) o desayuno/cena (LI) y beber suficiente líquido.", "", (), True, False),
-        "trihexyphenidyl": _m("Controla temblor o rigidez por parkinsonismo (anticolinérgico)", "with_food_preferred", "with_breakfast", "Con comidas reduce náuseas; evitar en mayores por confusión.", "", (), True, False),
-        "cinnarizine": _m("Alivia mareos o vértigo de corta duración", "with_food_preferred", "with_dinner", "Tomar tras comidas; evitar cursos prolongados en mayores.", "", (), True, False),
-        "eletriptan": _m("Alivia crisis aguda de migraña (triptán)", "either", "prn_as_needed", "Tomar al inicio de la crisis; nunca dentro de 72 h de claritromicina/itraconazol/ritonavir.", "", (), True, False),
-        "rimegepant": _m("Comprimido bucodispersable para tratar o prevenir migraña", "either", "prn_as_needed", "Disolver sobre/bajo la lengua sin agua; máx. 1 vez cada 24 h (prevención: cada 48 h)."),
-        "tocilizumab": _m("Biológico antiinflamatorio anti-IL-6 (artritis / vasculitis)", "either", "weekly_fixed", "Inyección SC semanal/quincenal o infusión mensual; puede ocultar fiebre ante infecciones."),
-        "secukinumab": _m("Biológico anti-IL-17A para psoriasis o espondiloartritis", "either", "weekly_fixed", "Inyección SC mensual (tras carga inicial); conservar refrigerado 2–8 °C."),
-        "ocrelizumab": _m("Biológico semestral para esclerosis múltiple", "either", "single_dose", "Infusión hospitalaria cada 6 meses; planificar vacunas inactivadas antes de cada ciclo."),
-        "dimethyl fumarate": _m("Tratamiento oral para esclerosis múltiple", "with_food_required", "with_breakfast", "Tomar SIEMPRE con comida (mañana y noche) para reducir rubor y molestias digestivas.", "Tragar cápsula gastrorresistente entera sin abrir ni triturar."),
-        "acalabrutinib": _m("Tratamiento oncohematológico dirigido oral (inhibidor BTK)", "either", "with_breakfast", "Cada 12 h a la misma hora; verificar presentación si tomas protector gástrico IBP.", "Tragar entero sin abrir ni triturar; evitar pomelo."),
-        "sunitinib": _m("Tratamiento oncológico oral dirigido (inhibidor multiquinasa)", "either", "with_breakfast", "1 vez al día según ciclo pautado (ej. 4 sem sí / 2 sem pausa); evitar pomelo.", "Tragar cápsula entera con agua."),
+        "tinzaparin": _m("tinzaparin", "Anticoagulante inyectable subcutáneo (previene coágulos)", "either", "with_breakfast", "Inyección SC 1 vez/día a la misma hora rotando zonas del abdomen."),
+        "epoetin alfa": _m("epoetin alfa", "Estimula la producción de glóbulos rojos en anemia renal/oncológica", "either", "weekly_fixed", "Inyección SC/IV según frecuencia pautada; conservar refrigerada 2–8 °C."),
+        "aminocaproic acid": _m("aminocaproic acid", "Ayuda a detener sangrados agudos evitando que se disuelvan los coágulos", "either", "with_breakfast", "Uso breve bajo control médico; hidratarse bien."),
+        "norethisterone": _m("norethisterone", "Hormona progestágeno para regular sangrados o endometriosis", "either", "with_dinner", "Tomar a la misma hora todos los días."),
+        "mifepristone": _m("mifepristone", "Tratamiento ginecológico o endocrinológico especializado (antiprogestágeno)", "with_food_preferred", "single_dose", "En uso ginecológico es toma única supervisada; en Cushing tomar con alimento."),
+        "oxytocin": _m("oxytocin", "Hormona uterotónica de uso hospitalario", "either", "single_dose", "Administración exclusiva bajo monitorización clínica."),
+        "sugammadex": _m("sugammadex", "Antídoto anestésico que revierte relajantes musculares en quirófano", "either", "single_dose", "Usar anticoncepción de barrera adicional durante 7 días tras recibirlo."),
+        "calcium folinate": _m("calcium folinate", "Rescate protector de células sanas (metotrexato) o modulador oncológico", "either", "with_breakfast", "Respetar horario exacto del protocolo médico; jamás confundir con ácido fólico en rescate."),
+        "flumazenil": _m("flumazenil", "Antídoto hospitalario para revertir benzodiacepinas", "either", "single_dose", "Uso exclusivamente IV monitorizado; contraindicado en sobredosis con tricíclicos."),
+        "lymecycline": _m("lymecycline", "Antibiótico tetraciclina para acné o infecciones", "either", "with_breakfast", "Separar >=2 h de calcio, hierro, magnesio y antiácidos.", "Tragar con un vaso lleno de agua estando erguido (>=30 min sin acostarse).", ("calcium carbonate", "ferrous sulfate", "magnesium", "zinc")),
+        "indacaterol": _m("indacaterol", "Inhalador broncodilatador de mantenimiento 24 h para EPOC", "either", "with_breakfast", "Inhalar 1 vez/día a la misma hora; no es de rescate.", "Cápsulas SOLO para inhalar con Breezhaler: NUNCA tragar."),
+        "olodaterol": _m("olodaterol", "Inhalador broncodilatador de mantenimiento 24 h para EPOC", "either", "with_breakfast", "2 pulsaciones seguidas 1 vez/día en Respimat; no es de rescate."),
+        "terbutaline": _m("terbutaline", "Broncodilatador de alivio rápido para falta de aire", "either", "prn_as_needed", "Uso de rescate según necesidad; avisar si se requiere >2 veces/semana."),
+        "xylometazoline": _m("xylometazoline", "Spray descongestivo nasal de alivio muy breve", "either", "prn_as_needed", "Usar máximo 3–5 días seguidos para evitar congestión de rebote."),
+        "cefepime": _m("cefepime", "Antibiótico inyectable hospitalario de amplio espectro", "either", "with_breakfast", "Requiere ajuste estricto de dosis en enfermedad renal."),
+        "valganciclovir": _m("valganciclovir", "Antiviral para prevenir o tratar infección por citomegalovirus", "with_food_required", "with_breakfast", "Obligatorio con comidas para mejorar absorción.", "Tragar entero SIN partir ni triturar (riesgo teratogénico al contacto)."),
+        "amphotericin b": _m("amphotericin b", "Antifúngico intravenoso hospitalario para infecciones graves", "either", "with_breakfast", "Infusión hospitalaria con vigilancia diaria de riñón, potasio y magnesio."),
+        "adapalene": _m("adapalene", "Gel/crema retinoide nocturno para el acné", "either", "bedtime", "Aplicar capa fina por la noche sobre piel seca; usar protector solar de día."),
+        "olopatadine": _m("olopatadine", "Gotas oftálmicas para aliviar picazón y alergia ocular", "either", "with_breakfast", "Retirar lentes de contacto 15 min y espaciar 5 min de otros colirios."),
+        "guaifenesin": _m("guaifenesin", "Expectorante para fluidificar flemas", "either", "with_breakfast", "Acompañar con abundante agua; revisar que el envase no oculte dextrometorfano."),
+        "benznidazole": _m("benznidazole", "Tratamiento de primera línea contra la enfermedad de Chagas", "with_food_preferred", "with_breakfast", "Tomar después del desayuno y cena (0 alcohol durante 60 días)."),
+        "evolocumab": _m("evolocumab", "Inyección subcutánea quincenal/mensual para reducir colesterol LDL", "either", "weekly_fixed", "Aplicar cada 14 días (140 mg) o 1 vez/mes (420 mg); conservar en frío 2–8 °C."),
+        "inclisiran": _m("inclisiran", "Inyección semestral para reducir colesterol LDL de forma sostenida", "either", "single_dose", "Administración profesional al inicio, a los 3 meses y luego cada 6 meses."),
+        "bosentan": _m("bosentan", "Tratamiento oral para hipertensión arterial pulmonar", "either", "with_breakfast", "Mañana y noche; exige control mensual de hígado y doble anticoncepción."),
+        "mexiletine": _m("mexiletine", "Antiarrítmico oral o tratamiento para miotonía (margen estrecho)", "with_food_required", "with_breakfast", "Tomar SIEMPRE con alimentos para evitar ardor o náuseas."),
+        "midodrine": _m("midodrine", "Eleva la presión arterial en hipotensión ortostática grave", "either", "with_breakfast", "Última dosis >=4 HORAS ANTES de acostarse (evitar después de las 18:00 h)."),
+        "bezafibrate": _m("bezafibrate", "Reduce triglicéridos elevados en sangre", "with_food_required", "with_dinner", "Tomar con comida; ajustar o evitar en enfermedad renal."),
+        "racecadotril": _m("racecadotril", "Reduce la pérdida de agua en diarrea aguda", "before_meal_30_60m", "with_breakfast", "Tomar antes de las comidas principales junto a suero oral; vigilar si usas IECA."),
+        "prucalopride": _m("prucalopride", "Estimula el movimiento intestinal en estreñimiento crónico", "either", "with_breakfast", "1 vez al día (1 mg/día en ERC grave o >65 años)."),
+        "pinaverium": _m("pinaverium", "Alivia espasmos y dolor del colon irritable", "with_food_required", "with_breakfast", "OBLIGATORIO en medio de una comida con un vaso lleno de agua.", "Tragar entero SIN masticar ni acostarse justo después (previene úlcera esofágica)."),
+        "benzbromarone": _m("benzbromarone", "Ayuda a eliminar ácido úrico por la orina en gota", "with_food_preferred", "with_breakfast", "Beber >=2 L de agua/día; controlar enzimas hepáticas e INR si tomas warfarina."),
+        "ropinirole": _m("ropinirole", "Alivia síntomas de Parkinson o piernas inquietas", "with_food_preferred", "with_dinner", "Con comida reduce náuseas; en piernas inquietas tomar 1–3 h antes de dormir."),
+        "galantamine": _m("galantamine", "Apoya la memoria y atención en demencia tipo Alzheimer", "with_food_required", "with_breakfast", "Tomar con desayuno (LP) o desayuno/cena (LI) y beber suficiente líquido."),
+        "trihexyphenidyl": _m("trihexyphenidyl", "Controla temblor o rigidez por parkinsonismo (anticolinérgico)", "with_food_preferred", "with_breakfast", "Con comidas reduce náuseas; evitar en mayores por confusión."),
+        "cinnarizine": _m("cinnarizine", "Alivia mareos o vértigo de corta duración", "with_food_preferred", "with_dinner", "Tomar tras comidas; evitar cursos prolongados en mayores."),
+        "eletriptan": _m("eletriptan", "Alivia crisis aguda de migraña (triptán)", "either", "prn_as_needed", "Tomar al inicio de la crisis; nunca dentro de 72 h de claritromicina/itraconazol/ritonavir."),
+        "rimegepant": _m("rimegepant", "Comprimido bucodispersable para tratar o prevenir migraña", "either", "prn_as_needed", "Disolver sobre/bajo la lengua sin agua; máx. 1 vez cada 24 h (prevención: cada 48 h)."),
+        "tocilizumab": _m("tocilizumab", "Biológico antiinflamatorio anti-IL-6 (artritis / vasculitis)", "either", "weekly_fixed", "Inyección SC semanal/quincenal o infusión mensual; puede ocultar fiebre ante infecciones."),
+        "secukinumab": _m("secukinumab", "Biológico anti-IL-17A para psoriasis o espondiloartritis", "either", "weekly_fixed", "Inyección SC mensual (tras carga inicial); conservar refrigerado 2–8 °C."),
+        "ocrelizumab": _m("ocrelizumab", "Biológico semestral para esclerosis múltiple", "either", "single_dose", "Infusión hospitalaria cada 6 meses; planificar vacunas inactivadas antes de cada ciclo."),
+        "dimethyl fumarate": _m("dimethyl fumarate", "Tratamiento oral para esclerosis múltiple", "with_food_required", "with_breakfast", "Tomar SIEMPRE con comida (mañana y noche) para reducir rubor y molestias digestivas.", "Tragar cápsula gastrorresistente entera sin abrir ni triturar."),
+        "acalabrutinib": _m("acalabrutinib", "Tratamiento oncohematológico dirigido oral (inhibidor BTK)", "either", "with_breakfast", "Cada 12 h a la misma hora; verificar presentación si tomas protector gástrico IBP.", "Tragar entero sin abrir ni triturar; evitar pomelo."),
+        "sunitinib": _m("sunitinib", "Tratamiento oncológico oral dirigido (inhibidor multiquinasa)", "either", "with_breakfast", "1 vez al día según ciclo pautado (ej. 4 sem sí / 2 sem pausa); evitar pomelo.", "Tragar cápsula entera con agua."),
     }

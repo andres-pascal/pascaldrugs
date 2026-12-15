@@ -1581,6 +1581,25 @@ def _apply_v2110_cyp_expansion() -> None:
     EXPOSURE_RULES.update(EXTRA_EXPOSURE_RULES_V2110)
 
 
+def _apply_registered_waves_cyp() -> None:
+    from app.data.wave_registry import apply_waves_to_cyp
+
+    apply_waves_to_cyp(
+        ENZYME_ROLES_BY_DRUG,
+        PD_RISK_TAGS,
+        GERIATRIC_ALERTS_ES,
+        PEDIATRIC_ALERTS_ES,
+        PREGNANCY_ALERTS_ES,
+        PREGNANCY_ADJUSTMENT_NOTES_ES,
+        LACTATION_ALERTS_ES,
+        RENAL_ALERTS_ES,
+        HEPATIC_ALERTS_ES,
+        EXPOSURE_RULES,
+        EnzymeRoleSpec,
+        SLCO1B1_CANONICAL,
+    )
+
+
 _apply_v105_cyp_expansion()
 _apply_v110_cyp_expansion()
 _apply_v120_cyp_expansion()
@@ -1588,3 +1607,4 @@ _apply_v260_youth_expansion()
 _apply_v290_cyp_expansion()
 _apply_v2100_cyp_expansion()
 _apply_v2110_cyp_expansion()
+_apply_registered_waves_cyp()

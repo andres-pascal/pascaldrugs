@@ -197,7 +197,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "oxymetazoline", "Oximetazolina (spray nasal)", "7791", "R01AA05",
+            "oxymetazoline", "Oximetazolina (spray nasal)", "7812", "R01AA05",
             "Descongestionante nasal simpaticomimético tópico (máx. 3–5 días · riesgo pediátrico)",
             ("oximetazolina", "oxymetazoline", "respibien", "utabon", "utabón", "nasolina", "afrin", "iliadin"),
             (
@@ -312,7 +312,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "amiloride", "Amilorida", "689", "C03DB01",
+            "amiloride", "Amilorida", "644", "C03DB01",
             "Diurético ahorrador de potasio (vigilar hiperkalemia con IECA/ARA-II/suplementos K+)",
             ("amilorida", "amiloride", "midamor"),
             (
@@ -454,7 +454,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "biperiden", "Biperideno", "1588", "N04AA02",
+            "biperiden", "Biperideno", "1589", "N04AA02",
             "Anticolinérgico antiparkinsoniano / corrector de síntomas extrapiramidales (ACB 3)",
             ("biperideno", "biperiden", "akineton", "kinex"),
             (
@@ -483,7 +483,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "pramipexole", "Pramipexol", "85762", "N04BC05",
+            "pramipexole", "Pramipexol", "746741", "N04BC05",
             "Agonista dopaminérgico (Parkinson y piernas inquietas · ajuste renal · sal vs base)",
             ("pramipexol", "pramipexole", "mirapexin", "mirapex", "sifrol", "oprymea"),
             (
@@ -768,7 +768,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "hydroxyurea", "Hidroxiurea (Hidroxicarbamida)", "5553", "L01XX05",
+            "hydroxyurea", "Hidroxiurea (Hidroxicarbamida)", "5552", "L01XX05",
             "Citotóxico antineoplásico / drepanocitosis de margen estrecho (NTI · vigilar hemograma · teratogénico)",
             ("hidroxiurea", "hydroxyurea", "hidroxicarbamida", "hydroxycarbamide", "hydrea", "siklos"),
             (
@@ -1384,7 +1384,7 @@ EXTRA_SCHEDULE_SETS_V290: dict[str, set[str]] = {
 def build_extra_transversal_meta_v290(DrugTransversalMeta: type, DrugScheduleSpec: type) -> dict[str, object]:
     raw: dict[str, tuple] = {
         # inn: (role_es, indications, disc_class, disc_note, slot, food, sep_h, no_crush, swallow_note, consistent)
-        "tranexamic acid": ("Hemostático antifibrinolítico para controlar sangrado activo", ("bleeding_control",), "short_course_fixed", "Tomar solo durante los días indicados de sangrado (habitualmente 3–5 días); evaluar de inmediato si aparecen síntomas visuales o trombóticos.", "with_breakfast", "either", 0, False, "Pauta habitual c/8 h (ajustar a c/12 h en ERC moderada); las ampollas son solo IV (nunca intratecales).", True),
+        "tranexamic acid": ("Hemostático antifibrinolítico para controlar sangrado activo", ("bleeding_control",), "complete_full_course", "Tomar solo durante los días indicados de sangrado (habitualmente 3–5 días); evaluar de inmediato si aparecen síntomas visuales o trombóticos.", "with_breakfast", "either", 0, False, "Pauta habitual c/8 h (ajustar a c/12 h en ERC moderada); las ampollas son solo IV (nunca intratecales).", True),
         "linezolid": ("Antibiótico para infecciones bacterianas resistentes (IMAO reversible)", ("infection_acute",), "complete_full_course", "Completar los días indicados sin superar 28 días; avisar ante fiebre/rigidez o cambios visuales.", "with_breakfast", "either", 0, False, "Pauta cada 12 horas; evitar alimentos muy ricos en tiramina y fármacos serotoninérgicos.", True),
         "meropenem": ("Antibiótico carbapenémico intravenoso hospitalario", ("infection_acute",), "complete_full_course", "Administración intravenosa bajo supervisión médica; contraindicado con ácido valproico.", "with_breakfast", "either", 0, False, "Infusión IV pautada cada 8 h (ajustada en ERC).", True),
         "ceftriaxone": ("Antibiótico cefalosporina inyectable (IM/IV)", ("infection_acute",), "complete_full_course", "Completar las dosis indicadas; en uso ambulatorio IM respetar el horario diario.", "with_breakfast", "either", 0, False, "Administración IM/IV 1 vez al día (o dosis única en ITS); nunca mezclar con calcio IV en neonatos.", True),

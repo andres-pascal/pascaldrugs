@@ -1756,12 +1756,21 @@ def _apply_v2110_transversal_expansion() -> None:
     NARROW_THERAPEUTIC_INDEX_NOTES_ES.update(EXTRA_NTI_NOTES_V2110)
 
 
+def _apply_registered_waves_transversal() -> None:
+    from app.data.wave_registry import apply_waves_to_transversal
+
+    apply_waves_to_transversal(
+        TRANSVERSAL_META_BY_INN, NARROW_THERAPEUTIC_INDEX_NOTES_ES, DrugTransversalMeta, DrugScheduleSpec
+    )
+
+
 _apply_v105_transversal_expansion()
 _apply_v110_transversal_expansion()
 _apply_v120_transversal_expansion()
 _apply_v290_transversal_expansion()
 _apply_v2100_transversal_expansion()
 _apply_v2110_transversal_expansion()
+_apply_registered_waves_transversal()
 
 
 def get_transversal_meta(inn_en: str, fallback_class_es: str = "Medicamento") -> DrugTransversalMeta:

@@ -355,7 +355,7 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="clorazepate",
             inn_es="Clorazepato dipotásico",
-            rxcui="2597",
+            rxcui="2353",
             atc_code="N05BA05",
             therapeutic_class_es="Benzodiazepina ansiolítica de acción prolongada",
             aliases=("clorazepato", "clorazepato dipotasico", "clorazepate", "tranxilium", "tranxene"),

@@ -73,8 +73,7 @@ export function InteractionPanel({
     inter.actionability_tier !== "avoid_modify" &&
     !inter.spacing_solvable &&
     (inter.actionability_tier === "reference_only" ||
-      inter.source.toLowerCase().includes("openfda drug label") ||
-      inter.source.toLowerCase().includes("ddinter"));
+      inter.source.toLowerCase().includes("openfda drug label"));
 
   const shouldCollapseSecondary =
     interactions.length > 4 ||

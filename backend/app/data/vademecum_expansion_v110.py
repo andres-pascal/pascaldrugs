@@ -134,7 +134,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("Evitar exposición solar sin protector y evitar combinar con otros sedantes o fármacos que alargan el QT.",),
         ),
         (
-            "levomepromazine", "Levomepromazina", "6845", "N05AA02",
+            "levomepromazine", "Levomepromazina", "6852", "N05AA02",
             "Antipsicótico típico sedante (ACB 3 · QT · inhibidor CYP2D6)",
             ("levomepromazina", "levomepromazine", "methotrimeprazine", "sinogan", "nozinan", "togrel"),
             ("sedación extrema, dificultad respiratoria o caídas", "desmayo o palpitaciones (QT)", "confusión aguda en mayores"),
@@ -168,7 +168,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("Puede tomarse con o sin comidas (a diferencia de los IBP clásicos no requiere ayunas estrictas ni depende de CYP2C19), pero su potente supresión ácida bloquea atazanavir e itraconazol.",),
         ),
         (
-            "vonoprazan", "Vonoprazán", "2601723", "A02BC08",
+            "vonoprazan", "Vonoprazán", "2604577", "A02BC08",
             "Bloqueador ácido competitivo de potasio — P-CAB (CYP3A4 · inhibe CYP2C19)",
             ("vonoprazan", "vonoprazán", "vocinti", "vozama", "voquezna", "takecab"),
             ("pérdida de protección antiagregante si se combina con clopidogrel", "diarrea severa persistente"),
@@ -346,7 +346,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("ALERTA VITAL AEMPS: JAMÁS tomar si usas o usaste en las últimas 4 semanas capecitabina (Xeloda), 5-fluorouracilo (incluida crema tópica) o tegafur.",),
         ),
         (
-            "ivermectin", "Ivermectina", "6064", "P02CF01",
+            "ivermectin", "Ivermectina", "6069", "P02CF01",
             "Antiparasitario oral (escabiosis / estrongiloidiasis · CYP3A4/P-gp)",
             ("ivermectina", "ivermectin", "ivergalen", "stromectol", "ivexterm", "quanox", "securo", "ivergot", "presteme"),
             ("mareo severo, inestabilidad al caminar o confusión", "sangrado inusual si tomas anticoagulantes"),
@@ -460,7 +460,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("Tomar con comida y vaso grande de agua; evitar paracetamol crónico >2 g/día (riesgo hepático), warfarina y Hierba de San Juan; controlar TSH si usas levotiroxina.",),
         ),
         (
-            "dasatinib", "Dasatinib", "475968", "L01EA02",
+            "dasatinib", "Dasatinib", "475342", "L01EA02",
             "Inhibidor oral de tirosina quinasa — LMC/LLA (CONTRAINDICADO con IBP/famotidina)",
             ("dasatinib", "sprycel", "dasatib", "dasanat"),
             ("falta de aire o dolor torácico (derrame pleural)", "sangrado digestivo o moretones extensos", "palpitaciones/desmayo (QT)"),
@@ -668,7 +668,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("Tomar siempre con alimentos; precaución si existe alergia grave a sulfamidas.",),
         ),
         (
-            "cobicistat", "Cobicistat (potenciador VIH)", "1306285", "V03AX03",
+            "cobicistat", "Cobicistat (potenciador VIH)", "1306284", "V03AX03",
             "Potenciador farmacocinético VIH (inhibidor EXTREMO CYP3A4/CYP2D6/P-gp)",
             ("cobicistat", "tybost"),
             ("toxicidad grave con estatinas, anticoagulantes, antiarrítmicos, colchicina o corticoides inhalados (Cushing)",),

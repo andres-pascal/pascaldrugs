@@ -21,6 +21,7 @@ services:
       - caddy_config:/config
     depends_on:
       - frontend
+    mem_limit: 80m
     restart: unless-stopped
 
 volumes:

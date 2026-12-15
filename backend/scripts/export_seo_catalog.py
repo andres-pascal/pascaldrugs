@@ -227,6 +227,36 @@ def main() -> None:
     size_kb = dest.stat().st_size / 1024
     print(f"Exported {len(interactions)} interactions & {len(combos)} FDC combos -> {dest} ({size_kb:.1f} KB)")
 
+    # 4. Also emit frontend/src/data/catalogMetrics.json (single source of truth for brand.ts -> zero manual drift!)
+    from app.data.countries import COUNTRIES
+    from app.data.drugs_es import DRUG_CATALOG
+    from app.data.guidelines_catalog import INTERNATIONAL_GUIDELINES
+    from app.data.lab_reference_catalog import LAB_EXAMS_CATALOG
+    from app.data.pack_v270_vaccines import LOCAL_VACCINE_PROGRAMS, VACCINE_CATALOG
+    from app.data.pack_v280_posology_reference import POSOLOGY_CURATED_TIER1
+
+    meds_count = sum(1 for d in DRUG_CATALOG if d.product_category == "medication")
+    supps_count = len(DRUG_CATALOG) - meds_count
+    metrics = {
+        "inns": len(DRUG_CATALOG),
+        "medications": meds_count,
+        "supplements": supps_count,
+        "combos": len(combos),
+        "ddis": len(interactions),
+        "cpicDrugs": len(CURATED_CPIC_BY_DRUG),
+        "cpicGenes": len({p.gene for pairs in CURATED_CPIC_BY_DRUG.values() for p in pairs}),
+        "guidelines": len(INTERNATIONAL_GUIDELINES),
+        "vaccines": len(VACCINE_CATALOG),
+        "vaccinePrograms": len(LOCAL_VACCINE_PROGRAMS),
+        "labExams": len(LAB_EXAMS_CATALOG),
+        "posologyCurated": len(POSOLOGY_CURATED_TIER1),
+        "countries": len(COUNTRIES),
+        "reviewedIso": settings.knowledge_last_reviewed_iso,
+    }
+    metrics_dest = ROOT_DIR / "frontend" / "src" / "data" / "catalogMetrics.json"
+    metrics_dest.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Exported live CATALOG_METRICS -> {metrics_dest}")
+
 
 if __name__ == "__main__":
     main()

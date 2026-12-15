@@ -440,3 +440,7 @@ PEDIATRIC_LIQUID_TRAP_META: dict[str, PediatricLiquidTrapSpec] = {
         specific_tip_es="Solución concentrada de 50 mg/mL con riesgo mielotóxico: medir estrictamente con el dosificador graduado en mg o mL y confirmar el cálculo en farmacia hospitalaria.",
     ),
 }
+
+from app.data.wave_registry import apply_waves_to_syrups as _apply_waves_to_syrups
+
+_apply_waves_to_syrups(PEDIATRIC_LIQUID_TRAP_META, PediatricLiquidTrapSpec)

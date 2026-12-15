@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { seoCatalog, SITE_URL } from "@/lib/seoCatalog";
+import { getSeoCatalog, SITE_URL } from "@/lib/seoCatalog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const seoCatalog = getSeoCatalog();
   const lastMod = new Date(`${seoCatalog.reviewed_iso}T00:00:00.000Z`);
 
   const corePages: MetadataRoute.Sitemap = [

@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.11.0)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.11.1)
 // Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v2110";
+const CACHE_NAME = "pascal-shell-v2111";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
@@ -10,7 +10,10 @@ const PRECACHE_URLS = [
   "/pascal/pascal-welcome.jpg",
 ];
 
-const CACHEABLE_NAV_PREFIXES = [
+// Core static shell paths only (unbounded /interacciones/<slug> & /combinaciones/<slug> detail pages
+// stay network-first without filling client CacheStorage as the cube scales past 1,000+ drugs).
+const CACHEABLE_NAV_EXACT_PATHS = new Set([
+  "/",
   "/interacciones",
   "/combinaciones",
   "/vacunas",
@@ -18,10 +21,11 @@ const CACHEABLE_NAV_PREFIXES = [
   "/profesionales",
   "/aviso-clinico",
   "/privacidad",
-];
+]);
 
 function isCacheableNavigationPath(pathname) {
-  return pathname === "/" || CACHEABLE_NAV_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return CACHEABLE_NAV_EXACT_PATHS.has(normalized);
 }
 
 self.addEventListener("install", (event) => {

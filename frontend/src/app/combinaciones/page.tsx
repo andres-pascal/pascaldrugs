@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Layers, Sparkles } from "lucide-react";
-import { COMBO_CATEGORY_META, seoCatalog, SITE_URL } from "@/lib/seoCatalog";
+import { CATALOG_METRICS, SITE_URL } from "@/lib/brand";
+import { COMBO_CATEGORY_META, getSeoCatalog } from "@/lib/seoCatalog";
 import { SeoDirectoryExplorer, type DirectoryCardItem, type DirectoryGroup } from "@/components/SeoDirectoryExplorer";
 
 export const metadata: Metadata = {
-  title: `${seoCatalog.counts.combos} Combinaciones Fijas en 1 Pastilla (Pylera, VIH/PrEP, TB, Hep C, Cardio y Diabetes)`,
-  description: `Descubre qué principios activos contienen ${seoCatalog.counts.combos} medicamentos combinados (Pylera, Biktarvy, TLD, Truvada, Epclusa, Maviret, RHZE, Exforge, Janumet, Symbicort, Stalevo) y revisa sus interacciones gratis.`,
+  title: `${CATALOG_METRICS.combos} Combinaciones Fijas en 1 Pastilla (Pylera, VIH/PrEP, TB, Hep C, Cardio y Diabetes)`,
+  description: `Descubre qué principios activos contienen ${CATALOG_METRICS.combos} medicamentos combinados (Pylera, Biktarvy, TLD, Truvada, Epclusa, Maviret, RHZE, Exforge, Janumet, Symbicort, Stalevo) y revisa sus interacciones gratis.`,
   alternates: {
     canonical: "/combinaciones",
   },
   openGraph: {
-    title: `Guía de ${seoCatalog.counts.combos} Combinaciones Fijas (FDC) · Concomitant Pascal`,
+    title: `Guía de ${CATALOG_METRICS.combos} Combinaciones Fijas (FDC) · Concomitant Pascal`,
     description:
       "Desempaqueta medicamentos que ya vienen combinados en una sola pastilla para detectar interacciones ocultas, horarios y duplicidades.",
     url: `${SITE_URL}/combinaciones`,
@@ -26,6 +27,7 @@ function normForSearch(s: string): string {
 }
 
 export default function CombinacionesIndexPage() {
+  const seoCatalog = getSeoCatalog();
   const orderedKeys = ["vih_prep", "infecciones_tb_vhc", "cardio_diabetes", "dolor_resp_neuro", "otros"];
   const groups: DirectoryGroup[] = orderedKeys.map((key) => ({
     key,

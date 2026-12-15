@@ -16,14 +16,16 @@ import {
   COMBO_CATEGORY_META,
   getComboBySlug,
   getInteractionBySlug,
-  seoCatalog,
+  getSeoCatalog,
+  getTopStaticComboSlugs,
   SITE_URL,
 } from "@/lib/seoCatalog";
 
-export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = false;
 
 export function generateStaticParams() {
-  return seoCatalog.combos.map((combo) => ({ slug: combo.slug }));
+  return getTopStaticComboSlugs(80);
 }
 
 export async function generateMetadata({
@@ -62,6 +64,7 @@ export default async function ComboDetailPage({
   const { slug } = await params;
   const combo = getComboBySlug(slug);
   if (!combo) notFound();
+  const seoCatalog = getSeoCatalog();
 
   const relatedInteractions = combo.related_interaction_slugs
     .map((ds) => getInteractionBySlug(ds))

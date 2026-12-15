@@ -1529,8 +1529,35 @@ def _apply_v290_cyp_expansion() -> None:
     EXPOSURE_RULES.update(EXTRA_EXPOSURE_RULES_V290)
 
 
+def _apply_v2100_cyp_expansion() -> None:
+    from app.data.pack_v2100_catalog_expansion import (
+        EXTRA_EXPOSURE_RULES_V2100,
+        EXTRA_GERIATRIC_ALERTS_V2100,
+        EXTRA_HEPATIC_ALERTS_V2100,
+        EXTRA_LACTATION_ALERTS_V2100,
+        EXTRA_PD_RISK_TAGS_V2100,
+        EXTRA_PEDIATRIC_ALERTS_V2100,
+        EXTRA_PREGNANCY_ADJUSTMENT_NOTES_V2100,
+        EXTRA_PREGNANCY_ALERTS_V2100,
+        EXTRA_RENAL_ALERTS_V2100,
+        build_extra_enzyme_roles_v2100,
+    )
+
+    ENZYME_ROLES_BY_DRUG.update(build_extra_enzyme_roles_v2100(EnzymeRoleSpec, SLCO1B1_CANONICAL))
+    PD_RISK_TAGS.update(EXTRA_PD_RISK_TAGS_V2100)
+    GERIATRIC_ALERTS_ES.update(EXTRA_GERIATRIC_ALERTS_V2100)
+    PEDIATRIC_ALERTS_ES.update(EXTRA_PEDIATRIC_ALERTS_V2100)
+    PREGNANCY_ALERTS_ES.update(EXTRA_PREGNANCY_ALERTS_V2100)
+    PREGNANCY_ADJUSTMENT_NOTES_ES.update(EXTRA_PREGNANCY_ADJUSTMENT_NOTES_V2100)
+    LACTATION_ALERTS_ES.update(EXTRA_LACTATION_ALERTS_V2100)
+    RENAL_ALERTS_ES.update(EXTRA_RENAL_ALERTS_V2100)
+    HEPATIC_ALERTS_ES.update(EXTRA_HEPATIC_ALERTS_V2100)
+    EXPOSURE_RULES.update(EXTRA_EXPOSURE_RULES_V2100)
+
+
 _apply_v105_cyp_expansion()
 _apply_v110_cyp_expansion()
 _apply_v120_cyp_expansion()
 _apply_v260_youth_expansion()
 _apply_v290_cyp_expansion()
+_apply_v2100_cyp_expansion()

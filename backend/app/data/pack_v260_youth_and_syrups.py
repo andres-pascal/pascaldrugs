@@ -404,4 +404,29 @@ PEDIATRIC_LIQUID_TRAP_META: dict[str, PediatricLiquidTrapSpec] = {
         storage_reconstitution_es="No refrigerar; descartar según plazo tras apertura indicado en el envase; medir SIEMPRE con jeringa oral.",
         specific_tip_es="Confirmar la concentración de 10 mg/mL para evitar errores de 10× entre mg y mL.",
     ),
+    "cefixime": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión oral 100 mg/5 mL (20 mg/mL)", "Suspensión oral 200 mg/5 mL"),
+        storage_reconstitution_es="Polvo reconstituido: conservar a temperatura ambiente (no refrigerar salvo indicación del envase), agitar vigorosamente y descartar a los 14 días.",
+        specific_tip_es="Existen frascos de 100 mg/5 mL y 200 mg/5 mL (doble fuerza): comprobar siempre la concentración exacta de la etiqueta antes de medir mL.",
+    ),
+    "dicloxacillin": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión 125 mg/5 mL", "Suspensión 250 mg/5 mL"),
+        storage_reconstitution_es="Polvo reconstituido: refrigerar (2–8 °C), agitar bien antes de cada toma y administrar con el estómago vacío (1 h antes o 2 h después de comidas); descartar a los 14 días.",
+        specific_tip_es="Doble concentración disponible (125 vs. 250 mg/5 mL): confirmar la fuerza del envase y usar siempre jeringa oral en mL.",
+    ),
+    "flucloxacillin": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión 125 mg/5 mL", "Suspensión 250 mg/5 mL"),
+        storage_reconstitution_es="Polvo reconstituido: refrigerar (2–8 °C), agitar bien y administrar 1 h antes o 2 h después de comidas; descartar a los 7 días tras reconstitución.",
+        specific_tip_es="Confirmar si el frasco es de 125 mg/5 mL o 250 mg/5 mL y vigilar signos de coloración amarillenta o malestar hepático.",
+    ),
+    "haloperidol": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Gotas orales 2 mg/mL (0.1 mg/gota)", "Solución concentrada 10 mg/mL (5× más concentrada)"),
+        storage_reconstitution_es="Medir exclusivamente con el gotero o jeringa calibrada original; guardar bajo llave fuera del alcance infantil.",
+        specific_tip_es="Algunas soluciones concentradas (10 mg/mL) son 5 veces más fuertes que las gotas estándar (2 mg/mL): verificar SIEMPRE mg/mL y equivalencia por gota.",
+    ),
+    "risperidone": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Solución oral 1 mg/mL (pipeta graduada en mL / 0.25 mL)",),
+        storage_reconstitution_es="Medir únicamente con la pipeta/jeringa milimetrada del envase; NO mezclar con té ni bebidas de cola (precipita); compatible con agua, leche o jugo de naranja.",
+        specific_tip_es="Los volúmenes pediátricos suelen ser fracciones pequeñas (ej. 0.25–0.5 mL): revisar con doble chequeo el punto decimal en la jeringa.",
+    ),
 }

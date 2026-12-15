@@ -577,15 +577,19 @@ function VaccineCard({
             <p className="mt-1 whitespace-pre-line leading-relaxed">{vaccine.schedule_summary_es}</p>
           </div>
 
-          {isPro && (
-            <div className="rounded-xl bg-slate-50 p-3">
-              <div className="font-extrabold text-slate-900">Plataforma y embarazo</div>
-              <p className="mt-1 leading-relaxed">
-                <strong>Plataforma:</strong> {vaccine.platform_label_es}.{" "}
-                <strong>Embarazo:</strong> {vaccine.pregnancy_note_es}
-              </p>
+          <div className="rounded-xl bg-slate-50 p-3">
+            <div className="font-extrabold text-slate-900">
+              {isPro ? "Plataforma y embarazo" : "Embarazo y tipo de vacuna"}
             </div>
-          )}
+            <p className="mt-1 leading-relaxed">
+              {isPro && (
+                <>
+                  <strong>Plataforma:</strong> {vaccine.platform_label_es}.{" "}
+                </>
+              )}
+              <strong>Embarazo:</strong> {vaccine.pregnancy_note_es}
+            </p>
+          </div>
 
           <div className="rounded-xl bg-amber-50/70 p-3 text-amber-950 ring-1 ring-amber-200/70">
             <div className="font-extrabold">Alergias y excipientes</div>

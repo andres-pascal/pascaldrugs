@@ -16,7 +16,9 @@ import re
 from app.data.cyp_phenoconversion import (
     GERIATRIC_ALERTS_ES,
     HEPATIC_ALERTS_ES,
+    LACTATION_ALERTS_ES,
     PEDIATRIC_ALERTS_ES,
+    PREGNANCY_ALERTS_ES,
     RENAL_ALERTS_ES,
 )
 from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry
@@ -28,7 +30,9 @@ from app.data.pack_v280_posology_reference import (
 )
 from app.data.transversal_meta import NARROW_THERAPEUTIC_INDEX_NOTES_ES, TRANSVERSAL_META_BY_INN
 from app.engine.schedule_engine import (
+    _LACTATION_CONTRA_INNS,
     _PEDIATRIC_U6_OTC_CONTRA_INNS,
+    _PREGNANCY_TERATOGEN_INNS,
     _Q6H_INNS,
     _Q8H_INNS,
     _Q12H_INNS,
@@ -304,15 +308,59 @@ def build_posology_reference_for_drug(
                         )
                     )
 
-        # Pediatric contraindication check
+        # Pediatric contraindication & weight-based daily cap folding
         if is_ped and spec.pediatric_contra_note_es:
             if profile.pediatric_sub_band in ("0-2", "3-5", "6-11") or inn_en == "aspirin":
                 organ_cues.insert(0, f"Pediatría: {spec.pediatric_contra_note_es}")
+        if (
+            is_ped
+            and profile.weight_kg
+            and profile.weight_kg > 0
+            and spec.pediatric_mg_kg_day_max
+            and spec.canonical_unit == "mg"
+        ):
+            raw_ped_cap = round(profile.weight_kg * spec.pediatric_mg_kg_day_max, 1)
+            abs_limit = spec.pediatric_absolute_max_daily_mg or spec.max_daily_dose or raw_ped_cap
+            ped_cap = min(raw_ped_cap, abs_limit)
+            caps.append(
+                PosologyCapBreakdown(
+                    source_kind="pediatric",
+                    max_daily_dose=ped_cap,
+                    unit="mg",
+                    reason_es=(
+                        f"Tope pediátrico ponderado por peso ({profile.weight_kg:g} kg × "
+                        f"{spec.pediatric_mg_kg_day_max:g} mg/kg/día = {ped_cap:g} mg/día)"
+                    ),
+                    source=spec.official_source,
+                )
+            )
 
-        # Pick tightest effective daily cap matching canonical unit
+        # Pregnancy / Lactation teratogen or contraindication folding
+        if profile.pregnant and inn_en in _PREGNANCY_TERATOGEN_INNS:
+            is_contra = True
+            contra_reason = (
+                PREGNANCY_ALERTS_ES.get(inn_en)
+                or f"{drug.inn_es} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico seguro."
+            )
+            organ_cues.insert(0, f"Embarazo: {contra_reason}")
+        elif profile.lactating and inn_en in _LACTATION_CONTRA_INNS:
+            is_contra = True
+            contra_reason = (
+                LACTATION_ALERTS_ES.get(inn_en)
+                or f"{drug.inn_es} está contraindicado o desaconsejado durante la lactancia materna: valorar alternativa compatible."
+            )
+            organ_cues.insert(0, f"Lactancia: {contra_reason}")
+
+        # Folic acid paired with weekly Methotrexate -> default frequency non_mtx_days!
+        effective_default_freq = spec.default_frequency_code
+        if inn_en == "folic acid" and "methotrexate" in active_inns:
+            effective_default_freq = "non_mtx_days"
+            organ_cues.insert(0, "Con Metotrexato semanal: indicar en días SIN metotrexato (evitar el mismo día del metotrexato).")
+
+        # Pick tightest effective daily cap matching canonical unit (NEVER expose numeric cap on contraindicated drug!)
         matching_caps = [c for c in caps if c.unit == spec.canonical_unit and c.max_daily_dose > 0]
         effective_cap: PosologyCapBreakdown | None = (
-            min(matching_caps, key=lambda c: c.max_daily_dose) if matching_caps else None
+            min(matching_caps, key=lambda c: c.max_daily_dose) if (matching_caps and not is_contra) else None
         )
 
         # Build typical regimens (prioritize matching population first)
@@ -352,7 +400,7 @@ def build_posology_reference_for_drug(
             canonical_unit=spec.canonical_unit,
             allowed_units=list(spec.allowed_units),
             confusable_units=list(spec.confusable_units),
-            default_frequency_code=spec.default_frequency_code,
+            default_frequency_code=effective_default_freq,
             allowed_frequencies=list(spec.allowed_frequencies),
             forbidden_frequencies=list(spec.forbidden_frequencies),
             typical_regimens=regimens,
@@ -362,7 +410,9 @@ def build_posology_reference_for_drug(
             max_weekly_dose=spec.max_weekly_dose,
             max_course_days=spec.max_course_days,
             effective_max_daily_dose=effective_cap.max_daily_dose if effective_cap else None,
-            effective_cap_reason_es=effective_cap.reason_es if effective_cap else None,
+            effective_cap_reason_es=(
+                contra_reason if is_contra else (effective_cap.reason_es if effective_cap else None)
+            ),
             is_contraindicated_in_profile=is_contra,
             contraindication_reason_es=contra_reason,
             cap_breakdown=caps,
@@ -396,6 +446,20 @@ def build_posology_reference_for_drug(
     if is_ped and profile.pediatric_sub_band in ("0-2", "3-5") and inn_en in _PEDIATRIC_U6_OTC_CONTRA_INNS:
         is_contra_t2 = True
         contra_t2_reason = "Evitar en menores de 6 años según alertas regulatorias pediátricas."
+    if profile.pregnant and inn_en in _PREGNANCY_TERATOGEN_INNS:
+        is_contra_t2 = True
+        contra_t2_reason = (
+            PREGNANCY_ALERTS_ES.get(inn_en)
+            or f"{drug.inn_es} está contraindicado durante el embarazo por riesgo fetal: coordinar HOY relevo obstétrico."
+        )
+        organ_cues.insert(0, f"Embarazo: {contra_t2_reason}")
+    elif profile.lactating and inn_en in _LACTATION_CONTRA_INNS:
+        is_contra_t2 = True
+        contra_t2_reason = (
+            LACTATION_ALERTS_ES.get(inn_en)
+            or f"{drug.inn_es} está desaconsejado durante la lactancia materna: verificar alternativa compatible."
+        )
+        organ_cues.insert(0, f"Lactancia: {contra_t2_reason}")
 
     return DrugPosologyReference(
         inn_en=inn_en,
@@ -519,9 +583,34 @@ def validate_initial_doses(
                 )
             )
 
-        # 3. Single dose 10x / ceiling check in canonical unit
+        # 3. Single dose 10x / ceiling / pediatric mg/kg check in canonical unit
         if unit_norm == ref.canonical_unit:
-            if ref.max_single_dose and val >= 2.0 * ref.max_single_dose:
+            is_ped_w = profile.age_band == "0-17" and profile.weight_kg and profile.weight_kg > 0
+            if (
+                is_ped_w
+                and unit_norm == "mg"
+                and ref.pediatric_max_single_mg_kg
+                and val > profile.weight_kg * ref.pediatric_max_single_mg_kg * 1.15
+            ):
+                max_single_w = round(profile.weight_kg * ref.pediatric_max_single_mg_kg, 1)
+                alerts.append(
+                    PosologyAlert(
+                        alert_id=f"init_ped_wt_{inn_en}",
+                        rule_id="PEDIATRIC_MG_KG_AND_LIQUID_TRAP",
+                        severity="critical",
+                        drug_inn_en=inn_en,
+                        drug_inn_es=drug.inn_es,
+                        title_es=f"Dosis pediátrica por toma ({val:g} mg) supera el rango por peso para {profile.weight_kg:g} kg",
+                        detail_es=(
+                            f"Para {profile.weight_kg:g} kg, el tope orientativo por toma de {drug.inn_es} es "
+                            f"≈{max_single_w:g} mg ({ref.pediatric_max_single_mg_kg:g} mg/kg/toma). "
+                            "Verificar concentración del frasco (mg/mL) y jeringa oral."
+                        ),
+                        suggested_check_es="Confirmar dosis en mg/kg y equivalencia exacta en mL según etiqueta del envase.",
+                        source=ref.official_source,
+                    )
+                )
+            elif ref.max_single_dose and val >= 2.0 * ref.max_single_dose:
                 alerts.append(
                     PosologyAlert(
                         alert_id=f"init_10x_{inn_en}",
@@ -543,7 +632,7 @@ def validate_initial_doses(
                     ref.cap_breakdown
                     and any(
                         c.max_daily_dose == ref.effective_max_daily_dose
-                        and c.source_kind in ("ddi", "renal", "hepatic", "older_adult", "exposure")
+                        and c.source_kind in ("ddi", "renal", "hepatic", "older_adult", "pediatric", "exposure")
                         for c in ref.cap_breakdown
                     )
                 )
@@ -567,7 +656,7 @@ def validate_initial_doses(
                     )
                 )
 
-        # 4. Active dose on major allergy
+        # 4. Active dose on major allergy or profile contraindication (pregnancy / severe CKD / critical DDI)
         if inn_en in major_allergy_inns:
             alerts.append(
                 PosologyAlert(
@@ -580,6 +669,21 @@ def validate_initial_doses(
                     detail_es=f"El perfil declara alergia compatible con {drug.inn_es}; verificar antes de mantener esta pauta.",
                     suggested_check_es="Valorar suspensión o alternativa sin reactividad cruzada.",
                     source="Perfil de alergias + ficha técnica",
+                )
+            )
+        elif ref.is_contraindicated_in_profile:
+            alerts.append(
+                PosologyAlert(
+                    alert_id=f"init_contra_{inn_en}",
+                    rule_id="ALLERGY_OR_CONTRAINDICATION",
+                    severity="critical",
+                    drug_inn_en=inn_en,
+                    drug_inn_es=drug.inn_es,
+                    title_es=f"Contraindicación o cruce crítico activo en {drug.inn_es}",
+                    detail_es=ref.contraindication_reason_es
+                    or f"{drug.inn_es} figura contraindicado para este perfil o combinación.",
+                    suggested_check_es="Reevaluar indicación o reemplazo seguro en el Constructor de Plan Acordado.",
+                    source=ref.official_source,
                 )
             )
 

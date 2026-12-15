@@ -310,6 +310,11 @@ export function PrintableScheduleSheetBody({
                               Para: {meta.purpose_plain_es || meta.therapeutic_goal_label_es}
                             </div>
                           )}
+                          {item.liquid_verify_stamp_es && (
+                            <div className="mt-0.5 rounded border border-sky-700 bg-sky-50 px-1 py-0.5 text-[9px] font-extrabold text-sky-950">
+                              🧪 {item.liquid_verify_stamp_es}
+                            </div>
+                          )}
                           <div className="mt-0.5 text-[9px] text-slate-600">{row.frequency_label_es}</div>
                         </td>
                       )}

@@ -212,6 +212,9 @@ def _build_before_first_dose(
         d0 = major_allergies[0].drug_inn_es
         quick_cg.append(f"Hay alergia reportada que coincide con {d0}: ¿qué alternativa segura debemos dar hoy?")
         quick_pat.append(f"Tengo alergia relacionada con {d0}: ¿qué medicamento seguro puedo tomar en su lugar?")
+        if profile and profile.age_band == "0-17":
+            quick_cg.append("Si cambiamos el antibiótico por alergia o falta de stock, ¿cuál es la concentración exacta del nuevo jarabe (mg/5 mL) y dosis en mL según su peso?")
+            quick_pat.append("Para el reemplazo seguro por alergia, ¿qué concentración exacta (mg/5 mL) y dosis en mL corresponde por peso?")
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es=f"NO tomes {d0} sin confirmar hoy: coincide con una alergia que declaraste.",
@@ -312,6 +315,16 @@ def _build_before_first_dose(
         )
 
     major_dups = [d for d in duplicate_alerts if d.severity == "major"]
+    unres_pair_entries = (
+        [f"Sin identificar (revisar en farmacia): {', '.join(unresolved_inputs[:3])}"]
+        if unresolved_inputs
+        else []
+    )
+    unres_headline_tail = (
+        f" Además, no pude identificar {', '.join(unresolved_inputs[:2])}: revísalo también en farmacia."
+        if unresolved_inputs
+        else ""
+    )
     if major_dups:
         dup_names = [f"{' + '.join(d.source_inputs)} ({d.inn_es})" for d in major_dups]
         quick_cg.append(
@@ -323,13 +336,13 @@ def _build_before_first_dose(
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
             headline_patient_es=(
-                f"Revisa tus cajas antes de la próxima toma: detecté {major_dups[0].inn_es} repetido en dos productos."
+                f"Revisa tus cajas antes de la próxima toma: detecté {major_dups[0].inn_es} repetido en dos productos.{unres_headline_tail}"
             ),
             headline_caregiver_es=(
                 f"Detener y revisar las cajas hoy: se detectó duplicidad oculta ({dup_names[0]}). "
-                "Confirma en la farmacia o con el médico cuál mantener antes de dar la próxima toma."
+                f"Confirma en la farmacia o con el médico cuál mantener antes de dar la próxima toma.{unres_headline_tail}"
             ),
-            clashing_pairs_es=_dedup(dup_names + [f"{i.drug_a_es} + {i.drug_b_es}" for i in tier1_ddis[:3]]),
+            clashing_pairs_es=_dedup(dup_names + [f"{i.drug_a_es} + {i.drug_b_es}" for i in tier1_ddis[:3]] + unres_pair_entries),
             patient_quick_questions_es=_dedup(quick_pat)[:3],
             pharmacist_quick_questions_es=_dedup(quick_cg)[:3],
         )
@@ -343,7 +356,7 @@ def _build_before_first_dose(
                 if item.finding_id not in seen_ids:
                     seen_ids.add(item.finding_id)
                     focus_list.append(item)
-        pairs = _dedup([f"{i.drug_a_es} + {i.drug_b_es}" for i in focus_list[:4]])
+        pairs = _dedup([f"{i.drug_a_es} + {i.drug_b_es}" for i in focus_list[:4]] + unres_pair_entries)
         has_chronic_any = any(d.is_chronic for d in drugs)
         for i in focus_list[:2]:
             quick_cg.append(
@@ -362,18 +375,18 @@ def _build_before_first_dose(
         if new_vs_chronic_t1 and has_chronic_any:
             headline_cg = (
                 f"Consultar antes de dar la primera dosis nueva: cruce prioritario con medicación habitual ({', '.join(pairs[:2])}). "
-                "No suspendas los medicamentos crónicos críticos sin indicación."
+                f"No suspendas los medicamentos crónicos críticos sin indicación.{unres_headline_tail}"
             )
             headline_pat = (
                 f"Consulta antes de tomar la primera dosis nueva: cruce prioritario con tu medicación diaria ({', '.join(pairs[:2])}). "
-                "No suspendas tus medicamentos crónicos clave por tu cuenta."
+                f"No suspendas tus medicamentos crónicos clave por tu cuenta.{unres_headline_tail}"
             )
         else:
             headline_cg = (
-                f"Confirmar con el médico o farmacéutico antes de la próxima toma: se detectaron cruces prioritarios ({', '.join(pairs[:2])})."
+                f"Confirmar con el médico o farmacéutico antes de la próxima toma: se detectaron cruces prioritarios ({', '.join(pairs[:2])}).{unres_headline_tail}"
             )
             headline_pat = (
-                f"Confirma con tu médico o farmacéutico antes de la próxima toma: se detectaron cruces prioritarios ({', '.join(pairs[:2])})."
+                f"Confirma con tu médico o farmacéutico antes de la próxima toma: se detectaron cruces prioritarios ({', '.join(pairs[:2])}).{unres_headline_tail}"
             )
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
@@ -393,20 +406,37 @@ def _build_before_first_dose(
         for ex in major_exposures[:2]:
             pairs_extra.append(f"{ex.exposure_label_es} + {ex.drug_inn_es}")
             quick_cg.append(f"¿Qué precauciones estrictas debemos tomar hoy con {ex.exposure_label_es} y {ex.drug_inn_es}?")
-            quick_pat.append(f"¿Qué riesgo implica combinar {ex.exposure_label_es} con {ex.drug_inn_es}?")
+            quick_pat.append(f"¿Hasta cuándo debo evitar por completo {ex.exposure_label_es} mientras tomo {ex.drug_inn_es}?")
         if non_rx_high_names:
             pairs_extra.append(f"Sin receta (alta vigilancia): {', '.join(non_rx_high_names[:3])}")
             quick_cg.append(f"¿Debemos suspender hoy {', '.join(non_rx_high_names[:2])} (indicado sin receta) mientras revisa el médico?")
             quick_pat.append(f"Me sugirieron {', '.join(non_rx_high_names[:2])} sin receta médica: ¿es seguro para mí o debo evitarlo?")
+        only_lifestyle_exposure = bool(major_exposures) and not high_acb_geriatric and not non_rx_high_names
+        if only_lifestyle_exposure:
+            ex0 = major_exposures[0]
+            return BeforeFirstDoseSummary(
+                verdict="caution_adjust_schedule",
+                headline_patient_es=(
+                    f"Precaución prioritaria hoy con {ex0.exposure_label_es} + {ex0.drug_inn_es}: "
+                    f"evita por completo {ex0.exposure_label_es} sin abandonar tu tratamiento médico.{unres_headline_tail}"
+                ),
+                headline_caregiver_es=(
+                    f"Precaución prioritaria hoy con {ex0.exposure_label_es} + {ex0.drug_inn_es}: "
+                    f"mantener CERO {ex0.exposure_label_es} mientras dura el tratamiento (no suspender el antibiótico/fármaco médico).{unres_headline_tail}"
+                ),
+                clashing_pairs_es=_dedup(pairs_extra + unres_pair_entries)[:4],
+                patient_quick_questions_es=_dedup(quick_pat)[:3],
+                pharmacist_quick_questions_es=_dedup(quick_cg)[:3],
+            )
         return BeforeFirstDoseSummary(
             verdict="hold_and_confirm",
-            headline_patient_es="Haz una pausa y confirma hoy antes de la próxima dosis: hay un riesgo importante (medicación sin receta, exposición mayor o carga sedante alta).",
+            headline_patient_es=f"Haz una pausa y confirma hoy antes de la próxima dosis: hay un riesgo importante (medicación sin receta, exposición mayor o carga sedante alta).{unres_headline_tail}",
             headline_caregiver_es=(
-                "Consultar hoy antes de dar la próxima dosis: se detectó carga sedante alta en adulto mayor, exposición mayor o medicamento sin receta de alto riesgo."
+                f"Consultar hoy antes de dar la próxima dosis: se detectó carga sedante alta en adulto mayor, exposición mayor o medicamento sin receta de alto riesgo.{unres_headline_tail}"
                 if high_acb_geriatric
-                else "Consultar hoy antes de dar la próxima dosis: se detectó un medicamento sin receta de alta vigilancia o exposición de riesgo."
+                else f"Consultar hoy antes de dar la próxima dosis: se detectó un medicamento sin receta de alta vigilancia o exposición de riesgo.{unres_headline_tail}"
             ),
-            clashing_pairs_es=_dedup(pairs_extra)[:4],
+            clashing_pairs_es=_dedup(pairs_extra + unres_pair_entries)[:4],
             patient_quick_questions_es=_dedup(quick_pat)[:3],
             pharmacist_quick_questions_es=_dedup(quick_cg)[:3],
         )
@@ -2036,8 +2066,12 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             elif (inv_set & {"oral contraceptive", "progestin only pill"}) and (
                 inv_set & {"carbamazepine", "topiramate", "rifampin", "phenytoin", "efavirenz", "st johns wort"}
             ):
-                q_pat = f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender el tratamiento de base)?"
-                q_cg = f"¿Requiere método anticonceptivo de respaldo (barrera o DIU) al combinar {inter.drug_a_es} con {inter.drug_b_es}?"
+                if "st johns wort" in inv_set:
+                    q_pat = "¿Debo suspender la Hierba de San Juan y usar método anticonceptivo de respaldo (preservativo/DIU) durante 28 días?"
+                    q_cg = "¿Conviene suspender la Hierba de San Juan y añadir respaldo anticonceptivo durante 28 días?"
+                else:
+                    q_pat = f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender el tratamiento de base)?"
+                    q_cg = f"¿Requiere método anticonceptivo de respaldo (barrera o DIU) al combinar {inter.drug_a_es} con {inter.drug_b_es}?"
             else:
                 da_obj = drug_by_en_map.get(inter.drug_a_en)
                 db_obj = drug_by_en_map.get(inter.drug_b_en)
@@ -2166,7 +2200,12 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         phenoconversions,
         profile,
     )
-    pediatric_liquid_alerts = build_pediatric_liquid_alerts(active_drugs, profile)
+    major_allergy_inns_for_liq = {a.drug_inn_en.lower() for a in allergy_alerts if a.severity == "major"}
+    pediatric_liquid_alerts = build_pediatric_liquid_alerts(
+        active_drugs,
+        profile,
+        excluded_inns=major_allergy_inns_for_liq,
+    )
     vaccine_guidance = build_vaccine_guidance(
         active_drugs,
         profile,

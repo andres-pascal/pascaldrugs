@@ -1324,11 +1324,267 @@ def _apply_v260_youth_ddi_expansion() -> None:
     CURATED_DDIS.extend(build_youth_ddis_v260(CuratedDdi))
 
 
+def _apply_v282_clinical_safety_ddis() -> None:
+    """High-impact P0 clinical safety DDIs audited in v2.8.2 (HIV boosted ICS, Dasatinib acid-suppression, HIV+TB alternatives, St John's Wort emergency pill)."""
+    extra: list[CuratedDdi] = [
+        # 1. Ritonavir / Cobicistat + Fluticasone / Budesonide / Mometasone / Salmeterol (Cushing / Adrenal suppression / QT)
+        CuratedDdi(
+            drug_a="ritonavir",
+            drug_b="fluticasone",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (inhibición extrema — Cushing iatrogénico)",),
+            title_es="CONTRAINDICADO: Ritonavir dispara los niveles sistémicos de Fluticasona (síndrome de Cushing / supresión suprarrenal)",
+            patient_title_es="NO mezclar sin consultar: Ritonavir multiplica el efecto de Fluticasona y puede alterar tus hormonas",
+            patient_summary_es=(
+                "Ritonavir bloquea por completo la eliminación de fluticasona (incluso en inhalador o spray nasal), causando "
+                "acumulación severa de corticoide en el cuerpo (síndrome de Cushing, debilidad, subida de presión y supresión suprarrenal)."
+            ),
+            clinical_detail_es=(
+                "Inhibición potente CYP3A4 por ritonavir multiplica >100× la exposición sistémica de fluticasona inhalada/intranasal, "
+                "provocando síndrome de Cushing iatrogénico e insuficiencia suprarrenal secundaria. Sustituir por beclometasona."
+            ),
+            red_flag_symptoms_es=("hinchazón facial redondeada o aumento rápido de peso", "debilidad muscular intensa o mareos al levantarse", "moretones fáciles o subida de presión/azúcar"),
+            management_es="Evitar fluticasona junto a ritonavir; sustituir por Beclometasona inhalada/nasal (mínimo metabolismo CYP3A4) sin interrumpir el tratamiento antirretroviral.",
+            alternative_discussion_es="Alternativa segura de elección en guías VIH (DHHS / EACS / FDA): Beclometasona (hidrolizada por esterasas, sin acumulación por ritonavir).",
+            source="FDA SPL (Norvir / Flovent) · DHHS / EACS HIV Guidelines",
+            structured_alternatives=(
+                {
+                    "option_id": "rtv_fluticasone_beclomethasone",
+                    "action_type": "switch_drug",
+                    "target_drug_es": "Fluticasona",
+                    "label_es": "Sustituir Fluticasona por Beclometasona inhalada/nasal (sin cruce CYP3A4 con Ritonavir)",
+                    "rationale_es": "Beclometasona se metaboliza por esterasas y evita síndrome de Cushing/supresión suprarrenal por ritonavir.",
+                    "public_formulary_friendly": True,
+                },
+            ),
+        ),
+        CuratedDdi(
+            drug_a="ritonavir",
+            drug_b="budesonide",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (inhibición extrema — Cushing iatrogénico)",),
+            title_es="EVITAR: Ritonavir eleva drásticamente la exposición sistémica de Budesonida (riesgo de Cushing / supresión suprarrenal)",
+            patient_title_es="Ritonavir acumula Budesonida en el cuerpo: conviene cambiar de inhalador",
+            patient_summary_es=(
+                "Ritonavir bloquea la eliminación de budesonida inhalada u oral, elevando el riesgo de efectos de corticoide en todo el cuerpo "
+                "(hinchazón facial, subida de azúcar/presión y supresión suprarrenal)."
+            ),
+            clinical_detail_es="Inhibición potente CYP3A4 por ritonavir incrementa drásticamente el AUC de budesonida. Preferir beclometasona inhalada.",
+            red_flag_symptoms_es=("hinchazón de cara o aumento de peso rápido", "debilidad marcada o mareos", "moretones espontáneos"),
+            management_es="Valorar sustitución de budesonida por Beclometasona inhalada manteniendo intacto el esquema antirretroviral.",
+            alternative_discussion_es="Alternativa segura: Beclometasona (no dependiente de CYP3A4).",
+            source="FDA SPL · DHHS / EACS HIV Guidelines",
+            structured_alternatives=(
+                {
+                    "option_id": "rtv_budesonide_beclomethasone",
+                    "action_type": "switch_drug",
+                    "target_drug_es": "Budesonida",
+                    "label_es": "Sustituir Budesonida por Beclometasona inhalada (sin choque CYP3A4)",
+                    "rationale_es": "Evita acumulación sistémica de corticoide y supresión suprarrenal con ritonavir.",
+                    "public_formulary_friendly": True,
+                },
+            ),
+        ),
+        CuratedDdi(
+            drug_a="ritonavir",
+            drug_b="mometasone",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (inhibición extrema — Cushing iatrogénico)",),
+            title_es="EVITAR: Ritonavir eleva niveles sistémicos de Mometasona (riesgo de supresión suprarrenal)",
+            patient_title_es="Ritonavir puede acumular Mometasona en el cuerpo",
+            patient_summary_es="Ritonavir frena la eliminación de mometasona nasal/inhalada, elevando el riesgo de efectos hormonales de corticoide.",
+            clinical_detail_es="Inhibición potente CYP3A4 sobre mometasona. Preferir beclometasona o medidas tópicas sin metabolismo CYP3A4.",
+            red_flag_symptoms_es=("hinchazón facial", "debilidad marcada", "subida de presión o azúcar"),
+            management_es="Sustituir mometasona por Beclometasona bajo indicación médica.",
+            source="FDA SPL · DHHS HIV Guidelines",
+        ),
+        CuratedDdi(
+            drug_a="ritonavir",
+            drug_b="salmeterol",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (riesgo de taquicardia y prolongación QT)",),
+            title_es="CONTRAINDICADO: Ritonavir dispara niveles de Salmeterol (riesgo de arritmia QT y taquicardia grave)",
+            patient_title_es="NO combinar sin consultar: Ritonavir acumula Salmeterol y puede acelerar peligrosamente el corazón",
+            patient_summary_es="Ritonavir impide eliminar salmeterol, aumentando el riesgo de palpitaciones graves, temblores intensos y arritmias cardíacas.",
+            clinical_detail_es="Coadministración contraindicada en FDA/EMA SmPC por inhibición CYP3A4 de salmeterol (prolongación QTc y taquiarritmias). Preferir formoterol + beclometasona.",
+            red_flag_symptoms_es=("palpitaciones rápidas o irregulares", "dolor de pecho o mareo súbito", "temblor intenso"),
+            management_es="Sustituir salmeterol por un broncodilatador no dependiente de CYP3A4 (ej. Formoterol + Beclometasona).",
+            source="FDA SPL · EMA EPAR · DHHS HIV Guidelines",
+        ),
+        CuratedDdi(
+            drug_a="cobicistat",
+            drug_b="budesonide",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (inhibición extrema — Cushing iatrogénico)",),
+            title_es="EVITAR: Cobicistat eleva exposición sistémica de Budesonida (riesgo de Cushing / supresión suprarrenal)",
+            patient_title_es="Cobicistat puede acumular Budesonida en el cuerpo",
+            patient_summary_es="Cobicistat frena la eliminación de budesonida, aumentando el riesgo de efectos hormonales de corticoide.",
+            clinical_detail_es="Inhibición potente CYP3A4 por cobicistat sobre budesonida. Preferir beclometasona.",
+            red_flag_symptoms_es=("hinchazón facial", "debilidad muscular", "moretones fáciles"),
+            management_es="Sustituir budesonida por Beclometasona sin interrumpir el tratamiento de VIH.",
+            source="FDA SPL · DHHS / EACS HIV Guidelines",
+        ),
+        CuratedDdi(
+            drug_a="cobicistat",
+            drug_b="salmeterol",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (riesgo cardiovascular / QT)",),
+            title_es="CONTRAINDICADO: Cobicistat acumula Salmeterol (riesgo de taquicardia y arritmia QT)",
+            patient_title_es="NO combinar: Cobicistat puede hacer que Salmeterol acelere peligrosamente el corazón",
+            patient_summary_es="Cobicistat bloquea la eliminación de salmeterol y aumenta el riesgo de palpitaciones graves y arritmias.",
+            clinical_detail_es="Contraindicado en ficha técnica por inhibición CYP3A4 de salmeterol. Preferir formoterol.",
+            red_flag_symptoms_es=("palpitaciones fuertes", "mareo o desmayo", "dolor torácico"),
+            management_es="Cambiar salmeterol por Formoterol + Beclometasona con tu médico.",
+            source="FDA SPL · EMA EPAR · DHHS HIV Guidelines",
+        ),
+        # 2. Dasatinib + ALL remaining PPIs & P-CABs (acid-dependent absorption abolished!)
+        *[
+            CuratedDdi(
+                drug_a="dasatinib",
+                drug_b=ppi_inn,
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("pH gástrico (anulación de absorción de Dasatinib)",),
+                title_es=f"CONTRAINDICADO: {ppi_es} anula la absorción de Dasatinib (-60 % eficacia oncológica)",
+                patient_title_es=f"NO tomar juntos: {ppi_es} impide que Dasatinib se absorba y pierda su efecto",
+                patient_summary_es=(
+                    f"Dasatinib necesita el ácido natural del estómago para absorberse. {ppi_es} bloquea el ácido durante todo el día "
+                    f"(separar las horas NO sirve) y puede hacer que el tratamiento oncológico pierda eficacia."
+                ),
+                clinical_detail_es=(
+                    f"La supresión ácida sostenida por {ppi_es} reduce el AUC de dasatinib ~43–61 % (FDA Boxed/Drug Interactions Label & EMA EPAR). "
+                    f"Contraindicado coadministrar IBP, anti-H2 o P-CAB; si requiere alivio gástrico, usar antiácido local (hidróxido Al/Mg o almagato) separado ≥2 h."
+                ),
+                red_flag_symptoms_es=("pérdida de respuesta hematológica/molecular en controles",),
+                management_es=f"Suspender {ppi_es} y, si se requiere alivio de acidez, usar un antiácido de acción local (Almagato / hidróxido de aluminio-magnesio) separado al menos 2 horas antes o después de Dasatinib.",
+                alternative_discussion_es="Única alternativa gastroprotectora compatible con Dasatinib: antiácido local (Almagato / Al-Mg) separado ≥2 horas (NUNCA otro IBP, P-CAB ni Famotidina).",
+                source="FDA SPL (Sprycel) · EMA EPAR · AEMPS CIMA",
+                spacing_solvable=False,
+                structured_alternatives=(
+                    {
+                        "option_id": f"dasatinib_{ppi_inn}_antacid",
+                        "action_type": "switch_drug",
+                        "target_drug_es": ppi_es,
+                        "label_es": f"Suspender {ppi_es} y usar antiácido local (Almagato / Al-Mg) separado ≥2 h de Dasatinib",
+                        "rationale_es": "Evita la supresión ácida prolongada que anula la absorción de Dasatinib (FDA/EMA).",
+                        "public_formulary_friendly": True,
+                    },
+                ),
+            )
+            for ppi_inn, ppi_es in (
+                ("rabeprazole", "Rabeprazol"),
+                ("lansoprazole", "Lansoprazol"),
+                ("fexuprazan", "Fexuprazán"),
+                ("vonoprazan", "Vonoprazán"),
+                ("tegoprazan", "Tegoprazán"),
+                ("omeprazole", "Omeprazol"),
+                ("esomeprazole", "Esomeprazol"),
+                ("pantoprazole", "Pantoprazol"),
+                ("famotidine", "Famotidina"),
+            )
+        ],
+        # 3. Rifampin + Bictegravir with explicit WHO/DHHS structured alternatives (TLD + DTG 50 mg BID or Rifabutin)
+        CuratedDdi(
+            drug_a="rifampin",
+            drug_b="bictegravir",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 / UGT1A1 (inducción potente — pérdida de eficacia VIH)",),
+            title_es="CONTRAINDICADO: Rifampicina reduce en ~75 % los niveles de Bictegravir (fracaso virológico VIH)",
+            patient_title_es="NO combinar así: Rifampicina reduce demasiado el efecto de Biktarvy (Bictegravir)",
+            patient_summary_es=(
+                "La rifampicina acelera drásticamente la eliminación de bictegravir (dentro de Biktarvy), lo que puede hacer que el virus "
+                "del VIH vuelva a activarse o genere resistencia. Tu médico de VIH/TB debe ajustar el esquema hoy sin cortar tus tratamientos por tu cuenta."
+            ),
+            clinical_detail_es=(
+                "Contraindicado en FDA SPL (Biktarvy) y guías OMS/DHHS: rifampicina reduce AUC de bictegravir ~75 % (aun duplicando dosis no compensa). "
+                "Opciones estándar de guía: cambiar Biktarvy a TLD (TDF/3TC/Dolutegravir) + dosis adicional de Dolutegravir 50 mg a las 12 h, "
+                "o sustituir rifampicina por Rifabutina según protocolo nacional de TB."
+            ),
+            red_flag_symptoms_es=("nunca abandonar TARV ni TB por cuenta propia", "consultar hoy al equipo de infectología"),
+            management_es="Coordinar cambio inmediato con infectología/TB: esquema TLD + Dolutegravir 50 mg extra c/12 h durante toda la rifampicina (+2 semanas tras finalizarla), o valorar Rifabutina.",
+            alternative_discussion_es="Opciones OMS/DHHS en coinfección VIH-TB: (1) TLD + Dolutegravir 50 mg adicional cada 12 h; (2) Efavirenz 600 mg + TDF/3TC; (3) valorar Rifabutina en lugar de Rifampicina.",
+            source="FDA SPL (Biktarvy) · OMS Consolidated HIV/TB Guidelines · DHHS",
+            monitoring_labs_es=("Carga viral VIH (ARN-VIH) y transaminasas (ALT/AST)",),
+            structured_alternatives=(
+                {
+                    "option_id": "rif_bic_switch_tld_dtg_bid",
+                    "action_type": "switch_drug",
+                    "target_drug_es": "Bictegravir",
+                    "label_es": "Sustituir Biktarvy por TLD (TDF/3TC/Dolutegravir) + Dolutegravir 50 mg adicional c/12 h mientras dure Rifampicina",
+                    "rationale_es": "Esquema de primera línea OMS/DHHS para coinfección VIH-TB compatible con rifampicina.",
+                    "public_formulary_friendly": True,
+                },
+                {
+                    "option_id": "rif_bic_switch_rifabutin",
+                    "action_type": "switch_drug",
+                    "target_drug_es": "Rifampicina",
+                    "label_es": "Valorar sustituir Rifampicina por Rifabutina (bajo programa de TB)",
+                    "rationale_es": "Menor inducción CYP3A4/UGT1A1 que rifampicina cuando el esquema TARV no puede modificarse.",
+                    "public_formulary_friendly": False,
+                },
+            ),
+        ),
+        # 4. Rifampin + Isoniazid (intentional TB cornerstone RHZE — hepatotoxicity monitoring, NOT "do not combine"!)
+        CuratedDdi(
+            drug_a="rifampin",
+            drug_b="isoniazid",
+            severity="moderate",
+            mechanism_type="PK+PD",
+            shared_pathways=("Hepatotoxicidad aditiva (esquema estándar antituberculoso RHZE)"),
+            title_es="Combinación estándar de tuberculosis (Rifampicina + Isoniazida): vigilar función hepática",
+            patient_title_es="Combinación habitual para tratar tuberculosis: cuidar el hígado y cero alcohol",
+            patient_summary_es=(
+                "Rifampicina e Isoniazida se indican juntas de forma intencional como base del tratamiento curativo de la tuberculosis. "
+                "Como ambos se procesan en el hígado, es clave evitar el alcohol, completar las dosis y avisar ante ictericia o vómitos persistentes."
+            ),
+            clinical_detail_es=(
+                "Sinergia terapéutica estándar OMS para TB (RHZE). Rifampicina induce hidrolasas que elevan metabolitos hepatotóxicos de isoniazida; "
+                "monitorizar transaminasas (ALT/AST/bilirrubina) basal y ante síntomas, y añadir piridoxina (vitamina B6) según riesgo."
+            ),
+            red_flag_symptoms_es=("ojos o piel amarillos (ictericia)", "orina muy oscura tipo té", "náuseas, vómitos persistentes o dolor en parte superior derecha del abdomen"),
+            management_es="Mantener esquema antituberculoso completo sin interrumpir por cuenta propia; evitar alcohol y paracetamol en exceso; realizar controles hepáticos programados.",
+            source="OMS Consolidated TB Guidelines · FDA SPL · AEMPS CIMA",
+            is_often_intentional=True,
+            monitoring_labs_es=("Perfil hepático (ALT, AST, bilirrubina)",),
+        ),
+        # 5. St John's Wort + Levonorgestrel (Emergency contraception failure!)
+        CuratedDdi(
+            drug_a="st johns wort",
+            drug_b="levonorgestrel",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP3A4 (Inducción enzimática — falla anticoncepción de emergencia)"),
+            title_es="FALLA ANTICONCEPTIVA: Hierba de San Juan reduce drásticamente la eficacia de Levonorgestrel",
+            patient_title_es="LA PÍLDORA DE EMERGENCIA PUEDE FALLAR: Hierba de San Juan bloquea a Levonorgestrel",
+            patient_summary_es=(
+                "La Hierba de San Juan reduce en ~50 % los niveles de levonorgestrel (píldora del día después o anticonceptivo), "
+                "con alto riesgo de embarazo no planificado. Suspende la Hierba de San Juan y consulta de inmediato en farmacia o ginecología (DIU de cobre o dosis ajustada)."
+            ),
+            clinical_detail_es=(
+                "Inducción potente CYP3A4 por Hypericum perforatum reduce AUC de levonorgestrel ~50 % (AEMPS/MHRA/EMA alerta oficial). "
+                "En anticoncepción de emergencia, la opción de mayor eficacia es DIU de cobre; si no es viable, guías EMA/FSRH recomiendan duplicar dosis a 3 mg (2 comprimidos de 1,5 mg)."
+            ),
+            red_flag_symptoms_es=("retraso menstrual >5–7 días (realizar test de embarazo)",),
+            management_es="Suspender Hierba de San Juan; valorar DIU de cobre (opción más eficaz) o consultar sobre dosis doble de levonorgestrel (3 mg) según recomendación EMA/AEMPS.",
+            source="EMA / AEMPS Alerta Oficial Levonorgestrel + Inductores CYP3A4",
+        ),
+    ]
+    CURATED_DDIS.extend(extra)
+
+
 _apply_v105_ddi_expansion()
 _apply_v110_ddi_expansion()
 _apply_v120_ddi_expansion()
 _apply_v230_supplements_ddi_expansion()
 _apply_v260_youth_ddi_expansion()
+_apply_v282_clinical_safety_ddis()
 
 
 def _pair_key(a: str, b: str) -> tuple[str, str]:

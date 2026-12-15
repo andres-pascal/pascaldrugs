@@ -224,7 +224,11 @@ export function AgreedPlanBanner({
                             {p.conc_mg && p.conc_ml
                               ? `FRASCO: ${formatNumberClean(p.conc_mg)} mg/${formatNumberClean(p.conc_ml)} mL`
                               : "Confirmar concentración del frasco"}
-                            {eq.mgPerDose !== null ? ` (= ${formatNumberClean(eq.mgPerDose)} mg/toma)` : ""} · Medir SIEMPRE con jeringa oral graduada en mL (nunca cuchara de cocina).
+                            {eq.mgPerDose !== null ? ` (= ${formatNumberClean(eq.mgPerDose)} mg/toma)` : ""}
+                            {p.dose_unit === "mg" && eq.mlPerDose !== null
+                              ? ` (= ${formatNumberClean(eq.mlPerDose)} mL/toma)`
+                              : ""}{" "}
+                            · Medir SIEMPRE con jeringa oral graduada en mL (nunca cuchara de cocina).
                           </span>
                         </div>
                       )}

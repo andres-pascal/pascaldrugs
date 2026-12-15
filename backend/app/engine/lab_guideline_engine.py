@@ -1,6 +1,7 @@
 """Deterministic engine matching international/local guidelines & dual-lens No-SaMD lab references (ES/EN/PT)."""
 
 from app.data.countries import get_country
+from app.data.cyp_phenoconversion import PD_RISK_TAGS
 from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_combo, find_local_drug
 from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
@@ -67,52 +68,12 @@ def _build_exploratory_alternatives(
                     flag_hit = True
                 if "penicillin_allergy" in opt.relevant_when_profile_flags and "penicillin_betalactam" in profile.allergies:
                     flag_hit = True
+                if "pregnant" in opt.relevant_when_profile_flags and profile.pregnant:
+                    flag_hit = True
             if not inn_hit and not flag_hit:
                 continue
 
-        in_regimen = any(inn in inns_map for inn in opt.example_inns_en)
-        notes: list[str] = []
-
-        if has_eval_context:
-            if profile is not None:
-                if profile.pregnant and opt.avoid_in_pregnancy:
-                    notes.append("Evitar en embarazo según tu perfil activo (consultar alternativa gestacional).")
-                if profile.renal_status != "normal" and opt.renal_caution_ckd:
-                    notes.append("Requiere ajuste o cautela renal según tu perfil de función renal disminuida.")
-                if profile.hepatic_status != "normal" and opt.hepatic_caution:
-                    notes.append("Requiere cautela hepática según tu perfil activo.")
-                if opt.allergy_tags and set(profile.allergies) & set(opt.allergy_tags):
-                    notes.append("Posible cruce con alergia declarada en tu perfil: evitar o confirmar con médico.")
-                if profile.age_band in ("65-79", "80+") and opt.older_adult_caution:
-                    notes.append("Precaución reforzada en adultos mayores (≥65 años).")
-
-            # Cross-check curated major DDIs against OTHER medications currently in user's regimen
-            ddi_partners: list[str] = []
-            for cand_inn in opt.example_inns_en:
-                for active_inn, active_disp in inns_map.items():
-                    if active_inn == cand_inn or active_inn in opt.example_inns_en:
-                        continue
-                    rule = find_curated_ddi(cand_inn, active_inn)
-                    if rule is not None and rule.severity == "major":
-                        clean_disp = active_disp.split(" (")[0]
-                        if clean_disp not in ddi_partners:
-                            ddi_partners.append(clean_disp)
-            if ddi_partners:
-                notes.append(
-                    f"Posible interacción mayor con {', '.join(ddi_partners[:3])} de tu esquema actual: revisar antes de valorar."
-                )
-
-        if in_regimen and not notes:
-            safety_status = "already_active"
-            notes.append("Ya presente en tu esquema actual.")
-        elif notes:
-            safety_status = "caution_in_profile"
-        elif has_eval_context:
-            safety_status = "compatible_basic"
-            notes.append("Sin alertas mayores detectadas frente a tu esquema y perfil actuales (validar siempre en consulta).")
-        else:
-            safety_status = "not_evaluated"
-
+        # Build selectable chips FIRST so we know whether ALL candidates are already active (preserves intraclass stockout siblings!)
         selectable_drugs: list[ExploratorySelectableDrug] = []
         seen_q: set[str] = set()
         for idx, raw_lbl in enumerate(opt.example_drugs_es):
@@ -148,6 +109,120 @@ def _build_exploratory_alternatives(
                         already_in_regimen=chip_in_reg,
                     )
                 )
+
+        # Preserve card-level already_in_regimen when any option drug is active, while tracking all_in_regimen
+        # so intraclass stockout siblings (e.g., Irbesartán when Losartán is active, Beclometasona when Fluticasona is active) remain selectable!
+        in_regimen = any(inn in inns_map for inn in opt.example_inns_en)
+        all_in_regimen = (
+            bool(selectable_drugs) and all(sd.already_in_regimen for sd in selectable_drugs)
+            if selectable_drugs
+            else all(inn in inns_map for inn in opt.example_inns_en)
+        )
+        notes: list[str] = []
+
+        if has_eval_context:
+            if profile is not None:
+                if profile.pregnant and opt.avoid_in_pregnancy:
+                    notes.append("Evitar en embarazo según tu perfil activo (consultar alternativa gestacional).")
+                if (
+                    opt.avoid_in_pediatric_u8
+                    and profile.age_band == "0-17"
+                    and profile.pediatric_sub_band in ("0-2", "3-5", None)
+                ):
+                    notes.append("CONTRAINDICADO en menores de 8 años (riesgo dental/óseo por tetraciclinas como doxiciclina).")
+                if profile.renal_status != "normal" and opt.renal_caution_ckd:
+                    notes.append("Requiere ajuste o cautela renal según tu perfil de función renal disminuida.")
+                if profile.hepatic_status != "normal" and opt.hepatic_caution:
+                    notes.append("Requiere cautela hepática según tu perfil activo.")
+                if opt.allergy_tags and set(profile.allergies) & set(opt.allergy_tags):
+                    notes.append("Posible cruce con alergia declarada en tu perfil: evitar o confirmar con médico.")
+                if profile.age_band in ("65-79", "80+") and opt.older_adult_caution:
+                    notes.append("Precaución reforzada en adultos mayores (≥65 años).")
+
+            # Cross-check BOTH curated DDIs AND high-risk PD / CYP / pH clashes against OTHER active drugs!
+            _ACID_DEP_SET = {"dasatinib", "erlotinib", "gefitinib", "ketoconazole", "itraconazole", "atazanavir", "rilpivirine"}
+            _STRONG_3A4_PERPS = {"ritonavir", "cobicistat", "clarithromycin", "itraconazole", "ketoconazole", "rifampin"}
+            _SENSITIVE_3A4_SUBS = {"fluticasone", "budesonide", "mometasone", "simvastatin", "salmeterol", "fexuprazan", "vonoprazan"}
+            ddi_partners: list[str] = []
+            pd_reasons: list[str] = []
+            for cand_inn in opt.example_inns_en:
+                cand_tags = PD_RISK_TAGS.get(cand_inn, set())
+                for active_inn, active_disp in inns_map.items():
+                    if active_inn == cand_inn or active_inn in opt.example_inns_en:
+                        continue
+                    clean_disp = active_disp.split(" (")[0]
+                    active_tags = PD_RISK_TAGS.get(active_inn, set())
+
+                    rule = find_curated_ddi(cand_inn, active_inn)
+                    if rule is not None and rule.severity == "major" and not rule.is_often_intentional:
+                        if clean_disp not in ddi_partners:
+                            ddi_partners.append(clean_disp)
+                    # Dual RAAS blockade (IECA + ARA-II)
+                    if "raas_blocker" in cand_tags and "raas_blocker" in active_tags:
+                        msg = f"Evitar doble bloqueo SRAA junto a {clean_disp} (solo sustituir, nunca sumar)."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Lithium + diuretic / RAAS / NSAID
+                    if active_inn == "lithium" and (
+                        "diuretic" in cand_tags or "raas_blocker" in cand_tags or "nsaid" in cand_tags
+                    ):
+                        msg = f"Precaución mayor con {clean_disp}: puede elevar la litemia y precipitar toxicidad."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Additive QT prolongation
+                    if "qt_prolongation" in cand_tags and "qt_prolongation" in active_tags:
+                        msg = f"Riesgo aditivo de prolongación QTc junto a {clean_disp}."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Major serotonergic with Tramadol
+                    if (
+                        ("tramadol" == active_inn and "serotonergic" in cand_tags)
+                        or ("tramadol" == cand_inn and "serotonergic" in active_tags)
+                    ):
+                        msg = f"Riesgo serotoninérgico mayor junto a {clean_disp}: valorar sustituir también el analgésico."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Acid-dependent drug + PPI / H2 / P-CAB
+                    if active_inn in _ACID_DEP_SET and (
+                        "ppi" in cand_tags or cand_inn in ("famotidine", "fexuprazan", "vonoprazan", "tegoprazan")
+                    ):
+                        msg = f"CONTRAINDICADO con {clean_disp}: la supresión ácida anula su absorción."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Strong CYP3A4 perpetrator + sensitive CYP3A4 substrate
+                    if active_inn in _STRONG_3A4_PERPS and cand_inn in _SENSITIVE_3A4_SUBS:
+                        msg = f"Choque CYP3A4 severo con {clean_disp}."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+                    # Warfarin + Melatonin INR caution
+                    if (active_inn in ("warfarin", "acenocoumarol") and cand_inn == "melatonin") or (
+                        cand_inn in ("warfarin", "acenocoumarol") and active_inn == "melatonin"
+                    ):
+                        msg = f"Posible variación de INR junto a {clean_disp}: controlar INR si se inicia."
+                        if msg not in pd_reasons:
+                            pd_reasons.append(msg)
+
+            if ddi_partners:
+                notes.append(
+                    f"Posible interacción mayor con {', '.join(ddi_partners[:3])} de tu esquema actual: revisar antes de valorar."
+                )
+            for pdr in pd_reasons[:3]:
+                notes.append(pdr)
+
+        if all_in_regimen and not notes:
+            safety_status = "already_active"
+            notes.append("Ya presente en tu esquema actual.")
+        elif notes:
+            safety_status = "caution_in_profile"
+        elif has_eval_context:
+            safety_status = "compatible_basic"
+            notes.append(
+                "Incluye otras opciones de esta familia disponibles ante falta de stock o ajuste (validar siempre en consulta)."
+                if in_regimen
+                else "Sin alertas mayores detectadas frente a tu esquema y perfil actuales (validar siempre en consulta)."
+            )
+        else:
+            safety_status = "not_evaluated"
 
         if inns_map:
             if opt.relevant_when_inns:

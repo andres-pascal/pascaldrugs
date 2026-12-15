@@ -31,6 +31,7 @@ class ExploratoryOptionSpec:
     official_source_url: str
     # Safety cross-check metadata against current patient profile
     avoid_in_pregnancy: bool = False
+    avoid_in_pediatric_u8: bool = False
     renal_caution_ckd: bool = False
     hepatic_caution: bool = False
     allergy_tags: tuple[str, ...] = field(default_factory=tuple)
@@ -103,6 +104,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Los diuréticos suaves de toma matinal como indapamida o hidroclorotiazida ayudan a controlar la presión con respaldo alto y amplio acceso público.",
             official_source_url="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Elevated-Blood-Pressure-and-Hypertension",
+            avoid_in_pregnancy=True,
             renal_caution_ckd=True,
             allergy_tags=("sulfonamide",),
         ),
@@ -154,6 +156,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="En el embarazo no se usan losartán ni enalapril; las alternativas seguras y respaldadas que evalúa el equipo médico son labetalol, nifedipino de acción prolongada o metildopa.",
             official_source_url="https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Elevated-Blood-Pressure-and-Hypertension",
             hepatic_caution=True,
+            relevant_when_profile_flags=("pregnant",),
         ),
     ),
 
@@ -756,27 +759,54 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
         ExploratoryOptionSpec(
             option_id="inf_alt_penicillin_allergy_doxy_macro",
             guideline_id="common_infections_who_aware_idsa",
-            scenario_codes=("contraindication", "intolerance"),
-            when_absent_or_needed_es="En infecciones respiratorias/piel con alergia verdadera a penicilina/amoxicilina",
-            drug_or_class_es="Doxiciclina (OMS Access) o Azitromicina / Clindamicina según foco",
-            example_inns_en=("doxycycline", "azithromycin", "clindamycin"),
-            example_drugs_es=("Doxiciclina", "Azitromicina", "Clindamicina"),
+            scenario_codes=("contraindication", "unavailable", "intolerance"),
+            when_absent_or_needed_es="En adultos/adolescentes ≥8 años con alergia a penicilina o falta de amoxicilina",
+            drug_or_class_es="Doxiciclina (OMS Access · ≥8 años) o Clindamicina según foco",
+            example_inns_en=("doxycycline", "clindamycin"),
+            example_drugs_es=("Doxiciclina", "Clindamicina"),
             evidence_grade_es="GRADE Recomendación fuerte en alergia a betalactámicos (OMS AWaRe / IDSA)",
             evidence_certainty_tier="high",
             evidence_scale_note_es="Doxiciclina pertenece al grupo Access con menor impacto en resistencia que las fluoroquinolonas.",
-            benefit_vs_first_line_es="Alternativa segura en alergia confirmada a penicilina evitando fluoroquinolonas innecesarias; elegir molécula exacta según el foco infeccioso.",
+            benefit_vs_first_line_es="Alternativa segura en alergia confirmada a penicilina en adultos y niños ≥8 años evitando fluoroquinolonas innecesarias; elegir molécula exacta según foco.",
             usage_recommendations_es=(
                 "Doxiciclina: tomar con abundante agua, NO acostarse por 30–60 min, evitar sol intenso y separar ≥2–4 h de calcio/hierro/lácteos.",
             ),
             cautions_and_monitoring_es=(
-                "Evitar doxiciclina en embarazo y niños <8 años; vigilar QTc con azitromicina y diarrea persistente con clindamicina.",
+                "Evitar doxiciclina en embarazo y menores de 8 años; vigilar diarrea persistente con clindamicina.",
             ),
-            patient_plain_es="Si eres alérgico a la amoxicilina o penicilina, tu médico suele evaluar alternativas seguras como doxiciclina o azitromicina según el tipo exacto de infección.",
+            patient_plain_es="En adultos y mayores de 8 años alérgicos a penicilina o cuando falta amoxicilina, doxiciclina o clindamicina son opciones respaldadas según el foco.",
             official_source_url="https://www.who.int/publications/i/item/9789240062382",
             avoid_in_pregnancy=True,
+            avoid_in_pediatric_u8=True,
             relevant_when_inns=(
                 "amoxicillin", "clavulanic acid", "azithromycin", "clarithromycin",
                 "doxycycline", "clindamycin", "cefuroxime", "levofloxacin", "moxifloxacin", "erythromycin",
+            ),
+            relevant_when_profile_flags=("penicillin_allergy",),
+        ),
+        ExploratoryOptionSpec(
+            option_id="inf_alt_pediatric_penicillin_allergy_macrolide_ceph",
+            guideline_id="common_infections_who_aware_idsa",
+            scenario_codes=("contraindication", "unavailable", "intolerance"),
+            when_absent_or_needed_es="En pediatría (<8 años) o embarazo ante alergia a penicilina o desabastecimiento de amoxicilina",
+            drug_or_class_es="Azitromicina, Claritromicina o Cefuroxima oral (según tipo de alergia y foco)",
+            example_inns_en=("azithromycin", "clarithromycin", "cefuroxime"),
+            example_drugs_es=("Azitromicina", "Claritromicina", "Cefuroxima"),
+            evidence_grade_es="GRADE Recomendación fuerte en alergia a penicilina / pediatría (OMS AWaRe / AAP / IDSA)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Opciones sin riesgo dental de tetraciclinas en <8 años: macrólidos en alergia IgE/anafilaxia o cefalosporina de 2.ª generación (cefuroxima) en alergia leve no-IgE.",
+            benefit_vs_first_line_es="Permite tratar otitis/infecciones respiratorias en niños pequeños sin usar betalactámicos de alto riesgo ni tetraciclinas; verificar siempre concentración exacta mg/5 mL del jarabe y peso en kg.",
+            usage_recommendations_es=(
+                "Azitromicina suspensión: 1 toma diaria durante 3–5 días (medir siempre con jeringa oral graduada en mL).",
+                "Cefuroxima oral solo si el médico descarta alergia severa/anafilaxia previa a penicilinas (reacción cutánea leve no-IgE).",
+            ),
+            cautions_and_monitoring_es=(
+                "Confirmar concentración del frasco en mg/5 mL antes de calcular los mL por peso; vigilar QT/interacciones CYP3A4 con claritromicina.",
+            ),
+            patient_plain_es="Si tu hijo es alérgico a la amoxicilina o no hay en farmacia, el pediatra suele evaluar jarabes alternativos como azitromicina, claritromicina o cefuroxima según el tipo de alergia y su peso.",
+            official_source_url="https://www.who.int/publications/i/item/9789240062382",
+            relevant_when_inns=(
+                "amoxicillin", "clavulanic acid", "azithromycin", "clarithromycin", "cefuroxime",
             ),
             relevant_when_profile_flags=("penicillin_allergy",),
         ),
@@ -904,8 +934,8 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
         ExploratoryOptionSpec(
             option_id="pgx_alt_pantoprazole_clopidogrel",
             guideline_id="pgx_cpic_fda_aemps",
-            scenario_codes=("contraindication", "intolerance"),
-            when_absent_or_needed_es="Gastroprotección en usuarios de clopidogrel (en reemplazo de omeprazol/esomeprazol)",
+            scenario_codes=("contraindication", "unavailable", "intolerance"),
+            when_absent_or_needed_es="Gastroprotección en usuarios de clopidogrel (en reemplazo de omeprazol/esomeprazol o falta de stock)",
             drug_or_class_es="Pantoprazol o Rabeprazol (mínima inhibición de CYP2C19)",
             example_inns_en=("pantoprazole", "rabeprazole"),
             example_drugs_es=("Pantoprazol", "Rabeprazol"),
@@ -921,7 +951,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             ),
             patient_plain_es="Si tomas clopidogrel y necesitas protector gástrico, pantoprazol o rabeprazol protegen tu estómago sin interferir con el efecto de clopidogrel.",
             official_source_url="https://cpicpgx.org/guidelines/",
-            relevant_when_inns=("clopidogrel", "omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole", "prasugrel", "ticagrelor"),
+            relevant_when_inns=("clopidogrel",),
         ),
         ExploratoryOptionSpec(
             option_id="pgx_alt_pcab_fexuprazan_clopidogrel",
@@ -949,7 +979,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
         ExploratoryOptionSpec(
             option_id="pgx_alt_non_cyp2d6_analgesia",
             guideline_id="pgx_cpic_fda_aemps",
-            scenario_codes=("contraindication", "intolerance"),
+            scenario_codes=("contraindication", "unavailable", "intolerance"),
             when_absent_or_needed_es="Analgesia cuando codeína o tramadol fallan o son riesgosos (CYP2D6 lento/ultrarrápido o uso de fluoxetina/paroxetina)",
             drug_or_class_es="Analgésicos no dependientes de bioactivación CYP2D6 (Paracetamol, AINE tópico/sistémico si seguro, o analgesia dirigida)",
             example_inns_en=("acetaminophen",),
@@ -972,7 +1002,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
         ExploratoryOptionSpec(
             option_id="pgx_alt_ssri_sertraline",
             guideline_id="pgx_cpic_fda_aemps",
-            scenario_codes=("intolerance", "contraindication"),
+            scenario_codes=("intolerance", "unavailable", "contraindication"),
             when_absent_or_needed_es="Alternativa antidepresiva con bajo riesgo de QT y baja inhibición de CYP2D6 (frente a citalopram/fluoxetina/paroxetina)",
             drug_or_class_es="Sertralina (perfil más limpio en QT y menor bloqueo CYP2D6)",
             example_inns_en=("sertraline",),
@@ -1111,7 +1141,30 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
             patient_plain_es="Si alendronato produce acidez o no se puede tomar por los riñones, denosumab aplicado cada 6 meses protege eficazmente los huesos manteniendo siempre las fechas al día.",
             official_source_url="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation-topics",
             avoid_in_pregnancy=True,
-            relevant_when_inns=("alendronate", "risedronate", "ibandronate", "denosumab", "zoledronic acid", "calcium carbonate", "vitamin d"),
+            relevant_when_inns=("alendronate", "risedronate", "ibandronate", "denosumab", "zoledronic acid"),
+        ),
+        ExploratoryOptionSpec(
+            option_id="amb_alt_levothyroxine_brand_shortage",
+            guideline_id="ambulatory_thyroid_gout_geriatrics",
+            scenario_codes=("unavailable",),
+            when_absent_or_needed_es="Desabastecimiento de la marca habitual de Levotiroxina (margen terapéutico estrecho)",
+            drug_or_class_es="Levotiroxina de marca bioequivalente alternativa + control de TSH a las 6–8 semanas",
+            example_inns_en=("levothyroxine",),
+            example_drugs_es=("Levotiroxina",),
+            evidence_grade_es="ATA / ETA · Recomendación fuerte (manejo de bioequivalencia en hipotiroidismo)",
+            evidence_certainty_tier="high",
+            evidence_scale_note_es="Las guías ATA y ETA recomiendan mantener una misma marca; si falta en farmacia, nunca suspender y realizar control de TSH tras el cambio.",
+            benefit_vs_first_line_es="Evita descompensación hipotiroidea por suspensión; cambiar de laboratorio comercial puede variar ligeramente la absorción, lo que se corrige con un control de TSH a las 6–8 semanas.",
+            usage_recommendations_es=(
+                "No cortar la toma diaria si falta tu marca habitual: solicitar la misma dosis exacta en mcg de una presentación bioequivalente aprobada.",
+                "Mantener la toma en ayunas solo con agua (30–60 min antes del desayuno) y ≥4 h lejos de calcio, hierro e IBP.",
+            ),
+            cautions_and_monitoring_es=(
+                "Programar control de TSH (y T4 libre en embarazo, cada 4 semanas) a las 6–8 semanas del cambio de marca o presentación.",
+            ),
+            patient_plain_es="Si no encuentras tu marca habitual de levotiroxina, no la suspendas: pide la misma dosis exacta en microgramos (mcg) de otra marca bioequivalente y comenta el cambio a tu médico para controlar la TSH en 6–8 semanas.",
+            official_source_url="https://www.thyroid.org/professionals/ata-professional-guidelines/",
+            relevant_when_inns=("levothyroxine",),
         ),
         ExploratoryOptionSpec(
             option_id="amb_alt_insomnia_non_benzo",
@@ -1138,7 +1191,6 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
                 "clorazepate", "clotiazepam", "zolpidem", "zopiclone", "hydroxyzine",
                 "diphenhydramine", "chlorpheniramine", "melatonin", "amitriptyline", "quetiapine", "trazodone",
             ),
-            relevant_when_profile_flags=("older_adult_65",),
         ),
     ),
 }

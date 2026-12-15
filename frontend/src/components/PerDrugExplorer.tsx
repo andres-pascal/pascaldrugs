@@ -5,10 +5,13 @@ import {
   AlertOctagon,
   AlertTriangle,
   CalendarDays,
+  Check,
   Clock,
+  Copy,
   Dna,
   LayoutList,
   Leaf,
+  PackageSearch,
   PauseCircle,
   Pill,
   SlidersHorizontal,
@@ -63,6 +66,7 @@ export function PerDrugExplorer({
   onOpenMonograph,
 }: PerDrugExplorerProps) {
   const [showAllTogether, setShowAllTogether] = useState(false);
+  const [copiedStockQuestion, setCopiedStockQuestion] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
 
   if (data.drugs.length === 0) return null;
@@ -372,10 +376,97 @@ export function PerDrugExplorer({
                       <div className="mt-0.5 text-[11px] text-slate-700">{ex.practical_advice_es}</div>
                     </li>
                   ))}
+                  {selectedInteractions.length > 3 && onJumpToInteractions && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={onJumpToInteractions}
+                        className="inline-flex min-h-[34px] w-full items-center justify-center rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                      >
+                        +{selectedInteractions.length - 3} cruce(s) más de {selectedItem.drug.inn_es} → Ver todos los cruces
+                      </button>
+                    </li>
+                  )}
                 </ul>
               )}
             </div>
           </div>
+
+          {/* Patient / Caregiver Calm Shortage Continuity Card (100% No-SaMD) */}
+          {(() => {
+            const drugEs = selectedItem.drug.inn_es.split(" (")[0].trim();
+            const isNeverStop = selectedItem.drug.discontinuation_class === "never_stop_abruptly";
+            const isCompleteCourse = selectedItem.drug.discontinuation_class === "complete_full_course";
+            const ntiNote = selectedItem.drug.narrow_therapeutic_index_note_es;
+            const counterQuestion = ntiNote
+              ? `No encontré mi marca habitual de ${drugEs} (medicamento de margen estrecho): ¿tienen la misma marca/bioequivalente certificado o debo avisar hoy a mi médico antes de cambiar de laboratorio?`
+              : isNeverStop
+                ? `No hay stock de ${drugEs} en esta presentación y no debo cortarlo de golpe: ¿tienen un bioequivalente exacto o una fracción temporal mientras mi médico indica el relevo?`
+                : `No encontré ${drugEs} en stock: ¿tienen el mismo principio activo genérico bioequivalente o conviene consultar al médico por una alternativa de su misma familia?`;
+            const handleCopyStockQ = async () => {
+              try {
+                await navigator.clipboard.writeText(counterQuestion);
+                setCopiedStockQuestion(true);
+                setTimeout(() => setCopiedStockQuestion(false), 2200);
+              } catch {
+                /* ignore */
+              }
+            };
+            return (
+              <details className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-800 shadow-2xs">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-bold text-slate-900">
+                  <span className="inline-flex items-center gap-2">
+                    <PackageSearch className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                    ¿No hay stock de {drugEs} en tu farmacia? Cómo no cortar tu tratamiento
+                  </span>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-slate-200">
+                    Guía práctica
+                  </span>
+                </summary>
+                <div className="mt-2.5 space-y-2 border-t border-slate-200 pt-2.5 leading-relaxed">
+                  {ntiNote ? (
+                    <p className="rounded-lg bg-amber-50 px-2.5 py-2 text-amber-950 ring-1 ring-amber-200">
+                      <strong>Atención (margen terapéutico estrecho):</strong> {ntiNote} Si cambia de laboratorio o marca por falta de stock, avisa a tu médico para confirmar si requiere un examen de control (p. ej. TSH, INR o niveles).
+                    </p>
+                  ) : isNeverStop ? (
+                    <p className="rounded-lg bg-rose-50 px-2.5 py-2 text-rose-950 ring-1 ring-rose-200">
+                      <strong>No lo cortes de golpe:</strong> {drugEs} es un tratamiento que no conviene interrumpir bruscamente. Pide en farmacia el mismo principio activo genérico bioequivalente o contacta a tu médico antes de quedarte sin dosis.
+                    </p>
+                  ) : isCompleteCourse ? (
+                    <p className="rounded-lg bg-teal-50 px-2.5 py-2 text-teal-950 ring-1 ring-teal-200">
+                      <strong>No interrumpas el ciclo:</strong> si falta esta presentación exacta de {drugEs}, consulta hoy en farmacia por otra presentación equivalente o pide al médico el reemplazo para completar el tratamiento.
+                    </p>
+                  ) : (
+                    <p>
+                      Pregunta en farmacia por el <strong>principio activo exacto ({drugEs})</strong> en su versión genérica bioequivalente o en otra presentación disponible; evita cambiar por otro fármaco distinto sin validación profesional.
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-2.5 ring-1 ring-slate-200">
+                    <p className="text-[11px] font-medium text-slate-700">
+                      <strong>Pregunta lista para mostrador / consulta:</strong> «{counterQuestion}»
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyStockQ()}
+                      className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-teal-900"
+                    >
+                      {copiedStockQuestion ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ¡Copiada!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          Copiar pregunta
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </details>
+            );
+          })()}
 
           {/* Complete Clinical/Patient Card for the Selected Medication */}
           <DrugCard

@@ -129,10 +129,10 @@ export function getShortFoodTag(
 
 function bandFromHour(hour: number, minute: number, baseSlot: ScheduleSlotId): VisualPillboxBandId {
   const mins = hour * 60 + minute;
-  if (mins <= 7 * 60 + 45 && (baseSlot === "fasting_early" || baseSlot === "before_breakfast")) {
+  if (mins <= 8 * 60 + 15 && (baseSlot === "fasting_early" || baseSlot === "before_breakfast")) {
     return "ayunas";
   }
-  if (mins < 7 * 60 + 30) return "ayunas";
+  if (mins < 7 * 60 + 30 && baseSlot !== "with_breakfast") return "ayunas";
   if (mins < 11 * 60 + 30) return "manana";
   if (mins < 17 * 60) return "mediodia";
   if (mins < 21 * 60 + 45) return "cena";

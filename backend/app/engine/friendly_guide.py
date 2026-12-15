@@ -1645,10 +1645,17 @@ def build_patient_friendly_guide(
             greeting = "Hola, soy Pascal. Lo más importante hoy es la molestia que describiste: requiere valoración médica rápida para cuidar tu salud."
         elif pregnancy_teratogens:
             terat_names = ", ".join(d.inn_es for d in pregnancy_teratogens)
+            non_abrupt_terats = [d for d in pregnancy_teratogens if d.discontinuation_class == "never_stop_abruptly"]
+            non_abrupt_note = (
+                f" Importante: si tomas {', '.join(d.inn_es for d in non_abrupt_terats)} de forma crónica, "
+                "NO lo suspendas de golpe por tu cuenta (riesgo de crisis o descompensación); acude HOY a neurología/obstetricia para el cambio inmediato."
+                if non_abrupt_terats
+                else ""
+            )
             combo_headline = f"ALERTA EMBARAZO: confirmar HOY reemplazo de {terat_names} con tu obstetra"
             combo_expl = (
                 f"{terat_names} está(n) contraindicado(s) durante el embarazo por riesgo fetal. "
-                f"Lo(s) aislamos fuera del pastillero activo para que coordines HOY con tu obstetra el reemplazo por alternativas seguras.{unres_tail}"
+                f"Lo(s) aislamos fuera del pastillero activo para que coordines HOY con tu obstetra el reemplazo por alternativas seguras.{non_abrupt_note}{unres_tail}"
             )
             greeting = f"Hola, soy Pascal. Qué importante que revisaras tu lista en el embarazo: detecté {terat_names}, que debe reemplazarse HOY con tu obstetra."
         elif lactation_contras:
@@ -1730,8 +1737,21 @@ def build_patient_friendly_guide(
                 else ""
             )
             top_pair = f"{inter.drug_a_es} y {inter.drug_b_es}"
+            raw_inter_title = (inter.patient_title_es or inter.title_es).strip()
+            for dup_pref in (
+                "NO mezclar hoy:",
+                "NO mezclar:",
+                "NO mezclar ",
+                "NO combinar hoy:",
+                "NO combinar:",
+                "NO combinar ",
+                "Combinación de alto cuidado:",
+            ):
+                if raw_inter_title.lower().startswith(dup_pref.lower()):
+                    raw_inter_title = raw_inter_title[len(dup_pref):].strip()
+                    break
             combo_headline = (
-                f"NO mezclar hoy: {inter.patient_title_es or inter.title_es}"
+                f"NO mezclar hoy: {raw_inter_title}"
                 if is_contra
                 else f"Conviene confirmar esta combinación ({top_pair}) antes de seguir"
             )
@@ -1755,9 +1775,10 @@ def build_patient_friendly_guide(
             greeting = "Hola, soy Pascal. Prefiero cuidarte con honestidad: la suma de sedantes en esta lista conlleva un riesgo alto de caídas y conviene revisarla hoy."
         elif major_non_spacing_exposures:
             ex = major_non_spacing_exposures[0]
-            combo_headline = f"Cruce importante con {ex.exposure_label_es}: {ex.title_es}"
+            ask_level = "ask_more_info"
+            combo_headline = f"CERO {ex.exposure_label_es} con {ex.drug_inn_es} (NO suspendas tu tratamiento médico)"
             combo_expl = f"{ex.patient_summary_es} {ex.practical_advice_es}{unres_tail}"
-            greeting = f"Hola, soy Pascal. Detecté una alerta importante entre {ex.drug_inn_es} y {ex.exposure_label_es} que conviene atender hoy."
+            greeting = f"Hola, soy Pascal. Detecté una alerta clave entre {ex.drug_inn_es} y {ex.exposure_label_es}: mantén tu tratamiento médico y evita por completo {ex.exposure_label_es}."
         else:
             combo_headline = "Conviene confirmar antes con un médico: hay un medicamento sin receta de alta vigilancia"
             combo_expl = (
@@ -1871,9 +1892,19 @@ def build_patient_friendly_guide(
     if major_non_spacing:
         inter = major_non_spacing[0]
         if inter is contra_fail_inter:
-            questions.append(
-                f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender mi tratamiento antiepiléptico)?"
-            )
+            inv_cf = set(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
+            if "st johns wort" in inv_cf:
+                questions.append(
+                    "¿Debo suspender la Hierba de San Juan (suplemento herbal) y usar respaldo anticonceptivo (preservativo/DIU) durante 28 días?"
+                )
+            elif inv_cf & {"rifampin", "rifabutin"}:
+                questions.append(
+                    f"Mientras tomo {inter.drug_a_es} / {inter.drug_b_es}, ¿qué método anticonceptivo de respaldo (barrera o DIU) debo usar hasta 28 días después de terminar?"
+                )
+            else:
+                questions.append(
+                    f"¿Necesito un método anticonceptivo de respaldo (barrera o DIU) junto a {inter.drug_a_es} + {inter.drug_b_es} (sin suspender mi tratamiento de base)?"
+                )
         else:
             questions.append(
                 f"¿Cómo manejamos la combinación de {inter.drug_a_es} con {inter.drug_b_es} (conviene cambiar una alternativa, ajustar dosis o pausar temporalmente alguno)?"

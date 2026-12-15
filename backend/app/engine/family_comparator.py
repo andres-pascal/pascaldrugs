@@ -117,92 +117,151 @@ def build_family_comparisons(
         for inn in inter.involved_drugs_en
     }
 
-    # 1. PPI / Gastroprotection Family (triggered by Clopidogrel + Omeprazole/Esomeprazole OR chronic PPI)
-    ppi_present = [d for d in active_drugs if d.inn_en in ("omeprazole", "esomeprazole", "lansoprazole")]
-    if ppi_present and ("clopidogrel" in inns or any(p.inn_en in major_or_mod_inns for p in ppi_present)):
+    # 1. PPI / Gastroprotection Family (triggered by Clopidogrel + Omeprazole/Esomeprazole OR acid-dependent drugs like Dasatinib OR chronic PPI)
+    _ACID_DEPENDENT_INNS = {
+        "dasatinib",
+        "erlotinib",
+        "gefitinib",
+        "ketoconazole",
+        "itraconazole",
+        "atazanavir",
+        "rilpivirine",
+        "pazopanib",
+        "posaconazole",
+    }
+    acid_dep_hit = inns & _ACID_DEPENDENT_INNS
+    ppi_present = [d for d in active_drugs if d.inn_en in ("omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole")]
+    if ppi_present and ("clopidogrel" in inns or bool(acid_dep_hit) or any(p.inn_en in major_or_mod_inns for p in ppi_present)):
         trig = ppi_present[0]
         has_clopi = "clopidogrel" in inns
+        has_acid_dep = bool(acid_dep_hit)
+        acid_dep_names = ", ".join(
+            d.inn_es.split(" (")[0] for d in active_drugs if d.inn_en in acid_dep_hit
+        )
         is_es = profile.country_iso2.upper() == "ES"
+        gastro_options = [
+            FamilyAlternativeOption(
+                inn_es="Omeprazol",
+                inn_en="omeprazole",
+                is_current_in_regimen="omeprazole" in inns,
+                has_cyp_clash=has_clopi or has_acid_dep,
+                cyp_note_es=(
+                    f"CONTRAINDICADO con {acid_dep_names}: bloquea ácido gástrico y anula su absorción"
+                    if has_acid_dep
+                    else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Habitual",
+                public_formulary_es="Financiado SNS / Genérico universal",
+            ),
+            FamilyAlternativeOption(
+                inn_es="Esomeprazol",
+                inn_en="esomeprazole",
+                is_current_in_regimen="esomeprazole" in inns,
+                has_cyp_clash=has_clopi or has_acid_dep,
+                cyp_note_es=(
+                    f"CONTRAINDICADO con {acid_dep_names}: bloquea ácido gástrico y anula su absorción"
+                    if has_acid_dep
+                    else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Habitual",
+                public_formulary_es="Financiado SNS / Amplio en LATAM",
+            ),
+            FamilyAlternativeOption(
+                inn_es="Pantoprazol",
+                inn_en="pantoprazole",
+                is_current_in_regimen="pantoprazole" in inns,
+                has_cyp_clash=has_acid_dep,
+                cyp_note_es=(
+                    f"CONTRAINDICADO con {acid_dep_names}: cualquier IBP eleva el pH gástrico >24 h"
+                    if has_acid_dep
+                    else "Mínima inhibición CYP2C19 (preferido con clopidogrel)"
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Habitual",
+                public_formulary_es="Financiado SNS / Genérico accesible" if is_es else "Genérico habitual en LATAM",
+            ),
+            FamilyAlternativeOption(
+                inn_es="Rabeprazol",
+                inn_en="rabeprazole",
+                is_current_in_regimen="rabeprazole" in inns,
+                has_cyp_clash=has_acid_dep,
+                cyp_note_es=(
+                    f"CONTRAINDICADO con {acid_dep_names}: cualquier IBP eleva el pH gástrico >24 h"
+                    if has_acid_dep
+                    else "Vía mayoritariamente no enzimática (menor variabilidad CYP2C19)"
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Habitual",
+                public_formulary_es="Financiado SNS" if is_es else "Disponibilidad variable (menor cobertura pública)",
+            ),
+            FamilyAlternativeOption(
+                inn_es="Famotidina",
+                inn_en="famotidine",
+                is_current_in_regimen="famotidine" in inns,
+                has_cyp_clash=has_acid_dep,
+                cyp_note_es=(
+                    f"EVITAR con {acid_dep_names}: anti-H2 reduce marcadamente su absorción (preferir antiácido local separado ≥2 h)"
+                    if has_acid_dep
+                    else "Sin choque CYP2C19 (útil en síntomas leves o desescalada de IBP)"
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Ajustar si ERC moderada/grave" if profile.renal_status != "normal" else "Habitual",
+                public_formulary_es="Genérico económico en España y LATAM",
+            ),
+            FamilyAlternativeOption(
+                inn_es="Fexuprazán (P-CAB)",
+                inn_en="fexuprazan",
+                is_current_in_regimen="fexuprazan" in inns,
+                has_cyp_clash=has_acid_dep or bool(_active_inhibitors_for_enzyme(active_drugs, "CYP3A4")),
+                cyp_note_es=(
+                    f"CONTRAINDICADO con {acid_dep_names}: supresión ácida potente (anula absorción dependiente de pH)"
+                    if has_acid_dep
+                    else "Sin choque CYP2C19 (vía CYP3A4; no depende de ayunas estrictas; vigilar fármacos dependientes de pH ácido)"
+                ),
+                acb_score=0,
+                qt_risk_es="Bajo",
+                renal_note_es="Habitual",
+                public_formulary_es="Lanzamiento moderno LATAM (Fexuclue®)",
+            ),
+        ]
+        if has_acid_dep:
+            gastro_options.append(
+                FamilyAlternativeOption(
+                    inn_es="Antiácido local (Almagato / Al-Mg, separado ≥2 h)",
+                    inn_en="almagate",
+                    is_current_in_regimen=False,
+                    has_cyp_clash=False,
+                    cyp_note_es=f"Única opción gástrica compatible con {acid_dep_names}: administrar estrictamente ≥2 h antes o después",
+                    acb_score=0,
+                    qt_risk_es="Bajo",
+                    renal_note_es="Precaución con magnesio/aluminio si ERC grave",
+                    public_formulary_es="Farmacia / Genérico amplio en España y LATAM",
+                )
+            )
         comparisons.append(
             FamilyAlternativeComparison(
                 family_id="family_gastroprotection",
-                family_label_es="Protectores gástricos (IBP y Famotidina)",
+                family_label_es="Protectores gástricos (IBP, P-CAB, Famotidina y antiácido local)",
                 trigger_drug_es=trig.inn_es,
                 trigger_reason_es=(
-                    "Choque CYP2C19 con Clopidogrel: omeprazol y esomeprazol frenan su activación."
-                    if has_clopi
-                    else f"Alternativas de menor interacción metabólica frente a {trig.inn_es}."
+                    f"Fármaco dependiente de acidez gástrica ({acid_dep_names}): TODOS los IBP, P-CAB y anti-H2 están contraindicados."
+                    if has_acid_dep
+                    else (
+                        "Choque CYP2C19 con Clopidogrel: omeprazol y esomeprazol frenan su activación."
+                        if has_clopi
+                        else f"Alternativas de menor interacción metabólica frente a {trig.inn_es}."
+                    )
                 ),
-                options=[
-                    FamilyAlternativeOption(
-                        inn_es="Omeprazol",
-                        inn_en="omeprazole",
-                        is_current_in_regimen="omeprazole" in inns,
-                        has_cyp_clash=has_clopi,
-                        cyp_note_es="Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
-                        public_formulary_es="Financiado SNS / Genérico universal",
-                    ),
-                    FamilyAlternativeOption(
-                        inn_es="Esomeprazol",
-                        inn_en="esomeprazole",
-                        is_current_in_regimen="esomeprazole" in inns,
-                        has_cyp_clash=has_clopi,
-                        cyp_note_es="Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
-                        public_formulary_es="Financiado SNS / Amplio en LATAM",
-                    ),
-                    FamilyAlternativeOption(
-                        inn_es="Pantoprazol",
-                        inn_en="pantoprazole",
-                        is_current_in_regimen="pantoprazole" in inns,
-                        has_cyp_clash=False,
-                        cyp_note_es="Mínima inhibición CYP2C19 (preferido con clopidogrel)",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
-                        public_formulary_es="Financiado SNS / Genérico accesible" if is_es else "Genérico habitual en LATAM",
-                    ),
-                    FamilyAlternativeOption(
-                        inn_es="Rabeprazol",
-                        inn_en="rabeprazole",
-                        is_current_in_regimen="rabeprazole" in inns,
-                        has_cyp_clash=False,
-                        cyp_note_es="Vía mayoritariamente no enzimática (menor variabilidad CYP2C19)",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
-                        public_formulary_es="Financiado SNS" if is_es else "Disponibilidad variable (menor cobertura pública)",
-                    ),
-                    FamilyAlternativeOption(
-                        inn_es="Famotidina",
-                        inn_en="famotidine",
-                        is_current_in_regimen="famotidine" in inns,
-                        has_cyp_clash=False,
-                        cyp_note_es="Sin choque CYP2C19 (útil en síntomas leves o desescalada de IBP)",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Ajustar si ERC moderada/grave" if profile.renal_status != "normal" else "Habitual",
-                        public_formulary_es="Genérico económico en España y LATAM",
-                    ),
-                    FamilyAlternativeOption(
-                        inn_es="Fexuprazán (P-CAB)",
-                        inn_en="fexuprazan",
-                        is_current_in_regimen="fexuprazan" in inns,
-                        has_cyp_clash=bool(_active_inhibitors_for_enzyme(active_drugs, "CYP3A4")),
-                        cyp_note_es="Sin choque CYP2C19 (vía CYP3A4; no depende de ayunas estrictas; vigilar fármacos dependientes de pH ácido)",
-                        acb_score=0,
-                        qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
-                        public_formulary_es="Lanzamiento moderno LATAM (Fexuclue®)",
-                    ),
-                ],
+                options=gastro_options,
                 shared_decision_note_es=(
-                    "Tabla comparativa orientativa (CPIC/ESC) para conversar con tu médico o farmacéutico; no cambies tu protector gástrico sin confirmación."
+                    "Tabla comparativa orientativa (FDA/EMA/CPIC) para conversar con tu médico o farmacéutico; no cambies tu protector gástrico sin confirmación."
                 ),
             )
         )
@@ -213,14 +272,20 @@ def build_family_comparisons(
         else ("Genérico universal (CESFAM / Red pública)" if profile.country_iso2 == "CL" else "Genérico universal en red pública")
     )
 
-    # 2. Statins Family (triggered when Simvastatin or Atorvastatin hits a CYP3A4 inhibitor, Ranolazine, or Colchicine!)
+    # 2. Statins Family (triggered when Simvastatin or Atorvastatin hits a CYP3A4 inhibitor, Amlodipine, Ranolazine, or Colchicine!)
     cyp3a4_inhibs = _active_inhibitors_for_enzyme(active_drugs, "CYP3A4")
     has_colchicine = "colchicine" in inns
     has_ranolazine = "ranolazine" in inns
+    has_amlodipine_simva = "amlodipine" in inns and "simvastatin" in inns
     statin_present = [d for d in active_drugs if d.inn_en in ("simvastatin", "atorvastatin")]
-    if statin_present and (cyp3a4_inhibs or has_colchicine or has_ranolazine or any(s.inn_en in major_or_mod_inns for s in statin_present)):
+    if statin_present and (cyp3a4_inhibs or has_amlodipine_simva or has_colchicine or has_ranolazine or any(s.inn_en in major_or_mod_inns for s in statin_present)):
         trig = statin_present[0]
-        partners = list(cyp3a4_inhibs[:2]) + (["Ranolazina"] if has_ranolazine and "Ranolazina" not in cyp3a4_inhibs else []) + (["Colchicina"] if has_colchicine else [])
+        partners = (
+            list(cyp3a4_inhibs[:2])
+            + (["Amlodipino (tope ≤20 mg/d)"] if has_amlodipine_simva and "Amlodipino" not in cyp3a4_inhibs else [])
+            + (["Ranolazina"] if has_ranolazine and "Ranolazina" not in cyp3a4_inhibs else [])
+            + (["Colchicina"] if has_colchicine else [])
+        )
         inh_txt = ", ".join(partners) if partners else "fármacos concomitantes"
         has_short_abx = "clarithromycin" in inns
         comparisons.append(
@@ -344,8 +409,12 @@ def build_family_comparisons(
                         inn_es="Sertralina",
                         inn_en="sertraline",
                         is_current_in_regimen="sertraline" in inns,
-                        has_cyp_clash=False,
-                        cyp_note_es="Perfil de interacciones CYP más limpio (preferido en polimedicados/cardiología)",
+                        has_cyp_clash="tramadol" in inns,
+                        cyp_note_es=(
+                            "Resuelve CYP2D6 y QT, PERO mantiene riesgo serotoninérgico con Tramadol (valorar sustituir también el analgésico)"
+                            if "tramadol" in inns
+                            else "Perfil de interacciones CYP más limpio (preferido en polimedicados/cardiología)"
+                        ),
                         acb_score=0,
                         qt_risk_es="Bajo",
                         renal_note_es="Sin ajuste renal",
@@ -505,33 +574,51 @@ def build_family_comparisons(
             )
         )
 
-    # 6. Calcium Channel Blockers / Antihypertensives (Verapamil/Diltiazem/Lercanidipine clash -> Amlodipine)
+    # 6. Calcium Channel Blockers / Antihypertensives (Verapamil/Diltiazem/Lercanidipine clash OR Thiazide/RAAS clash with Lithium -> Amlodipine)
     # Do NOT trigger when the only clash involving the CCB is an OTC decongestant (Pseudoephedrine/Phenylephrine)!
     ccb_clash = [d for d in active_drugs if d.inn_en in ("verapamil", "diltiazem", "lercanidipine", "nifedipine")]
+    lithium_bp_clash = (
+        [
+            d
+            for d in active_drugs
+            if d.inn_en in ("hydrochlorothiazide", "chlorthalidone", "indapamide", "enalapril", "losartan", "valsartan", "ramipril", "candesartan", "telmisartan")
+        ]
+        if "lithium" in inns
+        else []
+    )
     ccb_non_decong_clash = any(
         inter.actionability_tier in ("avoid_modify", "adjust_monitor")
         and bool(set(inter.involved_drugs_en) & {c.inn_en for c in ccb_clash})
         and not bool(set(inter.involved_drugs_en) & {"pseudoephedrine", "phenylephrine"})
         for inter in interactions
     )
-    if ccb_clash and ccb_non_decong_clash and len(comparisons) < 4:
-        trig = ccb_clash[0]
+    if ((ccb_clash and ccb_non_decong_clash) or lithium_bp_clash) and len(comparisons) < 4:
+        trig = ccb_clash[0] if (ccb_clash and ccb_non_decong_clash) else lithium_bp_clash[0]
+        is_lithium_trigger = "lithium" in inns and trig in lithium_bp_clash
         comparisons.append(
             FamilyAlternativeComparison(
                 family_id="family_ccb_bp",
-                family_label_es="Calcioantagonistas y antihipertensivos (interacciones CYP3A4 y ritmo cardíaco)",
+                family_label_es="Calcioantagonistas y antihipertensivos (interacciones CYP3A4, litemia y ritmo cardíaco)",
                 trigger_drug_es=trig.inn_es,
-                trigger_reason_es=f"{trig.inn_es} interactúa por vía CYP3A4, P-gp o bloqueo AV con tu esquema actual.",
+                trigger_reason_es=(
+                    f"{trig.inn_es} reduce la excreción renal de Litio y eleva el riesgo de intoxicación; Amlodipino no altera la litemia."
+                    if is_lithium_trigger
+                    else f"{trig.inn_es} interactúa por vía CYP3A4, P-gp o bloqueo AV con tu esquema actual."
+                ),
                 options=[
                     FamilyAlternativeOption(
                         inn_es=trig.inn_es,
                         inn_en=trig.inn_en,
                         is_current_in_regimen=True,
                         has_cyp_clash=True,
-                        cyp_note_es="Inhibidor moderado CYP3A4/P-gp y frena conducción AV" if trig.inn_en in ("verapamil", "diltiazem") else "Sustrato CYP3A4 muy sensible",
+                        cyp_note_es=(
+                            "Eleva litemia (riesgo de toxicidad por Litio)"
+                            if is_lithium_trigger
+                            else ("Inhibidor moderado CYP3A4/P-gp y frena conducción AV" if trig.inn_en in ("verapamil", "diltiazem") else "Sustrato CYP3A4 muy sensible")
+                        ),
                         acb_score=0,
                         qt_risk_es="Bajo",
-                        renal_note_es="Habitual",
+                        renal_note_es="Vigilar litemia y función renal" if is_lithium_trigger else "Habitual",
                         public_formulary_es=formulary_tag,
                     ),
                     FamilyAlternativeOption(
@@ -539,7 +626,11 @@ def build_family_comparisons(
                         inn_en="amlodipine",
                         is_current_in_regimen="amlodipine" in inns,
                         has_cyp_clash="simvastatin" in inns,
-                        cyp_note_es="NO frena el pulso ni inhibe fuertemente CYP3A4 (limitar simvastatina ≤20 mg)" if "simvastatin" in inns else "NO inhibe CYP3A4/P-gp ni produce bloqueo AV (perfil muy limpio en polimedicados)",
+                        cyp_note_es=(
+                            "NO eleva niveles de Litio (elección antihipertensiva segura junto a Litio)"
+                            if is_lithium_trigger
+                            else ("NO frena el pulso ni inhibe fuertemente CYP3A4 (limitar simvastatina ≤20 mg)" if "simvastatin" in inns else "NO inhibe CYP3A4/P-gp ni produce bloqueo AV (perfil muy limpio en polimedicados)")
+                        ),
                         acb_score=0,
                         qt_risk_es="Bajo",
                         renal_note_es="Sin ajuste renal",
@@ -549,8 +640,12 @@ def build_family_comparisons(
                         inn_es="Losartán / Candesartán (ARA-II)",
                         inn_en="losartan",
                         is_current_in_regimen="losartan" in inns or "candesartan" in inns,
-                        has_cyp_clash=profile.pregnant or bool(inns & {"enalapril", "lisinopril", "ramipril", "perindopril", "sacubitril/valsartan"}),
-                        cyp_note_es="Contraindicado en embarazo o si ya tomas IECA/Entresto" if (profile.pregnant or bool(inns & {"enalapril", "lisinopril", "ramipril", "perindopril", "sacubitril/valsartan"})) else "Alternativa antihipertensiva sin bloqueo CYP3A4 ni bradicardia",
+                        has_cyp_clash=profile.pregnant or "lithium" in inns or bool(inns & {"enalapril", "lisinopril", "ramipril", "perindopril", "sacubitril/valsartan"}),
+                        cyp_note_es=(
+                            "Evitar con Litio (también eleva litemia)"
+                            if "lithium" in inns
+                            else ("Contraindicado en embarazo o si ya tomas IECA/Entresto" if (profile.pregnant or bool(inns & {"enalapril", "lisinopril", "ramipril", "perindopril", "sacubitril/valsartan"})) else "Alternativa antihipertensiva sin bloqueo CYP3A4 ni bradicardia")
+                        ),
                         acb_score=0,
                         qt_risk_es="Bajo",
                         renal_note_es="Controlar potasio y creatinina",
@@ -561,26 +656,40 @@ def build_family_comparisons(
             )
         )
 
-    # 7. Antiepileptics (Strong Inducers Carbamazepine/Phenytoin/Oxcarbazepine -> Levetiracetam/Lamotrigine)
-    aed_ind = [d for d in active_drugs if d.inn_en in ("carbamazepine", "phenytoin", "oxcarbazepine", "topiramate")]
-    if aed_ind and any(a.inn_en in major_or_mod_inns for a in aed_ind) and len(comparisons) < 4:
+    # 7. Antiepileptics (Strong Inducers OR Valproate in pregnancy -> Levetiracetam/Lamotrigine)
+    aed_ind = [
+        d
+        for d in active_drugs
+        if d.inn_en in ("carbamazepine", "phenytoin", "oxcarbazepine", "topiramate")
+        or (profile.pregnant and d.inn_en == "valproic acid")
+    ]
+    if aed_ind and (any(a.inn_en in major_or_mod_inns for a in aed_ind) or (profile.pregnant and "valproic acid" in inns)) and len(comparisons) < 4:
         trig = aed_ind[0]
+        is_valp_preg = profile.pregnant and trig.inn_en == "valproic acid"
         comparisons.append(
             FamilyAlternativeComparison(
                 family_id="family_antiepileptics",
-                family_label_es="Antiepilépticos (inductores enzimáticos vs opciones de perfil limpio)",
+                family_label_es="Antiepilépticos (perfil gestacional / sin inducción CYP)",
                 trigger_drug_es=trig.inn_es,
-                trigger_reason_es=f"{trig.inn_es} acelera la eliminación de otros fármacos (anticoagulantes, anticonceptivos, terapias oncológicas).",
+                trigger_reason_es=(
+                    f"{trig.inn_es} conlleva riesgo teratogénico mayor en embarazo: valorar relevo urgente por neurología/obstetricia a Levetiracetam o Lamotrigina."
+                    if is_valp_preg
+                    else f"{trig.inn_es} acelera la eliminación de otros fármacos (anticoagulantes, anticonceptivos, terapias oncológicas)."
+                ),
                 options=[
                     FamilyAlternativeOption(
                         inn_es=trig.inn_es,
                         inn_en=trig.inn_en,
                         is_current_in_regimen=True,
                         has_cyp_clash=True,
-                        cyp_note_es="Inductor CYP3A4/UGT (puede anular ACOD, warfarina, anticonceptivos y TKI)",
+                        cyp_note_es=(
+                            "Teratógeno mayor en embarazo (coordinar transición urgente SIN cortar bruscamente)"
+                            if is_valp_preg
+                            else "Inductor CYP3A4/UGT (puede anular ACOD, warfarina, anticonceptivos y TKI)"
+                        ),
                         acb_score=ACB_SCORE_BY_INN.get(trig.inn_en, 1),
                         qt_risk_es="Bajo",
-                        renal_note_es="Vigilar sodio (Na+)",
+                        renal_note_es="Vigilar sodio (Na+)" if not is_valp_preg else "Control hepático y ácido fólico alto",
                         public_formulary_es=formulary_tag,
                     ),
                     FamilyAlternativeOption(
@@ -588,7 +697,7 @@ def build_family_comparisons(
                         inn_en="levetiracetam",
                         is_current_in_regimen="levetiracetam" in inns,
                         has_cyp_clash=False,
-                        cyp_note_es="CERO inducción ni inhibición CYP (elección preferente en polimedicados, oncología y anticoagulados)",
+                        cyp_note_es="CERO inducción ni inhibición CYP (elección preferente en embarazo, polimedicados y anticoagulados)",
                         acb_score=0,
                         qt_risk_es="Bajo",
                         renal_note_es="Ajustar dosis según TFG" if profile.renal_status != "normal" else "Habitual",
@@ -598,8 +707,8 @@ def build_family_comparisons(
                         inn_es="Lamotrigina",
                         inn_en="lamotrigine",
                         is_current_in_regimen="lamotrigine" in inns,
-                        has_cyp_clash=bool(inns & {"oral contraceptive", "valproic acid"}),
-                        cyp_note_es="Requiere ajuste con estrógenos o valproato" if bool(inns & {"oral contraceptive", "valproic acid"}) else "No induce CYP3A4 (titulación muy lenta obligatoria por riesgo cutáneo)",
+                        has_cyp_clash=bool(inns & {"oral contraceptive"}) and not is_valp_preg,
+                        cyp_note_es="Perfil gestacional favorable (requiere titulación lenta y ajuste de dosis durante embarazo/valproato)" if is_valp_preg else ("Requiere ajuste con estrógenos o valproato" if bool(inns & {"oral contraceptive", "valproic acid"}) else "No induce CYP3A4 (titulación muy lenta obligatoria por riesgo cutáneo)"),
                         acb_score=0,
                         qt_risk_es="Bajo",
                         renal_note_es="Habitual",
@@ -607,6 +716,45 @@ def build_family_comparisons(
                     ),
                 ],
                 shared_decision_note_es="NUNCA suspender un antiepiléptico bruscamente; cualquier transición debe ser dirigida por neurología.",
+            )
+        )
+
+    # 7B. Inhaled / Intranasal Corticosteroids (Fluticasone/Budesonide/Mometasone + CYP3A4 booster/inhibitor -> Beclomethasone!)
+    ics_clash = [d for d in active_drugs if d.inn_en in ("fluticasone", "budesonide", "mometasone")]
+    strong_3a4_ics = bool(inns & {"ritonavir", "cobicistat", "clarithromycin", "itraconazole", "ketoconazole", "voriconazole"})
+    if ics_clash and strong_3a4_ics and len(comparisons) < 4:
+        trig = ics_clash[0]
+        comparisons.append(
+            FamilyAlternativeComparison(
+                family_id="family_ics",
+                family_label_es="Corticoides inhalados / nasales (evitar Cushing con inhibidores CYP3A4)",
+                trigger_drug_es=trig.inn_es,
+                trigger_reason_es=f"{trig.inn_es} se acumula de forma peligrosa con inhibidores potentes CYP3A4 (riesgo de síndrome de Cushing y supresión suprarrenal).",
+                options=[
+                    FamilyAlternativeOption(
+                        inn_es=trig.inn_es,
+                        inn_en=trig.inn_en,
+                        is_current_in_regimen=True,
+                        has_cyp_clash=True,
+                        cyp_note_es="Sustrato CYP3A4 crítico: riesgo grave de Cushing iatrogénico / supresión suprarrenal",
+                        acb_score=0,
+                        qt_risk_es="Bajo",
+                        renal_note_es="Habitual",
+                        public_formulary_es=formulary_tag,
+                    ),
+                    FamilyAlternativeOption(
+                        inn_es="Beclometasona",
+                        inn_en="beclomethasone",
+                        is_current_in_regimen="beclomethasone" in inns,
+                        has_cyp_clash=False,
+                        cyp_note_es="Metabolizada por esterasas (NO depende de CYP3A4 — elección segura con Ritonavir/Cobicistat/Claritromicina)",
+                        acb_score=0,
+                        qt_risk_es="Bajo",
+                        renal_note_es="Sin ajuste",
+                        public_formulary_es=formulary_tag,
+                    ),
+                ],
+                shared_decision_note_es="Confirmar el cambio de inhalador con tu médico sin suspender el tratamiento antirretroviral ni de base.",
             )
         )
 

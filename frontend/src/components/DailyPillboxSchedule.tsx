@@ -1440,6 +1440,12 @@ export function DailyPillboxSchedule({
                           </div>
                         )}
 
+                        {item.liquid_verify_stamp_es && (
+                          <div className="mt-1.5 rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-[10.5px] font-extrabold text-sky-950">
+                            🧪 {item.liquid_verify_stamp_es}
+                          </div>
+                        )}
+
                         <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
                           <FoodTagBadge foodInstruction={row.food_instruction_es} />
                           <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 font-bold text-indigo-950 ring-1 ring-indigo-200">

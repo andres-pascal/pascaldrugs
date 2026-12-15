@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BookOpenCheck,
@@ -67,6 +67,10 @@ export function TodayQuickBar({
   const [takenToday, setTakenToday] = useState<DailyTakenDoseMap>(() =>
     typeof window !== "undefined" ? loadDailyTakenDoses(profileKey) : {},
   );
+
+  useEffect(() => {
+    setTakenToday(loadDailyTakenDoses(profileKey));
+  }, [profileKey]);
 
   const effectiveCfg = useMemo(
     () => scheduleConfig || buildDefaultPrintableScheduleConfig(result.daily_schedule),
@@ -135,6 +139,39 @@ export function TodayQuickBar({
   }, [result.daily_schedule, effectiveCfg]);
 
   if (dismissed || (!activeBand && lowStockItems.length === 0)) return null;
+
+  const isSafetyHoldActive =
+    result.passive_adr_assessment?.triage_level === "urgent_er" ||
+    result.before_first_dose?.verdict === "hold_and_confirm";
+
+  if (isSafetyHoldActive) {
+    return (
+      <section
+        aria-label="Pausa de seguridad antes de marcar tomas"
+        className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-rose-400 bg-rose-50/90 px-4 py-3 text-xs text-rose-950 shadow-xs"
+      >
+        <div className="flex items-start gap-2">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+          <div>
+            <strong className="font-extrabold">
+              Pausa de seguridad activa · «Marcar tomas» desactivado hoy
+            </strong>
+            <p className="mt-0.5 text-[11px] text-rose-900">
+              Hay una alerta prioritaria (síntoma urgente, alergia, embarazo o cruce mayor): confirma las indicaciones del resumen antes de dar o marcar la próxima toma.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onJumpToPillbox}
+          className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-rose-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-900"
+        >
+          <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
+          Ver qué pausar en Pastillero
+        </button>
+      </section>
+    );
+  }
 
   const doneCount = allDailyKeys.filter((k) => Boolean(takenToday[k])).length;
   const totalCount = allDailyKeys.length;

@@ -208,6 +208,34 @@ def build_vaccine_guidance(
             f"Con {names_str} en mi tratamiento, ¿qué vacunas inactivadas o recombinantes (Influenza, Neumococo, Herpes Zóster RZV) debo mantener al día?"
         )
 
+    if hiv_drugs and not immuno_drugs:
+        hiv_names = [d.inn_es for d in hiv_drugs]
+        hiv_names_str = ", ".join(hiv_names[:3])
+        safety_alerts.append(
+            VaccineSafetyAlert(
+                alert_id="hiv_live_vaccine_cd4_check",
+                severity="moderate",
+                category="live_vaccine_block",
+                trigger_drugs_es=hiv_names,
+                headline_es="Terapia antirretroviral (VIH): priorizar vacunas inactivadas y verificar CD4 ≥200 antes de vacunas vivas",
+                patient_message_es=(
+                    f"Con tu tratamiento antirretroviral ({hiv_names_str}), las vacunas inactivadas o recombinantes "
+                    "(Influenza, Neumococo conjugada, Hepatitis B, VPH, COVID-19 y Herpes Zóster recombinante RZV) son seguras y muy recomendables. "
+                    "Antes de cualquier vacuna viva (Triple Vírica/SRP, Varicela o Fiebre Amarilla), confirma con tu infectólogo que tu recuento de CD4 sea ≥200 células/µL."
+                ),
+                clinical_message_es=(
+                    f"Esquema TAR activo ({hiv_names_str}): vacunas inactivadas/recombinantes fuertemente recomendadas con independencia del recuento CD4 "
+                    "(PCV20/PCV15, HepB con confirmación anti-HBs, Influenza anual, RZV, VPH según edad). "
+                    "Vacunas vivas atenuadas (SRP, Varicela, Fiebre Amarilla) contraindicadas si CD4 <200 células/µL o carga viral no suprimida."
+                ),
+                action_es="Confirmar recuento CD4 reciente antes de vacunas vivas (p. ej. Fiebre Amarilla o SRP) y mantener al día inactivadas/recombinantes.",
+                evidence_basis_es="OMS SAGE · CDC ACIP HIV · DHHS HIV/OI Guidelines",
+            )
+        )
+        questions.append(
+            "Con mi terapia antirretroviral actual, ¿tengo al día Neumococo, Hepatitis B, Influenza y Herpes Zóster recombinante (RZV), y mi recuento CD4 permite vacunas vivas si viajo?"
+        )
+
     if mtx_drugs:
         safety_alerts.append(
             VaccineSafetyAlert(

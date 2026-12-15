@@ -326,9 +326,13 @@ export function ActionPlanBuilder({
         }
       }
 
-      // 3. Exploratory EBM (MBE) Alternatives for this guideline
+      // 3. Exploratory EBM (MBE) Alternatives for this guideline (keep intraclass stockout siblings selectable!)
       const sortedMbe = [...(guide.exploratory_alternatives || [])]
-        .filter((alt) => !alt.already_in_regimen)
+        .filter(
+          (alt) =>
+            !alt.already_in_regimen ||
+            (alt.selectable_drugs || []).some((sd) => !sd.already_in_regimen),
+        )
         .sort((a, b) => {
           const rank = (s: string) => (s === "compatible_basic" ? 0 : s === "not_evaluated" ? 1 : 2);
           return rank(a.profile_safety_status) - rank(b.profile_safety_status);

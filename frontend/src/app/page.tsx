@@ -2595,7 +2595,7 @@ export default function HomePage() {
                               role="tab"
                               aria-selected={isActive}
                               onClick={() => setActiveModule(tab.id)}
-                              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors duration-75 ${
                                 isActive
                                   ? "bg-teal-800 text-white shadow-xs"
                                   : "bg-slate-50 text-slate-800 ring-1 ring-slate-200 hover:bg-teal-50/70 hover:text-teal-950"
@@ -2651,6 +2651,33 @@ export default function HomePage() {
                             </button>
                           </div>
                         )}
+
+                        {/* Surface 24-48h Consult Passive ADR strip in Resumen so reported discomfort (e.g. falls/dizziness) never hides */}
+                        {!hasUrgentAdr &&
+                          result.passive_adr_assessment?.triage_level === "consult_24_48h" && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400 bg-amber-50 p-3.5 text-xs text-amber-950 shadow-2xs">
+                              <div className="flex items-start gap-2.5">
+                                <Activity className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                                <div>
+                                  <div className="font-extrabold text-amber-950">
+                                    Molestia reportada (revisión recomendada en 24–48 h): {result.passive_adr_assessment.headline_es}
+                                  </div>
+                                  {result.passive_adr_assessment.next_steps_es[0] && (
+                                    <p className="mt-0.5 text-[11px] text-amber-900">
+                                      {result.passive_adr_assessment.next_steps_es[0]}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => jumpToModule("symptoms")}
+                                className="rounded-xl bg-amber-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-900"
+                              >
+                                Ver causas y pasos →
+                              </button>
+                            </div>
+                          )}
 
                         {/* Contextual Vaccine × Drug/Profile Alert Strip (ONLY shown when a real rule triggers) */}
                         {result.vaccine_guidance?.has_summary_banner_alert &&
@@ -3227,7 +3254,7 @@ export default function HomePage() {
                           resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                         }, 40);
                       }}
-                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[10px] font-bold transition ${
+                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[10px] font-bold transition-colors duration-75 ${
                         active
                           ? "bg-teal-800 text-white shadow-xs"
                           : "text-slate-700 hover:bg-slate-100"

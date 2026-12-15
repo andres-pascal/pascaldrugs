@@ -34,14 +34,18 @@ _LIQUID_CONC_DETECT_RE = re.compile(
 def build_pediatric_liquid_alerts(
     active_drugs: list[NormalizedDrug],
     profile: PatientProfileInput,
+    excluded_inns: set[str] | None = None,
 ) -> list[PediatricLiquidAlert]:
     """Build ISMP/AAP bottle-concentration verification alerts for pediatric patients (0-17, 100% No-SaMD)."""
     if profile.age_band != "0-17" or not active_drugs:
         return []
 
+    excluded = excluded_inns or set()
     alerts: list[PediatricLiquidAlert] = []
     seen_inns: set[str] = set()
     for drug in active_drugs:
+        if drug.inn_en in excluded:
+            continue
         spec = PEDIATRIC_LIQUID_TRAP_META.get(drug.inn_en)
         if spec is None or drug.inn_en in seen_inns:
             continue
@@ -224,6 +228,7 @@ def _infer_frequency_and_times(
     slot: ScheduleSlotId,
     dinner_style: str,
     has_methotrexate: bool = False,
+    is_pediatric: bool = False,
 ) -> tuple[str, list[str]]:
     inn = drug.inn_en
     is_es = dinner_style == "spain"
@@ -298,6 +303,18 @@ def _infer_frequency_and_times(
     # H. pylori PPI is typically BID before breakfast & dinner
     if inn in _PPI_INNS and drug.purpose_code == "h_pylori":
         return "Cada 12 h (antes de desayuno y cena)", (["08:00", "21:00"] if is_es else ["07:30", "19:00"])
+
+    # Pediatric non-chronic antipyretics: never schedule ibuprofen fasting at 07:00 or wake a child at 23:00!
+    if is_pediatric and not drug.is_chronic and inn == "ibuprofen":
+        return (
+            "Según fiebre/dolor (c/6–8 h CON comida; no despertar ni alternar fijo sin indicación pediátrica)",
+            ["09:00", "15:00", "21:00"] if is_es else ["08:30", "14:30", "20:30"],
+        )
+    if is_pediatric and not drug.is_chronic and inn == "acetaminophen":
+        return (
+            "Según fiebre/dolor (c/6–8 h; respetar tope diario por peso mg/kg)",
+            ["08:30", "14:30", "20:30"] if is_es else ["08:00", "14:00", "20:00"],
+        )
 
     if inn in _Q6H_INNS:
         return "Cada 6 horas (según receta)", (["08:00", "14:00", "20:00", "02:00"] if is_es else ["07:00", "13:00", "19:00", "01:00"])
@@ -418,7 +435,12 @@ def _build_drug_recommendation(
         if is_ped_u6_contra:
             return "CONTRAINDICADO en menores de 6 años: NO dar antigripales combinados ni antihistamínicos sedantes; usar lavado nasal salino y confirmar paracetamol monodroga por peso (mg/kg)."
         if is_pregnancy_teratogen:
-            return "CONTRAINDICADO en embarazo: contactar HOY a tu obstetra para reemplazo seguro (no mantener en el pastillero sin confirmación)."
+            if drug.discontinuation_class == "never_stop_abruptly":
+                return (
+                    f"URGENTE EMBARAZO: {drug.inn_es} está contraindicado en gestación, pero NO debe suspenderse de golpe por cuenta propia "
+                    "(riesgo de recaída o crisis). Contacta HOY a neurología/obstetricia para pauta inmediata de relevo seguro."
+                )
+            return "CONTRAINDICADO en embarazo: NO tomar hoy y contactar a tu obstetra para reemplazo seguro."
         return "NO tomar ni poner en el pastillero hasta confirmar hoy con tu médico o farmacéutico."
     if drug.inn_en == "folic acid":
         if has_methotrexate:
@@ -537,7 +559,14 @@ def build_daily_schedule(
         pair_objs = [active_by_en[c] for c in pair_inns if c in active_by_en]
         non_rx_in_pair = [o.inn_en for o in pair_objs if o.prescription_source != "prescribed_md"]
         ped_asp_in_pair = ["aspirin"] if (profile.age_band == "0-17" and "aspirin" in pair_inns) else []
-        culprit_only = set(non_rx_in_pair) | set(ped_asp_in_pair)
+        _NS_BB = {"propranolol", "carvedilol", "sotalol", "labetalol", "timolol", "nadolol"}
+        _B2_AG = {"salbutamol", "formoterol", "salmeterol", "vilanterol", "terbutaline", "indacaterol", "olodaterol"}
+        nsbb_over_inhaler = (
+            [p for p in pair_inns if p in _NS_BB]
+            if (set(pair_inns) & _NS_BB) and (set(pair_inns) & _B2_AG)
+            else []
+        )
+        culprit_only = set(non_rx_in_pair) | set(ped_asp_in_pair) | set(nsbb_over_inhaler)
         held_any = False
         if culprit_only and len(culprit_only) < len(pair_objs):
             for c_inn in culprit_only:
@@ -784,7 +813,9 @@ def build_daily_schedule(
                 badges.append("Sin receta · Confirmar con médico antes")
             if short_brand:
                 badges.append(f"Caja: {short_brand}")
-            freq_lbl, times_lst = _infer_frequency_and_times(drug, "hold_confirm", dinner_style, has_methotrexate)
+            freq_lbl, times_lst = _infer_frequency_and_times(
+                drug, "hold_confirm", dinner_style, has_methotrexate, is_pediatric=(profile.age_band == "0-17")
+            )
             dur_days, dur_lbl = _infer_duration(drug, "hold_confirm")
             buckets["hold_confirm"].append(
                 ScheduleSlotItem(
@@ -802,7 +833,12 @@ def build_daily_schedule(
                             "Contraindicado en menores de 6 años: NO administrar."
                             if drug.inn_en in pediatric_u6_otc_hold
                             else (
-                                "Contraindicado en el embarazo: confirmar hoy reemplazo seguro con tu obstetra."
+                                (
+                                    "URGENTE EMBARAZO: contactar HOY a neurología/obstetricia para cambio inmediato "
+                                    "(NO suspender de golpe sin pauta médica de relevo)."
+                                    if drug.discontinuation_class == "never_stop_abruptly"
+                                    else "Contraindicado en el embarazo: NO tomar hoy y confirmar reemplazo seguro con tu obstetra."
+                                )
                                 if drug.inn_en in pregnancy_teratogen_hold_inns
                                 else "Mantener fuera del pastillero activo hoy hasta confirmar con tu médico o farmacéutico."
                             )
@@ -891,7 +927,9 @@ def build_daily_schedule(
         if sched.consistent_time_daily and slot not in ("weekly_fixed", "single_dose", "prn_as_needed", "hold_confirm"):
             badges.append("Misma hora cada día")
 
-        freq_lbl, times_lst = _infer_frequency_and_times(drug, slot, dinner_style, has_methotrexate)
+        freq_lbl, times_lst = _infer_frequency_and_times(
+            drug, slot, dinner_style, has_methotrexate, is_pediatric=(profile.age_band == "0-17")
+        )
         dur_days, dur_lbl = _infer_duration(drug, slot)
 
         # Harmonize food rule for special drugs & FDCs (Pylera, Glucovance, Repaglinide, Sucralfate, Abiraterone, Nilotinib, Lercanidipine)
@@ -982,7 +1020,7 @@ def build_daily_schedule(
             # Pure GI absorption chelation is solvable by separating hours — never list as liver interaction!
             continue
         detail_l = f"{inter.title_es} {inter.clinical_detail_es}".lower()
-        if any(k in detail_l for k in ("quelaci", "absorci", "bisfosfonato")):
+        if any(k in detail_l for k in ("quelaci", "bisfosfonato")):
             continue
         if inter.mechanism_type == "PD":
             mech_reason = "por efecto farmacológico sumado en el organismo"

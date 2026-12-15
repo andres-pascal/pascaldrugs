@@ -1003,6 +1003,21 @@ PASSIVE_CLUSTERS: tuple[PassiveSymptomCluster, ...] = (
         general_advice_es="No suspendas antidepresivos ni fármacos cardíacos de golpe; existen alternativas con mucho mejor perfil que puedes conversar abiertamente en consulta.",
         faers_keywords=(),
     ),
+    PassiveSymptomCluster(
+        code="lithium_acute_toxicity",
+        label_es="Posible intoxicación aguda por Litio (temblor grueso, náuseas/vómitos, diarrea o confusión)",
+        phrases=(
+            "intoxicacion por litio", "litio alto", "temblor grueso", "habla arrastrada",
+            "ataxia", "inestabilidad al caminar",
+        ),
+        base_triage="urgent_er",
+        is_red_flag=True,
+        known_drugs=frozenset({"lithium"}),
+        urgent_drugs=frozenset({"lithium"}),
+        mechanism_template_es="Con Litio (índice terapéutico muy estrecho), la aparición de temblor grueso, diarrea, náuseas/vómitos, mareo intenso, habla arrastrada o confusión —especialmente junto a diuréticos tiazídicos, IECA/ARA-II o AINE— es señal clásica de intoxicación aguda por acumulación de litio.",
+        red_flag_advice_es="Acudir HOY a urgencias para medir litemia, electrolitos y creatinina urgentes; NO tomar la siguiente dosis de Litio ni AINE/diuréticos hasta evaluación médica.",
+        faers_keywords=("litio", "temblor", "ataxia", "intoxicacion"),
+    ),
 )
 
 
@@ -1050,6 +1065,14 @@ def evaluate_passive_adr_with_holds(
         ("diarrea", "heces liquidas", "estomago suelto", "voy mucho al bano", "colicos con diarrea", "diarrea acuosa", "diarrea fuerte"),
     )
     has_tacrolimus_tox = ("tacrolimus" in active_inns) and (has_tremor or (has_diarrhea_phrase and ("neuro" in normalized_full or "confusion" in normalized_full or "temblor" in normalized_full)))
+    has_lithium_tox = ("lithium" in active_inns) and (
+        has_tremor
+        or has_diarrhea_phrase
+        or any(
+            k in normalized_full
+            for k in ("nausea", "vomito", "confusion", "ataxia", "desorient", "habla arrastrada", "somnolencia intensa")
+        )
+    )
     has_obstetric_alarm = bool(profile.pregnant) and (
         _regex_matches_affirmative(clauses, _OBSTETRIC_VISUAL_RE)
         or _regex_matches_affirmative(clauses, _OBSTETRIC_EDEMA_RE)
@@ -1106,6 +1129,10 @@ def evaluate_passive_adr_with_holds(
             continue
         if cl.code == "tacrolimus_neurotoxicity_diarrhea":
             if has_tacrolimus_tox or _phrase_matches_affirmative(clauses, cl.phrases):
+                matched_clusters.append(cl)
+            continue
+        if cl.code == "lithium_acute_toxicity":
+            if has_lithium_tox or ("lithium" in active_inns and _phrase_matches_affirmative(clauses, cl.phrases)):
                 matched_clusters.append(cl)
             continue
         if cl.code == "bronchospasm_wheezing":
@@ -1166,6 +1193,8 @@ def evaluate_passive_adr_with_holds(
         suspend_culprits_en.update(active_inns & {"ciprofloxacin", "levofloxacin"})
     if "bronchospasm_wheezing" in matched_codes and "timolol" in active_inns:
         suspend_culprits_en.add("timolol")
+    if "lithium_acute_toxicity" in matched_codes:
+        suspend_culprits_en.add("lithium")
 
     _PREG_TERAT_EXCL = {
         "lisinopril", "enalapril", "ramipril", "perindopril", "losartan", "valsartan",
@@ -1339,7 +1368,7 @@ def evaluate_passive_adr_with_holds(
         if cl.code == "myopathy_muscle_pain" and has_dark_urine_phrase and matched_inns:
             cl_triage = "urgent_er"
         if cl.urgent_drugs and bool(active_inns & cl.urgent_drugs):
-            if cl.code in ("diarrhea_gi", "rash_itching_mild", "minor_bleeding_bruising"):
+            if cl.code in ("diarrhea_gi", "gi_nausea_stomach", "rash_itching_mild", "minor_bleeding_bruising"):
                 cl_triage = "urgent_er"
             elif cl.code == "headache_flushing" and "isotretinoin" in active_inns and bool(active_inns & {"doxycycline", "tetracycline"}):
                 cl_triage = "urgent_er"

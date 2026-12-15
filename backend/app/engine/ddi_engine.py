@@ -359,6 +359,13 @@ def _merge_or_append_pd(
                 if lab not in existing.monitoring_labs_es:
                     existing.monitoring_labs_es.append(lab)
             existing.title_es = f"{existing.title_es} + {finding.title_es}"
+            if finding.patient_title_es:
+                if not existing.patient_title_es:
+                    existing.patient_title_es = finding.patient_title_es
+                elif finding.patient_title_es.lower() not in existing.patient_title_es.lower():
+                    # Surface high-risk PD warning (e.g. cardiac QT rhythm, bronchospasm, bleeding) alongside PK!
+                    if sev_order[finding.severity] <= sev_order[existing.severity] or "corazón" in finding.patient_title_es.lower():
+                        existing.patient_title_es = f"{existing.patient_title_es} · {finding.patient_title_es}"
             existing.patient_summary_es = f"{existing.patient_summary_es} Además: {finding.patient_summary_es}"
             existing.clinical_detail_es = f"{existing.clinical_detail_es} | PD adicional: {finding.clinical_detail_es}"
             for s in finding.red_flag_symptoms_es:
@@ -447,6 +454,7 @@ def _detect_pharmacodynamic_interactions(
                     mechanism_type="PD",
                     shared_pathways=["Electrolitos (K+/Mg2+) → intervalo QT"],
                     title_es="Potasio bajo por diurético aumenta riesgo de prolongación QT",
+                    patient_title_es="Potasio bajo puede alterar el ritmo eléctrico del corazón",
                     patient_summary_es=(
                         f"{diur.inn_es} puede bajar el potasio y magnesio en sangre, lo cual potencia el riesgo de "
                         f"alteraciones del ritmo cardíaco al tomar {qtd.inn_es}."
@@ -472,9 +480,11 @@ def _detect_pharmacodynamic_interactions(
                 drug_b_en=b.inn_en,
                 involved_drugs_en=[a.inn_en, b.inn_en],
                 severity=sev,  # type: ignore[arg-type]
+                actionability_tier=_tier_from_severity(sev),
                 mechanism_type="PD",
                 shared_pathways=["Vía serotoninérgica (SNC)"],
                 title_es="Riesgo aditivo de exceso de serotonina",
+                patient_title_es="Dos remedios que pueden sobreestimular el sistema nervioso (agitación, temblor o fiebre)",
                 patient_summary_es=(
                     f"{a.inn_es} y {b.inn_es} elevan serotonina; juntos requieren vigilar agitación, temblores, "
                     f"sudoración profusa o latidos acelerados."
@@ -762,7 +772,8 @@ def _detect_pharmacodynamic_interactions(
             and profile.renal_status != "severe_ckd"
         )
         # Standard KDIGO DM2+CKD nephron-protection (RAAS + Finerenone in mild/moderate CKD) is intentional with K+/Cr monitoring!
-        sev_k = "moderate" if is_finerenone_kdigo else ("major" if (dual_raas or profile.renal_status != "normal") else "moderate")
+        has_kcl = "potassium chloride" in (a.inn_en, b.inn_en)
+        sev_k = "moderate" if is_finerenone_kdigo else ("major" if (dual_raas or profile.renal_status != "normal" or has_kcl) else "moderate")
         _merge_or_append_pd(
             interactions,
             InteractionFinding(
@@ -774,7 +785,7 @@ def _detect_pharmacodynamic_interactions(
                 severity=sev_k,  # type: ignore[arg-type]
                 actionability_tier="adjust_monitor" if is_finerenone_kdigo else _tier_from_severity(sev_k),
                 resolution_owner="prescriber",
-                is_often_intentional=raas_plus_mra and not dual_raas,
+                is_often_intentional=raas_plus_mra and not dual_raas and not has_kcl,
                 mechanism_type="PD",
                 shared_pathways=["Balance renal de potasio" + (" / Doble bloqueo SRAA" if dual_raas else "")],
                 title_es=(
@@ -1395,13 +1406,36 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
-    # 17. Oral Contraceptive & Progestin-Only Pill (Cerazette/Slinda) + Strong CYP3A4 Inducers (contraceptive failure!)
+    # 17. Oral Contraceptive & Progestin-Only Pill (Cerazette/Slinda) + Strong/Moderate CYP3A4 Inducers (contraceptive failure!)
     oc_drugs = [d for d in drugs if d.inn_en in ("oral contraceptive", "progestin only pill")]
     if oc_drugs:
         oc = oc_drugs[0]
-        inducers = [d for d in drugs if d.inn_en in ("rifampin", "carbamazepine", "phenytoin", "efavirenz")]
+        inducers = [
+            d
+            for d in drugs
+            if d.inn_en
+            in (
+                "rifampin",
+                "rifabutin",
+                "carbamazepine",
+                "oxcarbazepine",
+                "phenytoin",
+                "phenobarbital",
+                "primidone",
+                "topiramate",
+                "efavirenz",
+                "modafinil",
+                "st johns wort",
+            )
+        ]
         has_teratogen = any(d.inn_en in ("carbamazepine", "topiramate", "valproic acid", "phenytoin", "isotretinoin", "methotrexate") for d in drugs)
         for ind in inducers:
+            is_herb_inducer = ind.inn_en == "st johns wort"
+            mgmt_ind = (
+                "Suspender la Hierba de San Juan (suplemento herbal sin receta) y usar preservativo adicional durante al menos 28 días tras dejarla; consultar con ginecología si se requiere un método no afectado."
+                if is_herb_inducer
+                else "NO suspender el medicamento de base de golpe. Usar preservativo de inmediato y consultar con ginecología por un método de alta eficacia no afectado (DIU de cobre o levonorgestrel / medroxiprogesterona inyectable)."
+            )
             _merge_or_append_pd(
                 interactions,
                 InteractionFinding(
@@ -1419,12 +1453,12 @@ def _detect_pharmacodynamic_interactions(
                     patient_title_es=f"TU ANTICONCEPTIVO PUEDE FALLAR: {ind.inn_es} reduce fuertemente su protección",
                     patient_summary_es=(
                         f"{ind.inn_es} acelera mucho la eliminación hormonal de {oc.inn_es}, con riesgo alto de embarazo no planificado"
-                        + (" (especialmente crítico porque tomas fármacos con riesgo fetal si ocurre un embarazo). Usa preservativo desde hoy y consulta por un DIU." if has_teratogen else ". Usa preservativo adicional y consulta por un método que no pierda eficacia.")
+                        + (" (especialmente crítico porque tomas fármacos con riesgo fetal si ocurre un embarazo). Usa preservativo desde hoy y consulta por un DIU." if has_teratogen else ". Usa preservativo adicional desde hoy" + (" y suspende la Hierba de San Juan." if is_herb_inducer else " y consulta por un método que no pierda eficacia."))
                     ),
                     clinical_detail_es=f"Inducción enzimática potente por {ind.inn_es} reduce drásticamente niveles hormonales anticonceptivos (incluye estrógenos y solo progestágeno/desogestrel; OMS MEC categoría 3–4). Valorar DIU de cobre/levonorgestrel o medroxiprogesterona IM.",
                     red_flag_symptoms_es=[],
                     symptoms_to_watch_es=["sangrado intermenstrual (señal de niveles hormonales bajos)"],
-                    management_es="NO suspender el antiepiléptico de golpe. Usar preservativo de inmediato y consultar con ginecología por un método de alta eficacia no afectado (DIU de cobre o levonorgestrel / medroxiprogesterona inyectable).",
+                    management_es=mgmt_ind,
                     source="OMS MEC / FDA Drug Labels",
                     evidence_url="https://www.fda.gov/drugs/drug-interactions-labeling/healthcare-professionals-fdas-examples-drugs-interact-cyp-enzymes-and-transporter-systems",
                 ),
@@ -1609,6 +1643,61 @@ def _detect_pharmacodynamic_interactions(
                         )
                     ],
                     source="Guías AHA/ESC Hipertensión / Farmacología Clínica",
+                ),
+            )
+
+    # 20. CRITICAL RESPIRATORY SAFETY RULE (v2.8.2): Non-selective Beta-Blockers + Inhaled Beta-2 Agonists -> Bronchospasm & Rescue Failure!
+    ns_bbs = [d for d in drugs if "nonselective_beta_blocker" in PD_RISK_TAGS.get(d.inn_en, set())]
+    b2_ags = [d for d in drugs if "beta2_agonist" in PD_RISK_TAGS.get(d.inn_en, set())]
+    for bb in ns_bbs:
+        for b2 in b2_ags:
+            _merge_or_append_pd(
+                interactions,
+                InteractionFinding(
+                    drug_a_es=bb.inn_es,
+                    drug_b_es=b2.inn_es,
+                    drug_a_en=bb.inn_en,
+                    drug_b_en=b2.inn_en,
+                    involved_drugs_en=[bb.inn_en, b2.inn_en],
+                    severity="major",
+                    actionability_tier="avoid_modify",
+                    resolution_owner="prescriber",
+                    mechanism_type="PD",
+                    shared_pathways=["Antagonismo receptor β2 bronquial (riesgo de broncoespasmo grave)"],
+                    title_es=f"CONTRAINDICADO en asma: {bb.inn_es} bloquea el efecto broncodilatador de {b2.inn_es}",
+                    patient_title_es=f"RIESGO RESPIRATORIO: {bb.inn_es} puede cerrar los bronquios e impedir que {b2.inn_es} te alivie",
+                    patient_summary_es=(
+                        f"{bb.inn_es} es un betabloqueador no selectivo que puede desencadenar una crisis de ahogo (broncoespasmo) "
+                        f"y bloquear el efecto de rescate de {b2.inn_es}. Contacta HOY a tu médico para valorar un cambio seguro; "
+                        f"si tomas {bb.inn_es} hace tiempo, no lo cortes de golpe sin indicación médica."
+                    ),
+                    clinical_detail_es=(
+                        f"Antagonismo farmacodinámico directo sobre receptores β2 adrenérgicos bronquiales ({bb.inn_es} frente a {b2.inn_es}). "
+                        f"Contraindicado en asma (GINA 2025 / FDA SPL / AEMPS CIMA): precipita broncoespasmo grave refractario a SABA/LABA."
+                    ),
+                    red_flag_symptoms_es=[
+                        "silbidos en el pecho o falta de aire súbita",
+                        "el inhalador de rescate no alivia el ahogo",
+                        "opresión en el pecho o dificultad para hablar frases completas",
+                    ],
+                    symptoms_to_watch_es=["falta de aire", "silbidos en el pecho", "necesidad repetida del inhalador de rescate"],
+                    management_es=(
+                        f"Contactar HOY al médico prescriptor para sustituir {bb.inn_es} (p. ej. por un fármaco de otra familia según indicación: "
+                        f"amlodipino/ARA-II en HTA, candesartán/topiramato en migraña, o valorar cardioselectivo β1 como bisoprolol con cautela solo si es imprescindible). "
+                        f"Si {bb.inn_es} es de uso crónico, planificar descenso/relevo guiado."
+                    ),
+                    alternative_discussion_es="Según la indicación del betabloqueador: valorar Amlodipino/Losartán (HTA), Candesartán/Topiramato (migraña) o Bisoprolol cardioselectivo bajo supervisión si hay cardiopatía.",
+                    structured_alternatives=[
+                        TherapeuticOption(
+                            option_id=f"nsbb_asthma_switch_ccb_{bb.inn_en}",
+                            action_type="switch_drug",
+                            target_drug_es=bb.inn_es,
+                            label_es=f"Sustituir {bb.inn_es} por alternativa sin bloqueo β2 (ej. Amlodipino/Candesartán, o Bisoprolol cardioselectivo si cardiopatía)",
+                            rationale_es="Elimina el bloqueo bronquial β2 y restituye la respuesta segura a los inhaladores (GINA 2025).",
+                            public_formulary_friendly=True,
+                        )
+                    ],
+                    source="GINA 2025 / FDA Drug Label / AEMPS CIMA SmPC",
                 ),
             )
 

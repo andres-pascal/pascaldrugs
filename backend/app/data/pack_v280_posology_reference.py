@@ -43,6 +43,8 @@ PosologyFrequencyCode = Literal[
     "q6h",
     "q48h",
     "weekly",
+    "q14d",
+    "monthly",
     "q6m",
     "patch_q72h",
     "patch_q7d",
@@ -60,6 +62,8 @@ FREQUENCY_DOSES_PER_DAY: dict[str, float] = {
     "q6h": 4.0,
     "q48h": 0.5,
     "weekly": 1.0 / 7.0,
+    "q14d": 1.0 / 14.0,
+    "monthly": 1.0 / 30.0,
     "q6m": 1.0 / 180.0,
     "patch_q72h": 1.0 / 3.0,
     "patch_q7d": 1.0 / 7.0,
@@ -77,6 +81,8 @@ FREQUENCY_LABELS_ES: dict[str, str] = {
     "q6h": "Cada 6 horas",
     "q48h": "Cada 48 horas",
     "weekly": "1 vez/semana (día fijo)",
+    "q14d": "Cada 14 días (quincenal)",
+    "monthly": "1 vez/mes (día fijo)",
     "q6m": "Cada 6 meses",
     "patch_q72h": "Parche cada 72 h",
     "patch_q7d": "Parche 1 vez/semana",
@@ -2340,3 +2346,24 @@ _TIER1_LIST: tuple[DrugPosologySpec, ...] = (
 )
 
 POSOLOGY_CURATED_TIER1: dict[str, DrugPosologySpec] = {spec.inn_en: spec for spec in _TIER1_LIST}
+
+
+def _apply_v290_posology_expansion() -> None:
+    from app.data.pack_v290_posology_expansion import (
+        EXTRA_FDC_ACETAMINOPHEN_STRENGTH_MG_V290,
+        build_extra_posology_tier1_v290,
+    )
+
+    FDC_ACETAMINOPHEN_STRENGTH_MG.update(EXTRA_FDC_ACETAMINOPHEN_STRENGTH_MG_V290)
+    extra_specs = build_extra_posology_tier1_v290(
+        DrugPosologySpec,
+        TypicalRegimenSpec,
+        LiquidConcentrationSpec,
+        DdiDoseCapSpec,
+        {"FDA": FDA_DAILYMED_URL, "AEMPS": AEMPS_CIMA_URL, "EMA": EMA_EPAR_URL, "WHO": WHO_EML_URL},
+    )
+    for spec in extra_specs:
+        POSOLOGY_CURATED_TIER1[spec.inn_en] = spec
+
+
+_apply_v290_posology_expansion()

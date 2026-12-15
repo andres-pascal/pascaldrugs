@@ -206,6 +206,28 @@ _GI_CHELATION_TARGETS = {
 }
 
 
+def _apply_v290_schedule_sets() -> None:
+    from app.data.pack_v290_catalog_expansion import EXTRA_SCHEDULE_SETS_V290
+
+    _WEEKLY_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("weekly", set()))
+    _Q12H_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("q12h", set()))
+    _Q8H_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("q8h", set()))
+    _Q6H_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("q6h", set()))
+    _ANTIBIOTIC_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("antibiotic", set()))
+    _ANTIVIRAL_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("antiviral", set()))
+    _NSAID_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("nsaid", set()))
+    _PREGNANCY_TERATOGEN_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("pregnancy_teratogen", set()))
+    _LACTATION_CONTRA_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("lactation_contra", set()))
+    _SEVERE_CKD_CONTRA_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("severe_ckd_contra", set()))
+    _GERIATRIC_HOLD_BEERS_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("geriatric_hold", set()))
+    _PEDIATRIC_U6_OTC_CONTRA_INNS.update(EXTRA_SCHEDULE_SETS_V290.get("pediatric_u6_contra", set()))
+    _GI_CHELATION_AGENTS.update(EXTRA_SCHEDULE_SETS_V290.get("gi_chelation_agents", set()))
+    _GI_CHELATION_TARGETS.update(EXTRA_SCHEDULE_SETS_V290.get("gi_chelation_targets", set()))
+
+
+_apply_v290_schedule_sets()
+
+
 def _dedup(items: list[str]) -> list[str]:
     seen: set[str] = set()
     out: list[str] = []

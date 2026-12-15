@@ -1295,6 +1295,8 @@ export type PosologyFrequencyCode =
   | "q6h"
   | "q48h"
   | "weekly"
+  | "q14d"
+  | "monthly"
   | "q6m"
   | "patch_q72h"
   | "patch_q7d"

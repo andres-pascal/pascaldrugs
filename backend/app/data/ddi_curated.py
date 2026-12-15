@@ -1579,17 +1579,29 @@ def _apply_v282_clinical_safety_ddis() -> None:
     CURATED_DDIS.extend(extra)
 
 
+def _pair_key(a: str, b: str) -> tuple[str, str]:
+    x, y = sorted([a.strip().lower(), b.strip().lower()])
+    return x, y
+
+
+def _apply_v290_ddi_expansion() -> None:
+    from app.data.pack_v290_ddis import build_extra_curated_ddis_v290
+
+    existing = {_pair_key(item.drug_a, item.drug_b) for item in CURATED_DDIS}
+    for ddi in build_extra_curated_ddis_v290(CuratedDdi):
+        key = _pair_key(ddi.drug_a, ddi.drug_b)
+        if key not in existing:
+            CURATED_DDIS.append(ddi)
+            existing.add(key)
+
+
 _apply_v105_ddi_expansion()
 _apply_v110_ddi_expansion()
 _apply_v120_ddi_expansion()
 _apply_v230_supplements_ddi_expansion()
 _apply_v260_youth_ddi_expansion()
 _apply_v282_clinical_safety_ddis()
-
-
-def _pair_key(a: str, b: str) -> tuple[str, str]:
-    x, y = sorted([a.strip().lower(), b.strip().lower()])
-    return x, y
+_apply_v290_ddi_expansion()
 
 
 CURATED_DDI_MAP: dict[tuple[str, str], CuratedDdi] = {

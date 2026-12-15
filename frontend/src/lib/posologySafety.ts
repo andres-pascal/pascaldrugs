@@ -83,6 +83,8 @@ export const FREQUENCY_OPTIONS: Array<{
   { code: "q6h", label_es: "Cada 6 horas", short_es: "c/6 h", dosesPerDay: 4 },
   { code: "q48h", label_es: "Cada 48 horas", short_es: "c/48 h", dosesPerDay: 0.5 },
   { code: "weekly", label_es: "1 vez/semana (día fijo)", short_es: "1×/semana", dosesPerDay: 1 / 7 },
+  { code: "q14d", label_es: "Cada 14 días (quincenal)", short_es: "c/14 días", dosesPerDay: 1 / 14 },
+  { code: "monthly", label_es: "1 vez/mes (día fijo)", short_es: "1×/mes", dosesPerDay: 1 / 30 },
   { code: "q6m", label_es: "Cada 6 meses", short_es: "c/6 meses", dosesPerDay: 1 / 180 },
   { code: "patch_q72h", label_es: "Parche cada 72 h", short_es: "parche c/72 h", dosesPerDay: 1 / 3 },
   { code: "patch_q7d", label_es: "Parche 1×/semana", short_es: "parche c/7 d", dosesPerDay: 1 / 7 },
@@ -288,6 +290,9 @@ function mapFrequencyToSlotId(freq?: string | null): ScheduleSlotId {
     case "q24h_pm":
       return "bedtime";
     case "weekly":
+    case "q14d":
+    case "monthly":
+    case "q6m":
     case "patch_q7d":
       return "weekly_fixed";
     case "single_dose":
@@ -315,6 +320,10 @@ function mapFrequencyToTimesEs(freq?: string | null): string[] {
       return ["06:00", "12:00", "18:00", "00:00"];
     case "weekly":
       return ["1 día fijo/sem"];
+    case "q14d":
+      return ["Cada 14 días"];
+    case "monthly":
+      return ["1 vez/mes"];
     case "patch_q72h":
       return ["Cada 72 h"];
     case "patch_q7d":
@@ -883,6 +892,8 @@ export function evaluatePosologyAlerts(
         if (
           ref.effective_max_daily_dose &&
           freq !== "weekly" &&
+          freq !== "q14d" &&
+          freq !== "monthly" &&
           freq !== "q6m" &&
           freq !== "single_dose" &&
           dailyCanonical > ref.effective_max_daily_dose * 1.001

@@ -1726,9 +1726,20 @@ def _apply_v120_transversal_expansion() -> None:
     TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v120(DrugTransversalMeta, DrugScheduleSpec))
 
 
+def _apply_v290_transversal_expansion() -> None:
+    from app.data.pack_v290_catalog_expansion import (
+        EXTRA_NTI_NOTES_V290,
+        build_extra_transversal_meta_v290,
+    )
+
+    TRANSVERSAL_META_BY_INN.update(build_extra_transversal_meta_v290(DrugTransversalMeta, DrugScheduleSpec))
+    NARROW_THERAPEUTIC_INDEX_NOTES_ES.update(EXTRA_NTI_NOTES_V290)
+
+
 _apply_v105_transversal_expansion()
 _apply_v110_transversal_expansion()
 _apply_v120_transversal_expansion()
+_apply_v290_transversal_expansion()
 
 
 def get_transversal_meta(inn_en: str, fallback_class_es: str = "Medicamento") -> DrugTransversalMeta:

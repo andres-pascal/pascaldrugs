@@ -194,6 +194,8 @@ const POS_FREQ_TO_SHORT: Record<string, string> = {
   q6h: "4",
   q48h: "e",
   weekly: "w",
+  q14d: "b",
+  monthly: "m",
   q6m: "6",
   patch_q72h: "7",
   patch_q7d: "y",

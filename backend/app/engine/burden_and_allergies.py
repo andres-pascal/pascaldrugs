@@ -102,9 +102,17 @@ def _apply_v120_burden_expansion() -> None:
     SEDATIVE_BURDEN_INNS.update(EXTRA_SEDATIVE_INNS_V120)
 
 
+def _apply_v290_burden_expansion() -> None:
+    from app.data.pack_v290_catalog_expansion import EXTRA_ACB_SCORES_V290, EXTRA_SEDATIVE_INNS_V290
+
+    ACB_SCORE_BY_INN.update(EXTRA_ACB_SCORES_V290)
+    SEDATIVE_BURDEN_INNS.update(EXTRA_SEDATIVE_INNS_V290)
+
+
 _apply_v105_burden_expansion()
 _apply_v110_burden_expansion()
 _apply_v120_burden_expansion()
+_apply_v290_burden_expansion()
 
 
 def compute_anticholinergic_burden(

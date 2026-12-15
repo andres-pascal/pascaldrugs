@@ -379,4 +379,29 @@ PEDIATRIC_LIQUID_TRAP_META: dict[str, PediatricLiquidTrapSpec] = {
         storage_reconstitution_es="Guardar FUERA DEL ALCANCE de niños (riesgo grave de intoxicación accidental); separar de lácteos.",
         specific_tip_es="Diferentes marcas expresan sulfato ferroso total vs. hierro elemental: confirmar gotas/mL exactos de TU frasco con pediatría.",
     ),
+    "oseltamivir": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión 6 mg/mL (30 mg/5 mL)",),
+        storage_reconstitution_es="Polvo reconstituido: refrigerar (2–8 °C) hasta 17 días o ambiente hasta 10 días; agitar bien y administrar CON alimento.",
+        specific_tip_es="Verificar que la jeringa esté graduada en mL (y no confundir mg con mL en la suspensión de 6 mg/mL).",
+    ),
+    "mebendazole": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión 100 mg/5 mL (20 mg/mL)",),
+        storage_reconstitution_es="Agitar bien el frasco antes de medir con jeringa oral; jamás combinar con metronidazol.",
+        specific_tip_es="Confirmar si la pauta es dosis única (oxiuros) o 3 días (otros helmintos) y medir en mL exactos.",
+    ),
+    "nitazoxanide": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión 100 mg/5 mL (20 mg/mL)",),
+        storage_reconstitution_es="Polvo reconstituido: conservar a temperatura ambiente y descartar a los 7 días; administrar SIEMPRE con comida.",
+        specific_tip_es="Evitar en menores de 1 año; la orina amarilla brillante es esperada e inofensiva durante los 3 días de tratamiento.",
+    ),
+    "nystatin": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Suspensión oral 100.000 UI/mL",),
+        storage_reconstitution_es="Agitar bien antes de usar; aplicar lentamente a los lados de la boca en lactantes y no alimentar durante 30 min.",
+        specific_tip_es="Confirmar dosis en mL o UI (1 mL = 100.000 UI) usando solo el gotero/jeringa incluido en el envase.",
+    ),
+    "lacosamide": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Jarabe / solución oral 10 mg/mL",),
+        storage_reconstitution_es="No refrigerar; descartar según plazo tras apertura indicado en el envase; medir SIEMPRE con jeringa oral.",
+        specific_tip_es="Confirmar la concentración de 10 mg/mL para evitar errores de 10× entre mg y mL.",
+    ),
 }

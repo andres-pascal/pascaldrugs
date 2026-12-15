@@ -121,6 +121,8 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
     ],
     q48h: [{ hour: 8, minute: 30 }],
     weekly: [{ hour: 9, minute: 0 }],
+    q14d: [{ hour: 9, minute: 0 }],
+    monthly: [{ hour: 9, minute: 0 }],
     q6m: [{ hour: 9, minute: 0 }],
     patch_q72h: [{ hour: 9, minute: 0 }],
     patch_q7d: [{ hour: 9, minute: 0 }],
@@ -205,6 +207,10 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
     } else if (p.frequency_code === "patch_q72h") {
       const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 3))}` : "";
       rrule = `RRULE:FREQ=DAILY;INTERVAL=3${cnt}`;
+    } else if (p.frequency_code === "q14d") {
+      rrule = "RRULE:FREQ=WEEKLY;INTERVAL=2";
+    } else if (p.frequency_code === "monthly") {
+      rrule = "RRULE:FREQ=MONTHLY";
     } else if (p.frequency_code === "q6m") {
       rrule = "RRULE:FREQ=MONTHLY;INTERVAL=6";
     } else if (p.frequency_code === "q48h") {

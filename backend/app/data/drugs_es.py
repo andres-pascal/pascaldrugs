@@ -3288,6 +3288,47 @@ def _apply_v120_expansion() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v290_expansion() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.pack_v290_catalog_expansion import (
+        EXTRA_ALIASES_BY_INN_EN_V290,
+        UPGRADE_DRUG_METADATA_V290,
+        build_extra_combos_v290,
+        build_extra_drugs_v290,
+    )
+
+    existing_inns = {d.inn_en.lower() for d in DRUG_CATALOG}
+    for i, entry in enumerate(DRUG_CATALOG):
+        inn_key = entry.inn_en.lower()
+        extras = EXTRA_ALIASES_BY_INN_EN_V290.get(inn_key)
+        meta_up = UPGRADE_DRUG_METADATA_V290.get(inn_key)
+        if extras or meta_up:
+            updated = entry
+            if extras:
+                merged = list(updated.aliases)
+                seen = {normalize_text(a) for a in merged}
+                for alias in extras:
+                    na = normalize_text(alias)
+                    if na and na not in seen and na not in COUNTRY_SCOPED_BRANDS:
+                        merged.append(alias)
+                        seen.add(na)
+                updated = _dc_replace(updated, aliases=tuple(merged))
+            if meta_up:
+                updated = _dc_replace(updated, **meta_up)
+            DRUG_CATALOG[i] = updated
+
+    for new_drug in build_extra_drugs_v290(DrugEntry):
+        if new_drug.inn_en.lower() not in existing_inns:
+            DRUG_CATALOG.append(new_drug)
+            existing_inns.add(new_drug.inn_en.lower())
+
+    existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    for new_combo in build_extra_combos_v290(ComboProduct):
+        if new_combo.brand_display not in existing_combo_displays:
+            COMBO_CATALOG.append(new_combo)
+            existing_combo_displays.add(new_combo.brand_display)
+
+
 def _apply_v200_global_brands() -> None:
     from dataclasses import replace as _dc_replace
     from app.data.global_brands_overlay import (
@@ -3389,6 +3430,7 @@ def _apply_v230_supplements() -> None:
 _apply_v105_expansion()
 _apply_v110_expansion()
 _apply_v120_expansion()
+_apply_v290_expansion()
 _apply_v200_global_brands()
 _apply_v230_supplements()
 _rebuild_drug_indexes()

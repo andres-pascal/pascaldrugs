@@ -105,6 +105,9 @@ IMMUNOSUPPRESSANT_DRUGS: frozenset[str] = frozenset(
         "capecitabine",
         "abemaciclib",
         "ruxolitinib",
+        "dimethyl fumarate",
+        "acalabrutinib",
+        "sunitinib",
         "tamoxifen",  # excluded below from hard live block — keep strictly true immunosuppressants
     }
     - {"tamoxifen"}
@@ -153,6 +156,7 @@ ANTICOAGULANT_DRUGS: frozenset[str] = frozenset(
         "edoxaban",
         "enoxaparin",
         "dalteparin",
+        "tinzaparin",
         "fondaparinux",
         "heparin",
     }

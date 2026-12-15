@@ -2384,5 +2384,24 @@ def _apply_v2100_posology_expansion() -> None:
         POSOLOGY_CURATED_TIER1[spec.inn_en] = spec
 
 
+def _apply_v2110_posology_expansion() -> None:
+    from app.data.pack_v2110_posology_expansion import (
+        EXTRA_FDC_ACETAMINOPHEN_STRENGTH_MG_V2110,
+        build_extra_posology_tier1_v2110,
+    )
+
+    FDC_ACETAMINOPHEN_STRENGTH_MG.update(EXTRA_FDC_ACETAMINOPHEN_STRENGTH_MG_V2110)
+    extra_specs = build_extra_posology_tier1_v2110(
+        DrugPosologySpec,
+        TypicalRegimenSpec,
+        LiquidConcentrationSpec,
+        DdiDoseCapSpec,
+        {"FDA": FDA_DAILYMED_URL, "AEMPS": AEMPS_CIMA_URL, "EMA": EMA_EPAR_URL, "WHO": WHO_EML_URL},
+    )
+    for spec in extra_specs:
+        POSOLOGY_CURATED_TIER1[spec.inn_en] = spec
+
+
 _apply_v290_posology_expansion()
 _apply_v2100_posology_expansion()
+_apply_v2110_posology_expansion()

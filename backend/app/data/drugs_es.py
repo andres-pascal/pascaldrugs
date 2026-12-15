@@ -3369,6 +3369,33 @@ def _apply_v2100_expansion() -> None:
             existing_combo_displays.add(new_combo.brand_display)
 
 
+def _apply_v2110_expansion() -> None:
+    from dataclasses import replace as _dc_replace
+    from app.data.pack_v2110_catalog_expansion import (
+        REMOVE_SINGLE_ALIASES_BY_INN_EN_V2110,
+        build_extra_combos_v2110,
+        build_extra_drugs_v2110,
+    )
+
+    existing_inns = {d.inn_en.lower() for d in DRUG_CATALOG}
+    for i, entry in enumerate(DRUG_CATALOG):
+        removals = REMOVE_SINGLE_ALIASES_BY_INN_EN_V2110.get(entry.inn_en.lower())
+        if removals:
+            merged = [a for a in entry.aliases if normalize_text(a) not in removals]
+            DRUG_CATALOG[i] = _dc_replace(entry, aliases=tuple(merged))
+
+    for new_drug in build_extra_drugs_v2110(DrugEntry):
+        if new_drug.inn_en.lower() not in existing_inns:
+            DRUG_CATALOG.append(new_drug)
+            existing_inns.add(new_drug.inn_en.lower())
+
+    existing_combo_displays = {c.brand_display for c in COMBO_CATALOG}
+    for new_combo in build_extra_combos_v2110(ComboProduct):
+        if new_combo.brand_display not in existing_combo_displays:
+            COMBO_CATALOG.append(new_combo)
+            existing_combo_displays.add(new_combo.brand_display)
+
+
 def _apply_v200_global_brands() -> None:
     from dataclasses import replace as _dc_replace
     from app.data.global_brands_overlay import (
@@ -3472,6 +3499,7 @@ _apply_v110_expansion()
 _apply_v120_expansion()
 _apply_v290_expansion()
 _apply_v2100_expansion()
+_apply_v2110_expansion()
 _apply_v200_global_brands()
 _apply_v230_supplements()
 _rebuild_drug_indexes()

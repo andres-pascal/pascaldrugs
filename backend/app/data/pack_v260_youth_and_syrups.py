@@ -429,4 +429,14 @@ PEDIATRIC_LIQUID_TRAP_META: dict[str, PediatricLiquidTrapSpec] = {
         storage_reconstitution_es="Medir únicamente con la pipeta/jeringa milimetrada del envase; NO mezclar con té ni bebidas de cola (precipita); compatible con agua, leche o jugo de naranja.",
         specific_tip_es="Los volúmenes pediátricos suelen ser fracciones pequeñas (ej. 0.25–0.5 mL): revisar con doble chequeo el punto decimal en la jeringa.",
     ),
+    "racecadotril": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Sobres Lactantes 10 mg", "Sobres Niños 30 mg (triple dosis)"),
+        storage_reconstitution_es="Mezclar el granulado con agua, leche o puré y administrar inmediatamente; acompañar SIEMPRE con solución de rehidratación oral.",
+        specific_tip_es="Confirmar si el envase es de 10 mg (lactantes) o 30 mg (niños mayores): son presentaciones distintas que nunca deben intercambiarse.",
+    ),
+    "valganciclovir": PediatricLiquidTrapSpec(
+        common_concentrations_es=("Solución oral reconstituida 50 mg/mL (uso especializado)",),
+        storage_reconstitution_es="Conservar SIEMPRE refrigerada (2–8 °C) y descartar tras 49 días de reconstituida; evitar contacto cutáneo/ocular con el líquido y dar CON comidas.",
+        specific_tip_es="Solución concentrada de 50 mg/mL con riesgo mielotóxico: medir estrictamente con el dosificador graduado en mg o mL y confirmar el cálculo en farmacia hospitalaria.",
+    ),
 }

@@ -1047,7 +1047,7 @@ def build_extra_curated_ddis_v2100(CuratedDdi: type) -> list:
             "EMA EPAR Olumiant §4.5 · FDA SPL", "prescriber", False,
             "Valorar alopurinol o febuxostat en lugar de probenecid, o limitar baricitinib a 2 mg/día.",
             (
-                _opt("bar_alt_allo", "switch", "Probenecid", "Valorar Alopurinol (sin inhibición OAT3)", "Alternativa estándar para gota que no duplica la exposición de baricitinib."),
+                _opt("bar_alt_allo", "Probenecid", "Valorar Alopurinol (sin inhibición OAT3)", "Alternativa estándar para gota que no duplica la exposición de baricitinib."),
             ),
         ),
         (
@@ -1062,7 +1062,7 @@ def build_extra_curated_ddis_v2100(CuratedDdi: type) -> list:
             "FDA SPL Demerol §4·§7 · AEMPS CIMA", "prescriber", False,
             "Preferir morfina o analgésico no serotoninérgico (nunca meperidina ni tramadol con linezolid).",
             (
-                _opt("mep_alt_morph", "switch", "Meperidina", "Valorar Morfina (sin bloqueo SERT)", "Opioide sin efecto inhibidor potente sobre la recaptación de serotonina."),
+                _opt("mep_alt_morph", "Meperidina", "Valorar Morfina (sin bloqueo SERT)", "Opioide sin efecto inhibidor potente sobre la recaptación de serotonina."),
             ),
         ),
         (

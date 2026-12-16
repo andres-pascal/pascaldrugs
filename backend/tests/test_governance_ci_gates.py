@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from app.config import settings
+from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG
 from app.data.ddi_curated import CURATED_DDI_MAP, CURATED_DDIS
 from app.data.drugs_es import (
     COMBO_CATALOG,
@@ -89,6 +90,7 @@ LOADING_OR_WEEKLY_SINGLE_GT_DAILY = frozenset(
         "clopidogrel",
         "digoxin",
         "ibandronate",
+        "isoniazid",
         "methotrexate",
         "prasugrel",
         "risedronate",
@@ -426,7 +428,11 @@ def test_gate6_search_allergy_atc_phi_and_i18n(tmp_path: Path):
     assert find_local_drug("migranol")[0] is None
     cafia_c = find_local_combo("cafiaspirina")
     assert cafia_c is not None and set(cafia_c.ingredients_en) == {"aspirin", "caffeine"}
-    assert find_local_drug("nizoral")[0] is None, "Topical Nizoral must not map to systemic CYP3A4 ketoconazole"
+    nizoral_d = find_local_drug("nizoral")[0]
+    assert nizoral_d is not None and nizoral_d.inn_en == "ketoconazole topical", (
+        "Topical Nizoral must map strictly to ketoconazole topical (never systemic CYP3A4 ketoconazole)"
+    )
+    assert not ENZYME_ROLES_BY_DRUG.get("ketoconazole topical"), "ketoconazole topical must carry zero systemic CYP roles"
     assert find_local_drug("rozex")[0] is None, "Topical Rozex must not map to systemic metronidazole"
 
     # 6C. ATC-prefix allergy resolver catches newly expanded class members without false positives on glucosamine

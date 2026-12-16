@@ -421,7 +421,7 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="aceclofenac",
             inn_es="Aceclofenaco",
-            rxcui="20489",
+            rxcui="16689",
             atc_code="M01AB16",
             therapeutic_class_es="Antiinflamatorio no esteroideo (AINE)",
             aliases=("aceclofenaco", "aceclofenac", "airtal", "falcol", "gerbin", "bristaflam"),

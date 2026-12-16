@@ -134,7 +134,7 @@ def build_extra_drugs_v2100(DrugEntry: type) -> list:
             ("Profármaco de metimazol (5 mg carbimazol ≈ 3 mg metimazol): acudir urgente ante fiebre/dolor de garganta o dolor abdominal agudo; evitar en 1.er trimestre de embarazo (preferir propiltiouracilo).",),
         ),
         (
-            "octreotide", "Octreotida", "7623", "H01CB02",
+            "octreotide", "Octreotida", "7617", "H01CB02",
             "Análogo de somatostatina (baja niveles de ciclosporina · vigilar glucemia y bradicardia)",
             ("octreotida", "octreotide", "sandostatin", "sandostatina", "sandostatin lar"),
             ("pulso muy lento o mareo/síncope (bradicardia/QT con betabloqueadores o amiodarona)", "hipoglucemia o hiperglucemia marcada en diabetes", "dolor abdominal fuerte en lado derecho (cálculos biliares)"),
@@ -192,7 +192,7 @@ def build_extra_drugs_v2100(DrugEntry: type) -> list:
             ("Vigilar estrechamente función renal si se combina con vancomicina (sinergia nefrotóxica), evitar junto a metotrexato en dosis altas y ajustar si CrCl ≤40 mL/min.",),
         ),
         (
-            "cefixime", "Cefixima", "25037", "J01DD08",
+            "cefixime", "Cefixima", "25033", "J01DD08",
             "Antibiótico cefalosporina oral de 3.ª generación (ajuste renal · frasco pediátrico 100 mg/5 mL)",
             ("cefixima", "cefixime", "denvar", "necopen", "longacef", "fixim", "suprax"),
             ("diarrea acuosa persistente con fiebre", "erupción cutánea extensa o hinchazón (alergia)", "subida del INR si tomas warfarina"),

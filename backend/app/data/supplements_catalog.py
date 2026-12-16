@@ -123,25 +123,25 @@ DUAL_STATUS_REGULATORY_PROFILES: dict[str, DualStatusRegulatoryProfile] = {
     ),
     "vitamin d": DualStatusRegulatoryProfile(
         inn_en="vitamin d",
-        primary_rx_brand="Hidroferol",
-        rx_brands=("hidroferol", "deltius", "thorens", "raquiferol", "eligen d", "adisterol", "calcifediol"),
-        rx_display_es="Vitamina D terapéutica (Medicamento · Hidroferol / Deltius)",
-        rx_display_en="Therapeutic Vitamin D (Medication · Calcifediol / High-dose D3)",
-        rx_display_pt="Vitamina D terapêutica (Medicamento · Hidroferol / Addera alta dose)",
-        rx_examples_es=("Hidroferol (calcifediol)", "Deltius / Thorens / Raquiferol"),
+        primary_rx_brand="Deltius",
+        rx_brands=("deltius", "thorens", "raquiferol", "eligen d", "adisterol", "addera d3"),
+        rx_display_es="Vitamina D3 terapéutica (Medicamento · Deltius / Thorens)",
+        rx_display_en="Therapeutic Vitamin D3 (Medication · High-dose Cholecalciferol)",
+        rx_display_pt="Vitamina D3 terapêutica (Medicamento · Addera alta dose / Deltius)",
+        rx_examples_es=("Deltius / Thorens (colecalciferol alta dosis)", "Raquiferol / Addera D3"),
         supp_examples_es=("Vitamina D3 400–2000 UI suplemento",),
         rx_note_es=(
-            "Presentación farmacéutica de dosis terapéutica (Hidroferol, Deltius, Thorens, Raquiferol): respetar estrictamente la frecuencia "
-            "recetada (semanal/quincenal/mensual) para evitar hipercalcemia e intoxicación."
+            "Presentación farmacéutica de colecalciferol en dosis terapéutica (Deltius, Thorens, Raquiferol): respetar estrictamente la frecuencia "
+            "recetada (semanal/quincenal/mensual) para evitar hipercalcemia. Para Hidroferol usar el registro independiente de Calcifediol."
         ),
         supp_note_es=(
             "Doble estatus regulatorio: existe como suplemento diario en dosis bajas y como medicamento de alta potencia con receta "
-            "(Hidroferol, Deltius, Raquiferol). Evitar duplicar dosis semanales/mensuales con multivitamínicos."
+            "(Deltius, Thorens, Raquiferol). Evitar duplicar dosis semanales/mensuales con multivitamínicos o calcifediol."
         ),
-        rx_note_en="Prescription-strength therapeutic vitamin D (calcifediol/high-dose cholecalciferol): strictly follow weekly/monthly dosing to prevent hypercalcemia.",
-        supp_note_en="Dual regulatory status: sold both as low-dose daily supplements and high-potency prescription medications (e.g. Hidroferol/Deltius).",
-        rx_note_pt="Apresentação farmacêutica de alta dose (Hidroferol, Deltius): respeitar estritamente o intervalo prescrito para evitar hipercalcemia.",
-        supp_note_pt="Duplo status regulatório: existe como suplemento diário e como medicamento de alta potência sob receita (Hidroferol/Deltius).",
+        rx_note_en="Prescription-strength therapeutic cholecalciferol (Deltius/Thorens): strictly follow weekly/monthly dosing to prevent hypercalcemia.",
+        supp_note_en="Dual regulatory status: sold both as low-dose daily supplements and high-potency prescription medications (e.g. Deltius/Thorens).",
+        rx_note_pt="Apresentação farmacêutica de alta dose (Addera D3, Deltius): respeitar estritamente o intervalo prescrito para evitar hipercalcemia.",
+        supp_note_pt="Duplo status regulatório: existe como suplemento diário e como medicamento de alta potência sob receita (Addera D3/Deltius).",
     ),
     "ferrous sulfate": DualStatusRegulatoryProfile(
         inn_en="ferrous sulfate",

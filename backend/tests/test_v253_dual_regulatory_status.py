@@ -18,7 +18,7 @@ client = TestClient(app)
         ("Vascepa", "omega 3"),
         ("Omacor", "omega 3"),
         ("Epidiolex", "cannabidiol"),
-        ("Hidroferol", "vitamin d"),
+        ("Deltius", "vitamin d"),
         ("Tardyferon", "ferrous sulfate"),
         ("Acfol", "folic acid"),
         ("Optovite B12", "vitamin b12"),

@@ -87,7 +87,7 @@ async def lookup_ingredients_by_name(
             cands = approx.get("approximateGroup", {}).get("candidate") or []
             for cand in cands:
                 cid = str(cand.get("rxcui") or "")
-                score = int(cand.get("score", 0))
+                score = int(float(cand.get("score") or 0))
                 if cid.isdigit() and score >= 70:
                     rxcui = cid
                     matched_name = cand.get("name")

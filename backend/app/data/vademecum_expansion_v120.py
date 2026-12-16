@@ -493,7 +493,7 @@ def build_extra_combos_v120(ComboProduct: type) -> list:
         ComboProduct(
             brand_display="Soliqua / Suliqua (Insulina glargina + Lixisenatida)",
             aliases=("soliqua", "suliqua", "insulina glargina lixisenatida"),
-            ingredients_en=("insulin", "lixisenatide"),
+            ingredients_en=("insulin glargine", "lixisenatide"),
             note_es="Pluma combinada para diabetes tipo 2 expandida a insulina glargina (riesgo hipoglucemia) + lixisenatida (GLP-1, aplicar antes de una comida).",
         ),
         ComboProduct(

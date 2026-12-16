@@ -794,8 +794,8 @@ def build_extra_combos_v110(ComboProduct: type) -> list:
         ComboProduct(
             brand_display="Xultophy (Insulina degludec + Liraglutida)",
             aliases=("xultophy", "insulina liraglutida"),
-            ingredients_en=("insulin", "liraglutide"),
-            note_es="Combinación inyectable expandida a insulina basal + liraglutida (alto riesgo de hipoglucemia con sulfonilureas y duplicidad con otros GLP-1).",
+            ingredients_en=("insulin degludec", "liraglutide"),
+            note_es="Combinación inyectable expandida a insulina degludec basal + liraglutida (alto riesgo de hipoglucemia con sulfonilureas y duplicidad con otros GLP-1).",
         ),
         ComboProduct(
             brand_display="Fosavance (Alendronato + Vitamina D)",

@@ -1483,7 +1483,7 @@ def test_v105_zero_catalog_collisions_ranking_lasa_and_dose_parsing():
         assert hasattr(top_obj, "inn_en") and top_obj.inn_en == expected_inn, f"Ranking failed for {q}: got {top_obj}"
 
     # 3. P0-2 Zero LASA silent Levenshtein mis-mappings
-    for absent in ("oxazepam", "ampicilina", "felodipino", "fluvastatina", "tobramicina"):
+    for absent in ("oxazepam", "aztreonam", "felodipino", "fluvastatina", "ceftolozano"):
         hit, _ = find_local_drug(absent)
         assert hit is None, f"LASA silent mis-map for {absent} -> {hit}"
 

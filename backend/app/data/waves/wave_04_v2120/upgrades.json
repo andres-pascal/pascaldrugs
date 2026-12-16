@@ -1,0 +1,1255 @@
+[
+  {
+    "inn_en": "insulin",
+    "add_aliases": [],
+    "remove_aliases": [
+      "lantus",
+      "toujeo",
+      "tresiba",
+      "humalog",
+      "novorapid",
+      "fiasp",
+      "insulina glargina",
+      "insulina degludec",
+      "insulina nph",
+      "insulina lispro",
+      "insulina aspart"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vitamin d",
+    "add_aliases": [],
+    "remove_aliases": [
+      "hidroferol",
+      "calcifediol"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "benzathine benzylpenicillin",
+    "add_aliases": [],
+    "remove_aliases": [
+      "penilevel"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "brimonidine",
+    "add_aliases": [],
+    "remove_aliases": [
+      "simbrinza"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "heparin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "UI",
+      "allowed_units": [
+        "UI",
+        "unidades",
+        "mL"
+      ],
+      "confusable_units": [
+        "mg",
+        "mL"
+      ],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q8h",
+        "single_dose"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "heparin_proph",
+          "label_es": "5.000 UI SC c/8–12 h (profilaxis TVP)",
+          "indication_es": "Profilaxis tromboembólica subcutánea",
+          "dose_value": 5000.0,
+          "unit": "UI",
+          "frequency_code": "q12h",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "heparin_bolus",
+          "label_es": "80 UI/kg bolo IV + perfusión según TTPa (hospital)",
+          "indication_es": "Anticoagulación terapéutica (control TTPa)",
+          "dose_value": 5000.0,
+          "unit": "UI",
+          "frequency_code": "single_dose",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1000.0,
+      "max_single_dose": 10000.0,
+      "max_daily_dose": 40000.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "MEDICAMENTO DE ALTO RIESGO (ISMP): verificar concentración del vial (1.000 vs 5.000 vs 10.000 UI/mL), vigilar plaquetas (TIH) y TTPa.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "amphotericin b",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "amphob_lipo",
+          "label_es": "3–5 mg/kg/día IV (formulación liposomal — NO intercambiar con desoxicolato)",
+          "indication_es": "Micosis sistémica invasora / leishmaniasis visceral",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 25.0,
+      "max_single_dose": 500.0,
+      "max_daily_dose": 500.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "ALERTA CRÍTICA ISMP: NUNCA intercambiar mg por mg la formulación liposomal (3–5 mg/kg/d) con desoxicolato convencional (máx. 1–1,5 mg/kg/d): riesgo mortal de parada cardiaca y nefrotoxicidad.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cefadroxil",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cefadroxil_adult",
+          "label_es": "500 mg VO c/12 h (o 1 g c/24 h × 7–10 d)",
+          "indication_es": "Faringoamigdalitis / piel y tejidos blandos",
+          "dose_value": 500.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": 10,
+          "population": "adult"
+        },
+        {
+          "regimen_id": "cefadroxil_ped",
+          "label_es": "30 mg/kg/día dividido c/12 h (máx. 2 g/día)",
+          "indication_es": "Infección bacteriana pediátrica",
+          "dose_value": 250.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": 10,
+          "population": "pediatric"
+        }
+      ],
+      "min_plausible_single_dose": 125.0,
+      "max_single_dose": 1000.0,
+      "max_daily_dose": 2000.0,
+      "renal_max_daily_moderate_ckd": 1000.0,
+      "renal_max_daily_severe_ckd": 500.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        25.0,
+        30.0
+      ],
+      "pediatric_mg_kg_day_max": 50.0,
+      "pediatric_max_single_mg_kg": 25.0,
+      "pediatric_absolute_max_daily_mg": 2000.0,
+      "liquid_concentrations": [
+        {
+          "conc_id": "cefadroxil_250_5",
+          "label_es": "Suspensión 250 mg / 5 mL (50 mg/mL)",
+          "conc_mg": 250.0,
+          "conc_ml": 5.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "Agitar antes de medir con jeringa oral; desechar a los 14 días tras reconstituir."
+        },
+        {
+          "conc_id": "cefadroxil_500_5",
+          "label_es": "Suspensión 500 mg / 5 mL (100 mg/mL)",
+          "conc_mg": 500.0,
+          "conc_ml": 5.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "Confirmar concentración (250 vs 500 mg/5 mL = el doble)."
+        }
+      ],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxcarbazepine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "oxcarb_adult",
+          "label_es": "300–600 mg VO c/12 h (titulación progresiva; máx. 2.400 mg/d)",
+          "indication_es": "Epilepsia focal en adultos",
+          "dose_value": 300.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "oxcarb_ped",
+          "label_es": "8–10 mg/kg/día inicial dividido c/12 h (mant. 30–46 mg/kg/d)",
+          "indication_es": "Epilepsia focal pediátrica",
+          "dose_value": 150.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "pediatric"
+        }
+      ],
+      "min_plausible_single_dose": 75.0,
+      "max_single_dose": 1200.0,
+      "max_daily_dose": 2400.0,
+      "renal_max_daily_severe_ckd": 1200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        8.0,
+        46.0
+      ],
+      "pediatric_mg_kg_day_max": 60.0,
+      "pediatric_max_single_mg_kg": 30.0,
+      "pediatric_absolute_max_daily_mg": 2400.0,
+      "liquid_concentrations": [
+        {
+          "conc_id": "oxcarb_60_1",
+          "label_es": "Suspensión oral 60 mg / 1 mL (300 mg / 5 mL)",
+          "conc_mg": 60.0,
+          "conc_ml": 1.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "Agitar vigorosamente y medir con jeringa dosificadora; estable 7 semanas abierto."
+        }
+      ],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Riesgo de hiponatremia severa (vigilar sodio sérico) y reacción HLA-B*15:02 (SSJ/NET). No suspender bruscamente.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "levocetirizine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL",
+        "gotas"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "levocet_adult",
+          "label_es": "5 mg VO c/24 h (preferible noche)",
+          "indication_es": "Rinitis alérgica / urticaria (≥ 6 años y adultos)",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "levocet_ped",
+          "label_es": "2,5 mg (5 mL solución 0,5 mg/mL) c/24 h",
+          "indication_es": "Alergia pediátrica (2–6 años: 1,25 mg c/12 h)",
+          "dose_value": 2.5,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "population": "pediatric"
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 5.0,
+      "max_daily_dose": 5.0,
+      "renal_max_daily_moderate_ckd": 2.5,
+      "renal_contra_severe_ckd": true,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        0.125,
+        0.25
+      ],
+      "pediatric_mg_kg_day_max": 0.25,
+      "pediatric_absolute_max_daily_mg": 5.0,
+      "liquid_concentrations": [
+        {
+          "conc_id": "levocet_05_1",
+          "label_es": "Solución oral 0,5 mg / 1 mL (2,5 mg / 5 mL)",
+          "conc_mg": 2.5,
+          "conc_ml": 5.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "Confirmar si es solución 0,5 mg/mL o gotas concentradas 5 mg/mL (10× más concentradas)."
+        },
+        {
+          "conc_id": "levocet_5_1",
+          "label_es": "Gotas orales concentradas 5 mg / 1 mL (20 gotas = 5 mg)",
+          "conc_mg": 5.0,
+          "conc_ml": 1.0,
+          "is_concentrated_drops": true,
+          "storage_note_es": "¡GOTAS CONCENTRADAS! 10× más concentradas que el jarabe: nunca medir por cucharaditas."
+        }
+      ],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "loratadine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "lorat_adult",
+          "label_es": "10 mg VO c/24 h",
+          "indication_es": "Rinitis alérgica / urticaria (adultos y niños ≥ 30 kg)",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "lorat_ped",
+          "label_es": "5 mg (5 mL jarabe 1 mg/mL) VO c/24 h",
+          "indication_es": "Alergia pediátrica (2–12 años con peso < 30 kg)",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "pediatric"
+        }
+      ],
+      "min_plausible_single_dose": 2.5,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": 5.0,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        0.2,
+        0.4
+      ],
+      "pediatric_mg_kg_day_max": 0.5,
+      "pediatric_absolute_max_daily_mg": 10.0,
+      "liquid_concentrations": [
+        {
+          "conc_id": "lorat_5_5",
+          "label_es": "Jarabe / solución 5 mg / 5 mL (1 mg/mL)",
+          "conc_mg": 5.0,
+          "conc_ml": 5.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "Medir con jeringa oral; niños < 30 kg = 5 mL (5 mg/día), ≥ 30 kg = 10 mL (10 mg/día)."
+        }
+      ],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "desloratadine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "deslor_adult",
+          "label_es": "5 mg VO c/24 h",
+          "indication_es": "Rinitis alérgica / urticaria (≥ 12 años y adultos)",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "deslor_ped",
+          "label_es": "2,5 mg (5 mL solución 0,5 mg/mL) c/24 h",
+          "indication_es": "Alergia pediátrica (6–11 años; 1–5 años = 1,25 mg = 2,5 mL)",
+          "dose_value": 2.5,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "pediatric"
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 5.0,
+      "max_daily_dose": 5.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        0.08,
+        0.15
+      ],
+      "pediatric_mg_kg_day_max": 0.2,
+      "pediatric_absolute_max_daily_mg": 5.0,
+      "liquid_concentrations": [
+        {
+          "conc_id": "deslor_25_5",
+          "label_es": "Solución oral 2,5 mg / 5 mL (0,5 mg/mL)",
+          "conc_mg": 2.5,
+          "conc_ml": 5.0,
+          "is_concentrated_drops": false,
+          "storage_note_es": "1–5 años: 2,5 mL (1,25 mg/d); 6–11 años: 5 mL (2,5 mg/d); ≥ 12 años: 10 mL (5 mg/d)."
+        }
+      ],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "isoniazid",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_fasting",
+      "allowed_frequencies": [
+        "q24h_fasting",
+        "weekly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "inh_daily",
+          "label_es": "300 mg VO c/24 h (5 mg/kg/d) + piridoxina (vit. B6) 25–50 mg/d",
+          "indication_es": "Tuberculosis activa o infección latente diaria",
+          "dose_value": 300.0,
+          "unit": "mg",
+          "frequency_code": "q24h_fasting",
+          "duration_days_hint": 180,
+          "population": "adult"
+        },
+        {
+          "regimen_id": "inh_3hp",
+          "label_es": "900 mg VO 1 vez/semana × 12 semanas (junto a rifapentina 900 mg)",
+          "indication_es": "Esquema semanal 3HP para TB latente",
+          "dose_value": 900.0,
+          "unit": "mg",
+          "frequency_code": "weekly",
+          "duration_days_hint": 84,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 900.0,
+      "max_daily_dose": 300.0,
+      "max_weekly_dose": 2100.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        10.0,
+        15.0
+      ],
+      "pediatric_mg_kg_day_max": 15.0,
+      "pediatric_absolute_max_daily_mg": 300.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Vigilar hepatotoxicidad (ALT/AST, alcohol prohibido) y añadir vitamina B6 (piridoxina) en riesgo de neuropatía periférica.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pyrazinamide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "pza_std",
+          "label_es": "1.500–2.000 mg VO c/24 h (25 mg/kg/d × primeros 2 meses)",
+          "indication_es": "Fase intensiva de tuberculosis activa",
+          "dose_value": 1500.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 60,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 500.0,
+      "max_single_dose": 2000.0,
+      "max_daily_dose": 2000.0,
+      "renal_max_daily_severe_ckd": 1500.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": true,
+      "pediatric_mg_kg_day_range": [
+        30.0,
+        40.0
+      ],
+      "pediatric_mg_kg_day_max": 40.0,
+      "pediatric_absolute_max_daily_mg": 2000.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Alto riesgo de hepatotoxicidad e hiperuricemia/gota. En ERC grave (TFGe < 30) pasar a pauta 3 veces/semana según guías TB.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ethambutol",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "emb_std",
+          "label_es": "800–1.200 mg VO c/24 h (15–20 mg/kg/d × 2 meses)",
+          "indication_es": "Fase intensiva de tuberculosis activa",
+          "dose_value": 1200.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 60,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 400.0,
+      "max_single_dose": 1600.0,
+      "max_daily_dose": 1600.0,
+      "renal_max_daily_severe_ckd": 1200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_mg_kg_day_range": [
+        15.0,
+        25.0
+      ],
+      "pediatric_mg_kg_day_max": 25.0,
+      "pediatric_absolute_max_daily_mg": 1600.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Vigilar agudeza visual y discriminación rojo-verde (neuritis óptica reversible si se suspende precozmente). Ajustar intervalo en ERC grave (3×/semana).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "rifabutin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "rfb_std",
+          "label_es": "300 mg VO c/24 h (150 mg/d o c/48 h si va con inhibidor potente CYP3A4)",
+          "indication_es": "Tuberculosis en pacientes con VIH / profilaxis MAC",
+          "dose_value": 300.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 180,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 150.0,
+      "max_single_dose": 300.0,
+      "max_daily_dose": 300.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [
+        {
+          "perpetrator_inn_en": "ritonavir",
+          "max_daily_dose": 150.0,
+          "unit": "mg",
+          "severity": "major",
+          "rationale_es": "Ritonavir eleva fuertemente rifabutina y su metabolito activo (riesgo de uveítis y neutropenia): reducir a 150 mg/día o 150 mg 3×/semana según guía VIH.",
+          "source": "DHHS HIV / FDA SPL"
+        }
+      ],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Tiñe secreciones de naranja. Ajustar obligatoriamente si se combina con ritonavir, cobicistat o efavirenz; vigilar uveítis y neutropenia.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dapsone",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dapsone_pjp",
+          "label_es": "100 mg VO c/24 h",
+          "indication_es": "Profilaxis de Pneumocystis jirovecii / lepra / dermatitis herpetiforme",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 25.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Descartar SIEMPRE deficiencia de G6PD antes de iniciar (riesgo grave de hemólisis y metahemoglobinemia). Vigilar hemograma y síndrome de hipersensibilidad.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dolutegravir",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dtg_std",
+          "label_es": "50 mg VO c/24 h (50 mg c/12 h si va con rifampicina o carbamazepina)",
+          "indication_es": "Tratamiento VIH-1 (1.ª línea OMS/DHHS)",
+          "dose_value": 50.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 25.0,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 100.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Separar cationes polivalentes (calcio, hierro, aluminio, magnesio, zinc) 2 h antes o 6 h después (o tomar juntos con comida). Tope de metformina 1.000 mg/d.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bictegravir",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "bic_std",
+          "label_es": "50 mg VO c/24 h (en comprimido combinado Biktarvy)",
+          "indication_es": "Tratamiento VIH-1 (1.ª línea)",
+          "dose_value": 50.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 50.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [
+        {
+          "perpetrator_inn_en": "rifampin",
+          "max_daily_dose": 0.0,
+          "unit": "mg",
+          "severity": "critical",
+          "rationale_es": "Rifampicina reduce > 75% la exposición de bictegravir: CONTRAINDICADO (usar dolutegravir 50 mg c/12 h).",
+          "source": "FDA SPL / DHHS HIV"
+        }
+      ],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Contraindicado con rifampicina y dofetilida. Separar antiácidos con aluminio/magnesio ≥ 2 h antes o 6 h después.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tenofovir disoproxil",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tdf_std",
+          "label_es": "300 mg (245 mg base) VO c/24 h",
+          "indication_es": "VIH-1 / PrEP / Hepatitis B crónica",
+          "dose_value": 300.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 300.0,
+      "max_single_dose": 300.0,
+      "max_daily_dose": 300.0,
+      "renal_max_daily_moderate_ckd": 150.0,
+      "renal_contra_severe_ckd": true,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar TFGe, fósforo y proteinuria (riesgo tubular/óseo, evitar AINE crónicos). En VHB nunca suspender de golpe (brote hepático grave).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tenofovir alafenamide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "taf_25",
+          "label_es": "25 mg VO c/24 h (o 10 mg con potenciador ritonavir/cobicistat)",
+          "indication_es": "VIH-1 / PrEP / Hepatitis B crónica",
+          "dose_value": 25.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 25.0,
+      "max_daily_dose": 25.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Perfil renal/óseo mejor que TDF, pero es sustrato de P-gp: evitar inductores potentes (rifampicina, carbamazepina, hierba de San Juan). No suspender bruscamente en VHB.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "lamivudine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "3tc_hiv",
+          "label_es": "300 mg VO c/24 h (o 150 mg c/12 h)",
+          "indication_es": "VIH-1 (en esquema combinado)",
+          "dose_value": 300.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "3tc_hbv",
+          "label_es": "100 mg VO c/24 h",
+          "indication_es": "Hepatitis B crónica (solo si no hay coinfección VIH)",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 300.0,
+      "max_daily_dose": 300.0,
+      "renal_max_daily_moderate_ckd": 150.0,
+      "renal_max_daily_severe_ckd": 100.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Ajustar dosis si TFGe < 50 mL/min. Nunca combinar con emtricitabina (duplicidad NRTI sin beneficio). Riesgo de rebrote VHB al suspender.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "emtricitabine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ftc_std",
+          "label_es": "200 mg VO c/24 h",
+          "indication_es": "VIH-1 / PrEP (combinado con TDF o TAF)",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 200.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 200.0,
+      "renal_max_daily_moderate_ckd": 100.0,
+      "renal_max_daily_severe_ckd": 67.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Nunca duplicar junto a lamivudina (misma diana NRTI). Ajustar intervalo en ERC moderada-grave; no suspender de golpe en coinfección VHB.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "abacavir",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "abc_std",
+          "label_es": "600 mg VO c/24 h (o 300 mg c/12 h)",
+          "indication_es": "Tratamiento VIH-1 (SOLO con prueba HLA-B*57:01 negativa)",
+          "dose_value": 600.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 300.0,
+      "max_single_dose": 600.0,
+      "max_daily_dose": 600.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": true,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "CPIC Nivel A: OBLIGATORIO confirmar HLA-B*57:01 NEGATIVO antes de iniciar. Si ocurre hipersensibilidad, NUNCA reexponer (riesgo mortal).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "efavirenz",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "efv_600",
+          "label_es": "600 mg VO al acostarse en ayunas (o 400 mg si pauta optimizada)",
+          "indication_es": "Tratamiento VIH-1",
+          "dose_value": 600.0,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 200.0,
+      "max_single_dose": 600.0,
+      "max_daily_dose": 600.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Tomar al acostarse con el estómago vacío para reducir mareo, sueños vívidos y toxicidad del SNC. Inductor moderado CYP3A4/2B6 (prolonga QT).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "darunavir",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "drv_800",
+          "label_es": "800 mg VO c/24 h CON COMIDA (+ ritonavir 100 mg o cobicistat 150 mg)",
+          "indication_es": "Tratamiento VIH-1 sin mutaciones de resistencia",
+          "dose_value": 800.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "drv_600",
+          "label_es": "600 mg VO c/12 h CON COMIDA (+ ritonavir 100 mg c/12 h)",
+          "indication_es": "VIH-1 con experiencia previa / embarazo",
+          "dose_value": 600.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 600.0,
+      "max_single_dose": 800.0,
+      "max_daily_dose": 1200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Requiere SIEMPRE potenciador farmacocinético (ritonavir o cobicistat) y tomarse CON ALIMENTOS. Precaución en alergia grave a sulfamidas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ritonavir",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "rtv_boost",
+          "label_es": "100 mg VO c/24 h o c/12 h (potenciador PK de VIH)",
+          "indication_es": "Potenciador CYP3A4 junto a darunavir/atazanavir",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "rtv_paxlovid",
+          "label_es": "100 mg VO c/12 h × 5 días (con nirmatrelvir 300 mg)",
+          "indication_es": "Tratamiento COVID-19 leve-moderado (Paxlovid)",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": 5,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 100.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "INHIBIDOR EXTREMO DE CYP3A4/P-gp: revisar TODA la medicación concomitante (estatinas, ACOD, antiarrítmicos, triamcinolona/fluticasona, tacrolimus) antes de iniciar.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  }
+]

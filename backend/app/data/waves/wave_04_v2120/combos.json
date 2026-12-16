@@ -1,0 +1,369 @@
+[
+  {
+    "brand_display": "Trifamox IBL (Amoxicilina + Sulbactam)",
+    "aliases": [
+      "trifamox",
+      "trifamox ibl",
+      "amoxicilina sulbactam",
+      "amoxicillin sulbactam",
+      "trifamox ibl duo"
+    ],
+    "ingredients_en": [
+      "amoxicillin",
+      "sulbactam"
+    ],
+    "note_es": "Combinación betalactámico + inhibidor de betalactamasa muy prescrita en LATAM; verificar alergia a penicilinas y completar el ciclo indicado.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Unasyn / Sultamicilina (Ampicilina + Sulbactam)",
+    "aliases": [
+      "unasyn",
+      "unasyn oral",
+      "sultamicilina",
+      "sultamicillin",
+      "ampicilina sulbactam",
+      "ampicillin sulbactam"
+    ],
+    "ingredients_en": [
+      "ampicillin",
+      "sulbactam"
+    ],
+    "note_es": "Profármaco oral (sultamicilina) o presentación IV expandida a ampicilina + sulbactam; vigilar alergia a penicilinas y diarrea asociada.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Rodogyl (Espiramicina + Metronidazol)",
+    "aliases": [
+      "rodogyl",
+      "rhodogil",
+      "espiramicina metronidazol",
+      "spiramycin metronidazole"
+    ],
+    "ingredients_en": [
+      "spiramycin",
+      "metronidazole"
+    ],
+    "note_es": "Combinación odontológica clásica expandida a espiramicina + metronidazol: evitar alcohol (efecto disulfiram) y vigilar QT y warfarina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Cabenuva / Vocabria + Rekambys (Cabotegravir + Rilpivirina)",
+    "aliases": [
+      "cabenuva",
+      "vocabria rekambys",
+      "cabotegravir rilpivirina",
+      "cabotegravir rilpivirine"
+    ],
+    "ingredients_en": [
+      "cabotegravir",
+      "rilpivirine"
+    ],
+    "note_es": "Esquema antirretroviral inyectable de acción prolongada (mensual/bimestral): contraindicado con rifampicina, carbamazepina y hierba de San Juan.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Harvoni (Ledipasvir + Sofosbuvir)",
+    "aliases": [
+      "harvoni",
+      "ledipasvir sofosbuvir"
+    ],
+    "ingredients_en": [
+      "ledipasvir",
+      "sofosbuvir"
+    ],
+    "note_es": "Antiviral de acción directa para hepatitis C: CONTRAINDICADO con amiodarona (bradicardia severa), rifampicina e inductores P-gp; vigilar IBP.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "3HP / Priftin + INH (Isoniazida + Rifapentina)",
+    "aliases": [
+      "3hp",
+      "esquema 3hp",
+      "isoniazida rifapentina",
+      "isoniazid rifapentine",
+      "q-tiba"
+    ],
+    "ingredients_en": [
+      "isoniazid",
+      "rifapentine"
+    ],
+    "note_es": "Esquema semanal (1 vez/semana × 12 semanas) de la OMS/CDC para tuberculosis latente: rifapentina es inductor potente de CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Epiduo / Tactupump (Adapaleno + Peróxido de benzoilo)",
+    "aliases": [
+      "epiduo",
+      "epiduo forte",
+      "tactupump",
+      "adapaleno peroxido de benzoilo",
+      "adapalene benzoyl peroxide"
+    ],
+    "ingredients_en": [
+      "adapalene",
+      "benzoyl peroxide"
+    ],
+    "note_es": "Gel antiacné de primera línea nocturno: no combinar en el mismo horario con otros retinoides ni exfoliantes fuertes; decolora ropa/toallas.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Duac / Clindoxyl / BenzaClin (Clindamicina + Peróxido de benzoilo)",
+    "aliases": [
+      "duac",
+      "clindoxyl",
+      "benzaclin",
+      "clindamicina peroxido de benzoilo",
+      "clindamycin benzoyl peroxide"
+    ],
+    "ingredients_en": [
+      "clindamycin",
+      "benzoyl peroxide"
+    ],
+    "note_es": "Gel antiacné tópico: el peróxido de benzoilo previene resistencia bacteriana a clindamicina; aplicar capa fina y usar fotoprotección.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Daivobet / Enstilar / Taclonex (Calcipotriol + Betametasona)",
+    "aliases": [
+      "daivobet",
+      "dovobet",
+      "enstilar",
+      "taclonex",
+      "calcipotriol betametasona",
+      "calcipotriol betamethasone"
+    ],
+    "ingredients_en": [
+      "calcipotriol",
+      "betamethasone"
+    ],
+    "note_es": "Terapia tópica de primera línea para psoriasis en placas: limitar a ≤ 30% superficie corporal y ≤ 100 g/semana para evitar hipercalcemia y supresión adrenal.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tri-Luma (Fluocinolona + Hidroquinona + Tretinoína)",
+    "aliases": [
+      "tri-luma",
+      "triluma",
+      "fluocinolona hidroquinona tretinoina",
+      "formula kligman"
+    ],
+    "ingredients_en": [
+      "fluocinolone acetonide",
+      "hydroquinone",
+      "tretinoin"
+    ],
+    "note_es": "Crema despigmentante triple para melasma: usar solo por la noche en ciclos cortos (≤ 8 semanas), evitar en embarazo y aplicar FPS 50+ diario.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tobradex (Tobramicina + Dexametasona)",
+    "aliases": [
+      "tobradex",
+      "tobradex st",
+      "tobramicina dexametasona",
+      "tobramycin dexamethasone"
+    ],
+    "ingredients_en": [
+      "tobramycin",
+      "dexamethasone"
+    ],
+    "note_es": "Colirio antibiótico + corticoide: agitar bien; evitar sin diagnóstico oftalmológico (contraindicado en queratitis herpética/fúngica) y vigilar PIO.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Cetraxal Plus / Otovel (Ciprofloxacino + Fluocinolona)",
+    "aliases": [
+      "cetraxal plus",
+      "otovel",
+      "ciprofloxacino fluocinolona",
+      "ciprofloxacin fluocinolone",
+      "synalar otico plus"
+    ],
+    "ingredients_en": [
+      "ciprofloxacin",
+      "fluocinolone acetonide"
+    ],
+    "note_es": "Gotas óticas de fluoroquinolona + corticoide (NO ototóxicas): seguras en otitis externa aguda y otitis media con tubos de timpanostomía.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Ciprodex (Ciprofloxacino + Dexametasona ótico)",
+    "aliases": [
+      "ciprodex",
+      "ciprofloxacino dexametasona",
+      "ciprofloxacin dexamethasone"
+    ],
+    "ingredients_en": [
+      "ciprofloxacin",
+      "dexamethasone"
+    ],
+    "note_es": "Suspensión ótica NO ototóxica: agitar bien y entibiar en la mano 1 minuto antes de aplicar; completar los 7 días indicados.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Azarga (Brinzolamida + Timolol)",
+    "aliases": [
+      "azarga",
+      "brinzolamida timolol",
+      "brinzolamide timolol"
+    ],
+    "ingredients_en": [
+      "brinzolamide",
+      "timolol"
+    ],
+    "note_es": "Colirio antiglaucomatoso combinado: contiene timolol (betabloqueador no selectivo contraindicado en asma/EPOC grave) y brinzolamida (sulfonamida).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Simbrinza (Brinzolamida + Brimonidina)",
+    "aliases": [
+      "simbrinza",
+      "brinzolamida brimonidina",
+      "brinzolamide brimonidine"
+    ],
+    "ingredients_en": [
+      "brinzolamide",
+      "brimonidine"
+    ],
+    "note_es": "Colirio antiglaucomatoso sin betabloqueador (útil si asma/bradicardia): evitar en menores de 2 años por sedación severa de brimonidina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "DuoTrav (Travoprost + Timolol)",
+    "aliases": [
+      "duotrav",
+      "travoprost timolol"
+    ],
+    "ingredients_en": [
+      "travoprost",
+      "timolol"
+    ],
+    "note_es": "Colirio antiglaucomatoso 1 vez/día: contiene timolol (evitar en asma/bloqueo AV; presionar lagrimal 2 min tras aplicar).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Otosporin / Cortisporin (Neomicina + Polimixina B + Hidrocortisona)",
+    "aliases": [
+      "otosporin",
+      "cortisporin",
+      "neomicina polimixina hidrocortisona",
+      "neomycin polymyxin hydrocortisone"
+    ],
+    "ingredients_en": [
+      "neomycin",
+      "polymyxin b",
+      "hydrocortisone"
+    ],
+    "note_es": "Gotas óticas con aminoglucósido: CONTRAINDICADAS si existe sospecha o certeza de perforación timpánica (riesgo de ototoxicidad por neomicina).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Maxitrol (Neomicina + Polimixina B + Dexametasona)",
+    "aliases": [
+      "maxitrol",
+      "neomicina polimixina dexametasona",
+      "neomycin polymyxin dexamethasone"
+    ],
+    "ingredients_en": [
+      "neomycin",
+      "polymyxin b",
+      "dexamethasone"
+    ],
+    "note_es": "Colirio/pomada oftálmica antibiótica con dexametasona: no usar sin valoración oftalmológica en ojo rojo agudo y vigilar alergia a neomicina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Nebacetin / Cicatrene (Neomicina + Bacitracina)",
+    "aliases": [
+      "nebacetin",
+      "cicatrene",
+      "neomicina bacitracina",
+      "neomycin bacitracin"
+    ],
+    "ingredients_en": [
+      "neomycin",
+      "bacitracin"
+    ],
+    "note_es": "Pomada antibiótica cutánea OTC muy usada en Brasil y LATAM: limitar a áreas pequeñas por pocos días (riesgo frecuente de dermatitis alérgica de contacto).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Neosporin Triple (Neomicina + Polimixina B + Bacitracina)",
+    "aliases": [
+      "neosporin",
+      "triple antibiotic ointment",
+      "pomada antibiotica triple",
+      "neomicina polimixina bacitracina"
+    ],
+    "ingredients_en": [
+      "neomycin",
+      "polymyxin b",
+      "bacitracin"
+    ],
+    "note_es": "Pomada tópica antibiótica triple: si la herida empeora o pica más, sospechar dermatitis alérgica por neomicina o bacitracina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Polysporin (Polimixina B + Bacitracina sin neomicina)",
+    "aliases": [
+      "polysporin",
+      "polimixina bacitracina",
+      "polymyxin bacitracin"
+    ],
+    "ingredients_en": [
+      "polymyxin b",
+      "bacitracin"
+    ],
+    "note_es": "Pomada tópica antibiótica libre de neomicina para personas sensibilizadas a neomicina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Polytrim (Polimixina B + Trimetoprima oftálmico)",
+    "aliases": [
+      "polytrim",
+      "polimixina trimetoprima",
+      "polymyxin trimethoprim"
+    ],
+    "ingredients_en": [
+      "polymyxin b",
+      "trimethoprim"
+    ],
+    "note_es": "Colirio antibiótico de uso frecuente en conjuntivitis bacteriana pediátrica y adulta (sin corticoide).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Ryzodeg 70/30 (Insulina degludec + Insulina aspart)",
+    "aliases": [
+      "ryzodeg",
+      "ryzodeg 70/30",
+      "degludec aspart",
+      "insulina degludec aspart"
+    ],
+    "ingredients_en": [
+      "insulin degludec",
+      "insulin aspart"
+    ],
+    "note_es": "Coformulación de insulina ultrabasal (70%) + ultrarrápida (30%): aplicar con la(s) comida(s) principal(es); ALTO RIESGO de hipoglucemia si se omite la comida.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Humulin 70/30 / Mixtard 30 (Insulina NPH + Insulina regular)",
+    "aliases": [
+      "mixtard",
+      "mixtard 30",
+      "humulin mix",
+      "humulina mix",
+      "novolin mix",
+      "insulina premezclada",
+      "insulina bifasica",
+      "insulina nph regular"
+    ],
+    "ingredients_en": [
+      "insulin isophane",
+      "insulin regular"
+    ],
+    "note_es": "Insulina premezclada intermedia (70% NPH) + rápida (30% regular): agitar suavemente hasta aspecto turbio homogéneo y aplicar 30 min antes de comer.",
+    "review_status": "approved"
+  }
+]

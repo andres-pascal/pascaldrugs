@@ -232,7 +232,7 @@ def build_extra_drugs_v2100(DrugEntry: type) -> list:
             ("Administración EXCLUSIVAMENTE intramuscular profunda (glúteo); tratamiento esencial de elección en sífilis (incluyendo embarazo) y prevención de fiebre reumática.",),
         ),
         (
-            "praziquantel", "Praziquantel", "8629", "P02BA01",
+            "praziquantel", "Praziquantel", "8628", "P02BA01",
             "Antiparasitario esencial OMS (CONTRAINDICADO con rifampicina · pierde eficacia con inductores CYP3A4)",
             ("praziquantel", "biltricide", "cisticid", "cesol"),
             ("convulsiones o cefalea intensa al tratar neurocisticercosis (requiere corticoides y supervisión especializada)", "reacción alérgica o arritmia leve"),

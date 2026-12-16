@@ -1524,7 +1524,7 @@ DRUG_CATALOG: list[DrugEntry] = [
     DrugEntry(
         inn_en="bromazepam",
         inn_es="Bromazepam",
-        rxcui="1760",
+        rxcui="1749",
         atc_code="N05BA08",
         therapeutic_class_es="Ansiolítico benzodiacepina",
         aliases=("bromazepam", "lexatin", "lexotanil", "octanyl"),

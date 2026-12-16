@@ -1483,7 +1483,7 @@ def test_v105_zero_catalog_collisions_ranking_lasa_and_dose_parsing():
         assert hasattr(top_obj, "inn_en") and top_obj.inn_en == expected_inn, f"Ranking failed for {q}: got {top_obj}"
 
     # 3. P0-2 Zero LASA silent Levenshtein mis-mappings
-    for absent in ("oxazepam", "aztreonam", "felodipino", "fluvastatina", "ceftolozano"):
+    for absent in ("oxazepam", "aztreonam", "nitrendipino", "pravamostat", "ceftolozano"):
         hit, _ = find_local_drug(absent)
         assert hit is None, f"LASA silent mis-map for {absent} -> {hit}"
 
@@ -1515,7 +1515,7 @@ def test_v105_zero_catalog_collisions_ranking_lasa_and_dose_parsing():
     assert set(find_local_combo("Dolo-Neurobion").ingredients_en) == {"diclofenac", "vitamin b12"}
     assert set(find_local_combo("Symbicort").ingredients_en) == {"budesonide", "formoterol"}
     assert set(find_local_combo("Seretide").ingredients_en) == {"fluticasone", "salmeterol"}
-    assert find_local_drug("Cerazette")[0].inn_en == "progestin only pill"
+    assert find_local_drug("Cerazette")[0].inn_en == "desogestrel"
 
 
 @pytest.mark.asyncio
@@ -1771,7 +1771,7 @@ async def test_v106_fdc_atomicity_hold_confirm_ddinter_suppression_and_curated_d
     assert frozenset({"mycophenolate", "omeprazole"}) in pairs_t1
     assert frozenset({"ciprofloxacin", "glibenclamide"}) in pairs_t1
     assert frozenset({"pseudoephedrine", "phenylephrine"}) in pairs_t1
-    assert frozenset({"carbamazepine", "progestin only pill"}) in pairs_t1
+    assert frozenset({"carbamazepine", "desogestrel"}) in pairs_t1
     assert any({"ciprofloxacin", "caffeine"} == {i.drug_a_en, i.drug_b_en} for i in r_ddis.interactions)
 
     # 4. DDInter false-positive suppression: Clopidogrel + Rabeprazol clean; Atorvastatina + Omeprazol clean
@@ -2452,7 +2452,7 @@ async def test_v120_fdc_hiv_tb_hcv_parkinson_naltrexone_expansion():
             use_live_apis=False,
         )
     )
-    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"glecaprevir", "oral contraceptive"}) and i.severity == "major" for i in r_mav.interactions)
+    assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"glecaprevir", "ethinyl estradiol"}) and i.severity == "major" for i in r_mav.interactions)
     assert any(frozenset({i.drug_a_en, i.drug_b_en}) == frozenset({"glecaprevir", "atorvastatin"}) and i.severity == "major" for i in r_mav.interactions)
 
     # 8. RHZE (4FDC TB) + Paracetamol + Alcohol -> 1->4 unpack + INH/Paracetamol + Alcohol hepatotoxicity

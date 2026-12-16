@@ -1,0 +1,328 @@
+[
+  {
+    "brand_display": "Berodual (Fenoterol + Bromuro de ipratropio)",
+    "aliases": [
+      "berodual",
+      "berodual hfa",
+      "fenoterol ipratropio",
+      "fenoterol ipratropium",
+      "duovent"
+    ],
+    "ingredients_en": [
+      "fenoterol",
+      "ipratropium"
+    ],
+    "note_es": "Broncodilatador combinado de rescate (SABA + SAMA) muy usado en LATAM y Europa: vigilar taquicardia/hipopotasemia por fenoterol y evitar contacto ocular directo por ipratropio.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Duaklir / Brimica Genuair (Aclidinio + Formoterol)",
+    "aliases": [
+      "duaklir",
+      "duaklir genuair",
+      "brimica",
+      "brimica genuair",
+      "aclidinio formoterol",
+      "aclidinium formoterol"
+    ],
+    "ingredients_en": [
+      "aclidinium",
+      "formoterol"
+    ],
+    "note_es": "Inhalador dual LAMA + LABA c/12 h para EPOC: no duplicar con otros LAMA ni usar como monoterapia en asma.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Trikafta / Kaftrio (Elexacaftor + Tezacaftor + Ivacaftor)",
+    "aliases": [
+      "trikafta",
+      "kaftrio",
+      "elexacaftor tezacaftor ivacaftor"
+    ],
+    "ingredients_en": [
+      "elexacaftor",
+      "tezacaftor",
+      "ivacaftor"
+    ],
+    "note_es": "Triple terapia moduladora CFTR para fibrosis quística: tomar SIEMPRE con alimento graso, vigilar función hepática y evitar pomelo, rifampicina o ajustes sin control con azoles/macrólidos.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Symkevi / Symdeko (Tezacaftor + Ivacaftor)",
+    "aliases": [
+      "symkevi",
+      "symdeko",
+      "tezacaftor ivacaftor"
+    ],
+    "ingredients_en": [
+      "tezacaftor",
+      "ivacaftor"
+    ],
+    "note_es": "Terapia moduladora CFTR dual: tomar con comida grasa y ajustar/evitar con moduladores CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Yasmin / Yaz / Drosure (Etinilestradiol + Drospirenona)",
+    "aliases": [
+      "yasmin",
+      "yaz",
+      "yasminelle",
+      "drosure",
+      "drosurelle",
+      "drospirenona etinilestradiol",
+      "ethinyl estradiol drospirenone"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "drospirenone"
+    ],
+    "note_es": "Anticonceptivo combinado con progestágeno antimineralocorticoide: suma las alertas de etinilestradiol (Maviret, tabaco ≥35 a, lamotrigina) y drospirenona (vigilar potasio con IECA/ARA-II/espironolactona).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Diane-35 / Dixi-35 (Etinilestradiol + Ciproterona)",
+    "aliases": [
+      "diane",
+      "diane 35",
+      "dixi 35",
+      "etinilestradiol ciproterona",
+      "cyproterone ethinyl estradiol",
+      "selene"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "cyproterone"
+    ],
+    "note_es": "Combinación antiandrogénica (2.ª línea para acné/hirsutismo grave): vigilar riesgo trombótico (TEV), contraindicación con Maviret/tabaco ≥ 35 a y antecedente de meningioma.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "NuvaRing / Ornibel (Etinilestradiol + Etonogestrel)",
+    "aliases": [
+      "nuvaring",
+      "ornibel",
+      "circlet",
+      "etonogestrel etinilestradiol",
+      "anillo vaginal anticonceptivo"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "etonogestrel"
+    ],
+    "note_es": "Anillo vaginal mensual combinado: comparte todas las contraindicaciones estrogénicas (TEV, tabaco ≥35 a, Maviret) y pierde eficacia con inductores CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Belara (Etinilestradiol + Clormadinona)",
+    "aliases": [
+      "belara",
+      "belarina",
+      "clormadinona etinilestradiol",
+      "chlormadinone ethinyl estradiol"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "chlormadinone"
+    ],
+    "note_es": "Anticonceptivo combinado antiandrogénico expandido a etinilestradiol + clormadinona: revisar inductores CYP3A4, riesgo TEV y antecedente de meningioma.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Microgynon / Loette / Nordette (Etinilestradiol + Levonorgestrel)",
+    "aliases": [
+      "microgynon",
+      "loette",
+      "levobel",
+      "nordette",
+      "minigynon",
+      "rigevidon",
+      "ovoplex"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "levonorgestrel"
+    ],
+    "note_es": "Anticonceptivo oral combinado de referencia OMS (menor riesgo TEV relativo que 3.ª/4.ª gen): vigilar Maviret, lamotrigina, tabaco ≥ 35 a e inductores CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Gynera / Minesse / Harmonet (Etinilestradiol + Gestodeno)",
+    "aliases": [
+      "gynera",
+      "minesse",
+      "harmonet",
+      "meliane",
+      "gestodeno etinilestradiol",
+      "gestodene ethinyl estradiol"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "gestodene"
+    ],
+    "note_es": "Anticonceptivo oral combinado con progestágeno de 3.ª generación: revisar riesgo trombótico, Maviret, lamotrigina e inductores CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Marvelon / Mercilon (Etinilestradiol + Desogestrel)",
+    "aliases": [
+      "marvelon",
+      "mercilon",
+      "desogestrel etinilestradiol",
+      "desogestrel ethinyl estradiol"
+    ],
+    "ingredients_en": [
+      "ethinyl estradiol",
+      "desogestrel"
+    ],
+    "note_es": "Anticonceptivo oral combinado de 3.ª generación expandido a etinilestradiol + desogestrel.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Zoely (Estradiol + Nomegestrol)",
+    "aliases": [
+      "zoely",
+      "estradiol nomegestrol"
+    ],
+    "ingredients_en": [
+      "estradiol",
+      "nomegestrol"
+    ],
+    "note_es": "Anticonceptivo combinado con estradiol natural (17-beta) + nomegestrol: evitar con antecedente de meningioma o inductores CYP3A4.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Angeliq (Estradiol + Drospirenona)",
+    "aliases": [
+      "angeliq",
+      "estradiol drospirenona",
+      "estradiol drospirenone"
+    ],
+    "ingredients_en": [
+      "estradiol",
+      "drospirenone"
+    ],
+    "note_es": "Terapia hormonal sustitutiva posmenopáusica continua: vigilar potasio sérico si coexiste con IECA, ARA-II, espironolactona o AINE.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Femoston (Estradiol + Didrogesterona)",
+    "aliases": [
+      "femoston",
+      "femoston conti",
+      "estradiol didrogesterona",
+      "estradiol dydrogesterone"
+    ],
+    "ingredients_en": [
+      "estradiol",
+      "dydrogesterone"
+    ],
+    "note_es": "Terapia hormonal sustitutiva menopáusica con perfil metabólico favorable; revisar inductores CYP3A4 y antecedentes trombóticos.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Ryeqo / Myfembree (Relugolix + Estradiol + Noretisterona)",
+    "aliases": [
+      "ryeqo",
+      "myfembree",
+      "relugolix estradiol noretisterona",
+      "relugolix estradiol norethisterone"
+    ],
+    "ingredients_en": [
+      "relugolix",
+      "estradiol",
+      "norethisterone"
+    ],
+    "note_es": "Combinación oral para miomas uterinos y endometriosis: evitar inhibidores P-gp (o separar ≥ 6 h), inductores P-gp/CYP3A4 y contraindicaciones estrogénicas.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Qsymia (Fentermina + Topiramato)",
+    "aliases": [
+      "qsymia",
+      "qsiva",
+      "fentermina topiramato",
+      "phentermine topiramate"
+    ],
+    "ingredients_en": [
+      "phentermine",
+      "topiramate"
+    ],
+    "note_es": "Combinación para obesidad: ALTO RIESGO teratogénico por topiramato (prueba de embarazo mensual) y contraindicación con IMAO/linezolid y glaucoma por fentermina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Aggrenox / Asasantin Retard (Aspirina + Dipiridamol)",
+    "aliases": [
+      "aggrenox",
+      "asasantin",
+      "asasantin retard",
+      "aspirina dipiridamol",
+      "aspirin dipyridamole"
+    ],
+    "ingredients_en": [
+      "aspirin",
+      "dipyridamole"
+    ],
+    "note_es": "Antiagregación dual para prevención secundaria de ictus: tragar entera la cápsula LP, vigilar riesgo hemorrágico y cefalea inicial.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Dyazide / Maxzide (Triamtereno + Hidroclorotiazida)",
+    "aliases": [
+      "dyazide",
+      "maxzide",
+      "triamtereno hidroclorotiazida",
+      "triamterene hydrochlorothiazide"
+    ],
+    "ingredients_en": [
+      "triamterene",
+      "hydrochlorothiazide"
+    ],
+    "note_es": "Diurético combinado tiazida + ahorrador de potasio: vigilar hiperpotasemia con IECA/ARA-II y evitar AINE (riesgo de lesión renal aguda).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lotrel (Amlodipino + Benazepril)",
+    "aliases": [
+      "lotrel",
+      "amlodipino benazepril",
+      "amlodipine benazepril"
+    ],
+    "ingredients_en": [
+      "amlodipine",
+      "benazepril"
+    ],
+    "note_es": "Antihipertensivo dual calcioantagonista + IECA: contraindicado en embarazo y angioedema previo; vigilar potasio y edema maleolar.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Edarbyclor (Azilsartán + Clortalidona)",
+    "aliases": [
+      "edarbyclor",
+      "azilsartan clortalidona",
+      "azilsartan chlorthalidone"
+    ],
+    "ingredients_en": [
+      "azilsartan",
+      "chlorthalidone"
+    ],
+    "note_es": "Antihipertensivo dual de alta potencia: contraindicado en embarazo; vigilar potasio, sodio, ácido úrico y creatinina.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "CitraFleet / Picoprep (Picosulfato sódico + Óxido de magnesio)",
+    "aliases": [
+      "citrafleet",
+      "picoprep",
+      "prepopik",
+      "picosulfato magnesio",
+      "sodium picosulfate magnesium"
+    ],
+    "ingredients_en": [
+      "sodium picosulfate",
+      "magnesium"
+    ],
+    "note_es": "Preparación intestinal para colonoscopia: exige hidratación estricta; contraindicada en ERC grave (hipermagnesemia) y vigilar hiponatremia/hipopotasemia con diuréticos o IECA/ARA-II.",
+    "review_status": "approved"
+  }
+]

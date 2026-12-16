@@ -1,0 +1,1404 @@
+[
+  {
+    "inn_en": "oral contraceptive",
+    "add_aliases": [],
+    "remove_aliases": [
+      "etinilestradiol",
+      "yasmin",
+      "yaz",
+      "drosure",
+      "diane",
+      "diane 35",
+      "dixi 35",
+      "nuvaring",
+      "belara",
+      "microgynon",
+      "loette",
+      "levobel",
+      "nordette",
+      "minigynon",
+      "drospirenona etinilestradiol"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "progestin only pill",
+    "add_aliases": [],
+    "remove_aliases": [
+      "desogestrel",
+      "cerazette",
+      "cerazet",
+      "azalia",
+      "slinda",
+      "drospirenona sola"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "potassium chloride",
+    "add_aliases": [],
+    "remove_aliases": [
+      "citrato de potasio"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "olmesartan",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "olme_20",
+          "label_es": "20 mg VO c/24 h (máx. 40 mg/d)",
+          "indication_es": "Hipertensión arterial",
+          "dose_value": 20.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 40.0,
+      "max_daily_dose": 40.0,
+      "renal_max_daily_severe_ckd": 20.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Contraindicado en embarazo. Ante diarrea crónica grave y pérdida de peso valorar enteropatía tipo sprue por olmesartán.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ramipril",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "rami_5",
+          "label_es": "2,5–10 mg VO c/24 h (máx. 10 mg/d)",
+          "indication_es": "Hipertensión / insuficiencia cardiaca / prevención CV",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_max_daily_severe_ckd": 5.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Contraindicado en embarazo y junto a sacubitrilo/valsartán (lavado ≥ 36 h). Vigilar potasio y creatinina.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "candesartan",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cand_16",
+          "label_es": "8–32 mg VO c/24 h (iniciar 4 mg en IC)",
+          "indication_es": "Hipertensión / insuficiencia cardiaca",
+          "dose_value": 16.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 4.0,
+      "max_single_dose": 32.0,
+      "max_daily_dose": 32.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Contraindicado en embarazo. Vigilar potasio y función renal.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "telmisartan",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "telm_40",
+          "label_es": "40–80 mg VO c/24 h",
+          "indication_es": "Hipertensión / prevención cardiovascular",
+          "dose_value": 40.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 20.0,
+      "max_single_dose": 80.0,
+      "max_daily_dose": 80.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": 40.0,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Contraindicado en embarazo. Conservar en blíster original (higroscópico).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nebivolol",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "nebi_5",
+          "label_es": "5 mg VO c/24 h (iniciar 1,25 mg en IC o 2,5 mg en mayores/ERC)",
+          "indication_es": "Hipertensión / insuficiencia cardiaca",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_max_daily_severe_ckd": 5.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": true,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "No suspender bruscamente. Sustrato CYP2D6 (vigilar inhibidores potentes y bradicardia).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "atenolol",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "aten_50",
+          "label_es": "25–100 mg VO c/24 h",
+          "indication_es": "Hipertensión / angina / control frecuencia",
+          "dose_value": 50.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 12.5,
+      "max_single_dose": 100.0,
+      "max_daily_dose": 100.0,
+      "renal_max_daily_moderate_ckd": 50.0,
+      "renal_max_daily_severe_ckd": 25.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Eliminación renal pura: reducir a máx. 50 mg/d (CrCl 15–35) o 25 mg/d (<15). No suspender de golpe.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "indapamide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "inda_15",
+          "label_es": "1,5 mg LP VO c/24 h (o 2,5 mg LI c/24 h)",
+          "indication_es": "Hipertensión arterial esencial",
+          "dose_value": 1.5,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 2.5,
+      "max_daily_dose": 2.5,
+      "renal_contra_severe_ckd": true,
+      "hepatic_contra_impaired": true,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vigilar hipopotasemia e hiponatremia (riesgo QT). No partir comprimidos de 1,5 mg LP.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "torasemide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tora_10",
+          "label_es": "5–20 mg VO por la mañana (hasta 200 mg en IC/ERC refractaria)",
+          "indication_es": "Edema por IC / ERC / hipertensión",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 2.5,
+      "max_single_dose": 100.0,
+      "max_daily_dose": 200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Diurético de asa: vigilar potasio, magnesio, creatinina y ototoxicidad en dosis muy altas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "isosorbide mononitrate",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ismn_60",
+          "label_es": "30–60 mg LP VO por la mañana (máx. 120 mg/d; respetar ventana libre de nitrato)",
+          "indication_es": "Profilaxis angina estable",
+          "dose_value": 60.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 120.0,
+      "max_daily_dose": 120.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "CONTRAINDICADO con sildenafilo, tadalafilo, vardenafilo y riociguat (hipotensión mortal).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nitroglycerin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "parche",
+        "puff"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "prn",
+      "allowed_frequencies": [
+        "prn",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ntg_sl",
+          "label_es": "0,4–0,8 mg sublingual ante angina (repetir c/5 min máx. 3 dosis; si persiste URGENCIAS)",
+          "indication_es": "Crisis aguda de angina de pecho",
+          "dose_value": 0.4,
+          "unit": "mg",
+          "frequency_code": "prn",
+          "population": "adult"
+        },
+        {
+          "regimen_id": "ntg_patch",
+          "label_es": "1 parche transdérmico (5–10 mg/24 h) — retirar por la noche 10–12 h",
+          "indication_es": "Profilaxis de angina (evitar tolerancia)",
+          "dose_value": 1.0,
+          "unit": "parche",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 0.3,
+      "max_single_dose": 15.0,
+      "max_daily_dose": 15.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "CONTRAINDICADA con inhibidores PDE5 (sildenafilo/tadalafilo/vardenafilo) y riociguat. Retirar parches 10–12 h/día para evitar tolerancia.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nicorandil",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "nico_10",
+          "label_es": "10–20 mg VO c/12 h (máx. 40 mg/d)",
+          "indication_es": "Angina estable de 2.ª línea",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 5.0,
+      "max_single_dose": 20.0,
+      "max_daily_dose": 40.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "CONTRAINDICADO con inhibidores PDE5 y riociguat. Suspender inmediatamente ante úlceras orales, digestivas, perianales u oculares persistentes (alerta EMA).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "doxazosin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "doxa_4",
+          "label_es": "4 mg LP VO c/24 h (iniciar 1 mg noche si LI; máx. 8–16 mg/d)",
+          "indication_es": "Hiperplasia benigna de próstata / HTA",
+          "dose_value": 4.0,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1.0,
+      "max_single_dose": 16.0,
+      "max_daily_dose": 16.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 8.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Riesgo de síncope ortostático de primera dosis y síndrome de iris flácido en cirugía de cataratas. No partir comprimidos GITS/LP.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "chlorthalidone",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ctd_25",
+          "label_es": "12,5–25 mg VO por la mañana (máx. 50 mg/d en HTA)",
+          "indication_es": "Hipertensión arterial / edema",
+          "dose_value": 25.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 12.5,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 100.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 25.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Mayor potencia y semivida que hidroclorotiazida: mayor riesgo de hipopotasemia e hiponatremia.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cilostazol",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cilo_100",
+          "label_es": "100 mg VO c/12 h (30 min antes o 2 h después de comidas; 50 mg c/12 h con inh. CYP3A4/2C19)",
+          "indication_es": "Claudicación intermitente",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 100.0,
+      "max_daily_dose": 200.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "BOXED WARNING FDA: CONTRAINDICADO en insuficiencia cardiaca de cualquier gravedad. Reducir a 50 mg c/12 h con omeprazol o diltiazem.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "gliclazide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "glic_60",
+          "label_es": "30–120 mg LP VO con el desayuno (máx. 120 mg/d)",
+          "indication_es": "Diabetes mellitus tipo 2",
+          "dose_value": 60.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 30.0,
+      "max_single_dose": 120.0,
+      "max_daily_dose": 120.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 60.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Riesgo de hipoglucemia (menor que glibenclamida pero presente): tomar SIEMPRE con el desayuno y vigilar con fluconazol, miconazol o cotrimoxazol.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ezetimibe",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ezet_10",
+          "label_es": "10 mg VO c/24 h (dosis única fija)",
+          "indication_es": "Hipercolesterolemia",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "linagliptin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "lina_5",
+          "label_es": "5 mg VO c/24 h (no requiere ajuste renal)",
+          "indication_es": "Diabetes mellitus tipo 2",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 5.0,
+      "max_single_dose": 5.0,
+      "max_daily_dose": 5.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vildagliptin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "vilda_50",
+          "label_es": "50 mg VO c/12 h (50 mg c/24 h si TFGe < 50 mL/min o con sulfonilurea)",
+          "indication_es": "Diabetes mellitus tipo 2",
+          "dose_value": 50.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 100.0,
+      "renal_max_daily_moderate_ckd": 50.0,
+      "renal_max_daily_severe_ckd": 50.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": true,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Requiere control hepático (ALT/AST) antes y cada 3 meses el primer año; reducir a 50 mg/día si TFGe < 50 mL/min.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fenofibrate",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "feno_145",
+          "label_es": "145–160 mg VO c/24 h (o 200 mg micronizado con comida)",
+          "indication_es": "Hipertrigliceridemia severa / dislipidemia mixta",
+          "dose_value": 145.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 48.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 200.0,
+      "renal_max_daily_moderate_ckd": 67.0,
+      "renal_contra_severe_ckd": true,
+      "hepatic_contra_impaired": true,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Contraindicado en ERC grave (TFGe < 30 mL/min) y hepatopatía; vigilar creatinina y warfarina (sube INR).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "montelukast",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mont_10",
+          "label_es": "10 mg VO por la noche (adultos/≥ 15 a; 5 mg 6–14 a; 4 mg 2–5 a)",
+          "indication_es": "Asma / rinitis alérgica",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 4.0,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "BOXED WARNING FDA: vigilar cambios neuropsiquiátricos (agitación, pesadillas, depresión o ideación suicida) y suspender si aparecen.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bilastine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_fasting",
+      "allowed_frequencies": [
+        "q24h_fasting",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "bila_20",
+          "label_es": "20 mg VO c/24 h en ayunas (1 h antes o 2 h después de comidas y jugos)",
+          "indication_es": "Rinitis alérgica / urticaria (≥ 12 años y adultos)",
+          "dose_value": 20.0,
+          "unit": "mg",
+          "frequency_code": "q24h_fasting",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 20.0,
+      "max_daily_dose": 20.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Tomar SOLO con agua separado de comidas y jugos cítricos (naranja, pomelo, manzana reducen su absorción ~30%).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fexofenadine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "fexo_180",
+          "label_es": "120–180 mg VO c/24 h solo con agua (nunca con jugos de fruta)",
+          "indication_es": "Rinitis alérgica / urticaria crónica",
+          "dose_value": 180.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 30.0,
+      "max_single_dose": 180.0,
+      "max_daily_dose": 180.0,
+      "renal_max_daily_severe_ckd": 60.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Tomar SOLO con agua (jugos de naranja, manzana o pomelo bloquean OATP1A2 y reducen hasta 70% su efecto).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dextromethorphan",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dxm_15",
+          "label_es": "15–30 mg VO c/6–8 h (máx. 120 mg/d)",
+          "indication_es": "Tos seca improductiva",
+          "dose_value": 15.0,
+          "unit": "mg",
+          "frequency_code": "q6h",
+          "duration_days_hint": 7,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 5.0,
+      "max_single_dose": 30.0,
+      "max_daily_dose": 120.0,
+      "max_course_days": 7,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_contra_note_es": "Evitar en menores de 2 años (y precaución < 6 años según guías pediátricas).",
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Riesgo grave de síndrome serotoninérgico con IMAO/linezolid/ISRS/IRSN y de abuso recreativo en dosis altas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ambroxol",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ambr_30",
+          "label_es": "30 mg VO c/8 h (o 75 mg cáps. LP c/24 h)",
+          "indication_es": "Mucolítico en bronquitis/catarro",
+          "dose_value": 30.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": 7,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 7.5,
+      "max_single_dose": 75.0,
+      "max_daily_dose": 90.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "pediatric_contra_note_es": "Contraindicado en menores de 2 años (alerta AEMPS/EMA mucolíticos).",
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "chlorpheniramine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cpm_4",
+          "label_es": "4 mg VO c/6 h (máx. 24 mg/d; máx. 12 mg/d en mayores)",
+          "indication_es": "Alergia / rinitis (1.ª generación sedante)",
+          "dose_value": 4.0,
+          "unit": "mg",
+          "frequency_code": "q6h",
+          "duration_days_hint": 5,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 1.0,
+      "max_single_dose": 4.0,
+      "max_daily_dose": 24.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 12.0,
+      "pediatric_contra_note_es": "Contraindicada en menores de 2 años.",
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Alta carga anticolinérgica (ACB 3) y sedación marcada: evitar en adultos mayores y al conducir.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "famotidine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "famo_20",
+          "label_es": "20 mg VO c/12 h (o 40 mg noche; reducir a 20 mg/d si CrCl < 50)",
+          "indication_es": "ERGE / úlcera péptica / gastroprotección",
+          "dose_value": 20.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 40.0,
+      "max_daily_dose": 80.0,
+      "renal_max_daily_moderate_ckd": 20.0,
+      "renal_max_daily_severe_ckd": 20.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Ajustar a máx. 20 mg/día o c/48 h si CrCl < 50 mL/min (riesgo de confusión/delirio y prolongación QT en ERC).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "scopolamine butylbromide",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "gotas"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q6h",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "busc_10",
+          "label_es": "10–20 mg VO c/6–8 h según cólico (máx. 100 mg/d)",
+          "indication_es": "Espasmo gastrointestinal / cólico biliar o renal",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": 5,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 20.0,
+      "max_daily_dose": 100.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 40.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Alta carga anticolinérgica (ACB 3): evitar en glaucoma de ángulo cerrado, retención urinaria, megacolon y miastenia gravis.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxybutynin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "parche"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q8h",
+        "q24h_am",
+        "patch_q72h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "oxyb_5",
+          "label_es": "5 mg VO c/8–12 h (o 5–10 mg LP c/24 h; máx. 20–30 mg/d)",
+          "indication_es": "Vejiga hiperactiva",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 2.5,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 20.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 5.0,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Fuerte penetración cerebral (ACB 3): alto riesgo de delirio y deterioro cognitivo en ≥ 65 años (valorar mirabegrón, vibegrón o trospio).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "solifenacin",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "soli_5",
+          "label_es": "5 mg VO c/24 h (máx. 10 mg/d; tope 5 mg en ERC grave o inh. CYP3A4)",
+          "indication_es": "Vejiga hiperactiva",
+          "dose_value": 5.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 5.0,
+      "max_single_dose": 10.0,
+      "max_daily_dose": 10.0,
+      "renal_max_daily_severe_ckd": 5.0,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": 5.0,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Alta carga anticolinérgica (ACB 3) y riesgo de prolongación QT. Tope 5 mg/día con inhibidores potentes CYP3A4 o CrCl < 30.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "phenazopyridine",
+    "add_aliases": [],
+    "remove_aliases": [],
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "phenazo_200",
+          "label_es": "200 mg VO c/8 h DESPUÉS de comidas × MÁXIMO 2 DÍAS",
+          "indication_es": "Alivio sintomático de disuria (junto a antibiótico)",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": 2,
+          "population": "adult"
+        }
+      ],
+      "min_plausible_single_dose": 100.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 600.0,
+      "max_course_days": 2,
+      "renal_contra_severe_ckd": true,
+      "hepatic_contra_impaired": false,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "NO es antibiótico; limitar a MÁXIMO 2 DÍAS. Contraindicada en TFGe < 50 mL/min y deficiencia G6PD (metahemoglobinemia/hemólisis). Tiñe orina de naranja intenso.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-15"
+    },
+    "review_status": "approved"
+  }
+]

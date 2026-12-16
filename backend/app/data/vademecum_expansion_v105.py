@@ -488,8 +488,8 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
         ),
         DrugEntry(
             inn_en="progestin only pill",
-            inn_es="Anticonceptivo solo progestágeno (Desogestrel / Drospirenona)",
-            rxcui="22656",
+            inn_es="Anticonceptivo solo progestágeno (Minipíldora genérica)",
+            rxcui=None,
             atc_code="G03AC09",
             therapeutic_class_es="Anticonceptivo oral libre de estrógenos (minipíldora)",
             aliases=("desogestrel", "cerazette", "cerazet", "azalia", "slinda", "drospirenona sola", "minipildora", "lactafem", "soluna", "camila", "progestin only pill"),
@@ -524,7 +524,7 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="latanoprost",
             inn_es="Latanoprost (gotas oftálmicas)",
-            rxcui="41127",
+            rxcui="43611",
             atc_code="S01EE01",
             therapeutic_class_es="Análogo de prostaglandina para glaucoma",
             aliases=("latanoprost", "xalatan", "monoprost", "latof", "loutén", "louten", "gaap"),

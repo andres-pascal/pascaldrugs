@@ -1,0 +1,271 @@
+[
+  {
+    "brand_display": "Torsilax / Tandrilax / Mioflex A (Carisoprodol + Diclofenaco + Paracetamol + Cafeína)",
+    "aliases": [
+      "torsilax",
+      "tandrilax",
+      "mioflex a",
+      "beserol d",
+      "sedilax",
+      "trilax",
+      "carisoprodol diclofenaco paracetamol"
+    ],
+    "ingredients_en": [
+      "carisoprodol",
+      "diclofenac",
+      "acetaminophen",
+      "caffeine"
+    ],
+    "note_es": "Combinación de 4 fármacos muy popular en Brasil y LATAM: suma sedación/dependencia (carisoprodol → meprobamato), riesgo GI/renal (diclofenaco), tope hepático de paracetamol (300 mg/comp.) y cafeína.",
+    "acetaminophen_mg_per_unit": 300.0,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Beserol / Dorilax / Infralax (Carisoprodol + Paracetamol + Cafeína)",
+    "aliases": [
+      "beserol",
+      "dorilax",
+      "infralax",
+      "carisoprodol paracetamol cafeina"
+    ],
+    "ingredients_en": [
+      "carisoprodol",
+      "acetaminophen",
+      "caffeine"
+    ],
+    "note_es": "Relajante muscular + paracetamol (300 mg/comp.) + cafeína: evitar en ≥ 65 años, limitar a pocos días y sumar paracetamol total diario.",
+    "acetaminophen_mg_per_unit": 300.0,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Soma Compound (Carisoprodol + Aspirina)",
+    "aliases": [
+      "soma compound",
+      "carisoprodol aspirina",
+      "carisoprodol aspirin"
+    ],
+    "ingredients_en": [
+      "carisoprodol",
+      "aspirin"
+    ],
+    "note_es": "Relajante muscular con aspirina (325 mg): evitar en menores por síndrome de Reye, alergia a salicilatos, anticoagulantes y ≥ 65 años.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Naxodol (Naproxeno + Carisoprodol)",
+    "aliases": [
+      "naxodol",
+      "naproxeno carisoprodol",
+      "naproxen carisoprodol"
+    ],
+    "ingredients_en": [
+      "naproxen",
+      "carisoprodol"
+    ],
+    "note_es": "Combinación AINE + relajante muscular muy prescrita en México y LATAM: vigilar sangrado GI/riñón por naproxeno y somnolencia/caídas por carisoprodol.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Dolocam Plus (Meloxicam + Carisoprodol)",
+    "aliases": [
+      "dolocam plus",
+      "meloxicam carisoprodol",
+      "moxydol"
+    ],
+    "ingredients_en": [
+      "meloxicam",
+      "carisoprodol"
+    ],
+    "note_es": "Antiinflamatorio + relajante muscular de uso breve: evitar en ≥ 65 años, ERC o junto a anticoagulantes/opioides.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Clorzoxazona + Paracetamol (Parafon Forte Compuesto)",
+    "aliases": [
+      "parafon forte compuesto",
+      "clorzoxazona paracetamol",
+      "chlorzoxazone acetaminophen",
+      "flexofen compuesto"
+    ],
+    "ingredients_en": [
+      "chlorzoxazone",
+      "acetaminophen"
+    ],
+    "note_es": "Relajante muscular + paracetamol (300 mg/comp.): doble precaución hepática (evitar alcohol y otros productos con paracetamol).",
+    "acetaminophen_mg_per_unit": 300.0,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Mio-Dioxaflex / Dorflex Ciclobenzaprina (Diclofenaco + Ciclobenzaprina)",
+    "aliases": [
+      "mio-dioxaflex",
+      "miodioxaflex",
+      "diclofenaco ciclobenzaprina",
+      "diclofenac cyclobenzaprine"
+    ],
+    "ingredients_en": [
+      "diclofenac",
+      "cyclobenzaprine"
+    ],
+    "note_es": "AINE + relajante muscular tricíclico: evitar con IMAO, anticoagulantes y en adultos mayores (ACB 3 + riesgo GI/renal).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Flexidol / Ibuprofeno + Ciclobenzaprina",
+    "aliases": [
+      "flexidol",
+      "ibuprofeno ciclobenzaprina",
+      "ibuprofen cyclobenzaprine"
+    ],
+    "ingredients_en": [
+      "ibuprofen",
+      "cyclobenzaprine"
+    ],
+    "note_es": "Antiinflamatorio + relajante muscular sedante (ACB 3): usar el menor tiempo posible y evitar con alcohol, IMAO y anticoagulantes.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Naxen Flex (Naproxeno + Metocarbamol)",
+    "aliases": [
+      "naxen flex",
+      "naproxeno metocarbamol",
+      "naproxen methocarbamol"
+    ],
+    "ingredients_en": [
+      "naproxen",
+      "methocarbamol"
+    ],
+    "note_es": "Combinación para contractura y lumbalgia aguda: vigilar sedación por metocarbamol y riesgo GI/renal por naproxeno.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Seglentis (Celecoxib + Tramadol)",
+    "aliases": [
+      "seglentis",
+      "celecoxib tramadol"
+    ],
+    "ingredients_en": [
+      "celecoxib",
+      "tramadol"
+    ],
+    "note_es": "Cocristal analgésico aprobado FDA/EMA para dolor agudo intenso: combina riesgos opioides/serotoninérgicos de tramadol (CPIC CYP2D6) con riesgos GI/CV/sulfamida de celecoxib.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Duexis (Ibuprofeno + Famotidina)",
+    "aliases": [
+      "duexis",
+      "ibuprofeno famotidina",
+      "ibuprofen famotidine"
+    ],
+    "ingredients_en": [
+      "ibuprofen",
+      "famotidine"
+    ],
+    "note_es": "Ibuprofeno 800 mg con gastroprotector H2 (famotidina 26,6 mg): conserva todos los riesgos renales, cardiovasculares y hemorrágicos de ibuprofeno.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Consensi (Celecoxib + Amlodipino)",
+    "aliases": [
+      "consensi",
+      "celecoxib amlodipino",
+      "celecoxib amlodipine"
+    ],
+    "ingredients_en": [
+      "celecoxib",
+      "amlodipine"
+    ],
+    "note_es": "Combinación para artrosis e hipertensión: vigilar edema maleolar, presión arterial, función renal y contraindicaciones cardiovasculares de celecoxib.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Symbravo (Meloxicam + Rizatriptán)",
+    "aliases": [
+      "symbravo",
+      "meloxicam rizatriptan",
+      "meloxicam rizatriptán"
+    ],
+    "ingredients_en": [
+      "meloxicam",
+      "rizatriptan"
+    ],
+    "note_es": "Tratamiento agudo combinado de migraña: contraindicado en cardiopatía isquémica, ergotamina (< 24 h), 3.º trimestre y vigilar propranolol (duplica rizatriptán).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Droglican / Condroflex / Osteo Bi-Flex (Glucosamina + Condroitín sulfato)",
+    "aliases": [
+      "droglican",
+      "condroflex",
+      "osteo bi-flex",
+      "osteobiflex",
+      "glucosamina condroitina",
+      "glucosamine chondroitin",
+      "artrilase"
+    ],
+    "ingredients_en": [
+      "glucosamine",
+      "chondroitin"
+    ],
+    "note_es": "Condroprotector combinado para artrosis: controlar el INR al iniciar o suspender si el paciente toma warfarina o acenocumarol (riesgo de sangrado).",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Limbitrol (Amitriptilina + Clordiazepóxido)",
+    "aliases": [
+      "limbitrol",
+      "amitriptilina clordiazepoxido",
+      "amitriptyline chlordiazepoxide"
+    ],
+    "ingredients_en": [
+      "amitriptyline",
+      "chlordiazepoxide"
+    ],
+    "note_es": "Tricíclico + benzodiacepina de vida media muy larga: evitar en ≥ 65 años (ACB 3, caídas, delirio) y nunca mezclar con alcohol, opioides ni IMAO.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tepazepan (Sulpirida + Diazepam)",
+    "aliases": [
+      "tepazepan",
+      "sulpirida diazepam",
+      "sulpiride diazepam"
+    ],
+    "ingredients_en": [
+      "sulpiride",
+      "diazepam"
+    ],
+    "note_es": "Combinación clásica en España (antipsicótico benzamida + benzodiacepina): alto riesgo de sedación, parkinsonismo, QTc y caídas en mayores; contraindicada con levodopa.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Xyloproct (Lidocaína + Hidrocortisona)",
+    "aliases": [
+      "xyloproct",
+      "lidocaina hidrocortisona",
+      "lidocaine hydrocortisone"
+    ],
+    "ingredients_en": [
+      "lidocaine",
+      "hydrocortisone"
+    ],
+    "note_es": "Pomada/supositorios anorrectales con anestésico local y corticoide: limitar uso continuo a 1–2 semanas y evitar sobre heridas abiertas extensas.",
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Duavee / Duavive (Estradiol / Estrógenos + Bazedoxifeno)",
+    "aliases": [
+      "duavee",
+      "duavive",
+      "bazedoxifeno estrogenos",
+      "bazedoxifene conjugated estrogens"
+    ],
+    "ingredients_en": [
+      "estradiol",
+      "bazedoxifene"
+    ],
+    "note_es": "Terapia posmenopáusica libre de progestágeno (estrógeno + SERM protector endometrial): contraindicada en trombosis venosa previa, cáncer de mama y embarazo.",
+    "review_status": "approved"
+  }
+]

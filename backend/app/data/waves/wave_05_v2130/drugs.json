@@ -1960,7 +1960,7 @@
       {
         "gene": "CYP2C9",
         "cpic_level": "A",
-        "clinical_severity": "high",
+        "clinical_severity": "high_impact",
         "guideline_name": "CPIC Guideline for Statins and SLCO1B1, ABCG2 and CYP2C9 (2022)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-statins/",
         "risk_by_phenotype": {
@@ -1979,7 +1979,7 @@
       {
         "gene": "SLCO1B1",
         "cpic_level": "A",
-        "clinical_severity": "high",
+        "clinical_severity": "high_impact",
         "guideline_name": "CPIC Guideline for Statins and SLCO1B1, ABCG2 and CYP2C9 (2022)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-statins/",
         "risk_by_phenotype": {

@@ -38,7 +38,7 @@ class WaveCpicPairSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
     gene: str
     cpic_level: Literal["A", "A/B", "B"] = "A"
-    clinical_severity: Literal["fatal_toxicity", "high", "moderate"] = "high"
+    clinical_severity: Literal["fatal_toxicity", "high_impact", "moderate"] = "high_impact"
     guideline_name: str
     guideline_url: str
     risk_by_phenotype: dict[str, str]

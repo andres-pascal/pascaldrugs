@@ -113,7 +113,7 @@ def build_extra_drugs_v2110(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="mifepristone",
             inn_es="Mifepristona",
-            rxcui="30121",
+            rxcui="6964",
             atc_code="G03XB01",
             therapeutic_class_es="Antiprogestágeno y antagonista glucocorticoide (ginecología / síndrome de Cushing)",
             aliases=(

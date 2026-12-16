@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_06_v2140",
+  "app_version": "2.14.0",
+  "reviewed_iso": "2026-12-16",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 6 (v2.14.0): +85 INNs (Anestésicos locales, Migraña CGRP/Triptanes, Epilepsia, Parkinson/Movimientos, Psiquiatría/Sueño/Adicciones y Dolor/MSK/Hueso), +7 fármacos CPIC/PGx (→64), +18 FDCs (→271), +30 backfills Posología Tier-1 (→~602) y ~140 DDIs Clean-Room (→~990)."
+}

@@ -309,7 +309,7 @@ def build_extra_drugs_v105(DrugEntry: type) -> list:
         DrugEntry(
             inn_en="dexchlorpheniramine",
             inn_es="Dexclorfeniramina",
-            rxcui="3288",
+            rxcui="22697",
             atc_code="R06AB02",
             therapeutic_class_es="Antihistamínico de 1ª generación (sedante / anticolinérgico)",
             aliases=("dexclorfeniramina", "dexchlorpheniramine", "polaramine"),

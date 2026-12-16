@@ -564,7 +564,7 @@ def build_extra_drugs_v110(DrugEntry: type) -> list:
             ("Evitar betabloqueadores (incluidas gotas de timolol), verapamilo, diltiazem, digoxina y antiarrítmicos QT; anticoncepción estricta hasta 2 meses tras suspender.",),
         ),
         (
-            "siponimod", "Siponimod", "2123126", "L04AE03",
+            "siponimod", "Siponimod", "2121085", "L04AE03",
             "Modulador S1P oral para esclerosis múltiple (PGx OBLIGATORIO CYP2C9)",
             ("siponimod", "mayzent"),
             ("pulso muy lento o desmayo (bloqueo AV)", "fiebre o infección inusual", "visión borrosa"),

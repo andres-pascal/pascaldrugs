@@ -89,6 +89,7 @@ LOADING_OR_WEEKLY_SINGLE_GT_DAILY = frozenset(
         "alendronate",
         "clopidogrel",
         "digoxin",
+        "fluphenazine",
         "ibandronate",
         "isoniazid",
         "methotrexate",
@@ -348,6 +349,17 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
         if ddi.drug_a.strip().lower() not in DRUG_BY_INN_EN or ddi.drug_b.strip().lower() not in DRUG_BY_INN_EN
     ]
     assert orphan_ddis == [], f"Orphan INN keys in CURATED_DDIS: {orphan_ddis}"
+
+    # Every CURATED_CPIC_BY_DRUG entry must satisfy PgxFinding.clinical_severity Literal
+    from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
+    valid_pgx_sev = {"fatal_toxicity", "high_impact", "moderate"}
+    bad_pgx = [
+        (drug, p.gene, p.clinical_severity)
+        for drug, pairs in CURATED_CPIC_BY_DRUG.items()
+        for p in pairs
+        if p.clinical_severity not in valid_pgx_sev
+    ]
+    assert bad_pgx == [], f"Invalid clinical_severity in CURATED_CPIC_BY_DRUG: {bad_pgx}"
 
 
 # ===========================================================================

@@ -26,3 +26,18 @@ www.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
     # Zero-PHI access posture: do not log request bodies or query strings to disk
     reverse_proxy frontend:3000
 }
+
+clinico.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+	# Zero-PHI access posture: static offline-first clinical cube (pascal-diseases container on pascal_default network)
+	reverse_proxy pascal-clinico:80
+}

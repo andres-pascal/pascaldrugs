@@ -1,0 +1,272 @@
+[
+  {
+    "country_iso2": "CL",
+    "domain_code": "depression_anxiety",
+    "authority_name_es": "MINSAL Chile · GES Depresión",
+    "program_label_es": "GES Depresión en personas ≥15 años (APS / COSAM)",
+    "formulary_alignment_es": "Canasta GES APS garantiza acceso sin costo a fluoxetina, sertralina, citalopram, venlafaxina y psicoterapia estructurada en CESFAM.",
+    "key_local_nuances_es": [
+      "Confirmación y seguimiento garantizado por ley GES en atención primaria y derivación a especialidad si depresión grave o refractaria."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "depression_anxiety",
+    "authority_name_es": "MinSalud Colombia · GPC Depresión / PBS",
+    "program_label_es": "GPC Depresión Mayor Colombia · Plan de Beneficios en Salud (PBS)",
+    "formulary_alignment_es": "PBS financia ISRS (sertralina, fluoxetina, escitalopram), IRSN (venlafaxina, duloxetina), trazodona y mirtazapina; fármacos innovadores de nicho pueden requerir MIPRES.",
+    "key_local_nuances_es": [
+      "La GPC nacional promueve combinación de psicoterapia + ISRS en depresión moderada-grave y uso estrictamente breve de benzodiacepinas."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "depression_anxiety",
+    "authority_name_es": "GuíaSalud · SNS España / AEMPS",
+    "program_label_es": "GPC sobre el Manejo de la Depresión en el Adulto (GuíaSalud · SNS)",
+    "formulary_alignment_es": "Financiación SNS amplia para ISRS, IRSN, mirtazapina, bupropión y vortioxetina; AEMPS emite notas específicas sobre retirada gradual y límites de QTc.",
+    "key_local_nuances_es": [
+      "GuíaSalud enfatiza terapia psicológica como primera opción en depresión leve y revisión activa para evitar cronificación de benzodiacepinas."
+    ],
+    "official_portal_url": "https://portal.guiasalud.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "depression_anxiety",
+    "authority_name_es": "Ministério da Saúde (SUS) · RENAME / RAPS",
+    "program_label_es": "Rede de Atenção Psicossocial (RAPS) · RENAME SUS",
+    "formulary_alignment_es": "RENAME ofrece fluoxetina, amitriptilina, nortriptilina y clomipramina en atención básica (UBS/CAPS); sertralina/escitalopram/venlafaxina según elencos estatales/municipales o farmacia comercial.",
+    "key_local_nuances_es": [
+      "Verificar el elenco municipal (REMUME) y el acompañamiento en UBS/CAPS antes de indicar fármacos fuera de la lista básica federal."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "depression_anxiety",
+    "authority_name_es": "NICE · NHS Reino Unido",
+    "program_label_es": "Guía NICE NG222 · Depresión en Adultos",
+    "formulary_alignment_es": "NICE NG222 prioriza intervenciones psicológicas guiadas en episodios menos graves y ofrece elección compartida de ISRS (sertralina, escitalopram, fluoxetina) en episodios más graves.",
+    "key_local_nuances_es": [
+      "NICE NG222 incorpora recomendaciones detalladas sobre prevención y manejo de síntomas de retirada al suspender antidepresivos."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/guidance/ng222",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "bipolar_psychosis",
+    "authority_name_es": "MINSAL Chile · GES Trastorno Bipolar y Esquizofrenia",
+    "program_label_es": "GES Esquizofrenia y GES Trastorno Bipolar (≥15 años)",
+    "formulary_alignment_es": "Canasta GES cubre litio, ácido valproico, lamotrigina, risperidona, olanzapina, quetiapina, aripiprazol y clozapina con controles periódicos de hemograma y niveles plasmáticos.",
+    "key_local_nuances_es": [
+      "Garantiza acceso oportuno a confirmación diagnóstica, fármacos antipsicóticos/estabilizadores y seguimiento comunitario en COSAM."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "bipolar_psychosis",
+    "authority_name_es": "CONITEC · PCDT Esquizofrenia y Trastorno Bipolar (SUS)",
+    "program_label_es": "PCDT CONITEC · Componente Especializado (CEAF / SUS)",
+    "formulary_alignment_es": "SUS suministra litio, haloperidol y clorpromazina en atención básica, y risperidona, olanzapina, quetiapina, ziprasidona y clozapina gratuitamente vía CEAF siguiendo criterios PCDT.",
+    "key_local_nuances_es": [
+      "Clozapina requiere hemogramas periódicos registrados conforme al PCDT de Esquizofrenia de CONITEC."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "MX",
+    "domain_code": "bipolar_psychosis",
+    "authority_name_es": "CENETEC · CNIS / IMSS / ISSSTE México",
+    "program_label_es": "GPC Esquizofrenia y Trastorno Bipolar · CNIS",
+    "formulary_alignment_es": "Compendio Nacional (CNIS) incluye litio, valproato, risperidona, olanzapina, quetiapina, aripiprazol y clozapina con dispensación en unidades de salud mental y psiquiatría.",
+    "key_local_nuances_es": [
+      "Confirmar cobertura institucional (IMSS, ISSSTE, IMSS-Bienestar) y disponibilidad de controles de litemia y hemograma."
+    ],
+    "official_portal_url": "https://www.gob.mx/salud/cenetec",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "epilepsy",
+    "authority_name_es": "MINSAL Chile · GES Epilepsia No Refractaria",
+    "program_label_es": "GES Epilepsia No Refractaria (Niños y Adultos)",
+    "formulary_alignment_es": "Canasta GES incluye levetiracetam, lamotrigina, ácido valproico, carbamazepina y fenitoína en red pública, con seguimiento neurológico.",
+    "key_local_nuances_es": [
+      "Aplicar consejería preconcepcional estricta con ácido fólico y evaluación de alternativas antes de mantener valproato o topiramato en edad fértil."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "epilepsy",
+    "authority_name_es": "AEMPS · SEN / GuíaSalud España",
+    "program_label_es": "Programa de Prevención de Embarazo (Valproato y Topiramato · AEMPS/EMA)",
+    "formulary_alignment_es": "Financiación SNS para lamotrigina, levetiracetam, lacosamida, brivaracetam, eslicarbazepina y cenobamato; AEMPS exige formulario anual de conocimiento de riesgo para valproato y topiramato.",
+    "key_local_nuances_es": [
+      "AEMPS mantiene alertas reforzadas sobre valproato en mujeres (y medida precautoria en varones) y restricción de intercambio de genéricos en antiepilépticos de estrecho margen."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "epilepsy",
+    "authority_name_es": "NICE · MHRA Reino Unido",
+    "program_label_es": "Guía NICE NG217 (act. 2025) & MHRA Valproate / Topiramate Safety",
+    "formulary_alignment_es": "NICE NG217 prioriza lamotrigina y levetiracetam en crisis focales; MHRA exige firma de 2 especialistas independientes antes de iniciar valproato en menores de 55 años.",
+    "key_local_nuances_es": [
+      "Divergencia estricta en Reino Unido: normativa MHRA aplica doble validación clínica para valproato en ambos sexos <55 años y Programa de Prevención de Embarazo para topiramato."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/guidance/ng217",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "MHRA aplica doble firma especialista para iniciar valproato en <55 años (ambos sexos) y PPP obligatorio en topiramato."
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "epilepsy",
+    "authority_name_es": "CONITEC · PCDT Epilepsia (SUS)",
+    "program_label_es": "PCDT Epilepsia CONITEC · RENAME / CEAF",
+    "formulary_alignment_es": "RENAME cubre carbamazepina, fenitoína, fenobarbital y ácido valproico en UBS; lamotrigina, levetiracetam, topiramato, clobazam, vigabatrina y etosuximida vía CEAF según PCDT.",
+    "key_local_nuances_es": [
+      "Consultar requisitos de protocolo PCDT para acceder sin costo a levetiracetam y lamotrigina en la red estatal del SUS."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "migraine",
+    "authority_name_es": "AEMPS IPT · SEN / SNS España",
+    "program_label_es": "Informes de Posicionamiento Terapéutico (IPT) Anti-CGRP / Gepantes · SNS",
+    "formulary_alignment_es": "Triptanes y preventivos orales (propranolol, amitriptilina, topiramato, candesartán) tienen financiación directa en SNS; anticuerpos anti-CGRP y gepantes requieren visado hospitalario tras ≥8 días de migraña/mes y fallo a ≥3 preventivos.",
+    "key_local_nuances_es": [
+      "Diferencia clave frente a AHS 2024: el SNS exige fallo previo documentado a terapias preventivas orales clásicas para financiar anti-CGRP/gepantes."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "Financiación SNS para anti-CGRP/gepantes requiere visado hospitalario tras fallo a preventivos orales previos (a diferencia de AHS 2024 1.ª línea)."
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "migraine",
+    "authority_name_es": "MinSalud Colombia · PBS / MIPRES",
+    "program_label_es": "Cobertura PBS de Migraña y Prescripción Especializada (MIPRES)",
+    "formulary_alignment_es": "PBS cubre AINE, sumatriptán/naratriptán, propranolol, amitriptilina, topiramato y ácido valproico; anticuerpos anti-CGRP y gepantes se gestionan habitualmente mediante plataforma MIPRES por neurología.",
+    "key_local_nuances_es": [
+      "Confirmar disponibilidad en PBS/EPS y evaluar preventivos orales de acceso inmediato para evitar abuso de ergotamina/analgésicos combinados."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "coronary_syndromes",
+    "authority_name_es": "MINSAL Chile · GES Infarto Agudo al Miocardio (IAM)",
+    "program_label_es": "GES Infarto Agudo al Miocardio · PSCV",
+    "formulary_alignment_es": "GES IAM garantiza prevención secundaria con aspirina, clopidogrel (y ticagrelor/prasugrel según protocolo hospitalario), atorvastatina alta intensidad, betabloqueador e IECA/ARA-II.",
+    "key_local_nuances_es": [
+      "Verificar entrega continua de doble antiagregación tras alta hospitalaria sin baches entre hospital y CESFAM."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "coronary_syndromes",
+    "authority_name_es": "MinSalud Colombia · GPC Síndrome Coronario Agudo / PBS",
+    "program_label_es": "GPC SCA Colombia · Plan de Beneficios en Salud (PBS)",
+    "formulary_alignment_es": "PBS financia aspirina, clopidogrel, ticagrelor, prasugrel, atorvastatina/rosuvastatina, ezetimiba, betabloqueadores y nitratos para prevención secundaria coronaria.",
+    "key_local_nuances_es": [
+      "Confirmar continuidad mensual en EPS de DAPT (aspirina + inhibidor P2Y12) y gastroprotección con pantoprazol si alto riesgo digestivo."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "vte_anticoagulation",
+    "authority_name_es": "AEMPS IPT · SNS España",
+    "program_label_es": "IPT Anticoagulantes Orales Directos (ACOD) en TVP/TEP · SNS",
+    "formulary_alignment_es": "Acenocumarol (Sintrom), warfarina y HBPM (enoxaparina/tinzaparina/bemiparina) cuentan con financiación directa; los ACOD (apixabán, rivaroxabán, edoxabán, dabigatrán) se financian según criterios de visado SNS autonómico.",
+    "key_local_nuances_es": [
+      "En España acenocumarol es el AVK predominante en atención primaria (a diferencia de warfarina en América/Reino Unido)."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "Acenocumarol es el AVK predominante en España; financiación SNS de ACOD sujeta a visado según criterios clínicos."
+  },
+  {
+    "country_iso2": "US",
+    "domain_code": "vte_anticoagulation",
+    "authority_name_es": "ASH · CHEST · FDA DailyMed (EE. UU.)",
+    "program_label_es": "ASH / CHEST VTE Guidelines & Formulary Tiers (EE. UU.)",
+    "formulary_alignment_es": "Amplia adopción de apixabán y rivaroxabán como primera línea ambulatoria en TVP/TEP; verificar nivel de copago/formulario del plan para prevenir abandono temprano.",
+    "key_local_nuances_es": [
+      "Consultar etiquetas FDA DailyMed para criterios exactos de fase de carga (apixabán 10 mg c/12 h × 7 días; rivaroxabán 15 mg c/12 h con comida × 21 días) y ajustes renales."
+    ],
+    "official_portal_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  }
+]

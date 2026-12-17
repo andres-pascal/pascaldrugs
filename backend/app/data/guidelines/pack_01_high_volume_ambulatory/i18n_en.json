@@ -1,0 +1,251 @@
+{
+  "guidelines": {
+    "depression_anxiety_insomnia_canmat_nice": {
+      "domain_label_es": "Mental Health · Depression, Anxiety & Insomnia",
+      "title_es": "Major Depressive Disorder, Generalized Anxiety & Chronic Insomnia",
+      "organization": "CANMAT 2023/2024 · NICE NG222 · WFSBP · ESRS Insomnia",
+      "first_line_summary_es": "International guidelines (CANMAT 2023/2024, NICE NG222, WFSBP) recommend SSRIs (sertraline, escitalopram, fluoxetine) and SNRIs (venlafaxine, desvenlafaxine, duloxetine) alongside evidence-based psychotherapy as first-line treatment for depression and anxiety; for chronic insomnia, CBT-I is the unequivocal first-line intervention ahead of hypnotics.",
+      "key_decision_anchors_es": [
+        "Assess early improvement at 2–4 weeks and full response at 6–8 weeks before declaring non-response; continue maintenance 6–9 months after remission.",
+        "Select antidepressants considering CYP interaction profile (sertraline, escitalopram, and desvenlafaxine carry fewer CYP2D6 clashes than fluoxetine/paroxetine) and comorbidities.",
+        "Use gradual tapering when discontinuing long-term antidepressants (especially paroxetine and venlafaxine) to minimize withdrawal symptoms."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid combining serotonergic antidepressants with MAOIs (phenelzine, tranylcypromine, moclobemide, linezolid) and monitor serotonergic risk with tramadol or tapentadol.",
+        "Avoid chronic (>2–4 weeks) benzodiazepine or Z-drug use due to dependence, cognitive impairment, and falls, particularly in adults ≥65 years.",
+        "Citalopram and escitalopram carry dose-dependent QTc prolongation limits; agomelatine requires periodic liver enzyme testing."
+      ],
+      "monitoring_anchors_es": [
+        "Serum sodium (hyponatremia/SIADH) in older adults ≥65y during the first 2–4 weeks of SSRIs/SNRIs; blood pressure with venlafaxine/duloxetine; LFTs with agomelatine; ECG QTc with citalopram/TCAs."
+      ],
+      "patient_plain_summary_es": "Modern treatments for depression and anxiety restore balance gradually over 2–6 weeks. Never stop them abruptly once you feel better — gradual clinician-guided tapering prevents uncomfortable withdrawal symptoms and lowers relapse risk.",
+      "patient_questions_es": [
+        "How many weeks should we allow before judging whether this treatment is truly helping?",
+        "Once I feel stable, how and when would we plan a gradual, safe taper?",
+        "Do any of my other medicines or herbal products clash with this antidepressant?"
+      ]
+    },
+    "bipolar_schizophrenia_canmat_apa": {
+      "domain_label_es": "Specialized Psychiatry · Bipolar Disorder & Schizophrenia",
+      "title_es": "Bipolar Disorder & Schizophrenia (Mood Stabilizers and Antipsychotics)",
+      "organization": "CANMAT / ISBD 2023 · NICE CG185 & CG178 · APA",
+      "first_line_summary_es": "In bipolar disorder (CANMAT/ISBD, NICE CG185), lithium, quetiapine, lamotrigine (depressive/maintenance), aripiprazole, lurasidone, and cariprazine are core first-line pillars; in schizophrenia (APA, NICE CG178), second-generation antipsychotic monotherapy tailored by metabolic/prolactin/QTc profile is prioritized, reserving clozapine for treatment-resistant illness.",
+      "key_decision_anchors_es": [
+        "Lithium holds the strongest evidence for relapse prevention and suicide-risk reduction, requiring routine 12-hour trough levels, eGFR, TSH, and calcium checks.",
+        "Clozapine is the gold standard in treatment-resistant schizophrenia after ≥2 adequate antipsychotic trials; requires mandatory ANC monitoring, constipation prophylaxis, and smoking/CYP1A2 awareness.",
+        "Differentiate metabolic liability: aripiprazole, lurasidone, cariprazine, ziprasidone, and brexpiprazole carry lower weight/glucose impact than olanzapine or clozapine."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid routine dual antipsychotic polypharmacy (adds metabolic, QTc, and extrapyramidal burden without clear benefit outside supervised transitions or clozapine augmentation).",
+        "Valproate faces strict reproductive safety restrictions (EMA/MHRA/FDA) due to major teratogenic and neurodevelopmental risk.",
+        "NSAIDs, thiazides, and ACEi/ARBs can raise lithium to toxic levels; tobacco smoking changes dramatically alter clozapine/olanzapine exposure via CYP1A2."
+      ],
+      "monitoring_anchors_es": [
+        "Baseline and periodic cardiometabolic panel (weight/waist, fasting glucose/HbA1c, lipids), prolactin if symptomatic, ECG QTc, lithium/eGFR/TSH, and mandatory ANC on clozapine."
+      ],
+      "patient_plain_summary_es": "Mood stabilizers and antipsychotics help protect emotional balance and mental clarity. Because they can also influence weight, blood sugar, cholesterol, or kidney function, routine blood tests keep your physical health safe without interrupting therapy.",
+      "patient_questions_es": [
+        "How often should we check my weight, blood sugar, cholesterol, or blood drug level?",
+        "Which early side effects (restlessness, stiffness, severe constipation, or fever) should prompt an early check-in?",
+        "Could starting/stopping smoking or taking a pain reliever or antibiotic alter my medication level?"
+      ]
+    },
+    "epilepsy_seizures_nice_ilae": {
+      "domain_label_es": "Neurology · Epilepsy & Seizure Disorders",
+      "title_es": "Focal & Generalized Epilepsy (Antiseizure Medicines & Reproductive Safety)",
+      "organization": "NICE NG217 (2025/2026 update) · ILAE · EMA / MHRA",
+      "first_line_summary_es": "NICE NG217 (updated with 2024–2026 valproate/topiramate safety rules) and ILAE position lamotrigine and levetiracetam as first-line options for focal seizures (fewer CYP clashes, favorable pregnancy safety), ethosuximide for absence seizures, and valproate in generalized epilepsy strictly under Pregnancy Prevention Programme criteria.",
+      "key_decision_anchors_es": [
+        "Match antiseizure agent to seizure type: sodium-channel blockers (carbamazepine, oxcarbazepine, phenytoin, lacosamide) may worsen absence or myoclonic seizures.",
+        "Strong enzyme inducers (carbamazepine, phenytoin, phenobarbital, primidone, cenobamate) markedly reduce hormonal contraceptives, DOACs, statins, and oral oncology drugs.",
+        "Lamotrigine requires slow titration (especially with valproate, which doubles its half-life) to prevent serious rash/SJS; pregnancy drops levels requiring monitoring."
+      ],
+      "avoid_or_caution_es": [
+        "Valproate and topiramate carry major EMA/MHRA/FDA teratogenicity and neurodevelopmental warnings: contraindicated in pregnancy unless no effective alternative exists.",
+        "Never abruptly stop an antiseizure medicine (risk of status epilepticus) or switch brands indiscriminately on narrow-index agents without neurology guidance.",
+        "Carbapenems (meropenem/ertapenem) cause >60% rapid collapse of valproate levels triggering breakthrough seizures."
+      ],
+      "monitoring_anchors_es": [
+        "Trough antiseizure levels when toxicity, interaction, adherence, or pregnancy is suspected; serum sodium (oxcarbazepine/carbamazepine/eslicarbazepine); CBC/LFTs; HLA-B*15:02 screening prior to carbamazepine/oxcarbazepine/phenytoin in East/South Asian ancestry."
+      ],
+      "patient_plain_summary_es": "Epilepsy medicines protect your brain by keeping electrical signals steady. Taking doses at consistent times — and checking before changing brands, planning pregnancy, or starting new antibiotics — is the best way to stay seizure-free.",
+      "patient_questions_es": [
+        "Should I stay on the exact same brand/manufacturer of my antiseizure medicine at refill?",
+        "If I plan a pregnancy or use hormonal contraception, does my current medicine need special planning?",
+        "When should we measure my blood level, and should I hold my morning dose until after the blood draw?"
+      ]
+    },
+    "migraine_headache_ihs_ahs": {
+      "domain_label_es": "Neurology · Migraine & Primary Headaches",
+      "title_es": "Acute & Preventive Migraine (Triptans, Gepants, Anti-CGRP & Prophylaxis)",
+      "organization": "IHS Global Practice 2024 (Optimal / Essential) · AHS CGRP 2024",
+      "first_line_summary_es": "IHS Global Practice 2024 and AHS 2024 recommend early acute therapy with NSAIDs/acetaminophen for mild attacks and triptans for moderate-to-severe attacks (or gepants/lasmiditan if vascular contraindications); for prevention, beta-blockers, candesartan, amitriptyline, topiramate, and CGRP-targeted therapies (mAbs/gepants) represent core options.",
+      "key_decision_anchors_es": [
+        "Prevent Medication Overuse Headache (MOH): keep triptans/ergots/combination analgesics <10 days/month and simple analgesics/NSAIDs <15 days/month.",
+        "AHS 2024 places CGRP mAbs (erenumab, fremanezumab, galcanezumab) and gepants (atogepant, rimegepant) as first-line preventive options where accessible.",
+        "When triptans are contraindicated (coronary disease, prior stroke, uncontrolled hypertension), gepants or lasmiditan (no driving for 8h) avoid vasoconstriction."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid routine opioids and ergotamine due to MOH, vasospasm, and severe CYP3A4 ergotism with macrolides/azoles/ritonavir.",
+        "Never combine two triptans or triptan + ergotamine within 24 hours; reduce rizatriptan to 5 mg when taken with propranolol.",
+        "Avoid valproate and enforce strict pregnancy prevention with topiramate in patients with childbearing potential."
+      ],
+      "monitoring_anchors_es": [
+        "Monthly headache and acute-medication diary (MOH screening); blood pressure with erenumab/triptans; pregnancy counseling with topiramate."
+      ],
+      "patient_plain_summary_es": "Modern migraine care combines early relief during attacks with preventive therapy when episodes happen often. Keeping a simple monthly calendar helps prevent rebound headaches caused by taking rescue painkillers too many days.",
+      "patient_questions_es": [
+        "How many days per month can I safely take my rescue migraine medicine without risking rebound headaches?",
+        "Given how often my attacks happen, should we consider a daily or monthly preventive treatment?",
+        "Considering my blood pressure and other medicines, which migraine option is safest for me?"
+      ]
+    },
+    "coronary_syndromes_antiplatelet_esc_2024": {
+      "domain_label_es": "Cardiology · Coronary Syndromes & Antiplatelet Therapy",
+      "title_es": "Chronic & Acute Coronary Syndromes (CCS / ACS) & Antiplatelets",
+      "organization": "ESC CCS 2024 · ESC ACS 2023 · AHA/ACC CCD",
+      "first_line_summary_es": "ESC CCS 2024 and ESC ACS 2023 center coronary care on event prevention (antiplatelet therapy — DAPT with aspirin + prasugrel/ticagrelor in ACS or clopidogrel in CCS/high bleeding risk — high-intensity statin + ezetimibe, and low-dose colchicine 0.5 mg/day) plus tailored antianginal therapy (beta-blocker, CCB, nitrates, ranolazine/ivabradine).",
+      "key_decision_anchors_es": [
+        "ESC CCS 2024 includes low-dose colchicine (0.5 mg/day) in atherosclerotic coronary disease to reduce major CV events (verify eGFR and avoid strong CYP3A4/P-gp inhibitors).",
+        "Add a compatible PPI (pantoprazole or rabeprazole with clopidogrel) for gastroprotection during DAPT or elevated GI bleeding risk.",
+        "Clopidogrel requires CYP2C19 activation (CPIC Level A: avoid omeprazole/esomeprazole); keep aspirin ≤100 mg/day with ticagrelor."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICATED to combine nitrates (nitroglycerin, isosorbide) or nicorandil with PDE5 inhibitors (sildenafil, tadalafil) due to life-threatening hypotension.",
+        "Never prematurely stop dual antiplatelet therapy (DAPT) after coronary stenting due to catastrophic stent thrombosis risk.",
+        "Avoid diltiazem/verapamil with beta-blockers (heart block/bradycardia) or in HFrEF, and avoid systemic NSAIDs."
+      ],
+      "monitoring_anchors_es": [
+        "Lipid panel (LDL-C target <55 mg/dL & ≥50% reduction), kidney function (eGFR), CBC/bleeding signs, heart rate, and blood pressure."
+      ],
+      "patient_plain_summary_es": "These medicines protect heart arteries and stents by preventing clots, lowering cholesterol, and easing chest strain. Never stop antiplatelets before dental work or surgery without consulting cardiology first, and never mix nitrates with erectile-dysfunction pills.",
+      "patient_questions_es": [
+        "Until what exact date should I stay on two antiplatelets (DAPT), and which single one continues long-term?",
+        "Should I take a compatible stomach protector (such as pantoprazole) alongside this regimen?",
+        "What should I do if I notice chest pain or have a scheduled dental procedure or surgery?"
+      ]
+    },
+    "vte_anticoagulation_ash_chest": {
+      "domain_label_es": "Hematology · Venous Thromboembolism (DVT / PE) & Anticoagulation",
+      "title_es": "Venous Thromboembolism (DVT / PE), Anticoagulation & Reversal",
+      "organization": "ASH VTE 2020–2023 · CHEST · ESC PE",
+      "first_line_summary_es": "ASH, CHEST, and ESC guidelines prefer Direct Oral Anticoagulants (DOACs: apixaban, rivaroxaban, edoxaban, dabigatran) over VKAs (warfarin/acenocoumarol) for most adults with acute DVT/PE — including cancer-associated thrombosis — reserving VKAs for triple-positive antiphospholipid syndrome or mechanical valves, and LMWH for pregnancy.",
+      "key_decision_anchors_es": [
+        "Standard minimum duration for provoked DVT/PE is 3 months; unprovoked or persistent-risk events merit evaluation for extended therapy (including reduced-dose apixaban/rivaroxaban after 6 months).",
+        "Apixaban and rivaroxaban allow direct oral initiation (with loading doses); dabigatran and edoxaban require ≥5 days of initial parenteral LMWH/fondaparinux.",
+        "In pregnancy and lactation, LMWH (enoxaparin, dalteparin, tinzaparin) is the safe standard (DOACs and VKAs cross the placenta)."
+      ],
+      "avoid_or_caution_es": [
+        "Never duplicate two anticoagulants concurrently (outside supervised LMWH-to-VKA bridging); avoid systemic NSAIDs due to high major bleeding risk.",
+        "Avoid DOACs in triple-positive antiphospholipid syndrome and mechanical heart valves.",
+        "Monitor eGFR periodically (dabigatran is ~80% renally cleared; take rivaroxaban 15/20 mg with food for proper absorption)."
+      ],
+      "monitoring_anchors_es": [
+        "Baseline and periodic eGFR/creatinine, CBC/hemoglobin, liver panel, and strict INR monitoring on warfarin/acenocoumarol/phenprocoumon."
+      ],
+      "patient_plain_summary_es": "Anticoagulants stop blood clots from forming or traveling to the lungs. Taking them exactly on schedule — without duplicating blood thinners and avoiding OTC NSAIDs — protects you safely while keeping bleeding risk low.",
+      "patient_questions_es": [
+        "What is the planned length of my anticoagulation (3 months, 6 months, or extended), and when do we reassess?",
+        "Do I need to take my anticoagulant with food (like rivaroxaban 15/20 mg) or schedule regular kidney or INR blood tests?",
+        "Which pain reliever is safe for headaches or fever, and what bleeding signs require urgent evaluation?"
+      ]
+    }
+  },
+  "labs": {
+    "asm_levels_tdm": {
+      "category_label_es": "Therapeutic Drug Monitoring (Antiseizure Medicines)",
+      "title_clinical_es": "Trough Antiseizure Serum Levels (Valproate, Carbamazepine, Phenytoin, Lamotrigine, Phenobarbital)",
+      "title_patient_es": "Epilepsy Medication Blood Level (Trough Before Dose)",
+      "typical_timing_es": "When toxicity, drug interaction, breakthrough seizures, or pregnancy adjustment is evaluated",
+      "one_sentence_es": "Measures how much antiseizure medicine remains in your blood right before your next dose so your neurologist can keep you protected without excess side effects.",
+      "what_it_is_es": "A trough (lowest-point) blood check that shows whether your current dose is steady or affected by another medication or pregnancy.",
+      "what_it_is_not_es": "A number slightly outside the lab's printed reference range does not automatically require a dose change — clinicians always interpret it alongside seizure control and how you feel.",
+      "hold_pill_instruction_es": "Bring your morning antiseizure dose with you and take it IMMEDIATELY AFTER the blood draw so the lab captures a true trough level.",
+      "fasting_required_es": "Strict fasting is not required for the drug level itself, but holding the morning dose until right after the blood draw is essential.",
+      "exam_day_prep_steps_es": [
+        "Do NOT take your morning antiseizure pill before the blood draw — taking it first produces a falsely high reading.",
+        "Bring your pills in a case and take them right after the blood sample is completed.",
+        "Write down the exact time you took your evening dose yesterday.",
+        "Tell the clinic if you changed brands, started an antibiotic, or are pregnant."
+      ],
+      "expected_timeline_es": "After a dose change, blood levels take 5 days to 3 weeks to stabilize depending on the specific medicine.",
+      "do_not_stop_reminder_es": "Never stop or lower your antiseizure medicine on your own after seeing a portal result — contact your neurologist to avoid rebound seizures.",
+      "doctor_questions_es": [
+        "What is my personal target trough level for this medication?",
+        "If I take phenytoin and have low albumin, should we check a free or corrected level?",
+        "In which situations (pregnancy, new antibiotics, dizziness) should I get this level checked early?"
+      ],
+      "reference_source_label_es": "ILAE TDM Consensus · NICE NG217 · FDA SPL",
+      "brackets": {
+        "asm_valproate": [
+          "Valproic Acid trough: 50–100 µg/mL (general reference)",
+          "Typical range in epilepsy/mania; >100–125 µg/mL increases tremor, sedation, thrombocytopenia, and hyperammonemia risk.",
+          "Carbapenems collapse levels >60%; check free fraction if hypoalbuminemic.",
+          "ILAE TDM · NICE NG217 · FDA SPL"
+        ],
+        "asm_carbamazepine": [
+          "Carbamazepine trough: 4–12 µg/mL",
+          "Levels >12 µg/mL raise ataxia, diplopia, dizziness, and hyponatremia; undergoes autoinduction over 3–5 weeks.",
+          "Strong CYP3A4 inhibitors (clarithromycin, fluconazole, verapamil) can precipitate rapid toxicity.",
+          "ILAE TDM · EMA/FDA SPL"
+        ],
+        "asm_phenytoin": [
+          "Phenytoin total: 10–20 µg/mL (free: 1–2 µg/mL)",
+          "Non-linear saturable kinetics: small dose jumps can spike levels into toxicity (nystagmus, ataxia, confusion).",
+          "Correct for albumin/CKD or measure free phenytoin; sensitive to CPIC CYP2C9 & fluconazole/amiodarone.",
+          "ILAE TDM · CPIC Phenytoin"
+        ],
+        "asm_lamotrigine": [
+          "Lamotrigine reference trough: 2.5–15 µg/mL",
+          "Estrogen contraceptives and pregnancy drop levels 40–60%, while valproate doubles exposure.",
+          "Close monitoring in pregnancy (NICE NG217) with prompt postpartum readjustment.",
+          "ILAE TDM · NICE NG217"
+        ]
+      }
+    },
+    "prolactin_metabolic_psych": {
+      "category_label_es": "Cardiometabolic & Endocrine Safety in Psychiatry",
+      "title_clinical_es": "Psychiatric Cardiometabolic Panel (Glucose/HbA1c, Lipids) & Prolactin",
+      "title_patient_es": "Blood Sugar, Cholesterol & Prolactin Check During Psychiatric Therapy",
+      "typical_timing_es": "Baseline before starting an antipsychotic, at 12 weeks, and yearly thereafter (prolactin baseline or if symptomatic)",
+      "one_sentence_es": "Monitors your blood sugar, cholesterol, weight, and prolactin hormone to protect your physical health alongside your mental health treatment.",
+      "what_it_is_es": "A proactive routine check recommended across psychiatry guidelines to catch metabolic or hormonal shifts early.",
+      "what_it_is_not_es": "It does not mean your medication is harming you now — it lets your care team act early with lifestyle support or gentle adjustments.",
+      "fasting_required_es": "Usually drawn after an 8–12 hour water-only fast when fasting glucose and triglycerides are ordered; rest seated 15–20 minutes before a prolactin draw.",
+      "exam_day_prep_steps_es": [
+        "Fast 8–12 hours (plain water allowed) if fasting glucose or triglycerides are on your lab slip.",
+        "Take your regular evening medications normally.",
+        "If prolactin is checked, avoid intense exercise beforehand and sit quietly for 15 minutes before the draw.",
+        "Let your clinician know about rapid weight gain, increased thirst, menstrual changes, or breast discharge."
+      ],
+      "expected_timeline_es": "Metabolic shifts are typically reviewed 12 weeks after starting or switching antipsychotics and annually thereafter.",
+      "do_not_stop_reminder_es": "Never stop an antipsychotic or mood stabilizer because of a cholesterol, sugar, or prolactin lab result — your clinician can adjust safely without risking relapse.",
+      "doctor_questions_es": [
+        "How do my sugar, cholesterol, and weight compare to my baseline?",
+        "If my medicine affects metabolism or prolactin, should we consider lifestyle support, metformin, or a lower-impact option?",
+        "When should I schedule my next cardiometabolic check?"
+      ],
+      "reference_source_label_es": "NICE CG178 / CG185 · APA Psychiatry · CANMAT",
+      "brackets": {
+        "psych_weight_metab": [
+          "Weight gain ≥7% from baseline · Fasting glucose ≥100–126 mg/dL · HbA1c ≥5.7–6.5%",
+          "Early signal of antipsychotic-associated metabolic syndrome or dysglycemia (highest with clozapine/olanzapine).",
+          "NICE CG178 / APA / CANMAT support early lifestyle support, adjunctive metformin, or switching to lower-risk agents (aripiprazole, lurasidone, cariprazine).",
+          "NICE CG178 · APA · CANMAT"
+        ],
+        "psych_prolactin": [
+          "Symptomatic hyperprolactinemia (amenorrhea, galactorrhea, sexual dysfunction, bone risk)",
+          "Common with risperidone, paliperidone, amisulpride, sulpiride, and first-generation antipsychotics; rule out pregnancy.",
+          "Consider dose review, switching to prolactin-sparing agent (aripiprazole, quetiapine, lurasidone), or specialist low-dose aripiprazole adjunct.",
+          "APA · NICE CG178 · CANMAT"
+        ],
+        "psych_lipids_tg": [
+          "Metabolic dyslipidemia (Triglycerides ≥150–500 mg/dL · elevated LDL-C)",
+          "Common elevation in triglycerides and LDL-C with high-metabolic-liability antipsychotics (clozapine, olanzapine, quetiapine), accelerating CV risk.",
+          "Support lifestyle intervention, evaluate statin per global CV risk (ESC/EAS), and consider gradual switch to a metabolically neutral agent when appropriate.",
+          "NICE CG178 · ESC/EAS · CANMAT"
+        ]
+      }
+    }
+  }
+}

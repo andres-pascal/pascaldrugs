@@ -1,0 +1,1054 @@
+[
+  {
+    "drug_a": "ziprasidone",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Ziprasidona + Amiodarona: CONTRAINDICADO (prolongación QTc y Torsades de Pointes)",
+    "patient_title_es": "No combinar ziprasidona con amiodarona por riesgo grave del ritmo cardíaco",
+    "patient_summary_es": "Ziprasidona y amiodarona prolongan fuertemente el intervalo QTc; su combinación está contraindicada.",
+    "clinical_detail_es": "FDA SPL §4 contraindica formalmente ziprasidona junto a antiarrítmicos clase IA/III (amiodarona, sotalol, dofetilida) u otros prolongadores conocidos de QTc.",
+    "red_flag_symptoms_es": [
+      "palpitaciones súbitas",
+      "mareo intenso o desmayo"
+    ],
+    "management_es": "Evitar combinación; seleccionar antipsicótico sin riesgo marcado de QTc (p. ej., aripiprazol) bajo psiquiatría.",
+    "source": "FDA SPL §4 (Geodon) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ziprasidone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Ziprasidona: contraindicado por riesgo aditivo de arritmia QTc",
+    "patient_title_es": "Evitar claritromicina si tomas ziprasidona",
+    "patient_summary_es": "Claritromicina puede prolongar el ritmo eléctrico del corazón sumándose al efecto de ziprasidona.",
+    "clinical_detail_es": "Prolongación aditiva del intervalo QTc (contraindicado en ficha técnica EMA/FDA junto a macrólidos prolongadores de QT).",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "síncope o mareo intenso"
+    ],
+    "management_es": "Elegir antibiótico sin efecto QTc junto al médico o farmacéutico.",
+    "source": "FDA SPL §4/§7 (Geodon) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ziprasidone",
+    "drug_b": "moxifloxacin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Moxifloxacino + Ziprasidona: contraindicado (prolongación aditiva de QTc)",
+    "patient_title_es": "Evitar moxifloxacino si tomas ziprasidona",
+    "patient_summary_es": "Ambos medicamentos alargan el intervalo eléctrico del corazón (QTc) aumentando el riesgo de arritmias graves.",
+    "clinical_detail_es": "Contraindicación formal por prolongación aditiva de QTc en FDA SPL §4 y AEMPS CIMA §4.3.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "desmayo"
+    ],
+    "management_es": "Seleccionar antibiótico sin riesgo QTc bajo supervisión clínica.",
+    "source": "FDA SPL §4 · AEMPS CIMA §4.3",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clonazepam",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Clonazepam + Oxicodona (opioide): ADVERTENCIA MAYOR de sedación y depresión respiratoria",
+    "patient_title_es": "Combinar clonazepam con oxicodona puede volver peligrosa la respiración y causar sueño extremo",
+    "patient_summary_es": "Juntar una benzodiacepina con un analgésico opioide multiplica el riesgo de sedación profunda, caídas y paro respiratorio.",
+    "clinical_detail_es": "FDA Boxed Warning común a benzodiacepinas + opioides: reservar solo cuando no existan alternativas, a dosis mínima y duración breve.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "respiración lenta o superficial",
+      "dificultad para despertar"
+    ],
+    "management_es": "Evitar combinación siempre que sea posible; valorar alternativas no opioides/no benzodiacepínicas y nunca suspender clonazepam crónico de golpe.",
+    "source": "FDA Boxed Warning (Benzodiazepines + Opioids) · AEMPS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clonazepam",
+    "drug_b": "morphine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Clonazepam + Morfina: riesgo grave de sedación profunda y depresión respiratoria",
+    "patient_title_es": "Precaución máxima al juntar clonazepam con morfina",
+    "patient_summary_es": "Ambos medicamentos frenan el sistema nervioso central y la respiración; requieren estricta supervisión médica.",
+    "clinical_detail_es": "FDA Boxed Warning sobre riesgo mortal de depresión respiratoria y sobredosis al asociar benzodiacepinas con opioides.",
+    "red_flag_symptoms_es": [
+      "respiración muy lenta",
+      "sedación extrema",
+      "confusión"
+    ],
+    "management_es": "Evitar coadministración o limitar estrictamente bajo supervisión médica estrecha sin alcohol ni otros sedantes.",
+    "source": "FDA Boxed Warning · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clonazepam",
+    "drug_b": "tramadol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Clonazepam + Tramadol: sedación aditiva, riesgo de caídas y depresión respiratoria",
+    "patient_title_es": "Cuidado al combinar clonazepam con tramadol",
+    "patient_summary_es": "Ambos causan somnolencia y lentitud refleja; juntos elevan el riesgo de caídas y depresión respiratoria (especialmente en mayores).",
+    "clinical_detail_es": "Sinergia depresora del SNC con advertencia regulatoria FDA/AEMPS para opioides + benzodiacepinas.",
+    "red_flag_symptoms_es": [
+      "mareo intenso",
+      "somnolencia profunda",
+      "respiración lenta"
+    ],
+    "management_es": "Valorar analgésico no opioide y evitar conducir u operar maquinaria.",
+    "source": "FDA Boxed Warning · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zolpidem",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Zolpidem + Oxicodona: depresión respiratoria grave y riesgo de caídas nocturnas",
+    "patient_title_es": "Evitar zolpidem junto a analgésicos opioides como oxicodona",
+    "patient_summary_es": "Mezclar un hipnótico para dormir con un opioide potencia mucho la sedación nocturna y frena la respiración.",
+    "clinical_detail_es": "Advertencia FDA/EMA sobre coadministración de hipnóticos Z con opioides por sedación profunda, conductas complejas del sueño y depresión respiratoria.",
+    "red_flag_symptoms_es": [
+      "respiración lenta",
+      "dificultad para despertar",
+      "caídas nocturnas"
+    ],
+    "management_es": "Evitar combinación o reducir dosis bajo estricta supervisión médica; priorizar medidas no farmacológicas para el sueño.",
+    "source": "FDA SPL §5/§7 (Ambien) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zolpidem",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Claritromicina + Zolpidem: sedación prolongada y somnolencia al día siguiente",
+    "patient_title_es": "Claritromicina puede hacer que zolpidem dure mucho más tiempo y cause mareo al despertar",
+    "patient_summary_es": "Claritromicina frena la eliminación de zolpidem elevando su efecto sedante y el riesgo de caídas o accidentes.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 (claritromicina, itraconazol, ketoconazol) aumentan el AUC de zolpidem ~1.7×; valorar reducir dosis o pausar hipnótico.",
+    "red_flag_symptoms_es": [
+      "somnolencia residual intensa",
+      "caídas",
+      "confusión nocturna"
+    ],
+    "management_es": "Valorar antibiótico sin inhibición CYP3A4 o confirmar ajuste/pausa temporal de zolpidem con el prescriptor.",
+    "source": "FDA SPL §7 (Ambien) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zolpidem",
+    "drug_b": "rifampin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Rifampicina + Zolpidem: pérdida de efecto hipnótico (>70% descenso de exposición)",
+    "patient_title_es": "Rifampicina puede impedir que zolpidem te ayude a dormir",
+    "patient_summary_es": "Rifampicina acelera drásticamente la eliminación de zolpidem reduciendo casi por completo su efecto.",
+    "clinical_detail_es": "Inducción potente de CYP3A4 reduce el AUC de zolpidem ~73%; evitar subir dosis por cuenta propia.",
+    "red_flag_symptoms_es": [
+      "insomnio persistente"
+    ],
+    "management_es": "No duplicar dosis de zolpidem; consultar alternativas no dependientes de CYP3A4 si se requiere apoyo para dormir.",
+    "source": "FDA SPL §7 (Ambien)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zopiclone",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Zopiclona + Oxicodona: riesgo elevado de depresión respiratoria y caídas",
+    "patient_title_es": "Evitar combinar zopiclona con opioides como oxicodona",
+    "patient_summary_es": "Ambos producen sedación profunda; juntos pueden ralentizar peligrosamente la respiración durante la noche.",
+    "clinical_detail_es": "Advertencia EMA/AEMPS común a hipnóticos Z + opioides por sedación, coma y depresión respiratoria.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "respiración superficial"
+    ],
+    "management_es": "Evitar combinación o reevaluar analgesia/insomnio con el médico tratante.",
+    "source": "AEMPS CIMA §4.5 (Zopiclona)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zopiclone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Claritromicina + Zopiclona: sedación excesiva por bloqueo CYP3A4",
+    "patient_title_es": "Claritromicina aumenta el efecto sedante de zopiclona",
+    "patient_summary_es": "Claritromicina frena el metabolismo de zopiclona provocando sueño intenso y mareos al día siguiente.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 (eritromicina, claritromicina, itraconazol, ritonavir) incrementan la exposición de zopiclona (~80%).",
+    "red_flag_symptoms_es": [
+      "somnolencia intensa al despertar",
+      "mareos o caídas"
+    ],
+    "management_es": "Considerar antibiótico alternativo o reducir dosis a 3,75 mg bajo indicación médica.",
+    "source": "AEMPS CIMA §4.5 (Zopiclona)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "lormetazepam",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Lormetazepam + Oxicodona: riesgo mayor de sedación grave y depresión respiratoria",
+    "patient_title_es": "Evitar combinar lormetazepam con oxicodona",
+    "patient_summary_es": "Juntar una benzodiacepina hipnótica con un opioide eleva seriamente el riesgo de sedación excesiva y problemas respiratorios.",
+    "clinical_detail_es": "Advertencia AEMPS/EMA para asociación de benzodiacepinas con analgésicos opioides.",
+    "red_flag_symptoms_es": [
+      "respiración lenta",
+      "dificultad para despertar"
+    ],
+    "management_es": "Revisar combinación prioritariamente con el prescriptor; nunca suspender lormetazepam crónico de golpe.",
+    "source": "AEMPS CIMA §4.4/§4.5 (Lormetazepam)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cariprazine",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition"
+    ],
+    "title_es": "Claritromicina + Cariprazina: acumulación prolongada (requiere ajuste de dosis ~50%)",
+    "patient_title_es": "Claritromicina eleva los niveles de cariprazina durante semanas",
+    "patient_summary_es": "Cariprazina genera metabolitos que duran semanas; claritromicina frena su salida y puede provocar inquietud intensa o rigidez.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 duplican la exposición total de cariprazina y DDCAR (semivida 1–3 semanas); EMA/FDA exigen reducción de dosis o evitar.",
+    "red_flag_symptoms_es": [
+      "acatisia (inquietud motora)",
+      "temblor o rigidez",
+      "somnolencia"
+    ],
+    "management_es": "Evitar inhibidores potentes de CYP3A4 o confirmar reducción de dosis con psiquiatría.",
+    "source": "FDA SPL §2/§7 (Vraylar) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cariprazine",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Carbamazepina + Cariprazina: pérdida marcada de eficacia (no recomendada)",
+    "patient_title_es": "Carbamazepina puede anular el efecto de cariprazina",
+    "patient_summary_es": "Carbamazepina acelera la eliminación de cariprazina aumentando el riesgo de recaída de síntomas.",
+    "clinical_detail_es": "FDA SPL §7 y EMA EPAR desaconsejan coadministrar cariprazina con inductores potentes/moderados de CYP3A4 por caída impredecible de metabolitos activos.",
+    "red_flag_symptoms_es": [
+      "reaparición de síntomas bipolares o psicóticos"
+    ],
+    "management_es": "Evitar combinación; revisar estabilizador sin inducción CYP3A4 con psiquiatría.",
+    "source": "FDA SPL §7 (Vraylar) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "paliperidone",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp / renal clearance induction"
+    ],
+    "title_es": "Carbamazepina + Paliperidona: descenso ~37% de exposición (riesgo de recaída)",
+    "patient_title_es": "Carbamazepina reduce los niveles de paliperidona en sangre",
+    "patient_summary_es": "Carbamazepina acelera la eliminación de paliperidona y puede reducir su efecto estabilizador.",
+    "clinical_detail_es": "Carbamazepina reduce el AUC de paliperidona ~37% por inducción de P-gp renal; FDA/EMA indican reevaluar dosis al iniciar o retirar carbamazepina.",
+    "red_flag_symptoms_es": [
+      "reaparición de síntomas",
+      "insomnio o agitación"
+    ],
+    "management_es": "Reevaluar dosis de paliperidona con psiquiatría o valorar estabilizador sin inducción enzimática.",
+    "source": "FDA SPL §7 (Invega) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "paliperidone",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Paliperidona + Amiodarona: prolongación aditiva del intervalo QTc",
+    "patient_title_es": "Vigilar combinación de paliperidona y amiodarona por el ritmo cardíaco",
+    "patient_summary_es": "Ambos medicamentos pueden alargar el intervalo QTc; su asociación requiere evaluación cardiológica.",
+    "clinical_detail_es": "FDA SPL §5/§7 recomienda evitar coadministrar paliperidona con antiarrítmicos clase IA/III (amiodarona, sotalol) por riesgo de Torsades de Pointes.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareo severo o desmayo"
+    ],
+    "management_es": "Evitar si hay alternativa o realizar ECG QTc y control de potasio/magnesio.",
+    "source": "FDA SPL §5/§7 (Invega) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cilostazol",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition"
+    ],
+    "title_es": "Claritromicina + Cilostazol: duplicación de niveles (taquicardia, hipotensión y cefalea)",
+    "patient_title_es": "Claritromicina eleva mucho los niveles de cilostazol",
+    "patient_summary_es": "Claritromicina frena la eliminación de cilostazol y puede provocar palpitaciones intensas, mareos o dolor de cabeza fuerte.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 duplican el AUC de cilostazol; FDA/EMA indican reducir cilostazol a 50 mg c/12 h o evitar inhibidores potentes.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareo intenso",
+      "dolor de cabeza pulsátil"
+    ],
+    "management_es": "Valorar antibiótico sin inhibición CYP3A4 o confirmar reducción temporal de cilostazol a 50 mg c/12 h.",
+    "source": "FDA SPL §7 (Pletal) · EMA/AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cilostazol",
+    "drug_b": "omeprazole",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C19 inhibition"
+    ],
+    "title_es": "Omeprazol + Cilostazol: aumento ~69% de metabolito activo de cilostazol (reducir a 50 mg c/12 h)",
+    "patient_title_es": "Omeprazol aumenta el efecto de cilostazol (valorar pantoprazol o ajustar dosis)",
+    "patient_summary_es": "Omeprazol frena una enzima que elimina cilostazol, favoreciendo palpitaciones o dolor de cabeza.",
+    "clinical_detail_es": "FDA SPL §7 describe aumento ~69% del metabolito activo 3,4-dehidrocilostazol con omeprazol (CYP2C19); reducir cilostazol a 50 mg c/12 h o preferir pantoprazol.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "cefalea o mareo"
+    ],
+    "management_es": "Preferir pantoprazol (mínima inhibición CYP2C19) o confirmar ajuste de cilostazol a 50 mg c/12 h.",
+    "source": "FDA SPL §7 (Pletal) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cilostazol",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Cilostazol + Warfarina: riesgo aumentado de hemorragia (evitar asociación sin indicación estricta)",
+    "patient_title_es": "Combinar cilostazol y warfarina eleva el riesgo de sangrado",
+    "patient_summary_es": "Cilostazol inhibe las plaquetas y sumado a warfarina incrementa el riesgo de hematomas y sangrado digestivo.",
+    "clinical_detail_es": "EMA restringió el uso de cilostazol junto a ≥2 antitrombóticos o anticoagulantes por riesgo hemorrágico.",
+    "red_flag_symptoms_es": [
+      "hematomas extensos",
+      "sangrado en orina o heces"
+    ],
+    "management_es": "Revisar estrictamente beneficio-riesgo con angiología/cardiología y vigilar signos de sangrado e INR.",
+    "source": "EMA Referral / AEMPS CIMA §4.3/§4.5 (Cilostazol)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desvenlafaxine",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic crisis"
+    ],
+    "title_es": "Desvenlafaxina + Fenelzina (IMAO): CONTRAINDICADO (síndrome serotoninérgico grave)",
+    "patient_title_es": "No combinar nunca desvenlafaxina con fenelzina (IMAO)",
+    "patient_summary_es": "Juntar un antidepresivo IRSN con un IMAO puede causar toxicidad neurológica y cardíaca potencialmente mortal.",
+    "clinical_detail_es": "Contraindicación absoluta en FDA SPL §4: respetar lavado de ≥14 días tras suspender IMAO y ≥7 días tras suspender desvenlafaxina.",
+    "red_flag_symptoms_es": [
+      "fiebre alta",
+      "confusión o agitación extrema",
+      "rigidez muscular o taquicardia"
+    ],
+    "management_es": "Contraindicado: revisión urgente con psiquiatría respetando tiempos de lavado.",
+    "source": "FDA SPL §4 (Pristiq) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desvenlafaxine",
+    "drug_b": "tramadol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic synergy",
+      "Seizure threshold"
+    ],
+    "title_es": "Desvenlafaxina + Tramadol: riesgo de síndrome serotoninérgico y convulsiones",
+    "patient_title_es": "Precaución al combinar desvenlafaxina con tramadol",
+    "patient_summary_es": "Ambos aumentan la serotonina y pueden bajar el umbral convulsivo si se usan juntos.",
+    "clinical_detail_es": "FDA SPL §5 advierte riesgo de síndrome serotoninérgico y convulsiones al asociar IRSN con tramadol.",
+    "red_flag_symptoms_es": [
+      "temblores o rigidez",
+      "sudoración profusa",
+      "agitación o confusión"
+    ],
+    "management_es": "Valorar un analgésico no serotoninérgico (ej. paracetamol) junto al médico o farmacéutico.",
+    "source": "FDA SPL §5/§7 (Pristiq)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desvenlafaxine",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Platelet serotonin depletion",
+      "GI bleeding"
+    ],
+    "title_es": "Desvenlafaxina + Ibuprofeno (AINE): mayor riesgo de sangrado gastrointestinal",
+    "patient_title_es": "Evitar uso frecuente de antiinflamatorios junto a desvenlafaxina",
+    "patient_summary_es": "Los antidepresivos ISRS/IRSN sumados a AINE aumentan el riesgo de úlcera y sangrado de estómago.",
+    "clinical_detail_es": "Sinergia hemorrágica gastrointestinal descrita en FDA SPL §5; valorar gastroprotección o paracetamol si se requiere analgesia.",
+    "red_flag_symptoms_es": [
+      "dolor de estómago intenso",
+      "heces negras"
+    ],
+    "management_es": "Usar la menor dosis y tiempo posibles de AINE o preferir alternativas analgésicas; añadir IBP si factores de riesgo.",
+    "source": "FDA SPL §5 (Pristiq)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydroxyzine",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Hidroxicina + Amiodarona: CONTRAINDICADO (prolongación QTc y arritmia)",
+    "patient_title_es": "No combinar hidroxicina con amiodarona",
+    "patient_summary_es": "Las agencias europeas contraindican hidroxicina junto a fármacos que alargan el intervalo eléctrico del corazón (QTc) como amiodarona.",
+    "clinical_detail_es": "Revisión EMA PRAC / AEMPS: hidroxicina está contraindicada con fármacos conocidos prolongadores del intervalo QT por riesgo de Torsades de Pointes.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareo intenso o síncope"
+    ],
+    "management_es": "Sustituir hidroxicina por un antihistamínico de 2.ª generación no sedante y sin riesgo QT (ej. cetirizina, loratadina, bilastina).",
+    "source": "EMA PRAC / AEMPS CIMA §4.3 (Atarax)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydroxyzine",
+    "drug_b": "citalopram",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Hidroxicina + Citalopram: CONTRAINDICADO (riesgo aditivo de prolongación QTc)",
+    "patient_title_es": "No combinar hidroxicina con citalopram",
+    "patient_summary_es": "Ambos medicamentos prolongan el intervalo QTc del electrocardiograma; las agencias sanitarias prohíben asociarlos.",
+    "clinical_detail_es": "Contraindicación EMA/AEMPS por riesgo aditivo de arritmia ventricular Torsades de Pointes.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "desmayo o mareos"
+    ],
+    "management_es": "Evitar hidroxicina; valorar opciones sin riesgo QTc (antihistamínico 2.ª gen si alergia, o apoyo no farmacológico/ISRS ajustado si ansiedad).",
+    "source": "EMA PRAC / AEMPS CIMA §4.3",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydroxyzine",
+    "drug_b": "escitalopram",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Hidroxicina + Escitalopram: CONTRAINDICADO (prolongación aditiva QTc)",
+    "patient_title_es": "Evitar hidroxicina si tomas escitalopram",
+    "patient_summary_es": "Ambos pueden alargar el intervalo eléctrico cardíaco (QTc) y su combinación está contraindicada en fichas europeas.",
+    "clinical_detail_es": "Contraindicación formal EMA/AEMPS por prolongación aditiva de QTc.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareo súbito"
+    ],
+    "management_es": "Elegir alternativa sin efecto QTc junto al prescriptor.",
+    "source": "EMA PRAC / AEMPS CIMA §4.3",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ethosuximide",
+    "drug_b": "valproic acid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4/metabolism inhibition"
+    ],
+    "title_es": "Ácido Valproico + Etosuximida: elevación variable de niveles de etosuximida (toxicidad SNC)",
+    "patient_title_es": "Vigilar somnolencia o mareo si combinas valproato con etosuximida",
+    "patient_summary_es": "Valproato puede frenar la eliminación de etosuximida aumentando náuseas, sueño o inestabilidad.",
+    "clinical_detail_es": "Inhibición metabólica con aumento de concentración sérica de etosuximida (especialmente si coexisten otros anticonvulsivos); monitorizar niveles valle.",
+    "red_flag_symptoms_es": [
+      "somnolencia excesiva",
+      "náuseas o mareo al caminar"
+    ],
+    "management_es": "Monitorizar síntomas clínicos y nivel valle de etosuximida al iniciar o ajustar valproato.",
+    "source": "FDA SPL §7 (Zarontin) · NICE NG217",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Nivel sérico de anticonvulsivos"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ethosuximide",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Etosuximida: caída severa de niveles (riesgo de crisis de ausencia)",
+    "patient_title_es": "Rifampicina puede restar protección a etosuximida contra crisis",
+    "patient_summary_es": "Rifampicina acelera fuertemente el metabolismo de etosuximida y puede desencadenar nuevas crisis.",
+    "clinical_detail_es": "Inducción potente de CYP3A4 reduce drásticamente la concentración plasmática de etosuximida.",
+    "red_flag_symptoms_es": [
+      "reaparición de ausencias o desconexiones breves"
+    ],
+    "management_es": "Controlar nivel sérico y ajustar dosis con neurología durante y tras finalizar rifampicina.",
+    "source": "FDA SPL §7 (Zarontin)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Nivel sérico de anticonvulsivos"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "levetiracetam",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal tubular competition"
+    ],
+    "title_es": "Levetiracetam + Metotrexato: posible retraso en eliminación renal de metotrexato",
+    "patient_title_es": "Vigilar estrechamente si coinciden levetiracetam y metotrexato",
+    "patient_summary_es": "Se han descrito casos en que levetiracetam frena la salida renal de metotrexato elevando su toxicidad.",
+    "clinical_detail_es": "EMA EPAR / AEMPS CIMA §4.5 (Keppra) advierte monitorizar estrechamente niveles de metotrexato y función renal/hemograma durante coadministración.",
+    "red_flag_symptoms_es": [
+      "llagas en boca",
+      "fiebre o hematomas",
+      "fatiga marcada"
+    ],
+    "management_es": "Monitorizar hemograma, función renal y niveles de metotrexato (en dosis altas) con especialista.",
+    "source": "EMA EPAR / AEMPS CIMA §4.5 (Keppra)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "brivaracetam",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C19 induction"
+    ],
+    "title_es": "Rifampicina + Brivaracetam: reducción ~45% de niveles de brivaracetam (riesgo de crisis)",
+    "patient_title_es": "Rifampicina reduce a casi la mitad el nivel de brivaracetam",
+    "patient_summary_es": "Rifampicina acelera la eliminación de brivaracetam; suele ser necesario ajustar la dosis con neurología para evitar crisis.",
+    "clinical_detail_es": "Inducción de CYP2C19 por rifampicina reduce el AUC de brivaracetam ~45%: FDA SPL §2/§7 recomienda aumentar brivaracetam hasta el doble durante rifampicina.",
+    "red_flag_symptoms_es": [
+      "reaparición de crisis epilépticas"
+    ],
+    "management_es": "Confirmar ajuste temporal de dosis con neurología al iniciar y al terminar rifampicina.",
+    "source": "FDA SPL §2/§7 (Briviact) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "brivaracetam",
+    "drug_b": "carbamazepine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Epoxide hydrolase inhibition"
+    ],
+    "title_es": "Brivaracetam + Carbamazepina: elevación del metabolito epóxido de carbamazepina (mareo/diplopía)",
+    "patient_title_es": "Vigilar mareo o visión doble al combinar brivaracetam con carbamazepina",
+    "patient_summary_es": "Brivaracetam puede elevar un metabolito activo de carbamazepina produciendo mareos o inestabilidad.",
+    "clinical_detail_es": "Brivaracetam inhibe la epóxido hidrolasa elevando ~2× el 10,11-epóxido de carbamazepina; considerar reducir dosis de carbamazepina si aparece toxicidad.",
+    "red_flag_symptoms_es": [
+      "visión doble",
+      "mareos o inestabilidad al caminar"
+    ],
+    "management_es": "Vigilar tolerabilidad neurológica y ajustar dosis de carbamazepina si aparecen síntomas.",
+    "source": "FDA SPL §7 (Briviact) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fluphenazine",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Flufenazina + Amiodarona: riesgo mayor de prolongación QTc y arritmia",
+    "patient_title_es": "Evitar combinar flufenazina con amiodarona",
+    "patient_summary_es": "Ambos medicamentos pueden alargar el intervalo QTc del corazón elevando el riesgo de arritmias graves.",
+    "clinical_detail_es": "Prolongación aditiva de QTc con fenotiazinas y antiarrítmicos clase III; evitar o monitorizar estrechamente ECG y electrolitos.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "desmayo o mareos"
+    ],
+    "management_es": "Valorar alternativas sin riesgo QTc y controlar ECG/potasio/magnesio.",
+    "source": "FDA SPL · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "zuclopenthixol",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Zuclopentixol + Amiodarona: contraindicado / evitar por riesgo QTc",
+    "patient_title_es": "Evitar combinar zuclopentixol con amiodarona por el ritmo cardíaco",
+    "patient_summary_es": "Zuclopentixol puede prolongar el intervalo QTc; combinado con amiodarona aumenta el riesgo de arritmias ventriculares.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 advierte evitar coadministración de zuclopentixol con fármacos prolongadores de QT (amiodarona, sotalol, moxifloxacino).",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareo intenso o síncope"
+    ],
+    "management_es": "Evitar combinación y controlar ECG QTc y electrolitos si existe riesgo basal.",
+    "source": "AEMPS CIMA §4.5 (Clopixol)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dalteparin",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Dalteparina (HBPM) + Ibuprofeno (AINE): alto riesgo de sangrado digestivo y hematomas",
+    "patient_title_es": "Evitar antiinflamatorios como ibuprofeno mientras usas dalteparina",
+    "patient_summary_es": "Juntar un anticoagulante inyectable con antiinflamatorios aumenta notablemente el riesgo de hemorragia gástrica.",
+    "clinical_detail_es": "FDA SPL §7 (Fragmin) advierte evitar AINE sistémicos durante terapia con HBPM por riesgo elevado de hemorragia mayor.",
+    "red_flag_symptoms_es": [
+      "heces negras o sangre en orina",
+      "hematomas extensos"
+    ],
+    "management_es": "Evitar AINE sistémicos durante anticoagulación con dalteparina; consultar analgésicos seguros.",
+    "source": "FDA SPL §7 (Fragmin) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tinzaparin",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Tinzaparina (HBPM) + Ibuprofeno (AINE): mayor riesgo de hemorragia gastrointestinal",
+    "patient_title_es": "Evitar ibuprofeno y otros antiinflamatorios si usas tinzaparina",
+    "patient_summary_es": "Combinar tinzaparina con antiinflamatorios irrita el estómago y multiplica el riesgo de sangrado.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 (Innohep) desaconseja asociar AINE sistémicos con tinzaparina por sinergia hemorrágica.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "heces oscuras",
+      "hematomas grandes"
+    ],
+    "management_es": "Evitar AINE sistémicos o valorar protección gástrica y analgesia alternativa con el médico.",
+    "source": "AEMPS CIMA §4.5 (Innohep)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "flunarizine",
+    "drug_b": "haloperidol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Dopamine D2 blockade",
+      "Extrapyramidal / parkinsonism"
+    ],
+    "title_es": "Flunarizina + Haloperidol: riesgo elevado de parkinsonismo y rigidez extrapiramidal",
+    "patient_title_es": "Evitar combinar flunarizina con haloperidol por riesgo de temblor y rigidez",
+    "patient_summary_es": "Flunarizina también bloquea receptores de dopamina; sumada a antipsicóticos potencia rigidez, lentitud y temblor.",
+    "clinical_detail_es": "AEMPS CIMA §4.4/§4.5 advierte riesgo aditivo de síntomas extrapiramidales y parkinsonismo (especialmente en mayores) al asociar flunarizina con antagonistas D2.",
+    "red_flag_symptoms_es": [
+      "temblor en reposo",
+      "rigidez muscular o lentitud al caminar",
+      "depresión del ánimo"
+    ],
+    "management_es": "Valorar otro preventivo de migraña sin bloqueo dopaminérgico (ej. candesartán, propranolol o anti-CGRP).",
+    "source": "AEMPS CIMA §4.4/§4.5 (Flunarizina)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "flunarizine",
+    "drug_b": "risperidone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Dopamine D2 blockade",
+      "Extrapyramidal / parkinsonism"
+    ],
+    "title_es": "Flunarizina + Risperidona: riesgo aditivo de síntomas extrapiramidales y parkinsonismo",
+    "patient_title_es": "Precaución al combinar flunarizina con risperidona (temblor o rigidez)",
+    "patient_summary_es": "Ambos pueden bloquear dopamina y provocar rigidez muscular, inquietud o lentitud de movimientos.",
+    "clinical_detail_es": "Sinergia de bloqueo dopaminérgico nigroestriatal; preferir preventivo de migraña sin actividad antidopaminérgica.",
+    "red_flag_symptoms_es": [
+      "rigidez",
+      "temblor",
+      "lentitud motora"
+    ],
+    "management_es": "Reevaluar preventivo de migraña en consulta con neurología/psiquiatría.",
+    "source": "AEMPS CIMA §4.5 (Flunarizina)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  }
+]

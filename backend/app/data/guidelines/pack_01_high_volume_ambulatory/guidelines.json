@@ -1,0 +1,999 @@
+[
+  {
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "domain_code": "depression_anxiety",
+    "domain_label_es": "Salud Mental · Depresión, Ansiedad e Insomnio",
+    "title_es": "Trastorno Depresivo Mayor, Ansiedad Generalizada e Insomnio Crónico",
+    "organization": "CANMAT 2023/2024 · NICE NG222 · WFSBP · ESRS Insomnio",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.nice.org.uk/guidance/ng222",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "sertraline",
+      "escitalopram",
+      "citalopram",
+      "fluoxetine",
+      "paroxetine",
+      "fluvoxamine",
+      "venlafaxine",
+      "desvenlafaxine",
+      "duloxetine",
+      "milnacipran",
+      "mirtazapine",
+      "bupropion",
+      "vortioxetine",
+      "agomelatine",
+      "trazodone",
+      "vilazodone",
+      "amitriptyline",
+      "nortriptyline",
+      "clomipramine",
+      "imipramine",
+      "desipramine",
+      "doxepin",
+      "trimipramine",
+      "mianserin",
+      "reboxetine",
+      "tianeptine",
+      "moclobemide",
+      "phenelzine",
+      "tranylcypromine",
+      "buspirone",
+      "pregabalin",
+      "hydroxyzine",
+      "daridorexant",
+      "lemborexant",
+      "suvorexant",
+      "ramelteon",
+      "melatonin",
+      "zolpidem",
+      "zopiclone",
+      "lorazepam",
+      "alprazolam",
+      "clonazepam",
+      "diazepam",
+      "bromazepam",
+      "lormetazepam",
+      "temazepam"
+    ],
+    "trigger_indications": [
+      "depression_anxiety",
+      "sleep_anxiety"
+    ],
+    "first_line_summary_es": "Las guías internacionales (CANMAT 2023/2024, NICE NG222, WFSBP) sitúan a los ISRS (sertralina, escitalopram, fluoxetina) y los IRSN (venlafaxina, desvenlafaxina, duloxetina) junto a psicoterapia basada en evidencia como primera línea en depresión y ansiedad; en insomnio crónico, la terapia cognitivo-conductual (TCC-I) es primera línea absoluta por encima de hipnóticos.",
+    "key_decision_anchors_es": [
+      "Evaluar respuesta temprana a las 2–4 semanas y respuesta plena entre 6–8 semanas antes de catalogar fallo terapéutico; mantener fase de consolidación 6–9 meses tras remisión.",
+      "Elegir antidepresivo considerando perfil de interacciones CYP (sertralina, escitalopram y desvenlafaxina tienen menos choques CYP2D6 que fluoxetina/paroxetina), comorbilidad (duloxetina en dolor; bupropión si fatiga/tabaco; mirtazapina si insomnio/bajo peso).",
+      "Para suspender un antidepresivo tras uso prolongado, las guías recomiendan descenso gradual hiperbólico o escalonado (especialmente paroxetina y venlafaxina) para minimizar síndrome de discontinuación."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar combinar antidepresivos con IMAO (fenelzina, tranilcipromina, moclobemida, linezolid) y vigilar riesgo serotoninérgico con tramadol, tapentadol o triptanes.",
+      "Evitar uso prolongado (>2–4 semanas) de benzodiacepinas o hipnóticos Z por riesgo de dependencia, deterioro cognitivo y caídas, especialmente en ≥65 años.",
+      "Citalopram y escitalopram prolongan el QTc de forma dosis-dependiente (límite reducido en mayores ≥65 años o inhibidores CYP2C19); agomelatina requiere control hepático periódico."
+    ],
+    "monitoring_anchors_es": [
+      "Sodio sérico (SIADH/hiponatremia) en mayores ≥65 años en las primeras 2–4 semanas de ISRS/IRSN; presión arterial en venlafaxina/duloxetina; transaminasas en agomelatina; ECG QTc en citalopram/escitalopram o tricíclicos."
+    ],
+    "related_exam_ids": [
+      "sodium",
+      "qtc_ecg",
+      "liver_panel"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (ISRS, IRSN, atípicos modernos y TCC)",
+          "summary_es": "ISRS/IRSN y antidepresivos modernos con perfil favorable de eficacia, tolerabilidad y seguridad en sobredosis (junto a psicoterapia).",
+          "example_agents_es": [
+            "Sertralina",
+            "Escitalopram",
+            "Fluoxetina",
+            "Venlafaxina / Desvenlafaxina",
+            "Duloxetina",
+            "Bupropión / Mirtazapina / Vortioxetina"
+          ],
+          "evidence_grade_es": "CANMAT Nivel 1 · NICE NG222",
+          "member_inns": [
+            "sertraline",
+            "escitalopram",
+            "citalopram",
+            "fluoxetine",
+            "paroxetine",
+            "fluvoxamine",
+            "venlafaxine",
+            "desvenlafaxine",
+            "duloxetine",
+            "milnacipran",
+            "mirtazapine",
+            "bupropion",
+            "vortioxetine",
+            "agomelatine",
+            "vilazodone",
+            "pregabalin"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Adyuvantes e Insomnio Dirigido",
+          "summary_es": "Opciones de cambio o potenciación (trazodona, buspirona, tricíclicos, antagonistas de orexina DORA y melatonina LP en insomnio crónico tras TCC-I).",
+          "example_agents_es": [
+            "Trazodona",
+            "Buspirona",
+            "Nortriptilina / Amitriptilina",
+            "Daridorexant / Lemborexant / Melatonina LP"
+          ],
+          "evidence_grade_es": "CANMAT Nivel 1–2 · ESRS 2023",
+          "member_inns": [
+            "trazodone",
+            "buspirone",
+            "amitriptyline",
+            "nortriptyline",
+            "clomipramine",
+            "imipramine",
+            "desipramine",
+            "doxepin",
+            "trimipramine",
+            "mianserin",
+            "reboxetine",
+            "tianeptine",
+            "daridorexant",
+            "lemborexant",
+            "suvorexant",
+            "ramelteon",
+            "melatonin"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "3.ª línea / Uso Especializado (IMAO)",
+          "summary_es": "IMAO clásicos/reversibles reservados a depresión resistente bajo supervisión psiquiátrica estricta (requieren dieta baja en tiramina y periodos de lavado).",
+          "example_agents_es": [
+            "Moclobemida",
+            "Fenelzina",
+            "Tranilcipromina"
+          ],
+          "evidence_grade_es": "CANMAT Nivel 2–3 (Especialista)",
+          "member_inns": [
+            "moclobemide",
+            "phenelzine",
+            "tranylcypromine"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Uso acotado breve / Precaución en mayores (BZD, Z-drugs, sedantes)",
+          "summary_es": "Benzodiacepinas, hipnóticos Z e hidroxicina: limitar estrictamente a uso breve por riesgo de tolerancia, caídas, accidentes y abstinencia.",
+          "example_agents_es": [
+            "Lorazepam",
+            "Clonazepam",
+            "Alprazolam",
+            "Diazepam",
+            "Zolpidem / Zopiclona",
+            "Hidroxicina"
+          ],
+          "evidence_grade_es": "NICE / ESRS (evitar uso crónico)",
+          "member_inns": [
+            "lorazepam",
+            "alprazolam",
+            "clonazepam",
+            "diazepam",
+            "bromazepam",
+            "lormetazepam",
+            "temazepam",
+            "zolpidem",
+            "zopiclone",
+            "hydroxyzine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Psicoterapia (TCC / activación conductual) + ISRS/IRSN en depresión moderada-grave o ansiedad persistente.",
+        "Potenciación supervisada en respuesta parcial (p. ej., ISRS + bupropión o mirtazapina vigilando sedación y riesgo serotoninérgico).",
+        "En insomnio crónico, priorizar TCC-I y medidas de higiene del sueño antes de cualquier fármaco hipnótico."
+      ],
+      "avoid_combinations_es": [
+        "Nunca combinar ISRS/IRSN con IMAO (fenelzina, tranilcipromina, linezolid) ni con hierba de San Juan (riesgo de síndrome serotoninérgico grave).",
+        "Evitar asociar benzodiacepinas con opioides o alcohol por depresión respiratoria y caídas.",
+        "Evitar fluoxetina o paroxetina junto a tamoxifeno (bloqueo potente de CYP2D6)."
+      ],
+      "reference_goals_es": [
+        "Remisión sostenida de síntomas y recuperación funcional completa, manteniendo el tratamiento el tiempo recomendado tras mejorar para prevenir recaídas.",
+        "En insomnio, restaurar sueño reparador sin dependencia de benzodiacepinas."
+      ],
+      "patient_plain_summary_es": "Los medicamentos modernos para el ánimo y la ansiedad ayudan a recuperar el equilibrio químico del cerebro de forma gradual (suelen tardar entre 2 y 6 semanas en mostrar su efecto completo). Nunca conviene suspenderlos de golpe cuando te sientes mejor, porque el cuerpo necesita una retirada suave guiada por tu médico.",
+      "patient_questions_es": [
+        "¿Cuántas semanas debo esperar para evaluar si este tratamiento me está ayudando de verdad?",
+        "Si en algún momento logramos estabilidad, ¿cómo y cuándo planificaremos una retirada gradual segura?",
+        "¿Alguno de mis otros medicamentos o suplementos (como analgésicos o hierbas) choca con este tratamiento?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "domain_code": "bipolar_psychosis",
+    "domain_label_es": "Psiquiatría Especializada · Bipolaridad y Esquizofrenia",
+    "title_es": "Trastorno Bipolar y Esquizofrenia (Estabilizadores y Antipsicóticos)",
+    "organization": "CANMAT / ISBD 2023 · NICE CG185 & CG178 · APA",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.nice.org.uk/guidance/cg185",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "lithium",
+      "valproic acid",
+      "lamotrigine",
+      "carbamazepine",
+      "quetiapine",
+      "aripiprazole",
+      "risperidone",
+      "paliperidone",
+      "olanzapine",
+      "lurasidone",
+      "cariprazine",
+      "brexpiprazole",
+      "asenapine",
+      "ziprasidone",
+      "amisulpride",
+      "clozapine",
+      "haloperidol",
+      "chlorpromazine",
+      "fluphenazine",
+      "flupentixol",
+      "zuclopenthixol",
+      "levomepromazine",
+      "pimozide",
+      "sulpiride",
+      "tiapride",
+      "pimavanserin"
+    ],
+    "trigger_indications": [
+      "psychosis_mood"
+    ],
+    "first_line_summary_es": "En trastorno bipolar (CANMAT/ISBD, NICE CG185), litio, quetiapina, lamotrigina (fase depresiva/mantenimiento), aripiprazol, lurasidona y cariprazina son pilares de primera línea; en esquizofrenia (APA, NICE CG178), se prioriza monoterapia con antipsicótico de segunda generación elegido por su perfil metabólico/prolactina/QTc, reservando clozapina para resistencia.",
+    "key_decision_anchors_es": [
+      "Litio mantiene la evidencia más sólida en prevención de recaídas maníacas/depresivas y reducción de riesgo suicida, pero exige control periódico de litemia valle (12 h), TFGe, TSH y calcio.",
+      "Clozapina es el estándar insustituible en esquizofrenia resistente tras fallo de ≥2 antipsicóticos adecuados; exige control obligatorio de hemograma/RAN, prevención de estreñimiento grave y vigilancia de tabaco (CYP1A2).",
+      "Diferenciar el riesgo metabólico: aripiprazol, lurasidona, cariprazina, ziprasidona y brexpiprazol tienen menor aumento de peso/glucemia que olanzapina o clozapina."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar polifarmacia con dos antipsicóticos simultáneos de rutina (mayor carga metabólica, QTc y extrapiramidal sin beneficio claro, salvo transición breve o potenciación especializada de clozapina).",
+      "Valproato está estrictamente restringido en mujeres y varones con capacidad reproductiva por alto riesgo teratogénico y neurodesarrollo (EMA/MHRA/FDA).",
+      "AINE, tiazidas e IECA/ARA-II pueden elevar peligrosamente la litemia; tabaco y cafeína alteran drásticamente los niveles de clozapina y olanzapina (CYP1A2)."
+    ],
+    "monitoring_anchors_es": [
+      "Control metabólico basal y periódico (peso/cintura, glucemia/HbA1c, perfil lipídico), prolactina si síntomas, ECG QTc (haloperidol, ziprasidona, pimozida, amisulprida), litemia/TFGe/TSH en litio y RAN obligatorio en clozapina."
+    ],
+    "related_exam_ids": [
+      "prolactin_metabolic_psych",
+      "lithium_trough",
+      "cbc_anc",
+      "qtc_ecg",
+      "tsh_ft4"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (Estabilizadores y Antipsicóticos Atípicos Preferentes)",
+          "summary_es": "Monoterapia o combinación dirigida según polaridad (bipolar) y antipsicóticos atípicos con mejor balance metabólico/tolerabilidad en esquizofrenia.",
+          "example_agents_es": [
+            "Litio",
+            "Quetiapina",
+            "Lamotrigina",
+            "Aripiprazol",
+            "Risperidona / Paliperidona",
+            "Lurasidona / Cariprazina / Olanzapina"
+          ],
+          "evidence_grade_es": "CANMAT Nivel 1 · APA 1A · NICE",
+          "member_inns": [
+            "lithium",
+            "lamotrigine",
+            "quetiapine",
+            "aripiprazole",
+            "risperidone",
+            "paliperidone",
+            "olanzapine",
+            "lurasidone",
+            "cariprazine",
+            "brexpiprazole",
+            "amisulpride"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Alternativas por Perfil (Antipsicóticos y Estabilizadores)",
+          "summary_es": "Opciones de relevo cuando hay intolerancia metabólica, extrapiramidal o respuesta parcial (valproato con estricta prevención reproductiva, carbamazepina, ziprasidona, asenapina, haloperidol).",
+          "example_agents_es": [
+            "Ácido valproico (con restricción reproductiva)",
+            "Carbamazepina",
+            "Ziprasidona / Asenapina",
+            "Haloperidol / Flufenazina"
+          ],
+          "evidence_grade_es": "CANMAT Nivel 1–2 · APA 1B",
+          "member_inns": [
+            "valproic acid",
+            "carbamazepine",
+            "asenapine",
+            "ziprasidone",
+            "haloperidol",
+            "chlorpromazine",
+            "fluphenazine",
+            "flupentixol",
+            "zuclopenthixol",
+            "sulpiride",
+            "tiapride"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "3.ª línea / Esquizofrenia Resistente o Escenarios Específicos",
+          "summary_es": "Clozapina (estándar en resistencia con programa obligatorio de RAN), pimavanserina (psicosis en Parkinson) y fenotiazinas/butirofenonas con vigilancia QTc.",
+          "example_agents_es": [
+            "Clozapina (RAN obligatorio)",
+            "Pimavanserina",
+            "Levomepromazina",
+            "Pimozida (alto riesgo QTc)"
+          ],
+          "evidence_grade_es": "APA 1A (Clozapina en resistencia) · NICE",
+          "member_inns": [
+            "clozapine",
+            "pimavanserin",
+            "levomepromazine",
+            "pimozide"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En manía aguda o prevención de recaídas bipolar grave: litio + quetiapina o aripiprazol bajo monitorización de litemia y perfil metabólico.",
+        "Acompañar siempre con psicoeducación, regularidad del sueño y monitoreo metabólico (peso, glucemia y lípidos)."
+      ],
+      "avoid_combinations_es": [
+        "Evitar antidepresivos en monoterapia en trastorno bipolar tipo I por riesgo de viraje maníaco o ciclación rápida.",
+        "Evitar combinar fluvoxamina o ciprofloxacino con clozapina (intoxicación severa por bloqueo CYP1A2) y evitar AINE sin consulta con litio."
+      ],
+      "reference_goals_es": [
+        "Estabilidad clínica prolongada, prevención de recaídas hospitalarias y protección cardiometabólica y renal a largo plazo."
+      ],
+      "patient_plain_summary_es": "Los estabilizadores del ánimo y antipsicóticos ayudan a mantener pensamientos claros, buen descanso y estabilidad emocional. Como también pueden influir en el peso, el azúcar, el colesterol o los riñones, hacer controles periódicos de sangre permite cuidarte de forma segura sin interrumpir el tratamiento.",
+      "patient_questions_es": [
+        "¿Cada cuántos meses corresponde controlar mi peso, azúcar en sangre, colesterol o nivel del medicamento?",
+        "¿Qué síntomas tempranos (como inquietud, temblor, estreñimiento severo o fiebre) debo avisar pronto al equipo?",
+        "Si cambio mi hábito de fumar o me recetan un antiinflamatorio o antibiótico, ¿puede cambiar el nivel de mi medicamento?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "domain_code": "epilepsy",
+    "domain_label_es": "Neurología · Epilepsia y Crisis Epilépticas",
+    "title_es": "Epilepsia Focal y Generalizada (Anticonvulsivos y Seguridad Reproductiva)",
+    "organization": "NICE NG217 (act. 2025/2026) · ILAE · EMA / MHRA",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.nice.org.uk/guidance/ng217",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "annual_living",
+    "trigger_drug_inns": [
+      "levetiracetam",
+      "lamotrigine",
+      "valproic acid",
+      "carbamazepine",
+      "oxcarbazepine",
+      "eslicarbazepine",
+      "lacosamide",
+      "topiramate",
+      "zonisamide",
+      "brivaracetam",
+      "perampanel",
+      "cenobamate",
+      "ethosuximide",
+      "phenytoin",
+      "fosphenytoin",
+      "phenobarbital",
+      "primidone",
+      "clobazam",
+      "clonazepam",
+      "diazepam",
+      "midazolam",
+      "cannabidiol",
+      "fenfluramine",
+      "rufinamide",
+      "stiripentol",
+      "vigabatrin"
+    ],
+    "trigger_indications": [
+      "epilepsy_neuralgia"
+    ],
+    "first_line_summary_es": "Las guías NICE NG217 (actualizadas con alertas 2024–2026 de valproato y topiramato) e ILAE establecen lamotrigina y levetiracetam como primera línea en crisis focales (por menor carga de interacciones y mayor seguridad reproductiva), etosuximida en ausencias, y valproato en crisis generalizadas estrictamente cuando se cumplen criterios del Programa de Prevención de Embarazo.",
+    "key_decision_anchors_es": [
+      "Elegir anticonvulsivo según tipo de crisis: los bloqueadores de canales de sodio (carbamazepina, oxcarbazepina, fenitoína, lacosamida) pueden empeorar ausencias o mioclonías.",
+      "Inductores enzimáticos potentes (carbamazepina, fenitoína, fenobarbital, primidona, cenobamato) reducen drásticamente la eficacia de anticonceptivos hormonales, anticoagulantes directos (ACOD), estatinas y oncológicos.",
+      "Lamotrigina requiere titulación muy lenta (especialmente junto a valproato, que duplica su semivida) para prevenir exantema grave/SSJ; en gestación sus niveles caen y suelen requerir vigilancia."
+    ],
+    "avoid_or_caution_es": [
+      "Valproato y topiramato tienen alertas regulatorias mayores EMA/MHRA/FDA de teratogenicidad y trastornos del neurodesarrollo: contraindicados en embarazo salvo ausencia total de alternativa eficaz.",
+      "Nunca suspender de golpe ningún anticonvulsivo (riesgo de estatus epiléptico) ni cambiar entre marcas/formulaciones en fármacos de estrecho margen (fenitoína, carbamazepina, fenobarbital, lamotrigina) sin control neurológico.",
+      "Carbapenémicos (meropenem/ertapenem) desploman los niveles de ácido valproico >60% precipitando crisis refractarias."
+    ],
+    "monitoring_anchors_es": [
+      "Niveles séricos valle cuando existe sospecha de toxicidad, adherencia, interacción o embarazo (valproato, carbamazepina, fenitoína, lamotrigina); sodio sérico en oxcarbazepina/carbamazepina/eslicarbazepina; hemograma y perfil hepático en valproato/carbamazepina; HLA-B*15:02 previo a carbamazepina/oxcarbazepina/fenitoína en ascendencia asiática."
+    ],
+    "related_exam_ids": [
+      "asm_levels_tdm",
+      "sodium",
+      "liver_panel",
+      "cbc_anc"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea según tipo de crisis (NICE NG217 / ILAE)",
+          "summary_es": "Lamotrigina y levetiracetam en crisis focales (bajas interacciones y perfil gestacional más seguro); etosuximida en ausencias; valproato en generalizadas sujeto a estrictas reglas de prevención reproductiva.",
+          "example_agents_es": [
+            "Lamotrigina",
+            "Levetiracetam",
+            "Etosuximida (ausencias)",
+            "Ácido valproico (solo bajo Programa de Prevención de Embarazo)"
+          ],
+          "evidence_grade_es": "NICE NG217 (Fuerte) · ILAE Nivel A",
+          "member_inns": [
+            "lamotrigine",
+            "levetiracetam",
+            "ethosuximide",
+            "valproic acid"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Monoterapia alternativa o Terapia añadida",
+          "summary_es": "Bloqueadores de sodio modernos, brivaracetam, zonisamida, perampanel, cenobamato o topiramato (con programa de prevención de embarazo) cuando la 1.ª línea no controla crisis o no se tolera.",
+          "example_agents_es": [
+            "Carbamazepina / Oxcarbazepina / Eslicarbazepina",
+            "Lacosamida",
+            "Brivaracetam",
+            "Zonisamida / Topiramato / Cenobamato / Perampanel"
+          ],
+          "evidence_grade_es": "NICE NG217 · ILAE Nivel A–B",
+          "member_inns": [
+            "carbamazepine",
+            "oxcarbazepine",
+            "eslicarbazepine",
+            "lacosamide",
+            "brivaracetam",
+            "zonisamide",
+            "topiramate",
+            "perampanel",
+            "cenobamate",
+            "clobazam"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "3.ª línea / Síndromes Epilépticos Especializados o Clásicos",
+          "summary_es": "Síndrome de Dravet/Lennox-Gastaut (cannabidiol farmacéutico, fenfluramina, estiripentol, rufinamida), espasmos infantiles (vigabatrina) y clásicos de estrecho margen/inducción potente (fenitoína, fenobarbital).",
+          "example_agents_es": [
+            "Fenitoína / Fosfenitoína",
+            "Fenobarbital / Primidona",
+            "Cannabidiol / Fenfluramina / Rufinamida / Estiripentol / Vigabatrina"
+          ],
+          "evidence_grade_es": "NICE NG217 (Neurología especializada)",
+          "member_inns": [
+            "phenytoin",
+            "fosphenytoin",
+            "phenobarbital",
+            "primidone",
+            "cannabidiol",
+            "fenfluramine",
+            "rufinamide",
+            "stiripentol",
+            "vigabatrin"
+          ]
+        },
+        {
+          "line_code": "rescue_symptomatic",
+          "line_label_es": "Rescate de crisis prolongadas / Estatus epiléptico",
+          "summary_es": "Benzodiacepinas de acción rápida para rescate protocolizado de crisis prolongadas (midazolam bucal/intranasal, diazepam rectal, clonazepam acotado).",
+          "example_agents_es": [
+            "Midazolam (rescate)",
+            "Diazepam (rescate)",
+            "Clonazepam"
+          ],
+          "evidence_grade_es": "NICE NG217 (Protocolo de rescate)",
+          "member_inns": [
+            "midazolam",
+            "diazepam",
+            "clonazepam"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Combinar mecanismos complementarios cuando la monoterapia falla (p. ej., levetiracetam + lamotrigina o lacosamida), evitando duplicar dos bloqueadores de canales de sodio por mareo/diplopía.",
+        "Ácido fólico preconcepcional y revisión temprana del esquema en toda persona con posibilidad de embarazo."
+      ],
+      "avoid_combinations_es": [
+        "Evitar carbapenémicos (meropenem, ertapenem) en usuarios de ácido valproico (desplome inmediato de niveles).",
+        "Evitar anticonceptivos orales combinados estándar como único método junto a inductores (carbamazepina, fenitoína, fenobarbital, topiramato ≥200 mg, cenobamato).",
+        "Evitar combinar lamotrigina + valproato sin reducir a la mitad el ritmo de titulación de lamotrigina (riesgo de exantema grave/SSJ)."
+      ],
+      "reference_goals_es": [
+        "Libertad completa de crisis con la menor carga de efectos adversos cognitivos, metabólicos y de interacciones.",
+        "Planificación reproductiva segura con ácido fólico y vigilancia de niveles durante gestación."
+      ],
+      "patient_plain_summary_es": "Los medicamentos para la epilepsia protegen tu cerebro estabilizando la actividad eléctrica para evitar crisis. Tomarlos todos los días a la misma hora sin saltarse dosis —y consultar antes de cambiar de marca, planear un embarazo o tomar un antibiótico nuevo— es la clave para mantener el control.",
+      "patient_questions_es": [
+        "¿Debo mantener siempre el mismo laboratorio/marca comercial de mi anticonvulsivo al retirarlo en farmacia?",
+        "Si planeo un embarazo o uso anticonceptivos hormonales, ¿mi tratamiento actual requiere ajustes o controles especiales?",
+        "¿Cuándo corresponde medir el nivel en sangre de mi medicamento y debo tomar la dosis después de la extracción?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "domain_code": "migraine",
+    "domain_label_es": "Neurología · Migraña y Cefaleas Primarias",
+    "title_es": "Migraña Aguda y Preventiva (Triptanes, Gepantes, Anti-CGRP y Profilaxis)",
+    "organization": "IHS Global Practice 2024 (Optimal / Essential) · AHS CGRP 2024",
+    "evidence_year": 2024,
+    "official_source_url": "https://ihs-headache.org/en/resources/guidelines/",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "sumatriptan",
+      "rizatriptan",
+      "eletriptan",
+      "zolmitriptan",
+      "almotriptan",
+      "naratriptan",
+      "frovatriptan",
+      "rimegepant",
+      "ubrogepant",
+      "atogepant",
+      "lasmiditan",
+      "erenumab",
+      "fremanezumab",
+      "galcanezumab",
+      "propranolol",
+      "metoprolol",
+      "bisoprolol",
+      "topiramate",
+      "amitriptyline",
+      "candesartan",
+      "valproic acid",
+      "flunarizine",
+      "pizotifen",
+      "botulinum toxin",
+      "ibuprofen",
+      "naproxen",
+      "acetaminophen",
+      "ergotamine",
+      "metoclopramide"
+    ],
+    "trigger_indications": [
+      "pain_inflammation"
+    ],
+    "first_line_summary_es": "La guía global IHS 2024 y la actualización AHS 2024 recomiendan tratamiento agudo temprano con AINE/paracetamol en crisis leves y triptanes en crisis moderadas-graves (o gepantes/lasmiditán si contraindicación vascular); en prevención, posicionan betabloqueadores, candesartán, amitriptilina, topiramato y terapias dirigidas anti-CGRP (anticuerpos monoclonales y gepantes) como pilares.",
+    "key_decision_anchors_es": [
+      "Prevenir la cefalea por uso excesivo de medicación (MOH): limitar triptanes/ergóticos/combinados a <10 días/mes y analgésicos simples/AINE a <15 días/mes; si se superan, iniciar terapia preventiva.",
+      "AHS 2024 sitúa los anticuerpos anti-CGRP (erenumab, fremanezumab, galcanezumab) y gepantes (atogepant, rimegepant) como opciones preventivas de primera línea cuando el acceso lo permite, sin requerir fallos múltiples previos.",
+      "En contraindicación cardiovascular (cardiopatía isquémica, ACV previo, HTA no controlada), los triptanes y ergotamina están contraindicados: valorar gepantes (rimegepant/ubrogepant) o lasmiditán (no conducir 8 h)."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar opioides y ergotamina/cafeína de rutina en migraña por alto riesgo de cronificación (MOH), vasoespasmo e interacciones fatales CYP3A4 (ergotamina + claritromicina/ritonavir/azoles = ergotismo isquémico).",
+      "No combinar dos triptanes distintos ni triptán + ergotamina dentro de las mismas 24 horas; con propranolol reducir rizatriptán a dosis de 5 mg.",
+      "En mujeres con capacidad reproductiva, evitar ácido valproico y aplicar prevención estricta de embarazo con topiramato; en embarazo preferir opciones seguras evaluadas con neurología."
+    ],
+    "monitoring_anchors_es": [
+      "Diario mensual de días de cefalea y días de analgésicos/triptanes (vigilancia de MOH); presión arterial con erenumab y triptanes; peso y prevención gestacional en topiramato."
+    ],
+    "related_exam_ids": [
+      "egfr_creatinine",
+      "liver_panel"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea Aguda (AINE / Triptanes) y Preventiva (Oral / Anti-CGRP)",
+          "summary_es": "Crisis agudas: AINE (ibuprofeno/naproxeno) o triptanes al inicio del dolor. Prevención: propranolol/metoprolol, candesartán, amitriptilina, topiramato (con prevención de embarazo) o anti-CGRP (AHS 2024).",
+          "example_agents_es": [
+            "Sumatriptán / Rizatriptán / Eletriptán",
+            "Ibuprofeno / Naproxeno",
+            "Propranolol / Candesartán / Amitriptilina / Topiramato",
+            "Erenumab / Fremanezumab / Galcanezumab / Atogepant"
+          ],
+          "evidence_grade_es": "IHS 2024 Óptimo/Esencial · AHS 2024",
+          "member_inns": [
+            "sumatriptan",
+            "rizatriptan",
+            "eletriptan",
+            "zolmitriptan",
+            "almotriptan",
+            "naratriptan",
+            "frovatriptan",
+            "ibuprofen",
+            "naproxen",
+            "acetaminophen",
+            "propranolol",
+            "metoprolol",
+            "bisoprolol",
+            "candesartan",
+            "amitriptyline",
+            "topiramate",
+            "erenumab",
+            "fremanezumab",
+            "galcanezumab",
+            "atogepant",
+            "rimegepant"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Alternativas sin vasoconstricción o Migraña Crónica",
+          "summary_es": "Gepantes agudos (ubrogepant/rimegepant) y lasmiditán si triptanes contraindicados o ineficaces; toxina botulínica A en migraña crónica (≥15 días/mes); flunarizina, pizotifeno y antieméticos coadyuvantes.",
+          "example_agents_es": [
+            "Ubrogepant / Rimegepant",
+            "Lasmiditán (no conducir 8 h)",
+            "Toxina botulínica A (crónica)",
+            "Flunarizina / Valproato (solo varones o sin riesgo gestacional) / Metoclopramida"
+          ],
+          "evidence_grade_es": "IHS 2024 · AHS 2024",
+          "member_inns": [
+            "ubrogepant",
+            "lasmiditan",
+            "botulinum toxin",
+            "flunarizine",
+            "pizotifen",
+            "valproic acid",
+            "metoclopramide"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Evitar de rutina (Ergotamina · alto riesgo isquémico y MOH)",
+          "summary_es": "Ergotamina desplazada por triptanes/gepantes por alto riesgo de cefalea de rebote, vasoespasmo e interacciones CYP3A4 graves.",
+          "example_agents_es": [
+            "Ergotamina (evitar con macrólidos/azoles/triptanes)"
+          ],
+          "evidence_grade_es": "IHS 2024 (Desaconsejada)",
+          "member_inns": [
+            "ergotamine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En crisis intensa con náuseas: triptán + AINE (p. ej., sumatriptán + naproxeno) o añadir antiemético (metoclopramida) para mejorar absorción.",
+        "Asociar terapia preventiva cuando existen ≥4 días de migraña incapacitante al mes o riesgo de uso excesivo de analgésicos."
+      ],
+      "avoid_combinations_es": [
+        "Contraindicado combinar ergotamina con inhibidores potentes de CYP3A4 (claritromicina, itraconazol, ritonavir) o con triptanes en <24 h.",
+        "Evitar eletriptán, ubrogepant y atogepant con inhibidores potentes de CYP3A4 (ajustar o elegir opción no-CYP3A4 como sumatriptán o anticuerpos anti-CGRP)."
+      ],
+      "reference_goals_es": [
+        "Alivio sin dolor a las 2 horas en crisis agudas y reducción ≥50% de días de migraña mensuales con terapia preventiva.",
+        "Mantener consumo de triptanes <10 días/mes para evitar cefalea por rebote (MOH)."
+      ],
+      "patient_plain_summary_es": "El manejo moderno de la migraña tiene dos pilares: cortar la crisis temprano (idealmente al primer aviso) y, si los episodios son frecuentes, usar un tratamiento preventivo diario o mensual para que duelan menos días. Llevar un calendario simple ayuda a evitar el «dolor de rebote» por exceso de analgésicos.",
+      "patient_questions_es": [
+        "¿Cuántos días al mes como máximo debería usar mi medicamento de rescate para no generar dolor de rebote?",
+        "Por la frecuencia de mis crisis, ¿soy candidato/a a iniciar un tratamiento preventivo?",
+        "Si tengo presión alta o tomo otros remedios, ¿qué opción para migraña es más segura para mí?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "domain_code": "coronary_syndromes",
+    "domain_label_es": "Cardiología · Síndromes Coronarios y Antiagregación",
+    "title_es": "Síndrome Coronario Crónico (SCC), SCA y Terapia Antiagregante",
+    "organization": "ESC CCS 2024 · ESC ACS 2023 · AHA/ACC CCD",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Chronic-Coronary-Syndromes",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "aspirin",
+      "clopidogrel",
+      "ticagrelor",
+      "prasugrel",
+      "cilostazol",
+      "triflusal",
+      "dipyridamole",
+      "nitroglycerin",
+      "isosorbide mononitrate",
+      "isosorbide dinitrate",
+      "nicorandil",
+      "ranolazine",
+      "ivabradine",
+      "trimetazidine",
+      "bisoprolol",
+      "metoprolol",
+      "carvedilol",
+      "nebivolol",
+      "atenolol",
+      "amlodipine",
+      "diltiazem",
+      "verapamil",
+      "atorvastatin",
+      "rosuvastatin",
+      "ezetimibe",
+      "ramipril",
+      "perindopril",
+      "enalapril",
+      "colchicine"
+    ],
+    "trigger_indications": [
+      "antiplatelet_cv"
+    ],
+    "first_line_summary_es": "Las guías ESC CCS 2024 y ESC ACS 2023 estructuran el manejo coronario en: prevención de eventos (antiagregación —DAPT con aspirina + prasugrel/ticagrelor en SCA o clopidogrel en SCC/alto riesgo hemorrágico—, estatina de alta intensidad + ezetimiba y colchicina 0,5 mg/día en riesgo residual) más terapia antianginosa individualizada (betabloqueador, CCB, nitratos, ranolazina/ivabradina).",
+    "key_decision_anchors_es": [
+      "ESC CCS 2024 incorpora colchicina a dosis baja (0,5 mg/día) como recomendación Clase I/IIa en enfermedad coronaria aterosclerótica para reducir eventos cardiovasculares mayores (verificar TFGe y evitar CYP3A4/P-gp potentes).",
+      "Añadir gastroprotección con IBP compatible (pantoprazol o rabeprazol si toma clopidogrel) en pacientes con DAPT o alto riesgo de hemorragia digestiva.",
+      "Clopidogrel depende de bioactivación CYP2C19 (CPIC Nivel A): evitar omeprazol/esomeprazol; con ticagrelor mantener aspirina ≤100 mg/día y evitar inhibidores/inductores potentes de CYP3A4."
+    ],
+    "avoid_or_caution_es": [
+      "CONTRAINDICADO combinar nitratos (nitroglicerina, mononitrato/dinitrato de isosorbida) o nicorandil con inhibidores de PDE5 (sildenafilo, tadalafilo, vardenafilo) por hipotensión refractaria mortal.",
+      "Nunca suspender prematuramente la doble antiagregación (DAPT) tras implante de stent coronario por riesgo catastrófico de trombosis de stent.",
+      "Evitar diltiazem o verapamilo junto a betabloqueadores (bradicardia/bloqueo AV) o en ICFEr, y evitar AINE sistémicos (riesgo trombótico y sangrado)."
+    ],
+    "monitoring_anchors_es": [
+      "Perfil lipídico (meta c-LDL <55 mg/dL y reducción ≥50% en enfermedad coronaria), función renal (TFGe), hemograma/signos de sangrado, frecuencia cardíaca y presión arterial."
+    ],
+    "related_exam_ids": [
+      "lipid_panel_apob",
+      "egfr_creatinine",
+      "cbc_anc",
+      "qtc_ecg"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (Prevención de Eventos y Antianginosos Iniciales)",
+          "summary_es": "Antiagregación (aspirina 75–100 mg, clopidogrel, ticagrelor o prasugrel según escenario SCA/SCC), estatina de alta intensidad, betabloqueador/CCB y nitroglicerina sublingual de rescate.",
+          "example_agents_es": [
+            "Aspirina baja dosis",
+            "Clopidogrel / Ticagrelor / Prasugrel",
+            "Atorvastatina / Rosuvastatina",
+            "Bisoprolol / Metoprolol / Amlodipino / Nitroglicerina SL"
+          ],
+          "evidence_grade_es": "ESC CCS 2024 · Clase I · Nivel A",
+          "member_inns": [
+            "aspirin",
+            "clopidogrel",
+            "ticagrelor",
+            "prasugrel",
+            "atorvastatin",
+            "rosuvastatin",
+            "ezetimibe",
+            "bisoprolol",
+            "metoprolol",
+            "carvedilol",
+            "nebivolol",
+            "atenolol",
+            "amlodipine",
+            "nitroglycerin",
+            "ramipril",
+            "perindopril",
+            "enalapril"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea Antianginosa y Prevención Antiinflamatoria (ESC 2024)",
+          "summary_es": "Nitratos de acción prolongada (con intervalo libre para evitar tolerancia), ranolazina, ivabradina, nicorandil, trimetazidina, diltiazem/verapamilo (si FEVI preservada) y colchicina 0,5 mg/día.",
+          "example_agents_es": [
+            "Mononitrato / Dinitrato de isosorbida",
+            "Ranolazina / Ivabradina",
+            "Nicorandil / Trimetazidina",
+            "Diltiazem / Verapamilo",
+            "Colchicina 0,5 mg/día"
+          ],
+          "evidence_grade_es": "ESC CCS 2024 · Clase I–IIa",
+          "member_inns": [
+            "isosorbide mononitrate",
+            "isosorbide dinitrate",
+            "ranolazine",
+            "ivabradine",
+            "nicorandil",
+            "trimetazidine",
+            "diltiazem",
+            "verapamil",
+            "colchicine"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "Otros Antiagregantes / Enfermedad Arterial Periférica",
+          "summary_es": "Cilostazol (claudicación intermitente — contraindicado en insuficiencia cardíaca), triflusal o dipiridamol en indicaciones vasculares seleccionadas.",
+          "example_agents_es": [
+            "Cilostazol (evitar en IC)",
+            "Triflusal",
+            "Dipiridamol"
+          ],
+          "evidence_grade_es": "Guías Vasculares / ESC",
+          "member_inns": [
+            "cilostazol",
+            "triflusal",
+            "dipyridamole"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Tras SCA/stent: DAPT (aspirina ≤100 mg + ticagrelor/prasugrel o clopidogrel) + estatina alta intensidad + pantoprazol si riesgo digestivo.",
+        "En angina persistente: betabloqueador + calcioantagonista DHP (amlodipino) o ranolazina (sin bajar pulso ni presión)."
+      ],
+      "avoid_combinations_es": [
+        "PROHIBIDO juntar nitratos o nicorandil con sildenafilo/tadalafilo (hipotensión severa potencialmente mortal).",
+        "Evitar colchicina + claritromicina/verapamilo/ciclosporina (intoxicación mortal por colchicina).",
+        "Evitar ivabradina o ranolazina junto a inhibidores potentes de CYP3A4 o fármacos prolongadores de QTc."
+      ],
+      "reference_goals_es": [
+        "c-LDL <55 mg/dL (<1,4 mmol/L) y reducción ≥50% respecto al basal (ESC CCS 2024).",
+        "Alivio completo de angina con adherencia estricta a la antiagregación protectora del stent."
+      ],
+      "patient_plain_summary_es": "Estos medicamentos protegen las arterias del corazón evitando coágulos, bajando el colesterol y reduciendo el esfuerzo cardíaco. Nunca suspendas tu antiagregante (aspirina, clopidogrel, ticagrelor o prasugrel) antes de un dentista o cirugía sin consultar primero a cardiología, y nunca combines nitratos con pastillas para la erección.",
+      "patient_questions_es": [
+        "¿Hasta qué fecha exacta debo mantener los dos antiagregantes juntos (doble terapia) y cuál quedará de forma crónica?",
+        "¿Necesito un protector gástrico compatible (como pantoprazol) mientras tomo este esquema?",
+        "¿Qué debo hacer exactamente si siento dolor de pecho o necesito un procedimiento dental o cirugía?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "domain_code": "vte_anticoagulation",
+    "domain_label_es": "Hematología · Trombosis Venosa (TVP/TEP) y Anticoagulación",
+    "title_es": "Tromboembolismo Venoso (TVP / TEP), Anticoagulación y Reversión",
+    "organization": "ASH VTE 2020–2023 · CHEST · ESC TEP",
+    "evidence_year": 2023,
+    "official_source_url": "https://www.hematology.org/education/clinicians/guidelines-and-quality-care/clinical-practice-guidelines/venous-thromboembolism-guidelines",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "major_revision",
+    "trigger_drug_inns": [
+      "apixaban",
+      "rivaroxaban",
+      "dabigatran",
+      "edoxaban",
+      "warfarin",
+      "acenocoumarol",
+      "phenprocoumon",
+      "enoxaparin",
+      "dalteparin",
+      "tinzaparin",
+      "nadroparin",
+      "bemiparin",
+      "fondaparinux",
+      "heparin",
+      "idarucizumab",
+      "andexanet alfa",
+      "protamine",
+      "vitamin k",
+      "aspirin"
+    ],
+    "trigger_indications": [
+      "anticoagulation"
+    ],
+    "first_line_summary_es": "Las guías ASH, CHEST y ESC recomiendan anticoagulantes orales directos (ACOD: apixabán, rivaroxabán, edoxabán, dabigatrán) sobre antagonistas de vitamina K (warfarina/acenocumarol) para la mayoría de adultos con TVP o TEP agudo —incluida trombosis asociada a cáncer (apixabán/edoxabán/rivaroxabán o HBPM)— reservando AVK para síndrome antifosfolípido triple positivo o ERC extrema.",
+    "key_decision_anchors_es": [
+      "Duración mínima estándar en TVP/TEP provocado es 3 meses; en eventos no provocados o factores persistentes se valora anticoagulación extendida (incluyendo dosis reducida de apixabán o rivaroxabán tras 6 meses).",
+      "Apixabán y rivaroxabán permiten inicio oral directo (con fase de carga inicial); dabigatrán y edoxabán requieren ≥5 días previos de anticoagulación parenteral (HBPM/fondaparinux).",
+      "En embarazo y lactancia, las heparinas de bajo peso molecular (HBPM: enoxaparina, dalteparina, tinzaparina) son el estándar seguro (los ACOD y AVK cruzan placenta)."
+    ],
+    "avoid_or_caution_es": [
+      "Nunca duplicar dos anticoagulantes simultáneamente (salvo puente protocolizado HBPM + AVK hasta INR terapéutico); evitar AINE sistémicos por riesgo elevado de sangrado mayor.",
+      "Los ACOD están desaconsejados en síndrome antifosfolípido triple positivo y en válvulas cardíacas mecánicas (donde warfarina/acenocumarol es obligatorio).",
+      "Verificar TFGe antes de iniciar y periódicamente (dabigatrán es 80% renal; rivaroxabán 15/20 mg debe tomarse con comida para absorberse correctamente)."
+    ],
+    "monitoring_anchors_es": [
+      "Creatinina / TFGe basal y cada 3–12 meses (más frecuente si ≥75 años o ERC), hemograma/hemoglobina, perfil hepático, e INR estricto en warfarina/acenocumarol/fenprocumón."
+    ],
+    "related_exam_ids": [
+      "egfr_creatinine",
+      "inr",
+      "cbc_anc",
+      "liver_panel"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (ACOD preferentes · HBPM en embarazo/oncología GI)",
+          "summary_es": "ACOD (apixabán, rivaroxabán, edoxabán, dabigatrán) por menor riesgo de sangrado intracraneal y menor carga de controles que AVK; HBPM de elección en gestación o alto riesgo hemorrágico GI.",
+          "example_agents_es": [
+            "Apixabán",
+            "Rivaroxabán (con comida en 15/20 mg)",
+            "Edoxabán / Dabigatrán (tras 5 días HBPM)",
+            "Enoxaparina / Dalteparina / Tinzaparina"
+          ],
+          "evidence_grade_es": "ASH / CHEST (Recomendación fuerte)",
+          "member_inns": [
+            "apixaban",
+            "rivaroxaban",
+            "edoxaban",
+            "dabigatran",
+            "enoxaparin",
+            "dalteparin",
+            "tinzaparin",
+            "nadroparin",
+            "bemiparin"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Indicaciones Obligatorias AVK y Parenterales",
+          "summary_es": "Antagonistas de vitamina K (warfarina, acenocumarol, fenprocumón) en síndrome antifosfolípido de alto riesgo, válvulas mecánicas, ERC terminal o restricción de acceso; fondaparinux o heparina en TIH/hospital.",
+          "example_agents_es": [
+            "Warfarina / Acenocumarol / Fenprocumón (INR 2–3)",
+            "Fondaparinux",
+            "Heparina no fraccionada"
+          ],
+          "evidence_grade_es": "ASH / CHEST · ESC",
+          "member_inns": [
+            "warfarin",
+            "acenocoumarol",
+            "phenprocoumon",
+            "fondaparinux",
+            "heparin"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "Agentes de Reversión Urgente y Prevención Secundaria Alternativa",
+          "summary_es": "Antídotos hospitalarios específicos en hemorragia crítica (idarucizumab para dabigatrán, andexanet alfa para anti-Xa, protamina para heparina, vitamina K para AVK); aspirina solo si el paciente no puede continuar anticoagulación extendida.",
+          "example_agents_es": [
+            "Idarucizumab (reversión dabigatrán)",
+            "Andexanet alfa (reversión apixabán/rivaroxabán)",
+            "Vitamina K (fitomenadiona) / Protamina",
+            "Aspirina (opción menor si se suspende anticoagulación)"
+          ],
+          "evidence_grade_es": "ASH / ESC Reversión Hemorrágica",
+          "member_inns": [
+            "idarucizumab",
+            "andexanet alfa",
+            "protamine",
+            "vitamin k",
+            "aspirin"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Si el paciente con AVK o ACOD requiere gastroprotección por antecedente de úlcera, añadir un IBP compatible (pantoprazol).",
+        "Portar siempre tarjeta o alerta médica indicando el anticoagulante y su horario de última toma."
+      ],
+      "avoid_combinations_es": [
+        "Evitar AINE sistémicos (ibuprofeno, naproxeno, diclofenaco, ketorolaco, etoricoxib) y suplementos con alto riesgo de sangrado (ginkgo, ajo concentrado, boldo) junto a anticoagulantes.",
+        "Evitar inductores potentes de CYP3A4/P-gp (rifampicina, carbamazepina, fenitoína, apalutamida, hierba de San Juan) con todos los ACOD."
+      ],
+      "reference_goals_es": [
+        "Prevenir extensión y recurrencia tromboembólica (TVP/TEP) minimizando el riesgo de sangrado mayor.",
+        "En AVK, mantener Tiempo en Rango Terapéutico (TTR) ≥65–70% con INR habitual 2,0–3,0."
+      ],
+      "patient_plain_summary_es": "Los anticoagulantes evitan que se formen coágulos nuevos o que uno existente crezca y viaje al pulmón. Tomarlos exactamente como fueron recetados —sin duplicarlos y evitando antiinflamatorios de venta libre— es la mejor manera de protegerte evitando sangrados innecesarios.",
+      "patient_questions_es": [
+        "¿Cuál es la duración planificada de mi anticoagulación (3 meses, 6 meses o extendida) y cuándo la reevaluaremos?",
+        "¿Necesito tomar mi anticoagulante con comida (como rivaroxabán 15/20 mg) o hacer controles periódicos de riñón o INR?",
+        "¿Qué analgésico seguro puedo usar si tengo dolor de cabeza o fiebre, y cuándo debo acudir a urgencias por sangrado?"
+      ]
+    }
+  }
+]

@@ -1,0 +1,218 @@
+{
+  "exams": [
+    {
+      "exam_id": "asm_levels_tdm",
+      "category_code": "therapeutic_monitoring",
+      "category_label_es": "Monitorización de Nivel en Sangre (Anticonvulsivos)",
+      "priority_rank": 16,
+      "title_clinical_es": "Niveles Séricos de Anticonvulsivos en Valle (Valproato, Carbamazepina, Fenitoína, Lamotrigina, Fenobarbital)",
+      "title_patient_es": "Nivel en Sangre de tu Medicamento para Epilepsia (Valle)",
+      "short_code": "Nivel FAE",
+      "typical_timing_es": "Ante sospecha de toxicidad, cambio de dosis/interacción, recaída de crisis o cada trimestre en embarazo",
+      "trigger_drug_inns": [
+        "valproic acid",
+        "carbamazepine",
+        "phenytoin",
+        "fosphenytoin",
+        "lamotrigine",
+        "phenobarbital",
+        "primidone",
+        "oxcarbazepine",
+        "ethosuximide"
+      ],
+      "trigger_indications": [
+        "epilepsy_neuralgia"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": true,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Mide cuánta cantidad de tu medicamento anticonvulsivo hay en la sangre justo antes de la siguiente dosis, para asegurar protección sin efectos de exceso.",
+      "what_it_is_es": "Un control de referencia en «valle» (el punto más bajo del día) que ayuda a tu neurólogo a comprobar si la dosis es suficiente o si otro remedio alteró sus niveles.",
+      "what_it_is_not_es": "Un número ligeramente fuera del rango de laboratorio no significa automáticamente que debas cambiar tu dosis: tu médico siempre interpreta el valor junto a cómo te sientes y si has tenido crisis.",
+      "hold_pill_until_after_draw": true,
+      "hold_pill_instruction_es": "Lleva tu dosis matutina del anticonvulsivo contigo y tómala INMEDIATAMENTE DESPUÉS de la extracción de sangre (para medir el nivel valle real).",
+      "fasting_required_es": "El nivel del anticonvulsivo no requiere ayuno estricto, pero sí respetar la toma DESPUÉS de sacar la sangre.",
+      "exam_day_prep_steps_es": [
+        "NO tomes tu dosis de la mañana antes de llegar al laboratorio: si la tomas antes, el resultado saldrá falsamente alto.",
+        "Lleva tus pastillas en un pastillero y tómalas apenas termine la extracción de sangre.",
+        "Anota a qué hora exacta tomaste tu última dosis de la noche anterior.",
+        "Avisa al equipo si recientemente cambiaste de marca, empezaste un antibiótico o estás embarazada."
+      ],
+      "expected_timeline_es": "Tras ajustar una dosis, los niveles en sangre tardan entre 5 días y 3 semanas en estabilizarse según el fármaco (más lento en fenobarbital y fenitoína).",
+      "do_not_stop_reminder_es": "Nunca suspendas ni bajes por tu cuenta un anticonvulsivo tras ver un valor alto o bajo en el portal: comunícalo a tu neurólogo para evitar crisis de rebote.",
+      "doctor_questions_es": [
+        "¿Cuál es mi rango valle individual de referencia para este medicamento?",
+        "Si en fenitoína tengo albúmina baja, ¿conviene pedir nivel libre o corregido?",
+        "¿En qué situaciones (embarazo, antibióticos, síntomas de mareo) debería adelantar este control?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "asm_valproate",
+          "bracket_label_es": "Ácido Valproico valle: 50–100 µg/mL (referencia general)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Rango orientativo habitual en epilepsia y manía; >100–125 µg/mL aumenta riesgo de temblor, sedación, trombocitopenia e hiperamoniemia.",
+          "drug_considerations_es": "Carbapenémicos desploman niveles >60%; en hipoalbuminemia valorar fracción libre.",
+          "source_citation_es": "ILAE TDM Guidelines · NICE NG217 · FDA SPL"
+        },
+        {
+          "bracket_id": "asm_carbamazepine",
+          "bracket_label_es": "Carbamazepina valle: 4–12 µg/mL",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Por encima de 12 µg/mL aumenta ataxia, diplopía, mareo e hiponatremia; presenta autoinducción enzimática en las primeras 3–5 semanas.",
+          "drug_considerations_es": "Inhibidores CYP3A4 (claritromicina, eritromicina, fluconazol, verapamilo) pueden precipitar toxicidad rápida.",
+          "source_citation_es": "ILAE TDM Guidelines · AEMPS CIMA"
+        },
+        {
+          "bracket_id": "asm_phenytoin",
+          "bracket_label_es": "Fenitoína total: 10–20 µg/mL (libre: 1–2 µg/mL)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Cinética no lineal (saturable): pequeños aumentos de dosis pueden disparar la concentración a rango tóxico (nistagmo, ataxia, confusión).",
+          "drug_considerations_es": "Corregir siempre por albúmina/ERC o solicitar fenitoína libre; gran sensibilidad a CPIC CYP2C9 y fluconazol/amiodarona.",
+          "source_citation_es": "ILAE TDM · CPIC Phenytoin CYP2C9/HLA-B"
+        },
+        {
+          "bracket_id": "asm_lamotrigine",
+          "bracket_label_es": "Lamotrigina valle orientativo: 2,5–15 µg/mL",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Útil como basal individual: anticonceptivos con estrógenos y el embarazo reducen su concentración 40–60%, mientras valproato la duplica.",
+          "drug_considerations_es": "Monitorización estrecha en gestación (NICE NG217) y reajuste posparto rápido para evitar toxicidad.",
+          "source_citation_es": "ILAE TDM · NICE NG217"
+        }
+      ],
+      "reference_source_label_es": "ILAE Consenso TDM · NICE NG217 · FDA SPL",
+      "reference_source_url": "https://www.nice.org.uk/guidance/ng217",
+      "evidence_year": 2025
+    },
+    {
+      "exam_id": "prolactin_metabolic_psych",
+      "category_code": "organ_safety",
+      "category_label_es": "Seguridad Cardiometabólica y Endocrina en Psiquiatría",
+      "priority_rank": 36,
+      "title_clinical_es": "Panel Cardiometabólico (Glucemia/HbA1c, Lípidos) y Prolactina en Psiquiatría",
+      "title_patient_es": "Controles de Azúcar, Colesterol y Prolactina en Tratamiento Psiquiátrico",
+      "short_code": "Metab/PRL",
+      "typical_timing_es": "Basal antes de iniciar antipsicótico, a las 12 semanas, y luego anual (prolactina basal o ante síntomas)",
+      "trigger_drug_inns": [
+        "olanzapine",
+        "clozapine",
+        "quetiapine",
+        "risperidone",
+        "paliperidone",
+        "aripiprazole",
+        "amisulpride",
+        "haloperidol",
+        "lurasidone",
+        "cariprazine",
+        "brexpiprazole",
+        "ziprasidone",
+        "asenapine",
+        "chlorpromazine",
+        "sulpiride",
+        "mirtazapine"
+      ],
+      "trigger_indications": [
+        "psychosis_mood"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Vigila tu azúcar en sangre, colesterol, peso y hormona prolactina para cuidar tu salud física mientras tu tratamiento protege tu bienestar mental.",
+      "what_it_is_es": "Un chequeo preventivo de rutina recomendado por todas las guías de psiquiatría para detectar a tiempo cambios en el metabolismo o en la hormona prolactina.",
+      "what_it_is_not_es": "No significa que el medicamento te esté haciendo daño ahora: es un cuidado proactivo que permite actuar temprano con alimentación, ejercicio o pequeños ajustes.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "Suele solicitarse en ayunas de 8–12 horas (agua simple permitida) para medir correctamente glucemia y triglicéridos; para prolactina conviene descansar 15–20 min sentado antes de la toma.",
+      "exam_day_prep_steps_es": [
+        "Asiste con 8–12 horas de ayuno (solo agua simple) si el pedido incluye glucosa en ayunas o triglicéridos.",
+        "Toma tus medicamentos de la noche anterior normalmente; lleva tu dosis de la mañana si corresponde después.",
+        "Si te miden prolactina, evita estrés físico intenso justo antes y reposa sentado unos minutos antes de la extracción.",
+        "Comenta en consulta si notas aumento rápido de peso, sed excesiva, cambios menstruales o secreción mamaria."
+      ],
+      "expected_timeline_es": "Los cambios metabólicos suelen evaluarse a las 12 semanas del inicio o cambio de antipsicótico y luego anualmente.",
+      "do_not_stop_reminder_es": "Nunca interrumpas un antipsicótico o estabilizador por un valor alterado de colesterol, azúcar o prolactina: tu médico puede ajustar el plan sin poner en riesgo tu estabilidad.",
+      "doctor_questions_es": [
+        "¿Cómo salieron mi azúcar, colesterol y peso en comparación con mi control basal?",
+        "Si mi medicamento eleva el metabolismo o la prolactina, ¿conviene apoyo nutricional, metformina preventiva o valorar otra alternativa?",
+        "¿Cuándo corresponde repetir este chequeo cardiometabólico?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "psych_weight_metab",
+          "bracket_label_es": "Aumento ponderal ≥7% basal · Glucemia ayunas ≥100–126 mg/dL · HbA1c ≥5,7–6,5%",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Señal temprana de síndrome metabólico o disglucemia inducida por antipsicóticos (mayor riesgo con clozapina y olanzapina).",
+          "drug_considerations_es": "NICE CG178 / APA / CANMAT recomiendan intervención de estilo de vida precoz, valorar metformina adyuvante o cambio a agente de menor carga metabólica (aripiprazol, lurasidona, cariprazina, ziprasidona).",
+          "source_citation_es": "NICE CG178 · APA Schizophrenia · CANMAT"
+        },
+        {
+          "bracket_id": "psych_prolactin",
+          "bracket_label_es": "Hiperprolactinemia sintomática (amenorrea, galactorrea, disfunción sexual, riesgo óseo)",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Frecuente con risperidona, paliperidona, amisulprida, sulpirida y antipsicóticos típicos; descartar siempre embarazo y otras causas si niveles muy elevados.",
+          "drug_considerations_es": "Valorar ajuste de dosis, cambio a fármaco ahorrador de prolactina (aripiprazol, quetiapina, lurasidona) o adición de dosis baja de aripiprazol bajo psiquiatría.",
+          "source_citation_es": "APA · NICE CG178 · Maudsley / CANMAT"
+        },
+        {
+          "bracket_id": "psych_lipids_tg",
+          "bracket_label_es": "Dislipidemia metabólica (Triglicéridos ≥150–500 mg/dL · c-LDL elevado)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Elevación frecuente de triglicéridos y c-LDL con antipsicóticos de alto riesgo metabólico (clozapina, olanzapina, quetiapina), acelerando riesgo cardiovascular.",
+          "drug_considerations_es": "Evaluar dieta/actividad física, añadir estatina según riesgo CV global (ESC/EAS) y valorar transición progresiva a antipsicótico metabólicamente neutro si procede.",
+          "source_citation_es": "NICE CG178 · ESC/EAS · CANMAT"
+        }
+      ],
+      "reference_source_label_es": "NICE CG178 / CG185 · APA Psiquiatría · CANMAT",
+      "reference_source_url": "https://www.nice.org.uk/guidance/cg178",
+      "evidence_year": 2024
+    }
+  ],
+  "upgrades": [
+    {
+      "exam_id": "sodium",
+      "add_trigger_drug_inns": [
+        "eslicarbazepine",
+        "desvenlafaxine",
+        "duloxetine",
+        "vortioxetine",
+        "mirtazapine",
+        "trazodone"
+      ]
+    },
+    {
+      "exam_id": "qtc_ecg",
+      "add_trigger_drug_inns": [
+        "ziprasidone",
+        "pimozide",
+        "amisulpride",
+        "chlorpromazine",
+        "pimavanserin",
+        "hydroxyzine",
+        "lacosamide",
+        "ranolazine",
+        "ivabradine"
+      ]
+    },
+    {
+      "exam_id": "liver_panel",
+      "add_trigger_drug_inns": [
+        "agomelatine",
+        "valproic acid",
+        "carbamazepine",
+        "phenytoin",
+        "duloxetine",
+        "cannabidiol"
+      ]
+    },
+    {
+      "exam_id": "cbc_anc",
+      "add_trigger_drug_inns": [
+        "carbamazepine",
+        "valproic acid",
+        "phenytoin",
+        "olanzapine",
+        "ticagrelor",
+        "prasugrel"
+      ]
+    }
+  ]
+}

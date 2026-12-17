@@ -1,0 +1,551 @@
+[
+  {
+    "inns": [
+      "sertraline",
+      "escitalopram",
+      "citalopram",
+      "fluoxetine",
+      "paroxetine",
+      "fluvoxamine"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Trastorno Depresivo Mayor / Ansiedad Generalizada (ISRS)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea antidepresiva y ansiolítica (CANMAT / NICE NG222)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
+    "recommendation_grade_es": "CANMAT Nivel 1 · NICE Fuerte",
+    "grade_note_key": "CANMAT_L1",
+    "clinical_rationale_es": "Inhibidor selectivo de recaptación de serotonina de primera línea; diferenciar por interacciones CYP (sertralina/escitalopram más limpios; fluoxetina/paroxetina bloquean CYP2D6; fluvoxamina bloquea CYP1A2/2C19) y QTc (citalopram/escitalopram).",
+    "patient_plain_es": "Tratamiento de primera línea para depresión o ansiedad; su beneficio pleno aparece entre 2 y 6 semanas y no debe suspenderse de golpe.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "venlafaxine",
+      "desvenlafaxine",
+      "duloxetine",
+      "milnacipran"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Depresión, Ansiedad y Dolor Asociado (IRSN)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en depresión/ansiedad (IRSN · CANMAT / NICE NG222)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
+    "recommendation_grade_es": "CANMAT Nivel 1",
+    "grade_note_key": "CANMAT_L1",
+    "clinical_rationale_es": "Inhibidor dual de serotonina y noradrenalina con alta eficacia en depresión, ansiedad y dolor neuropático/musculoesquelético (duloxetina); vigilar presión arterial y retirada gradual para evitar discontinuación.",
+    "patient_plain_es": "Ayuda a regular el estado de ánimo, la ansiedad y en algunos casos el dolor crónico; tómalo de forma constante y nunca lo cortes de golpe.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "mirtazapine",
+      "bupropion",
+      "vortioxetine",
+      "agomelatine",
+      "vilazodone"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Depresión Mayor (Antidepresivo Atípico / Multimodal)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea individualizada según perfil clínico (CANMAT 2024)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
+    "recommendation_grade_es": "CANMAT Nivel 1",
+    "grade_note_key": "CANMAT_L1",
+    "clinical_rationale_es": "Opciones de primera línea útiles por ventajas diferenciales: bupropión (sin disfunción sexual/aumento de peso; vigilar umbral convulsivo/CYP2D6), mirtazapina (sueño/apetito), vortioxetina (cognición), agomelatina (control hepático obligatorio).",
+    "patient_plain_es": "Antidepresivo moderno elegido según tus síntomas principales (sueño, energía o tolerancia); conversa con tu médico si notas cambios al inicio.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "trazodone",
+      "buspirone",
+      "nortriptyline",
+      "amitriptyline",
+      "clomipramine",
+      "imipramine",
+      "desipramine",
+      "doxepin",
+      "trimipramine",
+      "mianserin",
+      "reboxetine",
+      "tianeptine"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Depresión / Ansiedad / Insomnio (2.ª línea o Tricíclico)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea / Coadyuvante (vigilar carga anticolinérgica y QTc en ATC)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
+    "recommendation_grade_es": "CANMAT Nivel 1–2",
+    "grade_note_key": "CANMAT_L2",
+    "clinical_rationale_es": "Alternativas de segunda línea (trazodona, buspirona en TAG) o antidepresivos tricíclicos (vigilar ACB, hipotensión ortostática, QTc y CYP2D6/CPIC; preferir nortriptilina sobre amitriptilina si se requiere ATC).",
+    "patient_plain_es": "Opción de segunda línea o apoyo específico para ánimo, ansiedad o sueño; puede causar somnolencia o boca seca al inicio.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "moclobemide",
+      "phenelzine",
+      "tranylcypromine"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Depresión Resistente (IMAO · Especialista)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "3.ª línea especializada (estricto control de interacciones y dieta)",
+    "guideline_short_es": "CANMAT 2023/2024",
+    "recommendation_grade_es": "CANMAT Nivel 2–3 (Especialista)",
+    "grade_note_key": "CANMAT_L2",
+    "clinical_rationale_es": "Inhibidores de monoaminooxidasa reservados a depresión refractaria bajo psiquiatría; estrictas contraindicaciones con agentes serotoninérgicos, simpaticomiméticos y alimentos ricos en tiramina (IMAO irreversibles).",
+    "patient_plain_es": "Tratamiento especializado que requiere revisar cualquier otro remedio de farmacia (incluso antigripales) y ciertas comidas antes de combinarlos.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "daridorexant",
+      "lemborexant",
+      "suvorexant",
+      "ramelteon"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Insomnio Crónico (Antagonista Orexina DORA / Agonista Melatonina)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Opción farmacológica moderna tras TCC-I (ESRS 2023 / AASM)",
+    "guideline_short_es": "ESRS Insomnio 2023 · AASM",
+    "recommendation_grade_es": "Recomendación condicional · Evidencia moderada-alta",
+    "grade_note_key": "GRADE_STRONG_MOD",
+    "clinical_rationale_es": "Alternativas más modernas para insomnio crónico sin tolerancia GABAérgica clásica; vigilar somnolencia matutina residual e inhibidores CYP3A4 (especialmente con daridorexant/lemborexant/suvorexant).",
+    "patient_plain_es": "Ayuda a conciliar y mantener el sueño con un mecanismo distinto a las benzodiacepinas; tómalo justo antes de acostarte con al menos 7 horas para dormir.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "bromazepam",
+      "lormetazepam",
+      "temazepam",
+      "clorazepate",
+      "clotiazepam",
+      "chlordiazepoxide",
+      "oxazepam",
+      "triazolam"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Ansiedad Aguda / Insomnio (Benzodiacepina · Uso Breve)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Uso estrictamente acotado (≤2–4 semanas · evitar en ≥65 años)",
+    "guideline_short_es": "NICE NG222 · ESRS Insomnio · Seguridad Geriátrica",
+    "recommendation_grade_es": "Evitar uso crónico (riesgo caídas/dependencia)",
+    "grade_note_key": "GRADE_STRONG_MOD",
+    "clinical_rationale_es": "Útiles solo a muy corto plazo en crisis aguda; el uso prolongado conlleva tolerancia, deterioro cognitivo, riesgo de caídas/fracturas y síndrome de abstinencia (nunca suspender bruscamente).",
+    "patient_plain_es": "Sirve solo como apoyo breve; en uso continuo pierde efecto y aumenta mareos o caídas, por lo que cualquier reducción debe ser gradual con tu médico.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "quetiapine",
+      "aripiprazole",
+      "risperidone",
+      "paliperidone",
+      "olanzapine",
+      "lurasidone",
+      "cariprazine",
+      "brexpiprazole",
+      "amisulpride"
+    ],
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "condition_label_es": "Trastorno Bipolar / Esquizofrenia (Antipsicótico de 2.ª Generación)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea (CANMAT/ISBD · APA · NICE)",
+    "guideline_short_es": "CANMAT/ISBD 2023 · APA · NICE",
+    "recommendation_grade_es": "CANMAT Nivel 1 · APA 1A",
+    "grade_note_key": "APA_1A",
+    "clinical_rationale_es": "Antipsicótico atípico de primera línea; seleccionar y vigilar según riesgo cardiometabólico (mayor en olanzapina/quetiapina; menor en aripiprazol/lurasidona/cariprazina), prolactina (risperidona/paliperidona/amisulprida) y CYP2D6/3A4.",
+    "patient_plain_es": "Ayuda a estabilizar el ánimo y la claridad mental; requiere controles periódicos de peso, azúcar y colesterol para cuidar tu salud general.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "asenapine",
+      "ziprasidone",
+      "haloperidol",
+      "chlorpromazine",
+      "fluphenazine",
+      "flupentixol",
+      "zuclopenthixol",
+      "sulpiride",
+      "tiapride",
+      "levomepromazine"
+    ],
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "condition_label_es": "Trastorno Psicótico / Bipolar (Antipsicótico 1.ª/2.ª gen · Alternativa)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea o mantenimiento seleccionado (vigilar EPS y QTc)",
+    "guideline_short_es": "APA Esquizofrenia · NICE CG178 · CANMAT",
+    "recommendation_grade_es": "APA 1B / CANMAT Nivel 2",
+    "grade_note_key": "CANMAT_L2",
+    "clinical_rationale_es": "Alternativas terapéuticas eficaces con vigilancia reforzada de síntomas extrapiramidales, discinesia tardía, prolactina y prolongación QTc (especialmente ziprasidona, haloperidol y fenotiazinas).",
+    "patient_plain_es": "Tratamiento estabilizador o antipsicótico que requiere seguimiento médico regular para vigilar rigidez, temblor o controles de electrocardiograma.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "clozapine"
+    ],
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "condition_label_es": "Esquizofrenia Resistente al Tratamiento (Clozapina)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Estándar de elección en esquizofrenia resistente (control RAN obligatorio)",
+    "guideline_short_es": "APA Esquizofrenia · NICE CG178",
+    "recommendation_grade_es": "APA 1A (en resistencia)",
+    "grade_note_key": "APA_1A",
+    "clinical_rationale_es": "Antipsicótico de máxima eficacia en resistencia terapéutica y reducción de conducta suicida; exige hemograma/RAN obligatorio, prevención activa de íleo/estreñimiento y estricto control de CYP1A2 (tabaco, fluvoxamina, ciprofloxacino).",
+    "patient_plain_es": "Medicamento muy efectivo cuando otros no bastaron; requiere análisis de sangre programados, cuidar el tránsito intestinal y avisar si cambias tu consumo de cigarrillo o tienes fiebre.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "pimavanserin",
+      "pimozide"
+    ],
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "condition_label_es": "Psicosis en Parkinson / Trastornos por Tics (Uso Especializado)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Indicación especializada con vigilancia estricta QTc / CYP",
+    "guideline_short_es": "APA · FDA SPL · CPIC CYP2D6 (Pimozida)",
+    "recommendation_grade_es": "Especialista · Alerta QTc",
+    "grade_note_key": "APA_1A",
+    "clinical_rationale_es": "Pimavanserina (psicosis en enfermedad de Parkinson sin bloqueo D2; vigilar QTc/CYP3A4) y pimozida (uso restringido por prolongación QTc y genotipado CYP2D6 obligatorio en dosis altas).",
+    "patient_plain_es": "Tratamiento especializado que requiere electrocardiograma y revisión cuidadosa antes de añadir otros remedios.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "lithium"
+    ],
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "condition_label_es": "Trastorno Bipolar (Estabilizador del Ánimo · Estándar de Oro)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea absoluta en mantenimiento bipolar y prevención de recaídas (CANMAT/NICE)",
+    "guideline_short_es": "CANMAT / ISBD 2023 · NICE CG185",
+    "recommendation_grade_es": "CANMAT Nivel 1 (Fuerte)",
+    "grade_note_key": "CANMAT_L1",
+    "clinical_rationale_es": "Estabilizador de referencia mundial en trastorno bipolar con evidencia única en prevención de recaídas y conducta suicida; requiere litemia valle 12 h, TFGe, TSH y evitar AINE/deshidratación.",
+    "patient_plain_es": "Medicamento clave para mantener estable el estado de ánimo a largo plazo; exige controles periódicos de sangre, buena hidratación y evitar antiinflamatorios sin consulta.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "levetiracetam",
+      "lamotrigine",
+      "ethosuximide"
+    ],
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "condition_label_es": "Epilepsia Focal / Generalizada / Ausencias (1.ª línea moderna)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea anticonvulsiva (NICE NG217 / ILAE)",
+    "guideline_short_es": "NICE NG217 (2025) · ILAE",
+    "recommendation_grade_es": "NICE Fuerte · ILAE Nivel A",
+    "grade_note_key": "NICE_STRONG",
+    "clinical_rationale_es": "Pilares de primera línea por alta eficacia y menor carga de interacciones enzimáticas (levetiracetam: ajuste renal y vigilar irritabilidad; lamotrigina: titulación lenta y ajuste con valproato/estrógenos; etosuximida: ausencias).",
+    "patient_plain_es": "Protege el cerebro frente a crisis epilépticas con menos choques con otros medicamentos; tómalo puntualmente cada día sin interrupciones bruscas.",
+    "secondary_matches_es": [
+      "Trastorno Bipolar (Lamotrigina · CANMAT Nivel 1)"
+    ],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "valproic acid"
+    ],
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "condition_label_es": "Epilepsia Generalizada / Bipolar (Alerta Reproductiva Mayor)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Alta eficacia en crisis generalizadas · Restricción reproductiva EMA/MHRA/FDA",
+    "guideline_short_es": "NICE NG217 (act. 2025/2026) · EMA / MHRA",
+    "recommendation_grade_es": "NICE Fuerte (sujeto a prevención gestacional)",
+    "grade_note_key": "NICE_STRONG",
+    "clinical_rationale_es": "Anticonvulsivo de amplio espectro con alto riesgo teratogénico y de neurodesarrollo (restricción regulatoria estricta en mujeres y alerta precautoria en varones); evitar carbapenémicos y vigilar amonio/plaquetas/hígado.",
+    "patient_plain_es": "Muy eficaz contra distintos tipos de crisis, pero exige medidas estrictas si existe cualquier posibilidad de embarazo y controles periódicos de hígado y sangre.",
+    "secondary_matches_es": [
+      "Trastorno Bipolar · CANMAT",
+      "Prevención de Migraña (solo sin riesgo gestacional)"
+    ],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "carbamazepine",
+      "oxcarbazepine",
+      "eslicarbazepine",
+      "lacosamide",
+      "brivaracetam",
+      "zonisamide",
+      "topiramate",
+      "perampanel",
+      "cenobamate"
+    ],
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "condition_label_es": "Epilepsia Focal / Terapia Alternativa o Añadida",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea / Monoterapia focal o adyuvante (NICE NG217 · ILAE)",
+    "guideline_short_es": "NICE NG217 (2025) · ILAE",
+    "recommendation_grade_es": "NICE / ILAE Nivel A–B",
+    "grade_note_key": "NICE_STRONG",
+    "clinical_rationale_es": "Anticonvulsivos eficaces en crisis focales (pueden empeorar ausencias/mioclonías los bloqueadores de sodio); vigilar hiponatremia (CBZ/OXC/ESL), inducción enzimática (CBZ/cenobamato), PR en ECG (lacosamida) y prevención gestacional obligatoria en topiramato.",
+    "patient_plain_es": "Estabiliza la actividad eléctrica cerebral; consulta siempre antes de sumar anticonceptivos hormonales u otros medicamentos por posibles interacciones.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "phenytoin",
+      "fosphenytoin",
+      "phenobarbital",
+      "primidone",
+      "cannabidiol",
+      "fenfluramine",
+      "rufinamide",
+      "stiripentol",
+      "vigabatrin"
+    ],
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "condition_label_es": "Epilepsia Refractaria / Síndromes Especializados / Clásicos NTI",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "3.ª línea especializada o anticonvulsivo clásico de margen estrecho",
+    "guideline_short_es": "NICE NG217 · ILAE · CPIC CYP2C9/HLA-B",
+    "recommendation_grade_es": "Neurología especializada · Margen estrecho",
+    "grade_note_key": "NICE_STRONG",
+    "clinical_rationale_es": "Fármacos con estrecho margen terapéutico, inducción enzimática potente (fenitoína/fenobarbital/primidona) o indicación en síndromes epilépticos complejos (Dravet/Lennox-Gastaut: cannabidiol, fenfluramina, estiripentol, rufinamida; vigabatrina: control campimétrico obligatorio).",
+    "patient_plain_es": "Tratamiento neurológico especializado que requiere controles regulares y máxima constancia con la marca y horarios indicados.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "midazolam"
+    ],
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "condition_label_es": "Rescate de Crisis Epilépticas Prolongadas / Sedación",
+    "treatment_line_code": "rescue_symptomatic",
+    "treatment_line_label_es": "Rescate protocolizado de crisis prolongadas (NICE NG217)",
+    "guideline_short_es": "NICE NG217 Epilepsia",
+    "recommendation_grade_es": "NICE Fuerte (rescate)",
+    "grade_note_key": "NICE_STRONG",
+    "clinical_rationale_es": "Benzodiacepina de acción ultrarrápida (bucal/intranasal/IV) para interrumpir crisis convulsivas prolongadas; sustrato sensible de CYP3A4.",
+    "patient_plain_es": "Medicamento de rescate de acción rápida para cortar una crisis prolongada siguiendo las instrucciones exactas de tu neurólogo.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "sumatriptan",
+      "rizatriptan",
+      "eletriptan",
+      "zolmitriptan",
+      "almotriptan",
+      "naratriptan",
+      "frovatriptan"
+    ],
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "condition_label_es": "Migraña Aguda Moderada-Grave (Triptán)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea aguda en crisis de migraña (IHS 2024 · AHS)",
+    "guideline_short_es": "IHS Global Practice 2024 · AHS",
+    "recommendation_grade_es": "IHS Óptimo / Esencial · Evidencia Alta",
+    "grade_note_key": "IHS_OPTIMAL",
+    "clinical_rationale_es": "Agonistas 5-HT1B/1D de primera línea para abortar crisis de migraña; contraindicados en cardiopatía isquémica, ACV o HTA no controlada; limitar a <10 días/mes para evitar MOH.",
+    "patient_plain_es": "Corta la crisis de migraña si se toma temprano al iniciar el dolor; evita usarlo más de 9 días al mes y consulta si tienes antecedentes cardíacos.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "erenumab",
+      "fremanezumab",
+      "galcanezumab",
+      "atogepant",
+      "rimegepant"
+    ],
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "condition_label_es": "Migraña Episódica / Crónica (Terapia Dirigida Anti-CGRP)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea preventiva/aguda dirigida (AHS 2024 · IHS Óptimo)",
+    "guideline_short_es": "AHS CGRP Update 2024 · IHS 2024",
+    "recommendation_grade_es": "AHS 1.ª línea · Evidencia Alta",
+    "grade_note_key": "IHS_OPTIMAL",
+    "clinical_rationale_es": "Terapias específicas de la vía CGRP sin vasoconstricción coronaria ni riesgo clásico de MOH; los anticuerpos monoclonales casi no tienen interacciones CYP (vigilar estreñimiento/HTA con erenumab), mientras gepantes son sustratos CYP3A4.",
+    "patient_plain_es": "Tratamiento moderno diseñado específicamente para prevenir o cortar migrañas con menos efectos secundarios generales que preventivos clásicos.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "ubrogepant",
+      "lasmiditan",
+      "flunarizine",
+      "pizotifen",
+      "botulinum toxin"
+    ],
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "condition_label_es": "Migraña Aguda sin Triptán / Prevención Especializada",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea / Alternativa en contraindicación vascular o migraña crónica (IHS 2024)",
+    "guideline_short_es": "IHS Global Practice 2024 · AHS 2024",
+    "recommendation_grade_es": "IHS Óptimo / Esencial",
+    "grade_note_key": "IHS_OPTIMAL",
+    "clinical_rationale_es": "Ubrogepant y lasmiditán (no conducir 8 h) ofrecen rescate sin vasoconstricción; toxina botulínica A es pilar en migraña crónica (≥15 días/mes); flunarizina (vigilar ánimo/parkinsonismo) y pizotifeno como preventivos clásicos.",
+    "patient_plain_es": "Opción específica para cortar crisis cuando no se pueden usar triptanes o para reducir migrañas frecuentes supervisado por neurología.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "ergotamine"
+    ],
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "condition_label_es": "Migraña (Alcaloide Ergotamínico · Evitar de Rutina)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Desaconsejada de rutina por vasoespasmo, MOH e interacciones CYP3A4 (IHS 2024)",
+    "guideline_short_es": "IHS Global Practice 2024 · AEMPS/FDA",
+    "recommendation_grade_es": "Desaconsejada (preferir triptanes/gepantes)",
+    "grade_note_key": "GRADE_STRONG_MOD",
+    "clinical_rationale_es": "Riesgo alto de cefalea por uso excesivo, isquemia periférica/coronaria y toxicidad grave (ergotismo) si se combina con macrólidos, azoles o inhibidores de proteasa.",
+    "patient_plain_es": "Antiguo remedio para migraña que puede causar dolor de rebote e interacciones peligrosas con antibióticos; consulta por opciones modernas más seguras.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "propranolol",
+      "metoprolol",
+      "candesartan",
+      "topiramate",
+      "amitriptyline"
+    ],
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "condition_label_es": "Prevención de Migraña (Profilaxis Oral de 1.ª Línea)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea preventiva oral de acceso universal (IHS 2024 Esencial)",
+    "guideline_short_es": "IHS Global Practice 2024",
+    "recommendation_grade_es": "IHS Esencial · Evidencia Alta",
+    "grade_note_key": "IHS_ESSENTIAL",
+    "clinical_rationale_es": "Preventivos orales con sólida evidencia para reducir ≥50% los días mensuales de migraña; seleccionar según comorbilidad (evitar betabloqueador en asma; prevención gestacional estricta con topiramato).",
+    "patient_plain_es": "Se usa todos los días como preventivo para que las migrañas aparezcan con menos frecuencia e intensidad.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "nitroglycerin",
+      "isosorbide mononitrate",
+      "isosorbide dinitrate",
+      "nicorandil",
+      "ranolazine",
+      "ivabradine",
+      "trimetazidine"
+    ],
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "condition_label_es": "Angina / Síndrome Coronario Crónico (Antianginoso)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Terapia antianginosa (ESC CCS 2024 · Clase I–IIa)",
+    "guideline_short_es": "ESC CCS 2024 · AHA/ACC CCD",
+    "recommendation_grade_es": "ESC Clase I–IIa · Nivel A–B",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Control de isquemia/angina: nitroglicerina SL de rescate (Clase I); nitratos LP (dejar ventana libre 8–12 h), ranolazina (vigilar QTc/CYP3A4), ivabradina (ritmo sinusal ≥70 lpm), nicorandil o trimetazidina (evitar en Parkinson).",
+    "patient_plain_es": "Mejora el flujo de oxígeno al corazón y previene el dolor de pecho; nunca combines nitratos ni nicorandil con medicamentos para la disfunción eréctil.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "cilostazol",
+      "triflusal",
+      "dipyridamole"
+    ],
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "condition_label_es": "Enfermedad Arterial Periférica / Antiagregación Vascular",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Antiagregante vascular específico (cilostazol contraindicado en IC)",
+    "guideline_short_es": "ESC Enfermedad Arterial Periférica / Vascular",
+    "recommendation_grade_es": "ESC Clase I (claudicación) · Revisar IC",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Cilostazol mejora la distancia de marcha en claudicación intermitente (contraindicado en cualquier grado de insuficiencia cardíaca; inhibidores CYP3A4/2C19 exigen reducir dosis); triflusal y dipiridamol en indicaciones específicas.",
+    "patient_plain_es": "Mejora la circulación arterial evitando coágulos; avisa a tu médico si tienes insuficiencia cardíaca o aparecen hematomas inusuales.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "aspirin",
+      "clopidogrel",
+      "ticagrelor",
+      "prasugrel"
+    ],
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "condition_label_es": "Síndrome Coronario (SCC/SCA) y Protección de Stent",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea antiagregante en enfermedad coronaria y post-stent (ESC 2024)",
+    "guideline_short_es": "ESC CCS 2024 · ESC ACS 2023",
+    "recommendation_grade_es": "ESC Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Pilar antitrombótico tras síndrome coronario agudo, implante de stent o enfermedad coronaria establecida; respetar duración de DAPT y gastroprotección compatible.",
+    "patient_plain_es": "Protege las arterias coronarias y los stents frente a coágulos; nunca lo suspendas sin indicación explícita de cardiología.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "idarucizumab",
+      "andexanet alfa",
+      "protamine",
+      "vitamin k"
+    ],
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "condition_label_es": "Reversión de Anticoagulación en Hemorragia Crítica",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Antídoto específico de reversión anticoagulante (ASH / ESC)",
+    "guideline_short_es": "ASH VTE · ESC Hemorragia en Anticoagulados",
+    "recommendation_grade_es": "Recomendación fuerte (urgencia hospitalaria)",
+    "grade_note_key": "ASH_STRONG",
+    "clinical_rationale_es": "Agentes de reversión dirigidos: idarucizumab (dabigatrán), andexanet alfa (apixabán/rivaroxabán), protamina (heparina) y vitamina K (warfarina/acenocumarol); uso estrictamente médico/hospitalario.",
+    "patient_plain_es": "Medicamento o antídoto utilizado por equipos médicos para revertir el efecto de un anticoagulante ante un sangrado importante o cirugía urgente.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "apixaban",
+      "rivaroxaban",
+      "edoxaban",
+      "dabigatran",
+      "warfarin",
+      "acenocoumarol",
+      "enoxaparin",
+      "dalteparin",
+      "tinzaparin",
+      "fondaparinux"
+    ],
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "condition_label_es": "Tromboembolismo Venoso (TVP / TEP · Anticoagulación)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en tratamiento y prevención de TVP/TEP (ASH / CHEST)",
+    "guideline_short_es": "ASH VTE · CHEST · ESC TEP",
+    "recommendation_grade_es": "ASH Recomendación Fuerte",
+    "grade_note_key": "ASH_STRONG",
+    "clinical_rationale_es": "Anticoagulación terapéutica o profiláctica para TVP/TEP; los ACOD se prefieren a AVK en la mayoría de pacientes no gestantes sin síndrome antifosfolípido triple positivo.",
+    "patient_plain_es": "Evita que un coágulo venoso crezca o viaje al pulmón; respeta siempre horarios, comidas (en rivaroxabán) y controles de riñón o INR.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  }
+]

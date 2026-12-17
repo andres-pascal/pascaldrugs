@@ -65,6 +65,13 @@ GRADE_SYSTEM_NOTES: dict[str, str] = {
     "GRADE_CONDITIONAL": "Sistema GRADE: Recomendación condicional (la elección depende de preferencias, comorbilidades y disponibilidad local).",
     "CPIC_A": "Escala CPIC (Farmacogenómica, CC0): Nivel A = la evidencia genética respalda cambios accionables de fármaco o dosis.",
     "ATA_STRONG": "Guía ATA / ACR / USPSTF: Recomendación fuerte basada en evidencia clínica consolidada de práctica ambulatoria.",
+    "CANMAT_L1": "Escala CANMAT / ISBD: Nivel 1 = metaanálisis con intervalos estrechos o ≥2 ensayos clínicos aleatorizados con alta eficacia y tolerabilidad.",
+    "CANMAT_L2": "Escala CANMAT / ISBD: Nivel 2 = ≥1 ensayo clínico aleatorizado o metaanálisis más acotado; alternativa sólida de 2.ª línea.",
+    "APA_1A": "Escala APA / NICE Psiquiatría: Recomendación fuerte (1A/1B) basada en ensayos clínicos controlados de eficacia y seguridad.",
+    "NICE_STRONG": "Escala NICE / ILAE (GRADE): Recomendación fuerte ('ofrecer') respaldada por evidencia clínica y seguridad regulatoria (MHRA/EMA/FDA).",
+    "IHS_OPTIMAL": "Escala IHS Global Practice 2024 / AHS: Nivel Óptimo (eficacia/tolerabilidad máxima en ensayos) y Nivel Esencial (acceso universal en APS).",
+    "ASH_STRONG": "Escala ASH / CHEST (GRADE): Recomendación fuerte basada en certeza alta-moderada de beneficio neto trombótico frente a sangrado.",
+    "ASH_COND": "Escala ASH / CHEST (GRADE): Recomendación condicional que se individualiza según riesgo hemorrágico, función renal y preferencia del paciente.",
 }
 
 

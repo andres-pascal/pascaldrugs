@@ -1,0 +1,8 @@
+{
+  "pack_id": "pack_01_high_volume_ambulatory",
+  "version": "2.18.0",
+  "title": "Ola G1 (v2.18.0): +6 Global Clinical Guidelines (Mental Health, Epilepsy, Migraine, Coronary & VTE), +2 Dual-Lens Labs, 18 MBE Options, 18 Curated Local Deltas & Full ES/EN/PT",
+  "status": "approved",
+  "created_iso": "2026-12-17",
+  "clean_room_attestation": "clean_room_commercial_no_samd_zero_phi"
+}

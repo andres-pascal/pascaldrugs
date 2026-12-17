@@ -1,0 +1,717 @@
+[
+  {
+    "option_id": "dep_alt_clean_ssri_sertraline_escitalopram",
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Si fluoxetina o paroxetina producen choques CYP2D6 (ej. tamoxifeno) o intolerancia anticolinérgica",
+    "drug_or_class_es": "ISRS con bajo perfil de interacción CYP2D6 (Sertralina / Escitalopram)",
+    "example_inns_en": [
+      "sertraline",
+      "escitalopram"
+    ],
+    "example_drugs_es": [
+      "Sertralina",
+      "Escitalopram"
+    ],
+    "evidence_grade_es": "CANMAT Nivel 1 · NICE NG222 (1.ª línea)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "CANMAT Nivel 1: eficacia probada en múltiples ensayos y mejor tolerabilidad en polimedicación.",
+    "benefit_vs_first_line_es": "Eficacia antidepresiva y ansiolítica equivalente con mucho menor bloqueo CYP2D6 que fluoxetina o paroxetina.",
+    "usage_recommendations_es": [
+      "Iniciar con dosis baja y titular progresivamente; transición guiada para evitar síndrome de discontinuación."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar sodio (hiponatremia) en ≥65 años y dosis máxima de escitalopram por QTc en adultos mayores."
+    ],
+    "patient_plain_es": "Sertralina y escitalopram son alternativas de primera línea muy estudiadas que chocan menos con otros medicamentos habituales.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng222",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "dep_alt_bupropion_mirtazapine_non_ssri",
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "scenario_codes": [
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Ante disfunción sexual por ISRS, fatiga marcada o insomnio/bajo apetito",
+    "drug_or_class_es": "Antidepresivo no-ISRS de 1.ª línea (Bupropión LP / Mirtazapina)",
+    "example_inns_en": [
+      "bupropion",
+      "mirtazapine"
+    ],
+    "example_drugs_es": [
+      "Bupropión",
+      "Mirtazapina"
+    ],
+    "evidence_grade_es": "CANMAT Nivel 1 (1.ª línea alternativa o potenciación)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "CANMAT Nivel 1 tanto en monoterapia como en estrategia de cambio/potenciación.",
+    "benefit_vs_first_line_es": "Bupropión evita disfunción sexual y ganancia de peso; mirtazapina mejora rápidamente sueño y apetito sin riesgo serotoninérgico típico de ISRS.",
+    "usage_recommendations_es": [
+      "Bupropión por la mañana (evitar si epilepsia o trastornos alimentarios); mirtazapina por la noche antes de dormir."
+    ],
+    "cautions_and_monitoring_es": [
+      "Bupropión es inhibidor potente de CYP2D6; mirtazapina puede producir somnolencia y aumento de peso."
+    ],
+    "patient_plain_es": "Cuando los antidepresivos clásicos producen efectos molestos como sueño diurno o cambios sexuales, existen opciones de primera línea con otro mecanismo.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng222",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "dep_alt_snri_desvenlafaxine_duloxetine",
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Si falta respuesta a un ISRS o coexiste dolor neuropático/musculoesquelético",
+    "drug_or_class_es": "IRSN de primera línea (Desvenlafaxina / Duloxetina / Venlafaxina)",
+    "example_inns_en": [
+      "desvenlafaxine",
+      "duloxetine",
+      "venlafaxine"
+    ],
+    "example_drugs_es": [
+      "Desvenlafaxina",
+      "Duloxetina",
+      "Venlafaxina"
+    ],
+    "evidence_grade_es": "CANMAT Nivel 1 · NICE NG222",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Respaldo sólido en depresión, ansiedad generalizada y dolor crónico asociado.",
+    "benefit_vs_first_line_es": "Desvenlafaxina tiene mínimo metabolismo CYP; duloxetina añade eficacia demostrada en dolor neuropático/fibromialgia.",
+    "usage_recommendations_es": [
+      "Tomar con comida para mejorar tolerancia gástrica; nunca suspender abruptamente."
+    ],
+    "cautions_and_monitoring_es": [
+      "Controlar presión arterial y vigilar hepatopatía/alcohol en duloxetina."
+    ],
+    "patient_plain_es": "Si un primer tratamiento no alivió por completo el ánimo o la ansiedad, cambiar a un antidepresivo de acción dual es un paso habitual respaldado por guías.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng222",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "bip_alt_metabolic_friendly_sga",
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Ante aumento de peso, hiperglucemia o dislipidemia con olanzapina o quetiapina",
+    "drug_or_class_es": "Antipsicótico atípico de menor carga metabólica (Aripiprazol / Lurasidona / Cariprazina)",
+    "example_inns_en": [
+      "aripiprazole",
+      "lurasidone",
+      "cariprazine"
+    ],
+    "example_drugs_es": [
+      "Aripiprazol",
+      "Lurasidona",
+      "Cariprazina"
+    ],
+    "evidence_grade_es": "CANMAT Nivel 1 · APA 1A · NICE CG178",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Menor riesgo cardiometabólico y menor elevación de prolactina demostrados en metaanálisis en red.",
+    "benefit_vs_first_line_es": "Eficacia comparable en mantenimiento bipolar y psicosis con perfil mucho más favorable sobre peso, glucemia y lípidos.",
+    "usage_recommendations_es": [
+      "Lurasidona debe tomarse siempre con comida (≥350 kcal); cualquier transición entre antipsicóticos debe ser escalonada y supervisada."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar acatisia (inquietud motora) inicial y revisar interacciones CYP2D6/CYP3A4."
+    ],
+    "patient_plain_es": "Si tu tratamiento actual te hizo subir mucho de peso o alteró el azúcar, tu psiquiatra puede valorar opciones modernas con menor impacto metabólico.",
+    "official_source_url": "https://www.nice.org.uk/guidance/cg178",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "bip_alt_lamotrigine_depression_maint",
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "scenario_codes": [
+      "intolerance",
+      "unavailable",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "En predominio depresivo bipolar o intolerancia renal/tiroidea al litio",
+    "drug_or_class_es": "Lamotrigina (estabilizador con perfil metabólico y cognitivo limpio)",
+    "example_inns_en": [
+      "lamotrigine"
+    ],
+    "example_drugs_es": [
+      "Lamotrigina"
+    ],
+    "evidence_grade_es": "CANMAT / ISBD Nivel 1 (mantenimiento y depresión bipolar)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Alta eficacia preventiva de episodios depresivos bipolares sin ganancia ponderal ni nefrotoxicidad.",
+    "benefit_vs_first_line_es": "No protege igual frente a manía aguda grave que el litio, pero es superior en tolerabilidad metabólica y depresión bipolar.",
+    "usage_recommendations_es": [
+      "Respetar estrictamente la titulación lenta semanal (especialmente si coexiste ácido valproico) para prevenir rash cutáneo grave."
+    ],
+    "cautions_and_monitoring_es": [
+      "Avisar el mismo día ante cualquier erupción en piel o fiebre al inicio; verificar interacciones con anticonceptivos con estrógenos."
+    ],
+    "patient_plain_es": "Lamotrigina es una alternativa muy bien tolerada para prevenir recaídas depresivas cuando se aumenta la dosis paso a paso.",
+    "official_source_url": "https://www.nice.org.uk/guidance/cg185",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "bip_alt_risperidone_paliperidone_wide",
+    "guideline_id": "bipolar_schizophrenia_canmat_apa",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Si falta un antipsicótico de marca en farmacia pública o se busca opción de amplia cobertura",
+    "drug_or_class_es": "Risperidona / Paliperidona (amplia disponibilidad pública y opción depósito)",
+    "example_inns_en": [
+      "risperidone",
+      "paliperidone"
+    ],
+    "example_drugs_es": [
+      "Risperidona",
+      "Paliperidona"
+    ],
+    "evidence_grade_es": "APA 1A · CANMAT Nivel 1 · OMS EML",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Amplia evidencia en psicosis aguda, mantenimiento y manía, con disponibilidad universal en sistemas públicos.",
+    "benefit_vs_first_line_es": "Paliperidona evita metabolismo hepático CYP2D6; ambas pueden elevar prolactina más que aripiprazol o quetiapina.",
+    "usage_recommendations_es": [
+      "Titular progresivamente para evitar hipotensión ortostática y síntomas extrapiramidales."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar prolactina, rigidez/temblor, función renal en paliperidona e interacciones CYP2D6 en risperidona."
+    ],
+    "patient_plain_es": "Risperidona es una opción con amplio respaldo y disponibilidad en farmacias públicas para mantener la estabilidad sin interrupciones.",
+    "official_source_url": "https://www.nice.org.uk/guidance/cg178",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "epi_alt_clean_first_line_lev_ltg",
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Ante restricciones reproductivas (valproato/topiramato) o múltiples interacciones enzimáticas (carbamazepina/fenitoína)",
+    "drug_or_class_es": "Anticonvulsivo moderno de baja interacción (Levetiracetam / Lamotrigina)",
+    "example_inns_en": [
+      "levetiracetam",
+      "lamotrigine"
+    ],
+    "example_drugs_es": [
+      "Levetiracetam",
+      "Lamotrigina"
+    ],
+    "evidence_grade_es": "NICE NG217 (1.ª línea) · ILAE Nivel A",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Menor tasa de malformaciones congénitas en registros internacionales y mínimo impacto sobre CYP450.",
+    "benefit_vs_first_line_es": "Evitan la pérdida de eficacia de anticonceptivos, anticoagulantes y estatinas que producen carbamazepina o fenitoína.",
+    "usage_recommendations_es": [
+      "Transición siempre cruzada y supervisada por neurología; levetiracetam requiere ajuste en ERC; lamotrigina exige titulación lenta."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar irritabilidad/cambios de ánimo con levetiracetam y erupción cutánea inicial con lamotrigina."
+    ],
+    "patient_plain_es": "Levetiracetam y lamotrigina son hoy dos de las opciones de primera línea más seguras frente a interacciones con otros remedios y en edad fértil.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng217",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "epi_alt_brivaracetam_lacosamide",
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "scenario_codes": [
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Si levetiracetam produce irritabilidad conductual o si las crisis focales requieren apoyo adicional",
+    "drug_or_class_es": "Brivaracetam o Lacosamida (alternativa moderna de baja interacción CYP)",
+    "example_inns_en": [
+      "brivaracetam",
+      "lacosamide"
+    ],
+    "example_drugs_es": [
+      "Brivaracetam",
+      "Lacosamida"
+    ],
+    "evidence_grade_es": "NICE NG217 · ILAE (2.ª línea / adyuvante)",
+    "evidence_certainty_tier": "moderate",
+    "evidence_scale_note_es": "Brivaracetam ofrece afinidad selectiva SV2A con menor tasa reportada de irritabilidad; lacosamida destaca en crisis focales.",
+    "benefit_vs_first_line_es": "Menor potencial de interacciones enzimáticas que carbamazepina o fenitoína; disponibilidad variable según país.",
+    "usage_recommendations_es": [
+      "Confirmar ECG basal antes de lacosamida en pacientes con bloqueo AV o cardiopatía."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar intervalo PR con lacosamida (evitar con otros prolongadores de PR) y ajuste hepático en brivaracetam."
+    ],
+    "patient_plain_es": "Si un anticonvulsivo clásico causa cambios de ánimo o mareos, existen alternativas modernas con perfil más limpio para evaluar con tu neurólogo.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng217",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "epi_alt_oxcarbazepine_eslicarbazepine",
+    "guideline_id": "epilepsy_seizures_nice_ilae",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Si carbamazepina no se tolera o genera demasiadas interacciones CYP3A4 en crisis focales",
+    "drug_or_class_es": "Oxcarbazepina o Eslicarbazepina (menor inducción enzimática que carbamazepina)",
+    "example_inns_en": [
+      "oxcarbazepine",
+      "eslicarbazepine"
+    ],
+    "example_drugs_es": [
+      "Oxcarbazepina",
+      "Eslicarbazepina"
+    ],
+    "evidence_grade_es": "NICE NG217 · ILAE Nivel A–B (crisis focales)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Eficacia consolidada en crisis focales con menor autoinducción que carbamazepina.",
+    "benefit_vs_first_line_es": "Eslicarbazepina permite toma única diaria; ambas mantienen riesgo de hiponatremia (mayor que carbamazepina) y pueden reducir anticonceptivos hormonales.",
+    "usage_recommendations_es": [
+      "Solo para crisis focales (no usar en ausencias o mioclonías)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Controlar sodio sérico (Na+) especialmente en mayores o con diuréticos; verificar HLA-B*15:02 en ascendencia asiática."
+    ],
+    "patient_plain_es": "Para epilepsia focal, oxcarbazepina o eslicarbazepina ofrecen una opción cercana a carbamazepina con menos interacciones hepáticas, vigilando el sodio en sangre.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng217",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "mig_alt_non_vasoconstrictive_gepants",
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Cuando los triptanes están contraindicados (riesgo cardiovascular/HTA no controlada) o no son tolerados",
+    "drug_or_class_es": "Gepantes anti-CGRP orales (Rimegepant / Ubrogepant / Atogepant)",
+    "example_inns_en": [
+      "rimegepant",
+      "ubrogepant",
+      "atogepant"
+    ],
+    "example_drugs_es": [
+      "Rimegepant",
+      "Ubrogepant",
+      "Atogepant"
+    ],
+    "evidence_grade_es": "IHS 2024 Óptimo · AHS 2024 (Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Ensayos fase III robustos sin vasoconstricción coronaria ni riesgo clásico de cefalea por uso excesivo.",
+    "benefit_vs_first_line_es": "Seguros en pacientes con enfermedad coronaria o ACV donde triptanes y ergotamina están prohibidos; costo/cobertura más restringido.",
+    "usage_recommendations_es": [
+      "Rimegepant puede utilizarse tanto en crisis aguda como en prevención a días alternos; revisar inhibidores potentes CYP3A4."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar inhibidores/inductores potentes de CYP3A4 (claritromicina, itraconazol, rifampicina) con gepantes."
+    ],
+    "patient_plain_es": "Si no puedes usar triptanes por problemas del corazón o presión, los nuevos medicamentos orales anti-CGRP (gepantes) actúan sin contraer las arterias.",
+    "official_source_url": "https://ihs-headache.org/en/resources/guidelines/",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "mig_alt_essential_preventives_candesartan_propranolol",
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Preventivo oral accesible en atención primaria cuando no hay acceso a anti-CGRP o falla topiramato",
+    "drug_or_class_es": "Candesartán o Propranolol / Metoprolol (Preventivos de 1.ª línea de acceso universal)",
+    "example_inns_en": [
+      "candesartan",
+      "propranolol",
+      "metoprolol"
+    ],
+    "example_drugs_es": [
+      "Candesartán",
+      "Propranolol",
+      "Metoprolol"
+    ],
+    "evidence_grade_es": "IHS 2024 Esencial (1.ª línea · Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Amplia disponibilidad en formularios públicos de los 34 países con eficacia preventiva demostrada.",
+    "benefit_vs_first_line_es": "Candesartán es muy bien tolerado y útil si coexiste hipertensión (evitar en embarazo); betabloqueadores útiles si ansiedad/temblor (evitar en asma).",
+    "usage_recommendations_es": [
+      "Evaluar eficacia preventiva tras 8–12 semanas a dosis estable llevando calendario de migraña."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar candesartán en embarazo; evitar propranolol en asma o bradicardia y ajustar rizatriptán a 5 mg si se combinan."
+    ],
+    "patient_plain_es": "Candesartán y propranolol son tratamientos preventivos clásicos muy efectivos y accesibles para reducir cuántos días al mes aparece la migraña.",
+    "official_source_url": "https://ihs-headache.org/en/resources/guidelines/",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "mig_alt_triptan_switch_and_nsaid",
+    "guideline_id": "migraine_headache_ihs_ahs",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Si falta un triptán en farmacia o la respuesta fue parcial en una crisis aguda",
+    "drug_or_class_es": "Cambio a otro triptán (Sumatriptán / Eletriptán / Naratriptán) o combinación con Naproxeno",
+    "example_inns_en": [
+      "sumatriptan",
+      "eletriptan",
+      "naratriptan",
+      "naproxen"
+    ],
+    "example_drugs_es": [
+      "Sumatriptán",
+      "Eletriptán",
+      "Naratriptán",
+      "Naproxeno"
+    ],
+    "evidence_grade_es": "IHS 2024 · Evidencia Alta",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "El fallo a un triptán no predice fallo a otro miembro de la familia; combinar triptán + naproxeno mejora alivio sostenido.",
+    "benefit_vs_first_line_es": "Sumatriptán tiene máxima disponibilidad pública; eletriptán alta potencia (evitar CYP3A4 potentes); naratriptán menor tasa de efectos adversos.",
+    "usage_recommendations_es": [
+      "Tomar al inicio del dolor y limitar uso total de triptanes a <10 días/mes."
+    ],
+    "cautions_and_monitoring_es": [
+      "No mezclar dos triptanes en 24 h; evitar triptanes en enfermedad coronaria/ACV y AINE en ERC o anticoagulación."
+    ],
+    "patient_plain_es": "Si un triptán no te calmó bien o no está disponible, probar otro de la misma familia o combinarlo con naproxeno suele dar mejores resultados.",
+    "official_source_url": "https://ihs-headache.org/en/resources/guidelines/",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "cor_alt_clopidogrel_over_potent_p2y12",
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "En alto riesgo hemorrágico, anticoagulación concomitante, disnea por ticagrelor o acceso limitado",
+    "drug_or_class_es": "Clopidogrel (antiagregante P2Y12 de referencia en alto riesgo de sangrado y triple terapia)",
+    "example_inns_en": [
+      "clopidogrel"
+    ],
+    "example_drugs_es": [
+      "Clopidogrel"
+    ],
+    "evidence_grade_es": "ESC CCS 2024 · ESC ACS 2023 · Clase I",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Menor tasa de hemorragia mayor y preferido obligatoriamente si se requiere anticoagulante oral concomitante.",
+    "benefit_vs_first_line_es": "A diferencia de ticagrelor/prasugrel, depende de activación CYP2C19 (evitar omeprazol/esomeprazol).",
+    "usage_recommendations_es": [
+      "Combinar con pantoprazol o rabeprazol si se requiere protección gástrica; nunca suspender sin cardiología."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar omeprazol/esomeprazol y revisar genotipo CYP2C19 si disponible (CPIC Nivel A)."
+    ],
+    "patient_plain_es": "Clopidogrel es la alternativa más utilizada cuando se busca proteger las arterias con menor riesgo de sangrado o mejor disponibilidad pública.",
+    "official_source_url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Chronic-Coronary-Syndromes",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "cor_alt_ranolazine_trimetazidine_antianginal",
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Angina persistente cuando bradicardia o hipotensión impiden subir betabloqueador o calcioantagonista",
+    "drug_or_class_es": "Ranolazina o Trimetazidina (antianginosos sin reducir pulso ni presión arterial)",
+    "example_inns_en": [
+      "ranolazine",
+      "trimetazidine"
+    ],
+    "example_drugs_es": [
+      "Ranolazina",
+      "Trimetazidina"
+    ],
+    "evidence_grade_es": "ESC CCS 2024 · Clase IIa (Ranolazina) / IIb (Trimetazidina)",
+    "evidence_certainty_tier": "moderate",
+    "evidence_scale_note_es": "Mecanismo metabólico/corriente tardía de sodio sin efecto depresor hemodinámico.",
+    "benefit_vs_first_line_es": "Permiten aliviar angina en pacientes con frecuencia cardíaca baja o presión arterial limítrofe donde betabloqueadores/CCB no se toleran.",
+    "usage_recommendations_es": [
+      "No triturar comprimidos de liberación prolongada de ranolazina; revisar siempre ECG QTc y CYP3A4."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar ranolazina con inhibidores potentes CYP3A4 o QTc largo; evitar trimetazidina en enfermedad de Parkinson o temblor."
+    ],
+    "patient_plain_es": "Si tu presión o tu pulso son bajos y no toleras dosis mayores de otros remedios para la angina, existen opciones que alivian el pecho sin bajar más el pulso.",
+    "official_source_url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Chronic-Coronary-Syndromes",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "cor_alt_colchicine_low_dose_residual",
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "scenario_codes": [
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Prevención cardiovascular secundaria en enfermedad coronaria estable pese a estatina + antiagregante",
+    "drug_or_class_es": "Colchicina dosis baja (0,5 mg/día · antiinflamatorio vascular ESC 2024)",
+    "example_inns_en": [
+      "colchicine"
+    ],
+    "example_drugs_es": [
+      "Colchicina"
+    ],
+    "evidence_grade_es": "ESC CCS 2024 · Clase IIa · Nivel A",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Respaldada por ensayos aleatorizados amplios (LoDoCo2 / COLCOT) en reducción de eventos cardiovasculares mayores.",
+    "benefit_vs_first_line_es": "Complementa (nunca reemplaza) estatina y antiagregante atacando la inflamación residual de la placa coronaria.",
+    "usage_recommendations_es": [
+      "Requiere dosis estrictamente baja (0,5 mg/día) y verificación previa de función renal (evitar si TFGe <30 mL/min)."
+    ],
+    "cautions_and_monitoring_es": [
+      "CONTRAINDICADO combinar colchicina con claritromicina, itraconazol, ciclosporina o ritonavir por toxicidad grave."
+    ],
+    "patient_plain_es": "En algunos pacientes con enfermedad coronaria controlada, una dosis muy baja de colchicina puede sumar protección antiinflamatoria si los riñones y otros medicamentos lo permiten.",
+    "official_source_url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Chronic-Coronary-Syndromes",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "vte_alt_apixaban_renal_gi_profile",
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Ante ERC moderada, edad avanzada o antecedente de sangrado digestivo con otros anticoagulantes",
+    "drug_or_class_es": "Apixabán (ACOD con menor dependencia renal y menor riesgo hemorrágico GI)",
+    "example_inns_en": [
+      "apixaban"
+    ],
+    "example_drugs_es": [
+      "Apixabán"
+    ],
+    "evidence_grade_es": "ASH VTE · CHEST · ESC (1.ª línea)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Menor excreción renal (~27%) frente a dabigatrán (~80%) y edoxabán (~50%) y menor tasa de sangrado GI en estudios comparativos.",
+    "benefit_vs_first_line_es": "Permite inicio oral directo sin días previos de inyección de heparina y no requiere tomarse estrictamente con comidas copiosas.",
+    "usage_recommendations_es": [
+      "Respetar toma cada 12 horas; revisar criterios oficiales de dosis y evitar inductores/inhibidores duales potentes CYP3A4+P-gp."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar en válvulas mecánicas, síndrome antifosfolípido triple positivo o embarazo."
+    ],
+    "patient_plain_es": "Apixabán es uno de los anticoagulantes modernos más utilizados por su perfil equilibrado en riñón y estómago.",
+    "official_source_url": "https://www.hematology.org/education/clinicians/guidelines-and-quality-care/clinical-practice-guidelines/venous-thromboembolism-guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "vte_alt_lmwh_pregnancy_gi_cancer",
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "En embarazo, lactancia, cáncer gastrointestinal con alto riesgo de sangrado o interacciones CYP extremas",
+    "drug_or_class_es": "Heparina de bajo peso molecular (Enoxaparina / Dalteparina / Tinzaparina)",
+    "example_inns_en": [
+      "enoxaparin",
+      "dalteparin",
+      "tinzaparin"
+    ],
+    "example_drugs_es": [
+      "Enoxaparina",
+      "Dalteparina",
+      "Tinzaparina"
+    ],
+    "evidence_grade_es": "ASH VTE · CHEST · ESC (1.ª línea obligatoria en embarazo)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "No atraviesa la placenta ni tiene metabolismo hepático CYP450.",
+    "benefit_vs_first_line_es": "Requiere inyección subcutánea diaria, pero es el estándar de máxima seguridad en gestación y en tumores GI con lesión mucosa activa.",
+    "usage_recommendations_es": [
+      "Rotar sitios de aplicación abdominal y no masajear tras inyectar para reducir hematomas."
+    ],
+    "cautions_and_monitoring_es": [
+      "Ajustar o evitar en ERC severa (CrCl <30 mL/min según molécula) y vigilar plaquetas al inicio."
+    ],
+    "patient_plain_es": "Durante el embarazo o ciertas situaciones oncológicas, las inyecciones de heparina de bajo peso molecular son la alternativa más segura para mamá y bebé.",
+    "official_source_url": "https://www.hematology.org/education/clinicians/guidelines-and-quality-care/clinical-practice-guidelines/venous-thromboembolism-guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "vte_alt_vka_public_or_aps_valves",
+    "guideline_id": "vte_anticoagulation_ash_chest",
+    "scenario_codes": [
+      "unavailable",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Cuando no hay acceso a ACOD en red pública, en ERC terminal o en síndrome antifosfolípido triple positivo",
+    "drug_or_class_es": "Antagonista de Vitamina K (Warfarina / Acenocumarol con control de INR)",
+    "example_inns_en": [
+      "warfarin",
+      "acenocoumarol"
+    ],
+    "example_drugs_es": [
+      "Warfarina",
+      "Acenocumarol"
+    ],
+    "evidence_grade_es": "ASH VTE · ESC (Obligatorio en SAF triple positivo / válvulas mecánicas)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Máxima disponibilidad en formularios públicos y único anticoagulante oral validado en válvulas mecánicas y SAF de alto riesgo.",
+    "benefit_vs_first_line_es": "Exige controles periódicos de INR, constancia dietética en vitamina K y mayor vigilancia de interacciones que los ACOD.",
+    "usage_recommendations_es": [
+      "Mantener ingesta constante de verduras verdes (no prohibirlas bruscamente) y controlar INR ante cualquier antibiótico nuevo."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar en primer trimestre de embarazo (teratogenicidad); evitar AINE y suplementos herbales no revisados."
+    ],
+    "patient_plain_es": "Warfarina y acenocumarol ofrecen protección muy probada y accesible en red pública cuando se mantienen regulares los controles de INR.",
+    "official_source_url": "https://www.hematology.org/education/clinicians/guidelines-and-quality-care/clinical-practice-guidelines/venous-thromboembolism-guidelines",
+    "avoid_in_pregnancy": true,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  }
+]

@@ -1,0 +1,251 @@
+{
+  "guidelines": {
+    "depression_anxiety_insomnia_canmat_nice": {
+      "domain_label_es": "Saúde Mental · Depressão, Ansiedade e Insônia",
+      "title_es": "Transtorno Depressivo Maior, Ansiedade Generalizada e Insônia Crônica",
+      "organization": "CANMAT 2023/2024 · NICE NG222 · WFSBP · ESRS Insônia",
+      "first_line_summary_es": "As diretrizes internacionais (CANMAT 2023/2024, NICE NG222, WFSBP) posicionam ISRS (sertralina, escitalopram, fluoxetina) e IRSN (venlafaxina, desvenlafaxina, duloxetina) associados à psicoterapia como primeira linha em depressão e ansiedade; na insônia crônica, a terapia cognitivo-comportamental (TCC-I) é primeira linha absoluta antes de hipnóticos.",
+      "key_decision_anchors_es": [
+        "Avaliar resposta inicial em 2–4 semanas e resposta plena em 6–8 semanas; manter fase de consolidação de 6–9 meses após remissão.",
+        "Escolher antidepressivo considerando interações CYP (sertralina, escitalopram e desvenlafaxina têm menor bloqueio CYP2D6 que fluoxetina/paroxetina) e comorbidades.",
+        "Realizar retirada gradual supervisionada após uso prolongado (especialmente paroxetina e venlafaxina) para evitar síndrome de descontinuação."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar combinar antidepressivos serotoninérgicos com IMAO (fenelzina, tranilcipromina, moclobemida, linezolida) e vigiar risco com tramadol ou tapentadol.",
+        "Evitar uso prolongado (>2–4 semanas) de benzodiazepínicos ou drogas Z pelo risco de dependência, quedas e comprometimento cognitivo em idosos.",
+        "Citalopram e escitalopram têm limite de dose pelo intervalo QTc; agomelatina exige monitoramento hepático periódico."
+      ],
+      "monitoring_anchors_es": [
+        "Sódio sérico (hiponatremia) em idosos ≥65 anos nas primeiras 2–4 semanas de ISRS/IRSN; pressão arterial com venlafaxina/duloxetina; transaminasas com agomelatina; ECG QTc com citalopram/tricíclicos."
+      ],
+      "patient_plain_summary_es": "Os tratamentos modernos para depressão e ansiedade agem de forma gradual entre 2 e 6 semanas. Nunca interrompa de repente quando melhorar: a retirada suave orientada pelo médico evita desconfortos e reduz o risco de recaída.",
+      "patient_questions_es": [
+        "Quantas semanas devo aguardar para avaliar se este tratamento está trazendo o benefício esperado?",
+        "Quando alcançarmos estabilidade, como planejaremos uma retirada gradual segura?",
+        "Algum outro remédio ou fitoterápico que eu uso pode interagir com este antidepressivo?"
+      ]
+    },
+    "bipolar_schizophrenia_canmat_apa": {
+      "domain_label_es": "Psiquiatria Especializada · Transtorno Bipolar e Esquizofrenia",
+      "title_es": "Transtorno Bipolar e Esquizofrenia (Estabilizadores e Antipsicóticos)",
+      "organization": "CANMAT / ISBD 2023 · NICE CG185 & CG178 · APA",
+      "first_line_summary_es": "No transtorno bipolar (CANMAT/ISBD, NICE CG185), lítio, quetiapina, lamotrigina, aripiprazol, lurasidona e cariprazina são pilares de primeira linha; na esquizofrenia (APA, NICE CG178), prioriza-se monoterapia com antipsicótico de segunda geração conforme perfil metabólico/prolactina/QTc, reservando clozapina para casos resistentes.",
+      "key_decision_anchors_es": [
+        "O lítio tem a evidência mais robusta na prevenção de recaídas e redução de risco suicida, exigindo controle de litemia (vale 12 h), TFGe, TSH e cálcio.",
+        "Clozapina é o padrão-ouro na esquizofrenia resistente após falha de ≥2 antipsicóticos adequados; exige hemograma/RAN obrigatório, prevenção de constipação grave e atenção ao tabagismo (CYP1A2).",
+        "Aripiprazol, lurasidona, cariprazina, ziprasidona e brexpiprazol apresentam menor impacto ponderal/glicêmico que olanzapina e clozapina."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar associação rotineira de dois antipsicóticos simultâneos pelo risco metabólico, QTc e extrapiramidal aumentado.",
+        "Valproato possui restrições reprodutivas rigorosas (EMA/MHRA/FDA) pelo alto risco teratogênico e de neurodesenvolvimento.",
+        "AINEs, tiazídicos e IECA/BRA podem elevar a litemia a níveis tóxicos; mudanças no tabagismo alteram muito os níveis de clozapina/olanzapina."
+      ],
+      "monitoring_anchors_es": [
+        "Painel cardiometabólico basal e periódico (peso, glicemia/HbA1c, lipídios), prolactina se sintomas, ECG QTc, litemia/TFGe/TSH e RAN obrigatório em clozapina."
+      ],
+      "patient_plain_summary_es": "Estabilizadores do humor e antipsicóticos ajudam a manter equilíbrio emocional e clareza mental. Fazer exames periódicos de açúcar, colesterol, rins ou nível no sangue protege sua saúde física sem interromper o tratamento.",
+      "patient_questions_es": [
+        "Com que frequência devo controlar peso, açúcar no sangue, colesterol ou nível do medicamento?",
+        "Quais sinais precoces (inquietação, rigidez, constipação intensa ou febre) devo comunicar rapidamente?",
+        "Se eu mudar o hábito de fumar ou precisar de anti-inflamatório ou antibiótico, isso afeta meu tratamento?"
+      ]
+    },
+    "epilepsy_seizures_nice_ilae": {
+      "domain_label_es": "Neurologia · Epilepsia e Crises Epilépticas",
+      "title_es": "Epilepsia Focal e Generalizada (Anticonvulsivantes e Segurança Reprodutiva)",
+      "organization": "NICE NG217 (at. 2025/2026) · ILAE · EMA / MHRA",
+      "first_line_summary_es": "As diretrizes NICE NG217 (atualizadas com regras 2024–2026 de valproato e topiramato) e ILAE posicionam lamotrigina e levetiracetam como primeira linha em crises focais, etossuximida em ausências e valproato em crises generalizadas estritamente sob critérios de prevenção gestacional.",
+      "key_decision_anchors_es": [
+        "Adequar o fármaco ao tipo de crise: bloqueadores de canais de sódio (carbamazepina, oxcarbazepina, fenitoína, lacosamida) podem piorar ausências ou mioclonias.",
+        "Indutores enzimáticos potentes (carbamazepina, fenitoína, fenobarbital, primidona, cenobamato) reduzem a eficácia de anticoncepcionais hormonais, ACODs e estatinas.",
+        "Lamotrigina exige titulação lenta (especialmente junto a valproato) para prevenir rash grave/SSJ; na gestação seus níveis caem."
+      ],
+      "avoid_or_caution_es": [
+        "Valproato e topiramato possuem alertas regulatórios maiores de teratogenicidade e neurodesenvolvimento: contraindicados na gestação salvo ausência de alternativa eficaz.",
+        "Nunca suspender abruptamente um anticonvulsivante (risco de estado de mal epiléptico) nem trocar de marca em fármacos de margem estreita sem orientação neurológica.",
+        "Carbapenêmicos (meropenem/ertapenem) derrubam os níveis de valproato >60% precipitando crises."
+      ],
+      "monitoring_anchors_es": [
+        "Níveis séricos em vale diante de suspeita de toxicidade, interação ou gestação; sódio sérico (oxcarbazepina/carbamazepina/eslicarbazepina); hemograma/fígado; HLA-B*15:02 em ascendência asiática."
+      ],
+      "patient_plain_summary_es": "Os medicamentos para epilepsia estabilizam a atividade elétrica cerebral para evitar crises. Tomar nos mesmos horários todos os dias e avisar antes de trocar de marca, planejar gravidez ou usar antibióticos ajuda a manter o controle.",
+      "patient_questions_es": [
+        "Devo manter sempre o mesmo fabricante/marca do meu anticonvulsivante ao retirar na farmácia?",
+        "Se eu planejar gravidez ou usar anticoncepcional hormonal, meu tratamento precisa de ajustes especiais?",
+        "Quando devo dosar o nível no sangue e devo segurar a dose da manhã até depois da coleta?"
+      ]
+    },
+    "migraine_headache_ihs_ahs": {
+      "domain_label_es": "Neurologia · Enxaqueca e Cefaleias Primárias",
+      "title_es": "Enxaqueca Aguda e Preventiva (Triptanos, Gepantes, Anti-CGRP e Profilaxia)",
+      "organization": "IHS Global Practice 2024 (Ótimo / Essencial) · AHS CGRP 2024",
+      "first_line_summary_es": "A diretriz global IHS 2024 e a atualização AHS 2024 recomendam tratamento agudo precoce com AINEs/paracetamol em crises leves e triptanos em crises moderadas-graves (ou gepantes/lasmiditana se contraindicação vascular); na prevenção, betabloqueadores, candesartana, amitriptilina, topiramato e terapias anti-CGRP são pilares.",
+      "key_decision_anchors_es": [
+        "Prevenir cefaleia por uso excessivo de medicação (MOH): limitar triptanos/ergóticos a <10 dias/mês e analgésicos simples/AINEs a <15 dias/mês.",
+        "AHS 2024 posiciona anticorpos anti-CGRP (erenumabe, fremanezumabe, galcanezumabe) e gepantes (atogepante, rimegepante) como prevenção de primeira linha onde disponíveis.",
+        "Em contraindicação cardiovascular (doença coronariana, AVC, HTA não controlada), gepantes e lasmiditana evitam vasoconstrição."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar opioides e ergotamina de rotina pelo alto risco de MOH, vasoespasmo e ergotismo grave com inibidores CYP3A4.",
+        "Não combinar dois triptanos ou triptano + ergotamina em 24 h; com propranolol reduzir rizatriptana para 5 mg.",
+        "Evitar valproato e aplicar prevenção rigorosa de gravidez com topiramato em pacientes em idade fértil."
+      ],
+      "monitoring_anchors_es": [
+        "Diário mensal de crises e dias de analgésicos/triptanos; pressão arterial com erenumabe/triptanos; orientação gestacional em topiramato."
+      ],
+      "patient_plain_summary_es": "O cuidado moderno da enxaqueca une aliviar a crise logo no início e, quando as dores são frequentes, usar prevenção diária ou mensal. Um calendário simples evita a «dor de rebote» por excesso de analgésicos.",
+      "patient_questions_es": [
+        "Quantos dias por mês no máximo posso usar o remédio de crise sem risco de dor de rebote?",
+        "Pela frequência das minhas crises, já vale iniciar um tratamento preventivo?",
+        "Considerando minha pressão e outros remédios, qual opção de enxaqueca é mais segura para mim?"
+      ]
+    },
+    "coronary_syndromes_antiplatelet_esc_2024": {
+      "domain_label_es": "Cardiologia · Síndromes Coronarianas e Antiagregação",
+      "title_es": "Síndrome Coronariana Crônica (SCC), SCA e Terapia Antiplaquetária",
+      "organization": "ESC CCS 2024 · ESC ACS 2023 · AHA/ACC CCD",
+      "first_line_summary_es": "As diretrizes ESC CCS 2024 e ESC ACS 2023 estruturam o cuidado coronariano na prevenção de eventos (antiagregação — DAPT com AAS + prasugrel/ticagrelor na SCA ou clopidogrel na SCC/alto risco hemorrágico — estatina de alta intensidade + ezetimiba e colchicina 0,5 mg/dia) além de antianginosos individualizados.",
+      "key_decision_anchors_es": [
+        "ESC CCS 2024 inclui colchicina em dose baixa (0,5 mg/dia) na doença coronariana aterosclerótica para reduzir eventos CV maiores (checar TFGe e CYP3A4/P-gp).",
+        "Associar IBP compatível (pantoprazol ou rabeprazol com clopidogrel) para gastroproteção durante DAPT ou risco digestivo elevado.",
+        "Clopidogrel depende de CYP2C19 (CPIC Nível A: evitar omeprazol/esomeprazol); manter AAS ≤100 mg/dia com ticagrelor."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICADO combinar nitratos ou nicorandil com inibidores de PDE5 (sildenafila, tadalafila) pelo risco de hipotensão grave fatal.",
+        "Nunca interromper precocemente a dupla antiagregação (DAPT) após implante de stent coronariano.",
+        "Evitar diltiazem/verapamil com betabloqueadores ou na ICFEr, e evitar AINEs sistêmicos."
+      ],
+      "monitoring_anchors_es": [
+        "Perfil lipídico (meta LDL-c <55 mg/dL e redução ≥50%), função renal (TFGe), hemograma/sinais de sangramento, frequência cardíaca e pressão arterial."
+      ],
+      "patient_plain_summary_es": "Estes remédios protegem as artérias e stents do coração evitando coágulos, baixando o colesterol e aliviando o esforço cardíaco. Nunca pare antiagregantes antes de dentista ou cirurgia sem falar com o cardiologista, e nunca misture nitratos com remédios para ereção.",
+      "patient_questions_es": [
+        "Até qual data exata devo manter os dois antiagregantes juntos e qual permanecerá no uso contínuo?",
+        "Preciso de um protetor gástrico compatível (como pantoprazol) junto a este esquema?",
+        "O que devo fazer se sentir dor no peito ou precisar de procedimento dentário ou cirurgia?"
+      ]
+    },
+    "vte_anticoagulation_ash_chest": {
+      "domain_label_es": "Hematologia · Tromboembolismo Venoso (TVP / TEP) e Anticoagulação",
+      "title_es": "Tromboembolismo Venoso (TVP / TEP), Anticoagulação e Reversão",
+      "organization": "ASH VTE 2020–2023 · CHEST · ESC TEP",
+      "first_line_summary_es": "As diretrizes ASH, CHEST e ESC preferem anticoagulantes orais diretos (ACODs: apixabana, rivaroxabana, edoxabana, dabigatrana) sobre antagonistas de vitamina K (varfarina) para a maioria dos adultos com TVP/TEP agudo, reservando varfarina para síndrome antifosfolípide triplo positiva ou próteses mecânicas, e HBPM para gestação.",
+      "key_decision_anchors_es": [
+        "Duração mínima padrão na TVP/TEP provocada é de 3 meses; eventos não provocados podem justificar anticoagulação estendida (incluindo dose reduzida após 6 meses).",
+        "Apixabana e rivaroxabana permitem início oral direto; dabigatrana e edoxabana exigem ≥5 dias iniciais de HBPM/fondaparinux.",
+        "Na gestação e lactação, HBPM (enoxaparina, dalteparina, tinzaparina) é o padrão seguro."
+      ],
+      "avoid_or_caution_es": [
+        "Nunca duplicar dois anticoagulantes simultaneamente (fora de ponte supervisionada); evitar AINEs sistêmicos pelo alto risco de sangramento.",
+        "Evitar ACODs na síndrome antifosfolípide triplo positiva e em válvulas cardíacas mecânicas.",
+        "Monitorar TFGe periodicamente (tomar rivaroxabana 15/20 mg com alimentos para absorção adequada)."
+      ],
+      "monitoring_anchors_es": [
+        "TFGe/creatinina basal e periódica, hemograma/hemoglobina, função hepática e controle rigoroso de INR na varfarina/acenocumarol."
+      ],
+      "patient_plain_summary_es": "Os anticoagulantes impedem a formação de novos coágulos ou que um coágulo existente viaje para o pulmão. Tomá-los exatamente no horário certo — sem duplicar e evitando anti-inflamatórios sem receita — protege você com segurança.",
+      "patient_questions_es": [
+        "Qual é o tempo previsto da minha anticoagulação (3 meses, 6 meses ou estendida) e quando reavaliaremos?",
+        "Preciso tomar meu anticoagulante com comida (como rivaroxabana 15/20 mg) ou fazer exames regulares de rim ou INR?",
+        "Qual analgésico seguro posso usar para dor ou febre, e quais sinais de sangramento exigem pronto atendimento?"
+      ]
+    }
+  },
+  "labs": {
+    "asm_levels_tdm": {
+      "category_label_es": "Monitorização de Nível Sérico (Anticonvulsivantes)",
+      "title_clinical_es": "Níveis Séricos de Anticonvulsivantes em Vale (Valproato, Carbamazepina, Fenitoína, Lamotrigina, Fenobarbital)",
+      "title_patient_es": "Nível no Sangue do Medicamento para Epilepsia (Vale)",
+      "typical_timing_es": "Diante de suspeita de toxicidade, interação, escape de crises ou acompanhamento na gestação",
+      "one_sentence_es": "Mede quanto do seu anticonvulsivante há no sangue logo antes da próxima dose para manter proteção sem sinais de excesso.",
+      "what_it_is_es": "Um exame em «vale» (ponto mais baixo do dia) que ajuda o neurologista a verificar se a dose está adequada ou foi alterada por outro remédio.",
+      "what_it_is_not_es": "Um valor pouco fora da faixa impressa do laboratório não obriga mudança automática de dose: o médico sempre avalia junto com seu controle clínico.",
+      "hold_pill_instruction_es": "Leve sua dose da manhã do anticonvulsivante e tome-a IMEDIATAMENTE APÓS a coleta de sangue para registrar o vale real.",
+      "fasting_required_es": "O nível do fármaco não exige jejum rigoroso, mas é fundamental segurar a dose matinal até logo após a coleta.",
+      "exam_day_prep_steps_es": [
+        "NÃO tome a dose da manhã antes da coleta: tomar antes gera resultado falsamente alto.",
+        "Leve os comprimidos com você e tome-os assim que terminar a coleta de sangue.",
+        "Anote a hora exata da última dose tomada na noite anterior.",
+        "Avise a equipe se trocou de marca, iniciou antibiótico ou está gestante."
+      ],
+      "expected_timeline_es": "Após ajuste de dose, o equilíbrio no sangue leva de 5 dias a 3 semanas conforme o medicamento.",
+      "do_not_stop_reminder_es": "Nunca pare nem reduza seu anticonvulsivante por conta própria ao ver o resultado: fale primeiro com seu neurologista.",
+      "doctor_questions_es": [
+        "Qual é a minha faixa de vale ideal para este medicamento?",
+        "No caso de fenitoína com albumina baixa, vale solicitar nível livre ou corrigido?",
+        "Em quais situações (gravidez, antibióticos, tontura) devo antecipar esta dosagem?"
+      ],
+      "reference_source_label_es": "ILAE Consenso TDM · NICE NG217 · FDA SPL",
+      "brackets": {
+        "asm_valproate": [
+          "Ácido Valproico vale: 50–100 µg/mL (referência geral)",
+          "Faixa habitual; >100–125 µg/mL aumenta risco de tremor, sedação, plaquetopenia e hiperamonemia.",
+          "Carbapenêmicos derrubam níveis >60%; avaliar fração livre se hipoalbuminemia.",
+          "ILAE TDM · NICE NG217"
+        ],
+        "asm_carbamazepine": [
+          "Carbamazepina vale: 4–12 µg/mL",
+          "Acima de 12 µg/mL eleva risco de ataxia, diplopia, tontura e hiponatremia; autoindução em 3–5 semanas.",
+          "Inibidores potentes CYP3A4 (claritromicina, fluconazol, verapamil) podem precipitar toxicidade.",
+          "ILAE TDM · FDA/EMA"
+        ],
+        "asm_phenytoin": [
+          "Fenitoína total: 10–20 µg/mL (livre: 1–2 µg/mL)",
+          "Cinética não linear saturável: pequenos aumentos de dose podem elevar bruscamente a concentração tóxica.",
+          "Corrigir por albumina/DRC ou dosar fração livre; sensível a CPIC CYP2C9 e fluconazol/amiodarona.",
+          "ILAE TDM · CPIC Fenitoína"
+        ],
+        "asm_lamotrigine": [
+          "Lamotrigina vale orientativo: 2,5–15 µg/mL",
+          "Anticoncepcionais com estrogênio e gestação reduzem níveis em 40–60%; valproato duplica exposição.",
+          "Vigilância próxima na gravidez (NICE NG217) e reajuste rápido no pós-parto.",
+          "ILAE TDM · NICE NG217"
+        ]
+      }
+    },
+    "prolactin_metabolic_psych": {
+      "category_label_es": "Segurança Cardiometabólica e Endócrina em Psiquiatria",
+      "title_clinical_es": "Painel Cardiometabólico (Glicemia/HbA1c, Lipídios) e Prolactina em Psiquiatria",
+      "title_patient_es": "Controle de Açúcar, Colesterol e Prolactina em Tratamento Psiquiátrico",
+      "typical_timing_es": "Basal antes de iniciar antipsicótico, em 12 semanas e anualmente (prolactina basal ou se sintomas)",
+      "one_sentence_es": "Acompanha açúcar no sangue, colesterol, peso e prolactina para cuidar da sua saúde física enquanto o tratamento protege sua saúde mental.",
+      "what_it_is_es": "Um check-up preventivo recomendado pelas diretrizes de psiquiatria para detectar cedo alterações metabólicas ou hormonais.",
+      "what_it_is_not_es": "Não significa que o medicamento esteja fazendo mal agora: permite agir precocemente com hábitos saudáveis ou pequenos ajustes.",
+      "fasting_required_es": "Costuma exigir jejum de 8–12 horas (água liberada) para glicemia e triglicerídeos; para prolactina, repousar sentado 15–20 min antes da coleta.",
+      "exam_day_prep_steps_es": [
+        "Mantenha jejum de 8–12 h (apenas água) se o pedido incluir glicemia ou triglicerídeos.",
+        "Tome normalmente seus medicamentos da noite anterior.",
+        "Se houver pedido de prolactina, evite exercício intenso antes e descanse sentado por 15 minutos antes da punção.",
+        "Relate em consulta ganho rápido de peso, sede excessiva, atraso menstrual ou secreção mamária."
+      ],
+      "expected_timeline_es": "Alterações metabólicas são reavaliadas em 12 semanas após início ou troca do antipsicótico e anualmente.",
+      "do_not_stop_reminder_es": "Nunca interrompa o antipsicótico ou estabilizador por causa de colesterol, glicemia ou prolactina alterados: seu médico ajusta com segurança.",
+      "doctor_questions_es": [
+        "Como estão meu açúcar, colesterol e peso em comparação com o exame inicial?",
+        "Se o medicamento afetar metabolismo ou prolactina, vale suporte nutricional, metformina ou opção de menor impacto?",
+        "Quando devo repetir este acompanhamento cardiometabólico?"
+      ],
+      "reference_source_label_es": "NICE CG178 / CG185 · APA Psiquiatria · CANMAT",
+      "brackets": {
+        "psych_weight_metab": [
+          "Ganho ponderal ≥7% · Glicemia jejum ≥100–126 mg/dL · HbA1c ≥5,7–6,5%",
+          "Sinal precoce de síndrome metabólica associada a antipsicóticos (maior risco com clozapina/olanzapina).",
+          "NICE CG178 / APA / CANMAT indicam intervenção de estilo de vida, metformina adjuvante ou troca para menor carga metabólica (aripiprazol, lurasidona, cariprazina).",
+          "NICE CG178 · APA · CANMAT"
+        ],
+        "psych_prolactin": [
+          "Hiperprolactinemia sintomática (amenorreia, galactorreia, disfunção sexual, risco ósseo)",
+          "Comum com risperidona, paliperidona, amissulprida, sulpirida e típicos; sempre descartar gestação.",
+          "Avaliar ajuste de dose, troca para fármaco poupador de prolactina (aripiprazol, quetiapina, lurasidona) ou adjuvância especializada.",
+          "APA · NICE CG178 · CANMAT"
+        ],
+        "psych_lipids_tg": [
+          "Dislipidemia metabólica (Triglicerídeos ≥150–500 mg/dL · LDL-c elevado)",
+          "Elevação frequente de triglicerídeos e LDL-c com antipsicóticos de maior carga metabólica (clozapina, olanzapina, quetiapina), acelerando o risco CV.",
+          "Orientar estilo de vida, avaliar estatina conforme risco CV global (ESC/EAS) e considerar troca gradual para antipsicótico metabolicamente neutro quando indicado.",
+          "NICE CG178 · ESC/EAS · CANMAT"
+        ]
+      }
+    }
+  }
+}

@@ -15,7 +15,7 @@ client = TestClient(app)
         ("Vigisom", "melatonin"),
         ("Circadin", "melatonin"),
         ("Slenyto", "melatonin"),
-        ("Vascepa", "omega 3"),
+        ("Lovaza", "omega 3"),
         ("Omacor", "omega 3"),
         ("Epidiolex", "cannabidiol"),
         ("Deltius", "vitamin d"),

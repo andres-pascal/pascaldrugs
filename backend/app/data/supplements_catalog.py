@@ -79,25 +79,25 @@ DUAL_STATUS_REGULATORY_PROFILES: dict[str, DualStatusRegulatoryProfile] = {
     ),
     "omega 3": DualStatusRegulatoryProfile(
         inn_en="omega 3",
-        primary_rx_brand="Vascepa",
-        rx_brands=("vascepa", "vazkepa", "omacor", "lovaza", "icosapento", "icosapento de etilo"),
-        rx_display_es="Omega-3 farmacéutico (Medicamento · Vascepa / Omacor)",
-        rx_display_en="Prescription Omega-3 (Medication · Vascepa / Omacor)",
-        rx_display_pt="Ômega-3 farmacêutico (Medicamento · Vascepa / Omacor)",
-        rx_examples_es=("Vascepa / Vazkepa (icosapento)", "Omacor / Lovaza"),
+        primary_rx_brand="Omacor",
+        rx_brands=("omacor", "lovaza"),
+        rx_display_es="Omega-3 farmacéutico (Medicamento · Omacor / Lovaza)",
+        rx_display_en="Prescription Omega-3 (Medication · Omacor / Lovaza)",
+        rx_display_pt="Ômega-3 farmacêutico (Medicamento · Omacor / Lovaza)",
+        rx_examples_es=("Omacor / Lovaza (ésteres etílicos EPA+DHA)",),
         supp_examples_es=("Aceite de pescado OTC", "Cápsulas Omega-3 suplemento"),
         rx_note_es=(
-            "Medicamento purificado con registro sanitario (Vascepa/Vazkepa u Omacor/Lovaza) para hipertrigliceridemia o prevención cardiovascular; "
-            "no es intercambiable con suplementos genéricos de aceite de pescado."
+            "Medicamento purificado con registro sanitario (Omacor/Lovaza; para EPA puro ver Icosapento de etilo / Vascepa) "
+            "para hipertrigliceridemia; no es intercambiable con suplementos genéricos de aceite de pescado."
         ),
         supp_note_es=(
             "Doble estatus regulatorio: los suplementos de aceite de pescado no equivalen a medicamentos purificados con receta "
-            "(Vascepa/Vazkepa, Omacor/Lovaza). Ambos pueden sumar ligero riesgo de sangrado con anticoagulantes."
+            "(Omacor/Lovaza o icosapento de etilo). Ambos pueden sumar ligero riesgo de sangrado con anticoagulantes."
         ),
-        rx_note_en="Purified prescription medication (Vascepa/Vazkepa or Omacor/Lovaza); not interchangeable with OTC fish oil supplements.",
-        supp_note_en="Dual regulatory status: OTC fish oil supplements are not equivalent to prescription omega-3 drugs (Vascepa/Omacor).",
-        rx_note_pt="Medicamento purificado sob prescrição (Vascepa/Omacor); não é intercambiável com suplementos comuns de óleo de peixe.",
-        supp_note_pt="Duplo status regulatório: suplementos de óleo de peixe não equivalem a medicamentos purificados (Vascepa/Omacor).",
+        rx_note_en="Purified prescription medication (Omacor/Lovaza; see Icosapent ethyl for pure EPA); not interchangeable with OTC fish oil supplements.",
+        supp_note_en="Dual regulatory status: OTC fish oil supplements are not equivalent to prescription omega-3 drugs (Omacor/Lovaza).",
+        rx_note_pt="Medicamento purificado sob prescrição (Omacor/Lovaza); não é intercambiável com suplementos comuns de óleo de peixe.",
+        supp_note_pt="Duplo status regulatório: suplementos de óleo de peixe não equivalem a medicamentos purificados (Omacor/Lovaza).",
     ),
     "cannabidiol": DualStatusRegulatoryProfile(
         inn_en="cannabidiol",

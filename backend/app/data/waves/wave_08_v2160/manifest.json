@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_08_v2160",
+  "app_version": "2.16.0",
+  "reviewed_iso": "2026-12-16",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 8 (v2.16.0 · Hito Horizonte 2 Cubo Completo): +95 INNs (910 -> 1.005 INNs: 75 medicamentos P1 en Oncología Oral 2.ª gen, Antiinfecciosos/TB-MDR/VIH/CMV, Neuro/Psiquiatría/Migraña, Cardio/Hematología/GI/Uro/Antídotos + 20 suplementos regionales de alta interacción LATAM/ES/BR), +6 fármacos CPIC Nivel A (68 -> 74), +19 FDCs limpias (281 -> 300), +65 backfills Posología Tier-1 (716 -> 856 reglas) y +268 DDIs Clean-Room (1.168 -> 1.436)."
+}

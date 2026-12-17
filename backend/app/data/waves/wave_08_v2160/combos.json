@@ -1,0 +1,299 @@
+[
+  {
+    "brand_display": "Meteospasmyl (Alverina + Simeticona)",
+    "aliases": [
+      "meteospasmyl",
+      "alverina simeticona",
+      "alverine simethicone"
+    ],
+    "ingredients_en": [
+      "alverine",
+      "simethicone"
+    ],
+    "note_es": "Expandido a alverina + simeticona (espasmolítico GI + antiflatulento; vigilar hepatotoxicidad rara por alverina y no duplicar con otros antiespasmódicos).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tarka (Trandolapril + Verapamilo)",
+    "aliases": [
+      "tarka",
+      "trandolapril verapamilo",
+      "trandolapril verapamil"
+    ],
+    "ingredients_en": [
+      "trandolapril",
+      "verapamil"
+    ],
+    "note_es": "Expandido a trandolapril (IECA) + verapamilo (BCC no-DHP inhibidor CYP3A4/P-gp): evitar en embarazo, vigilar bradicardia/bloqueo AV, K+ y cruces CYP3A4/P-gp.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Accuretic / Bicetil (Quinapril + Hidroclorotiazida)",
+    "aliases": [
+      "accuretic",
+      "bicetil",
+      "quinapril hidroclorotiazida",
+      "quinapril hydrochlorothiazide",
+      "acuitel plus"
+    ],
+    "ingredients_en": [
+      "quinapril",
+      "hydrochlorothiazide"
+    ],
+    "note_es": "Expandido a quinapril + hidroclorotiazida (evitar en embarazo; controlar K+/Na+/función renal y separar de tetraciclinas/quinolonas por excipiente de magnesio).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Nuedexta (Dextrometorfano + Quinidina)",
+    "aliases": [
+      "nuedexta",
+      "dextrometorfano quinidina",
+      "dextromethorphan quinidine"
+    ],
+    "ingredients_en": [
+      "dextromethorphan",
+      "quinidine"
+    ],
+    "note_es": "Expandido a dextrometorfano + quinidina (la quinidina bloquea CYP2D6/P-gp y prolonga QTc: alto riesgo serotoninérgico con IMAO/ISRS y elevación de digoxina).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Entadfi (Finasterida + Tadalafilo)",
+    "aliases": [
+      "entadfi",
+      "finasterida tadalafilo",
+      "finasteride tadalafil"
+    ],
+    "ingredients_en": [
+      "finasteride",
+      "tadalafil"
+    ],
+    "note_es": "Expandido a finasterida + tadalafilo (HPB: contraindicado tadalafilo con nitratos/riociguat; finasterida requiere precaución por exposición en embarazadas).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Prandimet (Repaglinida + Metformina)",
+    "aliases": [
+      "prandimet",
+      "repaglinida metformina",
+      "repaglinide metformin"
+    ],
+    "ingredients_en": [
+      "repaglinide",
+      "metformin"
+    ],
+    "note_es": "Expandido a repaglinida + metformina (tomar antes de comidas; contraindicado gemfibrozilo por hipoglucemia grave y evaluar TFGe <30 mL/min por metformina).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Tekturna HCT / Rasilez HCT (Aliskireno + Hidroclorotiazida)",
+    "aliases": [
+      "tekturna hct",
+      "rasilez hct",
+      "aliskireno hidroclorotiazida",
+      "aliskiren hydrochlorothiazide"
+    ],
+    "ingredients_en": [
+      "aliskiren",
+      "hydrochlorothiazide"
+    ],
+    "note_es": "Expandido a aliskireno + hidroclorotiazida (evitar bloqueo dual SRAA con IECA/ARA-II en diabetes o ERC; evitar en embarazo).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Aerinaze (Desloratadina + Pseudoefedrina)",
+    "aliases": [
+      "aerinaze",
+      "desloratadina pseudoefedrina",
+      "desloratadine pseudoephedrine",
+      "clarinex d"
+    ],
+    "ingredients_en": [
+      "desloratadine",
+      "pseudoephedrine"
+    ],
+    "note_es": "Expandido a desloratadina + pseudoefedrina (descongestionante sistémico: evitar con IMAO o hipertensión mal controlada; no partir comprimido de liberación prolongada).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lotrisone / Beta-Micoter (Clotrimazol + Betametasona)",
+    "aliases": [
+      "lotrisone",
+      "beta micoter",
+      "betamicoter",
+      "clotrimazol betametasona",
+      "clotrimazole betamethasone"
+    ],
+    "ingredients_en": [
+      "clotrimazole",
+      "betamethasone"
+    ],
+    "note_es": "Expandido a clotrimazol + betametasona tópica (corticoide potente: uso corto y evitar cara/ingle o áreas extensas en niños).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Logimax (Felodipino + Metoprolol)",
+    "aliases": [
+      "logimax",
+      "felodipino metoprolol",
+      "felodipine metoprolol"
+    ],
+    "ingredients_en": [
+      "felodipine",
+      "metoprolol"
+    ],
+    "note_es": "Expandido a felodipino (sustrato CYP3A4) + metoprolol (betabloqueador CYP2D6): evitar pomelo y no suspender bruscamente.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lotensin HCT / Cibadrex (Benazepril + Hidroclorotiazida)",
+    "aliases": [
+      "lotensin hct",
+      "cibadrex",
+      "benazepril hidroclorotiazida",
+      "benazepril hydrochlorothiazide"
+    ],
+    "ingredients_en": [
+      "benazepril",
+      "hydrochlorothiazide"
+    ],
+    "note_es": "Expandido a benazepril (IECA) + hidroclorotiazida: evitar en embarazo y controlar potasio, sodio y creatinina.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Byvalson (Nebivolol + Valsartán)",
+    "aliases": [
+      "byvalson",
+      "nebivolol valsartan",
+      "nebivolol valsartán"
+    ],
+    "ingredients_en": [
+      "nebivolol",
+      "valsartan"
+    ],
+    "note_es": "Expandido a nebivolol + valsartán (evitar en embarazo; no suspender el betabloqueador de golpe y controlar frecuencia cardíaca/potasio).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Krytantek Ofteno (Dorzolamida + Brimonidina + Timolol)",
+    "aliases": [
+      "krytantek",
+      "krytantek ofteno",
+      "dorzolamida brimonidina timolol",
+      "dorzolamide brimonidine timolol"
+    ],
+    "ingredients_en": [
+      "dorzolamide",
+      "brimonidine",
+      "timolol"
+    ],
+    "note_es": "Expandido a dorzolamida + brimonidina + timolol oftálmico (triple terapia glaucoma: ocluir conducto lagrimal 2 min para reducir absorción sistémica de timolol/brimonidina; evitar en asma/EPOC grave y menores de 2 años).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Fotil (Pilocarpina + Timolol)",
+    "aliases": [
+      "fotil",
+      "pilocarpina timolol",
+      "pilocarpine timolol"
+    ],
+    "ingredients_en": [
+      "pilocarpine",
+      "timolol"
+    ],
+    "note_es": "Expandido a pilocarpina + timolol colirio (glaucoma: el timolol puede absorberse sistémicamente con riesgo de bradicardia/broncoespasmo).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Cipro HC (Ciprofloxacino + Hidrocortisona ótica)",
+    "aliases": [
+      "cipro hc",
+      "ciprofloxacino hidrocortisona",
+      "ciprofloxacin hydrocortisone"
+    ],
+    "ingredients_en": [
+      "ciprofloxacin",
+      "hydrocortisone"
+    ],
+    "note_es": "Expandido a ciprofloxacino + hidrocortisona suspensión ótica (otitis externa: verificar integridad timpánica y entibiar el frasco en la mano antes de instilar).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Daktacort (Miconazol + Hidrocortisona)",
+    "aliases": [
+      "daktacort",
+      "miconazol hidrocortisona",
+      "miconazole hydrocortisone"
+    ],
+    "ingredients_en": [
+      "miconazole",
+      "hydrocortisone"
+    ],
+    "note_es": "Expandido a miconazol + hidrocortisona tópica (evitar uso prolongado en pliegues/cara; si se aplica en áreas extensas en pacientes con warfarina, vigilar INR).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Fucidin H (Ácido fusídico + Hidrocortisona)",
+    "aliases": [
+      "fucidin h",
+      "fucidine h",
+      "acido fusidico hidrocortisona",
+      "fusidic acid hydrocortisone"
+    ],
+    "ingredients_en": [
+      "fusidic acid",
+      "hydrocortisone"
+    ],
+    "note_es": "Expandido a ácido fusídico + hidrocortisona tópica (eccema sobreinfectado: limitar duración a 1–2 semanas para evitar resistencias bacterianas y atrofia cutánea).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Diclofenaco + Orfenadrina (Mio-Relax / Dolor muscular)",
+    "aliases": [
+      "diclofenaco orfenadrina",
+      "diclofenac orphenadrine",
+      "flexen",
+      "dolo neurobion relax"
+    ],
+    "ingredients_en": [
+      "diclofenac",
+      "orphenadrine"
+    ],
+    "note_es": "Expandido a diclofenaco (AINE) + orfenadrina (relajante anticolinérgico ACB 3): evitar en adultos mayores, enfermedad renal/gástrica o junto a anticoagulantes/alcohol.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Diclofenaco + Tiocolchicósido (Coltrax-D / Mio-Diclofenaco)",
+    "aliases": [
+      "diclofenaco tiocolchicosido",
+      "diclofenac thiocolchicoside",
+      "coltrax d",
+      "miorelajante diclofenaco"
+    ],
+    "ingredients_en": [
+      "diclofenac",
+      "thiocolchicoside"
+    ],
+    "note_es": "Expandido a diclofenaco + tiocolchicósido (AEMPS/EMA restringen tiocolchicósido a ciclos cortos máx. 7 días; contraindicado en embarazo, lactancia y mujeres sin anticoncepción eficaz por riesgo aneugénico).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  }
+]

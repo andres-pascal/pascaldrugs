@@ -226,7 +226,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "nitazoxanide", "Nitazoxanida", "134748", "P01AX11",
+            "nitazoxanide", "Nitazoxanida", "31819", "P01AX11",
             "Antiparasitario de amplio espectro (unión >99 % a proteínas · vigilar warfarina)",
             ("nitazoxanida", "nitazoxanide", "daxon", "paramix", "celectan", "zontricon", "alinia", "colufase"),
             (
@@ -423,7 +423,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "rasagiline", "Rasagilina", "72236", "N04BD02",
+            "rasagiline", "Rasagilina", "134748", "N04BD02",
             "Antiparkinsoniano inhibidor selectivo de MAO-B (riesgo serotoninérgico y sustrato CYP1A2)",
             ("rasagilina", "rasagiline", "azilect"),
             (

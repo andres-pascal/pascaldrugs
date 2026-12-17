@@ -860,7 +860,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Concomitant Pascal Wave Factory CLI (Clean-Room v2.11.2).")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_tr = sub.add_parser("triage", help="Triage 0%-PHI unresolved demand queue (k>=3)")
+    p_tr = sub.add_parser("triage", help="Triage 0%%-PHI unresolved demand queue (k>=3)")
     p_tr.add_argument("--limit", type=int, default=40)
     p_tr.add_argument("--min-hits", type=int, default=3)
     p_tr.add_argument("--offline", action="store_true")

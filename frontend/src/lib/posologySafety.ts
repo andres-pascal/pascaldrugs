@@ -147,6 +147,7 @@ const PPI_PCAB_INNS = new Set([
   "dexlansoprazole",
   "fexuprazan",
   "vonoprazan",
+  "tegoprazan",
 ]);
 
 const RAAS_INNS = new Set([
@@ -156,6 +157,8 @@ const RAAS_INNS = new Set([
   "captopril",
   "perindopril",
   "benazepril",
+  "quinapril",
+  "trandolapril",
   "losartan",
   "valsartan",
   "candesartan",
@@ -170,6 +173,7 @@ const RAAS_INNS = new Set([
 const ANTICOAG_INNS = new Set([
   "warfarin",
   "acenocoumarol",
+  "phenprocoumon",
   "apixaban",
   "rivaroxaban",
   "dabigatran",

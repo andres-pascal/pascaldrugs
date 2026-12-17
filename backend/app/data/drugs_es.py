@@ -1922,7 +1922,7 @@ DRUG_CATALOG: list[DrugEntry] = [
     DrugEntry(
         inn_en="phenazopyridine",
         inn_es="Fenazopiridina",
-        rxcui="8123",
+        rxcui="8120",
         atc_code="G04BX06",
         therapeutic_class_es="Analgésico urinario (alivio de ardor al orinar)",
         aliases=("fenazopiridina", "phenazopyridine", "pirimir", "pyridium", "uroanalgesico", "urobas", "azogen"),

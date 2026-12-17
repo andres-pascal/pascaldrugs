@@ -1,0 +1,272 @@
+[
+  {
+    "country_iso2": "BR",
+    "domain_code": "viral_hepatitis",
+    "authority_name_es": "CONITEC · Ministério da Saúde Brasil (PCDT Hepatites B e C)",
+    "program_label_es": "PCDT Hepatite B e PCDT Hepatite C · Acesso Universal Gratuito no SUS",
+    "formulary_alignment_es": "SUS financia gratuitamente entecavir, TDF, TAF (en criterios), sofosbuvir/velpatasvir y glecaprevir/pibrentasvir para todos los diagnosticados en la red pública.",
+    "key_local_nuances_es": [
+      "Brasil garantiza tratamiento universal de Hepatitis C independiente del grado de fibrosis hepática a través del SUS."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "viral_hepatitis",
+    "authority_name_es": "Ministerio de Sanidad España · Plan Estratégico Nacional VHC (PEAHC) / AEMPS",
+    "program_label_es": "PEAHC · Financiación Universal SNS (Dispensación Hospitalaria)",
+    "formulary_alignment_es": "SNS financia universalmente los antivirales pangenotípicos (sofosbuvir/velpatasvir y glecaprevir/pibrentasvir) y entecavir/TDF/TAF vía farmacia hospitalaria.",
+    "key_local_nuances_es": [
+      "Confirmar conciliación en farmacia hospitalaria española para prevenir cruces entre IBP/estatinas y antivirales VHC."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "viral_hepatitis",
+    "authority_name_es": "MINSAL Chile · GES Hepatitis B y GES Hepatitis C",
+    "program_label_es": "Garantías Explícitas en Salud (GES) Hepatitis Crónica B y C",
+    "formulary_alignment_es": "GES garantiza diagnóstico confirmatorio, carga viral y terapia antiviral pangenotípica VHC / análogos de alta barrera VHB en FONASA e ISAPRE.",
+    "key_local_nuances_es": [
+      "Recordar realizar confirmación RVS12 en el centro GES 12 semanas tras finalizar el ciclo VHC."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "tb_mdr_tropical",
+    "authority_name_es": "MinSalud Colombia · Programa Nacional de Tuberculosis, Malaria y Chagas",
+    "program_label_es": "Lineamientos Programa Nacional TB (Adopción BPaLM) y Malaria · PBS",
+    "formulary_alignment_es": "MinSalud suministra de forma gratuita esquemas TB sensible y TB-MDR (transición hacia regímenes orales acortados OMS), antimaláricos ACT/primaquina y benznidazol/nifurtimox.",
+    "key_local_nuances_es": [
+      "En zonas endémicas de Colombia, confirmar siempre prueba G6PD cuando esté indicada antes de primaquina para P. vivax."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "tb_mdr_tropical",
+    "authority_name_es": "Ministério da Saúde Brasil · Programa Nacional TB / Malária / Doença de Chagas",
+    "program_label_es": "PCDT Doença de Chagas · Manual TB-DR (BPaLM) e Guia Malária SUS",
+    "formulary_alignment_es": "SUS provee gratuitamente bedaquilina/pretomanid/linezolid (centros de referencia TB-DR), arteméter/lumefantrina, cloroquina+primaquina (con prueba rápida G6PD en Amazonía) y benznidazol.",
+    "key_local_nuances_es": [
+      "Brasil incorporó tamizaje cuantitativo de G6PD en la región amazónica previo a tafenoquina/primaquina."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "MX",
+    "domain_code": "tb_mdr_tropical",
+    "authority_name_es": "CENAPRECE · Secretaría de Salud México (Programa TB / Paludismo / Chagas)",
+    "program_label_es": "Guía Nacional TB Farmacorresistente y Lineamientos Chagas / Paludismo",
+    "formulary_alignment_es": "Suministro gratuito en red pública (IMSS/ISSSTE/SSA) de antituberculosos de primera y segunda línea, antimaláricos y tratamiento etiológico de Chagas.",
+    "key_local_nuances_es": [
+      "El seguimiento de TB-MDR se coordina a través del Comité Estatal de Farmacorresistencia (COEFAR) con ECG y hemograma periódicos."
+    ],
+    "official_portal_url": "https://www.gob.mx/salud/cenetec",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "oral_oncology",
+    "authority_name_es": "AEMPS IPT · SEOM / SNS España",
+    "program_label_es": "Informes de Posicionamiento Terapéutico (IPT) Oncología · Dispensación Hospitalaria SNS",
+    "formulary_alignment_es": "Los antineoplásicos orales dirigidos (CDK4/6, ARPI, TKI, iBTK, venetoclax) se dispensan con financiación pública en Servicios de Farmacia Hospitalaria tras resolución IPT/CIPM.",
+    "key_local_nuances_es": [
+      "AEMPS exige genotipado DPYD previo a fluoropirimidinas/capecitabina en España (Nota de Seguridad AEMPS MUH)."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "En España y la UE (EMA/AEMPS), el estudio previo de deficiencia DPD (DPYD) antes de capecitabina es obligatorio por alerta regulatoria."
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "oral_oncology",
+    "authority_name_es": "MinSalud Colombia · Cuenta de Alto Costo (CAC) / PBS / MIPRES",
+    "program_label_es": "Rutas Integrales de Cáncer · Financiación PBS y MIPRES Oncología",
+    "formulary_alignment_es": "PBS cubre terapias endocrinas, imatinib, capecitabina y múltiples terapias dirigidas; moléculas innovadoras recientes se gestionan sin barrera vía plataforma MIPRES.",
+    "key_local_nuances_es": [
+      "Realizar conciliación farmacéutica entre medicación de EPS (atención primaria) y terapia oral oncológica dispensada en IPS especializada."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "oral_oncology",
+    "authority_name_es": "MINSAL Chile · GES Cáncer (Mama, Próstata, Pulmón, Leucemia) & Ley Ricarte Soto",
+    "program_label_es": "GES Oncología + Ley Ricarte Soto / DAC (Drogas de Alto Costo)",
+    "formulary_alignment_es": "GES y el fondo de Drogas de Alto Costo cubren terapias hormonales, imatinib y terapias dirigidas seleccionadas en red pública según protocolos ministeriales vigentes.",
+    "key_local_nuances_es": [
+      "Asegurar continuidad de dispensación oncológica y reportar siempre medicamentos de consultorio APS (IBP, estatinas, anticoagulantes)."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "US",
+    "domain_code": "dermatology",
+    "authority_name_es": "AAD · FDA iPLEDGE & Boxed Warnings (EE. UU.)",
+    "program_label_es": "AAD 2024 Guidelines · FDA iPLEDGE (Isotretinoin) & JAKi Safety",
+    "formulary_alignment_es": "Acceso mediante formularios de seguros; FDA exige programa obligatorio iPLEDGE (dos pruebas β-hCG negativas antes de iniciar y controles mensuales) para isotretinoína.",
+    "key_local_nuances_es": [
+      "FDA mantiene advertencia de clase para iJAK sistémicos (abrocitinib/upadacitinib) y exige seguimiento de lípidos y hemograma."
+    ],
+    "official_portal_url": "https://www.aad.org/member/clinical-quality/guidelines",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "EE. UU. aplica el registro obligatorio federal iPLEDGE para toda prescripción de isotretinoína."
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "dermatology",
+    "authority_name_es": "NICE · MHRA Reino Unido (Isotretinoin Safety Measures)",
+    "program_label_es": "NICE TA Dupilumab/Abrocitinib/Psoriasis · MHRA Isotretinoin Rule",
+    "formulary_alignment_es": "NHS cubre tópicos en atención primaria y biológicos/iJAK vía dermatología hospitalaria bajo criterios NICE TA; MHRA exige validación por dos prescriptores para iniciar isotretinoína en menores de 18 años.",
+    "key_local_nuances_es": [
+      "En Reino Unido, MHRA exige consentimiento reforzado de salud mental y salud sexual además de prevención de embarazo con isotretinoína."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "MHRA (Reino Unido) exige aprobación de dos prescriptores independientes para iniciar isotretinoína en menores de 18 años."
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "dermatology",
+    "authority_name_es": "AEDV · AEMPS / SNS España",
+    "program_label_es": "Programa Prevención Embarazo AEMPS (Retinoides) · Biológicos SNS",
+    "formulary_alignment_es": "SNS financia tópicos esenciales, metotrexato, isotretinoína/acitretina (con visado/PPE) y biológicos/iJAK dermatológicos en farmacia hospitalaria con criterio IPT.",
+    "key_local_nuances_es": [
+      "AEMPS recuerda que acitretina prohíbe donación de sangre y embarazo durante 3 años tras finalizar el tratamiento."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "ophthalmology",
+    "authority_name_es": "NICE NG81 · NHS Reino Unido (Glaucoma)",
+    "program_label_es": "NICE NG81 Glaucoma: Diagnosis and Management (SLT 1.ª línea)",
+    "formulary_alignment_es": "NHS recomienda ofrecer Trabeculoplastia Láser Selectiva (SLT) como opción de primera línea en hipertensión ocular y glaucoma crónico de ángulo abierto antes o en lugar de colirios diarios.",
+    "key_local_nuances_es": [
+      "Cuando se prescriben colirios, NICE NG81 recomienda prostaglandinas genéricas como 1.ª elección farmacológica."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/guidance/ng81",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "NICE NG81 (Reino Unido) posiciona el láser SLT como primera opción preferente antes de iniciar colirios crónicos."
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "ophthalmology",
+    "authority_name_es": "SEG · AEMPS / SNS España",
+    "program_label_es": "Sociedad Española de Glaucoma (Alineada EGS) · Financiación SNS",
+    "formulary_alignment_es": "SNS financia ampliamente prostaglandinas (latanoprost, travoprost, bimatoprost), betabloqueadores, inhibidores de anhidrasa carbónica y combinaciones fijas sin conservantes.",
+    "key_local_nuances_es": [
+      "En pacientes con ojo seco crónico o alergia a benzalconio, consultar por colirios sin conservantes financiados."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "ophthalmology",
+    "authority_name_es": "MINSAL Chile · UAPO / Programa Resolutividad Oftalmológica",
+    "program_label_es": "Orientaciones Técnicas Glaucoma · Red Pública UAPO / Hospitales",
+    "formulary_alignment_es": "Red pública provee latanoprost, timolol, dorzolamida y brimonidina a través de Unidades de Atención Primaria Oftalmológica (UAPO) y policlínicos hospitalarios.",
+    "key_local_nuances_es": [
+      "Llevar siempre los frascos de gotas a los controles cardiovasculares o respiratorios en el CESFAM."
+    ],
+    "official_portal_url": "https://www.minsal.cl/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "pediatrics_stewardship",
+    "authority_name_es": "NICE NG87 · MHRA / NHS Reino Unido (Pediatría y TDAH)",
+    "program_label_es": "NICE NG87 ADHD · MHRA Restricción Antitusivos/Antigripales <6 años",
+    "formulary_alignment_es": "MHRA prohíbe antitusivos y descongestionantes OTC (dextrometorfano, fenilefrina, antihistamínicos sedantes) en menores de 6 años; NICE NG87 posiciona metilfenidato como 1.ª línea en TDAH pediátrico ≥5–6 años.",
+    "key_local_nuances_es": [
+      "NICE NG87 exige monitoreo estandarizado de talla, peso (percentiles), pulso y PA cada 6 meses en niños con TDAH."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/guidance/ng87",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "MHRA restringe estrictamente medicamentos OTC para tos y resfriado en menores de 6 años."
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "pediatrics_stewardship",
+    "authority_name_es": "AEP · AEMPS / PRAN Pediátrico España",
+    "program_label_es": "PRAN Pediatría · Guía ABE Infecciones Pediátricas · AEMPS Jarabes",
+    "formulary_alignment_es": "AEMPS prohíbe codeína en <12 años y desaconseja mucolíticos/antitusivos en <2 años; SNS financia SRO, amoxicilina pediátrica y terapias TDAH (metilfenidato, lisdexanfetamina, atomoxetina, guanfacina).",
+    "key_local_nuances_es": [
+      "Confirmar siempre la concentración del jarabe pediátrico en España (ej. paracetamol 100 mg/mL gotas vs jarabe) usando jeringa en mL."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "AR",
+    "domain_code": "pediatrics_stewardship",
+    "authority_name_es": "SAP · MSAL Argentina (Pediatría y Programa Remediar)",
+    "program_label_es": "Consensos Sociedad Argentina de Pediatría (SAP) · Remediar / PMO",
+    "formulary_alignment_es": "Remediar provee gratuitamente sales de rehidratación oral, paracetamol/ibuprofeno pediátrico, amoxicilina y salbutamol inhalado con aerocámara en CAPS.",
+    "key_local_nuances_es": [
+      "SAP enfatiza no usar antigripales combinados ni aspirina en fiebre infantil y medir cada jarabe estrictamente por peso en kg."
+    ],
+    "official_portal_url": "https://www.argentina.gob.ar/salud",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  }
+]

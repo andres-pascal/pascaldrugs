@@ -79,6 +79,12 @@ GRADE_SYSTEM_NOTES: dict[str, str] = {
     "MDS_STRONG": "Escala MDS-ES / NICE NG71 & NG97: Recomendación clínica consolidada por beneficio sintomático y perfil de seguridad en neurología.",
     "WHO_MEC": "Escala OMS MEC 6.ª ed. (2025) / CDC MEC 2024 / IMS: Categorías de elegibilidad médica (1–4) y consenso internacional de salud femenina.",
     "EAU_STRONG": "Escala EAU Male LUTS 2024/2025 / AUA-SUFU OAB 2024: Recomendación fuerte respaldada por ensayos aleatorizados de urología.",
+    "WHO_HBV_STRONG": "Escala OMS Hepatitis B 2024 / EASL 2025 / AASLD-IDSA VHC Living: Recomendación fuerte basada en evidencia alta de curación viral o supresión sostenida.",
+    "WHO_TB_MALARIA": "Escala OMS TB Módulo 4 (2025 · BPaLM) / OMS Malaria 2024–2025 / OPS Chagas: Recomendación fuerte de salud pública global basada en ensayos aleatorizados.",
+    "ESMO_MCBS": "Escala ESMO Living / ESMO-MCBS / ASCO / CPIC Nivel A: Evidencia de ensayos clínicos fase III y farmacogenómica accionable (síntesis bibliográfica Clean-Room).",
+    "AAD_EDF_STRONG": "Escala AAD 2024 (Dermatitis Atópica y Acné) / EuroGuiDerm EDF Living 2024–2025: Recomendación fuerte respaldada por ensayos clínicos dermatológicos.",
+    "EGS_AAO_STRONG": "Escala European Glaucoma Society 6.ª ed. (2025) / AAO PPP POAG 2025: Recomendación fuerte para control de presión intraocular y preservación del campo visual.",
+    "WHO_AAP_PEDS": "Escala OMS Pocket Book / AWaRe Pediátrico / AAP / NICE NG87 (TDAH): Recomendación pediátrica basada en balance seguridad-eficacia por grupo etario.",
 }
 
 

@@ -1,11 +1,11 @@
 {
   "name": "concomitant-pascal-web",
-  "version": "2.19.0",
+  "version": "2.20.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "postbuild": "node -e \"const fs=require('fs'); if(fs.existsSync('public') && fs.existsSync('.next/standalone')) fs.cpSync('public','.next/standalone/public',{recursive:true}); if(fs.existsSync('.next/static') && fs.existsSync('.next/standalone/.next')) fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true}); if(fs.existsSync('src/data/seoCatalog.json') && fs.existsSync('.next/standalone')) { fs.mkdirSync('.next/standalone/src/data',{recursive:true}); fs.copyFileSync('src/data/seoCatalog.json','.next/standalone/src/data/seoCatalog.json'); }\"",
+    "postbuild": "node -e \"const fs=require('fs'); if(fs.existsSync('public') && fs.existsSync('.next/standalone')) fs.cpSync('public','.next/standalone/public',{recursive:true}); if(fs.existsSync('.next/static') && fs.existsSync('.next/standalone/.next')) fs.cpSync('.next/static','.next/standalone/.next/static',{recursive:true}); if(fs.existsSync('.next/standalone')) { fs.mkdirSync('.next/standalone/src/data',{recursive:true}); for (const f of ['seoCatalog.json','seoGuidelines.es.json','seoGuidelines.en.json','seoGuidelines.pt.json']) { if(fs.existsSync('src/data/'+f)) fs.copyFileSync('src/data/'+f,'.next/standalone/src/data/'+f); } }\"",
     "start": "next start --port 3000",
     "lint": "next lint",
     "test": "vitest run"

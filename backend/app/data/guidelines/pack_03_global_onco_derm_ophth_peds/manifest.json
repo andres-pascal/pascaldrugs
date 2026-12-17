@@ -1,0 +1,8 @@
+{
+  "pack_id": "pack_03_global_onco_derm_ophth_peds",
+  "version": "2.20.0",
+  "title": "Ola G3 (v2.20.0): Final +6 Global Clinical Guidelines (#27-#32 -> 32 total: Viral Hepatitis HBV/HCV, TB-MDR/Malaria/Tropical, Oral Oncology Clean-Room ESMO/ASCO/FDA, Dermatology, Ophthalmology, Pediatrics), +4 Dual-Lens Labs (25->29), 18 MBE Options, 18 Curated Deltas & Full ES/EN/PT",
+  "status": "approved",
+  "created_iso": "2026-12-17",
+  "clean_room_attestation": "clean_room_commercial_no_samd_zero_phi"
+}

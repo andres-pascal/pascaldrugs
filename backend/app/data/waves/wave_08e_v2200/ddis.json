@@ -1,0 +1,985 @@
+[
+  {
+    "drug_a": "entecavir",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Renal tubular excretion competition"
+    ],
+    "title_es": "Entecavir + Ibuprofeno (AINE): posible reducción de depuración renal de entecavir",
+    "patient_title_es": "Vigilar función renal si combinas entecavir con antiinflamatorios frecuentes",
+    "patient_summary_es": "Entecavir se elimina principalmente por el riñón; el uso repetido de AINE puede afectar su eliminación o la función renal.",
+    "clinical_detail_es": "FDA SPL §7 (Baraclude): coadministración con fármacos que reducen función renal o compiten por secreción tubular activa puede elevar concentraciones de entecavir.",
+    "red_flag_symptoms_es": [
+      "hinchazón de tobillos",
+      "disminución de orina"
+    ],
+    "management_es": "Preferir paracetamol a dosis prudentes si es seguro para tu hígado y vigilar creatinina/TFGe.",
+    "source": "FDA SPL §7 (Baraclude) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Creatinina / TFGe"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pibrentasvir",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp / CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Pibrentasvir (Maviret): CONTRAINDICADO (pérdida de curación Hepatitis C)",
+    "patient_title_es": "No combinar rifampicina con pibrentasvir (glecaprevir/pibrentasvir)",
+    "patient_summary_es": "Rifampicina desploma los niveles de pibrentasvir y puede hacer fracasar el tratamiento curativo de la Hepatitis C.",
+    "clinical_detail_es": "FDA SPL §4/§7 (Mavyret) y EMA EPAR contraindican rifampicina por reducción masiva del AUC de glecaprevir/pibrentasvir (~83–88%).",
+    "red_flag_symptoms_es": [
+      "riesgo de fracaso terapéutico viral"
+    ],
+    "management_es": "Contraindicado: coordinar con infectología/hepatología alternativas compatibles antes de iniciar.",
+    "source": "FDA SPL §4/§7 (Mavyret) · EMA EPAR",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pibrentasvir",
+    "drug_b": "atorvastatin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "OATP1B1/1B3 and BCRP inhibition"
+    ],
+    "title_es": "Pibrentasvir (Maviret) + Atorvastatina: acumulación marcada de estatina (riesgo de miopatía)",
+    "patient_title_es": "Pibrentasvir eleva fuertemente los niveles de atorvastatina",
+    "patient_summary_es": "El tratamiento de Hepatitis C frena la eliminación de atorvastatina aumentando el riesgo de dolor o daño muscular.",
+    "clinical_detail_es": "FDA SPL §7 y EMA EPAR desaconsejan atorvastatina con glecaprevir/pibrentasvir (aumento >8× del AUC); valorar pausa temporal o estatina compatible a dosis baja.",
+    "red_flag_symptoms_es": [
+      "dolor o debilidad muscular difusa",
+      "orina oscura"
+    ],
+    "management_es": "Consultar con hepatología si corresponde pausar temporalmente la estatina o valorar alternativa compatible durante las 8–12 semanas.",
+    "source": "FDA SPL §7 (Mavyret) · EMA EPAR",
+    "monitoring_labs_es": [
+      "CPK"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oseltamivir",
+    "drug_b": "probenecid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "OAT1 renal tubular inhibition"
+    ],
+    "title_es": "Probenecid + Oseltamivir: duplicación (~2×) de exposición al metabolito activo",
+    "patient_title_es": "Probenecid aumenta los niveles de oseltamivir en sangre",
+    "patient_summary_es": "Probenecid frena la salida renal de oseltamivir, pudiendo incrementar náuseas o molestias digestivas.",
+    "clinical_detail_es": "FDA SPL §7 (Tamiflu): inhibición de secreción tubular aniónica (OAT1) duplica el AUC de oseltamivir carboxilato.",
+    "red_flag_symptoms_es": [
+      "náuseas o vómitos persistentes"
+    ],
+    "management_es": "Vigilar tolerabilidad y valorar ajuste o alternativa según indicación clínica.",
+    "source": "FDA SPL §7 (Tamiflu) · EMA EPAR",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "famciclovir",
+    "drug_b": "probenecid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal tubular secretion inhibition"
+    ],
+    "title_es": "Probenecid + Famciclovir: elevación de niveles plasmáticos de penciclovir",
+    "patient_title_es": "Probenecid puede acumular famciclovir en el organismo",
+    "patient_summary_es": "Probenecid reduce la salida por el riñón del metabolito activo de famciclovir, aumentando riesgo de cefalea o confusión en mayores.",
+    "clinical_detail_es": "FDA SPL §7 (Famvir) y AEMPS CIMA §4.5 advierten aumento de exposición a penciclovir con probenecid; vigilar toxicidad neurológica o renal.",
+    "red_flag_symptoms_es": [
+      "mareo intenso",
+      "confusión",
+      "dolor de cabeza persistente"
+    ],
+    "management_es": "Vigilar tolerabilidad especialmente en adultos mayores o ERC y consultar al médico.",
+    "source": "FDA SPL §7 (Famvir) · AEMPS CIMA",
+    "monitoring_labs_es": [
+      "Creatinina / TFGe"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "albendazole",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Carbamazepina + Albendazol: descenso marcado del metabolito activo (riesgo de fallo en neurocisticercosis/hidatidosis)",
+    "patient_title_es": "Carbamazepina reduce el efecto de albendazol en infecciones profundas",
+    "patient_summary_es": "Carbamazepina acelera la eliminación del metabolito activo de albendazol, pudiendo restar eficacia en tratamientos prolongados.",
+    "clinical_detail_es": "FDA SPL §7 (Albenza) y OMS describen reducción significativa del AUC de albendazol sulfóxido con inductores enzimáticos (carbamazepina, fenitoína, fenobarbital).",
+    "red_flag_symptoms_es": [
+      "falta de mejoría clínica en ciclos prolongados"
+    ],
+    "management_es": "Coordinar con infectología/neurología el monitoreo clínico o alternativa antiepiléptica no inductora (levetiracetam).",
+    "source": "FDA SPL §7 (Albenza) · OMS",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "albendazole",
+    "drug_b": "dexamethasone",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Elevated albendazole sulfoxide (~56%)"
+    ],
+    "title_es": "Dexametasona + Albendazol: elevación ~56% de albendazol sulfóxido (vigilar enzimas hepáticas y hemograma)",
+    "patient_title_es": "Dexametasona aumenta los niveles de albendazol (combinación frecuente en neurología que requiere análisis)",
+    "patient_summary_es": "Es frecuente usarlos juntos para desinflamar, pero dexametasona eleva los niveles de albendazol y refuerza la importancia de controlar sangre e hígado.",
+    "clinical_detail_es": "FDA SPL §7 (Albenza) documenta incremento ~56% de albendazol sulfóxido con dexametasona; monitorizar hemograma y transaminasas en ciclos ≥1 semana.",
+    "red_flag_symptoms_es": [
+      "fiebre o fatiga inusual",
+      "piel u ojos amarillos"
+    ],
+    "management_es": "Mantener los controles quincenales de hemograma y perfil hepático indicados en ciclos prolongados.",
+    "source": "FDA SPL §7 (Albenza)",
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Perfil hepático"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ivermectin",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR elevation / bleeding"
+    ],
+    "title_es": "Ivermectina + Warfarina: posible elevación marcada del INR y riesgo de sangrado",
+    "patient_title_es": "Ivermectina puede elevar tu INR si tomas warfarina",
+    "patient_summary_es": "Se han reportado subidas relevantes del INR tras tomar ivermectina junto a warfarina.",
+    "clinical_detail_es": "FDA SPL §7 (Stromectol) y AEMPS CIMA §4.5 reportan casos poscomercialización de INR elevado al coadministrar ivermectina con warfarina.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos",
+      "sangrado en encías/orina",
+      "heces oscuras"
+    ],
+    "management_es": "Realizar control temprano de INR (3–5 días tras la toma) si se indica ivermectina junto a warfarina.",
+    "source": "FDA SPL §7 (Stromectol) · AEMPS CIMA",
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "artesunate",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "UGT / CYP2A6 strong induction"
+    ],
+    "title_es": "Rifampicina + Artesunato: reducción significativa de dihidroartemisinina (riesgo de fracaso antimalárico)",
+    "patient_title_es": "Rifampicina puede restar eficacia al tratamiento con artesunato",
+    "patient_summary_es": "Rifampicina acelera la eliminación del metabolito activo de artesunato y compromete la cura rápida de la malaria.",
+    "clinical_detail_es": "FDA SPL §7 y OMS Malaria advierten reducción del AUC de dihidroartemisinina con inductores potentes de UGT (rifampicina, carbamazepina, fenitoína).",
+    "red_flag_symptoms_es": [
+      "persistencia de fiebre o recaída de malaria"
+    ],
+    "management_es": "Evitar coadministración siempre que sea posible y vigilar respuesta parasitológica estrecha bajo infectología.",
+    "source": "FDA SPL §7 · OMS Malaria",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "artesunate",
+    "drug_b": "efavirenz",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2B6 / UGT induction"
+    ],
+    "title_es": "Efavirenz + Artesunato: menor exposición al metabolito activo y mayor vigilancia hepática",
+    "patient_title_es": "Efavirenz puede reducir la potencia de artesunato contra la malaria",
+    "patient_summary_es": "Efavirenz acelera el metabolismo de artesunato; requiere seguimiento clínico cercano en coinfección VIH/malaria.",
+    "clinical_detail_es": "OMS Malaria y FDA SPL describen reducción de exposición de artemisininas con efavirenz/nevirapina.",
+    "red_flag_symptoms_es": [
+      "fiebre persistente",
+      "piel u ojos amarillos"
+    ],
+    "management_es": "Vigilar aclaramiento parasitológico y transaminasas; considerar esquemas VIH basados en dolutegravir según OMS.",
+    "source": "OMS Malaria · FDA SPL §7",
+    "monitoring_labs_es": [
+      "Perfil hepático"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "secnidazole",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9 inhibition"
+    ],
+    "title_es": "Secnidazol + Warfarina: potenciación anticoagulante y elevación del INR (efecto nitroimidazol)",
+    "patient_title_es": "Secnidazol puede subir tu INR si tomas warfarina",
+    "patient_summary_es": "Al igual que metronidazol y tinidazol, los nitroimidazoles pueden frenar la eliminación de warfarina y aumentar riesgo de sangrado.",
+    "clinical_detail_es": "Efecto de clase nitroimidazol sobre metabolismo CYP2C9 de S-warfarina; monitorizar INR estrechamente y evitar alcohol.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "moretones espontáneos"
+    ],
+    "management_es": "Adelantar control de INR tras el tratamiento y evitar bebidas alcohólicas.",
+    "source": "FDA SPL (Solosec) · AEMPS Nitroimidazoles",
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nifurtimox",
+    "drug_b": "phenytoin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Additive neurotoxicity / CNS"
+    ],
+    "title_es": "Nifurtimox + Fenitoína: vigilancia reforzada de neuropatía periférica y síntomas del SNC",
+    "patient_title_es": "Combinar nifurtimox con fenitoína requiere vigilar mareos u hormigueos",
+    "patient_summary_es": "Ambos pueden afectar el sistema nervioso; juntos conviene vigilar temblor, mareo, inestabilidad o hormigueos en pies.",
+    "clinical_detail_es": "FDA SPL §5 (Lampit) advierte precaución y monitoreo neurológico estrecho en pacientes con antecedente de convulsiones o terapia anticonvulsivante neurotóxica.",
+    "red_flag_symptoms_es": [
+      "hormigueo o ardor en manos/pies",
+      "inestabilidad al caminar",
+      "temblor o confusión"
+    ],
+    "management_es": "Vigilar síntomas neurológicos y niveles de fenitoína en coordinación con neurología e infectología.",
+    "source": "FDA SPL §5 (Lampit) · OPS Chagas",
+    "monitoring_labs_es": [
+      "Niveles de fenitoína"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "temozolomide",
+    "drug_b": "valproic acid",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Reduced temozolomide clearance / additive thrombocytopenia"
+    ],
+    "title_es": "Ácido Valproico + Temozolomida: reducción del aclaramiento de temozolomida y mayor riesgo de plaquetopenia",
+    "patient_title_es": "Ácido valproico puede aumentar la toxicidad sobre las plaquetas junto a temozolomida",
+    "patient_summary_es": "Ácido valproico frena levemente la eliminación de temozolomida y ambos pueden bajar las plaquetas en sangre.",
+    "clinical_detail_es": "FDA SPL §7 (Temodar) documenta disminución ~5% del aclaramiento de temozolomida con valproato y riesgo hematológico aditivo; guías neuro-oncológicas suelen preferir levetiracetam.",
+    "red_flag_symptoms_es": [
+      "hematomas fáciles",
+      "sangrado nasal o en encías",
+      "fiebre"
+    ],
+    "management_es": "Reforzar control de hemograma y plaquetas, y valorar en neuro-oncología antiepilépticos no hematotóxicos (como levetiracetam).",
+    "source": "FDA SPL §7 (Temodar) · ESMO",
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Plaquetas"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "niraparib",
+    "drug_b": "clozapine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive severe myelosuppression / agranulocytosis"
+    ],
+    "title_es": "Niraparib + Clozapina: riesgo severo aditivo de neutropenia grave / agranulocitosis",
+    "patient_title_es": "Evitar combinar niraparib con clozapina por riesgo grave sobre glóbulos blancos",
+    "patient_summary_es": "Tanto niraparib como clozapina pueden reducir los glóbulos blancos; juntarlos multiplica el riesgo de infecciones severas.",
+    "clinical_detail_es": "FDA SPL §5 (Zejula / Clozaril): contraindicar o evitar coadministración de clozapina con agentes mielosupresores por riesgo de agranulocitosis fatal.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "dolor de garganta severo",
+      "escalofríos o debilidad súbita"
+    ],
+    "management_es": "Evitar asociación y coordinar psiquiatría con oncología para alternativa sin riesgo de agranulocitosis.",
+    "source": "FDA SPL §5 (Zejula / Clozaril) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "lomustine",
+    "drug_b": "clozapine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Delayed severe myelosuppression"
+    ],
+    "title_es": "Lomustina + Clozapina: CONTRAINDICADO (riesgo de aplasia medular y agranulocitosis)",
+    "patient_title_es": "No combinar lomustina con clozapina por riesgo grave en defensas de la sangre",
+    "patient_summary_es": "Lomustina produce bajada profunda y tardía de defensas y plaquetas; junto a clozapina el riesgo hematológico es crítico.",
+    "clinical_detail_es": "AEMPS CIMA §4.3 y FDA SPL prohíben asociar clozapina con citotóxicos alquilantes de elevada mielotoxicidad (lomustina).",
+    "red_flag_symptoms_es": [
+      "fiebre",
+      "sangrado inusual",
+      "infecciones rápidas"
+    ],
+    "management_es": "Evitar absolutamente la combinación y coordinar manejo con oncología y psiquiatría.",
+    "source": "EMA / AEMPS CIMA §4.3 · FDA SPL",
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "trifluridine",
+    "drug_b": "zidovudine",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Nucleoside phosphorylation competition / myelosuppression"
+    ],
+    "title_es": "Trifluridina/Tipiracilo + Zidovudina: competencia enzimática y mielosupresión aditiva",
+    "patient_title_es": "Precaución mayor al combinar trifluridina con zidovudina (VIH)",
+    "patient_summary_es": "Ambos son análogos de nucleósidos que compiten por las mismas enzimas y suman riesgo de anemia y bajada de defensas.",
+    "clinical_detail_es": "EMA EPAR (Lonsurf) y FDA SPL §7 advierten competencia con sustratos de timidina quinasa (zidovudina) reduciendo eficacia antiviral y sumando mielotoxicidad.",
+    "red_flag_symptoms_es": [
+      "fiebre",
+      "fatiga extrema",
+      "palidez o sangrado"
+    ],
+    "management_es": "Evaluar cambio del antirretroviral a un esquema libre de zidovudina junto a infectología y oncología.",
+    "source": "EMA EPAR (Lonsurf) · FDA SPL §7",
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "deucravacitinib",
+    "drug_b": "adalimumab",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Dual targeted immunosuppression / infection risk"
+    ],
+    "title_es": "Deucravacitinib + Adalimumab (u otro biológico): evitar doble inmunosupresión dirigida",
+    "patient_title_es": "No combinar deucravacitinib con biológicos como adalimumab",
+    "patient_summary_es": "Usar dos terapias inmunológicas potentes a la vez eleva el riesgo de infecciones graves sin respaldo de seguridad.",
+    "clinical_detail_es": "FDA SPL §5 (Sotyktu) y EMA EPAR desaconsejan combinar deucravacitinib con otros inmunosupresores potentes o terapias biológicas.",
+    "red_flag_symptoms_es": [
+      "fiebre persistente",
+      "tos o signos de infección"
+    ],
+    "management_es": "Evitar terapia biológica dual y confirmar con dermatología el plan secuencial.",
+    "source": "FDA SPL §5 (Sotyktu) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Hemograma"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "chlorambucil",
+    "drug_b": "clozapine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive severe myelosuppression"
+    ],
+    "title_es": "Clorambucilo + Clozapina: CONTRAINDICADO (riesgo alto de agranulocitosis)",
+    "patient_title_es": "Evitar combinar clorambucilo con clozapina",
+    "patient_summary_es": "Clorambucilo baja las defensas de la médula ósea y está contraindicado con clozapina por riesgo grave de agranulocitosis.",
+    "clinical_detail_es": "EMA / AEMPS CIMA §4.3 prohíbe clozapina con agentes antineoplásicos mielosupresores.",
+    "red_flag_symptoms_es": [
+      "fiebre",
+      "infección de garganta",
+      "hematomas"
+    ],
+    "management_es": "Evitar combinación y coordinar con hematología y psiquiatría.",
+    "source": "AEMPS CIMA §4.3 · FDA SPL",
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "trametinib",
+    "drug_b": "dabrafenib",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Combined MEK+BRAF therapy pyrexia / LVEF / ocular monitoring"
+    ],
+    "title_es": "Trametinib + Dabrafenib: combinación estándar sinérgica (vigilar fiebre, corazón y retina)",
+    "patient_title_es": "Trametinib y dabrafenib se recetan juntos a propósito, pero exigen vigilar fiebre y controles cardíacos",
+    "patient_summary_es": "Es una combinación terapéutica prevista en oncología; requiere seguir estrictamente las pautas ante fiebre alta y chequeos de corazón y vista.",
+    "clinical_detail_es": "FDA SPL §5 y EMA EPAR (Mekinist + Tafinlar): la terapia combinada eleva incidencia de pirexia severa, reducción de FEVI y toxicidad ocular/hemorrágica; no es contraindicación sino monitoreo obligatorio.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C o escalofríos",
+      "visión borrosa",
+      "hinchazón de piernas o falta de aire"
+    ],
+    "management_es": "Seguir protocolo oncológico de pausa temporal ante fiebre ≥38 °C y cumplir controles periódicos de ecocardiograma y oftalmología.",
+    "source": "FDA SPL §5 (Mekinist) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Perfil hepático"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dupilumab",
+    "drug_b": "warfarin",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "IL-4/IL-13 cytokine normalization of CYP substrates"
+    ],
+    "title_es": "Dupilumab + Warfarina: posible ajuste menor del INR al desinflamar (vigilancia preventiva al inicio)",
+    "patient_title_es": "Comenta a tu médico si inicias dupilumab tomando warfarina (control habitual de INR)",
+    "patient_summary_es": "Al reducirse la inflamación crónica, las enzimas del hígado pueden normalizarse y variar levemente el INR en las primeras semanas.",
+    "clinical_detail_es": "FDA SPL §7 (Dupixent) señala que al iniciar o suspender dupilumab en usuarios de sustratos CYP de margen estrecho (warfarina), conviene monitorizar efecto/INR.",
+    "red_flag_symptoms_es": [
+      "hematomas inusuales"
+    ],
+    "management_es": "Realizar un control rutinario de INR tras iniciar dupilumab sin necesidad de suspender ninguno.",
+    "source": "FDA SPL §7 (Dupixent) · EMA EPAR",
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pimecrolimus",
+    "drug_b": "clarithromycin",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition in extensive compromised skin"
+    ],
+    "title_es": "Claritromicina + Pimecrolimus tópico: precaución solo en aplicación cutánea muy extensa o piel erosionada",
+    "patient_title_es": "Cruce mínimo en uso normal localizado; precaución solo si aplicas pimecrolimus en zonas muy extensas",
+    "patient_summary_es": "La absorción de pimecrolimus en crema es muy baja, pero en áreas extensas e inflamadas los inhibidores fuertes CYP3A4 pueden elevar trazas en sangre.",
+    "clinical_detail_es": "FDA SPL §7 (Elidel) y AEMPS CIMA §4.5 recomiendan cautela con inhibidores potentes CYP3A4 únicamente en pacientes con eritrodermia o lesiones muy extensas.",
+    "red_flag_symptoms_es": [
+      "enrojecimiento intenso o malestar inusual"
+    ],
+    "management_es": "Aplicar en capa fina solo sobre áreas afectadas y evitar vendaje oclusivo.",
+    "source": "FDA SPL §7 (Elidel) · AEMPS CIMA §4.5",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tacrolimus topical",
+    "drug_b": "clarithromycin",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition in extensive barrier disruption"
+    ],
+    "title_es": "Claritromicina + Tacrolimus tópico: precaución solo en aplicación extensa sobre barrera cutánea muy alterada",
+    "patient_title_es": "Cruce mínimo en uso localizado habitual; vigilar solo si se aplica en zonas muy extensas",
+    "patient_summary_es": "En la mayoría de personas casi no pasa a la sangre, pero si se usa en gran parte del cuerpo inflamada conviene tener precaución con inhibidores CYP3A4.",
+    "clinical_detail_es": "EMA EPAR / AEMPS CIMA §4.5 (Protopic): posible absorción sistémica en afectación extensa o enfermedad de Netherton junto a inhibidores potentes CYP3A4.",
+    "red_flag_symptoms_es": [
+      "bochornos intensos",
+      "malestar general"
+    ],
+    "management_es": "Respetar capa fina en áreas indicadas y evitar alcohol (causa rubor facial local con tacrolimus tópico).",
+    "source": "EMA EPAR (Protopic) · FDA SPL §7",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "minoxidil",
+    "drug_b": "amlodipine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive peripheral vasodilation / hypotension"
+    ],
+    "title_es": "Minoxidil (oral) + Amlodipino: vasodilatación aditiva (mareo al levantarse, taquicardia o edema de tobillos)",
+    "patient_title_es": "Si tomas minoxidil en pastillas junto a amlodipino, vigila mareos o hinchazón de tobillos",
+    "patient_summary_es": "Ambos dilatan los vasos sanguíneos; cuando minoxidil se toma por vía oral (no en loción habitual), puede sumar bajada de presión o retención de líquidos.",
+    "clinical_detail_es": "Sinergia vasodilatadora arterial (relevante para minoxidil oral; mínimo riesgo en aplicación tópica correcta); vigilar hipotensión ortostática, edema periférico y taquicardia refleja.",
+    "red_flag_symptoms_es": [
+      "mareo al ponerse de pie",
+      "hinchazón de pies/tobillos",
+      "palpitaciones"
+    ],
+    "management_es": "Medir presión arterial y pulso en casa; si usas minoxidil tópico, respetar la dosis cutánea para evitar absorción sistémica.",
+    "source": "FDA SPL §7 (Minoxidil) · AAD",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "latanoprost",
+    "drug_b": "bimatoprost",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prostaglandin therapeutic duplication / paradoxical IOP rise"
+    ],
+    "title_es": "Latanoprost + Bimatoprost: DUPLICIDAD TERAPÉUTICA (riesgo de subida paradójica de presión ocular)",
+    "patient_title_es": "No uses latanoprost y bimatoprost al mismo tiempo: son de la misma familia",
+    "patient_summary_es": "Combinar dos gotas de prostaglandinas no baja más la presión del ojo y de hecho puede subirla e irritar seriamente el ojo.",
+    "clinical_detail_es": "FDA SPL §7 (Xalatan) y EGS 2025 documentan elevación paradójica de la presión intraocular al coadministrar dos análogos de prostaglandinas.",
+    "red_flag_symptoms_es": [
+      "ojo muy rojo o irritado",
+      "dolor ocular o visión borrosa"
+    ],
+    "management_es": "Confirmar con oftalmología cuál de las dos gotas corresponde mantener (nunca aplicar ambas).",
+    "source": "FDA SPL §7 (Xalatan) · EGS 2025",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bimatoprost",
+    "drug_b": "travoprost",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prostaglandin therapeutic duplication / paradoxical IOP rise"
+    ],
+    "title_es": "Bimatoprost + Travoprost: DUPLICIDAD TERAPÉUTICA (puede empeorar la presión intraocular)",
+    "patient_title_es": "Evitar usar bimatoprost junto a travoprost (misma familia de colirios)",
+    "patient_summary_es": "Ambos son análogos de prostaglandinas; usarlos juntos puede aumentar la inflamación ocular y subir paradójicamente la presión.",
+    "clinical_detail_es": "EGS 2025 y fichas técnicas FDA/EMA desaconsejan coadministrar dos análogos de prostaglandinas por pérdida de control de PIO.",
+    "red_flag_symptoms_es": [
+      "enrojecimiento ocular severo",
+      "dolor ocular"
+    ],
+    "management_es": "Consultar con oftalmología para dejar un único análogo de prostaglandina.",
+    "source": "EGS 2025 · EMA EPAR",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dorzolamide",
+    "drug_b": "aspirin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Carbonic anhydrase inhibitor + high-dose salicylate acid-base risk"
+    ],
+    "title_es": "Dorzolamida + Aspirina en dosis altas: precaución por desequilibrio ácido-base",
+    "patient_title_es": "Con aspirina en dosis antiinflamatorias altas, dorzolamida requiere precaución (dosis baja de 100 mg suele ser segura)",
+    "patient_summary_es": "Los inhibidores de anhidrasa carbónica pueden interactuar con dosis altas de salicilatos causando acidez en sangre; con dosis cardiológica baja (81–100 mg) el riesgo es mínimo.",
+    "clinical_detail_es": "FDA SPL §7 (Trusopt) advierte potencial toxicidad ácido-base con dosis altas de salicilatos (analgésicas), extrapolado desde inhibidores sistémicos de anhidrasa carbónica.",
+    "red_flag_symptoms_es": [
+      "respiración agitada",
+      "somnolencia o confusión",
+      "zumbido de oídos"
+    ],
+    "management_es": "Aplicar oclusión lagrimal tras la gota y evitar dosis altas repetidas de aspirina sin evaluación médica.",
+    "source": "FDA SPL §7 (Trusopt) · AEMPS CIMA",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dorzolamide",
+    "drug_b": "acetazolamide",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Duplicate systemic + topical carbonic anhydrase inhibition"
+    ],
+    "title_es": "Dorzolamida gotas + Acetazolamida oral: duplicidad de inhibidores de anhidrasa carbónica",
+    "patient_title_es": "Evitar sumar dorzolamida en gotas con acetazolamida en pastillas sin indicación expresa",
+    "patient_summary_es": "Ambos bloquean la misma enzima; usarlos juntos suele sumar efectos adversos (hormigueos, cansancio, bajada de potasio) sin gran beneficio extra.",
+    "clinical_detail_es": "FDA SPL §5/§7 (Trusopt) y EMA desaconsejan la administración concomitante de inhibidor de anhidrasa carbónica tópico y oral por toxicidad sistémica aditiva.",
+    "red_flag_symptoms_es": [
+      "hormigueo en manos/pies",
+      "fatiga marcada",
+      "calambres musculares"
+    ],
+    "management_es": "Confirmar con oftalmología el esquema y controlar potasio/bicarbonato si se usa acetazolamida.",
+    "source": "FDA SPL §5/§7 (Trusopt) · EGS 2025",
+    "monitoring_labs_es": [
+      "Potasio (K+)"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pilocarpine",
+    "drug_b": "timolol",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive bradycardia / conduction caution (systemic absorption)"
+    ],
+    "title_es": "Pilocarpina + Timolol: posible bradicardia o hipotensión si existe absorción sistémica",
+    "patient_title_es": "Aplicar presión suave en el lagrimal si usas pilocarpina y timolol juntos",
+    "patient_summary_es": "Pilocarpina y timolol pueden combinarse en oftalmología, pero si pasan a la sangre pueden enlentecer el pulso.",
+    "clinical_detail_es": "FDA SPL §7 (Salagen/Isopto Carpine): los agonistas colinérgicos pueden potenciar trastornos de conducción o bradicardia junto a betabloqueadores.",
+    "red_flag_symptoms_es": [
+      "pulso muy lento",
+      "mareo intenso",
+      "sudoración fría"
+    ],
+    "management_es": "Separar las gotas 5–10 minutos y realizar oclusión nasolagrimal 1–2 minutos tras aplicarlas.",
+    "source": "FDA SPL §7 · AEMPS CIMA",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ofloxacin",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR elevation / fluoroquinolone bleeding risk"
+    ],
+    "title_es": "Ofloxacino (sistémico) + Warfarina: elevación del INR y riesgo de sangrado",
+    "patient_title_es": "Ofloxacino en pastillas puede elevar tu INR si tomas warfarina",
+    "patient_summary_es": "Las fluoroquinolonas orales potencian con frecuencia el efecto de warfarina (el riesgo en gotas oculares es mínimo).",
+    "clinical_detail_es": "FDA SPL §7 y AEMPS CIMA §4.5 describen elevación del INR con fluoroquinolonas sistémicas y cumarínicos; controlar INR.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "hematomas espontáneos"
+    ],
+    "management_es": "Si tomas ofloxacino por vía oral, adelantar control de INR (3–5 días); en colirio local aplicar oclusión lagrimal.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "phenylephrine",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "MAOI hypertensive crisis"
+    ],
+    "title_es": "Fenilefrina + Fenelzina (IMAO): CONTRAINDICADO (crisis hipertensiva grave)",
+    "patient_title_es": "NUNCA tomes antigripales con fenilefrina si usas fenelzina (IMAO)",
+    "patient_summary_es": "Fenilefrina (muy común en antigripales de venta libre) puede provocar una subida peligrosa y súbita de la presión arterial con IMAO.",
+    "clinical_detail_es": "FDA SPL §4 contraindica simpaticomiméticos descongestionantes con IMAO (y hasta 14 días tras suspenderlos) por riesgo de crisis hipertensiva y ACV.",
+    "red_flag_symptoms_es": [
+      "dolor de cabeza súbito e intenso",
+      "presión arterial muy alta",
+      "dolor en el pecho"
+    ],
+    "management_es": "Evitar por completo antigripales con fenilefrina y preferir lavados nasales salinos u opciones evaluadas.",
+    "source": "FDA SPL §4 · AEMPS CIMA",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "phenylephrine",
+    "drug_b": "amitriptyline",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Sympathomimetic pressor potentiation"
+    ],
+    "title_es": "Fenilefrina + Amitriptilina: potenciación vasopresora (riesgo de subida de presión y arritmias)",
+    "patient_title_es": "Evitar antigripales con fenilefrina si tomas amitriptilina",
+    "patient_summary_es": "Amitriptilina potencia el efecto de fenilefrina sobre vasos sanguíneos y corazón, pudiendo disparar la presión o palpitaciones.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 y FDA SPL advierten crisis hipertensivas y arritmias al asociar antidepresivos tricíclicos con descongestionantes simpaticomiméticos.",
+    "red_flag_symptoms_es": [
+      "palpitaciones fuertes",
+      "subida brusca de presión",
+      "dolor de cabeza"
+    ],
+    "management_es": "Evitar descongestionantes orales con fenilefrina; consultar alternativas salinas o antihistamínicos no sedantes.",
+    "source": "AEMPS CIMA §4.5 · FDA SPL §7",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dexchlorpheniramine",
+    "drug_b": "clonazepam",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive CNS depression / anticholinergic falls"
+    ],
+    "title_es": "Dexclorfeniramina + Clonazepam: sedación profunda, lentitud de reflejos y alto riesgo de caídas",
+    "patient_title_es": "Evitar combinar dexclorfeniramina con clonazepam (mucha somnolencia)",
+    "patient_summary_es": "Dexclorfeniramina es un antihistamínico sedante que multiplica el sueño, mareos y riesgo de caídas junto a clonazepam.",
+    "clinical_detail_es": "Sinergia depresora del SNC + carga anticolinérgica (ACB 3); alto riesgo de caídas, confusión y accidentes en ≥65 años.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "mareos o caídas",
+      "confusión"
+    ],
+    "management_es": "Preferir antihistamínicos de 2.ª generación no sedantes (cetirizina, loratadina, bilastina, fexofenadina).",
+    "source": "AEMPS CIMA §4.5 · Seguridad Geriátrica",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dimenhydrinate",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive CNS / respiratory depression + anticholinergic"
+    ],
+    "title_es": "Dimenhidrinato + Oxicodona: sedación intensa, riesgo respiratorio y confusión",
+    "patient_title_es": "Precaución mayor al combinar dimenhidrinato con oxicodona",
+    "patient_summary_es": "Dimenhidrinato produce fuerte somnolencia y efecto anticolinérgico; junto a opioides aumenta sedación profunda, estreñimiento severo y caídas.",
+    "clinical_detail_es": "FDA SPL advierte depresión aditiva del SNC y riesgo respiratorio al coadministrar antihistamínicos sedantes de 1.ª generación con opioides.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "respiración lenta",
+      "confusión o retención urinaria"
+    ],
+    "management_es": "Evitar asociación especialmente en mayores ≥65 años; valorar antieméticos no anticolinérgicos según causa.",
+    "source": "FDA SPL §5/§7 · AEMPS CIMA",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "doxylamine",
+    "drug_b": "clonazepam",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive CNS depression / cognitive impairment"
+    ],
+    "title_es": "Doxilamina + Clonazepam: sedación excesiva y alto riesgo de caídas o amnesia",
+    "patient_title_es": "Evitar combinar doxilamina (pastillas para dormir OTC) con clonazepam",
+    "patient_summary_es": "Sumar un somnífero de venta libre con una benzodiacepina multiplica somnolencia diurna, confusión y riesgo de caídas.",
+    "clinical_detail_es": "Sinergia depresora del SNC y carga anticolinérgica elevada (ACB 3); desaconsejado en adultos mayores.",
+    "red_flag_symptoms_es": [
+      "somnolencia intensa al día siguiente",
+      "desorientación",
+      "caídas"
+    ],
+    "management_es": "No añadir somníferos OTC con doxilamina a benzodiacepinas; revisar plan de sueño con el médico.",
+    "source": "AEMPS CIMA §4.5 (Dormidina) · NICE",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oxymetazoline",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "MAOI pressor crisis (alpha-adrenergic)"
+    ],
+    "title_es": "Oximetazolina + Fenelzina (IMAO): riesgo de crisis hipertensiva grave",
+    "patient_title_es": "Evitar sprays nasales con oximetazolina si tomas fenelzina (IMAO)",
+    "patient_summary_es": "Aunque se aplique por la nariz, la oximetazolina puede absorberse y desencadenar subidas graves de presión junto a IMAO.",
+    "clinical_detail_es": "FDA SPL y AEMPS CIMA §4.5 contraindican simpaticomiméticos alfa-adrenérgicos (incluso tópicos nasales) junto a IMAO.",
+    "red_flag_symptoms_es": [
+      "subida brusca de presión arterial",
+      "cefalea intensa",
+      "palpitaciones"
+    ],
+    "management_es": "Utilizar lavados nasales con suero fisiológico o soluciones salinas isotónicas sin vasoconstrictor.",
+    "source": "AEMPS CIMA §4.5 · FDA SPL",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "deferasirox",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive GI ulcer / hemorrhage + nephrotoxicity"
+    ],
+    "title_es": "Deferasirox + Ibuprofeno (AINE): alto riesgo de úlcera digestiva sangrante y daño renal",
+    "patient_title_es": "Evitar ibuprofeno y otros antiinflamatorios si tomas deferasirox",
+    "patient_summary_es": "Deferasirox puede irritar el estómago y exigir al riñón; añadir AINE multiplica el riesgo de hemorragia digestiva e insuficiencia renal.",
+    "clinical_detail_es": "FDA Boxed Warning & §7 (Jadenu/Exjade) advierten evitar AINE con deferasirox por riesgo grave de hemorragia GI y toxicidad renal.",
+    "red_flag_symptoms_es": [
+      "heces negras",
+      "dolor abdominal fuerte",
+      "disminución de orina"
+    ],
+    "management_es": "Evitar AINE sistémicos durante deferasirox y mantener controles mensuales de creatinina/proteinuria.",
+    "source": "FDA SPL §7 (Jadenu) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Creatinina / TFGe",
+      "Perfil hepático"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "deferasirox",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "UGT strong induction"
+    ],
+    "title_es": "Rifampicina + Deferasirox: caída marcada de eficacia quelante (~44% menor AUC)",
+    "patient_title_es": "Rifampicina reduce la capacidad de deferasirox para eliminar el exceso de hierro",
+    "patient_summary_es": "Rifampicina acelera la eliminación de deferasirox y hace que controle peor la ferritina.",
+    "clinical_detail_es": "FDA SPL §7 (Jadenu) y EMA EPAR recomiendan evitar inductores potentes de UGT (rifampicina, fenitoína, fenobarbital, ritonavir) o monitorizar ferritina y ajustar dosis.",
+    "red_flag_symptoms_es": [
+      "aumento progresivo de ferritina en controles"
+    ],
+    "management_es": "Evitar combinación si hay alternativa o ajustar seguimiento de ferritina con hematología.",
+    "source": "FDA SPL §7 (Jadenu) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Ferritina"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "epoetin alfa",
+    "drug_b": "cyclosporine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive hypertension / vascular tone"
+    ],
+    "title_es": "Epoetina alfa + Ciclosporina: riesgo aumentado de hipertensión arterial difícil de controlar",
+    "patient_title_es": "Controlar estrechamente la presión arterial si recibes epoetina alfa junto a ciclosporina",
+    "patient_summary_es": "Ambos medicamentos pueden elevar la presión arterial y exigir ajustes de antihipertensivos y vigilancia de hemoglobina.",
+    "clinical_detail_es": "EMA EPAR / AEMPS CIMA §4.5 (Eprex) advierten monitorización estrecha de presión arterial y niveles sanguíneos de ciclosporina (unión a eritrocitos) durante epoetina.",
+    "red_flag_symptoms_es": [
+      "dolor de cabeza persistente",
+      "subida marcada de presión arterial",
+      "visión borrosa"
+    ],
+    "management_es": "Monitorear presión arterial regularmente y verificar niveles valle de ciclosporina.",
+    "source": "AEMPS CIMA §4.5 (Eprex) · FDA SPL",
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Presión arterial"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tezacaftor",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Tezacaftor (Trikafta/Symkevi): NO RECOMENDADO (pérdida de eficacia CFTR)",
+    "patient_title_es": "Evitar rifampicina si tomas tezacaftor/ivacaftor/elexacaftor",
+    "patient_summary_es": "Rifampicina desploma los niveles de tezacaftor e ivacaftor, anulando el beneficio pulmonar en fibrosis quística.",
+    "clinical_detail_es": "FDA SPL §7 (Trikafta/Symdeko) y EMA EPAR desaconsejan estrictamente inductores potentes CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan).",
+    "red_flag_symptoms_es": [
+      "empeoramiento de tos o función pulmonar"
+    ],
+    "management_es": "Evitar inductores CYP3A4 y coordinar antibióticos alternativos con la unidad de fibrosis quística.",
+    "source": "FDA SPL §7 (Trikafta) · EMA EPAR",
+    "monitoring_labs_es": [],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tezacaftor",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition"
+    ],
+    "title_es": "Claritromicina + Tezacaftor (Trikafta/Symkevi): acumulación marcada (requiere reducción de dosis)",
+    "patient_title_es": "Claritromicina acumula tezacaftor y obliga a ajustar la pauta con tu especialista",
+    "patient_summary_es": "Inhibidores potentes de CYP3A4 como claritromicina elevan varias veces la exposición de moduladores CFTR aumentando riesgo hepático.",
+    "clinical_detail_es": "FDA SPL §2.3/§7 (Trikafta/Symdeko) exige reducción estricta de dosis de moduladores CFTR cuando se coadministran con inhibidores potentes CYP3A4 (claritromicina, itraconazol, voriconazol).",
+    "red_flag_symptoms_es": [
+      "piel u ojos amarillos",
+      "dolor abdominal",
+      "fatiga inusual"
+    ],
+    "management_es": "No tomar claritromicina sin confirmar ajuste temporal de pauta CFTR o elegir antibiótico alternativo (azitromicina) con neumología.",
+    "source": "FDA SPL §7 (Trikafta) · EMA EPAR",
+    "monitoring_labs_es": [
+      "Perfil hepático"
+    ],
+    "spacing_solvable": false,
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  }
+]

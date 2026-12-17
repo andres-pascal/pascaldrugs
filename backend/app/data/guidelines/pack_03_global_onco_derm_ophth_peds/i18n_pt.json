@@ -1,0 +1,432 @@
+{
+  "guidelines": {
+    "viral_hepatitis_hbv_hcv_who_easl": {
+      "domain_label_es": "Hepatologia e Infectologia · Hepatites Virais B e C",
+      "title_es": "Hepatite Viral Crônica B (HBV) e Hepatite C (HCV)",
+      "organization": "OMS HBV 2024 · EASL HBV 2025 · AASLD / IDSA HCV Living",
+      "first_line_summary_es": "Na Hepatite B crônica (OMS 2024 / EASL 2025), análogos de alta barreira genética (entecavir, TDF ou TAF) são primeira linha universal. Na Hepatite C (AASLD/IDSA · OMS), antivirais de ação direta pangenotípicos orais (sofosbuvir/velpatasvir ou glecaprevir/pibrentasvir) alcançam cura >95% em 8–12 semanas.",
+      "key_decision_anchors_es": [
+        "Rastrear SEMPRE coinfecção HBV (HBsAg/anti-HBc) antes de antivirais HCV ou biológicos/quimioterapia para evitar reativação hepática fulminante.",
+        "Revisar rigorosamente interações: inibidores de protease HCV (glecaprevir) são contraindicados na cirrose Child-Pugh B/C, e IBPs reduzem exposição de velpatasvir/ledipasvir.",
+        "Na Hepatite B, NUNCA interromper bruscamente entecavir ou tenofovir sem supervisão hepatológica pelo risco de exacerbação grave."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar indutores potentes CYP3A4/P-gp (rifampicina, carbamazepina, fenitoína, erva-de-são-joão) com todos os DAAs de HCV (falha virológica).",
+        "Evitar amiodarona com esquemas contendo sofosbuvir (alerta FDA/EMA de bradicardia grave).",
+        "Evitar monoterapia com lamivudina em HBV (alta resistência); ribavirina exige contracepção rigorosa por teratogenicidade."
+      ],
+      "monitoring_anchors_es": [
+        "Sorologia HBV/HCV/HIV basal, carga viral (HBV-DNA / HCV-RNA na semana 12 pós-tratamento RVS12), perfil hepático, TFGe e fósforo com TDF."
+      ],
+      "patient_plain_summary_es": "Hoje a Hepatite C tem cura em mais de 95% dos casos com comprimidos por poucas semanas, e a Hepatite B é controlada com muita segurança protegendo o fígado. Conferir sempre antiácidos, chás e outros remédios garante o sucesso do tratamento.",
+      "patient_questions_es": [
+        "Algum antiácido (como omeprazol), fitoterápico ou remédio diário pode atrapalhar meu tratamento de hepatite?",
+        "Quando devo repetir a carga viral e os exames do fígado para confirmar controle ou cura (RVS12)?",
+        "Preciso conferir minha imunidade ou tomar vacina contra Hepatite A ou B?"
+      ]
+    },
+    "tb_mdr_malaria_tropical_who": {
+      "domain_label_es": "Saúde Global · TB-MDR (BPaLM), Malária e Doenças Tropicais",
+      "title_es": "Tuberculose Resistente (BPaLM), Malária, Doença de Chagas e Parasitoses",
+      "organization": "OMS TB Módulo 4 (2025) · OMS Malária 2024–2025 · OPAS Chagas",
+      "first_line_summary_es": "Na TB resistente à rifampicina (OMS Módulo 4 · 2025), o esquema oral de 6 meses BPaLM (bedaquilina + pretomanide + linezolida + moxifloxacino) substitui regimes injetáveis longos. Na malária por P. falciparum (OMS), terapias combinadas com artemisinina (arteméter/lumefantrina) são 1.ª linha, com primaquina guiada por teste G6PD na P. vivax/ovale; benznidazol ou nifurtimox na Doença de Chagas (OPAS).",
+      "key_decision_anchors_es": [
+        "O esquema BPaLM exige monitoramento estruturado de ECG (QTc), hemograma e neuropatia (linezolida) e enzimas hepáticas.",
+        "Verificar atividade enzimática G6PD antes da primaquina (cura radical de P. vivax/ovale) para prevenir anemia hemolítica aguda grave.",
+        "Na Doença de Chagas (OPAS), o tratamento etiológico (benznidazol/nifurtimox) tem maior eficácia em fases aguda, congênita e pediátrica (evitar na gravidez)."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar somar múltiplos prolongadores de QTc sem ECG (bedaquilina, moxifloxacino, clofazimina, lumefantrina, mefloquina, quinina, antimoniais).",
+        "Evitar álcool com tinidazol, secnidazol ou benznidazol; evitar linezolida com ISRS/IRSN/tramadol (síndrome serotoninérgica).",
+        "Miltefosina é estritamente teratogênica; observar precauções neuropsiquiátricas e de QTc com mefloquina/cloroquina."
+      ],
+      "monitoring_anchors_es": [
+        "ECG basal e seriado (QTc) em BPaLM/antimaláricos/antimoniais; dosagem de G6PD antes de primaquina; hemograma e perfil hepático."
+      ],
+      "patient_plain_summary_es": "Os tratamentos orais modernos para tuberculose resistente, malária e infecções tropicais são muito mais curtos e eficazes. Completar todo o ciclo junto a exames simples como ECG ou teste G6PD protege sua recuperação.",
+      "patient_questions_es": [
+        "Preciso realizar eletrocardiograma (QTc) ou exame de sangue G6PD antes ou durante este tratamento?",
+        "Devo tomar estes comprimidos com alimentos específicos (como refeições com gordura) ou evitar álcool?",
+        "Quais sinais de alerta (urina cor de chá escuro, formigamento nos pés, manchas na pele ou febre) exigem avisar a equipe imediatamente?"
+      ]
+    },
+    "oral_oncology_targeted_esmo_asco_fda": {
+      "domain_label_es": "Oncologia e Hematologia · Terapias Orais Dirigidas e Suporte",
+      "title_es": "Oncologia Oral Dirigida, Hormonioterapia e Suporte Hematológico (ESMO / ASCO / CPIC)",
+      "organization": "ESMO Living 2024–2026 · ASCO · FDA SPL · EMA EPAR · CPIC (CC0)",
+      "first_line_summary_es": "As diretrizes ESMO Living e ASCO orientam terapias orais guiadas por biomarcadores (inibidores CDK4/6 + hormonioterapia em mama HR+, ARPI em próstata, TKIs em pulmão EGFR/ALK, inibidores BCR-ABL/BTK/BCL-2 em hematologia) exigindo conciliação sistemática de CYP3A4, pH gástrico (IBPs), intervalo QTc e farmacogenômica CPIC (DPYD em capecitabina, CYP2D6 em tamoxifeno).",
+      "key_decision_anchors_es": [
+        "Conferir SEMPRE interações de pH gástrico: IBPs como omeprazol reduzem drasticamente a absorção de dasatinibe, erlotinibe, gefitinibe, pazopanibe, neratinibe e acalabrutinibe cápsulas.",
+        "Checar inibidores/indutores potentes CYP3A4 e P-gp (toranja/grapefruit, claritromicina, azóis, rifampicina, carbamazepina, erva-de-são-joão); enzalutamida e apalutamida são indutores potentes.",
+        "Confirmar farmacogenômica CPIC Nível A (DPYD antes de capecitabina; evitar inibidores fortes CYP2D6 com tamoxifeno) e sorologia HBV prévia a esquemas imunossupressores."
+      ],
+      "avoid_or_caution_es": [
+        "Monitorar rigorosamente o intervalo QTc (ECG basal e de seguimento) com ribociclibe, osimertinibe, nilotinibe, vemurafenibe, selpercatinibe, gilteritinibe, encorafenibe e crizotinibe.",
+        "Vigiar sangramento e fibrilação atrial com inibidores BTK (ibrutinibe/acalabrutinibe/zanubrutinibe), sobretudo com anticoagulantes ou antiagregantes.",
+        "Contracepção rigorosa obrigatória com talidomida, lenalidomida, pomalidomida e terapias orais teratogênicas; evitar vacinas vivas."
+      ],
+      "monitoring_anchors_es": [
+        "Hemograma/neutrófilos, perfil hepático, TFGe/eletrólitos e ECG (QTc) conforme bula; glicemia com alpelisibe; PA com inibidores VEGF."
+      ],
+      "patient_plain_summary_es": "Os tratamentos oncológicos em comprimidos permitem tratar-se em casa, mas são muito sensíveis a horários de refeição, antiácidos, toranja, fitoterápicos e outros remédios de rotina. Conferir qualquer produto novo antes de somá-lo garante eficácia e segurança.",
+      "patient_questions_es": [
+        "Devo tomar meu tratamento oncológico oral em jejum ou com comida, e devo evitar toranja ou protetores gástricos?",
+        "Quais exames de sangue ou eletrocardiograma (QTc) precisamos revisar antes do próximo ciclo?",
+        "Quais sinais de urgência (febre ≥38 °C, sangramentos, palpitações ou falta de ar) indicam procurar pronto atendimento oncológico?"
+      ]
+    },
+    "dermatology_ad_psoriasis_acne_aad_edf": {
+      "domain_label_es": "Dermatologia · Dermatite Atópica, Psoríase, Acne e Micoses",
+      "title_es": "Dermatite Atópica, Psoríase, Acne Vulgar e Infecções Cutâneas",
+      "organization": "AAD 2024 (Dermatite Atópica e Acne) · EuroGuiDerm EDF Living 2024–2025",
+      "first_line_summary_es": "Na Dermatite Atópica (AAD 2024 / EuroGuiDerm), emolientes + corticoides tópicos ou inibidores de calcineurina (face/dobras) são base, escalonando para dupilumabe ou iJAK (abrocitinibe/upadacitinibe) em quadros moderados-graves. Na Acne (AAD 2024), retinoides tópicos + peróxido de benzoíla são 1.ª linha (limitando antibióticos orais ≤3 meses; isotretinoína com prevenção rigorosa de gravidez). Na Psoríase, calcipotriol/corticoides, metotrexato, biológicos ou deucravacitinibe.",
+      "key_decision_anchors_es": [
+        "TERATOGENICIDADE CRÍTICA: Isotretinoína (contracepção rigorosa antes, durante e 1 mês após) e acitretina (até 3 anos após término; sem álcool nem doação de sangue).",
+        "NUNCA associar tetraciclinas orais (doxiciclina, minociclina, limeciclina) com isotretinoína pelo risco de hipertensão intracraniana benigna.",
+        "Terbinafina oral é inibidor potente e prolongado de CYP2D6 (revisar tamoxifeno, codeína, tricíclicos e enzimas hepáticas)."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar corticoides tópicos muito potentes (clobetasol) de forma prolongada em face, pálpebras ou dobras pelo risco de atrofia cutânea.",
+        "Evitar monoterapia antibiótica prolongada na acne (associar sempre peróxido de benzoíla e limitar duração).",
+        "Antes de iJAK dermatológicos ou biológicos de psoríase, realizar rastreio de TB latente/HBV e evitar vacinas vivas."
+      ],
+      "monitoring_anchors_es": [
+        "Teste β-hCG basal/mensal + lipídios e transaminases com isotretinoína/acitretina; perfil hepático com terbinafina/metotrexato; TB/HBV pré-biológicos/iJAK."
+      ],
+      "patient_plain_summary_es": "Muitos tratamentos tópicos agem localmente com alta segurança, mas alguns comprimidos dermatológicos (isotretinoína, acitretina, terbinafina) exigem cuidados importantes com gravidez, fígado e interações com outros remédios.",
+      "patient_questions_es": [
+        "Em quais regiões exatas da pele e por quantos dias devo aplicar este creme ou corticoide tópico?",
+        "Tomando comprimidos para acne, micose ou psoríase, quais exames de sangue, proteção solar ou cuidados sobre gravidez são necessários?",
+        "Posso usar meus outros antibióticos, vitaminas (como vitamina A) ou remédios diários junto a este tratamento dermatológico?"
+      ]
+    },
+    "ophthalmology_glaucoma_egs_aao": {
+      "domain_label_es": "Oftalmologia · Glaucoma e Segurança Sistêmica de Colírios",
+      "title_es": "Glaucoma, Hipertensão Ocular e Absorção Sistêmica de Colírios",
+      "organization": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP POAG 2025",
+      "first_line_summary_es": "A European Glaucoma Society (6.ª ed. 2025) e a AAO posicionam análogos de prostaglandinas (latanoprosta, bimatoprosta, travoprosta) e trabeculoplastia a laser seletiva (SLT) como 1.ª linha no glaucoma de ângulo aberto. Colírios SÃO absorvidos para a corrente sanguínea: timolol oftálmico pode desencadear broncoespasmo em asma/DPOC ou bradicardia sem oclusão nasolacrimal.",
+      "key_decision_anchors_es": [
+        "OCLUSÃO NASOLACRIMAL: pressionar suavemente o canto interno do olho fechado por 1–2 minutos reduz em >60% a absorção sistêmica para coração e pulmões.",
+        "Aguardar 5–10 minutos entre dois colírios diferentes para evitar que a segunda gota lave a primeira.",
+        "Nunca duplicar dois análogos de prostaglandinas (latanoprosta + bimatoprosta/travoprosta): pode elevar paradoxalmente a pressão ocular."
+      ],
+      "avoid_or_caution_es": [
+        "Timolol e carteolol em colírio são CONTRAINDICADOS em asma, DPOC grave, bradicardia acentuada ou bloqueio AV (e somam efeito com verapamil/diltiazem/betabloqueadores orais).",
+        "Brimonidina é contraindicada em lactentes/crianças <2 anos (depressão do SNC/apneia) e com IMAO.",
+        "Corticoides oftálmicos sem acompanhamento podem elevar a pressão ocular (glaucoma corticoide) ou agravar ceratite herpética."
+      ],
+      "monitoring_anchors_es": [
+        "Pressão intraocular (PIO), campimetria visual e OCT de nervo óptico periódicos; potássio e TFGe com acetazolamida oral."
+      ],
+      "patient_plain_summary_es": "Colírios são medicamentos reais: pequena parte chega ao sangue e pode influenciar o coração ou a respiração. Fechar suavemente o olho e pressionar o canal lacrimal por 1 minuto após cada gota protege sua visão e evita efeitos no resto do corpo.",
+      "patient_questions_es": [
+        "Algum dos meus colírios (como timolol ou brimonidina) pode afetar minha asma, batimentos cardíacos ou remédios do coração?",
+        "Pode me mostrar como fazer a pressão suave no canal lacrimal e quantos minutos aguardar entre colírios diferentes?",
+        "A cada quantos meses devo repetir a medida de pressão ocular, campo visual e OCT?"
+      ]
+    },
+    "pediatrics_acute_stewardship_who_aap": {
+      "domain_label_es": "Pediatria · Segurança de Xaropes, Febre, Hidratação e TDAH",
+      "title_es": "Pediatria Ambulatorial, Reidratação, Xaropes Seguros e TDAH Pediátrico",
+      "organization": "OMS Pocket Book / AWaRe Pediátrico · AAP · NICE NG87 (TDAH)",
+      "first_line_summary_es": "Na pediatria ambulatorial (OMS / AAP), a dose é SEMPRE calculada pelo peso em kg e medida em mL com seringa dosadora (nunca colheres caseiras), priorizando Sais de Reidratação Oral (SRO) na diarreia e paracetamol ou ibuprofeno (>6 meses) na febre com desconforto. No TDAH pediátrico ≥6 anos (NICE NG87 / AAP), metilfenidato ou lisdexanfetamina são 1.ª linha após apoio psicossocial, com atomoxetina/guanfacina/viloxazina como opções não estimulantes.",
+      "key_decision_anchors_es": [
+        "SEGURANÇA DE XAROPES E GOTAS: conferir sempre a concentração exata do frasco (ex.: 100 mg/5 mL vs gotas concentradas) e medir em mL com seringa graduada.",
+        "Evitar xaropes antigripais combinados, antitussígenos e descongestionantes isentos de prescrição em crianças pequenas (<4–6 anos · FDA/AAP/ANVISA).",
+        "No TDAH pediátrico (NICE NG87), acompanhar peso, estatura, PA e pulso a cada 6 meses; na fibrose cística (moduladores CFTR), checar CYP3A4 e perfil hepático."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICADO: prometazina em <2 anos (depressão respiratória fatal), benzonatato em <10 anos, codeína/tramadol em <12 anos e ácido acetilsalicílico em febre viral infantil (síndrome de Reye).",
+        "Evitar descongestionantes nasais tópicos (oximetazolina/nafazolina) em crianças pequenas ou por >3–5 dias.",
+        "Evitar alternar paracetamol e ibuprofeno sem registro escrito de horários para prevenir confusão e duplicidade oculta."
+      ],
+      "monitoring_anchors_es": [
+        "Curva de peso/estatura, pulso e PA no TDAH; hidratação e sinais de alerta em quadros agudos; perfil hepático em moduladores CFTR."
+      ],
+      "patient_plain_summary_es": "Em crianças, a segurança começa por medir todo remédio líquido em mililitros (mL) com seringa conforme o peso atual, nunca com colheres de cozinha. Xaropes para tosse e antigripais combinados costumam ser desnecessários ou arriscados em crianças pequenas.",
+      "patient_questions_es": [
+        "Qual é a dose exata em mililitros (mL) para o peso atual e a concentração deste frasco específico?",
+        "Hidratação e medidas de conforto bastam para este quadro viral, ou há real indicação de antibiótico?",
+        "Quais sinais de alerta (respiração rápida/esforço, sonolência intensa, recusa de líquidos ou febre persistente) indicam procurar pronto-socorro?"
+      ]
+    },
+    "hypertension_esc_2024": {
+      "patient_plain_summary_es": "Manter a pressão arterial controlada protege coração, cérebro e rins todos os dias. Muitas pessoas alcançam a meta com combinações em dose baixa, evitando anti-inflamatórios que podem subir a pressão novamente.",
+      "patient_questions_es": [
+        "Qual faixa de pressão em casa é a nossa meta e como devo registrar minhas medições?",
+        "Algum anti-inflamatório (como ibuprofeno) ou antigripal atrapalha meus remédios de pressão?",
+        "Quando devemos repetir meus exames de função renal (TFGe) e potássio?"
+      ]
+    },
+    "heart_failure_af_esc": {
+      "patient_plain_summary_es": "Os medicamentos modernos para insuficiência cardíaca e fibrilação atrial atuam juntos como pilares de proteção para fortalecer o coração e prevenir coágulos. Manter horários regulares e vigiar rins, potássio e sinais de sangramento mantém o tratamento seguro.",
+      "patient_questions_es": [
+        "Quais sinais diários de alerta (ganho rápido de peso, inchaço nas pernas, falta de ar ou manchas roxas) exigem avisar logo a equipe?",
+        "Algum analgésico, antigripal ou suplemento é arriscado junto ao meu anticoagulante ou remédios do coração?",
+        "Com que frequência devemos repetir os exames de rins, potássio ou INR?"
+      ]
+    },
+    "dyslipidemia_esc_eas_2025": {
+      "patient_plain_summary_es": "Os medicamentos para colesterol protegem as artérias contra o acúmulo de placas a longo prazo. Tomá-los de forma contínua e conferir antes de somar antibióticos, antifúngicos ou levedura de arroz vermelho ajuda a evitar dores musculares.",
+      "patient_questions_es": [
+        "Qual meta de colesterol LDL é indicada para o meu perfil de risco cardiovascular?",
+        "Se eu sentir dores musculares persistentes, quais exames ou alternativas mais bem toleradas podemos avaliar?",
+        "Há alimentos (como toranja/grapefruit) ou antibióticos que cruzam com a minha estatina?"
+      ]
+    },
+    "diabetes_t2_ada_2026": {
+      "patient_plain_summary_es": "Hoje os medicamentos para diabetes fazem muito mais do que baixar a glicose: vários protegem diretamente coração e rins. Acompanhar regularmente HbA1c, rins e vitamina B12 fortalece o cuidado contínuo.",
+      "patient_questions_es": [
+        "Qual faixa de HbA1c é mais segura para minha idade e perfil, e algum remédio meu pode causar hipoglicemia?",
+        "Como devo agir em dias de doença (febre, vômitos ou desidratação) com meus medicamentos de diabetes?",
+        "Quando vencem meus próximos exames de rins (TFGe e albumina na urina) e vitamina B12?"
+      ]
+    },
+    "ckd_kdigo_2024": {
+      "patient_plain_summary_es": "Os tratamentos de proteção renal desaceleram o desgaste dos filtros dos rins. Evitar anti-inflamatórios (AINEs) e ajustar doses de medicamentos eliminados pelos rins preserva sua função.",
+      "patient_questions_es": [
+        "Algum dos meus remédios de rotina ou analgésicos precisa de ajuste de dose pela minha função renal?",
+        "Quais cuidados devo ter com potássio, hidratação e regras em dias de doença?",
+        "A cada quantos meses devo repetir minha creatinina/TFGe e albumina na urina (RAC)?"
+      ]
+    },
+    "asthma_gina_2025": {
+      "patient_plain_summary_es": "Os inaladores de controle desinflamam os brônquios por dentro para manter a asma tranquila dia e noite — depender só do inalador de alívio deixa a inflamação ativa. Conferir a técnica inalatória e enxaguar a boca faz cada dose render.",
+      "patient_questions_es": [
+        "Pode revisar minha técnica com o inalador e confirmar quando usar o controle diário e o resgate?",
+        "Quantas doses de alívio por semana sinalizam que meu plano de asma precisa de ajuste?",
+        "Algum betabloqueador (comprimido ou colírio) ou anti-inflamatório pode piorar minha asma?"
+      ]
+    },
+    "copd_gold_2025": {
+      "patient_plain_summary_es": "Os broncodilatadores inalatórios de longa ação mantêm as vias aéreas mais abertas e reduzem crises. Boa técnica inalatória, vacinas respiratórias em dia e revisão de remédios sedativos protegem seus pulmões.",
+      "patient_questions_es": [
+        "Estou usando o dispositivo inalatório corretamente e meu esquema atual está adequado à minha falta de ar?",
+        "Quais vacinas respiratórias (gripe, pneumococo, VSR, COVID) são recomendadas para mim?",
+        "Quais sinais precoces de exacerbação da DPOC indicam procurar atendimento rápido?"
+      ]
+    },
+    "allergic_rhinitis_urticaria_aria": {
+      "patient_plain_summary_es": "Anti-histamínicos modernos sem sono e sprays nasais de corticoide aliviam espirros, coceira e urticária com ótima segurança. Evitar sprays descongestionantes prolongados previne o efeito rebote.",
+      "patient_questions_es": [
+        "Qual anti-histamínico sem sono ou spray nasal é mais seguro junto aos meus outros remédios diários?",
+        "Pode me mostrar a inclinação correta do spray nasal para agir bem sem irritar o septo?",
+        "Qual o limite máximo de dias para sprays descongestionantes para evitar nariz entupido de rebote?"
+      ]
+    },
+    "h_pylori_maastricht_vi": {
+      "patient_plain_summary_es": "Erradicar o H. pylori exige um ciclo curto e coordenado de antibióticos com protetor gástrico. Completar todos os dias, evitar álcool com metronidazol/tinidazol e confirmar a cura depois garante o melhor resultado.",
+      "patient_questions_es": [
+        "Como devo organizar os horários de cada comprimido em relação às refeições, laticínios ou bismuto?",
+        "Algum remédio diário meu (anticoagulante, estatina, coração) interage com estes antibióticos?",
+        "Quantas semanas após terminar — e pausando o protetor gástrico — devo fazer o exame de confirmação?"
+      ]
+    },
+    "common_infections_who_aware_idsa": {
+      "patient_plain_summary_es": "Antibióticos direcionados curam infecções bacterianas preservando a microbiota e evitando resistência. Conferir interações (como macrolídeos, azóis ou Paxlovid) e cumprir a duração prescrita mantém o tratamento eficaz.",
+      "patient_questions_es": [
+        "Este antibiótico ou antiviral interage com meus remédios crônicos ou exige pausar algo temporariamente?",
+        "Preciso separar este medicamento de ferro, cálcio, magnésio ou laticínios?",
+        "Por quantos dias exatos devo tomar e quais sinais de alerta exigem reavaliação médica?"
+      ]
+    },
+    "hiv_tb_who_consolidated": {
+      "patient_plain_summary_es": "Os esquemas modernos para HIV e tuberculose têm altíssima eficácia e ótima tolerabilidade com uso diário regular. Como vários interagem com minerais, antiácidos ou outros remédios, conferir sempre qualquer item novo protege o tratamento.",
+      "patient_questions_es": [
+        "Preciso separar ferro, cálcio, magnésio ou antiácidos dos meus comprimidos de HIV ou tuberculose?",
+        "Algum outro remédio, anticoncepcional ou chá/fitoterápico é incompatível com meu esquema?",
+        "Quais exames periódicos (carga viral, rins, fígado ou visão/nervos) estão programados a seguir?"
+      ]
+    },
+    "pgx_cpic_fda_aemps": {
+      "patient_plain_summary_es": "Sua genética e outros medicamentos podem acelerar ou frear como seu corpo ativa ou elimina certos fármacos. Conhecer interações-chave (como omeprazol com clopidogrel) ajuda a escolher opções mais previsíveis e seguras.",
+      "patient_questions_es": [
+        "Algum dos meus medicamentos depende de ativação genética ou possui alternativa com menos interações?",
+        "Algum teste farmacogenético (como DPYD, TPMT, CYP2C19 ou HLA-B*57:01) seria útil antes de iniciar meu esquema?",
+        "Como devo compartilhar reações anteriores ou resultados genéticos com todos os meus médicos e farmácias?"
+      ]
+    },
+    "ambulatory_thyroid_gout_geriatrics": {
+      "patient_plain_summary_es": "Cuidados crônicos do dia a dia — como horário da levotiroxina, prevenção de gota e revisão de remédios em idosos — dependem de hábitos simples: tomar levotiroxina só com água em jejum, prevenir crises de gota e revisar periodicamente o que não é mais necessário.",
+      "patient_questions_es": [
+        "Estou separando bem a levotiroxina do café, cálcio, ferro e protetores gástricos?",
+        "No controle da gota, qual meta de ácido úrico buscamos e como agir se surgir uma crise?",
+        "Algum remédio sedativo, anticolinérgico ou antigo da minha lista pode ser revisado para desprescrição segura?"
+      ]
+    }
+  },
+  "labs": {
+    "viral_hepatitis_hiv_serology": {
+      "category_label_es": "Rastreio e Controle Viral (HBV / HCV / HIV)",
+      "title_clinical_es": "Sorologia Hepatite B (HBsAg, anti-HBc, anti-HBs), Hepatite C (anti-HCV/RNA) e HIV",
+      "title_patient_es": "Exame de Sorologia Viral (Hepatite B, Hepatite C e HIV)",
+      "typical_timing_es": "Obrigatório ANTES de biológicos (anti-CD20, anti-TNF), iJAK, quimioterapia ou DAAs HCV; controle RVS12 após 12 semanas do tratamento HCV",
+      "one_sentence_es": "Verifica infecção ativa ou memória de Hepatite B/C ou HIV para iniciar biológicos e oncologia com segurança e confirmar cura da Hepatite C.",
+      "what_it_is_es": "Exames de sangue que verificam infecção ativa ou prévia por Hepatite B, Hepatite C ou HIV, ou confirmam anticorpos protetores da vacina de Hepatite B.",
+      "what_it_is_not_es": "Fazer este rastreio antes de um biológico ou quimioterapia NÃO significa suspeita clínica; é uma regra universal para impedir que um vírus silencioso antigo reative.",
+      "fasting_required_es": "Não requer jejum; coleta venosa habitual.",
+      "exam_day_prep_steps_es": [
+        "Alimente-se normalmente e tome seus medicamentos diários antes da coleta.",
+        "Leve exames sorológicos anteriores ou cartão de vacina da Hepatite B, se tiver.",
+        "Confirme que o pedido inclui HBsAg, anti-HBc total e anti-HBs para avaliação completa."
+      ],
+      "expected_timeline_es": "Resultado em 24–72 h; na Hepatite C, o exame de cura RVS12 é feito 12 semanas após o último comprimido.",
+      "do_not_stop_reminder_es": "Nunca interrompa bruscamente antivirais de Hepatite B (entecavir/tenofovir) sem orientação hepatológica.",
+      "doctor_questions_es": [
+        "Meus exames basais de Hepatite B (HBsAg e anti-HBc) e Hepatite C estão completos antes de iniciar o tratamento?",
+        "Preciso tomar vacina contra Hepatite B ou profilaxia antiviral durante minha terapia imunológica?",
+        "Se terminei o tratamento da Hepatite C, em qual data devo fazer o exame de confirmação de cura (RVS12)?"
+      ],
+      "reference_source_label_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living",
+      "brackets": {
+        "hbv_immune_vaccinated": [
+          "HBsAg negativo · anti-HBc negativo · anti-HBs protetor (≥10 mUI/mL) (Imunidade vacinal contra HBV)",
+          "Sem risco de reativação HBV; se anti-HBs <10 mUI/mL e anti-HBc negativo, considerar vacinação HBV.",
+          "Você possui defesas protetoras contra Hepatite B sem infecção anterior — cenário ideal antes de terapias imunológicas.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ],
+        "hbv_past_exposure": [
+          "HBsAg negativo · anti-HBc positivo (contato prévio / HBV oculta) (Plano preventivo conforme terapia)",
+          "Alto risco de reativação com anti-CD20 (rituximabe/ocrelizumabe): EASL/OMS recomendam profilaxia com entecavir/TDF/TAF.",
+          "Indica contato antigo já controlado pelo organismo; antes de certos biológicos ou quimioterapia, o médico pode acrescentar proteção antiviral temporária.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ],
+        "hcv_svr12_cure": [
+          "HCV-RNA indetectável 12 semanas após o tratamento (RVS12) (Cura virológica da Hepatite C)",
+          "RVS12 equivale à cura; manter ultrassonografia hepática semestral apenas se havia cirrose/fibrose avançada.",
+          "Confirma eliminação do vírus da Hepatite C do sangue; anticorpos podem continuar positivos como memória sem infecção ativa.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ]
+      }
+    },
+    "tb_igra_latent_screen": {
+      "category_label_es": "Rastreio de Tuberculose Latente (Segurança Imunológica)",
+      "title_clinical_es": "Rastreio de TB Latente (IGRA / QuantiFERON ou Prova Tuberculínica PPD) e Raio-X de Tórax",
+      "title_patient_es": "Teste de Tuberculose Latente (IGRA / PPD) e Raio-X de Tórax",
+      "typical_timing_es": "Obrigatório ANTES de iniciar anti-TNF, iJAK, anti-IL-17/23 ou imunossupressores de alto risco, e após nova exposição",
+      "one_sentence_es": "Identifica tuberculose adormecida (latente e não contagiosa) antes de iniciar biológicos ou inibidores JAK para prevenir reativações.",
+      "what_it_is_es": "Exame de sangue (IGRA) ou teste cutâneo (PPD) com radiografia de tórax para verificar se há memória de tuberculose adormecida (latente), sem sintomas nem contágio.",
+      "what_it_is_not_es": "Resultado positivo para TB latente NÃO significa tuberculose ativa nem contágio; apenas orienta um tratamento preventivo curto antes do biológico.",
+      "fasting_required_es": "Não requer jejum; IGRA é exame de sangue comum e PPD é teste cutâneo lido em 48–72 h.",
+      "exam_day_prep_steps_es": [
+        "Realize idealmente ANTES de iniciar corticoides ou biológicos para evitar resultados indeterminados.",
+        "Informe se tomou vacina BCG na infância (o exame de sangue IGRA evita falsos positivos da BCG).",
+        "Se fizer teste cutâneo PPD, retorne entre 48 e 72 horas para leitura correta."
+      ],
+      "expected_timeline_es": "IGRA fica pronto em 2–5 dias; se houver indicação de terapia preventiva, o biológico costuma iniciar 3–4 semanas depois.",
+      "do_not_stop_reminder_es": "Mantenha seus demais remédios crônicos normalmente e siga a sequência combinada com seu especialista.",
+      "doctor_questions_es": [
+        "O exame de sangue IGRA ou o teste cutâneo PPD é mais indicado para mim considerando a vacina BCG?",
+        "Se der positivo com raio-X normal, quantas semanas de tratamento preventivo preciso fazer antes do biológico?",
+        "O tratamento preventivo de TB latente tem algum cruzamento com meus outros medicamentos diários?"
+      ],
+      "reference_source_label_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety",
+      "brackets": {
+        "tb_screen_negative": [
+          "IGRA / PPD negativo e radiografia de tórax normal (Sem evidência de TB latente)",
+          "Habilita início de biológico/iJAK; repetir apenas após nova exposição ou sintomas respiratórios.",
+          "Não há sinal de tuberculose adormecida, liberando com segurança o início da terapia biológica conforme critério médico.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ],
+        "tb_latent_positive": [
+          "IGRA / PPD positivo com radiografia normal e sem sintomas (Tuberculose latente (não contagiosa))",
+          "Descartar TB ativa e iniciar esquema preventivo de TB latente (checar CYP se usar rifampicina).",
+          "Mostra contato passado controlado; o médico costuma indicar um ciclo preventivo curto antes de começar o biológico.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ],
+        "tb_indeterminate": [
+          "IGRA indeterminado (comum em uso prévio de corticoides/imunossupressores) (Repetir ou avaliação especializada)",
+          "Rastrear idealmente antes de corticoides sistêmicos; repetir IGRA ou discutir com infectologia.",
+          "Resultado inconclusivo, frequentemente por uso atual de corticoide; o médico decide repetir ou complementar com imagem.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ]
+      }
+    },
+    "iop_visual_field_oct": {
+      "category_label_es": "Controle Oftalmológico e Nervo Óptico (Glaucoma)",
+      "title_clinical_es": "Pressão Intraocular (PIO), Campo Visual Computadorizado e OCT de Nervo Óptico",
+      "title_patient_es": "Medida da Pressão Ocular (PIO), Campo Visual e Exame OCT",
+      "typical_timing_es": "Basal antes de iniciar colírios, 4–8 semanas após ajustes e depois a cada 3–6 meses (campo visual/OCT a cada 6–12 meses)",
+      "one_sentence_es": "Mede a pressão interna do olho e escaneia o nervo óptico para garantir que seus colírios de glaucoma ou remédios crônicos protejam sua visão.",
+      "what_it_is_es": "Exames rápidos e indolores no oftalmologista que medem a pressão interna do olho, avaliam a visão periférica e fotografam em alta definição o nervo óptico (OCT).",
+      "what_it_is_not_es": "Uma pressão normal isolada nem sempre descarta glaucoma (existe glaucoma de pressão normal), e pressão alta descoberta cedo tem ótimo controle.",
+      "fasting_required_es": "Não requer jejum; leve óculos escuros caso haja dilatação da pupila.",
+      "exam_day_prep_steps_es": [
+        "Pingue seus colírios de glaucoma no horário habitual no dia do exame, salvo orientação contrária.",
+        "Leve seus óculos atuais e os frascos ou lista de todos os colírios em uso.",
+        "Se dilatarem a pupila, evite dirigir nas horas seguintes e use óculos escuros."
+      ],
+      "expected_timeline_es": "A pressão ocular responde em 2–6 semanas após ajustes; campo visual e OCT monitoram estabilidade a cada 6–12 meses.",
+      "do_not_stop_reminder_es": "Nunca pare seus colírios de glaucoma antes da consulta ou ao ver pressão normal: pressão controlada prova que estão funcionando.",
+      "doctor_questions_es": [
+        "Qual é a minha pressão ocular meta e meus últimos exames de campo visual e OCT estão estáveis?",
+        "A espessura da córnea ou o uso de corticoides mudam a interpretação da minha pressão ocular?",
+        "Usando hidroxicloroquina ou corticoides por longo prazo, com que frequência devo checar retina e pressão ocular?"
+      ],
+      "reference_source_label_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025",
+      "brackets": {
+        "iop_at_target": [
+          "PIO na meta individual (referência populacional típica 10–21 mmHg) (Pressão controlada / acompanhamento de rotina)",
+          "Confirmar estabilidade de RNFL no OCT e campo visual; checar adesão e superfície ocular.",
+          "Sua pressão ocular está no alvo desejado; usar os colírios regularmente todos os dias mantém essa proteção.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ],
+        "iop_above_target": [
+          "PIO acima da meta ou persistentemente >21 mmHg (Revisar técnica, adesão ou ajuste terapêutico)",
+          "Verificar instilação/adesão e evitar duplicidade de prostaglandinas; considerar SLT ou associação fixa (EGS 2025).",
+          "A pressão ainda está acima do alvo; antes de somar outro colírio, o especialista revisa a técnica de aplicação e eventuais esquecimentos.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ],
+        "oct_macula_screen": [
+          "Rastreio OCT macular / campo visual por fármacos sistêmicos (hidroxicloroquina / etambutol / corticoides) (Vigilância preventiva de retina ou nervo óptico)",
+          "AAO recomenda rastreio basal e anual após 5 anos de hidroxicloroquina (≤5 mg/kg peso real); avaliação urgente se alteração visual com etambutol.",
+          "Monitora precocemente a retina e o nervo óptico durante uso prolongado de hidroxicloroquina, etambutol ou corticoides.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ]
+      }
+    },
+    "g6pd_hemolysis_screen": {
+      "category_label_es": "Farmacogenética e Segurança Hematológica (G6PD)",
+      "title_clinical_es": "Atividade Enzimática da Glicose-6-Fosfato Desidrogenase (G6PD)",
+      "title_patient_es": "Exame da Enzima G6PD (Prevenção de Anemia Hemolítica por Remédios)",
+      "typical_timing_es": "Uma vez na vida ANTES de primaquina, dapsona ou fármacos oxidantes de alto risco (repetir fora de crise hemolítica aguda se houve hemólise recente)",
+      "one_sentence_es": "Mede a enzima protetora G6PD dos glóbulos vermelhos antes de primaquina, dapsona ou fármacos oxidantes para prevenir crises hemolíticas.",
+      "what_it_is_es": "Exame de sangue que mede a enzima G6PD responsável por proteger os glóbulos vermelhos contra o estresse oxidativo de certos remédios como primaquina ou dapsona.",
+      "what_it_is_not_es": "Ter deficiência de G6PD NÃO causa sintomas no dia a dia — a maioria das pessoas leva vida totalmente normal apenas guardando a lista curta de medicamentos a evitar.",
+      "fasting_required_es": "Não requer jejum; coleta de sangue venoso simples.",
+      "exam_day_prep_steps_es": [
+        "Alimente-se e tome seus remédios habituais normalmente antes da coleta.",
+        "Avise o laboratório se teve anemia aguda ou transfusão recente (pode gerar falso normal temporário).",
+        "Guarde o resultado para toda a vida: o perfil G6PD é genético e permanente."
+      ],
+      "expected_timeline_es": "Feito uma única vez na vida (resultado quantitativo em 24–72 h ou teste rápido em programas de malária).",
+      "do_not_stop_reminder_es": "Não interrompa tratamentos prescritos por conta própria; procure urgência imediatamente diante de urina cor de chá escuro ou pele amarelada.",
+      "doctor_questions_es": [
+        "Convém dosar minha atividade quantitativa de G6PD antes de iniciar primaquina, dapsona ou sulfas?",
+        "Se houver deficiência de G6PD, qual lista curta de medicamentos devo manter sempre salva no meu histórico?",
+        "Quais sinais (urina cor de chá escuro, pele ou olhos amarelados, cansaço súbito) exigem atendimento de urgência?"
+      ],
+      "reference_source_label_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing",
+      "brackets": {
+        "g6pd_normal": [
+          "Atividade G6PD Normal (≥70–80% da mediana populacional) (Risco habitual (sem restrição por G6PD))",
+          "Apto para esquemas padrão de primaquina/dapsona; guardar resultado de forma permanente (traço ligado ao X).",
+          "Seus glóbulos vermelhos têm proteção enzimática normal para esquemas usuais como primaquina quando indicados.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ],
+        "g6pd_intermediate": [
+          "Atividade G6PD Intermediária (30–70%, comum em mulheres heterozigotas) (Cautela e ajuste de esquema (CPIC / OMS))",
+          "Testes qualitativos podem não detectar mulheres heterozigotas; preferir G6PD quantitativo antes de doses altas de primaquina.",
+          "Mostra proteção parcial; o médico define doses mais seguras ou acompanhamento próximo de hemoglobina e cor da urina.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ],
+        "g6pd_deficient": [
+          "Deficiência de G6PD (<30% da atividade normal) (Evitar fármacos oxidantes de alto risco (CPIC Nível A))",
+          "Evitar primaquina diária padrão (avaliar esquema semanal supervisionado OMS em P. vivax), dapsona, rasburicase e azul de metileno.",
+          "Seus glóbulos vermelhos são sensíveis a certos remédios específicos (primaquina diária, dapsona); guarde este resultado para todas as consultas.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "exams": [
+    {
+      "exam_id": "viral_hepatitis_hiv_serology",
+      "category_code": "organ_safety",
+      "category_label_es": "Tamizaje y Control Viral (VHB / VHC / VIH)",
+      "priority_rank": 25,
+      "title_clinical_es": "Serología Hepatitis B (HBsAg, anti-HBc, anti-HBs), Hepatitis C (anti-VHC/ARN) y VIH",
+      "title_patient_es": "Análisis de Serología Viral (Hepatitis B, Hepatitis C y VIH)",
+      "short_code": "VHB / VHC / VIH",
+      "trigger_drug_inns": [
+        "entecavir",
+        "tenofovir disoproxil",
+        "tenofovir alafenamide",
+        "sofosbuvir",
+        "velpatasvir",
+        "glecaprevir",
+        "pibrentasvir",
+        "ledipasvir",
+        "ribavirin",
+        "rituximab",
+        "ocrelizumab",
+        "ofatumumab",
+        "adalimumab",
+        "infliximab",
+        "etanercept",
+        "tofacitinib",
+        "upadacitinib",
+        "baricitinib",
+        "abrocitinib",
+        "ibrutinib",
+        "imatinib"
+      ],
+      "trigger_indications": [
+        "infection_acute",
+        "autoimmune_rheum",
+        "oncology_transplant"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "typical_timing_es": "Obligatorio ANTES de iniciar biológicos (anti-CD20, anti-TNF), iJAK, quimioterapia o antivirales VHC; control RVS12 tras terminar tratamiento VHC",
+      "one_sentence_es": "Verifica si existe infección activa o memoria de Hepatitis B/C o VIH para iniciar terapias inmunológicas u oncológicas con total seguridad y confirmar curación de VHC.",
+      "what_it_is_es": "Son análisis de sangre que detectan si existe una infección activa o pasada por virus de Hepatitis B, Hepatitis C o VIH, o si ya cuentas con defensas protectoras por vacuna contra la Hepatitis B.",
+      "what_it_is_not_es": "Hacerte este tamizaje antes de un biológico o tratamiento oncológico NO significa que el médico sospeche una infección; es una norma universal de seguridad para evitar que un virus dormido del pasado se reactive.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno; es una extracción de sangre venosa sencilla.",
+      "exam_day_prep_steps_es": [
+        "Puedes desayunar con normalidad y tomar tus medicamentos crónicos antes de la toma de sangre.",
+        "Lleva resultados previos de serologías o carné de vacunas de Hepatitis B si los tienes.",
+        "Solicita que el pedido incluya HBsAg, anti-HBc total y anti-HBs para tener el cuadro completo."
+      ],
+      "expected_timeline_es": "Resultado habitual en 24–72 h; en tratamiento de Hepatitis C, el control RVS12 se realiza 12 semanas tras la última pastilla.",
+      "do_not_stop_reminder_es": "Nunca suspendas tus antivirales de Hepatitis B (entecavir/tenofovir) ni retrases tu terapia sin revisar estos resultados con tu médico.",
+      "doctor_questions_es": [
+        "¿Están completos mis resultados de Hepatitis B (HBsAg y anti-HBc) y Hepatitis C antes de iniciar este tratamiento?",
+        "¿Necesito vacunarme contra Hepatitis B o tomar profilaxis preventiva durante mi terapia inmunológica?",
+        "Si completé tratamiento para Hepatitis C, ¿en qué fecha corresponde el examen de confirmación de curación (RVS12)?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "hbv_immune_vaccinated",
+          "bracket_label_es": "HBsAg negativo · anti-HBc negativo · anti-HBs protector (≥10 mUI/mL) (Inmunidad vacunal frente a VHB)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Sin riesgo de reactivación VHB; si anti-HBs <10 mUI/mL y anti-HBc negativo, valorar vacunación VHB.",
+          "drug_considerations_es": "Tienes defensas protectoras contra Hepatitis B y sin infección previa; escenario ideal antes de terapias inmunológicas.",
+          "source_citation_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        },
+        {
+          "bracket_id": "hbv_past_exposure",
+          "bracket_label_es": "HBsAg negativo · anti-HBc positivo (exposición pasada / VHB oculta) (Requiere plan preventivo según terapia)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Riesgo alto de reactivación con anti-CD20 (rituximab/ocrelizumab/ofatumumab) o trasplante: EASL/OMS recomiendan profilaxis con entecavir/TDF/TAF.",
+          "drug_considerations_es": "Indica contacto antiguo con el virus ya controlado por tu cuerpo; si vas a recibir ciertos biológicos o quimioterapia, tu médico puede añadir protección antiviral temporal.",
+          "source_citation_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        },
+        {
+          "bracket_id": "hcv_svr12_cure",
+          "bracket_label_es": "ARN-VHC indetectable a las 12 semanas post-tratamiento (RVS12) (Curación virológica de Hepatitis C)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "RVS12 equivale a curación; mantener vigilancia ecográfica semestral solo si existía cirrosis o fibrosis avanzada (F3–F4).",
+          "drug_considerations_es": "Confirma que el virus de la Hepatitis C fue eliminado de la sangre; los anticuerpos pueden seguir positivos de recuerdo sin significar infección activa.",
+          "source_citation_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        }
+      ],
+      "reference_source_label_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living",
+      "reference_source_url": "https://www.who.int/publications/i/item/9789240090903",
+      "evidence_year": 2025
+    },
+    {
+      "exam_id": "tb_igra_latent_screen",
+      "category_code": "organ_safety",
+      "category_label_es": "Tamizaje de Tuberculosis Latente (Seguridad Inmunológica)",
+      "priority_rank": 27,
+      "title_clinical_es": "Tamizaje de Tuberculosis Latente (IGRA / QuantiFERON o PPD) y Radiografía de Tórax",
+      "title_patient_es": "Prueba de Tuberculosis Latente (IGRA / PPD) y Radiografía de Tórax",
+      "short_code": "TB IGRA / PPD",
+      "trigger_drug_inns": [
+        "adalimumab",
+        "infliximab",
+        "etanercept",
+        "certolizumab pegol",
+        "golimumab",
+        "tofacitinib",
+        "upadacitinib",
+        "baricitinib",
+        "abrocitinib",
+        "secukinumab",
+        "ixekizumab",
+        "ustekinumab",
+        "risankizumab",
+        "guselkumab",
+        "tocilizumab",
+        "abatacept",
+        "vedolizumab",
+        "bedaquiline",
+        "pretomanid",
+        "delamanid"
+      ],
+      "trigger_indications": [
+        "autoimmune_rheum",
+        "infection_acute"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "typical_timing_es": "Obligatorio ANTES de iniciar anti-TNF, inhibidores JAK, anti-IL-17/23 o terapias inmunosupresoras de alto riesgo, y ante exposición nueva",
+      "one_sentence_es": "Detecta si existe una tuberculosis dormida (latente y no contagiosa) antes de iniciar medicamentos biológicos o inhibidores JAK para protegerte de reactivaciones.",
+      "what_it_is_es": "Son pruebas (un examen de sangre llamado IGRA o una pequeña prueba en la piel PPD, acompañados de radiografía de tórax) que buscan si el sistema inmune guarda memoria de una tuberculosis dormida (latente), sin síntomas ni contagio.",
+      "what_it_is_not_es": "Tener una prueba latente positiva NO significa tener tuberculosis activa ni contagiar a tu familia; simplemente avisa que conviene dar un tratamiento preventivo corto antes de usar ciertos medicamentos biológicos.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno; IGRA es una extracción de sangre habitual y PPD una prueba cutánea con lectura a las 48–72 h.",
+      "exam_day_prep_steps_es": [
+        "Realiza idealmente el examen ANTES de empezar corticoides o biológicos para evitar resultados indeterminados.",
+        "Avisa al equipo si recibiste vacuna BCG en la infancia (en ese caso el análisis en sangre IGRA evita falsos positivos).",
+        "Si te realizan PPD en el antebrazo, agenda el retorno exacto entre las 48 y 72 horas para su lectura y no rasques la zona."
+      ],
+      "expected_timeline_es": "Resultado de IGRA en 2–5 días; si se requiere terapia preventiva, suele iniciarse 3–4 semanas antes del biológico.",
+      "do_not_stop_reminder_es": "No suspendas tus tratamientos crónicos habituales por este examen; sigue la secuencia acordada con reumatología, gastro o dermatología.",
+      "doctor_questions_es": [
+        "¿Cuál prueba (IGRA en sangre o PPD en piel) es mejor para mí considerando si recibí vacuna BCG en la infancia?",
+        "Si la prueba sale positiva pero mi radiografía es normal, ¿cuántas semanas de tratamiento preventivo necesito antes del biológico?",
+        "¿El tratamiento preventivo de tuberculosis latente tiene algún cruce con mis otros medicamentos crónicos?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "tb_screen_negative",
+          "bracket_label_es": "IGRA / PPD negativo y radiografía de tórax normal (Sin evidencia de TB latente)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Habilita inicio de biológico/iJAK; repetir solo ante nueva exposición epidemiológica o síntomas respiratorios persistentes.",
+          "drug_considerations_es": "No muestra señales de tuberculosis dormida; permite avanzar de forma segura con tu terapia biológica según criterio médico.",
+          "source_citation_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        },
+        {
+          "bracket_id": "tb_latent_positive",
+          "bracket_label_es": "IGRA / PPD positivo con radiografía normal y sin síntomas (Tuberculosis latente (no contagiosa))",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Descartar TB activa clínica/radiológica e iniciar tratamiento preventivo de TB latente (revisar interacciones si se usa rifampicina).",
+          "drug_considerations_es": "Tu cuerpo tuvo contacto pasado con la bacteria pero está controlada; tu médico suele indicar un esquema preventivo corto antes de comenzar el biológico.",
+          "source_citation_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        },
+        {
+          "bracket_id": "tb_indeterminate",
+          "bracket_label_es": "IGRA indeterminado (frecuente si ya toma corticoides o inmunosupresores) (Requiere repetir o complementar evaluación)",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Ideal realizar el tamizaje ANTES de iniciar corticoides sistémicos; ante indeterminado, repetir IGRA o valorar evaluación infectológica.",
+          "drug_considerations_es": "El resultado no fue concluyente (a veces ocurre cuando ya estás tomando defensas bajas o corticoides); el médico decidirá repetirlo o complementar con radiografía.",
+          "source_citation_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        }
+      ],
+      "reference_source_label_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety",
+      "reference_source_url": "https://www.who.int/publications/i/item/9789240107984",
+      "evidence_year": 2025
+    },
+    {
+      "exam_id": "iop_visual_field_oct",
+      "category_code": "efficacy_control",
+      "category_label_es": "Control Oftalmológico y Nervio Óptico (Glaucoma)",
+      "priority_rank": 41,
+      "title_clinical_es": "Presión Intraocular (PIO), Campo Visual Computarizado y OCT de Nervio Óptico",
+      "title_patient_es": "Control de Presión Ocular (PIO), Campo Visual y Escáner OCT del Ojo",
+      "short_code": "PIO / OCT",
+      "trigger_drug_inns": [
+        "latanoprost",
+        "bimatoprost",
+        "travoprost",
+        "timolol",
+        "betaxolol",
+        "carteolol",
+        "dorzolamide",
+        "brinzolamide",
+        "acetazolamide",
+        "brimonidine",
+        "pilocarpine",
+        "fluorometholone",
+        "fluocinolone acetonide",
+        "ranibizumab",
+        "aflibercept",
+        "hydroxychloroquine",
+        "chloroquine",
+        "ethambutol"
+      ],
+      "trigger_indications": [
+        "hypertension_hf"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "typical_timing_es": "Basal antes de iniciar colirios hipotensores, a las 4–8 semanas tras cambiar gotas y luego cada 3–6 meses (campo visual/OCT cada 6–12 meses)",
+      "one_sentence_es": "Mide la presión interna del ojo y fotografía el nervio óptico para confirmar que tus gotas de glaucoma o tratamientos crónicos protegen tu visión.",
+      "what_it_is_es": "Son exámenes rápidos e indoloros realizados por oftalmología: miden la presión dentro del ojo (tonometría), evalúan tu visión lateral (campo visual) y toman una fotografía de alta precisión del nervio óptico (OCT).",
+      "what_it_is_not_es": "Tener presión ocular normal en una visita aislada NO siempre descarta glaucoma (existe glaucoma de presión normal), y una presión alta sin daño del nervio no siempre equivale a ceguera si se controla a tiempo.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno; lleva gafas de sol por si oftalmología dilata tus pupilas durante la evaluación.",
+      "exam_day_prep_steps_es": [
+        "Aplica tus colirios de glaucoma en su horario habitual el día del control salvo indicación contraria.",
+        "Lleva tus lentes habituales y los frascos o la lista de todas tus gotas oftálmicas.",
+        "Si te dilatan la pupila, evita conducir durante las horas siguientes y usa gafas de sol."
+      ],
+      "expected_timeline_es": "La presión intraocular responde en 2–6 semanas tras ajustar gotas; el campo visual y OCT evalúan estabilidad cada 6–12 meses.",
+      "do_not_stop_reminder_es": "Nunca suspendas tus gotas de glaucoma el día del examen ni cuando la presión salga normal: la presión estable es prueba de que están funcionando.",
+      "doctor_questions_es": [
+        "¿Cuál es mi presión ocular meta y mis últimas mediciones de campo visual y OCT se mantienen estables?",
+        "¿El grosor de mi córnea o el uso de corticoides influyen en cómo debemos interpretar este número de presión?",
+        "¿Si estoy tomando hidroxicloroquina o corticoides crónicos, cada cuánto debo realizar mi control de retina y presión ocular?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "iop_at_target",
+          "bracket_label_es": "PIO en meta individual (referencia poblacional típica 10–21 mmHg) (Presión controlada / seguimiento habitual)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Confirmar además estabilidad de RNFL en OCT y campo visual; revisar adherencia y tolerancia de superficie ocular.",
+          "drug_considerations_es": "Tu presión ocular está dentro del objetivo buscado por oftalmología; mantener tus gotas todos los días sin saltarte noches conserva esta protección.",
+          "source_citation_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        },
+        {
+          "bracket_id": "iop_above_target",
+          "bracket_label_es": "PIO por encima de la meta o >21 mmHg sostenida (Evaluar técnica, adherencia o ajuste terapéutico)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Verificar técnica de instilación/adherencia y evitar duplicidad de prostaglandinas; valorar SLT o combinación fija (EGS 2025).",
+          "drug_considerations_es": "La presión ocular sigue algo elevada; antes de agregar otra gota, el médico suele revisar cómo aplicas el colirio y si hubo olvidos recientes.",
+          "source_citation_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        },
+        {
+          "bracket_id": "oct_macula_screen",
+          "bracket_label_es": "Tamizaje OCT macular / campo visual por fármacos sistémicos (hidroxicloroquina / etambutol / corticoides) (Vigilancia preventiva de retina o nervio óptico)",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "AAO recomienda tamizaje basal y anual tras 5 años con hidroxicloroquina (dosis ≤5 mg/kg peso real); control inmediato ante alteración visual con etambutol.",
+          "drug_considerations_es": "Revisa de forma temprana la retina o el nervio óptico cuando usas hidroxicloroquina durante varios años, etambutol o corticoides prolongados.",
+          "source_citation_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        }
+      ],
+      "reference_source_label_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025",
+      "reference_source_url": "https://www.eugs.org/eng/guidelines.asp",
+      "evidence_year": 2025
+    },
+    {
+      "exam_id": "g6pd_hemolysis_screen",
+      "category_code": "organ_safety",
+      "category_label_es": "Farmacogenética y Seguridad Hematológica (G6PD)",
+      "priority_rank": 19,
+      "title_clinical_es": "Actividad Enzimática de Glucosa-6-Fosfato Deshidrogenasa (G6PD)",
+      "title_patient_es": "Examen de Enzima G6PD (Prevención de Anemia Hemolítica por Medicamentos)",
+      "short_code": "G6PD",
+      "trigger_drug_inns": [
+        "primaquine",
+        "chloroquine",
+        "dapsone",
+        "sulfamethoxazole",
+        "nitrofurantoin",
+        "quinine",
+        "sulfadiazine",
+        "sulfadoxine",
+        "pyrimethamine"
+      ],
+      "trigger_indications": [
+        "infection_acute"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "typical_timing_es": "Una sola vez en la vida ANTES de iniciar primaquina, dapsona o fármacos oxidantes de alto riesgo (repetir fuera de crisis hemolítica aguda si hubo hemólisis reciente)",
+      "one_sentence_es": "Mide una enzima protectora de los glóbulos rojos antes de tomar primaquina, dapsona o sulfamidas para evitar crisis hemolíticas prevenibles.",
+      "what_it_is_es": "Es una prueba de sangre que mide la enzima G6PD encargada de proteger a tus glóbulos rojos frente al estrés oxidativo que producen ciertos medicamentos (como primaquina para malaria o dapsona).",
+      "what_it_is_not_es": "Tener deficiencia de G6PD NO es una enfermedad que cause síntomas diarios: la gran mayoría de las personas hace una vida completamente normal con solo conocer la lista corta de medicamentos a evitar.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno; extracción de sangre venosa estándar.",
+      "exam_day_prep_steps_es": [
+        "Puedes desayunar y tomar tus medicamentos de rutina con normalidad.",
+        "Informa al laboratorio si tuviste anemia aguda o recibiste una transfusión reciente (puede dar un falso normal temporal).",
+        "Guarda el resultado de por vida: la actividad G6PD es un rasgo genético que no cambia."
+      ],
+      "expected_timeline_es": "Se realiza una sola vez en la vida (resultado cuantitativo en 24–72 h o prueba rápida en programas de malaria).",
+      "do_not_stop_reminder_es": "No suspendas ningún antibiótico o antimalárico por cuenta propia sin consultar; si presentas orina muy oscura o ictericia, consulta de inmediato.",
+      "doctor_questions_es": [
+        "¿Conviene medir mi actividad cuantitativa de G6PD antes de iniciar primaquina, dapsona o sulfamidas?",
+        "Si el resultado muestra deficiencia de G6PD, ¿qué lista corta de medicamentos debo guardar y mostrar siempre en consultas?",
+        "¿Qué señales (orina color té oscuro, piel amarilla, fatiga brusca) indican acudir a urgencias durante el tratamiento?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "g6pd_normal",
+          "bracket_label_es": "Actividad G6PD Normal (≥70–80% del valor medio poblacional) (Riesgo habitual (sin restricción por G6PD))",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Apto para esquemas estándar de primaquina/dapsona; conservar el resultado de por vida (rasgo genético ligado al cromosoma X).",
+          "drug_considerations_es": "Tus glóbulos rojos cuentan con protección enzimática normal para recibir tratamientos habituales como primaquina cuando están indicados.",
+          "source_citation_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        },
+        {
+          "bracket_id": "g6pd_intermediate",
+          "bracket_label_es": "Actividad G6PD Intermedia (30–70%, frecuente en mujeres heterocigotas) (Precaución y ajuste de esquema (CPIC / OMS))",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Las pruebas cualitativas rápidas pueden pasar por alto mujeres heterocigotas; preferir medición cuantitativa antes de primaquina a dosis altas.",
+          "drug_considerations_es": "Indica protección parcial; el médico evalúa dosis más seguras o seguimiento cercano de hemoglobina y color de la orina.",
+          "source_citation_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        },
+        {
+          "bracket_id": "g6pd_deficient",
+          "bracket_label_es": "Deficiencia de G6PD (<30% de actividad normal) (Evitar fármacos oxidantes de alto riesgo (CPIC Nivel A))",
+          "severity_tone": "critical",
+          "clinical_meaning_es": "Evitar primaquina diaria estándar (valorar esquema semanal supervisado OMS en P. vivax), dapsona, rasburicasa y azul de metileno; educar sobre signos de hemólisis (orina oscura, ictericia, fatiga).",
+          "drug_considerations_es": "Tus glóbulos rojos son sensibles a ciertos medicamentos específicos (como primaquina diaria o dapsona); guarda este dato en tu perfil médico para evitar crisis.",
+          "source_citation_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        }
+      ],
+      "reference_source_label_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing",
+      "reference_source_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-medication-use-in-the-context-of-g6pd-genotype-or-phenotype/",
+      "evidence_year": 2025
+    }
+  ]
+}

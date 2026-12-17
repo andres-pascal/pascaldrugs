@@ -643,14 +643,18 @@ def apply_packs_to_comparative_profiles(
 
 
 def apply_packs_to_guidelines_i18n(guidelines_en: dict[str, dict[str, Any]], guidelines_pt: dict[str, dict[str, Any]]) -> None:
-    """Merge EN/PT guideline translations from approved declarative packs."""
+    """Merge EN/PT guideline translations from approved declarative packs (key-level merge preserves existing overlays)."""
     for pack in load_registered_guideline_packs():
         en_g = pack.i18n_en.get("guidelines", {})
         if isinstance(en_g, dict):
-            guidelines_en.update(en_g)
+            for gid, payload in en_g.items():
+                if isinstance(payload, dict):
+                    guidelines_en.setdefault(gid, {}).update(payload)
         pt_g = pack.i18n_pt.get("guidelines", {})
         if isinstance(pt_g, dict):
-            guidelines_pt.update(pt_g)
+            for gid, payload in pt_g.items():
+                if isinstance(payload, dict):
+                    guidelines_pt.setdefault(gid, {}).update(payload)
 
 
 def apply_packs_to_labs_i18n(labs_en: dict[str, dict[str, Any]], labs_pt: dict[str, dict[str, Any]]) -> None:

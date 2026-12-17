@@ -274,6 +274,122 @@ def main() -> None:
     metrics_dest.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Exported live CATALOG_METRICS -> {metrics_dest}")
 
+    # 5. Export lightweight multilingual static SEO guideline catalogs (ES / EN / PT -> 99 pure static pages!)
+    # Strictly patient-safe No-SaMD public snapshots (zero treatment-line/MBE prescribing cues in public HTML).
+    from app.data.guideline_treatment_lines import GUIDELINE_ENRICHMENT
+    from app.data.lab_reference_catalog import LAB_EXAM_BY_ID
+    from app.i18n.drug_names import INN_DISPLAY_PT
+    from app.i18n.guidelines_i18n import GUIDELINES_EN, GUIDELINES_PT
+    from app.i18n.labs_en_data import LABS_EN
+    from app.i18n.labs_pt_data import LABS_PT
+
+    # Pre-compute stable per-language slugs for bidirectional hreflang links
+    slugs_by_gid: dict[str, dict[str, str]] = {}
+    used_g_slugs: dict[str, set[str]] = {"es": set(), "en": set(), "pt": set()}
+    for g in INTERNATIONAL_GUIDELINES:
+        en_ov = GUIDELINES_EN.get(g.guideline_id, {})
+        pt_ov = GUIDELINES_PT.get(g.guideline_id, {})
+        titles = {
+            "es": g.title_es,
+            "en": str(en_ov.get("title_es") or g.title_es),
+            "pt": str(pt_ov.get("title_es") or g.title_es),
+        }
+        slugs_by_gid[g.guideline_id] = {}
+        for lcode, raw_title in titles.items():
+            base_s = _slugify(raw_title) or _slugify(g.domain_code)
+            s = base_s
+            n = 2
+            while s in used_g_slugs[lcode]:
+                s = f"{base_s}-{n}"
+                n += 1
+            used_g_slugs[lcode].add(s)
+            slugs_by_gid[g.guideline_id][lcode] = s
+
+    def _drug_name_for_lang(inn_en: str, lcode: str) -> str:
+        entry = DRUG_BY_INN_EN.get(inn_en.lower())
+        if lcode == "en":
+            return inn_en.title()
+        if lcode == "pt":
+            return INN_DISPLAY_PT.get(inn_en.lower(), entry.inn_es.split("(")[0].strip() if entry else inn_en.title())
+        return entry.inn_es.split("(")[0].strip() if entry else inn_en.title()
+
+    for lcode in ("es", "en", "pt"):
+        g_map = GUIDELINES_EN if lcode == "en" else (GUIDELINES_PT if lcode == "pt" else {})
+        l_map = LABS_EN if lcode == "en" else (LABS_PT if lcode == "pt" else {})
+        g_items: list[dict] = []
+        for g in INTERNATIONAL_GUIDELINES:
+            ov = g_map.get(g.guideline_id, {})
+            enr = GUIDELINE_ENRICHMENT.get(g.guideline_id)
+            title = str(ov.get("title_es") or g.title_es)
+            domain_label = str(ov.get("domain_label_es") or g.domain_label_es)
+            org = str(ov.get("organization") or g.organization)
+            patient_summary = str(
+                ov.get("patient_plain_summary_es")
+                or (enr.patient_plain_summary_es if enr else g.first_line_summary_es)
+            )
+            patient_questions = list(
+                ov.get("patient_questions_es")
+                or (enr.patient_questions_es if enr else ())
+            )[:3]
+            monitoring = list(ov.get("monitoring_anchors_es") or g.monitoring_anchors_es)[:3]
+
+            example_drugs = [_drug_name_for_lang(inn, lcode) for inn in g.trigger_drug_inns[:10]]
+            sample_meds_es = ",".join(
+                _drug_name_for_lang(inn, "es") for inn in g.trigger_drug_inns[:2]
+            )
+
+            rel_exams: list[dict] = []
+            for eid in g.related_exam_ids[:5]:
+                ex = LAB_EXAM_BY_ID.get(eid)
+                if not ex:
+                    continue
+                lov = l_map.get(eid, {})
+                rel_exams.append({
+                    "exam_id": ex.exam_id,
+                    "short_code": str(lov.get("short_code") or ex.short_code),
+                    "title_patient": str(lov.get("title_patient_es") or ex.title_patient_es),
+                    "one_sentence": str(lov.get("one_sentence_es") or ex.one_sentence_es),
+                    "typical_timing": str(lov.get("typical_timing_es") or ex.typical_timing_es),
+                })
+
+            g_slugs = slugs_by_gid[g.guideline_id]
+            g_items.append({
+                "guideline_id": g.guideline_id,
+                "slug": g_slugs[lcode],
+                "slug_es": g_slugs["es"],
+                "slug_en": g_slugs["en"],
+                "slug_pt": g_slugs["pt"],
+                "domain_code": g.domain_code,
+                "domain_label": domain_label,
+                "title": title,
+                "organization": org,
+                "evidence_year": g.evidence_year,
+                "last_clinical_review_iso": g.last_clinical_review_iso,
+                "official_source_url": g.official_source_url,
+                "patient_plain_summary": patient_summary,
+                "patient_questions": patient_questions,
+                "monitoring_anchors": monitoring,
+                "example_drugs": example_drugs,
+                "total_linked_drugs": len(g.trigger_drug_inns),
+                "analyze_sample_meds": sample_meds_es,
+                "related_exams": rel_exams,
+            })
+
+        g_out = {
+            "version": settings.app_version,
+            "reviewed_iso": settings.knowledge_last_reviewed_iso,
+            "lang": lcode,
+            "counts": {
+                "guidelines": len(g_items),
+                "labs": len(LAB_EXAMS_CATALOG),
+                "countries": len(COUNTRIES),
+            },
+            "guidelines": g_items,
+        }
+        g_dest = ROOT_DIR / "frontend" / "src" / "data" / f"seoGuidelines.{lcode}.json"
+        g_dest.write_text(json.dumps(g_out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"Exported {len(g_items)} SEO guidelines ({lcode.upper()}) -> {g_dest} ({g_dest.stat().st_size / 1024:.1f} KB)")
+
 
 if __name__ == "__main__":
     main()

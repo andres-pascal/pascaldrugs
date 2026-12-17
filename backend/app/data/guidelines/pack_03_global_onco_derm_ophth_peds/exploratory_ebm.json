@@ -1,0 +1,810 @@
+[
+  {
+    "option_id": "mbe_hbv_taf_entecavir_renal",
+    "guideline_id": "viral_hepatitis_hbv_hcv_who_easl",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Hepatitis B crónica con TFGe <60 mL/min, proteinuria, osteoporosis o edad >60 años",
+    "drug_or_class_es": "Tenofovir Alafenamida (TAF) o Entecavir (alternativa de protección renal y ósea frente a TDF)",
+    "example_inns_en": [
+      "tenofovir alafenamide",
+      "entecavir"
+    ],
+    "example_drugs_es": [
+      "Tenofovir alafenamida",
+      "Entecavir"
+    ],
+    "evidence_grade_es": "EASL HBV 2025 · OMS 2024 (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "EASL HBV 2025 · OMS 2024",
+    "benefit_vs_first_line_es": "Misma potencia antiviral y alta barrera genética que TDF con menor impacto sobre riñón y densidad ósea.",
+    "usage_recommendations_es": [
+      "Entecavir se toma separado de comidas en pacientes con exposición previa a lamivudina (en cuyo caso preferir TAF)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Nunca suspender bruscamente el antiviral VHB sin supervisión hepatológica."
+    ],
+    "patient_plain_es": "Misma potencia antiviral y alta barrera genética que TDF con menor impacto sobre riñón y densidad ósea.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789240090903",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "tenofovir disoproxil",
+      "lamivudine"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "tenofovir disoproxil",
+      "lamivudine"
+    ]
+  },
+  {
+    "option_id": "mbe_hcv_glecaprevir_ckd",
+    "guideline_id": "viral_hepatitis_hbv_hcv_who_easl",
+    "scenario_codes": [
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Hepatitis C sin cirrosis descompensada con necesidad de IBP o enfermedad renal crónica avanzada (TFGe <30)",
+    "drug_or_class_es": "Glecaprevir + Pibrentasvir (opción pangenotípica sin dependencia de pH ni ajuste renal)",
+    "example_inns_en": [
+      "glecaprevir",
+      "pibrentasvir"
+    ],
+    "example_drugs_es": [
+      "Glecaprevir",
+      "Pibrentasvir"
+    ],
+    "evidence_grade_es": "AASLD / IDSA VHC Living · Recomendación Fuerte",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "AASLD / IDSA VHC Living",
+    "benefit_vs_first_line_es": "Esquema corto de 8 semanas en pacientes sin cirrosis y sin pérdida de absorción por supresores ácidos; seguro en ERC.",
+    "usage_recommendations_es": [
+      "Tomar siempre junto con alimento y revisar estatinas (evitar atorvastatina/simvastatina)."
+    ],
+    "cautions_and_monitoring_es": [
+      "CONTRAINDICADO en cirrosis descompensada Child-Pugh B o C (preferir sofosbuvir/velpatasvir)."
+    ],
+    "patient_plain_es": "Esquema corto de 8 semanas en pacientes sin cirrosis y sin pérdida de absorción por supresores ácidos; seguro en ERC.",
+    "official_source_url": "https://www.hcvguidelines.org/",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": true,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "sofosbuvir",
+      "velpatasvir",
+      "ledipasvir"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "velpatasvir",
+      "ledipasvir"
+    ]
+  },
+  {
+    "option_id": "mbe_hcv_sofosbuvir_velpatasvir_cirrhosis",
+    "guideline_id": "viral_hepatitis_hbv_hcv_who_easl",
+    "scenario_codes": [
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Hepatitis C con cirrosis descompensada (Child-Pugh B/C) o múltiples fármacos incompatibles con inhibidores de proteasa",
+    "drug_or_class_es": "Sofosbuvir + Velpatasvir (opción pangenotípica libre de inhibidor de proteasa)",
+    "example_inns_en": [
+      "sofosbuvir",
+      "velpatasvir"
+    ],
+    "example_drugs_es": [
+      "Sofosbuvir",
+      "Velpatasvir"
+    ],
+    "evidence_grade_es": "OMS VHC · AASLD/IDSA (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "OMS VHC · AASLD/IDSA",
+    "benefit_vs_first_line_es": "Evita la toxicidad hepática de inhibidores de proteasa en cirrosis avanzada y mantiene curación >95% en todos los genotipos.",
+    "usage_recommendations_es": [
+      "Separar velpatasvir de antiácidos/anti-H2 y evitar dosis altas de IBP (o validar pauta con comida/4 h)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar absolutamente amiodarona e inductores potentes CYP3A4 (rifampicina/carbamazepina)."
+    ],
+    "patient_plain_es": "Evita la toxicidad hepática de inhibidores de proteasa en cirrosis avanzada y mantiene curación >95% en todos los genotipos.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789240090903",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "glecaprevir",
+      "pibrentasvir"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "glecaprevir",
+      "pibrentasvir"
+    ]
+  },
+  {
+    "option_id": "mbe_tb_levofloxacin_qtc",
+    "guideline_id": "tb_mdr_malaria_tropical_who",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Esquemas de TB resistente cuando el QTc basal está limítrofe o se asocian múltiples prolongadores de QTc",
+    "drug_or_class_es": "Levofloxacino (fluoroquinolona con menor impacto QTc frente a moxifloxacino)",
+    "example_inns_en": [
+      "levofloxacin"
+    ],
+    "example_drugs_es": [
+      "Levofloxacino"
+    ],
+    "evidence_grade_es": "OMS TB Módulo 4 (2025) · Alternativa Validada",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "OMS TB Módulo 4 (2025)",
+    "benefit_vs_first_line_es": "Conserva excelente actividad antituberculosa con menor prolongación del intervalo QTc que moxifloxacino.",
+    "usage_recommendations_es": [
+      "Separar ≥2 horas de hierro, calcio, magnesio, zinc o antiácidos; ajustar dosis si TFGe <50 mL/min."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar tendinopatía, glucemia y QTc en seguimiento."
+    ],
+    "patient_plain_es": "Conserva excelente actividad antituberculosa con menor prolongación del intervalo QTc que moxifloxacino.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789240107984",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "moxifloxacin",
+      "bedaquiline",
+      "clofazimine"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "moxifloxacin"
+    ]
+  },
+  {
+    "option_id": "mbe_malaria_atovaquone_proguanil",
+    "guideline_id": "tb_mdr_malaria_tropical_who",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Profilaxis o tratamiento no complicado de malaria cuando mefloquina o lumefantrina están contraindicadas (QTc o perfil psiquiátrico)",
+    "drug_or_class_es": "Atovacuona + Proguanil (alternativa sin prolongación QTc ni neurotoxicidad)",
+    "example_inns_en": [
+      "atovaquone",
+      "proguanil"
+    ],
+    "example_drugs_es": [
+      "Atovacuona",
+      "Proguanil"
+    ],
+    "evidence_grade_es": "OMS Malaria · CDC Yellow Book (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "OMS Malaria 2024–2025",
+    "benefit_vs_first_line_es": "Excelente tolerabilidad neuropsiquiátrica y sin riesgo arritmogénico QTc.",
+    "usage_recommendations_es": [
+      "Tomar siempre junto con una comida con grasa o bebida láctea para asegurar absorción."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar en ERC grave (TFGe <30 mL/min) para profilaxis y revisar inductores como rifampicina."
+    ],
+    "patient_plain_es": "Excelente tolerabilidad neuropsiquiátrica y sin riesgo arritmogénico QTc.",
+    "official_source_url": "https://www.who.int/teams/global-malaria-programme/guidelines-for-malaria",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "mefloquine",
+      "lumefantrine",
+      "chloroquine"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "mefloquine"
+    ]
+  },
+  {
+    "option_id": "mbe_chagas_nifurtimox_alt",
+    "guideline_id": "tb_mdr_malaria_tropical_who",
+    "scenario_codes": [
+      "intolerance",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Enfermedad de Chagas con reacción cutánea o neuropatía que obliga a suspender benznidazol",
+    "drug_or_class_es": "Nifurtimox (alternativa etiológica en Chagas ante intolerancia dermatológica a benznidazol)",
+    "example_inns_en": [
+      "nifurtimox"
+    ],
+    "example_drugs_es": [
+      "Nifurtimox"
+    ],
+    "evidence_grade_es": "OPS / OMS Chagas · 2.ª Línea Validada",
+    "evidence_certainty_tier": "moderate",
+    "evidence_scale_note_es": "OPS Chagas",
+    "benefit_vs_first_line_es": "Permite completar el tratamiento tripanocida etiológico cuando benznidazol no se tolera o no está en stock.",
+    "usage_recommendations_es": [
+      "Tomar después de las comidas y evitar completamente alcohol durante el ciclo."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar pérdida de apetito, pérdida de peso, insomnio o polineuropatía; evitar en embarazo."
+    ],
+    "patient_plain_es": "Permite completar el tratamiento tripanocida etiológico cuando benznidazol no se tolera o no está en stock.",
+    "official_source_url": "https://www.paho.org/es/temas/enfermedad-chagas",
+    "avoid_in_pregnancy": true,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "benznidazole"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "benznidazole"
+    ]
+  },
+  {
+    "option_id": "mbe_onco_darolutamide_low_ddi",
+    "guideline_id": "oral_oncology_targeted_esmo_asco_fda",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Cáncer de próstata en pacientes polimedicados (anticoagulantes, antiarrítmicos, estatinas) donde enzalutamida/apalutamida causan choques CYP3A4 mayores",
+    "drug_or_class_es": "Darolutamida (ARPI con menor perfil de interacciones CYP/P-gp en polimedicación)",
+    "example_inns_en": [
+      "darolutamide"
+    ],
+    "example_drugs_es": [
+      "Darolutamida"
+    ],
+    "evidence_grade_es": "ESMO Próstata · FDA SPL (Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "ESMO Próstata · FDA SPL",
+    "benefit_vs_first_line_es": "Menor penetración hematoencefálica (menos fatiga/caídas) y ausencia de inducción potente de CYP3A4 frente a enzalutamida/apalutamida.",
+    "usage_recommendations_es": [
+      "Tomar siempre junto con alimentos; revisar sustratos BCRP (rosuvastatina) donde aún existe interacción manejable."
+    ],
+    "cautions_and_monitoring_es": [
+      "Confirmar disponibilidad y financiación en comité oncológico local."
+    ],
+    "patient_plain_es": "Menor penetración hematoencefálica (menos fatiga/caídas) y ausencia de inducción potente de CYP3A4 frente a enzalutamida/apalutamida.",
+    "official_source_url": "https://www.esmo.org/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "enzalutamide",
+      "apalutamide",
+      "abiraterone"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "enzalutamide",
+      "apalutamide"
+    ]
+  },
+  {
+    "option_id": "mbe_onco_palbociclib_abemaciclib_qtc",
+    "guideline_id": "oral_oncology_targeted_esmo_asco_fda",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Cáncer de mama HR+ cuando existe QTc prolongado basal o fármacos QT indispensables que desaconsejan ribociclib",
+    "drug_or_class_es": "Palbociclib o Abemaciclib (alternativas CDK4/6 sin prolongación clínicamente relevante del QTc)",
+    "example_inns_en": [
+      "palbociclib",
+      "abemaciclib"
+    ],
+    "example_drugs_es": [
+      "Palbociclib",
+      "Abemaciclib"
+    ],
+    "evidence_grade_es": "ESMO Living Mama · FDA SPL (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "ESMO Living Mama",
+    "benefit_vs_first_line_es": "Misma clase inhibidora CDK4/6 evitando el monitoreo seriado intensivo de QTc requerido por ribociclib.",
+    "usage_recommendations_es": [
+      "Abemaciclib requiere manejo proactivo de diarrea; palbociclib vigilancia de neutropenia (hemograma cada ciclo)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar inhibidores/inductores potentes de CYP3A4 (pomelo, claritromicina, rifampicina)."
+    ],
+    "patient_plain_es": "Misma clase inhibidora CDK4/6 evitando el monitoreo seriado intensivo de QTc requerido por ribociclib.",
+    "official_source_url": "https://www.esmo.org/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "ribociclib"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "ribociclib"
+    ]
+  },
+  {
+    "option_id": "mbe_onco_famotidine_or_antacid_tki",
+    "guideline_id": "oral_oncology_targeted_esmo_asco_fda",
+    "scenario_codes": [
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Reflujo leve en usuarios de dasatinib, erlotinib, gefitinib, pazopanib o neratinib donde omeprazol/esomeprazol bloquean absorción oncológica",
+    "drug_or_class_es": "Famotidina separada (en lugar de IBP) junto a TKI dependientes de pH ácido",
+    "example_inns_en": [
+      "famotidine"
+    ],
+    "example_drugs_es": [
+      "Famotidina"
+    ],
+    "evidence_grade_es": "FDA SPL / EMA EPAR · Conciliación Oncológica",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "FDA SPL / EMA EPAR",
+    "benefit_vs_first_line_es": "Permite aliviar acidez sin anular la absorción ácida del inhibidor tirosina quinasa cuando se respeta estrictamente la separación horaria.",
+    "usage_recommendations_es": [
+      "Confirmar ventana exacta de separación en ficha técnica (habitualmente anti-H2 10 h antes o 2 h después del TKI)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Nunca suspender ni modificar el TKI sin coordinación con oncología."
+    ],
+    "patient_plain_es": "Permite aliviar acidez sin anular la absorción ácida del inhibidor tirosina quinasa cuando se respeta estrictamente la separación horaria.",
+    "official_source_url": "https://www.esmo.org/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "dasatinib",
+      "erlotinib",
+      "gefitinib",
+      "pazopanib",
+      "neratinib"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "omeprazole",
+      "esomeprazole"
+    ]
+  },
+  {
+    "option_id": "mbe_derm_tacrolimus_pimecrolimus_face",
+    "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Dermatitis atópica recurrente en cara, párpados o pliegues donde corticoides tópicos prolongados causan atrofia o glaucoma",
+    "drug_or_class_es": "Tacrolimus tópico o Pimecrolimus (ahorradores de corticoides en rostro, párpados y pliegues)",
+    "example_inns_en": [
+      "tacrolimus topical",
+      "pimecrolimus"
+    ],
+    "example_drugs_es": [
+      "Tacrolimus tópico",
+      "Pimecrolimus"
+    ],
+    "evidence_grade_es": "AAD 2024 · EuroGuiDerm (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "AAD 2024 Dermatitis Atópica",
+    "benefit_vs_first_line_es": "Controlan la inflamación y brotes de dermatitis atópica en zonas delicadas sin provocar atrofia cutánea ni telangiectasias.",
+    "usage_recommendations_es": [
+      "Puede provocar leve ardor transitorio los primeros días; aplicar hidratante y fotoprotección diaria."
+    ],
+    "cautions_and_monitoring_es": [
+      "No aplicar sobre infecciones cutáneas activas ni con vendajes oclusivos sin indicación."
+    ],
+    "patient_plain_es": "Controlan la inflamación y brotes de dermatitis atópica en zonas delicadas sin provocar atrofia cutánea ni telangiectasias.",
+    "official_source_url": "https://www.aad.org/member/clinical-quality/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "clobetasol",
+      "desonide",
+      "prednicarbate",
+      "methylprednisolone aceponate"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "clobetasol"
+    ]
+  },
+  {
+    "option_id": "mbe_derm_azelaic_pregnancy_acne",
+    "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Acné vulgar o rosácea en embarazo/lactancia o cuando adapaleno/tretinoína/isotretinoína están contraindicados",
+    "drug_or_class_es": "Ácido Azelaico tópico (alternativa segura en acné durante embarazo o intolerancia a retinoides)",
+    "example_inns_en": [
+      "azelaic acid",
+      "benzoyl peroxide"
+    ],
+    "example_drugs_es": [
+      "Ácido azelaico",
+      "Peróxido de benzoilo"
+    ],
+    "evidence_grade_es": "AAD 2024 Acné · Seguridad Obstétrica",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "AAD 2024 Acné",
+    "benefit_vs_first_line_es": "Evita por completo la teratogenicidad de retinoides y tetraciclinas con eficacia demostrada sobre lesiones inflamatorias y manchas.",
+    "usage_recommendations_es": [
+      "Aplicar en capa fina tras lavado suave; combinar con protector solar no comedogénico."
+    ],
+    "cautions_and_monitoring_es": [
+      "Puede causar leve escozor inicial que suele ceder en 1–2 semanas."
+    ],
+    "patient_plain_es": "Evita por completo la teratogenicidad de retinoides y tetraciclinas con eficacia demostrada sobre lesiones inflamatorias y manchas.",
+    "official_source_url": "https://www.aad.org/member/clinical-quality/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "isotretinoin",
+      "adapalene",
+      "tretinoin",
+      "minocycline",
+      "lymecycline"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "isotretinoin",
+      "adapalene",
+      "tretinoin"
+    ]
+  },
+  {
+    "option_id": "mbe_derm_dupilumab_over_jak",
+    "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Dermatitis atópica moderada-grave en adultos ≥65 años, fumadores o riesgo cardiovascular/trombótico donde EMA restringe iJAK",
+    "drug_or_class_es": "Dupilumab (alternativa biológica en Dermatitis Atópica sin alertas CV/trombóticas de iJAK)",
+    "example_inns_en": [
+      "dupilumab"
+    ],
+    "example_drugs_es": [
+      "Dupilumab"
+    ],
+    "evidence_grade_es": "EuroGuiDerm EDF Living 2024–2025 · AAD 2024",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "EuroGuiDerm EDF Living",
+    "benefit_vs_first_line_es": "Eficacia sostenida en dermatitis atópica sin inmunosupresión global, sin tamizaje obligatorio de TB y sin restricción CV/edad EMA.",
+    "usage_recommendations_es": [
+      "Vigilar sequedad ocular o conjuntivitis leve (lubricantes oculares suelen controlarla)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar vacunas vivas atenuadas durante el tratamiento por precaución de ficha técnica."
+    ],
+    "patient_plain_es": "Eficacia sostenida en dermatitis atópica sin inmunosupresión global, sin tamizaje obligatorio de TB y sin restricción CV/edad EMA.",
+    "official_source_url": "https://www.aad.org/member/clinical-quality/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "abrocitinib",
+      "upadacitinib"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "abrocitinib",
+      "upadacitinib"
+    ]
+  },
+  {
+    "option_id": "mbe_ophth_latanoprost_over_timolol",
+    "guideline_id": "ophthalmology_glaucoma_egs_aao",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Glaucoma en pacientes con asma, EPOC, bradicardia sinusal o bloqueo AV donde timolol gotas está contraindicado",
+    "drug_or_class_es": "Latanoprost o Travoprost (alternativa 1.ª línea sin riesgo broncopulmonar ni bradicardia)",
+    "example_inns_en": [
+      "latanoprost",
+      "travoprost"
+    ],
+    "example_drugs_es": [
+      "Latanoprost",
+      "Travoprost"
+    ],
+    "evidence_grade_es": "EGS 6.ª ed. 2025 · AAO PPP (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "EGS 6.ª ed. 2025",
+    "benefit_vs_first_line_es": "Mayor reducción de presión ocular con 1 sola gota nocturna y sin riesgo de broncoespasmo ni caída de frecuencia cardíaca.",
+    "usage_recommendations_es": [
+      "Aplicar 1 gota por la noche con oclusión lagrimal suave; nunca duplicar dos prostaglandinas."
+    ],
+    "cautions_and_monitoring_es": [
+      "Puede oscurecer levemente pestañas o iris a largo plazo (efecto estético local, no peligroso)."
+    ],
+    "patient_plain_es": "Mayor reducción de presión ocular con 1 sola gota nocturna y sin riesgo de broncoespasmo ni caída de frecuencia cardíaca.",
+    "official_source_url": "https://www.eugs.org/eng/guidelines.asp",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "timolol",
+      "carteolol"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "timolol",
+      "carteolol"
+    ]
+  },
+  {
+    "option_id": "mbe_ophth_dorzolamide_brinzolamide_addon",
+    "guideline_id": "ophthalmology_glaucoma_egs_aao",
+    "scenario_codes": [
+      "add_on_control",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Necesidad de 2.º colirio hipotensor en glaucoma cuando timolol no es seguro por perfil respiratorio o cardíaco",
+    "drug_or_class_es": "Dorzolamida o Brinzolamida tópica (complemento seguro en asma/EPOC frente a betabloqueadores)",
+    "example_inns_en": [
+      "dorzolamide",
+      "brinzolamide"
+    ],
+    "example_drugs_es": [
+      "Dorzolamida",
+      "Brinzolamida"
+    ],
+    "evidence_grade_es": "EGS 2025 · AAO PPP Glaucoma",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "EGS 2025",
+    "benefit_vs_first_line_es": "Suma control adicional de presión intraocular sin broncoconstricción ni bradicardia.",
+    "usage_recommendations_es": [
+      "Separar al menos 5–10 minutos de la prostaglandina; brinzolamida suele generar menos ardor inicial."
+    ],
+    "cautions_and_monitoring_es": [
+      "Precaución si existe alergia grave documentada a sulfonamidas o ERC severa."
+    ],
+    "patient_plain_es": "Suma control adicional de presión intraocular sin broncoconstricción ni bradicardia.",
+    "official_source_url": "https://www.eugs.org/eng/guidelines.asp",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "timolol",
+      "latanoprost",
+      "bimatoprost"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "timolol"
+    ]
+  },
+  {
+    "option_id": "mbe_ophth_olopatadine_allergy",
+    "guideline_id": "ophthalmology_glaucoma_egs_aao",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Picor y ojo rojo alérgico evitando corticoides oftálmicos prolongados que elevan la presión ocular",
+    "drug_or_class_es": "Olopatadina o Ketotifeno oftálmico (alivio dirigido en conjuntivitis alérgica sin corticoides)",
+    "example_inns_en": [
+      "olopatadine",
+      "ketotifen"
+    ],
+    "example_drugs_es": [
+      "Olopatadina",
+      "Ketotifeno"
+    ],
+    "evidence_grade_es": "AAO Conjunctivitis PPP · ARIA",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "AAO PPP",
+    "benefit_vs_first_line_es": "Doble acción antihistamínica y estabilizadora de mastocitos sin riesgo de glaucoma corticoideo ni cataratas.",
+    "usage_recommendations_es": [
+      "Retirar lentes de contacto blandos antes de aplicar y esperar 10–15 minutos para recolocarlos."
+    ],
+    "cautions_and_monitoring_es": [
+      "Consultar si aparece dolor ocular intenso, fotofobia marcada o pérdida visual."
+    ],
+    "patient_plain_es": "Doble acción antihistamínica y estabilizadora de mastocitos sin riesgo de glaucoma corticoideo ni cataratas.",
+    "official_source_url": "https://www.aao.org/education/preferred-practice-pattern/guidelines",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "fluorometholone",
+      "fluocinolone acetonide"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "fluorometholone"
+    ]
+  },
+  {
+    "option_id": "mbe_peds_atomoxetine_guanfacine_adhd",
+    "guideline_id": "pediatrics_acute_stewardship_who_aap",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "TDAH pediátrico cuando estimulantes causan tics, insomnio marcado, pérdida de peso o no están disponibles/tolerados",
+    "drug_or_class_es": "Atomoxetina o Guanfacina LP (alternativas no estimulantes en TDAH)",
+    "example_inns_en": [
+      "atomoxetine",
+      "guanfacine"
+    ],
+    "example_drugs_es": [
+      "Atomoxetina",
+      "Guanfacina"
+    ],
+    "evidence_grade_es": "NICE NG87 · AAP TDAH (Recomendación Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "NICE NG87 · AAP",
+    "benefit_vs_first_line_es": "Cobertura continua de 24 h sin potencial de abuso; guanfacina ayuda además cuando coexisten tics o insomnio.",
+    "usage_recommendations_es": [
+      "Atomoxetina tarda 4–6 semanas en efecto pleno (revisar CYP2D6); guanfacina NUNCA suspenderla de golpe (rebote de presión)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Monitorizar pulso, presión arterial, estado de ánimo y peso en controles pediátricos."
+    ],
+    "patient_plain_es": "Cobertura continua de 24 h sin potencial de abuso; guanfacina ayuda además cuando coexisten tics o insomnio.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng87",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "methylphenidate",
+      "lisdexamfetamine",
+      "dexamfetamine"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "methylphenidate",
+      "lisdexamfetamine"
+    ]
+  },
+  {
+    "option_id": "mbe_peds_ors_hydration_first",
+    "guideline_id": "pediatrics_acute_stewardship_who_aap",
+    "scenario_codes": [
+      "contraindication",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Diarrea aguda o vómitos leves en niños en lugar de antidiarreicos o antieméticos no recomendados",
+    "drug_or_class_es": "Sales de Rehidratación Oral (SRO) de baja osmolaridad (pilar en gastroenteritis infantil)",
+    "example_inns_en": [
+      "oral rehydration salts"
+    ],
+    "example_drugs_es": [
+      "Sales de rehidratación oral"
+    ],
+    "evidence_grade_es": "OMS Pocket Book · AAP (Recomendación Fuerte · Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "OMS Pocket Book",
+    "benefit_vs_first_line_es": "Previene deshidratación y hospitalizaciones de forma más segura y eficaz que bebidas azucaradas o fármacos sedantes.",
+    "usage_recommendations_es": [
+      "Ofrecer en pequeños sorbos o cucharaditas frecuentes tras cada deposición líquida; preparar exactamente con el volumen de agua del sobre."
+    ],
+    "cautions_and_monitoring_es": [
+      "Acudir a urgencias ante ojos hundidos, llanto sin lágrimas, somnolencia marcada o sangre en heces."
+    ],
+    "patient_plain_es": "Previene deshidratación y hospitalizaciones de forma más segura y eficaz que bebidas azucaradas o fármacos sedantes.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789241548373",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "dextromethorphan",
+      "promethazine",
+      "dimenhydrinate"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "promethazine",
+      "dimenhydrinate"
+    ]
+  },
+  {
+    "option_id": "mbe_peds_acetaminophen_weight_safe",
+    "guideline_id": "pediatrics_acute_stewardship_who_aap",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Fiebre con malestar o dolor en niños pequeños evitando antigripales OTC combinados y riesgo de síndrome de Reye",
+    "drug_or_class_es": "Paracetamol dosificado por peso en mL (en lugar de antigripales combinados o aspirina en fiebre viral)",
+    "example_inns_en": [
+      "acetaminophen",
+      "ibuprofen"
+    ],
+    "example_drugs_es": [
+      "Paracetamol",
+      "Ibuprofeno"
+    ],
+    "evidence_grade_es": "OMS / AAP / AEMPS Seguridad Pediátrica",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "AAP / OMS Pediatría",
+    "benefit_vs_first_line_es": "Monoterapia predecible y segura al calcular por peso en kg; elimina el riesgo de duplicidad oculta y sedación de antigripales.",
+    "usage_recommendations_es": [
+      "Usar siempre jeringa dosificadora en mL revisando la concentración del frasco; ibuprofeno solo en >6 meses bien hidratados."
+    ],
+    "cautions_and_monitoring_es": [
+      "Nunca sumar dos frascos que contengan paracetamol ni usar aspirina en fiebre viral pediátrica."
+    ],
+    "patient_plain_es": "Monoterapia predecible y segura al calcular por peso en kg; elimina el riesgo de duplicidad oculta y sedación de antigripales.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789241548373",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [
+      "phenylephrine",
+      "pseudoephedrine",
+      "dextromethorphan",
+      "promethazine"
+    ],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": [
+      "phenylephrine",
+      "dextromethorphan",
+      "promethazine"
+    ]
+  }
+]

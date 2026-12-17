@@ -1,0 +1,432 @@
+{
+  "guidelines": {
+    "viral_hepatitis_hbv_hcv_who_easl": {
+      "domain_label_es": "Hepatology & Infectious Diseases · Viral Hepatitis B & C",
+      "title_es": "Chronic Viral Hepatitis B (HBV) & Hepatitis C (HCV)",
+      "organization": "WHO HBV 2024 · EASL HBV 2025 · AASLD / IDSA HCV Living",
+      "first_line_summary_es": "For chronic HBV (WHO 2024 / EASL 2025), high-genetic-barrier nucleos(t)ide analogues (entecavir, TDF, or TAF) are universal first-line therapy. For HCV (AASLD/IDSA / WHO), pangenotypic direct-acting antivirals (sofosbuvir/velpatasvir or glecaprevir/pibrentasvir) achieve >95% virologic cure in 8–12 weeks.",
+      "key_decision_anchors_es": [
+        "ALWAYS screen for HBV (HBsAg/anti-HBc) before starting HCV DAAs or biologics/chemotherapy to prevent fulminant HBV reactivation.",
+        "Check drug interactions rigorously: HCV protease inhibitors (glecaprevir) are contraindicated in Child-Pugh B/C cirrhosis, and PPIs can lower velpatasvir/ledipasvir exposure.",
+        "In chronic HBV, NEVER abruptly interrupt entecavir or tenofovir without hepatology supervision due to severe hepatitis flare risk."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid strong CYP3A4/P-gp inducers (rifampin, carbamazepine, phenytoin, St. John's wort) with all HCV DAAs (virologic failure).",
+        "Avoid amiodarone with sofosbuvir-containing regimens (FDA/EMA warning for severe symptomatic bradycardia).",
+        "Avoid lamivudine monotherapy for HBV (high resistance); ribavirin carries strict teratogenicity and hemolysis warnings."
+      ],
+      "monitoring_anchors_es": [
+        "Baseline HBV/HCV/HIV serology, viral load (HBV DNA / HCV RNA SVR12 at 12 weeks post-therapy), LFTs, eGFR, and serum phosphate on TDF."
+      ],
+      "patient_plain_summary_es": "Modern oral Hepatitis C treatments cure over 95% of cases in a few weeks, and Hepatitis B medicines safely protect your liver long term. Checking every antacid, herb, or routine medicine beforehand ensures treatment succeeds.",
+      "patient_questions_es": [
+        "Could any of my acid reducers (like omeprazole), supplements, or daily medicines weaken my hepatitis treatment?",
+        "When should we repeat viral load and liver tests to confirm control or cure (SVR12)?",
+        "Should I check my immunity or get vaccinated against Hepatitis A or B?"
+      ]
+    },
+    "tb_mdr_malaria_tropical_who": {
+      "domain_label_es": "Global Health · MDR-TB (BPaLM), Malaria & Tropical Diseases",
+      "title_es": "Drug-Resistant TB (BPaLM), Malaria, Chagas & Tropical Parasitology",
+      "organization": "WHO TB Module 4 (2025) · WHO Malaria 2024–2025 · PAHO Chagas",
+      "first_line_summary_es": "For rifampin-resistant/MDR-TB (WHO Module 4, 2025), the all-oral 6-month BPaLM regimen (bedaquiline + pretomanid + linezolid + moxifloxacin) replaces older injectable courses. For uncomplicated P. falciparum malaria (WHO), artemisinin-based combination therapies (artemether/lumefantrine) are first-line, with G6PD-guided primaquine for P. vivax/ovale radical cure; benznidazole or nifurtimox for Chagas disease (PAHO).",
+      "key_decision_anchors_es": [
+        "BPaLM requires structured ECG (QTc for bedaquiline/moxifloxacin), CBC and neuropathy monitoring (linezolid), and liver enzymes.",
+        "Verify G6PD enzyme activity before primaquine (P. vivax/ovale radical cure) to prevent severe acute hemolytic anemia.",
+        "For Chagas disease (PAHO), etiologic therapy (benznidazole/nifurtimox) offers highest efficacy in acute/congenital/pediatric cases (avoid in pregnancy)."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid stacking unmonitored QTc-prolonging drugs (bedaquiline, moxifloxacin, clofazimine, lumefantrine, mefloquine, quinine, antimonials).",
+        "Avoid alcohol with tinidazole, secnidazole, or benznidazole; avoid linezolid with SSRIs/SNRIs/tramadol (serotonin syndrome).",
+        "Miltefosine is strictly teratogenic (requires reliable contraception); monitor neuropsychiatric and QTc precautions with mefloquine/chloroquine."
+      ],
+      "monitoring_anchors_es": [
+        "Baseline and serial ECG (QTc) on BPaLM/antimalarials/antimonials; G6PD assay prior to primaquine; periodic CBC and LFTs."
+      ],
+      "patient_plain_summary_es": "Modern oral regimens for drug-resistant TB, malaria, and tropical infections are much shorter and more effective than in the past. Completing the full course alongside simple checks like ECG or G6PD testing keeps you protected.",
+      "patient_questions_es": [
+        "Do I need an ECG (QTc) or a G6PD blood test before or during this treatment?",
+        "Should I take these tablets with specific foods (such as fatty meals) or strictly avoid alcohol?",
+        "Which warning symptoms (dark tea-colored urine, foot tingling, rash, or fever) mean I should contact the clinic urgently?"
+      ]
+    },
+    "oral_oncology_targeted_esmo_asco_fda": {
+      "domain_label_es": "Oncology & Hematology · Oral Targeted Therapies & Supportive Care",
+      "title_es": "Oral Targeted Oncology, Endocrine Therapy & Hematologic Support (ESMO / ASCO / CPIC)",
+      "organization": "ESMO Living 2024–2026 · ASCO · FDA SPL · EMA EPAR · CPIC (CC0)",
+      "first_line_summary_es": "ESMO Living and ASCO guidelines anchor biomarker-driven oral therapies (CDK4/6 inhibitors + endocrine therapy in HR+ breast cancer, ARPIs in prostate cancer, EGFR/ALK TKIs in lung cancer, BCR-ABL/BTK/BCL-2 inhibitors in hematology) paired with systematic medication reconciliation for CYP3A4, gastric pH (PPIs), QTc prolongation, and CPIC pharmacogenomics (DPYD for capecitabine, CYP2D6 for tamoxifen).",
+      "key_decision_anchors_es": [
+        "ALWAYS check gastric-pH interactions: PPIs such as omeprazole severely impair absorption of dasatinib, erlotinib, gefitinib, pazopanib, neratinib, and acalabrutinib capsules.",
+        "Screen strong CYP3A4/P-gp inhibitors and inducers (grapefruit, clarithromycin, azoles, rifampin, carbamazepine, St. John's wort); enzalutamide and apalutamide are potent inducers.",
+        "Confirm CPIC Level A pharmacogenomics (DPYD before capecitabine; avoid strong CYP2D6 inhibitors with tamoxifen) and baseline HBV screening before immunosuppressive oncology regimens."
+      ],
+      "avoid_or_caution_es": [
+        "Monitor QTc closely (baseline and follow-up ECG) with ribociclib, osimertinib, nilotinib, vemurafenib, selpercatinib, gilteritinib, encorafenib, and crizotinib.",
+        "Monitor bleeding and atrial fibrillation on BTK inhibitors (ibrutinib/acalabrutinib/zanubrutinib), especially with anticoagulants or antiplatelets.",
+        "Strict pregnancy prevention programs are mandatory for thalidomide, lenalidomide, pomalidomide, and teratogenic oral therapies; avoid live vaccines."
+      ],
+      "monitoring_anchors_es": [
+        "Periodic CBC/ANC, LFTs, eGFR/electrolytes, and ECG (QTc) per official label; glucose on alpelisib; BP on VEGF inhibitors (lenvatinib/axitinib/cabozantinib)."
+      ],
+      "patient_plain_summary_es": "Oral cancer therapies allow treatment at home, yet they are highly sensitive to meal timing, acid reducers, grapefruit, herbal supplements, and everyday prescriptions. Reviewing any new product before adding it safeguards both effectiveness and safety.",
+      "patient_questions_es": [
+        "Should I take my oral cancer medicine fasting or with food, and should I avoid grapefruit or stomach acid pills?",
+        "Which blood counts, liver panels, or ECG (QTc) checks are scheduled before my next cycle?",
+        "Which urgent warning signs (fever ≥38 °C, unusual bleeding, palpitations, or shortness of breath) require immediate oncology triage?"
+      ]
+    },
+    "dermatology_ad_psoriasis_acne_aad_edf": {
+      "domain_label_es": "Dermatology · Atopic Dermatitis, Psoriasis, Acne & Mycoses",
+      "title_es": "Atopic Dermatitis, Psoriasis, Acne Vulgaris & Cutaneous Infections",
+      "organization": "AAD 2024 (Atopic Dermatitis & Acne) · EuroGuiDerm EDF Living 2024–2025",
+      "first_line_summary_es": "In Atopic Dermatitis (AAD 2024 / EuroGuiDerm), emollients plus topical corticosteroids or calcineurin inhibitors (face/folds) are foundational, escalating to dupilumab or JAK inhibitors (abrocitinib/upadacitinib) in moderate-to-severe disease. In Acne (AAD 2024), topical retinoids + benzoyl peroxide are first-line (capping oral antibiotics ≤3 months; isotretinoin for severe acne with strict pregnancy prevention). In Psoriasis, topical calcipotriol/steroids, methotrexate, biologics (IL-17/23), or deucravacitinib.",
+      "key_decision_anchors_es": [
+        "CRITICAL TERATOGENICITY: Isotretinoin (strict contraception before, during, and 1 month after) and acitretin (up to 3 years washout; avoid alcohol and blood donation).",
+        "NEVER combine oral tetracyclines (doxycycline, minocycline, lymecycline) with isotretinoin due to benign intracranial hypertension (pseudotumor cerebri).",
+        "Oral terbinafine is a potent, long-lasting CYP2D6 inhibitor (check tamoxifen, codeine, tricyclics, and baseline liver enzymes)."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid potent topical steroids (clobetasol) chronically on face, eyelids, or skin folds due to skin atrophy and systemic absorption.",
+        "Avoid prolonged antibiotic monotherapy for acne (always pair with benzoyl peroxide and limit duration).",
+        "Before dermatologic JAK inhibitors (abrocitinib/upadacitinib) or psoriasis biologics, complete latent TB/HBV screening and avoid live vaccines."
+      ],
+      "monitoring_anchors_es": [
+        "Baseline and monthly β-hCG plus lipids/LFTs on isotretinoin/acitretin; LFTs on terbinafine/methotrexate; baseline TB/HBV prior to biologics/JAKi."
+      ],
+      "patient_plain_summary_es": "Many topical skin treatments work safely right where applied, while certain dermatology pills (isotretinoin, acitretin, terbinafine) carry major pregnancy, liver, or drug-interaction precautions. Using the right strength on the right area keeps skin healthy.",
+      "patient_questions_es": [
+        "On which exact skin areas and for how many days should I apply this topical cream or steroid?",
+        "If I take oral pills for acne, nail fungus, or psoriasis, what blood tests, sun protection, or pregnancy precautions are required?",
+        "Can I safely take my other antibiotics, vitamin A supplements, or daily prescriptions alongside this skin treatment?"
+      ]
+    },
+    "ophthalmology_glaucoma_egs_aao": {
+      "domain_label_es": "Ophthalmology · Glaucoma & Systemic Safety of Eye Drops",
+      "title_es": "Glaucoma, Ocular Hypertension & Systemic Absorption of Ophthalmic Drops",
+      "organization": "European Glaucoma Society (EGS 6th ed. 2025) · AAO PPP POAG 2025",
+      "first_line_summary_es": "The European Glaucoma Society (6th ed. 2025) and AAO position prostaglandin analogues (latanoprost, bimatoprost, travoprost) and selective laser trabeculoplasty (SLT) as first-line therapy for open-angle glaucoma. Eye drops DO absorb into the bloodstream: ophthalmic timolol can trigger asthma/COPD bronchospasm or bradycardia if nasolacrimal occlusion is skipped.",
+      "key_decision_anchors_es": [
+        "NASOLACRIMAL OCCLUSION: gently pressing the inner corner of the closed eye for 1–2 minutes cuts systemic absorption to heart and lungs by >60%.",
+        "Wait at least 5–10 minutes between two different eye drops so the second drop does not wash out the first.",
+        "Never duplicate two prostaglandin analogues (latanoprost + bimatoprost/travoprost): this can paradoxically raise intraocular pressure."
+      ],
+      "avoid_or_caution_es": [
+        "Ophthalmic timolol and carteolol are CONTRAINDICATED in asthma, severe COPD, marked bradycardia, or AV block (and stack with verapamil/diltiazem/oral beta-blockers).",
+        "Brimonidine is contraindicated in infants/young children (<2 years due to CNS depression/apnea) and with MAOIs.",
+        "Unsupervised ocular corticosteroids (fluorometholone, dexamethasone, fluocinolone) can elevate eye pressure (steroid glaucoma) or worsen herpetic keratitis."
+      ],
+      "monitoring_anchors_es": [
+        "Periodic intraocular pressure (IOP), visual fields, and optic nerve OCT; potassium and eGFR if oral acetazolamide is used."
+      ],
+      "patient_plain_summary_es": "Eye drops are real medicines—a small fraction reaches your bloodstream and can affect your breathing or heart rate. Gently closing your eye and pressing the inner tear duct for 1 minute protects your optic nerve and reduces body-wide side effects.",
+      "patient_questions_es": [
+        "Could any of my eye drops (such as timolol or brimonidine) affect my asthma, heart rate, or cardiac pills?",
+        "Can you demonstrate gentle tear-duct pressure and confirm how many minutes to separate multiple eye drops?",
+        "How often should we repeat eye pressure, visual field, and OCT optic-nerve scans?"
+      ]
+    },
+    "pediatrics_acute_stewardship_who_aap": {
+      "domain_label_es": "Pediatrics · Safe Syrup Dosing, Fever, Rehydration & Pediatric ADHD",
+      "title_es": "Ambulatory Pediatrics, Rehydration, Syrup Safety & Pediatric ADHD",
+      "organization": "WHO Pocket Book / Pediatric AWaRe · AAP · NICE NG87 (ADHD)",
+      "first_line_summary_es": "In ambulatory pediatrics (WHO / AAP), dosing is ALWAYS weight-based (mg/kg) measured in mL with an oral syringe (never kitchen spoons), prioritizing Oral Rehydration Salts (ORS) in gastroenteritis and acetaminophen or ibuprofen (>6 months) for fever discomfort. For pediatric ADHD ≥6y (NICE NG87 / AAP), methylphenidate or lisdexamfetamine are first-line after psychosocial support, with atomoxetine/guanfacine/viloxazine as non-stimulant options.",
+      "key_decision_anchors_es": [
+        "SYRUP & DROP SAFETY: always verify the exact bottle concentration (e.g., 100 mg/5 mL vs concentrated infant drops) and measure with a graduated mL syringe.",
+        "Avoid multi-ingredient OTC cough/cold syrups and decongestants in young children (<4–6y per FDA/AEMPS/AAP) due to lack of benefit and accidental overdose risk.",
+        "In pediatric ADHD (NICE NG87), track weight, height, BP, and pulse at baseline and every 6 months; in cystic fibrosis (CFTR modulators), verify CYP3A4 interactions and LFTs."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICATED: promethazine in <2y (fatal respiratory depression · FDA Boxed Warning), benzonatate in <10y (cardiac arrest if chewed), codeine/tramadol in <12y, and aspirin in pediatric viral fever (Reye syndrome).",
+        "Avoid topical nasal decongestants (oxymetazoline/naphazoline) in young children or >3–5 days (systemic toxicity and rebound congestion).",
+        "Avoid routine alternating acetaminophen/ibuprofen without a written log to prevent dosing confusion or hidden cold-medicine duplication."
+      ],
+      "monitoring_anchors_es": [
+        "Height/weight percentiles, pulse, and BP in ADHD; hydration and red flags in acute illness; LFTs on CFTR modulators."
+      ],
+      "patient_plain_summary_es": "In children, medication safety starts by measuring every liquid medicine in milliliters (mL) with an oral syringe based on current weight—never household spoons. Over-the-counter cough and cold syrups are usually unnecessary or unsafe in young children.",
+      "patient_questions_es": [
+        "What is the exact dose in milliliters (mL) for my child's current weight and this specific bottle concentration?",
+        "Is hydration and supportive care best for this viral illness, or is an antibiotic truly needed?",
+        "Which warning signs (fast/labored breathing, marked lethargy, refusing fluids, or persistent high fever) mean we should seek urgent care?"
+      ]
+    },
+    "hypertension_esc_2024": {
+      "patient_plain_summary_es": "Keeping blood pressure controlled protects your heart, brain, and kidneys every day. Many people reach goal smoothly with low-dose combinations while avoiding anti-inflammatory painkillers that can push blood pressure back up.",
+      "patient_questions_es": [
+        "What home blood pressure range are we aiming for, and how should I log my readings?",
+        "Do any pain relievers (like ibuprofen) or cold medicines interfere with my blood pressure pills?",
+        "When should we next check my kidney function (eGFR) and potassium levels?"
+      ]
+    },
+    "heart_failure_af_esc": {
+      "patient_plain_summary_es": "Modern heart failure and atrial fibrillation medicines work together like protective pillars to help your heart pump efficiently and prevent clots. Keeping steady daily routines and checking kidney, potassium, and bleeding signs keeps therapy safe.",
+      "patient_questions_es": [
+        "Which daily warning signs (sudden weight gain, leg swelling, shortness of breath, or unusual bruising) mean I should call promptly?",
+        "Are any pain relievers, cold remedies, or supplements unsafe with my blood thinner or heart pills?",
+        "How often should we repeat kidney, potassium, or INR blood tests?"
+      ]
+    },
+    "dyslipidemia_esc_eas_2025": {
+      "patient_plain_summary_es": "Cholesterol-lowering therapies protect arteries from plaque buildup over the long run. Taking them consistently and checking before adding antibiotics, antifungals, or red yeast rice helps prevent muscle discomfort.",
+      "patient_questions_es": [
+        "What LDL cholesterol target fits my personal cardiovascular risk profile?",
+        "If I notice persistent muscle aches, what blood checks or gentler alternatives can we review?",
+        "Are there foods (like grapefruit) or antibiotics that interact with my specific statin?"
+      ]
+    },
+    "diabetes_t2_ada_2026": {
+      "patient_plain_summary_es": "Today diabetes medicines do far more than lower blood sugar—many also directly protect your heart and kidneys. Pairing your regimen with regular A1c, kidney, and vitamin B12 checks supports lasting health.",
+      "patient_questions_es": [
+        "What A1c range is safest for my age and profile, and do any of my diabetes pills cause low blood sugar?",
+        "What should I do on sick days (fever, vomiting, or dehydration) with my diabetes medicines?",
+        "When are my next kidney (eGFR and urine albumin) and vitamin B12 checks due?"
+      ]
+    },
+    "ckd_kdigo_2024": {
+      "patient_plain_summary_es": "Kidney-protective treatments slow wear and tear on the filters in your kidneys. Avoiding anti-inflammatory pain relievers (NSAIDs) and adjusting doses of kidney-cleared medicines keeps them working steadily.",
+      "patient_questions_es": [
+        "Do any of my regular prescriptions or over-the-counter pain relievers need dose adjustment for my kidney function?",
+        "What should I watch for regarding potassium, hydration, and sick-day rules?",
+        "How often should we repeat my eGFR and urine albumin (uACR) tests?"
+      ]
+    },
+    "asthma_gina_2025": {
+      "patient_plain_summary_es": "Controller inhalers calm airway inflammation underneath so asthma stays quiet day and night—relying only on blue rescue inhalers leaves inflammation untreated. Checking inhaler technique and rinsing your mouth makes every puff count.",
+      "patient_questions_es": [
+        "Can you check my inhaler technique and confirm when to use my daily controller vs relief inhaler?",
+        "How many rescue puffs per week signal that my asthma control plan needs review?",
+        "Could any beta-blocker pills, eye drops, or NSAIDs trigger my asthma symptoms?"
+      ]
+    },
+    "copd_gold_2025": {
+      "patient_plain_summary_es": "Daily long-acting bronchodilator inhalers open airways to ease breathing and reduce flare-ups. Good inhaler technique, staying current on respiratory vaccines, and reviewing sedating medicines keep lungs safer.",
+      "patient_questions_es": [
+        "Am I using my inhaler device correctly, and is my current step right for my breathlessness and flare history?",
+        "Which seasonal or respiratory vaccines (flu, pneumococcal, RSV, COVID) are recommended for me?",
+        "What early signs of a COPD flare mean I should contact my clinician promptly?"
+      ]
+    },
+    "allergic_rhinitis_urticaria_aria": {
+      "patient_plain_summary_es": "Modern non-drowsy antihistamines and nasal corticosteroid sprays relieve sneezing, itching, and hives safely without heavy drowsiness. Avoiding prolonged nasal decongestant sprays prevents rebound congestion.",
+      "patient_questions_es": [
+        "Which non-drowsy antihistamine or nasal spray is safest alongside my other daily medicines?",
+        "Can you show me the right angle for my nasal spray so it works effectively without irritating the nose?",
+        "How many days is the safe limit for decongestant sprays to avoid rebound stuffiness?"
+      ]
+    },
+    "h_pylori_maastricht_vi": {
+      "patient_plain_summary_es": "Curing H. pylori takes a short, coordinated antibiotic-and-acid-reducer course. Finishing every dose, avoiding alcohol with metronidazole/tinidazole, and confirming eradication afterward gives the best chance of lasting relief.",
+      "patient_questions_es": [
+        "How should I space each pill around meals, dairy, or bismuth during the eradication course?",
+        "Do any of my daily medicines (blood thinners, statins, heart pills) clash with these antibiotics?",
+        "How many weeks after finishing—and after pausing acid pills—should I take the breath or stool confirmation test?"
+      ]
+    },
+    "common_infections_who_aware_idsa": {
+      "patient_plain_summary_es": "Targeted antibiotics cure bacterial infections quickly while preserving healthy bacteria and preventing resistance. Checking for interactions (such as macrolides, azoles, or Paxlovid) and finishing the prescribed duration keeps treatment effective.",
+      "patient_questions_es": [
+        "Does this antibiotic or antiviral interact with any of my chronic pills or require pausing something temporarily?",
+        "Should I separate this medicine from iron, calcium, magnesium, or dairy?",
+        "Exactly how many days should I take it, and what warning signs mean I should seek re-evaluation?"
+      ]
+    },
+    "hiv_tb_who_consolidated": {
+      "patient_plain_summary_es": "Modern HIV and tuberculosis regimens are highly effective and well tolerated when taken every day. Because several regimens interact strongly with minerals, stomach acid pills, or everyday prescriptions, checking every new item protects viral suppression and cure.",
+      "patient_questions_es": [
+        "Do iron, calcium, magnesium, or antacids need to be separated from my HIV or TB tablets?",
+        "Are any of my other prescriptions, birth control methods, or herbal teas incompatible with this regimen?",
+        "Which periodic blood tests (viral load, kidney, liver, or vision/nerve checks) are scheduled next?"
+      ]
+    },
+    "pgx_cpic_fda_aemps": {
+      "patient_plain_summary_es": "Your genetics and other medicines can speed up or slow down how your body activates or clears certain drugs. Knowing key interactions (such as omeprazole with clopidogrel) helps your care team choose predictable, personalized options.",
+      "patient_questions_es": [
+        "Do any of my current medicines depend on genetic activation or have cleaner alternatives with fewer interactions?",
+        "Would pharmacogenomic testing (such as DPYD, TPMT, CYP2C19, or HLA-B*57:01) be helpful before starting my regimen?",
+        "How should I share past medication reactions or genetic results across all my doctors and pharmacies?"
+      ]
+    },
+    "ambulatory_thyroid_gout_geriatrics": {
+      "patient_plain_summary_es": "Everyday chronic care—like thyroid hormone timing, gout prevention, and reviewing older-adult medications—relies on simple habits: taking levothyroxine alone with water, starting gout prevention smoothly, and periodically trimming medicines you no longer need.",
+      "patient_questions_es": [
+        "Am I spacing levothyroxine properly from coffee, calcium, iron, and stomach pills?",
+        "If we treat gout, what uric acid target are we aiming for and how should I handle a sudden flare?",
+        "Are any of my sedating, anticholinergic, or long-term prescriptions good candidates for safe review or deprescribing?"
+      ]
+    }
+  },
+  "labs": {
+    "viral_hepatitis_hiv_serology": {
+      "category_label_es": "Viral Screening & Monitoring (HBV / HCV / HIV)",
+      "title_clinical_es": "Hepatitis B (HBsAg, anti-HBc, anti-HBs), Hepatitis C (anti-HCV/RNA) & HIV Serology",
+      "title_patient_es": "Viral Serology Blood Test (Hepatitis B, Hepatitis C & HIV)",
+      "typical_timing_es": "Mandatory BEFORE starting biologics (anti-CD20, anti-TNF), JAKi, chemotherapy, or HCV DAAs; SVR12 check 12 weeks after HCV therapy",
+      "one_sentence_es": "Checks for active or past Hepatitis B, Hepatitis C, or HIV so biologics, oncology regimens, and HCV cure verification proceed safely.",
+      "what_it_is_es": "Blood tests checking for active or past Hepatitis B, Hepatitis C, or HIV infection—or confirming protective Hepatitis B vaccine antibodies.",
+      "what_it_is_not_es": "Being screened before a biologic or cancer therapy does NOT mean your doctor suspects an infection; it is a universal safety check so a quiet past virus cannot wake up.",
+      "fasting_required_es": "No fasting required; routine venous blood draw.",
+      "exam_day_prep_steps_es": [
+        "Eat normally and take your routine medications before the blood draw.",
+        "Bring prior viral serology reports or Hepatitis B vaccination records if available.",
+        "Confirm the order includes HBsAg, total anti-HBc, and anti-HBs for a complete baseline."
+      ],
+      "expected_timeline_es": "Results usually return within 24–72 hours; for HCV therapy, SVR12 cure testing happens 12 weeks after the final pill.",
+      "do_not_stop_reminder_es": "Never abruptly stop chronic Hepatitis B antivirals (entecavir/tenofovir) without hepatology supervision.",
+      "doctor_questions_es": [
+        "Are my baseline Hepatitis B (HBsAg and anti-HBc) and Hepatitis C results complete before starting therapy?",
+        "Do I need Hepatitis B vaccination or preventive antiviral coverage during immune therapy?",
+        "If I finished Hepatitis C treatment, what date should I schedule my SVR12 cure check?"
+      ],
+      "reference_source_label_es": "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living",
+      "brackets": {
+        "hbv_immune_vaccinated": [
+          "HBsAg negative · anti-HBc negative · protective anti-HBs (≥10 mIU/mL) (Vaccine immunity against HBV)",
+          "No HBV reactivation risk; if anti-HBs <10 mIU/mL and anti-HBc negative, consider HBV vaccination.",
+          "You have protective antibodies against Hepatitis B with no prior infection—an ideal baseline before immune therapy.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ],
+        "hbv_past_exposure": [
+          "HBsAg negative · anti-HBc positive (past exposure / resolved HBV) (Preventive plan guided by regimen)",
+          "High reactivation risk with anti-CD20 (rituximab/ocrelizumab/ofatumumab): EASL/WHO recommend entecavir/TDF/TAF prophylaxis.",
+          "Shows past contact controlled by your immune system; before certain biologics or chemotherapy, your doctor may add temporary protective antiviral pills.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ],
+        "hcv_svr12_cure": [
+          "Undetectable HCV RNA at 12 weeks post-treatment (SVR12) (Virologic cure of Hepatitis C)",
+          "SVR12 equals cure; continue semi-annual liver ultrasound only if baseline cirrhosis/F3–F4 fibrosis was present.",
+          "Confirms Hepatitis C virus has been cleared from your bloodstream; antibodies remain positive as memory without active infection.",
+          "OMS HBV 2024 · EASL HBV 2025 · AASLD/IDSA VHC Living"
+        ]
+      }
+    },
+    "tb_igra_latent_screen": {
+      "category_label_es": "Latent Tuberculosis Screening (Immune Safety)",
+      "title_clinical_es": "Latent TB Screen (IGRA / QuantiFERON or TST/PPD) & Chest X-Ray",
+      "title_patient_es": "Latent Tuberculosis Test (IGRA / Skin Test) & Chest X-Ray",
+      "typical_timing_es": "Mandatory BEFORE starting anti-TNF, JAK inhibitors, anti-IL-17/23, or high-risk immunosuppressants, and after new exposure",
+      "one_sentence_es": "Screens for silent dormant (latent, non-contagious) TB before starting biologics or JAK inhibitors to prevent reactivation.",
+      "what_it_is_es": "A blood test (IGRA) or small skin test (PPD) plus chest X-ray checking whether your immune system carries memory of silent, dormant TB.",
+      "what_it_is_not_es": "A positive latent TB screen does NOT mean active contagious TB; it simply signals that a short preventive course keeps biologic therapy safe.",
+      "fasting_required_es": "No fasting required; IGRA is a standard blood draw and PPD is a skin test read at 48–72 hours.",
+      "exam_day_prep_steps_es": [
+        "Complete testing ideally BEFORE starting systemic steroids or biologics to reduce indeterminate results.",
+        "Mention childhood BCG vaccination (blood IGRA testing avoids BCG false positives).",
+        "If doing a skin PPD test, return strictly between 48 and 72 hours for reading."
+      ],
+      "expected_timeline_es": "IGRA takes 2–5 days; when preventive latent-TB therapy is indicated, biologics typically start 3–4 weeks later.",
+      "do_not_stop_reminder_es": "Continue your other chronic prescriptions normally and follow the sequencing agreed with your specialist.",
+      "doctor_questions_es": [
+        "Is the blood IGRA or skin test preferable for me given past BCG vaccination?",
+        "If latent TB is positive with a normal chest X-ray, how many weeks of preventive therapy are needed before starting my biologic?",
+        "Does preventive latent-TB therapy interact with any of my daily medications?"
+      ],
+      "reference_source_label_es": "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety",
+      "brackets": {
+        "tb_screen_negative": [
+          "Negative IGRA / PPD and normal chest X-ray (No evidence of latent TB)",
+          "Clears baseline TB screen for biologic/JAKi initiation; repeat only after new exposure or respiratory symptoms.",
+          "Shows no dormant TB signal, supporting safe initiation of your biologic or targeted therapy.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ],
+        "tb_latent_positive": [
+          "Positive IGRA / PPD with normal chest X-ray and no symptoms (Latent TB (non-contagious))",
+          "Rule out active TB and initiate latent-TB preventive course (check CYP interactions if rifampin-based).",
+          "Indicates silent past exposure kept in check; your clinician typically recommends a short preventive regimen before starting a biologic.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ],
+        "tb_indeterminate": [
+          "Indeterminate IGRA (common when already on steroids/immunosuppressants) (Repeat or specialist evaluation)",
+          "Screen ideally before systemic steroids; repeat IGRA or consult infectious disease specialist.",
+          "The blood test was inconclusive—often due to steroids or low white-cell response; your doctor may repeat it or review alongside chest imaging.",
+          "OMS TB Prevention 2024 · EULAR / FDA Biologics Safety"
+        ]
+      }
+    },
+    "iop_visual_field_oct": {
+      "category_label_es": "Ophthalmic & Optic Nerve Monitoring (Glaucoma)",
+      "title_clinical_es": "Intraocular Pressure (IOP), Visual Field & Optic Nerve OCT",
+      "title_patient_es": "Eye Pressure (IOP), Peripheral Vision Field & OCT Eye Scan",
+      "typical_timing_es": "Baseline before starting drops, 4–8 weeks after regimen changes, then every 3–6 months (visual field/OCT every 6–12 months)",
+      "one_sentence_es": "Measures internal eye pressure and scans the optic nerve so glaucoma drops and long-term medicines protect your vision.",
+      "what_it_is_es": "Quick, painless eye-clinic exams measuring internal eye pressure, side vision (visual field), and high-resolution optic nerve scans (OCT).",
+      "what_it_is_not_es": "A single normal eye-pressure reading does not always exclude glaucoma (normal-tension glaucoma exists), and elevated pressure caught early is very treatable.",
+      "fasting_required_es": "No fasting required; bring sunglasses in case your pupils are dilated.",
+      "exam_day_prep_steps_es": [
+        "Apply your regular glaucoma drops on schedule on exam day unless told otherwise.",
+        "Bring your current eyeglasses and the full list or bottles of your eye drops.",
+        "Avoid driving for several hours if dilating drops are used."
+      ],
+      "expected_timeline_es": "IOP responds within 2–6 weeks of drop changes; visual fields and OCT track stability every 6–12 months.",
+      "do_not_stop_reminder_es": "Never pause glaucoma drops before your visit or when IOP looks normal—stable pressure means the drops are working.",
+      "doctor_questions_es": [
+        "What is my target eye pressure, and are my latest visual field and OCT scans stable?",
+        "Could corneal thickness or steroid medications affect how my eye pressure is interpreted?",
+        "If I take long-term hydroxychloroquine or steroids, how often should I schedule retina and eye-pressure checks?"
+      ],
+      "reference_source_label_es": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025",
+      "brackets": {
+        "iop_at_target": [
+          "IOP at individual target (typical population reference 10–21 mmHg) (Pressure controlled / routine follow-up)",
+          "Confirm structural OCT RNFL and visual-field stability; assess drop adherence and ocular surface tolerance.",
+          "Your eye pressure is right where your specialist wants it; applying drops consistently every night preserves this protection.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ],
+        "iop_above_target": [
+          "IOP above target or persistently >21 mmHg (Review drop technique, adherence, or adjustment)",
+          "Verify instillation/adherence and avoid duplicating prostaglandins; consider SLT or fixed combination (EGS 2025).",
+          "Eye pressure remains above target; before adding another bottle, clinicians often check drop technique and missed doses.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ],
+        "oct_macula_screen": [
+          "Retinal OCT / visual field screen for systemic medicines (hydroxychloroquine / ethambutol / steroids) (Preventive retinal or optic-nerve monitoring)",
+          "AAO advises baseline and annual screening after 5y of hydroxychloroquine (≤5 mg/kg real weight); urgent review for visual change on ethambutol.",
+          "Checks retina and optic-nerve health early during long-term hydroxychloroquine, ethambutol, or chronic steroid therapy.",
+          "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP 2025"
+        ]
+      }
+    },
+    "g6pd_hemolysis_screen": {
+      "category_label_es": "Pharmacogenetics & Hematologic Safety (G6PD)",
+      "title_clinical_es": "Glucose-6-Phosphate Dehydrogenase (G6PD) Enzyme Activity",
+      "title_patient_es": "G6PD Enzyme Blood Test (Preventing Drug-Triggered Hemolytic Anemia)",
+      "typical_timing_es": "Once in a lifetime BEFORE primaquine, dapsone, or high-risk oxidant drugs (retest outside acute hemolysis if recent crisis occurred)",
+      "one_sentence_es": "Measures the red-blood-cell G6PD enzyme before primaquine, dapsone, or oxidant drugs to prevent hemolytic crises.",
+      "what_it_is_es": "A blood test measuring the G6PD enzyme that shields red blood cells from oxidative stress triggered by specific drugs like primaquine or dapsone.",
+      "what_it_is_not_es": "G6PD deficiency does NOT cause daily illness—most people live completely normal lives simply by keeping a short list of drugs to avoid.",
+      "fasting_required_es": "No fasting required; standard venous blood draw.",
+      "exam_day_prep_steps_es": [
+        "Eat and take routine medications normally before testing.",
+        "Tell the lab about any recent acute anemia or blood transfusion (which can cause a temporary false-normal result).",
+        "Save the result for life—G6PD status is an inherited trait."
+      ],
+      "expected_timeline_es": "Done once in a lifetime (quantitative result in 24–72 h or point-of-care test in malaria programs).",
+      "do_not_stop_reminder_es": "Never stop prescribed therapies on your own; seek urgent care immediately if dark tea-colored urine or jaundice appears.",
+      "doctor_questions_es": [
+        "Should we check quantitative G6PD activity before starting primaquine, dapsone, or sulfonamides?",
+        "If G6PD deficiency is found, which short list of medicines should I keep permanently in my profile?",
+        "Which symptoms (dark tea-colored urine, yellowing skin/eyes, sudden fatigue) mean I should seek urgent evaluation?"
+      ],
+      "reference_source_label_es": "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing",
+      "brackets": {
+        "g6pd_normal": [
+          "Normal G6PD Activity (≥70–80% of population median) (Standard risk (no G6PD restriction))",
+          "Eligible for standard primaquine/dapsone regimens; retain result permanently (X-linked trait).",
+          "Your red blood cells have normal enzyme protection for standard therapies like primaquine when medically needed.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ],
+        "g6pd_intermediate": [
+          "Intermediate G6PD Activity (30–70%, common in heterozygous females) (Caution & tailored dosing (CPIC / WHO))",
+          "Qualitative spot tests can miss heterozygous females; prefer quantitative G6PD before high-dose primaquine.",
+          "Shows partial enzyme protection; your doctor selects safer dosing or closer monitoring of hemoglobin and urine color.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ],
+        "g6pd_deficient": [
+          "G6PD Deficient (<30% of normal activity) (Avoid high-risk oxidant drugs (CPIC Level A))",
+          "Avoid standard daily primaquine (WHO weekly supervised option in P. vivax), dapsone, rasburicase, and methylene blue; counsel on hemolysis red flags.",
+          "Your red blood cells are sensitive to specific oxidant drugs (daily primaquine, dapsone); keep this result saved for every future consultation.",
+          "CPIC G6PD Guideline (CC0) · OMS Malaria G6PD Testing"
+        ]
+      }
+    }
+  }
+}

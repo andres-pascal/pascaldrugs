@@ -1,0 +1,1114 @@
+[
+  {
+    "guideline_id": "viral_hepatitis_hbv_hcv_who_easl",
+    "domain_code": "viral_hepatitis",
+    "domain_label_es": "Hepatología e Infectología · Hepatitis Viral B y C",
+    "title_es": "Hepatitis Viral Crónica B (VHB) y C (VHC)",
+    "organization": "OMS HBV 2024 · EASL HBV 2025 · AASLD / IDSA VHC Living",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.who.int/publications/i/item/9789240090903",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "annual_living",
+    "trigger_drug_inns": [
+      "entecavir",
+      "tenofovir disoproxil",
+      "tenofovir alafenamide",
+      "sofosbuvir",
+      "velpatasvir",
+      "glecaprevir",
+      "pibrentasvir",
+      "ledipasvir",
+      "lamivudine",
+      "ribavirin"
+    ],
+    "trigger_indications": [
+      "infection_acute"
+    ],
+    "related_exam_ids": [
+      "viral_hepatitis_hiv_serology",
+      "liver_panel",
+      "egfr_creatinine",
+      "cbc_anc",
+      "pregnancy_beta_hcg_teratogen"
+    ],
+    "first_line_summary_es": "En Hepatitis B crónica (OMS 2024 / EASL 2025), los análogos de alta barrera genética (entecavir, tenofovir TDF o TAF) son primera línea universal por supresión viral sostenida y resistencia mínima. En Hepatitis C (AASLD/IDSA · OMS), los antivirales de acción directa pangenotípicos orales (sofosbuvir/velpatasvir o glecaprevir/pibrentasvir) logran curación >95% en 8–12 semanas.",
+    "key_decision_anchors_es": [
+      "Descartar SIEMPRE coinfección VHB (HBsAg/anti-HBc) antes de iniciar antivirales de VHC o biológicos/inmunosupresores para prevenir reactivación hepática fulminante.",
+      "Revisar rigurosamente interacciones con inhibidores de proteasa VHC (glecaprevir contraindicado en cirrosis Child-Pugh B/C) y con supresores ácidos (IBP frente a velpatasvir/ledipasvir).",
+      "En VHB, NUNCA suspender bruscamente entecavir o tenofovir sin supervisión hepatológica por riesgo de brote hepático grave."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar inductores potentes CYP3A4/P-gp (rifampicina, carbamazepina, fenitoína, hierba de San Juan) con todos los antivirales de acción directa VHC (pérdida de curación).",
+      "Evitar amiodarona junto a sofosbuvir (riesgo de bradicardia sintomática grave · Alerta FDA/EMA).",
+      "Evitar monoterapia con lamivudina en VHB crónica (alta tasa de resistencia); ribavirina es altamente teratogénica (contracepción estricta)."
+    ],
+    "monitoring_anchors_es": [
+      "Serología VHB/VHC/VIH basal, carga viral (ADN-VHB / ARN-VHC en semana 12 post-tratamiento RVS12), perfil hepático, TFGe y fósforo en TDF."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea VHB (alta barrera) y VHC pangenotípico (curación >95%)",
+          "summary_es": "Entecavir, TDF o TAF en VHB crónica; sofosbuvir/velpatasvir o glecaprevir/pibrentasvir en VHC (8–12 semanas).",
+          "example_agents_es": [
+            "Entecavir",
+            "Tenofovir TDF / TAF",
+            "Sofosbuvir + Velpatasvir",
+            "Glecaprevir + Pibrentasvir"
+          ],
+          "evidence_grade_es": "OMS 2024 / EASL 2025 · Recomendación Fuerte",
+          "member_inns": [
+            "entecavir",
+            "tenofovir disoproxil",
+            "tenofovir alafenamide",
+            "sofosbuvir",
+            "velpatasvir",
+            "glecaprevir",
+            "pibrentasvir"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "Opciones genotipo-específicas o rescate en escenarios complejos",
+          "summary_es": "Sofosbuvir/ledipasvir (genotipos 1/4–6) o adición puntual de ribavirina bajo protocolo especializado en cirrosis descompensada.",
+          "example_agents_es": [
+            "Ledipasvir (+ Sofosbuvir)",
+            "Ribavirina (solo protocolo especialista)"
+          ],
+          "evidence_grade_es": "AASLD/IDSA · Uso Especializado",
+          "member_inns": [
+            "ledipasvir",
+            "ribavirin"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Evitar en monoterapia VHB / Precaución crítica",
+          "summary_es": "Lamivudina en monoterapia VHB presenta alta resistencia viral; preferir siempre entecavir o tenofovir.",
+          "example_agents_es": [
+            "Lamivudina (evitar monoterapia en VHB)"
+          ],
+          "evidence_grade_es": "OMS / EASL · No recomendado en monoterapia VHB",
+          "member_inns": [
+            "lamivudine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Sofosbuvir + Velpatasvir (pangenotípico, seguro incluso en cirrosis descompensada sin inhibidor de proteasa).",
+        "Glecaprevir + Pibrentasvir (pangenotípico de 8 semanas en pacientes sin cirrosis o Child-Pugh A y seguro en ERC avanzada)."
+      ],
+      "avoid_combinations_es": [
+        "Sofosbuvir + Amiodarona (riesgo de bradicardia grave).",
+        "Antivirales VHC + Rifampicina / Carbamazepina / Hierba de San Juan (fallo virológico).",
+        "Velpatasvir / Ledipasvir + IBP en dosis altas sin ajuste o separación validada."
+      ],
+      "reference_goals_es": [
+        "VHC: ARN-VHC indetectable a las 12 semanas tras finalizar tratamiento (RVS12 = curación virológica).",
+        "VHB: ADN-VHB indetectable sostenido, normalización de ALT y vigilancia ecográfica periódica según fibrosis."
+      ],
+      "patient_plain_summary_es": "Hoy la Hepatitis C se cura en más del 95% de los casos con pastillas durante pocas semanas, y la Hepatitis B se controla de forma muy segura evitando daño al hígado. Revisar siempre cada antiácido, hierba o remedio adicional protege el éxito completo de tu tratamiento.",
+      "patient_questions_es": [
+        "¿Alguno de mis antiácidos (como omeprazol), hierbas o medicamentos de rutina puede restar efecto a mi tratamiento de hepatitis?",
+        "¿Cuándo corresponde repetir la carga viral y las pruebas de hígado para confirmar la respuesta o curación?",
+        "¿Necesito vacunarme contra Hepatitis A o B o revisar si tengo defensas previas?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "tb_mdr_malaria_tropical_who",
+    "domain_code": "tb_mdr_tropical",
+    "domain_label_es": "Salud Global · TB-MDR (BPaLM), Malaria y Enfermedades Tropicales",
+    "title_es": "Tuberculosis Resistente (BPaLM), Malaria, Chagas y Parasitosis Tropicales",
+    "organization": "OMS TB Módulo 4 (2025) · OMS Malaria 2024–2025 · OPS Chagas",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.who.int/publications/i/item/9789240107984",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "bedaquiline",
+      "pretomanid",
+      "linezolid",
+      "moxifloxacin",
+      "delamanid",
+      "clofazimine",
+      "cycloserine",
+      "levofloxacin",
+      "artemether",
+      "lumefantrine",
+      "artesunate",
+      "chloroquine",
+      "primaquine",
+      "atovaquone",
+      "proguanil",
+      "mefloquine",
+      "quinine",
+      "sulfadoxine",
+      "pyrimethamine",
+      "benznidazole",
+      "nifurtimox",
+      "miltefosine",
+      "meglumine antimoniate",
+      "amphotericin b",
+      "albendazole",
+      "mebendazole",
+      "ivermectin",
+      "praziquantel",
+      "nitazoxanide",
+      "tinidazole",
+      "secnidazole",
+      "pyrantel",
+      "permethrin",
+      "benzyl benzoate",
+      "spiramycin",
+      "sulfadiazine"
+    ],
+    "trigger_indications": [
+      "infection_acute"
+    ],
+    "related_exam_ids": [
+      "tb_igra_latent_screen",
+      "g6pd_hemolysis_screen",
+      "qtc_ecg",
+      "cbc_anc",
+      "liver_panel",
+      "pregnancy_beta_hcg_teratogen"
+    ],
+    "first_line_summary_es": "En TB resistente a rifampicina (OMS Módulo 4 · 2025), el esquema totalmente oral de 6 meses BPaLM (bedaquilina + pretomanid + linezolid + moxifloxacino) reemplaza regímenes inyectables largos. En malaria no complicada por P. falciparum (OMS), las combinaciones con artemisinina (ACT: arteméter/lumefantrina) son primera línea, con primaquina tras tamizaje G6PD en P. vivax/ovale; en Chagas (OPS), benznidazol o nifurtimox.",
+    "key_decision_anchors_es": [
+      "Esquema BPaLM exige vigilancia estricta de ECG (QTc por bedaquilina + moxifloxacino/clofazimina), hemograma y neuropatía (linezolid) y perfil hepático.",
+      "Antes de primaquina (cura radical de P. vivax/ovale), verificar actividad enzimática G6PD para evitar anemia hemolítica aguda grave.",
+      "En enfermedad de Chagas (OPS), el tratamiento etiológico con benznidazol o nifurtimox tiene máxima eficacia en fase aguda, congénita y niños/mujeres en edad fértil (evitar en embarazo)."
+    ],
+    "avoid_or_caution_es": [
+      "Nunca sumar múltiples prolongadores de QTc sin monitoreo electrocardiográfico estrecho (bedaquilina + moxifloxacino + clofazimina / lumefantrina / mefloquina / quinina / antimoniato).",
+      "Evitar alcohol durante tinidazol, secnidazol o benznidazol; evitar linezolid junto a ISRS/IRSN/tramadol por riesgo de síndrome serotoninérgico.",
+      "Miltefosina es estrictamente teratogénica (contracepción durante y varios meses después); cloroquina/mefloquina tienen precauciones neuropsiquiátricas y QTc."
+    ],
+    "monitoring_anchors_es": [
+      "ECG basal y seriado (QTc) en BPaLM/antimaláricos/antimoniales; actividad G6PD antes de primaquina; hemograma y enzimas hepáticas periódicas."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea TB-MDR (BPaLM 6 meses) y Malaria ACT (OMS 2025)",
+          "summary_es": "Bedaquilina + pretomanid + linezolid + moxifloxacino en TB-MDR/RR; arteméter + lumefantrina o artesunato en malaria; cloroquina + primaquina (G6PD) en P. vivax sensible.",
+          "example_agents_es": [
+            "Bedaquilina + Pretomanid + Linezolid + Moxifloxacino",
+            "Arteméter + Lumefantrina",
+            "Artesunato",
+            "Cloroquina + Primaquina"
+          ],
+          "evidence_grade_es": "OMS Módulo 4 (2025) / OMS Malaria · Fuerte",
+          "member_inns": [
+            "bedaquiline",
+            "pretomanid",
+            "linezolid",
+            "moxifloxacin",
+            "artemether",
+            "lumefantrine",
+            "artesunate",
+            "chloroquine",
+            "primaquine"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "Chagas, Leishmaniasis, Toxoplasmosis y TB-MDR alternativos",
+          "summary_es": "Benznidazol/nifurtimox en Chagas; miltefosina/anfotericina B/antimoniato en leishmaniasis; delamanid/clofazimina/cicloserina/levofloxacino en TB resistente; atovacuona/proguanil y pirimetamina/espiramicina.",
+          "example_agents_es": [
+            "Benznidazol / Nifurtimox",
+            "Delamanid / Clofazimina / Levofloxacino",
+            "Atovacuona + Proguanil",
+            "Espiramicina / Pirimetamina + Sulfadiazina"
+          ],
+          "evidence_grade_es": "OMS / OPS · Recomendación Fuerte–Condicional",
+          "member_inns": [
+            "delamanid",
+            "clofazimine",
+            "cycloserine",
+            "levofloxacin",
+            "atovaquone",
+            "proguanil",
+            "mefloquine",
+            "quinine",
+            "sulfadoxine",
+            "pyrimethamine",
+            "benznidazole",
+            "nifurtimox",
+            "miltefosine",
+            "meglumine antimoniate",
+            "amphotericin b",
+            "spiramycin",
+            "sulfadiazine"
+          ]
+        },
+        {
+          "line_code": "rescue_symptomatic",
+          "line_label_es": "Antiparasitarios intestinales y ectoparasiticidas esenciales (OMS)",
+          "summary_es": "Albendazol, mebendazol, ivermectina, praziquantel, nitazoxanida, pirantel, tinidazol/secnidazol y permetrina/benzoato de bencilo.",
+          "example_agents_es": [
+            "Albendazol / Mebendazol",
+            "Ivermectina / Praziquantel",
+            "Nitazoxanida / Tinidazol",
+            "Permetrina tópica"
+          ],
+          "evidence_grade_es": "OMS Lista Esencial · 1.ª línea dirigida",
+          "member_inns": [
+            "albendazole",
+            "mebendazole",
+            "ivermectin",
+            "praziquantel",
+            "nitazoxanide",
+            "tinidazole",
+            "secnidazole",
+            "pyrantel",
+            "permethrin",
+            "benzyl benzoate"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Bedaquilina + Pretomanid + Linezolid + Moxifloxacino (esquema BPaLM de 6 meses, supervisión programática OMS).",
+        "Arteméter + Lumefantrina con alimento graso para maximizar absorción en malaria por P. falciparum."
+      ],
+      "avoid_combinations_es": [
+        "Bedaquilina + Rifampicina o Efavirenz (inducción CYP3A4 desploma niveles de bedaquilina).",
+        "Linezolid + Antidepresivos ISRS/IRSN/Tramadol (síndrome serotoninérgico).",
+        "Primaquina sin verificación de G6PD en poblaciones con deficiencia enzimática."
+      ],
+      "reference_goals_es": [
+        "Completar el esquema completo sin omisiones para curar la infección y prevenir farmacorresistencia comunitaria.",
+        "Monitorear precozmente QTc, hemograma, visión/neuropatía periférica y hemólisis según el fármaco."
+      ],
+      "patient_plain_summary_es": "Los tratamientos modernos para tuberculosis resistente, malaria o infecciones tropicales son mucho más cortos y eficaces que antes, pero requieren tomarse completos y acompañarse de controles simples (como electrocardiograma o examen G6PD) para cuidarte durante todo el ciclo.",
+      "patient_questions_es": [
+        "¿Necesito hacer un electrocardiograma (QTc) o una prueba de sangre G6PD antes o durante este tratamiento?",
+        "¿Debo tomar estas pastillas con alguna comida específica (por ejemplo, alimento con grasa) o evitar el alcohol?",
+        "¿Qué síntomas de alerta (fiebre, hormigueo en pies, orina muy oscura o rash) indican avisar al equipo de salud de inmediato?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "oral_oncology_targeted_esmo_asco_fda",
+    "domain_code": "oral_oncology",
+    "domain_label_es": "Oncología y Hematología · Terapias Orales Dirigidas y Soporte",
+    "title_es": "Oncología Oral Dirigida, Terapia Hormonal y Soporte Hematológico (ESMO / ASCO / CPIC)",
+    "organization": "ESMO Living 2024–2026 · ASCO · FDA SPL · EMA EPAR · CPIC (CC0)",
+    "evidence_year": 2026,
+    "official_source_url": "https://www.esmo.org/guidelines",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "annual_living",
+    "trigger_drug_inns": [
+      "tamoxifen",
+      "letrozole",
+      "anastrozole",
+      "exemestane",
+      "fulvestrant",
+      "ribociclib",
+      "palbociclib",
+      "abemaciclib",
+      "lapatinib",
+      "tucatinib",
+      "neratinib",
+      "alpelisib",
+      "olaparib",
+      "niraparib",
+      "rucaparib",
+      "talazoparib",
+      "abiraterone",
+      "enzalutamide",
+      "apalutamide",
+      "darolutamide",
+      "bicalutamide",
+      "relugolix",
+      "leuprorelin",
+      "goserelin",
+      "triptorelin",
+      "cyproterone",
+      "osimertinib",
+      "erlotinib",
+      "gefitinib",
+      "afatinib",
+      "alectinib",
+      "crizotinib",
+      "lorlatinib",
+      "brigatinib",
+      "sotorasib",
+      "selpercatinib",
+      "dabrafenib",
+      "trametinib",
+      "encorafenib",
+      "binimetinib",
+      "vemurafenib",
+      "cobimetinib",
+      "imatinib",
+      "dasatinib",
+      "nilotinib",
+      "bosutinib",
+      "ponatinib",
+      "asciminib",
+      "ibrutinib",
+      "acalabrutinib",
+      "zanubrutinib",
+      "pirtobrutinib",
+      "venetoclax",
+      "gilteritinib",
+      "midostaurin",
+      "lenalidomide",
+      "pomalidomide",
+      "thalidomide",
+      "ruxolitinib",
+      "fedratinib",
+      "hydroxyurea",
+      "chlorambucil",
+      "sunitinib",
+      "pazopanib",
+      "cabozantinib",
+      "lenvatinib",
+      "sorafenib",
+      "axitinib",
+      "regorafenib",
+      "everolimus",
+      "temozolomide",
+      "lomustine",
+      "trifluridine",
+      "tipiracil",
+      "cyclophosphamide",
+      "capecitabine",
+      "filgrastim",
+      "aprepitant",
+      "granisetron",
+      "palonosetron",
+      "calcium folinate",
+      "mesna",
+      "eltrombopag",
+      "avatrombopag",
+      "epoetin alfa",
+      "darbepoetin alfa",
+      "deferasirox",
+      "deferiprone",
+      "deferoxamine",
+      "pirfenidone",
+      "nintedanib",
+      "octreotide",
+      "lanreotide"
+    ],
+    "trigger_indications": [
+      "oncology_transplant"
+    ],
+    "related_exam_ids": [
+      "cbc_anc",
+      "liver_panel",
+      "qtc_ecg",
+      "egfr_creatinine",
+      "viral_hepatitis_hiv_serology",
+      "pregnancy_beta_hcg_teratogen"
+    ],
+    "first_line_summary_es": "Las guías ESMO Living y ASCO posicionan terapias orales dirigidas guiadas por biomarcadores (inhibidores CDK4/6 + terapia endocrina en mama HR+, ARPI en próstata, TKI de 3.ª generación en pulmón EGFR/ALK, inhibidores BCR-ABL/BTK/BCL-2 en hematología) y exigen conciliación farmacéutica sistemática de interacciones CYP3A4, pH gástrico (IBP), intervalo QTc y farmacogenómica CPIC (DPYD en capecitabina, CYP2D6 en tamoxifeno).",
+    "key_decision_anchors_es": [
+      "Verificar SIEMPRE interacciones de pH gástrico: IBP como omeprazol desploman la absorción de dasatinib, erlotinib, gefitinib, pazopanib, neratinib y acalabrutinib cápsulas.",
+      "Revisar bloqueadores/inductores CYP3A4 y P-gp (pomelo/toronja, claritromicina, azoles, rifampicina, carbamazepina, hierba de San Juan) antes de cada ciclo oral; enzalutamida y apalutamida son inductores potentes.",
+      "Confirmar farmacogenómica CPIC Nivel A (DPYD antes de capecitabina; evitar inhibidores fuertes CYP2D6 como fluoxetina/paroxetina/bupropión con tamoxifeno) y tamizaje VHB previo a terapias inmunosupresoras."
+    ],
+    "avoid_or_caution_es": [
+      "Vigilar estrictamente intervalo QTc (ECG basal y en seguimiento) con ribociclib, osimertinib, nilotinib, vemurafenib, selpercatinib, gilteritinib, encorafenib y crizotinib.",
+      "Vigilar sangrado y fibrilación auricular con inhibidores BTK (ibrutinib/acalabrutinib/zanubrutinib) especialmente junto a anticoagulantes o antiagregantes.",
+      "Contracepción estricta y programa de prevención de embarazo obligatorio con talidomida, lenalidomida, pomalidomida y terapias orales teratogénicas; evitar vacunas vivas."
+    ],
+    "monitoring_anchors_es": [
+      "Hemograma con neutrófilos (RAN), perfil hepático, TFGe/electrolitos y ECG (QTc) según ficha técnica; glucosa en alpelisib; presión arterial en inhibidores VEGF (lenvatinib/axitinib/cabozantinib)."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "Terapia endocrina + CDK4/6 (mama) y ARPI / GnRH (próstata)",
+          "summary_es": "Inhibidores de aromatasa/tamoxifeno/fulvestrant + CDK4/6 (ribociclib, palbociclib, abemaciclib) en mama; abiraterona, enzalutamida, apalutamida o darolutamida + TDA en próstata.",
+          "example_agents_es": [
+            "Ribociclib / Palbociclib / Abemaciclib",
+            "Tamoxifeno / Letrozol / Anastrozol",
+            "Abiraterona / Enzalutamida / Darolutamida",
+            "Olaparib / Alpelisib"
+          ],
+          "evidence_grade_es": "ESMO Living / ASCO · Estándar por Biomarcador",
+          "member_inns": [
+            "tamoxifen",
+            "letrozole",
+            "anastrozole",
+            "exemestane",
+            "fulvestrant",
+            "ribociclib",
+            "palbociclib",
+            "abemaciclib",
+            "lapatinib",
+            "tucatinib",
+            "neratinib",
+            "alpelisib",
+            "olaparib",
+            "niraparib",
+            "rucaparib",
+            "talazoparib",
+            "abiraterone",
+            "enzalutamide",
+            "apalutamide",
+            "darolutamide",
+            "bicalutamide",
+            "relugolix",
+            "leuprorelin",
+            "goserelin",
+            "triptorelin",
+            "cyproterone"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "Terapias dirigidas TKI en pulmón, melanoma, hematología y tumores sólidos",
+          "summary_es": "Osimertinib/alectinib/lorlatinib/dabrafenib+trametinib; imatinib/dasatinib/nilotinib/asciminib; ibrutinib/acalabrutinib/zanubrutinib/venetoclax; sunitinib/cabozantinib/lenvatinib.",
+          "example_agents_es": [
+            "Osimertinib / Alectinib / Dabrafenib+Trametinib",
+            "Imatinib / Dasatinib / Nilotinib / Asciminib",
+            "Ibrutinib / Zanubrutinib / Venetoclax",
+            "Lenvatinib / Cabozantinib / Everolimus"
+          ],
+          "evidence_grade_es": "ESMO Living / FDA SPL · Alta Vigilancia DDI/QTc",
+          "member_inns": [
+            "osimertinib",
+            "erlotinib",
+            "gefitinib",
+            "afatinib",
+            "alectinib",
+            "crizotinib",
+            "lorlatinib",
+            "brigatinib",
+            "sotorasib",
+            "selpercatinib",
+            "dabrafenib",
+            "trametinib",
+            "encorafenib",
+            "binimetinib",
+            "vemurafenib",
+            "cobimetinib",
+            "imatinib",
+            "dasatinib",
+            "nilotinib",
+            "bosutinib",
+            "ponatinib",
+            "asciminib",
+            "ibrutinib",
+            "acalabrutinib",
+            "zanubrutinib",
+            "pirtobrutinib",
+            "venetoclax",
+            "gilteritinib",
+            "midostaurin",
+            "lenalidomide",
+            "pomalidomide",
+            "thalidomide",
+            "ruxolitinib",
+            "fedratinib",
+            "sunitinib",
+            "pazopanib",
+            "cabozantinib",
+            "lenvatinib",
+            "sorafenib",
+            "axitinib",
+            "regorafenib",
+            "everolimus"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "Citotóxicos orales clásicos y terapias de soporte onco-hematológico",
+          "summary_es": "Capecitabina (CPIC DPYD), temozolomida, ciclofosfamida, hidroxiurea; soporte antiemético (aprepitant/palonosetrón), factores estimulantes y quelantes de hierro.",
+          "example_agents_es": [
+            "Capecitabina / Temozolomida / Hidroxiurea",
+            "Aprepitant / Palonosetrón / Filgrastim",
+            "Eltrombopag / Epoetina / Deferasirox",
+            "Pirfenidona / Nintedanib / Octreotida"
+          ],
+          "evidence_grade_es": "ESMO / ASCO Soporte · CPIC Nivel A (DPYD)",
+          "member_inns": [
+            "hydroxyurea",
+            "chlorambucil",
+            "temozolomide",
+            "lomustine",
+            "trifluridine",
+            "tipiracil",
+            "cyclophosphamide",
+            "capecitabine",
+            "filgrastim",
+            "aprepitant",
+            "granisetron",
+            "palonosetron",
+            "calcium folinate",
+            "mesna",
+            "eltrombopag",
+            "avatrombopag",
+            "epoetin alfa",
+            "darbepoetin alfa",
+            "deferasirox",
+            "deferiprone",
+            "deferoxamine",
+            "pirfenidone",
+            "nintedanib",
+            "octreotide",
+            "lanreotide"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Conciliación con farmacia oncológica antes de sumar cualquier protector gástrico (IBP), antibiótico, antifúngico, suplemento herbal o toronja/pomelo.",
+        "Darolutamida ofrece significativamente menos interacciones CYP/P-gp que enzalutamida o apalutamida en pacientes polimedicados (ESMO/FDA SPL)."
+      ],
+      "avoid_combinations_es": [
+        "Tamoxifeno + Inhibidores potentes CYP2D6 (paroxetina, fluoxetina, bupropión) → pérdida de activación a endoxifeno (CPIC Nivel A).",
+        "Dasatinib / Erlotinib / Pazopanib / Neratinib + IBP (omeprazol/esomeprazol) → caída drástica de absorción.",
+        "Venetoclax (fase de escalado) + Inhibidores potentes CYP3A4 (claritromicina, itraconazol, ritonavir) → síndrome de lisis tumoral grave."
+      ],
+      "reference_goals_es": [
+        "Mantener adherencia exacta (reglas de ayuno vs con comida) y detectar precozmente toxicidades prevenibles (neutropenia, QTc, hipertensión, hepatotoxicidad).",
+        "Cero interacciones no detectadas con medicación de atención primaria o suplementos herbales."
+      ],
+      "patient_plain_summary_es": "Los tratamientos oncológicos en pastillas permiten tratarse desde casa, pero son muy sensibles a horarios de comida, antiácidos, pomelo/toronja, hierbas y otros medicamentos de rutina. Revisar siempre cualquier remedio nuevo antes de sumarlo protege su eficacia y tu seguridad.",
+      "patient_questions_es": [
+        "¿Debo tomar mi tratamiento oncológico oral en ayunas o siempre con comida, y debo evitar pomelo/toronja o protectores gástricos?",
+        "¿Qué análisis de sangre o electrocardiograma (QTc) debemos revisar antes del próximo ciclo?",
+        "¿Qué señales (fiebre ≥38 °C, sangrados, palpitaciones o falta de aire) indican acudir de inmediato a urgencias oncológicas?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
+    "domain_code": "dermatology",
+    "domain_label_es": "Dermatología · Dermatitis Atópica, Psoriasis, Acné y Micosis",
+    "title_es": "Dermatitis Atópica, Psoriasis, Acné Vulgar e Infecciones Cutáneas",
+    "organization": "AAD 2024 (Dermatitis Atópica y Acné) · EuroGuiDerm EDF Living 2024–2025",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.aad.org/member/clinical-quality/guidelines",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "desonide",
+      "prednicarbate",
+      "methylprednisolone aceponate",
+      "clobetasol",
+      "pimecrolimus",
+      "tacrolimus topical",
+      "dupilumab",
+      "abrocitinib",
+      "upadacitinib",
+      "calcipotriol",
+      "acitretin",
+      "deucravacitinib",
+      "secukinumab",
+      "ixekizumab",
+      "ustekinumab",
+      "risankizumab",
+      "guselkumab",
+      "methotrexate",
+      "adapalene",
+      "tretinoin",
+      "benzoyl peroxide",
+      "azelaic acid",
+      "minocycline",
+      "lymecycline",
+      "isotretinoin",
+      "terbinafine",
+      "griseofulvin",
+      "ciclopirox",
+      "amorolfine",
+      "ketoconazole topical",
+      "nystatin",
+      "clotrimazole",
+      "isoconazole",
+      "miconazole",
+      "mupirocin",
+      "fusidic acid",
+      "bacitracin",
+      "silver sulfadiazine",
+      "imiquimod",
+      "minoxidil",
+      "hydroquinone"
+    ],
+    "trigger_indications": [
+      "autoimmune_rheum",
+      "allergy_asthma",
+      "infection_acute"
+    ],
+    "related_exam_ids": [
+      "pregnancy_beta_hcg_teratogen",
+      "liver_panel",
+      "lipid_panel_apob",
+      "tb_igra_latent_screen",
+      "cbc_anc"
+    ],
+    "first_line_summary_es": "En Dermatitis Atópica (AAD 2024 / EuroGuiDerm), emolientes + corticoides tópicos o inhibidores tópicos de calcineurina (cara/pliegues) son base, escalando a dupilumab o iJAK (abrocitinib/upadacitinib) en cuadros moderados-graves. En Acné (AAD 2024), retinoides tópicos + peróxido de benzoilo son primera línea (limitando antibióticos orales ≤3 meses; isotretinoína en acné severo con prevención estricta de embarazo). En Psoriasis, calcipotriol/corticoides tópicos, metotrexato o biológicos anti-IL-17/IL-23 y deucravacitinib.",
+    "key_decision_anchors_es": [
+      "TERATOGENICIDAD CRÍTICA: Isotretinoína (contracepción estricta antes, durante y 1 mes después) y acitretina (¡hasta 3 años tras finalizar!, sin donar sangre ni alcohol).",
+      "No combinar NUNCA tetraciclinas orales (doxiciclina, minociclina, limeciclina) con isotretinoína por riesgo de hipertensión intracraneal benigna (pseudotumor cerebral).",
+      "Terbinafina oral es un inhibidor potente y prolongado de CYP2D6 (revisar tamoxifeno, codeína, antidepresivos tricíclicos y perfil hepático basal)."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar corticoides tópicos muy potentes (clobetasol) en rostro, párpados o pliegues prolongadamente por atrofia cutánea y absorción sistémica.",
+      "Evitar antibióticos tópicos u orales en monoterapia prolongada para acné por resistencia bacteriana (asociar siempre peróxido de benzoilo y limitar duración).",
+      "En iJAK dermatológicos (abrocitinib/upadacitinib) y biológicos de psoriasis, completar tamizaje TB latente / VHB y evitar vacunas vivas."
+    ],
+    "monitoring_anchors_es": [
+      "Prueba de embarazo β-hCG previa y mensual + triglicéridos y transaminasas con isotretinoína/acitretina; perfil hepático con terbinafina/metotrexato; TB/VHB previo a biológicos/iJAK."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea tópica en Dermatitis Atópica, Acné y Psoriasis (AAD 2024)",
+          "summary_es": "Corticoides tópicos por potencia anatómica e inhibidores de calcineurina (DA); adapaleno/tretinoína + peróxido de benzoilo/ácido azelaico (acné); calcipotriol (psoriasis).",
+          "example_agents_es": [
+            "Desonida / Prednicarbato / Tacrolimus tópico",
+            "Adapaleno + Peróxido de benzoilo / Ácido azelaico",
+            "Calcipotriol / Clobetasol (placas gruesas)"
+          ],
+          "evidence_grade_es": "AAD 2024 / EuroGuiDerm · Recomendación Fuerte",
+          "member_inns": [
+            "desonide",
+            "prednicarbate",
+            "methylprednisolone aceponate",
+            "clobetasol",
+            "pimecrolimus",
+            "tacrolimus topical",
+            "calcipotriol",
+            "adapalene",
+            "tretinoin",
+            "benzoyl peroxide",
+            "azelaic acid"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "Terapia sistémica dirigida (Biológicos, iJAK, TYK2 y Retinoides Orales)",
+          "summary_es": "Dupilumab, abrocitinib/upadacitinib en DA grave; anti-IL-17/IL-23, deucravacitinib, metotrexato o acitretina en psoriasis; isotretinoína o limeciclina/minociclina breve en acné moderado-severo.",
+          "example_agents_es": [
+            "Dupilumab / Abrocitinib / Upadacitinib",
+            "Secukinumab / Risankizumab / Deucravacitinib",
+            "Isotretinoína / Acitretina (alerta embarazo)",
+            "Limeciclina / Minociclina (≤3 meses)"
+          ],
+          "evidence_grade_es": "AAD 2024 / EuroGuiDerm Living · Evidencia Alta",
+          "member_inns": [
+            "dupilumab",
+            "abrocitinib",
+            "upadacitinib",
+            "acitretin",
+            "deucravacitinib",
+            "secukinumab",
+            "ixekizumab",
+            "ustekinumab",
+            "risankizumab",
+            "guselkumab",
+            "methotrexate",
+            "isotretinoin",
+            "minocycline",
+            "lymecycline"
+          ]
+        },
+        {
+          "line_code": "rescue_symptomatic",
+          "line_label_es": "Antifúngicos, antibacterianos tópicos y dermatología específica",
+          "summary_es": "Terbinafina oral (onicomicosis — alerta CYP2D6), antifúngicos tópicos (ciclopirox, amorolfina, ketoconazol tópico, clotrimazol, nistatina), mupirocina/ácido fusídico, imiquimod, minoxidil e hidroquinona.",
+          "example_agents_es": [
+            "Terbinafina (alerta CYP2D6)",
+            "Ciclopirox / Clotrimazol / Ketoconazol tópico",
+            "Mupirocina / Ácido fusídico",
+            "Minoxidil / Imiquimod"
+          ],
+          "evidence_grade_es": "Guías Dermatológicas · Uso Dirigido",
+          "member_inns": [
+            "terbinafine",
+            "griseofulvin",
+            "ciclopirox",
+            "amorolfine",
+            "ketoconazole topical",
+            "nystatin",
+            "clotrimazole",
+            "isoconazole",
+            "miconazole",
+            "mupirocin",
+            "fusidic acid",
+            "bacitracin",
+            "silver sulfadiazine",
+            "imiquimod",
+            "minoxidil",
+            "hydroquinone"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Retinoide tópico nocturno (adapaleno) + peróxido de benzoilo + protector solar diario en acné vulgar.",
+        "Dupilumab destaca en dermatitis atópica moderada-grave por no requerir monitoreo hematológico ni tamizaje de TB rutinario (AAD/EuroGuiDerm)."
+      ],
+      "avoid_combinations_es": [
+        "Isotretinoína + Tetraciclinas orales (minociclina, doxiciclina, limeciclina) → riesgo de hipertensión intracraneal benigna.",
+        "Terbinafina oral + Tamoxifeno / Codeína / Tricíclicos → bloqueo CYP2D6 potente y duradero.",
+        "Acitretina + Alcohol → formación de etretinato (prolonga teratogenicidad años)."
+      ],
+      "reference_goals_es": [
+        "Control sostenido de inflamación cutánea y picor con la mínima potencia esteroidea y menor exposición antibiótica posible.",
+        "Cero embarazos expuestos a retinoides orales y protección solar constante."
+      ],
+      "patient_plain_summary_es": "Muchos tratamientos para la piel actúan localmente con gran seguridad, pero algunas pastillas dermatológicas (como isotretinoína, acitretina o terbinafina) tienen precauciones muy importantes sobre el embarazo, el hígado y el cruce con otros remedios. Usar la crema correcta en la zona adecuada marca la diferencia.",
+      "patient_questions_es": [
+        "¿En qué zonas de la piel y durante cuántos días exactos debo aplicar esta crema o corticoide tópico?",
+        "Si tomo pastillas para el acné, hongos o psoriasis, ¿necesito análisis de sangre previos o medidas estrictas respecto al embarazo y el sol?",
+        "¿Puedo usar mis otros antibióticos, vitaminas (como vitamina A) o remedios habituales junto a este tratamiento dermatológico?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "ophthalmology_glaucoma_egs_aao",
+    "domain_code": "ophthalmology",
+    "domain_label_es": "Oftalmología · Glaucoma y Seguridad Sistémica de Colirios",
+    "title_es": "Glaucoma, Hipertensión Ocular y Absorción Sistémica de Gotas Oftálmicas",
+    "organization": "European Glaucoma Society (EGS 6.ª ed. 2025) · AAO PPP POAG 2025",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.eugs.org/eng/guidelines.asp",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "major_revision",
+    "trigger_drug_inns": [
+      "latanoprost",
+      "bimatoprost",
+      "travoprost",
+      "timolol",
+      "betaxolol",
+      "carteolol",
+      "dorzolamide",
+      "brinzolamide",
+      "acetazolamide",
+      "brimonidine",
+      "pilocarpine",
+      "ranibizumab",
+      "aflibercept",
+      "fluocinolone acetonide",
+      "fluorometholone",
+      "olopatadine",
+      "ketotifen",
+      "ofloxacin",
+      "neomycin",
+      "polymyxin b",
+      "tropicamide",
+      "cyclopentolate",
+      "atropine"
+    ],
+    "trigger_indications": [
+      "hypertension_hf",
+      "allergy_asthma",
+      "infection_acute"
+    ],
+    "related_exam_ids": [
+      "iop_visual_field_oct",
+      "potassium",
+      "egfr_creatinine"
+    ],
+    "first_line_summary_es": "La European Glaucoma Society (6.ª ed. 2025) y la AAO sitúan a los análogos de prostaglandinas (latanoprost, bimatoprost, travoprost) y la trabeculoplastia láser selectiva (SLT) como primera línea en glaucoma de ángulo abierto por eficacia hipotensora y cómoda toma nocturna. Los colirios SÍ se absorben a la sangre: timolol oftálmico puede desencadenar broncoespasmo en asma/EPOC o bradicardia si no se realiza oclusión nasolagrimal.",
+    "key_decision_anchors_es": [
+      "TÉCNICA DE OCLUSIÓN NASOLAGRIMAL: presionar suavemente el ángulo interno del ojo 1–2 minutos tras aplicar la gota reduce hasta >60% la absorción sistémica a corazón y pulmones.",
+      "Separar al menos 5–10 minutos cuando se usan dos colirios distintos para evitar que la segunda gota lave la primera.",
+      "Nunca duplicar dos análogos de prostaglandinas (latanoprost + bimatoprost/travoprost): puede empeorar paradójicamente la presión intraocular."
+    ],
+    "avoid_or_caution_es": [
+      "Timolol y carteolol en gotas están CONTRAINDICADOS en asma bronquial, EPOC grave, bradicardia severa o bloqueo AV (y suman efecto con verapamilo/diltiazem/betabloqueadores orales).",
+      "Brimonidina está contraindicada en lactantes/niños pequeños (<2 años por depresión del SNC/apnea) y con antidepresivos IMAO.",
+      "Corticoides oftálmicos (fluorometolona, dexametasona, fluocinolona) sin control oftalmológico pueden elevar la presión ocular (glaucoma corticoideo) o agravar úlceras herpéticas."
+    ],
+    "monitoring_anchors_es": [
+      "Presión intraocular (PIO), campo visual computarizado y OCT de nervio óptico periódicos; electrolitos (potasio) y función renal si se utiliza acetazolamida oral."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea Glaucoma (Prostaglandinas nocturnas / Betabloqueadores si seguro)",
+          "summary_es": "Latanoprost, bimatoprost o travoprost (1 gota nocturna, sin efecto cardiopulmonar); timolol/betaxolol/carteolol solo tras descartar asma, EPOC o bradicardia.",
+          "example_agents_es": [
+            "Latanoprost / Travoprost / Bimatoprost",
+            "Timolol / Betaxolol (revisar asma/pulso)"
+          ],
+          "evidence_grade_es": "EGS 2025 / AAO PPP · Recomendación Fuerte",
+          "member_inns": [
+            "latanoprost",
+            "bimatoprost",
+            "travoprost",
+            "timolol",
+            "betaxolol",
+            "carteolol"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Combinación en Glaucoma y Terapias Retinianas Especializadas",
+          "summary_es": "Inhibidores de anhidrasa carbónica (dorzolamida, brinzolamida, acetazolamida oral breve), brimonidina, pilocarpina; anti-VEGF intravítreos (ranibizumab/aflibercept) en retina.",
+          "example_agents_es": [
+            "Dorzolamida / Brinzolamida / Brimonidina",
+            "Acetazolamida oral (vigilar potasio)",
+            "Ranibizumab / Aflibercept (retina)"
+          ],
+          "evidence_grade_es": "EGS 2025 / AAO · Adyuvante / Especialista",
+          "member_inns": [
+            "dorzolamide",
+            "brinzolamide",
+            "acetazolamide",
+            "brimonidine",
+            "pilocarpine",
+            "ranibizumab",
+            "aflibercept",
+            "fluocinolone acetonide"
+          ]
+        },
+        {
+          "line_code": "rescue_symptomatic",
+          "line_label_es": "Colirios antialérgicos, antibióticos, corticoides y midriáticos",
+          "summary_es": "Olopatadina/ketotifeno (alergia ocular), ofloxacino/neomicina/polimixina B (infecciones bacterianas), fluorometolona (corta duración) y midriáticos (atropina/tropicamida/ciclopentolato).",
+          "example_agents_es": [
+            "Olopatadina / Ketotifeno",
+            "Ofloxacino oftálmico",
+            "Fluorometolona (control PIO)",
+            "Atropina / Tropicamida (midriáticos)"
+          ],
+          "evidence_grade_es": "Guías Oftalmológicas · Uso Dirigido",
+          "member_inns": [
+            "olopatadine",
+            "ketotifen",
+            "ofloxacin",
+            "neomycin",
+            "polymyxin b",
+            "fluorometholone",
+            "tropicamide",
+            "cyclopentolate",
+            "atropine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Análogo de prostaglandina nocturno (latanoprost/travoprost) + inhibidor de anhidrasa carbónica (dorzolamida/brinzolamida) o brimonidina en pacientes con asma/EPOC.",
+        "Aplicar técnica de oclusión del punto lagrimal (1–2 min con ojos cerrados) en todos los colirios crónicos."
+      ],
+      "avoid_combinations_es": [
+        "Timolol gotas + Asma/EPOC o Verapamilo/Diltiazem/Betabloqueador oral sin control de frecuencia cardíaca.",
+        "Latanoprost + Bimatoprost o Travoprost (duplicidad que puede elevar la PIO).",
+        "Corticoides en gotas sin diagnóstico oftalmológico ni vigilancia de presión ocular."
+      ],
+      "reference_goals_es": [
+        "Mantener la presión intraocular (PIO) en la meta individual y estabilizar campo visual y fibras nerviosas en la OCT.",
+        "Asegurar que el médico de cabecera conozca siempre los colirios crónicos en la lista de medicamentos."
+      ],
+      "patient_plain_summary_es": "Las gotas para los ojos también son medicamentos reales: una pequeña parte pasa a la sangre y puede influir en el corazón o la respiración. Cerrar el ojo suavemente y presionar el lagrimal 1 minuto después de cada gota protege el nervio óptico y evita efectos en el resto del cuerpo.",
+      "patient_questions_es": [
+        "¿Alguna de mis gotas (como timolol o brimonidina) puede afectar mi asma, pulso o medicamentos del corazón?",
+        "¿Me puedes enseñar cómo hacer la presión suave en el lagrimal y cuántos minutos separar si uso más de una gota?",
+        "¿Cada cuántos meses debo repetir el control de presión ocular, campo visual y OCT?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "pediatrics_acute_stewardship_who_aap",
+    "domain_code": "pediatrics_stewardship",
+    "domain_label_es": "Pediatría · Uso Seguro de Jarabes, Fiebre, Rehidratación y TDAH",
+    "title_es": "Pediatría Ambulatoria, Rehidratación, Seguridad de Jarabes y TDAH Pediátrico",
+    "organization": "OMS Pocket Book / AWaRe Pediátrico · AAP · NICE NG87 (TDAH)",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.who.int/publications/i/item/9789241548373",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "methylphenidate",
+      "lisdexamfetamine",
+      "dexamfetamine",
+      "atomoxetine",
+      "guanfacine",
+      "viloxazine",
+      "oral rehydration salts",
+      "acetaminophen",
+      "ibuprofen",
+      "amoxicillin",
+      "salbutamol",
+      "ivacaftor",
+      "tezacaftor",
+      "elexacaftor",
+      "pancreatin",
+      "somatropin",
+      "desmopressin",
+      "epinephrine",
+      "dextromethorphan",
+      "phenylephrine",
+      "pseudoephedrine",
+      "oxymetazoline",
+      "xylometazoline",
+      "naphazoline",
+      "promethazine",
+      "dexchlorpheniramine",
+      "dimenhydrinate",
+      "doxylamine",
+      "cyproheptadine",
+      "ambroxol",
+      "bromhexine",
+      "acetylcysteine",
+      "carbocisteine",
+      "erdosteine",
+      "guaifenesin",
+      "levodropropizine",
+      "cloperastine",
+      "benzonatate",
+      "noscapine",
+      "oxolamine",
+      "ebastine"
+    ],
+    "trigger_indications": [
+      "infection_acute",
+      "pain_inflammation",
+      "allergy_asthma"
+    ],
+    "related_exam_ids": [
+      "egfr_creatinine",
+      "liver_panel",
+      "qtc_ecg",
+      "g6pd_hemolysis_screen"
+    ],
+    "first_line_summary_es": "En pediatría ambulatoria (OMS / AAP), la dosificación se calcula SIEMPRE por peso corporal en kg usando jeringa dosificadora en mL (nunca cucharas caseras), priorizando Sales de Rehidratación Oral (SRO) en diarrea y paracetamol o ibuprofeno (>6 meses) en fiebre con malestar. En TDAH pediátrico ≥6 años (NICE NG87 / AAP), metilfenidato o lisdexanfetamina son primera línea farmacológica tras intervención psicosocial, con atomoxetina/guanfacina/viloxazina como alternativas no estimulantes.",
+    "key_decision_anchors_es": [
+      "SEGURIDAD DE JARABES Y GOTAS: verificar siempre la concentración exacta impresa en el frasco (ej. 100 mg/5 mL vs 160 mg/5 mL o gotas concentradas) y medir con jeringa graduada en mL.",
+      "Evitar antigripales combinados, antitusivos y descongestionantes de venta libre en niños pequeños (<4–6 años · FDA/AEMPS/AAP) por falta de eficacia y riesgo de sobredosis accidental.",
+      "En TDAH pediátrico (NICE NG87), controlar peso, talla, presión arterial y pulso basales y cada 6 meses; en fibrosis quística (elexacaftor/tezacaftor/ivacaftor), revisar interacciones CYP3A4 y enzimas hepáticas."
+    ],
+    "avoid_or_caution_es": [
+      "CONTRAINDICADO: prometazina en <2 años (riesgo fatal de depresión respiratoria · FDA Boxed Warning), benzonatato en <10 años (paro cardíaco por masticar la cápsula), codeína/tramadol en <12 años y aspirina en fiebre viral infantil (síndrome de Reye).",
+      "Evitar descongestionantes tópicos nasales (oximetazolina/nafazolina) en menores pequeños o por >3–5 días (toxicidad sistémica y efecto rebote).",
+      "No alternar de rutina paracetamol e ibuprofeno sin registro escrito de horas/dosis para evitar confusiones y duplicidad con antigripales."
+    ],
+    "monitoring_anchors_es": [
+      "Curva de peso/talla, frecuencia cardíaca y presión arterial en TDAH; hidratación y signos de alarma en cuadros agudos; perfil hepático en moduladores CFTR (fibrosis quística)."
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea Pediátrica Esencial (SRO, Fiebre, Infección AWaRe y TDAH)",
+          "summary_es": "Sales de Rehidratación Oral (SRO), paracetamol/ibuprofeno (>6m) dosificados por peso en mL, amoxicilina (OMS AWaRe Access), salbutamol inhalado con aerocámara y metilfenidato/lisdexanfetamina en TDAH ≥6 años.",
+          "example_agents_es": [
+            "Sales de Rehidratación Oral (SRO)",
+            "Paracetamol / Ibuprofeno (jeringa mL por peso)",
+            "Metilfenidato / Lisdexanfetamina (TDAH ≥6 a)",
+            "Amoxicilina / Salbutamol con aerocámara"
+          ],
+          "evidence_grade_es": "OMS Pocket Book / AAP / NICE NG87 · Fuerte",
+          "member_inns": [
+            "oral rehydration salts",
+            "acetaminophen",
+            "ibuprofen",
+            "amoxicillin",
+            "salbutamol",
+            "methylphenidate",
+            "lisdexamfetamine",
+            "dexamfetamine",
+            "epinephrine"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "Alternativas No Estimulantes (TDAH) y Pediatría de Especialidad",
+          "summary_es": "Atomoxetina, guanfacina LP y viloxazina en TDAH; moduladores CFTR (elexacaftor/tezacaftor/ivacaftor) y pancreatina en fibrosis quística; somatropina y desmopresina (enuresis/diabetes insípida).",
+          "example_agents_es": [
+            "Atomoxetina / Guanfacina / Viloxazina",
+            "Elexacaftor / Tezacaftor / Ivacaftor",
+            "Pancreatina / Somatropina / Desmopresina"
+          ],
+          "evidence_grade_es": "NICE NG87 / Guías Pediátricas Especializadas",
+          "member_inns": [
+            "atomoxetine",
+            "guanfacine",
+            "viloxazine",
+            "ivacaftor",
+            "tezacaftor",
+            "elexacaftor",
+            "pancreatin",
+            "somatropin",
+            "desmopressin",
+            "ebastine"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Precaución / Evitar en niños pequeños (Antitusivos, Descongestionantes y Sedantes OTC)",
+          "summary_es": "FDA, AEMPS y AAP desaconsejan antitusivos/descongestionantes/antihistamínicos sedantes OTC en niños pequeños (<4–6 años); prometazina contraindicada <2 años y benzonatato <10 años.",
+          "example_agents_es": [
+            "Prometazina (PROHIBIDA <2 a) / Benzonatato (<10 a)",
+            "Dextrometorfano / Fenilefrina / Pseudoefedrina",
+            "Oximetazolina / Nafazolina / Dexclorfeniramina",
+            "Ambroxol / Bromhexina / Carbocisteína (evitar <2 a)"
+          ],
+          "evidence_grade_es": "FDA / AEMPS / AAP · Seguridad Pediátrica",
+          "member_inns": [
+            "dextromethorphan",
+            "phenylephrine",
+            "pseudoephedrine",
+            "oxymetazoline",
+            "xylometazoline",
+            "naphazoline",
+            "promethazine",
+            "dexchlorpheniramine",
+            "dimenhydrinate",
+            "doxylamine",
+            "cyproheptadine",
+            "ambroxol",
+            "bromhexine",
+            "acetylcysteine",
+            "carbocisteine",
+            "erdosteine",
+            "guaifenesin",
+            "levodropropizine",
+            "cloperastine",
+            "benzonatate",
+            "noscapine",
+            "oxolamine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Sales de Rehidratación Oral (SRO) a pequeños sorbos frecuentes como pilar de la gastroenteritis infantil.",
+        "Anotar peso actual del niño, concentración del frasco (mg/mL) y hora exacta de cada toma para evitar duplicidades entre cuidadores."
+      ],
+      "avoid_combinations_es": [
+        "Antigripales combinados + Paracetamol/Ibuprofeno aparte (duplicidad oculta de paracetamol o fenilefrina).",
+        "Elexacaftor/Tezacaftor/Ivacaftor + Rifampicina / Carbamazepina / Hierba de San Juan (pérdida de eficacia) o Claritromicina sin ajuste de dosis.",
+        "Desmopresina + ingesta abundante de líquidos antes de dormir (riesgo de hiponatremia)."
+      ],
+      "reference_goals_es": [
+        "Dosis exactas por peso en mL con jeringa graduada, cero uso de antibióticos innecesarios en cuadros virales y seguimiento de crecimiento en TDAH."
+      ],
+      "patient_plain_summary_es": "En niños, la seguridad empieza por medir siempre los jarabes en mililitros (mL) con jeringa según el peso actual y nunca con cucharas de cocina. Los jarabes para la tos y antigripales de venta libre suelen ser innecesarios o riesgosos en niños pequeños; en cambio, la hidratación y consultar las señales de alerta son la mejor protección.",
+      "patient_questions_es": [
+        "¿Cuál es la dosis exacta en mililitros (mL) según el peso actual y la concentración de este frasco específico?",
+        "¿Este cuadro viral se maneja mejor con hidratación y medidas de alivio, o realmente requiere un antibiótico o jarabe?",
+        "¿Qué señales de alarma (dificultad para respirar, decaimiento marcado, rechazo de líquidos o fiebre persistente) indican ir a urgencias?"
+      ]
+    }
+  }
+]

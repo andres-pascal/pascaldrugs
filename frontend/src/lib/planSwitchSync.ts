@@ -14,6 +14,7 @@ import type {
   AgreedDrugPosology,
   DrugPosologyReference,
   DrugVigilanceSummary,
+  DuplicateIngredientAlert,
   PosologyFrequencyCode,
   PosologyUnit,
   TherapeuticOption,
@@ -347,4 +348,108 @@ export function applySwitchConductaToPosologies({
     addedReplacementDisplay,
     needsReferenceFetch,
   };
+}
+
+/**
+ * Pure deterministic synchronization for Head-to-Head Therapeutic Duplication Resolution (v2.15.1):
+ * - Marks all superseded duplicate siblings in the same class as `stop` ("Duplicidad terapéutica — se mantiene X")
+ * - Ensures the chosen winning drug is active (`keep` or preserves `adjust`) with SmPC default dose/frequency if not yet authored.
+ * - Cleanly flips winner <-> loser if the clinician switches their selection between duplicate candidates.
+ */
+export function applyDuplicationResolutionToPosologies(params: {
+  dup: DuplicateIngredientAlert;
+  keepInnEn: string;
+  keepDisplayEs: string;
+  stopDrugs: Array<{ inn_en: string; inn_es: string }>;
+  currentPosologies: AgreedDrugPosology[];
+  dataDrugs: DrugVigilanceSummary[];
+  posologyRefsByInn: Record<string, DrugPosologyReference>;
+}): AgreedDrugPosology[] {
+  const { keepInnEn, keepDisplayEs, stopDrugs, currentPosologies, dataDrugs, posologyRefsByInn } =
+    params;
+  const keepKey = keepInnEn.trim().toLowerCase();
+  const next = [...currentPosologies];
+
+  // 1. Mark every superseded duplicate sibling as STOP
+  for (const st of stopDrugs) {
+    const stopKey = st.inn_en.trim().toLowerCase();
+    if (!stopKey || stopKey === keepKey) continue;
+    const matched = dataDrugs.find(
+      (ds) => ds.drug.resolved && ds.drug.inn_en.toLowerCase() === stopKey,
+    );
+    const stopDisplay = matched
+      ? matched.drug.inn_es.split(" (")[0].trim()
+      : st.inn_es.split(" (")[0].trim();
+    const existingIdx = next.findIndex((p) => p.drug_inn_en.toLowerCase() === stopKey);
+    const stopNote = `Duplicidad terapéutica — se mantiene ${keepDisplayEs}`;
+    if (existingIdx >= 0) {
+      next[existingIdx] = {
+        ...next[existingIdx],
+        status: "stop",
+        timing_note_es: stopNote,
+      };
+    } else {
+      next.push({
+        drug_inn_en: stopKey,
+        drug_display_es: stopDisplay,
+        status: "stop",
+        dose_value: null,
+        dose_unit: "mg",
+        frequency_code: null,
+        duration_days: null,
+        conc_mg: null,
+        conc_ml: null,
+        weekly_day: null,
+        resume_days: null,
+        timing_note_es: stopNote,
+      });
+    }
+  }
+
+  // 2. Ensure the chosen winning drug is ACTIVE (keep / adjust) with SmPC seed if missing dose
+  const ref = posologyRefsByInn[keepKey];
+  const firstTyp = ref?.typical_regimens?.[0] || null;
+  const defaultFreq =
+    ((firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
+      (ref?.default_frequency_code as PosologyFrequencyCode | undefined) ||
+      "q24h_am") as PosologyFrequencyCode;
+  const defaultUnit =
+    ((firstTyp?.unit as PosologyUnit | undefined) ||
+      (ref?.canonical_unit as PosologyUnit | undefined) ||
+      "mg") as PosologyUnit;
+  const existingKeepIdx = next.findIndex((p) => p.drug_inn_en.toLowerCase() === keepKey);
+
+  if (existingKeepIdx >= 0) {
+    const prev = next[existingKeepIdx];
+    const wasStoppedOrPaused = prev.status === "stop" || prev.status === "pause";
+    next[existingKeepIdx] = {
+      ...prev,
+      status: wasStoppedOrPaused ? "keep" : prev.status,
+      dose_value: prev.dose_value ?? firstTyp?.dose_value ?? null,
+      dose_unit: prev.dose_unit || defaultUnit,
+      frequency_code: prev.frequency_code || defaultFreq,
+      weekly_day: (prev.frequency_code || defaultFreq) === "weekly" ? prev.weekly_day || "L" : prev.weekly_day,
+      timing_note_es:
+        prev.timing_note_es && prev.timing_note_es.startsWith("Duplicidad terapéutica")
+          ? `Única opción mantenida de su clase (duplicidad resuelta)`
+          : prev.timing_note_es || "Única opción mantenida de su clase (duplicidad resuelta)",
+    };
+  } else {
+    next.push({
+      drug_inn_en: keepKey,
+      drug_display_es: keepDisplayEs,
+      status: "keep",
+      dose_value: firstTyp?.dose_value ?? null,
+      dose_unit: defaultUnit,
+      frequency_code: defaultFreq,
+      duration_days: firstTyp?.duration_days_hint ?? null,
+      conc_mg: null,
+      conc_ml: null,
+      weekly_day: defaultFreq === "weekly" ? "L" : null,
+      resume_days: null,
+      timing_note_es: "Única opción mantenida de su clase (duplicidad resuelta)",
+    });
+  }
+
+  return next;
 }

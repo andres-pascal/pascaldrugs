@@ -132,6 +132,7 @@ interface CompactCaseV1 {
 }
 
 const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
+  duplication: "u",
   ddi_pgx: "d",
   mechanism_function: "f",
   international_guideline: "i",
@@ -141,6 +142,7 @@ const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
 };
 
 const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
+  u: "duplication",
   d: "ddi_pgx",
   f: "mechanism_function",
   i: "international_guideline",

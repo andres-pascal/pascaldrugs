@@ -29,6 +29,10 @@ import {
 import type { AgreedActionPlan, PlanEvidenceBasisKind } from "@/lib/types";
 
 const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: string }> = {
+  duplication: {
+    label: "Duplicidad resuelta",
+    style: "bg-rose-50 text-rose-950 ring-rose-300",
+  },
   local_guideline: {
     label: "Guía Int. + Local",
     style: "bg-teal-50 text-teal-950 ring-teal-300",

@@ -233,15 +233,46 @@ class NormalizedDrug(BaseModel):
     resolved: bool = True
 
 
+class DuplicateResolutionCandidate(BaseModel):
+    """Head-to-head comparative card for a single drug involved in a therapeutic duplication (No-SaMD · 0% PHI)."""
+
+    inn_en: str
+    inn_es: str
+    input_query: str = ""
+    is_chronic: bool = False
+    profile_fit_status: Literal["preferred", "acceptable", "caution", "avoid"] = "acceptable"
+    preference_badge_es: str = "Opción valorable"
+    fit_score: int = 0
+    active_ddi_count: int = 0
+    major_ddi_count: int = 0
+    ddi_summary_es: str = "Sin cruces mayores con el resto del esquema"
+    guideline_alignment_es: str = ""
+    guideline_grade_es: str | None = None
+    local_availability_es: str = ""
+    public_formulary_friendly: bool = True
+    mechanism_note_es: str = ""
+    renal_hepatic_note_es: str = ""
+    pgx_note_es: str | None = None
+    pros_es: list[str] = Field(default_factory=list)
+    cons_es: list[str] = Field(default_factory=list)
+
+
 class DuplicateIngredientAlert(BaseModel):
     inn_en: str
     inn_es: str
     source_inputs: list[str]
     severity: SeverityLevel = "major"
+    duplication_kind: Literal["exact_ingredient", "same_class"] = "exact_ingredient"
+    class_id: str | None = None
+    class_label_es: str | None = None
+    involved_inns_en: list[str] = Field(default_factory=list)
+    involved_inns_es: list[str] = Field(default_factory=list)
     title_es: str
     patient_summary_es: str
     caregiver_action_es: str
     clinical_detail_es: str
+    resolution_summary_es: str = ""
+    head_to_head_candidates: list[DuplicateResolutionCandidate] = Field(default_factory=list)
 
 
 class TherapeuticOption(BaseModel):

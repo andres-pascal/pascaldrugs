@@ -31,6 +31,7 @@ import { getDrugPosologyReference } from "@/lib/api";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import {
+  applyDuplicationResolutionToPosologies,
   applySwitchConductaToPosologies,
   findTargetDrugInRegimen,
   type SwitchLinkRecord,
@@ -47,6 +48,8 @@ import type {
   AgreedPlanDecision,
   AnalyzeResponse,
   DrugPosologyReference,
+  DuplicateIngredientAlert,
+  DuplicateResolutionCandidate,
   ExploratorySelectableDrug,
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
@@ -55,6 +58,7 @@ import type {
   TherapeuticOption,
 } from "@/lib/types";
 import { AdjustedPillboxPreview } from "./AdjustedPillboxPreview";
+import { DuplicationResolverCard, getDuplicationResolutionState } from "./DuplicationResolverCard";
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
 import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
@@ -103,6 +107,10 @@ const UMBRELLA_GUIDELINE_IDS = new Set([
 ]);
 
 const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }> = {
+  duplication: {
+    label: "Duplicidad resuelta",
+    style: "bg-rose-100 text-rose-950 ring-rose-300",
+  },
   local_guideline: {
     label: "Guía Int. + Local",
     style: "bg-teal-100 text-teal-950 ring-teal-300",
@@ -252,9 +260,20 @@ export function ActionPlanBuilder({
       }
     }
 
+    // Suppress noisy same-family swaps on classes that already have an active same-class duplication
+    // (e.g. don't suggest replacing Atorvastatin with Simvastatin when Atorvastatin + Rosuvastatin must first be reconciled!)
+    const duplicatedInns = new Set<string>(
+      (data.duplicate_alerts || [])
+        .filter((d) => d.duplication_kind === "same_class")
+        .flatMap((d) => (d.involved_inns_en || []).map((x) => x.toLowerCase())),
+    );
     // 1B. Function & Mechanism-of-Action clean alternatives from live same-family comparator (e.g., Fexuprazán P-CAB & Rabeprazol for Clopidogrel + Omeprazol!)
     const ddiMentionBlob = ddiList.map((d) => `${d.label_es} ${d.rationale_es}`).join(" ").toLowerCase();
     for (const comp of data.family_comparisons || []) {
+      const trigMatch = findTargetDrugInRegimen(comp.trigger_drug_es, data.drugs);
+      if (trigMatch && duplicatedInns.has(trigMatch.drug.inn_en.toLowerCase())) {
+        continue;
+      }
       const fnLabel = comp.therapeutic_function_es?.trim() || comp.family_label_es;
       const cleanOpts = (comp.options || []).filter(
         (opt) => !opt.is_current_in_regimen && !opt.has_cyp_clash,
@@ -559,6 +578,116 @@ export function ActionPlanBuilder({
   const adjustedPreviewSchedule = useMemo(
     () => applyAgreedPlanToSchedule(data.daily_schedule ?? null, currentPlan),
     [data.daily_schedule, currentPlan],
+  );
+
+  const handleResolveSameClassDuplication = ({
+    dup,
+    keepCandidate,
+    stopCandidates,
+  }: {
+    dup: DuplicateIngredientAlert;
+    keepCandidate: DuplicateResolutionCandidate;
+    stopCandidates: DuplicateResolutionCandidate[];
+  }) => {
+    const classShort = (dup.class_label_es || dup.inn_es).split(" (")[0].trim();
+    const stopNames = stopCandidates.map((c) => c.inn_es).join(" y ");
+    const optionId = `dup_resolve_${dup.class_id || dup.inn_en.toLowerCase()}`;
+    const basisTxt = [
+      keepCandidate.guideline_alignment_es ? `Guía: ${keepCandidate.guideline_alignment_es.split(".")[0]}` : null,
+      keepCandidate.local_availability_es ? `Local (${data.country_context.country_name_es}): ${keepCandidate.local_availability_es}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const decision: AgreedPlanDecision = {
+      option_id: optionId,
+      action_type: "switch_drug",
+      target_drug_es: stopNames || dup.inn_es,
+      label_es: `Resolver duplicidad (${classShort}): mantener solo ${keepCandidate.inn_es} y suspender ${stopNames}`,
+      resume_days: null,
+      evidence_basis_es: basisTxt || `Conciliación de duplicidad (${classShort}) · ${data.country_context.country_name_es}`,
+      evidence_kind: "duplication",
+      evidence_grade_es: keepCandidate.guideline_grade_es || "Seguridad · Cero duplicados",
+    };
+
+    const nextDecisions = [
+      ...currentPlan.decisions.filter((d) => d.option_id !== optionId),
+      decision,
+    ];
+    const nextPosologies = applyDuplicationResolutionToPosologies({
+      dup,
+      keepInnEn: keepCandidate.inn_en,
+      keepDisplayEs: keepCandidate.inn_es,
+      stopDrugs: stopCandidates.map((c) => ({ inn_en: c.inn_en, inn_es: c.inn_es })),
+      currentPosologies,
+      dataDrugs: data.drugs,
+      posologyRefsByInn,
+    });
+
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: nextDecisions,
+      posologies: nextPosologies,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    setAutoExpandInn(keepCandidate.inn_en.toLowerCase());
+    onChangePlan(nextPlan);
+  };
+
+  const handleConfirmExactDuplication = (dup: DuplicateIngredientAlert) => {
+    const optionId = `dup_exact_${dup.inn_en.toLowerCase()}`;
+    const exists = currentPlan.decisions.some((d) => d.option_id === optionId);
+    const nextDecisions = exists
+      ? currentPlan.decisions.filter((d) => d.option_id !== optionId)
+      : [
+          ...currentPlan.decisions,
+          {
+            option_id: optionId,
+            action_type: "monitor_keep" as const,
+            target_drug_es: dup.inn_es,
+            label_es: `Conciliar cajas duplicadas (${dup.source_inputs.join(" + ")}): dejar 1 sola presentación de ${dup.inn_es}`,
+            resume_days: null,
+            evidence_basis_es: `Conciliación terapéutica · ${dup.title_es}`,
+            evidence_kind: "duplication" as const,
+            evidence_grade_es: "Seguridad · Cero duplicados",
+          },
+        ];
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: nextDecisions,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    onChangePlan(nextPlan);
+  };
+
+  const handleReanalyzeWithoutDuplicates = ({
+    keepNameEs,
+    removeQueries,
+    dup,
+  }: {
+    keepNameEs: string;
+    removeQueries: string[];
+    dup: DuplicateIngredientAlert;
+  }) => {
+    if (!onApplyPlanSwapToAnalysis || removeQueries.length === 0) return;
+    onApplyPlanSwapToAnalysis({
+      addDrugName: keepNameEs,
+      replaceDrugName: removeQueries[0],
+      nextPlan: latestPlanRef.current,
+      sourceLabel: `Resolución duplicidad (${(dup.class_label_es || dup.inn_es).split(" (")[0]})`,
+    });
+  };
+
+  const unresolvedDupCount = useMemo(
+    () =>
+      (data.duplicate_alerts || []).filter(
+        (d) =>
+          (d.severity === "major" || d.duplication_kind === "same_class") &&
+          !getDuplicationResolutionState(d, currentPosologies, currentPlan.decisions).isResolved,
+      ).length,
+    [data.duplicate_alerts, currentPosologies, currentPlan.decisions],
   );
 
   const openAndScrollToAdjustedPillbox = () => {
@@ -901,6 +1030,21 @@ export function ActionPlanBuilder({
             <strong>Perfil Estudiante / Residente (práctica supervisada):</strong> uso estrictamente académico o bajo supervisión clínica directa; no emitir ni entregar como indicación terapéutica autónoma.
           </div>
         </div>
+      )}
+
+      {/* MANDATORY HEAD-TO-HEAD THERAPEUTIC DUPLICATION RESOLVER (never let a duplicate slip into Plan/QR/Pillbox!) */}
+      {(data.duplicate_alerts?.length || 0) > 0 && (
+        <DuplicationResolverCard
+          duplicateAlerts={data.duplicate_alerts}
+          countryNameEs={data.country_context.country_name_es}
+          currentPosologies={currentPosologies}
+          currentDecisions={currentPlan.decisions}
+          onResolveSameClass={handleResolveSameClassDuplication}
+          onConfirmExactReconciliation={handleConfirmExactDuplication}
+          onReanalyzeWithoutDuplicates={
+            onApplyPlanSwapToAnalysis ? handleReanalyzeWithoutDuplicates : undefined
+          }
+        />
       )}
 
       {/* Pre-entered Initial Dose Alerts (from Step 1 medication chips) */}
@@ -1364,7 +1508,9 @@ export function ActionPlanBuilder({
                     QR e impresión bloqueados ({criticalAlerts.length} alerta{criticalAlerts.length > 1 ? "s" : ""} crítica{criticalAlerts.length > 1 ? "s" : ""})
                   </div>
                   <p className="mt-0.5 text-[11px] leading-relaxed">
-                    Corrige la dosis/unidad marcada en rojo (1 clic) o confirma abajo si es una pauta excepcional bajo tu criterio clínico.
+                    {unresolvedDupCount > 0
+                      ? `Hay ${unresolvedDupCount} duplicidad${unresolvedDupCount > 1 ? "es" : ""} terapéutica${unresolvedDupCount > 1 ? "s" : ""} sin resolver arriba (elige un único medicamento en el comparador) o corrige las alertas rojas antes de emitir QR/impresión.`
+                      : "Corrige la dosis/unidad marcada en rojo (1 clic) o confirma abajo si es una pauta excepcional bajo tu criterio clínico."}
                   </p>
                 </div>
               </div>

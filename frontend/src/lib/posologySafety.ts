@@ -118,6 +118,53 @@ const SYSTEMIC_NSAID_INNS = new Set([
   "piroxicam",
   "aceclofenac",
   "dexketoprofen",
+  "lornoxicam",
+  "dexibuprofen",
+  "mefenamic acid",
+  "loxoprofen",
+  "etodolac",
+  "nabumetone",
+  "sulindac",
+  "acemetacin",
+]);
+
+const STATIN_INNS = new Set([
+  "atorvastatin",
+  "rosuvastatin",
+  "simvastatin",
+  "pravastatin",
+  "pitavastatin",
+  "fluvastatin",
+  "lovastatin",
+]);
+
+const PPI_PCAB_INNS = new Set([
+  "omeprazole",
+  "esomeprazole",
+  "pantoprazole",
+  "lansoprazole",
+  "rabeprazole",
+  "dexlansoprazole",
+  "fexuprazan",
+  "vonoprazan",
+]);
+
+const RAAS_INNS = new Set([
+  "enalapril",
+  "lisinopril",
+  "ramipril",
+  "captopril",
+  "perindopril",
+  "benazepril",
+  "losartan",
+  "valsartan",
+  "candesartan",
+  "irbesartan",
+  "telmisartan",
+  "olmesartan",
+  "azilsartan",
+  "sacubitril/valsartan",
+  "aliskiren",
 ]);
 
 const ANTICOAG_INNS = new Set([
@@ -128,6 +175,8 @@ const ANTICOAG_INNS = new Set([
   "dabigatran",
   "edoxaban",
   "enoxaparin",
+  "bemiparin",
+  "nadroparin",
 ]);
 
 export function getFrequencyLabel(code?: string | null, short = false): string {
@@ -1137,21 +1186,113 @@ export function evaluatePosologyAlerts(
     });
   }
 
-  // 10C. Duplicate active class posology (Dual NSAIDs or Dual Anticoagulants)
-  if (activeNsaids.length >= 2) {
+  // 10C. MANDATORY DUPLICATION SAFETY GATE (v2.15.1):
+  // Leaving ANY major therapeutic duplication unresolved (e.g. Atorvastatin + Rosuvastatin)
+  // triggers a CRITICAL alert blocking Return QR & Printed Pillbox until 1 single drug is chosen!
+  const posByInnLower = new Map(posologies.map((p) => [p.drug_inn_en.toLowerCase(), p]));
+  const alertedDupClassIds = new Set<string>();
+
+  for (const dup of data.duplicate_alerts || []) {
+    if (dup.duplication_kind !== "same_class" || dup.severity !== "major") continue;
+    const involved = dup.involved_inns_en || [];
+    if (involved.length < 2) continue;
+
+    const stillActiveEs: string[] = [];
+    for (let i = 0; i < involved.length; i += 1) {
+      const innLow = involved[i].toLowerCase();
+      const row = posByInnLower.get(innLow);
+      if (row && (row.status === "stop" || row.status === "pause")) {
+        continue;
+      }
+      stillActiveEs.push(dup.involved_inns_es?.[i] || row?.drug_display_es || involved[i]);
+    }
+
+    if (stillActiveEs.length >= 2) {
+      const cid = dup.class_id || dup.inn_en.toLowerCase();
+      alertedDupClassIds.add(cid);
+      const classShort = (dup.class_label_es || dup.inn_es).split(" (")[0].trim();
+      alerts.push({
+        alert_id: `dup_unresolved_${cid}`,
+        rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",
+        severity: "critical",
+        drug_inn_en: involved[0],
+        drug_inn_es: stillActiveEs.join(" + "),
+        title_es: `¡ALTO! Duplicidad terapéutica sin resolver (${classShort}): ${stillActiveEs.join(" + ")}`,
+        detail_es:
+          "Dejar dos medicamentos de la misma clase activos en el plan acordado o en el pastillero es un error evitable. Usa el comparador cabeza-a-cabeza arriba para elegir cuál único medicamento mantener según guías, perfil clínico y disponibilidad local.",
+        suggested_check_es:
+          "Seleccionar el medicamento más adecuado arriba (marca automáticamente el duplicado como «Suspender»).",
+        source: "Conciliación Terapéutica · Cero Duplicados (No-SaMD)",
+      });
+    }
+  }
+
+  // Also check clinician-authored Step 2 posologies directly (in case clinician manually added a duplicate in Step 2)
+  const activeStatins = activeItems
+    .filter((p) => STATIN_INNS.has(p.drug_inn_en.toLowerCase()))
+    .map((p) => p.drug_display_es);
+  if (activeStatins.length >= 2 && !alertedDupClassIds.has("statins")) {
+    alerts.push({
+      alert_id: "dup_class_statins",
+      rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",
+      severity: "critical",
+      drug_inn_en: "statins",
+      drug_inn_es: activeStatins.join(" + "),
+      title_es: `¡ALTO! Doble estatina activa en el plan (${activeStatins.join(" + ")})`,
+      detail_es:
+        "Mantener dos estatinas simultáneamente no aumenta protección cardiovascular y multiplica el riesgo de miopatía/rabdomiólisis y toxicidad hepática.",
+      suggested_check_es: "Dejar una única estatina y marcar la otra como «Suspender».",
+      source: "ESC/EAS · AHA/ACC · FDA SPL",
+    });
+  }
+  const activePpis = activeItems
+    .filter((p) => PPI_PCAB_INNS.has(p.drug_inn_en.toLowerCase()))
+    .map((p) => p.drug_display_es);
+  if (activePpis.length >= 2 && !alertedDupClassIds.has("acid_suppressants_ppi_pcab")) {
+    alerts.push({
+      alert_id: "dup_class_ppis",
+      rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",
+      severity: "critical",
+      drug_inn_en: "ppis",
+      drug_inn_es: activePpis.join(" + "),
+      title_es: `¡ALTO! Doble protector gástrico IBP/P-CAB activo (${activePpis.join(" + ")})`,
+      detail_es:
+        "Pautar dos supresores ácidos potentes simultáneamente es redundante y eleva efectos adversos. Consolidar a un único agente.",
+      suggested_check_es: "Mantener solo un protector gástrico y suspender el duplicado.",
+      source: "ACG · AGA · AEMPS CIMA",
+    });
+  }
+  const activeRaas = activeItems
+    .filter((p) => RAAS_INNS.has(p.drug_inn_en.toLowerCase()))
+    .map((p) => p.drug_display_es);
+  if (activeRaas.length >= 2 && !alertedDupClassIds.has("raas_blockers")) {
+    alerts.push({
+      alert_id: "dup_class_raas",
+      rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",
+      severity: "critical",
+      drug_inn_en: "raas",
+      drug_inn_es: activeRaas.join(" + "),
+      title_es: `¡ALTO! Doble bloqueo RAAS activo (${activeRaas.join(" + ")})`,
+      detail_es:
+        "Combinar dos IECA/ARA-II/ARNI está contraindicado/desaconsejado por riesgo de lesión renal aguda, hiperkalemia e hipotensión (y angioedema con ARNI+IECA).",
+      suggested_check_es: "Mantener un único agente RAAS y marcar el otro como «Suspender».",
+      source: "ESC 2024 · KDIGO 2024",
+    });
+  }
+  if (activeNsaids.length >= 2 && !alertedDupClassIds.has("systemic_nsaids")) {
     alerts.push({
       alert_id: "dup_class_nsaids",
       rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",
-      severity: "major",
+      severity: "critical",
       drug_inn_en: "nsaids",
       drug_inn_es: activeNsaids.join(" + "),
-      title_es: `Doble AINE sistémico activo en el plan (${activeNsaids.join(" + ")})`,
+      title_es: `¡ALTO! Doble AINE sistémico activo en el plan (${activeNsaids.join(" + ")})`,
       detail_es: "Pautar dos AINE sistémicos simultáneamente multiplica el riesgo de hemorragia digestiva y daño renal sin beneficio analgésico adicional.",
       suggested_check_es: "Valorar suspender uno de los dos AINE.",
       source: "FDA SPL · AEMPS CIMA",
     });
   }
-  if (activeAnticoags.length >= 2) {
+  if (activeAnticoags.length >= 2 && !alertedDupClassIds.has("anticoagulants")) {
     alerts.push({
       alert_id: "dup_class_anticoags",
       rule_id: "SAME_CLASS_DUPLICATE_POSOLOGY",

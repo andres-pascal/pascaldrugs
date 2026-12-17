@@ -5,6 +5,7 @@ import {
   evaluatePosologyAlerts,
   reconcileAgreedPlanPosologies,
 } from "@/lib/posologySafety";
+import { applyDuplicationResolutionToPosologies } from "@/lib/planSwitchSync";
 import { defaultRowFromItem, resolveBandsForRow } from "@/lib/schedulePrintUtils";
 import type {
   AgreedActionPlan,
@@ -12,6 +13,7 @@ import type {
   AnalyzeResponse,
   DailySchedulePlan,
   DrugPosologyReference,
+  DuplicateIngredientAlert,
   PrintableScheduleConfig,
 } from "@/lib/types";
 
@@ -499,5 +501,141 @@ describe("posologySafety — P0 prescribing-error guardrails", () => {
     const hold = next.slots.find((s) => s.slot_id === "hold_confirm");
     expect(hold?.items.some((i) => i.drug_inn_en === "omeprazole")).toBe(true);
     expect(hold?.items[0].recommendation_es).toContain("Sustituido por Pantoprazol");
+  });
+
+  it("blocks QR/pillbox with critical SAME_CLASS_DUPLICATE_POSOLOGY until statin duplication is resolved & cleanly flips winner", () => {
+    const statinDup: DuplicateIngredientAlert = {
+      inn_en: "class:statins",
+      inn_es: "Estatinas (Inhibidores de HMG-CoA reductasa)",
+      source_inputs: ["Atorvastatina", "Rosuvastatina"],
+      severity: "major",
+      duplication_kind: "same_class",
+      class_id: "statins",
+      class_label_es: "Estatinas (Inhibidores de HMG-CoA reductasa)",
+      involved_inns_en: ["atorvastatin", "rosuvastatin"],
+      involved_inns_es: ["Atorvastatina", "Rosuvastatina"],
+      title_es: "Duplicidad terapéutica de estatinas: Atorvastatina + Rosuvastatina",
+      patient_summary_es: "Tienes dos medicamentos distintos para el colesterol.",
+      caregiver_action_es: "Confirmar cuál única estatina debe quedar en el pastillero.",
+      clinical_detail_es: "Duplicidad terapéutica de estatinas.",
+      resolution_summary_es: "Rosuvastatina tiene menos cruces CYP3A4.",
+      head_to_head_candidates: [],
+    };
+
+    const atorvaRef = makePosologyRef({
+      inn_en: "atorvastatin",
+      inn_es: "Atorvastatina",
+      default_frequency_code: "q24h_pm",
+      typical_regimens: [
+        {
+          regimen_id: "atorva_40",
+          label_es: "40 mg · c/24 h",
+          indication_es: "Dislipidemia",
+          dose_value: 40,
+          unit: "mg",
+          frequency_code: "q24h_pm",
+          duration_days_hint: null,
+          population: "adult",
+        },
+      ],
+    });
+    const rosuRef = makePosologyRef({
+      inn_en: "rosuvastatin",
+      inn_es: "Rosuvastatina",
+      default_frequency_code: "q24h_pm",
+      typical_regimens: [
+        {
+          regimen_id: "rosu_20",
+          label_es: "20 mg · c/24 h",
+          indication_es: "Dislipidemia",
+          dose_value: 20,
+          unit: "mg",
+          frequency_code: "q24h_pm",
+          duration_days_hint: null,
+          population: "adult",
+        },
+      ],
+    });
+
+    const data = makeBaseAnalyzeResponse({
+      drugs: [
+        {
+          drug: { resolved: true, inn_en: "atorvastatin", inn_es: "Atorvastatina", input_query: "Atorvastatina" },
+        },
+        {
+          drug: { resolved: true, inn_en: "rosuvastatin", inn_es: "Rosuvastatina", input_query: "Rosuvastatina" },
+        },
+      ] as unknown as AnalyzeResponse["drugs"],
+      duplicate_alerts: [statinDup],
+      posology_references: [atorvaRef, rosuRef],
+    });
+
+    // 1. Before resolution (empty posologies): critical SAME_CLASS_DUPLICATE_POSOLOGY fires
+    const emptyAlerts = evaluatePosologyAlerts([], data);
+    expect(
+      emptyAlerts.some(
+        (a) => a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY" && a.severity === "critical",
+      ),
+    ).toBe(true);
+
+    // 2. Both statins active in Step 2: still critical!
+    const bothActive: AgreedDrugPosology[] = [
+      {
+        drug_inn_en: "atorvastatin",
+        drug_display_es: "Atorvastatina",
+        status: "keep",
+        dose_value: 40,
+        dose_unit: "mg",
+        frequency_code: "q24h_pm",
+      },
+      {
+        drug_inn_en: "rosuvastatin",
+        drug_display_es: "Rosuvastatina",
+        status: "keep",
+        dose_value: 20,
+        dose_unit: "mg",
+        frequency_code: "q24h_pm",
+      },
+    ];
+    const bothAlerts = evaluatePosologyAlerts(bothActive, data);
+    expect(
+      bothAlerts.some(
+        (a) => a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY" && a.severity === "critical",
+      ),
+    ).toBe(true);
+
+    // 3. One-click resolve: keep Rosuvastatina, stop Atorvastatina -> critical alert disappears!
+    const refsByInn = { atorvastatin: atorvaRef, rosuvastatin: rosuRef };
+    const resolvedRosu = applyDuplicationResolutionToPosologies({
+      dup: statinDup,
+      keepInnEn: "rosuvastatin",
+      keepDisplayEs: "Rosuvastatina",
+      stopDrugs: [{ inn_en: "atorvastatin", inn_es: "Atorvastatina" }],
+      currentPosologies: bothActive,
+      dataDrugs: data.drugs,
+      posologyRefsByInn: refsByInn,
+    });
+    expect(resolvedRosu.find((p) => p.drug_inn_en === "atorvastatin")?.status).toBe("stop");
+    expect(resolvedRosu.find((p) => p.drug_inn_en === "rosuvastatin")?.status).toBe("keep");
+    const afterResolveAlerts = evaluatePosologyAlerts(resolvedRosu, data);
+    expect(afterResolveAlerts.some((a) => a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY")).toBe(false);
+
+    // 4. Flip clinician choice to Atorvastatina -> cleanly reactivates Atorvastatina and stops Rosuvastatina!
+    const flippedAtorva = applyDuplicationResolutionToPosologies({
+      dup: statinDup,
+      keepInnEn: "atorvastatin",
+      keepDisplayEs: "Atorvastatina",
+      stopDrugs: [{ inn_en: "rosuvastatin", inn_es: "Rosuvastatina" }],
+      currentPosologies: resolvedRosu,
+      dataDrugs: data.drugs,
+      posologyRefsByInn: refsByInn,
+    });
+    expect(flippedAtorva.find((p) => p.drug_inn_en === "atorvastatin")?.status).toBe("keep");
+    expect(flippedAtorva.find((p) => p.drug_inn_en === "rosuvastatin")?.status).toBe("stop");
+    expect(
+      evaluatePosologyAlerts(flippedAtorva, data).some(
+        (a) => a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY",
+      ),
+    ).toBe(false);
   });
 });

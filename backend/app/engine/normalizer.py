@@ -23,6 +23,7 @@ from app.data.transversal_meta import (
     get_transversal_meta,
     resolve_horizon_and_goal,
 )
+from app.engine.duplication_resolver import detect_same_class_duplications
 from app.schemas import (
     DuplicateIngredientAlert,
     MedicationCaseItem,
@@ -425,6 +426,9 @@ async def normalize_drugs(
                         inn_es=drug.inn_es,
                         source_inputs=unique_labels,
                         severity="moderate",
+                        duplication_kind="exact_ingredient",
+                        involved_inns_en=[inn_en],
+                        involved_inns_es=[drug.inn_es],
                         title_es=f"Vitamina D presente en dos productos ({names_joined}): verificar dosis total acumulada",
                         patient_summary_es=(
                             f"Tanto {names_joined} aportan Vitamina D3 (por ejemplo en combinación semanal para huesos + calcio diario con vitamina D). "
@@ -445,6 +449,9 @@ async def normalize_drugs(
                         inn_es=drug.inn_es,
                         source_inputs=unique_labels,
                         severity="major",
+                        duplication_kind="exact_ingredient",
+                        involved_inns_en=[inn_en],
+                        involved_inns_es=[drug.inn_es],
                         title_es=f"Duplicidad oculta: {names_joined} contienen ambos {drug.inn_es}",
                         patient_summary_es=(
                             f"¡Atención! Ingresaste {names_joined}, pero ambos contienen exactamente el mismo principio activo ({drug.inn_es}). "
@@ -464,59 +471,8 @@ async def normalize_drugs(
                     )
                 )
 
-    # Hidden SAME-CLASS therapeutic duplications (LAMA+LAMA inhaled anticholinergics & NSAID+NSAID systemic overlap!)
-    _LAMA_CLASS = {"tiotropium", "umeclidinium", "glycopyrronium", "ipratropium"}
-    lama_hits = [d for d in resolved if d.inn_en in _LAMA_CLASS]
-    if len(lama_hits) >= 2:
-        lama_sources = list(dict.fromkeys(d.source_combo_brand or d.input_query for d in lama_hits))
-        lama_names = " + ".join(d.inn_es for d in lama_hits)
-        duplicate_alerts.append(
-            DuplicateIngredientAlert(
-                inn_en=lama_hits[0].inn_en,
-                inn_es=f"Broncodilatadores anticolinérgicos LAMA ({lama_names})",
-                source_inputs=lama_sources,
-                severity="major",
-                title_es=f"Duplicidad oculta de inhaladores LAMA: {' + '.join(lama_sources)}",
-                patient_summary_es=(
-                    f"Estás combinando dos inhaladores de la misma familia anticolinérgica ({lama_names}). "
-                    "Duplicarlos NO abre mejor los bronquios pero aumenta boca seca, taquicardia, dificultad para orinar (retención urinaria) y glaucoma agudo."
-                ),
-                caregiver_action_es=(
-                    f"Revisar hoy los inhaladores ({' + '.join(lama_sources)}) y confirmar con el médico o neumólogo cuál único mantener (ej. si usas triple terapia como Trelegy/Trimbow, suspender el LAMA aislado como Spiriva)."
-                ),
-                clinical_detail_es=(
-                    f"Duplicidad terapéutica de clase LAMA/anticolinérgico inhalado ({lama_names} desde {' + '.join(lama_sources)}). Conciliar inhaladores (GOLD EPOC)."
-                ),
-            )
-        )
-
-    _SYSTEMIC_NSAID_CLASS = {
-        "ibuprofen", "naproxen", "diclofenac", "aceclofenac", "dexketoprofen",
-        "ketoprofen", "ketorolac", "meloxicam", "piroxicam", "celecoxib",
-        "etoricoxib", "nimesulide", "indomethacin", "lysine clonixinate",
-    }
-    nsaid_hits = [d for d in resolved if d.inn_en in _SYSTEMIC_NSAID_CLASS]
-    if len(nsaid_hits) >= 2:
-        nsaid_sources = list(dict.fromkeys(d.source_combo_brand or d.input_query for d in nsaid_hits))
-        nsaid_names = " + ".join(d.inn_es for d in nsaid_hits)
-        duplicate_alerts.append(
-            DuplicateIngredientAlert(
-                inn_en=nsaid_hits[0].inn_en,
-                inn_es=f"Antiinflamatorios AINE ({nsaid_names})",
-                source_inputs=nsaid_sources,
-                severity="major",
-                title_es=f"Duplicidad oculta de antiinflamatorios (AINE): {' + '.join(nsaid_sources)}",
-                patient_summary_es=(
-                    f"Estás sumando dos antiinflamatorios de la misma familia ({nsaid_names}) a la vez. "
-                    "Mezclar dos AINEs NO quita mejor el dolor, pero multiplica el riesgo de úlcera, sangrado digestivo, subida de presión y daño renal agudo."
-                ),
-                caregiver_action_es=(
-                    f"NO tomar ambos antiinflamatorios ({' + '.join(nsaid_sources)}) el mismo día; dejar solo uno o consultar en farmacia/médico usar paracetamol como complemento."
-                ),
-                clinical_detail_es=(
-                    f"Duplicidad terapéutica AINE + AINE ({nsaid_names} desde {' + '.join(nsaid_sources)}): inhibición redundante COX-1/COX-2 con riesgo gastroduodenal y renal severo."
-                ),
-            )
-        )
+    # Hidden SAME-CLASS therapeutic duplications across 20 clinical classes (Statins, PPIs/P-CABs, Anticoagulants,
+    # NSAIDs, RAAS blockers, Beta-blockers, CCBs, SSRIs/SNRIs, Benzos/Z-drugs, LAMA/LABA, Diuretics, Antidiabetics, etc.)
+    duplicate_alerts.extend(detect_same_class_duplications(resolved))
 
     return resolved, unresolved, combo_notes, duplicate_alerts, rx_statuses

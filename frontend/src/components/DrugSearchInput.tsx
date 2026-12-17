@@ -36,6 +36,7 @@ import {
   Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
+import { CATALOG_METRICS } from "@/lib/brand";
 import {
   exportEncryptedProfilesBackup,
   importEncryptedProfilesBackup,
@@ -1234,8 +1235,8 @@ export function DrugSearchInput({
               <span>Combinaciones en 1 pastilla</span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800 ring-1 ring-indigo-200">
                 {viewMode === "professional"
-                  ? "137 FDC · Pylera · VIH · TB · Cardio"
-                  : "137 combinados · Pylera · Cardio · VIH"}
+                  ? `${CATALOG_METRICS.combos} FDC · Pylera · VIH · TB · Cardio`
+                  : `${CATALOG_METRICS.combos} combinados · Pylera · Cardio · VIH`}
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-indigo-600 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -1314,7 +1315,7 @@ export function DrugSearchInput({
                     : "Suplementos, Vitaminas y Fitoterápicos"}
               </span>
               <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-300">
-                37 · Biotina · Vit. K · Magnesio · Cúrcuma · Levadura roja
+                {CATALOG_METRICS.supplements} · Biotina · Vit. K · Magnesio · Cúrcuma · Levadura roja
               </span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-emerald-700 transition-transform group-open:rotate-180" aria-hidden="true" />

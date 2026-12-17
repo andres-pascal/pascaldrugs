@@ -21,6 +21,7 @@ from app.engine.burden_and_allergies import (
     evaluate_allergies_and_excipients,
 )
 from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_roles_for_drug
+from app.engine.duplication_resolver import enrich_duplicate_alerts_head_to_head
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.friendly_guide import build_patient_friendly_guide
 from app.engine.lab_guideline_engine import (
@@ -1496,7 +1497,11 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         "Frecuencias Biogeográficas Poblacionales (CPIC CC0)",
         "FDA Table of Substrates, Inhibitors & Inducers",
     }
-    dup_by_inn = {dup.inn_en: dup for dup in duplicate_alerts}
+    dup_by_inn: dict[str, DuplicateIngredientAlert] = {}
+    for dup in duplicate_alerts:
+        dup_by_inn[dup.inn_en] = dup
+        for inv_en in dup.involved_inns_en:
+            dup_by_inn.setdefault(inv_en, dup)
 
     for drug, (pgx_list, cpic_st), (pv, faers_st, label_st) in zip(normalized_drugs, pgx_tuples, pv_tuples):
         cpic_statuses.append(cpic_st)
@@ -2306,6 +2311,18 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         lang=lang,
     )
     _enrich_switch_replacements(interactions, drug_summaries, lang=lang)
+    enrich_duplicate_alerts_head_to_head(
+        duplicate_alerts=duplicate_alerts,
+        active_drugs=active_drugs,
+        interactions=interactions,
+        drug_summaries=drug_summaries,
+        allergy_alerts=allergy_alerts,
+        posology_references=posology_references,
+        clinical_guidelines=clinical_guidelines,
+        drug_guideline_matches=drug_guideline_matches,
+        profile=profile,
+        country_ctx=country_ctx,
+    )
 
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,

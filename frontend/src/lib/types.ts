@@ -297,15 +297,44 @@ export interface NormalizedDrug {
   resolved: boolean;
 }
 
+export interface DuplicateResolutionCandidate {
+  inn_en: string;
+  inn_es: string;
+  input_query?: string;
+  is_chronic?: boolean;
+  profile_fit_status: "preferred" | "acceptable" | "caution" | "avoid";
+  preference_badge_es: string;
+  fit_score: number;
+  active_ddi_count: number;
+  major_ddi_count: number;
+  ddi_summary_es: string;
+  guideline_alignment_es: string;
+  guideline_grade_es?: string | null;
+  local_availability_es: string;
+  public_formulary_friendly: boolean;
+  mechanism_note_es: string;
+  renal_hepatic_note_es: string;
+  pgx_note_es?: string | null;
+  pros_es: string[];
+  cons_es: string[];
+}
+
 export interface DuplicateIngredientAlert {
   inn_en: string;
   inn_es: string;
   source_inputs: string[];
   severity: SeverityLevel;
+  duplication_kind?: "exact_ingredient" | "same_class";
+  class_id?: string | null;
+  class_label_es?: string | null;
+  involved_inns_en?: string[];
+  involved_inns_es?: string[];
   title_es: string;
   patient_summary_es: string;
   caregiver_action_es: string;
   clinical_detail_es: string;
+  resolution_summary_es?: string;
+  head_to_head_candidates?: DuplicateResolutionCandidate[];
 }
 
 export interface TherapeuticOption {
@@ -1454,6 +1483,7 @@ export interface PresetRegimen {
 }
 
 export type PlanEvidenceBasisKind =
+  | "duplication"
   | "ddi_pgx"
   | "mechanism_function"
   | "international_guideline"

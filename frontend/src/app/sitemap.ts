@@ -56,16 +56,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  const toLastMod = (iso?: string): Date =>
+    iso ? new Date(`${iso}T00:00:00.000Z`) : lastMod;
+
   const interactionPages: MetadataRoute.Sitemap = seoCatalog.interactions.map((item) => ({
     url: `${SITE_URL}/interacciones/${item.slug}`,
-    lastModified: lastMod,
+    lastModified: toLastMod(item.reviewed_iso),
     changeFrequency: "monthly",
     priority: item.severity === "major" ? 0.85 : 0.75,
   }));
 
   const comboPages: MetadataRoute.Sitemap = seoCatalog.combos.map((combo) => ({
     url: `${SITE_URL}/combinaciones/${combo.slug}`,
-    lastModified: lastMod,
+    lastModified: toLastMod(combo.reviewed_iso),
     changeFrequency: "monthly",
     priority: 0.8,
   }));

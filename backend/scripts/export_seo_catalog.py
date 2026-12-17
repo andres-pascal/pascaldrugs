@@ -24,6 +24,9 @@ from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
 from app.data.ddi_curated import CURATED_DDIS
 from app.data.drugs_es import COMBO_CATALOG, DRUG_BY_INN_EN
 from app.data.transversal_meta import TRANSVERSAL_META_BY_INN
+from app.data.wave_registry import load_registered_waves
+
+LEGACY_BASELINE_ISO = "2026-12-14"
 
 
 def _slugify(text: str) -> str:
@@ -63,6 +66,18 @@ def _food_label_es(food_rule: str) -> str:
 
 
 def main() -> None:
+    # Build per-DDI and per-FDC lastModified lookup from declarative waves so sitemap.xml
+    # emits stable per-URL lastmod dates rather than bumping all URLs on every wave release.
+    ddi_reviewed_by_pair: dict[tuple[str, str], str] = {}
+    combo_reviewed_by_brand: dict[str, str] = {}
+    for pack in load_registered_waves():
+        wave_iso = pack.manifest.reviewed_iso
+        for d in pack.ddis:
+            pair_key = tuple(sorted([d.drug_a.strip().lower(), d.drug_b.strip().lower()]))
+            ddi_reviewed_by_pair[pair_key] = d.last_reviewed_iso or wave_iso
+        for c in pack.combos:
+            combo_reviewed_by_brand[c.brand_display] = wave_iso
+
     # 1. Build curated interactions catalog (deduped by canonical pair)
     seen_pairs: set[tuple[str, str]] = set()
     used_ddi_slugs: set[str] = set()
@@ -116,6 +131,7 @@ def main() -> None:
             "source": item.source,
             "spacing_solvable": bool(item.spacing_solvable),
             "resolution_owner": item.resolution_owner,
+            "reviewed_iso": ddi_reviewed_by_pair.get(pair, LEGACY_BASELINE_ISO),
             "analyze_meds": f"{a_base},{b_base}",
         })
         ddi_slugs_by_inn.setdefault(a_key, []).append(slug)
@@ -182,6 +198,7 @@ def main() -> None:
             "note_es": combo.note_es,
             "ingredients": ing_list,
             "related_interaction_slugs": related_ddi_set[:8],
+            "reviewed_iso": combo_reviewed_by_brand.get(combo.brand_display, LEGACY_BASELINE_ISO),
             "analyze_med": analyze_token,
         })
 

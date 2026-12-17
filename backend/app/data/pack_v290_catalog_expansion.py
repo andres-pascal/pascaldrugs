@@ -212,7 +212,7 @@ def build_extra_drugs_v290(DrugEntry: type) -> list:
             ),
         ),
         (
-            "mebendazole", "Mebendazol", "6691", "P02CA01",
+            "mebendazole", "Mebendazol", "6672", "P02CA01",
             "Antiparasitario antihelmíntico (CONTRAINDICADO con metronidazol · riesgo SJS/NET)",
             ("mebendazol", "mebendazole", "lomper", "vermox", "pantelmin"),
             (

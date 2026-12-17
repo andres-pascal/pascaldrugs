@@ -1338,7 +1338,7 @@ DRUG_CATALOG: list[DrugEntry] = [
     DrugEntry(
         inn_en="etoricoxib",
         inn_es="Etoricoxib",
-        rxcui="337525",
+        rxcui="307296",
         atc_code="M01AH05",
         therapeutic_class_es="Antiinflamatorio selectivo COX-2 (AINE)",
         aliases=("etoricoxib", "arcoxia", "exxiv", "torixib"),

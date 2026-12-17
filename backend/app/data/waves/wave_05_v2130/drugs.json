@@ -359,12 +359,15 @@
         "guideline_name": "FDA Table of PGx / EMA EPAR Camzyos — CYP2C19 Mandatory Dosing (2024)",
         "guideline_url": "https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenetic-associations",
         "risk_by_phenotype": {
-          "poor_metabolizer": "reduccion_dosis_inicial_2.5mg_y_tope_5mg_riesgo_ic",
-          "intermediate_metabolizer": "vigilancia_estrecha_ecocardiograma",
-          "normal_metabolizer": "pauta_estandar_con_ecocardiograma"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal",
+          "RM": "normal",
+          "UM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer"
+          "PM",
+          "IM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2C19 el mavacamten se acumula hasta 3 veces más, aumentando el riesgo de debilitar la fuerza del corazón: se requieren dosis iniciales más bajas (2,5 mg) y tope máximo reducido (5 mg/día).",
@@ -1964,13 +1967,13 @@
         "guideline_name": "CPIC Guideline for Statins and SLCO1B1, ABCG2 and CYP2C9 (2022)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-statins/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "limitar_a_20mg_o_cambiar_estatina",
-          "intermediate_metabolizer": "limitar_a_40mg_diarios",
-          "normal_metabolizer": "pauta_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "intermediate_metabolizer"
+          "PM",
+          "IM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2C9 la fluvastatina puede acumularse y provocar dolor muscular; CPIC recomienda tope ≤ 20 mg/día o elegir otra estatina no dependiente de CYP2C9.",
@@ -1983,12 +1986,13 @@
         "guideline_name": "CPIC Guideline for Statins and SLCO1B1, ABCG2 and CYP2C9 (2022)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-statins/",
         "risk_by_phenotype": {
-          "poor_function": "limitar_a_40mg_o_alternativa",
-          "decreased_function": "vigilar_mialgias_en_dosis_altas",
-          "normal_function": "pauta_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_function"
+          "PM",
+          "IM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "Si existe función reducida del transportador hepático SLCO1B1, limitar dosis altas (≤ 40 mg/día) ayuda a prevenir dolor muscular.",

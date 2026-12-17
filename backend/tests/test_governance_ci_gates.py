@@ -350,9 +350,10 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
     ]
     assert orphan_ddis == [], f"Orphan INN keys in CURATED_DDIS: {orphan_ddis}"
 
-    # Every CURATED_CPIC_BY_DRUG entry must satisfy PgxFinding.clinical_severity Literal
+    # Every CURATED_CPIC_BY_DRUG entry must satisfy PgxFinding.clinical_severity & PhenotypeFrequency.clinical_risk_type
     from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
     valid_pgx_sev = {"fatal_toxicity", "high_impact", "moderate"}
+    valid_risk_types = {"efficacy_loss", "increased_exposure", "normal", "variable"}
     bad_pgx = [
         (drug, p.gene, p.clinical_severity)
         for drug, pairs in CURATED_CPIC_BY_DRUG.items()
@@ -360,6 +361,13 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
         if p.clinical_severity not in valid_pgx_sev
     ]
     assert bad_pgx == [], f"Invalid clinical_severity in CURATED_CPIC_BY_DRUG: {bad_pgx}"
+    bad_risk_types = [
+        (drug, p.gene, p.risk_by_phenotype)
+        for drug, pairs in CURATED_CPIC_BY_DRUG.items()
+        for p in pairs
+        if not set(p.risk_by_phenotype.values()).issubset(valid_risk_types)
+    ]
+    assert bad_risk_types == [], f"Invalid risk_by_phenotype values in CURATED_CPIC_BY_DRUG: {bad_risk_types}"
 
 
 # ===========================================================================

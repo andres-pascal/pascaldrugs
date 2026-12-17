@@ -5430,11 +5430,11 @@
         "guideline_name": "CPIC Guideline for Aminoglycosides and MT-RNR1 (2021)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-aminoglycosides-and-mt-rnr1/",
         "risk_by_phenotype": {
-          "increased_risk": "evitar_aminoglucosido_sistemico_sordera_irreversible",
-          "normal_risk": "uso_estandar_monitorizado"
+          "POS": "increased_exposure",
+          "NEG": "normal"
         },
         "actionable_phenotypes": [
-          "increased_risk"
+          "POS"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En portadores de variantes mitocondriales MT-RNR1 (ej. m.1555A>G), incluso una sola dosis sistémica de aminoglucósido puede causar pérdida auditiva permanente; la vía oftálmica tópica tiene absorción sistémica mínima pero debe avisarse si hay antecedente familiar de sordera por antibióticos.",

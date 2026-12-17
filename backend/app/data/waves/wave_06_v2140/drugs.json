@@ -3233,12 +3233,14 @@
         "guideline_name": "FDA Table of PGx / SPL Xenazine — CYP2D6 Mandatory Genotyping > 50 mg/day",
         "guideline_url": "https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenetic-associations",
         "risk_by_phenotype": {
-          "poor_metabolizer": "tope_estricto_50mg_dia_y_25mg_dosis_unica",
-          "intermediate_metabolizer": "vigilar_sedacion_parkinsonismo_y_qtc",
-          "normal_metabolizer": "titulacion_estandar_hasta_100mg_dia"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal",
+          "UM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer"
+          "PM",
+          "IM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2D6 (o tomando fluoxetina/paroxetina/bupropión) la tetrabenazina se acumula 3 veces más, exigiendo limitar la dosis máxima diaria a 50 mg.",
@@ -3618,11 +3620,13 @@
         "guideline_name": "FDA Table of PGx / SPL Austedo — CYP2D6 Dosing Cap (36 mg/day)",
         "guideline_url": "https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenetic-associations",
         "risk_by_phenotype": {
-          "poor_metabolizer": "tope_estricto_36mg_dia_y_18mg_toma",
-          "normal_metabolizer": "titulacion_hasta_48mg_dia"
+          "PM": "increased_exposure",
+          "IM": "normal",
+          "NM": "normal",
+          "UM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer"
+          "PM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2D6 (o junto a fluoxetina/paroxetina/bupropión) la dosis máxima diaria se limita a 36 mg/día para prevenir sedación, parkinsonismo y prolongación QT.",
@@ -5643,15 +5647,15 @@
         "guideline_name": "CPIC Guideline for Tricyclic Antidepressants and CYP2D6/CYP2C19",
         "guideline_url": "https://cpicpgx.org/guidelines/guideline-for-tricyclic-antidepressants-and-cyp2d6-and-cyp2c19/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_triciclico_o_reducir_50pct_con_niveles",
-          "ultrarapid_metabolizer": "evitar_por_fallo_terapeutico_o_toxicidad",
-          "intermediate_metabolizer": "considerar_reduccion_25pct",
-          "normal_metabolizer": "dosis_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal",
+          "UM": "efficacy_loss"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "ultrarapid_metabolizer",
-          "intermediate_metabolizer"
+          "PM",
+          "IM",
+          "UM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2D6 la imipramina se acumula con riesgo cardiaco y anticolinérgico; CPIC recomienda evitarla o reducir 50% con control de niveles plasmáticos.",
@@ -5664,13 +5668,16 @@
         "guideline_name": "CPIC Guideline for Tricyclic Antidepressants and CYP2D6/CYP2C19",
         "guideline_url": "https://cpicpgx.org/guidelines/guideline-for-tricyclic-antidepressants-and-cyp2d6-and-cyp2c19/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_o_reducir_50pct_por_acumulacion",
-          "ultrarapid_metabolizer": "evitar_por_conversion_rapida_a_desipramina",
-          "normal_metabolizer": "dosis_estandar"
+          "PM": "increased_exposure",
+          "IM": "normal",
+          "NM": "normal",
+          "RM": "efficacy_loss",
+          "UM": "efficacy_loss"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "ultrarapid_metabolizer"
+          "PM",
+          "UM",
+          "RM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "CYP2C19 controla el paso de imipramina a desipramina; en metabolizadores lentos o ultrarrápidos conviene elegir un antidepresivo no dependiente de CYP2C19.",
@@ -5833,13 +5840,15 @@
         "guideline_name": "CPIC Guideline for Tricyclic Antidepressants and CYP2D6/CYP2C19",
         "guideline_url": "https://cpicpgx.org/guidelines/guideline-for-tricyclic-antidepressants-and-cyp2d6-and-cyp2c19/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_o_reducir_50pct_en_dosis_antidepresivas",
-          "ultrarapid_metabolizer": "evitar_por_fallo_terapeutico",
-          "normal_metabolizer": "dosis_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal",
+          "UM": "efficacy_loss"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "ultrarapid_metabolizer"
+          "PM",
+          "IM",
+          "UM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En dosis antidepresivas (> 25 mg/día), los metabolizadores lentos de CYP2D6 acumulan doxepina y requieren evitarla o reducir la dosis al 50%.",
@@ -5852,13 +5861,16 @@
         "guideline_name": "CPIC Guideline for Tricyclic Antidepressants and CYP2D6/CYP2C19",
         "guideline_url": "https://cpicpgx.org/guidelines/guideline-for-tricyclic-antidepressants-and-cyp2d6-and-cyp2c19/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_o_reducir_50pct",
-          "ultrarapid_metabolizer": "valorar_alternativa",
-          "normal_metabolizer": "dosis_estandar"
+          "PM": "increased_exposure",
+          "IM": "normal",
+          "NM": "normal",
+          "RM": "efficacy_loss",
+          "UM": "efficacy_loss"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "ultrarapid_metabolizer"
+          "PM",
+          "UM",
+          "RM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "Los metabolizadores lentos de CYP2C19 acumulan doxepina en dosis antidepresivas.",
@@ -7557,11 +7569,13 @@
         "guideline_name": "FDA Table of PGx / SPL Orap — Mandatory CYP2D6 Genotyping > 4 mg/day",
         "guideline_url": "https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenetic-associations",
         "risk_by_phenotype": {
-          "poor_metabolizer": "tope_absoluto_4mg_adultos_y_0.05mg_kg_ninos",
-          "normal_metabolizer": "titulacion_hasta_10mg_con_ecg"
+          "PM": "increased_exposure",
+          "IM": "normal",
+          "NM": "normal",
+          "UM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer"
+          "PM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2D6 la pimozida se acumula y puede causar arritmias cardiacas mortales: la dosis máxima absoluta es 4 mg/día en adultos (0,05 mg/kg/día en niños).",
@@ -7734,15 +7748,15 @@
         "guideline_name": "CPIC Guideline for Tricyclic Antidepressants and CYP2D6/CYP2C19",
         "guideline_url": "https://cpicpgx.org/guidelines/guideline-for-tricyclic-antidepressants-and-cyp2d6-and-cyp2c19/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_o_reducir_50pct_con_niveles",
-          "ultrarapid_metabolizer": "evitar_por_fallo_terapeutico",
-          "intermediate_metabolizer": "reducir_25pct",
-          "normal_metabolizer": "dosis_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal",
+          "UM": "efficacy_loss"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "ultrarapid_metabolizer",
-          "intermediate_metabolizer"
+          "PM",
+          "IM",
+          "UM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "La desipramina depende casi por completo de CYP2D6; en metabolizadores lentos se acumula con riesgo cardiaco grave.",
@@ -8256,13 +8270,13 @@
         "guideline_name": "CPIC Guideline for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs (2020)",
         "guideline_url": "https://cpicpgx.org/guidelines/cpic-guideline-for-nsaids-based-on-cyp2c9-genotype/",
         "risk_by_phenotype": {
-          "poor_metabolizer": "evitar_o_reducir_dosis_50pct_por_riesgo_gi_y_renal",
-          "intermediate_metabolizer": "iniciar_con_dosis_minima_eficaz",
-          "normal_metabolizer": "pauta_estandar"
+          "PM": "increased_exposure",
+          "IM": "increased_exposure",
+          "NM": "normal"
         },
         "actionable_phenotypes": [
-          "poor_metabolizer",
-          "intermediate_metabolizer"
+          "PM",
+          "IM"
         ],
         "patient_note_efficacy_es": "",
         "patient_note_exposure_es": "En metabolizadores lentos de CYP2C9 el lornoxicam se acumula mucho más y aumenta el riesgo de úlcera digestiva o daño renal; CPIC recomienda elegir otro analgésico o reducir la dosis.",

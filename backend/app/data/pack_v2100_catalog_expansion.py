@@ -102,7 +102,7 @@ def build_extra_drugs_v2100(DrugEntry: type) -> list:
             ("Alta carga anticolinérgica (ACB 3): evitar en ≥65 años y con donepezilo; con inhibidores potentes CYP3A4 (claritromicina, itraconazol, ritonavir) reducir tope a 2 mg/día.",),
         ),
         (
-            "medroxyprogesterone", "Medroxiprogesterona acetato (MPA)", "6694", "G03DA02",
+            "medroxyprogesterone", "Medroxiprogesterona acetato (MPA)", "6691", "G03DA02",
             "Progestágeno oral o inyectable trimestral (vigilar densidad ósea y uso prolongado a dosis altas)",
             ("medroxiprogesterona", "medroxyprogesterone", "provera", "depo-provera", "depo provera", "sayana"),
             ("dolor o hinchazón en pierna o falta de aire (trombosis)", "cefalea persistente nueva o cambios visuales (alerta EMA meningioma en uso prolongado a dosis altas)"),

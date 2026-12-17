@@ -1,0 +1,171 @@
+[
+  {
+    "brand_display": "Coartem / Riamet (Arteméter + Lumefantrina)",
+    "aliases": [
+      "coartem",
+      "riamet",
+      "artemeter lumefantrina",
+      "artemether lumefantrine",
+      "arteméter lumefantrina"
+    ],
+    "ingredients_en": [
+      "artemether",
+      "lumefantrine"
+    ],
+    "note_es": "Expandido a arteméter + lumefantrina (1.ª línea OMS en malaria por P. falciparum: tomar SIEMPRE con comida grasa/leche; evitar rifampicina/inductores CYP3A4 y fármacos QTc).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Malarone / Malanil (Atovacuona + Proguanil)",
+    "aliases": [
+      "malarone",
+      "malanil",
+      "atovacuona proguanil",
+      "atovaquone proguanil"
+    ],
+    "ingredients_en": [
+      "atovaquone",
+      "proguanil"
+    ],
+    "note_es": "Expandido a atovacuona + proguanil (profilaxis/tratamiento malaria: tomar CON grasa/leche; evitar si TFGe <30 mL/min o con rifampicina; vigilar INR con warfarina).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Fansidar (Pirimetamina + Sulfadoxina)",
+    "aliases": [
+      "fansidar",
+      "pirimetamina sulfadoxina",
+      "pyrimethamine sulfadoxine"
+    ],
+    "ingredients_en": [
+      "pyrimethamine",
+      "sulfadoxine"
+    ],
+    "note_es": "Expandido a pirimetamina + sulfadoxina (alergia cruzada a sulfamidas/SJS, déficit G6PD y antagonismo de folatos).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "ASMQ (Artesunato + Mefloquina)",
+    "aliases": [
+      "asmq",
+      "artesunato mefloquina",
+      "artesunate mefloquine"
+    ],
+    "ingredients_en": [
+      "artesunate",
+      "mefloquine"
+    ],
+    "note_es": "Expandido a artesunato + mefloquina (esquema ACT OPS/LATAM para malaria: vigilar neuropsiquiatría, QTc y hemólisis tardía).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Lonsurf (Trifluridina + Tipiracilo)",
+    "aliases": [
+      "lonsurf",
+      "trifluridina tipiracilo",
+      "trifluridine tipiracil"
+    ],
+    "ingredients_en": [
+      "trifluridine",
+      "tipiracil"
+    ],
+    "note_es": "Expandido a trifluridina + tipiracilo (quimioterapia oral en ciclos días 1–5 y 8–12 cada 28 días: tomar dentro de 1 h tras comer y controlar hemograma).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "DuoDote / ATNAA (Atropina + Pralidoxima)",
+    "aliases": [
+      "duodote",
+      "atnaa",
+      "atropina pralidoxima",
+      "atropine pralidoxime"
+    ],
+    "ingredients_en": [
+      "atropine",
+      "pralidoxime"
+    ],
+    "note_es": "Expandido a atropina + pralidoxima (autoinyector de emergencia para intoxicación por organofosforados/agentes nerviosos).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Suboxone / Zubsolv (Buprenorfina + Naloxona)",
+    "aliases": [
+      "suboxone",
+      "zubsolv",
+      "buprenorfina naloxona",
+      "buprenorphine naloxone"
+    ],
+    "ingredients_en": [
+      "buprenorphine",
+      "naloxone"
+    ],
+    "note_es": "Expandido a buprenorfina + naloxona (terapia sublingual de trastorno por uso de opioides: vigilar depresión respiratoria con benzodiacepinas/alcohol y evitar naltrexona/nalmefeno).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Auvelity (Dextrometorfano + Bupropión)",
+    "aliases": [
+      "auvelity",
+      "dextrometorfano bupropion",
+      "dextromethorphan bupropion"
+    ],
+    "ingredients_en": [
+      "dextromethorphan",
+      "bupropion"
+    ],
+    "note_es": "Expandido a dextrometorfano + bupropión (antidepresivo combinado: contraindicado con IMAO/linezolid y en trastornos convulsivos; vigilar síndrome serotoninérgico).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Trizivir (Abacavir + Lamivudina + Zidovudina)",
+    "aliases": [
+      "trizivir",
+      "abacavir lamivudina zidovudina"
+    ],
+    "ingredients_en": [
+      "abacavir",
+      "lamivudine",
+      "zidovudine"
+    ],
+    "note_es": "Expandido a abacavir + lamivudina + zidovudina (VIH: HLA-B*57:01 obligatorio por abacavir y vigilancia hematológica por zidovudina).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Metaglip (Glipizida + Metformina)",
+    "aliases": [
+      "metaglip",
+      "glipizida metformina",
+      "glipizide metformin"
+    ],
+    "ingredients_en": [
+      "glipizide",
+      "metformin"
+    ],
+    "note_es": "Expandido a glipizida + metformina (riesgo de hipoglucemia por sulfonilurea y ajuste renal obligatorio de metformina si TFGe <30–45 mL/min).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Osvaren (Acetato de calcio + Carbonato de magnesio)",
+    "aliases": [
+      "osvaren",
+      "acetato de calcio magnesio"
+    ],
+    "ingredients_en": [
+      "calcium acetate",
+      "magnesium"
+    ],
+    "note_es": "Expandido a acetato de calcio + magnesio (quelante de fósforo en diálisis: tomar CON comidas y separar ≥2–4 h de levotiroxina y quinolonas).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  }
+]

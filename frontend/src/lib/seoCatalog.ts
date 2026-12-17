@@ -25,6 +25,7 @@ export interface SeoInteractionItem {
   source: string;
   spacing_solvable: boolean;
   resolution_owner: string;
+  reviewed_iso?: string;
   analyze_meds: string;
   related_combo_slugs: string[];
   related_interaction_slugs: string[];
@@ -51,6 +52,7 @@ export interface SeoComboItem {
   note_es: string;
   ingredients: SeoComboIngredient[];
   related_interaction_slugs: string[];
+  reviewed_iso?: string;
   analyze_med: string;
 }
 

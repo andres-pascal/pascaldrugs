@@ -41,7 +41,7 @@ class WaveCpicPairSpec(BaseModel):
     clinical_severity: Literal["fatal_toxicity", "high_impact", "moderate"] = "high_impact"
     guideline_name: str
     guideline_url: str
-    risk_by_phenotype: dict[str, str]
+    risk_by_phenotype: dict[str, Literal["efficacy_loss", "increased_exposure", "normal", "variable"]]
     actionable_phenotypes: list[str]
     patient_note_efficacy_es: str = ""
     patient_note_exposure_es: str = ""

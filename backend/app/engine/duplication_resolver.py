@@ -439,19 +439,17 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
 )
 
 
-# Country-specific public formulary label helper (Clean-Room public health authorities)
-_COUNTRY_FORMULARY_LABEL: dict[str, str] = {
-    "CO": "PBS / MinSalud Colombia (cobertura pública amplia)",
-    "ES": "Financiado SNS España (genérico de referencia)",
-    "CL": "Red pública / CESFAM / GES Chile",
-    "MX": "Compendio Nacional IMSS / SSA México",
-    "BR": "RENAME / SUS / Farmácia Popular Brasil",
-    "AR": "PMO / Remediar Argentina",
-    "PE": "PNUME / MINSA Perú",
-    "EC": "CNMB / MSP Ecuador",
-    "UY": "FTM / SNIS Uruguay",
-    "US": "Generic Tier-1 (FDA Orange Book)",
-    "GB": "NHS Generic First-Line",
+from app.data.country_health_systems import get_country_formulary_short
+
+# Line-code score weights (structured — replaces fragile ES substring match)
+_LINE_CODE_SCORE_WEIGHT: dict[str, int] = {
+    "first_line": 10,
+    "first_line_comorbidity": 8,
+    "second_line": 2,
+    "third_line_special": 0,
+    "rescue_symptomatic": 0,
+    "avoid_caution": -20,
+    "no_guideline_match": 0,
 }
 
 
@@ -658,6 +656,15 @@ _DRUG_COMPARATIVE_PROFILES: dict[str, DrugComparativeProfile] = {
 }
 
 
+def _hydrate_comparative_profile_packs() -> None:
+    from app.data.guideline_registry import apply_packs_to_comparative_profiles
+
+    apply_packs_to_comparative_profiles(_DRUG_COMPARATIVE_PROFILES, DrugComparativeProfile)
+
+
+_hydrate_comparative_profile_packs()
+
+
 def detect_same_class_duplications(resolved: list[NormalizedDrug]) -> list[DuplicateIngredientAlert]:
     """Detect all same-class therapeutic duplications across the 20 clinical rules (excluding paused drugs)."""
     alerts: list[DuplicateIngredientAlert] = []
@@ -706,10 +713,7 @@ def detect_same_class_duplications(resolved: list[NormalizedDrug]) -> list[Dupli
 
 def _local_formulary_text(inn_en: str, country_ctx: CountryContext, local_delta_note: str | None) -> tuple[str, bool]:
     prof = _DRUG_COMPARATIVE_PROFILES.get(inn_en)
-    country_lbl = _COUNTRY_FORMULARY_LABEL.get(
-        country_ctx.iso2.upper(),
-        f"Red pública / formulario local ({country_ctx.country_name_es})",
-    )
+    country_lbl = get_country_formulary_short(country_ctx.iso2, country_ctx.country_name_es)
     if prof is None:
         return (
             f"Verificar cobertura en {country_lbl}",
@@ -920,15 +924,22 @@ def enrich_duplicate_alerts_head_to_head(
 
             # 4. International Guidelines & Class-specific clinical edge
             guideline_grade: str | None = None
+            guideline_id_ref: str | None = None
+            guideline_source_url: str | None = None
             local_delta_short: str | None = None
             if gmatches:
                 gm = gmatches[0]
                 guideline_grade = gm.recommendation_grade_es
+                guideline_id_ref = gm.guideline_id
+                guideline_source_url = gm.official_source_url
                 gcard = guide_by_id.get(gm.guideline_id)
                 if gcard and gcard.local_delta:
                     local_delta_short = gcard.local_delta.authority_name_es
-                if "1.ª" in gm.treatment_line_label_es or "primera" in gm.treatment_line_label_es.lower():
-                    score += 8
+                if gcard and not guideline_source_url:
+                    guideline_source_url = gcard.official_source_url
+                score += _LINE_CODE_SCORE_WEIGHT.get(gm.treatment_line_code, 0)
+                if gm.treatment_line_code == "avoid_caution":
+                    cons.append("Posición de precaución o evitar en guía clínica internacional")
                 guideline_alignment = (
                     prof.guideline_edge_es
                     if prof
@@ -988,6 +999,8 @@ def enrich_duplicate_alerts_head_to_head(
                     ddi_summary_es=ddi_summary,
                     guideline_alignment_es=guideline_alignment,
                     guideline_grade_es=guideline_grade,
+                    guideline_id=guideline_id_ref,
+                    official_source_url=guideline_source_url,
                     local_availability_es=local_avail_es,
                     public_formulary_friendly=is_public_friendly,
                     mechanism_note_es=mech_note,

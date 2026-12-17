@@ -1198,3 +1198,12 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
         ),
     ),
 }
+
+
+def _hydrate_exploratory_ebm_packs() -> None:
+    from app.data.guideline_registry import apply_packs_to_exploratory_ebm
+
+    apply_packs_to_exploratory_ebm(EXPLORATORY_ALTERNATIVES_BY_GUIDELINE, ExploratoryOptionSpec)
+
+
+_hydrate_exploratory_ebm_packs()

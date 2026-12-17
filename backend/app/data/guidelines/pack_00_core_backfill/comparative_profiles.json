@@ -1,0 +1,994 @@
+[
+  {
+    "inn_en": "naproxen",
+    "mechanism_es": "AINE no selectivo (propiónico · menor riesgo CV relativo)",
+    "guideline_edge_es": "Menor perfil de riesgo trombótico CV entre AINE clásicos (ESC/FDA); requiere gastroprotección si riesgo GI.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Perfil cardiovascular más neutro entre AINE clásicos"
+    ],
+    "extra_cons_es": [
+      "Riesgo digestivo y renal; evitar en ERC avanzada o anticoagulación"
+    ]
+  },
+  {
+    "inn_en": "ibuprofen",
+    "mechanism_es": "AINE no selectivo de semivida corta",
+    "guideline_edge_es": "Opción de uso puntual breve en dosis baja; puede interferir con el efecto antiagregante de aspirina si coinciden.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Amplia disponibilidad y semivida corta para uso puntual"
+    ],
+    "extra_cons_es": [
+      "Puede antagonizar efecto antiagregante de aspirina si se toma antes"
+    ]
+  },
+  {
+    "inn_en": "celecoxib",
+    "mechanism_es": "AINE inhibidor selectivo COX-2",
+    "guideline_edge_es": "Menor riesgo de úlcera digestiva frente a AINE no selectivos; vigilar riesgo CV y metabolismo CYP2C9 (CPIC).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Menor toxicidad gastrointestinal que AINE clásicos"
+    ],
+    "extra_cons_es": [
+      "Precaución cardiovascular y renal; evitar si alergia a sulfonamidas"
+    ]
+  },
+  {
+    "inn_en": "etoricoxib",
+    "mechanism_es": "Inhibidor selectivo COX-2 de toma única diaria",
+    "guideline_edge_es": "Alta comodidad 1 vez/día con menor lesión gástrica, pero mayor precaución de presión arterial y riesgo CV.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Toma única cada 24 h y menor lesión gástrica"
+    ],
+    "extra_cons_es": [
+      "Contraindicado en HTA no controlada o cardiopatía isquémica"
+    ]
+  },
+  {
+    "inn_en": "diclofenac",
+    "mechanism_es": "AINE derivado fenilacético",
+    "guideline_edge_es": "Eficaz en dolor musculoesquelético agudo, pero con advertencia EMA/FDA por mayor riesgo cardiovascular sistémico.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Mayor riesgo trombótico CV frente a naproxeno (preferir vía tópica si localizado)"
+    ]
+  },
+  {
+    "inn_en": "ketorolac",
+    "mechanism_es": "AINE analgésico potente de uso estrictamente breve",
+    "guideline_edge_es": "Reservado a dolor agudo ≤5 días; alto riesgo de sangrado digestivo e insuficiencia renal aguda.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Uso máximo 5 días; alto riesgo gastrointestinal y renal (evitar en ≥65 años)"
+    ]
+  },
+  {
+    "inn_en": "meloxicam",
+    "mechanism_es": "AINE oxicam preferencial COX-2",
+    "guideline_edge_es": "Toma única diaria; metabolizado por CYP2C9 (CPIC Nivel A en metabolizadores lentos).",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Toma 1 vez/día"
+    ],
+    "extra_cons_es": [
+      "Semivida prolongada en metabolizadores lentos CYP2C9"
+    ]
+  },
+  {
+    "inn_en": "amlodipine",
+    "mechanism_es": "Calcioantagonista DHP de semivida muy larga (35–50 h)",
+    "guideline_edge_es": "Pilar de 1.ª línea ESC 2024 / AHA-ACC / WHO HEARTS con cobertura de 24 h sostenida.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Cobertura continua de 24 h incluso ante olvido puntual y máxima disponibilidad"
+    ],
+    "extra_cons_es": [
+      "Puede causar edema maleolar dosis-dependiente"
+    ]
+  },
+  {
+    "inn_en": "lercanidipine",
+    "mechanism_es": "Calcioantagonista DHP lipofílico de 3.ª generación",
+    "guideline_edge_es": "Menor incidencia de edema de tobillos frente a amlodipino/nifedipino; tomar 15 min antes de comidas.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Menor riesgo de edema de tobillos que amlodipino"
+    ],
+    "extra_cons_es": [
+      "Requiere toma antes de comidas y evita inhibidores potentes CYP3A4"
+    ]
+  },
+  {
+    "inn_en": "nifedipine",
+    "mechanism_es": "Calcioantagonista DHP (solo formulaciones LP en HTA crónica)",
+    "guideline_edge_es": "Preferente en hipertensión gestacional (LP); nunca usar liberación inmediata sublingual en crisis HTA.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Amplio respaldo de seguridad en embarazo (liberación prolongada)"
+    ],
+    "extra_cons_es": [
+      "No triturar ni partir comprimidos LP; riesgo de cefalea/edema"
+    ]
+  },
+  {
+    "inn_en": "lorazepam",
+    "mechanism_es": "Benzodiacepina de acción intermedia (glucuronidación directa)",
+    "guideline_edge_es": "Sin metabolitos activos ni dependencia CYP450: preferible cuando se requiere uso breve en hepatopatía o polifarmacia.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": true,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Sin metabolitos activos ni vía CYP3A4 (más predecible en hepatopatía)"
+    ],
+    "extra_cons_es": [
+      "Riesgo de sedación, caídas y dependencia (evitar uso crónico en ≥65 años)"
+    ]
+  },
+  {
+    "inn_en": "diazepam",
+    "mechanism_es": "Benzodiacepina de acción muy larga (metabolitos activos)",
+    "guideline_edge_es": "Acumulación prolongada en adultos mayores y hepatopatía; alto riesgo de caídas y fracturas.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Semivida muy larga con acumulación y alto riesgo de caídas en ≥65 años"
+    ]
+  },
+  {
+    "inn_en": "clonazepam",
+    "mechanism_es": "Benzodiacepina de acción larga (CYP3A4)",
+    "guideline_edge_es": "Uso acotado en trastornos específicos; alta carga sedante y riesgo de caídas en adultos mayores.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Riesgo de sedación prolongada, caídas y síndrome de abstinencia al retirar"
+    ]
+  },
+  {
+    "inn_en": "alprazolam",
+    "mechanism_es": "Benzodiacepina de acción corta (sustrato CYP3A4)",
+    "guideline_edge_es": "Alto potencial de rebote ansioso y dependencia; fuerte sensibilidad a inhibidores CYP3A4.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Riesgo de rebote inter-dosis, dependencia e interacciones CYP3A4"
+    ]
+  },
+  {
+    "inn_en": "zolpidem",
+    "mechanism_es": "Hipnótico no benzodiacepínico Z (CYP3A4)",
+    "guideline_edge_es": "Solo para insomnio a muy corto plazo; riesgo de caídas nocturnas y conductas complejas del sueño.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Riesgo de caídas nocturnas y somnolencia residual (ajustar dosis en mujeres/mayores)"
+    ]
+  },
+  {
+    "inn_en": "tiotropium",
+    "mechanism_es": "Anticolinérgico inhalado LAMA (24 h)",
+    "guideline_edge_es": "Máxima evidencia histórica GOLD en reducción de exacerbaciones de EPOC y asma grave (Respimat).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Toma 1 vez/día con amplia evidencia GOLD y GINA"
+    ],
+    "extra_cons_es": [
+      "Vigilar sequedad bucal y retención urinaria en hiperplasia prostática"
+    ]
+  },
+  {
+    "inn_en": "umeclidinium",
+    "mechanism_es": "LAMA inhalado de toma única diaria (Ellipta)",
+    "guideline_edge_es": "Alta facilidad de inhalación 1 vez/día en monoterapia o en combinaciones fijas LAMA/LABA y triples.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Dispositivo sencillo de 1 inhalación diaria"
+    ],
+    "extra_cons_es": [
+      "Disponibilidad variable en canastas básicas"
+    ]
+  },
+  {
+    "inn_en": "glycopyrronium",
+    "mechanism_es": "LAMA inhalado de inicio rápido (24 h)",
+    "guideline_edge_es": "Broncodilatación rápida y sostenida 24 h en EPOC (monoterapia o triple terapia).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Inicio broncodilatador rápido y 1 toma diaria"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "ipratropium",
+    "mechanism_es": "Anticolinérgico inhalado de acción corta (SAMA)",
+    "guideline_edge_es": "Uso de rescate o pauta 3–4 veces/día; en EPOC de mantenimiento GOLD prefiere LAMA de 24 h.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Máxima disponibilidad en atención primaria y urgencias"
+    ],
+    "extra_cons_es": [
+      "Requiere 3–4 aplicaciones al día; menor adherencia en mantenimiento"
+    ]
+  },
+  {
+    "inn_en": "formoterol",
+    "mechanism_es": "LABA de inicio rápido (1–3 min) y acción 12 h",
+    "guideline_edge_es": "Único LABA respaldado por GINA 2025 para terapia MART (mantenimiento + rescate) junto a ICS.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Inicio rápido: permite estrategia MART con budesonida/beclometasona (GINA Track 1)"
+    ],
+    "extra_cons_es": [
+      "Nunca usar solo en asma sin corticoide inhalado"
+    ]
+  },
+  {
+    "inn_en": "salmeterol",
+    "mechanism_es": "LABA de inicio más lento (12 h)",
+    "guideline_edge_es": "Mantenimiento en asma (siempre con ICS) o EPOC; no apto para alivio rápido de crisis.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Inicio lento (no sirve como rescate) y sensible a inhibidores CYP3A4"
+    ]
+  },
+  {
+    "inn_en": "vilanterol",
+    "mechanism_es": "Ultra-LABA de 24 h (1 vez al día)",
+    "guideline_edge_es": "Comodidad de 1 inhalación diaria en combinaciones fijas ICS/LABA o LAMA/LABA.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Posología de 1 vez al día que facilita adherencia"
+    ],
+    "extra_cons_es": [
+      "Sustrato CYP3A4; no es inhalador de rescate"
+    ]
+  },
+  {
+    "inn_en": "indacaterol",
+    "mechanism_es": "Ultra-LABA de 24 h para EPOC",
+    "guideline_edge_es": "Broncodilatador potente 1 vez/día específico para mantenimiento de EPOC (GOLD).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "1 toma diaria con inicio rápido en EPOC"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "furosemide",
+    "mechanism_es": "Diurético de asa de referencia",
+    "guideline_edge_es": "Estándar universal en congestión aguda/crónica; biodisponibilidad oral variable en edema intestinal.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Máxima disponibilidad universal y titulación flexible"
+    ],
+    "extra_cons_es": [
+      "Biodisponibilidad oral errática (10–90%) y mayor fluctuación de potasio"
+    ]
+  },
+  {
+    "inn_en": "torasemide",
+    "mechanism_es": "Diurético de asa de mayor biodisponibilidad (>80%) y acción prolongada",
+    "guideline_edge_es": "Absorción oral más predecible y acción más suave durante el día que furosemida en IC crónica.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Absorción oral estable (>80%) y menor urgencia miccional brusca"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "bumetanide",
+    "mechanism_es": "Diurético de asa potente de alta biodisponibilidad oral",
+    "guideline_edge_es": "Útil cuando existe resistencia a furosemida oral por congestión intestinal (1 mg ≈ 40 mg furosemida).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Alta absorción oral útil en congestión refractaria"
+    ],
+    "extra_cons_es": [
+      "Vigilar calambres musculares e hipokalemia"
+    ]
+  },
+  {
+    "inn_en": "indapamide",
+    "mechanism_es": "Diurético tipo tiazida (acción vasodilatadora 24 h)",
+    "guideline_edge_es": "Preferido por ESC 2024 por acción sostenida de 24 h y perfil metabólico más neutro.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Acción continua 24 h y menor alteración metabólica"
+    ],
+    "extra_cons_es": [
+      "Vigilar hiponatremia e hipokalemia en mayores"
+    ]
+  },
+  {
+    "inn_en": "chlorthalidone",
+    "mechanism_es": "Diurético tipo tiazida de semivida muy larga",
+    "guideline_edge_es": "Respaldado por AHA/ACC por reducción robusta de eventos CV; mayor riesgo de hipokalemia que HCTZ.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Mayor potencia antihipertensiva nocturna y evidencia CV"
+    ],
+    "extra_cons_es": [
+      "Mayor riesgo de hipokalemia e hiponatremia: controlar electrolitos"
+    ]
+  },
+  {
+    "inn_en": "hydrochlorothiazide",
+    "mechanism_es": "Diurético tiazídico clásico",
+    "guideline_edge_es": "Universal en combinaciones fijas y canastas públicas; menor duración de 24 h que indapamida/clortalidona.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Disponibilidad universal y presente en múltiples combinaciones fijas"
+    ],
+    "extra_cons_es": [
+      "Fotosensibilidad y vigilancia de K+/Na+/ácido úrico"
+    ]
+  },
+  {
+    "inn_en": "gliclazide",
+    "mechanism_es": "Sulfonilurea de 2.ª generación (liberación modificada)",
+    "guideline_edge_es": "Sulfonilurea preferida por OMS/ADA cuando se requiere bajo costo por menor riesgo de hipoglucemia que glibenclamida.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Menor riesgo de hipoglucemia grave y peso neutro frente a glibenclamida"
+    ],
+    "extra_cons_es": [
+      "Aún conlleva riesgo de hipoglucemia si se saltan comidas"
+    ]
+  },
+  {
+    "inn_en": "glimepiride",
+    "mechanism_es": "Sulfonilurea de toma única diaria",
+    "guideline_edge_es": "Alternativa ampliamente disponible con menor hipoglucemia que glibenclamida; ajustar con cautela en ERC.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Toma 1 vez/día y amplia disponibilidad"
+    ],
+    "extra_cons_es": [
+      "Precaución de hipoglucemia en ERC o adultos mayores"
+    ]
+  },
+  {
+    "inn_en": "glibenclamide",
+    "mechanism_es": "Sulfonilurea clásica de acción larga con metabolitos renales activos",
+    "guideline_edge_es": "Desaconsejada en mayores ≥65 años y ERC por alto riesgo de hipoglucemia severa prolongada.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Alto riesgo de hipoglucemia severa prolongada (evitar en ≥65 años y ERC)"
+    ]
+  },
+  {
+    "inn_en": "empagliflozin",
+    "mechanism_es": "Inhibidor SGLT2 con triple indicación (DM2 · IC · ERC)",
+    "guideline_edge_es": "Respaldo Clase I/1A en DM2, IC (ICFEr e ICFEp) y ERC (KDIGO 2024).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Triple respaldo demostrado en DM2, insuficiencia cardíaca y ERC"
+    ],
+    "extra_cons_es": [
+      "Vigilar infecciones genitales y pausa temporal en ayuno/cirugía"
+    ]
+  },
+  {
+    "inn_en": "dapagliflozin",
+    "mechanism_es": "Inhibidor SGLT2 con triple indicación (DM2 · IC · ERC)",
+    "guideline_edge_es": "Respaldo Clase I/1A en DM2, IC y ERC (DAPA-CKD/DAPA-HF); genérico creciente.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Triple respaldo cardiorrenal y creciente acceso en formularios públicos"
+    ],
+    "extra_cons_es": [
+      "Vigilar hidratación e infecciones micóticas genitales"
+    ]
+  },
+  {
+    "inn_en": "canagliflozin",
+    "mechanism_es": "Inhibidor SGLT2 con evidencia renal (CREDENCE)",
+    "guideline_edge_es": "Alta eficacia glucémica y nefroprotección en DM2 con albuminuria (KDIGO).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Evidencia renal sólida en DM2 albuminúrica"
+    ],
+    "extra_cons_es": [
+      "Vigilar cuidado de pies en neuropatía/enfermedad arterial periférica"
+    ]
+  },
+  {
+    "inn_en": "linagliptin",
+    "mechanism_es": "Inhibidor DPP-4 de eliminación biliar (sin ajuste renal)",
+    "guideline_edge_es": "Único iDPP-4 que NO requiere ajuste de dosis en ningún estadio de ERC ni diálisis.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "No requiere ajuste de dosis en enfermedad renal crónica avanzada"
+    ],
+    "extra_cons_es": [
+      "Sin reducción directa de eventos CV/renales frente a SGLT2/GLP-1"
+    ]
+  },
+  {
+    "inn_en": "sitagliptin",
+    "mechanism_es": "Inhibidor DPP-4 de referencia (genérico amplio)",
+    "guideline_edge_es": "Buena tolerabilidad y neutralidad CV/peso; requiere ajuste de dosis si TFGe <45 mL/min.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Amplia disponibilidad genérica y excelente tolerabilidad"
+    ],
+    "extra_cons_es": [
+      "Requiere reducir dosis a 50 mg o 25 mg/día en ERC moderada/severa"
+    ]
+  },
+  {
+    "inn_en": "vildagliptin",
+    "mechanism_es": "Inhibidor DPP-4 (50 mg c/12 h)",
+    "guideline_edge_es": "Eficacia glucémica similar; requiere ajuste renal a 50 mg/día en ERC y vigilancia de transaminasas.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Requiere 2 tomas/día (1 en ERC) y control hepático inicial"
+    ]
+  },
+  {
+    "inn_en": "semaglutide",
+    "mechanism_es": "Agonista receptor GLP-1 (semanal SC u oral)",
+    "guideline_edge_es": "Máxima evidencia cardiovascular, renal (FLOW) y ponderal en DM2 según ADA 2026.",
+    "public_formulary_tier": "restricted",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Evidencia demostrada de protección CV, renal y reducción ponderal"
+    ],
+    "extra_cons_es": [
+      "Efectos gastrointestinales en titulación y costo/acceso restringido"
+    ]
+  },
+  {
+    "inn_en": "tirzepatide",
+    "mechanism_es": "Agonista dual GIP/GLP-1 semanal",
+    "guideline_edge_es": "Mayor potencia glucémica y ponderal en ensayos clínicos; requiere vigilancia GI y de anticonceptivos orales.",
+    "public_formulary_tier": "restricted",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Máxima reducción de HbA1c y peso corporal"
+    ],
+    "extra_cons_es": [
+      "Reduce eficacia de anticonceptivos orales durante 4 semanas tras cada subida"
+    ]
+  },
+  {
+    "inn_en": "dulaglutide",
+    "mechanism_es": "Agonista GLP-1 semanal (pluma precargada sencilla)",
+    "guideline_edge_es": "Beneficio CV demostrado (REWIND) con dispositivo de aplicación muy simple.",
+    "public_formulary_tier": "restricted",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Aplicación semanal muy sencilla y respaldo cardiovascular"
+    ],
+    "extra_cons_es": [
+      "Costo y cobertura sujetos a criterios de autorización"
+    ]
+  },
+  {
+    "inn_en": "liraglutide",
+    "mechanism_es": "Agonista GLP-1 diario",
+    "guideline_edge_es": "Respaldo CV demostrado (LEADER); requiere inyección diaria frente a análogos semanales.",
+    "public_formulary_tier": "restricted",
+    "renal_advantage": true,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Beneficio CV demostrado y experiencia clínica prolongada"
+    ],
+    "extra_cons_es": [
+      "Requiere administración diaria"
+    ]
+  },
+  {
+    "inn_en": "sumatriptan",
+    "mechanism_es": "Triptán de referencia (oral, nasal, SC)",
+    "guideline_edge_es": "Pilar de 1.ª línea en crisis moderada-grave de migraña; máxima disponibilidad pública.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": true,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Máxima disponibilidad y múltiples vías de rescate rápido"
+    ],
+    "extra_cons_es": [
+      "Contraindicado en cardiopatía isquémica o HTA no controlada"
+    ]
+  },
+  {
+    "inn_en": "rizatriptan",
+    "mechanism_es": "Triptán oral de inicio rápido",
+    "guideline_edge_es": "Alivio más rápido de la migraña; reducir dosis a 5 mg si se combina con propranolol.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Inicio rápido de alivio en crisis aguda"
+    ],
+    "extra_cons_es": [
+      "Interacción con propranolol (requiere reducir dosis a 5 mg)"
+    ]
+  },
+  {
+    "inn_en": "eletriptan",
+    "mechanism_es": "Triptán de alta eficacia en crisis severa (sustrato CYP3A4)",
+    "guideline_edge_es": "Alta tasa de respuesta a las 2 h; evitar con inhibidores potentes de CYP3A4.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Alta eficacia en migraña severa"
+    ],
+    "extra_cons_es": [
+      "Evitar junto a inhibidores potentes de CYP3A4 (claritromicina, azoles)"
+    ]
+  },
+  {
+    "inn_en": "naratriptan",
+    "mechanism_es": "Triptán de acción más prolongada y suave",
+    "guideline_edge_es": "Mejor tolerabilidad y menor tasa de recurrencia temprana, aunque inicio más lento.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Buena tolerabilidad y menor recurrencia temprana de cefalea"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "bilastine",
+    "mechanism_es": "Antihistamínico H1 de 2.ª gen no sedante (sin metabolismo CYP)",
+    "guideline_edge_es": "Cero sedación clínica y cero metabolismo hepático CYP; tomar en ayunas (sin jugos cítricos).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": true,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Sin sedación, sin carga anticolinérgica y sin interacciones CYP"
+    ],
+    "extra_cons_es": [
+      "Los alimentos y jugos cítricos reducen su absorción (tomar con agua en ayunas)"
+    ]
+  },
+  {
+    "inn_en": "fexofenadine",
+    "mechanism_es": "Antihistamínico H1 de 2.ª gen no sedante",
+    "guideline_edge_es": "Mínimo paso al SNC (no produce sueño); evitar jugos de naranja/toronja/manzana (OATP).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": true,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Excelente alerta diurna (seguro para conducir) y ACB 0"
+    ],
+    "extra_cons_es": [
+      "Separar de jugos cítricos y antiácidos con aluminio/magnesio"
+    ]
+  },
+  {
+    "inn_en": "cetirizine",
+    "mechanism_es": "Antihistamínico H1 de 2.ª gen de referencia pública",
+    "guideline_edge_es": "Alta eficacia en rinitis y urticaria con máxima disponibilidad; puede producir leve sueño y requiere ajuste en ERC.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Máxima disponibilidad y gran eficacia en urticaria/rinitis"
+    ],
+    "extra_cons_es": [
+      "Leve somnolencia en ~10% y ajuste renal si TFGe <50 mL/min"
+    ]
+  },
+  {
+    "inn_en": "loratadine",
+    "mechanism_es": "Antihistamínico H1 de 2.ª gen de acceso universal",
+    "guideline_edge_es": "Excelente disponibilidad pública y muy baja sedación; no requiere ajuste estricto en ERC leve.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Acceso universal, bajo costo y muy baja sedación"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "desloratadine",
+    "mechanism_es": "Metabolito activo de loratadina (2.ª gen)",
+    "guideline_edge_es": "Acción sostenida 24 h sin dependencia de comidas ni jugos cítricos.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Sin interacción con comidas ni jugos y muy baja sedación"
+    ],
+    "extra_cons_es": []
+  },
+  {
+    "inn_en": "levocetirizine",
+    "mechanism_es": "Enantiómero activo de cetirizina (2.ª gen)",
+    "guideline_edge_es": "Alta potencia antialérgica en urticaria crónica; ajustar dosis en enfermedad renal.",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": true,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": true,
+    "extra_pros_es": [
+      "Alta eficacia en urticaria crónica"
+    ],
+    "extra_cons_es": [
+      "Ajustar intervalo en ERC moderada-severa"
+    ]
+  },
+  {
+    "inn_en": "chlorpheniramine",
+    "mechanism_es": "Antihistamínico de 1.ª gen sedante (ACB 3)",
+    "guideline_edge_es": "Desaconsejado por ARIA y criterios geriátricos por somnolencia, deterioro psicomotor y carga anticolinérgica.",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Alta sedación y carga anticolinérgica (ACB 3): evitar en ≥65 años o al conducir"
+    ]
+  },
+  {
+    "inn_en": "hydroxyzine",
+    "mechanism_es": "Antihistamínico de 1.ª gen sedante con alerta QTc (ACB 3)",
+    "guideline_edge_es": "Advertencia EMA/AEMPS por prolongación QTc y alta carga anticolinérgica (evitar en mayores).",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [],
+    "extra_cons_es": [
+      "Riesgo de prolongación QTc y ACB 3: evitar en adultos mayores"
+    ]
+  },
+  {
+    "inn_en": "rasagiline",
+    "mechanism_es": "Inhibidor MAO-B selectivo irreversible (Parkinson · 1 mg/día)",
+    "guideline_edge_es": "Toma única sin metabolitos anfetamínicos; metabolizado vía CYP1A2 (evitar ciprofloxacino/fluvoxamina).",
+    "public_formulary_tier": "wide",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Sin metabolitos anfetamínicos (mejor sueño nocturno que selegilina)"
+    ],
+    "extra_cons_es": [
+      "Inhibidores CYP1A2 (ciprofloxacino) duplican sus niveles"
+    ]
+  },
+  {
+    "inn_en": "selegiline",
+    "mechanism_es": "Inhibidor MAO-B clásico (Parkinson)",
+    "guideline_edge_es": "Amplia disponibilidad; genera metabolitos anfetamínicos (tomar mañana/mediodía para evitar insomnio).",
+    "public_formulary_tier": "universal",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Amplia disponibilidad en formularios públicos"
+    ],
+    "extra_cons_es": [
+      "Riesgo de insomnio vespertino e interacciones serotoninérgicas"
+    ]
+  },
+  {
+    "inn_en": "safinamide",
+    "mechanism_es": "Inhibidor MAO-B reversible + modulador glutamatérgico",
+    "guideline_edge_es": "Terapia adyuvante en fluctuaciones motoras con levodopa; menor riesgo dietético tiramina por selectividad reversible.",
+    "public_formulary_tier": "restricted",
+    "renal_advantage": false,
+    "renal_caution_severe": false,
+    "high_intensity_statin": false,
+    "no_cyp3a4": false,
+    "no_cyp2c19": false,
+    "low_acb_elderly_edge": false,
+    "extra_pros_es": [
+      "Inhibición MAO-B reversible y efecto adyuvante en fluctuaciones motoras"
+    ],
+    "extra_cons_es": [
+      "Mayor costo y disponibilidad restringida a neurología"
+    ]
+  }
+]

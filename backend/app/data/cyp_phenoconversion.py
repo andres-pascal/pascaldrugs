@@ -1608,3 +1608,26 @@ _apply_v290_cyp_expansion()
 _apply_v2100_cyp_expansion()
 _apply_v2110_cyp_expansion()
 _apply_registered_waves_cyp()
+
+# Fase G0 (v2.17.0) PK/PD feedback backfill: prasugrel prodrug activation & bleeding risk tag
+if "prasugrel" not in ENZYME_ROLES_BY_DRUG:
+    ENZYME_ROLES_BY_DRUG["prasugrel"] = [
+        EnzymeRoleSpec(
+            "CYP3A4",
+            "substrate",
+            "major",
+            is_prodrug_activation=True,
+            note_es="Activación metabólica vía CYP3A4 y CYP2B6 (menor dependencia de CYP2C19 que clopidogrel).",
+        ),
+        EnzymeRoleSpec(
+            "CYP2B6",
+            "substrate",
+            "major",
+            is_prodrug_activation=True,
+            note_es="Vía secundaria de activación a metabolito activo antiagregante.",
+        ),
+    ]
+PD_RISK_TAGS.setdefault("prasugrel", set()).add("bleeding_risk")
+PD_RISK_TAGS.setdefault("ticagrelor", set()).add("bleeding_risk")
+PD_RISK_TAGS.setdefault("edoxaban", set()).add("bleeding_risk")
+PD_RISK_TAGS.setdefault("fondaparinux", set()).add("bleeding_risk")

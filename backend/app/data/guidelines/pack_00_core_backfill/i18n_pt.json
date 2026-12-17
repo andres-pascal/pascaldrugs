@@ -1,0 +1,93 @@
+{
+  "guidelines": {},
+  "labs": {
+    "lipid_panel_apob": {
+      "category_label_es": "Controle de Eficácia e Risco Cardiovascular",
+      "title_clinical_es": "Perfil Lipídico Completo (LDL-c, não-HDL, Triglicerídeos, ApoB / Lp(a))",
+      "title_patient_es": "Exame de Colesterol e Triglicerídeos (Perfil Lipídico)",
+      "typical_timing_es": "4–12 semanas após iniciar ou ajustar estatina/ezetimiba/iPCSK9, e a cada 6–12 meses quando estável",
+      "one_sentence_es": "Mede as gorduras no sangue (especialmente colesterol LDL e triglicerídeos) para confirmar se o tratamento está protegendo suas artérias.",
+      "what_it_is_es": "Um acompanhamento de rotina que mostra o quanto seu colesterol LDL reduziu após iniciar ou ajustar o tratamento preventivo.",
+      "what_it_is_not_es": "Não é um exame de urgência imediata nem indica que o remédio falhou se um valor vier um pouco alto após refeição gordurosa.",
+      "fasting_required_es": "Muitas diretrizes dispensam jejum para LDL-c/ApoB; se houver triglicerídeos altos ou glicemia junto, o laboratório costuma pedir jejum de 8–12 horas (água liberada).",
+      "exam_day_prep_steps_es": [
+        "Tome seus medicamentos habituais normalmente, salvo orientação médica diferente.",
+        "Evite álcool e refeições muito gordurosas nas 24 horas anteriores.",
+        "Se houver pedido de glicemia ou triglicerídeos elevados, mantenha jejum de 8–12 h tomando apenas água.",
+        "Leve o exame anterior para comparar o percentual de redução com o médico."
+      ],
+      "expected_timeline_es": "Estatinas e ezetimiba atingem efeito pleno em 4–6 semanas; o controle costuma ser repetido em 4–12 semanas após ajustes.",
+      "do_not_stop_reminder_es": "Nunca pare a estatina porque o colesterol ficou «normal»: ele se mantém saudável justamente pelo uso contínuo.",
+      "doctor_questions_es": [
+        "Pelo meu risco cardiovascular, qual é a minha meta aproximada de colesterol LDL?",
+        "Vale a pena dosar ApoB ou lipoproteína(a) alguma vez para refinar meu risco?",
+        "Quando eu atingir a meta, com que frequência devo repetir o perfil lipídico?"
+      ],
+      "reference_source_label_es": "ESC / EAS Dislipidemias 2025 · ADA 2026",
+      "brackets": {
+        "ldl_very_high_risk": [
+          "LDL-c < 55 mg/dL (< 1,4 mmol/L) e redução ≥50% (Risco muito alto)",
+          "Meta orientativa ESC/EAS em prevenção secundária (infarto, AVC, stent), DM2 com lesão de órgão-alvo ou DRC grave.",
+          "Geralmente alcançada com estatina de alta intensidade + ezetimiba (± ácido bempedoico ou iPCSK9).",
+          "ESC / EAS Dyslipidaemias Update 2025"
+        ],
+        "ldl_high_risk": [
+          "LDL-c < 70 mg/dL (< 1,8 mmol/L) e redução ≥50% (Risco alto)",
+          "Meta orientativa em pacientes de alto risco cardiovascular.",
+          "Confirmar adesão antes de intensificar ou associar ezetimiba.",
+          "ESC / EAS 2025 · ADA 2026"
+        ],
+        "tg_severe": [
+          "Triglicerídeos ≥ 500 mg/dL (≥ 5,6 mmol/L)",
+          "Risco aumentado de pancreatite aguda; priorizar controle rápido de triglicerídeos.",
+          "Avaliar causas secundárias e considerar fibrato ou icosapento de etila conforme diretriz.",
+          "ESC / EAS 2025 · AHA/ACC"
+        ]
+      }
+    },
+    "uacr_urine_protein": {
+      "category_label_es": "Proteção Renal Precoce (Albuminúria)",
+      "title_clinical_es": "Relação Albumina/Creatinina na Urina (RAC / uACR)",
+      "title_patient_es": "Exame de Urina para Proteção dos Rins (Microalbuminúria / RAC)",
+      "typical_timing_es": "Ao menos 1 vez ao ano em diabetes, hipertensão ou DRC, e em 3–6 meses após ajustar nefroproteção",
+      "one_sentence_es": "Detecta quantidades mínimas de proteína (albumina) numa amostra simples de urina para proteger seus rins anos antes de surgirem sintomas.",
+      "what_it_is_es": "Um exame sensível que mostra se os filtros microscópicos dos rins estão retendo bem as proteínas.",
+      "what_it_is_not_es": "Um resultado isolado alto não confirma lesão permanente: exercício intenso, febre ou infecção urinária podem elevá-lo temporariamente (confirma-se em 2 de 3 amostras).",
+      "fasting_required_es": "Não exige jejum; o ideal é coletar a primeira urina da manhã em frasco limpo.",
+      "exam_day_prep_steps_es": [
+        "Colete de preferência a primeira urina da manhã no frasco estéril do laboratório.",
+        "Evite exercício físico intenso nas 24 horas anteriores.",
+        "Avise se estiver com febre, infecção urinária ativa ou menstruação para evitar falso resultado.",
+        "Tome seus remédios de pressão ou diabetes normalmente."
+      ],
+      "expected_timeline_es": "A redução protetora com IECA/BRA, inibidores de SGLT2 ou finerenona costuma ser reavaliada em 3–6 meses.",
+      "do_not_stop_reminder_es": "Nunca suspenda seus remédios protetores renais (IECA, BRA ou SGLT2) por conta própria ao ver um resultado alterado.",
+      "doctor_questions_es": [
+        "Minha relação albumina/creatinina (RAC) está normal ou precisa de segunda amostra confirmatória?",
+        "Se estiver elevada, vale otimizar a terapia protetora renal (IECA/BRA, SGLT2 ou finerenona)?",
+        "Como este resultado se combina com a minha taxa de filtração renal (TFGe)?"
+      ],
+      "reference_source_label_es": "KDIGO 2024 Doença Renal Crônica · ADA 2026",
+      "brackets": {
+        "uacr_a1": [
+          "Categoria A1: < 30 mg/g (< 3 mg/mmol · Normal a levemente elevada)",
+          "Sem albuminúria clinicamente significativa na amostra.",
+          "Manter rastreamento anual em diabetes ou hipertensão conforme KDIGO 2024 e ADA 2026.",
+          "KDIGO 2024 CKD Guideline · ADA 2026"
+        ],
+        "uacr_a2": [
+          "Categoria A2: 30–300 mg/g (3–30 mg/mmol · Moderadamente elevada)",
+          "Marcador precoce de risco renal e cardiovascular; confirmar em ≥2 de 3 amostras em 3–6 meses.",
+          "KDIGO 2024 e ADA 2026 recomendam bloqueio SRAA titulado, iSGLT2 e avaliação de finerenona no DM2.",
+          "KDIGO 2024 (1A) · ADA 2026 (Grau A)"
+        ],
+        "uacr_a3": [
+          "Categoria A3: > 300 mg/g (> 30 mg/mmol · Gravemente elevada)",
+          "Alto risco de progressão de DRC e eventos CV; avaliar acompanhamento conjunto com nefrologia.",
+          "Evitar AINEs/nefrotóxicos; meta orientativa de redução ≥30% na albuminúria com pilares protetores.",
+          "KDIGO 2024 CKD Guideline"
+        ]
+      }
+    }
+  }
+}

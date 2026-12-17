@@ -1,0 +1,230 @@
+{
+  "exams": [
+    {
+      "exam_id": "lipid_panel_apob",
+      "category_code": "efficacy_control",
+      "category_label_es": "Control de Eficacia y Riesgo Cardiovascular",
+      "priority_rank": 35,
+      "title_clinical_es": "Perfil Lipídico Completo (c-LDL, no-HDL, Triglicéridos, ApoB / Lp(a))",
+      "title_patient_es": "Examen de Colesterol y Triglicéridos (Perfil Lipídico)",
+      "short_code": "c-LDL / TG",
+      "typical_timing_es": "A las 4–12 semanas tras iniciar o ajustar estatina/ezetimiba/iPCSK9, y luego cada 6–12 meses si estable",
+      "trigger_drug_inns": [
+        "atorvastatin",
+        "rosuvastatin",
+        "simvastatin",
+        "pravastatin",
+        "pitavastatin",
+        "fluvastatin",
+        "lovastatin",
+        "ezetimibe",
+        "bempedoic acid",
+        "fenofibrate",
+        "gemfibrozil",
+        "bezafibrate",
+        "ciprofibrate",
+        "icosapent ethyl",
+        "alirocumab",
+        "evolocumab",
+        "inclisiran",
+        "cholestyramine",
+        "colesevelam"
+      ],
+      "trigger_indications": [
+        "cholesterol_lipids",
+        "diabetes"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Mide las grasas que circulan en tu sangre (especialmente el colesterol LDL y los triglicéridos) para confirmar si tu tratamiento está protegiendo bien tus arterias.",
+      "what_it_is_es": "Una fotografía de seguimiento que muestra cuánto bajó tu colesterol LDL desde que iniciaste o ajustaste el tratamiento preventivo.",
+      "what_it_is_not_es": "No es un examen de urgencia inmediata ni significa que la pastilla «falló» si una cifra sale algo alta tras una comida copiosa o pocas semanas de inicio.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "Para c-LDL y ApoB muchas guías ya aceptan muestra sin ayuno; si tienes triglicéridos altos o también te piden glucosa, el laboratorio suele indicar 8–12 h de ayuno (agua libre).",
+      "exam_day_prep_steps_es": [
+        "Toma tus medicamentos habituales normalmente salvo que tu médico indique lo contrario.",
+        "Evita alcohol y comidas muy grasosas las 24 horas previas para no alterar artificialmente los triglicéridos.",
+        "Si el pedido incluye glucosa en ayunas o triglicéridos elevados, respeta 8–12 horas de ayuno tomando solo agua simple.",
+        "Lleva anotado tu examen anterior para que el médico pueda comparar el porcentaje de descenso."
+      ],
+      "expected_timeline_es": "Las estatinas y ezetimiba alcanzan su efecto máximo en 4–6 semanas; por eso el control suele pedirse entre 4 y 12 semanas después de un cambio.",
+      "do_not_stop_reminder_es": "Nunca suspendas tu estatina cuando el colesterol salga «normal»: el valor se mantiene sano precisamente gracias al tratamiento continuo.",
+      "doctor_questions_es": [
+        "Según mi riesgo cardiovascular personal, ¿cuál es mi meta aproximada de colesterol LDL?",
+        "¿Necesito medir alguna vez ApoB o lipoproteína(a) para afinar mi riesgo?",
+        "Si ya alcancé la meta, ¿cada cuánto tiempo corresponde repetir el perfil lipídico?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "ldl_very_high_risk",
+          "bracket_label_es": "c-LDL < 55 mg/dL (< 1,4 mmol/L) y reducción ≥50% (Riesgo muy alto)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Meta orientativa ESC/EAS en prevención secundaria (infarto, ACV, stent), DM2 con daño orgánico o ERC grave.",
+          "drug_considerations_es": "Suele lograrse combinando estatina de alta intensidad + ezetimiba (± ácido bempedoico o iPCSK9 si insuficiente).",
+          "source_citation_es": "ESC / EAS Dyslipidaemias Update 2025"
+        },
+        {
+          "bracket_id": "ldl_high_risk",
+          "bracket_label_es": "c-LDL < 70 mg/dL (< 1,8 mmol/L) y reducción ≥50% (Riesgo alto)",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Meta orientativa en pacientes de riesgo cardiovascular alto (p. ej., DM2 de larga evolución o ERC moderada).",
+          "drug_considerations_es": "Confirmar adherencia antes de escalar terapia o añadir ezetimiba.",
+          "source_citation_es": "ESC / EAS 2025 · ADA 2026"
+        },
+        {
+          "bracket_id": "tg_severe",
+          "bracket_label_es": "Triglicéridos ≥ 500 mg/dL (≥ 5,6 mmol/L)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Riesgo aumentado de pancreatitis aguda; priorizar control rápido de triglicéridos además del riesgo CV.",
+          "drug_considerations_es": "Revisar causas secundarias (alcohol, glucosa descompensada, estrógenos, retinoides) y valorar fibrato o icosapento de etilo según guía.",
+          "source_citation_es": "ESC / EAS 2025 · AHA/ACC"
+        }
+      ],
+      "reference_source_label_es": "ESC / EAS Dislipidemias 2025 · ADA 2026",
+      "reference_source_url": "https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Dyslipidaemias-Management-of",
+      "evidence_year": 2025
+    },
+    {
+      "exam_id": "uacr_urine_protein",
+      "category_code": "organ_safety",
+      "category_label_es": "Protección Renal Temprana (Albuminuria)",
+      "priority_rank": 38,
+      "title_clinical_es": "Razón Albúmina/Creatinina en Orina (RAC / uACR)",
+      "title_patient_es": "Examen de Orina para Cuidar el Riñón (Microalbuminuria / RAC)",
+      "short_code": "RAC / uACR",
+      "typical_timing_es": "Al menos 1 vez al año en diabetes, hipertensión o ERC, y a los 3–6 meses tras ajustar nefroprotección",
+      "trigger_drug_inns": [
+        "enalapril",
+        "lisinopril",
+        "ramipril",
+        "perindopril",
+        "losartan",
+        "valsartan",
+        "candesartan",
+        "irbesartan",
+        "telmisartan",
+        "olmesartan",
+        "empagliflozin",
+        "dapagliflozin",
+        "canagliflozin",
+        "finerenone",
+        "metformin",
+        "semaglutide",
+        "spironolactone",
+        "sacubitril/valsartan"
+      ],
+      "trigger_indications": [
+        "diabetes",
+        "hypertension_hf"
+      ],
+      "trigger_on_ckd": true,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Detecta cantidades diminutas de proteína (albúmina) en una muestra simple de orina para proteger tus riñones años antes de que aparezcan síntomas.",
+      "what_it_is_es": "Un control muy sensible que muestra qué tan bien están reteniendo proteínas los filtros microscópicos de tus riñones.",
+      "what_it_is_not_es": "Un resultado aislado elevado no confirma daño renal permanente: ejercicio intenso, fiebre o una infección urinaria pueden subirlo temporalmente, por eso se confirma en 2 de 3 muestras.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno; idealmente se toma la primera orina de la mañana en un frasco estéril.",
+      "exam_day_prep_steps_es": [
+        "Recolecta preferentemente la primera orina de la mañana en el envase limpio del laboratorio.",
+        "Evita ejercicio físico muy intenso las 24 horas previas (puede elevar falsamente la albúmina en orina).",
+        "Avisa si tienes fiebre, infección urinaria activa o menstruación el día del examen, ya que suele convenir reprogramarlo.",
+        "Toma tus medicamentos de la presión o diabetes normalmente."
+      ],
+      "expected_timeline_es": "Los cambios protectores por IECA/ARA-II, inhibidores SGLT2 o finerenona suelen evaluarse en controles a 3–6 meses.",
+      "do_not_stop_reminder_es": "Nunca suspendas tus medicamentos protectores del riñón (IECA, ARA-II o SGLT2) al ver un valor alterado en el portal: suelen ser precisamente parte de la protección.",
+      "doctor_questions_es": [
+        "¿Mi razón albúmina/creatinina (RAC) está en rango normal o requiere confirmación con una segunda muestra?",
+        "Si está elevada, ¿conviene optimizar mi tratamiento protector renal (IECA/ARA-II, SGLT2 o finerenona)?",
+        "¿Cómo se combina este resultado con mi filtración renal (TFGe) para planificar mis controles?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "uacr_a1",
+          "bracket_label_es": "Categoría A1: < 30 mg/g (< 3 mg/mmol · Normal a levemente elevada)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Sin albuminuria clínicamente significativa en la muestra evaluada.",
+          "drug_considerations_es": "Mantener cribado anual en diabetes o hipertensión según KDIGO 2024 y ADA 2026.",
+          "source_citation_es": "KDIGO 2024 CKD Guideline · ADA 2026"
+        },
+        {
+          "bracket_id": "uacr_a2",
+          "bracket_label_es": "Categoría A2: 30–300 mg/g (3–30 mg/mmol · Moderadamente elevada)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Marcador temprano de riesgo renal y cardiovascular; confirmar persistencia en ≥2 de 3 muestras en 3–6 meses.",
+          "drug_considerations_es": "KDIGO 2024 y ADA 2026 respaldan bloqueo SRAA titulado, inhibidor SGLT2 y valoración de finerenona en DM2 según K+ y TFGe.",
+          "source_citation_es": "KDIGO 2024 (1A) · ADA 2026 (Grado A)"
+        },
+        {
+          "bracket_id": "uacr_a3",
+          "bracket_label_es": "Categoría A3: > 300 mg/g (> 30 mg/mmol · Gravemente elevada)",
+          "severity_tone": "critical",
+          "clinical_meaning_es": "Alto riesgo de progresión de ERC y eventos cardiovasculares; valorar seguimiento conjunto con nefrología.",
+          "drug_considerations_es": "Evitar AINE y nefrotóxicos; objetivo orientativo de reducir albuminuria ≥30% con pilares nefroprotectores (SRAA + SGLT2 + finerenona si DM2).",
+          "source_citation_es": "KDIGO 2024 CKD Guideline"
+        }
+      ],
+      "reference_source_label_es": "KDIGO 2024 Enfermedad Renal Crónica · ADA 2026",
+      "reference_source_url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+      "evidence_year": 2025
+    }
+  ],
+  "upgrades": [
+    {
+      "exam_id": "inr",
+      "add_trigger_drug_inns": [
+        "phenprocoumon"
+      ]
+    },
+    {
+      "exam_id": "liver_panel",
+      "add_trigger_drug_inns": [
+        "bedaquiline",
+        "pretomanid",
+        "fezolinetant",
+        "resmetirom",
+        "obeticholic acid",
+        "benzbromarone",
+        "tolvaptan"
+      ]
+    },
+    {
+      "exam_id": "cbc_anc",
+      "add_trigger_drug_inns": [
+        "linezolid",
+        "clozapine",
+        "thioguanine",
+        "carbimazole",
+        "palbociclib"
+      ]
+    },
+    {
+      "exam_id": "egfr_creatinine",
+      "add_trigger_drug_inns": [
+        "ibandronate",
+        "risedronate",
+        "zoledronic acid",
+        "canagliflozin",
+        "fondaparinux",
+        "edoxaban",
+        "gabapentin",
+        "pregabalin"
+      ]
+    },
+    {
+      "exam_id": "qtc_ecg",
+      "add_trigger_drug_inns": [
+        "bedaquiline",
+        "pretomanid",
+        "delamanid",
+        "clofazimine",
+        "quetiapine",
+        "trazodone",
+        "primaquine"
+      ]
+    }
+  ]
+}

@@ -165,6 +165,24 @@ NATIONAL_PORTALS_BY_ISO2: dict[str, NationalPortals] = {
     ),
 }
 
+
+def _hydrate_missing_portals_from_health_systems() -> None:
+    """Ensure all 34 supported countries have verified official ADR/registry portals (Fase G0 · v2.17.0)."""
+    from app.data.country_health_systems import COUNTRY_HEALTH_SYSTEMS
+
+    for iso2, spec in COUNTRY_HEALTH_SYSTEMS.items():
+        if iso2 not in NATIONAL_PORTALS_BY_ISO2:
+            NATIONAL_PORTALS_BY_ISO2[iso2] = NationalPortals(
+                adr_portal_name_es=spec.adr_portal_name_es,
+                adr_portal_url=spec.adr_portal_url,
+                registry_name_es=spec.registry_name_es,
+                registry_base_url=spec.registry_base_url,
+                formulary_note_es=spec.formulary_note_es,
+            )
+
+
+_hydrate_missing_portals_from_health_systems()
+
 _DEFAULT_PORTAL = NationalPortals(
     adr_portal_name_es="Notificación oficial de RAM (WHO-UMC / Autoridad Nacional)",
     adr_portal_url="https://www.vigiaccess.org/",

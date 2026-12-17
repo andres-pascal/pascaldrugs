@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_08b_v2170",
+  "app_version": "2.17.0",
+  "reviewed_iso": "2026-12-17",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 8b (v2.17.0 · Retroalimentación Bidireccional Guías -> Cubo): añade Pretomanid (J04AK08 · RxCUI 2198359) para completar el esquema oral OMS 2025 BPaLM de TB-MDR (1.005 -> 1.006 INNs) y cierra los 21 fármacos críticos de guías con 0 DDIs curadas (+52 DDIs Clean-Room de alto impacto en antiagregantes, anticoagulantes, oncología oral, psiquiatría/SNC, dolor y antiinfecciosos)."
+}

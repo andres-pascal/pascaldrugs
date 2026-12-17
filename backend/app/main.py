@@ -702,15 +702,21 @@ async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
 def list_clinical_guidelines(
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
     domain: str | None = Query(default=None, max_length=40),
+    drugs: str | None = Query(
+        default=None,
+        max_length=400,
+        description="Optional comma-separated drug INNs, commercial brands, or FDC combos to filter guidelines (0% PHI).",
+    ),
     include_local_delta: bool = Query(default=True),
     lang: str = Query(default="es", max_length=12),
 ):
-    """Read-only international guidelines (12 core modules) + on-demand local country deltas (ES/EN/PT, 0% PHI)."""
+    """Read-only international guidelines catalog + on-demand 34-country local deltas (ES/EN/PT, 0% PHI)."""
     return get_guidelines_catalog_payload(
         country_iso2=country_iso2,
         domain=domain,
         include_local_delta=include_local_delta,
         lang=normalize_lang(lang),
+        drug_inns_csv=drugs,
     )
 
 
@@ -719,12 +725,17 @@ def list_lab_references(
     drugs: str | None = Query(
         default=None,
         max_length=400,
-        description="Optional comma-separated canonical drug INNs (e.g. enalapril,metformin,levothyroxine). Zero patient numeric values.",
+        description="Optional comma-separated drug INNs, brands, or FDC combos (e.g. enalapril,Janumet,levothyroxine). Zero patient numeric values.",
     ),
+    country_iso2: str = Query(default="CL", min_length=2, max_length=2),
     lang: str = Query(default="es", max_length=12),
 ):
     """Strictly No-SaMD dual-lens laboratory reference matrix & patient/caregiver 'Exam Day' literacy catalog (ES/EN/PT)."""
-    return get_lab_reference_catalog_payload(drug_inns_csv=drugs, lang=normalize_lang(lang))
+    return get_lab_reference_catalog_payload(
+        drug_inns_csv=drugs,
+        lang=normalize_lang(lang),
+        country_iso2=country_iso2,
+    )
 
 
 @app.get("/api/v1/vaccines/catalog", response_model=VaccineGuidancePayload)

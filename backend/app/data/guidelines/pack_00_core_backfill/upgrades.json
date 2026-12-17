@@ -1,0 +1,413 @@
+[
+  {
+    "guideline_id": "allergic_rhinitis_urticaria_aria",
+    "add_trigger_drug_inns": [
+      "fluticasone",
+      "mometasone",
+      "montelukast"
+    ],
+    "add_trigger_indications": [
+      "allergy_asthma"
+    ],
+    "last_clinical_review_iso": "2026-12-17"
+  },
+  {
+    "guideline_id": "hypertension_esc_2024",
+    "organization": "ESC 2024 · AHA/ACC 2025 (referencia comparativa)",
+    "evidence_year": 2025,
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "azilsartan",
+      "benazepril",
+      "captopril",
+      "quinapril",
+      "trandolapril",
+      "felodipine",
+      "lacidipine",
+      "nicardipine",
+      "aliskiren",
+      "clonidine",
+      "guanfacine",
+      "hydralazine",
+      "moxonidine",
+      "prazosin",
+      "amiloride",
+      "metolazone",
+      "triamterene"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "azilsartan",
+        "benazepril",
+        "captopril",
+        "quinapril",
+        "trandolapril",
+        "felodipine",
+        "lacidipine",
+        "nicardipine"
+      ],
+      "second_line": [
+        "amiloride",
+        "metolazone",
+        "triamterene"
+      ],
+      "third_line_special": [
+        "clonidine",
+        "guanfacine",
+        "hydralazine",
+        "moxonidine",
+        "prazosin",
+        "aliskiren"
+      ]
+    },
+    "add_key_decision_anchors_es": [
+      "Actualización AHA/ACC 2025 refuerza el inicio precoz de combinación fija a dosis bajas y meta sistólica <130 mmHg (idealmente <120 mmHg si bien tolerada)."
+    ]
+  },
+  {
+    "guideline_id": "heart_failure_af_esc",
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "bumetanide",
+      "phenprocoumon",
+      "enoxaparin",
+      "dalteparin",
+      "tinzaparin",
+      "fondaparinux",
+      "nadroparin",
+      "bemiparin",
+      "heparin",
+      "aspirin",
+      "ticagrelor",
+      "prasugrel"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "phenprocoumon"
+      ],
+      "second_line": [
+        "bumetanide",
+        "enoxaparin",
+        "dalteparin",
+        "tinzaparin",
+        "fondaparinux",
+        "nadroparin",
+        "bemiparin",
+        "heparin"
+      ],
+      "third_line_special": [
+        "aspirin",
+        "ticagrelor",
+        "prasugrel"
+      ]
+    },
+    "add_key_decision_anchors_es": [
+      "ESC IC 2023/2025 incorpora reposición de hierro intravenoso (ej. carboximaltosa férrica / derisomaltosa férrica) para mejorar síntomas y reducir hospitalizaciones en ICFEr con ferropenia."
+    ]
+  },
+  {
+    "guideline_id": "dyslipidemia_esc_eas_2025",
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "alirocumab",
+      "evolocumab",
+      "inclisiran",
+      "icosapent ethyl",
+      "fluvastatin",
+      "lovastatin",
+      "bezafibrate",
+      "ciprofibrate",
+      "cholestyramine",
+      "colesevelam"
+    ],
+    "add_related_exam_ids": [
+      "lipid_panel_apob"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "fluvastatin",
+        "lovastatin"
+      ],
+      "second_line": [
+        "alirocumab",
+        "evolocumab",
+        "inclisiran",
+        "icosapent ethyl"
+      ],
+      "third_line_special": [
+        "bezafibrate",
+        "ciprofibrate",
+        "cholestyramine",
+        "colesevelam"
+      ]
+    }
+  },
+  {
+    "guideline_id": "diabetes_t2_ada_2026",
+    "last_clinical_review_iso": "2026-12-17",
+    "update_cadence_tier": "annual_living",
+    "add_trigger_drug_inns": [
+      "acarbose",
+      "canagliflozin",
+      "glipizide",
+      "insulin aspart",
+      "insulin degludec",
+      "insulin glargine",
+      "insulin isophane",
+      "insulin lispro",
+      "insulin regular"
+    ],
+    "add_related_exam_ids": [
+      "uacr_urine_protein",
+      "lipid_panel_apob"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "canagliflozin"
+      ],
+      "second_line": [
+        "insulin glargine",
+        "insulin degludec",
+        "insulin isophane",
+        "glipizide"
+      ],
+      "third_line_special": [
+        "insulin aspart",
+        "insulin lispro",
+        "insulin regular",
+        "acarbose"
+      ]
+    }
+  },
+  {
+    "guideline_id": "ckd_kdigo_2024",
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "canagliflozin",
+      "tolvaptan",
+      "cinacalcet"
+    ],
+    "add_related_exam_ids": [
+      "uacr_urine_protein"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "canagliflozin"
+      ],
+      "third_line_special": [
+        "tolvaptan",
+        "cinacalcet",
+        "gabapentin",
+        "pregabalin",
+        "lithium"
+      ]
+    }
+  },
+  {
+    "guideline_id": "asthma_gina_2025",
+    "last_clinical_review_iso": "2026-12-17",
+    "update_cadence_tier": "annual_living",
+    "add_trigger_drug_inns": [
+      "benralizumab",
+      "ciclesonide",
+      "fenoterol",
+      "mepolizumab",
+      "omalizumab",
+      "terbutaline",
+      "tezepelumab",
+      "theophylline",
+      "doxofylline"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "ciclesonide"
+      ],
+      "second_line": [
+        "fenoterol",
+        "terbutaline"
+      ],
+      "third_line_special": [
+        "benralizumab",
+        "mepolizumab",
+        "omalizumab",
+        "tezepelumab",
+        "theophylline",
+        "doxofylline"
+      ]
+    }
+  },
+  {
+    "guideline_id": "copd_gold_2025",
+    "organization": "GOLD Report 2025/2026",
+    "evidence_year": 2026,
+    "last_clinical_review_iso": "2026-12-17",
+    "update_cadence_tier": "annual_living",
+    "add_trigger_drug_inns": [
+      "aclidinium",
+      "indacaterol",
+      "olodaterol",
+      "roflumilast",
+      "theophylline"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "aclidinium",
+        "indacaterol",
+        "olodaterol"
+      ],
+      "second_line": [
+        "roflumilast",
+        "theophylline"
+      ]
+    }
+  },
+  {
+    "guideline_id": "hiv_tb_who_consolidated",
+    "last_clinical_review_iso": "2026-12-17",
+    "update_cadence_tier": "annual_living",
+    "add_trigger_drug_inns": [
+      "bedaquiline",
+      "pretomanid",
+      "delamanid",
+      "clofazimine",
+      "cycloserine",
+      "rifapentine",
+      "linezolid",
+      "moxifloxacin"
+    ],
+    "add_related_exam_ids": [
+      "qtc_ecg"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "rifapentine"
+      ],
+      "second_line": [
+        "bedaquiline",
+        "pretomanid",
+        "delamanid",
+        "clofazimine",
+        "cycloserine",
+        "linezolid",
+        "moxifloxacin"
+      ]
+    },
+    "add_key_decision_anchors_es": [
+      "OMS 2025 recomienda el esquema totalmente oral BPaLM de 6 meses (bedaquilina + pretomanid + linezolid + moxifloxacino) como referencia preferente en TB-MDR/RR elegible."
+    ]
+  },
+  {
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "amikacin",
+      "atomoxetine",
+      "brexpiprazole",
+      "celecoxib",
+      "clobazam",
+      "dapsone",
+      "desipramine",
+      "deutetrabenazine",
+      "doxepin",
+      "eliglustat",
+      "fluvastatin",
+      "fosphenytoin",
+      "gentamicin",
+      "ibuprofen",
+      "imipramine",
+      "lornoxicam",
+      "mavacamten",
+      "meloxicam",
+      "methylthioninium chloride",
+      "ondansetron",
+      "phenazopyridine",
+      "phenprocoumon",
+      "pimozide",
+      "piroxicam",
+      "primaquine",
+      "rasburicase",
+      "siponimod",
+      "streptomycin",
+      "tafenoquine",
+      "tetrabenazine",
+      "thioguanine",
+      "tobramycin",
+      "trimipramine",
+      "tropisetron",
+      "venlafaxine",
+      "vortioxetine"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "dapsone",
+        "primaquine",
+        "tafenoquine",
+        "rasburicase",
+        "methylthioninium chloride",
+        "thioguanine",
+        "siponimod",
+        "mavacamten",
+        "eliglustat",
+        "pimozide",
+        "amikacin",
+        "gentamicin",
+        "streptomycin",
+        "tobramycin",
+        "fosphenytoin"
+      ],
+      "second_line": [
+        "atomoxetine",
+        "brexpiprazole",
+        "celecoxib",
+        "clobazam",
+        "desipramine",
+        "deutetrabenazine",
+        "doxepin",
+        "fluvastatin",
+        "ibuprofen",
+        "imipramine",
+        "lornoxicam",
+        "meloxicam",
+        "ondansetron",
+        "phenazopyridine",
+        "phenprocoumon",
+        "piroxicam",
+        "tetrabenazine",
+        "trimipramine",
+        "tropisetron",
+        "venlafaxine",
+        "vortioxetine"
+      ]
+    }
+  },
+  {
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "last_clinical_review_iso": "2026-12-17",
+    "add_trigger_drug_inns": [
+      "ibandronate",
+      "risedronate",
+      "zoledronic acid",
+      "romosozumab",
+      "strontium ranelate",
+      "carbimazole",
+      "benzbromarone",
+      "propylthiouracil"
+    ],
+    "add_line_members": {
+      "first_line": [
+        "risedronate",
+        "ibandronate",
+        "zoledronic acid",
+        "carbimazole"
+      ],
+      "second_line": [
+        "romosozumab",
+        "benzbromarone",
+        "propylthiouracil"
+      ],
+      "avoid_caution": [
+        "strontium ranelate"
+      ]
+    }
+  }
+]

@@ -113,3 +113,12 @@ def localize_lab_exam_item(item: LabExamReferenceItem, lang: SupportedLang) -> L
     updates["reference_brackets"] = localized_brackets
     updates["no_samd_note_es"] = NO_SAMD_LAB_NOTICE_BY_LANG[lang]
     return item.model_copy(update=updates)
+
+
+def _hydrate_labs_i18n_packs() -> None:
+    from app.data.guideline_registry import apply_packs_to_labs_i18n
+
+    apply_packs_to_labs_i18n(LABS_EN, LABS_PT)
+
+
+_hydrate_labs_i18n_packs()

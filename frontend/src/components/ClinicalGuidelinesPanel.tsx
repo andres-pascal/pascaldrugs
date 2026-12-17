@@ -189,6 +189,9 @@ export function ClinicalGuidelinesPanel({
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   const [catalogCache, setCatalogCache] = useState<Record<string, ClinicalGuidelineRef[]>>({});
+  const [supportedCountriesCache, setSupportedCountriesCache] = useState<
+    Array<{ iso2: string; label: string }>
+  >([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -208,6 +211,14 @@ export function ClinicalGuidelinesPanel({
     try {
       const res = await getGuidelinesCatalog(iso2, true, undefined, undefined, targetLang);
       setCatalogCache((prev) => ({ ...prev, [key]: res.guidelines }));
+      if (res.supported_local_countries && res.supported_local_countries.length > 0) {
+        setSupportedCountriesCache(
+          res.supported_local_countries.map((c) => ({
+            iso2: c.iso2,
+            label: `${c.name_es} · ${c.authority_short_es}`,
+          })),
+        );
+      }
     } catch {
       setError(t.guidelines.errorLoad);
     } finally {
@@ -456,16 +467,17 @@ export function ClinicalGuidelinesPanel({
   };
 
   const countryOptions = useMemo(() => {
-    const exists = LOCAL_COUNTRY_OPTIONS.some((o) => o.iso2 === defaultCountryIso2.toUpperCase());
-    if (exists || !defaultCountryIso2) return LOCAL_COUNTRY_OPTIONS;
+    const baseList = supportedCountriesCache.length > 0 ? supportedCountriesCache : LOCAL_COUNTRY_OPTIONS;
+    const exists = baseList.some((o) => o.iso2 === defaultCountryIso2.toUpperCase());
+    if (exists || !defaultCountryIso2) return baseList;
     return [
       {
         iso2: defaultCountryIso2.toUpperCase(),
         label: `${defaultCountryNameEs} · ${t.guidelines.heartsFallbackLabel}`,
       },
-      ...LOCAL_COUNTRY_OPTIONS,
+      ...baseList,
     ];
-  }, [defaultCountryIso2, defaultCountryNameEs, t.guidelines.heartsFallbackLabel]);
+  }, [supportedCountriesCache, defaultCountryIso2, defaultCountryNameEs, t.guidelines.heartsFallbackLabel]);
 
   const copyQuestions = async (guide: ClinicalGuidelineRef) => {
     const qs = guide.patient_questions_es || [];
@@ -559,6 +571,161 @@ export function ClinicalGuidelinesPanel({
     setSelectedExploratory([]);
     setReplaceTarget("");
   };
+
+  // STRICT 3-LENS SAFETY HARD SPLIT:
+  // Patient and Caregiver lenses NEVER mount treatment ladders, recommendation grades, MBE exploratory consoles,
+  // or drug-substitution controls in the DOM — showing only anti-nocebo summaries, doctor questions & lab jumps!
+  if (!isPro) {
+    const patientGuides = displayedGuidelines;
+    return (
+      <section
+        aria-label="Guía educativa y preguntas para conversar con tu médico"
+        className="space-y-4"
+      >
+        {drugGuidelineMatches.length > 0 && (
+          <div className="rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50/70 via-white to-sky-50/40 p-4 shadow-xs sm:p-5">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {locale === "en"
+                ? "How your medicines work (plain summary)"
+                : locale === "pt"
+                  ? "Para que servem seus medicamentos (resumo simples)"
+                  : "Para qué se suelen usar tus medicamentos (lenguaje claro)"}
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+              {locale === "en"
+                ? "General educational reference — Pascal never assumes your diagnosis and never replaces your clinician."
+                : locale === "pt"
+                  ? "Referência educativa geral — o Pascal não deduz diagnósticos nem substitui seu médico."
+                  : "Referencia educativa general — Pascal nunca deduce tu diagnóstico ni reemplaza a tu médico. Nunca suspendas ni cambies un medicamento por tu cuenta."}
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {drugGuidelineMatches.map((m) => (
+                <div
+                  key={`pat-dgm-${m.drug_inn_en}`}
+                  className="rounded-xl border border-teal-200/80 bg-white p-3.5 shadow-2xs"
+                >
+                  <div className="flex items-center gap-1.5">
+                    {m.product_category === "supplement" ? (
+                      <Leaf className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                    ) : (
+                      <Pill className="h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
+                    )}
+                    <h3 className="text-sm font-extrabold text-slate-950">{m.drug_display_es}</h3>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-700">{m.patient_plain_es}</p>
+                  {m.multi_indication_ambiguity && m.indication_uncertainty_note_es && (
+                    <p className="mt-2 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] text-sky-950 ring-1 ring-sky-200">
+                      {m.indication_uncertainty_note_es}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {loading && patientGuides.length === 0 ? (
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+              <Loader2 className="h-4 w-4 animate-spin text-teal-700" aria-hidden="true" />
+              {t.guidelines.loadingLocal}
+            </div>
+          ) : (
+            patientGuides.map((guide) => {
+              const delta = localDeltaByGuidelineId[guide.guideline_id] || guide.local_delta || null;
+              const questions = guide.patient_questions_es || [];
+              return (
+                <article
+                  key={`pat-guide-${guide.guideline_id}`}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200">
+                        <BookOpenCheck className="h-3 w-3" aria-hidden="true" />
+                        {guide.domain_label_es}
+                      </span>
+                      <h3 className="mt-1.5 text-base font-extrabold text-slate-950">{guide.title_es}</h3>
+                    </div>
+                    {onJumpToExam && guide.related_exam_ids.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => onJumpToExam(guide.related_exam_ids[0])}
+                        className="inline-flex items-center gap-1 rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
+                      >
+                        <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t.guidelines.jumpToLabs}
+                      </button>
+                    )}
+                  </div>
+
+                  {guide.patient_plain_summary_es && (
+                    <p className="mt-2.5 rounded-xl bg-teal-50/50 p-3 text-xs leading-relaxed text-slate-800 sm:text-sm">
+                      {guide.patient_plain_summary_es}
+                    </p>
+                  )}
+
+                  {questions.length > 0 && (
+                    <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs font-extrabold text-indigo-950">
+                          {locale === "en"
+                            ? "Helpful questions for your doctor or pharmacist"
+                            : locale === "pt"
+                              ? "Perguntas úteis para levar ao médico ou farmacêutico"
+                              : "Preguntas útiles para llevar a tu próxima consulta"}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void copyQuestions(guide)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                        >
+                          {copiedGuideId === guide.guideline_id ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                              Copiado
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              Copiar preguntas
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-800">
+                        {questions.slice(0, 3).map((q, idx) => (
+                          <li key={`${guide.guideline_id}-pq-${idx}`}>{q}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {delta && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                      <span>
+                        <strong>{delta.country_name_es}:</strong> {delta.authority_name_es}
+                      </span>
+                      <a
+                        href={delta.official_portal_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-bold text-teal-800 underline hover:text-teal-950"
+                      >
+                        {t.guidelines.officialPortal}
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
+                </article>
+              );
+            })
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -658,6 +825,12 @@ export function ClinicalGuidelinesPanel({
                     <p className="text-xs leading-relaxed text-slate-700">
                       {isPro ? m.clinical_rationale_es : m.patient_plain_es}
                     </p>
+
+                    {m.multi_indication_ambiguity && m.indication_uncertainty_note_es && (
+                      <div className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[11px] leading-snug text-sky-950">
+                        {m.indication_uncertainty_note_es}
+                      </div>
+                    )}
 
                     {m.secondary_matches_es.length > 0 && (
                       <div className="space-y-1 border-t border-slate-100 pt-1.5">
@@ -1489,11 +1662,25 @@ export function ClinicalGuidelinesPanel({
                                                   </span>
                                                 );
                                               }
+                                              const chipSafety = chip.chip_safety_status;
+                                              const chipTip =
+                                                chip.chip_safety_reasons_es && chip.chip_safety_reasons_es.length > 0
+                                                  ? chip.chip_safety_reasons_es.join(" · ")
+                                                  : undefined;
+                                              const safetyRing =
+                                                !isSelected && chipSafety === "avoid"
+                                                  ? "bg-rose-50 text-rose-950 ring-1 ring-rose-300 hover:bg-rose-100"
+                                                  : !isSelected && chipSafety === "caution"
+                                                    ? "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                                                    : !isSelected && chipSafety === "compatible"
+                                                      ? "bg-emerald-50/70 text-emerald-950 ring-1 ring-emerald-300 hover:bg-emerald-100"
+                                                      : "bg-slate-100 text-slate-900 ring-1 ring-slate-300 hover:bg-teal-50 hover:text-teal-950 hover:ring-teal-400";
                                               return (
                                                 <button
                                                   key={`${alt.option_id}-chip-${chip.query_value}`}
                                                   type="button"
                                                   aria-pressed={isSelected}
+                                                  title={chipTip}
                                                   onClick={() =>
                                                     toggleSelectExploratoryDrug(
                                                       chip.query_value,
@@ -1504,15 +1691,24 @@ export function ClinicalGuidelinesPanel({
                                                   className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
                                                     isSelected
                                                       ? "bg-teal-800 text-white ring-2 ring-teal-400 shadow-2xs"
-                                                      : "bg-slate-100 text-slate-900 ring-1 ring-slate-300 hover:bg-teal-50 hover:text-teal-950 hover:ring-teal-400"
+                                                      : safetyRing
                                                   }`}
                                                 >
                                                   {isSelected ? (
                                                     <Check className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
+                                                  ) : chipSafety === "avoid" ? (
+                                                    <ShieldAlert className="h-3 w-3 shrink-0 text-rose-700" aria-hidden="true" />
+                                                  ) : chipSafety === "caution" ? (
+                                                    <AlertTriangle className="h-3 w-3 shrink-0 text-amber-700" aria-hidden="true" />
                                                   ) : (
                                                     <Plus className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />
                                                   )}
                                                   {chip.label_es}
+                                                  {chip.public_formulary_friendly && !isSelected && (
+                                                    <span className="ml-0.5 rounded bg-white/80 px-1 text-[9px] font-extrabold text-teal-800">
+                                                      Público
+                                                    </span>
+                                                  )}
                                                 </button>
                                               );
                                             })}
@@ -1755,7 +1951,39 @@ export function ClinicalGuidelinesPanel({
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </a>
                         </div>
-                        <div className="font-bold text-teal-900">{delta.program_label_es}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="font-bold text-teal-900">{delta.program_label_es}</div>
+                          {delta.delta_specificity && (
+                            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-300">
+                              {delta.delta_specificity === "domain_curated"
+                                ? "Guía nacional específica"
+                                : delta.delta_specificity === "country_system_synthesized"
+                                  ? "Sistema y formulario nacional"
+                                  : "Referencia regional"}
+                            </span>
+                          )}
+                        </div>
+                        {delta.formulary_badges && delta.formulary_badges.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {delta.formulary_badges.map((fb, fbIdx) => (
+                              <span
+                                key={`${guide.guideline_id}-fb-${fbIdx}`}
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${
+                                  fb.access_tier === "universal_public"
+                                    ? "bg-emerald-100/80 text-emerald-950 ring-emerald-300"
+                                    : fb.access_tier === "criteria_prior_auth"
+                                      ? "bg-sky-100/80 text-sky-950 ring-sky-300"
+                                      : fb.access_tier === "specialist_program"
+                                        ? "bg-indigo-100/80 text-indigo-950 ring-indigo-300"
+                                        : "bg-amber-100/80 text-amber-950 ring-amber-300"
+                                }`}
+                              >
+                                <span>{fb.drug_or_class_label}:</span>
+                                <span className="font-extrabold">{fb.program_tag}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <p className="leading-relaxed">
                           <strong>{t.guidelines.formularyLabel}</strong> {delta.formulary_alignment_es}
                         </p>

@@ -321,11 +321,11 @@ export function ActionPlanBuilder({
       }
     }
 
-    // 2. International + Local Country Guideline Conductas
-    for (const guide of (data.clinical_guidelines || []).slice(0, 5)) {
+    // 2. International + Local Country Guideline Conductas (no arbitrary 5-card truncation!)
+    for (const guide of data.clinical_guidelines || []) {
       const orgLabel = formatOrgWithYear(guide.organization, guide.evidence_year);
       const hasLocal = Boolean(guide.local_delta);
-      const isUmbrella = UMBRELLA_GUIDELINE_IDS.has(guide.guideline_id);
+      const isUmbrella = Boolean(guide.is_umbrella || UMBRELLA_GUIDELINE_IDS.has(guide.guideline_id));
       const basisLabel = hasLocal
         ? `${orgLabel} + Local (${guide.local_delta!.country_name_es}): ${guide.local_delta!.authority_name_es}`
         : `Guía Internacional ${orgLabel}`;

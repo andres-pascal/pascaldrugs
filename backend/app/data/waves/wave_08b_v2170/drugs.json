@@ -1,0 +1,148 @@
+[
+  {
+    "inn_en": "pretomanid",
+    "inn_es": "Pretomanid",
+    "display_en": "Pretomanid",
+    "display_pt": "Pretomanida",
+    "rxcui": "2198359",
+    "atc_code": "J04AK08",
+    "therapeutic_class_es": "Antituberculoso nitroimidazooxazina oral (esquema OMS BPaL / BPaLM para TB-MDR)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "pretomanid",
+      "pretomanida",
+      "dovprela"
+    ],
+    "red_flag_symptoms_es": [
+      "piel u ojos amarillos, náuseas intensas u orina oscura (hepatotoxicidad)",
+      "palpitaciones intensas o desmayo (prolongación QTc en esquema BPaLM)",
+      "entumecimiento u hormigueo en manos/pies o alteración visual (neuropatía en esquema con linezolid)"
+    ],
+    "common_effects_es": [
+      "náuseas o malestar gástrico",
+      "elevación de transaminasas hepáticas",
+      "cefalea o fatiga"
+    ],
+    "practical_tips_es": [
+      "Tomar con alimentos (mejora absorción junto a bedaquilina) y estrictamente dentro de un esquema combinado supervisado OMS BPaL/BPaLM.",
+      "Evitar inductores potentes o moderados de CYP3A4 (rifampicina, efavirenz, carbamazepina) y alcohol por riesgo de fracaso terapéutico y hepatotoxicidad."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": "Los inductores potentes/moderados de CYP3A4 (rifampicina, efavirenz) reducen drásticamente la exposición de pretomanid."
+      },
+      {
+        "enzyme": "OAT3",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Puede elevar exposición de sustratos de OAT3 como metotrexato."
+      }
+    ],
+    "pd_risk_tags": [
+      "hepatotoxic",
+      "qt_prolongation"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": "Uso en población pediátrica/adolescente reservado estrictamente a programas especializados de TB-MDR.",
+    "pregnancy_alert_es": "Datos humanos limitados en gestación; valorar balance riesgo-beneficio junto a programa especializado de tuberculosis.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "No se recomienda la lactancia durante el esquema con pretomanid por falta de datos de seguridad neonatal.",
+    "renal_alerts_es": {},
+    "hepatic_alert_es": "Riesgo de hepatotoxicidad significativa (especialmente combinado con bedaquilina/linezolid o alcohol): controlar perfil hepático periódicamente.",
+    "exposures": {
+      "alcohol": [
+        "major",
+        "Alcohol + Pretomanid: riesgo aditivo de hepatotoxicidad",
+        "Evita bebidas alcohólicas durante todo el tratamiento con pretomanid para proteger tu hígado.",
+        "FDA SPL §5 advierte evitar alcohol y otros hepatotóxicos durante esquemas con pretomanid (BPaL/BPaLM) por riesgo de elevación severa de transaminasas.",
+        "No consumir alcohol durante el esquema completo y acudir a controles hepáticos programados."
+      ]
+    },
+    "nti_note_es": "Esquema combinado obligatorio (BPaL/BPaLM): nunca utilizar en monoterapia para evitar resistencia a TB-MDR.",
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico oral para esquemas combinados de tuberculosis resistente (BPaL / BPaLM)",
+      "default_indications": [
+        "Tuberculosis multirresistente (TB-MDR · esquema OMS BPaL/BPaLM)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Nunca suspendas ni omitas dosis de un esquema antituberculoso sin indicación del programa de TB.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_required",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "Tomar con comida junto al esquema combinado indicado.",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "pretom_200",
+          "label_es": "200 mg VO c/24 h con comida × 26 semanas (esquema BPaL/BPaLM)",
+          "indication_es": "TB-MDR / Pre-XDR (OMS 2025)",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 182,
+          "population": "adult",
+          "note_es": "Siempre combinado con bedaquilina y linezolid (± moxifloxacino)."
+        }
+      ],
+      "min_plausible_single_dose": 200.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 200.0,
+      "max_weekly_dose": null,
+      "max_course_days": 270,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Control basal y periódico de transaminasas, ECG QTc (en BPaLM) y hemograma (por linezolid).",
+      "official_source": "FDA SPL §2 (Pretomanid) · EMA EPAR (Dovprela) · WHO MDR-TB 2025",
+      "official_reference_url_key": "FDA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-17"
+    },
+    "review_status": "approved"
+  }
+]

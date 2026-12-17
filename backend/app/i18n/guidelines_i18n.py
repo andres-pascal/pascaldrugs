@@ -608,18 +608,21 @@ GUIDELINES_PT: dict[str, dict] = {
     },
 }
 
+from app.data.country_health_systems import COUNTRY_HEALTH_SYSTEMS as _CHS_34
+
 _LOCAL_COUNTRY_NAMES_EN: dict[str, str] = {
-    "CL": "Chile", "ES": "Spain", "MX": "Mexico", "CO": "Colombia", "AR": "Argentina",
-    "PE": "Peru", "BR": "Brazil", "PT": "Portugal", "GB": "United Kingdom", "US": "United States",
-    "RL": "Latin America (Regional Reference)", "GL": "International Reference",
+    **{iso: s.country_name_en for iso, s in _CHS_34.items()},
+    "RL": "Latin America (Regional Reference)",
+    "GL": "International Reference",
 }
 _LOCAL_COUNTRY_NAMES_PT: dict[str, str] = {
-    "CL": "Chile", "ES": "Espanha", "MX": "México", "CO": "Colômbia", "AR": "Argentina",
-    "PE": "Peru", "BR": "Brasil", "PT": "Portugal", "GB": "Reino Unido", "US": "Estados Unidos",
-    "RL": "América Latina (Referência Regional)", "GL": "Referência Internacional",
+    **{iso: s.country_name_pt for iso, s in _CHS_34.items()},
+    "RL": "América Latina (Referência Regional)",
+    "GL": "Referência Internacional",
 }
 
 _LOCAL_AUTHORITY_SHORT_EN: dict[str, str] = {
+    **{iso: s.formulary_short for iso, s in _CHS_34.items()},
     "CL": "MINSAL / GES / Primary Care",
     "ES": "GuíaSalud / AEMPS IPT / PRAN / SNS",
     "MX": "CENETEC / GPC / CNIS",
@@ -633,6 +636,7 @@ _LOCAL_AUTHORITY_SHORT_EN: dict[str, str] = {
 }
 
 _LOCAL_AUTHORITY_SHORT_PT: dict[str, str] = {
+    **{iso: s.formulary_short for iso, s in _CHS_34.items()},
     "CL": "MINSAL / GES / APS",
     "ES": "GuíaSalud / AEMPS IPT / PRAN / SNS",
     "MX": "CENETEC / GPC / CNIS",
@@ -664,9 +668,14 @@ def _localize_delta(delta: ClinicalGuidelineLocalDelta, lang: SupportedLang) -> 
                 "formulary_alignment_es": "Metformin + early SGLT2 inhibitor in adults with established CVD, chronic heart failure, or high 10-year QRISK2/3 (≥10%).",
                 "key_local_nuances_es": ["NICE integrates 10-year cardiovascular risk scoring to introduce SGLT2 inhibitors early alongside metformin."],
             })
-        if iso == "US" and "High Blood Pressure" in delta.program_label_es:
+        if iso == "US" and (
+            "High Blood Pressure" in delta.program_label_es
+            or "Presión Arterial" in delta.program_label_es
+            or "ACC/AHA" in delta.program_label_es
+        ):
             return delta.model_copy(update={
                 "country_name_es": c_name,
+                "program_label_es": "ACC/AHA High Blood Pressure Guideline · FDA DailyMed Labels",
                 "formulary_alignment_es": "First-line thiazides (chlorthalidone/indapamide/HCTZ), CCB, ACEi, or ARB; Stage 1 hypertension threshold at ≥130/80 mmHg.",
                 "key_local_nuances_es": ["Verify official FDA DailyMed SPL labeling for Boxed Warnings and renal dose guidance."],
             })
@@ -792,3 +801,12 @@ def localize_supported_local_countries(items: list[dict[str, str]], lang: Suppor
         }
         for row in items
     ]
+
+
+def _hydrate_guidelines_i18n_packs() -> None:
+    from app.data.guideline_registry import apply_packs_to_guidelines_i18n
+
+    apply_packs_to_guidelines_i18n(GUIDELINES_EN, GUIDELINES_PT)
+
+
+_hydrate_guidelines_i18n_packs()

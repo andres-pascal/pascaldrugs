@@ -107,38 +107,39 @@ STAGE_LABELS_BY_LANG: dict[SupportedLang, dict[str, str]] = {
     },
 }
 
+# Strictly non-diagnostic bibliographic medication-group / profile signals (No-SaMD)
 RISK_LABELS_ES: dict[str, str] = {
-    "immunosuppressed": "Inmunosupresión / defensas moduladas por medicamentos",
-    "diabetes": "Esquema metabólico / diabetes",
-    "ckd": "Función renal reducida (ERC)",
-    "hepatic": "Función hepática alterada",
-    "respiratory": "Esquema respiratorio (asma / EPOC)",
-    "cardiac": "Esquema cardiovascular / insuficiencia cardíaca",
-    "hiv": "Terapia antirretroviral (VIH)",
-    "older_adult": "Edad ≥65 años",
+    "immunosuppressed": "Medicación inmunomoduladora o inmunosupresora presente",
+    "diabetes": "Fármacos asociados habitualmente a control glucémico",
+    "ckd": "Perfil declarado: función renal reducida (ERC)",
+    "hepatic": "Perfil declarado: función hepática alterada",
+    "respiratory": "Fármacos inhalados o respiratorios presentes",
+    "cardiac": "Fármacos de uso cardiovascular presentes",
+    "hiv": "Fármacos antirretrovirales presentes en el esquema",
+    "older_adult": "Grupo etario ≥65 años",
 }
 
 RISK_LABELS_BY_LANG: dict[SupportedLang, dict[str, str]] = {
     "es": RISK_LABELS_ES,
     "en": {
-        "immunosuppressed": "Immunosuppression / immune-modulating medications",
-        "diabetes": "Metabolic / diabetes regimen",
-        "ckd": "Reduced kidney function (CKD)",
-        "hepatic": "Impaired liver function",
-        "respiratory": "Respiratory regimen (asthma / COPD)",
-        "cardiac": "Cardiovascular / heart-failure regimen",
-        "hiv": "Antiretroviral therapy (HIV)",
-        "older_adult": "Age ≥65 years",
+        "immunosuppressed": "Immune-modulating or immunosuppressant medications listed",
+        "diabetes": "Glucose-lowering medication class listed",
+        "ckd": "Declared profile: reduced kidney function (CKD)",
+        "hepatic": "Declared profile: impaired liver function",
+        "respiratory": "Inhaled or respiratory medications listed",
+        "cardiac": "Cardiovascular medications listed",
+        "hiv": "Antiretroviral medications listed in regimen",
+        "older_adult": "Age group ≥65 years",
     },
     "pt": {
-        "immunosuppressed": "Imunossupressão / medicamentos moduladores da imunidade",
-        "diabetes": "Esquema metabólico / diabetes",
-        "ckd": "Função renal reduzida (DRC)",
-        "hepatic": "Função hepática alterada",
-        "respiratory": "Esquema respiratório (asma / DPOC)",
-        "cardiac": "Esquema cardiovascular / insuficiência cardíaca",
-        "hiv": "Terapia antirretroviral (HIV)",
-        "older_adult": "Idade ≥65 anos",
+        "immunosuppressed": "Medicamentos imunomoduladores ou imunossupressores presentes",
+        "diabetes": "Classe medicamentosa para controle glicêmico presente",
+        "ckd": "Perfil declarado: função renal reduzida (DRC)",
+        "hepatic": "Perfil declarado: função hepática alterada",
+        "respiratory": "Medicamentos inalatórios ou respiratórios presentes",
+        "cardiac": "Medicamentos cardiovasculares presentes",
+        "hiv": "Medicamentos antirretrovirais presentes no esquema",
+        "older_adult": "Faixa etária ≥65 anos",
     },
 }
 

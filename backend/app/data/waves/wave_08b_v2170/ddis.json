@@ -1,0 +1,1731 @@
+[
+  {
+    "drug_a": "pretomanid",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Rifampicina + Pretomanid: caída severa de exposición (evitar combinación)",
+    "patient_title_es": "Rifampicina reduce mucho el efecto de pretomanid",
+    "patient_summary_es": "Rifampicina acelera la eliminación de pretomanid y puede hacer que pierda eficacia contra la tuberculosis.",
+    "clinical_detail_es": "La inducción CYP3A4 por rifampicina reduce el AUC de pretomanid en >60%; contraindicado coadministrar según FDA SPL / EMA EPAR.",
+    "red_flag_symptoms_es": [
+      "persistencia de tos o fiebre por fracaso del tratamiento"
+    ],
+    "management_es": "Evitar inductores potentes/moderados de CYP3A4 con pretomanid; revisar esquema con el equipo de tuberculosis.",
+    "source": "FDA SPL §7 (Pretomanid) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pretomanid",
+    "drug_b": "efavirenz",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Efavirenz + Pretomanid: descenso marcado de niveles de pretomanid",
+    "patient_title_es": "Efavirenz puede restar eficacia a pretomanid",
+    "patient_summary_es": "En coinfección VIH/TB, efavirenz acelera el metabolismo de pretomanid y reduce sus concentraciones.",
+    "clinical_detail_es": "Efavirenz disminuye el AUC de pretomanid ~35% y de bedaquilina ~50%: las fichas técnicas contraindican/evitan la asociación.",
+    "red_flag_symptoms_es": [
+      "falta de respuesta clínica"
+    ],
+    "management_es": "Valorar regímenes antirretrovirales basados en dolutegravir sin inducción CYP3A4 junto a especialista.",
+    "source": "FDA SPL §7 · WHO Consolidated HIV/TB 2025",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pretomanid",
+    "drug_b": "bedaquiline",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation",
+      "Hepatotoxicity"
+    ],
+    "title_es": "Bedaquilina + Pretomanid (esquema BPaL): vigilancia obligatoria de QTc y transaminasas",
+    "patient_title_es": "Combinación habitual de TB-MDR que requiere controles de corazón e hígado",
+    "patient_summary_es": "Se recetan juntos a propósito contra la tuberculosis resistente, pero conviene controlar electrocardiograma y perfil hepático.",
+    "clinical_detail_es": "Combinación estándar OMS BPaL/BPaLM con riesgo aditivo de hepatotoxicidad y prolongación QTc (especialmente si se suma moxifloxacino).",
+    "red_flag_symptoms_es": [
+      "piel u ojos amarillos",
+      "palpitaciones o desmayo"
+    ],
+    "management_es": "Mantener esquema combinado con monitorización basal y periódica de ECG QTc, ALT/AST y electrolitos (K+/Mg2+).",
+    "source": "FDA SPL §5 · WHO MDR-TB 2025",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Perfil hepático (ALT/AST)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ticagrelor",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Claritromicina + Ticagrelor: aumento marcado de exposición y riesgo hemorrágico",
+    "patient_title_es": "Claritromicina puede aumentar el riesgo de sangrado con ticagrelor",
+    "patient_summary_es": "Claritromicina frena la eliminación de ticagrelor y eleva sus niveles en sangre, facilitando hematomas o sangrados.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 (claritromicina, itraconazol, ritonavir) incrementan sustancialmente la exposición de ticagrelor; contraindicados en ficha técnica.",
+    "red_flag_symptoms_es": [
+      "sangrado de encías o nariz persistente",
+      "heces negras o sangre en orina",
+      "hematomas extensos"
+    ],
+    "management_es": "Evitar inhibidores potentes de CYP3A4 junto a ticagrelor; valorar antibiótico sin inhibición CYP3A4 (p. ej., azitromicina si apropiado).",
+    "source": "FDA SPL §4/§7 (Ticagrelor) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ticagrelor",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Rifampicina + Ticagrelor: pérdida de efecto antiagregante (riesgo de trombosis de stent)",
+    "patient_title_es": "Rifampicina puede anular la protección de ticagrelor",
+    "patient_summary_es": "Rifampicina acelera drásticamente la eliminación de ticagrelor, reduciendo su protección sobre las arterias y stents.",
+    "clinical_detail_es": "La inducción potente de CYP3A4 reduce el AUC de ticagrelor en >80%, anulando la inhibición plaquetaria P2Y12.",
+    "red_flag_symptoms_es": [
+      "dolor torácico opresivo",
+      "falta de aire súbita"
+    ],
+    "management_es": "Evitar coadministración de inductores potentes de CYP3A4 con ticagrelor; reevaluar terapia antiagregante con cardiología.",
+    "source": "FDA SPL §7 (Ticagrelor) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ticagrelor",
+    "drug_b": "simvastatin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Ticagrelor + Simvastatina (>40 mg): riesgo elevado de miopatía y rabdomiólisis",
+    "patient_title_es": "Vigilar dosis de simvastatina al combinarla con ticagrelor",
+    "patient_summary_es": "Ticagrelor puede elevar los niveles de simvastatina en sangre y aumentar el riesgo de dolor muscular intenso.",
+    "clinical_detail_es": "Ticagrelor inhibe CYP3A4 y eleva el AUC de simvastatina (>50%): FDA y AEMPS limitan simvastatina a ≤40 mg/día o prefieren rosuvastatina/atorvastatina.",
+    "red_flag_symptoms_es": [
+      "dolor muscular intenso o debilidad",
+      "orina oscura color té"
+    ],
+    "management_es": "Evitar dosis de simvastatina >40 mg/día con ticagrelor o valorar estatina no dependiente de CYP3A4 (p. ej., rosuvastatina).",
+    "source": "FDA SPL §7 (Ticagrelor) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "CPK si mialgias"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ticagrelor",
+    "drug_b": "aspirin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Platelet aggregation",
+      "Bleeding"
+    ],
+    "title_es": "Ticagrelor + Aspirina: dosis >100 mg/día de aspirina reducen la eficacia cardioprotectora",
+    "patient_title_es": "Con ticagrelor, la aspirina suele mantenerse en dosis baja (75–100 mg)",
+    "patient_summary_es": "Esta combinación es habitual tras un evento cardíaco, pero dosis altas de aspirina pueden restar eficacia a ticagrelor y aumentar sangrados.",
+    "clinical_detail_es": "Advertencia en recuadro FDA: dosis de mantenimiento de aspirina >100 mg/día reducen la eficacia de ticagrelor; mantener 75–100 mg/día en DAPT.",
+    "red_flag_symptoms_es": [
+      "sangrado digestivo o heces oscuras",
+      "hematomas inusuales"
+    ],
+    "management_es": "Confirmar que la aspirina de mantenimiento sea ≤100 mg/día y evitar AINE adicionales sin protección gástrica.",
+    "source": "FDA Boxed Warning (Ticagrelor) · ESC ACS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prasugrel",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Prasugrel + Warfarina: riesgo muy alto de hemorragia mayor",
+    "patient_title_es": "Juntar prasugrel y warfarina multiplica el riesgo de sangrado",
+    "patient_summary_es": "Combinar un antiagregante potente con un anticoagulante aumenta significativamente el riesgo de hemorragias graves.",
+    "clinical_detail_es": "Las guías cardiológicas (ESC/ACC-AHA) desaconsejan prasugrel dentro de terapia antitrombótica triple con anticoagulación oral (preferir clopidogrel).",
+    "red_flag_symptoms_es": [
+      "heces negras o sangre en orina",
+      "sangrado persistente",
+      "mareo intenso"
+    ],
+    "management_es": "Confirmar estrictamente con cardiología; cuando se requiere anticoagulación oral + inhibidor P2Y12, las guías suelen preferir clopidogrel.",
+    "source": "FDA SPL §5/§7 (Prasugrel) · ESC AF/ACS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prasugrel",
+    "drug_b": "apixaban",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Prasugrel + Apixabán: riesgo hemorrágico muy elevado (evitar combinación)",
+    "patient_title_es": "Combinar prasugrel y apixabán aumenta mucho el riesgo de sangrado",
+    "patient_summary_es": "Ambos medicamentos impiden la coagulación por vías distintas y juntos elevan el riesgo de hemorragia grave.",
+    "clinical_detail_es": "ESC 2024 y FDA SPL recomiendan evitar prasugrel con anticoagulantes directos (ACOD) por exceso de sangrado mayor frente a clopidogrel.",
+    "red_flag_symptoms_es": [
+      "sangrado inexplicable",
+      "hematomas extensos",
+      "orina rojiza"
+    ],
+    "management_es": "Revisión prioritaria con cardiología para valorar transición a clopidogrel si se requiere terapia combinada con ACOD.",
+    "source": "ESC 2024 · FDA SPL §5 (Prasugrel)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prasugrel",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "GI mucosa"
+    ],
+    "title_es": "Prasugrel + Ibuprofeno (AINE): alto riesgo de hemorragia digestiva",
+    "patient_title_es": "Evitar ibuprofeno y otros antiinflamatorios si tomas prasugrel",
+    "patient_summary_es": "Los antiinflamatorios irritan el estómago y sumados a prasugrel aumentan fuertemente el riesgo de sangrado gástrico.",
+    "clinical_detail_es": "Sinergia hemorrágica gastrointestinal con inhibidores P2Y12 potentes; evitar AINE sistémicos crónicos o asociar gastroprotección si imprescindible.",
+    "red_flag_symptoms_es": [
+      "dolor de estómago intenso",
+      "heces negras",
+      "vómito oscuro"
+    ],
+    "management_es": "Evitar AINE sistémicos con prasugrel; valorar alternativas analgésicas y revisar gastroprotección.",
+    "source": "FDA SPL §7 (Prasugrel) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "edoxaban",
+    "drug_b": "dronedarone",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp inhibition"
+    ],
+    "title_es": "Dronedarona + Edoxabán: aumento de exposición de edoxabán (requiere reducción a 30 mg/día)",
+    "patient_title_es": "Dronedarona eleva los niveles de edoxabán y suele exigir ajustar la dosis",
+    "patient_summary_es": "Dronedarona frena la eliminación de edoxabán y puede aumentar el riesgo de sangrado si no se ajusta la dosis.",
+    "clinical_detail_es": "Inhibición potente de P-gp por dronedarona eleva el AUC de edoxabán ~85%: EMA/AEMPS establecen reducción obligatoria a 30 mg/día.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "hematomas extensos"
+    ],
+    "management_es": "Confirmar reducción de dosis de edoxabán (30 mg/día según ficha EMA/AEMPS) y vigilar función renal y signos de sangrado.",
+    "source": "EMA EPAR (Lixiana) · FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "edoxaban",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp inhibition"
+    ],
+    "title_es": "Ciclosporina + Edoxabán: inhibición potente de P-gp (reducir dosis de edoxabán)",
+    "patient_title_es": "Ciclosporina eleva la cantidad de edoxabán en sangre",
+    "patient_summary_es": "Ciclosporina hace que edoxabán se acumule más en el cuerpo, incrementando el riesgo de hemorragia.",
+    "clinical_detail_es": "Ciclosporina aumenta el AUC de edoxabán ~73% por inhibición de P-gp; EMA/AEMPS indican reducir edoxabán a 30 mg/día.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos",
+      "sangrado en orina o heces"
+    ],
+    "management_es": "Confirmar ajuste de dosis de edoxabán a 30 mg/día y controlar TFGe con especialista.",
+    "source": "EMA EPAR (Lixiana) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "edoxaban",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp induction"
+    ],
+    "title_es": "Rifampicina + Edoxabán: caída de efecto anticoagulante (evitar combinación)",
+    "patient_title_es": "Rifampicina puede reducir la protección de edoxabán contra coágulos",
+    "patient_summary_es": "Rifampicina acelera la eliminación de edoxabán y disminuye su capacidad de prevenir trombosis o ACV.",
+    "clinical_detail_es": "Inducción potente de P-gp por rifampicina reduce significativamente el AUC de edoxabán; FDA SPL contraindica/evita su uso conjunto.",
+    "red_flag_symptoms_es": [
+      "hinchazón súbita de una pierna",
+      "falta de aire repentina"
+    ],
+    "management_es": "Evitar rifampicina junto a edoxabán; valorar alternativa anticoagulante o antituberculosa con el médico.",
+    "source": "FDA SPL §7 (Savaysa) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "edoxaban",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "Renal perfusion"
+    ],
+    "title_es": "Edoxabán + Ibuprofeno (AINE): mayor riesgo de sangrado digestivo y deterioro renal",
+    "patient_title_es": "Evitar antiinflamatorios como ibuprofeno junto a edoxabán",
+    "patient_summary_es": "Los AINE aumentan el riesgo de sangrado de estómago y pueden reducir la función renal, acumulando edoxabán.",
+    "clinical_detail_es": "Riesgo hemorrágico aditivo y nefrotoxicidad funcional con ACOD de eliminación renal parcial (50%).",
+    "red_flag_symptoms_es": [
+      "heces negras",
+      "dolor abdominal",
+      "sangrado de encías o nariz"
+    ],
+    "management_es": "Evitar AINE sistémicos en usuarios de edoxabán; comentar analgésicos más seguros en consulta.",
+    "source": "EMA EPAR (Lixiana) · FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fondaparinux",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "Renal clearance"
+    ],
+    "title_es": "Fondaparinux + Ibuprofeno (AINE): riesgo elevado de hemorragia y acumulación renal",
+    "patient_title_es": "Evitar antiinflamatorios si estás usando fondaparinux",
+    "patient_summary_es": "Fondaparinux se elimina por los riñones y los AINE aumentan el riesgo de sangrado y pueden frenar su eliminación renal.",
+    "clinical_detail_es": "Coadministración de AINE potencia hemorragia y compromete aclaramiento renal de fondaparinux (contraindicado si CrCl <30 mL/min).",
+    "red_flag_symptoms_es": [
+      "hematomas grandes en sitio de inyección",
+      "sangrado en orina o heces"
+    ],
+    "management_es": "Evitar AINE sistémicos durante terapia con fondaparinux y vigilar función renal y plaquetas.",
+    "source": "FDA SPL §7 (Fondaparinux) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fondaparinux",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding"
+    ],
+    "title_es": "Fondaparinux + Warfarina: riesgo hemorrágico mayor fuera de puente anticoagulante supervisado",
+    "patient_title_es": "Vigilar estrechamente si coinciden fondaparinux y warfarina",
+    "patient_summary_es": "Solo se usan juntos brevemente bajo supervisión estricta al iniciar warfarina hasta lograr INR terapéutico.",
+    "clinical_detail_es": "Duplicidad anticoagulante con alto riesgo hemorrágico fuera del periodo de puente hospitalario/ambulatorio protocolizado.",
+    "red_flag_symptoms_es": [
+      "sangrado activo",
+      "hematomas extensos"
+    ],
+    "management_es": "Confirmar fecha exacta de suspensión de fondaparinux una vez que el INR esté en rango objetivo.",
+    "source": "FDA SPL §2/§5 (Fondaparinux) · ACCP",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "palbociclib",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Claritromicina + Palbociclib: acumulación tóxica y riesgo de neutropenia severa",
+    "patient_title_es": "Evitar claritromicina durante tratamiento con palbociclib",
+    "patient_summary_es": "Claritromicina frena la eliminación de palbociclib y puede provocar bajada fuerte de defensas (neutrófilos).",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 incrementan el AUC de palbociclib ~87%; evitar o reducir palbociclib a 75 mg/día bajo oncología.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "escalofríos o infecciones súbitas",
+      "fatiga extrema"
+    ],
+    "management_es": "Evitar inhibidores potentes de CYP3A4 (claritromicina, itraconazol, ritonavir, pomelo) o confirmar ajuste con oncología.",
+    "source": "FDA SPL §7 (Ibrance) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "palbociclib",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Rifampicina + Palbociclib: pérdida marcada de eficacia oncológica",
+    "patient_title_es": "Rifampicina reduce drásticamente el efecto de palbociclib",
+    "patient_summary_es": "Rifampicina acelera la eliminación de palbociclib haciendo que casi no alcance niveles activos en sangre.",
+    "clinical_detail_es": "Inductores potentes de CYP3A4 reducen el AUC de palbociclib en ~85%; contraindicado coadministrar.",
+    "red_flag_symptoms_es": [
+      "falta de control oncológico"
+    ],
+    "management_es": "Evitar inductores potentes de CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan) junto a palbociclib.",
+    "source": "FDA SPL §7 (Ibrance) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "apalutamide",
+    "drug_b": "apixaban",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4/P-gp strong induction"
+    ],
+    "title_es": "Apalutamida + Apixabán: inducción enzimática extrema (riesgo de pérdida de anticoagulación)",
+    "patient_title_es": "Apalutamida puede anular la protección de apixabán contra coágulos",
+    "patient_summary_es": "Apalutamida acelera muchísimo la eliminación de apixabán y otros fármacos, reduciendo su efecto anticoagulante.",
+    "clinical_detail_es": "Apalutamida es un inductor potente de CYP3A4, CYP2C19 y P-gp (comparable a rifampicina): reduce severamente los niveles de apixabán/rivaroxabán.",
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón súbita de una pierna",
+      "falta de aire repentina"
+    ],
+    "management_es": "Evitar combinación o reevaluar anticoagulación con oncología y cardiología/hematología.",
+    "source": "FDA SPL §7 (Erleada) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "apalutamide",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9 induction"
+    ],
+    "title_es": "Apalutamida + Warfarina: descenso importante del INR (inducción CYP2C9)",
+    "patient_title_es": "Apalutamida puede bajar el INR y reducir el efecto de warfarina",
+    "patient_summary_es": "Apalutamida acelera el metabolismo de warfarina; si se usan juntos se requieren controles muy frecuentes de INR.",
+    "clinical_detail_es": "Apalutamida induce CYP2C9 reduciendo el AUC de S-warfarina ~46%; requiere monitorización estrecha de INR al iniciar y al suspender.",
+    "red_flag_symptoms_es": [
+      "INR bajo / riesgo trombótico"
+    ],
+    "management_es": "Controlar INR con frecuencia al iniciar o suspender apalutamida o valorar alternativa bajo supervisión médica.",
+    "source": "FDA SPL §7 (Erleada) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "apalutamide",
+    "drug_b": "simvastatin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Apalutamida + Simvastatina: caída severa de niveles de simvastatina (>80%)",
+    "patient_title_es": "Apalutamida reduce casi por completo el efecto de simvastatina",
+    "patient_summary_es": "Apalutamida acelera la eliminación de simvastatina y puede hacer que el colesterol suba sin control.",
+    "clinical_detail_es": "Inducción potente de CYP3A4 reduce drásticamente la exposición de simvastatina; valorar rosuvastatina o pravastatina.",
+    "red_flag_symptoms_es": [
+      "descontrol lipídico"
+    ],
+    "management_es": "Valorar estatina no dependiente de CYP3A4 (rosuvastatina o pravastatina) y vigilar perfil lipídico.",
+    "source": "FDA SPL §7 (Erleada) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Perfil lipídico"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "osimertinib",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Osimertinib + Amiodarona: riesgo mayor de prolongación QTc y arritmia ventricular",
+    "patient_title_es": "Combinar osimertinib y amiodarona exige vigilancia cardiológica estricta",
+    "patient_summary_es": "Ambos medicamentos pueden alargar el intervalo eléctrico del corazón (QTc); juntos aumentan el riesgo de arritmias.",
+    "clinical_detail_es": "Efecto aditivo sobre el intervalo QTc (FDA SPL §5.2 recomienda evitar otros fármacos prolongadores de QTc o realizar ECG frecuentes).",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareos intensos o desmayo"
+    ],
+    "management_es": "Evitar si existe alternativa antiarrítmica; si imprescindible, realizar ECG QTc y electrolitos (K+/Mg2+) periódicos.",
+    "source": "FDA SPL §5/§7 (Tagrisso) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "osimertinib",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Osimertinib: descenso >75% en eficacia oncológica",
+    "patient_title_es": "Rifampicina reduce mucho la acción de osimertinib",
+    "patient_summary_es": "Rifampicina acelera el metabolismo de osimertinib y reduce notablemente su efecto antitumoral.",
+    "clinical_detail_es": "Inductores potentes de CYP3A4 reducen el AUC de osimertinib en ~78%; evitar coadministración o duplicar vigilancia/ajuste oncológico.",
+    "red_flag_symptoms_es": [
+      "progresión sintomática"
+    ],
+    "management_es": "Evitar inductores potentes de CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan) con osimertinib.",
+    "source": "FDA SPL §7 (Tagrisso) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "imatinib",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9 inhibition"
+    ],
+    "title_es": "Imatinib + Warfarina: elevación del INR y riesgo de hemorragia",
+    "patient_title_es": "Imatinib puede potenciar el efecto de warfarina y subir el INR",
+    "patient_summary_es": "Imatinib frena el metabolismo de warfarina; las fichas técnicas suelen preferir heparinas de bajo peso molecular o alternativas evaluadas.",
+    "clinical_detail_es": "Imatinib inhibe CYP2C9 y CYP3A4 elevando la exposición de warfarina; FDA SPL recomienda sustituir warfarina por HBPM o controlar INR estrechamente.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "hematomas espontáneos",
+      "heces oscuras"
+    ],
+    "management_es": "Consultar con hematología/oncología sobre alternativa anticoagulante o monitorización intensiva de INR.",
+    "source": "FDA SPL §7 (Gleevec) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "imatinib",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 induction"
+    ],
+    "title_es": "Rifampicina + Imatinib: reducción ~70% de niveles plasmáticos de imatinib",
+    "patient_title_es": "Rifampicina puede restar eficacia a imatinib",
+    "patient_summary_es": "Rifampicina acelera la eliminación de imatinib y compromete el control de la enfermedad.",
+    "clinical_detail_es": "Inducción potente CYP3A4 disminuye el AUC de imatinib ~74%; evitar inductores potentes o ajustar dosis estrictamente bajo oncología.",
+    "red_flag_symptoms_es": [
+      "pérdida de respuesta hematológica"
+    ],
+    "management_es": "Evitar inductores potentes de CYP3A4 (rifampicina, fenitoína, carbamazepina, hierba de San Juan) junto a imatinib.",
+    "source": "FDA SPL §7 (Gleevec) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "imatinib",
+    "drug_b": "simvastatin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Imatinib + Simvastatina: aumento ~3 veces de exposición de simvastatina (miopatía)",
+    "patient_title_es": "Imatinib eleva mucho los niveles de simvastatina en sangre",
+    "patient_summary_es": "Al frenar el metabolismo de simvastatina, aumenta el riesgo de dolor o daño muscular.",
+    "clinical_detail_es": "Imatinib es inhibidor potente de CYP3A4 y eleva el AUC de simvastatina ~3.5 veces; preferir pravastatina o rosuvastatina.",
+    "red_flag_symptoms_es": [
+      "dolor o debilidad muscular",
+      "orina oscura"
+    ],
+    "management_es": "Valorar cambio a estatina no metabolizada por CYP3A4 (rosuvastatina o pravastatina) o reducir dosis bajo control médico.",
+    "source": "FDA SPL §7 (Gleevec) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "CPK si mialgias"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nilotinib",
+    "drug_b": "omeprazole",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Gastric pH solubility"
+    ],
+    "title_es": "Omeprazol (IBP) + Nilotinib: caída de absorción oncológica (~34%)",
+    "patient_title_es": "Omeprazol puede reducir la absorción de nilotinib",
+    "patient_summary_es": "Nilotinib necesita acidez gástrica para absorberse bien; los inhibidores de bomba de protones reducen su cantidad en sangre.",
+    "clinical_detail_es": "Los IBP reducen el AUC de nilotinib ~34% por elevación persistente del pH gástrico; FDA SPL recomienda evitar IBP y preferir anti-H2 espaciado.",
+    "red_flag_symptoms_es": [
+      "pérdida de eficacia terapéutica"
+    ],
+    "management_es": "Evitar IBP junto a nilotinib; si se requiere alivio ácido, valorar anti-H2 (famotidina) espaciado según ficha técnica con oncología.",
+    "source": "FDA SPL §7 (Tasigna) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nilotinib",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation",
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Nilotinib + Amiodarona: riesgo crítico de arritmia Torsades de Pointes (QTc)",
+    "patient_title_es": "Evitar combinar nilotinib con amiodarona por riesgo cardíaco",
+    "patient_summary_es": "Nilotinib lleva advertencia especial sobre el ritmo cardíaco (QTc) y amiodarona potencia tanto ese efecto como sus niveles en sangre.",
+    "clinical_detail_es": "FDA Boxed Warning sobre prolongación QTc y muerte súbita con nilotinib; prohibido/evitar coadministrar fármacos prolongadores de QT o inhibidores potentes de CYP3A4.",
+    "red_flag_symptoms_es": [
+      "palpitaciones intensas",
+      "mareo súbito o desmayo"
+    ],
+    "management_es": "Evitar coadministración; consultar urgentemente con hematología y cardiología y vigilar ECG QTc, K+ y Mg2+.",
+    "source": "FDA Boxed Warning (Tasigna) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nilotinib",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Nilotinib: doble choque (aumento de niveles CYP3A4 + QTc)",
+    "patient_title_es": "Evitar claritromicina si tomas nilotinib",
+    "patient_summary_es": "Claritromicina multiplica los niveles de nilotinib en sangre y ambos prolongan el intervalo eléctrico cardíaco (QTc).",
+    "clinical_detail_es": "Inhibición potente de CYP3A4 (~3× AUC de nilotinib) sumada a prolongación aditiva del QTc: contraindicado/evitar en FDA SPL.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "desmayo",
+      "mareos intensos"
+    ],
+    "management_es": "Seleccionar un antibiótico sin inhibición CYP3A4 ni prolongación QT junto al prescriptor.",
+    "source": "FDA Boxed Warning / §7 (Tasigna) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "quetiapine",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Quetiapina: sedación severa, hipotensión y riesgo QTc",
+    "patient_title_es": "Evitar claritromicina junto a quetiapina",
+    "patient_summary_es": "Claritromicina bloquea la eliminación de quetiapina elevando mucho sus niveles y el riesgo de somnolencia intensa o arritmias.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 aumentan el AUC de quetiapina >5 veces; AEMPS/EMA contraindican la asociación y FDA exige reducir a 1/6 si inevitable.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema o desmayo",
+      "mareo severo al ponerse de pie",
+      "palpitaciones"
+    ],
+    "management_es": "Elegir antibiótico alternativo sin inhibición CYP3A4 ni efecto QTc; consultar con médico o farmacéutico.",
+    "source": "EMA/AEMPS CIMA §4.3 · FDA SPL §7 (Quetiapine)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "quetiapine",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Quetiapina + Amiodarona: riesgo aditivo de prolongación QTc",
+    "patient_title_es": "Vigilar combinación de quetiapina y amiodarona por el ritmo cardíaco",
+    "patient_summary_es": "Ambos medicamentos pueden alargar el intervalo QTc del electrocardiograma, sobre todo en mayores o si falta potasio.",
+    "clinical_detail_es": "Riesgo sinérgico de prolongación QTc y arritmias ventriculares; valorar ECG basal y electrolitos (K+/Mg2+).",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareos intensos o síncope"
+    ],
+    "management_es": "Confirmar beneficio-riesgo en consulta y realizar control de ECG QTc y potasio/magnesio.",
+    "source": "FDA SPL §5/§7 (Quetiapine) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "aripiprazole",
+    "drug_b": "fluoxetine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Fluoxetina + Aripiprazol: acumulación ~2× de aripiprazol (valorar reducción de dosis a la mitad)",
+    "patient_title_es": "Fluoxetina puede elevar los niveles de aripiprazol y causar inquietud o temblor",
+    "patient_summary_es": "Fluoxetina frena la enzima CYP2D6 que elimina aripiprazol; suele requerirse reducir la dosis de aripiprazol.",
+    "clinical_detail_es": "Inhibición potente de CYP2D6 (fenoconversión a PM) duplica la exposición de aripiprazol: FDA SPL y EMA indican reducir dosis al 50%.",
+    "red_flag_symptoms_es": [
+      "inquietud motora intensa (acatisia)",
+      "temblor o rigidez",
+      "mareos"
+    ],
+    "management_es": "Confirmar ajuste de dosis de aripiprazol (~50% de la dosis habitual) con psiquiatría.",
+    "source": "FDA SPL §2/§7 (Abilify) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "aripiprazole",
+    "drug_b": "paroxetine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Paroxetina + Aripiprazol: inhibición potente CYP2D6 (reducir dosis de aripiprazol ~50%)",
+    "patient_title_es": "Paroxetina eleva los niveles de aripiprazol en sangre",
+    "patient_summary_es": "Paroxetina frena la eliminación de aripiprazol y puede aumentar efectos adversos como inquietud o rigidez.",
+    "clinical_detail_es": "Fenoconversión CYP2D6 por paroxetina incrementa el AUC de aripiprazol ~2×; reducir dosis a la mitad según FDA/EMA.",
+    "red_flag_symptoms_es": [
+      "acatisia (necesidad de moverse sin parar)",
+      "rigidez muscular",
+      "somnolencia"
+    ],
+    "management_es": "Confirmar ajuste de dosis de aripiprazol a la mitad o valorar ISRS sin bloqueo CYP2D6 (ej. sertralina).",
+    "source": "FDA SPL §2/§7 (Abilify) · CPIC CYP2D6",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "aripiprazole",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Carbamazepina + Aripiprazol: caída ~70% de niveles de aripiprazol (riesgo de recaída)",
+    "patient_title_es": "Carbamazepina puede restar efecto a aripiprazol",
+    "patient_summary_es": "Carbamazepina acelera la eliminación de aripiprazol y puede hacer que los síntomas regresen si no se ajusta.",
+    "clinical_detail_es": "Inducción potente de CYP3A4 reduce el AUC de aripiprazol y dehidro-aripiprazol ~70%; FDA SPL indica duplicar dosis gradualmente y revertir al retirar.",
+    "red_flag_symptoms_es": [
+      "reaparición de síntomas psiquiátricos",
+      "insomnio marcado"
+    ],
+    "management_es": "Confirmar ajuste de dosis o alternativa estabilizadora sin inducción enzimática con psiquiatría.",
+    "source": "FDA SPL §2/§7 (Abilify) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "risperidone",
+    "drug_b": "fluoxetine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Fluoxetina + Risperidona: aumento marcado de fracción activa y síntomas extrapiramidales",
+    "patient_title_es": "Fluoxetina puede aumentar efectos secundarios de risperidona (rigidez o somnolencia)",
+    "patient_summary_es": "Fluoxetina bloquea CYP2D6 y eleva la concentración de risperidona en sangre, aumentando riesgo de temblor, rigidez o QTc.",
+    "clinical_detail_es": "Inhibición potente de CYP2D6 aumenta los niveles plasmáticos de risperidona 2.5–2.8×; FDA SPL recomienda reevaluar dosis (límite práctico más bajo).",
+    "red_flag_symptoms_es": [
+      "rigidez muscular o temblor",
+      "inquietud intensa",
+      "somnolencia marcada"
+    ],
+    "management_es": "Vigilar síntomas extrapiramidales y valorar reducir dosis de risperidona o cambiar a antidepresivo con menor bloqueo CYP2D6.",
+    "source": "FDA SPL §7 (Risperdal) · CPIC CYP2D6",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "risperidone",
+    "drug_b": "paroxetine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Paroxetina + Risperidona: elevación importante de risperidona (riesgo extrapiramidal)",
+    "patient_title_es": "Paroxetina aumenta la cantidad de risperidona en el organismo",
+    "patient_summary_es": "Paroxetina bloquea la enzima CYP2D6 encargada de procesar risperidona, favoreciendo rigidez, temblor o sedación.",
+    "clinical_detail_es": "Aumento marcado de exposición plasmática de risperidona por inhibición potente de CYP2D6; reevaluar dosis al iniciar o suspender paroxetina.",
+    "red_flag_symptoms_es": [
+      "rigidez o temblor",
+      "mareo al levantarse",
+      "sedación excesiva"
+    ],
+    "management_es": "Ajustar dosis de risperidona o considerar ISRS con bajo potencial CYP2D6 (ej. sertralina) en consulta.",
+    "source": "FDA SPL §7 (Risperdal) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "trazodone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Trazodona: sedación severa, hipotensión y prolongación QTc",
+    "patient_title_es": "Evitar claritromicina si tomas trazodona",
+    "patient_summary_es": "Claritromicina impide que trazodona se elimine normalmente y ambos pueden afectar el ritmo cardíaco y la presión arterial.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 elevan significativamente trazodona (síncope, hipotensión, sedación y QTc); considerar reducir dosis o cambiar antibiótico.",
+    "red_flag_symptoms_es": [
+      "mareo intenso o desmayo",
+      "somnolencia extrema",
+      "palpitaciones"
+    ],
+    "management_es": "Valorar antibiótico sin inhibición CYP3A4 ni prolongación QTc junto al prescriptor.",
+    "source": "FDA SPL §7 (Trazodone) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "trazodone",
+    "drug_b": "tramadol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic synergy",
+      "CNS depression"
+    ],
+    "title_es": "Trazodona + Tramadol: riesgo de síndrome serotoninérgico y sedación excesiva",
+    "patient_title_es": "Precaución al combinar trazodona con tramadol",
+    "patient_summary_es": "Ambos aumentan la serotonina y producen somnolencia; juntos elevan el riesgo de confusión, sudoración, temblor o caídas.",
+    "clinical_detail_es": "Riesgo aditivo de toxicidad serotoninérgica, convulsiones y depresión del SNC; monitorizar signos de alarma o preferir analgésico no serotoninérgico.",
+    "red_flag_symptoms_es": [
+      "agitación o confusión",
+      "temblores o rigidez",
+      "fiebre o sudoración profusa"
+    ],
+    "management_es": "Valorar alternativa analgésica sin efecto serotoninérgico y evitar conducir si aparece somnolencia.",
+    "source": "FDA SPL §5/§7 (Trazodone / Tramadol)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "gabapentin",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Gabapentina + Oxicodona (opioide): riesgo aumentado de sedación grave y depresión respiratoria",
+    "patient_title_es": "Cuidado reforzado al combinar gabapentina con oxicodona",
+    "patient_summary_es": "Juntar gabapentina con un analgésico opioide potencia mucho la somnolencia y puede volver más lenta la respiración, sobre todo al inicio o en mayores.",
+    "clinical_detail_es": "Advertencia regulatoria FDA/EMA sobre depresión respiratoria mortal al asociar gabapentinoides con opioides (especialmente en EPOC, ERC o ≥65 años).",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema difícil de despertar",
+      "respiración lenta o superficial",
+      "mareos intensos o caídas"
+    ],
+    "management_es": "Usar dosis mínimas eficaces, iniciar gradualmente, evitar alcohol/benzodiacepinas y revisar necesidad de ambos en consulta.",
+    "source": "FDA Drug Safety Communication (Gabapentinoids 2019) · EMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "gabapentin",
+    "drug_b": "morphine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression",
+      "PK absorption increase"
+    ],
+    "title_es": "Gabapentina + Morfina: mayor absorción de gabapentina y depresión respiratoria",
+    "patient_title_es": "Precaución mayor al usar gabapentina junto a morfina",
+    "patient_summary_es": "Morfina eleva los niveles de gabapentina y ambos producen sueño profundo; juntos requieren vigilancia respiratoria y ajuste cauteloso.",
+    "clinical_detail_es": "Morfina aumenta el AUC de gabapentina ~44% además de la sinergia farmacodinámica de depresión del SNC y respiratoria.",
+    "red_flag_symptoms_es": [
+      "respiración lenta",
+      "sedación excesiva",
+      "desorientación"
+    ],
+    "management_es": "Titular con cautela, vigilar función renal y signos de somnolencia excesiva; evitar otros depresores del SNC.",
+    "source": "FDA SPL §7 (Neurontin) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pregabalin",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Pregabalina + Oxicodona (opioide): riesgo grave de sedación y depresión respiratoria",
+    "patient_title_es": "Precaución especial al combinar pregabalina con oxicodona",
+    "patient_summary_es": "Ambos actúan sobre el sistema nervioso y juntos multiplican el riesgo de somnolencia intensa, caídas y respiración lenta.",
+    "clinical_detail_es": "Advertencia FDA/EMA: la coadministración de pregabalina con opioides aumenta hospitalizaciones y riesgo de depresión respiratoria.",
+    "red_flag_symptoms_es": [
+      "dificultad para mantenerse despierto",
+      "respiración lenta",
+      "mareo severo"
+    ],
+    "management_es": "Limitar a la menor dosis efectiva, vigilar especialmente en mayores o con EPOC/ERC y evitar alcohol o benzodiacepinas.",
+    "source": "FDA Drug Safety Communication · EMA EPAR (Lyrica)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pregabalin",
+    "drug_b": "morphine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Pregabalina + Morfina: depresión aditiva del SNC y riesgo respiratorio",
+    "patient_title_es": "Vigilar somnolencia y respiración si usas pregabalina y morfina",
+    "patient_summary_es": "Esta combinación requiere estrecha supervisión médica para evitar sedación excesiva o caídas.",
+    "clinical_detail_es": "Sinergia depresora del SNC y respiratoria descrita en FDA SPL y AEMPS CIMA (mayor riesgo en adulto mayor, EPOC o ERC).",
+    "red_flag_symptoms_es": [
+      "somnolencia marcada",
+      "respiración lenta",
+      "confusión"
+    ],
+    "management_es": "Ajustar dosis según función renal, evitar conducir y reevaluar combinación periódicamente.",
+    "source": "FDA SPL §5/§7 (Lyrica) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tapentadol",
+    "drug_b": "sertraline",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic synergy"
+    ],
+    "title_es": "Tapentadol + Sertralina (ISRS): riesgo de síndrome serotoninérgico",
+    "patient_title_es": "Vigilar síntomas de alerta al combinar tapentadol con sertralina",
+    "patient_summary_es": "Tapentadol también actúa sobre serotonina y noradrenalina; junto a antidepresivos ISRS puede causar agitación, temblor o sudoración excesiva.",
+    "clinical_detail_es": "FDA SPL §5 advierte riesgo de síndrome serotoninérgico al coadministrar tapentadol con ISRS/IRSN; monitorizar estrechamente al iniciar o subir dosis.",
+    "red_flag_symptoms_es": [
+      "confusión o agitación",
+      "temblores o espasmos musculares",
+      "fiebre o sudoración profusa",
+      "taquicardia"
+    ],
+    "management_es": "Si se requieren ambos, monitorizar síntomas precoces y valorar analgésico sin componente serotoninérgico.",
+    "source": "FDA SPL §5/§7 (Nucynta) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tapentadol",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic / hypertensive crisis"
+    ],
+    "title_es": "Tapentadol + Fenelzina (IMAO): CONTRAINDICADO (crisis hipertensiva y síndrome serotoninérgico)",
+    "patient_title_es": "No combinar nunca tapentadol con fenelzina (IMAO)",
+    "patient_summary_es": "Juntar estos medicamentos puede provocar subidas peligrosas de presión arterial y toxicidad neurológica grave.",
+    "clinical_detail_es": "Contraindicación absoluta en ficha técnica FDA/EMA por inhibición de recaptación de noradrenalina/serotonina sumada a IMAO (requiere ≥14 días de lavado).",
+    "red_flag_symptoms_es": [
+      "dolor de cabeza explosivo",
+      "presión muy alta",
+      "fiebre alta o confusión"
+    ],
+    "management_es": "Contraindicado: suspender/evitar combinación y respetar intervalo mínimo de 14 días tras un IMAO con el especialista.",
+    "source": "FDA SPL §4 (Nucynta) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "etoricoxib",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "INR elevation"
+    ],
+    "title_es": "Etoricoxib + Warfarina: elevación del INR (~13%) y mayor riesgo hemorrágico",
+    "patient_title_es": "Evitar etoricoxib si tomas warfarina (sube el riesgo de sangrado)",
+    "patient_summary_es": "Incluso los antiinflamatorios selectivos como etoricoxib pueden elevar el INR y favorecer sangrados junto a warfarina.",
+    "clinical_detail_es": "EMA/AEMPS CIMA describen incremento del INR (~13%) y riesgo hemorrágico gastrointestinal/sistémico; controlar INR estrechamente o evitar AINE.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "hematomas extensos",
+      "heces negras"
+    ],
+    "management_es": "Evitar AINE/COX-2 en anticoagulados siempre que sea posible; si se usa por indicación estricta, controlar INR en los primeros días.",
+    "source": "AEMPS CIMA §4.5 (Etoricoxib)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "etoricoxib",
+    "drug_b": "lithium",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal lithium retention"
+    ],
+    "title_es": "Etoricoxib + Litio: reducción de eliminación renal y riesgo de intoxicación por litio",
+    "patient_title_es": "Etoricoxib puede hacer que el litio se acumule peligrosamente",
+    "patient_summary_es": "Los antiinflamatorios reducen la salida de litio por el riñón y pueden provocar temblor, náuseas o confusión por exceso de litio.",
+    "clinical_detail_es": "AINE y COX-2 (etoricoxib) reducen el aclaramiento renal de litio elevando la litemia a niveles tóxicos.",
+    "red_flag_symptoms_es": [
+      "temblor grueso de manos",
+      "náuseas o vómitos persistentes",
+      "confusión o inestabilidad"
+    ],
+    "management_es": "Evitar AINE/COX-2 en usuarios de litio o vigilar estrechamente la litemia y función renal con el médico.",
+    "source": "AEMPS CIMA §4.5 (Etoricoxib)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia (valle)",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "etoricoxib",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal MTX clearance"
+    ],
+    "title_es": "Etoricoxib + Metotrexato: posible aumento de toxicidad hematológica y renal",
+    "patient_title_es": "Precaución al combinar etoricoxib con metotrexato",
+    "patient_summary_es": "Dosis altas de etoricoxib pueden frenar la eliminación renal de metotrexato y aumentar sus efectos adversos.",
+    "clinical_detail_es": "En ficha técnica EMA/AEMPS, etoricoxib 90 mg puede elevar el AUC de metotrexato (~28%); vigilar toxicidad hematológica, hepática y renal.",
+    "red_flag_symptoms_es": [
+      "llagas en la boca",
+      "fiebre o hematomas",
+      "fatiga inusual"
+    ],
+    "management_es": "Monitorizar hemograma, creatinina y transaminasas; evitar dosis altas no supervisadas.",
+    "source": "AEMPS CIMA §4.5 (Etoricoxib)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Creatinina / TFGe",
+      "Perfil hepático"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "etoricoxib",
+    "drug_b": "losartan",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Renal afferent constriction",
+      "Antihypertensive blunting"
+    ],
+    "title_es": "Etoricoxib + Losartán: pérdida de control de presión y riesgo renal («doble/triple golpe»)",
+    "patient_title_es": "Etoricoxib puede subir la presión arterial y sobrecargar los riñones con losartán",
+    "patient_summary_es": "Los antiinflamatorios como etoricoxib contrarrestan el efecto de losartán y pueden afectar la función renal, especialmente con diuréticos.",
+    "clinical_detail_es": "Los COX-2 reducen prostaglandinas vasodilatadoras renales, atenuando el efecto antihipertensivo de ARA-II/IECA y elevando el riesgo de IRA e hiperkalemia.",
+    "red_flag_symptoms_es": [
+      "hinchazón de tobillos",
+      "subida de presión arterial",
+      "disminución de orina"
+    ],
+    "management_es": "Usar la menor dosis y duración posibles, hidratarse bien y vigilar presión arterial, creatinina y potasio.",
+    "source": "AEMPS CIMA §4.5 (Etoricoxib) · ESC 2024",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe",
+      "Potasio (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydroxychloroquine",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Hidroxicloroquina + Amiodarona: riesgo elevado de prolongación QTc y arritmia",
+    "patient_title_es": "Vigilar combinación de hidroxicloroquina y amiodarona por el corazón",
+    "patient_summary_es": "Ambos medicamentos pueden alargar el intervalo eléctrico cardíaco (QTc), aumentando el riesgo de arritmias.",
+    "clinical_detail_es": "Sinergia sobre prolongación del QTc con fármacos de semivida muy prolongada; realizar ECG basal y periódico y corregir K+/Mg2+.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareos intensos o desmayo"
+    ],
+    "management_es": "Confirmar necesidad clínica con cardiología/reumatología y controlar ECG QTc y electrolitos.",
+    "source": "FDA SPL §5/§7 (Plaquenil) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydroxychloroquine",
+    "drug_b": "digoxin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp inhibition"
+    ],
+    "title_es": "Hidroxicloroquina + Digoxina: elevación de digoxinemia (riesgo de toxicidad digitálica)",
+    "patient_title_es": "Hidroxicloroquina puede aumentar los niveles de digoxina en sangre",
+    "patient_summary_es": "Si tomas ambos medicamentos, conviene vigilar los niveles de digoxina para evitar náuseas, visión borrosa o pulso muy lento.",
+    "clinical_detail_es": "Hidroxicloroquina puede incrementar las concentraciones séricas de digoxina por inhibición de P-gp; monitorizar digoxinemia.",
+    "red_flag_symptoms_es": [
+      "náuseas o pérdida de apetito",
+      "visión amarillenta/borrosa",
+      "pulso muy lento o irregular"
+    ],
+    "management_es": "Controlar digoxinemia sérica, frecuencia cardíaca y potasio al iniciar o ajustar hidroxicloroquina.",
+    "source": "FDA SPL §7 (Plaquenil) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia",
+      "Potasio (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "terbinafine",
+    "drug_b": "tamoxifen",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Terbinafina + Tamoxifeno: bloqueo CYP2D6 que reduce activación a endoxifeno (evitar)",
+    "patient_title_es": "Evitar terbinafina oral si tomas tamoxifeno",
+    "patient_summary_es": "Terbinafina bloquea potentemente la enzima que activa al tamoxifeno y puede restar eficacia a la protección oncológica.",
+    "clinical_detail_es": "Terbinafina es un inhibidor potente y persistente de CYP2D6 (fenoconversión a PM) que impide la conversión de tamoxifeno en endoxifeno activo.",
+    "red_flag_symptoms_es": [
+      "reducción de eficacia oncológica"
+    ],
+    "management_es": "Evitar terbinafina oral junto a tamoxifeno; valorar alternativas tópicas o antifúngicos sin bloqueo CYP2D6 con oncología/dermatología.",
+    "source": "FDA SPL §7 (Lamisil) · CPIC Tamoxifen CYP2D6",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "terbinafine",
+    "drug_b": "codeine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Terbinafina + Codeína: pérdida de efecto analgésico por bloqueo CYP2D6",
+    "patient_title_es": "Terbinafina puede impedir que la codeína calme el dolor",
+    "patient_summary_es": "La codeína necesita activarse mediante CYP2D6; terbinafina bloquea esa enzima durante semanas y anula su analgesia.",
+    "clinical_detail_es": "Inhibición potente de CYP2D6 impide la O-desmetilación de codeína a morfina (fenoconversión a metabolizador lento).",
+    "red_flag_symptoms_es": [
+      "falta de alivio del dolor"
+    ],
+    "management_es": "Valorar un analgésico no dependiente de CYP2D6 (ej. paracetamol o alternativa dirigida) mientras se usa terbinafina.",
+    "source": "FDA SPL §7 (Lamisil) · CPIC Codeine CYP2D6",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "terbinafine",
+    "drug_b": "metoprolol",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Terbinafina + Metoprolol: aumento ~2× de metoprolol (bradicardia e hipotensión)",
+    "patient_title_es": "Terbinafina puede potenciar a metoprolol y bajar más el pulso o la presión",
+    "patient_summary_es": "Terbinafina frena el metabolismo de metoprolol, pudiendo provocar mareos, fatiga intensa o latidos lentos.",
+    "clinical_detail_es": "Inhibición potente de CYP2D6 incrementa el AUC de metoprolol ~2 veces; vigilar frecuencia cardíaca y presión o valorar bisoprolol.",
+    "red_flag_symptoms_es": [
+      "pulso muy lento (<50 lpm)",
+      "mareos al levantarse",
+      "fatiga marcada"
+    ],
+    "management_es": "Vigilar pulso y presión arterial durante y semanas después de terbinafina; valorar ajuste de dosis en consulta.",
+    "source": "FDA SPL §7 (Lamisil) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "terbinafine",
+    "drug_b": "amitriptyline",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2D6 strong inhibition"
+    ],
+    "title_es": "Terbinafina + Amitriptilina: acumulación de antidepresivo tricíclico (toxicidad SNC/QTc)",
+    "patient_title_es": "Terbinafina puede acumular amitriptilina y causar somnolencia intensa o boca muy seca",
+    "patient_summary_es": "Terbinafina bloquea CYP2D6 durante varias semanas, elevando los niveles de amitriptilina y sus efectos secundarios.",
+    "clinical_detail_es": "Inhibición potente de CYP2D6 eleva notablemente los niveles de antidepresivos tricíclicos con riesgo anticolinérgico y cardíaco (QTc/QRS).",
+    "red_flag_symptoms_es": [
+      "somnolencia severa o confusión",
+      "palpitaciones",
+      "sequedad extrema o retención urinaria"
+    ],
+    "management_es": "Evitar si es posible o monitorizar estrechamente/ajustar dosis de amitriptilina bajo supervisión médica.",
+    "source": "FDA SPL §7 (Lamisil) · CPIC TCA CYP2D6",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "silodosin",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 / P-gp strong inhibition"
+    ],
+    "title_es": "Claritromicina + Silodosina: contraindicada (hipotensión ortostática severa)",
+    "patient_title_es": "Evitar claritromicina si tomas silodosina para la próstata",
+    "patient_summary_es": "Claritromicina multiplica los niveles de silodosina en sangre y puede provocar mareos fuertes o desmayos al ponerte de pie.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 y P-gp elevan el AUC de silodosina >3 veces: contraindicado en FDA SPL §4 y EMA EPAR.",
+    "red_flag_symptoms_es": [
+      "mareo intenso al levantarse",
+      "desmayo (síncope)"
+    ],
+    "management_es": "Evitar coadministración; utilizar un antibiótico sin inhibición potente de CYP3A4/P-gp.",
+    "source": "FDA SPL §4 (Rapaflo) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "silodosin",
+    "drug_b": "itraconazole",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 / P-gp strong inhibition"
+    ],
+    "title_es": "Itraconazol + Silodosina: CONTRAINDICADO (aumento >3× de exposición y síncope)",
+    "patient_title_es": "No combinar itraconazol con silodosina",
+    "patient_summary_es": "Itraconazol bloquea potentemente la eliminación de silodosina y eleva el riesgo de bajadas bruscas de presión arterial.",
+    "clinical_detail_es": "Contraindicación formal en FDA SPL y EMA EPAR con inhibidores potentes de CYP3A4/P-gp (ketoconazol, itraconazol, ritonavir).",
+    "red_flag_symptoms_es": [
+      "desmayo o mareo severo al incorporarse"
+    ],
+    "management_es": "Evitar combinación o valorar pausa/ajuste temporal supervisado por urología.",
+    "source": "FDA SPL §4 (Rapaflo) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "primaquine",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Primaquina + Amiodarona: riesgo aumentado de prolongación QTc",
+    "patient_title_es": "Vigilar combinación de primaquina con amiodarona por el ritmo cardíaco",
+    "patient_summary_es": "Primaquina puede alargar el intervalo QTc; junto a amiodarona conviene evaluación cardiológica previa.",
+    "clinical_detail_es": "FDA SPL §5 advierte precaución y monitorización ECG al combinar primaquina con otros fármacos prolongadores de QT (además de cribado G6PD obligatorio).",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareos intensos",
+      "orina oscura o ictericia (hemólisis G6PD)"
+    ],
+    "management_es": "Realizar cribado G6PD previo a primaquina y vigilar ECG QTc si se coadministra con antiarrítmicos.",
+    "source": "FDA SPL §5/§7 (Primaquine) · CPIC G6PD",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Hemograma / Bilirrubina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "primaquine",
+    "drug_b": "chloroquine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation",
+      "G6PD hemolysis check"
+    ],
+    "title_es": "Primaquina + Cloroquina (esquema malaria P. vivax): vigilar QTc y estado G6PD",
+    "patient_title_es": "Combinación habitual contra malaria que requiere confirmar examen G6PD",
+    "patient_summary_es": "Se indican juntas para curar la malaria por P. vivax; es fundamental confirmar que no existe déficit de G6PD y vigilar signos de alarma.",
+    "clinical_detail_es": "Esquema OMS estándar de cura radical en P. vivax con riesgo aditivo leve de QTc y hemólisis en déficit de G6PD.",
+    "red_flag_symptoms_es": [
+      "orina oscura color cola",
+      "piel amarilla o palidez súbita",
+      "palpitaciones"
+    ],
+    "management_es": "Confirmar prueba de G6PD antes de iniciar primaquina y monitorizar síntomas hemolíticos.",
+    "source": "WHO Malaria Guidelines · CPIC G6PD",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Hemograma / Reticulocitos",
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  }
+]

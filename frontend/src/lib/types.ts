@@ -310,6 +310,8 @@ export interface DuplicateResolutionCandidate {
   ddi_summary_es: string;
   guideline_alignment_es: string;
   guideline_grade_es?: string | null;
+  guideline_id?: string | null;
+  official_source_url?: string | null;
   local_availability_es: string;
   public_formulary_friendly: boolean;
   mechanism_note_es: string;
@@ -940,6 +942,12 @@ export interface PassiveAdrCheckRequest {
   lang?: "es" | "en" | "pt";
 }
 
+export interface FormularyBadgeItem {
+  drug_or_class_label: string;
+  access_tier: "universal_public" | "criteria_prior_auth" | "specialist_program" | "private_variable";
+  program_tag: string;
+}
+
 export interface ClinicalGuidelineLocalDelta {
   country_iso2: string;
   country_name_es: string;
@@ -949,6 +957,11 @@ export interface ClinicalGuidelineLocalDelta {
   key_local_nuances_es: string[];
   official_portal_url: string;
   last_reviewed_iso: string;
+  license_class?: "public_domain_cc0" | "public_domain_spl_cc0" | "risp_public_smpc" | "citation_only_original_synthesis";
+  verbatim_text_allowed?: false;
+  delta_specificity?: "domain_curated" | "country_system_synthesized" | "regional_fallback";
+  divergence_summary_es?: string | null;
+  formulary_badges?: FormularyBadgeItem[];
 }
 
 export interface TreatmentLineStep {
@@ -988,6 +1001,8 @@ export interface DrugGuidelineMatchItem {
   patient_plain_es: string;
   official_source_url?: string | null;
   secondary_matches_es: string[];
+  multi_indication_ambiguity?: boolean;
+  indication_uncertainty_note_es?: string | null;
 }
 
 export interface ExploratorySelectableDrug {
@@ -995,6 +1010,9 @@ export interface ExploratorySelectableDrug {
   query_value: string;
   inn_en: string;
   already_in_regimen: boolean;
+  chip_safety_status?: "compatible" | "caution" | "avoid" | "already_active" | "not_evaluated";
+  chip_safety_reasons_es?: string[];
+  public_formulary_friendly?: boolean | null;
 }
 
 export interface ExploratoryAlternativeItem {
@@ -1030,9 +1048,11 @@ export interface ClinicalGuidelineRef {
   organization: string;
   evidence_year: number;
   official_source_url: string;
-  license_class: "public_domain_cc0" | "citation_only_original_synthesis";
+  license_class: "public_domain_cc0" | "public_domain_spl_cc0" | "risp_public_smpc" | "citation_only_original_synthesis";
   verbatim_text_allowed: boolean;
   last_clinical_review_iso: string;
+  is_umbrella?: boolean;
+  update_cadence_tier?: "annual_living" | "biennial" | "major_revision";
   matched_drugs_es: string[];
   first_line_summary_es: string;
   key_decision_anchors_es: string[];

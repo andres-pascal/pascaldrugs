@@ -1,7 +1,8 @@
 """Deterministic engine matching international/local guidelines & dual-lens No-SaMD lab references (ES/EN/PT)."""
 
 from app.data.countries import get_country
-from app.data.cyp_phenoconversion import PD_RISK_TAGS
+from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
+from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PD_RISK_TAGS
 from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_combo, find_local_drug
 from app.data.guideline_exploratory_ebm import (
@@ -10,7 +11,9 @@ from app.data.guideline_exploratory_ebm import (
 )
 from app.data.guideline_treatment_lines import (
     DRUG_GUIDELINE_ROLES,
+    DRUG_GUIDELINE_ROLES_MULTI,
     GUIDELINE_ENRICHMENT,
+    DrugGuidelineRoleSpec,
 )
 from app.data.guidelines_catalog import (
     GUIDELINE_BY_ID,
@@ -20,6 +23,9 @@ from app.data.guidelines_catalog import (
     get_local_delta_for_guideline,
 )
 from app.data.lab_reference_catalog import LAB_EXAMS_CATALOG, LabExamSpec
+from app.data.pack_v280_posology_reference import POSOLOGY_CURATED_TIER1
+from app.engine.burden_and_allergies import ACB_SCORE_BY_INN, evaluate_allergies_and_excipients
+from app.engine.pv_engine import LACTATION_ALERTS_ES, PREGNANCY_ALERTS_ES
 from app.i18n.core import SupportedLang
 from app.i18n.drug_names import get_drug_display_name
 from app.i18n.guidelines_i18n import localize_guideline_ref, localize_supported_local_countries
@@ -34,6 +40,7 @@ from app.schemas import (
     DrugGuidelineMatchItem,
     ExploratoryAlternativeItem,
     ExploratorySelectableDrug,
+    FormularyBadgeItem,
     LabExamReferenceItem,
     LabThresholdBracket,
     NormalizedDrug,
@@ -72,10 +79,221 @@ def _atc_replacement_bucket(inn_en: str) -> str | None:
         return "R03B_ICS"
     if atc.startswith(("R06A", "N06A", "N03A", "C08", "C07", "C03", "M05B", "H03A", "M04A")):
         return atc[:4] if len(atc) >= 4 else atc
+    # Split N02 strictly so triptans (N02CC), CGRP (N02CD), opioids (N02A), and non-opioid analgesics (N02B) never cross-replace!
+    if atc.startswith("N02CC"):
+        return "N02CC"
+    if atc.startswith("N02CD"):
+        return "N02CD"
+    if atc.startswith("N02A"):
+        return "N02A"
+    if atc.startswith("N02B"):
+        return "N02B"
     if atc.startswith("N02"):
-        return "N02"
+        return atc[:5] if len(atc) >= 5 else atc
     # Oral antidiabetics & everything else: require exact 5-char pharmacological subgroup (e.g. A10BA != A10BK so SGLT2i never suspends Metformin!)
     return atc[:5] if len(atc) >= 5 else atc
+
+
+_ACID_DEPENDENT_INNS: frozenset[str] = frozenset(
+    {
+        "dasatinib", "erlotinib", "gefitinib", "ketoconazole", "itraconazole",
+        "atazanavir", "rilpivirine", "pazopanib", "bosutinib", "neratinib", "nilotinib",
+    }
+)
+_ACID_SUPPRESSANT_INNS: frozenset[str] = frozenset(
+    {
+        "omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole",
+        "dexlansoprazole", "famotidine", "fexuprazan", "vonoprazan", "tegoprazan",
+    }
+)
+
+
+def evaluate_candidate_against_cube(
+    cand_inn: str,
+    active_inns_to_disp: dict[str, str],
+    profile: PatientProfileInput | None,
+    replaces_inns: set[str] | None = None,
+) -> tuple[str, list[str], bool | None]:
+    """Live Cube safety check for a single selectable MBE candidate chip.
+
+    Returns `(chip_safety_status, reasons_es, public_formulary_friendly)`.
+    Checks: curated DDI, dynamic CYP3A4/2C19 enzyme graph, PD tags (QT/RAAS/lithium/serotonergic/pH),
+    Tier-1 posology renal/hepatic/pediatric contraindications, pregnancy/lactation alerts, ACB >= 2 in >=65y,
+    live known CPIC genotype clashes, and allergy/excipient cross-checks.
+    """
+    from app.engine.duplication_resolver import _DRUG_COMPARATIVE_PROFILES
+
+    inn_clean = (cand_inn or "").strip().lower()
+    if not inn_clean or "+" in inn_clean:
+        # Composite chip (FDC): evaluate individual constituents and merge worst status
+        parts = [p.strip().lower() for p in inn_clean.split("+") if p.strip()]
+        if not parts:
+            return ("not_evaluated", [], None)
+        worst = "compatible"
+        all_reasons: list[str] = []
+        pub_vals: list[bool] = []
+        rank_map = {"not_evaluated": 0, "compatible": 1, "already_active": 1, "caution": 2, "avoid": 3}
+        for part in parts:
+            st, rs, pf = evaluate_candidate_against_cube(part, active_inns_to_disp, profile, replaces_inns)
+            if rank_map.get(st, 0) > rank_map.get(worst, 0):
+                worst = st
+            for r in rs:
+                if r not in all_reasons:
+                    all_reasons.append(r)
+            if pf is not None:
+                pub_vals.append(pf)
+        pub_out = all(pub_vals) if pub_vals else None
+        return (worst, all_reasons[:4], pub_out)
+
+    prof_comp = _DRUG_COMPARATIVE_PROFILES.get(inn_clean)
+    pub_friendly: bool | None = (
+        prof_comp.public_formulary_tier in ("universal", "wide") if prof_comp is not None else None
+    )
+
+    if inn_clean in active_inns_to_disp:
+        return ("already_active", ["Ya presente en tu esquema actual."], pub_friendly)
+
+    if profile is None and not active_inns_to_disp:
+        return ("not_evaluated", [], pub_friendly)
+
+    avoid_reasons: list[str] = []
+    caution_reasons: list[str] = []
+    rep_set = replaces_inns or set()
+    cand_bucket = _atc_replacement_bucket(inn_clean)
+    cand_tags = PD_RISK_TAGS.get(inn_clean, set())
+    cand_roles = ENZYME_ROLES_BY_DRUG.get(inn_clean, ())
+    pos_spec = POSOLOGY_CURATED_TIER1.get(inn_clean)
+
+    # 1. Profile checks (Pregnancy, Lactation, Organ, Age/ACB, Allergy, Known PGx)
+    if profile is not None:
+        if profile.pregnant and inn_clean in PREGNANCY_ALERTS_ES:
+            preg_msg = PREGNANCY_ALERTS_ES[inn_clean]
+            if any(tok in preg_msg.lower() for tok in ("contraindic", "teratog", "evitar en embarazo")):
+                avoid_reasons.append("Evitar / contraindicado en embarazo según ficha técnica.")
+            else:
+                caution_reasons.append("Cautela en embarazo: contrastar balance riesgo-beneficio.")
+        if profile.lactating and inn_clean in LACTATION_ALERTS_ES:
+            lact_msg = LACTATION_ALERTS_ES[inn_clean]
+            if "contraindic" in lact_msg.lower() or "evitar" in lact_msg.lower():
+                avoid_reasons.append("Evitar en lactancia según ficha técnica.")
+            else:
+                caution_reasons.append("Cautela en lactancia: revisar compatibilidad.")
+
+        if profile.renal_status == "severe_ckd" and pos_spec is not None:
+            if pos_spec.renal_contra_severe_ckd:
+                avoid_reasons.append("Contraindicado o evitar en ERC avanzada (TFGe <30 mL/min).")
+            elif pos_spec.renal_max_daily_severe_ckd is not None:
+                caution_reasons.append(f"Requiere ajuste renal estricto en ERC avanzada (máx. {pos_spec.renal_max_daily_severe_ckd:g} {pos_spec.canonical_unit}/día).")
+        elif profile.renal_status == "moderate_ckd" and pos_spec is not None and pos_spec.renal_max_daily_moderate_ckd is not None:
+            caution_reasons.append("Requiere ajuste o vigilancia renal en ERC moderada.")
+
+        if profile.hepatic_status != "normal" and pos_spec is not None:
+            if pos_spec.hepatic_contra_impaired:
+                avoid_reasons.append("Evitar o contraindicado en insuficiencia hepática.")
+            elif pos_spec.hepatic_max_daily_dose is not None:
+                caution_reasons.append("Requiere ajuste o cautela hepática.")
+
+        if profile.age_band == "0-17" and pos_spec is not None and pos_spec.pediatric_contra_note_es:
+            avoid_reasons.append(pos_spec.pediatric_contra_note_es)
+
+        if profile.age_band in ("65-79", "80+"):
+            acb_val = ACB_SCORE_BY_INN.get(inn_clean, 0)
+            if acb_val >= 3:
+                avoid_reasons.append(f"Alta carga anticolinérgica (ACB {acb_val}) en adulto mayor ≥65 años.")
+            elif acb_val == 2:
+                caution_reasons.append(f"Carga anticolinérgica relevante (ACB {acb_val}) en ≥65 años.")
+
+        if profile.allergies:
+            entry = DRUG_BY_INN_EN.get(inn_clean)
+            if entry is not None:
+                probe_drug = NormalizedDrug(
+                    input_query=inn_clean,
+                    inn_en=entry.inn_en,
+                    inn_es=entry.inn_es,
+                    atc_code=entry.atc_code,
+                    therapeutic_class_es=entry.therapeutic_class_es,
+                    resolved=True,
+                )
+                al_hits = evaluate_allergies_and_excipients([probe_drug], profile)
+                for ah in al_hits:
+                    if ah.severity == "major":
+                        avoid_reasons.append(f"Cruce con alergia declarada ({ah.label_es}).")
+                    else:
+                        caution_reasons.append(f"Posible sensibilidad cruzada ({ah.label_es}).")
+
+        if profile.known_genotypes:
+            geno_map = {g.gene.strip().upper(): g.phenotype for g in profile.known_genotypes}
+            for cpic_spec in CURATED_CPIC_BY_DRUG.get(inn_clean, ()):
+                known_pheno = geno_map.get(cpic_spec.gene.strip().upper())
+                if known_pheno and known_pheno in cpic_spec.actionable_phenotypes:
+                    msg = f"Genotipo conocido {cpic_spec.gene} ({known_pheno}): CPIC Nivel {cpic_spec.cpic_level}."
+                    if cpic_spec.clinical_severity == "fatal_toxicity":
+                        avoid_reasons.append(msg)
+                    else:
+                        caution_reasons.append(msg)
+
+    # 2. Live Regimen Cross-Checks (skipping drugs this option explicitly replaces or same single-class replacement sibling)
+    cand_is_3a4_sub = any(r.enzyme == "CYP3A4" and r.role == "substrate" and r.strength in ("sensitive", "major") for r in cand_roles)
+    cand_is_2c19_inh = any(r.enzyme == "CYP2C19" and r.role == "inhibitor" and r.strength in ("strong", "moderate") for r in cand_roles)
+    cand_is_acid_supp = "ppi" in cand_tags or inn_clean in _ACID_SUPPRESSANT_INNS
+
+    for active_inn, active_disp in active_inns_to_disp.items():
+        if active_inn == inn_clean or active_inn in rep_set:
+            continue
+        if cand_bucket and _atc_replacement_bucket(active_inn) == cand_bucket:
+            continue
+        clean_disp = active_disp.split(" (")[0].strip()
+        active_tags = PD_RISK_TAGS.get(active_inn, set())
+        active_roles = ENZYME_ROLES_BY_DRUG.get(active_inn, ())
+
+        rule = find_curated_ddi(inn_clean, active_inn)
+        if rule is not None and not rule.is_often_intentional:
+            if rule.severity == "major":
+                avoid_reasons.append(f"Interacción mayor con {clean_disp}.")
+            elif rule.severity == "moderate":
+                caution_reasons.append(f"Interacción moderada con {clean_disp} (vigilar).")
+
+        # Dynamic CYP3A4 strong perpetrator vs sensitive/major substrate
+        if cand_is_3a4_sub and any(
+            r.enzyme == "CYP3A4" and r.role in ("inhibitor", "inducer") and r.strength == "strong"
+            for r in active_roles
+        ):
+            avoid_reasons.append(f"Choque CYP3A4 mayor con {clean_disp}.")
+
+        # Dynamic CYP2C19 prodrug activation clash (e.g. clopidogrel)
+        if cand_is_2c19_inh and any(r.enzyme == "CYP2C19" and r.is_prodrug_activation for r in active_roles):
+            avoid_reasons.append(f"Reduce activación CYP2C19 de {clean_disp}.")
+
+        # Acid-dependent oncology/antifungal/HIV drugs + acid suppression
+        if active_inn in _ACID_DEPENDENT_INNS and cand_is_acid_supp:
+            avoid_reasons.append(f"Contraindicado con {clean_disp}: la supresión ácida reduce su absorción.")
+
+        # Dual RAAS blockade
+        if "raas_blocker" in cand_tags and "raas_blocker" in active_tags:
+            avoid_reasons.append(f"Evitar doble bloqueo SRAA junto a {clean_disp} (solo sustituir).")
+
+        # Additive QT prolongation
+        if "qt_prolongation" in cand_tags and "qt_prolongation" in active_tags:
+            caution_reasons.append(f"Riesgo aditivo de prolongación QTc junto a {clean_disp}.")
+
+        # Lithium + diuretic / RAAS / NSAID
+        if active_inn == "lithium" and ({"diuretic", "raas_blocker", "nsaid"} & cand_tags):
+            caution_reasons.append(f"Puede elevar la litemia junto a {clean_disp}.")
+
+        # Serotonergic clash with Tramadol / MAOI
+        if (active_inn == "tramadol" and "serotonergic" in cand_tags) or (
+            inn_clean == "tramadol" and "serotonergic" in active_tags
+        ):
+            caution_reasons.append(f"Riesgo serotoninérgico aditivo junto a {clean_disp}.")
+
+    # Deduplicate keeping priority order
+    dedup_avoid = list(dict.fromkeys(avoid_reasons))
+    dedup_caution = list(dict.fromkeys(caution_reasons))
+    if dedup_avoid:
+        return ("avoid", (dedup_avoid + dedup_caution)[:4], pub_friendly)
+    if dedup_caution:
+        return ("caution", dedup_caution[:4], pub_friendly)
+    return ("compatible", [], pub_friendly)
 
 
 def _compute_mbe_replacement_targets(
@@ -141,7 +359,10 @@ def _build_exploratory_alternatives(
             if not inn_hit and not flag_hit:
                 continue
 
-        # Build selectable chips FIRST so we know whether ALL candidates are already active (preserves intraclass stockout siblings!)
+        replaces_inns, replaces_disp = _compute_mbe_replacement_targets(opt, inns_map)
+        rep_set = set(replaces_inns)
+
+        # Build selectable chips FIRST with live per-chip Cube safety status!
         selectable_drugs: list[ExploratorySelectableDrug] = []
         seen_q: set[str] = set()
         for idx, raw_lbl in enumerate(opt.example_drugs_es):
@@ -169,12 +390,20 @@ def _build_exploratory_alternatives(
             q_key = q_val.lower()
             if q_key and q_key not in seen_q:
                 seen_q.add(q_key)
+                c_status, c_reasons, c_pub = evaluate_candidate_against_cube(
+                    inn_val, inns_map, profile, replaces_inns=rep_set
+                )
+                if chip_in_reg:
+                    c_status = "already_active"
                 selectable_drugs.append(
                     ExploratorySelectableDrug(
                         label_es=raw_lbl,
                         query_value=q_val,
                         inn_en=inn_val,
                         already_in_regimen=chip_in_reg,
+                        chip_safety_status=c_status,  # type: ignore[arg-type]
+                        chip_safety_reasons_es=c_reasons,
+                        public_formulary_friendly=c_pub,
                     )
                 )
 
@@ -207,75 +436,20 @@ def _build_exploratory_alternatives(
                 if profile.age_band in ("65-79", "80+") and opt.older_adult_caution:
                     notes.append("Precaución reforzada en adultos mayores (≥65 años).")
 
-            # Cross-check BOTH curated DDIs AND high-risk PD / CYP / pH clashes against OTHER active drugs!
-            _ACID_DEP_SET = {"dasatinib", "erlotinib", "gefitinib", "ketoconazole", "itraconazole", "atazanavir", "rilpivirine"}
-            _STRONG_3A4_PERPS = {"ritonavir", "cobicistat", "clarithromycin", "itraconazole", "ketoconazole", "rifampin"}
-            _SENSITIVE_3A4_SUBS = {"fluticasone", "budesonide", "mometasone", "simvastatin", "salmeterol", "fexuprazan", "vonoprazan"}
-            ddi_partners: list[str] = []
-            pd_reasons: list[str] = []
-            for cand_inn in opt.example_inns_en:
-                cand_tags = PD_RISK_TAGS.get(cand_inn, set())
-                for active_inn, active_disp in inns_map.items():
-                    if active_inn == cand_inn or active_inn in opt.example_inns_en:
-                        continue
-                    clean_disp = active_disp.split(" (")[0]
-                    active_tags = PD_RISK_TAGS.get(active_inn, set())
-
-                    rule = find_curated_ddi(cand_inn, active_inn)
-                    if rule is not None and rule.severity == "major" and not rule.is_often_intentional:
-                        if clean_disp not in ddi_partners:
-                            ddi_partners.append(clean_disp)
-                    # Dual RAAS blockade (IECA + ARA-II)
-                    if "raas_blocker" in cand_tags and "raas_blocker" in active_tags:
-                        msg = f"Evitar doble bloqueo SRAA junto a {clean_disp} (solo sustituir, nunca sumar)."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Lithium + diuretic / RAAS / NSAID
-                    if active_inn == "lithium" and (
-                        "diuretic" in cand_tags or "raas_blocker" in cand_tags or "nsaid" in cand_tags
-                    ):
-                        msg = f"Precaución mayor con {clean_disp}: puede elevar la litemia y precipitar toxicidad."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Additive QT prolongation
-                    if "qt_prolongation" in cand_tags and "qt_prolongation" in active_tags:
-                        msg = f"Riesgo aditivo de prolongación QTc junto a {clean_disp}."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Major serotonergic with Tramadol
-                    if (
-                        ("tramadol" == active_inn and "serotonergic" in cand_tags)
-                        or ("tramadol" == cand_inn and "serotonergic" in active_tags)
-                    ):
-                        msg = f"Riesgo serotoninérgico mayor junto a {clean_disp}: valorar sustituir también el analgésico."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Acid-dependent drug + PPI / H2 / P-CAB
-                    if active_inn in _ACID_DEP_SET and (
-                        "ppi" in cand_tags or cand_inn in ("famotidine", "fexuprazan", "vonoprazan", "tegoprazan")
-                    ):
-                        msg = f"CONTRAINDICADO con {clean_disp}: la supresión ácida anula su absorción."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Strong CYP3A4 perpetrator + sensitive CYP3A4 substrate
-                    if active_inn in _STRONG_3A4_PERPS and cand_inn in _SENSITIVE_3A4_SUBS:
-                        msg = f"Choque CYP3A4 severo con {clean_disp}."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-                    # Warfarin + Melatonin INR caution
-                    if (active_inn in ("warfarin", "acenocoumarol") and cand_inn == "melatonin") or (
-                        cand_inn in ("warfarin", "acenocoumarol") and active_inn == "melatonin"
-                    ):
-                        msg = f"Posible variación de INR junto a {clean_disp}: controlar INR si se inicia."
-                        if msg not in pd_reasons:
-                            pd_reasons.append(msg)
-
-            if ddi_partners:
-                notes.append(
-                    f"Posible interacción mayor con {', '.join(ddi_partners[:3])} de tu esquema actual: revisar antes de valorar."
+            # Aggregate live per-chip Cube safety reasons into card-level summary notes:
+            # Always escalate hard "avoid" clashes; escalate moderate "caution" chips to card-level ONLY when no compatible chip exists
+            # (so e.g. Azithromycin [compatible] + Cefuroxime [minor cross-sensitivity caution] stays compatible_basic at card level while Cefuroxime's chip shows its caution badge!)
+            has_compatible_chip = any(sd.chip_safety_status == "compatible" for sd in selectable_drugs)
+            for sd in selectable_drugs:
+                should_escalate = sd.chip_safety_status == "avoid" or (
+                    sd.chip_safety_status == "caution" and not has_compatible_chip
                 )
-            for pdr in pd_reasons[:3]:
-                notes.append(pdr)
+                if should_escalate and sd.chip_safety_reasons_es:
+                    for reason in sd.chip_safety_reasons_es[:2]:
+                        tagged = f"{sd.query_value}: {reason}" if len(selectable_drugs) > 1 else reason
+                        if tagged not in notes and reason not in notes:
+                            notes.append(tagged)
+            notes = notes[:4]
 
         if all_in_regimen and not notes:
             safety_status = "already_active"
@@ -305,8 +479,6 @@ def _build_exploratory_alternatives(
         else:
             linked_inns = []
             linked_disp = []
-
-        replaces_inns, replaces_disp = _compute_mbe_replacement_targets(opt, inns_map)
 
         items.append(
             ExploratoryAlternativeItem(
@@ -360,6 +532,18 @@ def _to_guideline_model(
             key_local_nuances_es=list(delta.key_local_nuances_es),
             official_portal_url=delta.official_portal_url,
             last_reviewed_iso=delta.last_reviewed_iso,
+            license_class=delta.license_class,  # type: ignore[arg-type]
+            verbatim_text_allowed=False,
+            delta_specificity=delta.delta_specificity,
+            divergence_summary_es=delta.divergence_summary_es,
+            formulary_badges=[
+                FormularyBadgeItem(
+                    drug_or_class_label=b["drug_or_class_label"],
+                    access_tier=b["access_tier"],  # type: ignore[arg-type]
+                    program_tag=b["program_tag"],
+                )
+                for b in delta.formulary_badges
+            ],
         )
 
     enrich = GUIDELINE_ENRICHMENT.get(spec.guideline_id)
@@ -390,8 +574,10 @@ def _to_guideline_model(
         evidence_year=spec.evidence_year,
         official_source_url=spec.official_source_url,
         license_class=spec.license_class,  # type: ignore[arg-type]
-        verbatim_text_allowed=spec.verbatim_text_allowed,
+        verbatim_text_allowed=False,
         last_clinical_review_iso=spec.last_clinical_review_iso,
+        is_umbrella=spec.is_umbrella,
+        update_cadence_tier=spec.update_cadence_tier,
         matched_drugs_es=matched_drugs_es,
         first_line_summary_es=spec.first_line_summary_es,
         key_decision_anchors_es=list(spec.key_decision_anchors_es),
@@ -547,16 +733,79 @@ def match_guidelines_for_regimen(
     ]
 
 
+def _rank_drug_roles(
+    roles: list[DrugGuidelineRoleSpec],
+    purpose_code: str | None = None,
+    regimen_inns: set[str] | None = None,
+) -> tuple[DrugGuidelineRoleSpec, list[DrugGuidelineRoleSpec], bool]:
+    """Select best bibliographic role for a drug across 1+ guidelines, flagging No-SaMD multi-indication ambiguity."""
+    if len(roles) == 1:
+        return roles[0], [], False
+
+    reg_set = regimen_inns or set()
+    scored: list[tuple[int, int, DrugGuidelineRoleSpec]] = []
+    purpose_matched_any = False
+    for idx, role in enumerate(roles):
+        g_spec = GUIDELINE_BY_ID.get(role.guideline_id)
+        sc = 0
+        if purpose_code and g_spec and purpose_code in g_spec.trigger_indications:
+            sc += 30
+            purpose_matched_any = True
+        if g_spec and reg_set:
+            # Count co-medications in the regimen that belong to the same guideline
+            partner_hits = len((set(g_spec.trigger_drug_inns) & reg_set))
+            sc += min(12, partner_hits * 3)
+        if g_spec and not g_spec.is_umbrella:
+            sc += 2
+        scored.append((sc, -idx, role))
+
+    scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    primary = scored[0][2]
+    others = [r for _, _, r in scored[1:]]
+    ambiguous = (not purpose_matched_any) and len(roles) >= 2
+    return primary, others, ambiguous
+
+
 def build_single_drug_guideline_matches(
     inn_en: str,
     display_name: str,
     product_category: str = "medication",
     lang: SupportedLang = "es",
+    purpose_code: str | None = None,
+    regimen_inns: set[str] | None = None,
 ) -> list[DrugGuidelineMatchItem]:
     """Return exact Drug -> Guideline / Condition / Treatment Line / Official Grade match for 1 molecule."""
-    role = DRUG_GUIDELINE_ROLES.get(inn_en.lower().strip())
-    if role is not None:
+    key = inn_en.lower().strip()
+    roles_list = DRUG_GUIDELINE_ROLES_MULTI.get(key)
+    if not roles_list:
+        single = DRUG_GUIDELINE_ROLES.get(key)
+        roles_list = [single] if single is not None else []
+
+    if roles_list:
+        role, other_roles, ambiguous = _rank_drug_roles(roles_list, purpose_code=purpose_code, regimen_inns=regimen_inns)
         g_spec = GUIDELINE_BY_ID.get(role.guideline_id)
+        secondary = list(role.secondary_matches_es)
+        for o in other_roles:
+            tag = f"{o.condition_label_es} · {o.guideline_short_es}"
+            if tag not in secondary:
+                secondary.append(tag)
+        uncertainty_note: str | None = None
+        if ambiguous:
+            uncertainty_note = {
+                "es": (
+                    f"{display_name} figura en {len(roles_list)} guías clínicas distintas "
+                    "(Pascal no deduce tu diagnóstico; selecciona el campo «¿Para qué?» si deseas priorizar una guía específica)."
+                ),
+                "en": (
+                    f"{display_name} spans {len(roles_list)} distinct clinical guidelines "
+                    "(Pascal never infers a diagnosis; select an optional indication to prioritize a specific guideline)."
+                ),
+                "pt": (
+                    f"{display_name} aparece em {len(roles_list)} diretrizes clínicas distintas "
+                    "(o Pascal não deduz diagnósticos; selecione a indicação opcional para priorizar uma diretriz)."
+                ),
+            }[lang]
+
         return [
             DrugGuidelineMatchItem(
                 drug_inn_en=inn_en,
@@ -573,11 +822,14 @@ def build_single_drug_guideline_matches(
                 clinical_rationale_es=role.clinical_rationale_es,
                 patient_plain_es=role.patient_plain_es,
                 official_source_url=g_spec.official_source_url if g_spec else None,
-                secondary_matches_es=list(role.secondary_matches_es),
+                secondary_matches_es=secondary,
+                multi_indication_ambiguity=ambiguous,
+                indication_uncertainty_note_es=uncertainty_note,
             )
         ]
 
     # Transparent honest fallback when drug/supplement is not in a structured first-line guideline
+    g_count = len(INTERNATIONAL_GUIDELINES)
     if product_category == "supplement":
         cond = {
             "es": "Suplemento / Vitamina / Fitoterápico (no es fármaco de línea terapéutica)",
@@ -592,15 +844,15 @@ def build_single_drug_guideline_matches(
         }[lang]
     else:
         cond = {
-            "es": "Sin guía terapéutica general asignada en las 13 áreas principales",
-            "en": "No general guideline assigned across the 13 core areas",
-            "pt": "Sem diretriz terapêutica geral atribuída nas 13 áreas principais",
+            "es": f"Sin guía terapéutica general asignada en las {g_count} áreas indexadas",
+            "en": f"No general guideline assigned across the {g_count} indexed areas",
+            "pt": f"Sem diretriz terapêutica geral atribuída nas {g_count} áreas indexadas",
         }[lang]
         line_lbl = {"es": "Uso según indicación médica", "en": "Use per clinical indication", "pt": "Uso conforme indicação médica"}[lang]
         patient_note = {
-            "es": "Este medicamento no corresponde a ninguna de las 13 guías crónicas principales aquí indexadas; consulta su Ficha rápida o confirma la indicación con tu médico.",
-            "en": "This medication is outside the 13 core guidelines indexed here; check its Quick Monograph or confirm its indication with your clinician.",
-            "pt": "Este medicamento está fora das 13 diretrizes principais indexadas aqui; consulte sua Ficha rápida ou confirme com seu médico.",
+            "es": f"Este medicamento no corresponde a ninguna de las {g_count} guías clínicas indexadas aquí; consulta su Ficha rápida o confirma la indicación con tu médico.",
+            "en": f"This medication is outside the {g_count} clinical guidelines indexed here; check its Quick Monograph or confirm its indication with your clinician.",
+            "pt": f"Este medicamento está fora das {g_count} diretrizes clínicas indexadas aqui; consulte sua Ficha rápida ou confirme com seu médico.",
         }[lang]
 
     return [
@@ -616,7 +868,7 @@ def build_single_drug_guideline_matches(
             guideline_short_es="Ficha técnica oficial (AEMPS / FDA / EMA)",
             recommendation_grade_es="",
             grade_system_note_es="",
-            clinical_rationale_es="Evaluado en interacciones, horarios y farmacovigilancia; sin mapa de línea terapéutica en las 13 guías núcleo.",
+            clinical_rationale_es=f"Evaluado en interacciones, horarios y farmacovigilancia; sin mapa de línea terapéutica en las {g_count} guías indexadas.",
             patient_plain_es=patient_note,
             official_source_url=None,
             secondary_matches_es=[],
@@ -631,6 +883,7 @@ def build_drug_guideline_matches(
     """Build ordered Drug -> Guideline / Line / Grade list for every active drug in the query."""
     results: list[DrugGuidelineMatchItem] = []
     seen_inns: set[str] = set()
+    active_inns = {d.inn_en.lower().strip() for d in drugs if not d.is_paused_by_md and d.resolved}
     for d in drugs:
         if d.is_paused_by_md or not d.resolved:
             continue
@@ -645,6 +898,8 @@ def build_drug_guideline_matches(
                 display_name=disp,
                 product_category=d.product_category,
                 lang=lang,
+                purpose_code=d.purpose_code if d.purpose_user_declared else None,
+                regimen_inns=active_inns,
             )
         )
     return results
@@ -692,12 +947,21 @@ def match_labs_for_regimen(
                 continue
 
         if spec.exam_id == "qtc_ecg":
-            high_qt = {
+            # Derive QT-prolonging drugs dynamically from Cube PD_RISK_TAGS + core set so Wave 5-8 QT agents auto-trigger ECG!
+            dynamic_qt_set = {
+                inn for inn, tags in PD_RISK_TAGS.items() if "qt_prolongation" in tags
+            }
+            high_qt = dynamic_qt_set | {
                 "amiodarone", "sotalol", "dronedarone", "flecainide", "propafenone", "ranolazine",
                 "clarithromycin", "erythromycin", "levofloxacin", "moxifloxacin", "haloperidol",
                 "ziprasidone", "citalopram", "escitalopram", "domperidone", "voriconazole",
                 "hydroxychloroquine", "nilotinib", "ribociclib", "osimertinib", "fingolimod", "siponimod",
+                "bedaquiline", "pretomanid",
             }
+            dynamic_qt_hits = list(dict.fromkeys(inns_to_disp[inn] for inn in high_qt if inn in inns_to_disp))
+            for h in dynamic_qt_hits:
+                if h not in linked_disp:
+                    linked_disp.append(h)
             if not (set(inns_to_disp.keys()) & high_qt) and len(linked_disp) < 2 and not purpose_hit:
                 continue
 
@@ -725,27 +989,63 @@ def match_labs_for_regimen(
     ]
 
 
+def _resolve_csv_tokens_to_inns(csv_str: str, country_iso2: str = "CL") -> set[str]:
+    """Resolve comma-separated canonical INNs, commercial brands, or FDC combos into canonical lowercase INNs."""
+    resolved: set[str] = set()
+    for raw_tok in csv_str.split(","):
+        tok = raw_tok.strip()
+        if not tok:
+            continue
+        low = tok.lower()
+        if low in DRUG_BY_INN_EN:
+            resolved.add(low)
+            continue
+        combo = find_local_combo(tok)
+        if combo is not None:
+            resolved.update(ci.lower() for ci in combo.ingredients_en)
+            continue
+        hit, _ = find_local_drug(tok, country_iso2=country_iso2)
+        if hit is not None:
+            resolved.add(hit.inn_en.lower())
+        else:
+            resolved.add(low)
+    return resolved
+
+
 def get_guidelines_catalog_payload(
     country_iso2: str = "CL",
     domain: str | None = None,
     include_local_delta: bool = True,
     lang: SupportedLang = "es",
+    drug_inns_csv: str | None = None,
 ) -> dict:
-    """Return full 12-guideline international catalog + optional on-demand local country deltas (ES/EN/PT)."""
+    """Return international clinical guidelines catalog + on-demand 34-country local deltas (ES/EN/PT)."""
     country = get_country(country_iso2)
     domain_clean = (domain or "").strip().lower() or None
+    requested_inns = _resolve_csv_tokens_to_inns(drug_inns_csv, country_iso2=country.iso2) if drug_inns_csv else set()
 
-    items = [
-        _to_guideline_model(
-            spec=spec,
-            matched_drugs_es=[],
-            country_iso2=country.iso2,
-            include_local_delta=include_local_delta,
-            lang=lang,
+    items: list[ClinicalGuidelineRef] = []
+    for spec in INTERNATIONAL_GUIDELINES:
+        if domain_clean and spec.domain_code != domain_clean and spec.guideline_id != domain_clean:
+            continue
+        matched_es: list[str] = []
+        if requested_inns:
+            hits = sorted(requested_inns & set(spec.trigger_drug_inns))
+            if not hits:
+                continue
+            matched_es = [
+                get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es if inn in DRUG_BY_INN_EN else inn.title(), lang)
+                for inn in hits
+            ]
+        items.append(
+            _to_guideline_model(
+                spec=spec,
+                matched_drugs_es=matched_es,
+                country_iso2=country.iso2,
+                include_local_delta=include_local_delta,
+                lang=lang,
+            )
         )
-        for spec in INTERNATIONAL_GUIDELINES
-        if not domain_clean or spec.domain_code == domain_clean or spec.guideline_id == domain_clean
-    ]
 
     supported_countries = localize_supported_local_countries(
         [
@@ -769,8 +1069,9 @@ def get_guidelines_catalog_payload(
 def get_lab_reference_catalog_payload(
     drug_inns_csv: str | None = None,
     lang: SupportedLang = "es",
+    country_iso2: str = "CL",
 ) -> dict:
-    """Return all 17 dual-lens No-SaMD laboratory guides (or filtered by comma-separated drug INNs) in ES/EN/PT."""
+    """Return dual-lens No-SaMD laboratory guides (resolving INNs, commercial brands & FDCs) in ES/EN/PT."""
     general_reason = {
         "es": "Guía educativa y matriz de referencia de catálogo general (No-SaMD).",
         "en": "General catalog educational guide & bibliographic reference matrix (Non-SaMD).",
@@ -799,11 +1100,14 @@ def get_lab_reference_catalog_payload(
             "exams": exams,
         }
 
-    requested = {tok.strip().lower() for tok in drug_inns_csv.split(",") if tok.strip()}
+    requested = _resolve_csv_tokens_to_inns(drug_inns_csv, country_iso2=country_iso2)
     exams = [
         _to_lab_model(
             spec=spec,
-            linked_drugs_es=[get_drug_display_name(inn, inn.title(), lang) for inn in sorted(requested & set(spec.trigger_drug_inns))],
+            linked_drugs_es=[
+                get_drug_display_name(inn, DRUG_BY_INN_EN[inn].inn_es if inn in DRUG_BY_INN_EN else inn.title(), lang)
+                for inn in sorted(requested & set(spec.trigger_drug_inns))
+            ],
             linked_reason_es=match_reason,
             lang=lang,
         )

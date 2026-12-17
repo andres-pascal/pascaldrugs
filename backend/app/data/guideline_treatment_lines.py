@@ -1376,3 +1376,23 @@ def _build_drug_guideline_roles() -> dict[str, DrugGuidelineRoleSpec]:
 
 
 DRUG_GUIDELINE_ROLES: dict[str, DrugGuidelineRoleSpec] = _build_drug_guideline_roles()
+DRUG_GUIDELINE_ROLES_MULTI: dict[str, list[DrugGuidelineRoleSpec]] = {
+    k: [v] for k, v in DRUG_GUIDELINE_ROLES.items()
+}
+
+
+def _hydrate_treatment_line_packs() -> None:
+    from app.data.guideline_registry import apply_packs_to_treatment_lines
+
+    apply_packs_to_treatment_lines(
+        GUIDELINE_ENRICHMENT,
+        DRUG_GUIDELINE_ROLES,
+        DRUG_GUIDELINE_ROLES_MULTI,
+        GRADE_SYSTEM_NOTES,
+        GuidelineEnrichmentSpec,
+        TreatmentLineSpec,
+        DrugGuidelineRoleSpec,
+    )
+
+
+_hydrate_treatment_line_packs()

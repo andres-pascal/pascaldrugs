@@ -1,0 +1,766 @@
+[
+  {
+    "inns": [
+      "gabapentin",
+      "pregabalin"
+    ],
+    "guideline_id": "ckd_kdigo_2024",
+    "condition_label_es": "Dolor Neuropático / Ajuste Renal Obligatorio (ERC)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Requiere ajuste estricto de dosis según TFGe (KDIGO 2024)",
+    "guideline_short_es": "KDIGO 2024 ERC · Seguridad Renal FDA/EMA",
+    "recommendation_grade_es": "Nivel 1 · Grado A (ajuste renal)",
+    "grade_note_key": "KDIGO_1A",
+    "clinical_rationale_es": "Eliminación renal prácticamente inalterada: en ERC moderada o severa la acumulación precipita sedación, mioclonías, caídas y confusión.",
+    "patient_plain_es": "Este medicamento sale por los riñones; si tu función renal está baja, tu médico suele ajustar la dosis para evitar somnolencia intensa o mareos.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "lithium"
+    ],
+    "guideline_id": "ckd_kdigo_2024",
+    "condition_label_es": "Estabilizador del Ánimo · Estrecho Margen y Vigilancia Renal (ERC)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Monitorización estricta de litemia y TFGe (KDIGO 2024)",
+    "guideline_short_es": "KDIGO 2024 ERC · Guías de Psiquiatría",
+    "recommendation_grade_es": "Nivel 1 · Grado A (seguridad renal)",
+    "grade_note_key": "KDIGO_1A",
+    "clinical_rationale_es": "Fármaco de estrecho margen terapéutico y eliminación exclusivamente renal; requiere controles periódicos de litemia, TFGe y evitar AINE/deshidratación.",
+    "patient_plain_es": "Necesita controles regulares de nivel en sangre y riñones; evita antiinflamatorios sin consulta y mantén hidratación constante.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "tolvaptan",
+      "cinacalcet"
+    ],
+    "guideline_id": "ckd_kdigo_2024",
+    "condition_label_es": "Nefrología Especializada (PQRAD / Hiperparatiroidismo en ERC)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Terapia nefrológica especializada (KDIGO 2024)",
+    "guideline_short_es": "KDIGO 2024 ERC / PQRAD / CKD-MBD",
+    "recommendation_grade_es": "Nivel 1 · Grado B",
+    "grade_note_key": "KDIGO_1B",
+    "clinical_rationale_es": "Fármacos de manejo por nefrología para enfermedad renal poliquística autosómica dominante (tolvaptán, con control hepático) o metabolismo mineral-óseo (cinacalcet, control de calcio/PTH).",
+    "patient_plain_es": "Medicamento de seguimiento por nefrología que requiere controles periódicos de sangre para confirmar seguridad y eficacia.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "canagliflozin"
+    ],
+    "guideline_id": "diabetes_t2_ada_2026",
+    "condition_label_es": "Diabetes Mellitus Tipo 2 y Protección Cardiorrenal",
+    "treatment_line_code": "first_line_comorbidity",
+    "treatment_line_label_es": "1.ª línea en DM2 con ERC o alto riesgo CV (ADA 2026 / KDIGO)",
+    "guideline_short_es": "ADA Standards of Care 2026 · KDIGO 2024",
+    "recommendation_grade_es": "Grado A · KDIGO 1A",
+    "grade_note_key": "ADA_A",
+    "clinical_rationale_es": "Inhibidor SGLT2 con beneficio demostrado en progresión renal y hospitalización por IC; vigilar hidratación, infecciones genitales y riesgo de cetoacidosis euglucémica.",
+    "patient_plain_es": "Ayuda a controlar el azúcar y proteger el corazón y los riñones; conviene mantener buena hidratación y avisar si aparece fiebre o cirugía programada.",
+    "secondary_matches_es": [
+      "Enfermedad Renal Crónica · KDIGO 2024 (1A)"
+    ],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "insulin glargine",
+      "insulin degludec",
+      "insulin isophane"
+    ],
+    "guideline_id": "diabetes_t2_ada_2026",
+    "condition_label_es": "Diabetes Mellitus · Insulina Basal",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Terapia basal estándar cuando antidiabéticos orales/AR-GLP1 son insuficientes (ADA 2026)",
+    "guideline_short_es": "ADA Standards of Care 2026 · EASD",
+    "recommendation_grade_es": "Grado A",
+    "grade_note_key": "ADA_A",
+    "clinical_rationale_es": "Insulina basal para control de glucemia en ayunas; los análogos de acción prolongada (glargina, degludec) presentan menor riesgo de hipoglucemia nocturna que NPH.",
+    "patient_plain_es": "Ayuda a mantener el azúcar estable entre comidas y durante la noche; revisa con tu equipo la técnica de aplicación y qué hacer ante signos de azúcar baja.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "insulin aspart",
+      "insulin lispro",
+      "insulin regular"
+    ],
+    "guideline_id": "diabetes_t2_ada_2026",
+    "condition_label_es": "Diabetes Mellitus · Insulina Prandial / Rápida",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Intensificación prandial o esquema basal-bolo (ADA 2026)",
+    "guideline_short_es": "ADA Standards of Care 2026",
+    "recommendation_grade_es": "Grado A",
+    "grade_note_key": "ADA_A",
+    "clinical_rationale_es": "Insulina de acción rápida/ultrarrápida destinada a cubrir picos glucémicos tras las comidas; exige educación en prevención y manejo de hipoglucemia.",
+    "patient_plain_es": "Actúa rápido junto a las comidas para evitar subidas bruscas de azúcar; nunca cambies la dosis ni omitas la comida sin plan acordado.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "glipizide"
+    ],
+    "guideline_id": "diabetes_t2_ada_2026",
+    "condition_label_es": "Diabetes Mellitus Tipo 2 (Sulfonilurea)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Alternativa de acceso amplio · Vigilar riesgo de hipoglucemia (ADA 2026)",
+    "guideline_short_es": "ADA Standards of Care 2026 · OMS EML",
+    "recommendation_grade_es": "Grado B (vigilar hipoglucemia)",
+    "grade_note_key": "ADA_B",
+    "clinical_rationale_es": "Sulfonilurea con menor acumulación de metabolitos activos renales que glibenclamida, aunque mantiene riesgo de hipoglucemia en adultos mayores.",
+    "patient_plain_es": "Ayuda a bajar el azúcar estimulando la insulina propia; tómala junto a las comidas para evitar bajadas bruscas de azúcar.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "acarbose"
+    ],
+    "guideline_id": "diabetes_t2_ada_2026",
+    "condition_label_es": "Diabetes Mellitus Tipo 2 (Inhibidor alfa-glucosidasa)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Opción complementaria para hiperglucemia posprandial (ADA)",
+    "guideline_short_es": "ADA / Guías Internacionales DM2",
+    "recommendation_grade_es": "Grado B",
+    "grade_note_key": "ADA_B",
+    "clinical_rationale_es": "Retrasa la absorción intestinal de carbohidratos complejos sin causar hipoglucemia por sí sola; si ocurre hipoglucemia con otro fármaco, tratar con glucosa pura (no sacarosa).",
+    "patient_plain_es": "Se toma con el primer bocado de la comida para suavizar las subidas de azúcar después de comer.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "azilsartan",
+      "benazepril",
+      "captopril",
+      "quinapril",
+      "trandolapril"
+    ],
+    "guideline_id": "hypertension_esc_2024",
+    "condition_label_es": "Hipertensión Arterial (IECA / ARA-II)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea antihipertensiva (bloqueo SRAA · ESC 2024 / AHA-ACC 2025)",
+    "guideline_short_es": "ESC 2024 · AHA/ACC 2025 HTA",
+    "recommendation_grade_es": "Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Bloqueador del sistema renina-angiotensina de eficacia probada en control tensional y protección orgánica; nunca combinar IECA + ARA-II ni usar en embarazo.",
+    "patient_plain_es": "Protege tus arterias, corazón y riñones controlando la presión arterial; suele controlarse con exámenes de creatinina y potasio.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "felodipine",
+      "lacidipine",
+      "nicardipine"
+    ],
+    "guideline_id": "hypertension_esc_2024",
+    "condition_label_es": "Hipertensión Arterial (Calcioantagonista DHP)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea antihipertensiva (CCB dihidropiridínico · ESC 2024)",
+    "guideline_short_es": "ESC 2024 · AHA/ACC 2025 HTA",
+    "recommendation_grade_es": "Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Calcioantagonista dihidropiridínico de primera línea; evitar pomelo/toronja (especialmente con felodipino) y vigilar edema de tobillos.",
+    "patient_plain_es": "Relaja los vasos sanguíneos para bajar la presión arterial; evita el jugo de pomelo/toronja y no partas comprimidos de liberación prolongada.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "amiloride",
+      "metolazone",
+      "triamterene"
+    ],
+    "guideline_id": "hypertension_esc_2024",
+    "condition_label_es": "Hipertensión / Retención Hídrica (Diurético Complementario)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª o 3.ª línea según balance de electrolitos (ESC 2024 / AHA-ACC)",
+    "guideline_short_es": "ESC 2024 · AHA/ACC 2025 HTA",
+    "recommendation_grade_es": "Clase IIa · Nivel B",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Diuréticos ahorradores de potasio (amilorida/triamtereno) o tiazida-like potente en ERC (metolazona); exigen monitorización estrecha de K+, Na+ y TFGe.",
+    "patient_plain_es": "Ayuda a eliminar exceso de líquido y controlar la presión; requiere controles periódicos de sales en sangre (sodio y potasio).",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "clonidine",
+      "guanfacine",
+      "hydralazine",
+      "moxonidine",
+      "prazosin",
+      "aliskiren"
+    ],
+    "guideline_id": "hypertension_esc_2024",
+    "condition_label_es": "Hipertensión Resistente o Situaciones Especiales",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Línea adicional / situaciones específicas (ESC 2024 · AHA-ACC)",
+    "guideline_short_es": "ESC 2024 · AHA/ACC 2025 HTA",
+    "recommendation_grade_es": "Clase IIb / Situaciones específicas",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Reservados para hipertensión resistente o escenarios específicos tras optimizar IECA/ARA-II + CCB + tiazida + espironolactona; vigilar hipertensión de rebote (clonidina) o hipotensión ortostática (prazosina).",
+    "patient_plain_es": "Se usa en casos específicos cuando los tratamientos habituales no bastan; nunca lo suspendas de golpe para evitar subidas bruscas de presión.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "phenprocoumon"
+    ],
+    "guideline_id": "heart_failure_af_esc",
+    "condition_label_es": "Anticoagulación Oral Antivitamina K (FA / Trombosis / Válvulas)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Anticoagulante oral AVK con control periódico de INR (ESC 2024)",
+    "guideline_short_es": "ESC FA 2024 · CPIC VKORC1/CYP2C9",
+    "recommendation_grade_es": "Clase I · Nivel A (válvulas mecánicas)",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Antagonista de vitamina K de semivida prolongada frecuente en Europa Central; exige monitorización de INR y revisión estricta de interacciones y dieta.",
+    "patient_plain_es": "Previene coágulos peligrosos; requiere controles regulares de INR y avisar antes de empezar cualquier otro remedio o suplemento.",
+    "secondary_matches_es": [
+      "Farmacogenómica CYP2C9/VKORC1 · CPIC Nivel A"
+    ],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "bumetanide"
+    ],
+    "guideline_id": "heart_failure_af_esc",
+    "condition_label_es": "Insuficiencia Cardíaca / Congestión Hídrica (Diurético de Asa)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Alivio de congestión en insuficiencia cardíaca (ESC IC 2023)",
+    "guideline_short_es": "ESC Insuficiencia Cardíaca 2023",
+    "recommendation_grade_es": "Clase I · Nivel C (síntomas)",
+    "grade_note_key": "ESC_IB",
+    "clinical_rationale_es": "Diurético de asa de alta biodisponibilidad oral útil en congestión refractaria o edema intestinal; monitorizar K+, Na+, creatinina y peso diario.",
+    "patient_plain_es": "Ayuda a eliminar líquido acumulado y aliviar la falta de aire o hinchazón de piernas; tómala en horario diurno y vigila potasio.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "enoxaparin",
+      "dalteparin",
+      "tinzaparin",
+      "fondaparinux",
+      "nadroparin",
+      "bemiparin",
+      "heparin"
+    ],
+    "guideline_id": "heart_failure_af_esc",
+    "condition_label_es": "Anticoagulación Parenteral (Profilaxis / Tratamiento ETV / SCA)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Anticoagulación inyectable estándar según función renal (ESC / ACCP)",
+    "guideline_short_es": "ESC Trombosis / SCA · Guías Anticoagulación",
+    "recommendation_grade_es": "Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Heparinas de bajo peso molecular, heparina no fraccionada o fondaparinux; requieren verificación de función renal (TFGe), peso y evitar duplicidad con anticoagulantes orales salvo puente supervisado.",
+    "patient_plain_es": "Protege frente a coágulos mediante inyección; nunca la combines con otros anticoagulantes o antiinflamatorios sin confirmación médica.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "aspirin",
+      "ticagrelor",
+      "prasugrel"
+    ],
+    "guideline_id": "heart_failure_af_esc",
+    "condition_label_es": "Prevención Cardiovascular Secundaria / Síndrome Coronario Agudo",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Terapia antiagregante en enfermedad coronaria / SCA (ESC ACS)",
+    "guideline_short_es": "ESC Síndrome Coronario Agudo · AHA/ACC",
+    "recommendation_grade_es": "Clase I · Nivel A (prevención secundaria)",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Pilares antiagregantes tras evento coronario o implante de stent; vigilar estrechamente el riesgo hemorrágico y las interacciones (CYP3A4 con ticagrelor; evitar prasugrel con anticoagulantes orales).",
+    "patient_plain_es": "Protege las arterias y stents del corazón evitando coágulos; nunca lo suspendas por tu cuenta sin consultar primero a cardiología.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "fluvastatin",
+      "lovastatin"
+    ],
+    "guideline_id": "dyslipidemia_esc_eas_2025",
+    "condition_label_es": "Dislipidemia y Prevención Cardiovascular (Estatina)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Estatina de intensidad baja-moderada (ESC/EAS 2025)",
+    "guideline_short_es": "ESC / EAS Dislipidemias 2025",
+    "recommendation_grade_es": "Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Estatinas útiles en intolerancia a otras estatinas (fluvastatina, metabolizada vía CYP2C9 con baja interacción CYP3A4) o control moderado de LDL (lovastatina, vía CYP3A4).",
+    "patient_plain_es": "Ayuda a reducir el colesterol LDL y proteger las arterias; avisa a tu médico si aparece dolor muscular inusual.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "alirocumab",
+      "evolocumab",
+      "inclisiran"
+    ],
+    "guideline_id": "dyslipidemia_esc_eas_2025",
+    "condition_label_es": "Dislipidemia de Muy Alto Riesgo CV / Hipercolesterolemia Familiar (PCSK9)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª / 3.ª línea de alta potencia tras estatina + ezetimiba (ESC/EAS 2025)",
+    "guideline_short_es": "ESC / EAS Dislipidemias 2025",
+    "recommendation_grade_es": "Clase I · Nivel A (iPCSK9)",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Inhibidores de PCSK9 (anticuerpos monoclonales o ARNsi inclisirán) que reducen el c-LDL ~50–60% adicional cuando no se logra meta con terapia oral máxima tolerada.",
+    "patient_plain_es": "Tratamiento inyectable de alta eficacia para bajar el colesterol LDL cuando las pastillas habituales no bastan o no se toleran.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "icosapent ethyl"
+    ],
+    "guideline_id": "dyslipidemia_esc_eas_2025",
+    "condition_label_es": "Hipertrigliceridemia y Riesgo Cardiovascular Residual",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Complemento a estatina en alto riesgo CV con triglicéridos elevados (ESC/EAS 2025)",
+    "guideline_short_es": "ESC / EAS Dislipidemias 2025 · ADA 2026",
+    "recommendation_grade_es": "Clase IIa · Nivel B",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Éster etílico purificado de EPA (medicamento de receta, distinto a suplementos OTC de omega-3); vigilar leve aumento de riesgo de fibrilación auricular y sangrado.",
+    "patient_plain_es": "Medicamento purificado de receta que complementa a la estatina cuando los triglicéridos siguen altos; es distinto a las cápsulas comunes de omega-3.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "bezafibrate",
+      "ciprofibrate",
+      "cholestyramine",
+      "colesevelam"
+    ],
+    "guideline_id": "dyslipidemia_esc_eas_2025",
+    "condition_label_es": "Hipertrigliceridemia / Resinas Secuestradoras de Ácidos Biliares",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Terapia complementaria de lípidos (ESC/EAS 2025)",
+    "guideline_short_es": "ESC / EAS Dislipidemias 2025",
+    "recommendation_grade_es": "Clase IIb · Nivel B",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Fibratos (control de triglicéridos graves, ajuste renal) y resinas (colestiramina/colesevelam, que requieren separación estricta de 1–4 h de otros medicamentos por adsorción).",
+    "patient_plain_es": "Apoya el control de triglicéridos o colesterol; si tomas resinas en polvo, sepáralas siempre de tus demás pastillas.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "ciclesonide"
+    ],
+    "guideline_id": "asthma_gina_2025",
+    "condition_label_es": "Asma (Corticoide Inhalado de Mantenimiento)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea antiinflamatoria inhalada (GINA 2025)",
+    "guideline_short_es": "GINA 2025 Asma",
+    "recommendation_grade_es": "Evidencia A",
+    "grade_note_key": "GINA_A",
+    "clinical_rationale_es": "Corticoide inhalado profármaco activado localmente en la vía aérea con baja absorción sistémica; enjuagar boca tras cada inhalación.",
+    "patient_plain_es": "Desinflama los bronquios todos los días para prevenir crisis de asma; recuerda enjuagar tu boca con agua después de inhalarlo.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "fenoterol",
+      "terbutaline"
+    ],
+    "guideline_id": "asthma_gina_2025",
+    "condition_label_es": "Asma · Alivio Rápido (SABA)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Rescate broncodilatador — GINA prefiere siempre junto a ICS (no solo)",
+    "guideline_short_es": "GINA 2025 Asma",
+    "recommendation_grade_es": "Evidencia A (evitar uso aislado)",
+    "grade_note_key": "GINA_A",
+    "clinical_rationale_es": "Broncodilatador beta-2 de acción corta; GINA 2025 advierte que el uso frecuente sin corticoide inhalado aumenta el riesgo de exacerbaciones graves.",
+    "patient_plain_es": "Abre rápido los bronquios en síntomas puntuales; si lo necesitas más de 2 veces por semana, conviene revisar tu inhalador preventivo con el médico.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "benralizumab",
+      "mepolizumab",
+      "omalizumab",
+      "tezepelumab"
+    ],
+    "guideline_id": "asthma_gina_2025",
+    "condition_label_es": "Asma Grave No Controlada (Terapia Biológica · Paso 5)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Paso 5 en asma grave fenotipada por especialista (GINA 2025)",
+    "guideline_short_es": "GINA 2025 Asma Grave",
+    "recommendation_grade_es": "Evidencia A (especialista)",
+    "grade_note_key": "GINA_A",
+    "clinical_rationale_es": "Anticuerpos monoclonales anti-IgE, anti-IL-5/IL-5R o anti-TSLP que reducen drásticamente exacerbaciones y uso de corticoides orales en asma grave.",
+    "patient_plain_es": "Tratamiento biológico dirigido para asma severa supervisado por neumología o alergología; no reemplaza el inhalador de rescate ante una crisis.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "theophylline",
+      "doxofylline"
+    ],
+    "guideline_id": "asthma_gina_2025",
+    "condition_label_es": "Asma / EPOC (Metilxantina · Margen Estrecho)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Alternativa de última línea con estrecho margen e interacciones (GINA/GOLD)",
+    "guideline_short_es": "GINA 2025 · GOLD 2026",
+    "recommendation_grade_es": "Evidencia B (múltiples interacciones)",
+    "grade_note_key": "GINA_B",
+    "clinical_rationale_es": "Metilxantinas desplazadas por inhaladores modernos por su estrecho margen terapéutico (teofilina: CYP1A2, tabaco, ciprofloxacino, fluvoxamina) y riesgo arrítmico/convulsivo.",
+    "patient_plain_es": "Broncodilatador oral antiguo que interactúa con muchos remedios y con el cigarrillo; nunca cambies la dosis ni la marca sin control médico.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "aclidinium",
+      "indacaterol",
+      "olodaterol"
+    ],
+    "guideline_id": "copd_gold_2025",
+    "condition_label_es": "EPOC (Broncodilatador de Acción Prolongada LAMA / LABA)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea de mantenimiento inhalado en EPOC (GOLD 2026)",
+    "guideline_short_es": "GOLD Report 2025/2026 EPOC",
+    "recommendation_grade_es": "Evidencia A",
+    "grade_note_key": "GOLD_A",
+    "clinical_rationale_es": "Broncodilatadores de acción prolongada (LAMA aclidinio; LABA indacaterol/olodaterol) que mejoran disnea, tolerancia al ejercicio y previenen exacerbaciones en EPOC.",
+    "patient_plain_es": "Mantiene los bronquios abiertos durante todo el día para respirar mejor; es de uso diario constante, no de rescate inmediato.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "roflumilast"
+    ],
+    "guideline_id": "copd_gold_2025",
+    "condition_label_es": "EPOC Grave con Bronquitis Crónica y Exacerbaciones (iPDE4)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Terapia añadida en EPOC grave refractaria (GOLD 2026)",
+    "guideline_short_es": "GOLD Report 2025/2026 EPOC",
+    "recommendation_grade_es": "Evidencia A (subgrupo seleccionado)",
+    "grade_note_key": "GOLD_A",
+    "clinical_rationale_es": "Inhibidor oral de PDE4 reservado a EPOC grave con bronquitis crónica y exacerbaciones pese a terapia inhalada triple; vigilar pérdida de peso y síntomas de ánimo.",
+    "patient_plain_es": "Pastilla antiinflamatoria pulmonar adicional para EPOC severa; avisa a tu médico si notas pérdida de peso involuntaria o cambios en el ánimo.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "bedaquiline",
+      "pretomanid",
+      "delamanid",
+      "clofazimine",
+      "cycloserine"
+    ],
+    "guideline_id": "hiv_tb_who_consolidated",
+    "condition_label_es": "Tuberculosis Multirresistente (TB-MDR · Esquema Oral OMS BPaL/BPaLM)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Esquema oral prioritario OMS 2025 en TB-MDR/RR",
+    "guideline_short_es": "OMS Guías Consolidadas TB-MDR 2025",
+    "recommendation_grade_es": "Recomendación fuerte (BPaLM)",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Fármacos esenciales en esquemas totalmente orales de 6 meses (BPaL/BPaLM) o regímenes prolongados para TB resistente; exigen control de ECG QTc, perfil hepático, hemograma y revisión estricta de CYP3A4.",
+    "patient_plain_es": "Parte de un tratamiento combinado especializado contra tuberculosis resistente; nunca omitas dosis ni tomes otros medicamentos sin revisión del programa de TB.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "rifapentine"
+    ],
+    "guideline_id": "hiv_tb_who_consolidated",
+    "condition_label_es": "Tuberculosis Latente / Sensible (Esquemas Cortos 3HP / 4m · OMS)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en terapia preventiva de TB (3HP semanal · OMS 2025)",
+    "guideline_short_es": "OMS Guías Consolidadas TB 2025",
+    "recommendation_grade_es": "Recomendación fuerte · Evidencia alta",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Rifamicina de acción prolongada (inductor potente de CYP3A4) utilizada en esquemas preventivos semanales (3HP con isoniazida) o acortados de TB sensible.",
+    "patient_plain_es": "Antibiótico para prevenir o tratar tuberculosis en esquemas cortos; puede teñir la orina de color naranja (normal) y chocar con otros medicamentos.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "dapsone",
+      "primaquine",
+      "tafenoquine",
+      "rasburicase",
+      "methylthioninium chloride"
+    ],
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "condition_label_es": "Farmacogenómica G6PD · Riesgo de Hemólisis Aguda Prevenible",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "CPIC Nivel A · Tamizaje G6PD mandatorio antes de iniciar",
+    "guideline_short_es": "CPIC G6PD (CC0) · FDA Table of PGx",
+    "recommendation_grade_es": "CPIC Nivel A (Fuerte)",
+    "grade_note_key": "CPIC_A",
+    "clinical_rationale_es": "Fármacos de alto riesgo de anemia hemolítica aguda en personas con déficit de G6PD; las guías CPIC y fichas FDA exigen verificar actividad G6PD antes de prescribir.",
+    "patient_plain_es": "Antes de usar este medicamento, los médicos suelen verificar un examen genético/enzimático llamado G6PD para evitar destrucción de glóbulos rojos.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "thioguanine",
+      "siponimod",
+      "mavacamten",
+      "eliglustat",
+      "pimozide",
+      "fosphenytoin"
+    ],
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "condition_label_es": "Farmacogenómica de Alto Impacto (TPMT/NUDT15 · CYP2C9 · CYP2D6 · HLA-B)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "CPIC Nivel A / Etiqueta FDA con genotipado requerido o accionable",
+    "guideline_short_es": "CPIC (CC0) · FDA Table of PGx · EMA",
+    "recommendation_grade_es": "CPIC Nivel A (Alto impacto)",
+    "grade_note_key": "CPIC_A",
+    "clinical_rationale_es": "Medicamentos de margen estrecho cuya dosis o elegibilidad depende directamente del genotipo (TPMT/NUDT15 en tioguanina; CYP2C9 en siponimod; CYP2D6 en eliglustat/pimozida; CYP2C19 en mavacamten; HLA-B*15:02/CYP2C9 en fosfenitoína).",
+    "patient_plain_es": "La dosis segura de este medicamento depende mucho de cómo lo procesa tu organismo; nunca lo ajustes ni combines con otros fármacos sin especialista.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "amikacin",
+      "gentamicin",
+      "streptomycin",
+      "tobramycin"
+    ],
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "condition_label_es": "Aminoglucósidos · Farmacogenómica MT-RNR1 y Seguridad Renal/Auditiva",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "CPIC Nivel A (MT-RNR1) · Evitar en variantes de ototoxicidad",
+    "guideline_short_es": "CPIC MT-RNR1 (CC0) · OMS AWaRe",
+    "recommendation_grade_es": "CPIC Nivel A (Fuerte)",
+    "grade_note_key": "CPIC_A",
+    "clinical_rationale_es": "Portadores de variantes mitocondriales MT-RNR1 (m.1555A>G, m.1494C>T) presentan riesgo muy elevado de pérdida auditiva irreversible incluso tras dosis únicas; monitorizar también TFGe y niveles valle.",
+    "patient_plain_es": "Antibiótico potente que requiere vigilancia de riñones y audición; avisa si tú o familiares maternos tuvieron pérdida de audición con antibióticos inyectables.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "celecoxib",
+      "ibuprofen",
+      "meloxicam",
+      "piroxicam",
+      "lornoxicam"
+    ],
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "condition_label_es": "Antiinflamatorios (AINE) · Farmacogenómica CYP2C9 y Seguridad GI/Renal",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "CPIC Nivel A (CYP2C9) · Reducir dosis o cambiar en metabolizadores lentos",
+    "guideline_short_es": "CPIC CYP2C9/NSAIDs (CC0) · FDA/AEMPS",
+    "recommendation_grade_es": "CPIC Nivel A (Accionable)",
+    "grade_note_key": "CPIC_A",
+    "clinical_rationale_es": "En metabolizadores lentos de CYP2C9 (especialmente con piroxicam, meloxicam, celecoxib e ibuprofeno), la exposición prolongada aumenta riesgo de úlcera digestiva, sangrado y nefrotoxicidad.",
+    "patient_plain_es": "Alivia dolor e inflamación, pero conviene usarlo en la menor dosis y tiempo posibles, sobre todo si tomas anticoagulantes, fármacos de presión o tienes problemas de riñón.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "atomoxetine",
+      "brexpiprazole",
+      "desipramine",
+      "deutetrabenazine",
+      "doxepin",
+      "imipramine",
+      "tetrabenazine",
+      "trimipramine",
+      "venlafaxine",
+      "vortioxetine",
+      "clobazam",
+      "ondansetron",
+      "tropisetron",
+      "phenazopyridine"
+    ],
+    "guideline_id": "pgx_cpic_fda_aemps",
+    "condition_label_es": "Farmacogenómica Clínica (CYP2D6 / CYP2C19 / G6PD)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Biomarcador CPIC Nivel A/B accionable · Vigilar fenoconversión",
+    "guideline_short_es": "CPIC (CC0) · FDA Table of PGx",
+    "recommendation_grade_es": "CPIC Nivel A/B",
+    "grade_note_key": "CPIC_A",
+    "clinical_rationale_es": "Fármacos con guías farmacogenómicas CPIC o FDA (CYP2D6, CYP2C19 o G6PD en fenazopiridina); además de la genética basal, inhibidores potentes (fluoxetina, paroxetina, terbinafina, omeprazol) pueden simular un metabolizador lento.",
+    "patient_plain_es": "La respuesta y efectos secundarios de este medicamento varían entre personas y pueden cambiar si se combina con otros remedios que usan la misma vía del hígado.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "risedronate",
+      "ibandronate",
+      "zoledronic acid"
+    ],
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "condition_label_es": "Osteoporosis y Prevención de Fracturas (Bifosfonato)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en osteoporosis (Guías Internacionales / Endocrine Society)",
+    "guideline_short_es": "Endocrine Society · NOGG · USPSTF",
+    "recommendation_grade_es": "Recomendación fuerte · Evidencia alta",
+    "grade_note_key": "ATA_STRONG",
+    "clinical_rationale_es": "Bifosfonatos de primera línea para reducir fracturas vertebrales y de cadera; verificar TFGe (evitar si <30–35 mL/min), niveles de calcio/vitamina D y salud dental.",
+    "patient_plain_es": "Fortalece los huesos para prevenir fracturas; los comprimidos orales se toman en ayunas con un vaso lleno de agua simple y permaneciendo erguido.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "romosozumab",
+      "strontium ranelate"
+    ],
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "condition_label_es": "Osteoporosis Grave / Alto Riesgo de Fractura",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Terapia osteoformadora especializada (romosozumab) / uso restringido (estroncio)",
+    "guideline_short_es": "Endocrine Society · EMA / AEMPS",
+    "recommendation_grade_es": "Especialista · Revisar riesgo CV",
+    "grade_note_key": "GRADE_CONDITIONAL",
+    "clinical_rationale_es": "Romosozumab (12 meses, evitar tras infarto/ACV reciente) en muy alto riesgo de fractura; ranelato de estroncio restringido por EMA por riesgo cardiovascular y tromboembólico.",
+    "patient_plain_es": "Tratamiento especializado para huesos frágiles que requiere evaluación cardiovascular previa por tu médico.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "carbimazole",
+      "propylthiouracil"
+    ],
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "condition_label_es": "Hipertiroidismo (Antitiroideo)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Control del hipertiroidismo (ATA · ETA)",
+    "guideline_short_es": "ATA / ETA Hipertiroidismo",
+    "recommendation_grade_es": "Recomendación fuerte · Evidencia alta",
+    "grade_note_key": "ATA_STRONG",
+    "clinical_rationale_es": "Antitiroideos (carbimazol/metimazol preferidos fuera del 1.er trimestre; propiltiouracilo reservado al 1.er trimestre de gestación o tormenta tiroidea por riesgo hepatotóxico); vigilar agranulocitosis (fiebre/dolor de garganta).",
+    "patient_plain_es": "Regula el exceso de hormona tiroidea; avisa de inmediato a tu médico si presentas fiebre, dolor de garganta intenso o piel amarilla.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "benzbromarone"
+    ],
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "condition_label_es": "Gota Refractaria (Uricosúrico)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea uricosúrica bajo vigilancia hepática (EULAR / ACR Gota)",
+    "guideline_short_es": "EULAR / ACR Gota · AEMPS",
+    "recommendation_grade_es": "Recomendación condicional · Control hepático",
+    "grade_note_key": "GRADE_CONDITIONAL",
+    "clinical_rationale_es": "Agente uricosúrico potente reservado a intolerancia o respuesta insuficiente a alopurinol/febuxostat; exige control periódico de transaminasas por riesgo hepatotóxico raro y buena hidratación.",
+    "patient_plain_es": "Ayuda a eliminar el exceso de ácido úrico por la orina; requiere beber suficiente agua y controlar exámenes hepáticos periódicos.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "losartan",
+      "valsartan",
+      "candesartan",
+      "irbesartan",
+      "telmisartan",
+      "enalapril",
+      "ramipril",
+      "lisinopril"
+    ],
+    "guideline_id": "ckd_kdigo_2024",
+    "condition_label_es": "Enfermedad Renal Crónica con Albuminuria (Nefroprotección SRAA)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea nefroprotectora en ERC con albuminuria (KDIGO 2024)",
+    "guideline_short_es": "KDIGO 2024 ERC",
+    "recommendation_grade_es": "Nivel 1 · Grado A",
+    "grade_note_key": "KDIGO_1A",
+    "clinical_rationale_es": "IECA o ARA-II titulados a la dosis máxima tolerada reducen la presión intraglomerular y la progresión de la ERC albuminúrica (nunca combinar ambos).",
+    "patient_plain_es": "Además de cuidar la presión, protege directamente los filtros del riñón cuando hay proteína en la orina.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "empagliflozin",
+      "dapagliflozin"
+    ],
+    "guideline_id": "heart_failure_af_esc",
+    "condition_label_es": "Insuficiencia Cardíaca (ICFEr / ICFEp · Pilar Terapéutico)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea obligatoria en insuficiencia cardíaca con o sin diabetes (ESC 2023)",
+    "guideline_short_es": "ESC Insuficiencia Cardíaca 2023",
+    "recommendation_grade_es": "Clase I · Nivel A",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Reduce hospitalizaciones por insuficiencia cardíaca y mortalidad cardiovascular independientemente del estado glucémico.",
+    "patient_plain_es": "Protege el corazón y ayuda a evitar ingresos hospitalarios por insuficiencia cardíaca, incluso en personas sin diabetes.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "spironolactone",
+      "eplerenone"
+    ],
+    "guideline_id": "hypertension_esc_2024",
+    "condition_label_es": "Hipertensión Arterial Resistente (4.ª línea)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "4.ª línea preferente en HTA resistente si TFGe y K+ lo permiten (ESC 2024)",
+    "guideline_short_es": "ESC 2024 HTA · AHA/ACC 2025",
+    "recommendation_grade_es": "Clase I · Nivel A (HTA resistente)",
+    "grade_note_key": "ESC_IA",
+    "clinical_rationale_es": "Antagonista de receptor mineralocorticoide con mayor eficacia demostrada para controlar la hipertensión resistente (vigilar K+ y creatinina).",
+    "patient_plain_es": "Se añade en hipertensión difícil de controlar o en protección cardíaca; requiere vigilar el potasio en sangre.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "fluticasone",
+      "mometasone"
+    ],
+    "guideline_id": "allergic_rhinitis_urticaria_aria",
+    "condition_label_es": "Rinitis Alérgica Persistente (Corticoide Intranasal)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en rinitis alérgica moderada-grave con congestión (ARIA)",
+    "guideline_short_es": "ARIA · EAACI Rinitis Alérgica",
+    "recommendation_grade_es": "Recomendación fuerte · Evidencia alta",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Los corticoides intranasales constituyen la terapia más eficaz frente a congestión, estornudos y rinorrea en rinitis alérgica persistente.",
+    "patient_plain_es": "En spray nasal, desinflama directamente la mucosa de la nariz y es el tratamiento más efectivo para la congestión alérgica diaria.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
+      "moxifloxacin",
+      "linezolid"
+    ],
+    "guideline_id": "hiv_tb_who_consolidated",
+    "condition_label_es": "Tuberculosis Multirresistente (Esquema Oral OMS BPaLM)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Componente núcleo del esquema OMS BPaLM de 6 meses (2025)",
+    "guideline_short_es": "OMS Guías Consolidadas TB-MDR 2025",
+    "recommendation_grade_es": "Recomendación fuerte (BPaLM)",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Linezolid (600 mg/día, vigilancia hematológica/neuropatía) y moxifloxacino (vigilancia QTc) integran el esquema oral BPaLM junto a bedaquilina y pretomanid.",
+    "patient_plain_es": "Además de infecciones comunes, estos antibióticos se utilizan dentro de esquemas combinados especializados para tuberculosis resistente.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  }
+]

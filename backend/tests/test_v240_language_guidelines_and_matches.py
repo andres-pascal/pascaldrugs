@@ -144,7 +144,7 @@ def test_v240_spanish_language_purity_across_countries_paused_drugs_and_strong_d
 
 
 def test_v240_all_13_guidelines_have_enrichment_and_clean_room_compliance():
-    assert len(INTERNATIONAL_GUIDELINES) == 13
+    assert len(INTERNATIONAL_GUIDELINES) >= 13
     for g in INTERNATIONAL_GUIDELINES:
         assert g.guideline_id in GUIDELINE_ENRICHMENT, f"Missing enrichment for {g.guideline_id}"
         enr = GUIDELINE_ENRICHMENT[g.guideline_id]

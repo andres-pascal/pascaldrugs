@@ -1,14 +1,21 @@
-"""International clinical guidelines catalog (12 core modules) + on-demand local country deltas.
+"""International clinical guidelines catalog + declarative pack extensions + 34-country local deltas.
 
 GOVERNANCE & COPYRIGHT NOTICE:
 - 100% original editorial bibliographic syntheses written for Concomitant Pascal (No-SaMD).
-- Zero verbatim copying of copyrighted society guidelines or proprietary commercial databases.
+- Zero verbatim copying of copyrighted society guidelines, ministry PDFs, or proprietary commercial databases.
 - Every item carries verifiable source metadata (organization, evidence_year, official_source_url,
-  last_clinical_review_iso, license_class) and non-prescriptive educational phrasing.
-- Designed with stable IDs (`guideline_id`, `domain_code`, `country_iso2`) ready for v2.0.0 i18n overlays.
+  last_clinical_review_iso, license_class, verbatim_text_allowed=False) and non-prescriptive educational phrasing.
+- Extensible via declarative Guideline Packs (`backend/app/data/guidelines/pack_*/`).
 """
 
 from dataclasses import dataclass
+from typing import Literal
+
+from app.data.country_health_systems import (
+    ALL_34_SUPPORTED_COUNTRY_TUPLES,
+    build_formulary_badges_for_domain,
+    get_country_health_system,
+)
 
 
 @dataclass(frozen=True)
@@ -20,7 +27,12 @@ class LocalGuidelineDeltaSpec:
     formulary_alignment_es: str
     key_local_nuances_es: tuple[str, ...]
     official_portal_url: str
-    last_reviewed_iso: str = "2026-12-13"
+    last_reviewed_iso: str = "2026-12-17"
+    license_class: str = "citation_only_original_synthesis"
+    verbatim_text_allowed: Literal[False] = False
+    delta_specificity: Literal["domain_curated", "country_system_synthesized", "regional_fallback"] = "domain_curated"
+    divergence_summary_es: str | None = None
+    formulary_badges: tuple[dict[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -32,8 +44,8 @@ class InternationalGuidelineSpec:
     organization: str
     evidence_year: int
     official_source_url: str
-    license_class: str  # "public_domain_cc0" | "citation_only_original_synthesis"
-    verbatim_text_allowed: bool
+    license_class: str  # "public_domain_cc0" | "public_domain_spl_cc0" | "risp_public_smpc" | "citation_only_original_synthesis"
+    verbatim_text_allowed: Literal[False]
     last_clinical_review_iso: str
     trigger_drug_inns: tuple[str, ...]
     trigger_indications: tuple[str, ...]
@@ -42,6 +54,8 @@ class InternationalGuidelineSpec:
     avoid_or_caution_es: tuple[str, ...]
     monitoring_anchors_es: tuple[str, ...]
     related_exam_ids: tuple[str, ...]
+    is_umbrella: bool = False
+    update_cadence_tier: Literal["annual_living", "biennial", "major_revision"] = "biennial"
 
 
 INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
@@ -491,6 +505,8 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "Hemograma con neutrófilos (RAN) en tiopurinas y fluoropirimidinas; tacrolimus valle C0; CPK dirigida en miopatía asociada a SLCO1B1; INR en warfarina.",
         ),
         related_exam_ids=("cbc_anc", "tacrolimus_trough", "inr", "cpk"),
+        is_umbrella=True,
+        update_cadence_tier="annual_living",
     ),
     InternationalGuidelineSpec(
         guideline_id="ambulatory_thyroid_gout_geriatrics",
@@ -529,6 +545,8 @@ INTERNATIONAL_GUIDELINES: tuple[InternationalGuidelineSpec, ...] = (
             "TSH y T4 libre a las 6–8 semanas de ajuste de levotiroxina; ácido úrico a las 4–6 semanas de titular alopurinol/febuxostat; vitamina B12, magnesio y ferritina en IBP crónico.",
         ),
         related_exam_ids=("tsh_ft4", "uric_acid", "micronutrients_b12_mg_ferritin", "sodium"),
+        is_umbrella=True,
+        update_cadence_tier="biennial",
     ),
 )
 
@@ -905,6 +923,7 @@ REGIONAL_FALLBACK_DELTA: dict[str, LocalGuidelineDeltaSpec] = {
             "Confirmar siempre la cobertura vigente en el petitorio o cuadro básico nacional y el portal sanitario del país seleccionado.",
         ),
         official_portal_url="https://www.paho.org/es/hearts-americas",
+        delta_specificity="regional_fallback",
     ),
     "GLOBAL": LocalGuidelineDeltaSpec(
         country_iso2="GL",
@@ -916,48 +935,83 @@ REGIONAL_FALLBACK_DELTA: dict[str, LocalGuidelineDeltaSpec] = {
             "Las recomendaciones internacionales deben contrastarse siempre con el registro sanitario, disponibilidad de fármacos y guías clínicas oficiales del país de práctica.",
         ),
         official_portal_url="https://list.essentialmeds.org/",
+        delta_specificity="regional_fallback",
     ),
 }
 
 
-SUPPORTED_LOCAL_DELTA_COUNTRIES: tuple[tuple[str, str, str], ...] = (
-    ("CL", "Chile", "MINSAL / GES / PSCV"),
-    ("ES", "España", "GuíaSalud / AEMPS IPT / PRAN / SNS"),
-    ("MX", "México", "CENETEC / GPC / CNIS"),
-    ("CO", "Colombia", "MinSalud / RIAS / IETS / PBS"),
-    ("AR", "Argentina", "MSAL / Remediar / PAMI"),
-    ("PE", "Perú", "MINSA / IETSI / PNUME"),
-    ("BR", "Brasil", "CONITEC / PCDT / SUS / RENAME"),
-    ("PT", "Portugal", "DGS / INFARMED / SNS"),
-    ("GB", "Reino Unido", "NICE / NHS"),
-    ("US", "Estados Unidos", "ACC-AHA / ADA / USPSTF / FDA"),
-)
+SUPPORTED_LOCAL_DELTA_COUNTRIES: tuple[tuple[str, str, str], ...] = ALL_34_SUPPORTED_COUNTRY_TUPLES
 
 
 def get_local_delta_for_guideline(domain_code: str, country_iso2: str, region: str = "LATAM") -> LocalGuidelineDeltaSpec:
-    """Return an on-demand local country delta for a guideline domain, with clean regional fallback."""
+    """Return an on-demand local country delta for any of the 34 supported countries without wrong-disease URL leakage."""
     iso = (country_iso2 or "CL").upper()
+    badges = tuple(build_formulary_badges_for_domain(iso, domain_code))
+
+    # Layer 2: Curated domain-specific national delta (when available)
     country_map = LOCAL_GUIDELINE_DELTAS.get(iso)
-    if country_map:
-        if domain_code in country_map:
-            return country_map[domain_code]
-        # Country exists in table but this specific domain falls back to its first institutional reference + general note
-        any_spec = next(iter(country_map.values()))
+    if country_map and domain_code in country_map:
+        curated = country_map[domain_code]
+        if curated.formulary_badges or not badges:
+            return curated
         return LocalGuidelineDeltaSpec(
-            country_iso2=iso,
-            country_name_es=any_spec.country_name_es,
-            authority_name_es=any_spec.authority_name_es,
-            program_label_es=f"Referencia sanitaria local ({any_spec.country_name_es})",
+            country_iso2=curated.country_iso2,
+            country_name_es=curated.country_name_es,
+            authority_name_es=curated.authority_name_es,
+            program_label_es=curated.program_label_es,
+            formulary_alignment_es=curated.formulary_alignment_es,
+            key_local_nuances_es=curated.key_local_nuances_es,
+            official_portal_url=curated.official_portal_url,
+            last_reviewed_iso=curated.last_reviewed_iso,
+            license_class=curated.license_class,
+            verbatim_text_allowed=False,
+            delta_specificity="domain_curated",
+            divergence_summary_es=curated.divergence_summary_es,
+            formulary_badges=badges,
+        )
+
+    # Layer 1: Unified 34-country health system synthesis (uses strictly general authority portal URL — never clones another disease URL!)
+    sys_spec = get_country_health_system(iso)
+    if sys_spec is not None:
+        return LocalGuidelineDeltaSpec(
+            country_iso2=sys_spec.iso2,
+            country_name_es=sys_spec.country_name_es,
+            authority_name_es=sys_spec.guideline_authority_es,
+            program_label_es=f"Referencia sanitaria local · {sys_spec.formulary_short} ({sys_spec.country_name_es})",
             formulary_alignment_es=(
-                f"Para esta área terapéutica en {any_spec.country_name_es}, aplicar la guía internacional de base "
-                f"verificando disponibilidad y financiación en el formulario sanitario oficial local."
+                f"Para esta área terapéutica en {sys_spec.country_name_es}, aplicar la guía internacional de base "
+                f"verificando cobertura y dispensación en {sys_spec.formulary_short}. {sys_spec.formulary_note_es}"
             ),
             key_local_nuances_es=(
-                f"Consultar el portal oficial de {any_spec.authority_name_es} para verificar protocolos vigentes y criterios de cobertura local.",
+                f"Consultar el portal institucional de {sys_spec.guideline_authority_es} para confirmar protocolos vigentes y registro oficial ({sys_spec.regulatory_agency}).",
             ),
-            official_portal_url=any_spec.official_portal_url,
-            last_reviewed_iso=any_spec.last_reviewed_iso,
+            official_portal_url=sys_spec.guideline_portal_url,
+            last_reviewed_iso="2026-12-17",
+            license_class="citation_only_original_synthesis",
+            verbatim_text_allowed=False,
+            delta_specificity="country_system_synthesized",
+            formulary_badges=badges,
         )
+
     if region == "LATAM":
         return REGIONAL_FALLBACK_DELTA["LATAM"]
     return REGIONAL_FALLBACK_DELTA["GLOBAL"]
+
+
+# Auto-load approved declarative guideline packs (`backend/app/data/guidelines/pack_*/`)
+def _hydrate_guideline_packs() -> None:
+    global INTERNATIONAL_GUIDELINES
+    from app.data.guideline_registry import apply_packs_to_guidelines_catalog
+
+    g_list = list(INTERNATIONAL_GUIDELINES)
+    apply_packs_to_guidelines_catalog(
+        g_list,
+        GUIDELINE_BY_ID,
+        LOCAL_GUIDELINE_DELTAS,
+        InternationalGuidelineSpec,
+        LocalGuidelineDeltaSpec,
+    )
+    INTERNATIONAL_GUIDELINES = tuple(g_list)
+
+
+_hydrate_guideline_packs()

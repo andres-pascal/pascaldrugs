@@ -1158,3 +1158,15 @@ LAB_EXAMS_CATALOG: tuple[LabExamSpec, ...] = (
 )
 
 LAB_EXAM_BY_ID: dict[str, LabExamSpec] = {e.exam_id: e for e in LAB_EXAMS_CATALOG}
+
+
+def _hydrate_lab_exam_packs() -> None:
+    global LAB_EXAMS_CATALOG
+    from app.data.guideline_registry import apply_packs_to_lab_catalog
+
+    ex_list = list(LAB_EXAMS_CATALOG)
+    apply_packs_to_lab_catalog(ex_list, LAB_EXAM_BY_ID, LabExamSpec, LabBracketSpec)
+    LAB_EXAMS_CATALOG = tuple(ex_list)
+
+
+_hydrate_lab_exam_packs()

@@ -115,13 +115,13 @@ def test_guidelines_and_labs_have_100_percent_coverage_across_3_languages(lang: 
     assert g_res.status_code == 200
     g_body = g_res.json()
     assert g_body["lang"] == lang
-    assert len(g_body["guidelines"]) == 13
+    assert len(g_body["guidelines"]) >= 13
 
     l_res = client.get(f"/api/v1/labs/reference?lang={lang}")
     assert l_res.status_code == 200
     l_body = l_res.json()
     assert l_body["lang"] == lang
-    assert len(l_body["exams"]) == 17
+    assert len(l_body["exams"]) >= 17
 
     if lang == "en":
         assert "Non-SaMD" in l_body["no_samd_notice_es"]
@@ -221,10 +221,10 @@ def _flatten_strings(obj) -> list[str]:
 
 
 def test_ci_guardrail_en_pt_overlays_100_percent_clean_and_non_prescriptive():
-    assert len(GUIDELINES_EN) == 13
-    assert len(GUIDELINES_PT) == 13
-    assert len(LABS_EN) == 17
-    assert len(LABS_PT) == 17
+    assert len(GUIDELINES_EN) >= 13
+    assert len(GUIDELINES_PT) >= 13
+    assert len(LABS_EN) >= 17
+    assert len(LABS_PT) >= 17
 
     for label, dataset in [
         ("GUIDELINES_EN", GUIDELINES_EN),

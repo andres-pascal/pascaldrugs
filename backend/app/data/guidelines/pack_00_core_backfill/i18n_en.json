@@ -1,0 +1,93 @@
+{
+  "guidelines": {},
+  "labs": {
+    "lipid_panel_apob": {
+      "category_label_es": "Efficacy & Cardiovascular Risk Monitoring",
+      "title_clinical_es": "Complete Lipid Panel (LDL-C, non-HDL-C, Triglycerides, ApoB / Lp(a))",
+      "title_patient_es": "Cholesterol & Triglycerides Blood Test (Lipid Panel)",
+      "typical_timing_es": "4–12 weeks after starting or adjusting statin/ezetimibe/PCSK9i, then every 6–12 months once stable",
+      "one_sentence_es": "Measures fats circulating in your blood (especially LDL cholesterol and triglycerides) to confirm your medication is protecting your arteries.",
+      "what_it_is_es": "A routine follow-up check showing how well your LDL cholesterol responded after starting or adjusting preventive therapy.",
+      "what_it_is_not_es": "Not an emergency diagnosis and a slightly elevated value after a heavy meal or early in therapy does not mean your medicine failed.",
+      "fasting_required_es": "Non-fasting samples are acceptable for LDL-C/ApoB in most guidelines; if triglycerides are elevated or fasting glucose is ordered, labs usually request an 8–12 hour water-only fast.",
+      "exam_day_prep_steps_es": [
+        "Take your regular medications normally unless your clinician instructed otherwise.",
+        "Avoid alcohol and very fatty meals for 24 hours beforehand to prevent artificially high triglycerides.",
+        "If fasting glucose or high triglycerides are being checked, fast 8–12 hours with plain water only.",
+        "Bring your prior lab result so your clinician can compare the percentage reduction."
+      ],
+      "expected_timeline_es": "Statins and ezetimibe reach full effect within 4–6 weeks, so follow-up labs are typically checked 4–12 weeks after changes.",
+      "do_not_stop_reminder_es": "Never stop your statin just because cholesterol looks 'normal' — the healthy level is maintained precisely by continuing treatment.",
+      "doctor_questions_es": [
+        "Given my personal cardiovascular risk, what is my approximate LDL cholesterol target?",
+        "Should we check ApoB or lipoprotein(a) once to refine my risk profile?",
+        "Once at goal, how often should this lipid panel be repeated?"
+      ],
+      "reference_source_label_es": "ESC / EAS Dyslipidaemias 2025 · ADA 2026",
+      "brackets": {
+        "ldl_very_high_risk": [
+          "LDL-C < 55 mg/dL (< 1.4 mmol/L) and ≥50% reduction (Very high risk)",
+          "Reference ESC/EAS target in secondary prevention (MI, stroke, stent), T2DM with organ damage, or severe CKD.",
+          "Usually achieved by combining high-intensity statin + ezetimibe (± bempedoic acid or PCSK9i if needed).",
+          "ESC / EAS Dyslipidaemias Update 2025"
+        ],
+        "ldl_high_risk": [
+          "LDL-C < 70 mg/dL (< 1.8 mmol/L) and ≥50% reduction (High risk)",
+          "Reference target in high cardiovascular risk patients (e.g., long-standing T2DM or moderate CKD).",
+          "Confirm adherence before intensifying or adding ezetimibe.",
+          "ESC / EAS 2025 · ADA 2026"
+        ],
+        "tg_severe": [
+          "Triglycerides ≥ 500 mg/dL (≥ 5.6 mmol/L)",
+          "Elevated acute pancreatitis risk; prioritize rapid triglyceride reduction alongside CV prevention.",
+          "Review secondary triggers (alcohol, uncontrolled glucose, estrogens, retinoids) and consider fibrate or icosapent ethyl per guidelines.",
+          "ESC / EAS 2025 · AHA/ACC"
+        ]
+      }
+    },
+    "uacr_urine_protein": {
+      "category_label_es": "Early Kidney Protection (Albuminuria)",
+      "title_clinical_es": "Urine Albumin-to-Creatinine Ratio (uACR)",
+      "title_patient_es": "Kidney Protection Urine Test (Microalbumin / uACR)",
+      "typical_timing_es": "At least once yearly in diabetes, hypertension, or CKD, and 3–6 months after adjusting kidney-protective therapy",
+      "one_sentence_es": "Detects tiny amounts of protein (albumin) in a simple urine sample to help protect your kidneys years before symptoms appear.",
+      "what_it_is_es": "A sensitive early-check test showing how well your kidneys' microscopic filters are retaining protein.",
+      "what_it_is_not_es": "A single elevated value does not confirm permanent kidney damage: intense exercise, fever, or a UTI can temporarily raise it, so clinicians confirm in 2 of 3 samples.",
+      "fasting_required_es": "No fasting required; a first-morning urine sample in a clean lab cup is ideal.",
+      "exam_day_prep_steps_es": [
+        "Collect a first-morning urine sample in the sterile container provided by the lab.",
+        "Avoid vigorous exercise for 24 hours beforehand (can cause false-positive albumin).",
+        "Let the clinic know if you have fever, an active UTI, or menstruation — rescheduling avoids false readings.",
+        "Take your blood pressure or diabetes medications normally."
+      ],
+      "expected_timeline_es": "Protective drops in albuminuria from ACEi/ARBs, SGLT2 inhibitors, or finerenone are typically reassessed at 3–6 months.",
+      "do_not_stop_reminder_es": "Never stop your kidney-protective medicines (ACEi, ARB, or SGLT2i) after seeing an abnormal portal result — they are usually a core part of the protection.",
+      "doctor_questions_es": [
+        "Is my urine albumin-to-creatinine ratio (uACR) in the normal range or should we repeat a confirmatory sample?",
+        "If elevated, should we optimize kidney-protective therapies (ACEi/ARB, SGLT2i, or finerenone)?",
+        "How does this urine result combine with my eGFR blood test to plan follow-up?"
+      ],
+      "reference_source_label_es": "KDIGO 2024 Chronic Kidney Disease · ADA 2026",
+      "brackets": {
+        "uacr_a1": [
+          "Category A1: < 30 mg/g (< 3 mg/mmol · Normal to mildly increased)",
+          "No clinically significant albuminuria in the tested sample.",
+          "Continue annual screening in diabetes or hypertension per KDIGO 2024 and ADA 2026.",
+          "KDIGO 2024 CKD Guideline · ADA 2026"
+        ],
+        "uacr_a2": [
+          "Category A2: 30–300 mg/g (3–30 mg/mmol · Moderately increased)",
+          "Early marker of kidney and cardiovascular risk; confirm persistence in ≥2 of 3 samples over 3–6 months.",
+          "KDIGO 2024 and ADA 2026 support titrated RAAS blockade, SGLT2i, and finerenone evaluation in T2DM per K+/eGFR.",
+          "KDIGO 2024 (1A) · ADA 2026 (Grade A)"
+        ],
+        "uacr_a3": [
+          "Category A3: > 300 mg/g (> 30 mg/mmol · Severely increased)",
+          "High risk of CKD progression and cardiovascular events; consider nephrology co-management.",
+          "Avoid NSAIDs/nephrotoxins; reference goal ≥30% albuminuria reduction using protective pillars (RAAS + SGLT2i + finerenone in T2DM).",
+          "KDIGO 2024 CKD Guideline"
+        ]
+      }
+    }
+  }
+}

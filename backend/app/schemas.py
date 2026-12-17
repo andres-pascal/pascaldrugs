@@ -209,6 +209,7 @@ class NormalizedDrug(BaseModel):
     parsed_dose_mg: float | None = None
     raw_dose_text: str | None = None
     purpose_code: str | None = None
+    purpose_user_declared: bool = False
     purpose_plain_es: str | None = None
     purpose_clinical_es: str | None = None
     prescriber_tag: str | None = None
@@ -248,6 +249,8 @@ class DuplicateResolutionCandidate(BaseModel):
     ddi_summary_es: str = "Sin cruces mayores con el resto del esquema"
     guideline_alignment_es: str = ""
     guideline_grade_es: str | None = None
+    guideline_id: str | None = None
+    official_source_url: str | None = None
     local_availability_es: str = ""
     public_formulary_friendly: bool = True
     mechanism_note_es: str = ""
@@ -874,6 +877,20 @@ class BoxTextMatchResponse(BaseModel):
     note_es: str = ""
 
 
+GuidelineLicenseClass = Literal[
+    "public_domain_cc0",
+    "public_domain_spl_cc0",
+    "risp_public_smpc",
+    "citation_only_original_synthesis",
+]
+
+
+class FormularyBadgeItem(BaseModel):
+    drug_or_class_label: str
+    access_tier: Literal["universal_public", "criteria_prior_auth", "specialist_program", "private_variable"]
+    program_tag: str
+
+
 class ClinicalGuidelineLocalDelta(BaseModel):
     country_iso2: str
     country_name_es: str
@@ -882,7 +899,12 @@ class ClinicalGuidelineLocalDelta(BaseModel):
     formulary_alignment_es: str
     key_local_nuances_es: list[str] = Field(default_factory=list)
     official_portal_url: str
-    last_reviewed_iso: str = "2026-12-13"
+    last_reviewed_iso: str = "2026-12-17"
+    license_class: GuidelineLicenseClass = "citation_only_original_synthesis"
+    verbatim_text_allowed: Literal[False] = False
+    delta_specificity: Literal["domain_curated", "country_system_synthesized", "regional_fallback"] = "domain_curated"
+    divergence_summary_es: str | None = None
+    formulary_badges: list[FormularyBadgeItem] = Field(default_factory=list)
 
 
 class TreatmentLineStep(BaseModel):
@@ -925,6 +947,8 @@ class DrugGuidelineMatchItem(BaseModel):
     patient_plain_es: str = ""
     official_source_url: str | None = None
     secondary_matches_es: list[str] = Field(default_factory=list)
+    multi_indication_ambiguity: bool = False
+    indication_uncertainty_note_es: str | None = None
 
 
 class ExploratorySelectableDrug(BaseModel):
@@ -932,6 +956,9 @@ class ExploratorySelectableDrug(BaseModel):
     query_value: str
     inn_en: str = ""
     already_in_regimen: bool = False
+    chip_safety_status: Literal["compatible", "caution", "avoid", "already_active", "not_evaluated"] = "not_evaluated"
+    chip_safety_reasons_es: list[str] = Field(default_factory=list)
+    public_formulary_friendly: bool | None = None
 
 
 class ExploratoryAlternativeItem(BaseModel):
@@ -975,9 +1002,11 @@ class ClinicalGuidelineRef(BaseModel):
     organization: str
     evidence_year: int
     official_source_url: str
-    license_class: Literal["public_domain_cc0", "citation_only_original_synthesis"] = "citation_only_original_synthesis"
-    verbatim_text_allowed: bool = False
-    last_clinical_review_iso: str = "2026-12-13"
+    license_class: GuidelineLicenseClass = "citation_only_original_synthesis"
+    verbatim_text_allowed: Literal[False] = False
+    last_clinical_review_iso: str = "2026-12-17"
+    is_umbrella: bool = False
+    update_cadence_tier: Literal["annual_living", "biennial", "major_revision"] = "biennial"
     matched_drugs_es: list[str] = Field(default_factory=list)
     first_line_summary_es: str
     key_decision_anchors_es: list[str] = Field(default_factory=list)

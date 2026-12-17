@@ -302,6 +302,19 @@ export function DuplicationResolverCard({
                               <div>
                                 <span className="font-bold text-slate-900">Guías: </span>
                                 <span className="text-slate-700">{cand.guideline_alignment_es}</span>
+                                {cand.official_source_url && (
+                                  <>
+                                    {" "}
+                                    <a
+                                      href={cand.official_source_url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="font-bold text-indigo-800 underline hover:text-indigo-950"
+                                    >
+                                      (Fuente)
+                                    </a>
+                                  </>
+                                )}
                               </div>
                             </div>
                             <div className="flex items-start gap-1.5">

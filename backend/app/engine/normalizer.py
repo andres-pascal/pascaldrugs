@@ -91,6 +91,7 @@ def _enrich_drug(
     drug.prescriber_tag = prescriber_tag
 
     resolved_code = purpose_code
+    drug.purpose_user_declared = bool(purpose_code and purpose_code.strip())
     if not resolved_code and len(meta.default_indications) == 1:
         resolved_code = meta.default_indications[0]
     drug.purpose_code = resolved_code

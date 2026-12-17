@@ -1,12 +1,13 @@
-"""Centralized 6-Gate Governance CI Suite for Concomitant Pascal Knowledge Cube (v2.11.1+).
+"""Centralized 7-Gate Governance CI Suite for Concomitant Pascal Knowledge Cube & Guidelines (v2.17.0+).
 
-Every current and future catalog wave (`waves/wave_*/manifest.json`) MUST pass all 6 gates:
-- Gate 1: Clean-Room Commercial & License Provenance (0 restricted commercial/NC mentions, 0 DDInter runtime/CSVs)
-- Gate 2: No-SaMD Regulatory & Zero Numeric Lab Inputs (ES/EN/PT imperative linter + OpenAPI schema lock)
-- Gate 3: Official Provenance, HTTPS URLs, Freshness & Wave Review Lock (`review_status == "approved"`)
+Every current and future catalog wave (`waves/wave_*/`) AND guideline pack (`guidelines/pack_*/`) MUST pass all 7 gates:
+- Gate 1: Clean-Room Commercial & License Provenance (0 restricted commercial/NC mentions including NCCN, 0 DDInter runtime/CSVs)
+- Gate 2: No-SaMD Regulatory & Zero Numeric Lab Inputs (ES/EN/PT imperative + diagnostic-assertion linter + 42-biomarker OpenAPI lock)
+- Gate 3: Official Provenance, HTTPS URLs, Freshness & Wave/Pack Review Lock (`review_status == "approved"`)
 - Gate 4: Structural & Pharmacological Integrity (0 duplicate RxCUIs/INNs/DDIs, WHO ATC format, global schema checks)
 - Gate 5: Bidirectional Posology Tier-1 <-> DDI Symmetry & Numeric Posology Bounds
 - Gate 6: Search Ranking (#1 exact), ATC-Prefix Allergy Coverage, 0% PHI Demand Sanitizer & ES/EN/PT i18n Layer-1
+- Gate 7: Bidirectional Guideline <-> Cube Coherence, 34-Country Clean-Room Deltas, Canonical Vaccines & Freshness Cadence
 """
 
 from __future__ import annotations
@@ -62,7 +63,9 @@ RESTRICTED_COMMERCIAL_NC_RE = re.compile(
     r"\b("
     r"UpToDate|DynaMed|Lexicomp|Lexidrug|Micromedex|Sanford|BNF|BNFc|Martindale|"
     r"AHFS|Stockley|DrugBank|Medscape|Epocrates|ClinicalKey|DDInter|Liverpool|"
-    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB"
+    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB|"
+    r"NCCN\s+Compendium|NCCN\s+Guidelines|NCCN\s+Clinical\s+Practice\s+Guidelines|"
+    r"BMJ\s+Best\s+Practice|STOPP/START|VisualDx|Vademecum\.es|PR\s+Vademecum|Kairos"
     r")\b",
     re.IGNORECASE,
 )
@@ -74,6 +77,17 @@ NOSAMD_IMPERATIVE_RE = re.compile(
     r"suspenda\s+inmediatamente|debe\s+suspender\s+su|tome\s+exactamente|cambie\s+su\s+dosis\s+por|"
     r"stop\s+taking\s+immediately|change\s+your\s+dose\s+to|take\s+exactly|"
     r"pare\s+de\s+tomar\s+imediatamente|altere\s+sua\s+dose\s+para"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# No-SaMD diagnostic assertion blocker (Pascal NEVER confirms a patient's diagnosis from a drug list)
+NOSAMD_DIAGNOSTIC_ASSERTION_RE = re.compile(
+    r"\b("
+    r"usted\s+tiene\s+(?:diabetes|hipertensi[óo]n|asma|c[áa]ncer|vih|epoc|depresi[óo]n)|"
+    r"diagn[óo]stico\s+confirmado\s+de|"
+    r"you\s+have\s+confirmed\s+(?:diabetes|hypertension|asthma|cancer|hiv)|"
+    r"voc[êe]\s+tem\s+diagn[óo]stico\s+confirmado"
     r")\b",
     re.IGNORECASE,
 )
@@ -113,11 +127,21 @@ def _clinical_content_files() -> list[Path]:
         "lab_reference_catalog.py",
         "cyp_phenoconversion.py",
         "transversal_meta.py",
+        "cpic_fallback.py",
+        "conditions_es.py",
+        "country_health_systems.py",
+        "national_portals.py",
     ):
         files.extend(sorted(DATA_DIR.glob(pattern)))
-    waves_dir = DATA_DIR / "waves"
-    if waves_dir.exists():
-        files.extend(sorted(waves_dir.rglob("*.json")))
+    i18n_dir = BACKEND_DIR / "app" / "i18n"
+    for name in ("guidelines_i18n.py", "labs_en_data.py", "labs_pt_data.py", "response_localizer.py"):
+        p = i18n_dir / name
+        if p.exists():
+            files.append(p)
+    for subdir in ("waves", "guidelines"):
+        d = DATA_DIR / subdir
+        if d.exists():
+            files.extend(sorted(d.rglob("*.json")))
     return files
 
 
@@ -151,6 +175,23 @@ def test_gate1_clean_room_and_ddinter_retirement():
         if hits:
             violations.append((str(path.relative_to(REPO_ROOT)), hits))
 
+    # Also scan 100% of live CURATED_DDIS text fields (excluding retired ingest helper symbols in ddi_curated.py)
+    for ddi in CURATED_DDIS:
+        blob = " ".join(
+            [
+                ddi.title_es,
+                ddi.patient_title_es,
+                ddi.patient_summary_es,
+                ddi.clinical_detail_es,
+                ddi.management_es,
+                ddi.source,
+                ddi.alternative_discussion_es or "",
+            ]
+        )
+        ddi_hits = sorted({m.group(0) for m in RESTRICTED_COMMERCIAL_NC_RE.finditer(blob)})
+        if ddi_hits:
+            violations.append((f"CURATED_DDI:{ddi.drug_a}+{ddi.drug_b}", ddi_hits))
+
     assert violations == [], f"Gate 1 Clean-Room violations detected: {violations}"
 
 
@@ -161,28 +202,26 @@ def test_gate1_clean_room_and_ddinter_retirement():
 
 def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
     hits: list[tuple[str, str]] = []
+    diag_hits: list[tuple[str, str]] = []
     for path in _clinical_content_files():
         text = path.read_text(encoding="utf-8", errors="ignore")
         for m in NOSAMD_IMPERATIVE_RE.finditer(text):
             hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
+        for m in NOSAMD_DIAGNOSTIC_ASSERTION_RE.finditer(text):
+            diag_hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
     assert hits == [], f"Gate 2 No-SaMD imperative language violation: {hits}"
+    assert diag_hits == [], f"Gate 2 No-SaMD diagnostic assertion violation: {diag_hits}"
 
-    # OpenAPI schema lock: PatientProfileInput & AnalyzeRequest must NEVER accept numeric lab values
+    # OpenAPI schema lock: PatientProfileInput & AnalyzeRequest must NEVER accept numeric lab values or clinical scores (42 locked keys)
     openapi = app.openapi()
     schemas = openapi.get("components", {}).get("schemas", {})
     forbidden_lab_fields = {
-        "egfr",
-        "creatinine",
-        "inr",
-        "potassium",
-        "alt",
-        "ast",
-        "hba1c",
-        "qtc_ms",
-        "glucose",
-        "bilirubin",
-        "platelets",
-        "sodium",
+        "egfr", "creatinine", "inr", "potassium", "alt", "ast", "hba1c", "qtc_ms", "glucose",
+        "bilirubin", "platelets", "sodium", "uacr", "rac", "albuminuria", "ldl", "hdl",
+        "triglycerides", "apob", "lpa", "tsh", "ft4", "t3", "uric_acid", "fev1", "fvc",
+        "lvef", "bp_systolic", "bp_diastolic", "cha2ds2", "hasbled", "das28", "phq9", "gad7",
+        "cpk", "anc", "neutrophils", "ferritin", "trough_level", "lithium_level", "digoxin_level",
+        "tacrolimus_level", "pdf_upload", "ecg_upload",
     }
     for model_name in ("PatientProfileInput", "AnalyzeRequest"):
         props = set(schemas.get(model_name, {}).get("properties", {}).keys())
@@ -524,3 +563,184 @@ def test_gate6_search_allergy_atc_phi_and_i18n(tmp_path: Path):
     vax_pt = build_vaccine_guidance([mtx_drug], prof_std, country_iso2="BR", lang="pt")
     assert "Orientação bibliográfica educativa" in vax_pt.disclaimer_es
     assert any("EVITAR vacinas vivas atenuadas" in a.headline_es for a in vax_pt.safety_alerts)
+
+
+# ===========================================================================
+# GATE 7: Bidirectional Guideline <-> Cube Coherence, Clean-Room & Freshness
+# ===========================================================================
+
+
+def test_gate7_guideline_cube_coherence():
+    """Enforce 100% canonical INN integrity, bidirectional Cube coupling, 34-country deltas,
+    Clean-Room verbatim lock, HTTPS hygiene, and freshness cadence across all guidelines & packs.
+    """
+    from app.data.conditions_es import INDICATION_CATALOG
+    from app.data.countries import COUNTRIES
+    from app.data.country_health_systems import COUNTRY_HEALTH_SYSTEMS
+    from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
+    from app.data.guideline_registry import PackGuidelineSpec, load_registered_guideline_packs
+    from app.data.guideline_treatment_lines import (
+        DRUG_GUIDELINE_ROLES,
+        DRUG_GUIDELINE_ROLES_MULTI,
+        GUIDELINE_ENRICHMENT,
+    )
+    from app.data.guidelines_catalog import (
+        INTERNATIONAL_GUIDELINES,
+        LOCAL_GUIDELINE_DELTAS,
+        SUPPORTED_LOCAL_DELTA_COUNTRIES,
+        get_local_delta_for_guideline,
+    )
+    from app.data.lab_reference_catalog import LAB_EXAMS_CATALOG, LAB_EXAM_BY_ID
+    from app.data.national_portals import NATIONAL_PORTALS_BY_ISO2
+    from app.data import pack_v270_vaccines as vax_pack
+    from app.engine.duplication_resolver import SAME_CLASS_DUPLICATION_RULES, _DRUG_COMPARATIVE_PROFILES
+    from app.engine.lab_guideline_engine import _atc_replacement_bucket
+
+    all_cube_inns = set(DRUG_BY_INN_EN.keys())
+    valid_indications = set(INDICATION_CATALOG.keys())
+    valid_exam_ids = set(LAB_EXAM_BY_ID.keys())
+    ref_date = date.fromisoformat(settings.knowledge_last_reviewed_iso)
+
+    # 7A. Canonical INN, Indication, Exam & Vaccine integrity (0 phantom strings!)
+    for g in INTERNATIONAL_GUIDELINES:
+        for inn in g.trigger_drug_inns:
+            assert inn.lower() in all_cube_inns, f"Gate 7A: {g.guideline_id} unknown trigger INN {inn}"
+        for ind in g.trigger_indications:
+            assert ind in valid_indications, f"Gate 7A: {g.guideline_id} invalid indication {ind}"
+        for ex_id in g.related_exam_ids:
+            assert ex_id in valid_exam_ids, f"Gate 7A: {g.guideline_id} unknown related_exam_id {ex_id}"
+        enr = GUIDELINE_ENRICHMENT.get(g.guideline_id)
+        assert enr is not None, f"Gate 7A: missing GUIDELINE_ENRICHMENT for {g.guideline_id}"
+        trig_set = {x.lower() for x in g.trigger_drug_inns}
+        for tl in enr.treatment_lines:
+            for inn in tl.member_inns:
+                assert inn.lower() in all_cube_inns, f"Gate 7A: {g.guideline_id}/{tl.line_code} unknown INN {inn}"
+                assert inn.lower() in trig_set, (
+                    f"Gate 7A: {g.guideline_id}/{tl.line_code} INN {inn} missing from trigger_drug_inns"
+                )
+
+    for inn_k in DRUG_GUIDELINE_ROLES:
+        assert inn_k.lower() in all_cube_inns, f"Gate 7A: DRUG_GUIDELINE_ROLES unknown INN {inn_k}"
+    for inn_k, rlist in DRUG_GUIDELINE_ROLES_MULTI.items():
+        assert inn_k.lower() in all_cube_inns, f"Gate 7A: DRUG_GUIDELINE_ROLES_MULTI unknown INN {inn_k}"
+        assert len(rlist) >= 1
+
+    for gid, opts in EXPLORATORY_ALTERNATIVES_BY_GUIDELINE.items():
+        for opt in opts:
+            for inn in opt.example_inns_en + opt.relevant_when_inns + opt.replaces_inns_en:
+                assert inn.lower() in all_cube_inns, f"Gate 7A: MBE {opt.option_id} unknown INN {inn}"
+
+    for ex in LAB_EXAMS_CATALOG:
+        for inn in ex.trigger_drug_inns:
+            assert inn.lower() in all_cube_inns, f"Gate 7A: Lab {ex.exam_id} unknown trigger INN {inn}"
+
+    for vset_name in (
+        "IMMUNOSUPPRESSANT_DRUGS",
+        "BIOLOGIC_IMMUNOSUPPRESSANTS",
+        "SYSTEMIC_STEROID_DRUGS",
+        "S1P_OR_BCELL_TIMING_DRUGS",
+        "ANTICOAGULANT_DRUGS",
+        "VKA_ANTICOAGULANTS",
+        "DIABETES_SIGNAL_DRUGS",
+        "RESPIRATORY_SIGNAL_DRUGS",
+        "CARDIAC_SIGNAL_DRUGS",
+        "HIV_SIGNAL_DRUGS",
+    ):
+        bad_v = sorted(x for x in getattr(vax_pack, vset_name) if x not in all_cube_inns)
+        assert bad_v == [], f"Gate 7A: Vaccine set {vset_name} has non-canonical INNs: {bad_v}"
+
+    # 7B. Bidirectional Cube <-> Guidelines / Duplication / Bucket coherence
+    assert set(COUNTRY_HEALTH_SYSTEMS.keys()) == set(COUNTRIES.keys()), (
+        "Gate 7B: COUNTRY_HEALTH_SYSTEMS must cover 100% of countries in COUNTRIES (34/34)"
+    )
+    assert set(COUNTRIES.keys()).issubset(set(NATIONAL_PORTALS_BY_ISO2.keys())), (
+        "Gate 7B: NATIONAL_PORTALS_BY_ISO2 must cover all 34 countries"
+    )
+    assert len(SUPPORTED_LOCAL_DELTA_COUNTRIES) == len(COUNTRIES) == 34
+
+    # All 20 duplication classes must have comparative profiles
+    unprofiled = [
+        r.class_id for r in SAME_CLASS_DUPLICATION_RULES if not any(m in _DRUG_COMPARATIVE_PROFILES for m in r.members_en)
+    ]
+    assert unprofiled == [], f"Gate 7B: Duplication classes missing comparative profiles: {unprofiled}"
+
+    # N02 replacement bucket MUST split opioids, non-opioid analgesics, triptans & CGRP!
+    assert _atc_replacement_bucket("sumatriptan") == "N02CC"
+    assert _atc_replacement_bucket("oxycodone") == "N02A"
+    assert _atc_replacement_bucket("acetaminophen") == "N02B"
+    assert _atc_replacement_bucket("erenumab") == "N02CD"
+
+    # Zero wrong-disease URL leak when synthesizing local deltas (e.g. GB asthma must NEVER clone NG136 hypertension!)
+    gb_asthma = get_local_delta_for_guideline("asthma", "GB", region="EUROPE")
+    assert "ng136" not in gb_asthma.official_portal_url.lower()
+    assert gb_asthma.delta_specificity == "country_system_synthesized"
+    assert gb_asthma.verbatim_text_allowed is False
+
+    # 7C. Clean-Room license_class & verbatim_text_allowed=False lock on all guidelines, deltas & packs
+    valid_licenses = {
+        "public_domain_cc0",
+        "public_domain_spl_cc0",
+        "risp_public_smpc",
+        "citation_only_original_synthesis",
+    }
+    for g in INTERNATIONAL_GUIDELINES:
+        assert g.verbatim_text_allowed is False, f"Gate 7C: {g.guideline_id} verbatim_text_allowed must be False"
+        assert g.license_class in valid_licenses, f"Gate 7C: {g.guideline_id} invalid license_class {g.license_class}"
+
+    for iso, dmap in LOCAL_GUIDELINE_DELTAS.items():
+        for dom, d in dmap.items():
+            assert d.verbatim_text_allowed is False, f"Gate 7C: delta {iso}/{dom} verbatim_text_allowed must be False"
+            assert d.license_class in valid_licenses
+
+    with pytest.raises(Exception):
+        PackGuidelineSpec.model_validate(
+            {
+                "guideline_id": "bad_verbatim",
+                "domain_code": "test",
+                "domain_label_es": "Test",
+                "title_es": "Test",
+                "organization": "Test",
+                "evidence_year": 2025,
+                "official_source_url": "https://www.who.int/",
+                "license_class": "citation_only_original_synthesis",
+                "verbatim_text_allowed": True,
+                "last_clinical_review_iso": "2026-12-17",
+                "trigger_drug_inns": ["metformin"],
+                "first_line_summary_es": "Test",
+                "key_decision_anchors_es": ["Test"],
+                "avoid_or_caution_es": ["Test"],
+                "monitoring_anchors_es": ["Test"],
+                "enrichment": {
+                    "treatment_lines": [],
+                    "patient_plain_summary_es": "Test",
+                },
+            }
+        )
+
+    assert len(load_registered_guideline_packs()) >= 1
+
+    # 7D. URL Hygiene: HTTPS only, zero shorteners, zero tracking params
+    bad_url_tokens = ("bit.ly", "tinyurl.com", "t.co/", "utm_source=", "fbclid=", "gclid=")
+    all_urls: list[tuple[str, str]] = []
+    for g in INTERNATIONAL_GUIDELINES:
+        all_urls.append((g.guideline_id, g.official_source_url))
+    for iso, dmap in LOCAL_GUIDELINE_DELTAS.items():
+        for dom, d in dmap.items():
+            all_urls.append((f"delta:{iso}/{dom}", d.official_portal_url))
+    for iso, cs in COUNTRY_HEALTH_SYSTEMS.items():
+        all_urls.append((f"chs:{iso}", cs.guideline_portal_url))
+        all_urls.append((f"chs_adr:{iso}", cs.adr_portal_url))
+    for ex in LAB_EXAMS_CATALOG:
+        all_urls.append((f"lab:{ex.exam_id}", ex.reference_source_url))
+    for label, url in all_urls:
+        assert url.startswith("https://"), f"Gate 7D: non-HTTPS URL on {label}: {url}"
+        low_u = url.lower()
+        assert not any(tok in low_u for tok in bad_url_tokens), f"Gate 7D: forbidden URL token on {label}: {url}"
+
+    # 7E. Freshness Cadence: last_clinical_review_iso <= 180 days & evidence_year >= 2022
+    for g in INTERNATIONAL_GUIDELINES:
+        rev_d = date.fromisoformat(g.last_clinical_review_iso)
+        assert abs((ref_date - rev_d).days) <= 180, (
+            f"Gate 7E: guideline {g.guideline_id} review date {g.last_clinical_review_iso} exceeds 180-day freshness window"
+        )
+        assert g.evidence_year >= 2022, f"Gate 7E: guideline {g.guideline_id} evidence_year {g.evidence_year} too old"

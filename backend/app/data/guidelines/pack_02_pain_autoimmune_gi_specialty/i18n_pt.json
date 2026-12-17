@@ -1,0 +1,357 @@
+{
+  "guidelines": {
+    "pain_oa_neuropathic_oarsi_neupsig_cdc": {
+      "domain_label_es": "Dor · Artrose, Dor Neuropática e Opioides",
+      "title_es": "Dor Crônica, Artrose (OA), Dor Neuropática e Uso Seguro de Opioides",
+      "organization": "IASP NeuPSIG 2025 · OARSI / ACR Artrose · CDC Opioids",
+      "first_line_summary_es": "As diretrizes internacionais direcionam o tratamento pelo mecanismo da dor: na dor neuropática (IASP NeuPSIG 2025), gabapentinoides (pregabalina/gabapentina), IRSN (duloxetina/venlafaxina) e tricíclicos são primeira linha; na artrose (OARSI/ACR), exercício e AINEs tópicos antecedem AINEs orais em menor dose/duração; CDC reserva opioides para dor refratária.",
+      "key_decision_anchors_es": [
+        "Escolher analgésico pelo mecanismo: AINEs têm baixa eficácia em dor neuropática pura e relaxantes musculares são limitados a espasmo agudo breve (≤7–14 dias).",
+        "Quando AINEs orais forem necessários com risco GI (≥65 anos, úlcera prévia), associar IBP ou considerar celecoxibe avaliando risco CV e renal.",
+        "Na terapia opioide (CDC), usar a menor dose eficaz, prevenir constipação desde o início e evitar associação não vigiada com benzodiazepínicos ou gabapentinoides."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar o «golpe triplo renal» (IECA/BRA + diurético + AINE) e evitar AINEs sistêmicos na DRC avançada, IC descompensada, anticoagulação ou 3.º trimestre gestacional.",
+        "Não duplicar dois AINEs nem ultrapassar 3–4 g/dia de paracetamol; limitar cetorolaco a ≤5 dias.",
+        "Em idosos ≥65 anos, evitar relaxantes musculares anticolinérgicos (ciclobenzaprina, orfenadrina, carisoprodol) e indometacina/piroxicam; evitar meperidina."
+      ],
+      "monitoring_anchors_es": [
+        "TFGe/creatinina e potássio em AINEs crônicos ou gabapentinoides; hemograma se febre/dor de garganta com dipirona (metamizol); enzimas hepáticas em paracetamol/duloxetina."
+      ],
+      "patient_plain_summary_es": "Nem toda dor se trata igual: a dor de origem nervosa responde melhor a remédios específicos do que a anti-inflamatórios comuns. Usar a menor dose pelo menor tempo e não misturar dois anti-inflamatórios protege estômago e rins.",
+      "patient_questions_es": [
+        "Minha dor é mais articular/inflamatória ou nervosa, e qual opção é mais segura para o meu perfil?",
+        "Por quantos dias no máximo devo usar este anti-inflamatório ou relaxante muscular antes de reavaliar?",
+        "Algum outro remédio meu (pressão, anticoagulante ou antigripal) interage com este analgésico?"
+      ]
+    },
+    "osteoporosis_bone_health_nogg_es": {
+      "domain_label_es": "Endocrinologia e Osso · Osteoporose",
+      "title_es": "Osteoporose e Prevenção de Fraturas por Fragilidade",
+      "organization": "NOGG 2024 · Endocrine Society · BHOF",
+      "first_line_summary_es": "NOGG 2024 e Endocrine Society estabelecem bisfosfonatos orais (alendronato, risedronato) ou IV (ácido zoledrônico) como primeira linha no alto risco de fratura, e anabólicos iniciais (romosozumabe ou teriparatida seguidos de antirreabsortivo) no risco muito alto, garantindo sempre cálcio e vitamina D adequados.",
+      "key_decision_anchors_es": [
+        "Bisfosfonatos orais exigem jejum rigoroso com água pura e permanecer ereto 30–60 min; reavaliar pausa após 5 anos orais ou 3 anos de zoledrônico.",
+        "NUNCA suspender nem atrasar denosumabe (>7 meses da última dose) sem transição imediata para bisfosfonato pelo risco de fraturas vertebrais de rebote.",
+        "Consolidar sempre a terapia anabólica (romosozumabe 12 m / teriparatida 24 m) com antirreabsortivo."
+      ],
+      "avoid_or_caution_es": [
+        "Evitar bisfosfonatos se TFGe <30–35 mL/min; corrigir hipocalcemia e déficit de vitamina D ANTES de zoledrônico, denosumabe ou romosozumabe.",
+        "Romosozumabe é contraindicado após IAM ou AVC recente; raloxifeno/bazedoxifeno aumentam risco de TEV.",
+        "Ranelato de estrôncio permanece restrito na Europa por risco cardiovascular e cutâneo."
+      ],
+      "monitoring_anchors_es": [
+        "Densitometria óssea (DEXA) basal e a cada 2–3 anos; cálcio sérico corrigido, vitamina D 25-OH e TFGe antes de antirreabsortivos parenterais."
+      ],
+      "patient_plain_summary_es": "Os remédios para osteoporose fortalecem o osso para evitar fraturas. Seguir corretamente o jejum dos comprimidos semanais ou manter o denosumabe exatamente a cada 6 meses protege seus ossos.",
+      "patient_questions_es": [
+        "Meus exames de cálcio, vitamina D e rins estão prontos antes da próxima dose?",
+        "Se uso denosumabe a cada 6 meses, como evitamos atrasos e qual o plano a longo prazo?",
+        "Devo avisar meu dentista antes de extrações ou implantes durante este tratamento?"
+      ]
+    },
+    "autoimmune_rheum_ms_eular_ectrims": {
+      "domain_label_es": "Imunologia · Reumatologia (AR / EspA / LES) e Esclerose Múltipla",
+      "title_es": "Artrite Reumatoide, Espondiloartrite, Lúpus e Esclerose Múltipla (MMCDs, Biológicos e DMTs)",
+      "organization": "EULAR AR 2025 · EULAR LES/NL 2025 · ECTRIMS / EAN EM",
+      "first_line_summary_es": "Na artrite reumatoide (EULAR), metotrexato semanal (+ ácido fólico) é a âncora de primeira linha com corticoide em ponte curta; no lúpus (EULAR 2025), hidroxicloroquina é universal; na esclerose múltipla (ECTRIMS/EAN), DMTs de moderada a alta eficácia (anti-CD20, moduladores S1P, fumaratos) reduzem surtos e incapacidade.",
+      "key_decision_anchors_es": [
+        "ALERTA CRÍTICO ISMP/EMA: Metotrexato em doenças autoimunes é estritamente UMA VEZ POR SEMANA (nunca diário) com ácido fólico.",
+        "Antes de biológicos ou inibidores JAK, rastrear tuberculose latente (IGRA/PPD), hepatites B/C e atualizar vacinas inativadas.",
+        "EMA/FDA restringem inibidores JAK em ≥65 anos, tabagistas ou alto risco CV/TEV/neoplásico salvo ausência de alternativa."
+      ],
+      "avoid_or_caution_es": [
+        "VACINAS VIVAS ATENUADAS (febre amarela, tríplice viral, varicela, BCG) são CONTRAINDICADAS em biológicos, inibidores JAK, moduladores S1P ou imunossupressão sistêmica.",
+        "Teratógenos maiores (metotrexato, leflunomida, teriflunomida, micofenolato, cladribina) exigem contracepção eficaz e washout antes de engravidar.",
+        "Evitar sulfametoxazol+trimetoprima junto a metotrexato (pancitopenia grave); controle oftalmológico periódico com hidroxicloroquina."
+      ],
+      "monitoring_anchors_es": [
+        "Hemograma/linfócitos, transaminasas, TFGe e PCR/VHS periódicos; lipídios em anti-IL-6/iJAK; β-hCG em teratógenos; triagem TB/VHB/VHC."
+      ],
+      "patient_plain_summary_es": "Estes tratamentos modulam suas defesas para frear a inflamação nas articulações, órgãos ou sistema nervoso. Manter os exames de sangue, conferir vacinas antes de viajar e tomar metotrexato apenas 1 dia por semana garante segurança.",
+      "patient_questions_es": [
+        "Quais vacinas inativadas devo tomar e quais vacinas vivas preciso evitar durante o tratamento?",
+        "Com que frequência repetiremos hemograma, fígado e marcadores inflamatórios (PCR/VHS)?",
+        "Se eu tiver febre persistente, infecção ou planejar gravidez, quando devo avisar imediatamente?"
+      ]
+    },
+    "gi_gerd_ibd_mash_acg_ecco_easl": {
+      "domain_label_es": "Gastroenterologia e Fígado · DRGE, DII e MASH",
+      "title_es": "Refluxo (DRGE), Doença Inflamatória Intestinal (Crohn / RCU), SII e MASH",
+      "organization": "ACG GERD · ECCO DII 2024 · EASL–EASD–EASO MASH 2024",
+      "first_line_summary_es": "Na DRGE (ACG), 8 semanas de IBP (ou P-CAB como vonoprazana/fexuprazana em esofagite erosiva grave) com redução posterior é padrão; na RCU leve-moderada (ECCO 2024), mesalazina é primeira linha e biológicos/iJAK na DII moderada-grave; na MASH F2–F3 (EASL 2024), resmetirom soma-se ao controle cardiometabólico.",
+      "key_decision_anchors_es": [
+        "Tomar IBPs clássicos 30–60 min antes do café da manhã (P-CABs independem de jejum); reavaliar indicação após 8–12 semanas.",
+        "DII (ECCO 2024): acompanhar remissão objetiva com calprotectina fecal e PCR; evitar corticoides contínuos de manutenção.",
+        "MASH (EASL 2024): aliar controle ponderal/metabólico a resmetirom na fibrose F2–F3 (vigiar estatinas e enzimas hepáticas); AUDC é 1.ª linha na CBP."
+      ],
+      "avoid_or_caution_es": [
+        "ALERTA EMA/AEMPS: Domperidona contraindicada com fármacos QTc ou inibidores potentes CYP3A4 (>30 mg/dia); metoclopramida limitada a ≤5 dias.",
+        "Evitar loperamida em diarreia com febre/sangue; evitar antiespasmódicos anticolinérgicos em idosos ≥65 anos.",
+        "Evitar IBP crônico sem indicação ativa (hipomagnesemia, déficit B12, C. difficile); separar sucralfato/antiácidos ≥2 h de outros remédios."
+      ],
+      "monitoring_anchors_es": [
+        "Calprotectina fecal e PCR na DII; TPMT/NUDT15 e hemograma em tiopurinas; perfil hepático em resmetirom/OCA; B12/Mg em IBP crônico; ECG QTc em domperidona."
+      ],
+      "patient_plain_summary_es": "Os medicamentos digestivos controlam acidez, movimento intestinal ou inflamação no intestino e fígado. Respeitar os horários das refeições e rever se o protetor gástrico ainda é necessário evita efeitos indesejados.",
+      "patient_questions_es": [
+        "Se uso protetor gástrico (IBP) há mais de 3 meses, ele ainda é necessário ou podemos reduzir?",
+        "Qual é o melhor horário em relação às refeições para o meu medicamento digestivo?",
+        "Qual exame de acompanhamento (calprotectina ou perfil hepático) usaremos para medir melhora?"
+      ]
+    },
+    "parkinson_dementia_mds_nice": {
+      "domain_label_es": "Neurologia · Doença de Parkinson e Demências",
+      "title_es": "Doença de Parkinson e Demências (Alzheimer / Corpos de Lewy)",
+      "organization": "NICE NG71 (Parkinson) & NG97 (Demência) · MDS-ES / EAN",
+      "first_line_summary_es": "Na doença de Parkinson (NICE NG71, MDS-ES), levodopa é a primeira linha motora mais eficaz (com agonistas dopaminérgicos ou IMAO-B como opções iniciais/adjuvantes); no Alzheimer e demência com corpos de Lewy (NICE NG97), inibidores da colinesterase (donepezila, rivastigmina, galantamina) e memantina são os pilares.",
+      "key_decision_anchors_es": [
+        "Levodopa: NUNCA pular nem atrasar doses (mesmo em internação); separar de ferro oral e refeições muito ricas em proteína se houver flutuações.",
+        "Agonistas dopaminérgicos (pramipexol, ropinirol, rotigotina) exigem vigilância de transtornos do controle de impulsos e episódios súbitos de sono.",
+        "Inibidores da colinesterase podem reduzir a frequência cardíaca e têm efeito bloqueado por anticolinérgicos (oxibutinina, amitriptilina, hidroxizina)."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICADO no Parkinson: bloqueadores D2 centrais (haloperidol, risperidona, metoclopramida, cinarizina, flunarizina); para psicose usar quetiapina, clozapina ou pimavanserina.",
+        "CONTRAINDICADO associar dois inibidores MAO-B (selegilina + rasagilina/safinamida) ou IMAO-B com meperidina/tramadol.",
+        "Evitar anticolinérgicos centrais (biperideno, triexifenidil) em idosos ≥65 anos ou declínio cognitivo."
+      ],
+      "monitoring_anchors_es": [
+        "Pressão arterial ortostática, pulso/ECG (PR/QTc em anticolinesterásicos), vigilância de impulsos/alucinações, TFGe e perfil hepático (iCOMT)."
+      ],
+      "patient_plain_summary_es": "No Parkinson e nos cuidados de memória, tomar os remédios exatamente na hora certa é essencial. Nunca interrompa a levodopa de repente e avise o neurologista se notar tontura ao levantar, sono súbito ou mudanças de comportamento.",
+      "patient_questions_es": [
+        "Devo separar minha levodopa de refeições ricas em proteína ou suplementos de ferro?",
+        "Quais remédios comuns de farmácia (para enjoo, tontura, alergia ou bexiga) preciso evitar totalmente?",
+        "Se surgirem alucinações, sono diurno súbito ou mudanças de impulsos, como devo avisar rapidamente?"
+      ]
+    },
+    "womens_health_contraception_menopause_who_ims": {
+      "domain_label_es": "Saúde da Mulher · Contracepção, Menopausa e Gineco-Obstetrícia",
+      "title_es": "Contracepção Hormonal, Menopausa (THM / Não Hormonal) e Ginecologia Ambulatorial",
+      "organization": "OMS MEC 6.ª ed. (2025) · CDC MEC 2024 · IMS 2024 · FIGO",
+      "first_line_summary_es": "Os critérios OMS MEC (6.ª ed. 2025) e CDC MEC 2024 guiam a escolha contraceptiva segura (combinados vs apenas progestagênio na enxaqueca com aura, tabagismo ≥35 anos ou HTA); na menopausa sintomática (IMS 2024), estradiol transdérmico (+ progesterona micronizada com útero intacto) reduz risco trombótico, e fezolinetante oferece alternativa não hormonal.",
+      "key_decision_anchors_es": [
+        "Contraceptivos com estrogênio são Categoria 4 (contraindicados) em enxaqueca com aura, tabagismo ≥15/dia em ≥35 anos, HTA não controlada ou TEV prévio.",
+        "Indutores enzimáticos (rifampicina, carbamazepina, fenitoína, topiramato ≥200 mg, erva-de-são-joão, tirzepatida 4 sem após escalonamento) reduzem a eficácia contraceptiva oral.",
+        "Na THM com útero intacto, SEMPRE associar progestagênio ao estrogênio sistêmico; fezolinetante exige monitoramento hepático mensal nos primeiros 3 meses."
+      ],
+      "avoid_or_caution_es": [
+        "Ulipristal de emergência: NÃO iniciar contraceptivo com progestagênio nos 5 dias seguintes.",
+        "Estrogênios orais reduzem lamotrigina em 40–60% e elevam necessidade de levotiroxina (checar TSH).",
+        "Metilergometrina é contraindicada com inibidores potentes CYP3A4 ou hipertensão."
+      ],
+      "monitoring_anchors_es": [
+        "Pressão arterial em contracepção combinada; perfil hepático basal e mensal (meses 1–3) em fezolinetante; β-hCG antes de teratógenos."
+      ],
+      "patient_plain_summary_es": "A segurança dos hormônios depende da sua pressão arterial, histórico de enxaqueca com aura e outros medicamentos. Alguns remédios para epilepsia, TB ou fitoterápicos reduzem a proteção da pílula — conferir antes evita riscos.",
+      "patient_questions_es": [
+        "Algum outro medicamento ou suplemento meu pode reduzir a eficácia do meu anticoncepcional?",
+        "Pelo meu histórico de pressão ou enxaqueca, uma opção sem estrogênio ou em adesivo/gel é mais segura?",
+        "Usando fezolinetante ou terapia hormonal, quais controles periódicos (fígado ou pressão) são necessários?"
+      ]
+    },
+    "urology_bph_oab_eau_aua": {
+      "domain_label_es": "Urologia · Próstata (HPB), Bexiga Hiperativa e Disfunção Erétil",
+      "title_es": "Hiperplasia Prostática Benigna (HPB), Bexiga Hiperativa (BH) e Disfunção Erétil",
+      "organization": "EAU Male LUTS 2024/2025 · AUA / SUFU OAB 2024",
+      "first_line_summary_es": "Na HPB/STUI masculinos (EAU 2024/2025), alfa-bloqueadores (tansulosina, silodosina, alfuzosina) aliviam rápido os sintomas, associando 5-ARI (finasterida/dutasterida) em próstatas volumosas (>40 mL) ou tadalafila 5 mg/dia se DE coexistir; na BH (AUA/SUFU 2024), agonistas beta-3 (mirabegrona/vibegrona) evitam carga anticolinérgica cerebral.",
+      "key_decision_anchors_es": [
+        "REGRA CRÍTICA DO PSA: Finasterida e dutasterida reduzem o PSA sérico ~50% após 6 meses — o médico deve multiplicar o PSA medido ×2.",
+        "AUA/SUFU 2024 alerta sobre risco cognitivo com antimuscarínicos orais (especialmente oxibutinina, ACB 3) em idosos: preferir mirabegrona, vibegrona ou tróspio.",
+        "Avisar SEMPRE o oftalmologista antes de cirurgia de catarata se usar tansulosina/silodosina/alfuzosina (Síndrome da Íris Flácida · IFIS)."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICAÇÃO ABSOLUTA: NUNCA combinar inibidores de PDE5 (sildenafila, tadalafila, vardenafila) com nitratos ou nicorandil/riociguate (hipotensão grave fatal).",
+        "Vigiar hipotensão ortostática com alfa-bloqueadores + anti-hipertensivos; silodosina contraindicada com inibidores potentes CYP3A4/P-gp.",
+        "Mirabegrona pode elevar a pressão arterial (evitar na HTA grave não controlada) e inibe CYP2D6."
+      ],
+      "monitoring_anchors_es": [
+        "PSA sérico (regra ×2 após ≥6 m de 5-ARI), pressão arterial (mirabegrona/alfa-bloqueadores), resíduo pós-miccional e TFGe."
+      ],
+      "patient_plain_summary_es": "Os medicamentos para próstata e bexiga facilitam o fluxo urinário e melhoram o sono. Lembre de avisar o oftalmologista antes de operar catarata, informar sobre finasterida/dutasterida antes do exame de PSA e nunca misturar remédios de ereção com nitratos para o peito.",
+      "patient_questions_es": [
+        "Por tomar finasterida ou dutasterida, meu exame de PSA deve ser multiplicado por dois na avaliação?",
+        "Para bexiga hiperativa, há opções com menos boca seca ou risco para a memória?",
+        "Devo tomar o medicamento da próstata após o jantar para evitar tonturas ao levantar?"
+      ]
+    }
+  },
+  "labs": {
+    "dexa_vitamin_d_calcium": {
+      "category_label_es": "Saúde Óssea e Metabolismo Fosfocálcico",
+      "title_clinical_es": "Densitometria Óssea (DEXA), Vitamina D (25-OH) e Cálcio Sérico Corrigido",
+      "title_patient_es": "Exame de Ossos (Densitometria DEXA), Vitamina D e Cálcio",
+      "typical_timing_es": "Cálcio e vitamina D antes de iniciar bisfosfonato/denosumabe/romosozumabe e periodicamente; DEXA a cada 2–3 anos",
+      "one_sentence_es": "Avalia a resistência dos ossos e confirma níveis adequados de cálcio e vitamina D para o tratamento da osteoporose agir com segurança.",
+      "what_it_is_es": "Um exame indolor de densidade óssea aliado a exames simples de sangue para conferir a matéria-prima dos ossos.",
+      "what_it_is_not_es": "Não dói nem tem radiação elevada; vitamina D baixa é comum e fácil de corrigir.",
+      "fasting_required_es": "A DEXA não exige jejum (apenas evitar suplemento de cálcio por 24 h antes); confirme com o laboratório se há outros exames em jejum.",
+      "exam_day_prep_steps_es": [
+        "Não tome suplementos de cálcio nas 24 horas antes da densitometria (DEXA) para não distorcer a imagem.",
+        "Vista roupas confortáveis sem zíperes, botões metálicos ou cintos na região do quadril/coluna.",
+        "Leve sua densitometria anterior (de preferência no mesmo aparelho) para comparação fiel.",
+        "Tome seus demais medicamentos contínuos normalmente."
+      ],
+      "expected_timeline_es": "A vitamina D melhora em 8–12 semanas de reposição; mudanças na DEXA são reavaliadas a cada 2–3 anos.",
+      "do_not_stop_reminder_es": "Nunca pare nem atrase denosumabe ou bisfosfonatos porque a DEXA ficou estável — estabilidade indica proteção.",
+      "doctor_questions_es": [
+        "Meus exames de cálcio, vitamina D e rins estão seguros antes da próxima dose?",
+        "Como evoluiu minha densidade óssea em comparação ao exame anterior?",
+        "Quanto de cálcio na alimentação e vitamina D preciso por dia?"
+      ],
+      "reference_source_label_es": "NOGG 2024 · Endocrine Society · FDA Segurança Denosumabe",
+      "brackets": {
+        "dexa_osteo": [
+          "DEXA T-score ≤ −2,5 (Osteoporose) · −1,0 a −2,4 (Osteopenia)",
+          "Critério OMS em mulheres pós-menopausa e homens ≥50 anos; interpretar com FRAX e fraturas prévias.",
+          "Orienta escolha entre bisfosfonato 1.ª linha ou terapia anabólica inicial no risco muito alto (NOGG 2024).",
+          "NOGG 2024 · Endocrine Society"
+        ],
+        "vitd_def": [
+          "Vitamina D 25-OH: < 20 ng/mL (Déficit) · 20–30 ng/mL (Insuficiência) · ≥30 ng/mL (Adequado)",
+          "O déficit eleva o risco de hipocalcemia grave após denosumabe ou ácido zoledrônico.",
+          "Repor vitamina D e confirmar cálcio normal antes de antirreabsortivos parenterais.",
+          "Endocrine Society · NOGG 2024"
+        ],
+        "calc_hypo": [
+          "Cálcio corrigido: < 8,5 mg/dL (Hipocalcemia) · > 10,5 mg/dL (Hipercalcemia)",
+          "Hipocalcemia contraindica iniciar denosumabe, zoledrônico ou romosozumabe até correção (alerta FDA na DRC avançada).",
+          "Corrigir hipocalcemia previamente; checar cálcio em ~14 dias pós-denosumabe na DRC avançada.",
+          "FDA Boxed Warning (Prolia 2024) · EMA"
+        ]
+      }
+    },
+    "psa_urology_5ari": {
+      "category_label_es": "Acompanhamento Urológico e Regra do PSA (5-ARI)",
+      "title_clinical_es": "Antígeno Prostático Específico (PSA · Regra ×2 em Finasterida / Dutasterida)",
+      "title_patient_es": "Exame de Próstata (PSA) e Cuidado com Finasterida / Dutasterida",
+      "typical_timing_es": "Basal antes de finasterida/dutasterida, aos 6 meses para novo nadir e depois periodicamente conforme urologia",
+      "one_sentence_es": "Acompanha a saúde da próstata lembrando que finasterida e dutasterida reduzem o número do PSA aproximadamente à metade.",
+      "what_it_is_es": "Um exame de sangue simples que ajuda o urologista a acompanhar tamanho, inflamação ou tendência da próstata.",
+      "what_it_is_not_es": "Um PSA elevado NÃO significa automaticamente câncer — infecção urinária, bicicleta, ejaculação recente ou HPB benigna elevam o valor temporariamente.",
+      "fasting_required_es": "O PSA isolado não exige jejum; evitar fatores irritativos prostáticos por 48 horas antes.",
+      "exam_day_prep_steps_es": [
+        "Evite ejaculação e andar de bicicleta nas 48 horas anteriores à coleta para evitar elevação falsa.",
+        "Avise sempre o laboratório e o médico se usa finasterida ou dutasterida (inclusive para queda de cabelo).",
+        "Se teve infecção urinária ou procedimento urológico recente, confirme o prazo ideal de espera.",
+        "Tome seus medicamentos da próstata normalmente."
+      ],
+      "expected_timeline_es": "Finasterida e dutasterida atingem redução estável de ~50% do PSA por volta de 6 meses de uso contínuo.",
+      "do_not_stop_reminder_es": "Não pare finasterida ou dutasterida antes do PSA — apenas avise que usa para aplicação da regra ×2.",
+      "doctor_questions_es": [
+        "Como tomo finasterida ou dutasterida, qual é o meu valor real de PSA corrigido (multiplicado por 2)?",
+        "Qual é o meu novo valor basal («nadir») para acompanhar nos próximos controles?",
+        "Se uso testosterona, com que frequência devo dosar PSA e hematócrito?"
+      ],
+      "reference_source_label_es": "EAU Male LUTS 2024/2025 · FDA SPL (Finasterida / Dutasterida)",
+      "brackets": {
+        "psa_5ari_rule": [
+          "Regra 5-ARI (≥6 meses Finasterida/Dutasterida): PSA real orientativo ≈ PSA medido × 2",
+          "Inibidores da 5-alfa-redutase reduzem o PSA pela metade de forma previsível; ignorar o ajuste pode mascarar neoplasia.",
+          "Qualquer elevação confirmada acima do nadir sob 5-ARI requer avaliação urológica.",
+          "EAU 2024 · FDA SPL"
+        ],
+        "psa_low_normal": [
+          "PSA basal sem 5-ARI: < 2,5–4,0 ng/mL (ajustado por idade e volume)",
+          "Faixa habitual; interpretar sempre a evolução no tempo e o exame clínico.",
+          "Em terapia com testosterona, monitorar PSA basal e em 3–6–12 meses.",
+          "EAU 2024 · AUA"
+        ],
+        "psa_elevated": [
+          "PSA elevado ou em ascensão confirmada acima do nadir prévio",
+          "Descartar causas benignas (prostatite, ITU, HPB) e repetir amostra padronizada antes de condutas invasivas.",
+          "Confirmar adesão ao 5-ARI (suspender faz o PSA dobrar em poucos meses).",
+          "EAU 2024 · AUA"
+        ]
+      }
+    },
+    "inflammation_crp_esr_calprotectin": {
+      "category_label_es": "Atividade Inflamatória (Reumatologia e DII)",
+      "title_clinical_es": "Marcadores Inflamatórios (PCR, VHS e Calprotectina Fecal na DII)",
+      "title_patient_es": "Exames de Inflamação (PCR/VHS no Sangue e Calprotectina nas Fezes)",
+      "typical_timing_es": "Basal em MMCD/biológico/mesalazina, a cada 3 meses em atividade e a cada 6–12 meses em remissão",
+      "one_sentence_es": "Mede quanta inflamação ativa existe no sangue ou no intestino para confirmar se o tratamento autoimune ou intestinal está alcançando remissão.",
+      "what_it_is_es": "Um termômetro objetivo de inflamação (PCR/VHS no sangue para articulações; calprotectina nas fezes para mucosa intestinal).",
+      "what_it_is_not_es": "Uma elevação isolada não confirma surto da doença crônica — gripes ou uso recente de AINEs sobem PCR ou calprotectina temporariamente.",
+      "fasting_required_es": "PCR, VHS e calprotectina fecal NÃO exigem jejum.",
+      "exam_day_prep_steps_es": [
+        "Não é necessário jejum para PCR, VHS nem calprotectina fecal.",
+        "Para calprotectina fecal, colete pequena amostra da primeira evacuação do dia em frasco limpo (sem urina nem água).",
+        "Avise se tomou anti-inflamatórios (ibuprofeno, naproxeno, diclofenaco) nas últimas 2 semanas, pois podem elevar falsamente a calprotectina.",
+        "Se usa anti-IL-6 (tocilizumabe/sarilumabe), avise diante de febre ou mal-estar mesmo com PCR normal."
+      ],
+      "expected_timeline_es": "A PCR cai em dias a semanas após terapia eficaz; a calprotectina reflete cicatrização intestinal em 8–12 semanas.",
+      "do_not_stop_reminder_es": "Nunca interrompa metotrexato, mesalazina ou biológico porque os exames normalizaram — continuar o tratamento mantém a remissão.",
+      "doctor_questions_es": [
+        "Meus resultados de PCR/VHS ou calprotectina fecal indicam que estamos perto da remissão?",
+        "Usando anti-IL-6 (tocilizumabe/sarilumabe), quais sinais de infecção observar já que a PCR fica suprimida?",
+        "Com que frequência repetiremos estes marcadores no acompanhamento?"
+      ],
+      "reference_source_label_es": "EULAR Reumatologia 2025 · ECCO DII 2024 (STRIDE-II)",
+      "brackets": {
+        "crp_remission": [
+          "PCR normal (< 5 mg/L) · Calprotectina fecal < 50–150 µg/g (Remissão na DII)",
+          "Associado a baixa atividade inflamatória e remissão endoscópica (ECCO STRIDE-II).",
+          "Anti-IL-6 (tocilizumabe/sarilumabe) suprimem a PCR farmacologicamente e podem mascarar infecções.",
+          "EULAR · ECCO 2024"
+        ],
+        "calp_gray": [
+          "Calprotectina fecal 150–250 µg/g (Faixa intermediária) · PCR levemente elevada",
+          "Pode refletir inflamação leve ou confundidores (AINEs, IBPs, gastroenterite); repetir em 4–8 semanas.",
+          "Checar adesão à mesalazina/biológico e evitar AINEs sistêmicos na DII.",
+          "ECCO 2024 · ACG"
+        ],
+        "calp_active": [
+          "Calprotectina fecal > 250 µg/g · Elevação sustentada de PCR/VHS",
+          "Alta probabilidade de inflamação ativa (descartar infecção intercorrente como C. difficile).",
+          "Indica reavaliação especializada para otimizar dose, níveis séricos ou trocar classe.",
+          "ECCO 2024 · EULAR 2025"
+        ]
+      }
+    },
+    "pregnancy_beta_hcg_teratogen": {
+      "category_label_es": "Segurança Reprodutiva e Prevenção de Gravidez (Teratógenos)",
+      "title_clinical_es": "Teste de Gravidez (β-hCG) e Vigilância Pré-Concepcional em Teratógenos (PPP)",
+      "title_patient_es": "Exame de Gravidez de Segurança Antes e Durante Medicamentos de Cuidado Especial",
+      "typical_timing_es": "Obrigatório antes de iniciar teratógenos maiores (e mensal em programas PPP como isotretinoína/talidomida/lenalidomida)",
+      "one_sentence_es": "Confirma com segurança que não há gravidez antes de iniciar ou renovar medicamentos que podem prejudicar o desenvolvimento do bebê.",
+      "what_it_is_es": "Um exame sensível de gravidez (sangue ou urina) exigido por programas oficiais de prevenção de gravidez (PPP / REMS).",
+      "what_it_is_not_es": "Não é burocracia desnecessária: previne malformações evitáveis e dá tempo de planejar uma troca segura se desejar engravidar.",
+      "fasting_required_es": "Não exige jejum.",
+      "exam_day_prep_steps_es": [
+        "Faça o teste no prazo solicitado antes de iniciar ou retirar a nova receita.",
+        "Se houver atraso menstrual ou dúvida, faça o teste ANTES da próxima dose e avise o médico no mesmo dia.",
+        "Informe se usa indutores (carbamazepina, topiramato) que podem enfraquecer pílulas anticoncepcionais.",
+        "Se planejar gestação futura, converse meses antes (leflunomida, teriflunomida e acitretina exigem longo período de eliminação)."
+      ],
+      "expected_timeline_es": "Resultado imediato na urina ou em horas no sangue (β-hCG); repetido mensalmente e 1 mês após término em programas PPP.",
+      "do_not_stop_reminder_es": "Se o medicamento controla epilepsia ou transplante e o teste der positivo, contate o especialista NO MESMO DIA para transição segura (nunca corte de repente sem orientação médica).",
+      "doctor_questions_es": [
+        "Qual método contraceptivo de alta eficácia é compatível com meus medicamentos atuais?",
+        "Quanto tempo antes de tentar engravidar este medicamento precisa ser suspenso ou eliminado?",
+        "Preciso repetir testes mensais durante todo o tratamento?"
+      ],
+      "reference_source_label_es": "EMA / AEMPS PPP · FDA REMS · NICE NG217",
+      "brackets": {
+        "bhcg_neg_ppp": [
+          "β-hCG negativo antes do início / renovação mensal (Exigência PPP)",
+          "Autoriza início/continuidade sob contracepção eficaz documentada (EMA PPP / FDA REMS).",
+          "Obrigatório em isotretinoína, acitretina, talidomida, lenalidomida, micofenolato, valproato, topiramato e ERAs.",
+          "EMA PPP · FDA REMS"
+        ],
+        "bhcg_washout": [
+          "Janela de eliminação pré-concepcional (1 mês a 3 anos conforme fármaco)",
+          "Prazos regulatórios antes de conceber: isotretinoína (1 m), metotrexato (1–3 m), micofenolato (6 sem), leflunomida/teriflunomida (2 anos ou washout com colestiramina), acitretina (3 anos).",
+          "Planejar troca antecipada e suplementação com ácido fólico.",
+          "EMA EPAR · FDA SPL · NICE NG217"
+        ],
+        "bhcg_pos_urgent": [
+          "β-hCG positivo sob exposição a teratógeno conhecido",
+          "Requer avaliação obstétrica e do especialista no mesmo dia para transição segura.",
+          "Retinoides/estatinas/IECA suspender após contato médico urgente; epilepsia/transplante exigem transição imediata supervisionada.",
+          "EMA PPP · NICE NG217 · EULAR"
+        ]
+      }
+    }
+  }
+}

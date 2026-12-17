@@ -72,6 +72,13 @@ GRADE_SYSTEM_NOTES: dict[str, str] = {
     "IHS_OPTIMAL": "Escala IHS Global Practice 2024 / AHS: Nivel Óptimo (eficacia/tolerabilidad máxima en ensayos) y Nivel Esencial (acceso universal en APS).",
     "ASH_STRONG": "Escala ASH / CHEST (GRADE): Recomendación fuerte basada en certeza alta-moderada de beneficio neto trombótico frente a sangrado.",
     "ASH_COND": "Escala ASH / CHEST (GRADE): Recomendación condicional que se individualiza según riesgo hemorrágico, función renal y preferencia del paciente.",
+    "OARSI_STRONG": "Escala IASP NeuPSIG 2025 / OARSI / CDC Opioids: Recomendación fuerte por balance eficacia-seguridad en ensayos clínicos controlados.",
+    "NOGG_STRONG": "Escala NOGG 2024 / Endocrine Society: Recomendación fuerte de prevención de fracturas por fragilidad basada en ensayos fase III.",
+    "EULAR_1A": "Escala EULAR / ECTRIMS-EAN: Nivel de Evidencia 1A / Recomendación Fuerte basada en metaanálisis y ensayos controlados en reumatología y EM.",
+    "ECCO_STRONG": "Escala ECCO / ACG / EASL: Recomendación fuerte con nivel de evidencia alto-moderado en gastroenterología y hepatología.",
+    "MDS_STRONG": "Escala MDS-ES / NICE NG71 & NG97: Recomendación clínica consolidada por beneficio sintomático y perfil de seguridad en neurología.",
+    "WHO_MEC": "Escala OMS MEC 6.ª ed. (2025) / CDC MEC 2024 / IMS: Categorías de elegibilidad médica (1–4) y consenso internacional de salud femenina.",
+    "EAU_STRONG": "Escala EAU Male LUTS 2024/2025 / AUA-SUFU OAB 2024: Recomendación fuerte respaldada por ensayos aleatorizados de urología.",
 }
 
 

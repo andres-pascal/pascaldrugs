@@ -1,0 +1,850 @@
+[
+  {
+    "option_id": "pain_alt_duloxetine_over_gabapentinoids",
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Si pregabalina/gabapentina causan sedación, caídas o acumulación renal en dolor neuropático/OA",
+    "drug_or_class_es": "Duloxetina (IRSN de 1.ª línea en dolor neuropático y artrosis)",
+    "example_inns_en": [
+      "duloxetine"
+    ],
+    "example_drugs_es": [
+      "Duloxetina"
+    ],
+    "evidence_grade_es": "IASP NeuPSIG 2025 · OARSI (1.ª línea)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Alta eficacia en neuropatía diabética y artrosis sin sedación respiratoria aditiva con opioides.",
+    "benefit_vs_first_line_es": "No requiere ajuste progresivo tan estricto como gabapentinoides en ERC leve-moderada (evitar si TFGe <30 o hepatopatía).",
+    "usage_recommendations_es": [
+      "Iniciar 30 mg/día con comida durante 1 semana antes de valorar 60 mg/día."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar presión arterial, sodio en mayores, hepatopatía y riesgo serotoninérgico."
+    ],
+    "patient_plain_es": "Si los medicamentos para dolor nervioso te dan mucho sueño o mareos, duloxetina es una alternativa de primera línea con otro mecanismo.",
+    "official_source_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": true,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "pain_alt_celecoxib_naproxen_gi_cv",
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Elección diferenciada de AINE según riesgo digestivo (celecoxib) o riesgo CV basal (naproxeno)",
+    "drug_or_class_es": "Celecoxib (menor lesión gástrica) o Naproxeno (menor riesgo trombótico CV relativo)",
+    "example_inns_en": [
+      "celecoxib",
+      "naproxen"
+    ],
+    "example_drugs_es": [
+      "Celecoxib",
+      "Naproxeno"
+    ],
+    "evidence_grade_es": "OARSI / ACR Artrosis (Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Diferenciación respaldada por ensayos PRECISION y guías internacionales de seguridad AINE.",
+    "benefit_vs_first_line_es": "Celecoxib reduce úlceras gástricas; naproxeno mantiene el perfil cardiovascular más neutro entre AINE clásicos (siempre usar mínima duración).",
+    "usage_recommendations_es": [
+      "Asociar IBP si alto riesgo GI; evitar ambos en ERC severa, IC descompensada o anticoagulación."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar celecoxib si alergia a sulfonamidas; vigilar CYP2C9 (CPIC) y función renal."
+    ],
+    "patient_plain_es": "Cuando necesitas un antiinflamatorio breve, tu médico elige entre opciones más suaves para el estómago o más neutras para el corazón según tu historial.",
+    "official_source_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [
+      "nsaid_aspirin"
+    ],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "pain_alt_topical_lidocaine_capsaicin",
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "En adultos mayores, ERC avanzada o polimedicación donde AINE/gabapentinoides sistémicos son riesgosos",
+    "drug_or_class_es": "Terapia tópica localizada (Lidocaína / Capsaicina tópica)",
+    "example_inns_en": [
+      "lidocaine",
+      "capsaicin"
+    ],
+    "example_drugs_es": [
+      "Lidocaína",
+      "Capsaicina"
+    ],
+    "evidence_grade_es": "IASP NeuPSIG 2025 · OARSI",
+    "evidence_certainty_tier": "moderate",
+    "evidence_scale_note_es": "Mínima absorción sistémica con excelente perfil de seguridad en pacientes frágiles o polimedicados.",
+    "benefit_vs_first_line_es": "Menor potencia en dolor generalizado, pero prácticamente cero riesgo renal, gástrico o de caídas.",
+    "usage_recommendations_es": [
+      "Aplicar únicamente sobre piel intacta (nunca sobre heridas abiertas) y lavar manos tras aplicar capsaicina."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar irritación o ardor local transitorio en las primeras aplicaciones."
+    ],
+    "patient_plain_es": "Para dolores en una zona concreta, los parches o cremas locales permiten aliviar molestias sin sobrecargar riñones, estómago ni cabeza.",
+    "official_source_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "ost_alt_risedronate_zoledronic_gi",
+    "guideline_id": "osteoporosis_bone_health_nogg_es",
+    "scenario_codes": [
+      "intolerance",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Si alendronato oral causa reflujo/esofagitis o mala adherencia semanal",
+    "drug_or_class_es": "Ácido zoledrónico anual IV o Risedronato semanal",
+    "example_inns_en": [
+      "zoledronic acid",
+      "risedronate"
+    ],
+    "example_drugs_es": [
+      "Ácido zoledrónico",
+      "Risedronato"
+    ],
+    "evidence_grade_es": "NOGG 2024 · Endocrine Society (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Reducción equivalente de fracturas vertebrales y de cadera; zoledrónico evita por completo el paso esofágico.",
+    "benefit_vs_first_line_es": "Zoledrónico garantiza 100% de adherencia anual (puede dar cuadro pseudogripal leve los primeros 2–3 días).",
+    "usage_recommendations_es": [
+      "Verificar TFGe ≥35 mL/min, calcio y vitamina D normales antes de infusión de ácido zoledrónico."
+    ],
+    "cautions_and_monitoring_es": [
+      "Mantener buena hidratación el día de la infusión y avisar al odontólogo antes de procedimientos invasivos."
+    ],
+    "patient_plain_es": "Si la pastilla semanal te irrita el esófago o es difícil de tomar en ayunas, existe la opción de una aplicación anual supervisada.",
+    "official_source_url": "https://www.nogg.org.uk/full-guideline",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "ost_alt_denosumab_ckd_or_biphos_fail",
+    "guideline_id": "osteoporosis_bone_health_nogg_es",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Ante ERC moderada donde bifosfonatos están limitados o en intolerancia digestiva severa",
+    "drug_or_class_es": "Denosumab subcutáneo cada 6 meses (requiere continuidad estricta)",
+    "example_inns_en": [
+      "denosumab"
+    ],
+    "example_drugs_es": [
+      "Denosumab"
+    ],
+    "evidence_grade_es": "NOGG 2024 · Endocrine Society (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Alta eficacia en fractura vertebral y de cadera sin eliminación renal directa.",
+    "benefit_vs_first_line_es": "A diferencia de bifosfonatos, NUNCA debe suspenderse ni atrasarse sin transición a otro antirresortivo (riesgo de fracturas de rebote).",
+    "usage_recommendations_es": [
+      "Corregir siempre calcio y vitamina D antes de cada dosis (alerta FDA de hipocalcemia grave en ERC avanzada)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Programar puntualmente cada 6 meses exactos; vigilar calcio a los 14 días si ERC avanzada."
+    ],
+    "patient_plain_es": "Denosumab es una inyección cada 6 meses que no pasa por el estómago; lo más importante es no atrasar nunca la fecha de aplicación.",
+    "official_source_url": "https://www.nogg.org.uk/full-guideline",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "ost_alt_anabolic_very_high_risk",
+    "guideline_id": "osteoporosis_bone_health_nogg_es",
+    "scenario_codes": [
+      "add_on_control",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "En osteoporosis de muy alto riesgo o fractura vertebral reciente que requiere formación rápida de hueso",
+    "drug_or_class_es": "Terapia osteoformadora (Teriparatida / Romosozumab) seguida de antirresortivo",
+    "example_inns_en": [
+      "teriparatide",
+      "romosozumab"
+    ],
+    "example_drugs_es": [
+      "Teriparatida",
+      "Romosozumab"
+    ],
+    "evidence_grade_es": "NOGG 2024 · Endocrine Society (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Ganancia superior de densidad ósea frente a antirresortivos solos en fracturas recientes.",
+    "benefit_vs_first_line_es": "Siempre deben consolidarse con un bifosfonato o denosumab al finalizar los 12–24 meses para conservar el beneficio.",
+    "usage_recommendations_es": [
+      "Romosozumab (12 meses) requiere descartar infarto o ACV previo; teriparatida requiere control de calcio."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar romosozumab en antecedentes de IAM/ACV; evitar teriparatida en hipercalcemia o radioterapia ósea previa."
+    ],
+    "patient_plain_es": "Cuando hubo una fractura reciente importante, existen tratamientos que estimulan directamente la formación de hueso nuevo.",
+    "official_source_url": "https://www.nogg.org.uk/full-guideline",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "rheum_alt_leflunomide_sulfasalazine_mtx_intol",
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Si metotrexato no se tolera o está contraindicado en artritis reumatoide",
+    "drug_or_class_es": "Leflunomida o Sulfasalazina (DMARD convencionales de 1.ª línea alternativa)",
+    "example_inns_en": [
+      "leflunomide",
+      "sulfasalazine"
+    ],
+    "example_drugs_es": [
+      "Leflunomida",
+      "Sulfasalazina"
+    ],
+    "evidence_grade_es": "EULAR AR 2025 (Nivel 1A)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Eficacia comparable a metotrexato como terapia de fondo inicial en artritis reumatoide.",
+    "benefit_vs_first_line_es": "Sulfasalazina es compatible en embarazo (con ácido fólico); leflunomida es teratógena de vida media muy larga.",
+    "usage_recommendations_es": [
+      "Controlar hemograma y transaminasas periódicamente; leflunomida exige control de presión arterial."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar sulfasalazina en alergia severa a sulfonamidas/salicilatos; evitar leflunomida si deseo gestacional sin lavado."
+    ],
+    "patient_plain_es": "Si no toleras metotrexato, existen otras pastillas de fondo con eficacia comprobada que tu reumatólogo puede ajustar a tus planes y perfil.",
+    "official_source_url": "https://www.eular.org/recommendations-management",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": true,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "rheum_alt_tnf_biologics_biosimilars",
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "scenario_codes": [
+      "add_on_control",
+      "unavailable",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Respuesta insuficiente a DMARD convencionales en AR o EspA (biológicos/biosimilares)",
+    "drug_or_class_es": "Anti-TNF con amplia disponibilidad biosimilar (Adalimumab / Etanercept / Certolizumab pegol)",
+    "example_inns_en": [
+      "adalimumab",
+      "etanercept",
+      "certolizumab pegol"
+    ],
+    "example_drugs_es": [
+      "Adalimumab",
+      "Etanercept",
+      "Certolizumab pegol"
+    ],
+    "evidence_grade_es": "EULAR 2025 (Nivel 1A)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Biosimilares equivalentes mejoran drásticamente el acceso en redes públicas; certolizumab tiene mínima transferencia placentaria.",
+    "benefit_vs_first_line_es": "Alta eficacia en remisión; requieren cribado previo de tuberculosis latente y hepatitis B.",
+    "usage_recommendations_es": [
+      "Completar vacunas inactivadas recomendadas y mantener seguimiento periódico de infecciones."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar vacunas vivas atenuadas; pausar bajo indicación médica ante infecciones bacterianas graves."
+    ],
+    "patient_plain_es": "Los medicamentos biológicos y biosimilares modernos permiten frenar la artritis cuando las pastillas iniciales no fueron suficientes.",
+    "official_source_url": "https://www.eular.org/recommendations-management",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "ms_alt_dmt_high_vs_oral",
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "scenario_codes": [
+      "intolerance",
+      "add_on_control",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Alternativas modificadoras en esclerosis múltiple ante intolerancia o brotes activos",
+    "drug_or_class_es": "Anti-CD20 de alta eficacia (Ocrelizumab / Ofatumumab) o Dimetilfumarato oral",
+    "example_inns_en": [
+      "ocrelizumab",
+      "ofatumumab",
+      "dimethyl fumarate"
+    ],
+    "example_drugs_es": [
+      "Ocrelizumab",
+      "Ofatumumab",
+      "Dimetilfumarato"
+    ],
+    "evidence_grade_es": "ECTRIMS / EAN EM",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Anti-CD20 muestran máxima reducción de brotes y progresión; dimetilfumarato ofrece alternativa oral sin restricción cardíaca S1P.",
+    "benefit_vs_first_line_es": "Anti-CD20 requieren coordinación estricta de vacunas inactivadas (antes de la dosis) y cribado VHB.",
+    "usage_recommendations_es": [
+      "Tomar dimetilfumarato con comida para reducir rubor y molestias gástricas; vigilar recuento de linfocitos."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar vacunas vivas atenuadas; vigilar signos de infección y controles periódicos de hemograma/hígado."
+    ],
+    "patient_plain_es": "Hoy existen terapias orales e inyectables muy eficaces para esclerosis múltiple que el neurólogo adapta según tu actividad y estilo de vida.",
+    "official_source_url": "https://www.eular.org/recommendations-management",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "gi_alt_pcab_or_pantoprazole_gerd",
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "ERGE refractaria a IBP clásicos o necesidad de supresión ácida sin inhibición CYP2C19 (clopidogrel)",
+    "drug_or_class_es": "P-CAB (Vonoprazán / Fexuprazán / Tegoprazán) o Pantoprazol / Rabeprazol",
+    "example_inns_en": [
+      "vonoprazan",
+      "fexuprazan",
+      "pantoprazole",
+      "rabeprazole"
+    ],
+    "example_drugs_es": [
+      "Vonoprazán",
+      "Fexuprazán",
+      "Pantoprazol",
+      "Rabeprazol"
+    ],
+    "evidence_grade_es": "ACG GERD · Evidencia Alta",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "P-CAB brindan supresión ácida más rápida y sostenida sin dependencia estricta de ayuno ni inhibición CYP2C19.",
+    "benefit_vs_first_line_es": "Pantoprazol tiene acceso público universal; P-CAB destacan en esofagitis erosiva grado C/D (vigilar CYP3A4 en vonoprazán/fexuprazán).",
+    "usage_recommendations_es": [
+      "Reevaluar indicación a las 8 semanas para evitar supresión ácida crónica innecesaria."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar con fármacos dependientes de pH ácido (atazanavir, rilpivirina, dasatinib, nilotinib)."
+    ],
+    "patient_plain_es": "Si un protector gástrico choca con otro remedio o no alivia bien una esofagitis severa, existen opciones sin bloqueo CYP2C19.",
+    "official_source_url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "gi_alt_vedolizumab_gut_selective_ibd",
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "En EII moderada-grave en adultos mayores o con alto riesgo infeccioso donde se prefiere inmunomodulación selectiva intestinal",
+    "drug_or_class_es": "Vedolizumab (biológico selectivo del intestino) o Ustekinumab",
+    "example_inns_en": [
+      "vedolizumab",
+      "ustekinumab"
+    ],
+    "example_drugs_es": [
+      "Vedolizumab",
+      "Ustekinumab"
+    ],
+    "evidence_grade_es": "ECCO EII 2024 (Fuerte · Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Perfil de seguridad infecciosa especialmente favorable al actuar selectivamente sobre el tráfico linfocitario intestinal (vedolizumab).",
+    "benefit_vs_first_line_es": "Menos riesgo de infecciones sistémicas que anti-TNF o corticoides crónicos; inicio de acción progresivo.",
+    "usage_recommendations_es": [
+      "Monitorizar respuesta clínica y descenso de calprotectina fecal a las 8–14 semanas."
+    ],
+    "cautions_and_monitoring_es": [
+      "Confirmar vacunas inactivadas al día y evitar vacunas vivas durante la terapia."
+    ],
+    "patient_plain_es": "Para colitis ulcerosa o Crohn moderado-grave existen terapias modernas dirigidas específicamente al intestino con excelente tolerabilidad.",
+    "official_source_url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "gi_alt_osmotic_and_oic_constipation",
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "scenario_codes": [
+      "unavailable",
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "En estreñimiento crónico o inducido por opioides (OIC) sin respuesta a fibra",
+    "drug_or_class_es": "Macrogol (PEG 1.ª línea) · Prucaloprida / Naloxegol / Naldemedina (OIC)",
+    "example_inns_en": [
+      "macrogol",
+      "prucalopride",
+      "naloxegol",
+      "naldemedine"
+    ],
+    "example_drugs_es": [
+      "Macrogol",
+      "Prucaloprida",
+      "Naloxegol",
+      "Naldemedina"
+    ],
+    "evidence_grade_es": "ACG Estreñimiento / OIC (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Macrogol no genera tolerancia ni desequilibrios electrolíticos; naloxegol/naldemedina bloquean receptores opioides solo en el intestino sin quitar analgesia.",
+    "benefit_vs_first_line_es": "Preferibles al abuso prolongado de laxantes estimulantes o enemas.",
+    "usage_recommendations_es": [
+      "Disolver macrogol en un vaso lleno de agua; con naloxegol/naldemedina evitar inhibidores potentes de CYP3A4."
+    ],
+    "cautions_and_monitoring_es": [
+      "No usar antagonistas opioides periféricos si existe sospecha de obstrucción intestinal."
+    ],
+    "patient_plain_es": "Si los analgésicos opioides o el intestino lento causan estreñimiento persistente, macrogol y opciones modernas específicas actúan sin restar alivio al dolor.",
+    "official_source_url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "pk_alt_levodopa_over_agonists_elderly",
+    "guideline_id": "parkinson_dementia_mds_nice",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication"
+    ],
+    "when_absent_or_needed_es": "Si agonistas dopaminérgicos causan alucinaciones, somnolencia súbita o trastornos de impulsos (especialmente ≥70 años)",
+    "drug_or_class_es": "Optimización con Levodopa (estándar motor con mejor tolerabilidad cognitiva)",
+    "example_inns_en": [
+      "levodopa"
+    ],
+    "example_drugs_es": [
+      "Levodopa"
+    ],
+    "evidence_grade_es": "NICE NG71 · MDS-ES (1.ª línea)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Máxima eficacia motora con mucho menor riesgo de psicosis, edema y trastornos de impulsos que pramipexol/ropinirol.",
+    "benefit_vs_first_line_es": "Transición gradual reduciendo lentamente el agonista dopaminérgico (evitar síndrome de abstinencia a agonistas).",
+    "usage_recommendations_es": [
+      "Mantener horarios constantes y separar de hierro y comidas hiperproteicas si aparecen fluctuaciones."
+    ],
+    "cautions_and_monitoring_es": [
+      "Nunca suspender abruptamente; avisar ante discinesias o mareos ortostáticos."
+    ],
+    "patient_plain_es": "Cuando otros remedios de Parkinson provocan confusión, sueño repentino o cambios de impulsos, ajustar hacia levodopa suele ser más seguro.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng71",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "pk_alt_opicapone_safinamide_wearing_off",
+    "guideline_id": "parkinson_dementia_mds_nice",
+    "scenario_codes": [
+      "add_on_control",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Cuando el efecto de levodopa se agota antes de la siguiente dosis ('wearing-off')",
+    "drug_or_class_es": "Opicapona (1 vez/noche) · Entacapona · Rasagilina / Safinamida",
+    "example_inns_en": [
+      "opicapone",
+      "entacapone",
+      "rasagiline",
+      "safinamide"
+    ],
+    "example_drugs_es": [
+      "Opicapona",
+      "Entacapona",
+      "Rasagilina",
+      "Safinamida"
+    ],
+    "evidence_grade_es": "NICE NG71 · MDS-ES (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Reducen significativamente el tiempo 'OFF' diario; opicapona no tiñe la orina ni produce diarrea como entacapona.",
+    "benefit_vs_first_line_es": "Nunca sumar dos IMAO-B juntos (selegilina + rasagilina/safinamida contraindicado).",
+    "usage_recommendations_es": [
+      "Tomar opicapona al acostarse separada ≥1 hora de levodopa."
+    ],
+    "cautions_and_monitoring_es": [
+      "Vigilar discinesias (puede requerir reducir ligeramente levodopa) e interacciones CYP1A2 con rasagilina."
+    ],
+    "patient_plain_es": "Si notas que el efecto de tu levodopa se termina antes de la próxima pastilla, tu neurólogo puede sumar un apoyo que prolongue las horas de buena movilidad.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng71",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "dem_alt_rivastigmine_patch_or_memantine",
+    "guideline_id": "parkinson_dementia_mds_nice",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Si donepezilo oral causa náuseas/diarrea o bradicardia, o en Alzheimer moderado-grave",
+    "drug_or_class_es": "Rivastigmina (parche transdérmico) o Memantina",
+    "example_inns_en": [
+      "rivastigmine",
+      "memantine"
+    ],
+    "example_drugs_es": [
+      "Rivastigmina",
+      "Memantina"
+    ],
+    "evidence_grade_es": "NICE NG97 Demencia (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "El parche de rivastigmina reduce drásticamente las náuseas frente a cápsulas; memantina no causa bradicardia y se suma en fase moderada-grave.",
+    "benefit_vs_first_line_es": "Memantina es excelente alternativa cuando un inhibidor de colinesterasa está contraindicado por bloqueo cardíaco.",
+    "usage_recommendations_es": [
+      "Retirar siempre el parche viejo de rivastigmina ANTES de pegar el nuevo (nunca llevar dos parches puestos)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Ajustar memantina si ERC severa (máx. 10 mg/día) y evitar combinación con amantadina."
+    ],
+    "patient_plain_es": "Si las pastillas para la memoria caen mal al estómago o bajan el pulso, existen parches diarios o memantina mejor tolerados.",
+    "official_source_url": "https://www.nice.org.uk/guidance/ng97",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": true,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "wh_alt_progestin_only_vascular_migraine",
+    "guideline_id": "womens_health_contraception_menopause_who_ims",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "En migraña con aura, HTA, tabaquismo ≥35 años, posparto/lactancia o riesgo trombótico (estrógenos contraindicados)",
+    "drug_or_class_es": "Anticoncepción Solo Progestágeno (Desogestrel / Levonorgestrel / Etonogestrel / Medroxiprogesterona)",
+    "example_inns_en": [
+      "desogestrel",
+      "levonorgestrel",
+      "etonogestrel",
+      "medroxyprogesterone"
+    ],
+    "example_drugs_es": [
+      "Desogestrel",
+      "Levonorgestrel",
+      "Etonogestrel",
+      "Medroxiprogesterona"
+    ],
+    "evidence_grade_es": "OMS MEC 2025 · CDC MEC 2024 (Categoría 1–2)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Elimina el riesgo tromboembólico venoso y arterial atribuible a los estrógenos (etinilestradiol).",
+    "benefit_vs_first_line_es": "Compatible durante lactancia y migraña con aura; medroxiprogesterona depósito (DMPA) mantiene eficacia incluso con inductores CYP3A4.",
+    "usage_recommendations_es": [
+      "Tomar píldora solo progestágeno a la misma hora cada día; esperar cambios en el patrón de sangrado (manchado o amenorrea normal)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Confirmar interacción si se usan inductores potentes CYP3A4 con opciones orales o implante."
+    ],
+    "patient_plain_es": "Si no puedes usar estrógenos por migraña con aura, presión alta o lactancia, los métodos de solo progestágeno ofrecen protección muy segura.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789241549158",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "wh_alt_transdermal_estradiol_progesterone",
+    "guideline_id": "womens_health_contraception_menopause_who_ims",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Sofocos en menopausia con factores de riesgo metabólico/trombótico donde los estrógenos orales conllevan mayor riesgo",
+    "drug_or_class_es": "Estradiol Transdérmico (+ Progesterona Micronizada si útero intacto)",
+    "example_inns_en": [
+      "estradiol",
+      "progesterone"
+    ],
+    "example_drugs_es": [
+      "Estradiol",
+      "Progesterona"
+    ],
+    "evidence_grade_es": "IMS 2024 · NICE Menopausia",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Al evitar el primer paso hepático, el estradiol transdérmico (parche/gel) no eleva significativamente el riesgo de trombosis venosa ni triglicéridos.",
+    "benefit_vs_first_line_es": "Misma eficacia frente a sofocos y pérdida ósea con perfil vascular superior a la vía oral.",
+    "usage_recommendations_es": [
+      "Si tienes útero intacto, mantener siempre la progesterona protectora del endometrio."
+    ],
+    "cautions_and_monitoring_es": [
+      "Contraindicado en cáncer de mama hormonodependiente activo o sangrado vaginal sin estudio."
+    ],
+    "patient_plain_es": "En menopausia, aplicar el estrógeno en parche o gel sobre la piel cuida mejor la circulación que tomarlo por boca.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789241549158",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "wh_alt_fezolinetant_non_hormonal_vms",
+    "guideline_id": "womens_health_contraception_menopause_who_ims",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "Sofocos moderados-graves cuando la terapia hormonal está contraindicada o no deseada",
+    "drug_or_class_es": "Fezolinetant (antagonista NK3 no hormonal) o Venlafaxina / Escitalopram baja dosis",
+    "example_inns_en": [
+      "fezolinetant",
+      "venlafaxine",
+      "escitalopram"
+    ],
+    "example_drugs_es": [
+      "Fezolinetant",
+      "Venlafaxina",
+      "Escitalopram"
+    ],
+    "evidence_grade_es": "IMS 2024 · FDA / EMA (Evidencia Alta)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Alivio dirigido de sofocos sin exposición a estrógenos ni progestágenos.",
+    "benefit_vs_first_line_es": "Fezolinetant exige control de transaminasas hepáticas basal y mensual los 3 primeros meses (alerta regulatoria 2024–2025).",
+    "usage_recommendations_es": [
+      "Evitar fezolinetant con inhibidores CYP1A2 (fluvoxamina/ciprofloxacino); venlafaxina y escitalopram evitan choque con tamoxifeno (a diferencia de paroxetina/fluoxetina)."
+    ],
+    "cautions_and_monitoring_es": [
+      "Realizar pruebas hepáticas periódicas con fezolinetant y consultar ante ictericia o fatiga inexplicable."
+    ],
+    "patient_plain_es": "Si no puedes o prefieres no usar hormonas para los sofocos, existen opciones no hormonales modernas muy eficaces para evaluar con tu médico.",
+    "official_source_url": "https://www.who.int/publications/i/item/9789241549158",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": true,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "uro_alt_beta3_over_anticholinergic_oab",
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "scenario_codes": [
+      "contraindication",
+      "intolerance"
+    ],
+    "when_absent_or_needed_es": "En adultos mayores ≥65 años, deterioro cognitivo, glaucoma o boca seca severa por oxibutinina/solifenacina",
+    "drug_or_class_es": "Agonista Beta-3 (Mirabegrón / Vibegrón) o Trospio (mínimo paso cerebral)",
+    "example_inns_en": [
+      "mirabegron",
+      "vibegron",
+      "trospium"
+    ],
+    "example_drugs_es": [
+      "Mirabegrón",
+      "Vibegrón",
+      "Trospio"
+    ],
+    "evidence_grade_es": "AUA / SUFU OAB 2024 · EAU (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Eficacia comparable sobre urgencia urinaria eliminando el riesgo cognitivo y anticolinérgico (ACB 0 en beta-3).",
+    "benefit_vs_first_line_es": "Vibegrón carece de inhibición CYP2D6 y tiene menor efecto presor que mirabegrón; trospio es el antimuscarínico más limpio en SNC.",
+    "usage_recommendations_es": [
+      "Controlar presión arterial al iniciar mirabegrón; tomar trospio en ayunas 1 h antes de comida."
+    ],
+    "cautions_and_monitoring_es": [
+      "Evitar mirabegrón en HTA grave no controlada (≥180/110) y vigilar sustratos CYP2D6."
+    ],
+    "patient_plain_es": "Si tu medicamento para la vejiga te seca mucho la boca o da despistes, mirabegrón o vibegrón actúan sin afectar la memoria.",
+    "official_source_url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "uro_alt_tamsulosin_alfuzosin_over_nonselective",
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "scenario_codes": [
+      "intolerance",
+      "contraindication",
+      "unavailable"
+    ],
+    "when_absent_or_needed_es": "Si terazosina/doxazosina causan mareo al levantarse (hipotensión ortostática) o silodosina choca con CYP3A4",
+    "drug_or_class_es": "Tamsulosina o Alfuzosina (alfa-1 bloqueadores uroselectivos)",
+    "example_inns_en": [
+      "tamsulosin",
+      "alfuzosin"
+    ],
+    "example_drugs_es": [
+      "Tamsulosina",
+      "Alfuzosina"
+    ],
+    "evidence_grade_es": "EAU Male LUTS 2024 (Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Mejor tolerabilidad hemodinámica sin necesidad de titulación lenta inicial por presión arterial.",
+    "benefit_vs_first_line_es": "Tamsulosina tiene disponibilidad universal; alfuzosina produce menos eyaculación retrógrada que silodosina/tamsulosina.",
+    "usage_recommendations_es": [
+      "Tomar después de la misma comida cada día (especialmente alfuzosina LP y tamsulosina) sin triturar."
+    ],
+    "cautions_and_monitoring_es": [
+      "Avisar siempre al oftalmólogo antes de cirugía de cataratas (IFIS) y revisar QTc en alfuzosina."
+    ],
+    "patient_plain_es": "Tamsulosina y alfuzosina alivian los síntomas prostáticos con mucho menos riesgo de mareos al ponerse de pie.",
+    "official_source_url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  },
+  {
+    "option_id": "uro_alt_tadalafil_daily_luts_ed",
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "scenario_codes": [
+      "intolerance",
+      "add_on_control"
+    ],
+    "when_absent_or_needed_es": "Cuando coexisten síntomas prostáticos (HPB) y disfunción eréctil (o intolerancia sexual a alfa-bloqueadores)",
+    "drug_or_class_es": "Tadalafilo 5 mg diarios (aprobado para HPB + DE)",
+    "example_inns_en": [
+      "tadalafil"
+    ],
+    "example_drugs_es": [
+      "Tadalafilo"
+    ],
+    "evidence_grade_es": "EAU Male LUTS 2024 (Nivel 1A · Fuerte)",
+    "evidence_certainty_tier": "high",
+    "evidence_scale_note_es": "Mejora simultáneamente los síntomas urinarios y la función eréctil sin causar eyaculación retrógrada.",
+    "benefit_vs_first_line_es": "No reduce el tamaño prostático como los 5-ARI y está ABSOLUTAMENTE CONTRAINDICADO si el paciente usa nitratos.",
+    "usage_recommendations_es": [
+      "Tomar 1 vez al día a hora similar (5 mg); verificar ausencia total de nitratos o nicorandil en el esquema."
+    ],
+    "cautions_and_monitoring_es": [
+      "PROHIBIDO con nitroglicerina/isosorbida; vigilar hipotensión si se suma a alfa-bloqueadores."
+    ],
+    "patient_plain_es": "Tadalafilo en dosis diaria baja trata al mismo tiempo las molestias prostáticas y la disfunción eréctil, siempre que no uses nitratos para el corazón.",
+    "official_source_url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+    "avoid_in_pregnancy": false,
+    "avoid_in_pediatric_u8": false,
+    "renal_caution_ckd": false,
+    "hepatic_caution": false,
+    "allergy_tags": [],
+    "older_adult_caution": false,
+    "relevant_when_inns": [],
+    "relevant_when_profile_flags": [],
+    "replaces_inns_en": []
+  }
+]

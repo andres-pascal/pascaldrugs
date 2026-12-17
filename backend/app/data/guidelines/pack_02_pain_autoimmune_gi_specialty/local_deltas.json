@@ -1,0 +1,317 @@
+[
+  {
+    "country_iso2": "ES",
+    "domain_code": "pain_oa_neuropathic",
+    "authority_name_es": "AEMPS · GuíaSalud / SNS España",
+    "program_label_es": "Alerta AEMPS Metamizol (Nolotil) & Plan Optimización Opioides SNS",
+    "formulary_alignment_es": "Financiación SNS de paracetamol, AINE, duloxetina, pregabalina, gabapentina y opioides; AEMPS refuerza alertas sobre agranulocitosis con metamizol y control estricto de fentanilo de liberación rápida.",
+    "key_local_nuances_es": [
+      "AEMPS recomienda evitar metamizol en pacientes sin control analítico accesible o con antecedentes de neutropenia y consultar ante fiebre/odinofagia."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "AEMPS mantiene medidas reforzadas de farmacovigilancia en metamizol (agranulocitosis) y fentanilo transmucoso."
+  },
+  {
+    "country_iso2": "US",
+    "domain_code": "pain_oa_neuropathic",
+    "authority_name_es": "CDC · FDA DailyMed (EE. UU.)",
+    "program_label_es": "CDC Clinical Practice Guideline for Prescribing Opioids (2022/act.) · FDA",
+    "formulary_alignment_es": "Prioriza terapias no opioides (duloxetina, gabapentinoides, AINE tópicos/orales) y exige receta controlada estricta + valoración de naloxona de rescate en dosis altas de opioides o combinación con benzodiacepinas.",
+    "key_local_nuances_es": [
+      "Metamizol (dipirona) no está comercializado en EE. UU. por decisión regulatoria FDA."
+    ],
+    "official_portal_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "Metamizol no está aprobado en EE. UU.; CDC recomienda valorar naloxona intranasal en esquemas opioides de alto riesgo."
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "pain_oa_neuropathic",
+    "authority_name_es": "MinSalud Colombia · INVIMA / PBS",
+    "program_label_es": "Cobertura PBS de Analgesia, Dolor Neuropático y Cuidado Paliativo",
+    "formulary_alignment_es": "PBS financia acetaminofén, naproxeno, ibuprofeno, celecoxib, pregabalina, gabapentina, duloxetina, tramadol, morfina y oxicodona (medicamentos de control especial con recetario oficial).",
+    "key_local_nuances_es": [
+      "Verificar disponibilidad en farmacia de control especial para opioides mayores y evitar compras sin fórmula de AINE combinados."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "osteoporosis",
+    "authority_name_es": "NOGG · NICE Reino Unido",
+    "program_label_es": "Guía NOGG 2024 & NICE TA Osteoporosis · NHS",
+    "formulary_alignment_es": "NHS financia alendronato/risedronato como 1.ª línea universal, ácido zoledrónico y denosumab en intolerancia/riesgo alto, y romosozumab (NICE TA791) en riesgo inminente de fractura.",
+    "key_local_nuances_es": [
+      "NOGG integra el algoritmo FRAX ajustado a Reino Unido con umbrales de intervención específicos por edad."
+    ],
+    "official_portal_url": "https://www.nogg.org.uk/full-guideline",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "osteoporosis",
+    "authority_name_es": "MINSAL Chile · Canasta APS / Especialidad",
+    "program_label_es": "Orientaciones Técnicas de Osteoporosis y Fractura de Cadera · MINSAL",
+    "formulary_alignment_es": "Red pública dispone de alendronato semanal, calcio y vitamina D en APS; ácido zoledrónico y denosumab en atención secundaria/hospitalaria según criterio de especialidad.",
+    "key_local_nuances_es": [
+      "Confirmar continuidad semestral de denosumab en farmacia hospitalaria para evitar cualquier retraso >7 meses."
+    ],
+    "official_portal_url": "https://www.minsal.cl/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "osteoporosis",
+    "authority_name_es": "SEIOMM · AEMPS / SNS España",
+    "program_label_es": "Guía SEIOMM Osteoporosis & Notas Seguridad AEMPS (Denosumab/Romosozumab)",
+    "formulary_alignment_es": "SNS financia alendronato, risedronato, zoledrónico, denosumab, teriparatida y romosozumab (con visado de inspección en anabólicos/denosumab según criterios autonómicos).",
+    "key_local_nuances_es": [
+      "AEMPS recuerda confirmar calcio/vitamina D previos y planificar transición a bifosfonato si se retira denosumab."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "autoimmune_rheum_ms",
+    "authority_name_es": "MINSAL Chile · GES Artritis Reumatoide / LES / EM & Ley Ricarte Soto",
+    "program_label_es": "GES AR / LES / EM + Ley Ricarte Soto (Biológicos Alto Costo)",
+    "formulary_alignment_es": "GES cubre metotrexato, leflunomida, hidroxicloroquina y DMARD base; Ley Ricarte Soto garantiza cobertura financiera de biológicos (adalimumab, etanercept, golimumab, rituximab, abatacept, ocrelizumab, fingolimod) en pacientes elegibles.",
+    "key_local_nuances_es": [
+      "Ingresar oportunamente a la evaluación de comité Ley Ricarte Soto cuando hay falla documentada a DMARD convencionales."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "autoimmune_rheum_ms",
+    "authority_name_es": "CONITEC · PCDT Artrite Reumatoide, LES e Esclerose Múltipla (SUS)",
+    "program_label_es": "PCDT CONITEC · Componente Especializado (CEAF / SUS)",
+    "formulary_alignment_es": "SUS financia metotrexato, leflunomida, hidroxicloroquina, anti-TNF biosimilares, tocilizumab, abatacept, tofacitinib, upadacitinib, dimetilfumarato, teriflunomida y fingolimod gratuitamente vía CEAF.",
+    "key_local_nuances_es": [
+      "El acceso vía CEAF exige exámenes previos de TB latente (PPD/IGRA), serologías VHB/VHC y seguimiento periódico documentado en el PCDT."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "autoimmune_rheum_ms",
+    "authority_name_es": "MinSalud Colombia · GPC AR / PBS / MIPRES",
+    "program_label_es": "GPC Artritis Reumatoide · Cobertura PBS y MIPRES Biológicos",
+    "formulary_alignment_es": "PBS financia DMARD convencionales y múltiples biológicos/biosimilares; terapias innovadoras recientes (ciertos iJAK, voclosporina, ofatumumab) se prescriben por especialista vía MIPRES.",
+    "key_local_nuances_es": [
+      "Confirmar entrega puntual de biológicos en gestor farmacéutico EPS y completar vacunación inactivada previa."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "autoimmune_rheum_ms",
+    "authority_name_es": "AEMPS IPT · SER / SEN / SNS España",
+    "program_label_es": "IPT Biológicos/iJAK & Alerta AEMPS Restricción Inhibidores JAK",
+    "formulary_alignment_es": "Dispensación hospitalaria SNS con fuerte adopción de biosimilares (adalimumab, etanercept, infliximab, rituximab) y restricción estricta de inhibidores JAK en ≥65 años o alto riesgo CV/tabaco (EMA PRAC).",
+    "key_local_nuances_es": [
+      "AEMPS recuerda la alerta crítica de administración estrictamente SEMANAL de metotrexato oral."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": "EMA/AEMPS restringen inhibidores JAK en ≥65 años, fumadores o riesgo CV/neoplásico salvo ausencia de alternativa."
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "gi_gerd_ibd_mash",
+    "authority_name_es": "CONITEC · PCDT Doença de Crohn e Retocolite Ulcerativa (SUS)",
+    "program_label_es": "PCDT EII CONITEC · RENAME / CEAF",
+    "formulary_alignment_es": "SUS cubre omeprazol en UBS y mesalazina, sulfasalazina, azatioprina, infliximab, adalimumab, vedolizumab y tofacitinib vía CEAF según protocolo clínico vigente.",
+    "key_local_nuances_es": [
+      "Verificar criterios del PCDT de Retocolite Ulcerativa / Crohn para renovación de mesalazina y biológicos en el CEAF."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "gi_gerd_ibd_mash",
+    "authority_name_es": "GETECCU · AEMPS / SNS España",
+    "program_label_es": "Guía GETECCU EII · Notas Seguridad AEMPS Domperidona / Metoclopramida",
+    "formulary_alignment_es": "Financiación SNS de IBP, mesalazina, biológicos EII (hospitalarios) y fidaxomicina; AEMPS limita estrictamente domperidona (<30 mg/día, sin fármacos QTc) y metoclopramida (≤5 días).",
+    "key_local_nuances_es": [
+      "P-CAB (vonoprazán/fexuprazán) presentan disponibilidad heterogénea en Europa frente a Asia/LATAM."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "MX",
+    "domain_code": "gi_gerd_ibd_mash",
+    "authority_name_es": "CENETEC · AMG / CNIS México",
+    "program_label_es": "Guías AMG ERGE / EII · Cuadro Básico CNIS",
+    "formulary_alignment_es": "CNIS incluye omeprazol, pantoprazol, mesalazina, azatioprina, lactulosa y biológicos en tercer nivel; fexuprazán/vonoprazán disponibles en sector privado mexicano.",
+    "key_local_nuances_es": [
+      "Confirmar cobertura institucional de biológicos en IMSS/ISSSTE y evitar uso prolongado de IBP sin reevaluación."
+    ],
+    "official_portal_url": "https://www.gob.mx/salud/cenetec",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CL",
+    "domain_code": "parkinson_dementia",
+    "authority_name_es": "MINSAL Chile · GES Enfermedad de Parkinson y GES Alzheimer",
+    "program_label_es": "GES Parkinson & GES Enfermedad de Alzheimer y otras Demencias",
+    "formulary_alignment_es": "GES garantiza diagnóstico, levodopa/carbidopa o benserazida, pramipexol, donepezilo y memantina en red pública y seguimiento multidisciplinario.",
+    "key_local_nuances_es": [
+      "Recordar a urgencias y hospitalización mantener intacto el horario exacto de levodopa del paciente GES."
+    ],
+    "official_portal_url": "https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "GB",
+    "domain_code": "parkinson_dementia",
+    "authority_name_es": "NICE · NHS Reino Unido",
+    "program_label_es": "Guías NICE NG71 (Parkinson) y NICE NG97 (Demencia)",
+    "formulary_alignment_es": "NHS cubre levodopa, agonistas, IMAO-B, opicapona, donepezilo, rivastigmina, galantamina y memantina; NICE NG71 exige información escrita obligatoria sobre trastornos del control de impulsos al iniciar agonistas dopaminérgicos.",
+    "key_local_nuances_es": [
+      "NICE NG97 recomienda añadir memantina a un inhibidor de colinesterasa cuando la enfermedad de Alzheimer progresa a fase moderada o grave."
+    ],
+    "official_portal_url": "https://www.nice.org.uk/guidance/ng71",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "BR",
+    "domain_code": "parkinson_dementia",
+    "authority_name_es": "CONITEC · PCDT Doença de Parkinson e Doença de Alzheimer (SUS)",
+    "program_label_es": "PCDT Parkinson & PCDT Alzheimer · CEAF / SUS",
+    "formulary_alignment_es": "SUS suministra levodopa/benserazida o carbidopa en atención básica y pramipexol, rasagilina, entacapona, amantadina, donepezila, rivastigmina, galantamina y memantina gratuitamente vía CEAF.",
+    "key_local_nuances_es": [
+      "La renovación en el CEAF requiere evaluación cognitiva/funcional periódica conforme a los criterios PCDT."
+    ],
+    "official_portal_url": "https://www.gov.br/conitec/pt-br",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "AR",
+    "domain_code": "womens_health",
+    "authority_name_es": "MSAL Argentina · Programa Nacional de Salud Sexual y Procreación Responsable",
+    "program_label_es": "Guía Práctica de Métodos Anticonceptivos MSAL · PMO",
+    "formulary_alignment_es": "Ley 25.673 y PMO garantizan cobertura del 100% en anticonceptivos orales combinados, solo progestágeno (desogestrel/levonorgestrel), inyectables, implante subdérmico y anticoncepción de emergencia.",
+    "key_local_nuances_es": [
+      "La guía nacional MSAL se alinea directamente a los criterios de elegibilidad OMS MEC."
+    ],
+    "official_portal_url": "https://www.argentina.gob.ar/salud",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "womens_health",
+    "authority_name_es": "SEC / AEEM · AEMPS / SNS España",
+    "program_label_es": "Criterios Elegibilidad SEC · Alerta AEMPS Fezolinetant (Control Hepático)",
+    "formulary_alignment_es": "Financiación parcial/completa SNS de anticonceptivos seleccionados y terapia hormonal transdérmica; AEMPS/EMA exigen analítica hepática basal y mensual (meses 1–3) para fezolinetant.",
+    "key_local_nuances_es": [
+      "AEMPS recuerda no reiniciar anticonceptivos con progestágenos hasta 5 días después de tomar ulipristal."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "ES",
+    "domain_code": "urology_bph_oab",
+    "authority_name_es": "AEU · AEMPS / SNS España",
+    "program_label_es": "Financiación SNS HPB y Vejiga Hiperactiva (Tamsulosina, Dutasterida, Mirabegrón)",
+    "formulary_alignment_es": "SNS financia tamsulosina, silodosina, alfuzosina, finasterida, dutasterida, mirabegrón y antimuscarínicos; tadalafilo/sildenafilo en DE sin financiación pública general salvo indicaciones específicas.",
+    "key_local_nuances_es": [
+      "AEMPS recuerda la regla de multiplicar ×2 el PSA tras ≥6 meses de finasterida o dutasterida y advertir IFIS previo a cirugía de cataratas."
+    ],
+    "official_portal_url": "https://www.aemps.gob.es/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "CO",
+    "domain_code": "urology_bph_oab",
+    "authority_name_es": "MinSalud Colombia · PBS / MIPRES",
+    "program_label_es": "Cobertura PBS Urología (Tamsulosina, Finasterida, Dutasterida, Mirabegrón)",
+    "formulary_alignment_es": "PBS financia tamsulosina, terazosina, finasterida, dutasterida y oxibutinina; opciones de menor carga anticolinérgica (mirabegrón/vibegrón/solifenacina) verificar disponibilidad en PBS o MIPRES.",
+    "key_local_nuances_es": [
+      "En adultos mayores ≥65 años, priorizar alternativas sin carga anticolinérgica cerebral sobre oxibutinina oral."
+    ],
+    "official_portal_url": "https://www.minsalud.gov.co/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  },
+  {
+    "country_iso2": "US",
+    "domain_code": "urology_bph_oab",
+    "authority_name_es": "AUA / SUFU · FDA DailyMed (EE. UU.)",
+    "program_label_es": "AUA BPH & AUA/SUFU 2024 Overactive Bladder Guideline · FDA",
+    "formulary_alignment_es": "AUA/SUFU 2024 posiciona agonistas beta-3 (mirabegrón, vibegrón) en igualdad de primera línea frente a antimuscarínicos con énfasis explícito en evitar anticolinérgicos (oxibutinina) por riesgo de demencia en mayores.",
+    "key_local_nuances_es": [
+      "Confirmar cobertura de formulario asegurador para vibegrón/mirabegrón y recordar regla de ajuste ×2 de PSA con 5-ARI."
+    ],
+    "official_portal_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "last_reviewed_iso": "2026-12-17",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "divergence_summary_es": null
+  }
+]

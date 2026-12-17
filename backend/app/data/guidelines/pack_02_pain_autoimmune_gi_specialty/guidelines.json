@@ -1,0 +1,1189 @@
+[
+  {
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "domain_code": "pain_oa_neuropathic",
+    "domain_label_es": "Dolor · Artrosis, Dolor Neuropático y Opioides",
+    "title_es": "Dolor Crónico, Artrosis (OA), Dolor Neuropático y Uso Seguro de Opioides",
+    "organization": "IASP NeuPSIG 2025 · OARSI / ACR Artrosis · CDC Opioids",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.cdc.gov/overdose-prevention/hcp/clinical-guidance/index.html",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "acetaminophen",
+      "ibuprofen",
+      "naproxen",
+      "celecoxib",
+      "etoricoxib",
+      "diclofenac",
+      "meloxicam",
+      "ketorolac",
+      "ketoprofen",
+      "dexketoprofen",
+      "dexibuprofen",
+      "aceclofenac",
+      "acemetacin",
+      "etodolac",
+      "flurbiprofen",
+      "indomethacin",
+      "lornoxicam",
+      "loxoprofen",
+      "lysine clonixinate",
+      "mefenamic acid",
+      "nabumetone",
+      "nimesulide",
+      "piroxicam",
+      "sulindac",
+      "tenoxicam",
+      "metamizole",
+      "nefopam",
+      "diacerein",
+      "chondroitin",
+      "gabapentin",
+      "pregabalin",
+      "duloxetine",
+      "amitriptyline",
+      "nortriptyline",
+      "venlafaxine",
+      "capsaicin",
+      "lidocaine",
+      "cyclobenzaprine",
+      "tizanidine",
+      "baclofen",
+      "methocarbamol",
+      "orphenadrine",
+      "pridinol",
+      "carisoprodol",
+      "chlorzoxazone",
+      "thiocolchicoside",
+      "tolperisone",
+      "dantrolene",
+      "tramadol",
+      "tapentadol",
+      "codeine",
+      "morphine",
+      "oxycodone",
+      "hydromorphone",
+      "hydrocodone",
+      "fentanyl",
+      "buprenorphine",
+      "meperidine",
+      "nalbuphine"
+    ],
+    "trigger_indications": [
+      "pain_inflammation",
+      "neuropathic_pain"
+    ],
+    "first_line_summary_es": "Las guías internacionales diferencian el mecanismo del dolor: en dolor neuropático (IASP NeuPSIG 2025), gabapentinoides (pregabalina/gabapentina), IRSN (duloxetina/venlafaxina) y tricíclicos (nortriptilina/amitriptilina) son primera línea; en artrosis (OARSI/ACR), ejercicio y AINE tópicos preceden a AINE orales a mínima dosis/duración; CDC reserva opioides para dolor refractario.",
+    "key_decision_anchors_es": [
+      "Elegir analgesia por mecanismo: los AINE tienen eficacia pobre en dolor neuropático puro y los relajantes musculares solo se valoran en espasmo agudo breve (≤7–14 días).",
+      "Cuando se usan AINE orales en pacientes con riesgo gastrointestinal (≥65 años, úlcera previa, antiagregante/corticoide), asociar IBP o valorar inhibidor COX-2 (celecoxib) vigilando riesgo CV y renal.",
+      "En terapia opioide (CDC): emplear la mínima dosis eficaz de liberación inmediata al inicio, prevenir estreñimiento activamente y evitar coadministración con benzodiacepinas o gabapentinoides sin vigilancia estricta."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar el «triple golpe renal» (IECA/ARA-II + diurético + AINE) y evitar AINE sistémicos en ERC avanzada, insuficiencia cardíaca descompensada, anticoagulación o 3.er trimestre de embarazo.",
+      "Evitar duplicar dos AINE simultáneos o superar 3–4 g/día de paracetamol oculto en antigripales/combinados; ketorolaco limitado estrictamente a ≤5 días.",
+      "En mayores ≥65 años, evitar relajantes musculares anticolinérgicos (ciclobenzaprina, orfenadrina, carisoprodol, pridinol) e indometacina/piroxicam por caídas y delirium; evitar petidina/meperidina por metabolito neurotóxico."
+    ],
+    "monitoring_anchors_es": [
+      "Creatinina/TFGe y potasio en AINE crónicos o gabapentinoides; hemograma en metamizol si fiebre/odinofagia (agranulocitosis); función hepática en paracetamol/duloxetina/nimesulida."
+    ],
+    "related_exam_ids": [
+      "egfr_creatinine",
+      "liver_panel",
+      "cbc_anc",
+      "potassium"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea por Mecanismo (Neuropático: Gabapentinoides/Duloxetina · Nociceptivo/OA: Paracetamol/AINE breve)",
+          "summary_es": "Neuropático (NeuPSIG 2025): duloxetina, pregabalina, gabapentina, nortriptilina/amitriptilina. Artrosis/nociceptivo (OARSI/ACR): AINE a mínima dosis eficaz (naproxeno, ibuprofeno, celecoxib) o paracetamol; lidocaína/capsaicina en dolor localizado.",
+          "example_agents_es": [
+            "Duloxetina / Pregabalina / Gabapentina",
+            "Nortriptilina / Amitriptilina",
+            "Naproxeno / Ibuprofeno / Celecoxib / Paracetamol",
+            "Lidocaína / Capsaicina tópica"
+          ],
+          "evidence_grade_es": "IASP NeuPSIG 2025 · OARSI / ACR (Fuerte)",
+          "member_inns": [
+            "gabapentin",
+            "pregabalin",
+            "duloxetine",
+            "venlafaxine",
+            "amitriptyline",
+            "nortriptyline",
+            "acetaminophen",
+            "ibuprofen",
+            "naproxen",
+            "celecoxib",
+            "etoricoxib",
+            "diclofenac",
+            "meloxicam",
+            "dexketoprofen",
+            "dexibuprofen",
+            "aceclofenac",
+            "ketoprofen",
+            "etodolac",
+            "flurbiprofen",
+            "nabumetone",
+            "capsaicin",
+            "lidocaine"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Otros Analgésicos, Relajantes Breves y Opioides Débiles",
+          "summary_es": "Metamizol (vigilar agranulocitosis), otros AINE en uso acotado, tramadol/tapentadol (segunda línea en dolor neuropático o nociceptivo refractario) y relajantes musculares solo en espasmo agudo breve.",
+          "example_agents_es": [
+            "Tramadol / Tapentadol",
+            "Metamizol / Nefopam",
+            "Baclofeno / Tizanidina / Metocarbamol / Tolperisona",
+            "Diacereína / Condroitina"
+          ],
+          "evidence_grade_es": "NeuPSIG 2025 (2.ª línea) · CDC Opioids",
+          "member_inns": [
+            "tramadol",
+            "tapentadol",
+            "metamizole",
+            "nefopam",
+            "diacerein",
+            "chondroitin",
+            "acemetacin",
+            "lornoxicam",
+            "loxoprofen",
+            "lysine clonixinate",
+            "mefenamic acid",
+            "sulindac",
+            "tenoxicam",
+            "baclofen",
+            "tizanidine",
+            "methocarbamol",
+            "tolperisone",
+            "thiocolchicoside",
+            "dantrolene"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "3.ª línea / Opioides Potentes (Dolor Oncológico o Refractario Supervisado)",
+          "summary_es": "Morfina, oxicodona, hidromorfona, fentanilo y buprenorfina reservados a dolor severo refractario o cuidados paliativos bajo estrecho control de sedación, depresión respiratoria y rotación/prevención de estreñimiento.",
+          "example_agents_es": [
+            "Morfina / Oxicodona / Hidromorfona",
+            "Buprenorfina / Fentanilo",
+            "Codeína / Hidrocodona / Nalbufina"
+          ],
+          "evidence_grade_es": "CDC Opioids · OMS Escalera Analgésica",
+          "member_inns": [
+            "morphine",
+            "oxycodone",
+            "hydromorphone",
+            "hydrocodone",
+            "fentanyl",
+            "buprenorphine",
+            "codeine",
+            "nalbuphine"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Alto Riesgo / Uso Muy Acotado (Ketorolaco ≤5 d, Indometacina, Piroxicam, Nimesulida, Meperidina, Relajantes Sedantes)",
+          "summary_es": "Mayor tasa de toxicidad digestiva/renal/hepática, caídas en adultos mayores o neurotoxicidad: evitar de rutina cuando existen opciones más seguras.",
+          "example_agents_es": [
+            "Ketorolaco (máx. 5 días)",
+            "Indometacina / Piroxicam / Nimesulida",
+            "Meperidina (petidina)",
+            "Ciclobenzaprina / Orfenadrina / Carisoprodol / Pridinol"
+          ],
+          "evidence_grade_es": "FDA / EMA / AEMPS Seguridad (Precaución)",
+          "member_inns": [
+            "ketorolac",
+            "indomethacin",
+            "piroxicam",
+            "nimesulide",
+            "meperidine",
+            "cyclobenzaprine",
+            "orphenadrine",
+            "carisoprodol",
+            "pridinol",
+            "chlorzoxazone"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En dolor crónico multimodal: combinar terapia física/ejercicio + fármaco dirigido al mecanismo (evitando duplicar AINE o sumar dos depresores del SNC).",
+        "Con opioides crónicos: pautar siempre laxante osmótico/estimulante preventivo desde el día 1 (el estreñimiento no desarrolla tolerancia)."
+      ],
+      "avoid_combinations_es": [
+        "Evitar opioides + benzodiacepinas o gabapentinoides sin estrecha vigilancia médica (advertencia FDA/EMA de depresión respiratoria).",
+        "Evitar AINE + anticoagulantes o AINE + IECA/ARA-II + diurético («triple golpe renal»).",
+        "Evitar tramadol/tapentadol junto a IMAO o combinación múltiple de agentes serotoninérgicos."
+      ],
+      "reference_goals_es": [
+        "Mejoría funcional real (caminar, dormir, actividades diarias) con la mínima dosis analgésica segura.",
+        "Reevaluar periódicamente necesidad de AINE, relajantes musculares y opioides para prevenir daño orgánico o dependencia."
+      ],
+      "patient_plain_summary_es": "No todos los dolores se tratan igual: el dolor nervioso (hormigueo, ardor, calambres) responde mejor a medicamentos específicos que a los antiinflamatorios comunes. Usar la dosis mínima durante el menor tiempo necesario y no mezclar dos antiinflamatorios protege tu estómago y tus riñones.",
+      "patient_questions_es": [
+        "¿Mi dolor es más bien inflamatorio/articular o de tipo nervioso, y cuál es el medicamento más seguro para mi perfil?",
+        "¿Cuántos días como máximo debería tomar este antiinflamatorio o relajante muscular antes de reevaluar?",
+        "¿Alguno de mis otros remedios (presión, anticoagulantes o antigripales) suma riesgo con este analgésico?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "osteoporosis_bone_health_nogg_es",
+    "domain_code": "osteoporosis",
+    "domain_label_es": "Endocrinología y Hueso · Osteoporosis",
+    "title_es": "Osteoporosis y Prevención de Fracturas por Fragilidad",
+    "organization": "NOGG 2024 · Endocrine Society · BHOF",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.nogg.org.uk/full-guideline",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "alendronate",
+      "risedronate",
+      "ibandronate",
+      "zoledronic acid",
+      "denosumab",
+      "teriparatide",
+      "romosozumab",
+      "raloxifene",
+      "bazedoxifene",
+      "strontium ranelate",
+      "calcium carbonate",
+      "vitamin d",
+      "calcitriol",
+      "calcifediol"
+    ],
+    "trigger_indications": [
+      "osteoporosis"
+    ],
+    "first_line_summary_es": "NOGG 2024 y Endocrine Society establecen los bifosfonatos orales (alendronato, risedronato) o intravenosos (ácido zoledrónico) como primera línea en alto riesgo de fractura, y terapias anabólicas iniciales (romosozumab o teriparatida seguidas de antirresortivo) en riesgo muy alto o fracturas vertebrales recientes, asegurando siempre suficiencia de calcio y vitamina D.",
+    "key_decision_anchors_es": [
+      "Bifosfonatos orales exigen ayuno estricto con un vaso lleno de agua simple y permanecer erguido 30–60 min (separar de calcio/hierro/IBP); evaluar pausa terapéutica («vacaciones») tras 5 años orales o 3 años de zoledrónico si el riesgo bajó.",
+      "NUNCA suspender ni retrasar denosumab (>7 meses desde la última dosis) sin transición inmediata a bifosfonato: la suspensión abrupta desencadena pérdida ósea acelerada y fracturas vertebrales múltiples de rebote.",
+      "Tras completar terapia osteoformadora (teriparatida hasta 24 meses o romosozumab 12 meses), consolidar obligatoriamente con antirresortivo (bifosfonato o denosumab) para preservar la ganancia ósea."
+    ],
+    "avoid_or_caution_es": [
+      "Evitar bifosfonatos en TFGe <30–35 mL/min; corregir siempre hipocalcemia y déficit de vitamina D ANTES de administrar ácido zoledrónico, denosumab o romosozumab.",
+      "Romosozumab está contraindicado tras infarto de miocardio o ACV reciente (alerta cardiovascular FDA/EMA); raloxifeno/bazedoxifeno aumentan riesgo de tromboembolismo venoso.",
+      "Ranelato de estroncio está restringido en Europa por riesgo cardiovascular y reacciones cutáneas graves."
+    ],
+    "monitoring_anchors_es": [
+      "Densitometría ósea (DEXA) basal y cada 2–3 años; calcio sérico corregido, vitamina D 25-OH y creatinina/TFGe antes de iniciar y periódicamente (especialmente antes de cada inyección de denosumab o infusión de zoledrónico)."
+    ],
+    "related_exam_ids": [
+      "dexa_vitamin_d_calcium",
+      "egfr_creatinine"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (Bifosfonatos + Soporte Base Calcio/Vitamina D)",
+          "summary_es": "Alendronato, risedronato y ácido zoledrónico ofrecen reducción demostrada de fracturas vertebrales, no vertebrales y de cadera; ibandronato tiene evidencia principal en fractura vertebral.",
+          "example_agents_es": [
+            "Alendronato 70 mg semanal",
+            "Risedronato 35 mg semanal",
+            "Ácido zoledrónico 5 mg anual",
+            "Calcio + Vitamina D / Calcifediol"
+          ],
+          "evidence_grade_es": "NOGG 2024 · Endocrine Society (Fuerte · Alta)",
+          "member_inns": [
+            "alendronate",
+            "risedronate",
+            "ibandronate",
+            "zoledronic acid",
+            "calcium carbonate",
+            "vitamin d",
+            "calcifediol",
+            "calcitriol"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea o Muy Alto Riesgo (Denosumab, Anabólicos y SERM)",
+          "summary_es": "Denosumab (cada 6 meses exactos; sin ajuste por TFGe leve-moderada pero con riesgo de rebote al suspender), romosozumab y teriparatida en riesgo muy alto, y raloxifeno/bazedoxifeno en mujeres seleccionadas.",
+          "example_agents_es": [
+            "Denosumab (c/6 meses estrictos)",
+            "Romosozumab (12 meses · sin IAM/ACV)",
+            "Teriparatida (hasta 24 meses)",
+            "Raloxifeno / Bazedoxifeno"
+          ],
+          "evidence_grade_es": "NOGG 2024 · Endocrine Society (Fuerte)",
+          "member_inns": [
+            "denosumab",
+            "romosozumab",
+            "teriparatide",
+            "raloxifene",
+            "bazedoxifene"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Uso Restringido / Última Línea (Ranelato de Estroncio)",
+          "summary_es": "Restringido por agencias europeas a osteoporosis grave sin otra alternativa por riesgo cardiovascular y trombótico.",
+          "example_agents_es": [
+            "Ranelato de estroncio (restringido EMA)"
+          ],
+          "evidence_grade_es": "EMA PRAC (Restringido)",
+          "member_inns": [
+            "strontium ranelate"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Asegurar ingesta adecuada de calcio (preferentemente dietético + suplemento si insuficiente) y vitamina D 25-OH en rango antes y durante cualquier antirresortivo o anabólico.",
+        "En terapia secuencial de muy alto riesgo: anabólico (romosozumab/teriparatida) seguido de bifosfonato o denosumab."
+      ],
+      "avoid_combinations_es": [
+        "No combinar dos antirresortivos ni bifosfonato + teriparatida simultáneamente.",
+        "Separar calcio, hierro, magnesio y lácteos al menos 30–60 minutos después de alendronato/risedronato/ibandronato (quelación anula absorción)."
+      ],
+      "reference_goals_es": [
+        "Prevenir fracturas de cadera y vértebras manteniendo adherencia correcta y niveles óptimos de calcio y vitamina D.",
+        "Reevaluar riesgo de fractura a los 3–5 años en bifosfonatos y planificar siempre transición segura si se suspende denosumab."
+      ],
+      "patient_plain_summary_es": "Los tratamientos para la osteoporosis fortalecen la estructura interna del hueso para evitar fracturas ante golpes o caídas leves. Respetar cómo se toman las pastillas semanales (en ayunas con agua simple, sin recostarse) o no atrasar las inyecciones semestrales de denosumab es fundamental para que el hueso quede protegido.",
+      "patient_questions_es": [
+        "¿Mis niveles de calcio, vitamina D y función renal están listos para este tratamiento óseo?",
+        "Si uso denosumab cada 6 meses, ¿qué pasa si me atraso en una dosis y cómo planificaremos el largo plazo?",
+        "¿Debo avisar a mi dentista antes de extracciones o implantes mientras recibo este medicamento?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "domain_code": "autoimmune_rheum_ms",
+    "domain_label_es": "Inmunología · Reumatología (AR/EspA/LES) y Esclerosis Múltiple",
+    "title_es": "Artritis Reumatoide, Espondiloartritis, Lupus y Esclerosis Múltiple (DMARDs, Biológicos y DMT)",
+    "organization": "EULAR AR 2025 · EULAR LES/NL 2025 · ECTRIMS / EAN EM",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.eular.org/recommendations-management",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "methotrexate",
+      "leflunomide",
+      "sulfasalazine",
+      "hydroxychloroquine",
+      "azathioprine",
+      "mycophenolate",
+      "cyclosporine",
+      "tacrolimus",
+      "voclosporin",
+      "prednisone",
+      "prednisolone",
+      "methylprednisolone",
+      "deflazacort",
+      "dexamethasone",
+      "betamethasone",
+      "triamcinolone",
+      "adalimumab",
+      "etanercept",
+      "infliximab",
+      "certolizumab pegol",
+      "golimumab",
+      "tocilizumab",
+      "sarilumab",
+      "abatacept",
+      "rituximab",
+      "anakinra",
+      "belimumab",
+      "secukinumab",
+      "ixekizumab",
+      "ustekinumab",
+      "guselkumab",
+      "risankizumab",
+      "apremilast",
+      "tofacitinib",
+      "baricitinib",
+      "upadacitinib",
+      "filgotinib",
+      "dimethyl fumarate",
+      "teriflunomide",
+      "fingolimod",
+      "siponimod",
+      "ozanimod",
+      "ocrelizumab",
+      "ofatumumab",
+      "cladribine"
+    ],
+    "trigger_indications": [
+      "autoimmune_rheum"
+    ],
+    "first_line_summary_es": "En artritis reumatoide (EULAR), metotrexato semanal (+ ácido fólico) es el fármaco ancla de primera línea con corticoides puente a baja dosis y duración breve; en lupus (EULAR 2025), hidroxicloroquina es universal (sumando micofenolato/voclosporina/belimumab en nefritis); en esclerosis múltiple (ECTRIMS/EAN), la tendencia prioriza inicio temprano con DMT de moderada o alta eficacia (anti-CD20, moduladores S1P, fumaratos).",
+    "key_decision_anchors_es": [
+      "ALERTA CRÍTICA ISMP/EMA: Metotrexato en enfermedades autoinmunes se administra estrictamente UNA VEZ POR SEMANA (nunca diario) acompañado de ácido fólico; verificar siempre ausencia de duplicidad o dosis diaria errónea.",
+      "Antes de iniciar biológicos (anti-TNF, anti-IL-6, anti-CD20) o inhibidores JAK (tofacitinib, baricitinib, upadacitinib, filgotinib), las guías exigen cribado de tuberculosis latente (IGRA/PPD), hepatitis B/C y puesta al día de vacunas inactivadas.",
+      "EMA/FDA restringen inhibidores JAK en ≥65 años, fumadores o alto riesgo CV/neoplásico/trombótico salvo ausencia de alternativa adecuada; en moduladores S1P (fingolimod/siponimod/ozanimod) vigilar bradicardia inicial, linfocitos y genotipo CYP2C9 (siponimod)."
+    ],
+    "avoid_or_caution_es": [
+      "VACUNAS VIVAS ATENUADAS (fiebre amarilla, triple vírica, varicela, BCG) están CONTRAINDICADAS durante inmunosupresión biológica, inhibidores JAK, moduladores S1P, metotrexato en dosis inmunosupresora o corticoides sistémicos prolongados.",
+      "Teratógenos mayores (metotrexato, leflunomida, teriflunomida, micofenolato, cladribina) exigen anticoncepción estricta y lavado específico (colestiramina para leflunomida/teriflunomida) antes de concebir.",
+      "Evitar trimetoprim/cotrimoxazol junto a metotrexato (pancitopenia severa); en hidroxicloroquina vigilar dosis por peso real y revisión oftalmológica retinal periódica."
+    ],
+    "monitoring_anchors_es": [
+      "Hemograma/linfocitos, transaminasas, creatinina/TFGe y marcadores inflamatorios (PCR/VHS) periódicos; lípidos en anti-IL-6 e iJAK; prueba de embarazo (β-hCG) en teratógenos; cribado VHB/VHC/TB previo a biológicos/iJAK."
+    ],
+    "related_exam_ids": [
+      "inflammation_crp_esr_calprotectin",
+      "cbc_anc",
+      "liver_panel",
+      "pregnancy_beta_hcg_teratogen",
+      "egfr_creatinine"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (DMARD Convencionales, Ancla LES y DMT Iniciales EM)",
+          "summary_es": "AR: metotrexato semanal (+ ácido fólico), leflunomida o sulfasalazina con puente corto de corticoide. LES: hidroxicloroquina base. EM: dimetilfumarato, teriflunomida o inicio precoz de alta eficacia (ocrelizumab/ofatumumab).",
+          "example_agents_es": [
+            "Metotrexato SEMANAL (+ Ác. fólico)",
+            "Hidroxicloroquina / Leflunomida / Sulfasalazina",
+            "Micofenolato / Azatioprina",
+            "Dimetilfumarato / Ocrelizumab / Ofatumumab"
+          ],
+          "evidence_grade_es": "EULAR Nivel 1A · ECTRIMS/EAN (Fuerte)",
+          "member_inns": [
+            "methotrexate",
+            "leflunomide",
+            "sulfasalazine",
+            "hydroxychloroquine",
+            "azathioprine",
+            "mycophenolate",
+            "prednisone",
+            "prednisolone",
+            "methylprednisolone",
+            "deflazacort",
+            "dexamethasone",
+            "betamethasone",
+            "triamcinolone",
+            "dimethyl fumarate",
+            "teriflunomide",
+            "ocrelizumab",
+            "ofatumumab"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Biológicos Dirigidos (Anti-TNF, Anti-IL-6/17/23) y Moduladores S1P",
+          "summary_es": "Escalamiento ante respuesta insuficiente o factores de mal pronóstico en AR/EspA/PsA/LES y EM activa (previo cribado de TB/VHB y actualización de vacunas inactivadas).",
+          "example_agents_es": [
+            "Adalimumab / Etanercept / Infliximab / Certolizumab / Golimumab",
+            "Tocilizumab / Abatacept / Rituximab / Belimumab",
+            "Secukinumab / Ixekizumab / Ustekinumab / Risankizumab",
+            "Fingolimod / Siponimod / Ozanimod / Cladribina"
+          ],
+          "evidence_grade_es": "EULAR Nivel 1A · ECTRIMS/EAN",
+          "member_inns": [
+            "adalimumab",
+            "etanercept",
+            "infliximab",
+            "certolizumab pegol",
+            "golimumab",
+            "tocilizumab",
+            "sarilumab",
+            "abatacept",
+            "rituximab",
+            "anakinra",
+            "belimumab",
+            "secukinumab",
+            "ixekizumab",
+            "ustekinumab",
+            "guselkumab",
+            "risankizumab",
+            "apremilast",
+            "fingolimod",
+            "siponimod",
+            "ozanimod",
+            "cladribine"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "Inhibidores JAK (Restricción CV/Edad EMA-FDA) y Nefritis Lúpica Especializada",
+          "summary_es": "Inhibidores JAK orales (evaluar riesgo CV/trombótico/neoplásico y edad ≥65) y anticalcineurínicos modernos en nefritis lúpica (voclosporina, tacrolimus, ciclosporina).",
+          "example_agents_es": [
+            "Tofacitinib / Baricitinib / Upadacitinib / Filgotinib",
+            "Voclosporina / Tacrolimus / Ciclosporina"
+          ],
+          "evidence_grade_es": "EULAR 2025 · EMA PRAC / FDA Boxed Warning",
+          "member_inns": [
+            "tofacitinib",
+            "baricitinib",
+            "upadacitinib",
+            "filgotinib",
+            "voclosporin",
+            "tacrolimus",
+            "cyclosporine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "Metotrexato semanal + ácido fólico (5–10 mg/semana en día distinto) reduce toxicidad hepática, mucositis y anemia.",
+        "Asociar biológico (anti-TNF) + metotrexato mejora eficacia y reduce inmunogenicidad en artritis reumatoide."
+      ],
+      "avoid_combinations_es": [
+        "NUNCA combinar dos biológicos inmunosupresores ni biológico + inhibidor JAK simultáneamente (infección oportunista grave).",
+        "Evitar metotrexato + cotrimoxazol (trimetoprim/sulfametoxazol) y evitar vacunas vivas atenuadas."
+      ],
+      "reference_goals_es": [
+        "Alcanzar remisión clínica o baja actividad sostenida («treat-to-target») reduciendo al mínimo los corticoides orales.",
+        "En EM, prevenir brotes y nuevas lesiones con controles regulares de linfocitos, hígado y resonancia."
+      ],
+      "patient_plain_summary_es": "Estos tratamientos modulan con precisión tus defensas para frenar la inflamación en articulaciones, órganos o sistema nervioso y evitar daño permanente. Hacer tus análisis periódicos, consultar antes de vacunarte o viajar, y respetar el día semanal si tomas metotrexato son claves para un tratamiento muy seguro.",
+      "patient_questions_es": [
+        "¿Qué vacunas inactivadas debo ponerme y qué vacunas vivas debo evitar mientras uso este tratamiento?",
+        "¿Cada cuántos meses debo repetir hemograma, perfil hepático o marcadores de inflamación (PCR/VHS)?",
+        "Si presento fiebre persistente, infección o planeo un embarazo, ¿cuándo debo pausar o consultar de inmediato?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "domain_code": "gi_gerd_ibd_mash",
+    "domain_label_es": "Gastroenterología y Hígado · ERGE, EII y MASH",
+    "title_es": "Reflujo (ERGE), Enfermedad Inflamatoria Intestinal (Crohn/CU), SII y Esteatohepatitis (MASH)",
+    "organization": "ACG GERD · ECCO EII 2024 · EASL–EASD–EASO MASH 2024",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "omeprazole",
+      "esomeprazole",
+      "pantoprazole",
+      "lansoprazole",
+      "rabeprazole",
+      "dexlansoprazole",
+      "vonoprazan",
+      "fexuprazan",
+      "tegoprazan",
+      "famotidine",
+      "sucralfate",
+      "sodium alginate",
+      "almagate",
+      "mesalazine",
+      "sulfasalazine",
+      "vedolizumab",
+      "ustekinumab",
+      "infliximab",
+      "adalimumab",
+      "azathioprine",
+      "mercaptopurine",
+      "upadacitinib",
+      "resmetirom",
+      "obeticholic acid",
+      "ursodeoxycholic acid",
+      "l-ornithine l-aspartate",
+      "rifaximin",
+      "lactulose",
+      "macrogol",
+      "prucalopride",
+      "linaclotide",
+      "naloxegol",
+      "naldemedine",
+      "bisacodyl",
+      "senna glycosides",
+      "sodium picosulfate",
+      "loperamide",
+      "racecadotril",
+      "eluxadoline",
+      "diosmectite",
+      "metoclopramide",
+      "domperidone",
+      "mosapride",
+      "cinitapride",
+      "trimebutine",
+      "mebeverine",
+      "pinaverium",
+      "otilonium",
+      "alverine",
+      "scopolamine butylbromide",
+      "dicycloverine",
+      "pargeverine",
+      "simethicone",
+      "fidaxomicin"
+    ],
+    "trigger_indications": [
+      "gerd_ulcer",
+      "gastroprotection",
+      "nausea"
+    ],
+    "first_line_summary_es": "En ERGE (ACG), un ciclo de 8 semanas de IBP (o P-CAB como vonoprazán/fexuprazán/tegoprazán en esofagitis erosiva severa) seguido de descenso a mínima dosis eficaz es el estándar; en colitis ulcerosa leve-moderada (ECCO 2024), mesalazina es 1.ª línea y biológicos (vedolizumab, anti-TNF, ustekinumab) o iJAK en moderada-grave; en MASH con fibrosis F2–F3 (EASL 2024), resmetirom y control cardiometabólico marcan el nuevo paradigma.",
+    "key_decision_anchors_es": [
+      "ERGE: tomar IBP clásicos 30–60 min antes del desayuno (los P-CAB no dependen de ayuno estricto); ante uso prolongado (>8–12 semanas) reevaluar si persiste indicación (esófago de Barrett, esofagitis C/D o gastroprotección DAPT/AINE).",
+      "EII (ECCO 2024): monitorizar actividad objetiva mediante calprotectina fecal y PCR (meta de remisión clínica + endoscópica); evitar corticoides prolongados de mantenimiento.",
+      "Hígado graso / MASH (EASL 2024): el manejo exige pérdida ponderal/control metabólico (GLP-1/pioglitazona si DM2) y resmetirom en MASH F2–F3 (vigilar interacciones con estatinas CYP2C8/OATP y función tiroidea/hepática); ácido ursodesoxicólico es pilar en colangitis biliar primaria."
+    ],
+    "avoid_or_caution_es": [
+      "ALERTA EMA/AEMPS: Domperidona tiene contraindicación estricta por prolongación QTc junto a claritromicina, azoles, amiodarona o dosis >30 mg/día; metoclopramida limitada a ≤5 días por riesgo de discinesia tardía.",
+      "Evitar loperamida en diarrea con fiebre/sangre o colitis severa (riesgo de megacolon tóxico); evitar anticolinérgicos antiespasmódicos (dicicloverina, escopolamina) en mayores ≥65 años por delirium/glaucoma.",
+      "Evitar IBP crónico sin indicación activa (riesgo de hipomagnesemia, déficit B12, fracturas e infección por C. difficile); separar sucralfato y antiácidos ≥2 h de levotiroxina, quinolonas y dolutegravir."
+    ],
+    "monitoring_anchors_es": [
+      "Calprotectina fecal y PCR en EII; TPMT/NUDT15 y hemograma en azatioprina/mercaptopurina; perfil hepático y lípidos en resmetirom/ácido obeticólico; vitamina B12 y magnesio en IBP crónico; ECG QTc en domperidona."
+    ],
+    "related_exam_ids": [
+      "inflammation_crp_esr_calprotectin",
+      "liver_panel",
+      "micronutrients_b12_mg_ferritin",
+      "qtc_ecg"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (ERGE: IBP/P-CAB · CU leve: Mesalazina · Estreñimiento/Encefalopatía: Macrogol/Lactulosa/Rifaximina)",
+          "summary_es": "Supresión ácida con IBP o P-CAB en ERGE; mesalazina oral/tópica en colitis ulcerosa leve-moderada; macrogol en estreñimiento crónico; lactulosa + rifaximina en encefalopatía hepática; ácido ursodesoxicólico en CBP; fidaxomicina en C. difficile.",
+          "example_agents_es": [
+            "Pantoprazol / Esomeprazol / Omeprazol / Vonoprazán / Fexuprazán",
+            "Mesalazina (CU)",
+            "Macrogol / Lactulosa / Rifaximina",
+            "Ácido ursodesoxicólico / Fidaxomicina"
+          ],
+          "evidence_grade_es": "ACG · ECCO 2024 · EASL 2024 (Fuerte)",
+          "member_inns": [
+            "omeprazole",
+            "esomeprazole",
+            "pantoprazole",
+            "lansoprazole",
+            "rabeprazole",
+            "dexlansoprazole",
+            "vonoprazan",
+            "fexuprazan",
+            "tegoprazan",
+            "famotidine",
+            "sodium alginate",
+            "mesalazine",
+            "sulfasalazine",
+            "ursodeoxycholic acid",
+            "rifaximin",
+            "lactulose",
+            "macrogol",
+            "fidaxomicin",
+            "simethicone"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / EII Moderada-Grave, MASH F2–F3 y Trastornos Funcionales (SII / OIC)",
+          "summary_es": "Biológicos selectivos intestinales (vedolizumab), anti-TNF, ustekinumab o upadacitinib en EII; resmetirom en MASH F2–F3; prucaloprida/linaclotida en estreñimiento refractario; naloxegol/naldemedina en estreñimiento inducido por opioides (OIC); antiespasmódicos selectivos.",
+          "example_agents_es": [
+            "Vedolizumab / Ustekinumab / Infliximab / Adalimumab",
+            "Resmetirom (MASH) / Ác. obeticólico",
+            "Prucaloprida / Linaclotida / Naloxegol / Naldemedina",
+            "Trimebutina / Mebeverina / Pinaverio / Otilonio"
+          ],
+          "evidence_grade_es": "ECCO 2024 · EASL 2024 · ACG",
+          "member_inns": [
+            "vedolizumab",
+            "ustekinumab",
+            "infliximab",
+            "adalimumab",
+            "azathioprine",
+            "mercaptopurine",
+            "upadacitinib",
+            "resmetirom",
+            "obeticholic acid",
+            "l-ornithine l-aspartate",
+            "prucalopride",
+            "linaclotide",
+            "naloxegol",
+            "naldemedine",
+            "sucralfate",
+            "almagate",
+            "trimebutine",
+            "mebeverine",
+            "pinaverium",
+            "otilonium",
+            "alverine",
+            "racecadotril",
+            "diosmectite",
+            "eluxadoline",
+            "bisacodyl",
+            "senna glycosides",
+            "sodium picosulfate",
+            "loperamide"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Uso Acotado / Alertas Regulatorias (Domperidona QTc, Metoclopramida ≤5 d, Anticolinérgicos GI)",
+          "summary_es": "Procinéticos y anticolinérgicos con restricciones EMA/AEMPS por riesgo de arritmias QTc, discinesia tardía o carga anticolinérgica en mayores.",
+          "example_agents_es": [
+            "Domperidona (alerta QTc)",
+            "Metoclopramida (máx. 5 días)",
+            "Mosaprida / Cinitaprida",
+            "Escopolamina / Dicicloverina / Pargeverina"
+          ],
+          "evidence_grade_es": "EMA PRAC / AEMPS Seguridad",
+          "member_inns": [
+            "domperidone",
+            "metoclopramide",
+            "mosapride",
+            "cinitapride",
+            "scopolamine butylbromide",
+            "dicycloverine",
+            "pargeverine"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En colitis ulcerosa distal/extensa: combinar mesalazina oral + tópica rectal aumenta significativamente la tasa de remisión.",
+        "En encefalopatía hepática recurrente: rifaximina añadida a lactulosa reduce hospitalizaciones."
+      ],
+      "avoid_combinations_es": [
+        "Contraindicado domperidona + claritromicina/fluconazol/amiodarona (prolongación QTc fatal).",
+        "Vigilar mesalazina + azatioprina/mercaptopurina (mielotoxicidad) y separar sucralfato/antiácidos ≥2–4 h de otros fármacos."
+      ],
+      "reference_goals_es": [
+        "Control sintomático sostenido en ERGE con la mínima supresión ácida necesaria; en EII, normalizar calprotectina fecal y evitar corticoides crónicos."
+      ],
+      "patient_plain_summary_es": "Los medicamentos digestivos actúan sobre el ácido, el movimiento del intestino o la inflamación intestinal y hepática. Respetar el horario frente a las comidas (como tomar omeprazol antes del desayuno) y revisar periódicamente si sigues necesitando un protector gástrico te ayuda a cuidarte sin efectos secundarios innecesarios.",
+      "patient_questions_es": [
+        "Si tomo un protector gástrico (IBP) hace más de 3 meses, ¿sigue teniendo indicación activa o podemos revisar la dosis?",
+        "¿Cuál es el horario exacto respecto a las comidas para que mi medicamento digestivo funcione mejor?",
+        "Si tengo enfermedad inflamatoria intestinal o hígado graso, ¿qué examen de control (calprotectina o perfil hepático) usaremos para medir avances?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "parkinson_dementia_mds_nice",
+    "domain_code": "parkinson_dementia",
+    "domain_label_es": "Neurología · Enfermedad de Parkinson y Demencias",
+    "title_es": "Enfermedad de Parkinson y Demencias (Alzheimer / Cuerpos de Lewy)",
+    "organization": "NICE NG71 (Parkinson) & NG97 (Demencia) · MDS-ES / EAN",
+    "evidence_year": 2024,
+    "official_source_url": "https://www.nice.org.uk/guidance/ng71",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "levodopa",
+      "pramipexole",
+      "ropinirole",
+      "rotigotine",
+      "apomorphine",
+      "rasagiline",
+      "selegiline",
+      "safinamide",
+      "entacapone",
+      "opicapone",
+      "amantadine",
+      "biperiden",
+      "trihexyphenidyl",
+      "donepezil",
+      "rivastigmine",
+      "galantamine",
+      "memantine"
+    ],
+    "trigger_indications": [],
+    "first_line_summary_es": "En enfermedad de Parkinson (NICE NG71, MDS-ES), levodopa es la primera línea más eficaz para síntomas motores que impactan la calidad de vida (reservando agonistas dopaminérgicos o IMAO-B para inicio leve en pacientes más jóvenes o como adyuvantes en fluctuaciones); en demencia tipo Alzheimer y cuerpos de Lewy (NICE NG97), inhibidores de acetilcolinesterasa (donepezilo, rivastigmina, galantamina) y memantina son los pilares.",
+    "key_decision_anchors_es": [
+      "Levodopa: NUNCA omitir ni atrasar dosis (ni en hospitalización/cirugía: riesgo de síndrome acinético-hiperpirexia potencialmente mortal); separar de comidas muy ricas en proteínas y de hierro oral si aparecen fluctuaciones motoras.",
+      "Agonistas dopaminérgicos (pramipexol, ropinirol, rotigotina) conllevan riesgo real de trastornos del control de impulsos (ludopatía, compras, hipersexualidad) y ataques súbitos de sueño: advertir siempre al paciente y familia.",
+      "En demencias: los inhibidores de colinesterasa pueden causar bradicardia/síncope (revisar pulso y ECG antes de combinar con betabloqueadores/diltiazem) y pierden efecto si se combinan con fármacos anticolinérgicos (oxibutinina, amitriptilina, hidroxicina)."
+    ],
+    "avoid_or_caution_es": [
+      "CONTRAINDICADO en Parkinson: bloqueadores dopaminérgicos centrales como haloperidol, risperidona, metoclopramida, cinarizina, flunarizina y sulpirida (empeoran drásticamente rigidez y temblor; en psicosis usar solo quetiapina, clozapina o pimavanserina).",
+      "CONTRAINDICADO combinar dos inhibidores MAO-B (selegilina + rasagilina/safinamida) o combinar IMAO-B con petidina/tramadol/dextrometorfano (crisis serotoninérgica/hipertensiva).",
+      "Evitar anticolinérgicos antiparkinsonianos (biperideno, trihexifenidilo) en mayores ≥65 años o con deterioro cognitivo por alto riesgo de confusión, alucinaciones y caídas."
+    ],
+    "monitoring_anchors_es": [
+      "Presión arterial ortostática, frecuencia cardíaca y ECG (PR/QTc en donepezilo/galantamina/rivastigmina), vigilancia de trastornos de impulsos y alucinaciones, TFGe (pramipexol, amantadina, memantina) y perfil hepático (entacapona/opicapona)."
+    ],
+    "related_exam_ids": [
+      "egfr_creatinine",
+      "qtc_ecg",
+      "liver_panel"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (Parkinson: Levodopa / IMAO-B / Agonistas · Demencias: Donepezilo / Rivastigmina / Galantamina / Memantina)",
+          "summary_es": "Levodopa (+ carbidopa/benserazida) es el pilar motor en Parkinson; donepezilo, rivastigmina y galantamina en Alzheimer leve-moderado (y Lewy); memantina en Alzheimer moderado-grave o intolerancia a IChE.",
+          "example_agents_es": [
+            "Levodopa (+ inhibidor DDC)",
+            "Pramipexol / Ropinirol / Rotigotina",
+            "Rasagilina / Selegilina",
+            "Donepezilo / Rivastigmina / Galantamina / Memantina"
+          ],
+          "evidence_grade_es": "NICE NG71 & NG97 · MDS-ES (Fuerte)",
+          "member_inns": [
+            "levodopa",
+            "pramipexole",
+            "ropinirole",
+            "rotigotine",
+            "rasagiline",
+            "selegiline",
+            "donepezil",
+            "rivastigmine",
+            "galantamine",
+            "memantine"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Fluctuaciones Motoras (iCOMT, Safinamida, Amantadina, Apomorfina)",
+          "summary_es": "Inhibidores COMT (opicapona 1 vez/noche, entacapona con cada dosis de levodopa) y safinamida para prolongar tiempo 'ON'; amantadina para discinesias inducidas por levodopa; apomorfina de rescate.",
+          "example_agents_es": [
+            "Opicapona / Entacapona",
+            "Safinamida",
+            "Amantadina (discinesias)",
+            "Apomorfina"
+          ],
+          "evidence_grade_es": "NICE NG71 · MDS-ES",
+          "member_inns": [
+            "opicapone",
+            "entacapone",
+            "safinamide",
+            "amantadine",
+            "apomorphine"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Evitar en Adulto Mayor / Deterioro Cognitivo (Anticolinérgicos Centrales)",
+          "summary_es": "Biperideno y trihexifenidilo producen confusión, deterioro de memoria, boca seca y retención urinaria; reservados solo a casos muy seleccionados jóvenes o distonías focales.",
+          "example_agents_es": [
+            "Biperideno",
+            "Trihexifenidilo"
+          ],
+          "evidence_grade_es": "NICE NG71 (Evitar en ≥65 años / demencia)",
+          "member_inns": [
+            "biperiden",
+            "trihexyphenidyl"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En Alzheimer moderado-grave: combinar donepezilo/rivastigmina + memantina ofrece beneficio cognitivo y funcional aditivo (NICE NG97).",
+        "En fluctuaciones 'wearing-off' de Parkinson: levodopa + opicapona/entacapona o rasagilina/safinamida."
+      ],
+      "avoid_combinations_es": [
+        "NUNCA añadir metoclopramida, haloperidol, cinarizina o flunarizina en un paciente con Parkinson.",
+        "Evitar anticolinérgicos (oxibutinina, amitriptilina, difenhidramina) en usuarios de donepezilo/rivastigmina/galantamina (antagonismo farmacodinámico directo).",
+        "Separar hierro oral (sulfato ferroso) ≥2 horas de levodopa y entacapona/opicapona (quelación que reduce absorción)."
+      ],
+      "reference_goals_es": [
+        "Mantener movilidad, autonomía y prevención de caídas con horarios estrictos de levodopa y revisión activa de efectos adversos no motores."
+      ],
+      "patient_plain_summary_es": "En el Parkinson y los problemas de memoria, la puntualidad en los horarios es casi tan importante como la pastilla misma. Nunca suspendas de golpe tu levodopa y avisa siempre si notas mareos al levantarte, sueño repentino o cambios en el comportamiento.",
+      "patient_questions_es": [
+        "¿Debo separar mi levodopa de comidas con mucha proteína o suplementos de hierro para que haga mejor efecto?",
+        "¿Qué medicamentos comunes de farmacia (para náuseas, mareos, alergia o vejiga) debo evitar por completo?",
+        "Si noto alucinaciones, somnolencia diurna súbita o cambios de impulsos, ¿cómo debo avisar pronto al neurólogo?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "womens_health_contraception_menopause_who_ims",
+    "domain_code": "womens_health",
+    "domain_label_es": "Salud Femenina · Anticoncepción, Menopausia y Gineco-Obstetricia",
+    "title_es": "Anticoncepción Hormonal, Menopausia (THM / No Hormonal) y Ginecología Ambulatoria",
+    "organization": "WHO MEC 6.ª ed. (2025) · CDC MEC 2024 · IMS 2024 · FIGO",
+    "evidence_year": 2025,
+    "official_source_url": "https://www.who.int/publications/i/item/9789241549158",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "biennial",
+    "trigger_drug_inns": [
+      "oral contraceptive",
+      "ethinyl estradiol",
+      "levonorgestrel",
+      "desogestrel",
+      "drospirenone",
+      "dienogest",
+      "gestodene",
+      "norethisterone",
+      "chlormadinone",
+      "nomegestrol",
+      "etonogestrel",
+      "medroxyprogesterone",
+      "progestin only pill",
+      "ulipristal",
+      "estradiol",
+      "estriol",
+      "progesterone",
+      "dydrogesterone",
+      "tibolone",
+      "fezolinetant",
+      "clomifene",
+      "mifepristone",
+      "misoprostol",
+      "methylergometrine",
+      "cabergoline",
+      "bromocriptine",
+      "danazol"
+    ],
+    "trigger_indications": [
+      "contraception"
+    ],
+    "first_line_summary_es": "Los Criterios Médicos de Elegibilidad OMS (6.ª ed. 2025) y CDC MEC 2024 guían la elección segura de anticonceptivos (combinados vs solo progestágeno en migraña con aura, tabaquismo ≥35 años o hipertensión); en menopausia sintomática (IMS 2024), estradiol transdérmico (+ progesterona micronizada si útero intacto) ofrece menor riesgo trombótico, y fezolinetant abre la primera vía no hormonal dirigida.",
+    "key_decision_anchors_es": [
+      "Anticonceptivos con estrógenos (etinilestradiol) son Categoría 4 (contraindicados) en migraña con aura, ≥35 años fumadoras ≥15 cig/día, HTA no controlada o trombosis previa: elegir métodos solo progestágeno (desogestrel, levonorgestrel, DIU) o no hormonales.",
+      "Inductores enzimáticos (rifampicina, carbamazepina, fenitoína, fenobarbital, topiramato ≥200 mg, efavirenz, hierba de San Juan, tirzepatida 4 sem tras escalado) reducen drásticamente la eficacia anticonceptiva hormonal oral.",
+      "En terapia hormonal de menopausia (IMS 2024): si existe útero intacto, SIEMPRE asociar progestágeno al estrógeno sistémico para prevenir hiperplasia/cáncer endometrial; fezolinetant requiere control hepático obligatorio (FDA/EMA 2024–2025)."
+    ],
+    "avoid_or_caution_es": [
+      "Ulipristal (anticoncepción de emergencia): NO iniciar anticonceptivo con progestágeno durante los 5 días posteriores a ulipristal (el progestágeno bloquea la eficacia de ulipristal).",
+      "Estrógenos orales reducen los niveles de lamotrigina 40–60% (riesgo de crisis epilépticas) y aumentan los requerimientos de levotiroxina (vigilar TSH).",
+      "Metilergometrina está contraindicada con inhibidores potentes de CYP3A4 (riesgo de vasoespasmo severo) e hipertensión; cabergolina en dosis altas requiere vigilancia valvular cardíaca."
+    ],
+    "monitoring_anchors_es": [
+      "Presión arterial antes y durante anticoncepción combinada; perfil hepático basal y mensual en los primeros 3 meses de fezolinetant (alerta FDA/EMA); β-hCG si duda de embarazo antes de fármacos teratógenos o abortivos."
+    ],
+    "related_exam_ids": [
+      "pregnancy_beta_hcg_teratogen",
+      "liver_panel",
+      "tsh_ft4"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (Anticoncepción Elegible OMS MEC · THM Estradiol + Progesterona · Estrógeno Local)",
+          "summary_es": "Anticonceptivos combinados o solo progestágeno (desogestrel, levonorgestrel, etonogestrel, medroxiprogesterona) según perfil de riesgo vascular; estradiol + progesterona micronizada/didrogesterona o estriol vaginal en menopausia; dienogest en endometriosis.",
+          "example_agents_es": [
+            "Anticonceptivo combinado / Solo progestágeno (Desogestrel / Levonorgestrel)",
+            "Estradiol (transdérmico/oral) + Progesterona",
+            "Estriol vaginal",
+            "Dienogest (endometriosis)"
+          ],
+          "evidence_grade_es": "OMS MEC 2025 · CDC MEC 2024 · IMS 2024",
+          "member_inns": [
+            "oral contraceptive",
+            "ethinyl estradiol",
+            "levonorgestrel",
+            "desogestrel",
+            "drospirenone",
+            "dienogest",
+            "gestodene",
+            "norethisterone",
+            "chlormadinone",
+            "nomegestrol",
+            "etonogestrel",
+            "medroxyprogesterone",
+            "progestin only pill",
+            "estradiol",
+            "estriol",
+            "progesterone",
+            "dydrogesterone"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea / Opciones No Hormonales de Sofocos, Emergencia y Gineco-Endocrino",
+          "summary_es": "Fezolinetant (antagonista NK3 no hormonal para sofocos — exige control hepático FDA/EMA), tibolona, ulipristal (emergencia), cabergolina (hiperprolactinemia) y clomifeno/misoprostol/mifepristona en protocolos gineco-obstétricos.",
+          "example_agents_es": [
+            "Fezolinetant (control hepático)",
+            "Tibolona",
+            "Ulipristal (emergencia)",
+            "Cabergolina / Bromocriptina / Clomifeno / Misoprostol / Mifepristona"
+          ],
+          "evidence_grade_es": "IMS 2024 · FIGO · FDA/EMA",
+          "member_inns": [
+            "fezolinetant",
+            "tibolone",
+            "ulipristal",
+            "cabergoline",
+            "bromocriptine",
+            "clomifene",
+            "misoprostol",
+            "mifepristone"
+          ]
+        },
+        {
+          "line_code": "third_line_special",
+          "line_label_es": "Uso Restringido / Hospitalario (Metilergometrina, Danazol)",
+          "summary_es": "Metilergometrina (uso obstétrico uterotónico estricto; contraindicada en HTA e inhibidores CYP3A4) y danazol (restringido por efectos androgénicos/hepáticos).",
+          "example_agents_es": [
+            "Metilergometrina",
+            "Danazol"
+          ],
+          "evidence_grade_es": "FIGO / Guías Especializadas",
+          "member_inns": [
+            "methylergometrine",
+            "danazol"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En menopausia con útero intacto: estradiol transdérmico + progesterona micronizada minimiza el riesgo tromboembólico venoso frente a vía oral.",
+        "Ante inductores enzimáticos (carbamazepina/rifampicina): preferir DIU o medroxiprogesterona depósito (DMPA) según OMS MEC."
+      ],
+      "avoid_combinations_es": [
+        "Evitar anticonceptivos con estrógenos junto a inductores CYP3A4 (carbamazepina, fenitoína, rifampicina, hierba de San Juan) sin respaldo de barrera o cambio de método.",
+        "Evitar fezolinetant junto a inhibidores potentes/moderados de CYP1A2 (fluvoxamina, ciprofloxacino)."
+      ],
+      "reference_goals_es": [
+        "Anticoncepción eficaz sin riesgo tromboembólico evitable; en menopausia, alivio de sofocos y protección ósea individualizada."
+      ],
+      "patient_plain_summary_es": "La seguridad de las hormonas (anticonceptivos o tratamientos para la menopausia) depende mucho de tu edad, presión arterial, si tienes migrañas con aura y de qué otros medicamentos tomas. Algunos antibióticos o fármacos para epilepsia pueden reducir el efecto de la pastilla anticonceptiva: confirmarlo a tiempo evita sustos.",
+      "patient_questions_es": [
+        "¿Alguno de mis otros medicamentos o suplementos puede reducir la eficacia de mi anticonceptivo?",
+        "Con mi historial de presión arterial o migrañas, ¿es preferible una opción sin estrógenos o por vía transdérmica?",
+        "Si uso fezolinetant o terapia hormonal, ¿qué controles periódicos (hígado o presión arterial) corresponden?"
+      ]
+    }
+  },
+  {
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "domain_code": "urology_bph_oab",
+    "domain_label_es": "Urología · Próstata (HPB), Vejiga Hiperactiva y Disfunción Eréctil",
+    "title_es": "Hiperplasia Prostática Benigna (HPB), Vejiga Hiperactiva (VH) y Disfunción Eréctil",
+    "organization": "EAU Male LUTS 2024/2025 · AUA / SUFU OAB 2024",
+    "evidence_year": 2024,
+    "official_source_url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+    "license_class": "citation_only_original_synthesis",
+    "verbatim_text_allowed": false,
+    "last_clinical_review_iso": "2026-12-17",
+    "is_umbrella": false,
+    "update_cadence_tier": "annual_living",
+    "trigger_drug_inns": [
+      "tamsulosin",
+      "silodosin",
+      "alfuzosin",
+      "terazosin",
+      "doxazosin",
+      "finasteride",
+      "dutasteride",
+      "mirabegron",
+      "vibegron",
+      "solifenacin",
+      "tolterodine",
+      "fesoterodine",
+      "oxybutynin",
+      "trospium",
+      "propiverine",
+      "sildenafil",
+      "tadalafil",
+      "vardenafil",
+      "dapoxetine"
+    ],
+    "trigger_indications": [
+      "prostate"
+    ],
+    "first_line_summary_es": "En HPB/STUI masculinos (EAU 2024/2025), los alfa-1 bloqueadores (tamsulosina, silodosina, alfuzosina) son primera línea de alivio rápido, asociando un inhibidor de 5-alfa-reductasa (finasterida/dutasterida) si la próstata es voluminosa (>40 mL) o tadalafilo 5 mg/día si coexiste DE; en vejiga hiperactiva (AUA/SUFU 2024), agonistas beta-3 (mirabegrón/vibegrón) evitan la carga anticolinérgica cerebral.",
+    "key_decision_anchors_es": [
+      "REGLA CRÍTICA DE PSA: Finasterida y dutasterida reducen el PSA sérico ~50% tras 6 meses de tratamiento; el médico debe multiplicar el PSA observado ×2 para no enmascarar un cáncer de próstata.",
+      "AUA/SUFU 2024 advierte que los antimuscarínicos de vejiga (especialmente oxibutinina oral, ACB 3) se asocian a mayor riesgo de deterioro cognitivo y delirium en adultos mayores: preferir mirabegrón, vibegrón o trospio (bajo paso SNC).",
+      "Avisar SIEMPRE al oftalmólogo antes de cirugía de cataratas si tomas o tomaste tamsulosina/silodosina/alfuzosina (Síndrome de Iris Flácido Intraoperatorio · IFIS)."
+    ],
+    "avoid_or_caution_es": [
+      "CONTRAINDICACIÓN ABSOLUTA: NUNCA combinar inhibidores de PDE5 (sildenafilo, tadalafilo, vardenafilo) con nitratos (nitroglicerina, isosorbida) ni nicorandil/riociguat (hipotensión refractaria mortal).",
+      "Precaución de hipotensión ortostática y caídas al combinar alfa-bloqueadores (terazosina/doxazosina/alfuzosina) con antihipertensivos o iPDE5; silodosina está contraindicada con inhibidores potentes de CYP3A4/P-gp.",
+      "Mirabegrón puede elevar la presión arterial (contraindicado en HTA grave no controlada ≥180/110) e inhibe CYP2D6 (vigilar metoprolol/desipramina); evitar antimuscarínicos en glaucoma de ángulo estrecho o retención urinaria."
+    ],
+    "monitoring_anchors_es": [
+      "PSA sérico (aplicando regla de corrección ×2 en usuarios de finasterida/dutasterida ≥6 meses), presión arterial (mirabegrón y alfa-bloqueadores), residuo posmiccional y función renal (TFGe)."
+    ],
+    "related_exam_ids": [
+      "psa_urology_5ari",
+      "egfr_creatinine",
+      "qtc_ecg"
+    ],
+    "enrichment": {
+      "treatment_lines": [
+        {
+          "line_code": "first_line",
+          "line_label_es": "1.ª línea (HPB: Alfa-Bloqueadores / 5-ARI / Tadalafilo · VH: Beta-3 Agonistas · DE: iPDE5)",
+          "summary_es": "HPB: tamsulosina, alfuzosina o silodosina (alivio rápido) ± finasterida/dutasterida si volumen prostático aumentado; tadalafilo 5 mg/día en STUI+DE. VH: mirabegrón o vibegrón (sin carga anticolinérgica). DE: sildenafilo/tadalafilo/vardenafilo.",
+          "example_agents_es": [
+            "Tamsulosina / Alfuzosina / Silodosina",
+            "Finasterida / Dutasterida",
+            "Mirabegrón / Vibegrón (VH)",
+            "Tadalafilo / Sildenafilo / Vardenafilo"
+          ],
+          "evidence_grade_es": "EAU 2024/2025 · AUA/SUFU 2024 (Fuerte)",
+          "member_inns": [
+            "tamsulosin",
+            "silodosin",
+            "alfuzosin",
+            "finasteride",
+            "dutasteride",
+            "mirabegron",
+            "vibegron",
+            "sildenafil",
+            "tadalafil",
+            "vardenafil"
+          ]
+        },
+        {
+          "line_code": "second_line",
+          "line_label_es": "2.ª línea (Antimuscarínicos Más Selectivos en VH · Alfa No Selectivos · Dapoxetina)",
+          "summary_es": "Solifenacina, fesoterodina, tolterodina, trospio (mejor perfil cognitivo entre antimuscarínicos) y propiverina en vejiga hiperactiva; terazosina/doxazosina (si también requiere control HTA); dapoxetina en eyaculación precoz.",
+          "example_agents_es": [
+            "Trospio / Solifenacina / Fesoterodina / Tolterodina",
+            "Terazosina / Doxazosina",
+            "Dapoxetina"
+          ],
+          "evidence_grade_es": "EAU 2024 · AUA/SUFU 2024",
+          "member_inns": [
+            "solifenacin",
+            "fesoterodine",
+            "tolterodine",
+            "trospium",
+            "propiverine",
+            "terazosin",
+            "doxazosin",
+            "dapoxetine"
+          ]
+        },
+        {
+          "line_code": "avoid_caution",
+          "line_label_es": "Evitar en Adultos Mayores ≥65 años (Oxibutinina Oral · Alta Carga Anticolinérgica)",
+          "summary_es": "Oxibutinina oral (ACB 3) cruza fácilmente la barrera hematoencefálica aumentando riesgo de deterioro cognitivo, confusión, boca seca y caídas en mayores (AUA/SUFU 2024).",
+          "example_agents_es": [
+            "Oxibutinina oral (ACB 3 · preferir beta-3 o trospio en ≥65)"
+          ],
+          "evidence_grade_es": "AUA/SUFU 2024 · Seguridad Geriátrica",
+          "member_inns": [
+            "oxybutynin"
+          ]
+        }
+      ],
+      "preferred_combinations_es": [
+        "En próstata grande (>40 mL) con síntomas moderados-graves: tamsulosina + dutasterida (o finasterida) reduce progresión y retención urinaria aguda (EAU).",
+        "En vejiga hiperactiva refractaria: mirabegrón + solifenacina (valorando carga anticolinérgica total)."
+      ],
+      "avoid_combinations_es": [
+        "PROHIBIDO combinar sildenafilo, tadalafilo o vardenafilo con nitratos (nitroglicerina, isosorbida) o nicorandil.",
+        "Evitar antimuscarínicos urinarios (oxibutinina, solifenacina, tolterodina) junto a donepezilo/rivastigmina/galantamina en demencia.",
+        "Evitar silodosina junto a inhibidores potentes de CYP3A4/P-gp (claritromicina, itraconazol, ritonavir)."
+      ],
+      "reference_goals_es": [
+        "Mejorar chorro urinario, urgencia y descanso nocturno minimizando mareos ortostáticos y carga anticolinérgica cerebral."
+      ],
+      "patient_plain_summary_es": "Los medicamentos para la próstata y la vejiga ayudan a orinar con menos esfuerzo y dormir mejor por la noche. Recuerda avisar a tu oftalmólogo si te operas de cataratas, contarle al médico si tomas finasterida/dutasterida antes de un examen de PSA, y nunca mezclar pastillas para la erección con remedios de nitratos para el pecho.",
+      "patient_questions_es": [
+        "Si tomo finasterida o dutasterida, ¿mi resultado de PSA debe interpretarse multiplicado por dos?",
+        "Si uso un remedio para vejiga hiperactiva, ¿existen opciones con menos riesgo de sequedad bucal o olvidos?",
+        "¿Debo tomar mi medicamento de la próstata después de cenar para evitar mareos al ponerme de pie?"
+      ]
+    }
+  }
+]

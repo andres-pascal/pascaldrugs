@@ -1,0 +1,357 @@
+{
+  "guidelines": {
+    "pain_oa_neuropathic_oarsi_neupsig_cdc": {
+      "domain_label_es": "Pain · Osteoarthritis, Neuropathic Pain & Opioids",
+      "title_es": "Chronic Pain, Osteoarthritis (OA), Neuropathic Pain & Safe Opioid Use",
+      "organization": "IASP NeuPSIG 2025 · OARSI / ACR OA · CDC Opioids",
+      "first_line_summary_es": "International guidelines tailor therapy by pain mechanism: for neuropathic pain (IASP NeuPSIG 2025), gabapentinoids (pregabalin/gabapentin), SNRIs (duloxetine/venlafaxine), and TCAs (nortriptyline/amitriptyline) are first-line; for OA (OARSI/ACR), exercise and topical NSAIDs precede lowest-dose short-course oral NSAIDs; CDC reserves opioids for refractory pain.",
+      "key_decision_anchors_es": [
+        "Match analgesic class to pain mechanism: NSAIDs perform poorly in pure neuropathic pain, and muscle relaxants are limited to acute spasm (≤7–14 days).",
+        "When oral NSAIDs are needed in patients with GI risk (≥65y, prior ulcer, antiplatelet/steroid), pair with a PPI or consider celecoxib while weighing CV/renal risk.",
+        "For opioid therapy (CDC), start lowest effective immediate-release dose, prevent constipation proactively, and avoid unmonitored co-prescribing with benzodiazepines or gabapentinoids."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid the renal 'triple whammy' (ACEi/ARB + diuretic + NSAID) and avoid systemic NSAIDs in severe CKD, decompensated HF, anticoagulation, or 3rd-trimester pregnancy.",
+        "Never duplicate two NSAIDs or exceed 3–4 g/day hidden acetaminophen; cap ketorolac strictly at ≤5 days.",
+        "In adults ≥65y, avoid anticholinergic muscle relaxants (cyclobenzaprine, orphenadrine, carisoprodol) and indomethacin/piroxicam; avoid meperidine."
+      ],
+      "monitoring_anchors_es": [
+        "eGFR/creatinine and potassium on chronic NSAIDs or gabapentinoids; CBC if fever/sore throat on metamizole; liver enzymes on acetaminophen/duloxetine."
+      ],
+      "patient_plain_summary_es": "Different types of pain need different treatments: nerve pain responds better to targeted medicines than to standard anti-inflammatories. Using the lowest effective dose for the shortest time and never stacking two NSAIDs protects your stomach and kidneys.",
+      "patient_questions_es": [
+        "Is my pain mainly joint/inflammatory or nerve-related, and which option is safest for my profile?",
+        "How many days should I take this anti-inflammatory or muscle relaxant before reassessing?",
+        "Do any of my other medicines (blood pressure, blood thinners, cold remedies) clash with this pain reliever?"
+      ]
+    },
+    "osteoporosis_bone_health_nogg_es": {
+      "domain_label_es": "Endocrinology & Bone · Osteoporosis",
+      "title_es": "Osteoporosis & Fragility Fracture Prevention",
+      "organization": "NOGG 2024 · Endocrine Society · BHOF",
+      "first_line_summary_es": "NOGG 2024 and Endocrine Society establish oral bisphosphonates (alendronate, risedronate) or IV zoledronic acid as first-line for high fracture risk, and initial anabolic therapy (romosozumab or teriparatide followed by an antiresorptive) for very high risk or recent vertebral fracture, always ensuring calcium and vitamin D sufficiency.",
+      "key_decision_anchors_es": [
+        "Oral bisphosphonates require strict fasting with plain water and remaining upright 30–60 min; reassess drug holiday after 5 oral years or 3 IV zoledronic years if risk improves.",
+        "NEVER stop or delay denosumab (>7 months since last dose) without immediate transition to a bisphosphonate due to rebound multiple vertebral fractures.",
+        "Always consolidate anabolic courses (romosozumab 12m, teriparatide 24m) with an antiresorptive to lock in bone density gains."
+      ],
+      "avoid_or_caution_es": [
+        "Avoid bisphosphonates when eGFR <30–35 mL/min; correct hypocalcemia and vitamin D deficiency BEFORE zoledronic acid, denosumab, or romosozumab.",
+        "Romosozumab is contraindicated after recent MI or stroke; raloxifene/bazedoxifene increase VTE risk.",
+        "Strontium ranelate remains restricted in Europe due to CV and severe skin reaction risks."
+      ],
+      "monitoring_anchors_es": [
+        "DEXA bone density baseline and every 2–3 years; corrected serum calcium, 25-OH vitamin D, and eGFR before parenteral antiresorptives."
+      ],
+      "patient_plain_summary_es": "Osteoporosis medicines strengthen bone architecture to prevent fractures. Following exact oral fasting instructions or keeping 6-monthly denosumab injections strictly on schedule protects your bones safely.",
+      "patient_questions_es": [
+        "Are my calcium, vitamin D, and kidney tests ready before my next osteoporosis dose?",
+        "If I take 6-monthly denosumab, what should I do if an appointment is delayed and what is our long-term plan?",
+        "Should I inform my dentist before extractions or implants while on this bone medicine?"
+      ]
+    },
+    "autoimmune_rheum_ms_eular_ectrims": {
+      "domain_label_es": "Immunology · Rheumatology (RA / SpA / SLE) & Multiple Sclerosis",
+      "title_es": "Rheumatoid Arthritis, Spondyloarthritis, Lupus & Multiple Sclerosis (DMARDs, Biologics & DMTs)",
+      "organization": "EULAR RA 2025 · EULAR SLE/LN 2025 · ECTRIMS / EAN MS",
+      "first_line_summary_es": "In RA (EULAR), weekly methotrexate (+ folic acid) is the anchor first-line DMARD with short-term low-dose glucocorticoid bridging; in SLE (EULAR 2025), hydroxychloroquine is universal (adding mycophenolate/voclosporin/belimumab in lupus nephritis); in MS (ECTRIMS/EAN), early moderate-to-high-efficacy DMTs (anti-CD20, S1P modulators, fumarates) prevent disability accumulation.",
+      "key_decision_anchors_es": [
+        "CRITICAL ISMP/EMA ALERT: Methotrexate for autoimmune disease is strictly ONCE WEEKLY (never daily) paired with folic acid.",
+        "Prior to biologics or JAK inhibitors, guidelines require latent TB screening (IGRA/TST), HBV/HCV serology, and updating inactivated vaccines.",
+        "EMA/FDA restrict JAK inhibitors in adults ≥65y, smokers, or high CV/VTE/malignancy risk unless no suitable alternative exists."
+      ],
+      "avoid_or_caution_es": [
+        "LIVE ATTENUATED VACCINES (yellow fever, MMR, varicella, BCG) are CONTRAINDICATED during biologics, JAK inhibitors, S1P modulators, or systemic immunosuppression.",
+        "Major teratogens (methotrexate, leflunomide, teriflunomide, mycophenolate, cladribine) require reliable contraception and documented washout before conception.",
+        "Avoid trimethoprim/TMP-SMX with methotrexate (severe pancytopenia); monitor retinal safety on long-term hydroxychloroquine."
+      ],
+      "monitoring_anchors_es": [
+        "Periodic CBC/lymphocytes, LFTs, eGFR, CRP/ESR; lipids on anti-IL-6/JAKi; β-hCG screening on teratogens; baseline TB/HBV/HCV screening."
+      ],
+      "patient_plain_summary_es": "These medicines calm overactive immune signals to protect your joints, organs, or nervous system. Keeping up with blood checks, confirming vaccines before travel, and taking methotrexate strictly once weekly keeps therapy safe.",
+      "patient_questions_es": [
+        "Which inactivated vaccines are recommended and which live vaccines must I avoid on this therapy?",
+        "How often should we repeat blood count, liver, and inflammation (CRP/ESR) tests?",
+        "If I develop a persistent fever, infection, or plan pregnancy, when should I call the clinic promptly?"
+      ]
+    },
+    "gi_gerd_ibd_mash_acg_ecco_easl": {
+      "domain_label_es": "Gastroenterology & Hepatology · GERD, IBD & MASH",
+      "title_es": "GERD, Inflammatory Bowel Disease (Crohn's / UC), IBS & MASH/MASLD",
+      "organization": "ACG GERD · ECCO IBD 2024 · EASL–EASD–EASO MASH 2024",
+      "first_line_summary_es": "In GERD (ACG), an 8-week PPI course (or P-CAB such as vonoprazan/fexuprazan/tegoprazan in severe erosive esophagitis) stepped down to lowest effective dose is standard; in mild-to-moderate UC (ECCO 2024), mesalazine is first-line with biologics/JAKi for moderate-to-severe IBD; in MASH F2–F3 (EASL 2024), resmetirom joins cardiometabolic lifestyle/GLP-1 care.",
+      "key_decision_anchors_es": [
+        "Take classic PPIs 30–60 min before breakfast (P-CABs do not depend on fasting); reassess ongoing indication beyond 8–12 weeks.",
+        "IBD (ECCO 2024): track objective remission with fecal calprotectin and CRP; avoid maintenance systemic corticosteroids.",
+        "MASH (EASL 2024): combine weight/metabolic management with resmetirom in F2–F3 fibrosis (watch statin CYP2C8/OATP interactions & LFTs); UDCA is 1st-line in PBC."
+      ],
+      "avoid_or_caution_es": [
+        "EMA/AEMPS ALERT: Domperidone is contraindicated with QTc-prolonging drugs or strong CYP3A4 inhibitors (>30 mg/day max); limit metoclopramide to ≤5 days (tardive dyskinesia).",
+        "Avoid loperamide in febrile/bloody diarrhea; avoid anticholinergic antispasmodics in older adults ≥65y.",
+        "Avoid chronic PPIs without active indication (hypomagnesemia, B12 deficiency, C. difficile); space sucralfate/antacids ≥2h from other drugs."
+      ],
+      "monitoring_anchors_es": [
+        "Fecal calprotectin & CRP in IBD; TPMT/NUDT15 & CBC on thiopurines; LFTs on resmetirom/OCA; B12/Mg on chronic PPIs; ECG QTc on domperidone."
+      ],
+      "patient_plain_summary_es": "Digestive and liver therapies control acid, gut motility, or intestinal/liver inflammation. Timing acid medicines properly before meals and periodically checking whether long-term stomach protectors are still needed avoids unnecessary side effects.",
+      "patient_questions_es": [
+        "If I have taken a stomach acid blocker (PPI) for over 3 months, do I still need it or can we step down?",
+        "What is the best time relative to meals for my digestive medicine to work properly?",
+        "Which lab check (fecal calprotectin or liver panel) will we use to track improvement?"
+      ]
+    },
+    "parkinson_dementia_mds_nice": {
+      "domain_label_es": "Neurology · Parkinson's Disease & Dementias",
+      "title_es": "Parkinson's Disease & Dementias (Alzheimer's / Lewy Body)",
+      "organization": "NICE NG71 (Parkinson's) & NG97 (Dementia) · MDS-ES / EAN",
+      "first_line_summary_es": "In Parkinson's disease (NICE NG71, MDS-ES), levodopa is the most effective first-line motor therapy when symptoms affect daily life (with dopamine agonists or MAO-B inhibitors as early/adjunctive choices); in Alzheimer's and Lewy body dementia (NICE NG97), acetylcholinesterase inhibitors (donepezil, rivastigmine, galantamine) and memantine are the pharmacologic pillars.",
+      "key_decision_anchors_es": [
+        "Levodopa: NEVER skip or delay doses (even in hospital — risk of life-threatening parkinsonism-hyperpyrexia); space from oral iron and heavy protein meals if fluctuations occur.",
+        "Dopamine agonists (pramipexole, ropinirole, rotigotine) carry impulse-control disorder and sudden sleep-onset risks — counsel patients and families proactively.",
+        "Cholinesterase inhibitors can slow heart rate (check pulse/ECG) and are directly blunted by anticholinergic drugs (oxybutynin, amitriptyline, hydroxyzine)."
+      ],
+      "avoid_or_caution_es": [
+        "CONTRAINDICATED in Parkinson's: central D2 blockers (haloperidol, risperidone, metoclopramide, cinnarizine, flunarizine); for psychosis use only quetiapine, clozapine, or pimavanserin.",
+        "CONTRAINDICATED to combine two MAO-B inhibitors (selegiline + rasagiline/safinamide) or MAO-B with meperidine/tramadol.",
+        "Avoid central anticholinergics (biperiden, trihexyphenidyl) in adults ≥65y or cognitive impairment."
+      ],
+      "monitoring_anchors_es": [
+        "Orthostatic blood pressure, heart rate/ECG (PR/QTc on AChEIs), impulse-control/hallucination screening, eGFR (pramipexole/amantadine/memantine), and LFTs (COMT inhibitors)."
+      ],
+      "patient_plain_summary_es": "In Parkinson's and memory care, taking medicines right on schedule is just as important as the pills themselves. Never stop levodopa abruptly, and let your neurologist know early about dizziness on standing, sudden sleepiness, or behavior changes.",
+      "patient_questions_es": [
+        "Should I separate my levodopa from high-protein meals or iron supplements for smoother mobility?",
+        "Which common pharmacy medicines (for nausea, vertigo, allergies, or bladder) must I avoid completely?",
+        "If hallucinations, sudden daytime sleepiness, or impulse changes appear, how quickly should we adjust?"
+      ]
+    },
+    "womens_health_contraception_menopause_who_ims": {
+      "domain_label_es": "Women's Health · Contraception, Menopause & OB-GYN",
+      "title_es": "Hormonal Contraception, Menopause (MHT / Non-Hormonal) & Ambulatory Gynecology",
+      "organization": "WHO MEC 6th ed. (2025) · CDC MEC 2024 · IMS 2024 · FIGO",
+      "first_line_summary_es": "WHO MEC (6th ed. 2025) and CDC MEC 2024 guide safe contraceptive selection (combined vs progestin-only in migraine with aura, smoking ≥35y, or hypertension); for symptomatic menopause (IMS 2024), transdermal estradiol (+ micronized progesterone if uterus intact) minimizes thrombotic risk, while fezolinetant provides targeted non-hormonal relief.",
+      "key_decision_anchors_es": [
+        "Estrogen-containing contraceptives are Category 4 (contraindicated) in migraine with aura, smoking ≥15/day at ≥35y, uncontrolled hypertension, or prior VTE: choose progestin-only or non-hormonal options.",
+        "Strong enzyme inducers (rifampin, carbamazepine, phenytoin, topiramate ≥200 mg, St. John's wort, tirzepatide for 4w after dose escalation) sharply reduce oral contraceptive efficacy.",
+        "In MHT with an intact uterus, ALWAYS pair systemic estrogen with progestogen for endometrial protection; fezolinetant requires mandatory liver function monitoring (FDA/EMA)."
+      ],
+      "avoid_or_caution_es": [
+        "Ulipristal emergency contraception: do NOT start progestin contraception for 5 days afterward (progestins blunt ulipristal efficacy).",
+        "Oral estrogens lower lamotrigine levels 40–60% (seizure risk) and increase levothyroxine requirements (check TSH).",
+        "Methylergometrine is contraindicated with strong CYP3A4 inhibitors or hypertension."
+      ],
+      "monitoring_anchors_es": [
+        "Blood pressure before/during combined contraception; baseline and monthly LFTs during months 1–3 of fezolinetant; β-hCG before teratogens."
+      ],
+      "patient_plain_summary_es": "Hormone safety depends closely on your blood pressure, migraine history, and other medicines. Certain seizure drugs, TB antibiotics, or herbal products can make birth-control pills less effective — checking upfront keeps you protected.",
+      "patient_questions_es": [
+        "Could any of my other medicines or supplements reduce how well my contraceptive works?",
+        "Given my blood pressure or migraine history, is an estrogen-free or skin-patch option safer for me?",
+        "If I take fezolinetant or hormone therapy, which routine checks (liver tests or blood pressure) are needed?"
+      ]
+    },
+    "urology_bph_oab_eau_aua": {
+      "domain_label_es": "Urology · BPH / LUTS, Overactive Bladder & ED",
+      "title_es": "Benign Prostatic Hyperplasia (BPH), Overactive Bladder (OAB) & Erectile Dysfunction",
+      "organization": "EAU Male LUTS 2024/2025 · AUA / SUFU OAB 2024",
+      "first_line_summary_es": "In male LUTS/BPH (EAU 2024/2025), alpha-1 blockers (tamsulosin, silodosin, alfuzosin) give rapid symptom relief, adding a 5-ARI (finasteride/dutasteride) for enlarged prostates (>40 mL) or daily tadalafil 5 mg when ED coexists; in OAB (AUA/SUFU 2024), beta-3 agonists (mirabegron/vibegron) avoid central anticholinergic cognitive burden.",
+      "key_decision_anchors_es": [
+        "CRITICAL PSA RULE: Finasteride and dutasteride lower serum PSA by ~50% after 6 months — clinicians double the measured PSA to avoid masking prostate cancer.",
+        "AUA/SUFU 2024 highlights dementia/delirium risk with oral bladder antimuscarinics (especially oxybutynin, ACB 3) in older adults: favor mirabegron, vibegron, or trospium.",
+        "Always notify your eye surgeon before cataract surgery if taking tamsulosin/silodosin/alfuzosin (Intraoperative Floppy Iris Syndrome · IFIS)."
+      ],
+      "avoid_or_caution_es": [
+        "ABSOLUTE CONTRAINDICATION: NEVER combine PDE5 inhibitors (sildenafil, tadalafil, vardenafil) with nitrates or nicorandil/riociguat (life-threatening hypotension).",
+        "Watch orthostatic hypotension with alpha-blockers + antihypertensives/PDE5i; silodosin is contraindicated with strong CYP3A4/P-gp inhibitors.",
+        "Mirabegron can raise blood pressure (avoid in severe uncontrolled hypertension) and inhibits CYP2D6."
+      ],
+      "monitoring_anchors_es": [
+        "Serum PSA (with ×2 adjustment after ≥6m of 5-ARI), blood pressure (mirabegron/alpha-blockers), post-void residual, and eGFR."
+      ],
+      "patient_plain_summary_es": "Prostate and bladder medicines ease urinary flow and reduce nighttime trips. Remember to tell your eye surgeon before cataract surgery, inform doctors about finasteride/dutasteride before a PSA test, and never mix ED pills with chest-pain nitrates.",
+      "patient_questions_es": [
+        "Because I take finasteride or dutasteride, should my PSA result be doubled when interpreted?",
+        "For overactive bladder, are there options with less dry mouth or memory risk?",
+        "Should I take my prostate pill after dinner to prevent dizziness when standing up?"
+      ]
+    }
+  },
+  "labs": {
+    "dexa_vitamin_d_calcium": {
+      "category_label_es": "Bone Health & Calcium-Phosphate Metabolism",
+      "title_clinical_es": "Bone Mineral Density (DEXA), 25-OH Vitamin D & Corrected Serum Calcium",
+      "title_patient_es": "Bone Density Scan (DEXA), Vitamin D & Calcium Test",
+      "typical_timing_es": "Calcium & vitamin D prior to bisphosphonate/denosumab/romosozumab and periodically; DEXA every 2–3 years",
+      "one_sentence_es": "Checks bone strength and verifies calcium and vitamin D levels so osteoporosis treatments work safely and effectively.",
+      "what_it_is_es": "A painless low-radiation bone scan paired with simple blood tests confirming your bones have the calcium and vitamin D they need.",
+      "what_it_is_not_es": "Not painful and not high radiation; low vitamin D is very common and straightforward to correct.",
+      "fasting_required_es": "DEXA does not require fasting (just avoid calcium supplements for 24 hours before the scan); ask the lab if other fasting blood tests are included.",
+      "exam_day_prep_steps_es": [
+        "Skip calcium supplement tablets for 24 hours before a DEXA scan so undissolved pills do not distort the image.",
+        "Wear comfortable clothing without metal zippers, buttons, or belts over hips/spine.",
+        "Bring your prior DEXA report (ideally done on the same scanner) for accurate comparison.",
+        "Take your other chronic medications normally."
+      ],
+      "expected_timeline_es": "Vitamin D recovers within 8–12 weeks of replacement; DEXA bone density shifts are reassessed every 2–3 years.",
+      "do_not_stop_reminder_es": "Never stop or delay denosumab or bisphosphonates because a DEXA looks stable — stability means the medicine is protecting your bones.",
+      "doctor_questions_es": [
+        "Are my calcium, vitamin D, and kidney labs safe before my next denosumab or bisphosphonate dose?",
+        "How did my bone density compare to my previous DEXA scan?",
+        "How much daily dietary calcium and vitamin D should I aim for?"
+      ],
+      "reference_source_label_es": "NOGG 2024 · Endocrine Society · FDA Denosumab Safety",
+      "brackets": {
+        "dexa_osteo": [
+          "DEXA T-score ≤ −2.5 (Osteoporosis) · −1.0 to −2.4 (Osteopenia)",
+          "WHO diagnostic thresholds for postmenopausal women and men ≥50y; interpret alongside FRAX and fracture history.",
+          "Guides selection between first-line bisphosphonate vs initial anabolic therapy in very high risk (NOGG 2024).",
+          "NOGG 2024 · Endocrine Society · WHO"
+        ],
+        "vitd_def": [
+          "25-OH Vitamin D: < 20 ng/mL (Deficient) · 20–30 ng/mL (Insufficient) · ≥30 ng/mL (Optimal in osteoporosis)",
+          "Deficiency impairs calcium absorption and increases severe hypocalcemia risk after denosumab or zoledronic acid.",
+          "Replete vitamin D and confirm normal calcium prior to parenteral antiresorptives.",
+          "Endocrine Society · NOGG 2024"
+        ],
+        "calc_hypo": [
+          "Corrected Calcium: < 8.5 mg/dL (Hypocalcemia) · > 10.5 mg/dL (Hypercalcemia)",
+          "Hypocalcemia contraindicates starting denosumab, zoledronic acid, or romosozumab until corrected (FDA Boxed Warning in advanced CKD).",
+          "Correct hypocalcemia beforehand; check calcium ~14 days post-denosumab in advanced CKD.",
+          "FDA Boxed Warning (Prolia 2024) · EMA"
+        ]
+      }
+    },
+    "psa_urology_5ari": {
+      "category_label_es": "Urologic Monitoring & 5-ARI PSA Adjustment Rule",
+      "title_clinical_es": "Prostate-Specific Antigen (PSA · ×2 Rule on Finasteride / Dutasteride)",
+      "title_patient_es": "Prostate Blood Test (PSA) & Finasteride / Dutasteride Note",
+      "typical_timing_es": "Baseline before starting finasteride/dutasteride, at 6 months to set a new nadir, then periodically per urology",
+      "one_sentence_es": "Tracks prostate health over time, keeping in mind that finasteride and dutasteride cut the measured PSA number roughly in half.",
+      "what_it_is_es": "A simple blood test helping urologists follow prostate size, inflammation, or trends across time.",
+      "what_it_is_not_es": "An elevated PSA does NOT automatically mean cancer — urinary infection, recent cycling, ejaculation, or benign enlargement commonly raise it temporarily.",
+      "fasting_required_es": "No fasting required for PSA alone; avoid prostate-irritating activities for 48 hours beforehand.",
+      "exam_day_prep_steps_es": [
+        "Avoid ejaculation and bicycle/spin-bike riding for 48 hours before the blood draw to avoid false spikes.",
+        "Always inform the lab and clinician if you take finasteride or dutasteride (including hair-loss doses).",
+        "If you recently had a UTI or urologic procedure, ask your urologist how long to wait before testing.",
+        "Take your prostate medicines normally."
+      ],
+      "expected_timeline_es": "Finasteride and dutasteride reach their steady ~50% PSA reduction after about 6 months of continuous therapy.",
+      "do_not_stop_reminder_es": "Do not stop finasteride or dutasteride before a PSA test — simply tell your clinician you take it so they apply the ×2 adjustment rule.",
+      "doctor_questions_es": [
+        "Since I take finasteride or dutasteride, what is my adjusted PSA value (doubled)?",
+        "What is my new baseline ('nadir') PSA to watch in future checks?",
+        "If I use testosterone, how often should PSA and hematocrit be monitored?"
+      ],
+      "reference_source_label_es": "EAU Male LUTS 2024/2025 · FDA SPL (Finasteride / Dutasteride)",
+      "brackets": {
+        "psa_5ari_rule": [
+          "5-ARI Rule (≥6 months Finasteride/Dutasteride): True PSA ≈ Measured PSA × 2",
+          "5-alpha-reductase inhibitors halve serum PSA predictably; omitting adjustment risks masking prostate cancer.",
+          "Any confirmed rise above on-treatment nadir warrants urologic evaluation even if raw PSA looks 'normal'.",
+          "EAU 2024 · FDA SPL"
+        ],
+        "psa_low_normal": [
+          "Baseline PSA without 5-ARI: < 2.5–4.0 ng/mL (age- and volume-adjusted)",
+          "Typical reference window; always evaluate trend/velocity and clinical exam.",
+          "With testosterone therapy, check PSA baseline and at 3–6–12 months.",
+          "EAU 2024 · AUA"
+        ],
+        "psa_elevated": [
+          "Elevated PSA or confirmed rise above prior nadir",
+          "Rule out benign triggers (prostatitis, UTI, BPH) and repeat standardized draw before invasive steps.",
+          "Verify adherence to 5-ARI (stopping rebounds PSA to double within months).",
+          "EAU 2024 · AUA"
+        ]
+      }
+    },
+    "inflammation_crp_esr_calprotectin": {
+      "category_label_es": "Inflammatory Activity (Rheumatology & IBD)",
+      "title_clinical_es": "Inflammatory Markers (CRP, ESR & Fecal Calprotectin in IBD)",
+      "title_patient_es": "Inflammation Checks (Blood CRP/ESR & Stool Calprotectin)",
+      "typical_timing_es": "Baseline on DMARD/biologic/mesalazine, every 3 months during active flares, and every 6–12 months in remission",
+      "one_sentence_es": "Measures active inflammation in your blood or intestine so your team can confirm whether your autoimmune or IBD therapy is achieving remission.",
+      "what_it_is_es": "An objective inflammation thermometer (CRP/ESR blood tests for joints; stool calprotectin for the intestinal lining).",
+      "what_it_is_not_es": "A single bump does not automatically mean your chronic condition flared — a viral cold or taking NSAIDs can raise CRP or calprotectin temporarily.",
+      "fasting_required_es": "CRP, ESR, and fecal calprotectin do NOT require fasting.",
+      "exam_day_prep_steps_es": [
+        "No fasting is required for CRP, ESR, or fecal calprotectin.",
+        "For fecal calprotectin, collect a small sample from your first morning stool in the clean lab cup (keep separate from urine/toilet water).",
+        "Tell your clinician if you took NSAIDs (ibuprofen, naproxen, diclofenac) in the past 2 weeks, as they can falsely elevate calprotectin.",
+        "If you take an anti-IL-6 biologic (tocilizumab/sarilumab), report any fever/illness even when CRP reads normal."
+      ],
+      "expected_timeline_es": "CRP often drops within days to weeks of effective therapy; fecal calprotectin reflects gut mucosal healing over 8–12 weeks.",
+      "do_not_stop_reminder_es": "Never stop methotrexate, mesalazine, or a biologic just because inflammation labs return to normal — staying on therapy maintains remission.",
+      "doctor_questions_es": [
+        "Do my CRP/ESR or fecal calprotectin results show we are reaching remission?",
+        "If I take tocilizumab or sarilumab, which infection signs should I watch since CRP stays suppressed?",
+        "How often should we repeat these markers to guide follow-up?"
+      ],
+      "reference_source_label_es": "EULAR Rheumatology 2025 · ECCO IBD 2024 (STRIDE-II)",
+      "brackets": {
+        "crp_remission": [
+          "Normal CRP (< 5 mg/L) · Fecal Calprotectin < 50–150 µg/g (IBD Remission)",
+          "Strongly linked to low inflammatory activity and endoscopic remission (ECCO STRIDE-II).",
+          "Anti-IL-6 agents (tocilizumab/sarilumab) pharmacologically suppress CRP and can mask serious infection.",
+          "EULAR · ECCO 2024"
+        ],
+        "calp_gray": [
+          "Fecal Calprotectin 150–250 µg/g (Gray zone) · Mild CRP elevation",
+          "May reflect mild inflammation or confounders (recent NSAIDs, PPIs, infectious gastroenteritis); recheck in 4–8 weeks.",
+          "Review adherence to mesalazine/biologics and avoid systemic NSAIDs in IBD.",
+          "ECCO 2024 · ACG IBD"
+        ],
+        "calp_active": [
+          "Fecal Calprotectin > 250 µg/g · Sustained marked CRP/ESR elevation",
+          "High probability of active mucosal or joint inflammation (rule out intercurrent infection such as C. difficile).",
+          "Prompts specialist review for dose optimization, biologic drug levels, or class switch.",
+          "ECCO 2024 · EULAR 2025"
+        ]
+      }
+    },
+    "pregnancy_beta_hcg_teratogen": {
+      "category_label_es": "Reproductive Safety & Pregnancy Prevention (Teratogens)",
+      "title_clinical_es": "Pregnancy Test (β-hCG) & Preconception Safety Monitoring (PPP / REMS)",
+      "title_patient_es": "Safety Pregnancy Check Before & During High-Caution Medicines",
+      "typical_timing_es": "Mandatory before starting major teratogens (and monthly in PPP/REMS programs such as isotretinoin/thalidomide/lenalidomide)",
+      "one_sentence_es": "Safely confirms you are not pregnant before starting or refilling medicines that can seriously harm a developing baby.",
+      "what_it_is_es": "A high-sensitivity blood or urine pregnancy check required by official safety programs (Pregnancy Prevention Programmes / REMS).",
+      "what_it_is_not_es": "Not unnecessary red tape — it prevents avoidable birth defects and gives you time to switch safely if you plan a pregnancy.",
+      "fasting_required_es": "No fasting required.",
+      "exam_day_prep_steps_es": [
+        "Complete the test within the required window before starting or picking up your refill.",
+        "If a period is missed or pregnancy is suspected, test BEFORE taking the next dose and notify your clinic the same day.",
+        "Tell your clinician if you take enzyme inducers (carbamazepine, topiramate) that can weaken contraceptive pills.",
+        "If planning a future pregnancy, ask months ahead (drugs like leflunomide, teriflunomide, or acitretin require extended washout)."
+      ],
+      "expected_timeline_es": "Immediate result on urine test or within hours on blood β-hCG; repeated monthly and 1 month post-therapy in strict PPP programs.",
+      "do_not_stop_reminder_es": "If your medicine treats epilepsy or a transplant and you get a positive pregnancy test, contact your specialist the SAME DAY for a safe guided switch — never abruptly stop antiseizure or transplant drugs without medical direction.",
+      "doctor_questions_es": [
+        "Which highly effective contraceptive method works reliably alongside my current medications?",
+        "How long before trying to conceive must this medicine be stopped or washed out?",
+        "Do I need monthly pregnancy tests throughout treatment?"
+      ],
+      "reference_source_label_es": "EMA / AEMPS PPP · FDA REMS · NICE NG217",
+      "brackets": {
+        "bhcg_neg_ppp": [
+          "Negative β-hCG prior to initiation / monthly refill (PPP Requirement)",
+          "Authorizes initiation/continuation with documented reliable contraception under EMA PPP / FDA REMS.",
+          "Mandatory for isotretinoin, acitretin, thalidomide, lenalidomide, mycophenolate, valproate, topiramate, and ERAs.",
+          "EMA PPP · FDA REMS"
+        ],
+        "bhcg_washout": [
+          "Preconception washout window (1 month to 3 years by molecule)",
+          "Regulatory clearance intervals before conception: isotretinoin (1m), methotrexate (1–3m), mycophenolate (6w), leflunomide/teriflunomide (2y or cholestyramine washout), acitretin (3y).",
+          "Coordinate preconception transition and folic acid supplementation ahead of time.",
+          "EMA EPAR · FDA SPL · NICE NG217"
+        ],
+        "bhcg_pos_urgent": [
+          "Positive β-hCG during known teratogen exposure",
+          "Requires same-day specialist and obstetric review for safe benefit-risk transition.",
+          "Retinoids/statins/ACEi stop after urgent medical contact; epilepsy/transplant require immediate guided transition without unmonitored withdrawal.",
+          "EMA PPP · NICE NG217 · EULAR"
+        ]
+      }
+    }
+  }
+}

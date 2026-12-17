@@ -1,0 +1,1272 @@
+[
+  {
+    "drug_a": "domperidone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Domperidona: CONTRAINDICADO (acumulación CYP3A4 + arritmia QTc)",
+    "patient_title_es": "No combinar domperidona con claritromicina por riesgo grave del corazón",
+    "patient_summary_es": "Claritromicina eleva los niveles de domperidona y ambos alargan el intervalo eléctrico cardíaco (QTc).",
+    "clinical_detail_es": "Contraindicación formal EMA PRAC / AEMPS CIMA §4.3: riesgo de prolongación QTc y muerte súbita arrítmica.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareo intenso o desmayo"
+    ],
+    "management_es": "Suspender/evitar domperidona durante macrólidos o elegir otro antiemético/antibiótico sin riesgo QTc.",
+    "source": "EMA PRAC / AEMPS CIMA §4.3 (Motilium)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "domperidone",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "QTc prolongation"
+    ],
+    "title_es": "Domperidona + Amiodarona: CONTRAINDICADO (prolongación aditiva QTc)",
+    "patient_title_es": "No combinar domperidona con amiodarona",
+    "patient_summary_es": "Las autoridades europeas prohíben juntar domperidona con fármacos que prolongan el intervalo QTc como amiodarona.",
+    "clinical_detail_es": "Contraindicación absoluta EMA PRAC / AEMPS CIMA §4.3 por riesgo de Torsades de Pointes.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "síncope"
+    ],
+    "management_es": "Evitar domperidona completamente en usuarios de amiodarona.",
+    "source": "EMA PRAC / AEMPS CIMA §4.3",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "domperidone",
+    "drug_b": "fluconazole",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "CYP3A4 inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Fluconazol + Domperidona: CONTRAINDICADO (doble riesgo CYP3A4 + QTc)",
+    "patient_title_es": "Evitar domperidona si tomas fluconazol",
+    "patient_summary_es": "Fluconazol frena la eliminación de domperidona y ambos pueden alterar el ritmo eléctrico cardíaco (QTc).",
+    "clinical_detail_es": "Contraindicación formal EMA/AEMPS §4.3 con antifúngicos azólicos inhibidores de CYP3A4 y prolongadores de QT.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareo súbito"
+    ],
+    "management_es": "Evitar combinación y consultar alternativa digestiva o antifúngica segura.",
+    "source": "EMA PRAC / AEMPS CIMA §4.3",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cyclobenzaprine",
+    "drug_b": "phenelzine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic / hypertensive crisis"
+    ],
+    "title_es": "Ciclobenzaprina + Fenelzina (IMAO): CONTRAINDICADO (crisis hiperpirética y convulsiones)",
+    "patient_title_es": "No combinar nunca ciclobenzaprina con fenelzina (IMAO)",
+    "patient_summary_es": "Ciclobenzaprina tiene estructura similar a los antidepresivos tricíclicos y está prohibida junto a IMAO.",
+    "clinical_detail_es": "FDA SPL §4 contraindica ciclobenzaprina junto a IMAO (y durante 14 días tras retirarlos) por riesgo de crisis hiperpirética, convulsiones y muerte.",
+    "red_flag_symptoms_es": [
+      "fiebre alta",
+      "agitación extrema",
+      "convulsiones"
+    ],
+    "management_es": "Contraindicado: evitar absolutamente y elegir alternativa no tricíclica.",
+    "source": "FDA SPL §4 (Flexeril)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cyclobenzaprine",
+    "drug_b": "tramadol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic synergy",
+      "Seizure threshold",
+      "CNS depression"
+    ],
+    "title_es": "Ciclobenzaprina + Tramadol: riesgo de síndrome serotoninérgico, convulsiones y sedación",
+    "patient_title_es": "Precaución al combinar ciclobenzaprina con tramadol",
+    "patient_summary_es": "Ambos aumentan serotonina y sueño; juntos incrementan riesgo de confusión, temblores o caídas.",
+    "clinical_detail_es": "FDA SPL §5/§7 advierte síndrome serotoninérgico, bajada del umbral convulsivo y sedación aditiva (especialmente en mayores).",
+    "red_flag_symptoms_es": [
+      "temblores o rigidez",
+      "sudoración excesiva",
+      "somnolencia intensa"
+    ],
+    "management_es": "Evitar combinación; valorar analgesia sin efecto serotoninérgico y medidas físicas para el espasmo.",
+    "source": "FDA SPL §5/§7 (Flexeril)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cyclobenzaprine",
+    "drug_b": "sertraline",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Serotonergic synergy"
+    ],
+    "title_es": "Ciclobenzaprina + Sertralina (ISRS): riesgo aumentado de síndrome serotoninérgico y sedación",
+    "patient_title_es": "Vigilar signos de alerta si combinas ciclobenzaprina con sertralina",
+    "patient_summary_es": "Ciclobenzaprina tiene actividad serotoninérgica y puede sumar somnolencia, confusión o temblores con antidepresivos ISRS.",
+    "clinical_detail_es": "FDA SPL §5 describe síndrome serotoninérgico al coadministrar ciclobenzaprina con ISRS/IRSN; vigilar en especial al inicio o en mayores.",
+    "red_flag_symptoms_es": [
+      "agitación",
+      "temblores",
+      "sudoración profusa"
+    ],
+    "management_es": "Limitar uso a pocos días o valorar alternativas no serotoninérgicas/fisioterapia.",
+    "source": "FDA SPL §5 (Flexeril)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydromorphone",
+    "drug_b": "clonazepam",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Hidromorfona + Clonazepam: ADVERTENCIA MAYOR de depresión respiratoria grave",
+    "patient_title_es": "Evitar combinar hidromorfona con clonazepam (riesgo respiratorio)",
+    "patient_summary_es": "Juntar un opioide potente con una benzodiacepina multiplica el riesgo de sedación profunda y respiración muy lenta.",
+    "clinical_detail_es": "FDA Boxed Warning para opioides + benzodiacepinas: riesgo mortal de sobredosis y depresión respiratoria.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "respiración lenta o superficial",
+      "dificultad para despertar"
+    ],
+    "management_es": "Evitar combinación siempre que sea posible; si imprescindible en paliativos, titular bajo supervisión estrecha.",
+    "source": "FDA Boxed Warning (Dilaudid) · AEMPS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydromorphone",
+    "drug_b": "gabapentin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Hidromorfona + Gabapentina: depresión aditiva del SNC y riesgo respiratorio",
+    "patient_title_es": "Precaución reforzada al combinar hidromorfona con gabapentina",
+    "patient_summary_es": "Ambos deprimen el sistema nervioso central y juntos aumentan somnolencia, caídas y lentitud respiratoria.",
+    "clinical_detail_es": "Advertencia FDA/EMA sobre gabapentinoides + opioides por incremento de hospitalizaciones y depresión respiratoria.",
+    "red_flag_symptoms_es": [
+      "somnolencia profunda",
+      "respiración lenta",
+      "mareos severos"
+    ],
+    "management_es": "Usar dosis mínimas eficaces, vigilar especialmente en ≥65 años/EPOC/ERC y evitar alcohol o benzodiacepinas.",
+    "source": "FDA Drug Safety Communication · EMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "piroxicam",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Bleeding",
+      "CYP2C9 / protein displacement"
+    ],
+    "title_es": "Piroxicam + Warfarina: riesgo muy alto de hemorragia digestiva grave y elevación del INR",
+    "patient_title_es": "Evitar piroxicam si tomas warfarina",
+    "patient_summary_es": "Piroxicam permanece muchos días en el cuerpo y multiplica el riesgo de úlcera sangrante y subida de INR con warfarina.",
+    "clinical_detail_es": "Sinergia hemorrágica GI de muy alto riesgo (EMA restringió piroxicam por toxicidad GI severa; CPIC CYP2C9).",
+    "red_flag_symptoms_es": [
+      "heces negras",
+      "sangrado en encías/orina",
+      "hematomas extensos"
+    ],
+    "management_es": "Evitar piroxicam completamente en anticoagulados; valorar paracetamol u otra analgesia segura.",
+    "source": "EMA PRAC (Piroxicam) · FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "piroxicam",
+    "drug_b": "lithium",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal lithium retention"
+    ],
+    "title_es": "Piroxicam + Litio: acumulación tóxica de litio por reducción del aclaramiento renal",
+    "patient_title_es": "Piroxicam puede intoxicar por litio al frenar su salida por los riñones",
+    "patient_summary_es": "Los AINE de semivida larga como piroxicam suben rápidamente el nivel de litio en sangre.",
+    "clinical_detail_es": "Disminución de eliminación renal de litio con riesgo de neurotoxicidad y nefrotoxicidad; monitorizar litemia o evitar AINE.",
+    "red_flag_symptoms_es": [
+      "temblor intenso de manos",
+      "náuseas o vómitos",
+      "confusión"
+    ],
+    "management_es": "Evitar piroxicam junto a litio; consultar alternativa analgésica no-AINE.",
+    "source": "FDA SPL §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia (valle)",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dexketoprofen",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "GI mucosa"
+    ],
+    "title_es": "Dexketoprofeno + Warfarina: riesgo elevado de sangrado digestivo y descontrol del INR",
+    "patient_title_es": "Evitar dexketoprofeno (Enantyum) si tomas warfarina",
+    "patient_summary_es": "Dexketoprofeno es un antiinflamatorio potente que aumenta seriamente el riesgo de sangrado gástrico con anticoagulantes.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 desaconseja dexketoprofeno junto a anticoagulantes orales por riesgo mayor de hemorragia gastrointestinal.",
+    "red_flag_symptoms_es": [
+      "heces negras",
+      "dolor de estómago agudo",
+      "sangrado persistente"
+    ],
+    "management_es": "Evitar combinación; valorar alternativas analgésicas seguras y vigilar INR.",
+    "source": "AEMPS CIMA §4.5 (Enantyum)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dexketoprofen",
+    "drug_b": "losartan",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Renal afferent constriction"
+    ],
+    "title_es": "Dexketoprofeno + Losartán: menor control de presión arterial y riesgo renal",
+    "patient_title_es": "Dexketoprofeno puede subir la presión y sobrecargar el riñón junto a losartán",
+    "patient_summary_es": "Los antiinflamatorios contrarrestan el efecto de losartán y pueden dañar el riñón especialmente con diuréticos o deshidratación.",
+    "clinical_detail_es": "Atenuación antihipertensiva y riesgo de insuficiencia renal aguda e hiperkalemia (especialmente si hay diurético asociado).",
+    "red_flag_symptoms_es": [
+      "hinchazón de tobillos",
+      "subida de presión",
+      "disminución de orina"
+    ],
+    "management_es": "Usar solo brevemente si es imprescindible, hidratarse bien y vigilar creatinina/potasio.",
+    "source": "AEMPS CIMA §4.5 (Enantyum)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe",
+      "Potasio (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ketoprofen",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "GI mucosa"
+    ],
+    "title_es": "Ketoprofeno + Warfarina: riesgo mayor de hemorragia gastrointestinal",
+    "patient_title_es": "Evitar ketoprofeno oral si tomas warfarina",
+    "patient_summary_es": "Ketoprofeno irrita el estómago y potencia el riesgo de hemorragias graves junto a anticoagulantes.",
+    "clinical_detail_es": "AEMPS CIMA y FDA SPL advierten evitar AINE sistémicos (ketoprofeno) junto a anticoagulantes orales por sangrado GI mayor.",
+    "red_flag_symptoms_es": [
+      "heces oscuras",
+      "sangrado inusual"
+    ],
+    "management_es": "Evitar ketoprofeno sistémico en anticoagulados; consultar alternativas seguras.",
+    "source": "FDA SPL §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ketoprofen",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Renal MTX clearance"
+    ],
+    "title_es": "Ketoprofeno + Metotrexato: reducción de eliminación renal y riesgo de toxicidad hematológica",
+    "patient_title_es": "Precaución mayor al combinar ketoprofeno con metotrexato",
+    "patient_summary_es": "Ketoprofeno puede retrasar la salida de metotrexato por los riñones y aumentar efectos adversos graves.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 describe casos de toxicidad grave hematológica/renal al asociar ketoprofeno con metotrexato.",
+    "red_flag_symptoms_es": [
+      "llagas en boca",
+      "fiebre o hematomas",
+      "fatiga extrema"
+    ],
+    "management_es": "Evitar AINE sin supervisión junto a metotrexato y controlar hemograma y TFGe.",
+    "source": "AEMPS CIMA §4.5 (Ketoprofeno)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nimesulide",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "Hepatotoxicity"
+    ],
+    "title_es": "Nimesulida + Warfarina: alto riesgo de hemorragia y sobrecarga hepática",
+    "patient_title_es": "Evitar nimesulida si tomas warfarina",
+    "patient_summary_es": "Nimesulida aumenta el riesgo de sangrado digestivo y añade riesgo hepático junto a anticoagulantes.",
+    "clinical_detail_es": "EMA restringió nimesulida a 2.ª línea ≤15 días por hepatotoxicidad; evitar junto a anticoagulantes o fármacos hepatotóxicos.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "piel u ojos amarillos",
+      "orina oscura"
+    ],
+    "management_es": "Evitar combinación y optar por analgésico más seguro.",
+    "source": "EMA PRAC (Nimesulide) · AEMPS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Perfil hepático"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "aceclofenac",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bleeding",
+      "GI mucosa"
+    ],
+    "title_es": "Aceclofenaco + Warfarina: riesgo elevado de sangrado digestivo",
+    "patient_title_es": "Evitar aceclofenaco si tomas warfarina",
+    "patient_summary_es": "Aceclofenaco es un antiinflamatorio relacionado con diclofenaco que potencia seriamente el riesgo hemorrágico con warfarina.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 advierte evitar coadministración con anticoagulantes por riesgo de hemorragia GI grave y elevación de INR.",
+    "red_flag_symptoms_es": [
+      "heces negras",
+      "hematomas extensos"
+    ],
+    "management_es": "Evitar combinación o monitorizar INR estrictamente si imprescindible.",
+    "source": "AEMPS CIMA §4.5 (Aceclofenaco)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prednisolone",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR elevation",
+      "GI bleeding"
+    ],
+    "title_es": "Prednisolona + Warfarina: elevación frecuente del INR y riesgo de sangrado digestivo",
+    "patient_title_es": "Prednisolona puede subir tu INR y aumentar el riesgo de sangrado con warfarina",
+    "patient_summary_es": "Los corticoides orales suelen potenciar a warfarina en pocos días e irritar el estómago.",
+    "clinical_detail_es": "Descrito aumento significativo del INR (3–7 días tras iniciar corticoide sistémico) y riesgo aditivo de úlcera digestiva.",
+    "red_flag_symptoms_es": [
+      "sangrado inusual",
+      "heces oscuras",
+      "hematomas espontáneos"
+    ],
+    "management_es": "Controlar INR a los 3–5 días de iniciar o suspender prednisolona y valorar gastroprotección con IBP.",
+    "source": "AEMPS CIMA §4.5 · FDA SPL",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prednisolone",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "GI ulcer / bleeding"
+    ],
+    "title_es": "Prednisolona + Ibuprofeno (AINE): riesgo multiplicado de úlcera y hemorragia digestiva",
+    "patient_title_es": "Evitar ibuprofeno si estás tomando prednisolona oral",
+    "patient_summary_es": "Combinar un corticoide oral con un antiinflamatorio multiplica varias veces el riesgo de úlcera gástrica sangrante.",
+    "clinical_detail_es": "Sinergia lesiva sobre mucosa gástrica (RR hemorragia GI >4×); evitar o añadir gastroprotección obligatoria con IBP.",
+    "red_flag_symptoms_es": [
+      "dolor fuerte en boca del estómago",
+      "heces negras",
+      "vómito oscuro"
+    ],
+    "management_es": "Evitar AINE durante corticoides sistémicos; si imprescindible, confirmar protección gástrica con IBP.",
+    "source": "AEMPS CIMA §4.5 · NICE",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "methylprednisolone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition"
+    ],
+    "title_es": "Claritromicina + Metilprednisolona: acumulación de corticoide (riesgo de síndrome de Cushing / supresión suprarrenal)",
+    "patient_title_es": "Claritromicina puede acumular metilprednisolona y potenciar sus efectos secundarios",
+    "patient_summary_es": "Claritromicina frena la eliminación de metilprednisolona, favoreciendo subida de azúcar, presión arterial o insomnio.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 reducen el aclaramiento de metilprednisolona >60% aumentando exposición sistémica.",
+    "red_flag_symptoms_es": [
+      "subida brusca de glucemia o presión",
+      "hinchazón facial",
+      "agitación o insomnio severo"
+    ],
+    "management_es": "Elegir antibiótico sin inhibición CYP3A4 o vigilar glucemia, presión y ajustar dosis bajo control médico.",
+    "source": "FDA SPL §7 (Medrol) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "methylprednisolone",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR elevation",
+      "GI bleeding"
+    ],
+    "title_es": "Metilprednisolona + Warfarina: descontrol del INR (especialmente en pulsos) y sangrado GI",
+    "patient_title_es": "Metilprednisolona puede elevar mucho tu INR si tomas warfarina",
+    "patient_summary_es": "Los corticoides en dosis moderadas o altas alteran rápidamente el INR y aumentan el riesgo de sangrado gástrico.",
+    "clinical_detail_es": "FDA SPL §7 describe elevación marcada del INR tras ciclos/pulsos de metilprednisolona con warfarina.",
+    "red_flag_symptoms_es": [
+      "sangrado activo",
+      "hematomas extensos",
+      "heces negras"
+    ],
+    "management_es": "Adelantar control de INR (3–5 días) y confirmar gastroprotección con el médico.",
+    "source": "FDA SPL §7 (Medrol)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "betamethasone",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "GI ulcer / bleeding"
+    ],
+    "title_es": "Betametasona sistémica + Ibuprofeno: alto riesgo de úlcera y hemorragia gástrica",
+    "patient_title_es": "Evitar antiinflamatorios como ibuprofeno junto a betametasona oral o inyectable",
+    "patient_summary_es": "Juntar un corticoide potente con ibuprofeno aumenta fuertemente la irritación y sangrado del estómago.",
+    "clinical_detail_es": "Sinergia ulcerogénica gastrointestinal; evitar AINE sistémicos o valorar gastroprotección con IBP.",
+    "red_flag_symptoms_es": [
+      "dolor abdominal intenso",
+      "heces oscuras"
+    ],
+    "management_es": "Evitar AINE sistémicos junto a corticoides; usar paracetamol u otra opción evaluada en consulta.",
+    "source": "AEMPS CIMA §4.5 (Betametasona)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "baclofen",
+    "drug_b": "oxycodone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Baclofeno + Oxicodona: sedación intensa, debilidad y riesgo de depresión respiratoria",
+    "patient_title_es": "Precaución mayor al combinar baclofeno con oxicodona",
+    "patient_summary_es": "Ambos medicamentos frenan el sistema nervioso central; juntos aumentan somnolencia, caídas y respiración lenta.",
+    "clinical_detail_es": "Sinergia depresora del SNC con riesgo elevado de sedación profunda y caídas (especialmente si existe ERC que acumula baclofeno).",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "respiración lenta",
+      "confusión o caídas"
+    ],
+    "management_es": "Titular con máxima cautela, verificar TFGe y nunca suspender baclofeno bruscamente.",
+    "source": "FDA SPL §5/§7 (Baclofen) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "memantine",
+    "drug_b": "amantadine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive NMDA antagonism"
+    ],
+    "title_es": "Memantina + Amantadina: evitar combinación (riesgo de psicosis tóxica, confusión y alucinaciones)",
+    "patient_title_es": "Evitar combinar memantina con amantadina",
+    "patient_summary_es": "Ambos actúan sobre el mismo receptor cerebral (NMDA); juntarlos eleva el riesgo de confusión, agitación o alucinaciones.",
+    "clinical_detail_es": "FDA SPL §7 y EMA EPAR (Ebixa) desaconsejan coadministrar memantina con otros antagonistas NMDA (amantadina, ketamina, dextrometorfano).",
+    "red_flag_symptoms_es": [
+      "alucinaciones",
+      "confusión súbita o agitación",
+      "mareos intensos"
+    ],
+    "management_es": "Evitar coadministración o reevaluar el esquema neurológico con especialista.",
+    "source": "EMA EPAR (Ebixa) · FDA SPL §7 (Namenda)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "memantine",
+    "drug_b": "acetazolamide",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Urine alkalinization / reduced renal clearance"
+    ],
+    "title_es": "Acetazolamida + Memantina: alcalinización urinaria que acumula memantina (~80% menor aclaramiento)",
+    "patient_title_es": "Acetazolamida puede hacer que memantina se acumule en el organismo",
+    "patient_summary_es": "Al volver más alcalina la orina, los riñones eliminan memantina mucho más lento, aumentando mareos o confusión.",
+    "clinical_detail_es": "EMA EPAR / FDA SPL §7: condiciones o fármacos que alcalinizan la orina (pH ~8, acetazolamida, bicarbonato de sodio) reducen el aclaramiento renal de memantina ~80%.",
+    "red_flag_symptoms_es": [
+      "confusión",
+      "mareo intenso",
+      "dolor de cabeza o alucinaciones"
+    ],
+    "management_es": "Vigilar tolerabilidad neurológica y valorar ajuste de dosis de memantina o alternativa sin alcalinización urinaria.",
+    "source": "EMA EPAR (Ebixa) · FDA SPL §7 (Namenda)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "mesalazine",
+    "drug_b": "azathioprine",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "TPMT inhibition / myelosuppression"
+    ],
+    "title_es": "Mesalazina + Azatioprina: aumento de metabolitos 6-TGN y riesgo de leucopenia / mielosupresión",
+    "patient_title_es": "Combinar mesalazina con azatioprina requiere controles frecuentes de hemograma",
+    "patient_summary_es": "Es una combinación frecuente en colitis ulcerosa/Crohn, pero mesalazina puede potenciar el efecto de azatioprina sobre los glóbulos blancos.",
+    "clinical_detail_es": "Los aminosalicilatos (mesalazina, sulfasalazina) inhiben parcialmente TPMT elevando 6-tioguanina y el riesgo de leucopenia.",
+    "red_flag_symptoms_es": [
+      "fiebre o escalofríos",
+      "llagas en boca",
+      "hematomas o cansancio extremo"
+    ],
+    "management_es": "Mantener seguimiento estricto de hemograma (RAN) al iniciar o cambiar dosis de mesalazina/azatioprina.",
+    "source": "ECCO 2024 · AEMPS CIMA §4.5 (Mesalazina)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma con RAN"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "mesalazine",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Additive nephrotoxicity",
+      "IBD flare risk"
+    ],
+    "title_es": "Mesalazina + Ibuprofeno (AINE): mayor riesgo renal (nefritis intersticial) y posible rebote de EII",
+    "patient_title_es": "Evitar antiinflamatorios como ibuprofeno si tomas mesalazina",
+    "patient_summary_es": "Tanto mesalazina como los AINE exigen cuidar el riñón, y los AINE pueden reactivar brotes de colitis ulcerosa o Crohn.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 advierte vigilancia renal ante coadministración con agentes nefrotóxicos (AINE) y ECCO desaconseja AINE sistémicos en EII.",
+    "red_flag_symptoms_es": [
+      "dolor abdominal o diarrea con sangre",
+      "disminución de orina"
+    ],
+    "management_es": "Preferir paracetamol para fiebre o dolor leve y controlar creatinina periódicamente.",
+    "source": "AEMPS CIMA §4.5 · ECCO 2024",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "risedronate",
+    "drug_b": "calcium carbonate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "GI divalent cation chelation"
+    ],
+    "title_es": "Calcio + Risedronato: bloqueo casi completo de absorción del bifosfonato (SEPARAR HORARIOS)",
+    "patient_title_es": "Separa el calcio de tu risedronato: si van juntos, el hueso no lo absorbe",
+    "patient_summary_es": "El calcio se une químicamente a risedronato en el estómago e impide que pase a la sangre.",
+    "clinical_detail_es": "Quelación gastrointestinal por cationes polivalentes (Ca2+, Mg2+, Fe2+, Al3+) que anula la biodisponibilidad oral del bifosfonato.",
+    "red_flag_symptoms_es": [
+      "falta de protección ósea a largo plazo"
+    ],
+    "management_es": "Tomar risedronato en ayunas solo con agua simple y esperar al menos 30–60 min (idealmente calcio con almuerzo/cena).",
+    "source": "FDA SPL §7 (Actonel) · AEMPS CIMA",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ibandronate",
+    "drug_b": "calcium carbonate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "GI divalent cation chelation"
+    ],
+    "title_es": "Calcio + Ibandronato: anulación de absorción oral por quelación (SEPARAR ≥60 min)",
+    "patient_title_es": "No tomes calcio junto a ibandronato: sepáralos para que funcione bien",
+    "patient_summary_es": "El calcio bloquea la absorción de ibandronato en el estómago; deben ir en horarios distintos.",
+    "clinical_detail_es": "Quelación directa por cationes polivalentes; FDA SPL y AEMPS exigen ayuno estricto con agua simple y separación ≥60 minutos.",
+    "red_flag_symptoms_es": [
+      "pérdida de eficacia en prevención de fracturas"
+    ],
+    "management_es": "Tomar ibandronato en ayunas con agua simple y dejar el suplemento de calcio para el almuerzo o la cena.",
+    "source": "FDA SPL §7 (Boniva) · AEMPS CIMA",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "naldemedine",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 / P-gp strong inhibition"
+    ],
+    "title_es": "Claritromicina + Naldemedina: aumento marcado de exposición (dolor abdominal/diarrea)",
+    "patient_title_es": "Claritromicina eleva los niveles de naldemedina",
+    "patient_summary_es": "Inhibidores potentes de CYP3A4 como claritromicina elevan los niveles de naldemedina aumentando cólicos o diarrea.",
+    "clinical_detail_es": "FDA SPL §7 y EMA EPAR (Rizmoic) describen aumento ~2.9× del AUC de naldemedina con inhibidores potentes de CYP3A4.",
+    "red_flag_symptoms_es": [
+      "dolor abdominal intenso",
+      "diarrea profusa",
+      "síntomas de abstinencia opioide"
+    ],
+    "management_es": "Evitar inhibidores potentes CYP3A4 o vigilar estrechamente tolerabilidad digestiva con el médico.",
+    "source": "FDA SPL §7 (Symproic) · EMA EPAR (Rizmoic)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "naldemedine",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Naldemedina: pérdida casi total de eficacia (~83% menor AUC)",
+    "patient_title_es": "Rifampicina anula el efecto de naldemedina",
+    "patient_summary_es": "Rifampicina acelera drásticamente la eliminación de naldemedina impidiendo que alivie el estreñimiento por opioides.",
+    "clinical_detail_es": "FDA SPL §7 recomienda evitar coadministración con inductores potentes de CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan).",
+    "red_flag_symptoms_es": [
+      "reaparición de estreñimiento severo"
+    ],
+    "management_es": "Evitar combinación o utilizar laxantes osmóticos (macrogol) que no dependen de CYP3A4.",
+    "source": "FDA SPL §7 (Symproic) · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prucalopride",
+    "drug_b": "clarithromycin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp inhibition",
+      "QTc caution"
+    ],
+    "title_es": "Claritromicina + Prucaloprida: posible elevación moderada de prucaloprida (vigilar cefalea/diarrea)",
+    "patient_title_es": "Vigilar dolor de cabeza o diarrea si combinas claritromicina con prucaloprida",
+    "patient_summary_es": "Los macrólidos inhiben transportadores que ayudan a eliminar prucaloprida, pudiendo aumentar molestias digestivas o cefalea.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 describe aumento ~30% en exposición con inhibidores potentes de P-gp/macrólidos.",
+    "red_flag_symptoms_es": [
+      "diarrea intensa",
+      "dolor de cabeza persistente"
+    ],
+    "management_es": "Vigilar tolerabilidad durante el ciclo antibiótico y consultar si aparecen palpitaciones o diarrea intensa.",
+    "source": "EMA EPAR / AEMPS CIMA §4.5 (Resolor)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "mosapride",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "CYP3A4 inhibition",
+      "QTc prolongation"
+    ],
+    "title_es": "Claritromicina + Mosaprida: mayor exposición de mosaprida y precaución por intervalo QTc",
+    "patient_title_es": "Evitar combinar claritromicina con mosaprida",
+    "patient_summary_es": "Claritromicina frena la eliminación de mosaprida y puede sumar riesgo sobre el ritmo eléctrico cardíaco (QTc).",
+    "clinical_detail_es": "Inhibición CYP3A4 eleva niveles plasmáticos de mosaprida; evitar coadministración con macrólidos prolongadores de QTc.",
+    "red_flag_symptoms_es": [
+      "palpitaciones",
+      "mareo intenso"
+    ],
+    "management_es": "Pausar o sustituir mosaprida durante macrólidos tras consultar al médico o farmacéutico.",
+    "source": "PMDA / Fichas técnicas LATAM (Mosaprida)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "norethisterone",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Noretisterona: FALLO ANTICONCEPTIVO por inducción potente CYP3A4",
+    "patient_title_es": "Rifampicina reduce fuertemente la protección anticonceptiva de noretisterona",
+    "patient_summary_es": "Rifampicina acelera la eliminación de la hormona y puede provocar embarazo no planificado o sangrados irregulares.",
+    "clinical_detail_es": "OMS MEC / CDC MEC / FDA SPL: los inductores potentes (rifampicina, carbamazepina, fenitoína, hierba de San Juan) reducen marcadamente los niveles de progestágenos orales.",
+    "red_flag_symptoms_es": [
+      "sangrado intermenstrual",
+      "pérdida de protección anticonceptiva"
+    ],
+    "management_es": "Utilizar método de barrera adicional o valorar DIU / medroxiprogesterona inyectable (DMPA) según OMS MEC.",
+    "source": "WHO MEC 2025 · FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dienogest",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Carbamazepina + Dienogest: caída marcada de exposición (>50% · pérdida de control de endometriosis/anticoncepción)",
+    "patient_title_es": "Carbamazepina puede restar eficacia a dienogest",
+    "patient_summary_es": "Carbamazepina acelera el metabolismo de dienogest reduciendo el alivio del dolor de endometriosis y la eficacia anticonceptiva.",
+    "clinical_detail_es": "EMA / AEMPS CIMA §4.5 (Visanne): inductores potentes de CYP3A4 reducen el AUC de dienogest ~83% (rifampicina) y >50% (carbamazepina).",
+    "red_flag_symptoms_es": [
+      "reaparición de dolor pélvico o sangrado irregular"
+    ],
+    "management_es": "Evaluar alternativa no dependiente de CYP3A4 o ajuste con ginecología y neurología.",
+    "source": "AEMPS CIMA §4.5 (Visanne)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "medroxyprogesterone",
+    "drug_b": "rifampin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Medroxiprogesterona (oral): reducción de eficacia (DMPA inyectable mantiene eficacia OMS MEC)",
+    "patient_title_es": "Rifampicina reduce la pastilla de medroxiprogesterona (la inyección trimestral sí suele mantenerse eficaz)",
+    "patient_summary_es": "Los inductores fuertes como rifampicina reducen las pastillas hormonales orales, mientras que la inyección trimestral DMPA conserva buena protección según la OMS.",
+    "clinical_detail_es": "WHO MEC 2025 diferencia MPA oral (reducida por rifampicina/carbamazepina) frente a DMPA inyectable (Categoría 1: sin pérdida clínica de eficacia anticonceptiva).",
+    "red_flag_symptoms_es": [
+      "sangrado irregular en vía oral"
+    ],
+    "management_es": "Si se usa por vía oral junto a rifampicina, reforzar protección; si se usa DMPA inyectable trimestral, respetar puntualidad de la aplicación.",
+    "source": "WHO MEC 2025 · CDC MEC 2024",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dutasteride",
+    "drug_b": "ritonavir",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong inhibition"
+    ],
+    "title_es": "Ritonavir + Dutasterida: acumulación progresiva de dutasterida (semivida muy larga)",
+    "patient_title_es": "Ritonavir puede acumular dutasterida en tu organismo",
+    "patient_summary_es": "Dutasterida tarda semanas en eliminarse; inhibidores potentes de CYP3A4 como ritonavir elevan sus niveles con el tiempo.",
+    "clinical_detail_es": "FDA SPL §7 y EMA EPAR advierten precaución con inhibidores potentes crónicos de CYP3A4 (ritonavir, cobicistat, itraconazol) por acumulación de dutasterida.",
+    "red_flag_symptoms_es": [
+      "mareo",
+      "sensibilidad mamaria o efectos sexuales aumentados"
+    ],
+    "management_es": "Monitorizar efectos adversos o valorar menor frecuencia de toma/alternativa con urología.",
+    "source": "FDA SPL §7 (Avodart) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "finasteride",
+    "drug_b": "clarithromycin",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 inhibition"
+    ],
+    "title_es": "Claritromicina + Finasterida: posible elevación leve-transitoria de finasterida",
+    "patient_title_es": "Cruce menor entre claritromicina y finasterida (sin cambio habitual)",
+    "patient_summary_es": "Finasterida se metaboliza por CYP3A4 pero tiene un margen amplio; un ciclo corto de claritromicina rara vez requiere cambiarla.",
+    "clinical_detail_es": "Metabolismo CYP3A4 sin toxicidad aguda relevante en ciclos cortos; vigilar síntomas solo si aparecen.",
+    "red_flag_symptoms_es": [
+      "mareo leve"
+    ],
+    "management_es": "No requiere suspender finasterida; solo informar a tu médico si tomas inhibidores CYP3A4 crónicos.",
+    "source": "FDA SPL §7 (Proscar) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "trospium",
+    "drug_b": "donepezil",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Anticholinergic vs cholinergic antagonism"
+    ],
+    "title_es": "Trospio + Donepezilo: posible atenuación parcial del efecto cognitivo (preferir beta-3 en demencia)",
+    "patient_title_es": "Trospio tiene mucho menor paso cerebral que oxibutinina, pero conviene vigilar si tomas donepezilo",
+    "patient_summary_es": "Aunque trospio entra muy poco al cerebro, cualquier anticolinérgico puede oponerse levemente a medicamentos de memoria; mirabegrón/vibegrón evitan esa vía.",
+    "clinical_detail_es": "Antagonismo farmacodinámico potencial entre antimuscarínicos urinarios e inhibidores de colinesterasa (trospio es amina cuaternaria con menor paso BHE que oxibutinina).",
+    "red_flag_symptoms_es": [
+      "boca seca o estreñimiento",
+      "desorientación leve"
+    ],
+    "management_es": "Valorar agonista beta-3 (mirabegrón/vibegrón) como primera elección en vejiga hiperactiva en usuarios de donepezilo.",
+    "source": "AUA/SUFU OAB 2024 · NICE NG97",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bazedoxifene",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "UGT induction"
+    ],
+    "title_es": "Rifampicina + Bazedoxifeno: descenso marcado de protección ósea y endometrial",
+    "patient_title_es": "Rifampicina reduce el efecto protector de bazedoxifeno",
+    "patient_summary_es": "Rifampicina acelera la eliminación de bazedoxifeno pudiendo restar eficacia en osteoporosis o protección endometrial.",
+    "clinical_detail_es": "FDA SPL §7 (Duavee) / EMA EPAR (Conbriza): inductores potentes de UGT (rifampicina, fenobarbital, carbamazepina, fenitoína) reducen exposición de bazedoxifeno.",
+    "red_flag_symptoms_es": [
+      "sangrado uterino irregular"
+    ],
+    "management_es": "Evitar combinación o reevaluar protección ósea/endometrial con especialista.",
+    "source": "EMA EPAR (Conbriza) · FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prednisolone",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 strong induction"
+    ],
+    "title_es": "Rifampicina + Prednisolona: caída >50% del efecto corticoide (riesgo de crisis suprarrenal o brote)",
+    "patient_title_es": "Rifampicina acelera la eliminación de prednisolona y puede restarle efecto",
+    "patient_summary_es": "Si tomas corticoides crónicos y empiezas rifampicina, puede ser necesario ajustar la dosis con tu médico para evitar recaída o debilidad extrema.",
+    "clinical_detail_es": "Inducción potente de CYP3A4 aumenta el aclaramiento de prednisolona ~2×; las guías TB/endocrino recomiendan monitorizar y frecuentemente duplicar dosis durante rifampicina.",
+    "red_flag_symptoms_es": [
+      "debilidad intensa o mareo al levantarse",
+      "reaparición de brote inflamatorio"
+    ],
+    "management_es": "Confirmar ajuste temporal de dosis de prednisolona con el médico al iniciar y al finalizar rifampicina.",
+    "source": "FDA SPL §7 · WHO TB Guidelines",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "methylprednisolone",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "GI ulcer / bleeding"
+    ],
+    "title_es": "Metilprednisolona + Ibuprofeno: riesgo multiplicado de úlcera y hemorragia digestiva",
+    "patient_title_es": "Evitar ibuprofeno mientras tomas metilprednisolona",
+    "patient_summary_es": "Combinar un corticoide con antiinflamatorios irrita fuertemente la mucosa gástrica y multiplica el riesgo de sangrado.",
+    "clinical_detail_es": "Sinergia ulcerogénica gastrointestinal; evitar AINE sistémicos o añadir IBP gastroprotector si imprescindible.",
+    "red_flag_symptoms_es": [
+      "dolor de estómago intenso",
+      "heces negras"
+    ],
+    "management_es": "Evitar AINE sistémicos junto a metilprednisolona; valorar paracetamol u opciones evaluadas en consulta.",
+    "source": "FDA SPL §7 (Medrol) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "mesalazine",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR variation"
+    ],
+    "title_es": "Mesalazina + Warfarina: posible variación (descenso o subida) del INR",
+    "patient_title_es": "Controlar el INR si empiezas o cambias dosis de mesalazina tomando warfarina",
+    "patient_summary_es": "Mesalazina puede alterar levemente el efecto de warfarina; un control de INR a los pocos días confirma estabilidad.",
+    "clinical_detail_es": "AEMPS CIMA §4.5 describe casos de atenuación o potenciación del efecto anticoagulante de cumarínicos con mesalazina.",
+    "red_flag_symptoms_es": [
+      "hematomas o sangrado inusual"
+    ],
+    "management_es": "Repetir control de INR al iniciar, cambiar dosis o suspender mesalazina.",
+    "source": "AEMPS CIMA §4.5 (Mesalazina)",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "baclofen",
+    "drug_b": "clonazepam",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "CNS / respiratory depression"
+    ],
+    "title_es": "Baclofeno + Clonazepam: sedación severa, hipotonía y alto riesgo de caídas",
+    "patient_title_es": "Precaución reforzada al combinar baclofeno con clonazepam",
+    "patient_summary_es": "Ambos relajan el sistema nervioso y juntos aumentan somnolencia profunda, debilidad muscular y caídas.",
+    "clinical_detail_es": "Sinergia GABAérgica depresora del SNC con alto riesgo de caídas y depresión respiratoria, sobre todo en adultos mayores o ERC.",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema",
+      "debilidad marcada",
+      "mareo o caídas"
+    ],
+    "management_es": "Evitar asociación innecesaria, no conducir y revisar dosis mínimas eficaces con neurología.",
+    "source": "FDA SPL §7 (Baclofen) · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-17",
+    "review_status": "approved"
+  }
+]

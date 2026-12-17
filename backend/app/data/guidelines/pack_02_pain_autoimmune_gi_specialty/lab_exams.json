@@ -1,0 +1,385 @@
+{
+  "exams": [
+    {
+      "exam_id": "dexa_vitamin_d_calcium",
+      "category_code": "efficacy_control",
+      "category_label_es": "Salud Ósea y Metabolismo Fosfocálcico",
+      "priority_rank": 40,
+      "title_clinical_es": "Densitometría Ósea (DEXA), Vitamina D (25-OH) y Calcio Sérico Corregido",
+      "title_patient_es": "Examen de Huesos (Densitometría DEXA), Vitamina D y Calcio",
+      "short_code": "DEXA / Vit D / Ca",
+      "typical_timing_es": "Calcio y vitamina D antes de iniciar bifosfonato/denosumab/romosozumab y periódicamente; DEXA cada 2–3 años",
+      "trigger_drug_inns": [
+        "alendronate",
+        "risedronate",
+        "ibandronate",
+        "zoledronic acid",
+        "denosumab",
+        "teriparatide",
+        "romosozumab",
+        "raloxifene",
+        "bazedoxifene",
+        "calcium carbonate",
+        "vitamin d",
+        "calcifediol",
+        "calcitriol",
+        "prednisone",
+        "prednisolone"
+      ],
+      "trigger_indications": [
+        "osteoporosis"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Evalúa la fortaleza de tus huesos y confirma que tienes suficiente calcio y vitamina D para que tu tratamiento de osteoporosis funcione con seguridad.",
+      "what_it_is_es": "Una medición indolora de densidad ósea (DEXA) junto a análisis simples de sangre para asegurar la materia prima del hueso (calcio y vitamina D).",
+      "what_it_is_not_es": "No es un examen doloroso ni con radiación alta (la DEXA usa una fracción mínima de rayos X), y tener vitamina D baja tiene corrección sencilla.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "La DEXA no requiere ayuno (solo evitar suplementos de calcio las 24 h previas para que no alteren la imagen abdominal); para calcio/vitamina D consultar si el pedido incluye otros exámenes en ayunas.",
+      "exam_day_prep_steps_es": [
+        "No tomes suplementos de calcio durante las 24 horas previas a una densitometría ósea (DEXA), porque una pastilla sin disolver en el abdomen puede falsear la imagen.",
+        "Usa ropa cómoda sin cierres, botones metálicos ni cinturones en la zona de la cadera/columna.",
+        "Lleva tu densitometría anterior (idealmente hecha en el mismo centro) para comparar la evolución real.",
+        "Toma normalmente el resto de tus medicamentos crónicos."
+      ],
+      "expected_timeline_es": "La vitamina D mejora en 8–12 semanas de reposición; los cambios de densidad ósea en DEXA se evalúan cada 2–3 años.",
+      "do_not_stop_reminder_es": "Nunca suspendas ni atrases tu inyección de denosumab ni tus bifosfonatos por cuenta propia al ver una DEXA estable: mantener el hueso estable es un éxito del tratamiento.",
+      "doctor_questions_es": [
+        "¿Mis niveles de calcio y vitamina D están en rango seguro antes de mi próxima dosis de denosumab o bifosfonato?",
+        "¿Cómo cambió mi densidad ósea respecto a la densitometría anterior?",
+        "¿Qué cantidad de calcio de la dieta y vitamina D necesito al día?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "dexa_osteo",
+          "bracket_label_es": "DEXA T-score ≤ −2,5 (Osteoporosis) · −1,0 a −2,4 (Osteopenia)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Criterio diagnóstico OMS en mujeres posmenopáusicas y varones ≥50 años; integrar siempre con herramienta FRAX y fracturas previas.",
+          "drug_considerations_es": "Guía la elección entre bifosfonato oral/IV de 1.ª línea o terapia anabólica inicial en muy alto riesgo (NOGG 2024).",
+          "source_citation_es": "NOGG 2024 · Endocrine Society · OMS"
+        },
+        {
+          "bracket_id": "vitd_def",
+          "bracket_label_es": "Vitamina D 25-OH: < 20 ng/mL (Déficit) · 20–30 ng/mL (Insuficiencia) · ≥30 ng/mL (Suficiente en osteoporosis)",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "El déficit de vitamina D reduce absorción de calcio y aumenta riesgo de hipocalcemia grave tras denosumab o ácido zoledrónico.",
+          "drug_considerations_es": "Reponer vitamina D y verificar calcio antes de administrar antirresortivos potentes parenterales.",
+          "source_citation_es": "Endocrine Society · NOGG 2024 · FDA SPL"
+        },
+        {
+          "bracket_id": "calc_hypo",
+          "bracket_label_es": "Calcio corregido: < 8,5 mg/dL (Hipocalcemia) · > 10,5 mg/dL (Hipercalcemia)",
+          "severity_tone": "critical",
+          "clinical_meaning_es": "Hipocalcemia contraindica iniciar denosumab, zoledrónico o romosozumab hasta corregirla (FDA Boxed Warning en denosumab con ERC avanzada); hipercalcemia obliga a revisar teriparatida/tiazidas/PTH.",
+          "drug_considerations_es": "Corregir hipocalcemia previamente; controlar calcio a los 14 días tras denosumab en ERC avanzada.",
+          "source_citation_es": "FDA Boxed Warning (Prolia 2024) · EMA EPAR"
+        }
+      ],
+      "reference_source_label_es": "NOGG 2024 · Endocrine Society · FDA Seguridad Denosumab",
+      "reference_source_url": "https://www.nogg.org.uk/full-guideline",
+      "evidence_year": 2024
+    },
+    {
+      "exam_id": "psa_urology_5ari",
+      "category_code": "organ_safety",
+      "category_label_es": "Seguimiento Urológico y Regla de Ajuste PSA (5-ARI)",
+      "priority_rank": 42,
+      "title_clinical_es": "Antígeno Prostático Específico (PSA · Regla ×2 en Finasterida/Dutasterida)",
+      "title_patient_es": "Examen de Próstata (PSA) y Cuidado con Finasterida / Dutasterida",
+      "short_code": "PSA (5-ARI)",
+      "typical_timing_es": "Basal antes de iniciar finasterida/dutasterida, a los 6 meses para fijar nuevo nadir, y luego control periódico urológico",
+      "trigger_drug_inns": [
+        "finasteride",
+        "dutasteride",
+        "tamsulosin",
+        "silodosin",
+        "alfuzosin",
+        "terazosin",
+        "testosterone"
+      ],
+      "trigger_indications": [
+        "prostate"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Mide una proteína producida por la próstata para dar seguimiento urológico, recordando que finasterida y dutasterida bajan artificialmente el número a la mitad.",
+      "what_it_is_es": "Un análisis de sangre sencillo que orienta al urólogo sobre el tamaño, inflamación o cambios en la próstata a lo largo del tiempo.",
+      "what_it_is_not_es": "Un PSA elevado NO significa automáticamente cáncer: una infección urinaria, andar en bicicleta, eyaculación reciente o próstata grande benigna también lo suben temporalmente.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "El PSA por sí solo no requiere ayuno, pero sí evitar actividad que irrite la próstata durante las 48 horas previas.",
+      "exam_day_prep_steps_es": [
+        "Evita eyaculación y ciclismo/bicicleta estática durante las 48 horas previas al análisis para evitar falsas elevaciones.",
+        "Avisa siempre al laboratorio y a tu médico si tomas finasterida o dutasterida (incluso en dosis bajas para caída del cabello).",
+        "Si tuviste infección urinaria reciente o tacto rectal/cistoscopia, pregunta al urólogo cuánto esperar antes de sacar la muestra.",
+        "Toma tus medicamentos de la próstata normalmente."
+      ],
+      "expected_timeline_es": "Finasterida y dutasterida alcanzan su descenso estable del PSA (~50%) recién hacia los 6 meses de uso continuo.",
+      "do_not_stop_reminder_es": "No suspendas tu medicamento prostático antes del análisis de PSA: avisa simplemente que lo tomas para que tu médico aplique la regla de interpretación correcta.",
+      "doctor_questions_es": [
+        "Como tomo finasterida o dutasterida, ¿cuál es mi valor real de PSA corregido (multiplicado por dos)?",
+        "¿Cuál es mi nuevo valor base («nadir») de PSA para vigilar en futuros controles?",
+        "Si uso testosterona, ¿cada cuánto corresponde revisar PSA y hematocrito?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "psa_5ari_rule",
+          "bracket_label_es": "Regla 5-ARI (≥6 meses de Finasterida/Dutasterida): PSA real orientativo ≈ PSA medido × 2",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Los inhibidores de 5-alfa-reductasa reducen el PSA sérico ~50% de forma predecible; no aplicar el ajuste puede retrasar el diagnóstico oncológico.",
+          "drug_considerations_es": "Cualquier elevación confirmada sobre el nadir de PSA mientras se toma 5-ARI amerita valoración urológica aun cuando el valor crudo parezca 'normal'.",
+          "source_citation_es": "EAU Male LUTS 2024 · FDA SPL (Proscar / Avodart)"
+        },
+        {
+          "bracket_id": "psa_low_normal",
+          "bracket_label_es": "PSA basal sin 5-ARI: < 2,5–4,0 ng/mL (ajustado por edad y volumen prostático)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Rango orientativo habitual; interpretar siempre la tendencia temporal (velocidad/densidad de PSA) y el examen clínico.",
+          "drug_considerations_es": "En terapia con testosterona, controlar PSA basal y a los 3–6–12 meses (Endocrine Society / EAU).",
+          "source_citation_es": "EAU 2024 · AUA"
+        },
+        {
+          "bracket_id": "psa_elevated",
+          "bracket_label_es": "PSA elevado o en ascenso sostenido sobre el nadir previo",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Descartar primero causas benignas (prostatitis, ITU, manipulación, HPB) y repetir muestra estandarizada antes de procedimientos invasivos.",
+          "drug_considerations_es": "Confirmar adherencia a 5-ARI (suspender finasterida/dutasterida hace rebotar el PSA al doble en pocos meses).",
+          "source_citation_es": "EAU 2024 · AUA"
+        }
+      ],
+      "reference_source_label_es": "EAU Male LUTS 2024/2025 · FDA SPL (Finasterida / Dutasterida)",
+      "reference_source_url": "https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts",
+      "evidence_year": 2024
+    },
+    {
+      "exam_id": "inflammation_crp_esr_calprotectin",
+      "category_code": "efficacy_control",
+      "category_label_es": "Actividad Inflamatoria (Reumatología y Digestivo)",
+      "priority_rank": 39,
+      "title_clinical_es": "Marcadores Inflamatorios (PCR, VHS y Calprotectina Fecal en EII)",
+      "title_patient_es": "Exámenes de Inflamación (PCR, VHS y Calprotectina en Deposiciones)",
+      "short_code": "PCR / Calprot.",
+      "typical_timing_es": "Al inicio de DMARD/biológico/mesalazina, cada 3 meses en fase activa y cada 6–12 meses en remisión",
+      "trigger_drug_inns": [
+        "methotrexate",
+        "leflunomide",
+        "sulfasalazine",
+        "hydroxychloroquine",
+        "adalimumab",
+        "etanercept",
+        "infliximab",
+        "certolizumab pegol",
+        "golimumab",
+        "tocilizumab",
+        "sarilumab",
+        "secukinumab",
+        "ixekizumab",
+        "ustekinumab",
+        "vedolizumab",
+        "tofacitinib",
+        "baricitinib",
+        "upadacitinib",
+        "filgotinib",
+        "mesalazine"
+      ],
+      "trigger_indications": [
+        "autoimmune_rheum"
+      ],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Mide cuánta inflamación activa hay en tu cuerpo o en tu intestino para comprobar si tu tratamiento autoinmune o digestivo está logrando apagar el brote.",
+      "what_it_is_es": "Un termómetro objetivo de inflamación (PCR/VHS en sangre para articulaciones, y calprotectina en una pequeña muestra de deposición para intestino).",
+      "what_it_is_not_es": "Un aumento puntual no siempre significa recaída de tu enfermedad crónica: un resfriado común o tomar antiinflamatorios (AINE) pueden elevar PCR o calprotectina temporalmente.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "PCR, VHS y calprotectina fecal NO requieren ayuno.",
+      "exam_day_prep_steps_es": [
+        "No necesitas ayuno para PCR, VHS ni calprotectina fecal.",
+        "Para calprotectina fecal, recolecta una pequeña muestra de la primera deposición del día en el frasco limpio del laboratorio (sin mezclar con orina ni agua).",
+        "Avisa a tu médico si tomaste antiinflamatorios (ibuprofeno, naproxeno, diclofenaco) en las últimas 2 semanas, porque pueden elevar falsamente la calprotectina fecal.",
+        "Si recibes tocilizumab o sarilumab (anti-IL-6), recuerda avisar si tienes fiebre o malestar aunque tu PCR salga normal."
+      ],
+      "expected_timeline_es": "La PCR suele descender en días a semanas tras iniciar terapia eficaz; la calprotectina fecal refleja curación mucosa intestinal hacia las 8–12 semanas.",
+      "do_not_stop_reminder_es": "Nunca suspendas tu tratamiento de fondo (metotrexato, mesalazina o biológico) cuando los marcadores salgan normales: ese buen resultado se mantiene gracias al tratamiento.",
+      "doctor_questions_es": [
+        "¿Mis valores de PCR/VHS o calprotectina fecal muestran que estamos cerca de la remisión?",
+        "Si estoy en tratamiento anti-IL-6 (tocilizumab/sarilumab), ¿qué señales de infección vigilo ya que la PCR puede no subir?",
+        "¿Cada cuántos meses repetiremos estos marcadores para evitar procedimientos innecesarios?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "crp_remission",
+          "bracket_label_es": "PCR normal (< 5 mg/L) · Calprotectina fecal < 50–150 µg/g (Remisión en EII)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Asociado a baja actividad inflamatoria y alta probabilidad de remisión endoscópica en colitis ulcerosa/Crohn (ECCO 2024).",
+          "drug_considerations_es": "En usuarios de anti-IL-6 (tocilizumab/sarilumab), la PCR se normaliza farmacológicamente y puede enmascarar infecciones graves.",
+          "source_citation_es": "EULAR AR · ECCO 2024 STRIDE-II"
+        },
+        {
+          "bracket_id": "calp_gray",
+          "bracket_label_es": "Calprotectina fecal 150–250 µg/g (Zona intermedia) · PCR moderadamente elevada",
+          "severity_tone": "caution",
+          "clinical_meaning_es": "Sugiere inflamación leve o factor confusor (uso reciente de AINE, IBP o gastroenteritis infecciosa); suele repetirse en 4–8 semanas.",
+          "drug_considerations_es": "Revisar adherencia a mesalazina/biológico y evitar AINE sistémicos en EII.",
+          "source_citation_es": "ECCO 2024 · ACG IBD"
+        },
+        {
+          "bracket_id": "calp_active",
+          "bracket_label_es": "Calprotectina fecal > 250 µg/g · Elevación marcada sostenida de PCR/VHS",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Alta probabilidad de actividad inflamatoria mucosa/articular activa (descartar infección intercurrente como C. difficile en EII).",
+          "drug_considerations_es": "Motiva reevaluación clínica especializada para optimizar dosis, niveles de biológico o escalar línea terapéutica.",
+          "source_citation_es": "ECCO 2024 · EULAR 2025"
+        }
+      ],
+      "reference_source_label_es": "EULAR Reumatología 2025 · ECCO EII 2024 (STRIDE-II)",
+      "reference_source_url": "https://www.ecco-ibd.eu/publications/ecco-guidelines-science.html",
+      "evidence_year": 2024
+    },
+    {
+      "exam_id": "pregnancy_beta_hcg_teratogen",
+      "category_code": "organ_safety",
+      "category_label_es": "Seguridad Reproductiva y Prevención de Embarazo (Teratógenos)",
+      "priority_rank": 15,
+      "title_clinical_es": "Prueba de Embarazo (β-hCG) y Vigilancia Preconcepcional en Teratógenos (PPP)",
+      "title_patient_es": "Test de Embarazo de Seguridad Antes y Durante Medicamentos de Cuidado Especial",
+      "short_code": "β-hCG (PPP)",
+      "typical_timing_es": "Obligatorio antes de iniciar teratógenos mayores (y mensual en programas PPP como isotretinoína/talidomida/lenalidomida)",
+      "trigger_drug_inns": [
+        "isotretinoin",
+        "acitretin",
+        "valproic acid",
+        "topiramate",
+        "methotrexate",
+        "leflunomide",
+        "teriflunomide",
+        "mycophenolate",
+        "thalidomide",
+        "lenalidomide",
+        "pomalidomide",
+        "bosentan",
+        "ambrisentan",
+        "macitentan",
+        "riociguat",
+        "warfarin",
+        "cladribine"
+      ],
+      "trigger_indications": [],
+      "trigger_on_ckd": false,
+      "trigger_on_hepatic": false,
+      "trigger_on_older_adult_polypharmacy": false,
+      "one_sentence_es": "Confirma de forma segura que no existe un embarazo antes de empezar o renovar medicamentos que pueden afectar seriamente al desarrollo del bebé.",
+      "what_it_is_es": "Una prueba de embarazo (sangre u orina de alta sensibilidad) exigida por protocolos regulatorios de seguridad (Programas de Prevención de Embarazo) antes de prescribir ciertos fármacos.",
+      "what_it_is_not_es": "No es un trámite burocrático innecesario: protege al embarazo frente a malformaciones prevenibles y permite planificar un cambio seguro con tiempo si deseas tener hijos.",
+      "hold_pill_until_after_draw": false,
+      "hold_pill_instruction_es": null,
+      "fasting_required_es": "No requiere ayuno.",
+      "exam_day_prep_steps_es": [
+        "Realiza la prueba en el plazo indicado por tu médico antes de iniciar o retirar la nueva receta del programa de seguridad.",
+        "Si tienes duda de retraso menstrual, realiza el test ANTES de tomar la siguiente dosis y comunica el resultado el mismo día.",
+        "Avisa a tu médico si tomas además inductores (como carbamazepina o topiramato) que puedan restar eficacia a las pastillas anticonceptivas.",
+        "Si planeas un embarazo a futuro, consulta meses antes (fármacos como leflunomida, teriflunomida o acitretina requieren periodos largos de lavado)."
+      ],
+      "expected_timeline_es": "Resultado inmediato en orina o en horas en sangre (β-hCG); en programas PPP suele repetirse mensualmente y 1 mes tras finalizar.",
+      "do_not_stop_reminder_es": "Si tu medicamento controla epilepsia o un trasplante y obtienes una prueba positiva, contacta el MISMO DÍA a tu especialista para realizar una transición segura (nunca cortes anticonvulsivos o inmunosupresores de golpe sin guía médica).",
+      "doctor_questions_es": [
+        "¿Qué método anticonceptivo de alta eficacia es compatible con mi medicación actual?",
+        "¿Cuánto tiempo antes de buscar un embarazo debemos suspender o cambiar este medicamento (lavado)?",
+        "¿Necesito repetir pruebas de embarazo periódicas mientras dure este tratamiento?"
+      ],
+      "reference_brackets": [
+        {
+          "bracket_id": "bhcg_neg_ppp",
+          "bracket_label_es": "β-hCG negativa previo al inicio / renovación mensual (Requisito PPP)",
+          "severity_tone": "normal",
+          "clinical_meaning_es": "Autoriza inicio/continuación bajo anticoncepción eficaz documentada en programas regulatorios (EMA/AEMPS/FDA REMS).",
+          "drug_considerations_es": "Obligatorio en isotretinoína, acitretina, talidomida, lenalidomida, micofenolato, valproato, topiramato y antagonistas de endotelina.",
+          "source_citation_es": "EMA / AEMPS PPP · FDA REMS"
+        },
+        {
+          "bracket_id": "bhcg_washout",
+          "bracket_label_es": "Ventana de lavado preconcepcional (1 mes a 3 años según molécula)",
+          "severity_tone": "warning",
+          "clinical_meaning_es": "Tiempos regulatorios de eliminación antes de concebir: isotretinoína (1 mes), metotrexato (1–3 meses), micofenolato (6 semanas), leflunomida/teriflunomida (2 años o lavado acelerado con colestiramina), acitretina (3 años).",
+          "drug_considerations_es": "Planificar transición preconcepcional anticipada y suplementación con ácido fólico.",
+          "source_citation_es": "EMA EPAR · FDA SPL · NICE NG217"
+        },
+        {
+          "bracket_id": "bhcg_pos_urgent",
+          "bracket_label_es": "β-hCG positiva bajo exposición a teratógeno conocido",
+          "severity_tone": "critical",
+          "clinical_meaning_es": "Requiere valoración obstétrica y de especialidad prioritaria el mismo día para balance riesgo-beneficio y transición segura.",
+          "drug_considerations_es": "En retinoides/estatinas/IECA suspender tras contacto médico inmediato; en epilepsia/trasplante coordinar sustitución guiada urgente sin retirada abrupta no supervisada.",
+          "source_citation_es": "EMA PPP · NICE NG217 · EULAR"
+        }
+      ],
+      "reference_source_label_es": "EMA / AEMPS Programas PPP · FDA REMS · NICE NG217",
+      "reference_source_url": "https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/pregnancy-prevention-programmes",
+      "evidence_year": 2025
+    }
+  ],
+  "upgrades": [
+    {
+      "exam_id": "egfr_creatinine",
+      "add_trigger_drug_inns": [
+        "baclofen",
+        "memantine",
+        "amantadine",
+        "pramipexole",
+        "mesalazine",
+        "voclosporin",
+        "dexketoprofen",
+        "ketoprofen",
+        "aceclofenac",
+        "piroxicam"
+      ]
+    },
+    {
+      "exam_id": "liver_panel",
+      "add_trigger_drug_inns": [
+        "leflunomide",
+        "teriflunomide",
+        "nimesulide",
+        "entacapone",
+        "opicapone",
+        "tofacitinib",
+        "baricitinib",
+        "upadacitinib",
+        "filgotinib"
+      ]
+    },
+    {
+      "exam_id": "cbc_anc",
+      "add_trigger_drug_inns": [
+        "metamizole",
+        "leflunomide",
+        "sulfasalazine",
+        "dimethyl fumarate",
+        "fingolimod",
+        "siponimod",
+        "ozanimod",
+        "cladribine",
+        "tofacitinib",
+        "baricitinib",
+        "upadacitinib"
+      ]
+    },
+    {
+      "exam_id": "qtc_ecg",
+      "add_trigger_drug_inns": [
+        "donepezil",
+        "galantamine",
+        "fingolimod",
+        "siponimod",
+        "ozanimod",
+        "solifenacin",
+        "tolterodine",
+        "alfuzosin"
+      ]
+    }
+  ]
+}

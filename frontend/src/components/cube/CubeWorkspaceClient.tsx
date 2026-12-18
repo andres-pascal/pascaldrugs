@@ -38,6 +38,13 @@ export function CubeWorkspaceClient() {
   const [loading, setLoading] = useState(false);
   const [loadingPassport, setLoadingPassport] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isWgsSubdomain, setIsWgsSubdomain] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hostname.startsWith("wgs.")) {
+      setIsWgsSubdomain(true);
+    }
+  }, []);
 
   const runQuery = useCallback(async (nextReq: CubeQueryRequest) => {
     setLoading(true);
@@ -121,13 +128,23 @@ export function CubeWorkspaceClient() {
       <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Pascal
-            </Link>
+            {isWgsSubdomain ? (
+              <a
+                href="https://drugsconcomitant.com"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Pascal
+              </a>
+            ) : (
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Pascal
+              </Link>
+            )}
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                 Cubo de Consulta y de Acciones <span className="text-teal-700">v3.1</span>

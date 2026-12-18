@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.24.0)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.24.1)
 // Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v2240";
+const CACHE_NAME = "pascal-shell-v2241";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

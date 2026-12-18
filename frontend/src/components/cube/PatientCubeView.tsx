@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   BookOpen,
   CalendarPlus,
@@ -23,11 +24,13 @@ import {
   ShieldCheck,
   Sparkles,
   Stethoscope,
+  XCircle,
 } from "lucide-react";
 import {
   buildDiscreetIcsEvent,
   OTC_PHARMACY_GUARDRAILS,
   type CubeSliceResponse,
+  type OtcCounterCheckItem,
 } from "@/lib/cube";
 
 interface PatientCubeViewProps {
@@ -35,6 +38,7 @@ interface PatientCubeViewProps {
   caregiverMode?: boolean;
   onOpenTutorial?: () => void;
   onOpenEvidenceTab?: () => void;
+  onOpenPolygenicTab?: () => void;
 }
 
 interface PatientIconArray {
@@ -212,6 +216,7 @@ export function PatientCubeView({
   caregiverMode = false,
   onOpenTutorial,
   onOpenEvidenceTab,
+  onOpenPolygenicTab,
 }: PatientCubeViewProps) {
   const [calmMode, setCalmMode] = useState(true);
   const [unlockedShields, setUnlockedShields] = useState<Record<string, boolean>>({});
@@ -224,9 +229,13 @@ export function PatientCubeView({
   );
   const [planSaved, setPlanSaved] = useState(false);
   const [copiedHistory, setCopiedHistory] = useState(false);
+  const [copiedScriptId, setCopiedScriptId] = useState<string | null>(null);
 
   const view = response.rendered_view as Record<string, unknown>;
-  const cards = (view.tarjetas_accionables as PatientCardItem[] | undefined) || [];
+  const cards = useMemo(
+    () => (view.tarjetas_accionables as PatientCardItem[] | undefined) || [],
+    [view.tarjetas_accionables],
+  );
   const plainHardStops =
     (view.alertas_urgentes_hoy as string[] | undefined) || response.active_hard_stops;
   const plainOverrides =
@@ -254,35 +263,160 @@ export function PatientCubeView({
     preguntas_clave_consulta?: Array<{ tema: string; pregunta: string; prioridad: string }>;
   } | undefined) || {};
 
-  const presentGenes = useMemo(
-    () => new Set(response.cells.map((c) => c.gene_or_domain.toUpperCase())),
+  type OtcLiveStatus =
+    | "ACTIVE_CONFIRMED"
+    | "ACTIVE_PROVISIONAL"
+    | "BLIND_SPOT"
+    | "NEGATIVE_CONFIRMED"
+    | "NOT_IN_TEST";
+
+  const isDtcPlatform = useMemo(
+    () =>
+      response.cells.some((c) =>
+        c.coordinates.d1_assay_credibility.startsWith("DTC_ARRAY_RAW|"),
+      ),
     [response.cells],
   );
 
-  // Filter & sort Pharmacy / Medication guardrails (putting profile matches first!)
-  const filteredOtcItems = useMemo(() => {
+  const otcEvaluations = useMemo(() => {
+    const cellByGene = new Map(
+      response.cells.map((c) => [c.gene_or_domain.toUpperCase(), c]),
+    );
+    const cardByGene = new Map(
+      cards.map((c) => [(c.codigo_tecnico || "").toUpperCase(), c]),
+    );
+
+    const evaluateItem = (item: OtcCounterCheckItem) => {
+      const matchedCells = item.triggerGenes
+        .map((g) => cellByGene.get(g.toUpperCase()))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+      const confirmed = matchedCells.find(
+        (c) =>
+          c.credibility_verdict.epistemic_state === "ACTIONABLE_CONFIRMED" ||
+          c.credibility_verdict.epistemic_state === "MODIFIER_CALIBRATED",
+      );
+      if (confirmed) {
+        const mc = cardByGene.get(confirmed.gene_or_domain.toUpperCase());
+        return {
+          item,
+          status: "ACTIVE_CONFIRMED" as OtcLiveStatus,
+          matchedGene: confirmed.gene_or_domain,
+          whatCameOut:
+            mc?.resumen_velocidad_tu_caso?.etiqueta_clara
+              ? `${mc.titulo} — ${mc.resumen_velocidad_tu_caso.etiqueta_clara} (confirmado en laboratorio médico).`
+              : `${mc?.titulo || confirmed.gene_or_domain} confirmado en tu estudio.`,
+        };
+      }
+
+      const provisional = matchedCells.find(
+        (c) =>
+          c.credibility_verdict.epistemic_state === "ACTIONABLE_PROVISIONAL_CONFIRM",
+      );
+      if (provisional) {
+        const mc = cardByGene.get(provisional.gene_or_domain.toUpperCase());
+        return {
+          item,
+          status: "ACTIVE_PROVISIONAL" as OtcLiveStatus,
+          matchedGene: provisional.gene_or_domain,
+          whatCameOut:
+            mc?.resumen_velocidad_tu_caso?.etiqueta_clara
+              ? `${mc.titulo} — ${mc.resumen_velocidad_tu_caso.etiqueta_clara} (señal orientativa: confirmar en laboratorio médico).`
+              : `${mc?.titulo || provisional.gene_or_domain} detectado de forma orientativa (pendiente confirmar en laboratorio médico).`,
+        };
+      }
+
+      const blind = matchedCells.find(
+        (c) =>
+          c.credibility_verdict.epistemic_state === "INDETERMINATE_BLIND_SPOT",
+      );
+      if (blind || (item.dtcBlindSpot && isDtcPlatform && matchedCells.length === 0)) {
+        return {
+          item,
+          status: "BLIND_SPOT" as OtcLiveStatus,
+          matchedGene: blind?.gene_or_domain || item.triggerGenes[0],
+          whatCameOut:
+            "Tu prueba actual no logra leer estos genes (punto ciego técnico). No significa ni alerta ni luz verde especial.",
+        };
+      }
+
+      const negative = matchedCells.find(
+        (c) => c.credibility_verdict.epistemic_state === "NEGATIVE_COMPLETE",
+      );
+      if (negative) {
+        return {
+          item,
+          status: "NEGATIVE_CONFIRMED" as OtcLiveStatus,
+          matchedGene: negative.gene_or_domain,
+          whatCameOut:
+            "Evaluado en laboratorio médico acreditado sin variantes de riesgo detectadas.",
+        };
+      }
+
+      return {
+        item,
+        status: "NOT_IN_TEST" as OtcLiveStatus,
+        matchedGene: null,
+        whatCameOut:
+          "En los datos analizados hoy NO apareció ningún hallazgo alterado para esta categoría.",
+      };
+    };
+
+    return OTC_PHARMACY_GUARDRAILS.map(evaluateItem);
+  }, [cards, isDtcPlatform, response.cells]);
+
+  const activeOtcMatches = useMemo(
+    () =>
+      otcEvaluations.filter(
+        (e) => e.status === "ACTIVE_CONFIRMED" || e.status === "ACTIVE_PROVISIONAL",
+      ),
+    [otcEvaluations],
+  );
+
+  const blindOtcItems = useMemo(
+    () => otcEvaluations.filter((e) => e.status === "BLIND_SPOT"),
+    [otcEvaluations],
+  );
+
+  const filteredOtcEvaluations = useMemo(() => {
     const q = otcQuery.trim().toLowerCase();
-    const list = OTC_PHARMACY_GUARDRAILS.filter((item) => {
+    const list = otcEvaluations.filter(({ item }) => {
       if (!q) return true;
       return (
         item.categoryLabel.toLowerCase().includes(q) ||
         item.examples.toLowerCase().includes(q) ||
         item.headline.toLowerCase().includes(q) ||
+        item.plainMeaning.toLowerCase().includes(q) ||
         item.triggerGenes.some((g) => g.toLowerCase().includes(q))
       );
     });
-    return [...list].sort((a, b) => {
-      const hitA = a.triggerGenes.some((g) => presentGenes.has(g)) ? 1 : 0;
-      const hitB = b.triggerGenes.some((g) => presentGenes.has(g)) ? 1 : 0;
-      return hitB - hitA;
-    });
-  }, [otcQuery, presentGenes]);
+    const rank = (s: OtcLiveStatus) =>
+      s === "ACTIVE_CONFIRMED"
+        ? 0
+        : s === "ACTIVE_PROVISIONAL"
+          ? 1
+          : s === "BLIND_SPOT"
+            ? 2
+            : s === "NEGATIVE_CONFIRMED"
+              ? 3
+              : 4;
+    return [...list].sort((a, b) => rank(a.status) - rank(b.status));
+  }, [otcEvaluations, otcQuery]);
 
-  const activeOtc =
-    filteredOtcItems.find((o) => o.id === selectedOtcId) ||
-    filteredOtcItems[0] ||
-    OTC_PHARMACY_GUARDRAILS[0];
-  const otcMatchesProfile = activeOtc.triggerGenes.some((g) => presentGenes.has(g));
+  const selectedOtcEval =
+    filteredOtcEvaluations.find((e) => e.item.id === selectedOtcId) ||
+    filteredOtcEvaluations[0] ||
+    otcEvaluations[0];
+
+  const copyPharmacyScript = async (id: string, script: string) => {
+    try {
+      await navigator.clipboard.writeText(script);
+      setCopiedScriptId(id);
+      setTimeout(() => setCopiedScriptId((curr) => (curr === id ? null : curr)), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const visibleCards = calmMode ? cards.slice(0, 4) : cards;
   const firstHabitSuggestion =
@@ -344,6 +478,16 @@ export function PatientCubeView({
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
                   ¿Cómo leer estos datos? (Tutorial)
+                </button>
+              )}
+              {onOpenPolygenicTab && (
+                <button
+                  type="button"
+                  onClick={onOpenPolygenicTab}
+                  className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold text-white transition hover:bg-white/30"
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  ¿Qué es el Riesgo Poligénico?
                 </button>
               )}
               {onOpenEvidenceTab && (
@@ -783,80 +927,353 @@ export function PatientCubeView({
         </div>
       </section>
 
-      {/* EXPANDED Pharmacy & Medication Counter Quick Check (15 Categories + Search Bar) */}
-      <section className="rounded-3xl border-2 border-teal-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* REDESIGNED Pharmacy & Doctor Action Module: Unmistakable "What came out -> What NOT to do -> What TO do -> Copyable Script" */}
+      <section className="rounded-3xl border-2 border-teal-200 bg-white p-5 shadow-sm space-y-5">
+        {/* Section Header */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-2.5">
-            <div className="rounded-2xl bg-teal-600 p-2 text-white">
+            <div className="rounded-2xl bg-teal-600 p-2.5 text-white shadow-2xs">
               <Pill className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-slate-900">
-                Pregunta antes de comprar o tomar (Farmacia, Botiquín y Recetas)
+              <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                Tu Guía Práctica para la Farmacia y el Médico: Qué SÍ y Qué NO hacer
               </h3>
               <p className="text-xs text-slate-600">
-                Busca cualquier medicamento o situación cotidiana. Los marcados con punto rojo aplican directamente a tu perfil actual.
+                Primero te mostramos únicamente lo que <strong>SÍ salió en tu test</strong> (para
+                actuar sin dudas). Más abajo puedes consultar cualquier otro medicamento del
+                botiquín.
               </p>
             </div>
           </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-extrabold text-teal-900 ring-1 ring-teal-200">
+            {activeOtcMatches.length > 0
+              ? `${activeOtcMatches.length} alerta(s) activa(s) en tu test`
+              : "0 alertas activas en farmacia hoy"}
+          </span>
+        </div>
 
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={otcQuery}
-              onChange={(e) => setOtcQuery(e.target.value)}
-              placeholder="Buscar ej. clopidogrel, ibuprofeno, estatina…"
-              aria-label="Buscar medicamento o producto en farmacia"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none"
-            />
+        {/* ZONE A: Always-Visible Cards ONLY for Findings That ACTUALLY Appeared in Your Test */}
+        {activeOtcMatches.length > 0 ? (
+          <div className="space-y-3">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-rose-900">
+              1. Lo que SÍ salió en TU test — Llévalo a la farmacia o consulta
+            </p>
+            {activeOtcMatches.map(({ item, status, whatCameOut }) => {
+              const isConfirmed = status === "ACTIVE_CONFIRMED";
+              return (
+                <div
+                  key={`active-${item.id}`}
+                  className={`rounded-2xl border-2 p-4 space-y-3 ${
+                    isConfirmed
+                      ? "border-rose-300 bg-gradient-to-br from-rose-50/80 via-white to-orange-50/40"
+                      : "border-amber-300 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/40"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          isConfirmed
+                            ? "bg-rose-600 text-white"
+                            : "bg-amber-500 text-white"
+                        }`}
+                      >
+                        <ShieldAlert className="h-3.5 w-3.5" />
+                        {isConfirmed
+                          ? "SÍ salió en tu test · Confirmado en laboratorio"
+                          : "SÍ salió en tu test · Orientativo (confirmar en laboratorio)"}
+                      </span>
+                      <h4 className="mt-1.5 text-sm font-extrabold text-slate-900 sm:text-base">
+                        {item.categoryLabel}
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyPharmacyScript(`active-${item.id}`, item.pharmacyOrDoctorScript)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-2xs hover:bg-teal-800"
+                    >
+                      {copiedScriptId === `active-${item.id}` ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <ClipboardCopy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedScriptId === `active-${item.id}`
+                        ? "Frase copiada ✓"
+                        : "Copiar frase para médico/farmacia"}
+                    </button>
+                  </div>
+
+                  {/* Step 1 & 2: What came out + What it means */}
+                  <div className="grid gap-2 sm:grid-cols-2 text-xs">
+                    <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-900">
+                        Qué salió en tu prueba
+                      </p>
+                      <p className="mt-1 font-semibold text-slate-900">{whatCameOut}</p>
+                    </div>
+                    <div className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wide text-sky-900">
+                        Qué significa para ti
+                      </p>
+                      <p className="mt-1 leading-relaxed text-slate-700">{item.plainMeaning}</p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-slate-700">
+                    <strong>Medicamentos conocidos incluidos:</strong> {item.examples}
+                  </p>
+
+                  {/* Step 3: Unmistakable DO NOT vs DO YES Columns */}
+                  <div className="grid gap-3 md:grid-cols-2 text-xs">
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+                      <p className="flex items-center gap-1.5 font-extrabold text-rose-950">
+                        <XCircle className="h-4 w-4 text-rose-600" />
+                        QUÉ NO DEBES HACER
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-rose-950">
+                        {item.doNotList.map((rule, i) => (
+                          <li key={i} className="flex items-start gap-1.5 leading-relaxed">
+                            <span className="mt-0.5 font-black text-rose-600">✕</span>
+                            <span>{rule}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                      <p className="flex items-center gap-1.5 font-extrabold text-emerald-950">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        QUÉ SÍ DEBES HACER (Farmacia / Consulta)
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-emerald-950">
+                        {item.doYesList.map((rule, i) => (
+                          <li key={i} className="flex items-start gap-1.5 leading-relaxed">
+                            <span className="mt-0.5 font-black text-emerald-600">✓</span>
+                            <span>{rule}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Step 4: Exact Script to Read or Show */}
+                  <div className="rounded-xl bg-teal-950/95 p-3 text-xs text-white">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wide text-teal-200">
+                      Qué decir exactamente en la farmacia o consulta médica:
+                    </p>
+                    <p className="mt-1 font-medium italic leading-relaxed">
+                      “{item.pharmacyOrDoctorScript}”
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950">
+            <p className="flex items-center gap-1.5 text-sm font-extrabold">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              En los datos analizados hoy NO apareció ninguna alerta activa de medicamentos
+            </p>
+            <p className="mt-1 leading-relaxed">
+              No necesitas cambiar ningún medicamento por este apartado hoy. Revisa debajo si tu
+              prueba tuvo <strong>puntos ciegos</strong> (medicamentos que tu tecnología no logra
+              medir) o consulta cualquier remedio en el buscador.
+            </p>
+          </div>
+        )}
 
-        <div className="mt-3.5 flex flex-wrap gap-1.5">
-          {filteredOtcItems.map((item) => {
-            const hit = item.triggerGenes.some((g) => presentGenes.has(g));
-            const selected = activeOtc.id === item.id;
+        {/* ZONE B: Honest Blind-Spot Notice (What Your Current Test Could NOT Measure) */}
+        {blindOtcItems.length > 0 && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 text-xs text-amber-950">
+            <p className="flex items-center gap-1.5 font-extrabold">
+              <EyeOff className="h-4 w-4 text-amber-700" />
+              2. Ojo — Tu prueba actual NO pudo medir estas {blindOtcItems.length} áreas (puntos ciegos técnicos):
+            </p>
+            <p className="mt-1 leading-relaxed text-slate-700">
+              <strong>{blindOtcItems.map((b) => b.item.categoryLabel).join(" · ")}</strong>. Que no
+              salgan en el punto 1 <strong>NO significa que sean 100 % seguras ni que tengas un problema</strong>:
+              tu tipo de prueba simplemente no alcanza a leer esos genes. Sigue siempre las
+              indicaciones habituales de tu médico.
+            </p>
+          </div>
+        )}
+
+        {/* ZONE C: Searchable Medicine Checker with Unmistakable Personal Status Banner */}
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wide text-slate-900">
+                {blindOtcItems.length > 0 ? "3." : "2."} Buscador del botiquín: consulta cualquier
+                otro medicamento (15 categorías)
+              </p>
+              <p className="text-[11px] text-slate-600">
+                Toca cualquier botón y te diremos primero si <strong>aplica o NO a tu test</strong>{" "}
+                para evitar confusiones.
+              </p>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                value={otcQuery}
+                onChange={(e) => setOtcQuery(e.target.value)}
+                placeholder="Buscar ej. ibuprofeno, omeprazol, estatina…"
+                aria-label="Buscar medicamento o producto en farmacia"
+                className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-teal-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {filteredOtcEvaluations.map(({ item, status }) => {
+              const selected = selectedOtcEval.item.id === item.id;
+              const isActive =
+                status === "ACTIVE_CONFIRMED" || status === "ACTIVE_PROVISIONAL";
+              const isBlind = status === "BLIND_SPOT";
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedOtcId(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    selected
+                      ? "border-teal-700 bg-teal-700 text-white shadow-2xs"
+                      : isActive
+                        ? "border-rose-300 bg-rose-50 text-rose-950 hover:bg-rose-100"
+                        : isBlind
+                          ? "border-amber-300 bg-amber-50/70 text-amber-950 hover:bg-amber-100"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      className={`h-2 w-2 rounded-full ${selected ? "bg-rose-300" : "bg-rose-600"}`}
+                    />
+                  )}
+                  {isBlind && !isActive && (
+                    <span
+                      className={`h-2 w-2 rounded-full ${selected ? "bg-amber-300" : "bg-amber-500"}`}
+                    />
+                  )}
+                  <span>{item.categoryLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Personalized Detail Box for Selected Category */}
+          {(() => {
+            const { item, status, whatCameOut } = selectedOtcEval;
+            const isActive =
+              status === "ACTIVE_CONFIRMED" || status === "ACTIVE_PROVISIONAL";
+            const isBlind = status === "BLIND_SPOT";
+            const isNeg = status === "NEGATIVE_CONFIRMED";
+
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedOtcId(item.id)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                  selected
-                    ? "border-teal-700 bg-teal-700 text-white shadow-2xs"
-                    : hit
-                      ? "border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                {hit ? "● " : ""}
-                {item.categoryLabel}
-              </button>
-            );
-          })}
-        </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
+                {/* Crystal-Clear Personal Verdict Header Banner */}
+                {isActive ? (
+                  <div className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-rose-950">
+                    <p className="font-extrabold">
+                      ● SÍ APLICA A TU RESULTADO DE HOY — {whatCameOut}
+                    </p>
+                  </div>
+                ) : isBlind ? (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
+                    <p className="font-extrabold">
+                      TU PRUEBA ACTUAL NO PUDO MEDIR ESTA CATEGORÍA (PUNTO CIEGO)
+                    </p>
+                    <p className="mt-0.5 text-[11px]">
+                      No te alarmes ni asumas inmunidad: esta tecnología no logra leer estos genes.
+                      Si algún día tu médico te receta uno de estos medicamentos, consulta si
+                      conviene una prueba clínica rápida antes.
+                    </p>
+                  </div>
+                ) : isNeg ? (
+                  <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-emerald-950">
+                    <p className="font-extrabold">
+                      ✓ SIN VARIANTES DE RIESGO EN TU ESTUDIO ACREDITADO
+                    </p>
+                    <p className="mt-0.5 text-[11px]">
+                      No necesitas cambios especiales por genética en esta categoría; sigue siempre
+                      las dosis e indicaciones normales de tu médico.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sky-950">
+                    <p className="font-extrabold">
+                      NO SALIÓ EN TU TEST DE HOY — Solo referencia educativa general
+                    </p>
+                    <p className="mt-0.5 text-[11px]">
+                      En los datos analizados hoy <strong>NO apareció</strong> esta variante.{" "}
+                      <strong>No necesitas suspender ni cambiar nada</strong> por esta alerta; la
+                      ficha de abajo te muestra solo qué significa en caso de que alguna vez se
+                      detecte.
+                    </p>
+                  </div>
+                )}
 
-        <div
-          className={`mt-4 rounded-2xl border p-4 text-xs sm:text-sm ${
-            otcMatchesProfile
-              ? "border-rose-300 bg-gradient-to-r from-rose-50 to-orange-50/70 text-rose-950"
-              : "border-teal-200 bg-teal-50/40 text-slate-800"
-          }`}
-        >
-          <p className="font-extrabold">
-            {otcMatchesProfile ? "ALERTA ACTIVA PARA TU PERFIL: " : "Guía preventiva: "}
-            {activeOtc.headline}
-          </p>
-          <p className="mt-1.5 text-xs text-slate-700">
-            <strong>Medicamentos / productos incluidos:</strong> {activeOtc.examples}
-          </p>
-          <p className="mt-1.5 text-xs font-bold text-teal-900">
-            Qué preguntar al médico o farmacéutico: {activeOtc.saferAlternative}
-          </p>
-          <p className="mt-2 text-[10px] text-slate-500">
-            Respaldo: {activeOtc.evidenceRef} · Código de referencia: {activeOtc.triggerGenes.join(", ")}. Nunca suspendas un tratamiento recetado sin consultar antes.
-          </p>
+                <div>
+                  <p className="text-sm font-extrabold text-slate-900">{item.categoryLabel}</p>
+                  <p className="mt-1 leading-relaxed text-slate-700">{item.plainMeaning}</p>
+                  <p className="mt-1 text-slate-600">
+                    <strong>Medicamentos incluidos:</strong> {item.examples}
+                  </p>
+                </div>
+
+                {/* Clear Do NOT vs Do YES even in explorer */}
+                <div className="grid gap-2.5 md:grid-cols-2">
+                  <div className="rounded-xl bg-rose-50/50 p-3 ring-1 ring-rose-200/80">
+                    <p className="font-extrabold text-rose-950">
+                      {isActive ? "Qué NO debes hacer" : "Si alguna vez saliera positivo, qué NO hacer"}
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-slate-800">
+                      {item.doNotList.map((r, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="font-bold text-rose-600">✕</span>
+                          <span>{r}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50/50 p-3 ring-1 ring-emerald-200/80">
+                    <p className="font-extrabold text-emerald-950">
+                      {isActive ? "Qué SÍ debes hacer hoy" : "Qué preguntar al médico o farmacéutico"}
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-slate-800">
+                      {item.doYesList.map((r, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="font-bold text-emerald-600">✓</span>
+                          <span>{r}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {isActive && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-teal-50 p-3 ring-1 ring-teal-200">
+                    <p className="text-[11px] font-semibold italic text-teal-950">
+                      Frase sugerida: “{item.pharmacyOrDoctorScript}”
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => copyPharmacyScript(`sel-${item.id}`, item.pharmacyOrDoctorScript)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-teal-800"
+                    >
+                      {copiedScriptId === `sel-${item.id}` ? "Copiada ✓" : "Copiar frase"}
+                    </button>
+                  </div>
+                )}
+
+                <p className="text-[10px] text-slate-400">
+                  Respaldo científico: {item.evidenceRef} · Ref. técnica: {item.triggerGenes.join(", ")}. Nunca suspendas un medicamento recetado sin indicación médica.
+                </p>
+              </div>
+            );
+          })()}
         </div>
       </section>
 
@@ -899,7 +1316,7 @@ export function PatientCubeView({
               Paso 1 · Seguridad hoy
             </span>
             <p className="mt-2 leading-relaxed text-slate-800">
-              {response.active_hard_stops[0] ||
+              {plainHardStops[0] ||
                 "Guarda tu Pasaporte QR o copia tus Antecedentes Genéticos arriba para tenerlos a mano en farmacia y consulta."}
             </p>
           </div>

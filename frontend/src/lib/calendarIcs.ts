@@ -474,12 +474,22 @@ export function buildPillboxAlarmsIcsString(
                 : hour < 21
                   ? "Tarde / Cena"
                   : "Noche";
+        const dayTagForLabel =
+          row.cadence_mode === "alternate_days" && !isSingle
+            ? "c/2 d"
+            : row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && row.weekdays.length < 7 && !isSingle
+              ? row.weekdays.join("-")
+              : "";
         pending.push({
           groupKey: `${toIcsDateValue(eventStartDate)}::${hhmm}::${rrule || "SINGLE"}`,
           eventStartDate,
           hour,
           minute,
-          timeLabel: isWeekly ? `${row.weekly_day_es || "Semanal"} ${hhmm}` : hhmm,
+          timeLabel: isWeekly
+            ? `${row.weekly_day_es || "Semanal"} ${hhmm}`
+            : dayTagForLabel
+              ? `${dayTagForLabel} ${hhmm}`
+              : hhmm,
           bandLabel,
           rrule,
           drugDisplay: `${item.drug_inn_es}${row.dose_text ? ` (${row.dose_text})` : ""}`,
@@ -669,14 +679,6 @@ export function buildGoogleCalendarAlarmLinks(
         const endTotal = hour * 60 + minute + 15;
         const endHour = Math.floor(endTotal / 60) % 24;
         const endMinute = endTotal % 60;
-        const eventDate = isWeekly
-          ? alignStartDateToByDays(
-              startDate,
-              [WEEKDAY_ES_TO_ICS[(row.weekly_day_es || "Domingo").toLowerCase()] || "SU"],
-            )
-          : startDate;
-        const dates = `${toIcsLocalDateTime(eventDate, hour, minute)}/${toIcsLocalDateTime(eventDate, endHour, endMinute)}`;
-
         const WEEKDAY_CODE_TO_GCAL: Record<string, string> = {
           L: "MO",
           M: "TU",
@@ -687,30 +689,39 @@ export function buildGoogleCalendarAlarmLinks(
           D: "SU",
         };
         let recur = "";
+        let eventDate = startDate;
+        let gcalDayPrefix = "";
         if (row.cadence_mode === "alternate_days" && !isSingle) {
           recur = finiteDays
             ? `RRULE:FREQ=DAILY;INTERVAL=2;COUNT=${Math.max(1, Math.ceil(finiteDays / 2))}`
             : `RRULE:FREQ=DAILY;INTERVAL=2`;
+          gcalDayPrefix = "c/2 d · ";
         } else if (row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && !isSingle) {
           const bydays = row.weekdays
             .map((w) => WEEKDAY_CODE_TO_GCAL[w.toUpperCase()])
             .filter(Boolean);
           if (bydays.length > 0) {
+            eventDate = alignStartDateToByDays(startDate, bydays);
             recur = finiteDays
               ? `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")};COUNT=${Math.max(1, Math.ceil((finiteDays / 7) * bydays.length))}`
               : `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")}`;
+            gcalDayPrefix = `${row.weekdays.join("-")} · `;
           }
         } else if (isWeekly) {
           const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
           const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
+          eventDate = alignStartDateToByDays(startDate, [byday]);
           recur = finiteDays
             ? `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${Math.max(1, Math.ceil(finiteDays / 7))}`
             : `RRULE:FREQ=WEEKLY;BYDAY=${byday}`;
+          gcalDayPrefix = `${row.weekly_day_es || "Domingo"} · `;
         } else if (!isSingle) {
           recur = finiteDays
             ? `RRULE:FREQ=DAILY;COUNT=${Math.max(1, Math.min(365, finiteDays))}`
             : `RRULE:FREQ=DAILY`;
         }
+        const dates = `${toIcsLocalDateTime(eventDate, hour, minute)}/${toIcsLocalDateTime(eventDate, endHour, endMinute)}`;
+        const hhmmLabel = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 
         const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
         const discreetBandLabel =
@@ -756,7 +767,7 @@ export function buildGoogleCalendarAlarmLinks(
           label_es: discreetMode
             ? `Toma ${discreetBandLabel} 💊 (modo discreto)`
             : `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
-          time_es: dose.suggestedTime_es,
+          time_es: `${gcalDayPrefix}${hhmmLabel}`,
           url: `https://calendar.google.com/calendar/render?${qParts.join("&")}`,
           isChronic: !finiteDays && !isSingle,
         });

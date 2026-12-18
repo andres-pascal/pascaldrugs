@@ -28,6 +28,7 @@ import {
 import {
   buildTodayAlarmOccurrences,
   getActiveAlarmSchedulerAdapter,
+  isRowDueOnDate,
   playGentleAlarmChime,
   triggerDeviceVibrate,
 } from "@/lib/alarmScheduler";
@@ -63,15 +64,63 @@ interface MedicationAlarmsCardProps {
   onChangeAlarmPrefs: (next: MedicationAlarmPrefs) => void;
 }
 
-const WEEKDAY_OPTIONS_ES = [
-  "Lunes",
-  "Martes",
-  "Miércoles",
-  "Jueves",
-  "Viernes",
-  "Sábado",
-  "Domingo",
+const WEEKDAY_DEFS = [
+  { code: "L", nameEs: "Lunes", shortEs: "Lun", letterEs: "L", letterEn: "M", letterPt: "S", shortEn: "Mon", shortPt: "Seg" },
+  { code: "M", nameEs: "Martes", shortEs: "Mar", letterEs: "M", letterEn: "T", letterPt: "T", shortEn: "Tue", shortPt: "Ter" },
+  { code: "X", nameEs: "Miércoles", shortEs: "Mié", letterEs: "X", letterEn: "W", letterPt: "Q", shortEn: "Wed", shortPt: "Qua" },
+  { code: "J", nameEs: "Jueves", shortEs: "Jue", letterEs: "J", letterEn: "T", letterPt: "Q", shortEn: "Thu", shortPt: "Qui" },
+  { code: "V", nameEs: "Viernes", shortEs: "Vie", letterEs: "V", letterEn: "F", letterPt: "S", shortEn: "Fri", shortPt: "Sex" },
+  { code: "S", nameEs: "Sábado", shortEs: "Sáb", letterEs: "S", letterEn: "S", letterPt: "S", shortEn: "Sat", shortPt: "Sáb" },
+  { code: "D", nameEs: "Domingo", shortEs: "Dom", letterEs: "D", letterEn: "S", letterPt: "D", shortEn: "Sun", shortPt: "Dom" },
 ] as const;
+
+const ALL_WEEKDAY_CODES = WEEKDAY_DEFS.map((d) => d.code);
+
+function formatSelectedDaysSummary(
+  row: PrintableScheduleRowOverride,
+  isWeekly: boolean,
+  locale: "es" | "en" | "pt",
+): string {
+  const t = (es: string, en: string, pt: string) =>
+    locale === "en" ? en : locale === "pt" ? pt : es;
+
+  if (isWeekly) {
+    const match =
+      WEEKDAY_DEFS.find((d) => d.nameEs.toLowerCase() === (row.weekly_day_es || "Domingo").toLowerCase()) ||
+      WEEKDAY_DEFS[6];
+    const dayLbl = locale === "en" ? match.shortEn : locale === "pt" ? match.shortPt : match.nameEs;
+    return t(`Solo ${dayLbl}`, `${dayLbl} only`, `Só ${dayLbl}`);
+  }
+  if (row.cadence_mode === "alternate_days") {
+    return t("Día por medio (c/2 d)", "Every other day", "Dia sim, dia não");
+  }
+  if (row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && row.weekdays.length < 7) {
+    const set = new Set(row.weekdays.map((w) => w.toUpperCase()));
+    const ordered = WEEKDAY_DEFS.filter((d) => set.has(d.code));
+    if (ordered.length === 5 && ["L", "M", "X", "J", "V"].every((c) => set.has(c))) {
+      return t("Lun a Vie", "Mon–Fri", "Seg a Sex");
+    }
+    return ordered
+      .map((d) => (locale === "en" ? d.shortEn : locale === "pt" ? d.shortPt : d.shortEs))
+      .join(" · ");
+  }
+  return t("Todos los días", "Every day", "Todos os dias");
+}
+
+function buildFrequencyLabelWithDays(
+  timesCount: number,
+  cadenceMode: PrintableScheduleRowOverride["cadence_mode"],
+  weekdays: string[] | undefined,
+): string {
+  const baseCount = timesCount > 1 ? `${timesCount} veces/día` : "1 vez/día";
+  if (cadenceMode === "alternate_days") {
+    return timesCount > 1 ? `${baseCount} · días alternos (c/2 d)` : "Días alternos (cada 2 días)";
+  }
+  if (cadenceMode === "specific_weekdays" && weekdays && weekdays.length > 0 && weekdays.length < 7) {
+    return timesCount > 1 ? `${baseCount} · ${weekdays.join("-")}` : `Días: ${weekdays.join("-")}`;
+  }
+  return timesCount === 1 ? "1 vez al día" : `${timesCount} veces al día`;
+}
 
 function slotForHour(hhmm: string, fallback: ScheduleSlotId): ScheduleSlotId {
   if (fallback === "weekly_fixed" || fallback === "single_dose") return fallback;
@@ -118,13 +167,16 @@ export function MedicationAlarmsCard({
 
   // Separate active schedulable items vs hold_confirm (excluded) & prn_as_needed
   const { schedulableRows, holdConfirmItems } = useMemo(() => {
+    const now = new Date();
     const active: Array<{
       innKey: string;
+      rowKey: string;
       drugInnEs: string;
       slotId: ScheduleSlotId;
       row: PrintableScheduleRowOverride;
       times: string[];
       isWeekly: boolean;
+      dueToday: boolean;
     }> = [];
     const held: string[] = [];
 
@@ -166,13 +218,25 @@ export function MedicationAlarmsCard({
           if (times.length === 0) times = ["08:30"];
         }
 
+        const dueToday = isRowDueOnDate(
+          effSlot,
+          row.weekly_day_es,
+          row.cadence_mode,
+          row.weekdays,
+          effectiveConfig.startDateIso,
+          row.duration_days,
+          now,
+        ).due;
+
         active.push({
           innKey,
+          rowKey: item.drug_inn_en,
           drugInnEs: item.drug_inn_es,
           slotId: effSlot,
           row,
           times,
           isWeekly,
+          dueToday,
         });
       }
     }
@@ -238,19 +302,19 @@ export function MedicationAlarmsCard({
   }
 
   const updateRowOverride = (
-    innKey: string,
+    rowKey: string,
     patch: Partial<PrintableScheduleRowOverride>,
   ) => {
-    const existing = effectiveConfig.rowOverrides[innKey];
+    const existing = effectiveConfig.rowOverrides[rowKey];
     const baseRow =
       existing ||
-      schedulableRows.find((r) => r.innKey === innKey)?.row;
+      schedulableRows.find((r) => r.rowKey === rowKey || r.innKey === rowKey)?.row;
     if (!baseRow) return;
     onChangeScheduleConfig({
       ...effectiveConfig,
       rowOverrides: {
         ...effectiveConfig.rowOverrides,
-        [innKey]: {
+        [rowKey]: {
           ...baseRow,
           ...patch,
           user_edited_times: true,
@@ -259,39 +323,125 @@ export function MedicationAlarmsCard({
     });
   };
 
-  const handleTimeChange = (innKey: string, currentTimes: string[], idx: number, nextHhmm: string, isWeekly: boolean, currentSlot: ScheduleSlotId) => {
+  const handleToggleWeekday = (
+    rowKey: string,
+    row: PrintableScheduleRowOverride,
+    timesCount: number,
+    isWeekly: boolean,
+    dayCode: (typeof WEEKDAY_DEFS)[number]["code"],
+  ) => {
+    if (isWeekly) {
+      const target = WEEKDAY_DEFS.find((d) => d.code === dayCode);
+      if (!target) return;
+      updateRowOverride(rowKey, {
+        weekly_day_es: target.nameEs,
+        times_text: `Todos los ${target.nameEs}`,
+        frequency_label_es: `1 vez por semana (${target.nameEs})`,
+      });
+      return;
+    }
+
+    const currentCodes: string[] =
+      row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0
+        ? row.weekdays.map((w) => w.toUpperCase())
+        : row.cadence_mode === "alternate_days"
+          ? []
+          : [...ALL_WEEKDAY_CODES];
+
+    const hasCode = currentCodes.includes(dayCode);
+    // Keep at least 1 day active (to mute the whole medication, user uses the ON/OFF toggle)
+    if (hasCode && currentCodes.length <= 1) return;
+
+    const nextSet = new Set(currentCodes);
+    if (hasCode) {
+      nextSet.delete(dayCode);
+    } else {
+      nextSet.add(dayCode);
+    }
+    const ordered = ALL_WEEKDAY_CODES.filter((c) => nextSet.has(c));
+
+    if (ordered.length === 7) {
+      updateRowOverride(rowKey, {
+        cadence_mode: "daily",
+        weekdays: undefined,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "daily", undefined),
+      });
+    } else {
+      updateRowOverride(rowKey, {
+        cadence_mode: "specific_weekdays",
+        weekdays: ordered,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "specific_weekdays", ordered),
+      });
+    }
+  };
+
+  const handleApplyDaysPreset = (
+    rowKey: string,
+    timesCount: number,
+    preset: "daily" | "weekdays_mf" | "mwf" | "alternate_days",
+  ) => {
+    if (preset === "daily") {
+      updateRowOverride(rowKey, {
+        cadence_mode: "daily",
+        weekdays: undefined,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "daily", undefined),
+      });
+    } else if (preset === "weekdays_mf") {
+      const days = ["L", "M", "X", "J", "V"];
+      updateRowOverride(rowKey, {
+        cadence_mode: "specific_weekdays",
+        weekdays: days,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "specific_weekdays", days),
+      });
+    } else if (preset === "mwf") {
+      const days = ["L", "X", "V"];
+      updateRowOverride(rowKey, {
+        cadence_mode: "specific_weekdays",
+        weekdays: days,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "specific_weekdays", days),
+      });
+    } else {
+      updateRowOverride(rowKey, {
+        cadence_mode: "alternate_days",
+        weekdays: undefined,
+        frequency_label_es: buildFrequencyLabelWithDays(timesCount, "alternate_days", undefined),
+      });
+    }
+  };
+
+  const handleTimeChange = (rowKey: string, currentTimes: string[], idx: number, nextHhmm: string, isWeekly: boolean, currentSlot: ScheduleSlotId) => {
     if (!nextHhmm) return;
     if (isWeekly) {
-      updateRowOverride(innKey, { weekly_time_hhmm: nextHhmm });
+      updateRowOverride(rowKey, { weekly_time_hhmm: nextHhmm });
       return;
     }
     const nextList = [...currentTimes];
     nextList[idx] = nextHhmm;
     const sorted = [...nextList].sort();
-    updateRowOverride(innKey, {
+    updateRowOverride(rowKey, {
       times_text: sorted.join(" · "),
       ...(sorted.length === 1 ? { slot_override: slotForHour(sorted[0], currentSlot) } : {}),
     });
   };
 
-  const handleAddDoseTime = (innKey: string, currentTimes: string[]) => {
+  const handleAddDoseTime = (rowKey: string, row: PrintableScheduleRowOverride, currentTimes: string[]) => {
     if (currentTimes.length >= 4) return;
     const lastMins = parseTimeToMinutes(currentTimes[currentTimes.length - 1]) ?? 8 * 60;
     const nextMins = (lastMins + 8 * 60) % 1440;
     const nextHhmm = `${String(Math.floor(nextMins / 60)).padStart(2, "0")}:${String(nextMins % 60).padStart(2, "0")}`;
     const nextList = [...currentTimes, nextHhmm].sort();
-    updateRowOverride(innKey, {
+    updateRowOverride(rowKey, {
       times_text: nextList.join(" · "),
-      frequency_label_es: `${nextList.length} veces al día`,
+      frequency_label_es: buildFrequencyLabelWithDays(nextList.length, row.cadence_mode, row.weekdays),
     });
   };
 
-  const handleRemoveDoseTime = (innKey: string, currentTimes: string[], idx: number, currentSlot: ScheduleSlotId) => {
+  const handleRemoveDoseTime = (rowKey: string, row: PrintableScheduleRowOverride, currentTimes: string[], idx: number, currentSlot: ScheduleSlotId) => {
     if (currentTimes.length <= 1) return;
     const nextList = currentTimes.filter((_, i) => i !== idx);
-    updateRowOverride(innKey, {
+    updateRowOverride(rowKey, {
       times_text: nextList.join(" · "),
-      frequency_label_es: nextList.length === 1 ? "1 vez al día" : `${nextList.length} veces al día`,
+      frequency_label_es: buildFrequencyLabelWithDays(nextList.length, row.cadence_mode, row.weekdays),
       ...(nextList.length === 1 ? { slot_override: slotForHour(nextList[0], currentSlot) } : {}),
     });
   };
@@ -548,7 +698,11 @@ export function MedicationAlarmsCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-slate-800">
               <span>
-                {t("Horarios por medicamento (toca una hora para ajustarla)", "Times per medication (tap any clock time to adjust)", "Horários por medicamento (toque na hora para ajustar)")}
+                {t(
+                  "Horarios y días por medicamento (toca los días o la hora para ajustarlos)",
+                  "Days & times per medication (tap weekdays or clock times to adjust)",
+                  "Dias e horários por medicamento (toque nos dias ou na hora para ajustar)",
+                )}
               </span>
               <span className="text-[11px] font-medium text-slate-500">
                 {activeCount}/{schedulableRows.length} {t("activos", "active", "ativos")}
@@ -557,6 +711,39 @@ export function MedicationAlarmsCard({
 
             {schedulableRows.map((entry) => {
               const isEnabled = alarmPrefs.enabledByDrug[entry.innKey] !== false;
+              const daysSummary = formatSelectedDaysSummary(entry.row, entry.isWeekly, locale);
+              const isAlternate = !entry.isWeekly && entry.row.cadence_mode === "alternate_days";
+              const isCustomWeekdays =
+                !entry.isWeekly &&
+                entry.row.cadence_mode === "specific_weekdays" &&
+                Boolean(entry.row.weekdays && entry.row.weekdays.length > 0 && entry.row.weekdays.length < 7);
+              const isDaily = !entry.isWeekly && !isAlternate && !isCustomWeekdays;
+              const selectedDaySet = new Set<string>(
+                entry.isWeekly
+                  ? [
+                      (
+                        WEEKDAY_DEFS.find(
+                          (d) =>
+                            d.nameEs.toLowerCase() ===
+                            (entry.row.weekly_day_es || "Domingo").toLowerCase(),
+                        ) || WEEKDAY_DEFS[6]
+                      ).code,
+                    ]
+                  : isAlternate
+                    ? []
+                    : isCustomWeekdays && entry.row.weekdays
+                      ? entry.row.weekdays.map((w) => w.toUpperCase())
+                      : ALL_WEEKDAY_CODES,
+              );
+              const isMfPreset =
+                isCustomWeekdays &&
+                selectedDaySet.size === 5 &&
+                ["L", "M", "X", "J", "V"].every((c) => selectedDaySet.has(c));
+              const isMwfPreset =
+                isCustomWeekdays &&
+                selectedDaySet.size === 3 &&
+                ["L", "X", "V"].every((c) => selectedDaySet.has(c));
+
               return (
                 <div
                   key={`alarm-row-${entry.innKey}`}
@@ -596,9 +783,20 @@ export function MedicationAlarmsCard({
                               {entry.row.dose_text}
                             </span>
                           )}
-                          {entry.isWeekly && (
-                            <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-900">
-                              {t("Semanal", "Weekly", "Semanal")}
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                              entry.isWeekly
+                                ? "bg-indigo-100 text-indigo-900 ring-1 ring-indigo-200"
+                                : isCustomWeekdays || isAlternate
+                                  ? "bg-teal-100 text-teal-950 ring-1 ring-teal-300"
+                                  : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {daysSummary}
+                          </span>
+                          {isEnabled && !entry.dueToday && (
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                              {t("Hoy no toca", "Not due today", "Hoje não há dose")}
                             </span>
                           )}
                         </div>
@@ -611,25 +809,9 @@ export function MedicationAlarmsCard({
                       </div>
                     </div>
 
-                    {/* Editable Clock Time Pickers (+ Weekday for weekly meds) */}
+                    {/* Editable Clock Time Pickers */}
                     {isEnabled && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {entry.isWeekly && (
-                          <select
-                            aria-label={`${t("Día semanal para", "Weekday for", "Dia semanal para")} ${entry.drugInnEs}`}
-                            value={entry.row.weekly_day_es || "Domingo"}
-                            onChange={(ev) =>
-                              updateRowOverride(entry.innKey, { weekly_day_es: ev.target.value })
-                            }
-                            className="min-h-[34px] rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900"
-                          >
-                            {WEEKDAY_OPTIONS_ES.map((day) => (
-                              <option key={day} value={day}>
-                                {day}
-                              </option>
-                            ))}
-                          </select>
-                        )}
                         {entry.times.map((hhmm, idx) => (
                           <span
                             key={`${entry.innKey}-t-${idx}`}
@@ -641,7 +823,7 @@ export function MedicationAlarmsCard({
                               aria-label={`${t("Hora", "Time", "Hora")} ${idx + 1} ${entry.drugInnEs}`}
                               onChange={(ev) =>
                                 handleTimeChange(
-                                  entry.innKey,
+                                  entry.rowKey,
                                   entry.times,
                                   idx,
                                   ev.target.value,
@@ -655,7 +837,13 @@ export function MedicationAlarmsCard({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleRemoveDoseTime(entry.innKey, entry.times, idx, entry.slotId)
+                                  handleRemoveDoseTime(
+                                    entry.rowKey,
+                                    entry.row,
+                                    entry.times,
+                                    idx,
+                                    entry.slotId,
+                                  )
                                 }
                                 aria-label={t("Quitar toma", "Remove dose time", "Remover horário")}
                                 className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
@@ -668,7 +856,7 @@ export function MedicationAlarmsCard({
                         {!entry.isWeekly && entry.times.length < 4 && (
                           <button
                             type="button"
-                            onClick={() => handleAddDoseTime(entry.innKey, entry.times)}
+                            onClick={() => handleAddDoseTime(entry.rowKey, entry.row, entry.times)}
                             className="inline-flex min-h-[32px] items-center gap-0.5 rounded-lg border border-dashed border-teal-400 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
                           >
                             <Plus className="h-3 w-3" aria-hidden="true" />
@@ -678,6 +866,104 @@ export function MedicationAlarmsCard({
                       </div>
                     )}
                   </div>
+
+                  {/* Interactive Day-of-Week Selector Strip (L M X J V S D + Quick Presets) */}
+                  {isEnabled && (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          {entry.isWeekly
+                            ? t("Día fijo (1/semana):", "Fixed day (weekly):", "Dia fixo (semanal):")
+                            : t("Días de toma:", "Days:", "Dias:")}
+                        </span>
+                        <div
+                          className="inline-flex items-center gap-1"
+                          role="group"
+                          aria-label={`${t("Días de la semana para", "Days of week for", "Dias da semana para")} ${entry.drugInnEs}`}
+                        >
+                          {WEEKDAY_DEFS.map((wd) => {
+                            const active = selectedDaySet.has(wd.code);
+                            const letter =
+                              locale === "en"
+                                ? wd.letterEn
+                                : locale === "pt"
+                                  ? wd.letterPt
+                                  : wd.letterEs;
+                            const dayTitle =
+                              locale === "en"
+                                ? wd.shortEn
+                                : locale === "pt"
+                                  ? wd.shortPt
+                                  : wd.nameEs;
+                            return (
+                              <button
+                                key={`${entry.innKey}-wd-${wd.code}`}
+                                type="button"
+                                aria-pressed={active}
+                                title={dayTitle}
+                                aria-label={`${dayTitle} · ${entry.drugInnEs}`}
+                                onClick={() =>
+                                  handleToggleWeekday(
+                                    entry.rowKey,
+                                    entry.row,
+                                    entry.times.length,
+                                    entry.isWeekly,
+                                    wd.code,
+                                  )
+                                }
+                                className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-extrabold transition ${
+                                  active
+                                    ? entry.isWeekly
+                                      ? "bg-indigo-700 text-white shadow-2xs"
+                                      : "bg-teal-700 text-white shadow-2xs"
+                                    : "border border-slate-300 bg-white text-slate-500 hover:border-teal-400 hover:text-teal-900"
+                                }`}
+                              >
+                                {letter}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {entry.isWeekly ? (
+                        <span className="text-[10px] font-semibold text-indigo-800">
+                          {t(
+                            "Pauta semanal protegida (solo 1 día/sem)",
+                            "Protected weekly schedule (1 day/wk only)",
+                            "Pauta semanal protegida (apenas 1 dia/sem)",
+                          )}
+                        </span>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(
+                            [
+                              { id: "daily", active: isDaily, label: t("Todos", "Daily", "Todos") },
+                              { id: "weekdays_mf", active: isMfPreset, label: t("L–V", "Mon–Fri", "Seg–Sex") },
+                              { id: "mwf", active: isMwfPreset, label: t("L·X·V", "M·W·F", "S·Q·S") },
+                              { id: "alternate_days", active: isAlternate, label: t("Día por medio", "Every 2nd day", "Dia sim/não") },
+                            ] as const
+                          ).map((preset) => (
+                            <button
+                              key={`${entry.innKey}-preset-${preset.id}`}
+                              type="button"
+                              aria-pressed={preset.active}
+                              onClick={() =>
+                                handleApplyDaysPreset(entry.rowKey, entry.times.length, preset.id)
+                              }
+                              className={`rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                                preset.active
+                                  ? "bg-teal-900 text-white"
+                                  : "border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-950"
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

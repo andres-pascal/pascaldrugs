@@ -416,7 +416,21 @@ export function PrintableScheduleSheetBody({
                           cfg.checklistMode === "weekdays" &&
                           effectiveSlot === "weekly_fixed" &&
                           WEEKDAY_COLUMNS_ES[idx]?.name.toLowerCase() !== weeklyDayName;
-                        const muted = isOutOfCourse || isWrongWeekdayForWeekly;
+                        const isWrongWeekdayForSpecific =
+                          cfg.checklistMode === "weekdays" &&
+                          row.cadence_mode === "specific_weekdays" &&
+                          Array.isArray(row.weekdays) &&
+                          row.weekdays.length > 0 &&
+                          !row.weekdays
+                            .map((w) => w.toUpperCase())
+                            .includes(WEEKDAY_COLUMNS_ES[idx]?.code || "");
+                        const isSkippedAlternateDay =
+                          row.cadence_mode === "alternate_days" && idx % 2 === 1;
+                        const muted =
+                          isOutOfCourse ||
+                          isWrongWeekdayForWeekly ||
+                          isWrongWeekdayForSpecific ||
+                          isSkippedAlternateDay;
                         return (
                           <td
                             key={`${col}-d${dLine.doseNumber}`}

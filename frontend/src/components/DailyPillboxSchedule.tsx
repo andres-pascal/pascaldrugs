@@ -1533,6 +1533,18 @@ export function DailyPillboxSchedule({
                             {row.duration_label_es}
                             {endShort ? ` · hasta ${endShort}` : ""}
                           </span>
+                          {row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && row.weekdays.length < 7 && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-teal-100 px-1.5 py-0.5 font-extrabold text-teal-950 ring-1 ring-teal-300">
+                              <CalendarDays className="h-2.5 w-2.5" aria-hidden="true" />
+                              Días: {row.weekdays.join(" · ")}
+                            </span>
+                          )}
+                          {row.cadence_mode === "alternate_days" && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-teal-100 px-1.5 py-0.5 font-extrabold text-teal-950 ring-1 ring-teal-300">
+                              <CalendarDays className="h-2.5 w-2.5" aria-hidden="true" />
+                              Día por medio (c/2 d)
+                            </span>
+                          )}
                           {totalBands > 1 && (
                             <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
                               {row.frequency_label_es}
@@ -1712,6 +1724,17 @@ export function DailyPillboxSchedule({
                       ) {
                         return false;
                       }
+                      if (
+                        row.cadence_mode === "specific_weekdays" &&
+                        Array.isArray(row.weekdays) &&
+                        row.weekdays.length > 0 &&
+                        !row.weekdays.map((w) => w.toUpperCase()).includes(activeDay.code)
+                      ) {
+                        return false;
+                      }
+                      if (row.cadence_mode === "alternate_days" && mobileDayIdx % 2 === 1) {
+                        return false;
+                      }
                       return true;
                     });
                     if (itemsForDay.length === 0) return null;
@@ -1814,7 +1837,14 @@ export function DailyPillboxSchedule({
                                 typeof row.duration_days === "number" &&
                                 row.duration_days < 7 &&
                                 dayIdx + 1 > row.duration_days;
-                              if (outOfShortCourse) {
+                              const offSpecificWeekday =
+                                row.cadence_mode === "specific_weekdays" &&
+                                Array.isArray(row.weekdays) &&
+                                row.weekdays.length > 0 &&
+                                !row.weekdays.map((w) => w.toUpperCase()).includes(day.code);
+                              const offAlternateDay =
+                                row.cadence_mode === "alternate_days" && dayIdx % 2 === 1;
+                              if (outOfShortCourse || offSpecificWeekday || offAlternateDay) {
                                 return (
                                   <div
                                     key={`${day.code}-${item.drug_inn_en}-${timeLabel}`}

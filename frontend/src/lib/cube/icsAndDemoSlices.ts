@@ -48,8 +48,14 @@ export interface OtcCounterCheckItem {
   categoryLabel: string;
   examples: string;
   triggerGenes: string[];
+  /** True when standard DTC chips (tellmeGen / 23andMe) physically cannot read these genes reliably. */
+  dtcBlindSpot?: boolean;
   riskVerdict: "STOP_HOLD" | "CAUTION" | "SAFE_MYTH_DEBUNKED";
   headline: string;
+  plainMeaning: string;
+  doNotList: string[];
+  doYesList: string[];
+  pharmacyOrDoctorScript: string;
   saferAlternative: string;
   evidenceRef: string;
 }
@@ -57,182 +63,370 @@ export interface OtcCounterCheckItem {
 export const OTC_PHARMACY_GUARDRAILS: OtcCounterCheckItem[] = [
   {
     id: "clopidogrel_heart",
-    categoryLabel: "Antiplaquetarios (Clopidogrel / Corazón)",
-    examples: "Clopidogrel (Plavix), prevención tras stent, angioplastia o infarto",
+    categoryLabel: "Corazón y coágulos (Clopidogrel / Plavix)",
+    examples: "Clopidogrel (Plavix, Iscover) tras stent cardíaco, angioplastia o infarto",
     triggerGenes: ["CYP2C19"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "¿Por qué evitar clopidogrel si tu enzima CYP2C19 trabaja lento? Porque el clopidogrel entra inactivo al cuerpo y necesita esa enzima del hígado para 'encenderse' y proteger tus arterias. Sin activarse bien, aumenta el riesgo de nuevos coágulos.",
+      "Con una variante lenta en CYP2C19, el clopidogrel (Plavix) se activa menos o casi no se activa y protege poco tus arterias.",
+    plainMeaning:
+      "El clopidogrel entra 'dormido' al cuerpo y necesita la enzima del hígado CYP2C19 para encenderse. Si esa enzima trabaja lento, hay mayor riesgo de que se forme un coágulo en un stent.",
+    doNotList: [
+      "NO iniciar clopidogrel (Plavix) ante un stent o infarto sin que tu médico revise esta alerta.",
+      "JAMÁS suspender el clopidogrel por tu cuenta si ya lo estás tomando: dejarlo de golpe es peligroso; el cambio debe hacerlo tu médico.",
+    ],
+    doYesList: [
+      "Mostrar este resultado al cardiólogo o en urgencias antes de recibir un antiplaquetario.",
+      "Preguntar por alternativas directas que NO dependen de esta enzima (como ticagrelor o prasugrel).",
+      "Si el dato vino de un chip casero, pedir confirmación en laboratorio médico acreditado.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: en mi prueba genética salió una variante en CYP2C19 que reduce la activación del clopidogrel (Plavix). ¿Podemos evaluar una alternativa directa como ticagrelor o prasugrel y dejarlo anotado en mi historia clínica?",
     saferAlternative:
-      "Preguntar al cardiólogo por ticagrelor o prasugrel (actúan directamente sin depender de CYP2C19; nunca suspendas tu pastilla sin hablar con tu médico).",
+      "Alternativas directas que ya entran activas: ticagrelor o prasugrel (según evaluación de tu cardiólogo).",
     evidenceRef: "Guía internacional CPIC Clopidogrel 2022 · Advertencia FDA",
   },
   {
     id: "statins_muscle",
-    categoryLabel: "Estatinas (Colesterol y dolor muscular)",
-    examples: "Simvastatina 40 mg, rosuvastatina 40 mg, atorvastatina",
+    categoryLabel: "Colesterol (Estatinas y dolor muscular)",
+    examples: "Simvastatina (Zocor) 40 mg, rosuvastatina (Crestor) 40 mg, atorvastatina (Lipitor)",
     triggerGenes: ["SLCO1B1", "ABCG2"],
     riskVerdict: "CAUTION",
     headline:
-      "Variantes en SLCO1B1 (simvastatina) o ABCG2 (rosuvastatina) hacen que el medicamento se acumule más en sangre y cause dolores musculares innecesarios.",
+      "Variantes en SLCO1B1 (simvastatina) o ABCG2 (rosuvastatina) hacen que el medicamento se acumule más en sangre y aumenten los dolores musculares.",
+    plainMeaning:
+      "Tus proteínas transportadoras meten o limpian más lento ciertas estatinas. Eso no impide bajar tu colesterol: solo orienta a elegir la estatina y dosis que mejor toleran tus músculos.",
+    doNotList: [
+      "NO suspender por tu cuenta una estatina recetada por riesgo cardíaco o tras un infarto.",
+      "Evitar dosis altas de simvastatina (40 mg) si tienes SLCO1B1, o de rosuvastatina (40 mg) si tienes ABCG2, sin revisión médica.",
+    ],
+    doYesList: [
+      "Avisar a tu médico si sientes dolores, debilidad o calambres musculares nuevos.",
+      "Consultar cambiar a atorvastatina o usar dosis moderadas combinadas con ezetimiba.",
+      "Acudir a urgencias solo si hay dolor muscular muy fuerte acompañado de orina oscura color té o cola.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo una variante que afecta cómo tolero dosis altas de simvastatina/rosuvastatina. ¿Qué estatina y dosis es la más cómoda y segura para proteger mi colesterol sin dolor muscular?",
     saferAlternative:
-      "Consultar cambio a atorvastatina o a una dosis moderada combinada con ezetimibe (protege igual tu corazón sin dolor muscular).",
+      "Atorvastatina en dosis adecuada o rosuvastatina en dosis moderada combinada con ezetimiba.",
     evidenceRef: "Guía CPIC Estatinas 2022",
   },
   {
     id: "warfarin_anticoag",
-    categoryLabel: "Anticoagulantes clásicos (Warfarina / Acenocumarol)",
-    examples: "Warfarina (Coumadin), acenocumarol (Sintrom) en fibrilación auricular o trombosis",
+    categoryLabel: "Anticoagulantes clásicos (Warfarina / Sintrom)",
+    examples: "Warfarina (Coumadin), acenocumarol (Sintrom) en arritmias o coágulos",
     triggerGenes: ["VKORC1", "CYP2C9"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "Con variantes en VKORC1 o CYP2C9, la dosis habitual de inicio (5 mg) puede adelgazar demasiado la sangre y causar sangrados graves en las primeras 2 semanas.",
+      "Con variantes en VKORC1 o CYP2C9, una dosis inicial habitual de warfarina o Sintrom puede adelgazar demasiado la sangre y causar sangrados.",
+    plainMeaning:
+      "Tu cuerpo es mucho más sensible o limpia más lento estos anticoagulantes clásicos, por lo que los primeros días de tratamiento requieren especial cuidado o elegir un anticoagulante moderno.",
+    doNotList: [
+      "NO empezar warfarina con dosis estándar (5 mg/día) sin que tu médico revise esta sensibilidad genética.",
+      "NO combinar con antiinflamatorios de venta libre (ibuprofeno, naproxeno) ni suspender tu anticoagulante por tu cuenta.",
+    ],
+    doYesList: [
+      "Si tienes una arritmia común sin válvula artificial, preguntar a tu médico por anticoagulantes modernos (apixabán, edoxabán, rivaroxabán) que causan menos sangrado cerebral.",
+      "Si necesitas warfarina obligatoriamente, pedir inicio con dosis baja guiada y control temprano de coagulación (INR).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: mi test genético indica alta sensibilidad a la warfarina/Sintrom (VKORC1/CYP2C9). ¿Soy candidato/a a un anticoagulante moderno oral o conviene iniciar con dosis reducida y control temprano?",
     saferAlternative:
-      "Preguntar al médico si eres candidato/a a un anticoagulante moderno (apixabán, rivaroxabán, edoxabán) o iniciar con dosis muy reducida guiada y control temprano de INR.",
+      "Anticoagulantes modernos orales (apixabán / edoxabán ajustados a función renal) o dosis inicial reducida guiada.",
     evidenceRef: "Guía CPIC Warfarina · Algoritmo IWPC · Estudios ARISTOTLE/RE-LY",
   },
   {
     id: "nsaids_otc",
-    categoryLabel: "Antiinflamatorios comunes y antigripales",
-    examples: "Ibuprofeno, naproxeno, celecoxib, ketorolaco, diclofenaco, combos antigripales",
+    categoryLabel: "Antiinflamatorios comunes y antigripales (Ibuprofeno / Naproxeno)",
+    examples: "Ibuprofeno (Advil, Actron), naproxeno (Apronax), celecoxib (Celebrex), diclofenaco, ketorolaco y antigripales combinados",
     triggerGenes: ["CYP2C9", "APOL1"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "Evitar antiinflamatorios de venta libre si eliminas lento por CYP2C9 (riesgo de sangrado gástrico, sobre todo con anticoagulantes) o si tienes perfil renal APOL1 sin rescate protector.",
+      "Los antiinflamatorios comunes se acumulan más si tu enzima CYP2C9 es lenta, y sobrecargan el riñón si tienes perfil renal APOL1.",
+    plainMeaning:
+      "Muchos medicamentos de venta libre para fiebre, dolor de cabeza o resfrío esconden ibuprofeno o naproxeno. En tu perfil pueden irritar más el estómago, facilitar sangrados o dañar los riñones.",
+    doNotList: [
+      "NO automedicarte con ibuprofeno, naproxeno, diclofenaco, ketorolaco ni celecoxib de venta libre.",
+      "NO comprar sobres antigripales sin leer antes los ingredientes en la caja.",
+    ],
+    doYesList: [
+      "Pedir en la farmacia que revisen la etiqueta para confirmar que el analgésico o antigripal NO contiene antiinflamatorios.",
+      "Consultar con tu médico o farmacéutico opciones más suaves como paracetamol en dosis segura o geles locales para golpes.",
+    ],
+    pharmacyOrDoctorScript:
+      "Hola, necesito algo para el dolor/fiebre que NO contenga ibuprofeno, naproxeno, diclofenaco ni otros antiinflamatorios (por mi perfil genético CYP2C9/renal). ¿Me confirmas si este producto tiene solo paracetamol o cuál es más seguro?",
     saferAlternative:
-      "Preguntar en farmacia por paracetamol en dosis segura o geles tópicos (revisar siempre que los antigripales no escondan ibuprofeno o naproxeno).",
-    evidenceRef: "CPIC Antiinflamatorios 2020 (Theken) · Guías renales KDIGO",
+      "Paracetamol en dosis segura (si tu hígado está sano) o geles tópicos locales según indicación médica.",
+    evidenceRef: "CPIC Antiinflamatorios 2020 · Guías renales KDIGO",
   },
   {
     id: "opioids_pain",
     categoryLabel: "Analgésicos fuertes (Codeína / Tramadol)",
-    examples: "Codeína, tramadol (a veces combinados con paracetamol para dolor agudo o dental)",
+    examples: "Codeína (jarabes para la tos o combinada con paracetamol) y tramadol (Tramal, Zaldiar)",
     triggerGenes: ["CYP2D6", "CYP2D6_DDI_PHENOCONVERSION"],
+    dtcBlindSpot: true,
     riskVerdict: "STOP_HOLD",
     headline:
-      "La codeína y el tramadol necesitan la enzima CYP2D6 para convertirse en analgésico activo: si está lenta o bloqueada por otro fármaco (como bupropión/fluoxetina), no alivian el dolor; si es ultrarrápida, pueden sedar en exceso.",
+      "La codeína y el tramadol necesitan la enzima CYP2D6 para funcionar: si trabaja lento (o está bloqueada por otro remedio) no calman el dolor; si es ultrarrápida pueden causar sobredosis.",
+    plainMeaning:
+      "Tu hígado convierte la codeína y el tramadol en su forma activa mediante CYP2D6. Además, medicamentos actuales como bupropión o fluoxetina bloquean esa enzima aunque tus genes sean normales.",
+    doNotList: [
+      "NO aceptar codeína ni tramadol para dolor agudo, postoperatorio o dental si tienes alerta en CYP2D6 o tomas un bloqueador como bupropión/fluoxetina.",
+      "NO tomar jarabes para la tos con codeína sin verificar antes.",
+    ],
+    doYesList: [
+      "Avisar al médico, odontólogo o en urgencias antes de recibir analgésicos fuertes.",
+      "Pedir un analgésico directo que no necesite activarse por la vía CYP2D6.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo una alerta (o bloqueo por medicación actual) en la enzima CYP2D6, por lo que codeína y tramadol pueden no aliviarme o ser inseguros. ¿Podemos elegir un analgésico directo que no dependa de esa vía?",
     saferAlternative:
-      "Preguntar al médico por opciones que no dependan de CYP2D6 (paracetamol, analgesia local o alternativas seguras según tu dolor y riñón).",
-    evidenceRef: "Guía CPIC Opioides 2021",
+      "Analgésicos directos independientes de CYP2D6 elegidos según tu tipo de dolor y función renal.",
+    evidenceRef: "Guía CPIC Opioides 2021 · Advertencia FDA",
   },
   {
     id: "estrogens_aco",
-    categoryLabel: "Anticonceptivos con estrógenos / Terapia hormonal",
-    examples: "Píldoras combinadas con etinilestradiol, parche, anillo vaginal, terapia hormonal oral",
+    categoryLabel: "Anticonceptivos con estrógenos y terapia hormonal",
+    examples: "Pastillas anticonceptivas combinadas, parche, anillo vaginal y terapia hormonal oral para la menopausia",
     triggerGenes: ["F5", "F2"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "Combinar Factor V Leiden o variante F2 con estrógenos multiplica el riesgo de coágulos en piernas o pulmón (trombosis venosa).",
+      "Si tienes Factor V Leiden (F5) o variante F2, usar hormonas con estrógenos multiplica mucho el riesgo de coágulos en piernas o pulmón.",
+    plainMeaning:
+      "Sin hormonas con estrógenos esta variante casi nunca da problemas en la vida diaria; el riesgo elevado aparece específicamente al combinarla con estrógenos orales, parches o anillos.",
+    doNotList: [
+      "NO iniciar pastillas combinadas, parches, anillos vaginales ni terapia hormonal oral con estrógenos si tienes Factor V Leiden o F2.",
+      "NO ignorar hinchazón, calor o dolor en una sola pantorrilla ni falta de aire súbita.",
+    ],
+    doYesList: [
+      "Consultar con tu ginecólogo o médico de cabecera opciones igual de eficaces sin estrógenos (DIU de cobre o hormonal, implante o pastilla de solo progestágeno).",
+      "Si el resultado salió en un chip casero, confirmarlo con un análisis médico de sangre (PCR).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: en mi estudio genético salió Factor V Leiden (o variante F2). ¿Podemos revisar un método anticonceptivo o terapia hormonal completamente libre de estrógenos y confirmarlo en laboratorio?",
     saferAlternative:
-      "Consultar métodos igual de efectivos libres de estrógenos (DIU hormonal o de cobre, implante o píldora de solo progestágeno).",
+      "DIU (de cobre o levonorgestrel), implante o pastillas de solo progestágeno (sin estrógenos).",
     evidenceRef: "Criterios OMS / CDC MEC Categoría 4 · ASH Trombofilia 2023",
   },
   {
     id: "ppi_stomach",
-    categoryLabel: "Protectores gástricos (Omeprazol / Pantoprazol)",
-    examples: "Omeprazol, esomeprazol, pantoprazol, lansoprazol para reflujo o gastritis",
+    categoryLabel: "Protectores del estómago (Omeprazol / Pantoprazol)",
+    examples: "Omeprazol, esomeprazol, pantoprazol, lansoprazol para acidez, gastritis o reflujo",
     triggerGenes: ["CYP2C19"],
     riskVerdict: "CAUTION",
     headline:
-      "La enzima CYP2C19 elimina estos protectores gástricos; si trabajas lento, usar dosis plenas por meses eleva su concentración (y además omeprazol puede bloquear a clopidogrel).",
+      "La enzima CYP2C19 elimina estos protectores gástricos: si es lenta duran más en tu sangre; si es muy rápida pueden quedarse cortos.",
+    plainMeaning:
+      "A diferencia del clopidogrel, estos medicamentos ya entran activos. Si tu enzima es lenta suelen aliviar muy bien, pero tomarlos a dosis plena por meses puede acumularlos de más (y el omeprazol además bloquea al clopidogrel).",
+    doNotList: [
+      "NO tomar omeprazol o esomeprazol a diario durante meses sin revisar la dosis con tu médico.",
+      "NO mezclar omeprazol/esomeprazol si estás tomando clopidogrel (lo bloquean aún más).",
+    ],
+    doYesList: [
+      "Si usas protector gástrico crónico y tienes enzima lenta, preguntar a tu médico si conviene bajar a la mitad la dosis de mantenimiento.",
+      "Si tu enzima es muy rápida y la acidez persiste, preguntar por ajuste de dosis o por rabeprazol.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo una variante en CYP2C19 que cambia cómo elimino omeprazol y pantoprazol. ¿Qué dosis o protector gástrico (como rabeprazol o famotidina) me conviene más?",
     saferAlternative:
-      "Consultar reducción de dosis de mantenimiento o usar rabeprazol/famotidina si tu médico lo considera adecuado.",
+      "Ajuste de dosis de mantenimiento o alternativas menos dependientes de CYP2C19 (rabeprazol o famotidina).",
     evidenceRef: "Guía CPIC Inhibidores de Bomba de Protones 2020",
   },
   {
     id: "antidepressants_mood",
-    categoryLabel: "Antidepresivos y ansiedad (ISRS)",
-    examples: "Escitalopram, citalopram, sertralina, fluoxetina, bupropión",
+    categoryLabel: "Antidepresivos y ansiedad (Escitalopram / Sertralina)",
+    examples: "Escitalopram, citalopram, sertralina, fluoxetina, paroxetina, amitriptilina, bupropión",
     triggerGenes: ["CYP2C19", "CYP2D6", "CYP2D6_DDI_PHENOCONVERSION"],
     riskVerdict: "CAUTION",
     headline:
-      "Las enzimas CYP2C19 y CYP2D6 regulan cuánto dura cada antidepresivo en sangre. Además, bupropión y fluoxetina bloquean CYP2D6 y afectan a otras medicinas simultáneas.",
+      "Las enzimas CYP2C19 y CYP2D6 regulan si estos medicamentos se acumulan (más efectos secundarios) o se eliminan muy rápido (menos efecto).",
+    plainMeaning:
+      "Conocer tu velocidad enzimática evita probar dosis a ciegas. Además, medicamentos como bupropión o fluoxetina bloquean CYP2D6 y pueden interferir con analgésicos u otras recetas.",
+    doNotList: [
+      "JAMÁS suspender ni cambiar de golpe un antidepresivo o ansiolítico por tu cuenta (puede causar síntomas de retirada).",
+      "NO sumar analgésicos como tramadol/codeína si tomas bupropión o fluoxetina sin avisar al médico.",
+    ],
+    doYesList: [
+      "Comentar este perfil a tu médico o psiquiatra si inicias tratamiento o si sientes que la dosis actual te cae fuerte o no hace efecto.",
+      "Preguntar por opciones con eliminación independiente de estas vías (como desvenlafaxina) si hay conflicto en ambas enzimas.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo una variante en CYP2C19/CYP2D6 que modifica cómo proceso escitalopram, citalopram o sertralina. ¿Conviene ajustar la dosis o valorar una opción independiente de estas vías como desvenlafaxina?",
     saferAlternative:
-      "Conversar con tu médico/psiquiatra sobre opciones independientes de estas dos vías (como desvenlafaxina) o ajustes graduales; jamás suspendas de golpe.",
+      "Ajuste gradual de dosis o alternativas independientes de CYP2C19/CYP2D6 (como desvenlafaxina).",
     evidenceRef: "Guía CPIC Antidepresivos 2023",
   },
   {
     id: "gout_allopurinol",
     categoryLabel: "Ácido úrico y gota (Alopurinol)",
-    examples: "Alopurinol para bajar el ácido úrico",
+    examples: "Alopurinol (Zyloprim) para prevenir ataques de gota",
     triggerGenes: ["HLA-B*58:01"],
+    dtcBlindSpot: true,
     riskVerdict: "STOP_HOLD",
     headline:
-      "En personas con el marcador inmune HLA-B*58:01, el alopurinol puede provocar una reacción grave en piel y mucosas.",
+      "Con el marcador inmune HLA-B*58:01, el alopurinol puede causar una reacción alérgica muy grave en la piel y mucosas.",
+    plainMeaning:
+      "Es una reacción del sistema inmune que puede evitarse por completo eligiendo otro medicamento para el ácido úrico. Los chips caseros NO logran descartar este marcador con seguridad.",
+    doNotList: [
+      "NO iniciar alopurinol si tienes confirmado HLA-B*58:01 positivo.",
+      "NO usar un chip comercial casero para 'dar luz verde' al alopurinol.",
+    ],
+    doYesList: [
+      "Antes de iniciar alopurinol (especialmente en ancestría asiática o africana), consultar a tu médico por la prueba clínica de HLA-B*58:01.",
+      "Acudir de inmediato a urgencias ante cualquier sarpullido doloroso, ampollas o fiebre tras empezar un medicamento nuevo.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: antes de empezar alopurinol, ¿revisamos mi estado de HLA-B*58:01 en laboratorio clínico o elegimos una alternativa segura para bajar el ácido úrico?",
     saferAlternative:
-      "Consultar alternativas seguras con el médico (febuxostat evaluando salud cardíaca, o manejo uricosúrico coadyuvante).",
-    evidenceRef: "CPIC Alopurinol · Colegio Americano de Reumatología",
+      "Alternativas seguras evaluadas por tu médico según tu corazón y riñones (febuxostat o manejo uricosúrico).",
+    evidenceRef: "CPIC Alopurinol · Colegio Americano de Reumatología 2020",
   },
   {
     id: "epilepsy_cbz",
-    categoryLabel: "Epilepsia o neuralgia (Carbamazepina / Fenitoína)",
-    examples: "Carbamazepina, oxcarbazepina, fenitoína para convulsiones o dolor facial del trigémino",
+    categoryLabel: "Epilepsia o dolor nervioso (Carbamazepina / Fenitoína)",
+    examples: "Carbamazepina (Tegretol), oxcarbazepina (Trileptal), fenitoína (Epamin), lamotrigina",
     triggerGenes: ["HLA-B*15:02", "HLA-A*31:01"],
+    dtcBlindSpot: true,
     riskVerdict: "STOP_HOLD",
     headline:
-      "Ciertos marcadores inmunes (HLA-B*15:02 y HLA-A*31:01) aumentan el riesgo de reacciones cutáneas graves ante toda la familia de anticonvulsivantes aromáticos.",
+      "Los marcadores inmunes HLA-B*15:02 y HLA-A*31:01 elevan mucho el riesgo de alergias graves en piel ante carbamazepina y fármacos emparentados.",
+    plainMeaning:
+      "Existen alternativas neurológicas modernas igual de efectivas que evitan por completo ese riesgo. Un chip comercial casero no sirve para descartar estos marcadores.",
+    doNotList: [
+      "NO iniciar carbamazepina, oxcarbazepina ni fenitoína si tienes alerta en HLA-B*15:02 o HLA-A*31:01.",
+      "JAMÁS suspender de golpe un anticonvulsivo que ya tomas hace meses sin supervisión del neurólogo.",
+    ],
+    doYesList: [
+      "Llevar tu pasaporte genético al neurólogo antes de elegir un medicamento para epilepsia o neuralgia.",
+      "Preguntar por alternativas seguras como levetiracetam (epilepsia) o pregabalina/gabapentina (dolor nervioso).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo una alerta (o necesito confirmar) marcadores HLA antes de usar carbamazepina u otros anticonvulsivos aromáticos. ¿Podemos usar levetiracetam o pregabalina/gabapentina?",
     saferAlternative:
-      "Preguntar al neurólogo por alternativas seguras sin ese riesgo (como levetiracetam en epilepsia o pregabalina en neuralgia).",
+      "Levetiracetam o lacosamida (en epilepsia) y pregabalina o gabapentina (en dolor nervioso).",
     evidenceRef: "CPIC Carbamazepina · Advertencia FDA",
   },
   {
     id: "anesthesia_surgery",
-    categoryLabel: "Cirugías y anestesia general",
-    examples: "Gases anestésicos inhalados (sevoflurano, desflurano) y succinilcolina",
+    categoryLabel: "Cirugías y anestesia general (Quirófano)",
+    examples: "Gases anestésicos inhalados (sevoflurano, desflurano, isoflurano) y relajante succinilcolina",
     triggerGenes: ["RYR1", "CACNA1S"],
+    dtcBlindSpot: true,
     riskVerdict: "STOP_HOLD",
     headline:
-      "En portadores de RYR1 o CACNA1S ciertos gases anestésicos pueden causar una crisis de fiebre muscular grave en quirófano (hipertermia maligna).",
+      "Con variantes en RYR1 o CACNA1S ciertos gases de quirófano pueden disparar una crisis grave (hipertermia maligna), 100 % evitable con anestesia intravenosa.",
+    plainMeaning:
+      "No afecta tu vida diaria ni impide operarte: simplemente exige avisar antes al anestesiólogo para que use anestesia intravenosa segura (propofol).",
+    doNotList: [
+      "NO entrar a una cirugía con anestesia general sin avisar previamente al anestesiólogo de esta alerta.",
+      "NO asumir que una prueba comercial casera descartó RYR1 (los chips caseros son ciegos a este gen).",
+    ],
+    doYesList: [
+      "Entregar tu Pasaporte Genómico impreso o en QR en la consulta preanestésica.",
+      "Avisar a tus padres, hermanos e hijos si el hallazgo está confirmado en laboratorio médico (herencia 50 %).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a (Anestesiología): tengo una alerta en RYR1/CACNA1S con riesgo de hipertermia maligna. Necesito plan de anestesia intravenosa total libre de gases volátiles y succinilcolina.",
     saferAlternative:
-      "Entregar tu Pasaporte QR al anestesiólogo antes de cualquier operación: con anestesia intravenosa total la cirugía es completamente segura.",
+      "Anestesia intravenosa total segura (propofol) y relajantes musculares no disparadores.",
     evidenceRef: "CPIC RYR1/CACNA1S · MHAUS",
   },
   {
     id: "h2_alcohol_aldh2",
-    categoryLabel: "Antiácidos o antihistamínicos para 'tapar' el rubor del alcohol",
-    examples: "Famotidina (Pepcid), cetirizina antes de beber alcohol",
+    categoryLabel: "Alcohol y antiácidos para 'tapar' el rubor facial",
+    examples: "Famotidina (Pepcid), cetirizina u otros antihistamínicos antes de beber alcohol",
     triggerGenes: ["ALDH2"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "JAMÁS uses famotidina ni antihistamínicos para disimular el enrojecimiento facial en ALDH2*2: ocultan la señal de alarma sin limpiar el acetaldehído cancerígeno.",
+      "Si tu cara se enrojece por ALDH2, NUNCA tomes antiácidos ni antihistamínicos para disimular el rubor: multiplican el riesgo de cáncer de esófago.",
+    plainMeaning:
+      "El rubor es el aviso de que tu cuerpo está acumulando acetaldehído (una toxina cancerígena). Tapar el rubor con pastillas te deja beber más toxina sin notarlo.",
+    doNotList: [
+      "NO tomar famotidina ni antihistamínicos antes de beber alcohol para evitar ponerte rojo/a.",
+      "Evitar el consumo habitual o intenso de alcohol y el tabaco.",
+    ],
+    doYesList: [
+      "Elegir bebidas sin alcohol en reuniones sociales.",
+      "Avisar a tu médico si alguna vez te indican nitroglicerina sublingual para el pecho (puede tener menor efecto).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo la variante ALDH2*2; además de evitar el alcohol, ¿podemos dejar anotado en mis antecedentes que la nitroglicerina sublingual podría responder con menor eficacia?",
     saferAlternative:
-      "Elegir bebidas sin alcohol (reduce drásticamente el riesgo de cáncer de esófago).",
+      "Bebidas sin alcohol (hábito de riesgo cero que elimina ese exceso de riesgo esofágico).",
     evidenceRef: "Brooks et al., PLoS Med 2009 · China Kadoorie Biobank",
   },
   {
     id: "iron_vitc_hfe",
     categoryLabel: "Suplementos con hierro, Vitamina C alta y mariscos crudos",
-    examples: "Multivitamínicos con hierro, Vit C >500 mg con comidas, ostras o mariscos crudos",
+    examples: "Multivitamínicos con hierro, vitamina C >500 mg con las comidas, ostras o mariscos crudos",
     triggerGenes: ["HFE"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "En variante HFE evitar suplementos con hierro, megadosis de vitamina C junto a las comidas y mariscos crudos (riesgo de infección grave por Vibrio si sube el hierro).",
+      "Con predisposición HFE a absorber más hierro, evita suplementos con hierro extra y mariscos crudos (especialmente si tu ferritina está alta).",
+    plainMeaning:
+      "Tener la variante no significa estar enfermo hoy, pero tomar hierro extra sin anemia o comer ostras crudas con hierro elevado puede dañar el hígado o facilitar infecciones graves.",
+    doNotList: [
+      "NO comprar multivitamínicos con hierro ni megadosis de vitamina C junto a las comidas salvo anemia confirmada por médico.",
+      "NO comer mariscos ni ostras crudas si tienes ferritina o saturación de hierro elevadas.",
+    ],
+    doYesList: [
+      "En la farmacia, elegir siempre multivitamínicos etiquetados 'sin hierro añadido'.",
+      "Pedir control periódico de ferritina y saturación de transferrina en ayunas con tu médico.",
+    ],
+    pharmacyOrDoctorScript:
+      "Hola, busco un multivitamínico completamente SIN hierro añadido (por mi perfil genético HFE). ¿Me ayudas a verificar la etiqueta?",
     saferAlternative:
-      "Elegir multivitamínicos 'sin hierro añadido', cocinar bien los mariscos y controlar ferritina periódicamente.",
+      "Multivitamínicos sin hierro, mariscos siempre bien cocidos y control periódico de ferritina.",
     evidenceRef: "Guía Europea EASL Hemocromatosis 2022",
   },
   {
     id: "aminoglycoside_drops",
-    categoryLabel: "Antibióticos y gotas de oído (Aminoglucósidos)",
-    examples: "Gentamicina, amikacina, tobramicina, neomicina (inyectables o gotas con tímpano perforado)",
+    categoryLabel: "Antibióticos hospitalarios y gotas de oído (Gentamicina / Amikacina)",
+    examples: "Gentamicina, amikacina, tobramicina, neomicina (inyectables o gotas óticas si hay perforación de tímpano)",
     triggerGenes: ["MT-RNR1"],
     riskVerdict: "STOP_HOLD",
     headline:
-      "En variante mitocondrial MT-RNR1 una sola dosis de aminoglucósidos puede dañar la audición de forma irreversible.",
+      "Con la variante mitocondrial MT-RNR1, incluso una sola dosis de estos antibióticos puede causar sordera permanente.",
+    plainMeaning:
+      "El resto de los antibióticos comunes (penicilinas, amoxicilina, cefalosporinas, azitromicina) son seguros; solo debes evitar esta familia puntual llamada aminoglucósidos.",
+    doNotList: [
+      "NO recibir gentamicina, amikacina, tobramicina ni gotas de oído con neomicina/gentamicina sin avisar de esta alerta.",
+      "NO retrasar nunca un antibiótico alternativo seguro ante una infección grave.",
+    ],
+    doYesList: [
+      "Mostrar esta alerta permanente en urgencias, internaciones y al comprar gotas para el oído.",
+      "Si está confirmada en laboratorio médico, avisar a familiares por línea materna (madre, hermanos, hijos de mujeres portadoras).",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a o farmacéutico: tengo alerta en MT-RNR1 (riesgo de sordera permanente por antibióticos aminoglucósidos). ¿Me confirmas que este antibiótico o gota de oído NO contiene gentamicina, amikacina, tobramicina ni neomicina?",
     saferAlternative:
-      "Pedir un antibiótico alternativo no aminoglucósido (y gotas óticas con fluoroquinolona si hay duda de perforación timpánica).",
+      "Antibióticos alternativos seguros (penicilinas, cefalosporinas, macrólidos o gotas óticas sin aminoglucósidos).",
     evidenceRef: "CPIC Aminoglucósidos 2022 · Estudio PALOH (JAMA Pediatr)",
   },
   {
     id: "g6pd_everyday",
-    categoryLabel: "Habas, antipolillas, henna y mitos en G6PD",
-    examples: "Habas, naftalina, henna tópica, rasburicasa, primaquina, dapsona (Nota: aspirina baja dosis es segura)",
+    categoryLabel: "Habas, naftalina y cuidado de glóbulos rojos (G6PD)",
+    examples: "Habas, bolitas de naftalina, henna tópica, primaquina, dapsona, rasburicasa (Nota: aspirina baja dosis del corazón SÍ es segura)",
     triggerGenes: ["G6PD"],
     riskVerdict: "CAUTION",
     headline:
-      "Evitar habas, naftalina, henna y fármacos oxidativos de alto riesgo. Dato tranquilizador de la guía CPIC 2022: la aspirina cardioprotectora habitual (<=1 g/día) NO está contraindicada.",
+      "Con deficiencia de G6PD evita habas, naftalina y fármacos oxidativos específicos — y recuerda que la prueba habitual de diabetes (HbA1c) puede dar falsamente baja.",
+    plainMeaning:
+      "Sin estos pocos disparadores llevas una vida completamente normal. Dato tranquilizador: la aspirina en dosis bajas para el corazón y el paracetamol habitual suelen ser seguros cuando los indica tu médico.",
+    doNotList: [
+      "NO comer habas ni exponerte a bolitas de naftalina o henna química.",
+      "NO tomar primaquina, tafenoquina, dapsona, rasburicasa ni azul de metileno.",
+      "NO confiar únicamente en la hemoglobina glicosilada (HbA1c) para descartar diabetes.",
+    ],
+    doYesList: [
+      "Avisar en consulta y antes de viajar (antipalúdicos) sobre tu deficiencia de G6PD.",
+      "Pedir glucosa en ayunas, curva de glucosa o fructosamina para controlar tu azúcar en sangre.",
+      "Consultar rápido si tras una infección o medicamento notas orina oscura o color amarillo en los ojos.",
+    ],
+    pharmacyOrDoctorScript:
+      "Doctor/a: tengo deficiencia de G6PD. ¿Me confirmas que este medicamento no es oxidativo de alto riesgo y que controlaremos mi azúcar con glucosa en ayunas o fructosamina en lugar de HbA1c?",
     saferAlternative:
-      "Mantener aspirina si la indicó tu cardiólogo y consultar rápido ante fiebre/infección con orina oscura o color amarillo en los ojos.",
+      "Paracetamol habitual y aspirina en dosis cardioprotectora (≤1 g/día) son generalmente seguros según CPIC 2022.",
     evidenceRef: "CPIC G6PD 2022 (Gammal et al.)",
   },
 ];

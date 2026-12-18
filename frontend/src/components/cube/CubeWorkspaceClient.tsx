@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   ArrowLeft,
   BookOpenCheck,
   GraduationCap,
@@ -30,11 +31,12 @@ import {
 import { CubeEvidenceCoveragePanel } from "./CubeEvidenceCoveragePanel";
 import { CubeIngestionPanel } from "./CubeIngestionPanel";
 import { CubeLearningTutorial } from "./CubeLearningTutorial";
+import { CubePolygenicRiskPanel } from "./CubePolygenicRiskPanel";
 import { GpBrief90sView } from "./GpBrief90sView";
 import { PatientCubeView } from "./PatientCubeView";
 import { SpecialistPassportView } from "./SpecialistPassportView";
 
-type ActiveTab = AudienceLens | "EVIDENCE_COVERAGE";
+type ActiveTab = AudienceLens | "EVIDENCE_COVERAGE" | "POLYGENIC_RISK";
 
 export function CubeWorkspaceClient() {
   const [request, setRequest] = useState<CubeQueryRequest>(DEMO_SLICE_PRESETS[0].request);
@@ -111,7 +113,7 @@ export function CubeWorkspaceClient() {
 
   const handleSelectTab = (tab: ActiveTab) => {
     setActiveTab(tab);
-    if (tab === "EVIDENCE_COVERAGE") {
+    if (tab === "EVIDENCE_COVERAGE" || tab === "POLYGENIC_RISK") {
       // Ensure patient_card audit is available if coming from GP view
       if (request.audience !== "PATIENT_PLAIN") {
         updateAndRun((prev) => ({ ...prev, audience: "PATIENT_PLAIN" }));
@@ -273,12 +275,13 @@ export function CubeWorkspaceClient() {
           </div>
         </section>
 
-        {/* 5 Switchable Lenses (4 Audiences + Dedicated Evidence & Coverage Module) */}
+        {/* 6 Switchable Lenses (4 Audiences + Dedicated Polygenic Risk & Evidence Coverage Modules) */}
         <div className="no-print flex flex-wrap gap-2">
           {(
             [
               ["PATIENT_PLAIN", "Para ti (Día a día)", User, "from-teal-600 to-emerald-600"],
-              ["CAREGIVER_PROXY", "Para Cuidador/a", HeartHandshake, "from-cyan-600 to-teal-600"],
+              ["POLYGENIC_RISK", "Riesgo Poligénico (Acumulado)", Activity, "from-cyan-600 to-teal-600"],
+              ["CAREGIVER_PROXY", "Para Cuidador/a", HeartHandshake, "from-sky-600 to-cyan-600"],
               ["EVIDENCE_COVERAGE", "Evidencia y Qué Cubre tu Prueba", BookOpenCheck, "from-violet-600 to-indigo-600"],
               ["GP_PRIMARY_CARE_1PAGE", "Resumen para tu Médico (90 s)", Stethoscope, "from-indigo-600 to-blue-700"],
               ["SPECIALIST_LONGITUDINAL_PASSPORT", "Pasaporte QR y Datos Técnicos", QrCode, "from-slate-800 to-slate-900"],
@@ -325,6 +328,20 @@ export function CubeWorkspaceClient() {
                 caregiverMode={activeTab === "CAREGIVER_PROXY"}
                 onOpenTutorial={() => setTutorialOpen(true)}
                 onOpenEvidenceTab={() => handleSelectTab("EVIDENCE_COVERAGE")}
+                onOpenPolygenicTab={() => handleSelectTab("POLYGENIC_RISK")}
+              />
+            )}
+
+            {activeTab === "POLYGENIC_RISK" && (
+              <CubePolygenicRiskPanel
+                request={request}
+                response={response}
+                onUpdatePrsInputs={(nextPrs) =>
+                  updateAndRun((prev) => ({
+                    ...prev,
+                    prs_inputs: nextPrs,
+                  }))
+                }
               />
             )}
 

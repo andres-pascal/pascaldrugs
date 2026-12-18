@@ -143,6 +143,17 @@ export function TodayQuickBar({
             }
             continue;
           }
+          // Honor specific_weekdays & alternate_days so meds not scheduled for today stay out of "Hoy · Mis tomas"
+          const dailyDue = isRowDueOnDate(
+            effectiveSlotId,
+            row.weekly_day_es,
+            row.cadence_mode,
+            row.weekdays,
+            effectiveCfg.startDateIso,
+            row.duration_days,
+            new Date(),
+          );
+          if (!dailyDue.due) continue;
           for (const b of bands) {
             const doseKey = `${item.drug_inn_es.trim().toLowerCase()}::${b.bandId}::${b.timeLabel}`;
             dailyKeys.push(doseKey);

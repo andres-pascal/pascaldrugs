@@ -133,6 +133,7 @@ export interface ApplySwitchParams {
   dataDrugs: DrugVigilanceSummary[];
   posologyRefsByInn: Record<string, DrugPosologyReference>;
   linkedByOption: Record<string, SwitchLinkRecord>;
+  customNoteEs?: string | null;
 }
 
 export interface ApplySwitchResult {
@@ -160,6 +161,7 @@ export function applySwitchConductaToPosologies({
   dataDrugs,
   posologyRefsByInn,
   linkedByOption,
+  customNoteEs,
 }: ApplySwitchParams): ApplySwitchResult {
   let nextPosologies = [...currentPosologies];
   const nextLinked: Record<string, SwitchLinkRecord> = { ...linkedByOption };
@@ -236,12 +238,17 @@ export function applySwitchConductaToPosologies({
   if (matchedTarget) {
     const targetKey = matchedTarget.drug.inn_en.toLowerCase();
     const mappedStatus = actionType === "pause_temporary" ? "pause" : "stop";
-    const stopNote =
+    const baseStopNote =
       mappedStatus === "stop"
         ? cleanRepDisp
           ? `Sustituido por ${cleanRepDisp}`
           : labelEs.slice(0, 52)
         : null;
+    const stopNote = customNoteEs
+      ? baseStopNote
+        ? `${customNoteEs} · ${baseStopNote}`.slice(0, 72)
+        : customNoteEs.slice(0, 72)
+      : baseStopNote;
     const syncedTarget: AgreedDrugPosology = {
       drug_inn_en: targetKey,
       drug_display_es: matchedTarget.drug.inn_es,
@@ -312,7 +319,13 @@ export function applySwitchConductaToPosologies({
       conc_ml: null,
       weekly_day: chosenFreq === "weekly" ? "L" : null,
       resume_days: null,
-      timing_note_es: matchedTarget ? `Reemplaza a ${targetCleanEs}` : null,
+      timing_note_es: customNoteEs
+        ? matchedTarget
+          ? `${customNoteEs} · Reemplaza a ${targetCleanEs}`.slice(0, 72)
+          : customNoteEs.slice(0, 72)
+        : matchedTarget
+          ? `Reemplaza a ${targetCleanEs}`
+          : null,
     };
 
     if (existingRepIdx >= 0) {

@@ -6,6 +6,7 @@ import {
   Award,
   Check,
   ClipboardCopy,
+  Dna,
   FileSpreadsheet,
   FileText,
   FlaskConical,
@@ -16,6 +17,7 @@ import {
 import { copyTextSafe } from "@/lib/mobileUtils";
 import { formatHceClinicalNote } from "@/lib/proLicense";
 import type {
+  AgreedActionPlan,
   AnalyzeResponse,
   HceFormatMode,
   ProClinicBranding,
@@ -24,6 +26,7 @@ import type {
 
 interface ClinicalBriefCardProps {
   data: AnalyzeResponse;
+  agreedPlan?: AgreedActionPlan | null;
   journalEntries?: SymptomJournalEntry[];
   isProActive?: boolean;
   proBranding?: ProClinicBranding | null;
@@ -44,6 +47,7 @@ const HCE_FORMAT_OPTIONS: Array<{
 
 export function ClinicalBriefCard({
   data,
+  agreedPlan = null,
   journalEntries = [],
   isProActive = false,
   proBranding = null,
@@ -57,7 +61,7 @@ export function ClinicalBriefCard({
   if (!brief) return null;
 
   const buildEhrWithJournal = (mode: HceFormatMode) => {
-    const base = formatHceClinicalNote(data, mode, isProActive ? proBranding : null);
+    const base = formatHceClinicalNote(data, mode, isProActive ? proBranding : null, agreedPlan);
     if (journalEntries.length === 0) return base;
     const recent = journalEntries
       .slice(0, 4)
@@ -123,6 +127,16 @@ export function ClinicalBriefCard({
                 Embarazo activo
               </span>
             )}
+            {(data.profile_echo.known_genotypes || []).map((kg) => (
+              <span
+                key={`brief-pgx-${kg.gene}`}
+                className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-mono-code text-[11px] font-bold text-indigo-950 ring-1 ring-indigo-300"
+              >
+                <Dna className="h-3 w-3 text-indigo-700" aria-hidden="true" />
+                {kg.gene}
+                {kg.diplotype ? ` ${kg.diplotype}` : ""} ({kg.phenotype})
+              </span>
+            ))}
             {data.unresolved_inputs.length > 0 && (
               <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950 ring-1 ring-amber-400">
                 Sin resolver ({data.unresolved_inputs.length}): {data.unresolved_inputs.join(", ")}

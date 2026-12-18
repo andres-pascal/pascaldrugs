@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 
+from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
 from app.data.cyp_phenoconversion import (
     GERIATRIC_ALERTS_ES,
     HEPATIC_ALERTS_ES,
@@ -27,6 +28,11 @@ from app.data.pack_v280_posology_reference import (
     AEMPS_CIMA_URL,
     FDC_ACETAMINOPHEN_STRENGTH_MG,
     POSOLOGY_CURATED_TIER1,
+)
+from app.data.pgx_diplotype_tables import (
+    get_pgx_action_guidance,
+    normalize_pgx_gene,
+    normalize_pgx_phenotype,
 )
 from app.data.transversal_meta import NARROW_THERAPEUTIC_INDEX_NOTES_ES, TRANSVERSAL_META_BY_INN
 from app.engine.schedule_engine import (
@@ -224,6 +230,87 @@ def _detect_fdc_apap_mg(drug: NormalizedDrug) -> float | None:
         if alias in q:
             return mg
     return None
+
+
+def _apply_pgx_posology_folding(
+    inn_en: str,
+    profile: PatientProfileInput,
+    norm_lang: SupportedLang,
+    canonical_unit: str,
+    base_max_daily_dose: float | None,
+    caps: list[PosologyCapBreakdown],
+    organ_cues: list[str],
+) -> tuple[bool, str | None]:
+    """Fold confirmed actionable pharmacogenomic findings into posology caps and contraindications (No-SaMD)."""
+    if not profile.known_genotypes:
+        return False, None
+    known_map: dict[str, str] = {}
+    for g in profile.known_genotypes:
+        norm_g = normalize_pgx_gene(g.gene)
+        norm_p = normalize_pgx_phenotype(norm_g, g.phenotype)
+        if norm_p:
+            known_map[norm_g] = norm_p
+
+    pgx_contra = False
+    pgx_contra_reason: str | None = None
+    for cpic_spec in CURATED_CPIC_BY_DRUG.get(inn_en, ()):
+        gene_key = normalize_pgx_gene(cpic_spec.gene)
+        known_pheno = known_map.get(gene_key)
+        if not known_pheno or known_pheno not in cpic_spec.actionable_phenotypes:
+            continue
+        guidance = get_pgx_action_guidance(inn_en, gene_key, known_pheno)
+        source_label = f"CPIC ({gene_key} · {cpic_spec.cpic_level}) / FDA PGx"
+        cue_detail = (
+            guidance.dose_guidance_es
+            if (guidance and norm_lang == "es")
+            else _tr(
+                norm_lang,
+                f"Genotipo confirmado {gene_key} ({known_pheno}): valorar ajuste o alternativa según guía {cpic_spec.cpic_level}.",
+                f"Confirmed genotype {gene_key} ({known_pheno}): review dose adjustment or alternative per {cpic_spec.cpic_level} reference.",
+                f"Genótipo confirmado {gene_key} ({known_pheno}): avaliar ajuste de dose ou alternativa conforme referência {cpic_spec.cpic_level}.",
+            )
+        )
+        organ_cues.insert(0, f"PGx {gene_key} ({known_pheno}): {cue_detail}")
+
+        is_avoid = bool(
+            (guidance and guidance.posology_cap_multiplier == 0.0)
+            or (
+                cpic_spec.clinical_severity == "fatal_toxicity"
+                and (not guidance or guidance.recommended_action_code in ("avoid_drug", "use_alternative"))
+            )
+        )
+        if is_avoid:
+            pgx_contra = True
+            pgx_contra_reason = pgx_contra_reason or _tr(
+                norm_lang,
+                f"Alerta farmacogenética {gene_key} ({known_pheno}): {guidance.dose_guidance_es if guidance else cpic_spec.clinical_summary_es}",
+                f"Pharmacogenomic alert {gene_key} ({known_pheno}): avoid or choose a non-{gene_key} alternative per {cpic_spec.cpic_level} reference.",
+                f"Alerta farmacogenético {gene_key} ({known_pheno}): evitar ou selecionar alternativa fora da via {gene_key} conforme referência {cpic_spec.cpic_level}.",
+            )
+        elif (
+            guidance
+            and guidance.posology_cap_multiplier is not None
+            and 0.0 < guidance.posology_cap_multiplier < 1.0
+            and base_max_daily_dose is not None
+            and base_max_daily_dose > 0
+        ):
+            pgx_cap = round(base_max_daily_dose * guidance.posology_cap_multiplier, 2)
+            pct = int(round(guidance.posology_cap_multiplier * 100))
+            caps.append(
+                PosologyCapBreakdown(
+                    source_kind="pgx",
+                    max_daily_dose=pgx_cap,
+                    unit=canonical_unit,
+                    reason_es=_tr(
+                        norm_lang,
+                        f"Tope reducido por PGx {gene_key} ({known_pheno} · ~{pct}% dosis estándar: ≤{pgx_cap:g} {canonical_unit}/día)",
+                        f"PGx-adjusted ceiling for {gene_key} ({known_pheno} · ~{pct}% standard ceiling: ≤{pgx_cap:g} {canonical_unit}/day)",
+                        f"Limite reduzido por PGx {gene_key} ({known_pheno} · ~{pct}% da dose padrão: ≤{pgx_cap:g} {canonical_unit}/dia)",
+                    ),
+                    source=source_label,
+                )
+            )
+    return pgx_contra, pgx_contra_reason
 
 
 def build_posology_reference_for_drug(
@@ -454,6 +541,20 @@ def build_posology_reference_for_drug(
                 ),
             )
 
+        # Confirmed Pharmacogenomic (PGx) dose-cap & contraindication folding
+        pgx_contra, pgx_contra_reason = _apply_pgx_posology_folding(
+            inn_en=inn_en,
+            profile=profile,
+            norm_lang=norm_lang,
+            canonical_unit=spec.canonical_unit,
+            base_max_daily_dose=spec.max_daily_dose,
+            caps=caps,
+            organ_cues=organ_cues,
+        )
+        if pgx_contra:
+            is_contra = True
+            contra_reason = contra_reason or pgx_contra_reason
+
         # Pick tightest effective daily cap matching canonical unit (NEVER expose numeric cap on contraindicated drug!)
         matching_caps = [c for c in caps if c.unit == spec.canonical_unit and c.max_daily_dose > 0]
         effective_cap: PosologyCapBreakdown | None = (
@@ -585,6 +686,20 @@ def build_posology_reference_for_drug(
         )
         organ_cues.insert(0, f"{_tr(norm_lang, 'Lactancia', 'Breastfeeding', 'Amamentação')}: {contra_t2_reason}")
 
+    caps_t2: list[PosologyCapBreakdown] = []
+    pgx_contra_t2, pgx_contra_reason_t2 = _apply_pgx_posology_folding(
+        inn_en=inn_en,
+        profile=profile,
+        norm_lang=norm_lang,
+        canonical_unit=canonical_u,
+        base_max_daily_dose=None,
+        caps=caps_t2,
+        organ_cues=organ_cues,
+    )
+    if pgx_contra_t2:
+        is_contra_t2 = True
+        contra_t2_reason = contra_t2_reason or pgx_contra_reason_t2
+
     return DrugPosologyReference(
         inn_en=inn_en,
         inn_es=display_name,
@@ -604,6 +719,7 @@ def build_posology_reference_for_drug(
         typical_regimens=[],
         is_contraindicated_in_profile=is_contra_t2,
         contraindication_reason_es=contra_t2_reason,
+        cap_breakdown=caps_t2,
         requires_concentration_for_ml=bool(liquids) or ("mL" in allowed_u),
         liquid_concentrations=liquids,
         allow_tablet_split=allow_split,
@@ -824,6 +940,13 @@ def validate_initial_doses(
                     )
                 )
             elif ref.effective_max_daily_dose and val > ref.effective_max_daily_dose:
+                is_pgx_cap = bool(
+                    ref.cap_breakdown
+                    and any(
+                        c.max_daily_dose == ref.effective_max_daily_dose and c.source_kind == "pgx"
+                        for c in ref.cap_breakdown
+                    )
+                )
                 is_ddi_or_organ = bool(
                     ref.cap_breakdown
                     and any(
@@ -832,16 +955,23 @@ def validate_initial_doses(
                         for c in ref.cap_breakdown
                     )
                 )
-                alerts.append(
-                    PosologyAlert(
-                        alert_id=f"init_cap_{inn_en}",
-                        rule_id="DDI_DEPENDENT_MAX_DOSE"
+                cap_rule_id = (
+                    "PGX_DOSE_OR_CONTRAINDICATION"
+                    if is_pgx_cap
+                    else (
+                        "DDI_DEPENDENT_MAX_DOSE"
                         if any(
                             c.max_daily_dose == ref.effective_max_daily_dose and c.source_kind == "ddi"
                             for c in ref.cap_breakdown
                         )
-                        else ("ORGAN_OR_AGE_CAP_EXCEEDED" if is_ddi_or_organ else "CEILING_OR_DURATION_EXCEEDED"),
-                        severity="critical" if val >= 1.5 * ref.effective_max_daily_dose else "major",
+                        else ("ORGAN_OR_AGE_CAP_EXCEEDED" if is_ddi_or_organ else "CEILING_OR_DURATION_EXCEEDED")
+                    )
+                )
+                alerts.append(
+                    PosologyAlert(
+                        alert_id=f"init_cap_{inn_en}",
+                        rule_id=cap_rule_id,
+                        severity="critical" if (is_pgx_cap or val >= 1.5 * ref.effective_max_daily_dose) else "major",
                         drug_inn_en=inn_en,
                         drug_inn_es=display_name,
                         title_es=_tr(
@@ -903,18 +1033,22 @@ def validate_initial_doses(
                 )
             )
         elif ref.is_contraindicated_in_profile:
+            is_pgx_contra = bool(
+                ref.contraindication_reason_es
+                and ("farmacogen" in ref.contraindication_reason_es.lower() or "pharmacogenom" in ref.contraindication_reason_es.lower())
+            )
             alerts.append(
                 PosologyAlert(
                     alert_id=f"init_contra_{inn_en}",
-                    rule_id="ALLERGY_OR_CONTRAINDICATION",
+                    rule_id="PGX_DOSE_OR_CONTRAINDICATION" if is_pgx_contra else "ALLERGY_OR_CONTRAINDICATION",
                     severity="critical",
                     drug_inn_en=inn_en,
                     drug_inn_es=display_name,
                     title_es=_tr(
                         norm_lang,
-                        f"Contraindicación o cruce crítico activo en {display_name}",
-                        f"Active contraindication or critical interaction for {display_name}",
-                        f"Contraindicação ou interação crítica ativa em {display_name}",
+                        f"Alerta farmacogenética crítica en {display_name}" if is_pgx_contra else f"Contraindicación o cruce crítico activo en {display_name}",
+                        f"Critical pharmacogenomic alert for {display_name}" if is_pgx_contra else f"Active contraindication or critical interaction for {display_name}",
+                        f"Alerta farmacogenético crítico em {display_name}" if is_pgx_contra else f"Contraindicação ou interação crítica ativa em {display_name}",
                     ),
                     detail_es=ref.contraindication_reason_es
                     or _tr(

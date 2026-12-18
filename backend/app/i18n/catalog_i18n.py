@@ -71,6 +71,34 @@ PHENOTYPE_LABELS_PT: dict[str, str] = {
     "HIGH": "HIGH · Alta Sensibilidade",
 }
 
+GENE_PHENOTYPE_LABELS_EN: dict[str, dict[str, str]] = {
+    "SLCO1B1": {"PM": "Poor Function (OATP1B1)", "IM": "Decreased Function (OATP1B1)", "NM": "Normal Function (OATP1B1)"},
+    "ABCG2": {"PM": "Poor Function (BCRP)", "IM": "Decreased Function (BCRP)", "NM": "Normal Function (BCRP)"},
+    "CYP3A5": {"PM": "Non-Expresser (*3/*3 · Standard)", "IM": "Intermediate Expresser (*1/*3)", "NM": "Normal Expresser (*1/*1)"},
+    "VKORC1": {"HIGH": "High Sensitivity (A/A · Lower Dose)", "IM": "Intermediate Sensitivity (G/A)", "NM": "Normal Sensitivity (G/G)"},
+    "G6PD": {"PM": "G6PD Deficient (<30% activity)", "IM": "Intermediate / Heterozygous", "NM": "Normal G6PD Activity"},
+    "NAT2": {"PM": "Slow Acetylator", "IM": "Intermediate Acetylator", "NM": "Rapid Acetylator"},
+    "CYP4F2": {"RM": "Variant Carrier (*3 · Slightly Higher Dose)", "NM": "Normal (*1/*1)"},
+    "CFTR": {"POS": "Responsive CFTR Variant Present", "NEG": "No Responsive Variant Detected"},
+    "POLG": {"POS": "Pathogenic POLG Variant (Avoid Valproate)", "NEG": "No POLG Variant Detected"},
+    "F5": {"POS": "Factor V Leiden Carrier (Avoid Estrogens)", "NEG": "Non-Carrier (Negative)"},
+    "MT-RNR1": {"POS": "MT-RNR1 Risk Variant (Avoid Aminoglycosides)", "NEG": "Non-Carrier (Negative)"},
+}
+
+GENE_PHENOTYPE_LABELS_PT: dict[str, dict[str, str]] = {
+    "SLCO1B1": {"PM": "Função Pobre (OATP1B1)", "IM": "Função Diminuída (OATP1B1)", "NM": "Função Normal (OATP1B1)"},
+    "ABCG2": {"PM": "Função Pobre (BCRP)", "IM": "Função Diminuída (BCRP)", "NM": "Função Normal (BCRP)"},
+    "CYP3A5": {"PM": "Não Expressor (*3/*3 · Padrão)", "IM": "Expressor Intermediário (*1/*3)", "NM": "Expressor Normal (*1/*1)"},
+    "VKORC1": {"HIGH": "Alta Sensibilidade (A/A · Menor Dose)", "IM": "Sensibilidade Intermediária (G/A)", "NM": "Sensibilidade Normal (G/G)"},
+    "G6PD": {"PM": "Deficiente em G6PD (<30% atividade)", "IM": "Intermediário / Heterozigoto", "NM": "Atividade G6PD Normal"},
+    "NAT2": {"PM": "Acetilador Lento", "IM": "Acetilador Intermediário", "NM": "Acetilador Rápido"},
+    "CYP4F2": {"RM": "Portador de Variante (*3 · Dose Ligeiramente Maior)", "NM": "Normal (*1/*1)"},
+    "CFTR": {"POS": "Variante CFTR Responsiva Presente", "NEG": "Sem Variante Responsiva Detectada"},
+    "POLG": {"POS": "Variante Patogênica POLG (Evitar Valproato)", "NEG": "Sem Variante POLG Detectada"},
+    "F5": {"POS": "Portador Fator V Leiden (Evitar Estrógenos)", "NEG": "Não Portador (Negativo)"},
+    "MT-RNR1": {"POS": "Variante de Risco MT-RNR1 (Evitar Aminoglicosídeos)", "NEG": "Não Portador (Negativo)"},
+}
+
 INDICATIONS_EN: dict[str, tuple[str, str]] = {
     "h_pylori": ("Clear H. pylori stomach bacteria", "H. pylori Eradication"),
     "gerd_ulcer": ("Heartburn, reflux, gastritis or ulcer", "GERD / Peptic Acid Disease"),
@@ -283,11 +311,16 @@ def get_biogeog_label(group_id: str, fallback_es: str, lang: SupportedLang) -> s
     return BIOGEOG_LABELS_PT.get(group_id, fallback_es)
 
 
-def get_phenotype_label(code: str, fallback_es: str, lang: SupportedLang) -> str:
+def get_phenotype_label(code: str, fallback_es: str, lang: SupportedLang, gene: str | None = None) -> str:
     if lang == "es":
         return fallback_es
+    gene_key = (gene or "").strip().upper()
     if lang == "en":
+        if gene_key and gene_key in GENE_PHENOTYPE_LABELS_EN and code in GENE_PHENOTYPE_LABELS_EN[gene_key]:
+            return GENE_PHENOTYPE_LABELS_EN[gene_key][code]
         return PHENOTYPE_LABELS_EN.get(code, fallback_es)
+    if gene_key and gene_key in GENE_PHENOTYPE_LABELS_PT and code in GENE_PHENOTYPE_LABELS_PT[gene_key]:
+        return GENE_PHENOTYPE_LABELS_PT[gene_key][code]
     return PHENOTYPE_LABELS_PT.get(code, fallback_es)
 
 

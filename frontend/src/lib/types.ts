@@ -196,9 +196,36 @@ export type ScheduleSlotId =
   | "single_dose"
   | "prn_as_needed";
 
+export type PgxSourceContext =
+  | "lab_report_uploaded"
+  | "lab_report_manual"
+  | "clinician_record"
+  | "patient_verbal"
+  | "unknown";
+
+export type PgxRecommendedActionCode =
+  | "avoid_drug"
+  | "use_alternative"
+  | "reduce_dose"
+  | "increase_dose"
+  | "standard_dose_monitor"
+  | "confirmed_standard_compatible"
+  | "pre_rx_test_recommended"
+  | "population_context_only";
+
+export type PgxConstancyAction =
+  | "switch"
+  | "dose_adjust"
+  | "avoid"
+  | "keep_confirmed"
+  | "order_test";
+
 export interface KnownGenotypeInput {
   gene: string;
   phenotype: PhenotypeCode;
+  diplotype?: string | null;
+  activity_score?: number | null;
+  source_context?: PgxSourceContext | null;
 }
 
 export interface MedicationCaseItem {
@@ -349,6 +376,8 @@ export interface TherapeuticOption {
   monitoring_labs: string[];
   replacement_drug_inn_en?: string | null;
   replacement_drug_es?: string | null;
+  applicable_phenotypes?: PhenotypeCode[];
+  evidence_grade_label_es?: string | null;
 }
 
 export interface MonitoringOrder {
@@ -451,6 +480,17 @@ export interface PgxFinding {
   reference_population_es: string;
   using_known_genotype: boolean;
   known_phenotype: PhenotypeCode | null;
+  known_diplotype?: string | null;
+  known_activity_score?: number | null;
+  genotype_source_context?: PgxSourceContext | null;
+  effective_phenotype?: PhenotypeCode | null;
+  phenoconverted_by_es?: string | null;
+  requires_pre_rx_test?: boolean;
+  cpic_recommendation_strength?: "strong" | "moderate" | "optional" | "informational" | null;
+  recommended_action_code?: PgxRecommendedActionCode;
+  dose_guidance_summary_es?: string | null;
+  linked_lab_exam_ids?: string[];
+  constancy_note_es?: string | null;
   actionable_population_pct: number;
   dominant_risk_type: "efficacy_loss" | "increased_exposure" | "both" | "low";
   phenotype_distribution: PhenotypeFrequency[];
@@ -1244,7 +1284,7 @@ export interface LiquidConcentrationItem {
 }
 
 export interface PosologyCapBreakdown {
-  source_kind: "adult_label" | "renal" | "hepatic" | "older_adult" | "pediatric" | "ddi" | "exposure";
+  source_kind: "adult_label" | "renal" | "hepatic" | "older_adult" | "pediatric" | "ddi" | "exposure" | "pgx";
   max_daily_dose: number;
   unit: string;
   reason_es: string;
@@ -1304,6 +1344,7 @@ export interface PosologyAlert {
     | "FORMULATION_SPLIT_OR_TIMING_TRAP"
     | "SAME_CLASS_DUPLICATE_POSOLOGY"
     | "ALLERGY_OR_CONTRAINDICATION"
+    | "PGX_DOSE_OR_CONTRAINDICATION"
     | "ISMP_NOTATION_OR_HIGH_ALERT";
   severity: "critical" | "major" | "caution";
   drug_inn_en: string;
@@ -1504,12 +1545,27 @@ export interface PresetRegimen {
 
 export type PlanEvidenceBasisKind =
   | "duplication"
+  | "pgx_adjustment"
   | "ddi_pgx"
   | "mechanism_function"
   | "international_guideline"
   | "local_guideline"
   | "ebm_exploratory"
   | "clinical_monitoring";
+
+export interface AgreedPgxAdjustment {
+  id: string;
+  gene: string;
+  phenotype?: PhenotypeCode | null;
+  diplotype?: string | null;
+  source_context?: PgxSourceContext;
+  target_drug_en: string;
+  target_drug_es: string;
+  action: PgxConstancyAction;
+  replacement_drug_es?: string | null;
+  evidence_basis_es: string;
+  summary_es: string;
+}
 
 /** Clinician-built closed-loop plan encoded in `#case=` Return QR (zero PII) */
 export interface AgreedPlanDecision {
@@ -1526,6 +1582,8 @@ export interface AgreedPlanDecision {
 export interface AgreedActionPlan {
   decisions: AgreedPlanDecision[];
   posologies?: AgreedDrugPosology[];
+  pgx_adjustments?: AgreedPgxAdjustment[];
+  include_genotypes_in_qr?: boolean;
   follow_up_labs: string[];
   clinician_note_es: string;
   follow_up_days?: number | null;

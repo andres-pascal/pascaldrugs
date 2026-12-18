@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { ChevronDown, ChevronUp, Coffee, Dna, Globe2, HeartPulse, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { ChevronDown, ChevronUp, Coffee, Dna, Globe2, HeartPulse, Lock, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { formatPgxSourceLabel, getRelevantGenesForMedicationNames } from "@/lib/pgxDiplotypeClient";
 import type {
   AgeBand,
   AllergyTag,
@@ -27,6 +28,8 @@ interface ProfileFormProps {
   countries: CountryOption[];
   biogeogGroups: BiogeogGroupOption[];
   supportedGenes: SupportedGeneOption[];
+  medications?: string[];
+  onOpenPgxModal?: (tab?: "upload" | "paste" | "guided", gene?: string) => void;
 }
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
@@ -109,9 +112,19 @@ export function ProfileForm({
   countries,
   biogeogGroups,
   supportedGenes,
+  medications = [],
+  onOpenPgxModal,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
+  const relevantPgxGenes = useMemo(
+    () => getRelevantGenesForMedicationNames(medications),
+    [medications],
+  );
+  const declaredGeneMap = useMemo(
+    () => new Map(profile.known_genotypes.map((kg) => [kg.gene, kg])),
+    [profile.known_genotypes],
+  );
   const geneOptions = supportedGenes.length > 0 ? supportedGenes : FALLBACK_GENES;
   const [newGene, setNewGene] = useState(geneOptions[0].gene);
   const [newPheno, setNewPheno] = useState<PhenotypeCode>(geneOptions[0].valid_phenotypes[0].code);
@@ -590,6 +603,98 @@ export function ProfileForm({
             )}
           </button>
         </div>
+
+        {/* Always-accessible Pharmacogenetics (PGx) Quick Strip — 0% PHI local report upload or partial entry */}
+        {onOpenPgxModal && (
+          <div className="border-t border-slate-200/80 pt-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-semibold text-indigo-950">
+                  <Dna className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                  {isPro
+                    ? "Farmacogenética (PGx):"
+                    : "¿Tienes examen genético o te dijeron un resultado?"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                  <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                  100 % local · 0 % PHI
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenPgxModal("upload")}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-800"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  Subir reporte PGx (PDF / Foto)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenPgxModal("guided")}
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-indigo-900 ring-1 ring-indigo-300 transition hover:bg-indigo-50"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Declarar dato parcial
+                </button>
+              </div>
+            </div>
+
+            {/* Contextual relevant genes for the current prescription */}
+            {relevantPgxGenes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                <span className="font-medium text-slate-700">Relevantes en tu lista:</span>
+                {relevantPgxGenes.slice(0, 8).map((gene) => {
+                  const declared = declaredGeneMap.get(gene);
+                  return (
+                    <button
+                      key={gene}
+                      type="button"
+                      onClick={() => onOpenPgxModal("guided", gene)}
+                      className={`rounded-full px-2 py-0.5 font-mono-code text-[11px] font-bold transition ${
+                        declared
+                          ? "bg-indigo-700 text-white"
+                          : "bg-white text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                      }`}
+                    >
+                      {gene}
+                      {declared ? `: ${declared.diplotype ? `${declared.diplotype} · ` : ""}${declared.phenotype}` : " +"}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Declared genotypes always visible without expanding accordion */}
+            {profile.known_genotypes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {profile.known_genotypes.map((kg) => (
+                  <span
+                    key={`top-${kg.gene}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 py-1 pl-2.5 pr-1 text-[11px] font-semibold text-indigo-950 ring-1 ring-indigo-300"
+                    title={formatPgxSourceLabel(kg.source_context, "es")}
+                  >
+                    <span className="font-mono-code font-bold">{kg.gene}</span>
+                    {kg.diplotype && (
+                      <span className="font-mono-code text-indigo-700">{kg.diplotype}</span>
+                    )}
+                    <span className="rounded bg-white px-1.5 py-0.5 font-mono-code text-[10px] font-extrabold text-indigo-900">
+                      {kg.phenotype}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeKnownGenotype(kg.gene)}
+                      className="inline-flex h-5 w-5 items-center justify-center rounded text-rose-700 hover:bg-rose-100"
+                      aria-label={`Eliminar resultado de ${kg.gene}`}
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {isPro && selectedCountry && (

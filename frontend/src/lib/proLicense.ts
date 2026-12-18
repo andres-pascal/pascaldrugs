@@ -1,5 +1,6 @@
 import { APP_VERSION } from "./brand";
 import type {
+  AgreedActionPlan,
   AnalyzeResponse,
   CustomClinicalProtocol,
   HceFormatMode,
@@ -251,6 +252,7 @@ export function formatHceClinicalNote(
   data: AnalyzeResponse,
   mode: HceFormatMode,
   branding?: ProClinicBranding | null,
+  agreedPlan?: AgreedActionPlan | null,
 ): string {
   const brief = data.clinical_brief_30s;
   if (!brief) return "";
@@ -260,14 +262,40 @@ export function formatHceClinicalNote(
       ? `${branding.clinician_name.trim()}${branding.registration_number.trim() ? ` (${branding.registration_number.trim()})` : ""}${branding.clinic_or_pharmacy.trim() ? ` · ${branding.clinic_or_pharmacy.trim()}` : ""}`
       : null;
 
+  const declaredGenos = data.profile_echo.known_genotypes || [];
+  const pgxAdj = agreedPlan?.pgx_adjustments || [];
+  const pgxSummaryLine =
+    declaredGenos.length > 0 || pgxAdj.length > 0
+      ? [
+          declaredGenos.length > 0
+            ? `Genotipos declarados: ${declaredGenos.map((g) => `${g.gene}${g.diplotype ? ` ${g.diplotype}` : ""} (${g.phenotype})`).join(", ")}`
+            : null,
+          pgxAdj.length > 0
+            ? `Constancia PGx: ${pgxAdj.map((a) => `${a.summary_es} [${a.evidence_basis_es}]`).join(" ; ")}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" | ")
+      : "";
+
   if (mode === "standard") {
-    return headerSign ? `${brief.ehr_copy_text_es}\n- Revisado por: ${headerSign}` : brief.ehr_copy_text_es;
+    return [
+      brief.ehr_copy_text_es,
+      pgxSummaryLine ? `- Farmacogenética (PGx): ${pgxSummaryLine}.` : "",
+      headerSign ? `- Revisado por: ${headerSign}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
   if (mode === "sbar_sefac") {
-    return headerSign
-      ? `${brief.pharmacist_referral_sbar_es}\nFirma profesional: ${headerSign}`
-      : brief.pharmacist_referral_sbar_es;
+    return [
+      brief.pharmacist_referral_sbar_es,
+      pgxSummaryLine ? `PGx: ${pgxSummaryLine}.` : "",
+      headerSign ? `Firma profesional: ${headerSign}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
   const medsList = data.drugs
@@ -286,6 +314,7 @@ export function formatHceClinicalNote(
     const lines = [
       `CONCILIACIÓN FARMACOLÓGICA (${data.profile_echo.age_band} · ${data.profile_echo.country_iso2}${data.profile_echo.renal_status !== "normal" ? ` · Renal:${data.profile_echo.renal_status}` : ""}${allergiesArr.length > 0 ? ` · Alergias:${allergiesArr.join(",")}` : ""})`,
       `FÁRMACOS (${data.drugs.length}): ${medsList}.`,
+      pgxSummaryLine ? `FARMACOGENÉTICA (PGx): ${pgxSummaryLine}.` : "",
       tier1.length > 0
         ? `ALERTAS TIER 1 (${tier1.length}): ${tier1.map((i) => `${i.drug_a_es}+${i.drug_b_es} [${i.title_es}]`).join(" | ")}.`
         : "ALERTAS TIER 1: Sin contraindicaciones mayores detectadas.",
@@ -310,6 +339,7 @@ export function formatHceClinicalNote(
     `[REVISIÓN DE CONCILIACIÓN FARMACOTERAPÉUTICA · SNS / HCE]`,
     `Perfil: ${data.profile_echo.age_band} | País: ${data.country_context.country_name_es} | Renal: ${data.profile_echo.renal_status} | Hepático: ${data.profile_echo.hepatic_status}${allergiesArr.length > 0 ? ` | RAM/Alergias: ${allergiesArr.join(", ")}` : ""}`,
     `Tratamiento evaluado (${data.drugs.length}): ${medsList}`,
+    pgxSummaryLine ? `Farmacogenómica (PGx · AEMPS MUH 16/2024 / CPIC): ${pgxSummaryLine}` : "",
     `PRM Seguridad: ${prmSafety.length > 0 ? prmSafety.join(" ; ") : "Sin PRM críticos"}`,
     prmEff.length > 0 ? `PRM Efectividad: ${prmEff.join(" ; ")}` : "",
     prmNeed.length > 0 ? `PRM Necesidad: ${prmNeed.join(" ; ")}` : "",

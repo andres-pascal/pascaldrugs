@@ -267,8 +267,12 @@
       "short_code": "G6PD",
       "trigger_drug_inns": [
         "primaquine",
+        "tafenoquine",
         "chloroquine",
         "dapsone",
+        "rasburicase",
+        "methylthioninium chloride",
+        "phenazopyridine",
         "sulfamethoxazole",
         "nitrofurantoin",
         "quinine",

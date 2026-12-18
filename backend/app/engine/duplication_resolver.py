@@ -907,20 +907,50 @@ def enrich_duplicate_alerts_head_to_head(
                 score -= 18
                 cons.append("Suma riesgo de prolongación QTc con otro fármaco del esquema")
 
-            # 3. Live PGx (CPIC) signal
-            pgx_note: str | None = None
+            # 3. Live PGx (CPIC / FDA / AEMPS) signal — evaluate ALL genes for multi-gene drugs!
+            pgx_notes: list[str] = []
             if summary and summary.pgx_findings:
-                top_pgx = summary.pgx_findings[0]
-                if top_pgx.using_known_genotype and top_pgx.actionability_tier == "avoid_modify":
-                    score -= 40
-                    pgx_note = f"Genotipo conocido {top_pgx.gene}: evitar / modificar ({top_pgx.cpic_level})"
-                    cons.append(pgx_note)
-                else:
-                    pgx_note = f"PGx {top_pgx.gene} ({top_pgx.cpic_level} · {top_pgx.actionable_population_pct:.0f}% en {country_ctx.country_name_es})"
-                    # Mild tie-breaker penalty if strong PGx toxicity/efficacy liability vs cleaner sibling
-                    if top_pgx.gene == "SLCO1B1" and inn_en == "simvastatin":
-                        score -= 10
-                        cons.append("Mayor sensibilidad a miopatía por SLCO1B1 que otras estatinas")
+                for pf in summary.pgx_findings:
+                    if pf.using_known_genotype:
+                        if pf.recommended_action_code == "avoid_drug":
+                            score -= 50
+                            is_avoid = True
+                            n_txt = f"Genotipo confirmado {pf.gene} ({pf.known_phenotype}): evitar ({pf.cpic_level})"
+                            pgx_notes.append(n_txt)
+                            cons.append(n_txt)
+                        elif pf.recommended_action_code == "use_alternative" or pf.actionability_tier == "avoid_modify":
+                            score -= 40
+                            if pf.dominant_risk_type in ("increased_exposure", "dual"):
+                                is_avoid = True
+                            n_txt = f"Genotipo confirmado {pf.gene} ({pf.known_phenotype}): valorar alternativa ({pf.cpic_level})"
+                            pgx_notes.append(n_txt)
+                            cons.append(n_txt)
+                        elif pf.recommended_action_code == "reduce_dose":
+                            score -= 22
+                            n_txt = f"Genotipo confirmado {pf.gene} ({pf.known_phenotype}): requiere reducir dosis ({pf.cpic_level})"
+                            pgx_notes.append(n_txt)
+                            cons.append(n_txt)
+                        elif pf.recommended_action_code == "increase_dose":
+                            score -= 10
+                            n_txt = f"Genotipo confirmado {pf.gene} ({pf.known_phenotype}): requiere ajustar dosis al alza ({pf.cpic_level})"
+                            pgx_notes.append(n_txt)
+                            cons.append(n_txt)
+                        elif pf.recommended_action_code == "confirmed_standard_compatible":
+                            score += 10
+                            n_txt = f"Genotipo {pf.gene} ({pf.known_phenotype}) confirmado compatible"
+                            pgx_notes.append(n_txt)
+                            pros.append(n_txt)
+                        else:
+                            pgx_notes.append(f"Genotipo {pf.gene} ({pf.known_phenotype}) · {pf.cpic_level}")
+                    else:
+                        pgx_notes.append(
+                            f"PGx {pf.gene} ({pf.cpic_level} · {pf.actionable_population_pct:.0f}% en {country_ctx.country_name_es})"
+                        )
+                        # Mild tie-breaker penalty if strong PGx toxicity liability vs cleaner sibling
+                        if pf.gene == "SLCO1B1" and inn_en == "simvastatin":
+                            score -= 10
+                            cons.append("Mayor sensibilidad a miopatía por SLCO1B1 que otras estatinas")
+            pgx_note: str | None = " · ".join(pgx_notes[:2]) if pgx_notes else None
 
             # 4. International Guidelines & Class-specific clinical edge
             guideline_grade: str | None = None

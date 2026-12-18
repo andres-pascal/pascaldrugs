@@ -99,19 +99,77 @@ SafeMedicationStr = Annotated[
 ]
 
 GENE_PATTERN = re.compile(r"^[A-Z0-9*_:-]{2,20}$")
+DIPLOTYPE_PATTERN = re.compile(r"^[A-Za-z0-9*:/+\->. ]{2,32}$")
+PgxSourceContext = Literal[
+    "lab_report",
+    "lab_report_uploaded",
+    "lab_report_manual",
+    "clinician_entered",
+    "clinician_record",
+    "patient_recalled",
+    "patient_verbal",
+    "pending_test",
+    "unknown",
+]
 
 
 class KnownGenotypeInput(BaseModel):
-    gene: str = Field(..., min_length=2, max_length=20, examples=["CYP2C19"])
-    phenotype: PhenotypeCode = Field(..., examples=["RM"])
+    gene: str = Field(..., min_length=2, max_length=24, examples=["CYP2C19"])
+    phenotype: PhenotypeCode | None = Field(default=None, examples=["RM"])
+    diplotype: str | None = Field(default=None, max_length=32, examples=["*1/*17"])
+    activity_score: float | None = Field(default=None, ge=0.0, le=6.0)
+    source_context: PgxSourceContext = "clinician_entered"
 
-    @field_validator("gene")
+    @field_validator("gene", mode="before")
     @classmethod
-    def validate_gene(cls, v: str) -> str:
-        clean = v.strip().upper()
+    def validate_gene(cls, v: object) -> str:
+        from app.data.pgx_diplotype_tables import normalize_pgx_gene
+
+        clean = normalize_pgx_gene(str(v or ""))
         if not GENE_PATTERN.match(clean):
             raise ValueError("Nombre de gen farmacogenómico inválido")
         return clean
+
+    @field_validator("diplotype", mode="before")
+    @classmethod
+    def validate_diplotype(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        s = str(v).strip()
+        if not s:
+            return None
+        if not DIPLOTYPE_PATTERN.match(s):
+            raise ValueError("Formato de diplotipo farmacogenómico inválido")
+        return s
+
+    @field_validator("phenotype", mode="before")
+    @classmethod
+    def normalize_phenotype_input(cls, v: object, info) -> object:
+        if v is None or str(v).strip() == "":
+            return None
+        from app.data.pgx_diplotype_tables import normalize_pgx_phenotype
+
+        gene_val = str((info.data or {}).get("gene") or "")
+        norm = normalize_pgx_phenotype(gene_val, str(v))
+        return norm or str(v).strip().upper()
+
+    @model_validator(mode="after")
+    def resolve_diplotype_if_needed(self) -> "KnownGenotypeInput":
+        from app.data.pgx_diplotype_tables import normalize_pgx_phenotype, resolve_diplotype_to_phenotype
+
+        if self.diplotype:
+            res = resolve_diplotype_to_phenotype(self.gene, self.diplotype)
+            if res is not None:
+                if self.phenotype is None:
+                    self.phenotype = res.phenotype  # type: ignore[assignment]
+                if self.activity_score is None and res.activity_score is not None:
+                    self.activity_score = res.activity_score
+        if self.phenotype is None:
+            raise ValueError("Se requiere fenotipo o un diplotipo CPIC reconocido para este gen")
+        norm = normalize_pgx_phenotype(self.gene, self.phenotype)
+        if norm:
+            self.phenotype = norm  # type: ignore[assignment]
+        return self
 
 
 class MedicationCaseItem(BaseModel):
@@ -288,6 +346,8 @@ class TherapeuticOption(BaseModel):
     monitoring_labs: list[str] = Field(default_factory=list)
     replacement_drug_inn_en: str | None = None
     replacement_drug_es: str | None = None
+    applicable_phenotypes: list[PhenotypeCode] = Field(default_factory=list)
+    evidence_grade_label_es: str | None = None
 
 
 class MonitoringOrder(BaseModel):
@@ -386,6 +446,26 @@ class PgxFinding(BaseModel):
     reference_population_es: str
     using_known_genotype: bool = False
     known_phenotype: PhenotypeCode | None = None
+    known_diplotype: str | None = None
+    known_activity_score: float | None = None
+    genotype_source_context: PgxSourceContext | None = None
+    effective_phenotype: PhenotypeCode | None = None
+    phenoconverted_by_es: str | None = None
+    requires_pre_rx_test: bool = False
+    cpic_recommendation_strength: Literal["strong", "moderate", "optional", "informational"] | None = None
+    recommended_action_code: Literal[
+        "avoid_drug",
+        "use_alternative",
+        "reduce_dose",
+        "increase_dose",
+        "standard_dose_monitor",
+        "confirmed_standard_compatible",
+        "pre_rx_test_recommended",
+        "population_context_only",
+    ] = "population_context_only"
+    dose_guidance_summary_es: str | None = None
+    linked_lab_exam_ids: list[str] = Field(default_factory=list)
+    constancy_note_es: str | None = None
     actionable_population_pct: float = 0.0
     dominant_risk_type: Literal["efficacy_loss", "increased_exposure", "both", "low"] = "low"
     phenotype_distribution: list[PhenotypeFrequency] = Field(default_factory=list)
@@ -1199,7 +1279,7 @@ class LiquidConcentrationItem(BaseModel):
 
 
 class PosologyCapBreakdown(BaseModel):
-    source_kind: Literal["adult_label", "renal", "hepatic", "older_adult", "pediatric", "ddi", "exposure"]
+    source_kind: Literal["adult_label", "renal", "hepatic", "older_adult", "pediatric", "ddi", "exposure", "pgx"]
     max_daily_dose: float
     unit: str
     reason_es: str
@@ -1260,6 +1340,7 @@ class PosologyAlert(BaseModel):
         "SAME_CLASS_DUPLICATE_POSOLOGY",
         "ALLERGY_OR_CONTRAINDICATION",
         "ISMP_NOTATION_OR_HIGH_ALERT",
+        "PGX_DOSE_OR_CONTRAINDICATION",
     ]
     severity: Literal["critical", "major", "caution"]
     drug_inn_en: str

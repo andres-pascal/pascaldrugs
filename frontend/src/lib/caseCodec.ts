@@ -2,6 +2,7 @@ import type {
   AgeBand,
   AgreedActionPlan,
   AgreedDrugPosology,
+  AgreedPgxAdjustment,
   AgreedPlanDecision,
   AllergyTag,
   CareContextInput,
@@ -12,6 +13,8 @@ import type {
   ObservedSymptomInput,
   PatientProfileInput,
   PediatricSubBand,
+  PgxConstancyAction,
+  PgxSourceContext,
   PhenotypeCode,
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
@@ -90,7 +93,7 @@ interface CompactCaseV1 {
   al?: AllergyTag[];
   ei?: ExcipientTag[];
   fr?: 1;
-  gn?: [string, PhenotypeCode][];
+  gn?: [string, PhenotypeCode, string?, string?][];
   sy?: [string, "n" | "o" | "u", number?][];
   br?: string[];
   pl?: {
@@ -109,6 +112,10 @@ interface CompactCaseV1 {
     fd?: number;
     dt: string;
     gl?: string[];
+    ig?: 1;
+    // Compact PGx constancia tuples (v2.21.0, NEVER dropped when trimming notes):
+    // [gene, phenoOrEmpty, diplotypeOrEmpty, targetDrugEs, action1c, summary90?, repDrugEs?, basis60?]
+    pg?: [string, string, string, string, string, string?, string?, string?][];
     // Compact posology tuples (v2.8.0, 100% backward-compatible):
     // [medIdxOrName, status1c, doseVal?, unit1c?, freq1c?, durDays?, concStr?, note60?, dayOrResume?]
     px?: [
@@ -133,6 +140,7 @@ interface CompactCaseV1 {
 
 const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
   duplication: "u",
+  pgx_adjustment: "g",
   ddi_pgx: "d",
   mechanism_function: "f",
   international_guideline: "i",
@@ -143,12 +151,45 @@ const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
 
 const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
   u: "duplication",
+  g: "pgx_adjustment",
   d: "ddi_pgx",
   f: "mechanism_function",
   i: "international_guideline",
   l: "local_guideline",
   m: "ebm_exploratory",
   c: "clinical_monitoring",
+};
+
+const PGX_SRC_TO_SHORT: Record<PgxSourceContext, string> = {
+  lab_report_uploaded: "u",
+  lab_report_manual: "m",
+  clinician_record: "c",
+  patient_verbal: "v",
+  unknown: "k",
+};
+
+const SHORT_TO_PGX_SRC: Record<string, PgxSourceContext> = {
+  u: "lab_report_uploaded",
+  m: "lab_report_manual",
+  c: "clinician_record",
+  v: "patient_verbal",
+  k: "unknown",
+};
+
+const PGX_ACT_TO_SHORT: Record<PgxConstancyAction, string> = {
+  switch: "s",
+  dose_adjust: "d",
+  avoid: "a",
+  keep_confirmed: "k",
+  order_test: "t",
+};
+
+const SHORT_TO_PGX_ACT: Record<string, PgxConstancyAction> = {
+  s: "switch",
+  d: "dose_adjust",
+  a: "avoid",
+  k: "keep_confirmed",
+  t: "order_test",
 };
 
 const POS_STATUS_TO_SHORT: Record<PosologyStatus, string> = {
@@ -231,10 +272,14 @@ function base64UrlToBytes(b64url: string): Uint8Array {
   return bytes;
 }
 
-/** Strip obvious PII/PHI tokens (emails, phone numbers, CL RUT, ES DNI, BR CPF, MX CURP, US SSN) from shared notes. */
+/** Strip obvious PII/PHI tokens (emails, phones, RUT/DNI/CPF/CURP/SSN, DOB, MRN/NHC) from shared notes. */
 export function sanitizeNoteNoPhi(raw: string): string {
   return raw
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[correo-omitido]")
+    .replace(/\b(?:MRN|NHC|HC|HISTORIA\s*CL[IÍ]NICA)\s*[:#-]?\s*[A-Z0-9-]{4,16}\b/gi, "[id-omitido]")
+    .replace(/\b(?:DOB|F\.?\s*NAC\.?|NACIMIENTO)\s*[:#-]?\s*\d{1,4}[-/]\d{1,2}[-/]\d{2,4}\b/gi, "[fecha-omitida]")
+    .replace(/\b(?:19|20)\d{2}[-/]\d{1,2}[-/]\d{1,2}\b/g, "[fecha-omitida]")
+    .replace(/\b\d{1,2}[-/]\d{1,2}[-/](?:19|20)\d{2}\b/g, "[fecha-omitida]")
     .replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, "[id-omitido]")
     .replace(/\b[A-Z]{4}\d{6}[HM][A-Z]{5}[0-9A-Z]\d\b/gi, "[id-omitido]")
     .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[id-omitido]")
@@ -296,8 +341,27 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
     payload.ei = state.profile.excipient_intolerances;
   }
   if (state.profile.is_frail_older_adult) payload.fr = 1;
-  if (state.profile.known_genotypes.length > 0) {
-    payload.gn = state.profile.known_genotypes.map((g) => [g.gene, g.phenotype]);
+  const hasAgreedPlan = Boolean(
+    state.agreedPlan &&
+      (state.agreedPlan.decisions.length > 0 ||
+        (state.agreedPlan.posologies && state.agreedPlan.posologies.length > 0) ||
+        (state.agreedPlan.pgx_adjustments && state.agreedPlan.pgx_adjustments.length > 0) ||
+        state.agreedPlan.follow_up_labs.length > 0 ||
+        (state.agreedPlan.guideline_references_es && state.agreedPlan.guideline_references_es.length > 0) ||
+        state.agreedPlan.clinician_note_es.trim().length > 0),
+  );
+  // Privacy-by-default: in Return QR carrying an Agreed Plan, only include raw genotypes when explicitly opted in!
+  const shouldEncodeRawGenotypes =
+    state.profile.known_genotypes.length > 0 &&
+    (!hasAgreedPlan || Boolean(state.agreedPlan?.include_genotypes_in_qr));
+  if (shouldEncodeRawGenotypes) {
+    payload.gn = state.profile.known_genotypes.map((g) => {
+      const dip = g.diplotype?.trim().slice(0, 24) || "";
+      const src = g.source_context ? PGX_SRC_TO_SHORT[g.source_context] || "" : "";
+      if (src) return [g.gene, g.phenotype, dip, src];
+      if (dip) return [g.gene, g.phenotype, dip];
+      return [g.gene, g.phenotype];
+    });
   }
   if (state.careContext.observed_symptoms.length > 0) {
     payload.sy = state.careContext.observed_symptoms.map((sym) =>
@@ -309,14 +373,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   if (state.careContext.adherence_barriers.length > 0) {
     payload.br = state.careContext.adherence_barriers.slice(0, 6);
   }
-  if (
-    state.agreedPlan &&
-    (state.agreedPlan.decisions.length > 0 ||
-      (state.agreedPlan.posologies && state.agreedPlan.posologies.length > 0) ||
-      state.agreedPlan.follow_up_labs.length > 0 ||
-      (state.agreedPlan.guideline_references_es && state.agreedPlan.guideline_references_es.length > 0) ||
-      state.agreedPlan.clinician_note_es.trim().length > 0)
-  ) {
+  if (hasAgreedPlan && state.agreedPlan) {
     const cleanGuidelines = includePlanNote
       ? (state.agreedPlan.guideline_references_es || [])
           .map((g) => g.trim().slice(0, 72))
@@ -377,9 +434,33 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         return tuple;
       });
 
+    const compactPgx: NonNullable<NonNullable<CompactCaseV1["pl"]>["pg"]> = (
+      state.agreedPlan.pgx_adjustments || []
+    )
+      .slice(0, 6)
+      .map((adj) => {
+        const act1c = PGX_ACT_TO_SHORT[adj.action] || "k";
+        const cleanSum = sanitizeNoteNoPhi(adj.summary_es).slice(0, 90);
+        const cleanRep = adj.replacement_drug_es ? adj.replacement_drug_es.slice(0, 28) : "";
+        const cleanBasis = includePlanNote ? sanitizeNoteNoPhi(adj.evidence_basis_es).slice(0, 60) : "";
+        const tup: [string, string, string, string, string, string?, string?, string?] = [
+          adj.gene.slice(0, 16),
+          adj.phenotype || "",
+          (adj.diplotype || "").slice(0, 20),
+          adj.target_drug_es.slice(0, 32),
+          act1c,
+          cleanSum,
+          cleanRep,
+          cleanBasis,
+        ];
+        while (tup.length > 5 && !tup[tup.length - 1]) tup.pop();
+        return tup;
+      });
+
     payload.pl = {
       dc: state.agreedPlan.decisions.slice(0, 6).map((dec) => {
-        const basis = dec.evidence_basis_es?.trim().slice(0, 72) || "";
+        const cleanLabel = sanitizeNoteNoPhi(dec.label_es).slice(0, 95);
+        const basis = dec.evidence_basis_es ? sanitizeNoteNoPhi(dec.evidence_basis_es).slice(0, 72) : "";
         const kind = dec.evidence_kind ? EVIDENCE_KIND_TO_SHORT[dec.evidence_kind] || "" : "";
         const grade = includePlanNote ? dec.evidence_grade_es?.trim().slice(0, 42) || "" : "";
         if (grade) {
@@ -387,7 +468,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
             dec.option_id,
             dec.action_type,
             dec.target_drug_es,
-            dec.label_es.slice(0, 95),
+            cleanLabel,
             dec.resume_days || 0,
             basis,
             kind,
@@ -399,7 +480,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
             dec.option_id,
             dec.action_type,
             dec.target_drug_es,
-            dec.label_es.slice(0, 95),
+            cleanLabel,
             dec.resume_days || 0,
             basis,
             kind,
@@ -410,14 +491,14 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
             dec.option_id,
             dec.action_type,
             dec.target_drug_es,
-            dec.label_es.slice(0, 95),
+            cleanLabel,
             dec.resume_days || 0,
             basis,
           ];
         }
         return dec.resume_days
-          ? [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95), dec.resume_days]
-          : [dec.option_id, dec.action_type, dec.target_drug_es, dec.label_es.slice(0, 95)];
+          ? [dec.option_id, dec.action_type, dec.target_drug_es, cleanLabel, dec.resume_days]
+          : [dec.option_id, dec.action_type, dec.target_drug_es, cleanLabel];
       }),
       lb: state.agreedPlan.follow_up_labs.length > 0 ? state.agreedPlan.follow_up_labs.slice(0, 5) : undefined,
       nt: includePlanNote && state.agreedPlan.clinician_note_es.trim()
@@ -426,6 +507,8 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
       fd: state.agreedPlan.follow_up_days || undefined,
       dt: state.agreedPlan.created_date_iso,
       gl: cleanGuidelines.length > 0 ? cleanGuidelines : undefined,
+      ig: state.agreedPlan.include_genotypes_in_qr ? 1 : undefined,
+      pg: compactPgx.length > 0 ? compactPgx : undefined,
       px: compactPx.length > 0 ? compactPx : undefined,
     };
   }
@@ -792,7 +875,14 @@ export async function decodeCaseHash(
     const known_genotypes: KnownGenotypeInput[] = Array.isArray(parsed.gn)
       ? parsed.gn
           .filter((g) => Array.isArray(g) && typeof g[0] === "string" && typeof g[1] === "string")
-          .map((g) => ({ gene: g[0], phenotype: g[1] as PhenotypeCode }))
+          .map((g) => ({
+            gene: g[0],
+            phenotype: g[1] as PhenotypeCode,
+            ...(typeof g[2] === "string" && g[2].trim() ? { diplotype: g[2].trim() } : {}),
+            ...(typeof g[3] === "string" && SHORT_TO_PGX_SRC[g[3]]
+              ? { source_context: SHORT_TO_PGX_SRC[g[3]] }
+              : {}),
+          }))
       : [];
 
     const observed_symptoms: ObservedSymptomInput[] = Array.isArray(parsed.sy)
@@ -829,6 +919,33 @@ export async function decodeCaseHash(
         created_date_iso:
           typeof parsed.pl.dt === "string" ? parsed.pl.dt : new Date().toISOString().slice(0, 10),
         guideline_references_es: Array.isArray(parsed.pl.gl) ? parsed.pl.gl.map(String).filter(Boolean) : undefined,
+        include_genotypes_in_qr: parsed.pl.ig === 1 ? true : undefined,
+        pgx_adjustments: Array.isArray(parsed.pl.pg)
+          ? parsed.pl.pg
+              .filter((row) => Array.isArray(row) && row.length >= 5)
+              .map((row, idx): AgreedPgxAdjustment => {
+                const gene = String(row[0] || "");
+                const pheno = typeof row[1] === "string" && row[1].trim() ? (row[1].trim() as PhenotypeCode) : null;
+                const dip = typeof row[2] === "string" && row[2].trim() ? row[2].trim() : null;
+                const targetEs = String(row[3] || "");
+                const action = SHORT_TO_PGX_ACT[String(row[4] || "k")] || "keep_confirmed";
+                const summary = typeof row[5] === "string" && row[5].trim() ? row[5].trim() : `${targetEs} (${gene})`;
+                const repEs = typeof row[6] === "string" && row[6].trim() ? row[6].trim() : null;
+                const basis = typeof row[7] === "string" && row[7].trim() ? row[7].trim() : `CPIC / FDA PGx (${gene})`;
+                return {
+                  id: `pgx_qr_${idx}_${gene}`,
+                  gene,
+                  phenotype: pheno,
+                  diplotype: dip,
+                  target_drug_en: targetEs.toLowerCase(),
+                  target_drug_es: targetEs,
+                  action,
+                  replacement_drug_es: repEs,
+                  evidence_basis_es: basis,
+                  summary_es: summary,
+                };
+              })
+          : undefined,
         posologies: Array.isArray(parsed.pl.px)
           ? parsed.pl.px
               .filter((row) => Array.isArray(row) && row.length >= 2)

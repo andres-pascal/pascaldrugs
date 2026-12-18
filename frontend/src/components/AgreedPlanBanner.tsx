@@ -9,6 +9,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   Compass,
+  Dna,
   Droplets,
   FlaskConical,
   Landmark,
@@ -32,6 +33,10 @@ const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: s
   duplication: {
     label: "Duplicidad resuelta",
     style: "bg-rose-50 text-rose-950 ring-rose-300",
+  },
+  pgx_adjustment: {
+    label: "Ajuste Farmacogenético (PGx)",
+    style: "bg-indigo-100 text-indigo-950 ring-indigo-300",
   },
   local_guideline: {
     label: "Guía Int. + Local",
@@ -284,6 +289,41 @@ export function AgreedPlanBanner({
         </div>
       )}
 
+      {/* Pharmacogenomic Adjustment Constancia Block (returned from consultation!) */}
+      {(safePlan.pgx_adjustments?.length ?? 0) > 0 && (
+        <div className="mt-3 space-y-2 rounded-xl border-2 border-indigo-300 bg-white p-3 text-xs">
+          <div className="flex items-center gap-1.5 font-extrabold text-indigo-950">
+            <Dna className="h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
+            Constancia de ajuste farmacogenético ({safePlan.pgx_adjustments!.length})
+          </div>
+          <ul className="space-y-1.5">
+            {safePlan.pgx_adjustments!.map((adj) => (
+              <li
+                key={adj.id}
+                className="rounded-lg bg-indigo-50/70 px-2.5 py-2 text-slate-900 ring-1 ring-indigo-200"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 font-bold">
+                  <span className="rounded bg-indigo-800 px-1.5 py-0.5 font-mono-code text-[10px] text-white">
+                    {adj.gene}
+                    {adj.diplotype ? ` ${adj.diplotype}` : ""}
+                    {adj.phenotype ? ` (${adj.phenotype})` : ""}
+                  </span>
+                  <span>{adj.summary_es}</span>
+                </div>
+                {adj.evidence_basis_es && (
+                  <div className="mt-0.5 text-[11px] text-indigo-900">
+                    Respaldo: <strong>{adj.evidence_basis_es}</strong>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-slate-600">
+            Tu equipo de salud adaptó esta pauta considerando tu perfil farmacogenético; sigue las dosis acordadas y nunca cambies un medicamento por tu cuenta.
+          </p>
+        </div>
+      )}
+
       {safePlan.decisions.length > 0 && (
         <ul className="mt-3 space-y-2">
           {plan.decisions.map((dec) => {
@@ -314,7 +354,9 @@ export function AgreedPlanBanner({
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-extrabold ring-1 ${kindStyle.style}`}
                       >
-                        {dec.evidence_kind === "ebm_exploratory" ? (
+                        {dec.evidence_kind === "pgx_adjustment" ? (
+                          <Dna className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        ) : dec.evidence_kind === "ebm_exploratory" ? (
                           <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
                         ) : dec.evidence_kind === "mechanism_function" ? (
                           <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />

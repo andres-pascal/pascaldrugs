@@ -39,6 +39,7 @@ interface PerDrugExplorerProps {
   onJumpToSchedule?: () => void;
   onJumpToInteractions?: () => void;
   onOpenMonograph?: (innEn: string) => void;
+  onEnterPgxGene?: (gene: string) => void;
 }
 
 const DOT_COLOR = {
@@ -64,6 +65,7 @@ export function PerDrugExplorer({
   onJumpToSchedule,
   onJumpToInteractions,
   onOpenMonograph,
+  onEnterPgxGene,
 }: PerDrugExplorerProps) {
   const [showAllTogether, setShowAllTogether] = useState(false);
   const [copiedStockQuestion, setCopiedStockQuestion] = useState(false);
@@ -474,6 +476,7 @@ export function PerDrugExplorer({
             viewMode={viewMode}
             countryLocale={data.country_context.locale || "es-ES"}
             onOpenMonograph={onOpenMonograph}
+            onEnterPgxGene={onEnterPgxGene}
           />
         </div>
       ) : (
@@ -485,6 +488,7 @@ export function PerDrugExplorer({
               viewMode={viewMode}
               countryLocale={data.country_context.locale || "es-ES"}
               onOpenMonograph={onOpenMonograph}
+              onEnterPgxGene={onEnterPgxGene}
             />
           ))}
         </div>

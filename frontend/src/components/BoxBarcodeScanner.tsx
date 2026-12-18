@@ -488,6 +488,7 @@ export function BoxBarcodeScanner({
       const worker = await createWorker(tessLang, 1, {
         workerPath: "/tesseract/worker.min.js",
         corePath: "/tesseract/tesseract-core-lstm.wasm.js",
+        langPath: "/tesseract/lang",
         workerBlobURL: false,
         logger: (m) => {
           if (typeof m?.progress === "number") {

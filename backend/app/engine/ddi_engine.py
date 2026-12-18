@@ -102,9 +102,12 @@ def get_enzyme_roles_for_drug(inn_en: str) -> list[EnzymeRoleItem]:
 
 
 def _gene_key_from_enzyme(enzyme: str) -> str:
-    if enzyme == SLCO1B1_CANONICAL:
+    up = enzyme.strip().upper()
+    if enzyme == SLCO1B1_CANONICAL or up in ("SLCO1B1", "OATP1B1", "OATP1B1/SLCO1B1"):
         return "SLCO1B1"
-    return enzyme.upper()
+    if up in ("BCRP", "ABCG2", "ABCG2/BCRP"):
+        return "ABCG2"
+    return up
 
 
 def _activity_score_shift(
@@ -179,14 +182,17 @@ def _evaluate_phenoconversion_pair(
     known_map: dict[str, PhenotypeCode],
     biogeog_group: str,
 ) -> PhenoconversionEvent | None:
-    if perp_spec.enzyme != victim_spec.enzyme:
+    if _gene_key_from_enzyme(perp_spec.enzyme) != _gene_key_from_enzyme(victim_spec.enzyme):
         return None
     if victim_spec.role != "substrate" or victim_spec.strength not in ("sensitive", "major"):
         return None
 
-    enzyme = perp_spec.enzyme
+    enzyme = victim_spec.enzyme
     gene_key = _gene_key_from_enzyme(enzyme)
-    known_pheno = known_map.get(gene_key)
+    from app.data.pgx_diplotype_tables import normalize_pgx_phenotype
+
+    raw_known = known_map.get(gene_key)
+    known_pheno: PhenotypeCode | None = normalize_pgx_phenotype(gene_key, raw_known) if raw_known else None  # type: ignore[assignment]
     baseline_code: PhenotypeCode = known_pheno or "NM"
     baseline_source = "known_genotype" if known_pheno else "population_distribution"
     baseline_label = (
@@ -239,6 +245,37 @@ def _evaluate_phenoconversion_pair(
                 patient_summary_es=patient_txt,
                 caregiver_summary_es=(
                     f"Cambiar solo {perp.inn_es} no alcanza para que {victim.inn_es} funcione por el resultado genético previo; consultar al médico."
+                ),
+                clinical_detail_es=clinical_txt,
+                source="FDA CYP/Transporter Table + Fenoconversión Capa 1×2 (Cicali et al.)",
+            )
+        if not victim_spec.is_prodrug_activation and "inhibition" in mechanism:
+            patient_txt = (
+                f"Como ya ingresaste un fenotipo lento (PM) en {gene_key}, {victim.inn_es} ya tiene exposición "
+                f"elevada por tu perfil genético basal: retirar solo {perp.inn_es} no elimina el riesgo por {gene_key} PM; "
+                f"conviene revisar dosis o alternativa de {victim.inn_es} con tu médico."
+            )
+            clinical_txt = (
+                f"Efecto suelo genético ({gene_key} PM en sustrato activo): la actividad basal ya está ausente; "
+                f"{perp.inn_es} no añade inhibición adicional sobre {gene_key}, pero {victim.inn_es} mantiene sobreexposición basal PM."
+            )
+            return PhenoconversionEvent(
+                finding_id=f"pheno:{perp.inn_en}:{victim.inn_en}:{enzyme}",
+                perpetrator_es=perp.inn_es,
+                perpetrator_en=perp.inn_en,
+                victim_es=victim.inn_es,
+                victim_en=victim.inn_en,
+                enzyme=enzyme,
+                mechanism=mechanism,  # type: ignore[arg-type]
+                baseline_source=baseline_source,  # type: ignore[arg-type]
+                baseline_phenotype_example=baseline_label,
+                effective_phenotype_shift=shift_label,
+                shifted_population_note_es=pop_note,
+                clinical_effect="no_change_genetic_floor",
+                severity="major",
+                patient_summary_es=patient_txt,
+                caregiver_summary_es=(
+                    f"El riesgo de acumulación de {victim.inn_es} proviene del resultado genético {gene_key} PM; revisar pauta de {victim.inn_es} con el médico."
                 ),
                 clinical_detail_es=clinical_txt,
                 source="FDA CYP/Transporter Table + Fenoconversión Capa 1×2 (Cicali et al.)",
@@ -306,8 +343,8 @@ def _evaluate_phenoconversion_pair(
                 f"hacia {shift_label}, elevando el AUC de {victim.inn_es} (sustrato {victim_strength_es})."
             )
     else:
-        # 3. Induction branch — FIX: respect is_prodrug_activation polarity!
-        if victim_spec.is_prodrug_activation:
+        # 3. Induction branch — respect is_prodrug_activation polarity AND tamoxifen endoxifen clearance!
+        if victim_spec.is_prodrug_activation and victim.inn_en != "tamoxifen":
             effect = "increased_exposure"
             sev = "major" if mechanism == "strong_induction" else "moderate"
             patient_txt = (
@@ -327,7 +364,7 @@ def _evaluate_phenoconversion_pair(
             )
             clinical_txt = (
                 f"Fenoconversión por inducción ({enzyme}): {perp.inn_es} (inductor {perp_strength_es}) desplaza desde {baseline_label} "
-                f"hacia {shift_label}, reduciendo concentraciones plasmáticas de {victim.inn_es}."
+                f"hacia {shift_label}, reduciendo concentraciones plasmáticas activas de {victim.inn_es}."
             )
 
     return PhenoconversionEvent(
@@ -1959,9 +1996,14 @@ def analyze_concomitant_interactions(
     phenoconversions: list[PhenoconversionEvent] = []
     pk_covered_pairs: set[tuple[str, str]] = set()
 
-    known_map: dict[str, PhenotypeCode] = {
-        g.gene.strip().upper(): g.phenotype for g in profile.known_genotypes
-    }
+    from app.data.pgx_diplotype_tables import normalize_pgx_gene, normalize_pgx_phenotype
+
+    known_map: dict[str, PhenotypeCode] = {}
+    for g in profile.known_genotypes:
+        gn = normalize_pgx_gene(g.gene)
+        pn = normalize_pgx_phenotype(gn, g.phenotype) if g.phenotype else None
+        if pn:
+            known_map[gn] = pn  # type: ignore[assignment]
 
     # 1. Pairwise curated DDIs + Layer 1x2 Phenoconversion
     drug_by_en = {d.inn_en: d for d in drugs}

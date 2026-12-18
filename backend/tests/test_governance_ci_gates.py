@@ -63,7 +63,7 @@ RESTRICTED_COMMERCIAL_NC_RE = re.compile(
     r"\b("
     r"UpToDate|DynaMed|Lexicomp|Lexidrug|Micromedex|Sanford|BNF|BNFc|Martindale|"
     r"AHFS|Stockley|DrugBank|Medscape|Epocrates|ClinicalKey|DDInter|Liverpool|"
-    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB|"
+    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB|KNMP|PharmVar|PharmCAT|GeneSight|OneOme|Genomind|"
     r"NCCN\s+Compendium|NCCN\s+Guidelines|NCCN\s+Clinical\s+Practice\s+Guidelines|"
     r"BMJ\s+Best\s+Practice|STOPP/START|VisualDx|Vademecum\.es|PR\s+Vademecum|Kairos"
     r")\b",
@@ -128,6 +128,7 @@ def _clinical_content_files() -> list[Path]:
         "cyp_phenoconversion.py",
         "transversal_meta.py",
         "cpic_fallback.py",
+        "pgx_diplotype_tables.py",
         "conditions_es.py",
         "country_health_systems.py",
         "national_portals.py",
@@ -744,3 +745,104 @@ def test_gate7_guideline_cube_coherence():
             f"Gate 7E: guideline {g.guideline_id} review date {g.last_clinical_review_iso} exceeds 180-day freshness window"
         )
         assert g.evidence_year >= 2022, f"Gate 7E: guideline {g.guideline_id} evidence_year {g.evidence_year} too old"
+
+
+# ===========================================================================
+# GATE 8: Pharmacogenetics 2.0 (0% PHI Zero-Upload Lock, Clean-Room & Safety)
+# ===========================================================================
+
+
+def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
+    import asyncio
+    from app.data.countries import get_country
+    from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG, VALID_PHENOTYPES_BY_GENE
+    from app.data.guidelines_catalog import GUIDELINE_BY_ID
+    from app.data.pgx_diplotype_tables import (
+        NON_ACTIONABLE_COMMERCIAL_GENES,
+        normalize_pgx_gene,
+        resolve_diplotype_to_phenotype,
+    )
+    from app.engine.pgx_engine import analyze_drug_pgx
+    from app.schemas import KnownGenotypeInput
+
+    # 8A. Zero-PHI OpenAPI Structural Lock: ZERO multipart/form-data or file/report upload endpoints!
+    schema = app.openapi()
+    schema_blob = json.dumps(schema)
+    assert "multipart/form-data" not in schema_blob, "Gate 8A: multipart file upload forbidden (0% PHI)"
+    for path_key, path_spec in schema.get("paths", {}).items():
+        low_p = path_key.lower()
+        assert "upload" not in low_p and "vcf" not in low_p and "ocr" not in low_p and "report" not in low_p, (
+            f"Gate 8A: forbidden PGx upload/report endpoint {path_key}"
+        )
+        for method_spec in path_spec.values():
+            if not isinstance(method_spec, dict):
+                continue
+            rb = method_spec.get("requestBody", {})
+            if isinstance(rb, dict):
+                content = rb.get("content", {})
+                assert "multipart/form-data" not in content, f"Gate 8A: multipart on {path_key}"
+                assert "application/octet-stream" not in content, f"Gate 8A: raw binary upload on {path_key}"
+
+    # 8B. PGx Catalog Integrity: >= 100 drugs, 24 genes, zero orphan INNs, zero duplicate (drug, gene), 100% synced in pgx_cpic_fda_aemps
+    assert len(CURATED_CPIC_BY_DRUG) >= 100, f"Expected >=100 curated PGx drugs, got {len(CURATED_CPIC_BY_DRUG)}"
+    assert len(VALID_PHENOTYPES_BY_GENE) >= 24, f"Expected >=24 supported PGx genes, got {len(VALID_PHENOTYPES_BY_GENE)}"
+
+    pgx_guide_inns = set(GUIDELINE_BY_ID["pgx_cpic_fda_aemps"].trigger_drug_inns)
+    orphan_pgx_drugs: list[str] = []
+    unsynced_guide_drugs: list[str] = []
+    dup_pairs: list[tuple[str, str]] = []
+    for drug_inn, pairs in CURATED_CPIC_BY_DRUG.items():
+        if drug_inn not in DRUG_BY_INN_EN:
+            orphan_pgx_drugs.append(drug_inn)
+        if drug_inn not in pgx_guide_inns:
+            unsynced_guide_drugs.append(drug_inn)
+        seen_genes: set[str] = set()
+        for pair in pairs:
+            g_norm = normalize_pgx_gene(pair.gene)
+            assert g_norm in VALID_PHENOTYPES_BY_GENE, f"Gate 8B: gene {pair.gene} missing from VALID_PHENOTYPES_BY_GENE"
+            if g_norm in seen_genes:
+                dup_pairs.append((drug_inn, g_norm))
+            seen_genes.add(g_norm)
+    assert orphan_pgx_drugs == [], f"Gate 8B: orphan PGx drugs not in Cube: {orphan_pgx_drugs}"
+    assert unsynced_guide_drugs == [], f"Gate 8B: PGx drugs missing from pgx_cpic_fda_aemps: {unsynced_guide_drugs}"
+    assert dup_pairs == [], f"Gate 8B: duplicate (drug, gene) pairs: {dup_pairs}"
+
+    # 8C. Diplotype Table Safety: order symmetry, unknown alleles -> None (never silent NM!), non-actionable list intact
+    r1 = resolve_diplotype_to_phenotype("CYP2C19", "*1/*2")
+    r2 = resolve_diplotype_to_phenotype("CYP2C19", "*2/*1")
+    assert r1 is not None and r2 is not None and r1.phenotype == r2.phenotype == "IM"
+    assert resolve_diplotype_to_phenotype("CYP2D6", "*999/*1") is None
+    assert resolve_diplotype_to_phenotype("CYP2C19", "*99/*1") is None
+    assert normalize_pgx_gene("HLA-B*5701") == "HLA-B*57:01"
+    for commercial_gene in ("MTHFR", "COMT", "SLC6A4", "HTR2A", "OPRM1", "DRD2"):
+        assert commercial_gene in NON_ACTIONABLE_COMMERCIAL_GENES
+
+    # 8D. False-Red Protection: confirmed NEG / NM genotype MUST NEVER escalate to avoid_modify
+    abacavir_entry = DRUG_BY_INN_EN["abacavir"]
+    abacavir_norm = NormalizedDrug(
+        input_query="abacavir",
+        inn_en=abacavir_entry.inn_en,
+        inn_es=abacavir_entry.inn_es,
+        atc_code=abacavir_entry.atc_code,
+        therapeutic_class_es=abacavir_entry.therapeutic_class_es,
+        resolved=True,
+    )
+    neg_profile = PatientProfileInput(
+        age_band="40-64",
+        country_iso2="CL",
+        known_genotypes=[KnownGenotypeInput(gene="HLA-B*5701", phenotype="NEG")],
+    )
+    pgx_out, _ = asyncio.run(analyze_drug_pgx(abacavir_norm, neg_profile, get_country("CL"), use_live=False))
+    assert len(pgx_out) == 1
+    assert pgx_out[0].actionability_tier == "reference_only"
+    assert pgx_out[0].recommended_action_code == "confirmed_standard_compatible"
+    assert pgx_out[0].structured_alternatives == []
+
+    # 8E. Self-Hosted Offline PDF/OCR Assets & Strict CSP Lock (zero external CDN calls!)
+    caddy_text = (REPO_ROOT / "Caddyfile").read_text(encoding="utf-8")
+    assert "connect-src 'self'" in caddy_text
+    assert "worker-src 'self'" in caddy_text
+    assert (FRONTEND_DIR / "public" / "pdfjs" / "pdf.worker.min.mjs").exists()
+    for lang_code in ("eng", "spa", "por"):
+        f = FRONTEND_DIR / "public" / "tesseract" / "lang" / f"{lang_code}.traineddata.gz"
+        assert f.exists() and f.stat().st_size > 100_000, f"Gate 8E: missing self-hosted OCR lang {f}"

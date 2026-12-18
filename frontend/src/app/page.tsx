@@ -118,6 +118,7 @@ import { DrugSearchInput } from "@/components/DrugSearchInput";
 import { EmergencyWalletModal } from "@/components/EmergencyWalletModal";
 import { LabExamsModule } from "@/components/LabExamsModule";
 import { PerDrugExplorer } from "@/components/PerDrugExplorer";
+import { PgxReportImportModal } from "@/components/PgxReportImportModal";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -316,6 +317,9 @@ export default function HomePage() {
   const [largeText, setLargeText] = useState<boolean>(false);
   const [emergencyCardOpen, setEmergencyCardOpen] = useState<boolean>(false);
   const [monographQuery, setMonographQuery] = useState<string | null>(null);
+  const [pgxModalOpen, setPgxModalOpen] = useState<boolean>(false);
+  const [pgxModalTab, setPgxModalTab] = useState<"upload" | "paste" | "guided">("upload");
+  const [pgxModalGene, setPgxModalGene] = useState<string | null>(null);
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
@@ -1092,6 +1096,37 @@ export default function HomePage() {
       }));
     }
     setProfile(next);
+  };
+
+  const handleOpenPgxModal = (tab: "upload" | "paste" | "guided" = "upload", gene?: string) => {
+    setPgxModalTab(tab);
+    setPgxModalGene(gene || null);
+    setPgxModalOpen(true);
+  };
+
+  const handleApplyPgxGenotypes = (merged: PatientProfileInput["known_genotypes"]) => {
+    const nextProfile: PatientProfileInput = {
+      ...profile,
+      known_genotypes: merged,
+    };
+    setProfile(nextProfile);
+    if (result && medications.length > 0) {
+      void runQuery(
+        medications,
+        chronicMedications,
+        stages,
+        prescriptionSources,
+        purposes,
+        doses,
+        prescribers,
+        nextProfile,
+        careContext,
+        false,
+        quickTestDrug,
+        schedulePrintConfig,
+        activeModule,
+      );
+    }
   };
 
   const handleHeaderCountryChange = (iso2: string) => {
@@ -2276,6 +2311,8 @@ export default function HomePage() {
                   countries={countries}
                   biogeogGroups={biogeogGroups}
                   supportedGenes={supportedGenes}
+                  medications={medications}
+                  onOpenPgxModal={handleOpenPgxModal}
                 />
               </div>
 
@@ -2747,6 +2784,7 @@ export default function HomePage() {
                           <>
                             <ClinicalBriefCard
                               data={result}
+                              agreedPlan={agreedPlan}
                               journalEntries={journalEntries}
                               isProActive={isProActive}
                               proBranding={proBranding}
@@ -2757,6 +2795,7 @@ export default function HomePage() {
                               data={result}
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
+                              onOpenPgxModal={handleOpenPgxModal}
                               extraPosologyRefs={extraPosologyRefs}
                               onAddExtraPosologyRef={(ref) =>
                                 setExtraPosologyRefs((prev) => ({
@@ -3004,6 +3043,7 @@ export default function HomePage() {
                         onJumpToSchedule={() => jumpToModule("schedule")}
                         onJumpToInteractions={() => jumpToModule("interactions")}
                         onOpenMonograph={setMonographQuery}
+                        onEnterPgxGene={(gene) => handleOpenPgxModal("guided", gene)}
                       />
                     )}
 
@@ -3321,6 +3361,19 @@ export default function HomePage() {
         countryIso2={profile.country_iso2}
         viewMode={viewMode}
         onClose={() => setMonographQuery(null)}
+      />
+
+      <PgxReportImportModal
+        key={`pgx-modal-${pgxModalOpen ? "open" : "closed"}-${pgxModalTab}-${pgxModalGene || "all"}`}
+        open={pgxModalOpen}
+        onClose={() => setPgxModalOpen(false)}
+        viewMode={viewMode}
+        medications={medications}
+        supportedGenes={supportedGenes}
+        existingGenotypes={profile.known_genotypes}
+        initialGene={pgxModalGene}
+        initialTab={pgxModalTab}
+        onApplyGenotypes={handleApplyPgxGenotypes}
       />
 
       <ProBrandingModal

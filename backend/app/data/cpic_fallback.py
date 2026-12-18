@@ -75,6 +75,32 @@ GENE_PHENOTYPE_LABELS_ES: dict[str, dict[str, str]] = {
         "POS": "Variante MT-RNR1 presente (Riesgo ototoxicidad grave)",
         "NEG": "Sin variante de riesgo MT-RNR1",
     },
+    "CYP4F2": {
+        "RM": "Portador CYP4F2*3 (menor catabolismo Vit K)",
+        "NM": "Actividad CYP4F2 Normal (*1/*1)",
+    },
+    "CFTR": {
+        "POS": "Variante CFTR respondedora confirmada",
+        "NEG": "Sin variante CFTR respondedora",
+    },
+    "POLG": {
+        "POS": "Variante patogénica POLG (Contraindicado valproato)",
+        "NEG": "Sin variante patogénica POLG",
+    },
+    "F5": {
+        "POS": "Portador Factor V Leiden (Contraindicado estrógeno combinado)",
+        "NEG": "No Portador Factor V Leiden",
+    },
+    "NAT2": {
+        "PM": "Acetilador Lento NAT2",
+        "IM": "Acetilador Intermedio NAT2",
+        "NM": "Acetilador Rápido NAT2",
+    },
+    "CYP3A4": {
+        "PM": "Metabolizador Lento CYP3A4 (*22/*22)",
+        "IM": "Metabolizador Intermedio CYP3A4 (*1/*22)",
+        "NM": "Metabolizador Normal CYP3A4",
+    },
 }
 
 VALID_PHENOTYPES_BY_GENE: dict[str, tuple[str, ...]] = {
@@ -84,18 +110,24 @@ VALID_PHENOTYPES_BY_GENE: dict[str, tuple[str, ...]] = {
     "SLCO1B1": ("PM", "IM", "NM"),
     "ABCG2": ("PM", "IM", "NM"),
     "CYP3A5": ("PM", "IM", "NM"),
+    "CYP3A4": ("PM", "IM", "NM"),
     "TPMT": ("PM", "IM", "NM"),
     "NUDT15": ("PM", "IM", "NM"),
     "DPYD": ("PM", "IM", "NM"),
     "VKORC1": ("HIGH", "IM", "NM"),
+    "CYP4F2": ("RM", "NM"),
     "HLA-B*58:01": ("POS", "NEG"),
     "HLA-B*15:02": ("POS", "NEG"),
     "HLA-A*31:01": ("POS", "NEG"),
     "HLA-B*57:01": ("POS", "NEG"),
     "UGT1A1": ("PM", "IM", "NM"),
-    "CYP2B6": ("PM", "IM", "NM"),
+    "CYP2B6": ("PM", "IM", "NM", "RM", "UM"),
     "G6PD": ("PM", "NM"),
     "MT-RNR1": ("POS", "NEG"),
+    "CFTR": ("POS", "NEG"),
+    "POLG": ("POS", "NEG"),
+    "F5": ("POS", "NEG"),
+    "NAT2": ("PM", "IM", "NM"),
 }
 
 
@@ -161,6 +193,32 @@ GENE_PATIENT_PHENOTYPE_LABELS_ES: dict[str, dict[str, str]] = {
     "MT-RNR1": {
         "POS": "Variante de sensibilidad auditiva presente",
         "NEG": "Sin variante de sensibilidad auditiva",
+    },
+    "CYP4F2": {
+        "RM": "Variante de ajuste de vitamina K presente",
+        "NM": "Procesamiento habitual",
+    },
+    "CFTR": {
+        "POS": "Variante CFTR respondedora confirmada",
+        "NEG": "Sin variante CFTR respondedora",
+    },
+    "POLG": {
+        "POS": "Marcador mitocondrial de precaución hepática presente",
+        "NEG": "Sin marcador POLG",
+    },
+    "F5": {
+        "POS": "Marcador de coagulación (Factor V Leiden) presente",
+        "NEG": "Sin variante Factor V Leiden",
+    },
+    "NAT2": {
+        "PM": "Procesamiento más lento (acetilador lento)",
+        "IM": "Procesamiento intermedio",
+        "NM": "Procesamiento habitual",
+    },
+    "CYP3A4": {
+        "PM": "Procesamiento más lento (CYP3A4)",
+        "IM": "Procesamiento algo más lento",
+        "NM": "Procesamiento habitual",
     },
 }
 
@@ -313,6 +371,23 @@ HOW_TO_MONITOR_BY_GENE_FALLBACK_ES: dict[str, str] = {
     "DPYD": "Consultar al equipo tratante por el test previo DPYD y reportar de inmediato diarrea severa, llagas en boca o fiebre.",
     "TPMT": "Realizar los hemogramas de control indicados y consultar hoy ante fiebre, infecciones o moretones espontáneos.",
     "NUDT15": "Realizar hemogramas seriados al inicio y avisar de inmediato ante fiebre, dolor de garganta o llagas bucales.",
+    "ABCG2": "Avisar si aparecen dolores o debilidad muscular nuevos; el médico puede controlar CPK y valorar ajuste de estatina.",
+    "CYP3A5": "Cumplir puntualmente los análisis de niveles valle (C0) antes de la toma matutina para ajustar dosis con precisión.",
+    "CYP3A4": "Vigilar somnolencia excesiva, mareo al levantarse o efectos adversos iniciales y comentarlo con el médico.",
+    "VKORC1": "Cumplir puntualmente los primeros controles de INR tras iniciar anticoagulante antivitamina K.",
+    "CYP4F2": "El seguimiento regular del INR ajusta automáticamente el efecto real del anticoagulante.",
+    "UGT1A1": "Consultar si aparece coloración amarilla en ojos/piel o diarrea/fiebre según el medicamento indicado.",
+    "CYP2B6": "Avisar si aparecen mareos, sueños intensos, somnolencia o efectos adversos inusuales durante las primeras semanas.",
+    "HLA-B*58:01": "Consultar de inmediato ante cualquier sarpullido nuevo, fiebre o ampollas durante las primeras semanas de alopurinol.",
+    "HLA-B*15:02": "Consultar de inmediato ante erupción cutánea, fiebre o llagas en boca/ojos al iniciar antiepilépticos aromáticos.",
+    "HLA-A*31:01": "Vigilar aparición de erupción cutánea, fiebre o ganglios inflamados durante el primer trimestre y consultar sin demora.",
+    "HLA-B*57:01": "El examen HLA-B*57:01 se realiza antes de iniciar abacavir; ante fiebre, rash o malestar general consultar hoy.",
+    "G6PD": "Consultar de inmediato ante orina color té oscuro, piel amarilla o cansancio brusco durante el ciclo.",
+    "MT-RNR1": "Consultar ante zumbido de oídos o pérdida auditiva; confirmar alternativas antes de aminoglucósidos sistémicos.",
+    "CFTR": "El equipo de fibrosis quística verifica siempre el estudio genético CFTR antes de indicar moduladores.",
+    "POLG": "Vigilar náuseas intensas, somnolencia marcada o ictericia y confirmar evaluación hepática con neurología.",
+    "F5": "Comentar siempre cualquier antecedente personal o familiar de trombosis venosa antes de usar estrógenos.",
+    "NAT2": "Cumplir controles de perfil hepático y tomar vitamina B6 (piridoxina) cuando se indique con isoniazida.",
 }
 
 # Structured public-formulary-friendly options for clinician ActionPlanBuilder
@@ -598,6 +673,72 @@ GENE_PHENOTYPE_FREQUENCIES: dict[str, dict[str, dict[str, float]]] = {
         "American": {"POS": 0.2, "NEG": 99.8},
         "Oceanian": {"POS": 0.2, "NEG": 99.8},
     },
+    "CYP4F2": {
+        "Latino": {"RM": 43.0, "NM": 57.0},
+        "European": {"RM": 49.0, "NM": 51.0},
+        "East Asian": {"RM": 41.0, "NM": 59.0},
+        "Central/South Asian": {"RM": 61.0, "NM": 39.0},
+        "African American/Afro-Caribbean": {"RM": 21.0, "NM": 79.0},
+        "Sub-Saharan African": {"RM": 17.0, "NM": 83.0},
+        "Near Eastern": {"RM": 55.0, "NM": 45.0},
+        "American": {"RM": 44.0, "NM": 56.0},
+        "Oceanian": {"RM": 38.0, "NM": 62.0},
+    },
+    "CFTR": {
+        "Latino": {"POS": 3.0, "NEG": 97.0},
+        "European": {"POS": 4.0, "NEG": 96.0},
+        "East Asian": {"POS": 0.5, "NEG": 99.5},
+        "Central/South Asian": {"POS": 1.5, "NEG": 98.5},
+        "African American/Afro-Caribbean": {"POS": 1.5, "NEG": 98.5},
+        "Sub-Saharan African": {"POS": 1.0, "NEG": 99.0},
+        "Near Eastern": {"POS": 2.5, "NEG": 97.5},
+        "American": {"POS": 2.0, "NEG": 98.0},
+        "Oceanian": {"POS": 1.0, "NEG": 99.0},
+    },
+    "POLG": {
+        "Latino": {"POS": 0.2, "NEG": 99.8},
+        "European": {"POS": 0.3, "NEG": 99.7},
+        "East Asian": {"POS": 0.1, "NEG": 99.9},
+        "Central/South Asian": {"POS": 0.2, "NEG": 99.8},
+        "African American/Afro-Caribbean": {"POS": 0.1, "NEG": 99.9},
+        "Sub-Saharan African": {"POS": 0.1, "NEG": 99.9},
+        "Near Eastern": {"POS": 0.2, "NEG": 99.8},
+        "American": {"POS": 0.2, "NEG": 99.8},
+        "Oceanian": {"POS": 0.1, "NEG": 99.9},
+    },
+    "F5": {
+        "Latino": {"POS": 2.5, "NEG": 97.5},
+        "European": {"POS": 5.0, "NEG": 95.0},
+        "East Asian": {"POS": 0.2, "NEG": 99.8},
+        "Central/South Asian": {"POS": 2.0, "NEG": 98.0},
+        "African American/Afro-Caribbean": {"POS": 1.2, "NEG": 98.8},
+        "Sub-Saharan African": {"POS": 0.3, "NEG": 99.7},
+        "Near Eastern": {"POS": 6.0, "NEG": 94.0},
+        "American": {"POS": 1.5, "NEG": 98.5},
+        "Oceanian": {"POS": 0.5, "NEG": 99.5},
+    },
+    "NAT2": {
+        "Latino": {"PM": 42.0, "IM": 44.0, "NM": 14.0},
+        "European": {"PM": 55.0, "IM": 38.0, "NM": 7.0},
+        "East Asian": {"PM": 14.0, "IM": 46.0, "NM": 40.0},
+        "Central/South Asian": {"PM": 58.0, "IM": 35.0, "NM": 7.0},
+        "African American/Afro-Caribbean": {"PM": 39.0, "IM": 46.0, "NM": 15.0},
+        "Sub-Saharan African": {"PM": 36.0, "IM": 47.0, "NM": 17.0},
+        "Near Eastern": {"PM": 60.0, "IM": 34.0, "NM": 6.0},
+        "American": {"PM": 35.0, "IM": 47.0, "NM": 18.0},
+        "Oceanian": {"PM": 20.0, "IM": 48.0, "NM": 32.0},
+    },
+    "CYP3A4": {
+        "Latino": {"PM": 0.3, "IM": 5.7, "NM": 94.0},
+        "European": {"PM": 0.5, "IM": 9.5, "NM": 90.0},
+        "East Asian": {"PM": 0.1, "IM": 1.9, "NM": 98.0},
+        "Central/South Asian": {"PM": 0.2, "IM": 3.8, "NM": 96.0},
+        "African American/Afro-Caribbean": {"PM": 0.1, "IM": 2.9, "NM": 97.0},
+        "Sub-Saharan African": {"PM": 0.1, "IM": 1.9, "NM": 98.0},
+        "Near Eastern": {"PM": 0.4, "IM": 7.6, "NM": 92.0},
+        "American": {"PM": 0.2, "IM": 3.8, "NM": 96.0},
+        "Oceanian": {"PM": 0.1, "IM": 1.9, "NM": 98.0},
+    },
 }
 
 
@@ -648,7 +789,7 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
         guideline_name="CPIC / FDA & AEMPS Biomarcadores (Esomeprazol · CYP2C19)",
         guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "normal", "NM": "normal", "RM": "efficacy_loss", "UM": "efficacy_loss"},
-        actionable_phenotypes=("UM", "RM"),
+        actionable_phenotypes=("UM", "RM", "PM"),
         patient_note_efficacy_es=(
             "Aunque esomeprazol depende algo menos de CYP2C19 que omeprazol, un {eff_pct:.1f}% en tu población "
             "(metabolizadores rápidos/ultrarrápidos) puede requerir vigilancia de respuesta en erradicación de H. pylori."
@@ -965,7 +1106,7 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
         guideline_name="FDA Table of PGx Associations / AEMPS Biomarcadores (Metoprolol · CYP2D6)",
         guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "IM": "increased_exposure", "NM": "normal", "UM": "efficacy_loss"},
-        actionable_phenotypes=("PM", "UM"),
+        actionable_phenotypes=("PM", "IM", "UM"),
         patient_note_efficacy_es="Un {eff_pct:.1f}% (CYP2D6 UM) puede notar menor control de frecuencia cardíaca o presión.",
         patient_note_exposure_es="En metabolizadores lentos (PM, ~{exp_pct:.1f}% incluyendo IM) puede presentarse pulso más lento (bradicardia) y fatiga.",
         clinical_summary_es="FDA Table of PGx Associations / AEMPS MUH 16/2024: en CYP2D6 PM reducir dosis máxima a 25% y titular lento (riesgo de bradicardia); en UM vigilar eficacia o elegir bisoprolol/atenolol.",
@@ -1412,40 +1553,58 @@ CURATED_CPIC_PAIRS: list[CuratedCpicPair] = [
     CuratedCpicPair(
         drug_inn_en="phenazopyridine",
         gene="G6PD",
-        cpic_level="B",
+        cpic_level="FDA/AEMPS PGx",
         clinical_severity="moderate",
-        guideline_name="CPIC Guideline for G6PD Deficiency (Phenazopyridine)",
-        guideline_url="https://cpicpgx.org/guidelines/cpic-guideline-for-g6pd/",
+        guideline_name="FDA SPL / Precaución G6PD (Fenazopiridina · CPIC 2022 bajo riesgo)",
+        guideline_url="https://www.fda.gov/medical-devices/precision-medicine/table-pharmacogenetic-associations",
         risk_by_phenotype={"PM": "increased_exposure", "NM": "normal"},
         actionable_phenotypes=("PM",),
         patient_note_efficacy_es="",
-        patient_note_exposure_es="En personas con deficiencia de G6PD (~{exp_pct:.1f}% en tu referencia; mayor en población afrodescendiente/Caribe), fenazopiridina puede provocar anemia hemolítica aguda; usar máximo 2 días y consultar si aparece piel amarilla o fatiga intensa.",
-        clinical_summary_es="Guía CPIC G6PD: precaución/evitar fenazopiridina en deficiencia de G6PD conocida (riesgo de hemólisis y metahemoglobinemia); limitar a ≤48 h.",
+        patient_note_exposure_es="En personas con deficiencia severa de G6PD (~{exp_pct:.1f}% en tu referencia), fenazopiridina tiene precaución en ficha técnica; usar máximo 2 días y consultar ante orina oscura o piel amarilla.",
+        clinical_summary_es="FDA SPL / AEMPS precaución (CPIC 2022 reclasificó riesgo bajo-nulo en dosis habituales): limitar fenazopiridina a ≤48 h y vigilar signos de hemólisis o metahemoglobinemia en deficiencia severa de G6PD.",
     ),
 ]
+
+
+def _extend_dedup_cpic(extra_pairs: list[CuratedCpicPair]) -> None:
+    seen = {(p.drug_inn_en.lower(), p.gene.upper()) for p in CURATED_CPIC_PAIRS}
+    for p in extra_pairs:
+        key = (p.drug_inn_en.lower(), p.gene.upper())
+        if key not in seen:
+            seen.add(key)
+            CURATED_CPIC_PAIRS.append(p)
 
 
 def _apply_v110_cpic_expansion() -> None:
     from app.data.vademecum_expansion_v110 import build_extra_cpic_pairs_v110
 
-    CURATED_CPIC_PAIRS.extend(build_extra_cpic_pairs_v110(CuratedCpicPair))
+    _extend_dedup_cpic(build_extra_cpic_pairs_v110(CuratedCpicPair))
 
 
 def _apply_v120_cpic_expansion() -> None:
     from app.data.vademecum_expansion_v120 import build_extra_cpic_pairs_v120
 
-    CURATED_CPIC_PAIRS.extend(build_extra_cpic_pairs_v120(CuratedCpicPair))
+    _extend_dedup_cpic(build_extra_cpic_pairs_v120(CuratedCpicPair))
 
 
 def _apply_registered_waves_cpic() -> None:
     from app.data.wave_registry import apply_waves_to_cpic
 
-    apply_waves_to_cpic(CURATED_CPIC_PAIRS, CuratedCpicPair)
+    tmp: list[CuratedCpicPair] = []
+    apply_waves_to_cpic(tmp, CuratedCpicPair)
+    _extend_dedup_cpic(tmp)
+
+
+def _apply_v2210_pgx_expansion() -> None:
+    from app.data.pgx_diplotype_tables import build_extra_cpic_pairs_v2210
+
+    _extend_dedup_cpic(build_extra_cpic_pairs_v2210(CuratedCpicPair))
 
 
 _apply_v110_cpic_expansion()
 _apply_v120_cpic_expansion()
 _apply_registered_waves_cpic()
+_apply_v2210_pgx_expansion()
 
 CURATED_CPIC_BY_DRUG: dict[str, list[CuratedCpicPair]] = {}
 for _pair in CURATED_CPIC_PAIRS:

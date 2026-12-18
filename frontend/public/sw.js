@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.20.0)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.21.0)
 // Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v2200";
+const CACHE_NAME = "pascal-shell-v2210";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
@@ -78,13 +78,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static Next.js immutable chunks, icons & self-hosted WASM/OCR binaries: stale-while-revalidate
+  // Static Next.js immutable chunks, icons & self-hosted WASM/OCR/PDF binaries: stale-while-revalidate
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/pascal/") ||
     url.pathname.startsWith("/wasm/") ||
-    url.pathname.startsWith("/tesseract/")
+    url.pathname.startsWith("/tesseract/") ||
+    url.pathname.startsWith("/pdfjs/")
   ) {
     event.respondWith(
       caches.match(req).then((cached) => {

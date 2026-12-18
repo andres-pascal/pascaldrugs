@@ -2,6 +2,11 @@
 
 from app.data.countries import get_country
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
+from app.data.pgx_diplotype_tables import (
+    get_pgx_action_guidance,
+    normalize_pgx_gene,
+    normalize_pgx_phenotype,
+)
 from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PD_RISK_TAGS
 from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_combo, find_local_drug
@@ -222,12 +227,25 @@ def evaluate_candidate_against_cube(
                         caution_reasons.append(f"Posible sensibilidad cruzada ({ah.label_es}).")
 
         if profile.known_genotypes:
-            geno_map = {g.gene.strip().upper(): g.phenotype for g in profile.known_genotypes}
+            geno_map: dict[str, str] = {}
+            for g in profile.known_genotypes:
+                ng = normalize_pgx_gene(g.gene)
+                np = normalize_pgx_phenotype(ng, g.phenotype)
+                if np:
+                    geno_map[ng] = np
             for cpic_spec in CURATED_CPIC_BY_DRUG.get(inn_clean, ()):
-                known_pheno = geno_map.get(cpic_spec.gene.strip().upper())
+                gene_key = normalize_pgx_gene(cpic_spec.gene)
+                known_pheno = geno_map.get(gene_key)
                 if known_pheno and known_pheno in cpic_spec.actionable_phenotypes:
-                    msg = f"Genotipo conocido {cpic_spec.gene} ({known_pheno}): CPIC Nivel {cpic_spec.cpic_level}."
-                    if cpic_spec.clinical_severity == "fatal_toxicity":
+                    guidance = get_pgx_action_guidance(inn_clean, gene_key, known_pheno)
+                    msg = (
+                        f"Genotipo confirmado {gene_key} ({known_pheno}): {guidance.dose_guidance_es}"
+                        if guidance
+                        else f"Genotipo confirmado {gene_key} ({known_pheno}): CPIC Nivel {cpic_spec.cpic_level}."
+                    )
+                    if cpic_spec.clinical_severity == "fatal_toxicity" or (
+                        guidance and guidance.recommended_action_code in ("avoid_drug", "use_alternative")
+                    ):
                         avoid_reasons.append(msg)
                     else:
                         caution_reasons.append(msg)
@@ -920,9 +938,36 @@ def match_labs_for_regimen(
     is_hepatic = profile.hepatic_status != "normal"
     is_older_poly = profile.age_band in ("65-79", "80+") and len(active_drugs) >= 4
 
+    # Map confirmed actionable PGx findings -> linked Dual-Lens laboratory exams so they surface with priority!
+    pgx_linked_exams: dict[str, list[tuple[str, str]]] = {}
+    if profile.known_genotypes:
+        known_geno_map: dict[str, str] = {}
+        for g in profile.known_genotypes:
+            ng = normalize_pgx_gene(g.gene)
+            np = normalize_pgx_phenotype(ng, g.phenotype)
+            if np:
+                known_geno_map[ng] = np
+        for d in active_drugs:
+            disp_name = inns_to_disp[d.inn_en]
+            for cpic_spec in CURATED_CPIC_BY_DRUG.get(d.inn_en, ()):
+                gene_key = normalize_pgx_gene(cpic_spec.gene)
+                kp = known_geno_map.get(gene_key)
+                if not kp or kp not in cpic_spec.actionable_phenotypes:
+                    continue
+                guidance = get_pgx_action_guidance(d.inn_en, gene_key, kp)
+                exam_ids = list(guidance.linked_lab_exam_ids) if guidance else []
+                if gene_key == "G6PD" and "g6pd_hemolysis_screen" not in exam_ids:
+                    exam_ids.append("g6pd_hemolysis_screen")
+                for ex_id in exam_ids:
+                    pgx_linked_exams.setdefault(ex_id, []).append((disp_name, f"{gene_key} {kp}"))
+
     matched: list[tuple[int, LabExamSpec, list[str], str]] = []
     for spec in LAB_EXAMS_CATALOG:
         linked_disp = list(dict.fromkeys(inns_to_disp[inn] for inn in spec.trigger_drug_inns if inn in inns_to_disp))
+        pgx_hits = pgx_linked_exams.get(spec.exam_id, [])
+        for p_drug_disp, _ in pgx_hits:
+            if p_drug_disp not in linked_disp:
+                linked_disp.append(p_drug_disp)
         purpose_hit = bool(purposes & set(spec.trigger_indications))
 
         if spec.exam_id == "h_pylori_eradication_test":
@@ -969,7 +1014,7 @@ def match_labs_for_regimen(
         hep_hit = spec.trigger_on_hepatic and is_hepatic
         older_hit = spec.trigger_on_older_adult_polypharmacy and is_older_poly and bool(linked_disp)
 
-        if not linked_disp and not purpose_hit and not (ckd_hit or hep_hit or older_hit):
+        if not linked_disp and not purpose_hit and not (ckd_hit or hep_hit or older_hit) and not pgx_hits:
             continue
 
         reason = localize_lab_reason(
@@ -979,7 +1024,17 @@ def match_labs_for_regimen(
             has_older_poly=older_hit,
             lang=lang,
         )
-        effective_rank = spec.priority_rank - min(6, max(0, len(linked_disp) - 1) * 3)
+        if pgx_hits:
+            pgx_tag_str = ", ".join(dict.fromkeys(tag for _, tag in pgx_hits))
+            pgx_suffix = (
+                f" · Prioritized by confirmed PGx ({pgx_tag_str})"
+                if lang == "en"
+                else f" · Priorizado por PGx confirmado ({pgx_tag_str})"
+                if lang == "pt"
+                else f" · Priorizado por genotipo confirmado ({pgx_tag_str})"
+            )
+            reason = f"{reason}{pgx_suffix}"
+        effective_rank = spec.priority_rank - min(6, max(0, len(linked_disp) - 1) * 3) - (15 if pgx_hits else 0)
         matched.append((effective_rank, spec, linked_disp, reason))
 
     matched.sort(key=lambda item: (item[0], item[1].priority_rank))

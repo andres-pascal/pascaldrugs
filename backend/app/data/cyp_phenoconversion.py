@@ -1631,3 +1631,97 @@ PD_RISK_TAGS.setdefault("prasugrel", set()).add("bleeding_risk")
 PD_RISK_TAGS.setdefault("ticagrelor", set()).add("bleeding_risk")
 PD_RISK_TAGS.setdefault("edoxaban", set()).add("bleeding_risk")
 PD_RISK_TAGS.setdefault("fondaparinux", set()).add("bleeding_risk")
+
+
+def _append_role_if_missing(inn: str, spec: EnzymeRoleSpec) -> None:
+    roles = ENZYME_ROLES_BY_DRUG.setdefault(inn, [])
+    if not any(r.enzyme == spec.enzyme and r.role == spec.role for r in roles):
+        roles.append(spec)
+
+
+def _apply_v2210_pgx_phenoconversion_backfill() -> None:
+    """Ensure Layer 2 phenoconversion covers CYP3A5 (tacrolimus), ABCG2 (rosuvastatin), SLCO1B1 & UGT1A1."""
+    for inh_inn, strength in (
+        ("ritonavir", "strong"),
+        ("nirmatrelvir/ritonavir", "strong"),
+        ("itraconazole", "strong"),
+        ("voriconazole", "strong"),
+        ("clarithromycin", "strong"),
+        ("fluconazole", "moderate"),
+    ):
+        _append_role_if_missing(
+            inh_inn,
+            EnzymeRoleSpec(
+                "CYP3A5",
+                "inhibitor",
+                strength,
+                note_es="Inhibe también la vía CYP3A5 (relevante para tacrolimus en expresores CYP3A5*1).",
+            ),
+        )
+    for ind_inn in ("rifampin", "carbamazepine", "phenytoin"):
+        _append_role_if_missing(
+            ind_inn,
+            EnzymeRoleSpec(
+                "CYP3A5",
+                "inducer",
+                "strong",
+                note_es="Induce CYP3A4/CYP3A5 acelerando el aclaramiento de tacrolimus.",
+            ),
+        )
+    for abcg2_inh, strength in (
+        ("cyclosporine", "strong"),
+        ("ritonavir", "moderate"),
+        ("eltrombopag", "strong"),
+    ):
+        _append_role_if_missing(
+            abcg2_inh,
+            EnzymeRoleSpec(
+                "ABCG2",
+                "inhibitor",
+                strength,
+                note_es="Inhibe el transportador de eflujo BCRP (gen ABCG2), elevando exposición de rosuvastatina.",
+            ),
+        )
+    _append_role_if_missing(
+        "cyclosporine",
+        EnzymeRoleSpec(
+            SLCO1B1_CANONICAL,
+            "inhibitor",
+            "strong",
+            note_es="Inhibidor potente de captación hepática OATP1B1 (SLCO1B1), multiplicando exposición a estatinas.",
+        ),
+    )
+    _append_role_if_missing(
+        "fluvastatin",
+        EnzymeRoleSpec(
+            SLCO1B1_CANONICAL,
+            "substrate",
+            "major",
+            note_es="Captación hepática parcial vía OATP1B1 (SLCO1B1) además de CYP2C9.",
+        ),
+    )
+    _append_role_if_missing(
+        "irinotecan",
+        EnzymeRoleSpec(
+            "UGT1A1",
+            "substrate",
+            "sensitive",
+            note_es="Su metabolito activo SN-38 requiere glucuronidación por UGT1A1 (riesgo de neutropenia y diarrea grave).",
+        ),
+    )
+    _append_role_if_missing(
+        "irinotecan",
+        EnzymeRoleSpec("CYP3A4", "substrate", "major"),
+    )
+    _append_role_if_missing(
+        "atazanavir",
+        EnzymeRoleSpec(
+            "UGT1A1",
+            "substrate",
+            "minor",
+            note_es="Inhibe UGT1A1 elevando bilirrubina no conjugada, especialmente en portadores UGT1A1*28.",
+        ),
+    )
+
+
+_apply_v2210_pgx_phenoconversion_backfill()

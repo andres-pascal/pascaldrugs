@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Compass, Dna, ExternalLink, Globe2, Landmark, ShieldCheck, User } from "lucide-react";
+import { CheckCircle2, Compass, Dna, ExternalLink, Globe2, Landmark, Plus, ShieldCheck, Sparkles, User } from "lucide-react";
+import { formatPgxSourceLabel } from "@/lib/pgxDiplotypeClient";
 import type { PgxFinding, PhenotypeFrequency, ViewMode } from "@/lib/types";
 
 interface PopulationChartProps {
   pgx: PgxFinding;
   viewMode: ViewMode;
   forcePrintOpen?: boolean;
+  onEnterPgxGene?: (gene: string) => void;
 }
 
 const RISK_BAR_COLOR: Record<PhenotypeFrequency["clinical_risk_type"], string> = {
@@ -48,7 +50,7 @@ function buildTenPersonArray(dist: PhenotypeFrequency[]): ("normal" | "efficacy_
   ];
 }
 
-export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: PopulationChartProps) {
+export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnterPgxGene }: PopulationChartProps) {
   const [selectedGroup, setSelectedGroup] = useState(pgx.reference_population);
 
   useEffect(() => {
@@ -62,34 +64,67 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
   const tenPeople = buildTenPersonArray(distribution);
   const nonNormalOutOf10 = tenPeople.filter((x) => x !== "normal").length;
   const isPro = viewMode === "professional";
+  const isConfirmedCompatible =
+    pgx.using_known_genotype && pgx.recommended_action_code === "confirmed_standard_compatible";
+  const hasEffectiveShift = Boolean(
+    pgx.effective_phenotype &&
+      pgx.known_phenotype &&
+      pgx.effective_phenotype !== pgx.known_phenotype &&
+      pgx.phenoconverted_by_es,
+  );
 
   return (
-    <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3.5 print-break-inside-avoid">
+    <div
+      className={`rounded-xl border p-3.5 print-break-inside-avoid ${
+        isConfirmedCompatible
+          ? "border-emerald-300 bg-emerald-50/50"
+          : pgx.using_known_genotype && pgx.actionability_tier === "avoid_modify"
+            ? "border-rose-300 bg-rose-50/40"
+            : "border-teal-200 bg-teal-50/40"
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-lg bg-teal-900 px-2.5 py-0.5 font-mono-code text-xs font-bold text-white">
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 font-mono-code text-xs font-bold text-white ${
+              isConfirmedCompatible ? "bg-emerald-800" : "bg-teal-900"
+            }`}
+          >
             <Dna className="h-3.5 w-3.5" aria-hidden="true" />
             {pgx.gene}
           </span>
           {isPro && (
             <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-teal-950 ring-1 ring-teal-300">
-              {pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS")
+              {pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS") || pgx.cpic_level.includes("EMA")
                 ? pgx.cpic_level
                 : `CPIC Nivel ${pgx.cpic_level}`}
             </span>
           )}
-          {pgx.actionability_tier === "avoid_modify" ? (
+          {isConfirmedCompatible ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Compatible · pauta estándar
+            </span>
+          ) : pgx.actionability_tier === "avoid_modify" ? (
             <span className="rounded-full bg-rose-700 px-2.5 py-0.5 text-xs font-bold text-white">
-              {pgx.using_known_genotype ? "Genotipo propio accionable" : "Test previo recomendado"}
+              {pgx.using_known_genotype
+                ? "Genotipo confirmado accionable"
+                : pgx.requires_pre_rx_test
+                  ? "Test previo recomendado (FDA/AEMPS)"
+                  : "Test previo recomendado"}
             </span>
           ) : (
             <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-950 ring-1 ring-teal-300">
-              Contexto poblacional
+              {pgx.using_known_genotype ? "Genotipo ingresado" : "Contexto poblacional"}
             </span>
           )}
           {pgx.using_known_genotype && pgx.known_phenotype ? (
             <span className="rounded-full bg-indigo-700 px-2.5 py-0.5 text-xs font-bold text-white">
-              Resultado ingresado: {pgx.known_phenotype}
+              {pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}
+              {pgx.known_phenotype}
+              {pgx.known_activity_score !== null && pgx.known_activity_score !== undefined
+                ? ` (AS ${pgx.known_activity_score})`
+                : ""}
             </span>
           ) : (
             <span className="text-xs font-medium text-slate-700">
@@ -99,20 +134,49 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
                 : ""}
             </span>
           )}
+          {pgx.using_known_genotype && pgx.genotype_source_context && (
+            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+              {formatPgxSourceLabel(pgx.genotype_source_context, "es")}
+            </span>
+          )}
         </div>
 
-        {isPro && isSafeHttpUrl(pgx.guideline_url) && (
-          <a
-            href={pgx.guideline_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-900 underline hover:text-teal-950"
-          >
-            Guía oficial
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!pgx.using_known_genotype && onEnterPgxGene && (
+            <button
+              type="button"
+              onClick={() => onEnterPgxGene(pgx.gene)}
+              className="no-print inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
+            >
+              <Plus className="h-3 w-3" aria-hidden="true" />
+              Ingresar resultado {pgx.gene}
+            </button>
+          )}
+          {isPro && isSafeHttpUrl(pgx.guideline_url) && (
+            <a
+              href={pgx.guideline_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-teal-900 underline hover:text-teal-950"
+            >
+              Guía oficial
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </div>
+
+      {/* Layer 2 -> Layer 1 Phenoconversion effective shift banner */}
+      {hasEffectiveShift && (
+        <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <span>
+            <strong>Fenoconversión activa (Capa 1 × 2):</strong> aunque tu genotipo base es{" "}
+            <strong className="font-mono-code">{pgx.known_phenotype}</strong>, el comportamiento efectivo cambia a{" "}
+            <strong className="font-mono-code">{pgx.effective_phenotype}</strong> ({pgx.phenoconverted_by_es}).
+          </span>
+        </div>
+      )}
 
       {/* Main summary adapted to all 3 lenses */}
       <p className="mt-2 text-xs leading-relaxed text-slate-800">
@@ -122,6 +186,20 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
             ? pgx.patient_summary_es
             : pgx.clinical_detail_es}
       </p>
+
+      {/* Structured CPIC / FDA dose guidance when confirmed actionable */}
+      {pgx.using_known_genotype && pgx.dose_guidance_summary_es && (
+        <div
+          className={`mt-2.5 rounded-lg px-3 py-2 text-xs ring-1 ${
+            isConfirmedCompatible
+              ? "bg-white text-emerald-950 ring-emerald-200"
+              : "bg-white text-indigo-950 ring-indigo-200"
+          }`}
+        >
+          <strong>{isPro ? "Guía de conducta PGx (referencia No-SaMD):" : "Qué conversarlo con tu médico:"}</strong>{" "}
+          {pgx.dose_guidance_summary_es}
+        </div>
+      )}
 
       {/* Anti-Fatalism Natural-Frequency 10-Person Icon Array (Patient & Caregiver primary visual!) */}
       {!isPro && distribution.length > 0 && !pgx.using_known_genotype && (
@@ -183,8 +261,8 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
         </div>
       )}
 
-      {/* How to monitor WITHOUT a genetic test (empowering LATAM + Spain reality) */}
-      {pgx.how_to_monitor_without_test_es && (
+      {/* How to monitor WITHOUT a genetic test (only when individual genotype is NOT yet entered!) */}
+      {!pgx.using_known_genotype && pgx.how_to_monitor_without_test_es && (
         <div className="mt-2.5 flex items-start gap-2 rounded-lg bg-white px-3 py-2 text-xs text-slate-800 ring-1 ring-teal-200">
           <Compass className="mt-0.5 h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
           <span>
@@ -204,10 +282,10 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false }: Popul
         </div>
       )}
 
-      {/* Detailed Percentage Bars: always open in Professional View; optional expandable in Patient/Caregiver View */}
+      {/* Detailed Percentage Bars: collapsed when individual genotype is already confirmed so result stays clean */}
       {distribution.length > 0 && (
         <details
-          open={isPro || pgx.using_known_genotype || forcePrintOpen || undefined}
+          open={(!pgx.using_known_genotype && isPro) || forcePrintOpen || undefined}
           className="mt-3 rounded-lg bg-white p-3 ring-1 ring-slate-200"
         >
           <summary className="cursor-pointer list-none">

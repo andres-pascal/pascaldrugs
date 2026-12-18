@@ -796,7 +796,10 @@ LAB_EXAMS_CATALOG: tuple[LabExamSpec, ...] = (
         title_patient_es="CPK en sangre (control de salud muscular)",
         short_code="CPK",
         typical_timing_es="Dirigida si aparecen dolores, debilidad muscular nueva o tras interacción mayor con estatinas/colchicina",
-        trigger_drug_inns=("atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "pitavastatin", "gemfibrozil", "fenofibrate", "colchicine"),
+        trigger_drug_inns=(
+            "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "pitavastatin",
+            "fluvastatin", "lovastatin", "gemfibrozil", "fenofibrate", "colchicine",
+        ),
         one_sentence_es="Mide una proteína que liberan los músculos cuando están irritados, para diferenciar una molestia muscular común de una reacción real al medicamento.",
         what_it_is_es="Un examen de apoyo que el médico solicita cuando aparecen dolores o debilidad muscular simétrica (muslos, hombros, pantorrillas) tomando estatinas o colchicina.",
         what_it_is_not_es="No hace falta pedir CPK de rutina si te sientes bien, y una CPK ligeramente alta después de hacer pesas o caminar mucho NO significa toxicidad por la estatina.",

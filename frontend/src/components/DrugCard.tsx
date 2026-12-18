@@ -28,6 +28,7 @@ interface DrugCardProps {
   viewMode: ViewMode;
   countryLocale: string;
   onOpenMonograph?: (innEn: string) => void;
+  onEnterPgxGene?: (gene: string) => void;
 }
 
 const BADGE_MAP = {
@@ -95,7 +96,7 @@ const DISCONT_STYLE: Record<DiscontinuationClass, { box: string; badge: string }
   },
 };
 
-export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: DrugCardProps) {
+export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnterPgxGene }: DrugCardProps) {
   const style = BADGE_MAP[item.vigilance_level];
   const pv = item.pharmacovigilance;
   const isPro = viewMode === "professional";
@@ -405,6 +406,7 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph }: Dru
               key={`${pgx.drug_inn_en}-${pgx.gene}`}
               pgx={pgx}
               viewMode={viewMode}
+              onEnterPgxGene={onEnterPgxGene}
             />
           ))}
         </div>

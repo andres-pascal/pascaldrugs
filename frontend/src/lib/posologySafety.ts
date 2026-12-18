@@ -207,6 +207,7 @@ export function hasAgreedPlanContent(plan: AgreedActionPlan | null | undefined):
   return (
     plan.decisions.length > 0 ||
     (plan.posologies?.length ?? 0) > 0 ||
+    (plan.pgx_adjustments?.length ?? 0) > 0 ||
     plan.follow_up_labs.length > 0 ||
     (plan.guideline_references_es?.length ?? 0) > 0 ||
     plan.clinician_note_es.trim().length > 0
@@ -769,17 +770,22 @@ export function evaluatePosologyAlerts(
       });
     }
 
-    // 10B. Profile contraindication (e.g. severe CKD metformin / methotrexate, DDI contra)
+    // 10B. Profile contraindication (e.g. severe CKD metformin / methotrexate, DDI contra, or confirmed PGx avoid)
     if (ref?.is_contraindicated_in_profile && ref.contraindication_reason_es) {
+      const isPgxContra = /farmacogen|pharmacogenom|\bpgx\b/i.test(ref.contraindication_reason_es);
       alerts.push({
-        alert_id: `contra_${inn}`,
-        rule_id: "ALLERGY_OR_CONTRAINDICATION",
+        alert_id: `${isPgxContra ? "pgx_contra" : "contra"}_${inn}`,
+        rule_id: isPgxContra ? "PGX_DOSE_OR_CONTRAINDICATION" : "ALLERGY_OR_CONTRAINDICATION",
         severity: "critical",
         drug_inn_en: inn,
         drug_inn_es: p.drug_display_es,
-        title_es: `Contraindicación / evitar en este perfil (${p.drug_display_es})`,
+        title_es: isPgxContra
+          ? `Alerta farmacogenética crítica: evitar / sustituir ${p.drug_display_es}`
+          : `Contraindicación / evitar en este perfil (${p.drug_display_es})`,
         detail_es: ref.contraindication_reason_es,
-        suggested_check_es: "Valorar suspensión o alternativa terapéutica compatible con el perfil.",
+        suggested_check_es: isPgxContra
+          ? "Registrar constancia PGx (Suspender / Cambiar por alternativa compatible) antes de emitir el plan."
+          : "Valorar suspensión o alternativa terapéutica compatible con el perfil.",
         source: ref.official_source,
         quick_fix_label_es: "Marcar como Suspender",
         quick_fix_patch: { status: "stop" },
@@ -954,6 +960,7 @@ export function evaluatePosologyAlerts(
           const tightestCap = (ref.cap_breakdown || []).find(
             (c) => Math.abs(c.max_daily_dose - (ref.effective_max_daily_dose as number)) < 0.01,
           );
+          const isPgxCap = tightestCap?.source_kind === "pgx";
           const isDdi = tightestCap?.source_kind === "ddi";
           const isOrganOrAge =
             tightestCap &&
@@ -962,12 +969,14 @@ export function evaluatePosologyAlerts(
 
           alerts.push({
             alert_id: `daily_cap_${inn}`,
-            rule_id: isDdi
-              ? "DDI_DEPENDENT_MAX_DOSE"
-              : isOrganOrAge
-                ? "ORGAN_OR_AGE_CAP_EXCEEDED"
-                : "CEILING_OR_DURATION_EXCEEDED",
-            severity: isSevereBreach || (isDdi && tightestCap?.max_daily_dose <= 20) ? "critical" : "major",
+            rule_id: isPgxCap
+              ? "PGX_DOSE_OR_CONTRAINDICATION"
+              : isDdi
+                ? "DDI_DEPENDENT_MAX_DOSE"
+                : isOrganOrAge
+                  ? "ORGAN_OR_AGE_CAP_EXCEEDED"
+                  : "CEILING_OR_DURATION_EXCEEDED",
+            severity: isPgxCap || isSevereBreach || (isDdi && tightestCap?.max_daily_dose <= 20) ? "critical" : "major",
             drug_inn_en: inn,
             drug_inn_es: p.drug_display_es,
             title_es: `${p.drug_display_es} (${formatNumberClean(dailyCanonical)} ${ref.canonical_unit}/día) supera el tope de referencia (${formatNumberClean(ref.effective_max_daily_dose)} ${ref.canonical_unit}/día)`,

@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
+  Dna,
   ExternalLink,
   FlaskConical,
   Globe,
@@ -30,6 +31,7 @@ import {
 import { getDrugPosologyReference } from "@/lib/api";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { copyTextSafe } from "@/lib/mobileUtils";
+import { formatPgxSourceLabel } from "@/lib/pgxDiplotypeClient";
 import {
   applyDuplicationResolutionToPosologies,
   applySwitchConductaToPosologies,
@@ -45,12 +47,15 @@ import {
 import type {
   AgreedActionPlan,
   AgreedDrugPosology,
+  AgreedPgxAdjustment,
   AgreedPlanDecision,
   AnalyzeResponse,
   DrugPosologyReference,
   DuplicateIngredientAlert,
   DuplicateResolutionCandidate,
   ExploratorySelectableDrug,
+  PgxConstancyAction,
+  PgxFinding,
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
   PosologyUnit,
@@ -81,9 +86,10 @@ interface ActionPlanBuilderProps {
   onPrintAdjustedPillbox?: () => void;
   onJumpToGuidelines?: () => void;
   onJumpToSchedule?: () => void;
+  onOpenPgxModal?: (tab?: "upload" | "paste" | "guided", gene?: string) => void;
 }
 
-type PlanCategoryTab = "all" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
+type PlanCategoryTab = "all" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
 
 interface EnrichedPlanCandidate extends TherapeuticOption {
   category: Exclude<PlanCategoryTab, "all">;
@@ -110,6 +116,10 @@ const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }
   duplication: {
     label: "Duplicidad resuelta",
     style: "bg-rose-100 text-rose-950 ring-rose-300",
+  },
+  pgx_adjustment: {
+    label: "Ajuste Farmacogenético (PGx)",
+    style: "bg-indigo-100 text-indigo-950 ring-indigo-300",
   },
   local_guideline: {
     label: "Guía Int. + Local",
@@ -156,6 +166,7 @@ export function ActionPlanBuilder({
   onPrintAdjustedPillbox,
   onJumpToGuidelines,
   onJumpToSchedule,
+  onOpenPgxModal,
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
@@ -211,14 +222,48 @@ export function ActionPlanBuilder({
     });
   }, [data.clinical_guidelines]);
 
-  const { ddiOptions, mechOptions, guideOptions, mbeOptions, allOptions } = useMemo(() => {
+  const { pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions, allOptions, relevantPgxFindings } = useMemo(() => {
+    const pgxList: EnrichedPlanCandidate[] = [];
     const ddiList: EnrichedPlanCandidate[] = [];
     const mechList: EnrichedPlanCandidate[] = [];
     const guideList: EnrichedPlanCandidate[] = [];
     const mbeList: EnrichedPlanCandidate[] = [];
+    const relevantPgx: PgxFinding[] = [];
     const seen = new Set<string>();
 
-    // 1. DDI & PGx structured therapeutic options (explicitly citing DDI pathway / CPIC source)
+    // 0. Pharmacogenetic (PGx) structured options — prioritized first when patient genotype is confirmed!
+    for (const ds of data.drugs) {
+      for (const pgx of ds.pgx_findings) {
+        if (pgx.using_known_genotype || pgx.requires_pre_rx_test || pgx.actionability_tier === "avoid_modify") {
+          relevantPgx.push(pgx);
+        }
+        const gradeLabel =
+          pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS") || pgx.cpic_level.includes("EMA")
+            ? pgx.cpic_level
+            : `CPIC Nivel ${pgx.cpic_level}`;
+        const genoTag = pgx.using_known_genotype
+          ? ` (${pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}${pgx.known_phenotype})`
+          : "";
+        const srcTag = pgx.using_known_genotype && pgx.genotype_source_context
+          ? ` · ${formatPgxSourceLabel(pgx.genotype_source_context, "es")}`
+          : "";
+        const pgxBasis = `Farmacogenética ${pgx.gene}${genoTag}${srcTag} · ${gradeLabel}`;
+        for (const alt of pgx.structured_alternatives) {
+          if (!seen.has(alt.option_id)) {
+            seen.add(alt.option_id);
+            pgxList.push({
+              ...alt,
+              category: "pgx",
+              evidence_kind: "pgx_adjustment",
+              evidence_basis_es: pgxBasis,
+              evidence_grade_es: alt.evidence_grade_label_es || gradeLabel,
+            });
+          }
+        }
+      }
+    }
+
+    // 1. DDI structured therapeutic options (explicitly citing DDI pathway / source)
     for (const inter of data.interactions) {
       const pathwayTag = inter.shared_pathways[0] ? ` (${inter.shared_pathways[0]})` : "";
       const srcLabel = inter.source?.trim() || "Referencia clínica DDI";
@@ -239,23 +284,6 @@ export function ActionPlanBuilder({
             evidence_basis_es: ddiBasis,
             evidence_grade_es: ddiGrade,
           });
-        }
-      }
-    }
-    for (const ds of data.drugs) {
-      for (const pgx of ds.pgx_findings) {
-        const pgxBasis = `Farmacogenética ${pgx.gene} · CPIC / FDA-AEMPS`;
-        for (const alt of pgx.structured_alternatives) {
-          if (!seen.has(alt.option_id)) {
-            seen.add(alt.option_id);
-            ddiList.push({
-              ...alt,
-              category: "ddi_pgx",
-              evidence_kind: "ddi_pgx",
-              evidence_basis_es: pgxBasis,
-              evidence_grade_es: "CPIC Nivel A",
-            });
-          }
         }
       }
     }
@@ -450,7 +478,7 @@ export function ActionPlanBuilder({
     }
 
     const nonDupMech = mechList.filter((m) => !m.is_duplicate_of_ddi);
-    const combined: EnrichedPlanCandidate[] = [...ddiList, ...nonDupMech, ...guideList, ...mbeList];
+    const combined: EnrichedPlanCandidate[] = [...pgxList, ...ddiList, ...nonDupMech, ...guideList, ...mbeList];
     if (combined.length === 0) {
       const fallback: EnrichedPlanCandidate = {
         option_id: "monitor_keep_current",
@@ -470,21 +498,24 @@ export function ActionPlanBuilder({
     }
 
     return {
+      pgxOptions: pgxList,
       ddiOptions: ddiList,
       mechOptions: mechList,
       guideOptions: guideList,
       mbeOptions: mbeList,
       allOptions: combined,
+      relevantPgxFindings: relevantPgx,
     };
   }, [data]);
 
   const displayedOptions = useMemo(() => {
+    if (categoryTab === "pgx") return pgxOptions;
     if (categoryTab === "mechanism") return mechOptions;
     if (categoryTab === "guidelines") return guideOptions;
     if (categoryTab === "mbe") return mbeOptions;
     if (categoryTab === "ddi_pgx") return ddiOptions;
     if (showAllInAllTab || allOptions.length <= 8) return allOptions;
-    // Balanced preview across all 4 pillars: DDI/PGx + Function/Mechanism + International/Local Guidelines + MBE!
+    // Balanced preview across all pillars: PGx + DDI + Function/Mechanism + International/Local Guidelines + MBE!
     const picked: EnrichedPlanCandidate[] = [];
     const seenIds = new Set<string>();
     const addSlice = (list: EnrichedPlanCandidate[], maxN: number) => {
@@ -496,6 +527,7 @@ export function ActionPlanBuilder({
       }
     };
     const novelMech = mechOptions.filter((m) => !m.is_duplicate_of_ddi);
+    addSlice(pgxOptions, 2);
     addSlice(ddiOptions, 2);
     addSlice(novelMech.length > 0 ? novelMech : mechOptions, 2);
     addSlice(guideOptions, 2);
@@ -508,7 +540,7 @@ export function ActionPlanBuilder({
       }
     }
     return picked;
-  }, [categoryTab, showAllInAllTab, allOptions, ddiOptions, mechOptions, guideOptions, mbeOptions]);
+  }, [categoryTab, showAllInAllTab, allOptions, pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions]);
 
   // Combine DDI monitoring orders + Guideline-linked lab exam references (deduplicated!)
   const availableLabOptions = useMemo(() => {
@@ -555,6 +587,165 @@ export function ActionPlanBuilder({
     () => currentPlan.posologies || [],
     [currentPlan.posologies],
   );
+  const currentPgxAdjustments = useMemo(
+    () => currentPlan.pgx_adjustments || [],
+    [currentPlan.pgx_adjustments],
+  );
+
+  const handleRecordPgxConstancia = (pgx: PgxFinding, action: PgxConstancyAction) => {
+    const adjId = `pgx_const_${pgx.drug_inn_en.toLowerCase()}_${pgx.gene}`;
+    const gradeLabel =
+      pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS") || pgx.cpic_level.includes("EMA")
+        ? pgx.cpic_level
+        : `CPIC Nivel ${pgx.cpic_level}`;
+    const genoSummary = pgx.using_known_genotype
+      ? `${pgx.gene}${pgx.known_diplotype ? ` ${pgx.known_diplotype}` : ""} (${pgx.known_phenotype})`
+      : `${pgx.gene} (sin test previo)`;
+    const firstSwitchAlt = pgx.structured_alternatives.find(
+      (a) => a.action_type === "switch_drug" && a.replacement_drug_es,
+    );
+    const repEs = action === "switch" ? firstSwitchAlt?.replacement_drug_es || null : null;
+    const repEn = action === "switch" ? firstSwitchAlt?.replacement_drug_inn_en || null : null;
+
+    const summaryByAction: Record<PgxConstancyAction, string> = {
+      switch: repEs
+        ? `Sustituir ${pgx.drug_inn_es} por ${repEs} por ${genoSummary} (${gradeLabel})`
+        : `Cambiar ${pgx.drug_inn_es} a alternativa no dependiente de ${pgx.gene} (${genoSummary})`,
+      dose_adjust: `Ajustar dosis de ${pgx.drug_inn_es} por ${genoSummary} (${gradeLabel})`,
+      avoid: `Evitar / suspender ${pgx.drug_inn_es} por riesgo farmacogenético ${genoSummary} (${gradeLabel})`,
+      keep_confirmed: `Mantener ${pgx.drug_inn_es} sin cambios: ${genoSummary} confirmado compatible (${gradeLabel})`,
+      order_test: `Solicitar test farmacogenético ${pgx.gene} antes/durante ${pgx.drug_inn_es} (${gradeLabel})`,
+    };
+
+    const nextAdj: AgreedPgxAdjustment = {
+      id: adjId,
+      gene: pgx.gene,
+      phenotype: pgx.known_phenotype,
+      diplotype: pgx.known_diplotype || null,
+      source_context: pgx.genotype_source_context || "clinician_record",
+      target_drug_en: pgx.drug_inn_en.toLowerCase(),
+      target_drug_es: pgx.drug_inn_es,
+      action,
+      replacement_drug_es: repEs,
+      evidence_basis_es: `${gradeLabel} · ${pgx.guideline_name}`,
+      summary_es: summaryByAction[action],
+    };
+
+    const nextPgxAdjustments = [
+      ...currentPgxAdjustments.filter((a) => a.id !== adjId),
+      nextAdj,
+    ];
+
+    // Also record as a visible AgreedPlanDecision with evidence_kind: "pgx_adjustment"
+    const decisionActionType: TherapeuticOption["action_type"] =
+      action === "switch"
+        ? "switch_drug"
+        : action === "dose_adjust"
+          ? "dose_adjust"
+          : action === "avoid"
+            ? "pause_temporary"
+            : "monitor_keep";
+    const nextDec: AgreedPlanDecision = {
+      option_id: adjId,
+      action_type: decisionActionType,
+      target_drug_es: pgx.drug_inn_es,
+      label_es: summaryByAction[action],
+      resume_days: null,
+      evidence_basis_es: `PGx ${genoSummary} · ${gradeLabel}`,
+      evidence_kind: "pgx_adjustment",
+      evidence_grade_es: gradeLabel,
+    };
+    const nextDecisions = [
+      ...currentPlan.decisions.filter((d) => d.option_id !== adjId),
+      nextDec,
+    ];
+
+    // Synchronize Step 2 Posology automatically!
+    let nextPosologies = [...currentPosologies];
+    let needsFetchKey: string | null = null;
+    let needsFetchDisp: string | null = null;
+    const pgxNote = `Ajuste PGx: ${genoSummary}`.slice(0, 68);
+    if (action === "switch" || action === "avoid") {
+      const syncRes = applySwitchConductaToPosologies({
+        optionId: adjId,
+        isSelecting: true,
+        actionType: "switch_drug",
+        targetDrugEs: pgx.drug_inn_es,
+        labelEs: summaryByAction[action],
+        replacementInnEn: repEn,
+        replacementDisplayEs: repEs,
+        currentPosologies,
+        dataDrugs: data.drugs,
+        posologyRefsByInn,
+        linkedByOption,
+        customNoteEs: pgxNote,
+      });
+      nextPosologies = syncRes.nextPosologies;
+      setLinkedByOption(syncRes.nextLinkedByOption);
+      if (syncRes.addedReplacementKey) {
+        setAutoExpandInn(syncRes.addedReplacementKey);
+        if (syncRes.needsReferenceFetch) {
+          needsFetchKey = syncRes.addedReplacementKey;
+          needsFetchDisp = syncRes.addedReplacementDisplay || syncRes.addedReplacementKey;
+        }
+      }
+    } else if (action === "dose_adjust") {
+      const targetKey = pgx.drug_inn_en.toLowerCase();
+      const idx = nextPosologies.findIndex((p) => p.drug_inn_en.toLowerCase() === targetKey);
+      const ref = posologyRefsByInn[targetKey];
+      if (idx >= 0) {
+        nextPosologies[idx] = {
+          ...nextPosologies[idx],
+          status: "adjust",
+          timing_note_es: pgxNote,
+        };
+      } else {
+        const firstTyp = ref?.typical_regimens?.[0] || null;
+        nextPosologies.push({
+          drug_inn_en: targetKey,
+          drug_display_es: pgx.drug_inn_es,
+          status: "adjust",
+          dose_value: firstTyp?.dose_value ?? null,
+          dose_unit: (firstTyp?.unit as PosologyUnit | undefined) || (ref?.canonical_unit as PosologyUnit) || "mg",
+          frequency_code: (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) || (ref?.default_frequency_code as PosologyFrequencyCode) || "q24h_am",
+          timing_note_es: pgxNote,
+        });
+      }
+      setAutoExpandInn(targetKey);
+    }
+
+    let nextLabs = [...currentPlan.follow_up_labs];
+    if (action === "order_test") {
+      const testLab = `Test farmacogenético ${pgx.gene}`;
+      if (!nextLabs.includes(testLab)) nextLabs = [...nextLabs, testLab];
+    }
+
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      pgx_adjustments: nextPgxAdjustments,
+      decisions: nextDecisions,
+      posologies: nextPosologies,
+      follow_up_labs: nextLabs,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    onChangePlan(nextPlan);
+
+    if (needsFetchKey) {
+      fetchAndBackfillPosologyRef(needsFetchKey, needsFetchDisp || needsFetchKey);
+    }
+  };
+
+  const removePgxConstancia = (adjId: string) => {
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      pgx_adjustments: currentPgxAdjustments.filter((a) => a.id !== adjId),
+      decisions: currentPlan.decisions.filter((d) => d.option_id !== adjId),
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    onChangePlan(nextPlan);
+  };
 
   const posologyAlerts = useMemo(
     () => evaluatePosologyAlerts(currentPosologies, data, extraPosologyRefs),
@@ -841,6 +1032,7 @@ export function ActionPlanBuilder({
       dataDrugs: data.drugs,
       posologyRefsByInn,
       linkedByOption,
+      customNoteEs: opt.evidence_kind === "pgx_adjustment" ? opt.evidence_basis_es.slice(0, 68) : null,
     });
 
     setLinkedByOption(syncRes.nextLinkedByOption);
@@ -1047,6 +1239,180 @@ export function ActionPlanBuilder({
         />
       )}
 
+      {/* DEDICATED PHARMACOGENOMIC CONSTANCIA MODULE (closes loop between lab report / partial PGx & Consultation Plan!) */}
+      {(relevantPgxFindings.length > 0 || (data.profile_echo.known_genotypes?.length || 0) > 0) && (
+        <div className="space-y-3 rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-indigo-950">
+              <Dna className="h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
+              <span>Constancia de Ajuste Farmacogenético (PGx) en este Plan Acordado</span>
+              {currentPgxAdjustments.length > 0 && (
+                <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                  {currentPgxAdjustments.length} registrada{currentPgxAdjustments.length > 1 ? "s" : ""}
+                </span>
+              )}
+            </div>
+            {onOpenPgxModal && (
+              <button
+                type="button"
+                onClick={() => onOpenPgxModal("upload")}
+                className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
+              >
+                <Dna className="h-3 w-3" aria-hidden="true" />
+                Subir reporte PGx / editar genotipos
+              </button>
+            )}
+          </div>
+
+          <p className="text-[11px] text-slate-600">
+            Deja constancia explícita de la decisión tomada con la información genética disponible (cambio de fármaco, ajuste de dosis, evitar, confirmación compatible o solicitud de test previo). Queda registrada en el QR de retorno, la hoja impresa y la nota HCE.
+          </p>
+
+          {relevantPgxFindings.length > 0 ? (
+            <div className="space-y-2.5">
+              {relevantPgxFindings.map((pgx) => {
+                const adjId = `pgx_const_${pgx.drug_inn_en.toLowerCase()}_${pgx.gene}`;
+                const recorded = currentPgxAdjustments.find((a) => a.id === adjId);
+                const isCompatible = pgx.recommended_action_code === "confirmed_standard_compatible";
+                const firstSwitch = pgx.structured_alternatives.find(
+                  (a) => a.action_type === "switch_drug" && a.replacement_drug_es,
+                );
+                return (
+                  <div
+                    key={adjId}
+                    className={`rounded-xl border p-3 space-y-2 ${
+                      recorded
+                        ? "border-emerald-300 bg-emerald-50/40"
+                        : isCompatible
+                          ? "border-emerald-200 bg-emerald-50/20"
+                          : "border-indigo-200 bg-indigo-50/30"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-extrabold text-slate-900">{pgx.drug_inn_es}</span>
+                        <span className="rounded bg-indigo-900 px-1.5 py-0.5 font-mono-code text-[11px] font-bold text-white">
+                          {pgx.gene}
+                        </span>
+                        {pgx.using_known_genotype ? (
+                          <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-mono-code text-[11px] font-bold text-indigo-950">
+                            {pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}
+                            {pgx.known_phenotype}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+                            Sin test previo ({pgx.requires_pre_rx_test ? "test recomendado" : "poblacional"})
+                          </span>
+                        )}
+                        {pgx.effective_phenotype && pgx.effective_phenotype !== pgx.known_phenotype && (
+                          <span className="rounded-full bg-amber-200 px-2 py-0.5 font-mono-code text-[10px] font-extrabold text-amber-950">
+                            Efectivo: {pgx.effective_phenotype} ({pgx.phenoconverted_by_es})
+                          </span>
+                        )}
+                      </div>
+                      {recorded && (
+                        <button
+                          type="button"
+                          onClick={() => removePgxConstancia(adjId)}
+                          className="text-[11px] font-semibold text-rose-700 hover:underline"
+                        >
+                          Quitar constancia
+                        </button>
+                      )}
+                    </div>
+
+                    {pgx.dose_guidance_summary_es && (
+                      <p className="text-[11px] text-slate-700 leading-relaxed">
+                        {pgx.dose_guidance_summary_es}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {!isCompatible && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleRecordPgxConstancia(pgx, "switch")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              recorded?.action === "switch"
+                                ? "bg-indigo-800 text-white shadow-2xs"
+                                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                            }`}
+                          >
+                            {firstSwitch?.replacement_drug_es
+                              ? `Cambiar por ${firstSwitch.replacement_drug_es}`
+                              : "Cambiar por alternativa"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRecordPgxConstancia(pgx, "dose_adjust")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              recorded?.action === "dose_adjust"
+                                ? "bg-indigo-800 text-white shadow-2xs"
+                                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                            }`}
+                          >
+                            Ajustar dosis por PGx
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRecordPgxConstancia(pgx, "avoid")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              recorded?.action === "avoid"
+                                ? "bg-rose-700 text-white shadow-2xs"
+                                : "bg-white text-rose-900 ring-1 ring-rose-300 hover:bg-rose-50"
+                            }`}
+                          >
+                            Evitar / Suspender
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRecordPgxConstancia(pgx, "keep_confirmed")}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                          recorded?.action === "keep_confirmed"
+                            ? "bg-emerald-700 text-white shadow-2xs"
+                            : "bg-white text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-50"
+                        }`}
+                      >
+                        {isCompatible
+                          ? "Dejar constancia: compatible (mantener)"
+                          : "Mantener bajo vigilancia clínica"}
+                      </button>
+                      {!pgx.using_known_genotype && (
+                        <button
+                          type="button"
+                          onClick={() => handleRecordPgxConstancia(pgx, "order_test")}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            recorded?.action === "order_test"
+                              ? "bg-amber-700 text-white shadow-2xs"
+                              : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
+                          }`}
+                        >
+                          Solicitar test {pgx.gene}
+                        </button>
+                      )}
+                    </div>
+
+                    {recorded && (
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-900">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
+                        <span>Constancia registrada: {recorded.summary_es}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-950 ring-1 ring-emerald-200">
+              Genotipos declarados ({(data.profile_echo.known_genotypes || []).map((g) => `${g.gene} ${g.phenotype}`).join(", ")}) verificados: sin alertas accionables con los medicamentos activos actuales.
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Pre-entered Initial Dose Alerts (from Step 1 medication chips) */}
       {(data.initial_posology_alerts?.length || 0) > 0 && currentPosologies.length === 0 && (
         <div className="space-y-1.5 rounded-xl border border-rose-300 bg-rose-50/90 p-3 text-xs text-rose-950">
@@ -1126,6 +1492,9 @@ export function ActionPlanBuilder({
                 {(
                   [
                     { id: "all", label: `Todas (${allOptions.length})` },
+                    ...(pgxOptions.length > 0
+                      ? [{ id: "pgx" as const, label: `Farmacogenética (${pgxOptions.length})` }]
+                      : []),
                     ...(mechOptions.length > 0
                       ? [{ id: "mechanism" as const, label: `Función / Mecanismo (${mechOptions.length})` }]
                       : []),
@@ -1136,7 +1505,7 @@ export function ActionPlanBuilder({
                       ? [{ id: "mbe" as const, label: `Alternativas MBE (${mbeOptions.length})` }]
                       : []),
                     ...(ddiOptions.length > 0
-                      ? [{ id: "ddi_pgx" as const, label: `Cruces / PGx (${ddiOptions.length})` }]
+                      ? [{ id: "ddi_pgx" as const, label: `Cruces DDI (${ddiOptions.length})` }]
                       : []),
                   ] as Array<{ id: PlanCategoryTab; label: string }>
                 ).map((tab) => {
@@ -1191,7 +1560,9 @@ export function ActionPlanBuilder({
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${kindBadge.style}`}
                         >
-                          {opt.evidence_kind === "ebm_exploratory" ? (
+                          {opt.evidence_kind === "pgx_adjustment" ? (
+                            <Dna className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : opt.evidence_kind === "ebm_exploratory" ? (
                             <Compass className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                           ) : opt.evidence_kind === "mechanism_function" ? (
                             <FlaskConical className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
@@ -1589,6 +1960,27 @@ export function ActionPlanBuilder({
               </button>
             )}
           </div>
+
+          {/* Genetic Privacy Toggle for Return QR when genotypes exist */}
+          {(data.profile_echo.known_genotypes?.length || 0) > 0 && (
+            <label className="w-full flex cursor-pointer items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 text-left text-[11px] text-indigo-950">
+              <input
+                type="checkbox"
+                checked={Boolean(currentPlan.include_genotypes_in_qr)}
+                onChange={(e) =>
+                  onChangePlan({
+                    ...currentPlan,
+                    include_genotypes_in_qr: e.target.checked,
+                    created_date_iso: new Date().toISOString().slice(0, 10),
+                  })
+                }
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-indigo-700"
+              />
+              <span>
+                <strong>Incluir genotipos crudos en QR de retorno</strong> (desactivado por defecto por privacidad genética; la constancia de ajuste PGx sí viaja en el plan; usa <em>Respaldo PIN AES-256</em> si lo activas).
+              </span>
+            </label>
+          )}
 
           <p className="flex items-center gap-1 text-[10px] text-slate-500">
             <ShieldCheck className="h-3 w-3 shrink-0 text-teal-700" aria-hidden="true" />

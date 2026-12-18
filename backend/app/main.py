@@ -353,6 +353,7 @@ def list_countries(
                                 }.get(code, code),
                             ),
                             resolved_lang,
+                            gene=gene,
                         ),
                     }
                     for code in codes

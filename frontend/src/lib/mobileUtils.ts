@@ -183,6 +183,14 @@ export function formatProfileClinicalMarkersEs(profile: Partial<PatientProfileIn
     tokens.push(`ALERGIAS: ${allergiesText}`);
   }
 
+  const highImpactPgx = (profile.known_genotypes || [])
+    .filter((g) => g.phenotype !== "NM" && g.phenotype !== "NEG")
+    .slice(0, 4)
+    .map((g) => `${g.gene} ${g.diplotype ? `${g.diplotype} ` : ""}(${g.phenotype})`);
+  if (highImpactPgx.length > 0) {
+    tokens.push(`PGx: ${highImpactPgx.join(", ")}`);
+  }
+
   return { summaryTokens: tokens, allergiesText, pediatricText };
 }
 

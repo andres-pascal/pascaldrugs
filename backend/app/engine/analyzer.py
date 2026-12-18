@@ -1503,7 +1503,57 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         for inv_en in dup.involved_inns_en:
             dup_by_inn.setdefault(inv_en, dup)
 
+    # 3b. Couple Layer 2 Phenoconversion -> Layer 1 PgxFinding (effective_phenotype & phenoconverted_by_es!)
+    # Prevents contradiction when e.g. CYP2D6 NM + fluoxetine phenoconverts to functional PM on tamoxifen/codeine!
+    from app.data.pgx_diplotype_tables import get_pgx_action_guidance as _pgx_guidance_lookup
+    from app.engine.ddi_engine import _gene_key_from_enzyme as _ddi_gene_key
+
+    pheno_by_victim_gene: dict[tuple[str, str], PhenoconversionEvent] = {}
+    for ev in phenoconversions:
+        if ev.clinical_effect == "no_change_genetic_floor":
+            continue
+        gk = _ddi_gene_key(ev.enzyme)
+        key = (ev.victim_en.lower(), gk)
+        prev = pheno_by_victim_gene.get(key)
+        if prev is None or (ev.severity == "major" and prev.severity != "major"):
+            pheno_by_victim_gene[key] = ev
+
     for drug, (pgx_list, cpic_st), (pv, faers_st, label_st) in zip(normalized_drugs, pgx_tuples, pv_tuples):
+        for idx_p, pgx in enumerate(pgx_list):
+            ev_match = pheno_by_victim_gene.get((drug.inn_en.lower(), pgx.gene.upper()))
+            if not ev_match:
+                continue
+            eff_code: str | None = None
+            if ev_match.mechanism == "strong_inhibition":
+                eff_code = "PM"
+            elif ev_match.mechanism == "moderate_inhibition":
+                eff_code = "PM" if pgx.known_phenotype == "IM" else "IM"
+            elif ev_match.mechanism == "strong_induction":
+                eff_code = "UM"
+            elif ev_match.mechanism == "moderate_induction":
+                eff_code = "RM"
+            if eff_code:
+                perp_note = f"{ev_match.perpetrator_es} ({ev_match.mechanism.replace('_', ' ')})"
+                updates: dict = {
+                    "effective_phenotype": eff_code,
+                    "phenoconverted_by_es": perp_note,
+                }
+                if pgx.using_known_genotype and pgx.dominant_risk_type == "low" and eff_code in ("PM", "UM"):
+                    updates["dominant_risk_type"] = ev_match.clinical_effect if ev_match.clinical_effect in ("efficacy_loss", "increased_exposure") else "both"
+                    updates["actionability_tier"] = "adjust_monitor"
+                    updates["patient_summary_es"] = (
+                        f"{pgx.patient_summary_es} Atención por fenoconversión: aunque tu resultado genético basal "
+                        f"en {pgx.gene} es habitual ({pgx.known_phenotype}), {ev_match.perpetrator_es} desplaza "
+                        f"temporalmente esta vía a comportamiento funcional {eff_code}."
+                    )
+                    g_eff = _pgx_guidance_lookup(drug.inn_en, pgx.gene, eff_code)
+                    if g_eff:
+                        updates["recommended_action_code"] = g_eff.recommended_action_code
+                        updates["dose_guidance_summary_es"] = g_eff.dose_guidance_es
+                        if g_eff.options and not pgx.structured_alternatives:
+                            updates["structured_alternatives"] = [TherapeuticOption(**s) for s in g_eff.options]
+                pgx_list[idx_p] = pgx.model_copy(update=updates)
+
         cpic_statuses.append(cpic_st)
         faers_statuses.append(faers_st)
         label_statuses.append(label_st)
@@ -1685,6 +1735,9 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         pop_pgx_score_accum = 0
         for pgx in pgx_list:
             tiers_for_drug.append(pgx.actionability_tier)
+            if pgx.using_known_genotype and pgx.dominant_risk_type == "low":
+                # Confirmed NEG / NM compatible genotype -> ZERO risk points, never leak population score!
+                continue
             if pgx.using_known_genotype and pgx.dominant_risk_type != "low":
                 score += 50 if pgx.clinical_severity == "fatal_toxicity" else 42
                 reasons_patient.append(pgx.patient_summary_es)

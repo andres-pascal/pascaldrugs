@@ -477,6 +477,22 @@ export function PrintableScheduleSheetBody({
           </div>
         )}
 
+      {/* Compact PGx Adjustment Constancia Strip inside Adjusted Fridge Pillbox */}
+      {(agreedPlan?.pgx_adjustments?.length ?? 0) > 0 && (
+        <div className="print-break-inside-avoid mt-2 rounded border border-indigo-600 bg-indigo-50/50 p-2 text-[10.5px]">
+          <div className="font-extrabold text-indigo-950">
+            AJUSTE FARMACOGENÉTICO ACORDADO EN CONSULTA (PGx):
+          </div>
+          <ul className="mt-0.5 space-y-0.5">
+            {agreedPlan!.pgx_adjustments!.map((adj) => (
+              <li key={`pb-pgx-${adj.id}`}>
+                • <strong>{adj.gene}{adj.phenotype ? ` (${adj.phenotype})` : ""}:</strong> {adj.summary_es}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Preloaded Practical Recommendations Section */}
       {cfg.includeRecommendations && (preloadedRecommendations.length > 0 || cfg.customFooterNote.trim()) && (
         <div className="print-break-inside-avoid mt-2 rounded border border-teal-600 bg-teal-50/40 p-2 text-[10.5px]">
@@ -731,6 +747,23 @@ export function PrintSheetRenderer({
           )}
         </div>
 
+        {/* Pharmacogenomic Adjustment Constancia in Clinical Dossier */}
+        {(agreedPlan?.pgx_adjustments?.length ?? 0) > 0 && (
+          <div className="mt-2 rounded border-2 border-indigo-700 bg-indigo-50/50 p-2 text-[10px]">
+            <div className="font-extrabold text-indigo-950">
+              CONSTANCIA DE AJUSTE FARMACOGENÉTICO (PGx · PLAN ACORDADO):
+            </div>
+            <ul className="mt-1 space-y-0.5">
+              {agreedPlan!.pgx_adjustments!.map((adj) => (
+                <li key={`dos-pgx-adj-${adj.id}`}>
+                  • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}]</strong>{" "}
+                  {adj.summary_es} <span className="text-slate-600">({adj.evidence_basis_es})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Phenoconversion & PGx Summary */}
         {(pheno.length > 0 || pgxAll.length > 0) && (
           <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-[10px]">
@@ -953,6 +986,24 @@ export function PrintSheetRenderer({
                 </div>
               );
             })()}
+          </div>
+        )}
+
+        {/* Dedicated Pharmacogenomic Adjustment Constancia Box on 1-Page Plan Acordado */}
+        {(agreedPlan?.pgx_adjustments?.length ?? 0) > 0 && (
+          <div className="mt-2.5 rounded border-2 border-indigo-700 bg-indigo-50/60 p-2.5 text-[11px]">
+            <div className="text-xs font-extrabold uppercase text-indigo-950">
+              Constancia de Ajuste Farmacogenético (PGx)
+            </div>
+            <ul className="mt-1 space-y-1">
+              {agreedPlan!.pgx_adjustments!.map((adj) => (
+                <li key={`print-pgx-${adj.id}`}>
+                  • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}]</strong>{" "}
+                  {adj.summary_es}{" "}
+                  <span className="text-[10px] text-slate-700">({adj.evidence_basis_es})</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

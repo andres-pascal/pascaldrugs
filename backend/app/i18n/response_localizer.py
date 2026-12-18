@@ -8,7 +8,12 @@ from __future__ import annotations
 
 import re
 
-from app.i18n.catalog_i18n import get_biogeog_label, get_country_display_name, localize_admixture_note
+from app.i18n.catalog_i18n import (
+    get_biogeog_label,
+    get_country_display_name,
+    get_phenotype_label,
+    localize_admixture_note,
+)
 from app.i18n.core import SupportedLang
 from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_role
 from app.schemas import AnalyzeResponse, PassiveAdrAssessment
@@ -153,6 +158,23 @@ _EN_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("lactancia", "breastfeeding"),
     ("adultos mayores", "older adults"),
     ("separar al menos", "separate by at least"),
+    ("Genotipo confirmado", "Confirmed genotype"),
+    ("Genotipo conocido", "Confirmed genotype"),
+    ("Constancia PGx:", "PGx Record:"),
+    ("Resultado confirmado compatible con pauta estándar", "Confirmed compatible with standard dosing"),
+    ("Fenoconversión por", "Phenoconversion via"),
+    ("Metabolizador Lento", "Poor Metabolizer"),
+    ("Metabolizador Intermedio", "Intermediate Metabolizer"),
+    ("Metabolizador Normal", "Normal Metabolizer"),
+    ("Metabolizador Rápido", "Rapid Metabolizer"),
+    ("Metabolizador Ultrarrápido", "Ultrarapid Metabolizer"),
+    ("Función Pobre", "Poor Function"),
+    ("Función Disminuida", "Decreased Function"),
+    ("Función Normal", "Normal Function"),
+    ("Portador Positivo", "Positive Carrier"),
+    ("No Portador", "Non-Carrier"),
+    ("Alta Sensibilidad", "High Sensitivity"),
+    ("Sin examen genético", "Without individual genetic test"),
     ("horas", "hours"),
     ("semanas", "weeks"),
     ("días", "days"),
@@ -209,6 +231,20 @@ _PT_PHRASE_MAP: tuple[tuple[str, str], ...] = (
     ("embarazo", "gestação"),
     ("lactancia", "amamentação"),
     ("adultos mayores", "idosos"),
+    ("Genotipo confirmado", "Genótipo confirmado"),
+    ("Genotipo conocido", "Genótipo confirmado"),
+    ("Constancia PGx:", "Registro PGx:"),
+    ("Resultado confirmado compatible con pauta estándar", "Resultado confirmado compatível com dose padrão"),
+    ("Fenoconversión por", "Fenoconversão por"),
+    ("Metabolizador Intermedio", "Metabolizador Intermediário"),
+    ("Metabolizador Rápido", "Metabolizador Rápido"),
+    ("Metabolizador Ultrarrápido", "Metabolizador Ultrarrápido"),
+    ("Función Pobre", "Função Pobre"),
+    ("Función Disminuida", "Função Diminuída"),
+    ("Función Normal", "Função Normal"),
+    ("No Portador", "Não Portador"),
+    ("Alta Sensibilidad", "Alta Sensibilidade"),
+    ("Sin examen genético", "Sem exame genético individual"),
     ("días", "dias"),
     ("semanas", "semanas"),
     ("horas", "horas"),
@@ -442,6 +478,56 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
                                 "caregiver_summary_es": _loc(p.caregiver_summary_es),
                                 "how_to_monitor_without_test_es": _loc(p.how_to_monitor_without_test_es),
                                 "clinical_detail_es": _loc(p.clinical_detail_es),
+                                "dose_guidance_summary_es": _loc_opt(p.dose_guidance_summary_es),
+                                "constancy_note_es": _loc_opt(p.constancy_note_es),
+                                "phenoconverted_by_es": _loc_opt(p.phenoconverted_by_es),
+                                "phenotype_distribution": [
+                                    pb.model_copy(
+                                        update={
+                                            "label_es": get_phenotype_label(pb.phenotype, pb.label_es, lang, gene=p.gene),
+                                            "patient_label_es": _loc(pb.patient_label_es) if pb.patient_label_es else pb.patient_label_es,
+                                        }
+                                    )
+                                    for pb in p.phenotype_distribution
+                                ],
+                                "population_comparison": [
+                                    pc.model_copy(
+                                        update={
+                                            "label_es": get_biogeog_label(pc.biogeographical_group, pc.label_es, lang),
+                                            "phenotypes": [
+                                                pf_item.model_copy(
+                                                    update={
+                                                        "label_es": get_phenotype_label(pf_item.phenotype, pf_item.label_es, lang, gene=p.gene),
+                                                        "patient_label_es": _loc(pf_item.patient_label_es) if pf_item.patient_label_es else pf_item.patient_label_es,
+                                                    }
+                                                )
+                                                for pf_item in pc.phenotypes
+                                            ],
+                                        }
+                                    )
+                                    for pc in p.population_comparison
+                                ],
+                                "structured_alternatives": [
+                                    alt.model_copy(
+                                        update={
+                                            "target_drug_es": drug_name_map.get(alt.target_drug_es, _loc(alt.target_drug_es)),
+                                            "label_es": _loc(alt.label_es),
+                                            "rationale_es": _loc(alt.rationale_es),
+                                            "monitoring_labs": [_loc(lb) for lb in alt.monitoring_labs],
+                                            "replacement_drug_es": (
+                                                get_drug_display_name(
+                                                    alt.replacement_drug_inn_en,
+                                                    alt.replacement_drug_es or alt.replacement_drug_inn_en,
+                                                    lang,
+                                                )
+                                                if alt.replacement_drug_inn_en
+                                                else _loc_opt(alt.replacement_drug_es)
+                                            ),
+                                            "evidence_grade_label_es": _loc_opt(alt.evidence_grade_label_es),
+                                        }
+                                    )
+                                    for alt in p.structured_alternatives
+                                ],
                             }
                         )
                         for p in ds.pgx_findings
@@ -603,6 +689,22 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
         for inter in resp.interactions
     ]
 
+    loc_phenoconversions = [
+        pc.model_copy(
+            update={
+                "victim_es": drug_name_map.get(pc.victim_es, pc.victim_es),
+                "perpetrator_es": drug_name_map.get(pc.perpetrator_es, pc.perpetrator_es),
+                "baseline_phenotype_example": _loc(pc.baseline_phenotype_example),
+                "effective_phenotype_shift": _loc(pc.effective_phenotype_shift),
+                "shifted_population_note_es": _loc_opt(pc.shifted_population_note_es),
+                "patient_summary_es": _loc(pc.patient_summary_es),
+                "caregiver_summary_es": _loc(pc.caregiver_summary_es),
+                "clinical_detail_es": _loc(pc.clinical_detail_es),
+            }
+        )
+        for pc in resp.phenoconversions
+    ]
+
     loc_bfd = resp.before_first_dose
     if loc_bfd is not None:
         loc_bfd = loc_bfd.model_copy(
@@ -677,6 +779,7 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
             "before_first_dose": loc_bfd,
             "daily_schedule": loc_sched,
             "interactions": loc_interactions,
+            "phenoconversions": loc_phenoconversions,
             "anticholinergic_burden": loc_acb,
             "monitoring_orders": loc_monitoring,
             "consultation_questions": loc_questions,

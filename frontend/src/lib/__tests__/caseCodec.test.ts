@@ -140,4 +140,51 @@ describe("caseCodec — Zero-PHI sanitization & compact QR posology round-trip",
     expect(decoded!.state.agreedPlan?.posologies?.length).toBe(2);
     expect(decoded!.state.agreedPlan?.posologies?.[0].weekly_day).toBe("X");
   });
+
+  it("round-trips AgreedPgxAdjustment constancia (pl.pg), respects include_genotypes_in_qr privacy toggle, and scrubs DOB/MRN", async () => {
+    const snap = makeSnapshot("DOB: 1979-03-14 MRN #HOSP9921 Ajuste PGx confirmado");
+    snap.profile.known_genotypes = [
+      { gene: "CYP2C19", phenotype: "PM", diplotype: "*2/*2", source_context: "lab_report_uploaded" },
+    ];
+    snap.agreedPlan!.include_genotypes_in_qr = false;
+    snap.agreedPlan!.pgx_adjustments = [
+      {
+        id: "pgx_const_clopidogrel_CYP2C19",
+        gene: "CYP2C19",
+        phenotype: "PM",
+        diplotype: "*2/*2",
+        source_context: "lab_report_uploaded",
+        target_drug_en: "clopidogrel",
+        target_drug_es: "Clopidogrel",
+        action: "switch",
+        replacement_drug_es: "Prasugrel",
+        evidence_basis_es: "CPIC Nivel A · Clopidogrel CYP2C19",
+        summary_es: "Sustituir Clopidogrel por Prasugrel por CYP2C19 *2/*2 (PM)",
+      },
+    ];
+
+    // Default privacy-first: raw genotypes omitted when include_genotypes_in_qr=false, while pl.pg constancia survives!
+    const tokenPrivate = await encodeCaseHashAsync(snap);
+    const decodedPrivate = await decodeCaseHash(`#case=${tokenPrivate}`);
+    expect(decodedPrivate).not.toBeNull();
+    expect(decodedPrivate!.state.profile.known_genotypes).toEqual([]);
+    expect(decodedPrivate!.state.agreedPlan?.pgx_adjustments).toHaveLength(1);
+    expect(decodedPrivate!.state.agreedPlan?.pgx_adjustments?.[0]).toMatchObject({
+      gene: "CYP2C19",
+      phenotype: "PM",
+      diplotype: "*2/*2",
+      action: "switch",
+      replacement_drug_es: "Prasugrel",
+    });
+    expect(decodedPrivate!.state.agreedPlan?.clinician_note_es).not.toContain("1979-03-14");
+    expect(decodedPrivate!.state.agreedPlan?.clinician_note_es).not.toContain("HOSP9921");
+
+    // Opt-in raw genotypes included with diplotype & source_context
+    snap.agreedPlan!.include_genotypes_in_qr = true;
+    const tokenOptIn = await encodeCaseHashAsync(snap);
+    const decodedOptIn = await decodeCaseHash(`#case=${tokenOptIn}`);
+    expect(decodedOptIn!.state.profile.known_genotypes).toEqual([
+      { gene: "CYP2C19", phenotype: "PM", diplotype: "*2/*2", source_context: "lab_report_uploaded" },
+    ]);
+  });
 });

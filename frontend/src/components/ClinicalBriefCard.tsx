@@ -169,6 +169,54 @@ export function ClinicalBriefCard({
               ))}
             </div>
           )}
+          {(() => {
+            const exploratoryHits = data.drugs.flatMap((d) =>
+              d.pgx_findings.filter(
+                (p) =>
+                  p.evidence_status === "exploratory_raw_unconfirmed" &&
+                  p.recommended_action_code === "exploratory_confirm_in_clinical_lab",
+              ),
+            );
+            if (exploratoryHits.length === 0) return null;
+            return (
+              <div className="mt-2.5 space-y-2 rounded-xl border border-amber-300 bg-amber-50/90 p-3 text-xs text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 font-extrabold">
+                    <Dna className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                    <span>
+                      Señal PGx en datos crudos — SIN CONFIRMAR ({exploratoryHits.length})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document
+                        .getElementById("pgx-constancia-section")
+                        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }}
+                    className="no-print rounded-lg bg-amber-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-800"
+                  >
+                    Cerrar en Constructor de Plan Acordado ↓
+                  </button>
+                </div>
+                <ul className="space-y-1.5">
+                  {exploratoryHits.map((ep) => (
+                    <li
+                      key={`brief-exp-${ep.drug_inn_en}-${ep.gene}`}
+                      className="rounded-lg bg-white/90 px-2.5 py-1.5 text-[11px] ring-1 ring-amber-200"
+                    >
+                      <div className="font-bold text-slate-900">
+                        {ep.drug_inn_es} · {ep.gene} ({ep.known_phenotype})
+                      </div>
+                      <p className="mt-0.5 leading-relaxed text-slate-800">
+                        {ep.dose_guidance_summary_es || ep.clinical_detail_es}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
         </div>
 
         {/* 1-click Copy for EHR (Estándar / SBAR / RAYEN-TrakCare / Selene-Diraya) + Pro Dossier & Branding */}

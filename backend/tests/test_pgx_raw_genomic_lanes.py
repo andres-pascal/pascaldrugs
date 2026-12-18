@@ -237,3 +237,35 @@ def test_exploratory_localization_en_and_pt(lang: str, expected_token: str):
     assert pgx["phasing_ambiguous"] is True
     assert pgx["technique_limitations_es"]
     assert expected_token in (pgx["constancy_note_es"] or "")
+
+
+def test_allopurinol_hla_b5801_exploratory_explains_expected_clinical_behavior():
+    resp = client.post(
+        "/api/v1/analyze",
+        json={
+            "medications": ["Alopurinol"],
+            "use_live_apis": False,
+            "profile": {
+                "age_band": "40-64",
+                "country_iso2": "CL",
+                "known_genotypes": [
+                    {
+                        "gene": "HLA-B*58:01",
+                        "phenotype": "POS",
+                        "diplotype": "Tag SNP +",
+                        "source_context": "dtc_raw_array",
+                        "assay_modality": "dtc_genotyping_array",
+                    }
+                ],
+            },
+        },
+    )
+    assert resp.status_code == 200
+    pgx = resp.json()["drugs"][0]["pgx_findings"][0]
+    assert pgx["recommended_action_code"] == "exploratory_confirm_in_clinical_lab"
+    dose_txt = (pgx["dose_guidance_summary_es"] or "").lower()
+    assert "comportamiento esperado si se confirma" in dose_txt
+    assert ("febuxostat" in dose_txt or "sjs" in dose_txt or "cután" in dose_txt or "evitar" in dose_txt)
+    assert "confirmar" in dose_txt
+    assert "qué implicaría si se confirma" in (pgx["patient_summary_es"] or "").lower()
+

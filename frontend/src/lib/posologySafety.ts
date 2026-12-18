@@ -800,6 +800,11 @@ export function evaluatePosologyAlerts(
         pf.recommended_action_code === "exploratory_confirm_in_clinical_lab",
     );
     for (const ep of expPgxHits) {
+      const behaviorPart =
+        ep.dose_guidance_summary_es ||
+        ep.clinical_detail_es ||
+        `Posible impacto farmacogenético ${ep.gene} (${ep.known_phenotype || ""}) en ${p.drug_display_es}.`;
+      const limitPart = ep.technique_limitations_es ? ` Límite técnico: ${ep.technique_limitations_es}` : "";
       alerts.push({
         alert_id: `pgx_exp_${inn}_${ep.gene}`,
         rule_id: "PGX_EXPLORATORY_CONFIRM_REQUIRED",
@@ -807,11 +812,9 @@ export function evaluatePosologyAlerts(
         drug_inn_en: inn,
         drug_inn_es: p.drug_display_es,
         title_es: `Señal PGx exploratoria SIN CONFIRMAR (${ep.gene} ${ep.known_phenotype || ""}) en ${p.drug_display_es}`,
-        detail_es:
-          ep.technique_limitations_es ||
-          `Hallazgo en datos genómicos crudos sin validación clínica; no modificar ni suspender ${p.drug_display_es} sin ensayo PGx clínico confirmatorio.`,
-        suggested_check_es: `Registrar solicitud de test farmacogenético clínico confirmatorio ${ep.gene} en el Plan Acordado.`,
-        source: `Datos crudos locales · Referencia ${ep.cpic_level} (No-SaMD)`,
+        detail_es: `${behaviorPart}${limitPart}`,
+        suggested_check_es: `Confirmar con ensayo PGx clínico ${ep.gene} y dejar constancia en «Constancia PGx» del Plan Acordado.`,
+        source: `Datos crudos locales · Referencia CPIC Nivel ${ep.cpic_level} (No-SaMD)`,
       });
     }
 

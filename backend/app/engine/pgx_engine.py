@@ -481,15 +481,32 @@ def _summarize_curated_pair(
     # State S3 (exploratory NM/NEG): NEVER exculpatory -> using_known_genotype MUST be False!
     effective_using_known = bool(known_pheno) and not is_exploratory_negative
 
+    guidance_pre = get_pgx_action_guidance(drug.inn_en, gene_up, known_pheno) if effective_using_known else None
+    expected_behavior_es = (
+        guidance_pre.dose_guidance_es
+        if guidance_pre
+        else pair.clinical_summary_es
+    )
+
     if effective_using_known and known_pheno:
         label_known = patient_phenotype_label_es(pair.gene, known_pheno)
         if is_exploratory:
             mod_txt = _assay_modality_label_es(assay_modality)
             dominant_risk = risk_for_known if risk_for_known in ("efficacy_loss", "increased_exposure") else "both"
+            effect_plain = (
+                "menor eficacia clínica del medicamento"
+                if dominant_risk == "efficacy_loss"
+                else (
+                    "mayor riesgo de reacción adversa grave o toxicidad"
+                    if pair.clinical_severity == "fatal_toxicity"
+                    else "mayor riesgo de acumulación o efectos adversos"
+                )
+            )
             patient_summary = (
-                f"Tu archivo de datos crudos ({mod_txt}) sugiere una posible variante en {pair.gene} ({label_known}), "
-                f"pero los datos crudos tienen limitaciones técnicas y pueden contener falsos positivos. "
-                f"NO suspendas ni cambies {drug.inn_es} por tu cuenta: coméntalo con tu médico para valorar un examen farmacogenético clínico confirmatorio."
+                f"Tu archivo de datos crudos ({mod_txt}) señala una posible variante en {pair.gene} ({label_known}). "
+                f"¿Qué implicaría si se confirma?: {effect_plain} con {drug.inn_es} ({expected_behavior_es}). "
+                f"Como los datos crudos pueden tener falsos positivos y limitaciones técnicas, NO suspendas ni cambies {drug.inn_es} por tu cuenta: "
+                f"coméntalo con tu médico para valorar un examen farmacogenético clínico confirmatorio."
             )
         elif risk_for_known == "efficacy_loss":
             dominant_risk = "efficacy_loss"
@@ -611,15 +628,16 @@ def _summarize_curated_pair(
         is_exploratory=is_exploratory,
     )
 
-    guidance = get_pgx_action_guidance(drug.inn_en, gene_up, known_pheno) if effective_using_known else None
+    guidance = guidance_pre
     if effective_using_known and known_pheno:
         if is_exploratory:
             mod_txt = _assay_modality_label_es(assay_modality)
             rec_action = "exploratory_confirm_in_clinical_lab"
             cpic_str = "informational"
             dose_guide = (
-                f"Hallazgo exploratorio en datos crudos ({mod_txt} · SIN CONFIRMAR): posible señal {gene_up} ({known_pheno}). "
-                f"Confirmar mediante ensayo farmacogenético clínico certificado (ISO 15189 / CLIA) antes de modificar o suspender {drug.inn_es}."
+                f"Comportamiento esperado si se confirma ({gene_up} {known_pheno}): {expected_behavior_es} "
+                f"Conducta ante datos crudos ({mod_txt} · SIN CONFIRMAR): confirmar mediante ensayo farmacogenético clínico "
+                f"certificado (ISO 15189 / CLIA) antes de modificar o suspender {drug.inn_es}."
             )
         elif dominant_risk == "low":
             rec_action = "confirmed_standard_compatible"
@@ -678,9 +696,9 @@ def _summarize_curated_pair(
             )
         else:
             clinical_detail_final = (
-                f"Señal exploratoria SIN CONFIRMAR ({gene_up} {known_pheno}"
+                f"Comportamiento esperado si se confirma ({gene_up} {known_pheno}"
                 + (f" · {known_entry.diplotype}" if (known_entry and known_entry.diplotype) else "")
-                + f" · {mod_txt}): confirmar en laboratorio PGx clínico antes de modificar pauta. {pair.clinical_summary_es}"
+                + f"): {expected_behavior_es} — Señal en datos crudos SIN CONFIRMAR ({mod_txt}): confirmar en laboratorio PGx clínico antes de modificar pauta."
             )
     elif known_pheno and dominant_risk == "low":
         clinical_detail_final = (

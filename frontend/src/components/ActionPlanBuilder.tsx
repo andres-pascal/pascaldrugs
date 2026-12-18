@@ -1260,7 +1260,10 @@ export function ActionPlanBuilder({
 
       {/* DEDICATED PHARMACOGENOMIC CONSTANCIA MODULE (closes loop between lab report / partial PGx & Consultation Plan!) */}
       {(relevantPgxFindings.length > 0 || (data.profile_echo.known_genotypes?.length || 0) > 0) && (
-        <div className="space-y-3 rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-2xs">
+        <div
+          id="pgx-constancia-section"
+          className="space-y-3 rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-2xs scroll-mt-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-extrabold text-indigo-950">
               <Dna className="h-4 w-4 text-indigo-700 shrink-0" aria-hidden="true" />
@@ -1354,14 +1357,23 @@ export function ActionPlanBuilder({
                       )}
                     </div>
 
+                    {isExploratory && (pgx.dose_guidance_summary_es || pgx.clinical_detail_es) && (
+                      <div className="rounded-lg border border-indigo-200 bg-white px-2.5 py-2 text-[11px] text-slate-900 leading-relaxed">
+                        <strong className="text-indigo-950">
+                          Qué se espera clínicamente si se confirma ({pgx.gene} {pgx.known_phenotype || ""}):
+                        </strong>{" "}
+                        {pgx.dose_guidance_summary_es || pgx.clinical_detail_es}
+                      </div>
+                    )}
+
                     {isExploratory && pgx.technique_limitations_es && (
-                      <div className="rounded-lg border border-amber-300 bg-white/90 px-2.5 py-1.5 text-[11px] text-amber-950">
+                      <div className="rounded-lg border border-amber-300 bg-amber-50/70 px-2.5 py-1.5 text-[11px] text-amber-950">
                         <strong>Límite técnico ({formatPgxSourceLabel(pgx.genotype_source_context, "es")}):</strong>{" "}
                         {pgx.technique_limitations_es}
                       </div>
                     )}
 
-                    {pgx.dose_guidance_summary_es && (
+                    {!isExploratory && pgx.dose_guidance_summary_es && (
                       <p className="text-[11px] text-slate-700 leading-relaxed">
                         {pgx.dose_guidance_summary_es}
                       </p>

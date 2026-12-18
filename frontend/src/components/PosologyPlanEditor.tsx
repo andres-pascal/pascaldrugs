@@ -626,7 +626,7 @@ export function PosologyPlanEditor({
                             </div>
                           </div>
 
-                          {alert.quick_fix_label_es && alert.quick_fix_patch && (
+                          {alert.quick_fix_label_es && alert.quick_fix_patch ? (
                             <button
                               type="button"
                               onClick={() => upsertRow(key, entry, alert.quick_fix_patch!)}
@@ -640,7 +640,19 @@ export function PosologyPlanEditor({
                             >
                               {alert.quick_fix_label_es}
                             </button>
-                          )}
+                          ) : alert.rule_id === "PGX_EXPLORATORY_CONFIRM_REQUIRED" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                document
+                                  .getElementById("pgx-constancia-section")
+                                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                              }}
+                              className="shrink-0 rounded-lg bg-amber-700 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-amber-800"
+                            >
+                              Ir a Constancia PGx ↑
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     );

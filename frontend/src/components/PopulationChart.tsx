@@ -202,6 +202,45 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
             : pgx.clinical_detail_es}
       </p>
 
+      {/* Structured CPIC / FDA expected clinical behavior & guidance */}
+      {pgx.using_known_genotype && pgx.dose_guidance_summary_es && (
+        <div
+          className={`mt-2.5 rounded-lg px-3 py-2 text-xs ring-1 space-y-1.5 ${
+            isConfirmedCompatible
+              ? "bg-white text-emerald-950 ring-emerald-200"
+              : isExploratoryRaw
+                ? "bg-white text-slate-900 ring-indigo-200"
+                : "bg-white text-indigo-950 ring-indigo-200"
+          }`}
+        >
+          <div>
+            <strong className={isExploratoryRaw ? "text-indigo-950" : undefined}>
+              {isExploratoryRaw
+                ? isPro
+                  ? "Comportamiento clínico esperado si se confirma (guía CPIC / FDA):"
+                  : "Qué se espera de esta variante si se confirma (y qué preguntar al médico):"
+                : isPro
+                  ? "Guía de conducta PGx (referencia No-SaMD):"
+                  : "Qué conversarlo con tu médico:"}
+            </strong>{" "}
+            {pgx.dose_guidance_summary_es}
+          </div>
+          {isExploratoryRaw && isPro && (
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById("pgx-constancia-section")
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }}
+              className="no-print inline-flex items-center gap-1 rounded-lg bg-amber-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-800"
+            >
+              Registrar orden confirmatoria en Constructor de Plan Acordado ↓
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Explicit Technique Limitations & Assay Gaps Banner for Lane 2 raw genomic files */}
       {isExploratoryRaw && pgx.technique_limitations_es && (
         <div className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 space-y-1">
@@ -216,30 +255,6 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
               Marcadores observados localmente: {pgx.observed_markers_summary}
             </p>
           )}
-        </div>
-      )}
-
-      {/* Structured CPIC / FDA dose guidance when confirmed actionable */}
-      {pgx.using_known_genotype && pgx.dose_guidance_summary_es && (
-        <div
-          className={`mt-2.5 rounded-lg px-3 py-2 text-xs ring-1 ${
-            isConfirmedCompatible
-              ? "bg-white text-emerald-950 ring-emerald-200"
-              : isExploratoryRaw
-                ? "bg-white text-amber-950 ring-amber-300"
-                : "bg-white text-indigo-950 ring-indigo-200"
-          }`}
-        >
-          <strong>
-            {isExploratoryRaw
-              ? isPro
-                ? "Conducta ante dato crudo sin confirmar:"
-                : "Qué conversar con tu médico (sin cambiar dosis solo):"
-              : isPro
-                ? "Guía de conducta PGx (referencia No-SaMD):"
-                : "Qué conversarlo con tu médico:"}
-          </strong>{" "}
-          {pgx.dose_guidance_summary_es}
         </div>
       )}
 

@@ -24,9 +24,9 @@ import {
   resolveDiplotypeClient,
 } from "@/lib/pgxDiplotypeClient";
 import {
-  isLikelyRawGenomicFile,
   parsePgxFileLocal,
   parsePgxReportText,
+  sniffIsRawGenomicFile,
   toAnonymousGenotypes,
   type ParsedPgxEntry,
   type PgxReportParseResult,
@@ -197,21 +197,9 @@ export function PgxReportImportModal({
 
   const handleFileChange = async (file: File | null) => {
     if (!file) return;
-    // Smart Auto-Routing: if user drops tellmeGen/23andMe .zip/.csv or WES/WGS .vcf/.vcf.gz on Tab 1,
-    // route seamlessly into Tab 2 ("raw_dna") instead of showing an error!
-    const low = (file.name || "").toLowerCase();
-    if (
-      isLikelyRawGenomicFile(low) &&
-      (low.endsWith(".vcf") ||
-        low.endsWith(".vcf.gz") ||
-        low.endsWith(".gvcf") ||
-        low.endsWith(".gvcf.gz") ||
-        low.endsWith(".zip") ||
-        low.includes("tellmegen") ||
-        low.includes("23andme") ||
-        low.includes("ancestry") ||
-        low.includes("myheritage"))
-    ) {
+    // Smart Auto-Routing (filename + 4-KB content sniff): if user drops ANY tellmeGen/23andMe/Ancestry
+    // .txt/.csv/.zip (e.g. 20 MB) or WES/WGS .vcf/.vcf.gz on Tab 1, route seamlessly into Tab 2 ("raw_dna")!
+    if (await sniffIsRawGenomicFile(file)) {
       setParseError(null);
       setRoutedRawFile(file);
       setActiveTab("raw_dna");

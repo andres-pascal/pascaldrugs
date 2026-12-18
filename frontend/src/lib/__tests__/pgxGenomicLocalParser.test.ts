@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gzipSync, strToU8, zipSync } from "fflate";
 import { parseRawGenomicBlob, toExploratoryGenotypes } from "../pgxGenomicCore";
+import { sniffIsRawGenomicFile } from "../pgxReportParser";
 import {
   stripExploratoryGenotypesFromProfile,
 } from "../durableStore";
@@ -98,6 +99,21 @@ describe("pgxGenomicCore — DTC Arrays (tellmeGen, 23andMe, AncestryDNA, MyHeri
     const resM = await parseRawGenomicBlob(makeBlob(myHeritage), "MyHeritage_raw_dna_data.csv");
     expect(resM.detectedProvider).toBe("myheritage");
     expect(resM.findings.find((f) => f.gene === "ABCG2")?.phenotype).toBe("PM");
+  });
+
+  it("auto-sniffs generic-named tellmeGen semicolon/tab raw DNA files regardless of filename and parses semicolon CSV", async () => {
+    const semiCsv = [
+      "rsid;chromosome;position;genotype",
+      "rs4244285;10;96541616;GA",
+      "rs4149056;12;21331549;CC",
+    ].join("\n");
+    const genericFile = new File([semiCsv], "mi_resultado_adn.txt", { type: "text/plain" });
+    expect(await sniffIsRawGenomicFile(genericFile)).toBe(true);
+
+    const res = await parseRawGenomicBlob(genericFile, "mi_resultado_adn.txt");
+    expect(res.detectedProvider).toBe("tellmegen");
+    expect(res.findings.find((f) => f.gene === "CYP2C19")?.phenotype).toBe("IM");
+    expect(res.findings.find((f) => f.gene === "SLCO1B1")?.phenotype).toBe("PM");
   });
 
   it("blocks palindromic SNPs when global strand inversion is detected on DTC array", async () => {

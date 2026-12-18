@@ -133,7 +133,7 @@ export interface RawGenomicParseOptions {
   shouldCancel?: () => boolean;
 }
 
-const MAX_DTC_UNCOMPRESSED_BYTES = 250 * 1024 * 1024; // 250 MB anti-Zip-Bomb guard for DTC files
+const MAX_DTC_UNCOMPRESSED_BYTES = 500 * 1024 * 1024; // 500 MB anti-Zip-Bomb guard for dense/imputed DTC files
 const MAX_SINGLE_LINE_CHARS = 2 * 1024 * 1024; // 2 MB single-line OOM guard
 
 const COMPLEMENT: Record<string, string> = { A: "T", T: "A", C: "G", G: "C" };
@@ -429,7 +429,7 @@ export async function parseRawGenomicBlob(
     mtGenomeKind: "unknown",
   };
   let detectedProvider: DetectedRawProvider = "unknown";
-  let dtcDelimiter: "," | "\t" | null = null;
+  let dtcDelimiter: "," | "\t" | ";" | null = null;
   let dtcIsFiveCol = false;
   let vcfSampleCount = 0;
   let vcfTargetColIdx = 9;
@@ -688,14 +688,15 @@ export async function parseRawGenomicBlob(
       const stripped = line.replace(/"/g, "");
       if (stripped.includes("\t")) dtcDelimiter = "\t";
       else if (stripped.includes(",")) dtcDelimiter = ",";
+      else if (stripped.includes(";")) dtcDelimiter = ";";
       else return;
     }
 
-    // Fast skip header row (`rsid,chromosome,position,genotype` / `RSID,CHROMOSOME,...` / `Name,Chromosome,...`)
+    // Fast skip header row (`rsid,chromosome,position,genotype` / `RSID;CHROMOSOME;...` / `Name,Chromosome,...`)
     const firstChar = line.charCodeAt(0);
     if (
-      (firstChar === 0x72 || firstChar === 0x52 || firstChar === 0x22 || firstChar === 0x4e) &&
-      /^"?(rsid|name)[,\t]"?chrom/i.test(line)
+      (firstChar === 0x72 || firstChar === 0x52 || firstChar === 0x22 || firstChar === 0x4e || firstChar === 0x53 || firstChar === 0x73 || firstChar === 0x4d) &&
+      /^"?(rsid|rs_id|name|snp|marker)"?[,\t;]"?(chrom|chr)/i.test(line)
     ) {
       const cols = line.replace(/"/g, "").split(dtcDelimiter);
       if (cols.length >= 5 && /allele1/i.test(cols[3])) {
@@ -703,9 +704,9 @@ export async function parseRawGenomicBlob(
         if (detectedProvider === "unknown") detectedProvider = "ancestrydna";
       } else if (/^name$/i.test(cols[0])) {
         if (detectedProvider === "unknown") detectedProvider = "ftdna";
-      } else if (/^RSID$/.test(cols[0]) && dtcDelimiter === ",") {
+      } else if (/^RSID$/.test(cols[0]) && (dtcDelimiter === "," || dtcDelimiter === ";")) {
         if (detectedProvider === "unknown") detectedProvider = "myheritage";
-      } else if (dtcDelimiter === ",") {
+      } else if (dtcDelimiter === "," || dtcDelimiter === ";") {
         if (detectedProvider === "unknown") detectedProvider = "tellmegen";
       } else if (detectedProvider === "unknown") {
         detectedProvider = "23andme";
@@ -772,7 +773,7 @@ export async function parseRawGenomicBlob(
     if (pauseRef.value) return;
     uncompressedBytes += chunk.byteLength;
     if (!isVcf && uncompressedBytes > MAX_DTC_UNCOMPRESSED_BYTES) {
-      throw new Error("El archivo descomprimido supera el límite de seguridad de 250 MB para archivos DTC.");
+      throw new Error("El archivo descomprimido supera el límite de seguridad de 500 MB para archivos DTC.");
     }
     const decoded = leftover + textDecoder.decode(chunk, { stream: true });
     let start = 0;

@@ -78,7 +78,63 @@ export function isLikelyRawGenomicFile(fileName: string): boolean {
   return RAW_GENOMIC_EXTENSIONS.some((ext) => low.endsWith(ext));
 }
 
-const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB safety guard
+const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB safety guard for clinical PDF/photo reports
+
+/**
+ * Fast O(1) 4-KB content sniffer to distinguish raw genomic DNA/VCF files
+ * (e.g. 20 MB tellmeGen/23andMe .txt/.csv/.zip or WES/WGS .vcf/.vcf.gz)
+ * from interpreted clinical lab PDF/text reports, regardless of filename!
+ */
+export async function sniffIsRawGenomicFile(file: File): Promise<boolean> {
+  const low = (file.name || "").toLowerCase().trim();
+  if (
+    low.endsWith(".vcf") ||
+    low.endsWith(".vcf.gz") ||
+    low.endsWith(".gvcf") ||
+    low.endsWith(".gvcf.gz") ||
+    low.endsWith(".g.vcf") ||
+    low.endsWith(".g.vcf.gz") ||
+    low.endsWith(".zip") ||
+    low.endsWith(".csv.gz")
+  ) {
+    return true;
+  }
+  if (file.type === "application/pdf" || low.endsWith(".pdf") || file.type.startsWith("image/")) {
+    return false;
+  }
+  try {
+    const headBytes = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+    // Magic bytes: ZIP (PK\x03\x04) or GZIP/BGZF (\x1F\x8B\x08)
+    if (
+      (headBytes.length >= 4 &&
+        headBytes[0] === 0x50 &&
+        headBytes[1] === 0x4b &&
+        headBytes[2] === 0x03 &&
+        headBytes[3] === 0x04) ||
+      (headBytes.length >= 3 &&
+        headBytes[0] === 0x1f &&
+        headBytes[1] === 0x8b &&
+        headBytes[2] === 0x08)
+    ) {
+      headBytes.fill(0);
+      return true;
+    }
+    const sample = new TextDecoder("utf-8", { fatal: false }).decode(headBytes);
+    headBytes.fill(0);
+    if (
+      /^##fileformat=VCF/im.test(sample) ||
+      /^#CHROM\tPOS\t/im.test(sample) ||
+      /^"?(rsid|rs_id|name|snp|marker)"?[,\t;]"?(chrom|chr)/im.test(sample) ||
+      /(tellmegen|23andme|ancestrydna|myheritage|family\s*tree\s*dna|living\s*dna)/i.test(sample)
+    ) {
+      return true;
+    }
+    const rsidRowHits = sample.match(/^"?rs\d+"?[,\t;]/gim);
+    return Boolean(rsidRowHits && rsidRowHits.length >= 2);
+  } catch {
+    return false;
+  }
+}
 
 // Lines that clearly carry patient/clinic PII headers are dropped BEFORE pharmacogene parsing
 const PII_HEADER_LINE_RE =
@@ -386,24 +442,18 @@ export async function parsePgxFileLocal(
           : "Los archivos de lecturas o alineamiento (.fastq/.bam/.cram/.sam/.bed/.bcf) requieren un pipeline bioinformático externo y no se procesan en el navegador (No-SaMD).",
     );
   }
-  if (
-    lowerName.endsWith(".vcf") ||
-    lowerName.endsWith(".vcf.gz") ||
-    lowerName.endsWith(".gvcf") ||
-    lowerName.endsWith(".gvcf.gz") ||
-    lowerName.endsWith(".zip")
-  ) {
+  if (await sniffIsRawGenomicFile(file)) {
     throw new Error(
-      "USE_RAW_GENOMIC_TAB: Los archivos .vcf/.gvcf/ADN crudo se procesan en modo exploratorio (No-SaMD) en la pestaña «ADN crudo / VCF».",
+      "USE_RAW_GENOMIC_TAB: Los archivos .vcf/.gvcf/ADN crudo (tellmeGen, 23andMe, AncestryDNA, WES/WGS) se procesan en modo exploratorio (No-SaMD) en la pestaña «ADN crudo / VCF» sin límite de 15 MB.",
     );
   }
   if (file.size > MAX_FILE_BYTES) {
     throw new Error(
       lang === "en"
-        ? "File exceeds 15 MB local memory limit. Please upload a smaller PDF or photo."
+        ? "File exceeds 50 MB local PDF/photo limit. If this is a raw DNA/VCF file, use the 'Raw DNA / VCF' tab (streaming without size cap)."
         : lang === "pt"
-          ? "O arquivo excede o limite local de 15 MB. Envie um PDF ou foto menor."
-          : "El archivo supera el límite local de 15 MB. Sube un PDF o foto más liviano.",
+          ? "O arquivo excede o limite local de 50 MB para PDF/foto. Se for arquivo de DNA bruto/VCF, use a aba «DNA bruto / VCF» (streaming sem limite)."
+          : "El archivo supera el límite local de 50 MB para PDF/foto. Si es un archivo de ADN crudo (tellmeGen/23andMe/VCF), usa la pestaña «ADN crudo / VCF» (streaming sin tope de tamaño).",
     );
   }
 

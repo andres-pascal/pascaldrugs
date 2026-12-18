@@ -47,6 +47,11 @@ export function CubeWorkspaceClient() {
   const [error, setError] = useState<string | null>(null);
   const [isWgsSubdomain, setIsWgsSubdomain] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [ingestionStats, setIngestionStats] = useState<{
+    totalRawLinesScanned: number;
+    sourceCount: number;
+    sourceLabels: string[];
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hostname.startsWith("wgs.")) {
@@ -129,6 +134,11 @@ export function CubeWorkspaceClient() {
   };
 
   const handleApplyReconciled = (bundle: ReconciledEvidenceBundle) => {
+    setIngestionStats({
+      totalRawLinesScanned: bundle.totalRawLinesScanned || 0,
+      sourceCount: bundle.sourceCount || 1,
+      sourceLabels: bundle.sourceLabels || [],
+    });
     updateAndRun((prev) => ({
       ...prev,
       case_id: "LOCAL_MULTI_SOURCE",
@@ -202,6 +212,7 @@ export function CubeWorkspaceClient() {
           <CubeIngestionPanel
             activeRequest={request}
             onLoadPreset={(presetReq) => {
+              setIngestionStats(null);
               setRequest(presetReq);
               setActiveTab(presetReq.audience);
               runQuery(presetReq);
@@ -322,6 +333,7 @@ export function CubeWorkspaceClient() {
                 request={request}
                 response={response}
                 manifest={manifest}
+                ingestionStats={ingestionStats}
               />
             )}
 

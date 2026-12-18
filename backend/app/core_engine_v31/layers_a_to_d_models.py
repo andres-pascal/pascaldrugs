@@ -1132,6 +1132,10 @@ def evaluate_variant_cell(
     vaulted = False
     citations: list[str] = []
     daily_domain = "GENERAL_PGX"
+    as_geno: Optional[float] = None
+    as_eff: Optional[float] = None
+    geno_pheno: Optional[str] = None
+    eff_pheno: Optional[str] = None
 
     # Handle BLIND_SPOT or NEGATIVE_COMPLETE early cleanly
     if ep == "INDETERMINATE_BLIND_SPOT":
@@ -1768,6 +1772,13 @@ def evaluate_variant_cell(
             "format_ps_phased": v.format_ps_phased,
             "probed_directly": v.probed_directly,
             "clinical_classification": v.clinical_classification,
+            "variant": v.variant,
+            "diplotype": v.diplotype,
+            "genotype": v.genotype,
+            "geno_pheno": geno_pheno,
+            "eff_pheno": eff_pheno,
+            "as_geno": as_geno,
+            "as_eff": as_eff,
         },
     )
     return cell, hard_stops, orthogonal_overrides
@@ -1830,6 +1841,12 @@ def build_pure_ddi_phenoconversion_cells(
                         alternatives=["Desvenlafaxina (en psiquiatría) / analgésicos no dependientes de CYP2D6"],
                         passport_badge=f"DDI_ACTIVE:{enz}_PM" if is_strong_pm else f"DDI_ACTIVE:{enz}_MOD",
                     ),
+                    provenance_detail={
+                        "enzyme": enz,
+                        "ddi_sources": info["ddi_sources"],
+                        "phi_ddi": info["phi_ddi"],
+                        "eff_pheno": "PM" if is_strong_pm else "IM",
+                    },
                 )
             )
     return cells, hard_stops

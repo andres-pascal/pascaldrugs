@@ -432,6 +432,7 @@ export interface EvidenceSource {
   mtGenomeKind?: "rCRS_16569" | "LEGACY_YORUBAN_16571_BLOCKED" | "UNKNOWN_UNVERIFIED";
   observations: LocusObservation[];
   warnings: string[];
+  rawLinesScanned?: number;
 }
 
 export interface ReconciliationConflict {
@@ -446,4 +447,7 @@ export interface ReconciledEvidenceBundle {
   variants: GenomicVariantInput[];
   conflicts: ReconciliationConflict[];
   warnings: string[];
+  totalRawLinesScanned?: number;
+  sourceCount?: number;
+  sourceLabels?: string[];
 }

@@ -441,3 +441,72 @@ def test_p0_multi_assay_sanger_1site_vus_ipdas_and_clia_cascade_lock():
     assert set(gp_view["hce_notes"].keys()) == {"standard_soap", "sbar_sefac", "rayen_trakcare", "selene_diraya"}
     assert len(gp_view["phenoconversion_matrix"]) >= 5
 
+
+def test_patient_card_zero_jargon_and_phenotype_specific_cyp2c19_drug_effects():
+    """Ensure patient view distinguishes IM vs PM vs UM clearly with popular drug names and zero raw acronyms."""
+    client = TestClient(app)
+
+    for diplotype, expected_state_substr in [
+        ("*1/*2", "Se activa MENOS"),
+        ("*2/*2", "Casi NO se activa"),
+        ("*17/*17", "Se eliminan demasiado rápido"),
+    ]:
+        payload = {
+            "assay": {"platform": "DTC_ARRAY_RAW", "lab_grade": "DTC_OR_RESEARCH"},
+            "patient": {"age": 42, "sex": "F", "ancestry_weights": {"EUR": 1.0}},
+            "variants": [
+                {"gene": "CYP2C19", "diplotype": diplotype, "probed_directly": True, "af_pop_matched": 0.15}
+            ],
+            "audience": "PATIENT_PLAIN",
+        }
+        r = client.post("/api/v1/cube/query", json=payload)
+        assert r.status_code == 200
+        card = r.json()["rendered_view"]["tarjetas_accionables"][0]
+        assert card["codigo_tecnico"] == "CYP2C19"
+        assert card["resumen_velocidad_tu_caso"] is not None
+        meds = card["medicamentos_afectados_detalle"]
+        assert len(meds) == 3
+        all_states = " | ".join(m["estado_corto"] for m in meds)
+        all_examples = " | ".join(m["ejemplos_conocidos"] for m in meds)
+        assert expected_state_substr in all_states
+        assert "Plavix" in all_examples
+        assert "Omeprazol" in all_examples
+        assert "Escitalopram" in all_examples
+
+        # Zero cryptic clinical shorthand in patient-facing strings
+        patient_copy = " ".join(
+            [
+                card["que_si_significa"],
+                card["siguiente_examen"]["titulo"],
+                " ".join(card["siguiente_examen"]["que_no_pedir"]),
+                card["acciones_dia_a_dia"]["nnt_texto"] or "",
+                " ".join(card["acciones_dia_a_dia"]["senales_alarma_urgencias"]),
+            ]
+        )
+        for forbidden in ("ICP/SCA", "IBP/ISRS", "RAMs", "SJS/TEN/DRESS", "qPCR", "WES"):
+            assert forbidden not in patient_copy, f"Leaked clinical shorthand '{forbidden}' in patient copy: {patient_copy}"
+
+        # Verify exact numerical accounting in resumen_numerico_cubo
+        num = r.json()["rendered_view"]["resumen_numerico_cubo"]
+        u = num["universo_cubo"]
+        q = num["en_esta_consulta"]
+        f = num["faltantes_del_universo_cubo"]
+        assert u["total_clinicos"] + u["total_ruido_vigilado"] == u["total_referencias_cubo"]
+        assert (
+            q["comparables_directos"]
+            + q["comparables_con_reserva"]
+            + q["por_limite_tecnica"]
+            + q["por_ausencia_o_alcance_parcial"]
+            + q["por_calidad_o_incertidumbre"]
+            + q["en_pausa_o_boveda"]
+            + q["descartados_sin_evidencia"]
+            == q["total_elementos_analizados"]
+        )
+        assert q["clinicos_del_cubo_presentes"] + f["total_sin_datos_en_consulta"] == u["total_clinicos"]
+        assert (
+            f["no_legibles_por_tecnica_actual"] + f["ausentes_en_archivo_pero_legibles"]
+            == f["total_sin_datos_en_consulta"]
+        )
+        assert num["plataforma_clara"] != "DTC_ARRAY_RAW"
+
+

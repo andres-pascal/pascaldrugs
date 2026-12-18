@@ -49,6 +49,20 @@ interface PatientIconArray {
   caption_plain_es: string;
 }
 
+interface DrugFamilyEffect {
+  familia: string;
+  ejemplos_conocidos: string;
+  estado_corto: string;
+  tono: "alerta" | "precaucion" | "informativo" | "seguro" | string;
+  efecto_y_alternativa: string;
+}
+
+interface PatientSpeedSummary {
+  etiqueta_clara: string;
+  explicacion_directa: string;
+  ref_tecnica_pequena?: string;
+}
+
 interface PatientCardItem {
   cell_id: string;
   titulo: string;
@@ -62,6 +76,8 @@ interface PatientCardItem {
   requiere_escudo_antipanico: boolean;
   agencia_primero_eppm: string;
   por_que_importa_mecanismo?: string;
+  resumen_velocidad_tu_caso?: PatientSpeedSummary | null;
+  medicamentos_afectados_detalle?: DrugFamilyEffect[];
   pregunta_sugerida_medico?: string;
   que_si_significa: string;
   que_no_significa: string;
@@ -72,6 +88,7 @@ interface PatientCardItem {
   siguiente_examen: {
     modalidad: string;
     titulo: string;
+    ref_tecnica?: string;
     urgencia: string;
     costo_orientativo?: string;
     tat?: string;
@@ -87,6 +104,13 @@ interface PatientCardItem {
     regla_no_sustitucion: string;
     senales_alarma_urgencias: string[];
   };
+}
+
+function drugEffectToneBadge(tono: string): string {
+  if (tono === "alerta") return "bg-rose-100 text-rose-900 ring-1 ring-rose-300";
+  if (tono === "precaucion") return "bg-amber-100 text-amber-950 ring-1 ring-amber-300";
+  if (tono === "seguro") return "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300";
+  return "bg-sky-100 text-sky-950 ring-1 ring-sky-300";
 }
 
 function downloadIcs(filename: string, content: string) {
@@ -203,6 +227,10 @@ export function PatientCubeView({
 
   const view = response.rendered_view as Record<string, unknown>;
   const cards = (view.tarjetas_accionables as PatientCardItem[] | undefined) || [];
+  const plainHardStops =
+    (view.alertas_urgentes_hoy as string[] | undefined) || response.active_hard_stops;
+  const plainOverrides =
+    (view.overrides_bioquimicos as string[] | undefined) || response.orthogonal_overrides;
   const blindDrawer = (view.cajon_puntos_ciegos as { total: number; nota: string; items: Array<Record<string, unknown>> } | undefined) || {
     total: 0,
     nota: "",
@@ -350,14 +378,14 @@ export function PatientCubeView({
         </div>
 
         {/* Active Urgent Medication / Safety Alerts */}
-        {response.active_hard_stops.length > 0 && (
+        {plainHardStops.length > 0 && (
           <div className="mt-4 rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 text-sm text-rose-950 shadow-xs">
             <div className="flex items-center gap-2 font-extrabold text-rose-900">
               <ShieldAlert className="h-5 w-5 shrink-0 text-rose-600" />
               Revisión prioritaria hoy — conversa esto con tu médico antes de iniciar o cambiar
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs font-semibold text-rose-900">
-              {response.active_hard_stops.map((hs, i) => (
+              {plainHardStops.map((hs, i) => (
                 <li key={i}>{hs}</li>
               ))}
             </ul>
@@ -365,13 +393,13 @@ export function PatientCubeView({
         )}
 
         {/* Direct Clinical / Lab Overrides */}
-        {response.orthogonal_overrides.length > 0 && (
+        {plainOverrides.length > 0 && (
           <div className="mt-3 rounded-2xl bg-white/95 p-3.5 text-xs text-indigo-950 shadow-2xs">
             <p className="font-extrabold text-indigo-900">
               Ajuste importante en tus exámenes de sangre (no requiere otro examen de ADN):
             </p>
             <ul className="mt-1 list-disc space-y-0.5 pl-4 font-medium">
-              {response.orthogonal_overrides.map((ov, i) => (
+              {plainOverrides.map((ov, i) => (
                 <li key={i}>{ov}</li>
               ))}
             </ul>
@@ -474,14 +502,74 @@ export function PatientCubeView({
                   </span>
                 </div>
 
-                {/* NEW: Crystal-Clear Biological Mechanism ("¿Por qué pasa esto en tu cuerpo?") */}
-                {card.por_que_importa_mecanismo && (
-                  <div className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50/60 p-3.5 text-sm text-slate-800">
-                    <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-sky-900">
-                      <HelpCircle className="h-4 w-4 text-sky-600" />
-                      ¿Qué hace esto en tu cuerpo y por qué importa?
-                    </p>
-                    <p className="mt-1.5 leading-relaxed">{card.por_que_importa_mecanismo}</p>
+                {/* Crystal-Clear Biological Mechanism + Personal Speed & Per-Drug-Family Breakdown */}
+                {(card.resumen_velocidad_tu_caso || card.por_que_importa_mecanismo) && (
+                  <div className="space-y-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50/60 p-4 text-sm text-slate-800">
+                    {card.resumen_velocidad_tu_caso && (
+                      <div className="rounded-xl bg-white p-3.5 shadow-2xs ring-1 ring-sky-200">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-0.5 text-xs font-extrabold text-indigo-950">
+                            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+                            Tu resultado concreto: {card.resumen_velocidad_tu_caso.etiqueta_clara}
+                          </span>
+                          {card.resumen_velocidad_tu_caso.ref_tecnica_pequena && (
+                            <span className="text-[10px] font-semibold text-slate-400">
+                              Ref. médica: {card.resumen_velocidad_tu_caso.ref_tecnica_pequena}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-2 text-sm font-medium leading-relaxed text-slate-900">
+                          {card.resumen_velocidad_tu_caso.explicacion_directa}
+                        </p>
+                      </div>
+                    )}
+
+                    {card.por_que_importa_mecanismo && (
+                      <div>
+                        <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-sky-900">
+                          <HelpCircle className="h-4 w-4 text-sky-600" />
+                          ¿Cómo funciona esto en tu cuerpo?
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                          {card.por_que_importa_mecanismo}
+                        </p>
+                      </div>
+                    )}
+
+                    {card.medicamentos_afectados_detalle &&
+                      card.medicamentos_afectados_detalle.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-indigo-950">
+                            <Pill className="h-4 w-4 text-indigo-600" />
+                            Medicamentos conocidos afectados y qué ocurre con cada familia en tu cuerpo
+                          </p>
+                          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                            {card.medicamentos_afectados_detalle.map((med, idx) => (
+                              <div
+                                key={idx}
+                                className="flex flex-col justify-between rounded-xl bg-white p-3 text-xs shadow-2xs ring-1 ring-slate-200"
+                              >
+                                <div>
+                                  <span
+                                    className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${drugEffectToneBadge(med.tono)}`}
+                                  >
+                                    {med.estado_corto}
+                                  </span>
+                                  <p className="mt-2 font-extrabold text-slate-900">
+                                    {med.familia}
+                                  </p>
+                                  <p className="mt-1 rounded-lg bg-slate-50 px-2 py-1 text-[11px] font-bold text-teal-900">
+                                    Ejemplos conocidos: {med.ejemplos_conocidos}
+                                  </p>
+                                  <p className="mt-1.5 leading-relaxed text-slate-700">
+                                    {med.efecto_y_alternativa}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                   </div>
                 )}
 
@@ -515,9 +603,17 @@ export function PatientCubeView({
                 {card.siguiente_examen.modalidad !== "none" && (
                   <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-extrabold text-amber-950">
-                        Próximo examen sugerido: {card.siguiente_examen.titulo}
-                      </p>
+                      <div>
+                        <p className="text-sm font-extrabold text-amber-950">
+                          Próximo examen sugerido: {card.siguiente_examen.titulo}
+                        </p>
+                        {card.siguiente_examen.ref_tecnica && (
+                          <p className="text-[10px] font-semibold text-amber-800/80">
+                            Ref. médica para tu doctor: {card.siguiente_examen.ref_tecnica}
+                            {card.siguiente_examen.tat ? ` · Demora habitual: ${card.siguiente_examen.tat}` : ""}
+                          </p>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() =>

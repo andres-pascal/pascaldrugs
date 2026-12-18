@@ -76,6 +76,9 @@ export function reconcileEvidenceSources(sources: EvidenceSource[]): ReconciledE
       variants: [],
       conflicts: [],
       warnings: [],
+      totalRawLinesScanned: 0,
+      sourceCount: 0,
+      sourceLabels: [],
     };
   }
 
@@ -193,10 +196,18 @@ export function reconcileEvidenceSources(sources: EvidenceSource[]): ReconciledE
     resolvedVariants.push(toVariantInput(top.obs, top.source));
   }
 
+  const totalRawLinesScanned = sortedSources.reduce(
+    (sum, s) => sum + (s.rawLinesScanned || 0),
+    0,
+  );
+
   return {
     primaryAssay,
     variants: resolvedVariants,
     conflicts,
     warnings,
+    totalRawLinesScanned,
+    sourceCount: sortedSources.length,
+    sourceLabels: sortedSources.map((s) => s.label),
   };
 }

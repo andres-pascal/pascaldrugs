@@ -13,3 +13,4 @@ export * from "./reconciler";
 export * from "./qrCodec";
 export * from "./apiClient";
 export * from "./icsAndDemoSlices";
+export * from "./evidenceCatalog";

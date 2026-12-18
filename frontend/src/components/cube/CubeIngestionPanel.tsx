@@ -132,6 +132,7 @@ export function CubeIngestionPanel({
                   isCliaClinical: userAttestedClia,
                 })
               : parseDtcRawText(innerText, `${file.name} -> ${entryName}`);
+          src.rawLinesScanned = innerText.split(/\r?\n/).length;
         } finally {
           buf.fill(0);
         }
@@ -151,6 +152,7 @@ export function CubeIngestionPanel({
         const result = await handle.promise;
         activeStreamRef.current = null;
         src = result.source;
+        src.rawLinesScanned = result.linesScanned;
         extraMeta = ` · ${result.linesScanned.toLocaleString("es-ES")} líneas escaneadas localmente`;
       }
 
@@ -176,6 +178,7 @@ export function CubeIngestionPanel({
   const handleAddPastedReport = () => {
     if (!pastedText.trim()) return;
     const src = parseClinicalReportText(pastedText, "Informe pegado (datos personales borrados)", userAttestedClia);
+    src.rawLinesScanned = pastedText.split(/\r?\n/).filter((l) => l.trim().length > 0).length;
     const nextSources = [...sources, src];
     setSources(nextSources);
     const merged = reconcileEvidenceSources(nextSources);

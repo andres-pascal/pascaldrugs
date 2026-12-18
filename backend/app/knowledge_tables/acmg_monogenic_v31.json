@@ -1,0 +1,95 @@
+{
+  "schema_version": "3.1.0",
+  "table_name": "acmg_monogenic_v31",
+  "description": "Lista ACMG SF v3.3 de alta penetrancia, buffer de pleiotropía de penetrancia moderada (ATM/CHEK2), modificadores etiológicos (APOL1+p.N264K, 6q25) y reglas por exposición/fenotipo (F5xACO, HFE, MLH1->PD-1, RYR1->TIVA).",
+  "high_penetrance_acmg_sf_v33": {
+    "BRCA1": {"domain": "BREAST", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 25, "action_summary": "Vigilancia NCCN HBOC (RMN mamaria anual desde 25 a., consejería genética y cascada familiar AD 50 %; nunca cirugía profiláctica sin confirmación CLIA)."},
+    "BRCA2": {"domain": "BREAST", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 25, "action_summary": "Vigilancia NCCN HBOC (mama, ovario, próstata, páncreas según guías) + cascada familiar AD 50 % tras confirmación CLIA."},
+    "PALB2": {"domain": "BREAST", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 30, "action_summary": "RMN mamaria + mamografía desde 30 a. (NCCN) + cascada familiar AD 50 %."},
+    "MLH1": {"domain": "CRC_LYNCH", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 20, "therapeutic_bridge": "IHC_DMMR_TO_PD1", "action_summary": "Síndrome de Lynch: solicitar IHC dMMR/MSI tumoral URGENTE para evaluar inmunoterapia PD-1 (pembrolizumab/nivolumab, evitando quimioterapia tóxica FOLFIRI) + colonoscopía periódica + cascada familiar AD 50 %."},
+    "MSH2": {"domain": "CRC_LYNCH", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 20, "therapeutic_bridge": "IHC_DMMR_TO_PD1", "action_summary": "Síndrome de Lynch: IHC dMMR/MSI para inmunoterapia PD-1 + colonoscopía + cascada AD 50 %."},
+    "MSH6": {"domain": "CRC_LYNCH", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 30, "therapeutic_bridge": "IHC_DMMR_TO_PD1", "action_summary": "Síndrome de Lynch (MSH6): IHC dMMR/MSI + colonoscopía + cascada AD 50 %."},
+    "PMS2": {"domain": "CRC_LYNCH", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 35, "therapeutic_bridge": "IHC_DMMR_TO_PD1", "action_summary": "Síndrome de Lynch (PMS2): IHC dMMR/MSI + colonoscopía + cascada AD 50 %."},
+    "LDLR": {"domain": "CAD", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Hipercolesterolemia Familiar (FH): intensificar LDL-C/ApoB (estatina alta intensidad + ezetimibe/iPCSK9) y realizar cascada familiar AD 50 %."},
+    "APOB": {"domain": "CAD", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Hipercolesterolemia Familiar (APOB): terapia hipolipemiante intensiva + cascada AD 50 %."},
+    "PCSK9": {"domain": "CAD", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Hipercolesterolemia Familiar (PCSK9 GOF): terapia hipolipemiante intensiva + cascada AD 50 %."},
+    "RYR1": {"domain": "ANESTHESIA_MH", "inheritance": "AD", "cascade_pct": 50, "exempt_from_ttb": true, "therapeutic_bridge": "PROCEDURAL_TIVA_HARD_STOP", "action_summary": "Susceptibilidad a Hipertermia Maligna: HARD-STOP de anestésicos volátiles y succinilcolina (usar TIVA + cisatracurio) + cascada familiar AD 50 % (exento de compuerta TTB por riesgo agudo intraoperatorio)."},
+    "CACNA1S": {"domain": "ANESTHESIA_MH", "inheritance": "AD", "cascade_pct": 50, "exempt_from_ttb": true, "therapeutic_bridge": "PROCEDURAL_TIVA_HARD_STOP", "action_summary": "Susceptibilidad a Hipertermia Maligna (CACNA1S): protocolo TIVA libre de disparadores + cascada AD 50 %."},
+    "HFE": {"domain": "IRON_OVERLOAD", "inheritance": "AR", "exposure_lab_stratified": true, "tsat_cutoff_female": 45.0, "tsat_cutoff_male": 50.0, "ferritin_cutoff_female": 200.0, "ferritin_cutoff_male": 300.0, "action_summary": "HFE p.C282Y/C282Y: estratificar por sexo, menopausia, TSAT y ferritina. Sin sobrecarga bioquímica (ej. mujer premenopáusica con ferritina normal): vigilancia anual/bianual sin flebotomía y evitar suplementos de hierro/mariscos crudos."},
+    "CDH1": {"domain": "GASTRIC_BREAST", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 20, "action_summary": "Síndrome de cáncer gástrico difuso hereditario / mama lobulillar: derivación urgente a genética oncológica."},
+    "TP53": {"domain": "LI_FRAUMENI", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Síndrome de Li-Fraumeni: vigilancia RMN cuerpo completo protocolo Toronto + evitar radiación ionizante innecesaria."},
+    "MYBPC3": {"domain": "CARDIOMYOPATHY", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Miocardiopatía hipertrófica hereditaria: ECG + ecocardiograma periódico + cascada AD 50 %."},
+    "MYH7": {"domain": "CARDIOMYOPATHY", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Miocardiopatía hereditaria: evaluación cardiológica + cascada AD 50 %."},
+    "KCNQ1": {"domain": "ARRHYTHMIA", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Síndrome de QT largo tipo 1: evitar fármacos prolongadores de QT (CredibleMeds) + cardiología + cascada AD 50 %."},
+    "SCN5A": {"domain": "ARRHYTHMIA", "inheritance": "AD", "cascade_pct": 50, "screening_start_age": 18, "action_summary": "Canalopatía cardíaca (Brugada/LQT3): evitar bloqueadores de sodio/fiebre sin tratar + cardiología + cascada AD 50 %."}
+  },
+  "moderate_penetrance_pleiotropy_buffer": {
+    "ATM": {
+      "domain": "BREAST",
+      "breast_or": 2.1,
+      "inheritance": "AD",
+      "cascade_pct": 50,
+      "pleiotropy_risks": [
+        "Riesgo aumentado de cáncer de páncreas (evaluar vigilancia según historia familiar NCCN)",
+        "Portador autosómico recesivo de Ataxia-Telangiectasia (asesoramiento reproductivo si pareja portadora)",
+        "Cascada familiar AD 50 % para familiares de 1.er grado"
+      ],
+      "rule": "Un PRS de mama bajo puede modular la intensidad de vigilancia mamaria (ej. bajar riesgo vitalicio de ~20,7 % a ~11,6 %), pero NUNCA degrada ni oculta el estatus accionable de ATM para pleiotropía pancreática, riesgo reproductivo A-T y cascada familiar."
+    },
+    "CHEK2": {
+      "domain": "BREAST",
+      "breast_or": 2.3,
+      "inheritance": "AD",
+      "cascade_pct": 50,
+      "pleiotropy_risks": [
+        "Riesgo moderado de cáncer colorrectal (iniciar colonoscopía a los 40 años o según NCCN)",
+        "Cascada familiar AD 50 % para familiares de 1.er grado"
+      ],
+      "rule": "Preservar estatus accionable para vigilancia colorrectal y cascada aunque PRS de mama module la indicación de RMN."
+    },
+    "BARD1": {"domain": "BREAST", "breast_or": 2.1, "inheritance": "AD", "cascade_pct": 50, "pleiotropy_risks": ["Cascada familiar AD 50 %"]},
+    "RAD51C": {"domain": "BREAST", "breast_or": 2.0, "inheritance": "AD", "cascade_pct": 50, "pleiotropy_risks": ["Riesgo elevado de cáncer de ovario (NCCN)", "Cascada familiar AD 50 %"]},
+    "RAD51D": {"domain": "BREAST", "breast_or": 2.0, "inheritance": "AD", "cascade_pct": 50, "pleiotropy_risks": ["Riesgo elevado de cáncer de ovario (NCCN)", "Cascada familiar AD 50 %"]}
+  },
+  "etiologic_and_exposure_modifiers": {
+    "APOL1": {
+      "domain": "CKD",
+      "high_risk_genotypes": ["G1/G1", "G1/G2", "G2/G2"],
+      "protective_rescue_variant": "p.N264K",
+      "protective_rescue_rsid": "rs73885316",
+      "rescue_effect_note": "Hung et al. JASN 2023: APOL1 p.N264K en cis con G2 neutraliza el exceso de riesgo renal (ESKD OR 3,94 -> 0,19), evitando falsos positivos de nefropatía APOL1 en afro-latinos/afrodescendientes.",
+      "exempt_in_preclinical_early_ckd": true
+    },
+    "6q25_rs140068132": {
+      "domain": "BREAST",
+      "protective_or_per_allele": 0.63,
+      "ancestry_enriched": "AMR",
+      "citation": "Fejerman et al., Nat Commun 2014",
+      "note": "Variante protectora indígena americana en 6q25 que reduce ~37 % por alelo el riesgo de cáncer de mama (especialmente RE-)."
+    },
+    "F5": {
+      "domain": "VTE",
+      "exposure_gated": true,
+      "trigger_exposures": ["aco_estrogenos", "etinilestradiol", "trh_oral", "tamoxifeno", "raloxifeno"],
+      "unexposed_action": "SUPPRESSED_UNEXPOSED_LOW_UTILITY"
+    },
+    "F2": {
+      "domain": "VTE",
+      "exposure_gated": true,
+      "trigger_exposures": ["aco_estrogenos", "etinilestradiol", "trh_oral", "tamoxifeno", "raloxifeno"],
+      "unexposed_action": "SUPPRESSED_UNEXPOSED_LOW_UTILITY"
+    },
+    "ALDH2": {
+      "domain": "ESCC_PREVENTION",
+      "risk_genotypes": ["GA", "AA", "*1/*2", "*2/*2"],
+      "escc_or_heavy_alcohol": "50-73x",
+      "escc_rr_moderate_alcohol": "3-5x",
+      "nitroglycerin_note": "ALDH2*2 reduce la bioactivación de nitroglicerina sublingual en angina aguda (valorar alternativas/seguimiento clínico)."
+    },
+    "LCT": {
+      "domain": "GI_SYMPTOM_AID",
+      "non_persistence_genotypes": ["C/C", "CC"],
+      "clinical_note": "Rasgo benigno de no persistencia de lactasa; útil como ayuda dietética en enfermedad de Crohn/SII sin restringir calcio ni etiquetarlo como enfermedad."
+    }
+  }
+}

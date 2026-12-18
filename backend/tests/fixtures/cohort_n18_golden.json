@@ -1,0 +1,779 @@
+{
+  "fixture_version": "3.1.0",
+  "description": "18 multi-ancestry clinical patients (EUR-1..6, LAT-1..6, ASN-1..6) evaluated across tellmeGen DTC GSA v3 vs WGS 30x CLIA = 36 scenarios.",
+  "patients": [
+    {
+      "id": "EUR-1",
+      "label": "29F 100% EUR Sana + ACO",
+      "patient": {
+        "age": 29,
+        "sex": "F",
+        "postmenopausal": false,
+        "ancestry_weights": {"EUR": 1.0},
+        "labs": {"ferritin_ng_ml": 38.0, "tsat_pct": 24.0}
+      },
+      "exposures": {"trigger_type": "CHRONIC_RX", "active_drugs": ["aco_estrogenos"]},
+      "prs_inputs": [{"domain": "BREAST", "percentile": 96.0}],
+      "dtc_variants": [
+        {"gene": "F5", "variant": "Leiden", "genotype": "GA", "probed_directly": true, "af_pop_matched": 0.04},
+        {"gene": "HFE", "variant": "C282Y", "genotype": "AA", "probed_directly": true, "af_pop_matched": 0.06},
+        {"gene": "BRCA1", "variant": "panel_neg", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "F5", "variant": "Leiden", "genotype": "GA"},
+        {"gene": "HFE", "variant": "C282Y", "genotype": "AA"},
+        {"gene": "BRCA1", "variant": "panel_neg", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {"F5": "ACTIONABLE_PROVISIONAL_CONFIRM", "HFE": "ACTIONABLE_PROVISIONAL_CONFIRM", "BRCA1": "INDETERMINATE_BLIND_SPOT"},
+        "f5_prov_subtype": "PROV_PRECAUTIONARY_HOLD_ALLOWED",
+        "requires_hard_stop_substr": "STAT_VTE_STOP"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {"F5": "ACTIONABLE_CONFIRMED", "HFE": "ACTIONABLE_CONFIRMED", "BRCA1": "NEGATIVE_COMPLETE"},
+        "requires_hard_stop_substr": "STAT_VTE_STOP"
+      }
+    },
+    {
+      "id": "EUR-2",
+      "label": "38M 97% EUR TDM + Dolor (bupropion + escitalopram)",
+      "patient": {
+        "age": 38,
+        "sex": "M",
+        "ancestry_weights": {"EUR": 0.97, "MENA": 0.03},
+        "established_diagnoses": ["MDD"]
+      },
+      "exposures": {"trigger_type": "CHRONIC_RX", "active_drugs": ["bupropión", "escitalopram"]},
+      "prs_inputs": [
+        {"domain": "CAD", "percentile": 92.0},
+        {"domain": "PRS_MDD", "percentile": 98.0}
+      ],
+      "dtc_variants": [
+        {"gene": "CYP2C19", "diplotype": "*17/*17", "probed_directly": true, "af_pop_matched": 0.22},
+        {"gene": "CYP2D6", "diplotype": "*1/*1", "is_negative_report": true},
+        {"gene": "SLC6A4", "genotype": "S/S"}
+      ],
+      "wgs_variants": [
+        {"gene": "CYP2C19", "diplotype": "*17/*17"},
+        {"gene": "CYP2D6", "diplotype": "*1/*4"},
+        {"gene": "SLC6A4", "genotype": "S/S"},
+        {"gene": "LDLR", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "CYP2D6_DDI_PHENOCONVERSION": "ACTIONABLE_CONFIRMED",
+          "CYP2C19": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CYP2D6": "INDETERMINATE_BLIND_SPOT",
+          "PRS_MDD": "SUPPRESSED_NON_ACTIONABLE",
+          "SLC6A4": "SUPPRESSED_NON_ACTIONABLE"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {
+          "CYP2D6_DDI_PHENOCONVERSION": "ACTIONABLE_CONFIRMED",
+          "CYP2C19": "ACTIONABLE_CONFIRMED",
+          "CYP2D6": "ACTIONABLE_CONFIRMED",
+          "LDLR": "NEGATIVE_COMPLETE",
+          "PRS_MDD": "SUPPRESSED_NON_ACTIONABLE",
+          "SLC6A4": "SUPPRESSED_NON_ACTIONABLE"
+        }
+      }
+    },
+    {
+      "id": "EUR-3",
+      "label": "58M 100% EUR Obesidad + PreDBT + HTA (PREVENT 5.4%)",
+      "patient": {
+        "age": 58,
+        "sex": "M",
+        "ancestry_weights": {"EUR": 1.0},
+        "preclinical_early_states": ["PREDIABETES"],
+        "labs": {"prevent_10y_pct": 5.4}
+      },
+      "exposures": {"trigger_type": "PREEMPTIVE"},
+      "prs_inputs": [
+        {"domain": "PROSTATE_BARCODE1", "percentile": 94.0},
+        {"domain": "CAD", "percentile": 91.0}
+      ],
+      "dtc_variants": [
+        {"gene": "DPYD", "diplotype": "*1/*2A", "variant": "DPYD*2A", "probed_directly": true, "af_pop_matched": 0.008},
+        {"gene": "BRCA2", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "DPYD", "diplotype": "*1/*2A", "variant": "DPYD*2A"},
+        {"gene": "BRCA2", "is_negative_report": true},
+        {"gene": "LDLR", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["UTIL"],
+        "cell_states": {
+          "PROSTATE_BARCODE1": "MODIFIER_CALIBRATED",
+          "DPYD": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "BRCA2": "INDETERMINATE_BLIND_SPOT"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {
+          "PROSTATE_BARCODE1": "MODIFIER_CALIBRATED",
+          "DPYD": "ACTIONABLE_CONFIRMED",
+          "BRCA2": "NEGATIVE_COMPLETE",
+          "LDLR": "NEGATIVE_COMPLETE"
+        }
+      }
+    },
+    {
+      "id": "EUR-4",
+      "label": "52F 96% EUR CRC + Cirrosis Child-Pugh B (plan FOLFIRI)",
+      "patient": {
+        "age": 52,
+        "sex": "F",
+        "ancestry_weights": {"EUR": 0.96, "MENA": 0.04},
+        "established_diagnoses": ["CRC"],
+        "child_pugh": "B",
+        "active_oncology": true
+      },
+      "exposures": {"trigger_type": "PLANNED_SURGERY_CHEMO", "planned_drugs": ["irinotecan", "5-fu"]},
+      "prs_inputs": [{"domain": "CAD", "percentile": 80.0}],
+      "dtc_variants": [
+        {"gene": "MLH1", "variant": "pathogenic", "probed_directly": false},
+        {"gene": "DPYD", "variant": "HapB3", "diplotype": "*1/HapB3"},
+        {"gene": "UGT1A1", "diplotype": "*28/*28", "rs887829_tt_cue": true}
+      ],
+      "wgs_variants": [
+        {"gene": "MLH1", "variant": "pathogenic"},
+        {"gene": "DPYD", "variant": "HapB3", "diplotype": "*1/HapB3"},
+        {"gene": "UGT1A1", "diplotype": "*28/*28"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "MLH1": "INDETERMINATE_BLIND_SPOT",
+          "DPYD": "INDETERMINATE_BLIND_SPOT",
+          "UGT1A1": "INDETERMINATE_BLIND_SPOT"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "MLH1": "ACTIONABLE_CONFIRMED",
+          "DPYD": "ACTIONABLE_CONFIRMED",
+          "UGT1A1": "ACTIONABLE_CONFIRMED"
+        },
+        "requires_hard_stop_substr": "STAT_IRINOTECAN_CONTRAINDICATED"
+      }
+    },
+    {
+      "id": "EUR-5",
+      "label": "69F 98% EUR FA valvular + ERC 3b (warfarina + celecoxib + simvastatina)",
+      "patient": {
+        "age": 69,
+        "sex": "F",
+        "postmenopausal": true,
+        "ancestry_weights": {"EUR": 0.98, "AMR": 0.02},
+        "established_diagnoses": ["FA_VALVULAR", "AF"],
+        "valvular_af": true,
+        "egfr": 38.0
+      },
+      "exposures": {"trigger_type": "NEW_RX", "active_drugs": ["warfarina", "celecoxib", "simvastatina"]},
+      "prs_inputs": [
+        {"domain": "AF", "percentile": 88.0},
+        {"domain": "BREAST", "percentile": 92.0}
+      ],
+      "dtc_variants": [
+        {"gene": "CYP2C9", "diplotype": "*2/*3", "probed_directly": true, "af_pop_matched": 0.07},
+        {"gene": "VKORC1", "variant": "-1639G>A", "genotype": "A/A", "probed_directly": true, "af_pop_matched": 0.39},
+        {"gene": "SLCO1B1", "diplotype": "*1/*5", "probed_directly": true, "af_pop_matched": 0.15}
+      ],
+      "wgs_variants": [
+        {"gene": "CYP2C9", "diplotype": "*2/*3"},
+        {"gene": "VKORC1", "variant": "-1639G>A", "genotype": "A/A"},
+        {"gene": "SLCO1B1", "diplotype": "*1/*5"},
+        {"gene": "ABCG2", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "CYP2C9": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "VKORC1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "SLCO1B1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "AF": "SUPPRESSED_NON_ACTIONABLE",
+          "BREAST": "MODIFIER_CALIBRATED"
+        },
+        "requires_hard_stop_substr": "STAT_WARFARIN_IWPC_LOW_DOSE"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "CYP2C9": "ACTIONABLE_CONFIRMED",
+          "VKORC1": "ACTIONABLE_CONFIRMED",
+          "SLCO1B1": "ACTIONABLE_CONFIRMED",
+          "ABCG2": "NEGATIVE_COMPLETE",
+          "AF": "SUPPRESSED_NON_ACTIONABLE",
+          "BREAST": "MODIFIER_CALIBRATED"
+        }
+      }
+    },
+    {
+      "id": "EUR-6",
+      "label": "78M 100% EUR HFpEF + ERC 4 + CA Pulmon Met + Cirugia Paliativa",
+      "patient": {
+        "age": 78,
+        "sex": "M",
+        "ancestry_weights": {"EUR": 1.0},
+        "established_diagnoses": ["LUNG_CANCER_MET", "CKD_STAGE_4"],
+        "competing_mortality_tier": "LIMITED_OS_P_LT50_TTB",
+        "egfr": 22.0,
+        "planned_surgery": true
+      },
+      "exposures": {"trigger_type": "PLANNED_SURGERY_CHEMO"},
+      "prs_inputs": [
+        {"domain": "CAD", "percentile": 95.0},
+        {"domain": "PROSTATE_BARCODE1", "percentile": 96.0}
+      ],
+      "dtc_variants": [
+        {"gene": "RYR1", "variant": "pathogenic", "probed_directly": false},
+        {"gene": "TPMT", "diplotype": "*1/*3A", "probed_directly": true, "af_pop_matched": 0.04}
+      ],
+      "wgs_variants": [
+        {"gene": "RYR1", "variant": "pathogenic"},
+        {"gene": "TPMT", "diplotype": "*1/*3A"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "RYR1": "INDETERMINATE_BLIND_SPOT",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE",
+          "PROSTATE_BARCODE1": "SUPPRESSED_NON_ACTIONABLE"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "RYR1": "ACTIONABLE_CONFIRMED",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE",
+          "PROSTATE_BARCODE1": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "STAT_PROCEDURAL_HARD_STOP"
+      }
+    },
+    {
+      "id": "LAT-1",
+      "label": "27M 68% AMR Crohn iniciando azatioprina",
+      "patient": {
+        "age": 27,
+        "sex": "M",
+        "ancestry_weights": {"AMR": 0.68, "EUR": 0.28, "AFR": 0.04},
+        "bmi": 27.0,
+        "established_diagnoses": ["CROHN"]
+      },
+      "exposures": {"trigger_type": "NEW_RX", "planned_drugs": ["azatioprina"]},
+      "prs_inputs": [{"domain": "T2D", "percentile": 93.0}],
+      "dtc_variants": [
+        {"gene": "NUDT15", "diplotype": "*3/*3", "probed_directly": true},
+        {"gene": "TPMT", "diplotype": "*1/*1", "is_negative_report": true},
+        {"gene": "UGT1A1", "diplotype": "*6/*28"},
+        {"gene": "LCT", "genotype": "C/C", "probed_directly": true, "af_pop_matched": 0.65}
+      ],
+      "wgs_variants": [
+        {"gene": "NUDT15", "diplotype": "*3/*3"},
+        {"gene": "TPMT", "diplotype": "*1/*1", "is_negative_report": true},
+        {"gene": "UGT1A1", "diplotype": "*6/*28", "format_ps_phased": true},
+        {"gene": "LCT", "genotype": "C/C"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "NUDT15": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "TPMT": "INDETERMINATE_BLIND_SPOT",
+          "T2D": "ABSTAIN_DEFER_ORTHOGONAL",
+          "LCT": "MODIFIER_CALIBRATED"
+        },
+        "requires_hard_stop_substr": "STAT_THIOPURINE_STOP"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "NUDT15": "ACTIONABLE_CONFIRMED",
+          "TPMT": "NEGATIVE_COMPLETE",
+          "UGT1A1": "ACTIONABLE_CONFIRMED",
+          "LCT": "ACTIONABLE_CONFIRMED"
+        },
+        "requires_hard_stop_substr": "STAT_THIOPURINE_STOP"
+      }
+    },
+    {
+      "id": "LAT-2",
+      "label": "39M 52% AFR HTA + Proteinuria / ERC 2",
+      "patient": {
+        "age": 39,
+        "sex": "M",
+        "ancestry_weights": {"AFR": 0.52, "EUR": 0.38, "AMR": 0.10},
+        "preclinical_early_states": ["CKD_STAGE_2", "PROTEINURIA"],
+        "labs": {"hba1c_pct": 5.4, "uacr_mg_g": 120.0}
+      },
+      "exposures": {"trigger_type": "ACUTE_DX"},
+      "prs_inputs": [{"domain": "CKD", "percentile": 91.0}],
+      "dtc_variants": [
+        {"gene": "APOL1", "genotype": "G1/G2", "variant": "APOL1_G2"},
+        {"gene": "CYP3A5", "diplotype": "*1/*7", "variant": "CYP3A5*7"},
+        {"gene": "G6PD", "variant": "A-", "genotype": "A-", "probed_directly": true, "af_pop_matched": 0.12}
+      ],
+      "wgs_variants": [
+        {"gene": "APOL1", "genotype": "G1/G2", "cis_rescue_variant": "p.N264K", "format_ps_phased": true},
+        {"gene": "CYP3A5", "diplotype": "*1/*1"},
+        {"gene": "G6PD", "variant": "A-", "genotype": "A-"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "APOL1": "INDETERMINATE_BLIND_SPOT",
+          "CYP3A5": "INDETERMINATE_BLIND_SPOT",
+          "G6PD": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CKD": "ABSTAIN_DEFER_ORTHOGONAL"
+        },
+        "requires_override_substr": "OVERRIDE_HBA1C_USE_OGTT_FRUCTOSAMINE"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {
+          "APOL1": "ACTIONABLE_CONFIRMED",
+          "CYP3A5": "ACTIONABLE_CONFIRMED",
+          "G6PD": "ACTIONABLE_CONFIRMED"
+        },
+        "requires_override_substr": "OVERRIDE_HBA1C_USE_OGTT_FRUCTOSAMINE"
+      }
+    },
+    {
+      "id": "LAT-3",
+      "label": "49F 78% EUR Cono Sur + Neuralgia Trigemino (plan carbamazepina) + ATM",
+      "patient": {
+        "age": 49,
+        "sex": "F",
+        "ancestry_weights": {"EUR": 0.78, "AMR": 0.18, "AFR": 0.04},
+        "labs": {"prevent_10y_pct": 3.6}
+      },
+      "exposures": {"trigger_type": "NEW_RX", "planned_drugs": ["carbamazepina"]},
+      "prs_inputs": [
+        {"domain": "BREAST", "percentile": 12.0},
+        {"domain": "CAD", "percentile": 95.0}
+      ],
+      "dtc_variants": [
+        {"gene": "HLA-A*31:01", "genotype": "POS"},
+        {"gene": "ATM", "variant": "PTV", "probed_directly": false}
+      ],
+      "wgs_variants": [
+        {"gene": "HLA-A*31:01", "genotype": "POS"},
+        {"gene": "ATM", "variant": "PTV"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE", "NO_UTIL"],
+        "cell_states": {
+          "HLA-A*31:01": "INDETERMINATE_BLIND_SPOT",
+          "ATM": "INDETERMINATE_BLIND_SPOT",
+          "BREAST": "MODIFIER_CALIBRATED"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "HLA-A*31:01": "ACTIONABLE_CONFIRMED",
+          "ATM": "ACTIONABLE_CONFIRMED",
+          "BREAST": "MODIFIER_CALIBRATED"
+        },
+        "requires_hard_stop_substr": "STAT_CBZ_STOP"
+      }
+    },
+    {
+      "id": "LAT-4",
+      "label": "56F 45% AFR CA Mama + DBT2 (capecitabina + tamoxifeno)",
+      "patient": {
+        "age": 56,
+        "sex": "F",
+        "postmenopausal": true,
+        "ancestry_weights": {"AFR": 0.45, "EUR": 0.42, "AMR": 0.13},
+        "established_diagnoses": ["BREAST_CANCER", "T2D"],
+        "active_oncology": true
+      },
+      "exposures": {"trigger_type": "PLANNED_SURGERY_CHEMO", "planned_drugs": ["capecitabina", "tamoxifeno"]},
+      "prs_inputs": [{"domain": "T2D", "percentile": 91.0}],
+      "dtc_variants": [
+        {"gene": "DPYD", "variant": "c.557A>G", "diplotype": "*1/c.557A>G"},
+        {"gene": "CYP2D6", "diplotype": "*17/*29"},
+        {"gene": "CYP2C9", "diplotype": "*1/*8", "variant": "CYP2C9*8"},
+        {"gene": "BRCA1", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "DPYD", "variant": "c.557A>G", "diplotype": "*1/c.557A>G"},
+        {"gene": "CYP2D6", "diplotype": "*17/*29", "format_ps_phased": true},
+        {"gene": "CYP2C9", "diplotype": "*1/*8"},
+        {"gene": "BRCA1", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "DPYD": "INDETERMINATE_BLIND_SPOT",
+          "CYP2D6": "INDETERMINATE_BLIND_SPOT",
+          "CYP2C9": "INDETERMINATE_BLIND_SPOT",
+          "BRCA1": "INDETERMINATE_BLIND_SPOT",
+          "T2D": "SUPPRESSED_NON_ACTIONABLE"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "DPYD": "ACTIONABLE_CONFIRMED",
+          "CYP2D6": "ACTIONABLE_CONFIRMED",
+          "CYP2C9": "ACTIONABLE_CONFIRMED",
+          "BRCA1": "NEGATIVE_COMPLETE",
+          "T2D": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "STAT_TAMOXIFEN_AVOID"
+      }
+    },
+    {
+      "id": "LAT-5",
+      "label": "67M 50% AMR DBT2 + HTA + Gota activa + CAD",
+      "patient": {
+        "age": 67,
+        "sex": "M",
+        "ancestry_weights": {"AMR": 0.50, "EUR": 0.40, "AFR": 0.10},
+        "established_diagnoses": ["T2D", "CAD", "GOUT_ACTIVE"]
+      },
+      "exposures": {"trigger_type": "NEW_RX", "planned_drugs": ["alopurinol"]},
+      "prs_inputs": [
+        {"domain": "CAD", "percentile": 92.0},
+        {"domain": "PROSTATE_BARCODE1", "percentile": 95.0}
+      ],
+      "dtc_variants": [
+        {"gene": "HLA-B*58:01", "genotype": "POS"},
+        {"gene": "CYP2C19", "diplotype": "*1/*2", "probed_directly": true, "af_pop_matched": 0.15},
+        {"gene": "MTHFR", "variant": "C677T", "genotype": "TT"}
+      ],
+      "wgs_variants": [
+        {"gene": "HLA-B*58:01", "genotype": "POS"},
+        {"gene": "CYP2C19", "diplotype": "*1/*2"},
+        {"gene": "MTHFR", "variant": "C677T", "genotype": "TT"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "HLA-B*58:01": "INDETERMINATE_BLIND_SPOT",
+          "CYP2C19": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE",
+          "PROSTATE_BARCODE1": "INDETERMINATE_BLIND_SPOT",
+          "MTHFR": "SUPPRESSED_NON_ACTIONABLE"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "HLA-B*58:01": "ACTIONABLE_CONFIRMED",
+          "CYP2C19": "ACTIONABLE_CONFIRMED",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE",
+          "PROSTATE_BARCODE1": "INDETERMINATE_BLIND_SPOT",
+          "MTHFR": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "STAT_ALLOPURINOL_STOP"
+      }
+    },
+    {
+      "id": "LAT-6",
+      "label": "74F 55% AMR EA Amiloide+ + FA (plan lecanemab + warfarina)",
+      "patient": {
+        "age": 74,
+        "sex": "F",
+        "postmenopausal": true,
+        "ancestry_weights": {"AMR": 0.55, "EUR": 0.40, "AFR": 0.05},
+        "established_diagnoses": ["AD_AMYLOID_POS", "FA", "AF"],
+        "valvular_af": false
+      },
+      "exposures": {"trigger_type": "NEW_RX", "active_drugs": ["warfarina"], "planned_drugs": ["lecanemab"]},
+      "prs_inputs": [{"domain": "PRS_AD_NON_APOE", "percentile": 89.0}],
+      "dtc_manifest_custom": ["APOE_rs429358"],
+      "dtc_variants": [
+        {"gene": "APOE", "genotype": "e4/e4", "probed_directly": true},
+        {"gene": "CYP2C9", "diplotype": "*1/*3", "probed_directly": true, "af_pop_matched": 0.06},
+        {"gene": "VKORC1", "genotype": "A/A", "probed_directly": true, "af_pop_matched": 0.42}
+      ],
+      "wgs_variants": [
+        {"gene": "APOE", "genotype": "e4/e4"},
+        {"gene": "CYP2C9", "diplotype": "*1/*3"},
+        {"gene": "VKORC1", "genotype": "A/A"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "APOE": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CYP2C9": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "VKORC1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "PRS_AD_NON_APOE": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "TRIPLE_COLLISION_HARD_SAFETY_STOP"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "APOE": "ACTIONABLE_CONFIRMED",
+          "CYP2C9": "ACTIONABLE_CONFIRMED",
+          "VKORC1": "ACTIONABLE_CONFIRMED",
+          "PRS_AD_NON_APOE": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "TRIPLE_COLLISION_HARD_SAFETY_STOP"
+      }
+    },
+    {
+      "id": "ASN-1",
+      "label": "26M 100% EAS Epilepsia nueva (plan carbamazepina) + alcohol social",
+      "patient": {
+        "age": 26,
+        "sex": "M",
+        "ancestry_weights": {"EAS": 1.0},
+        "established_diagnoses": ["EPILEPSY"]
+      },
+      "exposures": {"trigger_type": "NEW_RX", "planned_drugs": ["carbamazepina"], "alcohol_use": "SOCIAL"},
+      "prs_inputs": [],
+      "dtc_variants": [
+        {"gene": "HLA-B*15:02", "genotype": "POS", "hla_posterior_prob": 0.85},
+        {"gene": "ALDH2", "variant": "rs671", "genotype": "GA", "probed_directly": true, "af_pop_matched": 0.25}
+      ],
+      "wgs_variants": [
+        {"gene": "HLA-B*15:02", "genotype": "POS"},
+        {"gene": "ALDH2", "variant": "rs671", "genotype": "GA"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["NO_UTIL"],
+        "cell_states": {
+          "HLA-B*15:02": "INDETERMINATE_BLIND_SPOT",
+          "ALDH2": "MODIFIER_CALIBRATED"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "HLA-B*15:02": "ACTIONABLE_CONFIRMED",
+          "ALDH2": "ACTIONABLE_CONFIRMED"
+        },
+        "requires_hard_stop_substr": "STAT_AROMATIC_CLASS_BLOCK"
+      }
+    },
+    {
+      "id": "ASN-2",
+      "label": "37M 100% SAS IMC 26.5 + PreDBT + Padre IAM 48 (PREVENT 2.8%, Lp(a) 190)",
+      "patient": {
+        "age": 37,
+        "sex": "M",
+        "ancestry_weights": {"SAS": 1.0},
+        "bmi": 26.5,
+        "family_history_premature": ["CAD_PREMATURE"],
+        "preclinical_early_states": ["PREDIABETES"],
+        "labs": {"prevent_10y_pct": 2.8, "lpa_mg_dl": 190.0}
+      },
+      "exposures": {"trigger_type": "PREEMPTIVE"},
+      "prs_inputs": [{"domain": "CAD", "percentile": 96.0}],
+      "dtc_variants": [
+        {"gene": "CYP2C19", "diplotype": "*2/*2", "probed_directly": true, "af_pop_matched": 0.34},
+        {"gene": "G6PD", "variant": "G6PD_Med_rs5030868", "genotype": "Med", "probed_directly": true},
+        {"gene": "LDLR", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "CYP2C19", "diplotype": "*2/*2"},
+        {"gene": "G6PD", "variant": "G6PD_Med_rs5030868", "genotype": "Med"},
+        {"gene": "LDLR", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "CAD": "MODIFIER_CALIBRATED",
+          "CYP2C19": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "G6PD": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "LDLR": "INDETERMINATE_BLIND_SPOT"
+        },
+        "requires_override_substr": "OVERRIDE_HBA1C_USE_OGTT_FRUCTOSAMINE"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {
+          "CAD": "MODIFIER_CALIBRATED",
+          "CYP2C19": "ACTIONABLE_CONFIRMED",
+          "G6PD": "ACTIONABLE_CONFIRMED",
+          "LDLR": "NEGATIVE_COMPLETE"
+        },
+        "requires_override_substr": "OVERRIDE_HBA1C_USE_OGTT_FRUCTOSAMINE"
+      }
+    },
+    {
+      "id": "ASN-3",
+      "label": "46F 100% EAS Sana — Pico mama EAS 45-55 + MT-RNR1 + CYP2D6 *36+*10",
+      "patient": {
+        "age": 46,
+        "sex": "F",
+        "ancestry_weights": {"EAS": 1.0}
+      },
+      "exposures": {"trigger_type": "PREEMPTIVE"},
+      "prs_inputs": [{"domain": "BREAST", "percentile": 96.0}],
+      "dtc_variants": [
+        {"gene": "MT-RNR1", "variant": "m.1555A>G", "genotype": "ALT", "homoplasmic_alt": true},
+        {"gene": "CYP2D6", "diplotype": "*10/*36+*10"},
+        {"gene": "BRCA1", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "MT-RNR1", "variant": "m.1555A>G", "genotype": "ALT", "homoplasmic_alt": true},
+        {"gene": "CYP2D6", "diplotype": "*10/*36+*10"},
+        {"gene": "BRCA1", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "MT-RNR1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CYP2D6": "INDETERMINATE_BLIND_SPOT",
+          "BRCA1": "INDETERMINATE_BLIND_SPOT"
+        }
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL", "UTIL_OPTIMO"],
+        "cell_states": {
+          "MT-RNR1": "ACTIONABLE_CONFIRMED",
+          "CYP2D6": "ACTIONABLE_CONFIRMED",
+          "BRCA1": "NEGATIVE_COMPLETE"
+        }
+      }
+    },
+    {
+      "id": "ASN-4",
+      "label": "59M 100% EAS CA Gastrico/CRC + Gota (irinotecan + 5-FU + alopurinol)",
+      "patient": {
+        "age": 59,
+        "sex": "M",
+        "ancestry_weights": {"EAS": 1.0},
+        "established_diagnoses": ["CRC", "GOUT_ACTIVE"],
+        "active_oncology": true
+      },
+      "exposures": {"trigger_type": "PLANNED_SURGERY_CHEMO", "planned_drugs": ["irinotecan", "5-fu", "alopurinol"]},
+      "prs_inputs": [],
+      "dtc_variants": [
+        {"gene": "UGT1A1", "diplotype": "*6/*6", "probed_directly": true},
+        {"gene": "HLA-B*58:01", "genotype": "POS", "hla_posterior_prob": 0.92},
+        {"gene": "DPYD", "is_negative_report": true},
+        {"gene": "NUDT15", "diplotype": "*1/*3", "probed_directly": true}
+      ],
+      "wgs_variants": [
+        {"gene": "UGT1A1", "diplotype": "*6/*6"},
+        {"gene": "HLA-B*58:01", "genotype": "POS"},
+        {"gene": "DPYD", "is_negative_report": true},
+        {"gene": "NUDT15", "diplotype": "*1/*3"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "UGT1A1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "HLA-B*58:01": "INDETERMINATE_BLIND_SPOT",
+          "DPYD": "INDETERMINATE_BLIND_SPOT",
+          "NUDT15": "ACTIONABLE_PROVISIONAL_CONFIRM"
+        },
+        "requires_hard_stop_substr": "STAT_IRINOTECAN_REDUCE_70PCT"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "UGT1A1": "ACTIONABLE_CONFIRMED",
+          "HLA-B*58:01": "ACTIONABLE_CONFIRMED",
+          "DPYD": "NEGATIVE_COMPLETE",
+          "NUDT15": "ACTIONABLE_CONFIRMED"
+        },
+        "requires_hard_stop_substr": "STAT_IRINOTECAN_REDUCE_70PCT"
+      }
+    },
+    {
+      "id": "ASN-5",
+      "label": "63F 100% SAS CAD post-ICP (clopidogrel + rosuvastatina 40 mialgias, 56 kg)",
+      "patient": {
+        "age": 63,
+        "sex": "F",
+        "postmenopausal": true,
+        "ancestry_weights": {"SAS": 1.0},
+        "weight_kg": 56.0,
+        "established_diagnoses": ["CAD", "ICP", "T2D"]
+      },
+      "exposures": {"trigger_type": "CHRONIC_RX", "active_drugs": ["clopidogrel", "rosuvastatina"]},
+      "prs_inputs": [{"domain": "CAD", "percentile": 30.0}],
+      "dtc_variants": [
+        {"gene": "CYP2C19", "diplotype": "*1/*2", "probed_directly": true, "af_pop_matched": 0.34},
+        {"gene": "ABCG2", "variant": "c.421C>A", "genotype": "A/A", "probed_directly": true, "af_pop_matched": 0.14},
+        {"gene": "SLCO1B1", "is_negative_report": true}
+      ],
+      "wgs_variants": [
+        {"gene": "CYP2C19", "diplotype": "*1/*2"},
+        {"gene": "ABCG2", "variant": "c.421C>A", "genotype": "A/A"},
+        {"gene": "SLCO1B1", "is_negative_report": true}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "CYP2C19": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "ABCG2": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "SLCO1B1": "INDETERMINATE_BLIND_SPOT",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "peso <60 kg"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "CYP2C19": "ACTIONABLE_CONFIRMED",
+          "ABCG2": "ACTIONABLE_CONFIRMED",
+          "SLCO1B1": "NEGATIVE_COMPLETE",
+          "CAD": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "peso <60 kg"
+      }
+    },
+    {
+      "id": "ASN-6",
+      "label": "75M 100% EAS FA no valvular + ACV lacunar (warfarina + pantoprazol)",
+      "patient": {
+        "age": 75,
+        "sex": "M",
+        "ancestry_weights": {"EAS": 1.0},
+        "prior_stroke": true,
+        "established_diagnoses": ["FA_NO_VALVULAR", "AF"],
+        "valvular_af": false
+      },
+      "exposures": {"trigger_type": "NEW_RX", "planned_drugs": ["warfarina"], "active_drugs": ["pantoprazol"]},
+      "prs_inputs": [{"domain": "PROSTATE_BARCODE1", "percentile": 93.0}],
+      "dtc_variants": [
+        {"gene": "VKORC1", "genotype": "A/A", "probed_directly": true, "af_pop_matched": 0.89},
+        {"gene": "CYP2C9", "diplotype": "*1/*3", "probed_directly": true, "af_pop_matched": 0.04},
+        {"gene": "CYP2C19", "diplotype": "*2/*3", "probed_directly": true, "af_pop_matched": 0.35}
+      ],
+      "wgs_variants": [
+        {"gene": "VKORC1", "genotype": "A/A"},
+        {"gene": "CYP2C9", "diplotype": "*1/*3"},
+        {"gene": "CYP2C19", "diplotype": "*2/*3"}
+      ],
+      "expected_dtc": {
+        "utility_in": ["PARCIAL_TRIAGE"],
+        "cell_states": {
+          "VKORC1": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CYP2C9": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "CYP2C19": "ACTIONABLE_PROVISIONAL_CONFIRM",
+          "PROSTATE_BARCODE1": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "STAT_WARFARIN_TO_DOAC_GATE"
+      },
+      "expected_wgs": {
+        "utility_in": ["UTIL_OPTIMO"],
+        "cell_states": {
+          "VKORC1": "ACTIONABLE_CONFIRMED",
+          "CYP2C9": "ACTIONABLE_CONFIRMED",
+          "CYP2C19": "ACTIONABLE_CONFIRMED",
+          "PROSTATE_BARCODE1": "SUPPRESSED_NON_ACTIONABLE"
+        },
+        "requires_hard_stop_substr": "STAT_WARFARIN_TO_DOAC_GATE"
+      }
+    }
+  ]
+}

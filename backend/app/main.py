@@ -842,3 +842,9 @@ async def verify_license(request: Request, payload: ProLicenseVerifyRequest):
             headers={"Retry-After": str(retry_after)},
         )
     return verify_pro_license_token(payload.token)
+
+
+# Mount Query & Action Cube v3.1 router (0% PHI, stateless RAM-only)
+from app.cube_query_api import cube_router  # noqa: E402
+
+app.include_router(cube_router)

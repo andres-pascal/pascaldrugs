@@ -1,0 +1,143 @@
+{
+  "schema_version": "3.1.0",
+  "table_name": "blacklists_noise_v31",
+  "description": "Etapa 0.5 Pre-QC: variantes, genes CPIC C y PRS sin validez/utilidad clínica que se suprimen ANTES del QC técnico (jamás re-testear ni reportar como punto ciego).",
+  "suppressed_markers": {
+    "MTHFR": {
+      "category": "REFUTED_NUTRIGENETIC_THROMBOPHILIA",
+      "reason_code": "PRE_QC_BLACKLIST_ACMG_2013_2024",
+      "evidence_ref": "ACMG Practice Guideline (Hickey et al.); AHA/ACC; ACOG",
+      "patient_what_it_does_not_mean": "Tener variantes comunes en MTHFR (C677T o A1298C, presentes en >40 % de la población) NO causa trombosis, abortos ni exige suplementos costosos de metilfolato ni repetir exámenes de ADN.",
+      "gp_15sec_script": "ACMG y ACOG desaconsejan testear o tratar MTHFR; si existe duda clínica nutricional se mide ácido fólico o vitamina B12 sérica, nunca más ADN.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ACTN3": {
+      "category": "REFUTED_SPORTS_FITNESS",
+      "reason_code": "PRE_QC_BLACKLIST_IOC_BJSM",
+      "evidence_ref": "Consensos COI/AIS BJSM (Webborn et al.)",
+      "patient_what_it_does_not_mean": "ACTN3 NO predice qué tipo de ejercicio te conviene ni reemplaza un plan combinado de ejercicio aeróbico y fuerza.",
+      "gp_15sec_script": "Las sociedades de medicina del deporte (COI/BJSM) confirman que ACTN3 no tiene utilidad para prescribir ejercicio ni predecir lesiones.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ACE": {
+      "category": "REFUTED_SPORTS_FITNESS",
+      "reason_code": "PRE_QC_BLACKLIST_IOC_BJSM",
+      "evidence_ref": "Consensos COI/AIS BJSM",
+      "patient_what_it_does_not_mean": "El polimorfismo ACE I/D NO determina tu rendimiento deportivo ni reemplaza el seguimiento clínico de presión arterial.",
+      "gp_15sec_script": "ACE I/D carece de utilidad clínica para prescribir ejercicio o antihipertensivos.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "SLC6A4": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_PSYCH",
+      "evidence_ref": "CPIC SSRI Guideline 2023 (Nivel C/D — sin recomendación)",
+      "patient_what_it_does_not_mean": "SLC6A4 NO predice qué antidepresivo funcionará mejor; las decisiones se basan en tu clínica y en enzimas validadas (CYP2C19/CYP2D6).",
+      "gp_15sec_script": "CPIC 2023 clasifica SLC6A4 sin evidencia accionable; no debe guiar ni cambiar antidepresivos.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "HTR2A": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_PSYCH",
+      "evidence_ref": "CPIC SSRI Guideline 2023",
+      "patient_what_it_does_not_mean": "HTR2A no tiene evidencia suficiente para elegir ni descartar medicamentos psiquiátricos.",
+      "gp_15sec_script": "HTR2A es evidencia CPIC nivel C/D; ignorar y priorizar CYP2C19/CYP2D6 e interacciones farmacológicas.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "COMT": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_PAIN_PSYCH",
+      "evidence_ref": "CPIC Opioids 2021 (Nivel C — sin recomendación)",
+      "patient_what_it_does_not_mean": "COMT NO determina tu dosis de analgésicos ni explica diagnósticos de ansiedad o dolor.",
+      "gp_15sec_script": "CPIC concluye que COMT no aporta beneficio clínico para ajustar opioides ni psicofármacos.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "OPRM1": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_PAIN",
+      "evidence_ref": "CPIC Opioids 2021",
+      "patient_what_it_does_not_mean": "OPRM1 carece de evidencia accionable para modificar analgésicos; solo CYP2D6 guía codeína/tramadol.",
+      "gp_15sec_script": "OPRM1 está clasificado sin acción clínica en CPIC Opioids; no modificar analgesia por este marcador.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ADRB1": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
+      "evidence_ref": "CPIC Beta-Blockers 2024",
+      "patient_what_it_does_not_mean": "ADRB1 no tiene soporte suficiente para elegir betabloqueantes.",
+      "gp_15sec_script": "CPIC 2024 solo respalda CYP2D6 para metoprolol; ADRB1/ADRB2/GRK4/5 no son accionables.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ADRB2": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
+      "evidence_ref": "CPIC Beta-Blockers 2024",
+      "patient_what_it_does_not_mean": "ADRB2 no cambia la indicación de broncodilatadores ni betabloqueantes.",
+      "gp_15sec_script": "ADRB2 no es accionable según CPIC.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "GRK4": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
+      "evidence_ref": "CPIC Beta-Blockers 2024",
+      "patient_what_it_does_not_mean": "GRK4 no guía antihipertensivos.",
+      "gp_15sec_script": "GRK4 no cuenta con respaldo clínico accionable.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "GRK5": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
+      "evidence_ref": "CPIC Beta-Blockers 2024",
+      "patient_what_it_does_not_mean": "GRK5 no guía betabloqueantes ni terapia cardíaca.",
+      "gp_15sec_script": "GRK5 no cuenta con respaldo clínico accionable.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "VITD_GC_CYP2R1": {
+      "category": "DIRECT_BIOMARKER_SUPERSEDES_DNA",
+      "reason_code": "PRE_QC_BLACKLIST_DIRECT_LAB_SUPERSEDES",
+      "evidence_ref": "Endocrine Society 2024",
+      "patient_what_it_does_not_mean": "Los SNPs de vitamina D explican muy poco tus niveles reales; si tu médico sospecha déficit, el estudio correcto es medir 25(OH)D en sangre, nunca repetir ADN.",
+      "gp_15sec_script": "Los SNPs GC/CYP2R1/DHCR7 no guían suplementación; solicitar 25(OH)D sérica solo si hay indicación clínica.",
+      "orthogonal_clinical_alternative": "25(OH)D sérica solo si hay indicación clínica (sin re-test genético)"
+    },
+    "PRS_MDD": {
+      "category": "NON_ACTIONABLE_PSYCHIATRIC_PRS",
+      "reason_code": "PRE_QC_BLACKLIST_PSYCH_PRS_NO_UTILITY",
+      "evidence_ref": "ISPG / APA / eMERGE IV (bajo R2 y riesgo de efecto nocebo)",
+      "patient_what_it_does_not_mean": "Un puntaje poligénico alto de depresión NO diagnostica depresión, NO define gravedad ni elige medicamentos; excluirlo protege contra ansiedad innecesaria.",
+      "gp_15sec_script": "Los PRS psiquiátricos carecen de utilidad clínica individual y conllevan riesgo de nocebo; guiar manejo por evaluación clínica y PGx CYP2C19/CYP2D6.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "PRS_SCZ": {
+      "category": "NON_ACTIONABLE_PSYCHIATRIC_PRS",
+      "reason_code": "PRE_QC_BLACKLIST_PSYCH_PRS_NO_UTILITY",
+      "evidence_ref": "ISPG / eMERGE IV",
+      "patient_what_it_does_not_mean": "Los PRS de esquizofrenia no sirven para tamizaje poblacional ni predicción individual.",
+      "gp_15sec_script": "PRS psiquiátrico excluido por falta de validez clínica y riesgo psicosocial.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "PRS_AD_NON_APOE": {
+      "category": "NON_ACTIONABLE_NON_APOE_AD_PRS",
+      "reason_code": "PRE_QC_BLACKLIST_AD_PRS_NO_UTILITY",
+      "evidence_ref": "NIA-AA / Alzheimer's Association / Lancet Commission 2024",
+      "patient_what_it_does_not_mean": "Un PRS poligénico de Alzheimer (fuera de APOE en contexto de terapia anti-amiloide) NO diagnostica demencia ni cambia tu plan preventivo (factores Lancet 2024 aplican a todos).",
+      "gp_15sec_script": "Suprimir PRS de Alzheimer en pacientes sanos o con EA ya diagnosticada; solo APOE CLIA es accionable para seguridad ARIA ante terapia anti-amiloide.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ABO_RHD_DTC": {
+      "category": "UNSAFE_DTC_BLOOD_GROUP",
+      "reason_code": "PRE_QC_BLACKLIST_DTC_SEROLOGY_REQUIRED",
+      "evidence_ref": "AABB / Seguridad Transfusional",
+      "patient_what_it_does_not_mean": "Un grupo sanguíneo inferido desde un chip DTC NUNCA puede usarse para transfusiones ni embarazo; solo vale la serología de banco de sangre.",
+      "gp_15sec_script": "Bloquear grupo sanguíneo DTC; toda decisión transfusional u obstétrica exige tipificación serológica certificada.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "NUTRIGENETICS_MACROS": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_DIETFITS_JAMA_2018",
+      "evidence_ref": "DIETFITS RCT (Gardner et al., JAMA 2018: genotipo x dieta P=0.20)",
+      "patient_what_it_does_not_mean": "No existe dieta 'baja en carbohidratos vs. baja en grasas por ADN'; los ensayos clínicos aleatorizados demostraron que esas fórmulas no mejoran el resultado.",
+      "gp_15sec_script": "El ensayo DIETFITS (JAMA 2018) refutó la prescripción de macronutrientes por genotipo; indicar patrón mediterráneo/DASH sostenible.",
+      "orthogonal_clinical_alternative": "none"
+    }
+  }
+}

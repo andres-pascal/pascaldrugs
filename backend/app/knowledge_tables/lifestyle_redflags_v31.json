@@ -1,0 +1,206 @@
+{
+  "schema_version": "3.1.0",
+  "table_name": "lifestyle_redflags_v31",
+  "description": "Acciones rutinarias modificables cuantificadas en 3 capas (ARR/RRR/NNT), señales de alarma (red flags) y validador anti-hype nutrigenético.",
+  "anti_hype_prohibited_phrases": [
+    "dieta por ADN",
+    "macronutrientes según tu genotipo",
+    "rutina de fuerza por ACTN3",
+    "metilfolato por MTHFR",
+    "suplemento genético personalizado"
+  ],
+  "domains": {
+    "CAD": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "Khera NEJM 2016 (-46 % RRR en quintil superior, NNT ~18); Life's Essential 8 (HR 0,34); Hasbani 2022 (+20 años libres de CHD).",
+      "rrr_pct": 46,
+      "nnt_text": "NNT ~18 con adherencia favorable en alto riesgo genético",
+      "routine_actions": [
+        "Cero tabaco y evitar humo de segunda mano.",
+        "Actividad física regular: >=150 min/semana aeróbico moderado + 2 sesiones/semana de fuerza muscular.",
+        "Patrón alimentario mediterráneo o DASH (verduras, legumbres, aceite de oliva, pescado, fibra soluble; reducir ultraprocesados y grasas trans).",
+        "Control estricto de presión arterial (<120/80 mmHg si tolerable), sueño de 7-9 horas y control de peso/cintura (corte IMC <23-25 en ancestría SAS/EAS).",
+        "Control periódico de LDL-C, ApoB y Lipoproteína(a) [Lp(a) al menos 1 vez en la vida]."
+      ],
+      "non_substitution_guardrail": "Los hábitos potencian y complementan, pero NUNCA sustituyen estatinas/ezetimibe/iPCSK9 cuando existe FH o el riesgo absoluto/CAC supera el umbral clínico.",
+      "red_flags": [
+        "Dolor u opresión en el pecho que irradia a brazo, mandíbula o espalda",
+        "Falta de aire súbita o sudoración fría con esfuerzo mínimo",
+        "Desmayo o palpitaciones sostenidas con mareo"
+      ]
+    },
+    "T2D": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "DPP RCT (NEJM 2002: -58 % RRR, NNT 6,9 a 3 años); Hivert 2011; Said 2018.",
+      "rrr_pct": 58,
+      "nnt_text": "NNT 6,9 a 3 años en prediabetes con reducción de peso 5-7 %",
+      "routine_actions": [
+        "Meta realista de descenso del 5-7 % del peso corporal si hay sobrepeso u obesidad abdominal.",
+        ">=150 min/semana de caminata rápida combinada con 2 días/semana de entrenamiento de resistencia.",
+        "Eliminar bebidas azucaradas y aumentar fibra dietética a >=25-35 g/día.",
+        "Tamizaje glucémico oportuno (OGTT 75 g o fructosamina si existe déficit de G6PD; HbA1c en el resto)."
+      ],
+      "non_substitution_guardrail": "Escalar a farmacoterapia (metformina/iSGLT2/GLP-1RA) según indicación médica si la glucemia progresa pese a hábitos.",
+      "red_flags": [
+        "Sed intensa, micción muy frecuente o pérdida de peso inexplicada",
+        "Visión borrosa progresiva o heridas en los pies que no cicatrizan"
+      ]
+    },
+    "BREAST": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "Maas JAMA Oncol 2016 (~15-25 % RRR); alcohol +7-10 % RR por trago diario; TRH combinada E+P HR 1,28.",
+      "rrr_pct": 20,
+      "nnt_text": "Mayor beneficio absoluto en decil superior de riesgo",
+      "routine_actions": [
+        "Limitar o evitar el consumo de alcohol (ideal 0 o <=3-4 tragos/semana).",
+        "Mantener peso corporal saludable especialmente tras la menopausia (IMC <=25).",
+        "Realizar >=150-300 min/semana de actividad física aeróbica y de fuerza.",
+        "Evitar terapia hormonal combinada (estrógeno + progestina) prolongada sin balance riesgo-beneficio individual."
+      ],
+      "non_substitution_guardrail": "GUARDRAIL DURO: Los hábitos saludables JAMÁS sustituyen las imágenes indicadas (mamografía/DBT, ecografía o RMN mamaria anual según guías NCCN/CanRisk).",
+      "red_flags": [
+        "Nódulo mamario o axilar nuevo y persistente",
+        "Retracción de piel o pezón, enrojecimiento persistente o secreción sanguinolenta"
+      ]
+    },
+    "BRAIN_DEMENTIA": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "Lancet Commission 2024 (14 factores modificables = ~45 % de casos); Lourida JAMA 2019 (-32 % RRR en alto riesgo genético); U.S. POINTER JAMA 2025 (igual beneficio en APOE e4).",
+      "rrr_pct": 32,
+      "nnt_text": "Beneficio consistente incluso en portadores de APOE ε4",
+      "routine_actions": [
+        "Controlar LDL-C y presión arterial (<120/80 mmHg) desde la mediana edad (40+ años).",
+        "Corregir pérdida auditiva (audífonos) y visual oportunamente.",
+        "Ejercicio aeróbico + fuerza + dieta tipo MIND, actividad cognitiva/social activa y protección craneal (casco).",
+        "Tratar oportunamente depresión, diabetes y evitar tabaco y exceso de alcohol."
+      ],
+      "non_substitution_guardrail": "Actuar sobre estos 14 factores NO requiere genotipar APOE en personas asintomáticas; en EA diagnosticada evaluar seguridad vascular antes de cualquier terapia anti-amiloide.",
+      "red_flags": [
+        "Cefalea intensa nueva, confusión aguda o déficit neurológico focal (urgencia neurológica por posible ARIA/hemorragia si en terapia anti-amiloide o anticoagulación)"
+      ]
+    },
+    "CKD_APOL1": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "AASK (HR 1,88 ERCT); GUARDD-US 2026 (divulgación mejoró control PAS y tamizaje UACR); AINEs HR 1,3-1,5+.",
+      "rrr_pct": 35,
+      "nnt_text": "Alto impacto en preservación de filtrado glomerular",
+      "routine_actions": [
+        "EVITACIÓN ESTRICTA de AINEs de venta libre (ibuprofeno, naproxeno, diclofenaco, ketorolaco).",
+        "Restricción de sodio (<2 g/día), hidratación adecuada y monitoreo domiciliario de presión arterial (meta <120/80 mmHg).",
+        "Control anual de cociente albúmina/creatinina en orina (UACR) y creatinina/eGFR."
+      ],
+      "non_substitution_guardrail": "Escalar con el médico a IECA/ARA-II e iSGLT2 si existe proteinuria (UACR >=30 mg/g), verificando el modificador protector p.N264K.",
+      "red_flags": [
+        "Hinchazón progresiva de piernas o párpados, orina muy espumosa o reducción súbita del volumen urinario",
+        "Presión arterial persistentemente >=160/100 mmHg"
+      ]
+    },
+    "ALDH2_ESCC": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "China Kadoorie Biobank / Brooks PLoS Med (alcohol pesado + ALDH2*2 -> OR >50-73x carcinoma escamoso de esófago).",
+      "rrr_pct": 70,
+      "nnt_text": "Evitación directa de exposición carcinogénica por acetaldehído",
+      "routine_actions": [
+        "Evitar por completo o reducir al mínimo el alcohol y el tabaco.",
+        "JAMÁS tomar antihistamínicos ni famotidina para 'disimular' el enrojecimiento facial al beber: ocultan la alarma sin eliminar el acetaldehído carcinógeno.",
+        "Informar al médico si usas nitroglicerina sublingual (puede tener menor eficacia en ALDH2*2)."
+      ],
+      "non_substitution_guardrail": "En adultos mayores con historial de consumo pesado de alcohol/tabaco + ALDH2 GA, consultar sobre endoscopía digestiva alta.",
+      "red_flags": [
+        "Dificultad o dolor al tragar alimentos sólidos (disfagia progresiva) o pérdida de peso involuntaria"
+      ]
+    },
+    "HFE_IRON": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "EASL Hemochromatosis 2022 (flebotomía pre-cirrótica normaliza sobrevida); Fletcher (alcohol >=60 g/d -> ~9x cirrosis); Vibrio vulnificus ~50 % letalidad en sobrecarga.",
+      "rrr_pct": 80,
+      "nnt_text": "Prevención completa de cirrosis si se vigila antes de sobrecarga",
+      "routine_actions": [
+        "Evitar multivitamínicos con hierro y megadosis de vitamina C junto con las comidas.",
+        "Evitar mariscos crudos (especialmente ostras) si hay elevación de ferritina/TSAT por riesgo de infección grave por Vibrio vulnificus.",
+        "Limitar el alcohol y realizar control periódico de TSAT y ferritina en ayunas (donación de sangre voluntaria si elegible)."
+      ],
+      "non_substitution_guardrail": "No iniciar flebotomías terapéuticas sin confirmar sobrecarga bioquímica (TSAT >45 % F / >50 % M y ferritina >200 F / >300 M).",
+      "red_flags": [
+        "Fiebre súbita con ampollas cutáneas tras ingerir mariscos crudos (urgencia médica)",
+        "Dolor abdominal superior derecho, fatiga marcada o coloración amarillenta de ojos/piel"
+      ]
+    },
+    "LCT_LACTOSE": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "Misselwitz Gut 2019 (mayoría tolera <=12 g lactosa con comidas).",
+      "rrr_pct": 50,
+      "nnt_text": "Alivio sintomático sin déficit nutricional",
+      "routine_actions": [
+        "Preferir lácteos fermentados (yogur, quesos curados), leche deslactosada o enzima lactasa si hay distensión abdominal.",
+        "Asegurar ingesta adecuada de calcio (1.000-1.200 mg/día) y vitamina D (600-800 UI/día) para proteger masa ósea."
+      ],
+      "non_substitution_guardrail": "Rasgo fisiológico benigno: nunca etiquetar como alergia alimentaria ni suspender calcio sin reemplazo.",
+      "red_flags": [
+        "Diarrea con sangre, fiebre o pérdida de peso (no atribuibles a intolerancia a la lactosa)"
+      ]
+    },
+    "VTE_F5": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "CDC MEC Cat 4 / ASH Thrombophilia 2023 (ACO estrogénicos + F5 Leiden -> ~35x TEV).",
+      "rrr_pct": 85,
+      "nnt_text": "Evitación directa de disparador protrombótico mayor",
+      "routine_actions": [
+        "Evitar anticonceptivos con estrógenos y TRH oral; usar alternativas seguras libres de estrógenos (DIU o progestágeno solo).",
+        "En vuelos largos (>4 h) o inmovilización: hidratación, movilidad de pantorrillas y consultar profilaxis ante cirugías."
+      ],
+      "non_substitution_guardrail": "No suspender ni iniciar anticoagulación crónica por sí solo sin valoración médica.",
+      "red_flags": [
+        "Hinchazón asimétrica, calor o dolor en una pantorrilla o muslo",
+        "Falta de aire súbita o dolor torácico al respirar profundo (urgencia por posible embolia pulmonar)"
+      ]
+    },
+    "STROKE_ICH_AF": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "RE-LY / ARISTOTLE / ENGAGE AF-TIMI 48 subanálisis EAS (~50 % menos hemorragia intracraneal con DOAC vs. warfarina).",
+      "rrr_pct": 50,
+      "nnt_text": "Reducción ~50 % de sangrado intracraneal con DOAC + PA controlada",
+      "routine_actions": [
+        "Control estricto de presión arterial (<130/80 mmHg) y adherencia diaria al anticoagulante prescrito.",
+        "Evitar AINEs de venta libre (ibuprofeno, naproxeno, aspirina no indicada) que multiplican el riesgo de sangrado.",
+        "Revisar función renal (creatinina/eGFR) periódicamente para ajuste exacto de dosis de DOAC."
+      ],
+      "non_substitution_guardrail": "Nunca suspender un anticoagulante por cuenta propia sin alternativa indicada por tu médico.",
+      "red_flags": [
+        "Debilidad súbita de cara/brazo/pierna, dificultad para hablar o cefalea súbita intensa (llamar a emergencias)",
+        "Heces negras, vómitos oscuros o sangrado que no cede"
+      ]
+    },
+    "PROSTATE": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "BARCODE1 (NEJM 2025): tamizaje dirigido por PSA+RMN en varones EUR 55-69 años percentil >=90.",
+      "rrr_pct": 20,
+      "nnt_text": "Detección precoz de tumores clínicamente significativos en ventana 55-69 a.",
+      "routine_actions": [
+        "Mantener peso saludable, ejercicio regular y cero tabaco (reduce mortalidad cardiovascular competitiva y progresión).",
+        "Discutir en consulta protocolo PSA + RMN multiparamétrica únicamente dentro de la ventana etaria y de ancestría validada."
+      ],
+      "non_substitution_guardrail": "Los hábitos no reemplazan la evaluación urológica ante PSA elevado o síntomas urinarios.",
+      "red_flags": [
+        "Sangre en orina, dificultad progresiva para orinar o dolor óseo lumbar persistente"
+      ]
+    },
+    "GENERAL_PGX": {
+      "layer": "CAPA_3_MEDICATION_SAFETY",
+      "evidence_citation": "PREPARE Study (Swen et al., Lancet 2023): pasaporte PGx reduce 30 % las reacciones adversas clínicamente relevantes.",
+      "rrr_pct": 30,
+      "nnt_text": "-30 % RAMs clínicamente relevantes con verificación pre-prescripción",
+      "routine_actions": [
+        "Llevar siempre el Pasaporte Genómico (QR offline en el teléfono o tarjeta impresa) a consultas, guardias, odontología y cirugías.",
+        "No automedicarse ni comprar analgésicos/antiinflamatorios/antiácidos sin verificar interacciones en el pasaporte.",
+        "Avisar a familiares de 1.er grado si un hallazgo monogénico o mitocondrial es confirmado en laboratorio clínico."
+      ],
+      "non_substitution_guardrail": "JAMÁS suspender un medicamento recetado de forma brusca sin coordinación con el médico prescriptor (salvo reacción alérgica grave o emergencia).",
+      "red_flags": [
+        "Erupción cutánea dolorosa, ampollas en piel/boca o fiebre tras iniciar un fármaco nuevo (urgencia inmediata por posible SJS/TEN/DRESS)",
+        "Dolor muscular intenso con orina oscura (posible rabdomiólisis)",
+        "Fiebre alta o úlceras bucales bajo inmunosupresores o quimioterapia (posible neutropenia febril)"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "3.1.0",
+  "table_name": "phenoconversion_v31",
+  "description": "Factores multiplicativos isoforma-específicos de fenoconversión por DDI farmacológico, disfunción hepática (Child-Pugh), disfunción renal (eGFR) e inflamación aguda (CRP).",
+  "hepatic_child_pugh": {
+    "NONE": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
+    "A": {"CYP3A4": 0.59, "CYP2C19": 0.32, "CYP2D6": 0.76, "CYP2C9": 0.69, "UGT1A1": 0.75, "OATP1B1": 0.70},
+    "B": {"CYP3A4": 0.39, "CYP2C19": 0.26, "CYP2D6": 0.33, "CYP2C9": 0.54, "UGT1A1": 0.22, "OATP1B1": 0.45},
+    "C": {"CYP3A4": 0.25, "CYP2C19": 0.12, "CYP2D6": 0.11, "CYP2C9": 0.33, "UGT1A1": 0.12, "OATP1B1": 0.25}
+  },
+  "inflam_crp": {
+    "threshold_mg_l": 50.0,
+    "normal": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
+    "elevated": {"CYP3A4": 0.39, "CYP2C19": 0.43, "CYP2D6": 1.0, "CYP2C9": 1.79, "UGT1A1": 0.85, "OATP1B1": 0.70}
+  },
+  "renal_egfr": {
+    "normal_ge_60": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
+    "ckd3_30_to_59": {"CYP3A4": 1.0, "CYP2C19": 0.90, "CYP2D6": 0.80, "CYP2C9": 0.85, "UGT1A1": 0.90, "OATP1B1": 0.60},
+    "ckd45_le_30": {"CYP3A4": 1.0, "CYP2C19": 0.80, "CYP2D6": 0.60, "CYP2C9": 0.75, "UGT1A1": 0.80, "OATP1B1": 0.32}
+  },
+  "ddi_modifiers": {
+    "bupropion": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Bupropión inhibe fuertemente CYP2D6 (fenoconversión a PM efectiva independientemente del genotipo o chip DTC)."},
+    "fluoxetine": {"CYP2D6": 0.0, "CYP2C19": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluoxetina (y norfluoxetina) convierte CYP2D6 a PM y reduce CYP2C19 hasta 5 semanas tras suspensión."},
+    "paroxetine": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Paroxetina inhibe fuertemente CYP2D6 (fenoconversión PM)."},
+    "quinidine": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Quinidina inhibe fuertemente CYP2D6."},
+    "duloxetine": {"CYP2D6": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Duloxetina inhibe moderadamente CYP2D6."},
+    "mirabegron": {"CYP2D6": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Mirabegrón inhibe moderadamente CYP2D6."},
+    "omeprazole": {"CYP2C19": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Omeprazol inhibe CYP2C19 y reduce activación de clopidogrel."},
+    "esomeprazole": {"CYP2C19": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Esomeprazol inhibe CYP2C19 y reduce activación de clopidogrel."},
+    "fluvoxamine": {"CYP2C19": 0.1, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluvoxamina inhibe fuertemente CYP2C19."},
+    "fluconazole": {"CYP2C19": 0.2, "CYP2C9": 0.4, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluconazol inhibe CYP2C19 y CYP2C9 (alto riesgo con warfarina/AINEs)."},
+    "amiodarone": {"CYP2C9": 0.5, "CYP2D6": 0.5, "CYP3A4": 0.6, "strength": "MODERATE_INHIBITOR", "clinical_note": "Amiodarona inhibe CYP2C9 y potencia warfarina."},
+    "clarithromycin": {"CYP3A4": 0.15, "OATP1B1": 0.4, "strength": "STRONG_INHIBITOR", "clinical_note": "Claritromicina inhibe CYP3A4 y OATP1B1 (riesgo de rabdomiólisis con estatinas)."},
+    "rifampin": {"CYP3A4": 2.5, "CYP2C19": 2.0, "CYP2C9": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Rifampicina induce fuertemente múltiples CYPs."}
+  }
+}

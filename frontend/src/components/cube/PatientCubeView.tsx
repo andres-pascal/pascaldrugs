@@ -1,20 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   CalendarPlus,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardCopy,
   Clock,
   EyeOff,
+  GraduationCap,
   HeartHandshake,
+  HelpCircle,
   Lock,
+  MessageCircleQuestion,
   Pill,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
 } from "lucide-react";
 import {
   buildDiscreetIcsEvent,
@@ -25,6 +33,8 @@ import {
 interface PatientCubeViewProps {
   response: CubeSliceResponse;
   caregiverMode?: boolean;
+  onOpenTutorial?: () => void;
+  onOpenEvidenceTab?: () => void;
 }
 
 interface PatientIconArray {
@@ -42,6 +52,7 @@ interface PatientIconArray {
 interface PatientCardItem {
   cell_id: string;
   titulo: string;
+  codigo_tecnico?: string;
   nivel_alerta: string;
   epistemic_state: string;
   prov_subtype: string;
@@ -50,11 +61,14 @@ interface PatientCardItem {
   credibilidad_resumen: string;
   requiere_escudo_antipanico: boolean;
   agencia_primero_eppm: string;
+  por_que_importa_mecanismo?: string;
+  pregunta_sugerida_medico?: string;
   que_si_significa: string;
   que_no_significa: string;
   relevancia_hoy_vs_futuro: string;
   frecuencia_natural_100?: string | null;
   icon_array_10x10?: PatientIconArray | null;
+  fuentes_evidencia?: string[];
   siguiente_examen: {
     modalidad: string;
     titulo: string;
@@ -85,8 +99,36 @@ function downloadIcs(filename: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
+function plainConfidenceBadge(tier: number): { label: string; cls: string; tinyTech: string } {
+  if (tier === 1) {
+    return {
+      label: "Confirmado en laboratorio médico",
+      cls: "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300",
+      tinyTech: "Nivel 1 · CLIA/DDI",
+    };
+  }
+  if (tier === 2) {
+    return {
+      label: "Alta concordancia · Pendiente confirmación clínica",
+      cls: "bg-sky-100 text-sky-950 ring-1 ring-sky-300",
+      tinyTech: "Nivel 2 · Orientativo",
+    };
+  }
+  if (tier === 4) {
+    return {
+      label: "Baja certeza en prueba casera (alta probabilidad de falsa alarma)",
+      cls: "bg-orange-100 text-orange-950 ring-1 ring-orange-300",
+      tinyTech: "Nivel 4 · Requiere confirmación",
+    };
+  }
+  return {
+    label: "Resultado condicional · Conviene complementar con análisis",
+    cls: "bg-violet-100 text-violet-950 ring-1 ring-violet-300",
+    tinyTech: `Nivel ${tier}`,
+  };
+}
+
 function DualIpdasIconArray({ data }: { data: PatientIconArray }) {
-  // Visual 10x10 representation (scaled cleanly even when denominator is 1,000)
   const scaleTo100 = data.total_people === 1000 ? 0.1 : 1;
   const residualDots = Math.max(
     1,
@@ -98,41 +140,41 @@ function DualIpdasIconArray({ data }: { data: PatientIconArray }) {
   );
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50/70 to-white p-4">
+      <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center">
         <div
-          className="grid shrink-0 grid-cols-10 gap-1 rounded-lg bg-white p-2 ring-1 ring-slate-200"
+          className="grid shrink-0 grid-cols-10 gap-1.5 rounded-xl bg-white p-2.5 shadow-2xs ring-1 ring-cyan-200"
           role="img"
           aria-label={data.caption_plain_es}
         >
           {Array.from({ length: 100 }).map((_, idx) => {
-            let color = "bg-slate-200"; // People WITHOUT the event (positive complement)
-            if (idx < residualDots) color = "bg-amber-600"; // Residual risk with prevention
-            else if (idx < residualDots + preventedDots) color = "bg-emerald-500"; // Prevented (ARR)
+            let color = "bg-slate-200";
+            if (idx < residualDots) color = "bg-orange-500";
+            else if (idx < residualDots + preventedDots) color = "bg-emerald-500";
             return <span key={idx} className={`h-2.5 w-2.5 rounded-full ${color}`} />;
           })}
         </div>
         <div className="space-y-1.5 text-xs text-slate-700">
-          <p className="font-semibold text-slate-900">{data.caption_plain_es}</p>
+          <p className="text-sm font-bold text-slate-900">{data.caption_plain_es}</p>
           {data.uncertainty_ci_90_pct && data.uncertainty_ci_90_pct.length === 2 && (
-            <p className="text-[11px] text-slate-600">
-              Banda honesta de incertidumbre (90 %): entre{" "}
-              <strong>{data.uncertainty_ci_90_pct[0]} %</strong> y{" "}
-              <strong>{data.uncertainty_ci_90_pct[1]} %</strong>.
+            <p className="text-xs text-slate-600">
+              Margen honesto de estimación: entre <strong>{data.uncertainty_ci_90_pct[0]} %</strong> y{" "}
+              <strong>{data.uncertainty_ci_90_pct[1]} %</strong>{" "}
+              <span className="text-[10px] text-slate-400">(IC 90 % CalPred)</span>.
             </p>
           )}
-          <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-medium">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-slate-700">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              NO presentan evento ({data.people_without_event_current}/{data.total_people})
+              NO presentan el problema ({data.people_without_event_current}/{data.total_people})
             </span>
             <span className="inline-flex items-center gap-1.5 text-emerald-800">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              Evitables con prevención ({data.prevented_in_denominator}/{data.total_people})
+              Evitados con prevención activa ({data.prevented_in_denominator}/{data.total_people})
             </span>
-            <span className="inline-flex items-center gap-1.5 text-amber-900">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-600" />
-              Riesgo residual ({data.risk_dots_with_active_prevention}/{data.total_people})
+            <span className="inline-flex items-center gap-1.5 text-orange-800">
+              <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+              Riesgo que requiere vigilancia ({data.risk_dots_with_active_prevention}/{data.total_people})
             </span>
           </div>
         </div>
@@ -141,14 +183,23 @@ function DualIpdasIconArray({ data }: { data: PatientIconArray }) {
   );
 }
 
-export function PatientCubeView({ response, caregiverMode = false }: PatientCubeViewProps) {
+export function PatientCubeView({
+  response,
+  caregiverMode = false,
+  onOpenTutorial,
+  onOpenEvidenceTab,
+}: PatientCubeViewProps) {
   const [calmMode, setCalmMode] = useState(true);
   const [unlockedShields, setUnlockedShields] = useState<Record<string, boolean>>({});
   const [openDrawer, setOpenDrawer] = useState<"blind" | "noise" | "vus" | "vault" | null>(null);
-  const [selectedOtcId, setSelectedOtcId] = useState<string>("nsaids_otc");
-  const [ifCue, setIfCue] = useState("Al llegar a la farmacia o recibir una receta");
-  const [thenHabit, setThenHabit] = useState("reviso mi Pasaporte QR antes de comprar o iniciar un fármaco");
+  const [selectedOtcId, setSelectedOtcId] = useState<string>("clopidogrel_heart");
+  const [otcQuery, setOtcQuery] = useState("");
+  const [ifCue, setIfCue] = useState("Cuando vaya a la farmacia o me entreguen una receta nueva");
+  const [thenHabit, setThenHabit] = useState(
+    "revisaré mi lista de antecedentes genéticos antes de comprar o tomar el medicamento",
+  );
   const [planSaved, setPlanSaved] = useState(false);
+  const [copiedHistory, setCopiedHistory] = useState(false);
 
   const view = response.rendered_view as Record<string, unknown>;
   const cards = (view.tarjetas_accionables as PatientCardItem[] | undefined) || [];
@@ -169,35 +220,116 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
   };
   const vaultDrawer = (view.boveda_condicional as Array<Record<string, unknown>> | undefined) || [];
   const caregiverChecklist = (view.lista_cuidador as string[] | undefined) || [];
+  const historyAndQuestions = (view.antecedentes_y_preguntas_medico as {
+    confirmados_para_anexar?: string[];
+    pendientes_de_confirmar?: string[];
+    preguntas_clave_consulta?: Array<{ tema: string; pregunta: string; prioridad: string }>;
+  } | undefined) || {};
 
-  const presentGenes = new Set(response.cells.map((c) => c.gene_or_domain.toUpperCase()));
-  const visibleCards = calmMode ? cards.slice(0, 4) : cards;
-  const activeOtc = OTC_PHARMACY_GUARDRAILS.find((o) => o.id === selectedOtcId) || OTC_PHARMACY_GUARDRAILS[0];
+  const presentGenes = useMemo(
+    () => new Set(response.cells.map((c) => c.gene_or_domain.toUpperCase())),
+    [response.cells],
+  );
+
+  // Filter & sort Pharmacy / Medication guardrails (putting profile matches first!)
+  const filteredOtcItems = useMemo(() => {
+    const q = otcQuery.trim().toLowerCase();
+    const list = OTC_PHARMACY_GUARDRAILS.filter((item) => {
+      if (!q) return true;
+      return (
+        item.categoryLabel.toLowerCase().includes(q) ||
+        item.examples.toLowerCase().includes(q) ||
+        item.headline.toLowerCase().includes(q) ||
+        item.triggerGenes.some((g) => g.toLowerCase().includes(q))
+      );
+    });
+    return [...list].sort((a, b) => {
+      const hitA = a.triggerGenes.some((g) => presentGenes.has(g)) ? 1 : 0;
+      const hitB = b.triggerGenes.some((g) => presentGenes.has(g)) ? 1 : 0;
+      return hitB - hitA;
+    });
+  }, [otcQuery, presentGenes]);
+
+  const activeOtc =
+    filteredOtcItems.find((o) => o.id === selectedOtcId) ||
+    filteredOtcItems[0] ||
+    OTC_PHARMACY_GUARDRAILS[0];
   const otcMatchesProfile = activeOtc.triggerGenes.some((g) => presentGenes.has(g));
 
+  const visibleCards = calmMode ? cards.slice(0, 4) : cards;
   const firstHabitSuggestion =
     cards.flatMap((c) => c.acciones_dia_a_dia.habitos_concretos)[0] ||
-    "Caminar a paso rápido >=150 min/sem + 2 sesiones de fuerza";
+    "Caminar a paso rápido 30 minutos 5 veces por semana + 2 días de fuerza";
   const firstCheckup = cards.find((c) => c.siguiente_examen.modalidad !== "none");
+
+  const copyGeneticHistoryText = async () => {
+    const lines = [
+      "ANTECEDENTES GENÉTICOS PARA CONSULTA MÉDICA (sin datos personales)",
+      "",
+      "1. Hallazgos confirmados o calibrados:",
+      ...(historyAndQuestions.confirmados_para_anexar?.length
+        ? historyAndQuestions.confirmados_para_anexar.map((x) => `- ${x}`)
+        : ["- Ninguno confirmado en laboratorio médico aún."]),
+      "",
+      "2. Señales orientativas pendientes de confirmar en laboratorio clínico:",
+      ...(historyAndQuestions.pendientes_de_confirmar?.length
+        ? historyAndQuestions.pendientes_de_confirmar.map((x) => `- ${x}`)
+        : ["- Ninguna pendiente."]),
+      "",
+      "3. Preguntas clave para revisar en consulta:",
+      ...(historyAndQuestions.preguntas_clave_consulta?.length
+        ? historyAndQuestions.preguntas_clave_consulta.map((q) => `- [${q.prioridad}] ${q.pregunta}`)
+        : ["- Confirmar calendario de chequeos preventivos por edad y antecedentes."]),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopiedHistory(true);
+      setTimeout(() => setCopiedHistory(false), 2400);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   return (
     <div className="space-y-5">
-      {/* Top Calm Mode & Headline Strip */}
-      <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/90 to-white p-4 shadow-2xs sm:p-5">
+      {/* Vivid, Warm Patient Hero Banner */}
+      <div className="rounded-3xl bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 p-5 text-white shadow-md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-100/90 px-2.5 py-0.5 text-[11px] font-bold text-teal-900">
-              {caregiverMode ? (
-                <>
-                  <HeartHandshake className="h-3.5 w-3.5" /> Lente Cuidador/a
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="h-3.5 w-3.5" /> Lente Paciente (IPDAS · Anti-Nocebo)
-                </>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-xs font-extrabold backdrop-blur-xs">
+                {caregiverMode ? (
+                  <>
+                    <HeartHandshake className="h-3.5 w-3.5" /> Vista para Cuidador/a
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="h-3.5 w-3.5" /> Tu Resumen Claro de Salud
+                  </>
+                )}
+              </span>
+              {onOpenTutorial && (
+                <button
+                  type="button"
+                  onClick={onOpenTutorial}
+                  className="inline-flex items-center gap-1 rounded-full bg-amber-300/95 px-3 py-0.5 text-xs font-extrabold text-slate-950 shadow-2xs transition hover:bg-amber-200"
+                >
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  ¿Cómo leer estos datos? (Tutorial)
+                </button>
+              )}
+              {onOpenEvidenceTab && (
+                <button
+                  type="button"
+                  onClick={onOpenEvidenceTab}
+                  className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold text-white transition hover:bg-white/30"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Ver qué se comparó y evidencia
+                </button>
               )}
             </div>
-            <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-lg font-extrabold leading-snug sm:text-xl">
               {String(view.titular_principal || "Tu resumen claro y accionable")}
             </h2>
           </div>
@@ -206,25 +338,25 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
             type="button"
             onClick={() => setCalmMode((prev) => !prev)}
             aria-pressed={calmMode}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-extrabold shadow-xs transition ${
               calmMode
-                ? "border-teal-700 bg-teal-800 text-white"
-                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                ? "bg-white text-teal-900 hover:bg-teal-50"
+                : "bg-slate-900/40 text-white ring-1 ring-white/40 hover:bg-slate-900/60"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {calmMode ? "Modo Calma: Activo (Solo lo esencial)" : "Modo Calma: Desactivado (Ver todo)"}
+            {calmMode ? "Modo Calma: Solo lo esencial" : "Mostrando todos los detalles"}
           </button>
         </div>
 
-        {/* Active STAT Alerts Banner */}
+        {/* Active Urgent Medication / Safety Alerts */}
         {response.active_hard_stops.length > 0 && (
-          <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-sm text-rose-950">
+          <div className="mt-4 rounded-2xl border-2 border-rose-200 bg-rose-50 p-4 text-sm text-rose-950 shadow-xs">
             <div className="flex items-center gap-2 font-extrabold text-rose-900">
-              <ShieldAlert className="h-4 w-4 shrink-0" />
-              Atención prioritaria hoy (comentar con tu médico antes de iniciar o cambiar)
+              <ShieldAlert className="h-5 w-5 shrink-0 text-rose-600" />
+              Revisión prioritaria hoy — conversa esto con tu médico antes de iniciar o cambiar
             </div>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs font-medium">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs font-semibold text-rose-900">
               {response.active_hard_stops.map((hs, i) => (
                 <li key={i}>{hs}</li>
               ))}
@@ -232,11 +364,13 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
           </div>
         )}
 
-        {/* Orthogonal Biochemical Overrides */}
+        {/* Direct Clinical / Lab Overrides */}
         {response.orthogonal_overrides.length > 0 && (
-          <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-xs text-indigo-950">
-            <p className="font-bold text-indigo-900">Nota de exámenes clínicos directos (sin ADN extra):</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+          <div className="mt-3 rounded-2xl bg-white/95 p-3.5 text-xs text-indigo-950 shadow-2xs">
+            <p className="font-extrabold text-indigo-900">
+              Ajuste importante en tus exámenes de sangre (no requiere otro examen de ADN):
+            </p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 font-medium">
               {response.orthogonal_overrides.map((ov, i) => (
                 <li key={i}>{ov}</li>
               ))}
@@ -246,8 +380,8 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
 
         {/* Caregiver Checklist */}
         {caregiverMode && caregiverChecklist.length > 0 && (
-          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
-            <p className="font-bold">Lista rápida para el cuidador/a:</p>
+          <div className="mt-3 rounded-2xl bg-amber-50 p-3.5 text-xs text-amber-950">
+            <p className="font-extrabold">Lista rápida para el cuidador/a:</p>
             <ul className="mt-1 space-y-1">
               {caregiverChecklist.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
@@ -260,40 +394,42 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
         )}
       </div>
 
-      {/* Actionable Cards (Max 4 in Calm Mode) */}
+      {/* Actionable Cards with Plain-Spanish "WHY IT MATTERS" Mechanism */}
       <div className="space-y-4">
         {visibleCards.map((card) => {
           const isShieldLocked = card.requiere_escudo_antipanico && !unlockedShields[card.cell_id];
+          const conf = plainConfidenceBadge(card.credibilidad_tier);
 
           if (isShieldLocked) {
             return (
               <div
                 key={card.cell_id}
-                className="rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-5 shadow-2xs"
+                className="rounded-3xl border-2 border-orange-300 bg-gradient-to-br from-orange-50 via-amber-50 to-white p-5 shadow-sm"
               >
                 <div className="flex items-start gap-3">
-                  <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-700" />
-                  <div className="space-y-2">
-                    <span className="inline-block rounded-full bg-amber-200/80 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950">
-                      Escudo Anti-Pánico Bayesiano · Respira primero
+                  <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-orange-600" />
+                  <div className="space-y-2.5">
+                    <span className="inline-block rounded-full bg-orange-200 px-3 py-0.5 text-xs font-extrabold text-orange-950">
+                      Respira primero · Escudo contra falsas alarmas
                     </span>
                     <h3 className="text-base font-extrabold text-slate-900">
-                      Alerta rara en chip comercial ({card.titulo}): 84–96 % de probabilidad de ser un error técnico del chip
+                      Alerta rara en prueba casera ({card.titulo}): 84 a 96 de cada 100 veces es un error técnico del chip
                     </h3>
-                    <p className="text-sm text-slate-800">
-                      En estudios clínicos (<em>Weedon BMJ 2021</em>; <em>Tandy-Connor 2018</em>), la gran mayoría de las alertas raras en microarrays comerciales resultan ser <strong>falsos positivos</strong>. Esto <strong>NO</strong> es un diagnóstico ni justifica decisiones irreversibles hasta confirmarlo en un laboratorio clínico acreditado (CLIA).
+                    <p className="text-sm leading-relaxed text-slate-800">
+                      Estudios médicos independientes (<em>British Medical Journal 2021</em>) demostraron que casi todas las alertas raras de cáncer o corazón en pruebas comerciales caseras son <strong>falsos positivos</strong>. Esto <strong>NO</strong> es un diagnóstico y jamás justifica cirugías ni alarmas definitivas hasta confirmarlo en un laboratorio médico acreditado.
                     </p>
-                    <p className="rounded-lg bg-white/90 p-2.5 text-xs font-semibold text-slate-800 ring-1 ring-amber-200">
-                      Paso exacto sugerido para el lunes: <strong>{card.siguiente_examen.titulo}</strong> ({card.siguiente_examen.costo_orientativo || ""} · {card.siguiente_examen.tat || ""}).
+                    <p className="rounded-xl bg-white p-3 text-xs font-bold text-slate-800 ring-1 ring-orange-200">
+                      Siguiente paso exacto para tu consulta: <strong>{card.siguiente_examen.titulo}</strong>{" "}
+                      {card.siguiente_examen.tat ? `(demora habitual: ${card.siguiente_examen.tat})` : ""}.
                     </p>
                     <button
                       type="button"
                       onClick={() =>
                         setUnlockedShields((prev) => ({ ...prev, [card.cell_id]: true }))
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-800 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-amber-900"
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-orange-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-orange-700"
                     >
-                      Entiendo que NO es un diagnóstico — ver detalle y orden confirmatoria
+                      Entiendo que NO es un diagnóstico — ver explicación completa y paso confirmatorio
                     </button>
                   </div>
                 </div>
@@ -304,119 +440,148 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
           return (
             <article
               key={card.cell_id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5"
+              className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
             >
-              {/* Agency-First EPPM Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-extrabold text-slate-900">{card.titulo}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      card.credibilidad_tier === 1
-                        ? "bg-emerald-100 text-emerald-900"
-                        : card.credibilidad_tier === 2
-                          ? "bg-sky-100 text-sky-900"
-                          : card.credibilidad_tier === 4
-                            ? "bg-amber-100 text-amber-950"
-                            : "bg-slate-100 text-slate-800"
-                    }`}
-                  >
-                    {card.credibilidad_banda || `Tier ${card.credibilidad_tier} · ${card.credibilidad_resumen}`}
+              {/* Vivid Accent Top Bar */}
+              <div
+                className={`h-1.5 w-full ${
+                  card.nivel_alerta === "TIER_0_STAT"
+                    ? "bg-gradient-to-r from-rose-500 to-orange-500"
+                    : card.nivel_alerta === "TIER_1_SHORT_TERM"
+                      ? "bg-gradient-to-r from-amber-500 to-teal-500"
+                      : "bg-gradient-to-r from-teal-500 to-emerald-500"
+                }`}
+              />
+
+              <div className="p-4 sm:p-5 space-y-4">
+                {/* Plain Title + Confidence Badge + Tiny Technical Tag */}
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                      {card.titulo}
+                    </h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${conf.cls}`}>
+                        {conf.label}
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-400">
+                        Ref. médica: {card.codigo_tecnico || card.titulo} · {conf.tinyTech}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="rounded-xl bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 ring-1 ring-emerald-200">
+                    {card.agencia_primero_eppm}
                   </span>
                 </div>
-                <span className="text-xs font-semibold text-teal-800">
-                  {card.agencia_primero_eppm}
-                </span>
-              </div>
 
-              {/* Dual Column: What YES / What NO */}
-              <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl bg-teal-50/70 p-3.5 ring-1 ring-teal-200/70">
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-teal-900">
-                    Qué SÍ significa hoy
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-800">
-                    {card.que_si_significa}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-teal-900">
-                    Horizonte: {card.relevancia_hoy_vs_futuro}
-                  </p>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-slate-700">
-                    Qué NO significa (Anti-fatalismo / Anti-falsa tranquilidad)
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                    {card.que_no_significa}
-                  </p>
-                </div>
-              </div>
-
-              {/* IPDAS 2021 Dual Icon Array */}
-              {card.icon_array_10x10 && (
-                <div className="mt-3.5">
-                  <DualIpdasIconArray data={card.icon_array_10x10} />
-                </div>
-              )}
-
-              {/* Next Exact Exam + What NOT to Order */}
-              {card.siguiente_examen.modalidad !== "none" && (
-                <div className="mt-3.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-extrabold text-amber-950">
-                      Siguiente paso exacto: {card.siguiente_examen.titulo}
+                {/* NEW: Crystal-Clear Biological Mechanism ("¿Por qué pasa esto en tu cuerpo?") */}
+                {card.por_que_importa_mecanismo && (
+                  <div className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50/60 p-3.5 text-sm text-slate-800">
+                    <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-sky-900">
+                      <HelpCircle className="h-4 w-4 text-sky-600" />
+                      ¿Qué hace esto en tu cuerpo y por qué importa?
                     </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadIcs(
-                          `control-preventivo-${card.titulo.toLowerCase()}.ics`,
-                          buildDiscreetIcsEvent({
-                            titleDiscreet: "Control preventivo de salud — llevar resumen",
-                            description: `Consultar en visita médica sobre: ${card.siguiente_examen.titulo}. (Recordatorio privado 0% PHI)`,
-                            daysFromNow: card.siguiente_examen.urgencia === "STAT_24_72H" ? 2 : 14,
-                          }),
-                        )
-                      }
-                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5" />
-                      Recordatorio .ics discreto
-                    </button>
+                    <p className="mt-1.5 leading-relaxed">{card.por_que_importa_mecanismo}</p>
                   </div>
-                  <p className="mt-1 text-slate-700">{card.siguiente_examen.por_que}</p>
-                  {card.siguiente_examen.que_no_pedir.length > 0 && (
-                    <p className="mt-1.5 font-semibold text-rose-900">
-                      Qué NO pedir: {card.siguiente_examen.que_no_pedir[0]}
+                )}
+
+                {/* Dual Column: What YES / What NO */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl bg-teal-50/70 p-3.5 ring-1 ring-teal-200">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-teal-900">
+                      Qué SÍ significa para ti hoy
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-800">
+                      {card.que_si_significa}
+                    </p>
+                    <p className="mt-2 text-xs font-bold text-teal-900">
+                      Cuándo importa: {card.relevancia_hoy_vs_futuro}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-slate-700">
+                      Qué NO significa (para tu tranquilidad)
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                      {card.que_no_significa}
+                    </p>
+                  </div>
+                </div>
+
+                {/* IPDAS Dual Icon Array */}
+                {card.icon_array_10x10 && <DualIpdasIconArray data={card.icon_array_10x10} />}
+
+                {/* Next Exact Exam + Discreet .ics */}
+                {card.siguiente_examen.modalidad !== "none" && (
+                  <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-extrabold text-amber-950">
+                        Próximo examen sugerido: {card.siguiente_examen.titulo}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadIcs(
+                            `recordatorio-control-${(card.codigo_tecnico || "salud").toLowerCase()}.ics`,
+                            buildDiscreetIcsEvent({
+                              titleDiscreet: "Control preventivo de salud — llevar resumen",
+                              description: `Consultar en visita médica sobre: ${card.siguiente_examen.titulo}.`,
+                              daysFromNow: card.siguiente_examen.urgencia === "STAT_24_72H" ? 2 : 14,
+                            }),
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                      >
+                        <CalendarPlus className="h-3.5 w-3.5" />
+                        Agendar recordatorio discreto
+                      </button>
+                    </div>
+                    <p className="mt-1 text-slate-800">{card.siguiente_examen.por_que}</p>
+                    {card.siguiente_examen.que_no_pedir.length > 0 && (
+                      <p className="mt-1.5 font-bold text-rose-900">
+                        Evitar gasto inútil: {card.siguiente_examen.que_no_pedir[0]}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Quantified Daily Modifiable Habits */}
+                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white p-3.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-extrabold text-emerald-950">
+                      Hábitos cotidianos que SÍ reducen el riesgo
+                    </p>
+                    {card.acciones_dia_a_dia.nnt_texto && (
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                        {card.acciones_dia_a_dia.nnt_texto}
+                      </span>
+                    )}
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-slate-800">
+                    {card.acciones_dia_a_dia.habitos_concretos
+                      .slice(0, calmMode ? 3 : 6)
+                      .map((h, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="mt-2.5 border-t border-emerald-200/70 pt-2 text-[11px] font-semibold text-emerald-950">
+                    Importante: {card.acciones_dia_a_dia.regla_no_sustitucion}
+                  </p>
+                  {card.acciones_dia_a_dia.senales_alarma_urgencias.length > 0 && (
+                    <p className="mt-1.5 text-[11px] font-bold text-rose-800">
+                      Cuándo acudir a urgencias:{" "}
+                      {card.acciones_dia_a_dia.senales_alarma_urgencias.join(" · ")}
                     </p>
                   )}
                 </div>
-              )}
 
-              {/* Quantified Daily Modifiable Habits */}
-              <div className="mt-3.5 rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-extrabold text-emerald-950">
-                    Acciones cotidianas modificables basadas en evidencia
-                  </p>
-                  {card.acciones_dia_a_dia.nnt_texto && (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
-                      {card.acciones_dia_a_dia.nnt_texto}
-                    </span>
-                  )}
-                </div>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-slate-800">
-                  {card.acciones_dia_a_dia.habitos_concretos.slice(0, calmMode ? 3 : 6).map((h, i) => (
-                    <li key={i}>{h}</li>
-                  ))}
-                </ul>
-                <p className="mt-2 border-t border-emerald-200/70 pt-2 text-[11px] font-semibold text-emerald-950">
-                  Regla de no sustitución: {card.acciones_dia_a_dia.regla_no_sustitucion}
-                </p>
-                {card.acciones_dia_a_dia.senales_alarma_urgencias.length > 0 && (
-                  <p className="mt-1.5 text-[11px] font-semibold text-rose-800">
-                    Señales de alarma (consultar de inmediato):{" "}
-                    {card.acciones_dia_a_dia.senales_alarma_urgencias.join(" · ")}
+                {/* Tiny Transparent Evidence Footer */}
+                {card.fuentes_evidencia && card.fuentes_evidencia.length > 0 && (
+                  <p className="text-[10px] font-medium text-slate-400">
+                    Respaldo científico: {card.fuentes_evidencia.join(" · ")}
                   </p>
                 )}
               </div>
@@ -428,38 +593,142 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
           <button
             type="button"
             onClick={() => setCalmMode(false)}
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-teal-800 hover:bg-teal-50"
+            className="w-full rounded-2xl border border-teal-200 bg-white py-2.5 text-xs font-extrabold text-teal-800 hover:bg-teal-50"
           >
-            Ver las {cards.length - 4} tarjetas adicionales (desactivar Modo Calma)
+            Ver las {cards.length - 4} tarjetas adicionales
           </button>
         )}
       </div>
 
-      {/* Pattern 1: Pharmacy / OTC Counter Quick Interceptor ("Pregunta antes de tomar") */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
-        <div className="flex items-center gap-2">
-          <Pill className="h-5 w-5 text-teal-700" />
-          <div>
-            <h3 className="text-sm font-extrabold text-slate-900">
-              Pregunta antes de comprar o tomar (Mostrador de Farmacia / OTC)
-            </h3>
-            <p className="text-xs text-slate-600">
-              Verificación en 10 segundos antes de analgésicos, antigripales, suplementos o gotas.
+      {/* NEW MODULE: My Genetic Medical History + Questions to Ask My Doctor */}
+      <section className="rounded-3xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/60 p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <div className="rounded-2xl bg-indigo-600 p-2 text-white">
+              <Stethoscope className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-slate-900">
+                Qué anexar a tus Antecedentes Genéticos y qué preguntarle a tu Médico
+              </h3>
+              <p className="text-xs text-slate-600">
+                Cuando en consulta o urgencias te pregunten <em>«¿tiene alergias o antecedentes importantes?»</em>, lleva o copia este resumen claro.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={copyGeneticHistoryText}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-indigo-700"
+          >
+            {copiedHistory ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+            {copiedHistory ? "Antecedentes copiados ✓" : "Copiar para mi historia médica"}
+          </button>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-indigo-200/80 text-xs space-y-2">
+            <p className="font-extrabold text-indigo-950">
+              Para dictar o anexar a tus antecedentes clínicos:
             </p>
+            {(historyAndQuestions.confirmados_para_anexar?.length ?? 0) > 0 && (
+              <div>
+                <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                  Confirmados / Calibrados
+                </span>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-800">
+                  {historyAndQuestions.confirmados_para_anexar!.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {(historyAndQuestions.pendientes_de_confirmar?.length ?? 0) > 0 && (
+              <div>
+                <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-950">
+                  Orientativos — Pendientes de laboratorio clínico
+                </span>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-700">
+                  {historyAndQuestions.pendientes_de_confirmar!.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {!(historyAndQuestions.confirmados_para_anexar?.length || historyAndQuestions.pendientes_de_confirmar?.length) && (
+              <p className="text-slate-600">
+                Sin antecedentes genéticos accionables activos hoy; lleva tus puntos ciegos si hay historia familiar.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-violet-200/80 text-xs space-y-2">
+            <p className="flex items-center gap-1.5 font-extrabold text-violet-950">
+              <MessageCircleQuestion className="h-4 w-4 text-violet-600" />
+              Preguntas listas para hacerle a tu Doctor en consulta:
+            </p>
+            {(historyAndQuestions.preguntas_clave_consulta?.length ?? 0) > 0 ? (
+              <ul className="space-y-2">
+                {historyAndQuestions.preguntas_clave_consulta!.map((q, i) => (
+                  <li key={i} className="rounded-xl bg-violet-50/70 p-2.5 text-slate-800 ring-1 ring-violet-100">
+                    <span className="text-[10px] font-extrabold uppercase text-violet-800">
+                      {q.prioridad} · {q.tema}
+                    </span>
+                    <p className="mt-0.5 font-medium italic">“{q.pregunta}”</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-slate-600">
+                “Doctor, con mi edad y antecedentes familiares, ¿qué exámenes preventivos básicos corresponden este año?”
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* EXPANDED Pharmacy & Medication Counter Quick Check (15 Categories + Search Bar) */}
+      <section className="rounded-3xl border-2 border-teal-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5">
+            <div className="rounded-2xl bg-teal-600 p-2 text-white">
+              <Pill className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-slate-900">
+                Pregunta antes de comprar o tomar (Farmacia, Botiquín y Recetas)
+              </h3>
+              <p className="text-xs text-slate-600">
+                Busca cualquier medicamento o situación cotidiana. Los marcados con punto rojo aplican directamente a tu perfil actual.
+              </p>
+            </div>
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={otcQuery}
+              onChange={(e) => setOtcQuery(e.target.value)}
+              placeholder="Buscar ej. clopidogrel, ibuprofeno, estatina…"
+              aria-label="Buscar medicamento o producto en farmacia"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none"
+            />
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {OTC_PHARMACY_GUARDRAILS.map((item) => {
+        <div className="mt-3.5 flex flex-wrap gap-1.5">
+          {filteredOtcItems.map((item) => {
             const hit = item.triggerGenes.some((g) => presentGenes.has(g));
+            const selected = activeOtc.id === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedOtcId(item.id)}
-                className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
-                  selectedOtcId === item.id
-                    ? "border-teal-700 bg-teal-800 text-white"
+                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  selected
+                    ? "border-teal-700 bg-teal-700 text-white shadow-2xs"
                     : hit
                       ? "border-rose-300 bg-rose-50 text-rose-900 hover:bg-rose-100"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
@@ -473,39 +742,38 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
         </div>
 
         <div
-          className={`mt-3 rounded-xl border p-3.5 text-xs ${
+          className={`mt-4 rounded-2xl border p-4 text-xs sm:text-sm ${
             otcMatchesProfile
-              ? "border-rose-300 bg-rose-50/80 text-rose-950"
-              : "border-slate-200 bg-slate-50 text-slate-800"
+              ? "border-rose-300 bg-gradient-to-r from-rose-50 to-orange-50/70 text-rose-950"
+              : "border-teal-200 bg-teal-50/40 text-slate-800"
           }`}
         >
           <p className="font-extrabold">
-            {otcMatchesProfile
-              ? `ALERTA ACTIVA EN TU PERFIL (${activeOtc.triggerGenes.filter((g) => presentGenes.has(g)).join(", ")}): `
-              : "Guía preventiva general: "}
+            {otcMatchesProfile ? "ALERTA ACTIVA PARA TU PERFIL: " : "Guía preventiva: "}
             {activeOtc.headline}
           </p>
-          <p className="mt-1 text-slate-700">
-            <strong>Ejemplos:</strong> {activeOtc.examples}
+          <p className="mt-1.5 text-xs text-slate-700">
+            <strong>Medicamentos / productos incluidos:</strong> {activeOtc.examples}
           </p>
-          <p className="mt-1 font-semibold text-teal-900">
-            Alternativa más segura para preguntar en farmacia: {activeOtc.saferAlternative}
+          <p className="mt-1.5 text-xs font-bold text-teal-900">
+            Qué preguntar al médico o farmacéutico: {activeOtc.saferAlternative}
           </p>
-          <p className="mt-1.5 text-[11px] text-slate-500">
-            Fuente: {activeOtc.evidenceRef}. Nunca suspendas un medicamento crónico recetado sin tu médico.
+          <p className="mt-2 text-[10px] text-slate-500">
+            Respaldo: {activeOtc.evidenceRef} · Código de referencia: {activeOtc.triggerGenes.join(", ")}. Nunca suspendas un tratamiento recetado sin consultar antes.
           </p>
         </div>
       </section>
 
-      {/* Pattern 2: "Mi Plan 1+1+1" with If-Then Implementation Intention Builder */}
-      <section className="rounded-2xl border border-teal-200 bg-white p-4 shadow-2xs sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* REDESIGNED & CLARIFIED: "Tu Plan Práctico en 3 Pasos" (replaces confusing "1+1+1") */}
+      <section className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/50 p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">
-              Mi Plan 1 + 1 + 1 (Regla «Si-Entonces» — sin sobrecarga)
+            <h3 className="text-base font-extrabold text-slate-900">
+              Tu Plan Práctico en 3 Pasos (para pasar de leer a actuar sin abrumarte)
             </h3>
-            <p className="text-xs text-slate-600">
-              Convertir un objetivo en un gatillo concreto («Si ocurre X → haré Y») duplica la constancia real (Gollwitzer, d=0,65).
+            <p className="mt-0.5 max-w-2xl text-xs text-slate-600">
+              Leer un reporte largo rara vez cambia el día a día. La psicología de la salud demuestra que enfocarse en solo{" "}
+              <strong>3 pasos simples</strong> (una precaución inmediata, un hábito unido a una rutina diaria y un control médico agendado) multiplica los resultados reales.
             </p>
           </div>
           {firstCheckup && (
@@ -513,45 +781,59 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
               type="button"
               onClick={() =>
                 downloadIcs(
-                  "calendario-chequeo-ortogonal.ics",
+                  "recordatorio-control-preventivo.ics",
                   buildDiscreetIcsEvent({
                     titleDiscreet: "Control preventivo anual — llevar resumen",
-                    description: `Recordatorio privado (0% PHI): consultar ${firstCheckup.siguiente_examen.titulo}.`,
+                    description: `Recordatorio privado: consultar en visita médica sobre ${firstCheckup.siguiente_examen.titulo}.`,
                     daysFromNow: 30,
                   }),
                 )
               }
-              className="inline-flex items-center gap-1 rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-emerald-700"
             >
               <CalendarPlus className="h-3.5 w-3.5" />
-              Agendar chequeo (.ics privado)
+              Agendar control en mi calendario
             </button>
           )}
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 text-xs">
-            <span className="font-extrabold text-teal-900">1 · Seguridad HOY</span>
-            <p className="mt-1 text-slate-700">
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-rose-200 text-xs">
+            <span className="inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-900">
+              Paso 1 · Seguridad hoy
+            </span>
+            <p className="mt-2 leading-relaxed text-slate-800">
               {response.active_hard_stops[0] ||
-                "Guardar el QR de tu Pasaporte Genómico para mostrarlo en farmacia o urgencias."}
+                "Guarda tu Pasaporte QR o copia tus Antecedentes Genéticos arriba para tenerlos a mano en farmacia y consulta."}
             </p>
           </div>
-          <div className="rounded-xl bg-emerald-50/70 p-3 ring-1 ring-emerald-200 text-xs space-y-2">
-            <span className="font-extrabold text-emerald-950">2 · Mi Hábito «Si-Entonces»</span>
+
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-emerald-300 text-xs space-y-2">
+            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-900">
+              Paso 2 · Un hábito semanal con disparador
+            </span>
+            <p className="text-[11px] text-slate-600">
+              Elige un momento fijo de tu semana y asócialo a una acción concreta:
+            </p>
             <select
               value={ifCue}
               onChange={(e) => {
                 setIfCue(e.target.value);
                 setPlanSaved(false);
               }}
-              aria-label="Situación disparadora SI"
-              className="w-full rounded-lg border border-emerald-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-800"
+              aria-label="Cuándo lo haré"
+              className="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800"
             >
-              <option value="Al llegar a la farmacia o recibir una receta">SI llego a la farmacia o recibo receta…</option>
-              <option value="Al terminar de almorzar lunes, miércoles y viernes">SI termino de almorzar L/M/V…</option>
-              <option value="Al sentarme en una reunión social">SI estoy en una reunión social…</option>
-              <option value="Los domingos al medirme la presión">SI me mido la presión el domingo…</option>
+              <option value="Cuando vaya a la farmacia o me entreguen una receta nueva">
+                Cuando vaya a la farmacia o reciba receta…
+              </option>
+              <option value="Después de almorzar lunes, miércoles y viernes">
+                Después de almorzar lunes, miércoles y viernes…
+              </option>
+              <option value="En reuniones sociales donde haya bebidas">
+                En reuniones sociales donde haya alcohol…
+              </option>
+              <option value="Cada domingo por la mañana">Cada domingo por la mañana…</option>
             </select>
             <input
               type="text"
@@ -560,39 +842,42 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
                 setThenHabit(e.target.value);
                 setPlanSaved(false);
               }}
-              aria-label="Acción concreta ENTONCES"
+              aria-label="Qué acción concreta haré"
               placeholder={firstHabitSuggestion}
-              className="w-full rounded-lg border border-emerald-300 bg-white px-2 py-1 text-[11px] text-slate-800"
+              className="w-full rounded-xl border border-emerald-300 bg-white px-2.5 py-1.5 text-[11px] text-slate-900"
             />
             <button
               type="button"
               onClick={() => setPlanSaved(true)}
-              className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-800"
+              className="w-full rounded-xl bg-emerald-600 py-1.5 text-[11px] font-extrabold text-white hover:bg-emerald-700"
             >
-              {planSaved ? "Compromiso guardado localmente ✓" : "Fijar mi regla Si-Entonces"}
+              {planSaved ? "Compromiso guardado en este dispositivo ✓" : "Guardar mi compromiso semanal"}
             </button>
           </div>
-          <div className="rounded-xl bg-indigo-50/70 p-3 ring-1 ring-indigo-200 text-xs">
-            <span className="font-extrabold text-indigo-950">3 · Chequeo Ortogonal</span>
-            <p className="mt-1 text-slate-700">
+
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-indigo-200 text-xs">
+            <span className="inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-900">
+              Paso 3 · Próximo control médico
+            </span>
+            <p className="mt-2 leading-relaxed text-slate-800">
               {firstCheckup
-                ? `${firstCheckup.siguiente_examen.titulo} (${firstCheckup.siguiente_examen.tat || "coordinar en consulta"}).`
-                : "Mantener controles clínicos por edad (LDL/ApoB, Lp(a) 1 vez en la vida, PA <120/80)."}
+                ? `${firstCheckup.siguiente_examen.titulo} (${firstCheckup.siguiente_examen.tat || "coordinar con tu médico"}).`
+                : "Mantener controles clínicos básicos por edad (colesterol, presión arterial, Lipoproteína(a) 1 vez en la vida)."}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Transparent Drawers: VUS Lane, Blind Spots, Filtered Noise, Vault */}
+      {/* Transparent Collapsible Drawers (Plain Spanish Labels) */}
       <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setOpenDrawer(openDrawer === "vus" ? null : "vus")}
-          className="flex items-center justify-between rounded-xl border border-violet-200 bg-violet-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-violet-950 hover:bg-violet-100"
+          className="flex items-center justify-between rounded-2xl border border-violet-200 bg-violet-50 px-3.5 py-3 text-left text-xs font-extrabold text-violet-950 hover:bg-violet-100"
         >
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-violet-700" />
-            VUS en Pausa ({vusDrawer.total})
+            <Clock className="h-4 w-4 text-violet-600" />
+            Variantes en pausa ({vusDrawer.total})
           </span>
           {openDrawer === "vus" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
@@ -600,11 +885,11 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
         <button
           type="button"
           onClick={() => setOpenDrawer(openDrawer === "blind" ? null : "blind")}
-          className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left text-xs font-bold text-amber-950 hover:bg-amber-100"
+          className="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-left text-xs font-extrabold text-amber-950 hover:bg-amber-100"
         >
           <span className="inline-flex items-center gap-1.5">
-            <EyeOff className="h-4 w-4 text-amber-700" />
-            Puntos Ciegos ({blindDrawer.total})
+            <EyeOff className="h-4 w-4 text-amber-600" />
+            No medido por tu prueba ({blindDrawer.total})
           </span>
           {openDrawer === "blind" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
@@ -612,53 +897,53 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
         <button
           type="button"
           onClick={() => setOpenDrawer(openDrawer === "noise" ? null : "noise")}
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 text-left text-xs font-bold text-slate-800 hover:bg-slate-200/70"
+          className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-100 px-3.5 py-3 text-left text-xs font-extrabold text-slate-800 hover:bg-slate-200"
         >
-          <span>Ruido Descartado ({noiseDrawer.total})</span>
+          <span>Descartado sin evidencia ({noiseDrawer.total})</span>
           {openDrawer === "noise" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
         <button
           type="button"
           onClick={() => setOpenDrawer(openDrawer === "vault" ? null : "vault")}
-          className="flex items-center justify-between rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-xs font-bold text-slate-800 hover:bg-slate-50"
+          className="flex items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 py-3 text-left text-xs font-extrabold text-slate-800 hover:bg-slate-50"
         >
           <span className="inline-flex items-center gap-1.5">
             <Lock className="h-4 w-4 text-slate-600" />
-            Bóveda PIN ({vaultDrawer.length})
+            Bóveda protegida ({vaultDrawer.length})
           </span>
           {openDrawer === "vault" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
       </div>
 
       {openDrawer === "vus" && (
-        <div className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 text-xs space-y-2.5">
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4 text-xs space-y-2.5">
           <p className="font-bold text-violet-950">{vusDrawer.nota}</p>
           {vusDrawer.items.length === 0 ? (
-            <p className="text-slate-600">No hay Variantes de Significado Incierto (VUS) en esta consulta.</p>
+            <p className="text-slate-600">No hay variantes inciertas en esta consulta.</p>
           ) : (
             vusDrawer.items.map((v, i) => (
               <div key={i} className="rounded-xl bg-white p-3 ring-1 ring-violet-200 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-extrabold text-violet-950">
-                    {String(v.marcador)} {v.hgvs ? `(${String(v.hgvs)})` : ""} — En Pausa Científica
+                    {String(v.nombre_claro || v.marcador)} — En pausa científica
                   </span>
                   <button
                     type="button"
                     onClick={() =>
                       downloadIcs(
-                        `reclasificacion-vus-${String(v.marcador).toLowerCase()}.ics`,
+                        `revision-anual-${String(v.marcador).toLowerCase()}.ics`,
                         buildDiscreetIcsEvent({
-                          titleDiscreet: "Revisión genética anual (reclasificación de laboratorio)",
-                          description: `Consultar en laboratorio clínico / ClinVar si hubo reclasificación de la variante en ${String(v.marcador)} (0% PHI).`,
+                          titleDiscreet: "Revisión genética anual con laboratorio",
+                          description: `Consultar en laboratorio si hubo actualización científica sobre la variante en ${String(v.marcador)}.`,
                           daysFromNow: 365,
                         }),
                       )
                     }
-                    className="inline-flex items-center gap-1 rounded-lg bg-violet-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-violet-800"
+                    className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-violet-700"
                   >
                     <CalendarPlus className="h-3.5 w-3.5" />
-                    Recordatorio .ics (12 meses)
+                    Recordatorio en 12 meses
                   </button>
                 </div>
                 <p className="text-slate-700">{String(v.que_no_significa)}</p>
@@ -669,19 +954,20 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
       )}
 
       {openDrawer === "blind" && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 text-xs space-y-2">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50/60 p-4 text-xs space-y-2">
           <p className="font-bold text-amber-950">{blindDrawer.nota}</p>
           {blindDrawer.items.length === 0 ? (
-            <p className="text-slate-600">No se detectaron puntos ciegos críticos en los loci enviados.</p>
+            <p className="text-slate-600">No se detectaron puntos ciegos críticos en los datos enviados.</p>
           ) : (
             blindDrawer.items.map((b, i) => (
               <div key={i} className="rounded-xl bg-white p-3 ring-1 ring-amber-200">
                 <p className="font-extrabold text-slate-900">
-                  {String(b.marcador)} · <span className="text-amber-800">No es luz verde</span>
+                  {String(b.nombre_claro || b.marcador)} ·{" "}
+                  <span className="text-amber-800">No equivale a luz verde</span>
                 </p>
                 <p className="mt-0.5 text-slate-700">{String(b.explicacion)}</p>
                 <p className="mt-1 font-semibold text-teal-900">
-                  Examen que sí lo evalúa: {String(b.examen_que_si_lo_lee)}
+                  Examen que sí puede evaluarlo: {String(b.examen_que_si_lo_lee)}
                 </p>
               </div>
             ))
@@ -693,12 +979,12 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-2">
           <p className="font-bold text-slate-900">{noiseDrawer.nota}</p>
           {noiseDrawer.items.length === 0 ? (
-            <p className="text-slate-600">Sin marcadores de ruido descartados en esta consulta.</p>
+            <p className="text-slate-600">Sin marcadores descartados en esta consulta.</p>
           ) : (
             noiseDrawer.items.map((n, i) => (
               <div key={i} className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
                 <p className="font-extrabold text-slate-900">
-                  {String(n.marcador)} — Descartado (0 repeticiones de ADN)
+                  {String(n.marcador)} — Descartado (no requiere repetir pruebas)
                 </p>
                 <p className="mt-0.5 text-slate-700">{String(n.por_que_se_filtro)}</p>
               </div>
@@ -710,15 +996,15 @@ export function PatientCubeView({ response, caregiverMode = false }: PatientCube
       {openDrawer === "vault" && (
         <div className="rounded-2xl border border-slate-300 bg-white p-4 text-xs space-y-2">
           <p className="font-bold text-slate-900">
-            Bóveda Condicional (hallazgos protegidos que solo se desbloquean con médico en un contexto terapéutico específico)
+            Bóveda protegida (datos que hoy no cambian tu cuidado diario y solo se abren con un especialista si aparece un tratamiento específico)
           </p>
           {vaultDrawer.length === 0 ? (
-            <p className="text-slate-600">No hay hallazgos en bóveda condicional.</p>
+            <p className="text-slate-600">No hay hallazgos en bóveda protegida.</p>
           ) : (
             vaultDrawer.map((v, i) => (
               <div key={i} className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
                 <p className="font-extrabold text-slate-900">
-                  🔒 {String(v.marcador)} — {String(v.estado)}
+                  🔒 {String(v.nombre_claro || v.marcador)} — {String(v.estado)}
                 </p>
                 <p className="mt-0.5 text-slate-700">{String(v.explicacion)}</p>
               </div>

@@ -4,12 +4,17 @@ import { useRef, useState } from "react";
 import { unzipSync, strFromU8 } from "fflate";
 import {
   AlertCircle,
+  ChevronDown,
+  ChevronUp,
   Compass,
   FileUp,
   FolderArchive,
+  Globe2,
+  Info,
   Layers,
   Loader2,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Trash2,
   X,
@@ -40,6 +45,15 @@ interface CubeIngestionPanelProps {
   onUpdateDrugs: (activeDrugs: string[], plannedDrugs: string[]) => void;
 }
 
+const ANCESTRY_OPTIONS: Array<{ code: string; label: string }> = [
+  { code: "EUR", label: "Europea" },
+  { code: "AMR", label: "Latinoamericana / Indígena" },
+  { code: "AFR", label: "Africana" },
+  { code: "EAS", label: "Asia del Este" },
+  { code: "SAS", label: "Asia del Sur" },
+  { code: "MENA", label: "Medio Oriente / Norte África" },
+];
+
 export function CubeIngestionPanel({
   activeRequest,
   onLoadPreset,
@@ -56,6 +70,10 @@ export function CubeIngestionPanel({
   const [streamProgress, setStreamProgress] = useState<{ pct: number; label: string } | null>(null);
   const activeStreamRef = useRef<StreamParseHandle | null>(null);
   const [reconciledPreview, setReconciledPreview] = useState<ReconciledEvidenceBundle | null>(null);
+
+  // Expanded Complementary Clinical Scores & Ancestry Admixture toggles
+  const [showComplementaryScores, setShowComplementaryScores] = useState(true);
+  const [showAdmixtureHelper, setShowAdmixtureHelper] = useState(false);
 
   // Capa 0 Triage Assistant state
   const [showTriage, setShowTriage] = useState(false);
@@ -92,18 +110,16 @@ export function CubeIngestionPanel({
       let extraMeta = "";
 
       if (lower.endsWith(".pdf")) {
-        // 100% local PDF extraction via self-hosted pdfjs-dist (up to 60 pages, PII redacted, DTC lock enforced)
         src = await extractCubePdfLocally(file, userAttestedClia, (pct, msg) =>
           setStreamProgress({ pct, label: msg }),
         );
       } else if (lower.endsWith(".zip")) {
-        // Unpack DTC/VCF .zip in local RAM (e.g. tellmeGen / 23andMe zip export)
-        setStreamProgress({ pct: 30, label: "Descomprimiendo ZIP en RAM local…" });
+        setStreamProgress({ pct: 30, label: "Descomprimiendo ZIP en tu dispositivo…" });
         const buf = new Uint8Array(await file.arrayBuffer());
         try {
           const unzipped = unzipSync(buf);
-          const entryName = Object.keys(unzipped).find((k) =>
-            /\.(txt|csv|tsv|vcf|gvcf)$/i.test(k) && !k.startsWith("__MACOSX"),
+          const entryName = Object.keys(unzipped).find(
+            (k) => /\.(txt|csv|tsv|vcf|gvcf)$/i.test(k) && !k.startsWith("__MACOSX"),
           );
           if (!entryName) {
             throw new Error("No se encontró un archivo .txt/.csv/.vcf válido dentro del ZIP.");
@@ -120,7 +136,6 @@ export function CubeIngestionPanel({
           buf.fill(0);
         }
       } else {
-        // O(1) RAM Streaming WebWorker for .vcf / .vcf.gz / .gvcf.gz / .txt / .csv / .tsv (safe for multi-GB WGS!)
         const handle = streamGenomicFileInWorker({
           file,
           explicitBuildOverride: explicitBuild !== "UNKNOWN" ? explicitBuild : null,
@@ -128,7 +143,7 @@ export function CubeIngestionPanel({
           onProgress: (pct, mbRead, linesScanned) => {
             setStreamProgress({
               pct,
-              label: `Streaming local O(1) RAM: ${pct}% (${mbRead} MB · ${linesScanned.toLocaleString("es-ES")} líneas)…`,
+              label: `Leyendo archivo en tu dispositivo: ${pct}% (${mbRead} MB · ${linesScanned.toLocaleString("es-ES")} líneas)…`,
             });
           },
         });
@@ -136,7 +151,7 @@ export function CubeIngestionPanel({
         const result = await handle.promise;
         activeStreamRef.current = null;
         src = result.source;
-        extraMeta = ` · ${result.linesScanned.toLocaleString("es-ES")} líneas escaneadas en O(1) RAM`;
+        extraMeta = ` · ${result.linesScanned.toLocaleString("es-ES")} líneas escaneadas localmente`;
       }
 
       const nextSources = [...sources, src];
@@ -145,8 +160,8 @@ export function CubeIngestionPanel({
       setReconciledPreview(merged);
       setParseStatus(
         src.buildBlockedReason
-          ? `Build bloqueado: ${src.buildBlockedReason}`
-          : `Ingesta local 0 % upload completada: ${src.observations.length} loci detectados (${src.assay.platform} · ${src.assay.lab_grade}${extraMeta}).`,
+          ? `Referencia bloqueada: ${src.buildBlockedReason}`
+          : `Archivo leído 100 % en tu dispositivo: ${src.observations.length} marcadores detectados (${src.assay.platform}${extraMeta}).`,
       );
     } catch (err) {
       setParseStatus(
@@ -160,15 +175,13 @@ export function CubeIngestionPanel({
 
   const handleAddPastedReport = () => {
     if (!pastedText.trim()) return;
-    const src = parseClinicalReportText(pastedText, "Informe pegado (PII redactada)", userAttestedClia);
+    const src = parseClinicalReportText(pastedText, "Informe pegado (datos personales borrados)", userAttestedClia);
     const nextSources = [...sources, src];
     setSources(nextSources);
     const merged = reconcileEvidenceSources(nextSources);
     setReconciledPreview(merged);
     setPastedText("");
-    setParseStatus(
-      `Texto procesado localmente (${src.observations.length} hallazgos · ${src.assay.lab_grade}).`,
-    );
+    setParseStatus(`Texto procesado localmente (${src.observations.length} hallazgos encontrados).`);
   };
 
   const handleRemoveSource = (sourceId: string) => {
@@ -196,22 +209,52 @@ export function CubeIngestionPanel({
     }
   };
 
-  const dominantAnc = Object.entries(activeRequest.patient.ancestry_weights).sort(
-    (a, b) => b[1] - a[1],
-  )[0]?.[0] || "EUR";
+  const updateLabField = (key: string, rawVal: string) => {
+    const nextLabs = { ...(activeRequest.patient.labs || {}) };
+    if (rawVal.trim() === "") {
+      delete nextLabs[key];
+    } else {
+      const num = Number(rawVal);
+      if (Number.isFinite(num)) nextLabs[key] = num;
+    }
+    onUpdatePatientMeta({ labs: nextLabs });
+  };
+
+  const toggleTag = (field: "established_diagnoses" | "family_history_premature", tag: string) => {
+    const curr = new Set(activeRequest.patient[field] || []);
+    if (curr.has(tag)) curr.delete(tag);
+    else curr.add(tag);
+    onUpdatePatientMeta({ [field]: Array.from(curr) });
+  };
+
+  const updateAdmixtureWeight = (code: string, pctVal: number) => {
+    const next = { ...activeRequest.patient.ancestry_weights, [code]: Math.max(0, pctVal) / 100 };
+    const total = Object.values(next).reduce((a, b) => a + b, 0);
+    if (total > 0) {
+      const norm: Record<string, number> = {};
+      for (const [k, v] of Object.entries(next)) {
+        if (v > 0) norm[k] = Math.round((v / total) * 1000) / 1000;
+      }
+      onUpdatePatientMeta({ ancestry_weights: norm });
+    }
+  };
+
+  const dominantAnc =
+    Object.entries(activeRequest.patient.ancestry_weights).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+    "EUR";
 
   return (
     <div className="space-y-4">
       {/* Demo Slices Quick Switcher */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+      <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-              <Sparkles className="h-4 w-4 text-teal-700" />
-              Casos Clínicos Demostrativos (1 clic — 0 % PHI)
+              <Sparkles className="h-4 w-4 text-teal-600" />
+              Ejemplos interactivos para explorar el Cubo en 1 clic
             </h2>
             <p className="text-xs text-slate-600">
-              Explora al instante los 4 escenarios representativos del Cubo v3.1 (DTC raro, Geriatría EAS, WGS CLIA SAS y Fusión Multi-Prueba + VUS).
+              Prueba distintos escenarios reales (alerta rara en chip casero, geriatría con warfarina, genoma completo con colesterol Lipoproteína(a) y mezcla de varias pruebas).
             </p>
           </div>
           <button
@@ -220,7 +263,7 @@ export function CubeIngestionPanel({
             className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-950 hover:bg-indigo-100"
           >
             <Compass className="h-3.5 w-3.5" />
-            {showTriage ? "Ocultar Asistente Capa 0" : "Capa 0: ¿Me compro un test o uso el mío?"}
+            {showTriage ? "Ocultar guía de elección de examen" : "¿Ya tengo test o cuál me conviene pedir?"}
           </button>
         </div>
 
@@ -237,13 +280,13 @@ export function CubeIngestionPanel({
                   );
                   onLoadPreset(preset.request);
                 }}
-                className={`rounded-xl border p-3 text-left transition ${
+                className={`rounded-2xl border p-3 text-left transition ${
                   active
-                    ? "border-teal-700 bg-teal-50/90 ring-1 ring-teal-700"
-                    : "border-slate-200 bg-slate-50/60 hover:border-teal-300 hover:bg-white"
+                    ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600"
+                    : "border-slate-200 bg-slate-50/70 hover:border-teal-300 hover:bg-white"
                 }`}
               >
-                <span className="inline-block rounded-full bg-teal-800 px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="inline-block rounded-full bg-teal-700 px-2.5 py-0.5 text-[10px] font-bold text-white">
                   {preset.badge}
                 </span>
                 <p className="mt-1.5 text-xs font-extrabold text-slate-900">{preset.title}</p>
@@ -255,9 +298,9 @@ export function CubeIngestionPanel({
 
         {/* Capa 0 Triage Frontier Panel */}
         {showTriage && (
-          <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 text-xs space-y-3">
+          <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs space-y-3">
             <p className="font-extrabold text-indigo-950">
-              Asistente Capa 0 · Frontera Operativa (Preexistente en mano vs. Ordenar prueba nueva hoy)
+              Guía de Decisión Inicial · ¿Aprovechar tu archivo actual o solicitar un examen médico nuevo?
             </p>
             <div className="flex flex-wrap gap-3">
               <label className="inline-flex items-center gap-1.5 font-semibold">
@@ -266,7 +309,7 @@ export function CubeIngestionPanel({
                   checked={triageMode === "PREEXISTING_IN_HAND"}
                   onChange={() => setTriageMode("PREEXISTING_IN_HAND")}
                 />
-                Ya tengo archivo DTC (tellmeGen / 23andMe)
+                Ya tengo un archivo de prueba casera (tellmeGen / 23andMe)
               </label>
               <label className="inline-flex items-center gap-1.5 font-semibold">
                 <input
@@ -274,17 +317,17 @@ export function CubeIngestionPanel({
                   checked={triageMode === "DE_NOVO_ORDER"}
                   onChange={() => setTriageMode("DE_NOVO_ORDER")}
                 />
-                Voy a ordenar una prueba nueva hoy
+                Voy a hacerme una prueba nueva hoy
               </label>
             </div>
             <div className="flex flex-wrap gap-4">
               <label className="inline-flex items-center gap-1.5">
                 <input type="checkbox" checked={triageUrgent} onChange={(e) => setTriageUrgent(e.target.checked)} />
-                Receta / cirugía en &lt;14 días
+                Necesito iniciar medicamento o cirugía en &lt;14 días
               </label>
               <label className="inline-flex items-center gap-1.5">
                 <input type="checkbox" checked={triageOnco} onChange={(e) => setTriageOnco(e.target.checked)} />
-                Oncología activa
+                Tratamiento oncológico activo
               </label>
               <label className="inline-flex items-center gap-1.5">
                 <input
@@ -292,29 +335,26 @@ export function CubeIngestionPanel({
                   checked={triageComprehensive}
                   onChange={(e) => setTriageComprehensive(e.target.checked)}
                 />
-                Busco prevención integral (Monogénico + PGx + PRS)
+                Busco prevención completa en un solo estudio
               </label>
             </div>
             <button
               type="button"
               onClick={handleRunTriage}
               disabled={triageLoading}
-              className="rounded-xl bg-indigo-700 px-3.5 py-1.5 font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+              className="rounded-xl bg-indigo-600 px-4 py-2 font-extrabold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {triageLoading ? "Evaluando Capa 0…" : "Evaluar estrategia óptima"}
+              {triageLoading ? "Evaluando estrategia…" : "Ver recomendación de examen"}
             </button>
 
             {triageResult && (
-              <div className="rounded-xl bg-white p-3 ring-1 ring-indigo-200 space-y-1.5">
+              <div className="rounded-xl bg-white p-3.5 ring-1 ring-indigo-200 space-y-1.5">
                 <p className="font-extrabold text-slate-900">
-                  Estrategia recomendada: <code>{triageResult.recommended_strategy}</code>
+                  Recomendación: {triageResult.empirical_bridge_advice}
                 </p>
                 <p className="text-slate-700">{triageResult.rationale}</p>
-                <p className="font-semibold text-teal-900">
-                  Modalidad sugerida: {triageResult.recommended_modalities.join(", ")} · {triageResult.empirical_bridge_advice}
-                </p>
                 <p className="font-semibold text-rose-800">
-                  Qué NO pedir: {triageResult.what_not_to_order.join(" · ")}
+                  Qué NO conviene pedir: {triageResult.what_not_to_order.join(" · ")}
                 </p>
               </div>
             )}
@@ -322,25 +362,25 @@ export function CubeIngestionPanel({
         )}
       </div>
 
-      {/* Multi-Source Local Zero-Upload Ingestion + Patient Context */}
+      {/* Multi-Source Local Zero-Upload Ingestion + Complementary Clinical Scores & Ancestry */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+        {/* Left: Local File & Report Upload */}
+        <div className="lg:col-span-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-              <FileUp className="h-4 w-4 text-teal-700" />
-              Ingesta Local Multi-Fuente (0 bytes de ADN crudo enviados al servidor)
+              <FileUp className="h-4 w-4 text-teal-600" />
+              Cargar tus archivos o informes (100 % privado en tu equipo)
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-200">
-              <ShieldCheck className="h-3.5 w-3.5" /> RAM-only · Redacción PII local
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 ring-1 ring-emerald-200">
+              <ShieldCheck className="h-3.5 w-3.5" /> No sube tu ADN a internet
             </span>
           </div>
 
-          {/* File Drop + Explicit Build / CLIA Controls */}
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3 text-xs space-y-2.5">
+          <div className="rounded-2xl border border-dashed border-teal-300 bg-teal-50/40 p-3.5 text-xs space-y-2.5">
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-teal-800 px-3 py-1.5 font-bold text-white hover:bg-teal-900">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 font-extrabold text-white shadow-2xs hover:bg-teal-700">
                 <FileUp className="h-3.5 w-3.5" />
-                Cargar archivo (.txt / .zip / .vcf.gz / .pdf)
+                Elegir archivo (.txt · .zip · .vcf.gz · .pdf)
                 <input
                   type="file"
                   className="hidden"
@@ -352,13 +392,13 @@ export function CubeIngestionPanel({
               </label>
 
               <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-                Build VCF (si falta cabecera):
+                Referencia del genoma (solo VCF):
                 <select
                   value={explicitBuild}
                   onChange={(e) => setExplicitBuild(e.target.value as GenomeBuild)}
                   className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                 >
-                  <option value="UNKNOWN">Detectar automático (seguro)</option>
+                  <option value="UNKNOWN">Detectar automático</option>
                   <option value="GRCh38">GRCh38 / hg38</option>
                   <option value="GRCh37">GRCh37 / hg19</option>
                 </select>
@@ -371,13 +411,12 @@ export function CubeIngestionPanel({
                 checked={userAttestedClia}
                 onChange={(e) => setUserAttestedClia(e.target.checked)}
               />
-              Confirmo informe acreditado CLIA/CAP/ISO 15189 (si detectamos firma tellmeGen/23andMe se bloquea automáticamente a DTC)
+              Es un informe de laboratorio médico acreditado (si detectamos un PDF comercial como tellmeGen/23andMe se mantiene en modo orientativo automáticamente)
             </label>
           </div>
 
-          {/* WGS 50GB Folder Unblocker Card */}
           {wgsGuidance && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-1">
               <p className="flex items-center gap-1.5 font-extrabold">
                 <FolderArchive className="h-4 w-4 text-amber-700" />
                 {wgsGuidance.headline}
@@ -387,34 +426,33 @@ export function CubeIngestionPanel({
             </div>
           )}
 
-          {/* Paste Clinical Report Text (Sanger / Panel / PGx / VUS) */}
           <div className="space-y-2 text-xs">
             <label className="block font-bold text-slate-800">
-              O pega texto de informe clínico (Sanger, Panel NGS, PGx, VUS — nombres/RUT/DNI se redactan antes de leer):
+              O pega el texto de un informe de laboratorio (tus datos personales como nombre o documento se borran automáticamente antes de leer):
             </label>
             <textarea
               rows={3}
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
-              placeholder="Ej.: Invitae CLIA Targeted Sanger single-site confirmation — BRCA1 NM_007294.4:c.5266dupC Negative · PALB2 NM_024675.4:c.1234G>A VUS · CYP2C19 *2/*2"
+              placeholder="Ej.: Laboratorio acreditado Sanger — BRCA1 c.5266dupC Negativo · PALB2 c.1234G>A VUS · CYP2C19 *2/*2"
               className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-900"
             />
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleAddPastedReport}
-                className="rounded-xl border border-teal-700 bg-teal-50 px-3 py-1.5 font-bold text-teal-900 hover:bg-teal-100"
+                className="rounded-xl border border-teal-600 bg-teal-50 px-3 py-1.5 font-bold text-teal-900 hover:bg-teal-100"
               >
-                + Añadir fuente al reconciliador multi-prueba
+                + Sumar este informe
               </button>
               {reconciledPreview && reconciledPreview.variants.length > 0 && (
                 <button
                   type="button"
                   onClick={() => onApplyReconciledSources(reconciledPreview)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-1.5 font-bold text-white hover:bg-teal-900"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-1.5 font-extrabold text-white shadow-2xs hover:bg-teal-700"
                 >
                   <Layers className="h-3.5 w-3.5" />
-                  Reconciliar ({sources.length} fuentes) y Consultar Cubo v3.1
+                  Unir ({sources.length} pruebas) y Consultar Cubo
                 </button>
               )}
             </div>
@@ -439,7 +477,7 @@ export function CubeIngestionPanel({
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-teal-200">
                 <div
-                  className="h-full bg-teal-700 transition-all"
+                  className="h-full bg-teal-600 transition-all"
                   style={{ width: `${Math.max(5, Math.min(100, streamProgress.pct))}%` }}
                 />
               </div>
@@ -447,41 +485,39 @@ export function CubeIngestionPanel({
           )}
 
           {parseStatus && (
-            <p className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-800">
-              <AlertCircle className="h-3.5 w-3.5 text-teal-700" />
+            <p className="flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-[11px] font-semibold text-slate-800">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-teal-700" />
               {parseStatus}
             </p>
           )}
 
-          {/* Added Multi-Source Stack & Locus-Level Reconciliation Conflicts */}
           {sources.length > 0 && (
             <div className="space-y-1.5 text-xs">
-              <p className="font-bold text-slate-700">Fuentes activas en memoria RAM ({sources.length}):</p>
+              <p className="font-bold text-slate-700">Pruebas cargadas en esta sesión ({sources.length}):</p>
               {sources.map((s) => (
                 <div
                   key={s.sourceId}
-                  className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200"
+                  className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200"
                 >
                   <span>
-                    <strong>{s.label}</strong> · {s.assay.platform} ·{" "}
-                    <span className={s.assay.lab_grade === "CLIA_CAP_CLINICAL" ? "font-bold text-emerald-800" : "font-bold text-amber-800"}>
-                      {s.assay.lab_grade}
-                    </span>{" "}
-                    ({s.observations.length} loci)
+                    <strong>{s.label}</strong> · {s.observations.length} marcadores ·{" "}
+                    <span className={s.assay.lab_grade === "CLIA_CAP_CLINICAL" ? "font-bold text-emerald-700" : "font-bold text-amber-800"}>
+                      {s.assay.lab_grade === "CLIA_CAP_CLINICAL" ? "Laboratorio médico" : "Orientativo / comercial"}
+                    </span>
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveSource(s.sourceId)}
                     className="text-slate-500 hover:text-rose-700"
-                    aria-label={`Eliminar fuente ${s.label}`}
+                    aria-label={`Eliminar ${s.label}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
               {reconciledPreview && reconciledPreview.conflicts.length > 0 && (
-                <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-2 text-[11px] text-indigo-950">
-                  <strong>Reconciliación por locus aplicada:</strong>
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-[11px] text-indigo-950">
+                  <strong>Fusión inteligente entre pruebas aplicada:</strong>
                   <ul className="mt-1 list-disc pl-4">
                     {reconciledPreview.conflicts.map((c, i) => (
                       <li key={i}>{c.detail}</li>
@@ -493,64 +529,235 @@ export function CubeIngestionPanel({
           )}
         </div>
 
-        {/* Contexto Clínico Rápido (D2 + D4) */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3 text-xs">
-          <h3 className="text-sm font-extrabold text-slate-900">
-            Contexto del Paciente y Medicación (Dimensiones D2 y D4)
-          </h3>
+        {/* Right: Complementary Clinical Scores & Ancestry Admixture Helper */}
+        <div className="lg:col-span-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+              <Sliders className="h-4 w-4 text-indigo-600" />
+              Tus Datos Clínicos y Ancestría (para calibrar riesgos reales)
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowComplementaryScores((p) => !p)}
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+            >
+              {showComplementaryScores ? "Ocultar análisis" : "Agregar análisis"}
+              {showComplementaryScores ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+
           <div className="grid grid-cols-3 gap-2">
-            <label className="space-y-1 font-semibold text-slate-700">
-              Edad
+            <label className="space-y-1 font-bold text-slate-700">
+              Edad (años)
               <input
                 type="number"
                 min={1}
                 max={110}
                 value={activeRequest.patient.age}
                 onChange={(e) => onUpdatePatientMeta({ age: Number(e.target.value) || 40 })}
-                className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-slate-900"
+                className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold text-slate-900"
               />
             </label>
-            <label className="space-y-1 font-semibold text-slate-700">
-              Sexo
+            <label className="space-y-1 font-bold text-slate-700">
+              Sexo biológico
               <select
                 value={activeRequest.patient.sex}
                 onChange={(e) => onUpdatePatientMeta({ sex: e.target.value as "F" | "M" })}
-                className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-slate-900"
+                className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold text-slate-900"
               >
                 <option value="F">Femenino (XX)</option>
                 <option value="M">Masculino (XY)</option>
               </select>
             </label>
-            <label className="space-y-1 font-semibold text-slate-700">
-              Ancestría (6)
+            <label className="space-y-1 font-bold text-slate-700">
+              Ancestría principal
               <select
                 value={dominantAnc}
                 onChange={(e) =>
                   onUpdatePatientMeta({ ancestry_weights: { [e.target.value]: 1.0 } })
                 }
-                className="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-slate-900"
+                className="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 font-bold text-slate-900"
               >
-                <option value="EUR">EUR (Europea)</option>
-                <option value="AMR">AMR (LATAM/Ind.)</option>
-                <option value="AFR">AFR (Africana)</option>
-                <option value="EAS">EAS (Asia Este)</option>
-                <option value="SAS">SAS (Asia Sur)</option>
-                <option value="MENA">MENA</option>
+                {ANCESTRY_OPTIONS.map((a) => (
+                  <option key={a.code} value={a.code}>
+                    {a.label}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
 
+          {/* Ancestry Explanation + Admixture Sliders */}
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-extrabold text-sky-950">
+                <Globe2 className="h-4 w-4 text-sky-600" />
+                ¿El test genético puede calcular mi ancestría?
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAdmixtureHelper((p) => !p)}
+                className="rounded-lg bg-white px-2 py-0.5 text-[11px] font-bold text-sky-900 ring-1 ring-sky-300 hover:bg-sky-100"
+              >
+                {showAdmixtureHelper ? "Cerrar mezcla %" : "Ingresar mezcla % de tu test"}
+              </button>
+            </div>
+            <p className="text-[11px] leading-relaxed text-slate-700">
+              <strong>Sí en pruebas amplias:</strong> un genoma completo o un chip casero (tellmeGen, 23andMe) sí calcula tus porcentajes de mezcla genética (ej. 55 % latinoamericana, 40 % europea, 5 % africana). En cambio, un <strong>panel médico pequeño o Sanger</strong> solo mira unos pocos genes y no permite inferir ancestría, por eso puedes ajustarla aquí para calibrar bien tus riesgos.
+            </p>
+
+            {showAdmixtureHelper && (
+              <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
+                {ANCESTRY_OPTIONS.map((opt) => {
+                  const pct = Math.round((activeRequest.patient.ancestry_weights[opt.code] || 0) * 100);
+                  return (
+                    <label key={opt.code} className="space-y-0.5 text-[11px] font-semibold text-slate-800">
+                      {opt.label} (%)
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={pct}
+                        onChange={(e) => updateAdmixtureWeight(opt.code, Number(e.target.value) || 0)}
+                        className="w-full rounded-lg border border-sky-300 bg-white px-2 py-1 text-xs font-bold"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Complementary Clinical Scores Panel (Answers: "solo requiere edad, sexo y ancestría?") */}
+          {showComplementaryScores && (
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2.5">
+              <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-950">
+                <Info className="h-3.5 w-3.5 text-indigo-600" />
+                No basta con edad, sexo y ancestría — sumar estos datos afina tus puntajes reales:
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Peso (kg) <span className="text-[9px] text-slate-400">(dosis/prasugrel)</span>
+                  <input
+                    type="number"
+                    min={20}
+                    max={250}
+                    placeholder="ej. 68"
+                    value={activeRequest.patient.weight_kg ?? ""}
+                    onChange={(e) =>
+                      onUpdatePatientMeta({ weight_kg: e.target.value ? Number(e.target.value) : null })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Índice Masa Corp. <span className="text-[9px] text-slate-400">(IMC)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="ej. 25.4"
+                    value={activeRequest.patient.bmi ?? ""}
+                    onChange={(e) =>
+                      onUpdatePatientMeta({ bmi: e.target.value ? Number(e.target.value) : null })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Lipoproteína(a) <span className="text-[9px] text-slate-400">(mg/dL)</span>
+                  <input
+                    type="number"
+                    placeholder="ej. 35"
+                    value={activeRequest.patient.labs?.lpa_mg_dl ?? ""}
+                    onChange={(e) => updateLabField("lpa_mg_dl", e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Riesgo corazón 10a <span className="text-[9px] text-slate-400">(PREVENT %)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="ej. 5.4"
+                    value={activeRequest.patient.labs?.prevent_10y_pct ?? ""}
+                    onChange={(e) => updateLabField("prevent_10y_pct", e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Ferritina <span className="text-[9px] text-slate-400">(hierro ng/mL)</span>
+                  <input
+                    type="number"
+                    placeholder="ej. 85"
+                    value={activeRequest.patient.labs?.ferritin_ng_ml ?? ""}
+                    onChange={(e) => updateLabField("ferritin_ng_ml", e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  Función renal <span className="text-[9px] text-slate-400">(eGFR)</span>
+                  <input
+                    type="number"
+                    placeholder="ej. 85"
+                    value={activeRequest.patient.egfr ?? ""}
+                    onChange={(e) =>
+                      onUpdatePatientMeta({ egfr: e.target.value ? Number(e.target.value) : null })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  />
+                </label>
+              </div>
+
+              {/* Family history & Established conditions quick toggles */}
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold text-slate-700">
+                <label className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 ring-1 ring-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={activeRequest.patient.family_history_premature.includes("CAD_PREMATURE")}
+                    onChange={() => toggleTag("family_history_premature", "CAD_PREMATURE")}
+                  />
+                  Familiar infarto joven
+                </label>
+                <label className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 ring-1 ring-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={activeRequest.patient.family_history_premature.includes("HBOC")}
+                    onChange={() => toggleTag("family_history_premature", "HBOC")}
+                  />
+                  Familiar cáncer mama/ovario
+                </label>
+                <label className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 ring-1 ring-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={activeRequest.patient.established_diagnoses.includes("CAD")}
+                    onChange={() => toggleTag("established_diagnoses", "CAD")}
+                  />
+                  Ya tuve infarto / stent
+                </label>
+                <label className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 ring-1 ring-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={activeRequest.patient.established_diagnoses.includes("T2D")}
+                    onChange={() => toggleTag("established_diagnoses", "T2D")}
+                  />
+                  Ya tengo diabetes
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* Active Medications */}
           <div className="space-y-1">
-            <label className="font-semibold text-slate-700">
-              Medicamentos activos o planificados (separados por coma):
+            <label className="font-bold text-slate-800">
+              Medicamentos que tomas o vas a iniciar (separados por coma):
             </label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={drugsInput}
                 onChange={(e) => setDrugsInput(e.target.value)}
-                placeholder="Ej.: warfarina, bupropión, escitalopram, clopidogrel, aco_estrogenos"
-                className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+                placeholder="Ej.: clopidogrel, warfarina, simvastatina, bupropión, ibuprofeno"
+                className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-900"
               />
               <button
                 type="button"
@@ -561,21 +768,21 @@ export function CubeIngestionPanel({
                     .filter(Boolean);
                   onUpdateDrugs(list, []);
                 }}
-                className="rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white hover:bg-slate-800"
+                className="rounded-xl bg-teal-700 px-3.5 py-1.5 font-extrabold text-white hover:bg-teal-800"
               >
-                Aplicar
+                Actualizar
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-1 font-semibold text-slate-700">
+          <div className="flex flex-wrap gap-3 pt-0.5 font-semibold text-slate-700">
             <label className="inline-flex items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={activeRequest.patient.planned_surgery}
                 onChange={(e) => onUpdatePatientMeta({ planned_surgery: e.target.checked })}
               />
-              Cirugía planificada
+              Cirugía próxima
             </label>
             <label className="inline-flex items-center gap-1.5">
               <input

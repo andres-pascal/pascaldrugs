@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BookOpenCheck,
+  GraduationCap,
   HeartHandshake,
   QrCode,
   ShieldCheck,
@@ -25,13 +27,18 @@ import {
   type PassportExportResponse,
   type ReconciledEvidenceBundle,
 } from "@/lib/cube";
+import { CubeEvidenceCoveragePanel } from "./CubeEvidenceCoveragePanel";
 import { CubeIngestionPanel } from "./CubeIngestionPanel";
+import { CubeLearningTutorial } from "./CubeLearningTutorial";
 import { GpBrief90sView } from "./GpBrief90sView";
 import { PatientCubeView } from "./PatientCubeView";
 import { SpecialistPassportView } from "./SpecialistPassportView";
 
+type ActiveTab = AudienceLens | "EVIDENCE_COVERAGE";
+
 export function CubeWorkspaceClient() {
   const [request, setRequest] = useState<CubeQueryRequest>(DEMO_SLICE_PRESETS[0].request);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("PATIENT_PLAIN");
   const [response, setResponse] = useState<CubeSliceResponse | null>(null);
   const [passport, setPassport] = useState<PassportExportResponse | null>(null);
   const [manifest, setManifest] = useState<KbManifestStatus | null>(null);
@@ -39,6 +46,7 @@ export function CubeWorkspaceClient() {
   const [loadingPassport, setLoadingPassport] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isWgsSubdomain, setIsWgsSubdomain] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hostname.startsWith("wgs.")) {
@@ -57,7 +65,7 @@ export function CubeWorkspaceClient() {
       setError(
         err instanceof Error
           ? err.message
-          : "No fue posible consultar el Cubo v3.1. Verifica que el backend esté activo.",
+          : "No fue posible consultar el Cubo en este momento. Intenta de nuevo en unos segundos.",
       );
     } finally {
       setLoading(false);
@@ -96,13 +104,20 @@ export function CubeWorkspaceClient() {
     }
   };
 
-  const handleSwitchAudience = (lens: AudienceLens) => {
-    updateAndRun((prev) => ({ ...prev, audience: lens }));
-    if (lens === "SPECIALIST_LONGITUDINAL_PASSPORT") {
-      // Auto-build compact QR + FHIR when switching to Specialist Passport
+  const handleSelectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    if (tab === "EVIDENCE_COVERAGE") {
+      // Ensure patient_card audit is available if coming from GP view
+      if (request.audience !== "PATIENT_PLAIN") {
+        updateAndRun((prev) => ({ ...prev, audience: "PATIENT_PLAIN" }));
+      }
+      return;
+    }
+    updateAndRun((prev) => ({ ...prev, audience: tab }));
+    if (tab === "SPECIALIST_LONGITUDINAL_PASSPORT") {
       setTimeout(() => {
         exportCubePassport({
-          cube_query: { ...request, audience: lens },
+          cube_query: { ...request, audience: tab },
           include_fhir_bundle: true,
           unlock_vault_with_clinician_pin: false,
           patient_pseudonym: request.case_id || "ANON-CUBE31",
@@ -123,9 +138,9 @@ export function CubeWorkspaceClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-slate-900">
-      {/* Top Navigation & Zero-PHI Governance Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen bg-gradient-to-b from-[#F2FBF9] via-[#F7F9FA] to-white text-slate-900">
+      {/* Top Navigation & Tutorial / Zero-PHI Governance Header */}
+      <header className="no-print sticky top-0 z-30 border-b border-teal-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             {isWgsSubdomain ? (
@@ -147,24 +162,34 @@ export function CubeWorkspaceClient() {
             )}
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                Cubo de Consulta y de Acciones <span className="text-teal-700">v3.1</span>
+                Cubo Genómico de Consulta y Acciones{" "}
+                <span className="rounded-md bg-teal-100 px-1.5 py-0.5 text-xs font-extrabold text-teal-800">
+                  v3.1
+                </span>
               </h1>
               <p className="text-[11px] text-slate-600">
-                Credibilidad Post-Prueba · Siguiente Examen Exacto · Acciones Día a Día · Brief APS &lt;90 s · Pasaporte QR/FHIR
+                Entiende tus resultados genéticos · Qué es creíble y qué falta · Acciones cotidianas y resumen para tu médico
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 font-bold text-amber-900 ring-1 ring-amber-200">
-              Beta Privada · URL directa (noindex)
-            </span>
+            <button
+              type="button"
+              onClick={() => setTutorialOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:from-amber-600 hover:to-orange-600"
+            >
+              <GraduationCap className="h-4 w-4" />
+              Tutorial: cómo leer estos datos
+            </button>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-bold text-emerald-900 ring-1 ring-emerald-200">
-              <ShieldCheck className="h-3.5 w-3.5" />0 % PHI · Stateless RAM
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Sin guardar datos personales
+              <span className="hidden text-[9px] text-emerald-700 sm:inline">(0% PHI)</span>
             </span>
             {manifest && (
-              <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 font-mono font-semibold text-slate-700 sm:inline-block">
-                KB v{manifest.kb_version} · {manifest.verified ? "SHA256 ✓" : "WARN"} ({manifest.bundle_sha256.slice(0, 10)})
+              <span className="hidden rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[10px] font-semibold text-slate-600 lg:inline-block">
+                Evidencia v{manifest.kb_version} ✓
               </span>
             )}
           </div>
@@ -172,12 +197,13 @@ export function CubeWorkspaceClient() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-5 sm:px-6">
-        {/* Ingestion, Multi-Source Reconciler & Demo Slices */}
+        {/* Ingestion, Multi-Source Reconciler, Complementary Clinical Scores & Demo Slices */}
         <div className="no-print">
           <CubeIngestionPanel
             activeRequest={request}
             onLoadPreset={(presetReq) => {
               setRequest(presetReq);
+              setActiveTab(presetReq.audience);
               runQuery(presetReq);
             }}
             onApplyReconciledSources={handleApplyReconciled}
@@ -200,13 +226,13 @@ export function CubeWorkspaceClient() {
           />
         </div>
 
-        {/* 6 Life-Event Trigger Bar ("¿Va a pasar algo nuevo en tu salud?") */}
-        <section className="no-print rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-          <p className="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
-            <Zap className="h-3.5 w-3.5 text-amber-600" />
-            Disparadores por Evento Vital (despierta hallazgos dormidos justo cuando importan):
+        {/* 6 Life-Event Triggers */}
+        <section className="no-print rounded-3xl border border-amber-200/80 bg-gradient-to-r from-amber-50/70 via-white to-orange-50/50 p-4 shadow-2xs">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
+            <Zap className="h-4 w-4 text-amber-600" />
+            ¿Va a ocurrir algo nuevo en tu salud? (activa al instante los hallazgos que importan en ese momento):
           </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {LIFE_EVENT_TRIGGERS.map((ev) => (
               <button
                 key={ev.id}
@@ -228,7 +254,7 @@ export function CubeWorkspaceClient() {
                     };
                   })
                 }
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800 transition hover:border-teal-400 hover:bg-teal-50"
+                className="rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs transition hover:border-teal-500 hover:bg-teal-50 hover:text-teal-950"
               >
                 {ev.label}
               </button>
@@ -236,25 +262,26 @@ export function CubeWorkspaceClient() {
           </div>
         </section>
 
-        {/* 4 Switchable Audience Lenses (D6) */}
+        {/* 5 Switchable Lenses (4 Audiences + Dedicated Evidence & Coverage Module) */}
         <div className="no-print flex flex-wrap gap-2">
           {(
             [
-              ["PATIENT_PLAIN", "Lente Paciente (Día a día)", User],
-              ["CAREGIVER_PROXY", "Lente Cuidador/a", HeartHandshake],
-              ["GP_PRIMARY_CARE_1PAGE", "Brief Médico APS (90 s)", Stethoscope],
-              ["SPECIALIST_LONGITUDINAL_PASSPORT", "Pasaporte QR / FHIR / Genetista", QrCode],
+              ["PATIENT_PLAIN", "Para ti (Día a día)", User, "from-teal-600 to-emerald-600"],
+              ["CAREGIVER_PROXY", "Para Cuidador/a", HeartHandshake, "from-cyan-600 to-teal-600"],
+              ["EVIDENCE_COVERAGE", "Evidencia y Qué Cubre tu Prueba", BookOpenCheck, "from-violet-600 to-indigo-600"],
+              ["GP_PRIMARY_CARE_1PAGE", "Resumen para tu Médico (90 s)", Stethoscope, "from-indigo-600 to-blue-700"],
+              ["SPECIALIST_LONGITUDINAL_PASSPORT", "Pasaporte QR y Datos Técnicos", QrCode, "from-slate-800 to-slate-900"],
             ] as const
-          ).map(([lens, label, Icon]) => {
-            const active = request.audience === lens;
+          ).map(([tab, label, Icon, grad]) => {
+            const active = activeTab === tab;
             return (
               <button
-                key={lens}
+                key={tab}
                 type="button"
-                onClick={() => handleSwitchAudience(lens)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
+                onClick={() => handleSelectTab(tab)}
+                className={`inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-extrabold transition ${
                   active
-                    ? "border-teal-800 bg-teal-800 text-white shadow-xs"
+                    ? `border-transparent bg-gradient-to-r ${grad} text-white shadow-sm`
                     : "border-slate-200 bg-white text-slate-800 hover:border-teal-400 hover:bg-teal-50"
                 }`}
               >
@@ -274,21 +301,31 @@ export function CubeWorkspaceClient() {
 
         {loading && (
           <div className="rounded-2xl border border-teal-200 bg-white p-6 text-center text-sm font-bold text-teal-900">
-            Evaluando coordenadas 6D del Cubo v3.1 (credibilidad, calibración multi-ancestría y fenoconversión)…
+            Analizando tu perfil con el Cubo de Evidencia…
           </div>
         )}
 
-        {/* Active Lens Output */}
+        {/* Active Tab Output */}
         {!loading && response && (
           <>
-            {(request.audience === "PATIENT_PLAIN" || request.audience === "CAREGIVER_PROXY") && (
+            {(activeTab === "PATIENT_PLAIN" || activeTab === "CAREGIVER_PROXY") && (
               <PatientCubeView
                 response={response}
-                caregiverMode={request.audience === "CAREGIVER_PROXY"}
+                caregiverMode={activeTab === "CAREGIVER_PROXY"}
+                onOpenTutorial={() => setTutorialOpen(true)}
+                onOpenEvidenceTab={() => handleSelectTab("EVIDENCE_COVERAGE")}
               />
             )}
 
-            {request.audience === "GP_PRIMARY_CARE_1PAGE" && (
+            {activeTab === "EVIDENCE_COVERAGE" && (
+              <CubeEvidenceCoveragePanel
+                request={request}
+                response={response}
+                manifest={manifest}
+              />
+            )}
+
+            {activeTab === "GP_PRIMARY_CARE_1PAGE" && (
               <GpBrief90sView
                 response={response}
                 egfr={request.patient.egfr}
@@ -307,7 +344,7 @@ export function CubeWorkspaceClient() {
               />
             )}
 
-            {request.audience === "SPECIALIST_LONGITUDINAL_PASSPORT" && (
+            {activeTab === "SPECIALIST_LONGITUDINAL_PASSPORT" && (
               <SpecialistPassportView
                 response={response}
                 passport={passport}
@@ -316,12 +353,15 @@ export function CubeWorkspaceClient() {
               />
             )}
 
-            <footer className="rounded-xl border border-slate-200 bg-white/80 p-3 text-center text-[11px] text-slate-600">
+            <footer className="rounded-2xl border border-slate-200 bg-white/90 p-3.5 text-center text-[11px] text-slate-600">
               {response.no_samd_disclaimer}
             </footer>
           </>
         )}
       </main>
+
+      {/* Interactive 5-Step Tutorial Modal */}
+      {tutorialOpen && <CubeLearningTutorial onClose={() => setTutorialOpen(false)} />}
     </div>
   );
 }

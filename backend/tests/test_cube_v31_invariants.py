@@ -420,11 +420,16 @@ def test_p0_multi_assay_sanger_1site_vus_ipdas_and_clia_cascade_lock():
     assert d_pat["rendered_view"]["cajon_vus_en_pausa"]["total"] == 1
     assert len(d_pat["vus_reclassification_items"]) == 1
 
-    # 4. IPDAS 2021 positive complement present in CAD icon array!
-    cad_card = next(c for c in d_pat["rendered_view"]["tarjetas_accionables"] if c["titulo"] == "CAD")
+    # 4. IPDAS 2021 positive complement + plain-Spanish mechanism + coverage audit present!
+    cad_card = next(
+        c for c in d_pat["rendered_view"]["tarjetas_accionables"] if c["codigo_tecnico"] == "CAD"
+    )
     ia = cad_card["icon_array_10x10"]
     assert ia["people_without_event_current"] == ia["total_people"] - ia["risk_dots_current"]
     assert "NO lo presentarán" in ia["caption_plain_es"]
+    assert len(cad_card["por_que_importa_mecanismo"]) > 40
+    assert len(d_pat["rendered_view"]["auditoria_comparabilidad_cubo"]) >= 4
+    assert len(d_pat["rendered_view"]["antecedentes_y_preguntas_medico"]["preguntas_clave_consulta"]) >= 1
 
     # 5. GP Brief: Cascade Family Letter unlocked ONLY for CLIA MLH1, plus 4 HCE note formats & phenoconversion matrix!
     payload["audience"] = "GP_PRIMARY_CARE_1PAGE"

@@ -10,8 +10,8 @@ SexOption = Literal["unspecified", "female", "male"]
 VigilanceLevel = Literal["priority", "moderate", "standard", "incomplete"]
 SeverityLevel = Literal["major", "moderate", "minor"]
 PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
-RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd"]
-HepaticStatus = Literal["normal", "impaired"]
+RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd", "unspecified"]
+HepaticStatus = Literal["normal", "impaired", "unspecified"]
 TreatmentDuration = Literal["short_course", "chronic"]
 ExposureTag = Literal[
     "alcohol",
@@ -146,6 +146,39 @@ _RAW_SOURCE_TO_MODALITY: dict[str, PgxAssayModality] = {
     "vcf_wgs_local": "clinical_wgs_vcf",
     "vcf_gvcf_local": "clinical_gvcf",
 }
+_VERBAL_OR_UNKNOWN_SOURCES: set[str] = {
+    "patient_verbal",
+    "patient_recalled",
+    "pending_test",
+    "unknown",
+}
+
+PgxCertaintyBand = Literal[
+    "high_clinical_validated",
+    "moderate_technical_unconfirmed",
+    "low_exploratory_marker",
+    "not_evaluable_for_gene",
+    "population_baseline_only",
+]
+PgxTestingGuidanceCode = Literal[
+    "current_data_sufficient",
+    "targeted_clinical_test_preferred",
+    "multigene_pgx_panel_option",
+    "wgs_only_if_broader_indication",
+]
+GlobalConfidenceBand = Literal[
+    "high_complete",
+    "moderate_context_gaps",
+    "limited_unconfirmed_inputs",
+    "incomplete_blocking",
+]
+GlobalPgxProfileStatus = Literal[
+    "clinical_confirmed_present",
+    "exploratory_raw_present",
+    "mixed_confirmed_and_raw",
+    "verbal_unverified_present",
+    "population_only",
+]
 
 
 class KnownGenotypeInput(BaseModel):
@@ -159,6 +192,12 @@ class KnownGenotypeInput(BaseModel):
     coverage_completeness: PgxCoverageCompleteness = "complete_panel"
     phasing_ambiguous: bool = False
     observed_markers_summary: str | None = Field(default=None, max_length=120)
+    # Safe categorical/boolean local QC flags (ZERO raw numeric DP/GQ/VAF metrics in OpenAPI · Non-IVDR)
+    qc_borderline_depth_or_gq: bool = False
+    unfiltered_vcf: bool = False
+    skewed_vaf: bool = False
+    used_proxy_tag: bool = False
+    rare_or_indel_dtc: bool = False
 
     @field_validator("gene", mode="before")
     @classmethod
@@ -209,15 +248,19 @@ class KnownGenotypeInput(BaseModel):
     def resolve_diplotype_if_needed(self) -> "KnownGenotypeInput":
         from app.data.pgx_diplotype_tables import normalize_pgx_phenotype, resolve_diplotype_to_phenotype
 
-        # Infer assay_modality from raw source_context when caller did not set assay_modality explicitly.
-        if self.assay_modality == "validated_pgx_report" and self.source_context in _RAW_SOURCE_TO_MODALITY:
+        # Infer assay_modality from raw or verbal source_context when caller did not set assay_modality explicitly.
+        if self.source_context in _RAW_SOURCE_TO_MODALITY and self.assay_modality == "validated_pgx_report":
             self.assay_modality = _RAW_SOURCE_TO_MODALITY[self.source_context]
+        if self.source_context in _VERBAL_OR_UNKNOWN_SOURCES:
+            self.assay_modality = "verbal_or_unknown"
 
         # Strict Option A (No-SaMD / Non-IVDR Class C): ALL raw genomic files (DTC arrays & WES/WGS VCF/gVCF)
-        # MUST remain strictly in Lane 2 (exploratory_raw_unconfirmed) and can NEVER spoof clinical_confirmed.
+        # AND unverified verbal recalls MUST remain strictly in Lane 2 (exploratory_raw_unconfirmed) and can
+        # NEVER spoof clinical_confirmed or falsely exculpate fatal Pre-Rx gates.
         if (
             self.assay_modality in _RAW_GENOMIC_MODALITIES
             or self.source_context in _RAW_SOURCE_TO_MODALITY
+            or self.source_context in _VERBAL_OR_UNKNOWN_SOURCES
             or self.assay_modality == "verbal_or_unknown"
         ):
             self.evidence_status = "exploratory_raw_unconfirmed"
@@ -289,6 +332,14 @@ class PatientProfileInput(BaseModel):
     excipient_intolerances: list[ExcipientTag] = Field(default_factory=list, max_length=6)
     is_frail_older_adult: bool = False
     known_genotypes: list[KnownGenotypeInput] = Field(default_factory=list, max_length=20)
+
+    @property
+    def has_known_ckd(self) -> bool:
+        return self.renal_status in ("moderate_ckd", "severe_ckd")
+
+    @property
+    def has_known_hepatic_impairment(self) -> bool:
+        return self.hepatic_status == "impaired"
 
     @model_validator(mode="after")
     def sync_pregnancy_and_sex(self) -> "PatientProfileInput":
@@ -502,6 +553,72 @@ class CrossPopulationComparison(BaseModel):
     phenotypes: list[PhenotypeFrequency]
 
 
+class PgxPatientThreeQuestions(BaseModel):
+    """Calm 3-question patient/caregiver certainty guide (green/amber/slate — never panic red, zero probabilities)."""
+    traffic_tone: Literal["green", "amber", "slate"] = "slate"
+    q1_certainty_today_es: str
+    q2_enough_or_confirm_es: str
+    q3_targeted_vs_wgs_es: str
+
+
+class PgxConfidenceProfile(BaseModel):
+    """Qualitative origin certainty & gold-standard confirmatory pathway (No-SaMD / Non-IVDR Class C)."""
+    certainty_band: PgxCertaintyBand
+    source_origin_kind: PgxAssayModality | Literal["population_reference"] = "population_reference"
+    testing_guidance_code: PgxTestingGuidanceCode
+    certainty_label_pro_es: str
+    certainty_label_lay_es: str
+    certainty_modifiers_es: list[str] = Field(default_factory=list)
+    is_current_data_adequate: bool = False
+    adequacy_summary_pro_es: str
+    targeted_test_name_es: str
+    targeted_test_rationale_es: str
+    typical_tat_es: str
+    multigene_panel_note_es: str | None = None
+    wgs_comparison_verdict_es: str
+    patient_three_questions: PgxPatientThreeQuestions
+
+
+class MissingContextCue(BaseModel):
+    cue_id: str
+    field_hint: Literal[
+        "weight_kg",
+        "renal_status",
+        "hepatic_status",
+        "treatment_stage",
+        "dose_text",
+        "pgx_confirmation",
+        "unresolved_drugs",
+    ]
+    impact_level: Literal["priority", "moderate", "info"] = "moderate"
+    label_pro_es: str
+    label_lay_es: str
+    why_it_matters_es: str
+
+
+class DataConfidenceAssessment(BaseModel):
+    """Global case data-completeness & source-certainty assessment (qualitative bands only, zero numerical scores)."""
+    overall_band: GlobalConfidenceBand
+    headline_pro_es: str
+    headline_lay_es: str
+    cube_curated_count: int = 0
+    cube_partial_live_count: int = 0
+    cube_unresolved_count: int = 0
+    posology_tier1_count: int = 0
+    posology_class_ref_count: int = 0
+    pgx_profile_status: GlobalPgxProfileStatus = "population_only"
+    pgx_status_summary_pro_es: str
+    pgx_status_summary_lay_es: str
+    missing_context_cues: list[MissingContextCue] = Field(default_factory=list)
+    global_testing_strategy_es: str | None = None
+    official_sources_summary_es: str
+    knowledge_last_reviewed_iso: str = "2026-12-18"
+    no_samd_certainty_note_es: str = (
+        "Bandas cualitativas de trazabilidad y cobertura técnica (No-SaMD / No-IVDR). "
+        "No representan probabilidades diagnósticas individuales ni sustituyen validación de laboratorio clínico."
+    )
+
+
 class PgxFinding(BaseModel):
     finding_id: str = ""
     drug_inn_es: str
@@ -555,6 +672,7 @@ class PgxFinding(BaseModel):
     structured_alternatives: list[TherapeuticOption] = Field(default_factory=list)
     cpic_recommendations_raw: list[str] = Field(default_factory=list)
     data_source: Literal["cpic_live", "curated_population", "hybrid"] = "curated_population"
+    confidence_profile: PgxConfidenceProfile | None = None
 
 
 class PhenoconversionEvent(BaseModel):
@@ -1476,6 +1594,7 @@ class AnalyzeResponse(BaseModel):
     source_health: list[SourceHealthItem] = Field(default_factory=list)
     unresolved_inputs: list[str] = Field(default_factory=list)
     knowledge_last_reviewed_iso: str = "2026-12-03"
+    data_confidence: DataConfidenceAssessment | None = None
 
 
 class DrugSearchItem(BaseModel):

@@ -768,6 +768,11 @@ export function PrintSheetRenderer({
                   <li key={`dos-pgx-adj-${adj.id}`}>
                     • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}{isExp ? " · DATOS CRUDOS SIN CONFIRMAR" : ""}]</strong>{" "}
                     {adj.summary_es} <span className="text-slate-600">({adj.evidence_basis_es})</span>
+                    {adj.targeted_test_name_es && (
+                      <div className="pl-3 text-[9px] font-semibold text-indigo-950">
+                        Prueba dirigida de referencia: {adj.targeted_test_name_es}
+                      </div>
+                    )}
                     {isExp && adj.technique_limitations_es && (
                       <div className="pl-3 text-[9px] text-amber-950">
                         Límite técnico: {adj.technique_limitations_es}
@@ -811,6 +816,12 @@ export function PrintSheetRenderer({
                           ? `Genotipo confirmado: ${p.known_phenotype}`
                           : `~${p.actionable_population_pct.toFixed(0)}% accionable`}
                       ): {p.clinical_detail_es}
+                      {p.confidence_profile && !p.confidence_profile.is_current_data_adequate && (
+                        <span className="text-indigo-950">
+                          {" "}
+                          [{p.confidence_profile.certainty_label_pro_es} → {p.confidence_profile.targeted_test_name_es} ({p.confidence_profile.typical_tat_es})]
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -1023,6 +1034,11 @@ export function PrintSheetRenderer({
                     • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}{isExp ? " · SIN CONFIRMAR (DATOS CRUDOS)" : ""}]</strong>{" "}
                     {adj.summary_es}{" "}
                     <span className="text-[10px] text-slate-700">({adj.evidence_basis_es})</span>
+                    {adj.targeted_test_name_es && (
+                      <div className="pl-3 text-[9.5px] font-semibold text-indigo-950">
+                        Prueba dirigida recomendada: {adj.targeted_test_name_es}
+                      </div>
+                    )}
                     {isExp && adj.technique_limitations_es && (
                       <div className="pl-3 text-[9.5px] text-amber-950">
                         Límite técnico: {adj.technique_limitations_es}

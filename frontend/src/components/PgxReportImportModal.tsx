@@ -181,12 +181,15 @@ export function PgxReportImportModal({
 
   const addGuidedItem = () => {
     const res = guidedDiplotype.trim() ? resolveDiplotypeClient(guidedGene, guidedDiplotype) : null;
+    const isVerbalOrUnknown = guidedSource === "patient_verbal" || guidedSource === "unknown";
     const nextItem: KnownGenotypeInput = {
       gene: guidedGene,
       phenotype: guidedPheno,
       diplotype: guidedDiplotype.trim() ? (res?.normalizedDiplotype || guidedDiplotype.trim()) : undefined,
       activity_score: res?.activityScore ?? undefined,
       source_context: guidedSource,
+      assay_modality: isVerbalOrUnknown ? "verbal_or_unknown" : "validated_pgx_report",
+      evidence_status: isVerbalOrUnknown ? "exploratory_raw_unconfirmed" : "clinical_confirmed",
     };
     setGuidedDraft((prev) => [
       ...prev.filter((g) => g.gene !== guidedGene),

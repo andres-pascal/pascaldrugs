@@ -649,9 +649,9 @@ export function PgxRawGenomicPanel({
               </div>
               <p className="text-[10px] text-slate-500">
                 {t(
-                  "* Incluso en genes con alta cobertura en gVCF, Pascal mantiene todos los archivos crudos en Carril 2 exploratorio hasta contar con informe clínico PGx validado.",
-                  "* Even for high-coverage gVCF genes, Pascal keeps all raw files strictly in exploratory Lane 2 until a validated clinical PGx lab report is available.",
-                  "* Mesmo em genes com alta cobertura em gVCF, o Pascal mantém arquivos brutos no Carril 2 exploratório até confirmação clínica.",
+                  "* Incluso en genes con alta cobertura en gVCF, Pascal mantiene todos los archivos crudos en Carril 2 exploratorio hasta contar con informe clínico PGx validado. Al aplicar, Pascal evaluará la certeza por origen y te indicará si basta el dato actual, una prueba dirigida específica o un panel PGx (en >95 % de los casos no hace falta un WGS).",
+                  "* Even for high-coverage gVCF genes, Pascal keeps all raw files strictly in exploratory Lane 2 until a validated clinical PGx lab report is available. Once applied, Pascal grades origin certainty and recommends the exact targeted clinical test vs. WGS.",
+                  "* Mesmo em genes com alta cobertura em gVCF, o Pascal mantém arquivos brutos no Carril 2 exploratório até confirmação clínica. Ao aplicar, o Pascal mostra a certeza por origem e indica se basta o dado atual ou um exame clínico dirigido (sem precisar de WGS na maioria dos casos).",
                 )}
               </p>
             </div>

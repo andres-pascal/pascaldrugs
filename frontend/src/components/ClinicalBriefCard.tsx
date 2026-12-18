@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import { formatHceClinicalNote } from "@/lib/proLicense";
+import { GlobalDataConfidencePill } from "./DataConfidenceCard";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
@@ -104,7 +105,8 @@ export function ClinicalBriefCard({
                   {data.profile_echo.weight_kg ? ` · ${data.profile_echo.weight_kg} kg` : ""}
                 </span>
               )}
-            {data.profile_echo.renal_status !== "normal" && (
+            {(data.profile_echo.renal_status === "moderate_ckd" ||
+              data.profile_echo.renal_status === "severe_ckd") && (
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
                   data.profile_echo.renal_status === "severe_ckd"
@@ -117,9 +119,19 @@ export function ClinicalBriefCard({
                   : "ERC moderada (TFG 30–59)"}
               </span>
             )}
+            {data.profile_echo.renal_status === "unspecified" && (
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-300">
+                Función renal no verificada
+              </span>
+            )}
             {data.profile_echo.hepatic_status === "impaired" && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-950 ring-1 ring-amber-300">
                 Insuficiencia hepática
+              </span>
+            )}
+            {data.profile_echo.hepatic_status === "unspecified" && (
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-300">
+                Función hepática no verificada
               </span>
             )}
             {data.profile_echo.pregnant && (
@@ -157,6 +169,13 @@ export function ClinicalBriefCard({
             )}
           </div>
           <p className="mt-1.5 text-xs text-slate-700">{brief.reconciliation_summary_es}</p>
+          {data.data_confidence && (
+            <GlobalDataConfidencePill
+              assessment={data.data_confidence}
+              viewMode="professional"
+              compactInline
+            />
+          )}
           {data.combo_expansions_es.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {data.combo_expansions_es.map((note, idx) => (
@@ -205,12 +224,25 @@ export function ClinicalBriefCard({
                       key={`brief-exp-${ep.drug_inn_en}-${ep.gene}`}
                       className="rounded-lg bg-white/90 px-2.5 py-1.5 text-[11px] ring-1 ring-amber-200"
                     >
-                      <div className="font-bold text-slate-900">
-                        {ep.drug_inn_es} · {ep.gene} ({ep.known_phenotype})
+                      <div className="flex flex-wrap items-center gap-1.5 font-bold text-slate-900">
+                        <span>
+                          {ep.drug_inn_es} · {ep.gene} ({ep.known_phenotype})
+                        </span>
+                        {ep.confidence_profile && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950 ring-1 ring-amber-300">
+                            {ep.confidence_profile.certainty_label_pro_es}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 leading-relaxed text-slate-800">
                         {ep.dose_guidance_summary_es || ep.clinical_detail_es}
                       </p>
+                      {ep.confidence_profile && (
+                        <p className="mt-1 text-[10.5px] font-semibold text-indigo-950">
+                          Confirmación dirigida óptima: {ep.confidence_profile.targeted_test_name_es} (TAT:{" "}
+                          {ep.confidence_profile.typical_tat_es}) — no se requiere WGS.
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>

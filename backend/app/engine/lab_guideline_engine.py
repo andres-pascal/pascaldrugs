@@ -192,7 +192,7 @@ def evaluate_candidate_against_cube(
         elif profile.renal_status == "moderate_ckd" and pos_spec is not None and pos_spec.renal_max_daily_moderate_ckd is not None:
             caution_reasons.append("Requiere ajuste o vigilancia renal en ERC moderada.")
 
-        if profile.hepatic_status != "normal" and pos_spec is not None:
+        if profile.has_known_hepatic_impairment and pos_spec is not None:
             if pos_spec.hepatic_contra_impaired:
                 avoid_reasons.append("Evitar o contraindicado en insuficiencia hepática.")
             elif pos_spec.hepatic_max_daily_dose is not None:
@@ -453,9 +453,9 @@ def _build_exploratory_alternatives(
                     and profile.pediatric_sub_band in ("0-2", "3-5", None)
                 ):
                     notes.append("CONTRAINDICADO en menores de 8 años (riesgo dental/óseo por tetraciclinas como doxiciclina).")
-                if profile.renal_status != "normal" and opt.renal_caution_ckd:
+                if profile.has_known_ckd and opt.renal_caution_ckd:
                     notes.append("Requiere ajuste o cautela renal según tu perfil de función renal disminuida.")
-                if profile.hepatic_status != "normal" and opt.hepatic_caution:
+                if profile.has_known_hepatic_impairment and opt.hepatic_caution:
                     notes.append("Requiere cautela hepática según tu perfil activo.")
                 if opt.allergy_tags and set(profile.allergies) & set(opt.allergy_tags):
                     notes.append("Posible cruce con alergia declarada en tu perfil: evitar o confirmar con médico.")
@@ -696,7 +696,7 @@ def match_guidelines_for_regimen(
         if purpose_hit and matched_disp:
             score += 6
 
-        if spec.domain_code == "ckd_renal" and profile.renal_status != "normal":
+        if spec.domain_code == "ckd_renal" and profile.has_known_ckd:
             score += 18
             profile_reasons.append(
                 {
@@ -942,8 +942,8 @@ def match_labs_for_regimen(
     inns_to_disp = {d.inn_en: get_drug_display_name(d.inn_en, d.inn_es, lang) for d in active_drugs}
     purposes = {d.purpose_code for d in active_drugs if d.purpose_code}
     chronic_inns = {d.inn_en for d in active_drugs if d.is_chronic}
-    is_ckd = profile.renal_status != "normal"
-    is_hepatic = profile.hepatic_status != "normal"
+    is_ckd = profile.has_known_ckd
+    is_hepatic = profile.has_known_hepatic_impairment
     is_older_poly = profile.age_band in ("65-79", "80+") and len(active_drugs) >= 4
 
     # Map actionable PGx findings -> linked Dual-Lens laboratory exams so they surface with priority!

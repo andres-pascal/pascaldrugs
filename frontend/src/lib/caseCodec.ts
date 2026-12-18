@@ -13,6 +13,7 @@ import type {
   ObservedSymptomInput,
   PatientProfileInput,
   PediatricSubBand,
+  PgxCertaintyBand,
   PgxConstancyAction,
   PgxSourceContext,
   PhenotypeCode,
@@ -86,8 +87,8 @@ interface CompactCaseV1 {
   s?: "u" | "f" | "m";
   pr?: 1;
   la?: 1;
-  rn?: "m" | "s";
-  hp?: "i";
+  rn?: "m" | "s" | "u";
+  hp?: "i" | "u";
   bg?: string;
   ex?: ExposureTag[];
   al?: AllergyTag[];
@@ -203,17 +204,37 @@ const SHORT_TO_PGX_ACT: Record<string, PgxConstancyAction> = {
 };
 
 const PGX_MOD_TO_SHORT: Record<string, string> = {
+  validated_pgx_report: "lab",
   dtc_genotyping_array: "dtc",
   clinical_wes_vcf: "wes",
   clinical_wgs_vcf: "wgs",
   clinical_gvcf: "gvf",
+  verbal_or_unknown: "vrb",
 };
 
 const SHORT_TO_PGX_MOD: Record<string, NonNullable<AgreedPgxAdjustment["assay_modality"]>> = {
+  lab: "validated_pgx_report",
   dtc: "dtc_genotyping_array",
   wes: "clinical_wes_vcf",
   wgs: "clinical_wgs_vcf",
   gvf: "clinical_gvcf",
+  vrb: "verbal_or_unknown",
+};
+
+const PGX_BAND_TO_SHORT: Record<PgxCertaintyBand, string> = {
+  high_clinical_validated: "h",
+  moderate_technical_unconfirmed: "m",
+  low_exploratory_marker: "l",
+  not_evaluable_for_gene: "x",
+  population_baseline_only: "p",
+};
+
+const SHORT_TO_PGX_BAND: Record<string, PgxCertaintyBand> = {
+  h: "high_clinical_validated",
+  m: "moderate_technical_unconfirmed",
+  l: "low_exploratory_marker",
+  x: "not_evaluable_for_gene",
+  p: "population_baseline_only",
 };
 
 const POS_STATUS_TO_SHORT: Record<PosologyStatus, string> = {
@@ -357,7 +378,9 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   if (state.profile.lactating) payload.la = 1;
   if (state.profile.renal_status === "moderate_ckd") payload.rn = "m";
   else if (state.profile.renal_status === "severe_ckd") payload.rn = "s";
+  else if (state.profile.renal_status === "unspecified") payload.rn = "u";
   if (state.profile.hepatic_status === "impaired") payload.hp = "i";
+  else if (state.profile.hepatic_status === "unspecified") payload.hp = "u";
   if (state.profile.biogeographical_group) payload.bg = state.profile.biogeographical_group;
   if (state.profile.exposures.length > 0) payload.ex = state.profile.exposures;
   if (state.profile.allergies && state.profile.allergies.length > 0) payload.al = state.profile.allergies;
@@ -384,7 +407,9 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         g.source_context === "dtc_raw_array" ||
         g.source_context === "vcf_wes_local" ||
         g.source_context === "vcf_wgs_local" ||
-        g.source_context === "vcf_gvcf_local"
+        g.source_context === "vcf_gvcf_local" ||
+        g.source_context === "patient_verbal" ||
+        g.source_context === "unknown"
       ) &&
       (!g.assay_modality || g.assay_modality === "validated_pgx_report"),
   );
@@ -480,10 +505,14 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         const cleanSum = sanitizeNoteNoPhi(adj.summary_es).slice(0, 90);
         const cleanRep = adj.replacement_drug_es ? adj.replacement_drug_es.slice(0, 28) : "";
         const cleanBasis = includePlanNote ? sanitizeNoteNoPhi(adj.evidence_basis_es).slice(0, 60) : "";
-        const meta3c =
+        const modShort =
           adj.evidence_status === "exploratory_raw_unconfirmed"
             ? (adj.assay_modality && PGX_MOD_TO_SHORT[adj.assay_modality]) || "dtc"
-            : "";
+            : adj.certainty_band
+              ? "lab"
+              : "";
+        const band1c = adj.certainty_band ? PGX_BAND_TO_SHORT[adj.certainty_band] || "" : "";
+        const meta3c = modShort && band1c ? `${modShort}:${band1c}` : modShort;
         const tup: [string, string, string, string, string, string?, string?, string?, string?] = [
           adj.gene.slice(0, 16),
           adj.phenotype || "",
@@ -907,8 +936,15 @@ export async function decodeCaseHash(
 
     const sex: SexOption = parsed.s === "f" ? "female" : parsed.s === "m" ? "male" : "unspecified";
     const renal_status: RenalStatus =
-      parsed.rn === "s" ? "severe_ckd" : parsed.rn === "m" ? "moderate_ckd" : "normal";
-    const hepatic_status: HepaticStatus = parsed.hp === "i" ? "impaired" : "normal";
+      parsed.rn === "s"
+        ? "severe_ckd"
+        : parsed.rn === "m"
+          ? "moderate_ckd"
+          : parsed.rn === "u"
+            ? "unspecified"
+            : "normal";
+    const hepatic_status: HepaticStatus =
+      parsed.hp === "i" ? "impaired" : parsed.hp === "u" ? "unspecified" : "normal";
     const age_band: AgeBand =
       parsed.a && VALID_AGES.includes(parsed.a) ? parsed.a : "40-64";
     const country_iso2 =
@@ -975,8 +1011,13 @@ export async function decodeCaseHash(
                 const repEs = typeof row[6] === "string" && row[6].trim() ? row[6].trim() : null;
                 const basis = typeof row[7] === "string" && row[7].trim() ? row[7].trim() : `CPIC / FDA PGx (${gene})`;
                 const metaTag = typeof row[8] === "string" ? row[8].trim() : "";
-                const decodedModality = metaTag && SHORT_TO_PGX_MOD[metaTag] ? SHORT_TO_PGX_MOD[metaTag] : null;
-                const isExpDecoded = Boolean(decodedModality || action === "confirm_exploratory_lab");
+                const [modPart, bandPart] = metaTag.includes(":") ? metaTag.split(":", 2) : [metaTag, ""];
+                const decodedModality = modPart && SHORT_TO_PGX_MOD[modPart] ? SHORT_TO_PGX_MOD[modPart] : null;
+                const decodedBand = bandPart && SHORT_TO_PGX_BAND[bandPart] ? SHORT_TO_PGX_BAND[bandPart] : null;
+                const isExpDecoded = Boolean(
+                  (decodedModality && decodedModality !== "validated_pgx_report") ||
+                    action === "confirm_exploratory_lab",
+                );
                 return {
                   id: `pgx_qr_${idx}_${gene}`,
                   gene,
@@ -984,6 +1025,7 @@ export async function decodeCaseHash(
                   diplotype: dip,
                   evidence_status: isExpDecoded ? "exploratory_raw_unconfirmed" : "clinical_confirmed",
                   assay_modality: decodedModality || (isExpDecoded ? "dtc_genotyping_array" : "validated_pgx_report"),
+                  certainty_band: decodedBand,
                   target_drug_en: targetEs.toLowerCase(),
                   target_drug_es: targetEs,
                   action,

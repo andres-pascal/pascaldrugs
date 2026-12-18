@@ -16,7 +16,12 @@ from app.i18n.catalog_i18n import (
 )
 from app.i18n.core import SupportedLang
 from app.i18n.drug_names import get_drug_display_name, localize_drug_class_or_role
-from app.schemas import AnalyzeResponse, PassiveAdrAssessment
+from app.schemas import (
+    AnalyzeResponse,
+    DataConfidenceAssessment,
+    PassiveAdrAssessment,
+    PgxConfidenceProfile,
+)
 
 DISCLAIMER_BY_LANG: dict[SupportedLang, str] = {
     "es": (
@@ -379,6 +384,241 @@ def localize_passive_adr_assessment(
     )
 
 
+def _localize_pgx_confidence_profile(
+    cp: PgxConfidenceProfile | None,
+    gene: str,
+    drug_disp: str,
+    lang: SupportedLang,
+    loc_fn,
+) -> PgxConfidenceProfile | None:
+    if cp is None or lang == "es":
+        return cp
+    band = cp.certainty_band
+    if lang == "en":
+        pro_labels = {
+            "high_clinical_validated": f"Level 1 · High certainty (validated clinical lab report · {gene})",
+            "moderate_technical_unconfirmed": f"Level 2 · Moderate technical signal — unconfirmed ({gene})",
+            "low_exploratory_marker": f"Level 3 · Low exploratory certainty ({gene})",
+            "not_evaluable_for_gene": f"Technical blind spot · Not evaluable for {gene}",
+            "population_baseline_only": f"Level 4 · Population reference only (no validated {gene} test)",
+        }
+        lay_labels = {
+            "high_clinical_validated": "Confirmed by an accredited clinical laboratory",
+            "moderate_technical_unconfirmed": "Preliminary raw genomic signal (needs confirmation)",
+            "low_exploratory_marker": "Low-certainty exploratory data (requires clinical confirmation)",
+            "not_evaluable_for_gene": "Not evaluable from the current file",
+            "population_baseline_only": "Population reference only (no personal genetic test)",
+        }
+        q1_map = {
+            "high_clinical_validated": f"High: this result comes from a validated clinical lab report for {gene}.",
+            "moderate_technical_unconfirmed": f"Moderate (unconfirmed in clinical lab): your raw file flagged a signal in {gene}, which does not replace a validated clinical report.",
+            "low_exploratory_marker": f"Low / exploratory: the current data source for {gene} can produce false positives or relies on indirect markers and is not clinically confirmed.",
+            "not_evaluable_for_gene": f"Not evaluable with this file: this technology has a known blind spot for {gene}.",
+            "population_baseline_only": f"Population reference only: no personal clinical genetic test is loaded for {gene}.",
+        }
+        if cp.is_current_data_adequate:
+            q2_txt = (
+                f"Yes — your current validated report or ongoing clinical monitoring is generally sufficient for {drug_disp}. "
+                "Never change or stop doses on your own."
+            )
+            q3_txt = "No whole-genome sequencing (WGS) or repeat genetic testing is needed."
+        else:
+            q2_txt = (
+                f"Not enough on its own to change or stop {drug_disp}. Discuss with your doctor whether a targeted "
+                f"clinical test ({loc_fn(cp.typical_tat_es)}) is appropriate."
+            )
+            q3_txt = (
+                f"A full whole-genome test (WGS) is NOT usually needed: a targeted clinical test for {gene} "
+                f"is faster ({loc_fn(cp.typical_tat_es)}), more accurate for this gene, and far more affordable."
+            )
+        adequacy_txt = (
+            f"Current data is adequate to inform {drug_disp} via {gene}; WGS is not required."
+            if cp.is_current_data_adequate
+            else f"Current data ({pro_labels[band]}) is NOT sufficient for clinical confirmation of {gene}. Consider targeted clinical testing ({loc_fn(cp.typical_tat_es)}) rather than WGS."
+        )
+        wgs_txt = (
+            f"Routine WGS is NOT recommended to confirm {gene}: targeted clinical assay ({loc_fn(cp.typical_tat_es)}) "
+            "provides faster turnaround, validated clinical coverage, and avoids standard VCF blind spots at a fraction of the cost."
+            if cp.testing_guidance_code != "wgs_only_if_broader_indication"
+            else f"Targeted gene sequencing/panel ({loc_fn(cp.typical_tat_es)}) is preferred for {gene}; WES/WGS is considered only when a broader primary genetic diagnosis is suspected."
+        )
+        mg_note = (
+            "Cost-effective option: because multiple active CPIC pharmacogenes are involved in this regimen, a single accredited multigene PGx panel (with CYP2D6 CNV) is faster and far less costly than isolated tests or WGS."
+            if cp.multigene_panel_note_es
+            else None
+        )
+    else:
+        pro_labels = {
+            "high_clinical_validated": f"Nível 1 · Alta certeza (laudo clínico validado · {gene})",
+            "moderate_technical_unconfirmed": f"Nível 2 · Sinal técnico moderado não confirmado ({gene})",
+            "low_exploratory_marker": f"Nível 3 · Sinal exploratório de baixa certeza ({gene})",
+            "not_evaluable_for_gene": f"Ponto cego técnico · Não avaliável para {gene}",
+            "population_baseline_only": f"Nível 4 · Apenas referência populacional (sem exame validado {gene})",
+        }
+        lay_labels = {
+            "high_clinical_validated": "Dado confirmado por laboratório clínico acreditado",
+            "moderate_technical_unconfirmed": "Sinal preliminar de arquivo genômico (a confirmar)",
+            "low_exploratory_marker": "Dado exploratório de baixa certeza (requer confirmação clínica)",
+            "not_evaluable_for_gene": "Não avaliável com o arquivo atual",
+            "population_baseline_only": "Apenas referência populacional (sem exame genético pessoal)",
+        }
+        q1_map = {
+            "high_clinical_validated": f"Alta: este dado vem de um laudo clínico validado para {gene}.",
+            "moderate_technical_unconfirmed": f"Moderada (sem confirmação clínica): seu arquivo bruto detectou um sinal em {gene}, mas não substitui um laudo médico validado.",
+            "low_exploratory_marker": f"Baixa / exploratória: a origem atual para {gene} pode gerar falsos positivos ou usar marcadores indiretos e ainda não foi confirmada.",
+            "not_evaluable_for_gene": f"Não avaliável neste arquivo: este método possui um ponto cego técnico conhecido para {gene}.",
+            "population_baseline_only": f"Apenas referência populacional: não há exame genético pessoal validado para {gene}.",
+        }
+        if cp.is_current_data_adequate:
+            q2_txt = (
+                f"Sim — o laudo atual ou o acompanhamento clínico estável costuma ser suficiente para {drug_disp}. "
+                "Nunca suspenda nem altere doses por conta própria."
+            )
+            q3_txt = "Não é necessário fazer sequenciamento de genoma completo (WGS) nem repetir o exame."
+        else:
+            q2_txt = (
+                f"Não basta sozinho para alterar ou suspender {drug_disp}. Converse com seu médico sobre confirmar "
+                f"com um exame clínico dirigido ({loc_fn(cp.typical_tat_es)})."
+            )
+            q3_txt = (
+                f"Não é necessário fazer um genoma completo (WGS): um exame clínico específico para {gene} "
+                f"é mais rápido ({loc_fn(cp.typical_tat_es)}), mais preciso para este gene e muito mais acessível."
+            )
+        adequacy_txt = (
+            f"O dado atual é adequado para orientar {drug_disp} na via {gene}; não requer WGS."
+            if cp.is_current_data_adequate
+            else f"O dado atual ({pro_labels[band]}) NÃO basta para confirmação clínica em {gene}. Avaliar teste clínico dirigido ({loc_fn(cp.typical_tat_es)}) em vez de WGS."
+        )
+        wgs_txt = (
+            f"Não se recomenda WGS de rotina para confirmar {gene}: o ensaio clínico dirigido ({loc_fn(cp.typical_tat_es)}) "
+            "entrega resposta mais rápida, cobertura clínica validada e custo muito menor, evitando pontos cegos de VCF padrão."
+            if cp.testing_guidance_code != "wgs_only_if_broader_indication"
+            else f"Para {gene}, prefere-se painel/sequenciamento dirigido ({loc_fn(cp.typical_tat_es)}); WES/WGS só se justifica diante de suspeita diagnóstica genética primária mais ampla."
+        )
+        mg_note = (
+            "Opção custo-efetiva: como o esquema envolve múltiplos farmacogenes CPIC ativos, um único painel PGx clínico multigênico acreditado (com CNV de CYP2D6) resolve vários medicamentos de uma só vez, mais rápido e econômico do que testes isolados ou WGS."
+            if cp.multigene_panel_note_es
+            else None
+        )
+
+    return cp.model_copy(
+        update={
+            "certainty_label_pro_es": pro_labels.get(band, loc_fn(cp.certainty_label_pro_es)),
+            "certainty_label_lay_es": lay_labels.get(band, loc_fn(cp.certainty_label_lay_es)),
+            "certainty_modifiers_es": [loc_fn(m) for m in cp.certainty_modifiers_es],
+            "adequacy_summary_pro_es": adequacy_txt,
+            "targeted_test_name_es": loc_fn(cp.targeted_test_name_es),
+            "targeted_test_rationale_es": loc_fn(cp.targeted_test_rationale_es),
+            "typical_tat_es": loc_fn(cp.typical_tat_es),
+            "multigene_panel_note_es": mg_note,
+            "wgs_comparison_verdict_es": wgs_txt,
+            "patient_three_questions": cp.patient_three_questions.model_copy(
+                update={
+                    "q1_certainty_today_es": q1_map.get(band, loc_fn(cp.patient_three_questions.q1_certainty_today_es)),
+                    "q2_enough_or_confirm_es": q2_txt,
+                    "q3_targeted_vs_wgs_es": q3_txt,
+                }
+            ),
+        }
+    )
+
+
+def _localize_data_confidence(
+    dc: DataConfidenceAssessment | None,
+    lang: SupportedLang,
+    loc_fn,
+) -> DataConfidenceAssessment | None:
+    if dc is None or lang == "es":
+        return dc
+    tot = dc.cube_curated_count + dc.cube_partial_live_count + dc.cube_unresolved_count
+    if lang == "en":
+        head_pro_map = {
+            "high_complete": f"High data certainty ({dc.cube_curated_count}/{tot} curated Cube · complete context)",
+            "moderate_context_gaps": f"Moderate data certainty ({dc.cube_curated_count}/{tot} Cube · context gaps)",
+            "limited_unconfirmed_inputs": f"Limited certainty: unconfirmed PGx or partial coverage ({dc.cube_curated_count}/{tot} Cube)",
+            "incomplete_blocking": f"Incomplete certainty ({dc.cube_curated_count}/{tot} Cube · {dc.cube_unresolved_count} unresolved)",
+        }
+        head_lay_map = {
+            "high_complete": "Data quality: complete for this review",
+            "moderate_context_gaps": "Good baseline — a few profile details are missing",
+            "limited_unconfirmed_inputs": "Data needs confirmation: preliminary genetic signal or partial match",
+            "incomplete_blocking": "Incomplete data: unrecognized medication names",
+        }
+        pgx_pro_map = {
+            "clinical_confirmed_present": "Validated clinical PGx report loaded (Lane 1) for declared genes.",
+            "exploratory_raw_present": "Exploratory raw genomic file (Lane 2): targeted clinical confirmation needed.",
+            "mixed_confirmed_and_raw": "Mixed PGx: both validated clinical results and unconfirmed exploratory signals.",
+            "verbal_unverified_present": "Verbal/recalled PGx without physical report (Lane 2 · low certainty): verify original lab report.",
+            "population_only": "No personal genotype entered: PGx reflects CPIC (CC0) population reference frequencies.",
+        }
+        pgx_lay_map = {
+            "clinical_confirmed_present": "Includes validated clinical pharmacogenetic lab results.",
+            "exploratory_raw_present": "Includes preliminary raw DNA reading (pending clinical lab confirmation).",
+            "mixed_confirmed_and_raw": "Includes both validated lab results and preliminary findings to confirm.",
+            "verbal_unverified_present": "Genetic info was entered from memory without a report — verify with your lab document.",
+            "population_only": "No personal genetic test entered (showing general population context).",
+        }
+        note_txt = (
+            "Qualitative source-traceability and analytical coverage bands (Non-SaMD / Non-IVDR). "
+            "They never represent individual diagnostic probabilities or replace accredited laboratory validation."
+        )
+        src_txt = f"Deterministic curated Cube (CPIC CC0, FDA SPL, AEMPS/CIMA · rev. {dc.knowledge_last_reviewed_iso})."
+    else:
+        head_pro_map = {
+            "high_complete": f"Certeza alta ({dc.cube_curated_count}/{tot} no Cubo curado · perfil completo)",
+            "moderate_context_gaps": f"Certeza moderada ({dc.cube_curated_count}/{tot} no Cubo · lacunas de contexto)",
+            "limited_unconfirmed_inputs": f"Certeza limitada: PGx não confirmado ou cobertura parcial ({dc.cube_curated_count}/{tot} no Cubo)",
+            "incomplete_blocking": f"Certeza incompleta ({dc.cube_curated_count}/{tot} no Cubo · {dc.cube_unresolved_count} não resolvido(s))",
+        }
+        head_lay_map = {
+            "high_complete": "Qualidade dos dados: completa para esta revisão",
+            "moderate_context_gaps": "Boa base — faltam alguns dados do seu perfil",
+            "limited_unconfirmed_inputs": "Dados a confirmar: sinal genético preliminar ou cobertura parcial",
+            "incomplete_blocking": "Dados incompletos: nomes de medicamentos não reconhecidos",
+        }
+        pgx_pro_map = {
+            "clinical_confirmed_present": "Laudo clínico PGx validado carregado (Faixa 1) nos genes informados.",
+            "exploratory_raw_present": "Arquivo genômico bruto exploratório (Faixa 2): requer confirmação clínica dirigida.",
+            "mixed_confirmed_and_raw": "PGx misto: coexistem resultados clínicos validados e sinais exploratórios não confirmados.",
+            "verbal_unverified_present": "PGx relatado verbalmente sem laudo físico (Faixa 2 · baixa certeza): verificar laudo original.",
+            "population_only": "Sem genótipo pessoal carregado: contexto PGx baseado em frequências populacionais CPIC (CC0).",
+        }
+        pgx_lay_map = {
+            "clinical_confirmed_present": "Inclui resultados validados de laboratório farmacogenético.",
+            "exploratory_raw_present": "Inclui leitura preliminar de DNA bruto (pendente de confirmação em laboratório clínico).",
+            "mixed_confirmed_and_raw": "Inclui resultados validados e também sinais preliminares a confirmar.",
+            "verbal_unverified_present": "O dado genético foi informado de memória sem laudo; vale confirmar o documento.",
+            "population_only": "Sem exame genético pessoal carregado (mostra orientação populacional geral).",
+        }
+        note_txt = (
+            "Faixas qualitativas de rastreabilidade de origem e cobertura técnica (Não-SaMD / Não-IVDR). "
+            "Não representam probabilidades diagnósticas individuais nem substituem validação laboratorial acreditada."
+        )
+        src_txt = f"Cubo curado determinístico local (CPIC CC0, FDA SPL, AEMPS/CIMA · rev. {dc.knowledge_last_reviewed_iso})."
+
+    return dc.model_copy(
+        update={
+            "headline_pro_es": head_pro_map.get(dc.overall_band, loc_fn(dc.headline_pro_es)),
+            "headline_lay_es": head_lay_map.get(dc.overall_band, loc_fn(dc.headline_lay_es)),
+            "pgx_status_summary_pro_es": pgx_pro_map.get(dc.pgx_profile_status, loc_fn(dc.pgx_status_summary_pro_es)),
+            "pgx_status_summary_lay_es": pgx_lay_map.get(dc.pgx_profile_status, loc_fn(dc.pgx_status_summary_lay_es)),
+            "missing_context_cues": [
+                c.model_copy(
+                    update={
+                        "label_pro_es": loc_fn(c.label_pro_es),
+                        "label_lay_es": loc_fn(c.label_lay_es),
+                        "why_it_matters_es": loc_fn(c.why_it_matters_es),
+                    }
+                )
+                for c in dc.missing_context_cues
+            ],
+            "global_testing_strategy_es": loc_fn(dc.global_testing_strategy_es) if dc.global_testing_strategy_es else None,
+            "official_sources_summary_es": src_txt,
+            "no_samd_certainty_note_es": note_txt,
+        }
+    )
+
+
 def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> AnalyzeResponse:
     """Localize AnalyzeResponse cleanly into EN or PT while keeping ES untouched."""
     if lang == "es":
@@ -498,6 +738,9 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
                                 "constancy_note_es": _loc_opt(p.constancy_note_es),
                                 "technique_limitations_es": _loc_opt(p.technique_limitations_es),
                                 "phenoconverted_by_es": _loc_opt(p.phenoconverted_by_es),
+                                "confidence_profile": _localize_pgx_confidence_profile(
+                                    p.confidence_profile, p.gene, disp, lang, _loc
+                                ),
                                 "phenotype_distribution": [
                                     pb.model_copy(
                                         update={
@@ -782,6 +1025,7 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
         )
 
     loc_passive = localize_passive_adr_assessment(resp.passive_adr_assessment, lang, drug_name_map)
+    loc_data_conf = _localize_data_confidence(resp.data_confidence, lang, _loc)
 
     return resp.model_copy(
         update={
@@ -802,6 +1046,7 @@ def localize_analyze_response(resp: AnalyzeResponse, lang: SupportedLang) -> Ana
             "consultation_questions": loc_questions,
             "clinical_brief_30s": loc_brief,
             "passive_adr_assessment": loc_passive,
+            "data_confidence": loc_data_conf,
             "teach_back_points_es": [_loc(t) for t in resp.teach_back_points_es],
             "red_flag_checklist_es": [_loc(t) for t in resp.red_flag_checklist_es],
             "symptoms_checklist_es": [_loc(t) for t in resp.symptoms_checklist_es],

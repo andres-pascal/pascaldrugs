@@ -227,9 +227,9 @@ def build_vaccine_guidance(
         inferred_risks.add("immunosuppressed")
     if diabetes_drugs:
         inferred_risks.add("diabetes")
-    if profile.renal_status != "normal":
+    if profile.has_known_ckd:
         inferred_risks.add("ckd")
-    if profile.hepatic_status != "normal":
+    if profile.has_known_hepatic_impairment:
         inferred_risks.add("hepatic")
     if resp_drugs:
         inferred_risks.add("respiratory")

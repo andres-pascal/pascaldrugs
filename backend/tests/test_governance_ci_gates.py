@@ -93,6 +93,24 @@ NOSAMD_DIAGNOSTIC_ASSERTION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# No-SaMD / Non-IVDR Class C: forbid individual diagnostic probabilities & imperative test orders
+NOSAMD_GENOMIC_PROBABILITY_RE = re.compile(
+    r"\b("
+    r"\d{1,3}\s*%\s*(?:de\s+)?(?:probabilidad\s+de\s+portar|certeza\s+diagn[óo]stica|vpp\s+individual)|"
+    r"probabilidad\s+diagn[óo]stica\s+individual|"
+    r"diagnostic\s+probability\s+of\s+\d|"
+    r"probabilidade\s+diagn[óo]stica\s+de\s+\d"
+    r")\b",
+    re.IGNORECASE,
+)
+NOSAMD_IMPERATIVE_TEST_ORDER_RE = re.compile(
+    r"(?<!no\s)(?<!nunca\s)(?<!never\s)(?<!n[ãa]o\s)"
+    r"\b("
+    r"ordene\s+inmediatamente|debe\s+hacerse\s+un\s+wgs|order\s+wgs\s+immediately|fa[çc]a\s+imediatamente\s+um\s+wgs"
+    r")\b",
+    re.IGNORECASE,
+)
+
 WHO_ATC_RE = re.compile(r"^[A-Z][0-9]{2}[A-Z]([A-Z]([0-9]{2})?)?$")
 VALID_DISCONTINUATION_CLASSES = frozenset(
     {"never_stop_abruptly", "complete_full_course", "md_guided_pause_possible", "symptom_driven_prn"}
@@ -130,6 +148,7 @@ def _clinical_content_files() -> list[Path]:
         "transversal_meta.py",
         "cpic_fallback.py",
         "pgx_diplotype_tables.py",
+        "pgx_confirmation_matrix.py",
         "conditions_es.py",
         "country_health_systems.py",
         "national_portals.py",
@@ -205,14 +224,22 @@ def test_gate1_clean_room_and_ddinter_retirement():
 def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
     hits: list[tuple[str, str]] = []
     diag_hits: list[tuple[str, str]] = []
+    prob_hits: list[tuple[str, str]] = []
+    ord_hits: list[tuple[str, str]] = []
     for path in _clinical_content_files():
         text = path.read_text(encoding="utf-8", errors="ignore")
         for m in NOSAMD_IMPERATIVE_RE.finditer(text):
             hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
         for m in NOSAMD_DIAGNOSTIC_ASSERTION_RE.finditer(text):
             diag_hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
+        for m in NOSAMD_GENOMIC_PROBABILITY_RE.finditer(text):
+            prob_hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
+        for m in NOSAMD_IMPERATIVE_TEST_ORDER_RE.finditer(text):
+            ord_hits.append((str(path.relative_to(REPO_ROOT)), m.group(0)))
     assert hits == [], f"Gate 2 No-SaMD imperative language violation: {hits}"
     assert diag_hits == [], f"Gate 2 No-SaMD diagnostic assertion violation: {diag_hits}"
+    assert prob_hits == [], f"Gate 2 Non-IVDR diagnostic probability violation: {prob_hits}"
+    assert ord_hits == [], f"Gate 2 No-SaMD imperative test-order violation: {ord_hits}"
 
     # OpenAPI schema lock: PatientProfileInput & AnalyzeRequest must NEVER accept numeric lab values or clinical scores (42 locked keys)
     openapi = app.openapi()
@@ -225,11 +252,19 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "cpk", "anc", "neutrophils", "ferritin", "trough_level", "lithium_level", "digoxin_level",
         "tacrolimus_level", "pdf_upload", "ecg_upload",
         "raw_vcf", "vcf_content", "vcf_text", "raw_dna", "rsids", "sample_id", "bam", "fastq",
+        "diagnostic_probability", "confidence_score", "certainty_pct", "ppv_pct", "npv_pct",
+        "read_depth_dp", "genotype_quality_gq", "vaf",
     }
-    for model_name in ("PatientProfileInput", "AnalyzeRequest", "KnownGenotypeInput"):
+    for model_name in (
+        "PatientProfileInput",
+        "AnalyzeRequest",
+        "KnownGenotypeInput",
+        "PgxConfidenceProfile",
+        "DataConfidenceAssessment",
+    ):
         props = set(schemas.get(model_name, {}).get("properties", {}).keys())
         leaked = props & forbidden_lab_fields
-        assert not leaked, f"Gate 2 violation: forbidden clinical/raw-genomic fields in {model_name}: {leaked}"
+        assert not leaked, f"Gate 2 violation: forbidden clinical/raw-genomic/IVDR-probability fields in {model_name}: {leaked}"
 
 
 # ===========================================================================
@@ -902,3 +937,82 @@ def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
         assert normalize_pgx_gene(cg) in VALID_PHENOTYPES_BY_GENE, f"Gate 8F: unauthorized non-cube gene '{cg}' in pgxVariantCatalog.ts"
     for forbidden_incidental in ("BRCA1", "BRCA2", "APOE", "MTHFR", "COMT", "TP53", "MLH1", "HTT"):
         assert f'gene: "{forbidden_incidental}"' not in cat_txt, f"Gate 8F: incidentaloma {forbidden_incidental} leaked into catalog"
+
+    # 8G. v2.23.0 Qualitative Certainty Bands, Verbal-Recall Lane-2 Lock & 24-Gene Confirmation Matrix
+    from app.data.pgx_confirmation_matrix import PGX_CONFIRMATION_MATRIX, build_pgx_confidence_profile
+
+    missing_matrix = set(VALID_PHENOTYPES_BY_GENE.keys()) - set(PGX_CONFIRMATION_MATRIX.keys())
+    assert missing_matrix == set(), f"Gate 8G: genes missing from PGX_CONFIRMATION_MATRIX: {missing_matrix}"
+    for gene_k, spec in PGX_CONFIRMATION_MATRIX.items():
+        assert spec.targeted_test_name_es.strip(), f"Gate 8G: {gene_k} missing targeted_test_name_es"
+        assert spec.typical_tat_es.strip(), f"Gate 8G: {gene_k} missing typical_tat_es"
+        assert spec.wgs_comparison_verdict_es.strip(), f"Gate 8G: {gene_k} missing wgs_comparison_verdict_es"
+        assert spec.patient_targeted_vs_wgs_es.strip(), f"Gate 8G: {gene_k} missing patient_targeted_vs_wgs_es"
+
+    # Verbal recall MUST be forced into Lane 2 verbal_or_unknown and NEVER exculpate Abacavir HLA-B*57:01!
+    for verbal_src in ("patient_verbal", "patient_recalled", "pending_test", "unknown"):
+        verbal_spoof = KnownGenotypeInput(
+            gene="HLA-B*57:01",
+            phenotype="NEG",
+            source_context=verbal_src,  # type: ignore[arg-type]
+            evidence_status="clinical_confirmed",  # Attempted spoof -> MUST be forced to exploratory!
+        )
+        assert verbal_spoof.assay_modality == "verbal_or_unknown", f"Gate 8G: {verbal_src} bypassed verbal_or_unknown"
+        assert verbal_spoof.evidence_status == "exploratory_raw_unconfirmed", f"Gate 8G: {verbal_src} spoofed Lane 1"
+
+    verbal_abacavir_profile = PatientProfileInput(
+        age_band="40-64",
+        country_iso2="CL",
+        known_genotypes=[KnownGenotypeInput(gene="HLA-B*57:01", phenotype="NEG", source_context="patient_verbal")],
+    )
+    pgx_v_out, _ = asyncio.run(analyze_drug_pgx(abacavir_norm, verbal_abacavir_profile, get_country("CL"), use_live=False))
+    assert pgx_v_out[0].using_known_genotype is False, "Gate 8G: verbal NEG falsely exculpated abacavir!"
+    assert pgx_v_out[0].actionability_tier == "avoid_modify"
+    assert pgx_v_out[0].confidence_profile is not None
+    assert pgx_v_out[0].confidence_profile.certainty_band == "low_exploratory_marker"
+
+    # Blind-gene invariant: CYP2D6 on DTC/VCF -> not_evaluable_for_gene + CNV targeted test vs WGS
+    cyp2d6_dtc_cp = build_pgx_confidence_profile(
+        gene="CYP2D6",
+        drug_inn_es="Codeína",
+        drug_inn_en="codeine",
+        profile=PatientProfileInput(age_band="40-64", country_iso2="CL"),
+        known_entry=KnownGenotypeInput(gene="CYP2D6", phenotype="PM", source_context="dtc_raw_array"),
+        effective_using_known=True,
+        is_exploratory=True,
+        is_exploratory_negative=False,
+        dominant_risk="efficacy_loss",
+        clinical_severity="high_impact",
+        requires_pre_rx=False,
+        is_chronic_tolerated=False,
+    )
+    assert cyp2d6_dtc_cp.certainty_band == "not_evaluable_for_gene"
+    assert "CNV" in cyp2d6_dtc_cp.targeted_test_name_es
+    assert cyp2d6_dtc_cp.is_current_data_adequate is False
+
+    # G6PD female X-inactivation invariant even on Lane 1 validated genotype!
+    g6pd_f_cp = build_pgx_confidence_profile(
+        gene="G6PD",
+        drug_inn_es="Primaquina",
+        drug_inn_en="primaquine",
+        profile=PatientProfileInput(age_band="18-39", sex="female", country_iso2="CO"),
+        known_entry=KnownGenotypeInput(gene="G6PD", phenotype="NM", source_context="lab_report_uploaded"),
+        effective_using_known=True,
+        is_exploratory=False,
+        is_exploratory_negative=False,
+        dominant_risk="low",
+        clinical_severity="fatal_toxicity",
+        requires_pre_rx=True,
+        is_chronic_tolerated=False,
+    )
+    assert g6pd_f_cp.certainty_band == "high_clinical_validated"
+    assert g6pd_f_cp.is_current_data_adequate is False
+    assert g6pd_f_cp.testing_guidance_code == "targeted_clinical_test_preferred"
+    assert "enzim" in g6pd_f_cp.targeted_test_name_es.lower()
+
+    # 8H. OpenAPI Optionality Retrocompatibility & ES/EN/PT Localization of Confidence Fields
+    schemas_all = schema.get("components", {}).get("schemas", {})
+    assert "confidence_profile" not in schemas_all.get("PgxFinding", {}).get("required", [])
+    assert "data_confidence" not in schemas_all.get("AnalyzeResponse", {}).get("required", [])
+    assert "confidence_profile" in schemas_all.get("PgxFinding", {}).get("properties", {})
+    assert "data_confidence" in schemas_all.get("AnalyzeResponse", {}).get("properties", {})

@@ -173,7 +173,7 @@ def _collect_organ_and_age_cues(
     lang: SupportedLang = "es",
 ) -> list[str]:
     cues: list[str] = []
-    if profile.renal_status != "normal" and inn_en in RENAL_ALERTS_ES:
+    if profile.has_known_ckd and inn_en in RENAL_ALERTS_ES:
         raw_renal = RENAL_ALERTS_ES[inn_en]
         if isinstance(raw_renal, dict):
             renal_msg = (

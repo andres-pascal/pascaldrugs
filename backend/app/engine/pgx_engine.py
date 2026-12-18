@@ -16,6 +16,10 @@ from app.data.cpic_fallback import (
     patient_phenotype_label_es,
     phenotype_label_es,
 )
+from app.data.pgx_confirmation_matrix import (
+    build_pgx_confidence_profile,
+    get_gene_confirmation_spec,
+)
 from app.data.pgx_diplotype_tables import (
     MANDATORY_PRE_RX_PAIRS,
     get_pgx_action_guidance,
@@ -291,10 +295,11 @@ def _build_constancy_note_es(
                 f"({level_lbl})."
             )
         lim_short = f" Límite técnico: {technique_limitations_es}" if technique_limitations_es else ""
+        spec = get_gene_confirmation_spec(gene)
         return (
             f"Hallazgo exploratorio en datos crudos — SIN CONFIRMAR ({gene} {known_pheno}{dip_txt} · {mod_txt}): "
-            f"solicitar ensayo farmacogenético clínico confirmatorio antes de modificar o suspender {drug_inn_es} "
-            f"(Referencia {level_lbl}; No-SaMD).{lim_short}"
+            f"valorar confirmación clínica mediante {spec.targeted_test_name_es} (TAT típico: {spec.typical_tat_es}) "
+            f"antes de modificar o suspender {drug_inn_es} (Referencia {level_lbl}; No-SaMD).{lim_short}"
         )
     if known_pheno:
         dip_txt = f" ({known_diplotype})" if known_diplotype else ""
@@ -632,12 +637,13 @@ def _summarize_curated_pair(
     if effective_using_known and known_pheno:
         if is_exploratory:
             mod_txt = _assay_modality_label_es(assay_modality)
+            spec_exp = get_gene_confirmation_spec(gene_up)
             rec_action = "exploratory_confirm_in_clinical_lab"
             cpic_str = "informational"
             dose_guide = (
                 f"Comportamiento esperado si se confirma ({gene_up} {known_pheno}): {expected_behavior_es} "
-                f"Conducta ante datos crudos ({mod_txt} · SIN CONFIRMAR): confirmar mediante ensayo farmacogenético clínico "
-                f"certificado (ISO 15189 / CLIA) antes de modificar o suspender {drug.inn_es}."
+                f"Conducta ante datos crudos ({mod_txt} · SIN CONFIRMAR): confirmar mediante "
+                f"{spec_exp.targeted_test_name_es} (TAT típico: {spec_exp.typical_tat_es}) antes de modificar o suspender {drug.inn_es}."
             )
         elif dominant_risk == "low":
             rec_action = "confirmed_standard_compatible"
@@ -721,6 +727,22 @@ def _summarize_curated_pair(
         )
     )
 
+    conf_profile = build_pgx_confidence_profile(
+        gene=gene_up,
+        drug_inn_es=drug.inn_es,
+        drug_inn_en=drug.inn_en,
+        profile=profile,
+        known_entry=known_entry if known_pheno else None,
+        effective_using_known=effective_using_known,
+        is_exploratory=is_exploratory,
+        is_exploratory_negative=is_exploratory_negative,
+        dominant_risk=dominant_risk,
+        clinical_severity=pair.clinical_severity,
+        requires_pre_rx=requires_pre_rx and not is_chronic_tolerated,
+        is_chronic_tolerated=is_chronic_tolerated,
+        active_cpic_gene_count=1,
+    )
+
     return PgxFinding(
         finding_id=f"pgx:{drug.inn_en}:{pair.gene}",
         drug_inn_es=drug.inn_es,
@@ -774,6 +796,7 @@ def _summarize_curated_pair(
         structured_alternatives=alts_out,
         cpic_recommendations_raw=filtered_recs[:6],
         data_source="hybrid" if has_live_cpic else "curated_population",
+        confidence_profile=conf_profile,
     )
 
 
@@ -958,6 +981,22 @@ async def analyze_drug_pgx(
             else ("confirmed_standard_compatible" if (eff_using_live and dom_risk == "low") else "population_context_only")
         )
 
+        live_conf_profile = build_pgx_confidence_profile(
+            gene=gene_up,
+            drug_inn_es=drug.inn_es,
+            drug_inn_en=drug.inn_en,
+            profile=profile,
+            known_entry=known_entry if known_pheno else None,
+            effective_using_known=eff_using_live,
+            is_exploratory=is_exp_live,
+            is_exploratory_negative=is_exp_neg_live,
+            dominant_risk=dom_risk,
+            clinical_severity=severity,
+            requires_pre_rx=bool(is_high_risk_gene and not is_chronic_tol),
+            is_chronic_tolerated=is_chronic_tol,
+            active_cpic_gene_count=1,
+        )
+
         findings.append(
             PgxFinding(
                 finding_id=f"pgx:{drug.inn_en}:{gene_up}",
@@ -1014,6 +1053,7 @@ async def analyze_drug_pgx(
                 ),
                 cpic_recommendations_raw=recs[:6],
                 data_source="cpic_live",
+                confidence_profile=live_conf_profile,
             )
         )
 

@@ -29,8 +29,10 @@ import {
   PascalTrafficStepper,
   getPascalMoodMeta,
 } from "./PascalCompanion";
+import { GlobalDataConfidencePill } from "./DataConfidenceCard";
 import type {
   AllergyAlert,
+  DataConfidenceAssessment,
   DrivingSafetySummary,
   DuplicateIngredientAlert,
   PatientFriendlyGuide,
@@ -47,6 +49,7 @@ interface PascalFriendlyGuideCardProps {
   pediatricLiquidAlerts?: PediatricLiquidAlert[];
   comboExpansions?: string[];
   unresolvedInputs?: string[];
+  dataConfidence?: DataConfidenceAssessment | null;
   isChildUnder12?: boolean;
   isStale?: boolean;
   onPrintConsultation?: () => void;
@@ -86,6 +89,7 @@ export function PascalFriendlyGuideCard({
   pediatricLiquidAlerts = [],
   comboExpansions = [],
   unresolvedInputs = [],
+  dataConfidence = null,
   isChildUnder12 = false,
   isStale = false,
   onPrintConsultation,
@@ -266,6 +270,13 @@ export function PascalFriendlyGuideCard({
                 </span>
               ))}
             </div>
+          )}
+          {dataConfidence && (
+            <GlobalDataConfidencePill
+              assessment={dataConfidence}
+              viewMode={viewMode}
+              compactInline
+            />
           )}
         </div>
       </div>

@@ -4,8 +4,8 @@ export type SexOption = "unspecified" | "female" | "male";
 export type VigilanceLevel = "priority" | "moderate" | "standard" | "incomplete";
 export type SeverityLevel = "major" | "moderate" | "minor";
 export type PhenotypeCode = "PM" | "IM" | "NM" | "RM" | "UM" | "POS" | "NEG" | "HIGH";
-export type RenalStatus = "normal" | "moderate_ckd" | "severe_ckd";
-export type HepaticStatus = "normal" | "impaired";
+export type RenalStatus = "normal" | "moderate_ckd" | "severe_ckd" | "unspecified";
+export type HepaticStatus = "normal" | "impaired" | "unspecified";
 export type TreatmentDuration = "short_course" | "chronic";
 export type ExposureTag =
   | "alcohol"
@@ -243,6 +243,91 @@ export type PgxConstancyAction =
   | "order_test"
   | "confirm_exploratory_lab";
 
+export type PgxCertaintyBand =
+  | "high_clinical_validated"
+  | "moderate_technical_unconfirmed"
+  | "low_exploratory_marker"
+  | "not_evaluable_for_gene"
+  | "population_baseline_only";
+
+export type PgxTestingGuidanceCode =
+  | "current_data_sufficient"
+  | "targeted_clinical_test_preferred"
+  | "multigene_pgx_panel_option"
+  | "wgs_only_if_broader_indication";
+
+export type GlobalConfidenceBand =
+  | "high_complete"
+  | "moderate_context_gaps"
+  | "limited_unconfirmed_inputs"
+  | "incomplete_blocking";
+
+export type GlobalPgxProfileStatus =
+  | "clinical_confirmed_present"
+  | "exploratory_raw_present"
+  | "mixed_confirmed_and_raw"
+  | "verbal_unverified_present"
+  | "population_only";
+
+export interface PgxPatientThreeQuestions {
+  traffic_tone: "green" | "amber" | "slate";
+  q1_certainty_today_es: string;
+  q2_enough_or_confirm_es: string;
+  q3_targeted_vs_wgs_es: string;
+}
+
+export interface PgxConfidenceProfile {
+  certainty_band: PgxCertaintyBand;
+  source_origin_kind: PgxAssayModality | "population_reference";
+  testing_guidance_code: PgxTestingGuidanceCode;
+  certainty_label_pro_es: string;
+  certainty_label_lay_es: string;
+  certainty_modifiers_es: string[];
+  is_current_data_adequate: boolean;
+  adequacy_summary_pro_es: string;
+  targeted_test_name_es: string;
+  targeted_test_rationale_es: string;
+  typical_tat_es: string;
+  multigene_panel_note_es?: string | null;
+  wgs_comparison_verdict_es: string;
+  patient_three_questions: PgxPatientThreeQuestions;
+}
+
+export interface MissingContextCue {
+  cue_id: string;
+  field_hint:
+    | "weight_kg"
+    | "renal_status"
+    | "hepatic_status"
+    | "treatment_stage"
+    | "dose_text"
+    | "pgx_confirmation"
+    | "unresolved_drugs";
+  impact_level: "priority" | "moderate" | "info";
+  label_pro_es: string;
+  label_lay_es: string;
+  why_it_matters_es: string;
+}
+
+export interface DataConfidenceAssessment {
+  overall_band: GlobalConfidenceBand;
+  headline_pro_es: string;
+  headline_lay_es: string;
+  cube_curated_count: number;
+  cube_partial_live_count: number;
+  cube_unresolved_count: number;
+  posology_tier1_count: number;
+  posology_class_ref_count: number;
+  pgx_profile_status: GlobalPgxProfileStatus;
+  pgx_status_summary_pro_es: string;
+  pgx_status_summary_lay_es: string;
+  missing_context_cues: MissingContextCue[];
+  global_testing_strategy_es?: string | null;
+  official_sources_summary_es: string;
+  knowledge_last_reviewed_iso: string;
+  no_samd_certainty_note_es: string;
+}
+
 export interface KnownGenotypeInput {
   gene: string;
   phenotype: PhenotypeCode;
@@ -254,6 +339,11 @@ export interface KnownGenotypeInput {
   coverage_completeness?: PgxCoverageCompleteness | null;
   phasing_ambiguous?: boolean;
   observed_markers_summary?: string | null;
+  qc_borderline_depth_or_gq?: boolean;
+  unfiltered_vcf?: boolean;
+  skewed_vaf?: boolean;
+  used_proxy_tag?: boolean;
+  rare_or_indel_dtc?: boolean;
 }
 
 export interface MedicationCaseItem {
@@ -537,6 +627,7 @@ export interface PgxFinding {
   structured_alternatives: TherapeuticOption[];
   cpic_recommendations_raw: string[];
   data_source: "cpic_live" | "curated_population" | "hybrid";
+  confidence_profile?: PgxConfidenceProfile | null;
 }
 
 export interface PhenoconversionEvent {
@@ -1493,6 +1584,7 @@ export interface AnalyzeResponse {
   source_health: SourceHealthItem[];
   unresolved_inputs: string[];
   knowledge_last_reviewed_iso?: string;
+  data_confidence?: DataConfidenceAssessment | null;
 }
 
 export interface DrugSearchItem {
@@ -1596,6 +1688,8 @@ export interface AgreedPgxAdjustment {
   source_context?: PgxSourceContext;
   evidence_status?: PgxEvidenceStatus | null;
   assay_modality?: PgxAssayModality | null;
+  certainty_band?: PgxCertaintyBand | null;
+  targeted_test_name_es?: string | null;
   technique_limitations_es?: string | null;
   target_drug_en: string;
   target_drug_es: string;

@@ -91,6 +91,12 @@ export interface ExploratoryGeneFinding {
   coverageCompleteness: PgxCoverageCompleteness;
   observedMarkersSummary: string;
   confidenceBadge: "exploratory_high" | "exploratory_partial" | "tag_only" | "not_evaluable";
+  /** Safe categorical local QC flags (never raw numeric DP/GQ/VAF sent to backend). */
+  qcBorderlineDepthOrGq?: boolean;
+  unfilteredVcf?: boolean;
+  skewedVaf?: boolean;
+  usedProxyTag?: boolean;
+  rareOrIndelDtc?: boolean;
   summaryEs: string;
   summaryEn: string;
   summaryPt: string;
@@ -1562,11 +1568,32 @@ function buildExploratoryGeneFindings(
       limitationPt: string;
     },
   ) => {
-    const sites = (PGX_MARKERS_BY_GENE[gene] || [])
+    const markerSpecs = PGX_MARKERS_BY_GENE[gene] || [];
+    const markerSpecById = new Map(markerSpecs.map((m) => [m.id, m]));
+    const sites = markerSpecs
       .map((m) => siteMap.get(m.id))
       .filter((x): x is ObservedSiteDetail => Boolean(x));
     const anyObserved = sites.some((s) => s.status === "CONFIRMED_VARIANT" || s.status === "CONFIRMED_REF");
     if (!anyObserved && !opts.isPositiveSignal) return;
+
+    const variantSites = sites.filter((s) => s.status === "CONFIRMED_VARIANT");
+    const qcBorderlineDepthOrGq = variantSites.some(
+      (s) => (s.dp !== null && s.dp < 15) || (s.gq !== null && s.gq < 30),
+    );
+    const unfilteredVcf = variantSites.some((s) => s.filter === ".");
+    const skewedVaf = variantSites.some(
+      (s) => s.variantCopies === 1 && s.vaf !== null && (s.vaf < 0.25 || s.vaf > 0.75),
+    );
+    const usedProxyTag =
+      opts.confidenceBadge === "tag_only" ||
+      variantSites.some((s) => Boolean(markerSpecById.get(s.markerId)?.isProxyTag));
+    const rareOrIndelDtc =
+      isDtc &&
+      (variantSites.some((s) => Boolean(markerSpecById.get(s.markerId)?.isIndel)) ||
+        gene === "DPYD" ||
+        gene === "TPMT" ||
+        gene === "NUDT15" ||
+        gene === "MT-RNR1");
 
     const selectable = Boolean(opts.phenotype && opts.isPositiveSignal);
     out.push({
@@ -1583,6 +1610,11 @@ function buildExploratoryGeneFindings(
       coverageCompleteness: coverageFor(gene),
       observedMarkersSummary: summarizeSitesCompact(sites),
       confidenceBadge: opts.confidenceBadge,
+      qcBorderlineDepthOrGq,
+      unfilteredVcf,
+      skewedVaf,
+      usedProxyTag,
+      rareOrIndelDtc,
       summaryEs: opts.summaryEs,
       summaryEn: opts.summaryEn,
       summaryPt: opts.summaryPt,
@@ -1840,7 +1872,7 @@ function buildExploratoryGeneFindings(
     const c3 = vc("cyp4f2_star3");
     if (c3 > 0) {
       pushGene("CYP4F2", {
-        phenotype: c3 >= 2 ? "PM" : "IM",
+        phenotype: "RM",
         diplotype: c3 >= 2 ? "*3/*3" : "*1?/*3",
         isPositiveSignal: true,
         confidenceBadge: "exploratory_partial",
@@ -2416,6 +2448,11 @@ export function toExploratoryGenotypes(
         coverage_completeness: f.coverageCompleteness,
         phasing_ambiguous: f.phasingAmbiguous,
         observed_markers_summary: cleanObs || undefined,
+        ...(f.qcBorderlineDepthOrGq ? { qc_borderline_depth_or_gq: true } : {}),
+        ...(f.unfilteredVcf ? { unfiltered_vcf: true } : {}),
+        ...(f.skewedVaf ? { skewed_vaf: true } : {}),
+        ...(f.usedProxyTag ? { used_proxy_tag: true } : {}),
+        ...(f.rareOrIndelDtc ? { rare_or_indel_dtc: true } : {}),
       };
     });
 }

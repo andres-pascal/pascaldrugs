@@ -11,6 +11,7 @@ import type {
   ExcipientTag,
   ExposureTag,
   HepaticStatus,
+  KnownGenotypeInput,
   PatientProfileInput,
   PediatricSubBand,
   PhenotypeCode,
@@ -142,9 +143,24 @@ export function ProfileForm({
 
   const addKnownGenotype = () => {
     const filtered = profile.known_genotypes.filter((g) => g.gene !== newGene);
+    const nextEntry: KnownGenotypeInput = isPro
+      ? {
+          gene: newGene,
+          phenotype: newPheno,
+          source_context: "clinician_record",
+          assay_modality: "validated_pgx_report",
+          evidence_status: "clinical_confirmed",
+        }
+      : {
+          gene: newGene,
+          phenotype: newPheno,
+          source_context: "patient_verbal",
+          assay_modality: "verbal_or_unknown",
+          evidence_status: "exploratory_raw_unconfirmed",
+        };
     onChange({
       ...profile,
-      known_genotypes: [...filtered, { gene: newGene, phenotype: newPheno }],
+      known_genotypes: [...filtered, nextEntry],
     });
   };
 
@@ -565,7 +581,8 @@ export function ProfileForm({
                     }
                     className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900"
                   >
-                    <option value="normal">Normal / sin diagnóstico</option>
+                    <option value="normal">Normal / confirmado</option>
+                    <option value="unspecified">No verificado / sin examen reciente</option>
                     <option value="moderate_ckd">ERC moderada</option>
                     <option value="severe_ckd">ERC avanzada (TFG &lt;30)</option>
                   </select>
@@ -702,7 +719,11 @@ export function ProfileForm({
                         </span>
                         {isRaw && (
                           <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-tight">
-                            {isVcfRaw ? "VCF sin confirmar" : "DTC orientativo"}
+                            {kg.assay_modality === "verbal_or_unknown"
+                              ? "Referido sin informe"
+                              : isVcfRaw
+                                ? "VCF sin confirmar"
+                                : "DTC orientativo"}
                           </span>
                         )}
                         <button
@@ -818,6 +839,7 @@ export function ProfileForm({
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico renal</option>
+                <option value="unspecified">No verificado / sin examen reciente</option>
                 <option value="moderate_ckd">
                   {isPro ? "Riñón con función reducida moderada (ERC 3)" : "Riñón con función reducida moderada"}
                 </option>
@@ -840,6 +862,7 @@ export function ProfileForm({
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico hepático</option>
+                <option value="unspecified">No verificado / sin examen reciente</option>
                 <option value="impaired">Enfermedad hepática crónica / cirrosis</option>
               </select>
             </div>

@@ -867,7 +867,7 @@ def enrich_duplicate_alerts_head_to_head(
                         renal_hep_notes.append("Vigilar función renal")
                 else:
                     renal_hep_notes.append("Ajuste renal habitual según TFGe")
-            elif profile.hepatic_status != "normal":
+            elif profile.has_known_hepatic_impairment:
                 if pos_ref and pos_ref.is_contraindicated_in_profile and (
                     "hepát" in contra_reason_l or "hepat" in contra_reason_l or "hígado" in contra_reason_l
                 ):

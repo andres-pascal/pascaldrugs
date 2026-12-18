@@ -989,7 +989,7 @@ def _detect_pharmacodynamic_interactions(
         # 11b. Curated ACEi/ARB + NSAID interaction (even without diuretic: BP elevation + renal vigilance!)
         for r0 in raas:
             for n0 in nsaid_drugs:
-                is_ckd_or_old = is_older or profile.renal_status != "normal"
+                is_ckd_or_old = is_older or profile.has_known_ckd
                 sev_rn = "major" if is_ckd_or_old else "moderate"
                 _merge_or_append_pd(
                     interactions,

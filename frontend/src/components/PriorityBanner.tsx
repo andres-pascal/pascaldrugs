@@ -10,6 +10,7 @@ import {
   Printer,
 } from "lucide-react";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import { GlobalDataConfidencePill } from "./DataConfidenceCard";
 import type { AnalyzeResponse, ViewMode } from "@/lib/types";
 
 interface PriorityBannerProps {
@@ -101,6 +102,13 @@ export function PriorityBanner({
               </span>
             </div>
             <p className="text-sm font-medium leading-relaxed">{headline}</p>
+            {data.data_confidence && (
+              <GlobalDataConfidencePill
+                assessment={data.data_confidence}
+                viewMode={viewMode}
+                compactInline
+              />
+            )}
           </div>
         </div>
 

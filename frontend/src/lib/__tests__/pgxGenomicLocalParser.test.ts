@@ -331,4 +331,99 @@ describe("RAM-Only Privacy Lock (durableStore + caseCodec)", () => {
     expect(pgAdj?.evidence_status).toBe("exploratory_raw_unconfirmed");
     expect(pgAdj?.assay_modality).toBe("dtc_genotyping_array");
   });
+
+  it("emits CYP4F2*3 as RM (matching backend schema) and propagates safe boolean QC flags without numeric DP/GQ/VAF", async () => {
+    const dtc = [
+      "# tellmeGen raw data",
+      "rsid,chromosome,position,genotype",
+      "rs2108622,19,15990431,TT", // CYP4F2*3 homozygote -> MUST emit RM!
+      "rs9263726,6,31120497,AG", // HLA-B*58:01 tag SNP -> used_proxy_tag=true
+      "rs3918290,1,97915614,CT", // DPYD*2A on DTC -> rare_or_indel_dtc=true
+    ].join("\n");
+    const res = await parseRawGenomicBlob(makeBlob(dtc), "tellmegen_qc.csv");
+    const cyp4f2 = res.findings.find((f) => f.gene === "CYP4F2");
+    expect(cyp4f2?.phenotype).toBe("RM");
+
+    const genos = toExploratoryGenotypes(res.findings, res.assayModality);
+    const g4f2 = genos.find((g) => g.gene === "CYP4F2");
+    expect(g4f2?.phenotype).toBe("RM");
+    const gHla = genos.find((g) => g.gene === "HLA-B*58:01");
+    expect(gHla?.used_proxy_tag).toBe(true);
+    const gDpyd = genos.find((g) => g.gene === "DPYD");
+    expect(gDpyd?.rare_or_indel_dtc).toBe(true);
+    // Strict Non-IVDR lock: never serialize raw numeric sequencing metrics on KnownGenotypeInput
+    for (const g of genos) {
+      expect("read_depth_dp" in g).toBe(false);
+      expect("genotype_quality_gq" in g).toBe(false);
+      expect("vaf" in g).toBe(false);
+    }
+  });
+
+  it("round-trips renal/hepatic unspecified, pl.pg certainty_band and strips patient_verbal from payload.gn in QR", async () => {
+    const state: CaseSnapshotState = {
+      medications: ["Alopurinol", "Metformina"],
+      chronicMedications: ["Metformina"],
+      purposes: {},
+      doses: {},
+      profile: {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        pregnant_or_lactating: false,
+        renal_status: "unspecified",
+        hepatic_status: "unspecified",
+        treatment_duration: "chronic",
+        exposures: [],
+        allergies: [],
+        known_genotypes: [
+          {
+            gene: "HLA-B*58:01",
+            phenotype: "NEG",
+            source_context: "patient_verbal",
+            assay_modality: "verbal_or_unknown",
+            evidence_status: "exploratory_raw_unconfirmed",
+          },
+        ],
+      },
+      careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+      agreedPlan: {
+        decisions: [],
+        follow_up_labs: ["Confirmatorio HLA-B*58:01: Tipificación HLA-B*58:01 de alta resolución (4 dígitos)"],
+        clinician_note_es: "",
+        follow_up_days: 7,
+        created_date_iso: "2026-12-18",
+        include_genotypes_in_qr: true,
+        pgx_adjustments: [
+          {
+            id: "pgx_const_allopurinol_HLA-B*58:01",
+            gene: "HLA-B*58:01",
+            phenotype: "POS",
+            diplotype: "Tag SNP (+)",
+            source_context: "dtc_raw_array",
+            evidence_status: "exploratory_raw_unconfirmed",
+            assay_modality: "dtc_genotyping_array",
+            certainty_band: "low_exploratory_marker",
+            target_drug_en: "allopurinol",
+            target_drug_es: "Alopurinol",
+            action: "confirm_exploratory_lab",
+            evidence_basis_es: "Datos crudos SIN CONFIRMAR · CPIC Nivel A",
+            summary_es: "Solicitar Tipificación HLA-B*58:01 de alta resolución (4 dígitos)",
+          },
+        ],
+      },
+    };
+    const hash = encodeCaseHashSync(state);
+    expect(hash.length).toBeLessThan(900);
+    const decoded = await decodeCaseHash(`#case=${hash}`);
+    expect(decoded?.state.profile.renal_status).toBe("unspecified");
+    expect(decoded?.state.profile.hepatic_status).toBe("unspecified");
+    // patient_verbal MUST NEVER enter payload.gn even when include_genotypes_in_qr is true!
+    expect(decoded?.state.profile.known_genotypes).toHaveLength(0);
+    const adj = decoded?.state.agreedPlan?.pgx_adjustments?.[0];
+    expect(adj?.certainty_band).toBe("low_exploratory_marker");
+    expect(adj?.assay_modality).toBe("dtc_genotyping_array");
+    expect(adj?.evidence_status).toBe("exploratory_raw_unconfirmed");
+  });
 });

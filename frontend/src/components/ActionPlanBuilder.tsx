@@ -615,6 +615,12 @@ export function ActionPlanBuilder({
     const repEs = action === "switch" ? firstSwitchAlt?.replacement_drug_es || null : null;
     const repEn = action === "switch" ? firstSwitchAlt?.replacement_drug_inn_en || null : null;
 
+    const targetedName =
+      pgx.confidence_profile?.targeted_test_name_es || `Test farmacogenético clínico dirigido ${pgx.gene}`;
+    const targetedTat = pgx.confidence_profile?.typical_tat_es
+      ? ` · TAT ${pgx.confidence_profile.typical_tat_es}`
+      : "";
+
     const summaryByAction: Record<PgxConstancyAction, string> = {
       switch: repEs
         ? `Sustituir ${pgx.drug_inn_es} por ${repEs} por ${genoSummary} (${gradeLabel})`
@@ -624,8 +630,8 @@ export function ActionPlanBuilder({
       keep_confirmed: isExp
         ? `Mantener ${pgx.drug_inn_es} bajo vigilancia mientras se confirma ${pgx.gene} en laboratorio clínico (dato crudo sin confirmar)`
         : `Mantener ${pgx.drug_inn_es} sin cambios: ${genoSummary} confirmado compatible (${gradeLabel})`,
-      order_test: `Solicitar test farmacogenético ${pgx.gene} antes/durante ${pgx.drug_inn_es} (${gradeLabel})`,
-      confirm_exploratory_lab: `Solicitar test PGx clínico confirmatorio ${pgx.gene} (señal sin confirmar en datos crudos; mantener sin cambios bruscos en ${pgx.drug_inn_es})`,
+      order_test: `Solicitar ${targetedName}${targetedTat} antes/durante ${pgx.drug_inn_es} (${gradeLabel})`,
+      confirm_exploratory_lab: `Solicitar ${targetedName}${targetedTat} (señal sin confirmar en datos crudos; mantener sin cambios bruscos en ${pgx.drug_inn_es})`,
     };
 
     const nextAdj: AgreedPgxAdjustment = {
@@ -636,6 +642,8 @@ export function ActionPlanBuilder({
       source_context: pgx.genotype_source_context || "clinician_record",
       evidence_status: pgx.evidence_status || "clinical_confirmed",
       assay_modality: pgx.assay_modality || "validated_pgx_report",
+      certainty_band: pgx.confidence_profile?.certainty_band || null,
+      targeted_test_name_es: pgx.confidence_profile?.targeted_test_name_es || null,
       technique_limitations_es: pgx.technique_limitations_es || null,
       target_drug_en: pgx.drug_inn_en.toLowerCase(),
       target_drug_es: pgx.drug_inn_es,
@@ -732,10 +740,14 @@ export function ActionPlanBuilder({
 
     let nextLabs = [...currentPlan.follow_up_labs];
     if (action === "order_test") {
-      const testLab = `Test farmacogenético ${pgx.gene}`;
+      const testLab = pgx.confidence_profile?.targeted_test_name_es
+        ? `${pgx.gene}: ${pgx.confidence_profile.targeted_test_name_es}`
+        : `Test farmacogenético ${pgx.gene}`;
       if (!nextLabs.includes(testLab)) nextLabs = [...nextLabs, testLab];
     } else if (action === "confirm_exploratory_lab") {
-      const confirmLab = `Test farmacogenético clínico confirmatorio ${pgx.gene}`;
+      const confirmLab = pgx.confidence_profile?.targeted_test_name_es
+        ? `Confirmatorio ${pgx.gene}: ${pgx.confidence_profile.targeted_test_name_es}`
+        : `Test farmacogenético clínico confirmatorio ${pgx.gene}`;
       if (!nextLabs.includes(confirmLab)) nextLabs = [...nextLabs, confirmLab];
     }
 
@@ -1366,6 +1378,28 @@ export function ActionPlanBuilder({
                       </div>
                     )}
 
+                    {pgx.confidence_profile && (
+                      <div className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 text-[11px] text-slate-800 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="font-bold text-slate-900">
+                            {pgx.confidence_profile.certainty_label_pro_es}
+                          </span>
+                          <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-200">
+                            TAT: {pgx.confidence_profile.typical_tat_es}
+                          </span>
+                        </div>
+                        <p className="leading-snug">
+                          <strong>Prueba confirmatoria óptima (sin WGS):</strong>{" "}
+                          {pgx.confidence_profile.targeted_test_name_es}.
+                        </p>
+                        {pgx.confidence_profile.multigene_panel_note_es && (
+                          <p className="text-[10.5px] font-medium text-indigo-900 leading-snug">
+                            {pgx.confidence_profile.multigene_panel_note_es}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     {isExploratory && pgx.technique_limitations_es && (
                       <div className="rounded-lg border border-amber-300 bg-amber-50/70 px-2.5 py-1.5 text-[11px] text-amber-950">
                         <strong>Límite técnico ({formatPgxSourceLabel(pgx.genotype_source_context, "es")}):</strong>{" "}
@@ -1391,7 +1425,9 @@ export function ActionPlanBuilder({
                                 : "bg-amber-100 text-amber-950 ring-1 ring-amber-400 hover:bg-amber-200"
                             }`}
                           >
-                            Solicitar test PGx clínico confirmatorio {pgx.gene} (recomendado)
+                            {pgx.confidence_profile?.targeted_test_name_es
+                              ? `Solicitar ${pgx.confidence_profile.targeted_test_name_es.slice(0, 68)}${pgx.confidence_profile.targeted_test_name_es.length > 68 ? "…" : ""} (${pgx.confidence_profile.typical_tat_es})`
+                              : `Solicitar test PGx clínico confirmatorio ${pgx.gene} (recomendado)`}
                           </button>
                           <button
                             type="button"

@@ -1185,7 +1185,7 @@ def _build_non_prescription_guidance(
     is_older = profile.age_band in ("65-79", "80+")
     is_pediatric = profile.age_band == "0-17"
     is_preg_or_lact = profile.pregnant or profile.lactating or profile.pregnant_or_lactating
-    has_renal_or_hep = profile.renal_status != "normal" or profile.hepatic_status != "normal"
+    has_renal_or_hep = profile.has_known_ckd or profile.has_known_hepatic_impairment
     high_acb = bool(anticholinergic_burden and anticholinergic_burden.total_acb_score >= 3)
     has_cv_meds = bool(inns & (_ALCOHOL_BP_ORTHOSTASIS | _ANTICOAG_ANTIPLATELET_INNS | {"isosorbide mononitrate", "nitroglycerin", "nicorandil", "aspirin"}))
 

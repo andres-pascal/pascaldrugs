@@ -201,7 +201,7 @@ async def analyze_drug_pharmacovigilance(
 
     # Organ function (Renal / Hepatic) alerts
     organ_alerts: list[str] = []
-    if profile.renal_status != "normal":
+    if profile.has_known_ckd:
         renal_msg = RENAL_ALERTS_ES.get(drug.inn_en, {}).get(profile.renal_status)
         if renal_msg:
             organ_alerts.append(f"Función renal: {renal_msg}")

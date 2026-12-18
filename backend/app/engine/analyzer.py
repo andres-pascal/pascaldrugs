@@ -13,6 +13,11 @@ from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PREGNANCY_ALERTS_
 from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, find_local_drug
 from app.i18n.drug_names import get_drug_display_name
 from app.data.national_portals import get_national_portals
+from app.data.pgx_confirmation_matrix import (
+    build_data_confidence_assessment,
+    build_pgx_confidence_profile,
+    get_gene_confirmation_spec,
+)
 from app.db import async_record_unresolved_terms
 from app.engine.burden_and_allergies import (
     ACB_SCORE_BY_INN,
@@ -670,18 +675,22 @@ def _build_monitoring_orders(
             _add(lab, timing, inter.title_es, [inter.drug_a_es, inter.drug_b_es], "safety")
 
     for pgx in pgx_findings:
+        cp = pgx.confidence_profile
+        spec_g = get_gene_confirmation_spec(pgx.gene)
+        target_name = cp.targeted_test_name_es if cp else spec_g.targeted_test_name_es
+        target_tat = cp.typical_tat_es if cp else spec_g.typical_tat_es
         if pgx.evidence_status == "exploratory_raw_unconfirmed" and pgx.recommended_action_code == "exploratory_confirm_in_clinical_lab":
             _add(
-                f"Test farmacogenético clínico confirmatorio {pgx.gene}",
-                "Antes de modificar pauta (confirmación obligatoria de datos crudos)",
-                f"Señal exploratoria sin confirmar en datos crudos para {pgx.drug_inn_es} ({pgx.cpic_level}); requiere ensayo clínico validado.",
+                f"Ensayo clínico confirmatorio {pgx.gene}: {target_name}",
+                f"Antes de modificar pauta (confirmación de datos crudos · TAT típico: {target_tat})",
+                f"Señal exploratoria sin confirmar para {pgx.drug_inn_es} ({pgx.cpic_level}); valorar confirmación dirigida en laboratorio acreditado.",
                 [pgx.drug_inn_es],
                 "safety",
             )
         elif pgx.actionability_tier == "avoid_modify" and not pgx.using_known_genotype:
             _add(
-                f"Test farmacogenético {pgx.gene}",
-                "Antes de iniciar terapia (si disponible)",
+                f"Estudio pre-inicio {pgx.gene}: {target_name}",
+                f"Antes de iniciar terapia (TAT típico: {target_tat})",
                 f"Guía {pgx.cpic_level}: prevención de toxicidad severa con {pgx.drug_inn_es}.",
                 [pgx.drug_inn_es],
                 "safety",
@@ -705,7 +714,7 @@ def _build_monitoring_orders(
         "tacrolimus", "cyclosporine", "nirmatrelvir/ritonavir", "lercanidipine", "famotidine",
         "diclofenac", "ibuprofen", "naproxen", "dexketoprofen", "ketorolac",
     }
-    if profile.renal_status != "normal" and (inns & renal_sensitive):
+    if profile.has_known_ckd and (inns & renal_sensitive):
         _add(
             "Creatinina / TFGe y electrolitos (K+)",
             "Control basal y tras cualquier cambio de dosis",
@@ -1949,6 +1958,49 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
     tier_order = {"avoid_modify": 0, "adjust_monitor": 1, "pgx_population_context": 2, "reference_only": 3}
     drug_summaries.sort(key=lambda d: (tier_order.get(d.actionability_tier, 9), -d.score, d.drug.inn_es))
 
+    # 3c. Refresh PGx confidence_profile with regimen-wide active CPIC gene count (enables multigene panel option!)
+    from app.data.pgx_diplotype_tables import normalize_pgx_gene as _norm_pgx_gene
+
+    known_entry_by_gene = {_norm_pgx_gene(g.gene): g for g in profile.known_genotypes}
+    regimen_active_pgx_genes = {
+        _norm_pgx_gene(p.gene)
+        for p in all_pgx_findings
+        if p.actionability_tier != "reference_only"
+    }
+    if len(regimen_active_pgx_genes) >= 2:
+        refreshed_all_pgx: list[PgxFinding] = []
+        for ds in drug_summaries:
+            new_list: list[PgxFinding] = []
+            for p in ds.pgx_findings:
+                g_key = _norm_pgx_gene(p.gene)
+                ke = known_entry_by_gene.get(g_key) if p.known_phenotype else None
+                is_exp = p.evidence_status == "exploratory_raw_unconfirmed"
+                is_exp_neg = bool(is_exp and not p.using_known_genotype and p.known_phenotype)
+                is_chron_tol = bool(
+                    (ds.drug.is_chronic or ds.drug.treatment_stage == "chronic_months")
+                    and (not p.using_known_genotype or is_exp)
+                )
+                cp_refreshed = build_pgx_confidence_profile(
+                    gene=g_key,
+                    drug_inn_es=ds.drug.inn_es,
+                    drug_inn_en=ds.drug.inn_en,
+                    profile=profile,
+                    known_entry=ke,
+                    effective_using_known=p.using_known_genotype,
+                    is_exploratory=is_exp,
+                    is_exploratory_negative=is_exp_neg,
+                    dominant_risk=p.dominant_risk_type,
+                    clinical_severity=p.clinical_severity,
+                    requires_pre_rx=bool(p.requires_pre_rx_test and not is_chron_tol),
+                    is_chronic_tolerated=is_chron_tol,
+                    active_cpic_gene_count=len(regimen_active_pgx_genes),
+                )
+                updated_p = p.model_copy(update={"confidence_profile": cp_refreshed})
+                new_list.append(updated_p)
+                refreshed_all_pgx.append(updated_p)
+            ds.pgx_findings = new_list
+        all_pgx_findings = refreshed_all_pgx
+
     # 5. Transversal care artifacts: compute coherence, symptoms, friendly_guide (for non-Rx hold set), safe schedule, before-first-dose & 30s brief
     active_inns = {d.inn_en for d in active_drugs}
     active_pgx_findings = [p for p in all_pgx_findings if p.drug_inn_en in active_inns]
@@ -2323,7 +2375,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                             resolution_owner="prescriber",
                         )
                     )
-    if profile.renal_status != "normal" or profile.hepatic_status != "normal":
+    if profile.has_known_ckd or profile.has_known_hepatic_impairment:
         questions.append(
             ConsultationQuestion(
                 category="organ_exposure",
@@ -2448,6 +2500,17 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         country_ctx=country_ctx,
     )
 
+    data_confidence = build_data_confidence_assessment(
+        drug_summaries=drug_summaries,
+        active_drugs=active_drugs,
+        unresolved_inputs=unresolved_inputs,
+        posology_references=posology_references,
+        active_pgx_findings=active_pgx_findings,
+        profile=profile,
+        source_health=source_health,
+        knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
+    )
+
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
@@ -2494,6 +2557,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         source_health=source_health,
         unresolved_inputs=unresolved_inputs,
         knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
+        data_confidence=data_confidence,
     )
     return localize_analyze_response(response, lang)
 

@@ -280,17 +280,23 @@ export function formatHceClinicalNote(
             ? `Señales exploratorias en datos crudos SIN CONFIRMAR (requieren ensayo PGx clínico): ${exploratoryGenos.map((g) => `${g.gene}${g.diplotype ? ` ${g.diplotype}` : ""} (${g.phenotype})`).join(", ")}`
             : null,
           pgxAdj.length > 0
-            ? `Constancia PGx: ${pgxAdj.map((a) => `${a.summary_es} [${a.evidence_basis_es}]${a.technique_limitations_es ? ` {Límite: ${a.technique_limitations_es.slice(0, 120)}}` : ""}`).join(" ; ")}`
+            ? `Constancia PGx: ${pgxAdj.map((a) => `${a.summary_es} [${a.evidence_basis_es}${a.certainty_band ? ` · ${a.certainty_band}` : ""}]${a.targeted_test_name_es ? ` {Prueba dirigida: ${a.targeted_test_name_es}}` : ""}${a.technique_limitations_es ? ` {Límite: ${a.technique_limitations_es.slice(0, 120)}}` : ""}`).join(" ; ")}`
             : null,
         ]
           .filter(Boolean)
           .join(" | ")
       : "";
 
+  const confidenceNoteLine =
+    data.data_confidence && data.data_confidence.overall_band !== "high_complete"
+      ? `${data.data_confidence.headline_pro_es}${data.data_confidence.global_testing_strategy_es ? ` — ${data.data_confidence.global_testing_strategy_es}` : ""}`
+      : "";
+
   if (mode === "standard") {
     return [
       brief.ehr_copy_text_es,
       pgxSummaryLine ? `- Farmacogenética (PGx): ${pgxSummaryLine}.` : "",
+      confidenceNoteLine ? `- Certeza/cobertura de datos: ${confidenceNoteLine}` : "",
       headerSign ? `- Revisado por: ${headerSign}` : "",
     ]
       .filter(Boolean)
@@ -301,6 +307,7 @@ export function formatHceClinicalNote(
     return [
       brief.pharmacist_referral_sbar_es,
       pgxSummaryLine ? `PGx: ${pgxSummaryLine}.` : "",
+      confidenceNoteLine ? `Certeza de datos: ${confidenceNoteLine}` : "",
       headerSign ? `Firma profesional: ${headerSign}` : "",
     ]
       .filter(Boolean)
@@ -318,12 +325,19 @@ export function formatHceClinicalNote(
   const labs = data.monitoring_orders.slice(0, 6).map((m) => `${m.test_name_es} (${m.timing_es})`);
 
   const allergiesArr = data.profile_echo.allergies || [];
+  const renalTag =
+    data.profile_echo.renal_status === "moderate_ckd" || data.profile_echo.renal_status === "severe_ckd"
+      ? ` · Renal:${data.profile_echo.renal_status}`
+      : data.profile_echo.renal_status === "unspecified"
+        ? " · Renal:no_verificado"
+        : "";
   if (mode === "rayen_trakcare") {
     // Compact single-block APS / Hospital Chile-LATAM format (RAYEN / TrakCare)
     const lines = [
-      `CONCILIACIÓN FARMACOLÓGICA (${data.profile_echo.age_band} · ${data.profile_echo.country_iso2}${data.profile_echo.renal_status !== "normal" ? ` · Renal:${data.profile_echo.renal_status}` : ""}${allergiesArr.length > 0 ? ` · Alergias:${allergiesArr.join(",")}` : ""})`,
+      `CONCILIACIÓN FARMACOLÓGICA (${data.profile_echo.age_band} · ${data.profile_echo.country_iso2}${renalTag}${allergiesArr.length > 0 ? ` · Alergias:${allergiesArr.join(",")}` : ""})`,
       `FÁRMACOS (${data.drugs.length}): ${medsList}.`,
       pgxSummaryLine ? `FARMACOGENÉTICA (PGx): ${pgxSummaryLine}.` : "",
+      confidenceNoteLine ? `CERTEZA DE DATOS: ${confidenceNoteLine}` : "",
       tier1.length > 0
         ? `ALERTAS TIER 1 (${tier1.length}): ${tier1.map((i) => `${i.drug_a_es}+${i.drug_b_es} [${i.title_es}]`).join(" | ")}.`
         : "ALERTAS TIER 1: Sin contraindicaciones mayores detectadas.",
@@ -349,6 +363,7 @@ export function formatHceClinicalNote(
     `Perfil: ${data.profile_echo.age_band} | País: ${data.country_context.country_name_es} | Renal: ${data.profile_echo.renal_status} | Hepático: ${data.profile_echo.hepatic_status}${allergiesArr.length > 0 ? ` | RAM/Alergias: ${allergiesArr.join(", ")}` : ""}`,
     `Tratamiento evaluado (${data.drugs.length}): ${medsList}`,
     pgxSummaryLine ? `Farmacogenómica (PGx · AEMPS MUH 16/2024 / CPIC): ${pgxSummaryLine}` : "",
+    confidenceNoteLine ? `Certeza y cobertura del análisis: ${confidenceNoteLine}` : "",
     `PRM Seguridad: ${prmSafety.length > 0 ? prmSafety.join(" ; ") : "Sin PRM críticos"}`,
     prmEff.length > 0 ? `PRM Efectividad: ${prmEff.join(" ; ")}` : "",
     prmNeed.length > 0 ? `PRM Necesidad: ${prmNeed.join(" ; ")}` : "",

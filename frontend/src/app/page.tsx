@@ -2844,6 +2844,7 @@ export default function HomePage() {
                                 pediatricLiquidAlerts={result.pediatric_liquid_alerts}
                                 comboExpansions={result.combo_expansions_es}
                                 unresolvedInputs={result.unresolved_inputs}
+                                dataConfidence={result.data_confidence}
                                 isChildUnder12={isChildUnder12}
                                 isStale={isStale}
                                 onPrintConsultation={() => handlePrintTemplate("consultation")}
@@ -2890,6 +2891,7 @@ export default function HomePage() {
                             pediatricLiquidAlerts={result.pediatric_liquid_alerts}
                             comboExpansions={result.combo_expansions_es}
                             unresolvedInputs={result.unresolved_inputs}
+                            dataConfidence={result.data_confidence}
                             isChildUnder12={isChildUnder12}
                             isStale={isStale}
                             onPrintConsultation={() => handlePrintTemplate("consultation")}

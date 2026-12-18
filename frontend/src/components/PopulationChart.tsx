@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Compass, Dna, ExternalLink, Globe2, Landmark, Plus, ShieldCheck, Sparkles, User } from "lucide-react";
 import { formatPgxSourceLabel } from "@/lib/pgxDiplotypeClient";
+import { PgxCertaintyPathwayBlock } from "./DataConfidenceCard";
 import type { PgxFinding, PhenotypeFrequency, ViewMode } from "@/lib/types";
 
 interface PopulationChartProps {
@@ -256,6 +257,15 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
             </p>
           )}
         </div>
+      )}
+
+      {/* v2.23.0 Qualitative Origin Certainty & Confirmatory Pathway (Current Adequate vs Targeted Test vs WGS) */}
+      {pgx.confidence_profile && (
+        <PgxCertaintyPathwayBlock
+          cp={pgx.confidence_profile}
+          gene={pgx.gene}
+          viewMode={viewMode}
+        />
       )}
 
       {/* Anti-Fatalism Natural-Frequency 10-Person Icon Array (Patient & Caregiver primary visual!) */}

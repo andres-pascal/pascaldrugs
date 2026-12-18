@@ -212,7 +212,7 @@ def build_family_comparisons(
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
-                renal_note_es="Ajustar si ERC moderada/grave" if profile.renal_status != "normal" else "Habitual",
+                renal_note_es="Ajustar si ERC moderada/grave" if profile.has_known_ckd else "Habitual",
                 public_formulary_es="Genérico económico en España y LATAM",
             ),
             FamilyAlternativeOption(
@@ -430,7 +430,7 @@ def build_family_comparisons(
     # 4. Analgesics / NSAIDs Family (triggered by Triple Whammy, GI bleed combo, CKD, or NSAID allergy)
     nsaid_present = [d for d in active_drugs if "nsaid" in PD_RISK_TAGS.get(d.inn_en, set())]
     has_bleed_or_renal = (
-        profile.renal_status != "normal"
+        profile.has_known_ckd
         or "nsaid_aspirin" in profile.allergies
         or any(n.inn_en in major_or_mod_inns for n in nsaid_present)
     )
@@ -700,7 +700,7 @@ def build_family_comparisons(
                         cyp_note_es="CERO inducción ni inhibición CYP (elección preferente en embarazo, polimedicados y anticoagulados)",
                         acb_score=0,
                         qt_risk_es="Bajo",
-                        renal_note_es="Ajustar dosis según TFG" if profile.renal_status != "normal" else "Habitual",
+                        renal_note_es="Ajustar dosis según TFG" if profile.has_known_ckd else "Habitual",
                         public_formulary_es=formulary_tag,
                     ),
                     FamilyAlternativeOption(
@@ -802,7 +802,7 @@ def build_family_comparisons(
                         cyp_note_es="Sin interacción CYP3A4 ni QT (mínima somnolencia)",
                         acb_score=0,
                         qt_risk_es="Bajo",
-                        renal_note_es="Reducir dosis si ERC moderada/grave" if profile.renal_status != "normal" else "Habitual",
+                        renal_note_es="Reducir dosis si ERC moderada/grave" if profile.has_known_ckd else "Habitual",
                         public_formulary_es=formulary_tag,
                     ),
                     FamilyAlternativeOption(

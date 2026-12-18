@@ -31,6 +31,7 @@ interface ProfileFormProps {
   supportedGenes: SupportedGeneOption[];
   medications?: string[];
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
+  onOpenPgxTour?: () => void;
 }
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
@@ -115,6 +116,7 @@ export function ProfileForm({
   supportedGenes,
   medications = [],
   onOpenPgxModal,
+  onOpenPgxTour,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
@@ -636,6 +638,15 @@ export function ProfileForm({
                   <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                   100 % local · 0 % PHI
                 </span>
+                {onOpenPgxTour && (
+                  <button
+                    type="button"
+                    onClick={onOpenPgxTour}
+                    className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-900 ring-1 ring-violet-200 hover:bg-violet-100"
+                  >
+                    ¿Cómo funciona?
+                  </button>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button

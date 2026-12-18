@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.21.0)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.24.0)
 // Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v2210";
+const CACHE_NAME = "pascal-shell-v2240";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",
@@ -102,4 +102,22 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+// Focus or reopen Pascal cleanly when the user taps a local medication reminder notification
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow("/");
+      }
+      return undefined;
+    }),
+  );
 });

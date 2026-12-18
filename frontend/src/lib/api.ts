@@ -162,14 +162,16 @@ export async function matchMedicationBoxText(
   rawText: string,
   countryIso2 = "CL",
   lang: "es" | "en" | "pt" = "es",
+  documentKind: "auto" | "box" | "prescription" | "receipt" = "auto",
   signal?: AbortSignal,
 ): Promise<BoxTextMatchResponse> {
   return fetchJson("/drugs/match-box-text", {
     method: "POST",
     body: JSON.stringify({
-      raw_text: rawText.slice(0, 2500),
+      raw_text: rawText.slice(0, 6000),
       country_iso2: countryIso2.toUpperCase(),
       lang,
+      document_kind: documentKind,
     }),
     signal,
     timeoutMs: 12_000,

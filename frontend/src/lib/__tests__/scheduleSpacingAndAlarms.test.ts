@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+import { buildPillboxAlarmsIcsString } from "../calendarIcs";
+import { buildTodayAlarmOccurrences } from "../alarmScheduler";
+import { DEFAULT_MEDICATION_ALARM_PREFS } from "../alarmTypes";
+import {
+  applyAutoFixForSpacingConflicts,
+  evaluateScheduleSpacingGuardrails,
+} from "../scheduleSpacingGuard";
+import { buildDefaultPrintableScheduleConfig } from "../schedulePrintUtils";
+import type { DailySchedulePlan } from "../types";
+
+const SAMPLE_SCHEDULE: DailySchedulePlan = {
+  slots: [
+    {
+      slot_id: "fasting_early",
+      label_es: "Ayunas",
+      suggested_time_es: "07:00",
+      items: [
+        {
+          drug_inn_es: "Levotiroxina",
+          drug_inn_en: "levothyroxine",
+          is_chronic: true,
+          dose_text: "50 mcg",
+          food_instruction_es: "En ayunas con agua sola",
+          frequency_label_es: "1 vez al día",
+          suggested_times_es: ["07:00"],
+          badges_es: [],
+          do_not_crush: false,
+          swallowing_note_es: null,
+        },
+      ],
+    },
+    {
+      slot_id: "with_breakfast",
+      label_es: "Con desayuno",
+      suggested_time_es: "08:30",
+      items: [
+        {
+          drug_inn_es: "Carbonato de calcio",
+          drug_inn_en: "calcium carbonate",
+          is_chronic: true,
+          dose_text: "500 mg",
+          food_instruction_es: "Con comida",
+          frequency_label_es: "1 vez al día",
+          suggested_times_es: ["08:30"],
+          badges_es: [],
+          do_not_crush: false,
+          swallowing_note_es: null,
+        },
+      ],
+    },
+    {
+      slot_id: "weekly_fixed",
+      label_es: "1 vez por semana",
+      suggested_time_es: "09:00",
+      items: [
+        {
+          drug_inn_es: "Metotrexato",
+          drug_inn_en: "methotrexate",
+          is_chronic: true,
+          dose_text: "10 mg",
+          food_instruction_es: "Día fijo semanal",
+          frequency_label_es: "1 vez por semana",
+          suggested_times_es: ["09:00"],
+          badges_es: [],
+          do_not_crush: false,
+          swallowing_note_es: null,
+        },
+      ],
+    },
+    {
+      slot_id: "hold_confirm",
+      label_es: "Confirmar antes de tomar",
+      suggested_time_es: "—",
+      items: [
+        {
+          drug_inn_es: "Amoxicilina",
+          drug_inn_en: "amoxicillin",
+          is_chronic: false,
+          dose_text: "500 mg",
+          food_instruction_es: "Confirmar alergia antes de tomar",
+          frequency_label_es: "Cada 8 horas",
+          suggested_times_es: ["08:00", "16:00", "23:00"],
+          badges_es: [],
+          do_not_crush: false,
+          swallowing_note_es: null,
+        },
+      ],
+    },
+  ],
+  spacing_conflicts_resolved_es: [],
+  pillbox_warnings_es: [],
+  cannot_fix_by_spacing_es: [],
+};
+
+describe("scheduleSpacingGuard, calendarIcs & alarmScheduler (v2.24.0)", () => {
+  it("detects Levothyroxine + Calcium <4h spacing clash and resolves it cleanly in 1 tap", () => {
+    const baseCfg = buildDefaultPrintableScheduleConfig(SAMPLE_SCHEDULE);
+    const conflicts = evaluateScheduleSpacingGuardrails(SAMPLE_SCHEDULE, baseCfg, []);
+    expect(conflicts.length).toBeGreaterThanOrEqual(1);
+    const levoClash = conflicts.find((c) => c.drugAInnEn === "levothyroxine");
+    expect(levoClash).toBeDefined();
+    expect(levoClash?.severity).toBe("major");
+    expect(levoClash?.autoFixTargetInnEn).toBe("calcium carbonate");
+
+    const fixedCfg = applyAutoFixForSpacingConflicts(SAMPLE_SCHEDULE, baseCfg, conflicts);
+    const afterFix = evaluateScheduleSpacingGuardrails(SAMPLE_SCHEDULE, fixedCfg, []);
+    expect(afterFix.filter((c) => c.drugAInnEn === "levothyroxine")).toHaveLength(0);
+    expect(fixedCfg.rowOverrides["calcium carbonate"]?.user_edited_times).toBe(true);
+  });
+
+  it("flags weekly Methotrexate + daily Folic Acid same-weekday trap as critical and auto-fixes to non-MTX weekdays", () => {
+    const mtxSchedule: DailySchedulePlan = {
+      ...SAMPLE_SCHEDULE,
+      slots: [
+        ...SAMPLE_SCHEDULE.slots.filter((s) => s.slot_id === "weekly_fixed"),
+        {
+          slot_id: "with_breakfast",
+          label_es: "Desayuno",
+          suggested_time_es: "08:30",
+          items: [
+            {
+              drug_inn_es: "Ácido fólico",
+              drug_inn_en: "folic acid",
+              is_chronic: true,
+              dose_text: "5 mg",
+              food_instruction_es: "Con comida",
+              frequency_label_es: "1 vez al día",
+              suggested_times_es: ["08:30"],
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+          ],
+        },
+      ],
+    };
+    const cfg = buildDefaultPrintableScheduleConfig(mtxSchedule);
+    cfg.rowOverrides.methotrexate.weekly_day_es = "Miércoles";
+    const conflicts = evaluateScheduleSpacingGuardrails(mtxSchedule, cfg, []);
+    const trap = conflicts.find((c) => c.kind === "weekly_mtx_folate");
+    expect(trap?.severity).toBe("critical");
+    const fixed = applyAutoFixForSpacingConflicts(mtxSchedule, cfg, conflicts);
+    expect(fixed.rowOverrides["folic acid"]?.cadence_mode).toBe("specific_weekdays");
+    expect(fixed.rowOverrides["folic acid"]?.weekdays).not.toContain("X");
+    expect(evaluateScheduleSpacingGuardrails(mtxSchedule, fixed, [])).toHaveLength(0);
+  });
+
+  it("emits -PT10M + PT0M VALARMs, honors weekly_time_hhmm, snaps weekly DTSTART to matching weekday, and excludes hold_confirm & disabled drugs", () => {
+    const cfg = buildDefaultPrintableScheduleConfig(SAMPLE_SCHEDULE);
+    // 2026-12-18 is a Friday; setting Methotrexate weekly_day_es to "Domingo" (SU) should snap DTSTART to 20261220!
+    cfg.startDateIso = "2026-12-18";
+    cfg.rowOverrides.methotrexate.weekly_day_es = "Domingo";
+    cfg.rowOverrides.methotrexate.weekly_time_hhmm = "07:30";
+
+    const enabled = new Set(["levothyroxine", "methotrexate"]); // calcium disabled!
+    const { icsBody, eventCount } = buildPillboxAlarmsIcsString(SAMPLE_SCHEDULE, cfg, {
+      leadMinutes: 10,
+      groupedBySlot: false,
+      enabledDrugKeys: enabled,
+    });
+    expect(icsBody).not.toBeNull();
+    expect(eventCount).toBe(2);
+    expect(icsBody).toContain("TRIGGER:-PT10M");
+    expect(icsBody).toContain("TRIGGER:PT0M");
+    expect(icsBody).toContain("DTSTART:20261220T073000"); // Snapped to Sunday at 07:30!
+    expect(icsBody).not.toContain("Carbonato de calcio"); // Disabled drug excluded!
+    expect(icsBody).not.toContain("Amoxicilina"); // hold_confirm NEVER exported!
+  });
+
+  it("builds today's alarm occurrences including weekly_fixed ONLY on matching weekday and never hold_confirm", () => {
+    const cfg = buildDefaultPrintableScheduleConfig(SAMPLE_SCHEDULE);
+    cfg.startDateIso = "2026-12-18";
+    cfg.rowOverrides.methotrexate.weekly_day_es = "Domingo";
+    cfg.rowOverrides.methotrexate.weekly_time_hhmm = "09:15";
+
+    const friday = new Date(2026, 11, 18, 8, 0, 0); // Friday Dec 18, 2026
+    const sunday = new Date(2026, 11, 20, 8, 0, 0); // Sunday Dec 20, 2026
+    const occFri = buildTodayAlarmOccurrences(SAMPLE_SCHEDULE, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, friday);
+    const occSun = buildTodayAlarmOccurrences(SAMPLE_SCHEDULE, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, sunday);
+
+    expect(occFri.map((o) => o.drugInnEn)).not.toContain("methotrexate");
+    expect(occFri.map((o) => o.drugInnEn)).not.toContain("amoxicillin");
+    expect(occSun.map((o) => o.drugInnEn)).toContain("methotrexate");
+    expect(occSun.find((o) => o.drugInnEn === "methotrexate")?.hhmm).toBe("09:15");
+  });
+});

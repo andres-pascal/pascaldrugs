@@ -122,6 +122,28 @@ export async function idbSet<T>(key: string, value: T): Promise<void> {
   });
 }
 
+export async function idbDelete(key: string): Promise<void> {
+  const db = await openDb();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(key);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    } catch {
+      db.close();
+      resolve();
+    }
+  });
+}
+
 export async function idbClearAll(): Promise<void> {
   const db = await openDb();
   if (!db) return;

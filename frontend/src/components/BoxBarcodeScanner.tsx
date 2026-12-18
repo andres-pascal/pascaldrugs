@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Camera,
   CheckCircle2,
+  FileText,
   Flashlight,
   Image as ImageIcon,
   Loader2,
@@ -12,15 +13,23 @@ import {
   ScanBarcode,
   ShieldCheck,
   Sparkles,
+  Upload,
   X,
 } from "lucide-react";
 import { matchMedicationBoxText, resolveCimaBarcode } from "@/lib/api";
 import { CATALOG_METRICS } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
+import {
+  extractAndRedactRxDocumentLocal,
+  type DetectedRxDocumentKind,
+  type LocalRedactionStats,
+} from "@/lib/rxDocumentLocalParser";
 import type { BoxTextMatchItem, CimaBarcodeResult } from "@/lib/types";
 
 interface BoxBarcodeScannerProps {
   countryIso2?: string;
+  existingMedications?: string[];
+  maxMedications?: number;
   onResolvedIngredients: (ingredients: string[], doseText?: string | null) => void;
   onBulkResolvedItems?: (items: Array<{ name: string; dose: string }>) => void;
   onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
@@ -135,21 +144,29 @@ async function fileToCanvas(file: File, enhanceForOcr: boolean): Promise<HTMLCan
 
 const SCANNER_COPY = {
   es: {
-    title: "Escáner universal de cajas (iPhone, Android y PC)",
-    privacyBadge: "100 % en tu teléfono · 0 fotos en servidores",
-    tabPhoto: "Foto caja / receta (34 países)",
+    title: "Lector de cajas, recetas médicas y boletas de compra",
+    privacyBadge: "100 % en tu dispositivo · 0 fotos/PDF ni datos personales en servidores",
+    tabPhoto: "Foto / PDF (Caja · Receta · Boleta)",
     tabBarcode: "Código / DataMatrix / QR",
     photoIntro:
-      "Toma o elige una foto nítida de una caja (ej. Eutirox 50 mcg, Puran T4, Losartán, Dorflex) o de una receta con varios remedios. Leemos el texto 100 % en tu dispositivo y extraemos cada medicamento con su dosis.",
-    takePhotoBtn: "Tomar / elegir foto de caja o receta",
-    ocrReading: "Leyendo texto en tu dispositivo…",
+      "Toma una foto o sube un PDF/imagen de una caja, receta médica o boleta de farmacia. Borramos automáticamente nombres, RUT/DNI, médico y precios en tu dispositivo antes de reconocer cada medicamento.",
+    takePhotoBtn: "Tomar foto (cámara)",
+    uploadFileBtn: "Subir foto o PDF (receta / boleta)",
+    ocrReading: "Leyendo y borrando datos personales en tu dispositivo…",
     ocrMatching: `Buscando coincidencias línea por línea en ${CATALOG_METRICS.inns} activos y ${CATALOG_METRICS.combos} combos…`,
-    ocrMatchesTitle: "Coincidencias detectadas (revisa y confirma):",
+    ocrMatchesTitle: "Revisa y marca los medicamentos que deseas agregar:",
     addBtn: "Agregar",
     addedBtn: "Agregado",
-    addAllBtn: "Agregar todos los confirmados",
-    doseBadge: "Dosis:",
-    ocrError: "No se pudo leer la foto en este dispositivo. Intenta con buena luz o escribe el nombre en el buscador.",
+    alreadyInList: "Ya en tu lista",
+    addSelectedBtn: "Agregar seleccionados",
+    doseBadge: "Dosis / pauta:",
+    dosePlaceholder: "Dosis opcional (ej. 50 mg c/12h)",
+    handwrittenWarn:
+      "Lectura con baja nitidez o posible letra manuscrita: los OCR pueden omitir o confundir nombres escritos a mano. Verifica siempre cada medicamento y su dosis contra tu receta o caja original.",
+    genomicWrongModal:
+      "Ese archivo parece ser de ADN/VCF. Cárgalo en el módulo de Farmacogenética (PGx) en la sección 2 del perfil.",
+    fileTooLarge: "El archivo supera el límite local de 25 MB. Prueba con una foto o PDF más liviano.",
+    ocrError: "No se pudo leer el documento en este dispositivo. Intenta con mejor luz/enfoque o escríbelo en el buscador.",
     barcodeIntroSpain:
       "Escanea en vivo (también en iPhone/Safari vía WASM local) un DataMatrix/EAN-13 de España o un QR Pascal (#case=) de otro teléfono para abrir el caso en 2 segundos.",
     barcodeIntroGlobal:
@@ -169,21 +186,29 @@ const SCANNER_COPY = {
     closeAria: "Cerrar escáner de cajas",
   },
   en: {
-    title: "Universal Medication Box Scanner (iPhone, Android & Desktop)",
-    privacyBadge: "100% on-device · Zero photos uploaded",
-    tabPhoto: "Box / Rx photo (34 countries)",
+    title: "Box, Medical Prescription & Pharmacy Receipt Reader",
+    privacyBadge: "100% on-device · Zero photos/PDFs or personal info uploaded",
+    tabPhoto: "Photo / PDF (Box · Rx · Receipt)",
     tabBarcode: "Barcode / DataMatrix / QR",
     photoIntro:
-      "Snap or choose a clear photo of a medication box (e.g. Synthroid, Lipitor, Tylenol, Eliquis) or a multi-drug prescription list. Text is read 100% on your device line-by-line.",
-    takePhotoBtn: "Snap / choose box or Rx photo",
-    ocrReading: "Reading label text locally on your device…",
+      "Snap a photo or upload an image/PDF of a box, medical prescription, or pharmacy receipt. Names, IDs, prescriber details, and prices are stripped locally on your device before matching medications.",
+    takePhotoBtn: "Take photo (camera)",
+    uploadFileBtn: "Upload photo or PDF (Rx / receipt)",
+    ocrReading: "Reading & redacting personal info on your device…",
     ocrMatching: `Matching line-by-line against ${CATALOG_METRICS.inns} INNs & ${CATALOG_METRICS.combos} combos…`,
-    ocrMatchesTitle: "Detected matches (review & confirm):",
+    ocrMatchesTitle: "Review & check the medications you want to add:",
     addBtn: "Add",
     addedBtn: "Added",
-    addAllBtn: "Add all confirmed",
-    doseBadge: "Strength:",
-    ocrError: "Could not read that photo on this device. Try brighter lighting or type the name in the search box.",
+    alreadyInList: "Already in list",
+    addSelectedBtn: "Add selected",
+    doseBadge: "Dose / schedule:",
+    dosePlaceholder: "Optional dose (e.g. 50 mg q12h)",
+    handwrittenWarn:
+      "Low readability or possible handwritten script detected: OCR can miss or misread cursive handwriting. Always double-check each medication and strength against your original paper prescription.",
+    genomicWrongModal:
+      "That looks like a genomic DNA/VCF file. Load it inside the Pharmacogenetics (PGx) tool in Section 2.",
+    fileTooLarge: "File exceeds the 25 MB local limit. Try a smaller photo or PDF.",
+    ocrError: "Could not read that photo/PDF on this device. Try brighter lighting or type the name in the search box.",
     barcodeIntroSpain:
       "Scan DataMatrix/barcodes live (works on iPhone/Safari via self-hosted WASM) or scan a Pascal #case= QR code to open a regimen in 2 seconds.",
     barcodeIntroGlobal:
@@ -203,21 +228,29 @@ const SCANNER_COPY = {
     closeAria: "Close box scanner",
   },
   pt: {
-    title: "Leitor Universal de Caixas (iPhone, Android e PC)",
-    privacyBadge: "100% no seu aparelho · 0 fotos enviadas",
-    tabPhoto: "Foto caixa / receita (34 países)",
+    title: "Leitor de Caixas, Receitas Médicas e Recibos de Farmácia",
+    privacyBadge: "100% no seu aparelho · 0 fotos/PDFs ou dados pessoais enviados",
+    tabPhoto: "Foto / PDF (Caixa · Receita · Recibo)",
     tabBarcode: "Código / DataMatrix / QR",
     photoIntro:
-      "Tire ou escolha uma foto nítida da caixa (ex. Puran T4, Glifage, Aradois, Dorflex) ou de uma receita com vários remédios. O texto é lido 100% no seu aparelho linha por linha.",
-    takePhotoBtn: "Tirar / escolher foto de caixa ou receita",
-    ocrReading: "Lendo texto no seu dispositivo…",
+      "Tire uma foto ou envie imagem/PDF de uma caixa, receita médica ou cupom de farmácia. Apagamos automaticamente nomes, CPF, médico e preços no seu aparelho antes de identificar cada medicamento.",
+    takePhotoBtn: "Tirar foto (câmera)",
+    uploadFileBtn: "Enviar foto ou PDF (receita / recibo)",
+    ocrReading: "Lendo e apagando dados pessoais no seu dispositivo…",
     ocrMatching: `Cruzando linha por linha com ${CATALOG_METRICS.inns} ativos e ${CATALOG_METRICS.combos} combinações…`,
-    ocrMatchesTitle: "Correspondências encontradas (revise e confirme):",
+    ocrMatchesTitle: "Revise e marque os medicamentos que deseja adicionar:",
     addBtn: "Adicionar",
     addedBtn: "Adicionado",
-    addAllBtn: "Adicionar todos os confirmados",
-    doseBadge: "Dose:",
-    ocrError: "Não foi possível ler a foto neste aparelho. Tente com boa iluminação ou digite o nome no buscador.",
+    alreadyInList: "Já está na lista",
+    addSelectedBtn: "Adicionar selecionados",
+    doseBadge: "Dose / posologia:",
+    dosePlaceholder: "Dose opcional (ex. 50 mg c/12h)",
+    handwrittenWarn:
+      "Leitura com baixa nitidez ou possível letra manuscrita: o OCR pode falhar em receitas escritas à mão. Confira sempre cada medicamento e dose na receita ou caixa original.",
+    genomicWrongModal:
+      "Esse arquivo parece ser de DNA/VCF. Carregue-o no módulo de Farmacogenética (PGx) na seção 2.",
+    fileTooLarge: "O arquivo ultrapassa o limite local de 25 MB. Tente uma foto ou PDF menor.",
+    ocrError: "Não foi possível ler o documento neste aparelho. Tente com boa iluminação ou digite o nome no buscador.",
     barcodeIntroSpain:
       "Escaneie ao vivo (também no iPhone/Safari via WASM local) o DataMatrix/código de barras ou um QR Pascal (#case=) para abrir o caso em 2 segundos.",
     barcodeIntroGlobal:
@@ -240,6 +273,8 @@ const SCANNER_COPY = {
 
 export function BoxBarcodeScanner({
   countryIso2 = "CL",
+  existingMedications = [],
+  maxMedications = 18,
   onResolvedIngredients,
   onBulkResolvedItems,
   onImportPascalCaseUrl,
@@ -262,19 +297,24 @@ export function BoxBarcodeScanner({
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<CimaBarcodeResult | null>(null);
 
-  // On-device Photo OCR state (0% PHI: image never leaves browser!)
+  // On-device Photo/PDF OCR state (0% PHI: image/PDF never leaves browser & PII is redacted locally first!)
   const [ocrStatus, setOcrStatus] = useState<"idle" | "reading" | "matching">("idle");
   const [ocrProgress, setOcrProgress] = useState<number>(0);
   const [ocrError, setOcrError] = useState<string | null>(null);
   const [ocrMatches, setOcrMatches] = useState<BoxTextMatchItem[]>([]);
   const [ocrNote, setOcrNote] = useState<string | null>(null);
+  const [redactionStats, setRedactionStats] = useState<LocalRedactionStats | null>(null);
+  const [detectedDocKind, setDetectedDocKind] = useState<DetectedRxDocumentKind | null>(null);
+  const [selectedKeys, setSelectedKeys] = useState<Record<string, boolean>>({});
+  const [editedDoses, setEditedDoses] = useState<Record<string, string>>({});
   const [addedKeys, setAddedKeys] = useState<Record<string, boolean>>({});
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanTimerRef = useRef<number | null>(null);
   const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const ocrInputRef = useRef<HTMLInputElement | null>(null);
+  const ocrCameraInputRef = useRef<HTMLInputElement | null>(null);
+  const ocrFileInputRef = useRef<HTMLInputElement | null>(null);
   const barcodePhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   const stopCamera = useCallback(() => {
@@ -470,6 +510,16 @@ export function BoxBarcodeScanner({
     }
   };
 
+  const existingLowerSet = new Set(existingMedications.map((m) => m.trim().toLowerCase()));
+  const remainingSlots = Math.max(0, maxMedications - existingMedications.length);
+
+  const isAlreadyInList = (m: BoxTextMatchItem): boolean => {
+    const cands = [m.display_name, m.inn_en, ...(m.ingredients_display || [])].map((s) =>
+      s.trim().toLowerCase(),
+    );
+    return cands.some((c) => c && existingLowerSet.has(c));
+  };
+
   const handleBoxPhotoOcrChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -478,33 +528,22 @@ export function BoxBarcodeScanner({
     setOcrError(null);
     setOcrMatches([]);
     setOcrNote(null);
+    setRedactionStats(null);
+    setDetectedDocKind(null);
+    setSelectedKeys({});
+    setEditedDoses({});
+    setAddedKeys({});
     setOcrStatus("reading");
     setOcrProgress(8);
 
     try {
-      const canvas = await fileToCanvas(file, true);
-      const { createWorker } = await import("tesseract.js");
-      const tessLang = locale === "pt" ? "por" : locale === "en" ? "eng" : "spa";
-      const worker = await createWorker(tessLang, 1, {
-        workerPath: "/tesseract/worker.min.js",
-        corePath: "/tesseract/tesseract-core-lstm.wasm.js",
-        langPath: "/tesseract/lang",
-        workerBlobURL: false,
-        logger: (m) => {
-          if (typeof m?.progress === "number") {
-            setOcrProgress(Math.max(10, Math.min(95, Math.round(m.progress * 100))));
-          }
-        },
+      const localExtracted = await extractAndRedactRxDocumentLocal(file, locale, (pct) => {
+        setOcrProgress(Math.max(8, Math.min(95, pct)));
       });
-      let extractedText = "";
-      try {
-        const result = await worker.recognize(canvas);
-        extractedText = (result?.data?.text || "").trim();
-      } finally {
-        await worker.terminate();
-      }
+      setRedactionStats(localExtracted.stats);
+      setDetectedDocKind(localExtracted.detectedDocKind);
 
-      if (extractedText.length < 2) {
+      if (localExtracted.sanitizedText.length < 2) {
         setOcrError(copy.ocrError);
         setOcrStatus("idle");
         return;
@@ -512,11 +551,34 @@ export function BoxBarcodeScanner({
 
       setOcrStatus("matching");
       setOcrProgress(98);
-      const matched = await matchMedicationBoxText(extractedText, countryIso2, locale);
+      const matched = await matchMedicationBoxText(
+        localExtracted.sanitizedText,
+        countryIso2,
+        locale,
+        localExtracted.detectedDocKind,
+      );
       setOcrMatches(matched.matches);
       setOcrNote(matched.note_es);
-    } catch {
-      setOcrError(copy.ocrError);
+      if (matched.document_kind_detected) {
+        setDetectedDocKind(matched.document_kind_detected);
+      }
+      const nextSelected: Record<string, boolean> = {};
+      const nextDoses: Record<string, string> = {};
+      for (const m of matched.matches) {
+        nextSelected[m.inn_en] = !isAlreadyInList(m);
+        const combinedDose = [m.detected_dose_text, m.detected_frequency_text].filter(Boolean).join(" ").trim();
+        nextDoses[m.inn_en] = combinedDose;
+      }
+      setSelectedKeys(nextSelected);
+      setEditedDoses(nextDoses);
+    } catch (err) {
+      if (err instanceof Error && err.message === "GENOMIC_FILE_WRONG_MODAL") {
+        setOcrError(copy.genomicWrongModal);
+      } else if (err instanceof Error && err.message === "RX_FILE_TOO_LARGE") {
+        setOcrError(copy.fileTooLarge);
+      } else {
+        setOcrError(copy.ocrError);
+      }
     } finally {
       setOcrStatus("idle");
       setOcrProgress(0);
@@ -525,24 +587,26 @@ export function BoxBarcodeScanner({
 
   const handleConfirmOcrItem = (item: BoxTextMatchItem) => {
     const labelToAdd = item.is_combo ? item.display_name : item.ingredients_display[0] || item.display_name;
-    onResolvedIngredients([labelToAdd], item.detected_dose_text || null);
+    const doseToUse = (editedDoses[item.inn_en] ?? item.detected_dose_text ?? "").trim();
+    onResolvedIngredients([labelToAdd], doseToUse || null);
     setAddedKeys((prev) => ({ ...prev, [item.inn_en]: true }));
   };
 
-  const handleConfirmAllOcrItems = () => {
-    const pending = ocrMatches.filter((m) => !addedKeys[m.inn_en]);
+  const handleConfirmSelectedOcrItems = () => {
+    const pending = ocrMatches.filter((m) => selectedKeys[m.inn_en] && !addedKeys[m.inn_en]);
     if (pending.length === 0) return;
     if (onBulkResolvedItems) {
       onBulkResolvedItems(
         pending.map((m) => ({
           name: m.is_combo ? m.display_name : m.ingredients_display[0] || m.display_name,
-          dose: m.detected_dose_text || "",
+          dose: (editedDoses[m.inn_en] ?? m.detected_dose_text ?? "").trim(),
         })),
       );
     } else {
       for (const m of pending) {
         const labelToAdd = m.is_combo ? m.display_name : m.ingredients_display[0] || m.display_name;
-        onResolvedIngredients([labelToAdd], m.detected_dose_text || null);
+        const doseToUse = (editedDoses[m.inn_en] ?? m.detected_dose_text ?? "").trim();
+        onResolvedIngredients([labelToAdd], doseToUse || null);
       }
     }
     const nextAdded: Record<string, boolean> = { ...addedKeys };
@@ -626,13 +690,13 @@ export function BoxBarcodeScanner({
         </button>
       </div>
 
-      {/* ==================== TAB 1: UNIVERSAL ON-DEVICE BOX LABEL PHOTO OCR (34 COUNTRIES) ==================== */}
+      {/* ==================== TAB 1: UNIVERSAL ON-DEVICE BOX / RX / RECEIPT PHOTO & PDF READER (0% PHI) ==================== */}
       {scanTab === "photo_ocr" && (
         <div className="mt-2.5 space-y-2.5">
           <p className="text-xs leading-relaxed text-slate-700">{copy.photoIntro}</p>
 
           <input
-            ref={ocrInputRef}
+            ref={ocrCameraInputRef}
             type="file"
             accept="image/*"
             capture="environment"
@@ -640,24 +704,44 @@ export function BoxBarcodeScanner({
             className="hidden"
             aria-label={copy.takePhotoBtn}
           />
+          <input
+            ref={ocrFileInputRef}
+            type="file"
+            accept="image/*,application/pdf,.pdf"
+            onChange={(e) => void handleBoxPhotoOcrChange(e)}
+            className="hidden"
+            aria-label={copy.uploadFileBtn}
+          />
 
-          <button
-            type="button"
-            disabled={ocrStatus !== "idle"}
-            onClick={() => ocrInputRef.current?.click()}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-teal-900 disabled:opacity-60 sm:w-auto"
-          >
-            {ocrStatus !== "idle" ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Camera className="h-4 w-4" aria-hidden="true" />
-            )}
-            {ocrStatus === "reading"
-              ? `${copy.ocrReading} (${ocrProgress}%)`
-              : ocrStatus === "matching"
-                ? copy.ocrMatching
-                : copy.takePhotoBtn}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={ocrStatus !== "idle"}
+              onClick={() => ocrCameraInputRef.current?.click()}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-teal-800 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-teal-900 disabled:opacity-60 sm:flex-none"
+            >
+              {ocrStatus !== "idle" ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Camera className="h-4 w-4" aria-hidden="true" />
+              )}
+              {ocrStatus === "reading"
+                ? `${copy.ocrReading} (${ocrProgress}%)`
+                : ocrStatus === "matching"
+                  ? copy.ocrMatching
+                  : copy.takePhotoBtn}
+            </button>
+
+            <button
+              type="button"
+              disabled={ocrStatus !== "idle"}
+              onClick={() => ocrFileInputRef.current?.click()}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-teal-400 bg-white px-3.5 py-2.5 text-xs font-bold text-teal-950 shadow-2xs transition hover:bg-teal-50 disabled:opacity-60 sm:flex-none"
+            >
+              <Upload className="h-4 w-4 text-teal-700" aria-hidden="true" />
+              <span>{copy.uploadFileBtn}</span>
+            </button>
+          </div>
 
           {ocrStatus !== "idle" && (
             <div className="h-2 w-full overflow-hidden rounded-full bg-teal-100">
@@ -668,74 +752,170 @@ export function BoxBarcodeScanner({
             </div>
           )}
 
+          {/* Local 0%-PHI Redaction & Document Type Confirmation Pill */}
+          {redactionStats && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-950">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>
+                {locale === "en"
+                  ? `Zero-PHI local clean: ${redactionStats.piiLinesDropped + redactionStats.fiscalLinesDropped} personal/receipt line(s) & ${redactionStats.inlineTokensRedacted} sensitive token(s) stripped on-device.`
+                  : locale === "pt"
+                    ? `0% PHI local: ${redactionStats.piiLinesDropped + redactionStats.fiscalLinesDropped} linha(s) pessoal(is)/fiscal(is) e ${redactionStats.inlineTokensRedacted} dado(s) sensível(is) removidos no aparelho.`
+                    : `0 % PHI local: ${redactionStats.piiLinesDropped + redactionStats.fiscalLinesDropped} línea(s) personal(es)/boleta y ${redactionStats.inlineTokensRedacted} dato(s) sensible(s) borrados en tu dispositivo.`}
+              </span>
+              {detectedDocKind && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-200">
+                  <FileText className="h-3 w-3" aria-hidden="true" />
+                  {detectedDocKind === "receipt"
+                    ? locale === "en"
+                      ? "Receipt"
+                      : locale === "pt"
+                        ? "Recibo/Cupom"
+                        : "Boleta / Compra"
+                    : detectedDocKind === "prescription"
+                      ? locale === "en"
+                        ? "Prescription"
+                        : locale === "pt"
+                          ? "Receita médica"
+                          : "Receta médica"
+                      : locale === "en"
+                        ? "Medication box"
+                        : locale === "pt"
+                          ? "Caixa"
+                          : "Caja"}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Handwritten / Low-OCR-Confidence Safety Warning */}
+          {redactionStats?.likelyHandwritten && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-950">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <span>{copy.handwrittenWarn}</span>
+            </div>
+          )}
+
           {ocrError && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-950 ring-1 ring-amber-200">
               {ocrError}
             </p>
           )}
 
-          {ocrMatches.length > 0 && (
-            <div className="space-y-2 rounded-xl border border-emerald-200 bg-white p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs font-extrabold text-emerald-950">{copy.ocrMatchesTitle}</div>
-                {ocrMatches.length >= 2 && ocrMatches.some((m) => !addedKeys[m.inn_en]) && (
-                  <button
-                    type="button"
-                    onClick={handleConfirmAllOcrItems}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-800 px-3 py-1 text-[11px] font-bold text-white shadow-xs transition hover:bg-emerald-900"
-                  >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    {copy.addAllBtn} ({ocrMatches.filter((m) => !addedKeys[m.inn_en]).length})
-                  </button>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                {ocrMatches.map((m) => {
-                  const isAdded = Boolean(addedKeys[m.inn_en]);
-                  return (
-                    <div
-                      key={`ocr-${m.inn_en}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
+          {ocrMatches.length > 0 && (() => {
+            const pendingSelected = ocrMatches.filter((m) => selectedKeys[m.inn_en] && !addedKeys[m.inn_en]);
+            const overCap = pendingSelected.length > remainingSlots;
+            return (
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-extrabold text-emerald-950">{copy.ocrMatchesTitle}</div>
+                  {pendingSelected.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleConfirmSelectedOcrItems}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-800 px-3 py-1 text-[11px] font-bold text-white shadow-xs transition hover:bg-emerald-900"
                     >
-                      <div className="min-w-0">
-                        <div className="font-bold text-slate-900">{m.display_name}</div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
-                          <span>{m.therapeutic_class}</span>
-                          {m.detected_dose_text && (
-                            <span className="rounded-full bg-teal-100 px-2 py-0.5 font-bold text-teal-950">
-                              {copy.doseBadge} {m.detected_dose_text}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleConfirmOcrItem(m)}
-                        className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                          isAdded
-                            ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300"
-                            : "bg-teal-800 text-white hover:bg-teal-900"
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      {copy.addSelectedBtn} ({Math.min(pendingSelected.length, remainingSlots || pendingSelected.length)})
+                    </button>
+                  )}
+                </div>
+
+                {overCap && (
+                  <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 ring-1 ring-amber-300">
+                    {locale === "en"
+                      ? `List cap is ${maxMedications} medications (${remainingSlots} slot(s) left). Uncheck extra items or remove unused ones first.`
+                      : locale === "pt"
+                        ? `O limite é de ${maxMedications} medicamentos (${remainingSlots} vaga(s) disponível(is)). Desmarque itens extras se necessário.`
+                        : `El tope de la lista es de ${maxMedications} activos (quedan ${remainingSlots} espacio(s)). Desmarca los que no necesites ahora.`}
+                  </p>
+                )}
+
+                <div className="space-y-1.5">
+                  {ocrMatches.map((m) => {
+                    const isAdded = Boolean(addedKeys[m.inn_en]);
+                    const alreadyListed = isAlreadyInList(m);
+                    const checked = Boolean(selectedKeys[m.inn_en]);
+                    return (
+                      <div
+                        key={`ocr-${m.inn_en}`}
+                        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition ${
+                          checked ? "border-teal-300 bg-teal-50/40" : "border-slate-200 bg-slate-50/60"
                         }`}
                       >
-                        {isAdded ? (
-                          <>
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            {copy.addedBtn}
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            {copy.addBtn}
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
+                        <div className="flex min-w-0 flex-1 items-start gap-2">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={isAdded}
+                            onChange={(ev) =>
+                              setSelectedKeys((prev) => ({ ...prev, [m.inn_en]: ev.target.checked }))
+                            }
+                            aria-label={m.display_name}
+                            className="mt-1 h-4 w-4 shrink-0 rounded border-slate-400 text-teal-800 focus:ring-teal-700"
+                          />
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-bold text-slate-900">{m.display_name}</span>
+                              {alreadyListed && !isAdded && (
+                                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                                  {copy.alreadyInList}
+                                </span>
+                              )}
+                              {m.confidence === "medium" && (
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                                  {locale === "en" ? "Verify spelling" : locale === "pt" ? "Conferir nome" : "Verificar nombre"}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-600">{m.therapeutic_class}</div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <label className="text-[10px] font-bold text-slate-600">
+                                {copy.doseBadge}
+                              </label>
+                              <input
+                                type="text"
+                                value={editedDoses[m.inn_en] ?? ""}
+                                disabled={isAdded}
+                                maxLength={32}
+                                placeholder={copy.dosePlaceholder}
+                                onChange={(ev) =>
+                                  setEditedDoses((prev) => ({ ...prev, [m.inn_en]: ev.target.value }))
+                                }
+                                className="w-44 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-100"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmOcrItem(m)}
+                          className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            isAdded
+                              ? "bg-emerald-100 text-emerald-900 ring-1 ring-emerald-300"
+                              : "bg-teal-800 text-white hover:bg-teal-900"
+                          }`}
+                        >
+                          {isAdded ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              {copy.addedBtn}
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              {copy.addBtn}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                {ocrNote && <p className="text-[11px] text-slate-500">{ocrNote}</p>}
               </div>
-              {ocrNote && <p className="text-[11px] text-slate-500">{ocrNote}</p>}
-            </div>
-          )}
+            );
+          })()}
 
           {ocrMatches.length === 0 && ocrNote && !ocrError && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-950 ring-1 ring-amber-200">

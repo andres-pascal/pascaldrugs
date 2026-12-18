@@ -202,7 +202,17 @@ export function formatProfileClinicalMarkersEs(profile: Partial<PatientProfileIn
 
 /** Local daily adherence checklist (per profile + YYYY-MM-DD, 0% PHI on server). */
 export const DAILY_TAKEN_STORAGE_KEY = "pascal_daily_taken_v1";
+export const DAILY_TAKEN_UPDATED_EVENT = "pascal:taken-updated";
 export type DailyTakenDoseMap = Record<string, string>;
+
+function emitDailyTakenUpdated(profileKey: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.dispatchEvent(new CustomEvent(DAILY_TAKEN_UPDATED_EVENT, { detail: { profileKey } }));
+  } catch {
+    // Ignore CustomEvent issues in constrained environments
+  }
+}
 
 export function getTodayLocalYmd(): string {
   const now = new Date();
@@ -260,10 +270,22 @@ export function toggleDailyTakenDose(
       }
     }
     window.localStorage.setItem(DAILY_TAKEN_STORAGE_KEY, JSON.stringify(parsed));
+    emitDailyTakenUpdated(profileKey);
     return current;
   } catch {
     return {};
   }
+}
+
+/** Explicitly mark a single dose as taken (idempotent, never un-checks if already marked). */
+export function markSingleDoseTaken(
+  profileKey: string,
+  doseKey: string,
+  dateYmd = getTodayLocalYmd(),
+): Record<string, string> {
+  const existing = loadDailyTakenDoses(profileKey, dateYmd);
+  if (existing[doseKey]) return existing;
+  return toggleDailyTakenDose(profileKey, doseKey, dateYmd);
 }
 
 /** Migrate today's taken checkmarks when a user saves their first named family profile. */
@@ -313,6 +335,7 @@ export function markSlotDosesTaken(
     }
     parsed[bucketKey] = current;
     window.localStorage.setItem(DAILY_TAKEN_STORAGE_KEY, JSON.stringify(parsed));
+    emitDailyTakenUpdated(profileKey);
     return current;
   } catch {
     return {};

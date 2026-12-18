@@ -13,14 +13,17 @@ import {
   Pill,
   X,
 } from "lucide-react";
+import { isRowDueOnDate } from "@/lib/alarmScheduler";
 import {
   computeLiveStockDaysLeft,
+  DAILY_TAKEN_UPDATED_EVENT,
   getTodayLocalYmd,
   loadDailyTakenDoses,
   markSlotDosesTaken,
   toggleDailyTakenDose,
   type DailyTakenDoseMap,
 } from "@/lib/mobileUtils";
+import { parseTimeToMinutes } from "@/lib/scheduleSpacingGuard";
 import {
   buildDefaultPrintableScheduleConfig,
   resolveBandsForRow,
@@ -70,6 +73,11 @@ export function TodayQuickBar({
 
   useEffect(() => {
     setTakenToday(loadDailyTakenDoses(profileKey));
+    const onTakenUpdated = () => {
+      setTakenToday(loadDailyTakenDoses(profileKey));
+    };
+    window.addEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
+    return () => window.removeEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
   }, [profileKey]);
 
   const effectiveCfg = useMemo(
@@ -92,7 +100,7 @@ export function TodayQuickBar({
         if (slot.slot_id === "hold_confirm") continue;
         for (const item of slot.items) {
           const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveCfg, slot.slot_id);
-          const { bands, isNonDaily } = resolveBandsForRow(slot.slot_id, row);
+          const { bands, isNonDaily, effectiveSlotId } = resolveBandsForRow(slot.slot_id, row);
           if (!seenStock.has(item.drug_inn_en)) {
             seenStock.add(item.drug_inn_en);
             const liveDays = computeLiveStockDaysLeft(row.stock_days_left, row.stock_updated_at_iso);
@@ -100,7 +108,41 @@ export function TodayQuickBar({
               lowStock.push({ innEn: item.drug_inn_en, drugEs: item.drug_inn_es, daysLeft: liveDays });
             }
           }
-          if (isNonDaily) continue;
+          if (isNonDaily) {
+            // Surface weekly_fixed meds on their exact due weekday so TodayQuickBar never misses weekly Methotrexate/Alendronate!
+            if (effectiveSlotId === "weekly_fixed") {
+              const dueCheck = isRowDueOnDate(
+                effectiveSlotId,
+                row.weekly_day_es,
+                row.cadence_mode,
+                row.weekdays,
+                effectiveCfg.startDateIso,
+                row.duration_days,
+                new Date(),
+              );
+              if (dueCheck.isWeeklyToday) {
+                const mins =
+                  parseTimeToMinutes(row.weekly_time_hhmm || "") ??
+                  parseTimeToMinutes(row.times_text || "") ??
+                  9 * 60;
+                const hh = Math.floor(mins / 60);
+                const mm = mins % 60;
+                const hhmm = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+                const targetBand: VisualPillboxBandId =
+                  hh < 7 ? "ayunas" : hh < 12 ? "manana" : hh < 17 ? "mediodia" : hh < 21 ? "cena" : "noche";
+                const doseKey = `weekly:${item.drug_inn_en.trim().toLowerCase()}`;
+                dailyKeys.push(doseKey);
+                bandBuckets[targetBand].push({
+                  drugEs: `${item.drug_inn_es} (Semanal hoy)`,
+                  innEn: item.drug_inn_en,
+                  doseText: row.dose_text,
+                  timeLabel: hhmm,
+                  doseKey,
+                });
+              }
+            }
+            continue;
+          }
           for (const b of bands) {
             const doseKey = `${item.drug_inn_es.trim().toLowerCase()}::${b.bandId}::${b.timeLabel}`;
             dailyKeys.push(doseKey);

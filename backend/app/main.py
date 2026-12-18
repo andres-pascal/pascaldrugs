@@ -635,6 +635,7 @@ def match_medication_box_text(request: Request, payload: BoxTextMatchRequest):
         raw_text=payload.raw_text,
         country_iso2=payload.country_iso2,
         lang=normalize_lang(payload.lang),
+        document_kind=payload.document_kind,
     )
 
 

@@ -920,6 +920,8 @@ def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
         "src/workers/pgxGenomicStream.worker.ts",
         "src/lib/pgxGenomicCore.ts",
         "src/lib/pgxVariantCatalog.ts",
+        "src/lib/rxDocumentLocalParser.ts",
+        "src/lib/scheduleSpacingGuard.ts",
     ):
         w_path = FRONTEND_DIR / worker_rel
         assert w_path.exists(), f"Gate 8E-2: missing raw genomic module {worker_rel}"
@@ -1016,3 +1018,11 @@ def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
     assert "data_confidence" not in schemas_all.get("AnalyzeResponse", {}).get("required", [])
     assert "confidence_profile" in schemas_all.get("PgxFinding", {}).get("properties", {})
     assert "data_confidence" in schemas_all.get("AnalyzeResponse", {}).get("properties", {})
+
+    # 8I. v2.24.0 Rx/Receipt Matcher & Local Alarms Retrocompatibility (0% PHI JSON-only contract)
+    box_req_schema = schemas_all.get("BoxTextMatchRequest", {})
+    assert "document_kind" not in box_req_schema.get("required", [])
+    assert "document_kind" in box_req_schema.get("properties", {})
+    box_item_schema = schemas_all.get("BoxTextMatchItem", {})
+    assert "detected_frequency_text" not in box_item_schema.get("required", [])
+    assert "detected_frequency_text" in box_item_schema.get("properties", {})

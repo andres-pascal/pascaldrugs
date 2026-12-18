@@ -940,23 +940,23 @@ export function DrugSearchInput({
               onClick={() => setShowScanner((s) => !s)}
               aria-label={
                 locale === "en"
-                  ? "Scan medication box or barcode"
+                  ? "Scan box, prescription, or pharmacy receipt"
                   : locale === "pt"
-                    ? "Escanear caixa ou código de barras"
-                    : "Escanear caja o código de barras"
+                    ? "Escanear caixa, receita ou recibo"
+                    : "Escanear caja, receta médica o boleta de compra"
               }
               title={
                 locale === "en"
-                  ? "Universal box scanner (photo OCR + barcode/DataMatrix for iPhone & Android)"
+                  ? "Photo/PDF reader for boxes, prescriptions & receipts (100% local Zero-PHI) + barcode/QR"
                   : locale === "pt"
-                    ? "Leitor universal de caixas (foto OCR + código de barras para iPhone e Android)"
-                    : "Lector universal de cajas (foto OCR + código de barras para iPhone y Android)"
+                    ? "Leitor de foto/PDF de caixas, receitas e recibos (100% local 0% PHI) + código/QR"
+                    : "Lector de foto/PDF de cajas, recetas médicas y boletas (100 % local 0 % PHI) + código/QR"
               }
               className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-2.5 py-2.5 text-xs font-semibold text-teal-950 transition hover:bg-teal-100 disabled:opacity-40 sm:px-3"
             >
               <ScanBarcode className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">
-                {locale === "en" ? "Scan box" : locale === "pt" ? "Escanear caixa" : "Escanear caja"}
+                {locale === "en" ? "Box / Rx" : locale === "pt" ? "Caixa / receita" : "Caja / receta"}
               </span>
             </button>
             {onBulkAddMedications && (
@@ -1196,6 +1196,7 @@ export function DrugSearchInput({
           <div className="mt-2.5">
             <BoxBarcodeScanner
               countryIso2={countryIso2}
+              existingMedications={medications}
               onResolvedIngredients={(ings, doseText) => {
                 ings.forEach((ing) => {
                   onAddMedication(ing);

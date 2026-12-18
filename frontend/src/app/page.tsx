@@ -66,9 +66,34 @@ import {
   subscribeProStateChanges,
 } from "@/lib/proLicense";
 import {
+  buildTodayAlarmOccurrences,
+  getActiveAlarmSchedulerAdapter,
+} from "@/lib/alarmScheduler";
+import {
+  clearAlarmSnooze,
+  deleteProfileAlarmStorage,
+  dismissAlarmForToday,
+  getAlarmSnoozeUntil,
+  hasAlarmFiredRecently,
+  isAlarmDismissedToday,
+  loadAlarmPrefs,
+  markAlarmFired,
+  purgeAllAlarmStorage,
+  saveAlarmPrefs,
+  setAlarmSnoozeMinutes,
+} from "@/lib/alarmStorage";
+import {
+  DEFAULT_MEDICATION_ALARM_PREFS,
+  type MedicationAlarmPrefs,
+  type ScheduledAlarmOccurrence,
+} from "@/lib/alarmTypes";
+import {
   appendRegimenChange,
   computeLiveStockDaysLeft,
+  DAILY_TAKEN_UPDATED_EVENT,
   getTodayLocalYmd,
+  loadDailyTakenDoses,
+  markSingleDoseTaken,
   migrateDailyTakenDoses,
 } from "@/lib/mobileUtils";
 import {
@@ -111,7 +136,9 @@ import type {
   ViewMode,
 } from "@/lib/types";
 import { ActionPlanBuilder } from "@/components/ActionPlanBuilder";
+import { ActiveAlarmToast } from "@/components/ActiveAlarmToast";
 import { AgreedPlanBanner } from "@/components/AgreedPlanBanner";
+import { MedicationAlarmsCard } from "@/components/MedicationAlarmsCard";
 import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
@@ -240,6 +267,13 @@ export default function HomePage() {
   const [proGateOpen, setProGateOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourInitialMode, setTourInitialMode] = useState<"welcome" | "tour">("welcome");
+  const [tourInitialStepId, setTourInitialStepId] = useState<string | null>(null);
+  const [alarmPrefs, setAlarmPrefs] = useState<MedicationAlarmPrefs>(() => ({
+    ...DEFAULT_MEDICATION_ALARM_PREFS,
+    enabledByDrug: {},
+  }));
+  const [takenTodayMap, setTakenTodayMap] = useState<Record<string, string>>({});
+  const [ringingAlarm, setRingingAlarm] = useState<ScheduledAlarmOccurrence | null>(null);
   const [passiveSymptomText, setPassiveSymptomText] = useState("");
   const [passiveSymptomTiming, setPassiveSymptomTiming] = useState<
     "new_after_med" | "ongoing" | "unclear"
@@ -488,6 +522,79 @@ export default function HomePage() {
     if (!effectiveDailySchedule || effectiveDailySchedule === result.daily_schedule) return result;
     return { ...result, daily_schedule: effectiveDailySchedule };
   }, [result, effectiveDailySchedule]);
+
+  const activeProfileKey = activeProfileId || "default";
+  const isSafetyHoldActive =
+    result?.passive_adr_assessment?.triage_level === "urgent_er" ||
+    result?.before_first_dose?.verdict === "hold_and_confirm";
+
+  useEffect(() => {
+    setAlarmPrefs(loadAlarmPrefs(activeProfileKey));
+    setTakenTodayMap(loadDailyTakenDoses(activeProfileKey));
+    const onTakenUpdated = () => {
+      setTakenTodayMap(loadDailyTakenDoses(activeProfileKey));
+    };
+    window.addEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
+    return () => window.removeEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
+  }, [activeProfileKey]);
+
+  const handleChangeAlarmPrefs = useCallback(
+    (next: MedicationAlarmPrefs) => {
+      setAlarmPrefs(next);
+      saveAlarmPrefs(activeProfileKey, next);
+    },
+    [activeProfileKey],
+  );
+
+  // Foreground live medication reminder tick (100% local, zero push servers, 0% PHI)
+  useEffect(() => {
+    if (!alarmPrefs.inAppAlarmsEnabled || !effectiveDailySchedule || viewMode === "professional") {
+      return;
+    }
+
+    const checkDueAlarms = () => {
+      const now = new Date();
+      const nowMs = now.getTime();
+      const liveTaken = loadDailyTakenDoses(activeProfileKey);
+      const occurrences = buildTodayAlarmOccurrences(
+        effectiveDailySchedule,
+        effectiveScheduleConfig,
+        alarmPrefs,
+        liveTaken,
+        now,
+        activeProfileKey,
+      );
+      const adapter = getActiveAlarmSchedulerAdapter();
+
+      for (const occ of occurrences) {
+        if (occ.alreadyTaken) continue;
+        if (isAlarmDismissedToday(occ.occurrenceId)) continue;
+        const snoozeUntil = getAlarmSnoozeUntil(occ.occurrenceId);
+        const isDue =
+          snoozeUntil !== null
+            ? nowMs >= snoozeUntil
+            : nowMs >= occ.scheduledEpochMs && nowMs <= occ.scheduledEpochMs + 30 * 60_000;
+        if (!isDue) continue;
+        if (hasAlarmFiredRecently(occ.occurrenceId, snoozeUntil)) continue;
+
+        markAlarmFired(occ.occurrenceId, nowMs);
+        void adapter.notifyOccurrence(occ, alarmPrefs, localeRef.current);
+        setRingingAlarm(occ);
+        break;
+      }
+    };
+
+    checkDueAlarms();
+    const timer = window.setInterval(checkDueAlarms, 15_000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") checkDueAlarms();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [alarmPrefs, effectiveDailySchedule, effectiveScheduleConfig, viewMode, activeProfileKey]);
 
   const caseSnapshot = useMemo(
     () => ({
@@ -1715,6 +1822,7 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
+    deleteProfileAlarmStorage(profileId);
     if (activeProfileId === profileId) setActiveProfileId(null);
   };
 
@@ -1737,10 +1845,13 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
+    purgeAllAlarmStorage();
     void idbClearAll();
     setSavedProfiles([]);
     setActiveProfileId(null);
     setJournalEntries([]);
+    setAlarmPrefs({ ...DEFAULT_MEDICATION_ALARM_PREFS, enabledByDrug: {} });
+    setRingingAlarm(null);
     setIsOfflineFallback(false);
     setLargeText(false);
   };
@@ -1951,6 +2062,7 @@ export default function HomePage() {
           activeProfileId={activeProfileId}
           onSelectProfile={handleLoadProfile}
           onOpenTour={() => {
+            setTourInitialStepId(null);
             setTourInitialMode("tour");
             setTourOpen(true);
           }}
@@ -1959,7 +2071,35 @@ export default function HomePage() {
         <PascalOnboardingTour
           open={tourOpen}
           initialMode={tourInitialMode}
-          onClose={() => setTourOpen(false)}
+          initialStepId={tourInitialStepId}
+          onOpenPgxModal={(tab) => {
+            setTourOpen(false);
+            handleOpenPgxModal(tab || "upload");
+          }}
+          onClose={() => {
+            setTourOpen(false);
+            setTourInitialStepId(null);
+          }}
+        />
+
+        <ActiveAlarmToast
+          occurrence={viewMode === "professional" ? null : ringingAlarm}
+          discreetMode={alarmPrefs.discreetMode}
+          isSafetyHoldActive={isSafetyHoldActive}
+          onMarkTaken={(occ) => {
+            markSingleDoseTaken(activeProfileKey, occ.doseTakenKey);
+            clearAlarmSnooze(occ.occurrenceId);
+            setRingingAlarm(null);
+          }}
+          onSnooze10m={(occ) => {
+            setAlarmSnoozeMinutes(occ.occurrenceId, 10);
+            setRingingAlarm(null);
+          }}
+          onDismissToday={(occ) => {
+            dismissAlarmForToday(occ.occurrenceId);
+            clearAlarmSnooze(occ.occurrenceId);
+            setRingingAlarm(null);
+          }}
         />
 
         {viewMode === "professional" && (
@@ -2317,6 +2457,11 @@ export default function HomePage() {
                   supportedGenes={supportedGenes}
                   medications={medications}
                   onOpenPgxModal={handleOpenPgxModal}
+                  onOpenPgxTour={() => {
+                    setTourInitialStepId("pharmacogenetics_pgx");
+                    setTourInitialMode("tour");
+                    setTourOpen(true);
+                  }}
                 />
               </div>
 
@@ -2902,6 +3047,21 @@ export default function HomePage() {
                             viewMode={viewMode}
                             isStale={isStale}
                             onPrintConsultation={() => handlePrintTemplate("consultation")}
+                          />
+                        )}
+
+                        {/* Patient & Caregiver Alarms and Reminders Module directly inside the Summary! */}
+                        {viewMode !== "professional" && effectiveDailySchedule && (
+                          <MedicationAlarmsCard
+                            schedule={effectiveDailySchedule}
+                            scheduleConfig={effectiveScheduleConfig}
+                            interactions={result.interactions}
+                            alarmPrefs={alarmPrefs}
+                            takenMap={takenTodayMap}
+                            profileKey={activeProfileKey}
+                            isSafetyHoldActive={isSafetyHoldActive}
+                            onChangeScheduleConfig={handleChangeScheduleConfig}
+                            onChangeAlarmPrefs={handleChangeAlarmPrefs}
                           />
                         )}
 

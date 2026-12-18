@@ -151,12 +151,14 @@ export interface BoxTextMatchItem {
   ingredients_display: string[];
   matched_text_token: string;
   detected_dose_text?: string | null;
+  detected_frequency_text?: string | null;
   therapeutic_class: string;
   confidence: "high" | "medium";
 }
 
 export interface BoxTextMatchResponse {
   lang?: "es" | "en" | "pt";
+  document_kind_detected?: "box" | "prescription" | "receipt";
   detected_dose_text?: string | null;
   matches: BoxTextMatchItem[];
   note_es: string;
@@ -839,6 +841,8 @@ export interface PrintableScheduleRowOverride {
   recommendation_es: string;
   slot_override?: ScheduleSlotId;
   weekly_day_es?: string;
+  weekly_time_hhmm?: string;
+  user_edited_times?: boolean;
   cadence_mode?: "daily" | "alternate_days" | "specific_weekdays" | "tapering";
   weekdays?: string[];
   taper_note_es?: string;

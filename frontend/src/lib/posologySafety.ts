@@ -665,8 +665,19 @@ export function applyAgreedPlanToScheduleConfig(
     const existing = nextRows[matchedKey];
     const agreedDose = formatAgreedDoseText(pos);
     const agreedFreq = pos.frequency_code ? getFrequencyLabel(pos.frequency_code) : existing.frequency_label_es;
-    const agreedTimes = pos.frequency_code ? buildTimesForAgreedPos(pos).join(" · ") : existing.times_text;
-    const agreedSlot = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code) : existing.slot_override;
+    const preserveCustomTimes = Boolean(existing.user_edited_times);
+    const agreedTimes =
+      preserveCustomTimes && existing.times_text
+        ? existing.times_text
+        : pos.frequency_code
+          ? buildTimesForAgreedPos(pos).join(" · ")
+          : existing.times_text;
+    const agreedSlot =
+      preserveCustomTimes && existing.slot_override
+        ? existing.slot_override
+        : pos.frequency_code
+          ? mapFrequencyToSlotId(pos.frequency_code)
+          : existing.slot_override;
     const agreedWeekly = pos.weekly_day ? WEEKDAY_FULL_ES[pos.weekly_day] : existing.weekly_day_es;
     const agreedFood = buildFoodInstructionForAgreedPos(pos, existing.food_instruction_es);
     nextRows[matchedKey] = {

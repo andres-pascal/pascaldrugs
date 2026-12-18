@@ -314,16 +314,70 @@ export function downloadPlanIcs(plan: AgreedActionPlan): void {
   triggerIcsDownload(icsBody, "pascal-recordatorio-plan.ics");
 }
 
-/** Generate recurring daily/weekly medication alarm events (.ics with VALARM) directly from the Virtual Pillbox (0% PHI).
- * When `groupedBySlot` is true (default — anti alarm-fatigue!), medications sharing the same HH:MM & recurrence rule
- * collapse into 1 clean event per time slot with 1 VALARM instead of flooding the phone with 12+ alerts/day.
- */
-export function downloadPillboxAlarmsIcs(
+const ICS_BYDAY_TO_JS_DAY: Record<string, number> = {
+  SU: 0,
+  MO: 1,
+  TU: 2,
+  WE: 3,
+  TH: 4,
+  FR: 5,
+  SA: 6,
+};
+
+/** Snap DTSTART to the first date on/after baseDate whose weekday is in `bydays` (eliminates Day-1 phantom weekly events!). */
+function alignStartDateToByDays(baseDate: Date, bydays: string[]): Date {
+  if (bydays.length === 0) return baseDate;
+  const targetJsDays = new Set(
+    bydays.map((d) => ICS_BYDAY_TO_JS_DAY[d.toUpperCase()]).filter((n) => n !== undefined),
+  );
+  if (targetJsDays.size === 0) return baseDate;
+  const copy = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 9, 0, 0);
+  for (let offset = 0; offset < 7; offset += 1) {
+    if (targetJsDays.has(copy.getDay())) return copy;
+    copy.setDate(copy.getDate() + 1);
+  }
+  return baseDate;
+}
+
+function buildValarmLines(alarmNowText: string, leadMinutes: 0 | 10): string[] {
+  const lines: string[] = [];
+  if (leadMinutes > 0) {
+    lines.push(
+      "BEGIN:VALARM",
+      `TRIGGER:-PT${leadMinutes}M`,
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeIcsText(`En ${leadMinutes} min: ${alarmNowText}`)}`,
+      "END:VALARM",
+    );
+  }
+  lines.push(
+    "BEGIN:VALARM",
+    "TRIGGER:PT0M",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText(alarmNowText)}`,
+    "END:VALARM",
+  );
+  return lines;
+}
+
+export interface PillboxIcsBuildOptions {
+  discreetMode?: boolean;
+  groupedBySlot?: boolean;
+  leadMinutes?: 0 | 10;
+  enabledDrugKeys?: Set<string> | null;
+}
+
+/** Pure RFC 5545 .ics builder for Pillbox & Summary alarms (0% PHI, supports -PT10M + PT0M VALARM, weekly HH:MM & DTSTART alignment). */
+export function buildPillboxAlarmsIcsString(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
-  discreetMode = false,
-  groupedBySlot = true,
-): number {
+  options: PillboxIcsBuildOptions = {},
+): { icsBody: string | null; eventCount: number } {
+  const discreetMode = Boolean(options.discreetMode);
+  const groupedBySlot = options.groupedBySlot !== false;
+  const leadMinutes: 0 | 10 = options.leadMinutes === 0 ? 0 : 10;
+  const enabledDrugKeys = options.enabledDrugKeys ?? null;
+
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const startDate = parseLocalIsoDate(
@@ -341,6 +395,7 @@ export function downloadPillboxAlarmsIcs(
 
   interface PendingAlarm {
     groupKey: string;
+    eventStartDate: Date;
     hour: number;
     minute: number;
     timeLabel: string;
@@ -363,6 +418,9 @@ export function downloadPillboxAlarmsIcs(
     if (slot.slot_id === "prn_as_needed" || slot.slot_id === "hold_confirm") continue;
 
     for (const item of slot.items) {
+      const innKey = item.drug_inn_en.trim().toLowerCase();
+      if (enabledDrugKeys && !enabledDrugKeys.has(innKey)) continue;
+
       const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
       const effectiveSlot = row.slot_override || slot.slot_id;
       if (effectiveSlot === "prn_as_needed" || effectiveSlot === "hold_confirm") continue;
@@ -373,8 +431,12 @@ export function downloadPillboxAlarmsIcs(
       const finiteDays = row.duration_days && row.duration_days > 0 ? row.duration_days : null;
 
       doseLines.forEach((dose, doseIdx) => {
-        const { hour, minute } = parseHourMinute(dose.suggestedTime_es);
+        const rawTimeSource =
+          isWeekly && row.weekly_time_hhmm ? row.weekly_time_hhmm : dose.suggestedTime_es;
+        const { hour, minute } = parseHourMinute(rawTimeSource);
+        const hhmm = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
         let rrule = "";
+        let eventStartDate = startDate;
         if (row.cadence_mode === "alternate_days" && !isSingle) {
           rrule = finiteDays
             ? `RRULE:FREQ=DAILY;INTERVAL=2;COUNT=${Math.max(1, Math.ceil(finiteDays / 2))}`
@@ -384,6 +446,7 @@ export function downloadPillboxAlarmsIcs(
             .map((w) => WEEKDAY_CODE_TO_ICS[w.toUpperCase()])
             .filter(Boolean);
           if (bydays.length > 0) {
+            eventStartDate = alignStartDateToByDays(startDate, bydays);
             rrule = finiteDays
               ? `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")};COUNT=${Math.max(1, Math.ceil((finiteDays / 7) * bydays.length))}`
               : `RRULE:FREQ=WEEKLY;BYDAY=${bydays.join(",")}`;
@@ -391,6 +454,7 @@ export function downloadPillboxAlarmsIcs(
         } else if (isWeekly) {
           const dayKey = (row.weekly_day_es || "Domingo").toLowerCase();
           const byday = WEEKDAY_ES_TO_ICS[dayKey] || "SU";
+          eventStartDate = alignStartDateToByDays(startDate, [byday]);
           rrule = finiteDays
             ? `RRULE:FREQ=WEEKLY;BYDAY=${byday};COUNT=${Math.max(1, Math.ceil(finiteDays / 7))}`
             : `RRULE:FREQ=WEEKLY;BYDAY=${byday}`;
@@ -410,12 +474,12 @@ export function downloadPillboxAlarmsIcs(
                 : hour < 21
                   ? "Tarde / Cena"
                   : "Noche";
-        const hhmm = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
         pending.push({
-          groupKey: `${hhmm}::${rrule || "SINGLE"}`,
+          groupKey: `${toIcsDateValue(eventStartDate)}::${hhmm}::${rrule || "SINGLE"}`,
+          eventStartDate,
           hour,
           minute,
-          timeLabel: dose.suggestedTime_es,
+          timeLabel: isWeekly ? `${row.weekly_day_es || "Semanal"} ${hhmm}` : hhmm,
           bandLabel,
           rrule,
           drugDisplay: `${item.drug_inn_es}${row.dose_text ? ` (${row.dose_text})` : ""}`,
@@ -478,18 +542,14 @@ export function downloadPillboxAlarmsIcs(
       events.push(
         [
           "BEGIN:VEVENT",
-          `UID:pascal-slot-${gIdx}-${first.hour}${first.minute}-${toIcsDateValue(startDate)}@pascal.local`,
+          `UID:pascal-slot-${gIdx}-${first.hour}${first.minute}-${toIcsDateValue(first.eventStartDate)}@pascal.local`,
           `DTSTAMP:${stamp}`,
-          `DTSTART:${toIcsLocalDateTime(startDate, first.hour, first.minute)}`,
-          `DTEND:${toIcsLocalDateTime(startDate, endHour, endMinute)}`,
+          `DTSTART:${toIcsLocalDateTime(first.eventStartDate, first.hour, first.minute)}`,
+          `DTEND:${toIcsLocalDateTime(first.eventStartDate, endHour, endMinute)}`,
           ...(first.rrule ? [first.rrule] : []),
           `SUMMARY:${escapeIcsText(summary)}`,
           `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
-          "BEGIN:VALARM",
-          "TRIGGER:PT0M",
-          "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeIcsText(alarmNow)}`,
-          "END:VALARM",
+          ...buildValarmLines(alarmNow, leadMinutes),
           "END:VEVENT",
         ].join("\r\n"),
       );
@@ -519,25 +579,21 @@ export function downloadPillboxAlarmsIcs(
       events.push(
         [
           "BEGIN:VEVENT",
-          `UID:pascal-pillbox-${p.drugKey.replace(/[^a-z0-9]+/gi, "-")}-${p.doseIdx}-${toIcsDateValue(startDate)}@pascal.local`,
+          `UID:pascal-pillbox-${p.drugKey.replace(/[^a-z0-9]+/gi, "-")}-${p.doseIdx}-${toIcsDateValue(p.eventStartDate)}@pascal.local`,
           `DTSTAMP:${stamp}`,
-          `DTSTART:${toIcsLocalDateTime(startDate, p.hour, p.minute)}`,
-          `DTEND:${toIcsLocalDateTime(startDate, endHour, endMinute)}`,
+          `DTSTART:${toIcsLocalDateTime(p.eventStartDate, p.hour, p.minute)}`,
+          `DTEND:${toIcsLocalDateTime(p.eventStartDate, endHour, endMinute)}`,
           ...(p.rrule ? [p.rrule] : []),
           `SUMMARY:${escapeIcsText(summary)}`,
           `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
-          "BEGIN:VALARM",
-          "TRIGGER:PT0M",
-          "ACTION:DISPLAY",
-          `DESCRIPTION:${escapeIcsText(summary)}`,
-          "END:VALARM",
+          ...buildValarmLines(summary, leadMinutes),
           "END:VEVENT",
         ].join("\r\n"),
       );
     }
   }
 
-  if (events.length === 0) return 0;
+  if (events.length === 0) return { icsBody: null, eventCount: 0 };
 
   const icsBody = [
     "BEGIN:VCALENDAR",
@@ -550,8 +606,26 @@ export function downloadPillboxAlarmsIcs(
     "",
   ].join("\r\n");
 
+  return { icsBody, eventCount: events.length };
+}
+
+/** Generate recurring daily/weekly medication alarm events (.ics with VALARM) directly from the Virtual Pillbox (0% PHI). */
+export function downloadPillboxAlarmsIcs(
+  schedule: DailySchedulePlan,
+  config?: PrintableScheduleConfig | null,
+  discreetMode = false,
+  groupedBySlot = true,
+  extraOptions?: { leadMinutes?: 0 | 10; enabledDrugKeys?: Set<string> | null },
+): number {
+  const { icsBody, eventCount } = buildPillboxAlarmsIcsString(schedule, config, {
+    discreetMode,
+    groupedBySlot,
+    leadMinutes: extraOptions?.leadMinutes ?? 10,
+    enabledDrugKeys: extraOptions?.enabledDrugKeys ?? null,
+  });
+  if (!icsBody || eventCount === 0) return 0;
   triggerIcsDownload(icsBody, "pascal-pastillero-alarmas.ics");
-  return events.length;
+  return eventCount;
 }
 
 export interface GoogleCalendarAlarmLink {
@@ -567,6 +641,7 @@ export function buildGoogleCalendarAlarmLinks(
   schedule: DailySchedulePlan,
   config?: PrintableScheduleConfig | null,
   discreetMode = false,
+  enabledDrugKeys?: Set<string> | null,
 ): GoogleCalendarAlarmLink[] {
   const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
   const startDate = parseLocalIsoDate(
@@ -577,6 +652,7 @@ export function buildGoogleCalendarAlarmLinks(
   for (const slot of schedule.slots) {
     if (slot.slot_id === "prn_as_needed" || slot.slot_id === "hold_confirm") continue;
     for (const item of slot.items) {
+      if (enabledDrugKeys && !enabledDrugKeys.has(item.drug_inn_en.trim().toLowerCase())) continue;
       const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
       const effectiveSlot = row.slot_override || slot.slot_id;
       if (effectiveSlot === "prn_as_needed" || effectiveSlot === "hold_confirm") continue;
@@ -587,11 +663,19 @@ export function buildGoogleCalendarAlarmLinks(
       const finiteDays = row.duration_days && row.duration_days > 0 ? row.duration_days : null;
 
       doseLines.forEach((dose, doseIdx) => {
-        const { hour, minute } = parseHourMinute(dose.suggestedTime_es);
+        const rawTimeSource =
+          isWeekly && row.weekly_time_hhmm ? row.weekly_time_hhmm : dose.suggestedTime_es;
+        const { hour, minute } = parseHourMinute(rawTimeSource);
         const endTotal = hour * 60 + minute + 15;
         const endHour = Math.floor(endTotal / 60) % 24;
         const endMinute = endTotal % 60;
-        const dates = `${toIcsLocalDateTime(startDate, hour, minute)}/${toIcsLocalDateTime(startDate, endHour, endMinute)}`;
+        const eventDate = isWeekly
+          ? alignStartDateToByDays(
+              startDate,
+              [WEEKDAY_ES_TO_ICS[(row.weekly_day_es || "Domingo").toLowerCase()] || "SU"],
+            )
+          : startDate;
+        const dates = `${toIcsLocalDateTime(eventDate, hour, minute)}/${toIcsLocalDateTime(eventDate, endHour, endMinute)}`;
 
         const WEEKDAY_CODE_TO_GCAL: Record<string, string> = {
           L: "MO",

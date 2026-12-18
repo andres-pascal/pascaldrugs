@@ -1127,9 +1127,10 @@ class SuggestTermRequest(BaseModel):
 
 class BoxTextMatchRequest(BaseModel):
     """Ephemeral on-device OCR text lines (NEVER images, NEVER persisted/logged, 0% PHI)."""
-    raw_text: str = Field(..., min_length=2, max_length=2500)
+    raw_text: str = Field(..., min_length=2, max_length=6000)
     country_iso2: str = Field(default="CL", min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
     lang: SupportedLang = "es"
+    document_kind: Literal["auto", "box", "prescription", "receipt"] = "auto"
 
 
 class BoxTextMatchItem(BaseModel):
@@ -1141,12 +1142,14 @@ class BoxTextMatchItem(BaseModel):
     ingredients_display: list[str] = Field(default_factory=list)
     matched_text_token: str
     detected_dose_text: str | None = None
+    detected_frequency_text: str | None = None
     therapeutic_class: str = ""
     confidence: Literal["high", "medium"] = "high"
 
 
 class BoxTextMatchResponse(BaseModel):
     lang: SupportedLang = "es"
+    document_kind_detected: Literal["box", "prescription", "receipt"] = "box"
     detected_dose_text: str | None = None
     matches: list[BoxTextMatchItem] = Field(default_factory=list)
     note_es: str = ""

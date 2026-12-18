@@ -16,6 +16,7 @@ import {
   Smartphone,
   Stethoscope,
 } from "lucide-react";
+import { loadAlarmPrefs } from "@/lib/alarmStorage";
 import {
   buildCaregiverEmailPayload,
   buildGoogleCalendarAlarmLinks,
@@ -80,13 +81,32 @@ export function PillboxMobileHandoff({
   const [copyError, setCopyError] = useState(false);
   const [mailtoTruncatedNote, setMailtoTruncatedNote] = useState(false);
 
+  const enabledAlarmDrugKeys = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    const prefs = loadAlarmPrefs(profileKey);
+    const disabledEntries = Object.entries(prefs.enabledByDrug).filter(([, enabled]) => enabled === false);
+    if (disabledEntries.length === 0) return null;
+    const enabledSet = new Set<string>();
+    for (const slot of schedule.slots) {
+      if (slot.slot_id === "hold_confirm" || slot.slot_id === "prn_as_needed") continue;
+      for (const item of slot.items) {
+        const key = item.drug_inn_en.trim().toLowerCase();
+        if (prefs.enabledByDrug[key] !== false) enabledSet.add(key);
+      }
+    }
+    return enabledSet;
+  }, [schedule, profileKey]);
+
   const googleCalLinks = useMemo(
-    () => buildGoogleCalendarAlarmLinks(schedule, config, discreetCalendar),
-    [schedule, config, discreetCalendar],
+    () => buildGoogleCalendarAlarmLinks(schedule, config, discreetCalendar, enabledAlarmDrugKeys),
+    [schedule, config, discreetCalendar, enabledAlarmDrugKeys],
   );
 
   const handleDownloadAlarms = () => {
-    const count = downloadPillboxAlarmsIcs(schedule, config, discreetCalendar, groupedAlarms);
+    const count = downloadPillboxAlarmsIcs(schedule, config, discreetCalendar, groupedAlarms, {
+      leadMinutes: 10,
+      enabledDrugKeys: enabledAlarmDrugKeys,
+    });
     setAlarmsCount(count);
   };
 

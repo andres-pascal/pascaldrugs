@@ -37,6 +37,7 @@ import {
 import { getMissedDoseAdvice } from "@/lib/missedDoseGuide";
 import {
   computeLiveStockDaysLeft,
+  DAILY_TAKEN_UPDATED_EVENT,
   get7DayAdherenceSummary,
   getTodayLocalYmd,
   loadDailyTakenDoses,
@@ -45,6 +46,10 @@ import {
   toggleDailyTakenDose,
   type DailyTakenDoseMap,
 } from "@/lib/mobileUtils";
+import {
+  applyAutoFixForSpacingConflicts,
+  evaluateScheduleSpacingGuardrails,
+} from "@/lib/scheduleSpacingGuard";
 import {
   buildClinicianDosingSuggestionEs,
   buildDefaultPrintableScheduleConfig,
@@ -207,6 +212,11 @@ export function DailyPillboxSchedule({
 
   useEffect(() => {
     setTakenToday(loadDailyTakenDoses(profileKey));
+    const onTakenUpdated = () => {
+      setTakenToday(loadDailyTakenDoses(profileKey));
+    };
+    window.addEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
+    return () => window.removeEventListener(DAILY_TAKEN_UPDATED_EVENT, onTakenUpdated);
   }, [profileKey]);
 
   const handleToggleTaken = (doseKey: string) => {
@@ -330,6 +340,17 @@ export function DailyPillboxSchedule({
 
   const preloadedInteractions = schedule.preloaded_interactions_es || [];
   const preloadedRecommendations = schedule.preloaded_recommendations_es || [];
+  const spacingConflicts = evaluateScheduleSpacingGuardrails(
+    schedule,
+    activeConfig,
+    fullData?.interactions || [],
+  );
+
+  const handleAutoFixSpacing = () => {
+    if (!onChangeScheduleConfig || spacingConflicts.length === 0) return;
+    const fixed = applyAutoFixForSpacingConflicts(schedule, activeConfig, spacingConflicts);
+    onChangeScheduleConfig(fixed);
+  };
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -515,6 +536,50 @@ export function DailyPillboxSchedule({
             </button>
           </div>
 
+          {spacingConflicts.length > 0 && (
+            <div className="space-y-2 rounded-xl border-2 border-amber-300 bg-amber-50/90 p-3 text-xs text-amber-950">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-extrabold">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                  <span>
+                    {spacingConflicts.length === 1
+                      ? "1 choque horario detectado en tus horas personalizadas"
+                      : `${spacingConflicts.length} choques horarios detectados en tus horas personalizadas`}
+                  </span>
+                </div>
+                {spacingConflicts.some((c) => Boolean(c.autoFixTargetInnEn)) && (
+                  <button
+                    type="button"
+                    onClick={handleAutoFixSpacing}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-amber-800 px-3 py-1 text-[11px] font-bold text-white hover:bg-amber-900"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Separar automáticamente
+                  </button>
+                )}
+              </div>
+              <ul className="space-y-1 text-[11px]">
+                {spacingConflicts.map((c) => (
+                  <li key={c.id} className="flex items-start gap-1.5">
+                    <span
+                      className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
+                        c.severity === "critical"
+                          ? "bg-rose-600"
+                          : c.severity === "major"
+                            ? "bg-amber-600"
+                            : "bg-sky-600"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>{c.titleEs}:</strong> {c.detailEs}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Global print controls: Start date, checklist type, preloaded sections toggles */}
           <div className="grid gap-3 rounded-xl border border-indigo-100 bg-white p-3 text-xs sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1">
@@ -692,7 +757,7 @@ export function DailyPillboxSchedule({
                         ))}
                       </select>
                       {effectiveSlot === "weekly_fixed" && (
-                        <div className="flex items-center gap-1 pt-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                           <span className="text-[10px] font-semibold text-indigo-800">Día fijo:</span>
                           <select
                             value={row.weekly_day_es || "Domingo"}
@@ -700,6 +765,7 @@ export function DailyPillboxSchedule({
                               updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
                                 weekly_day_es: e.target.value,
                                 times_text: `Todos los ${e.target.value}`,
+                                user_edited_times: true,
                               })
                             }
                             className="rounded border border-indigo-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-indigo-950"
@@ -710,6 +776,19 @@ export function DailyPillboxSchedule({
                               </option>
                             ))}
                           </select>
+                          <input
+                            type="time"
+                            aria-label={`Hora semanal de ${item.drug_inn_es}`}
+                            value={row.weekly_time_hhmm || "08:00"}
+                            onChange={(e) => {
+                              if (!e.target.value) return;
+                              updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
+                                weekly_time_hhmm: e.target.value,
+                                user_edited_times: true,
+                              });
+                            }}
+                            className="rounded border border-indigo-300 bg-white px-1.5 py-0.5 font-mono-code text-[11px] font-bold text-indigo-950"
+                          />
                         </div>
                       )}
                     </div>
@@ -793,6 +872,7 @@ export function DailyPillboxSchedule({
                         const commitTimes = (nextArr: string[]) => {
                           updateRow(item.drug_inn_en, slot.suggested_time_es, slot.slot_id, item, {
                             times_text: nextArr.join(" · "),
+                            user_edited_times: true,
                           });
                         };
                         return (

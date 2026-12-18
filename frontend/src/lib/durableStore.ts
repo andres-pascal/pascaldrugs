@@ -4,7 +4,56 @@
  * Safari localStorage eviction, and provides AES-256-GCM PIN-encrypted backup/restore files.
  */
 
-import type { AnalyzeResponse, LocalFamilyProfile } from "@/lib/types";
+import type { AnalyzeResponse, KnownGenotypeInput, LocalFamilyProfile, PatientProfileInput } from "@/lib/types";
+
+const RAW_GENOMIC_SOURCE_SET = new Set([
+  "dtc_raw_array",
+  "vcf_wes_local",
+  "vcf_wgs_local",
+  "vcf_gvcf_local",
+]);
+
+/** True when a genotype entry originated from an unconfirmed raw genomic file (RAM-only). */
+export function isExploratoryRawGenotype(g: KnownGenotypeInput): boolean {
+  return (
+    g.evidence_status === "exploratory_raw_unconfirmed" ||
+    Boolean(g.source_context && RAW_GENOMIC_SOURCE_SET.has(g.source_context)) ||
+    (Boolean(g.assay_modality) && g.assay_modality !== "validated_pgx_report")
+  );
+}
+
+/**
+ * Privacy & IVDR Guardrail: Lane 2 raw genomic findings MUST remain strictly RAM-only
+ * and MUST NEVER be persisted to localStorage, IndexedDB, or PIN-encrypted backup files.
+ */
+export function stripExploratoryGenotypesFromProfile(
+  profile: PatientProfileInput,
+): PatientProfileInput {
+  if (!profile.known_genotypes?.length) return profile;
+  const confirmedOnly = profile.known_genotypes.filter((g) => !isExploratoryRawGenotype(g));
+  if (confirmedOnly.length === profile.known_genotypes.length) return profile;
+  return { ...profile, known_genotypes: confirmedOnly };
+}
+
+export function stripExploratoryGenotypesFromFamilyProfiles(
+  profiles: LocalFamilyProfile[],
+): LocalFamilyProfile[] {
+  return profiles.map((item) => ({
+    ...item,
+    profile: stripExploratoryGenotypesFromProfile(item.profile),
+  }));
+}
+
+export function stripExploratoryFromAnalyzeResponse(
+  result: AnalyzeResponse,
+): AnalyzeResponse {
+  const hasRaw = (result.profile_echo?.known_genotypes || []).some(isExploratoryRawGenotype);
+  if (!hasRaw) return result;
+  return {
+    ...result,
+    profile_echo: stripExploratoryGenotypesFromProfile(result.profile_echo),
+  };
+}
 
 const DB_NAME = "pascal_durable_v1";
 const STORE_NAME = "kv";
@@ -100,9 +149,10 @@ export async function saveProfileOfflineResult(
   result: AnalyzeResponse,
 ): Promise<void> {
   if (!profileId) return;
+  const sanitized = stripExploratoryFromAnalyzeResponse(result);
   await idbSet(`${IDB_PROFILE_RESULT_PREFIX}${profileId}`, {
     saved_at_iso: new Date().toISOString(),
-    result,
+    result: sanitized,
   });
 }
 
@@ -183,7 +233,8 @@ export async function exportEncryptedProfilesBackup(
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveBackupAesKey(cleanPin, salt);
-  const plaintext = new TextEncoder().encode(JSON.stringify({ v: 1, profiles }));
+  const sanitizedProfiles = stripExploratoryGenotypesFromFamilyProfiles(profiles);
+  const plaintext = new TextEncoder().encode(JSON.stringify({ v: 1, profiles: sanitizedProfiles }));
   const encryptedBuf = await window.crypto.subtle.encrypt(
     { name: "AES-GCM", iv: iv as BufferSource },
     key,

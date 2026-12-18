@@ -24,12 +24,14 @@ import {
   resolveDiplotypeClient,
 } from "@/lib/pgxDiplotypeClient";
 import {
+  isLikelyRawGenomicFile,
   parsePgxFileLocal,
   parsePgxReportText,
   toAnonymousGenotypes,
   type ParsedPgxEntry,
   type PgxReportParseResult,
 } from "@/lib/pgxReportParser";
+import { PgxRawGenomicPanel } from "./PgxRawGenomicPanel";
 import type {
   KnownGenotypeInput,
   PgxSourceContext,
@@ -46,7 +48,7 @@ interface Props {
   supportedGenes: SupportedGeneOption[];
   existingGenotypes: KnownGenotypeInput[];
   initialGene?: string | null;
-  initialTab?: "upload" | "paste" | "guided";
+  initialTab?: "upload" | "raw_dna" | "paste" | "guided";
   onApplyGenotypes: (merged: KnownGenotypeInput[]) => void;
 }
 
@@ -107,7 +109,8 @@ export function PgxReportImportModal({
   );
 
   const defaultTab = initialTab ?? (initialGene ? "guided" : "upload");
-  const [activeTab, setActiveTab] = useState<"upload" | "paste" | "guided">(defaultTab);
+  const [activeTab, setActiveTab] = useState<"upload" | "raw_dna" | "paste" | "guided">(defaultTab);
+  const [routedRawFile, setRoutedRawFile] = useState<File | null>(null);
 
   // Upload & Paste parsing state
   const [busy, setBusy] = useState(false);
@@ -194,6 +197,28 @@ export function PgxReportImportModal({
 
   const handleFileChange = async (file: File | null) => {
     if (!file) return;
+    // Smart Auto-Routing: if user drops tellmeGen/23andMe .zip/.csv or WES/WGS .vcf/.vcf.gz on Tab 1,
+    // route seamlessly into Tab 2 ("raw_dna") instead of showing an error!
+    const low = (file.name || "").toLowerCase();
+    if (
+      isLikelyRawGenomicFile(low) &&
+      (low.endsWith(".vcf") ||
+        low.endsWith(".vcf.gz") ||
+        low.endsWith(".gvcf") ||
+        low.endsWith(".gvcf.gz") ||
+        low.endsWith(".zip") ||
+        low.includes("tellmegen") ||
+        low.includes("23andme") ||
+        low.includes("ancestry") ||
+        low.includes("myheritage"))
+    ) {
+      setParseError(null);
+      setRoutedRawFile(file);
+      setActiveTab("raw_dna");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setParseError(null);
     setParseResult(null);
     setEntries([]);
@@ -210,6 +235,11 @@ export function PgxReportImportModal({
       setEntries(res.entries);
       setParseSource("lab_report_uploaded");
     } catch (err) {
+      if (err instanceof Error && err.message.startsWith("USE_RAW_GENOMIC_TAB")) {
+        setRoutedRawFile(file);
+        setActiveTab("raw_dna");
+        return;
+      }
       setParseError(
         err instanceof Error
           ? err.message
@@ -272,7 +302,7 @@ export function PgxReportImportModal({
         "Carregar ou informar dados farmacogenéticos",
       )}
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden my-auto">
+      <div className={`w-full ${activeTab === "raw_dna" ? "max-w-3xl" : "max-w-2xl"} rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden my-auto transition-all`}>
         {/* Header */}
         <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-indigo-900 via-indigo-800 to-teal-800 px-5 py-4 text-white">
           <div className="space-y-1">
@@ -331,8 +361,8 @@ export function PgxReportImportModal({
           </div>
         )}
 
-        {/* Mode Tabs */}
-        <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-semibold">
+        {/* Mode Tabs (4 tabs: Clinical Report · Raw DNA/VCF · Paste · Guided) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200 bg-slate-50 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setActiveTab("upload")}
@@ -342,8 +372,24 @@ export function PgxReportImportModal({
                 : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Upload className="h-3.5 w-3.5" />
-            <span>{t("Subir PDF / Foto", "Upload PDF / Photo", "Enviar PDF / Foto")}</span>
+            <Upload className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t("Informe PGx (PDF)", "PGx Report (PDF)", "Laudo PGx (PDF)")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("raw_dna")}
+            className={`flex items-center justify-center gap-1.5 py-3 px-2 border-b-2 transition ${
+              activeTab === "raw_dna"
+                ? "border-amber-600 bg-white text-amber-900"
+                : "border-transparent text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Dna className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              {isPro
+                ? t("ADN crudo / VCF", "Raw DNA / VCF", "DNA bruto / VCF")
+                : t("Archivo ADN (DTC)", "Raw DNA (DTC)", "Arquivo DNA (DTC)")}
+            </span>
           </button>
           <button
             type="button"
@@ -354,8 +400,8 @@ export function PgxReportImportModal({
                 : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
-            <ClipboardPaste className="h-3.5 w-3.5" />
-            <span>{t("Pegar texto", "Paste text", "Colar texto")}</span>
+            <ClipboardPaste className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t("Pegar texto", "Paste text", "Colar texto")}</span>
           </button>
           <button
             type="button"
@@ -366,8 +412,8 @@ export function PgxReportImportModal({
                 : "border-transparent text-slate-600 hover:text-slate-900"
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span>{t("Ingreso guiado", "Guided entry", "Entrada guiada")}</span>
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{t("Ingreso guiado", "Guided entry", "Entrada guiada")}</span>
           </button>
         </div>
 
@@ -387,15 +433,15 @@ export function PgxReportImportModal({
                 </div>
                 <p className="text-xs text-slate-600 max-w-md mx-auto">
                   {t(
-                    "Pascal elimina nombres, RUT/DNI/CPF y fechas antes de leer solo los 24 farmacogenes accionables (CPIC/FDA/AEMPS). No procesa archivos crudos .vcf/.fastq.",
-                    "Pascal strips names, IDs, and dates before reading only the 24 actionable pharmacogenes (CPIC/FDA/AEMPS). Raw .vcf/.fastq files are not accepted.",
-                    "O Pascal remove nomes, CPF/RG e datas antes de ler apenas os 24 farmacogenes acionáveis (CPIC/FDA/AEMPS). Arquivos brutos .vcf/.fastq não são aceitos.",
+                    "Pascal elimina nombres, RUT/DNI/CPF y fechas antes de leer solo los 24 farmacogenes accionables (CPIC/FDA/AEMPS). ¿Tienes tellmeGen, 23andMe o un VCF de WES/WGS? Usa la pestaña «ADN crudo / VCF».",
+                    "Pascal strips names, IDs, and dates before reading only the 24 actionable pharmacogenes (CPIC/FDA/AEMPS). Have a tellmeGen, 23andMe, or WES/WGS VCF file? Use the 'Raw DNA / VCF' tab.",
+                    "O Pascal remove nomes, CPF/RG e datas antes de ler apenas os 24 farmacogenes acionáveis. Tem arquivo tellmeGen, 23andMe ou VCF WES/WGS? Use a aba «DNA bruto / VCF».",
                   )}
                 </p>
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.tsv,application/pdf,image/*"
+                  accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv,.tsv,.zip,.vcf,.vcf.gz,.gvcf,.gvcf.gz,application/pdf,image/*"
                   onChange={(e) => void handleFileChange(e.target.files?.[0] || null)}
                   className="hidden"
                 />
@@ -433,7 +479,22 @@ export function PgxReportImportModal({
             </div>
           )}
 
-          {/* TAB 2: PASTE TEXT */}
+          {/* TAB 2: RAW GENOMIC DNA / DTC / WES / WGS VCF (Lane 2 Exploratory · RAM-only) */}
+          {activeTab === "raw_dna" && (
+            <PgxRawGenomicPanel
+              viewMode={viewMode}
+              relevantGenes={relevantGenes}
+              existingGenotypes={existingGenotypes}
+              incomingFile={routedRawFile}
+              onIncomingFileConsumed={() => setRoutedRawFile(null)}
+              onApplyExploratoryGenotypes={(merged) => {
+                onApplyGenotypes(merged);
+                onClose();
+              }}
+            />
+          )}
+
+          {/* TAB 3: PASTE TEXT */}
           {activeTab === "paste" && (
             <div className="space-y-3">
               <label className="block text-xs font-semibold text-slate-700">
@@ -464,15 +525,15 @@ export function PgxReportImportModal({
           )}
 
           {/* PARSE ERROR */}
-          {parseError && activeTab !== "guided" && (
+          {parseError && activeTab !== "guided" && activeTab !== "raw_dna" && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{parseError}</span>
             </div>
           )}
 
-          {/* VERIFICATION PANEL (Tabs 1 & 2) */}
-          {parseResult && activeTab !== "guided" && (
+          {/* VERIFICATION PANEL (Tabs 1 & 3) */}
+          {parseResult && activeTab !== "guided" && activeTab !== "raw_dna" && (
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">

@@ -227,16 +227,24 @@ def evaluate_candidate_against_cube(
                         caution_reasons.append(f"Posible sensibilidad cruzada ({ah.label_es}).")
 
         if profile.known_genotypes:
-            geno_map: dict[str, str] = {}
+            geno_map: dict[str, tuple[str, bool]] = {}
             for g in profile.known_genotypes:
                 ng = normalize_pgx_gene(g.gene)
                 np = normalize_pgx_phenotype(ng, g.phenotype)
                 if np:
-                    geno_map[ng] = np
+                    geno_map[ng] = (np, g.evidence_status == "exploratory_raw_unconfirmed")
             for cpic_spec in CURATED_CPIC_BY_DRUG.get(inn_clean, ()):
                 gene_key = normalize_pgx_gene(cpic_spec.gene)
-                known_pheno = geno_map.get(gene_key)
+                entry = geno_map.get(gene_key)
+                if not entry:
+                    continue
+                known_pheno, is_exp = entry
                 if known_pheno and known_pheno in cpic_spec.actionable_phenotypes:
+                    if is_exp:
+                        caution_reasons.append(
+                            f"Señal exploratoria SIN CONFIRMAR {gene_key} ({known_pheno}): valorar confirmación con ensayo PGx clínico."
+                        )
+                        continue
                     guidance = get_pgx_action_guidance(inn_clean, gene_key, known_pheno)
                     msg = (
                         f"Genotipo confirmado {gene_key} ({known_pheno}): {guidance.dose_guidance_es}"
@@ -938,34 +946,37 @@ def match_labs_for_regimen(
     is_hepatic = profile.hepatic_status != "normal"
     is_older_poly = profile.age_band in ("65-79", "80+") and len(active_drugs) >= 4
 
-    # Map confirmed actionable PGx findings -> linked Dual-Lens laboratory exams so they surface with priority!
-    pgx_linked_exams: dict[str, list[tuple[str, str]]] = {}
+    # Map actionable PGx findings -> linked Dual-Lens laboratory exams so they surface with priority!
+    pgx_linked_exams: dict[str, list[tuple[str, str, bool]]] = {}
     if profile.known_genotypes:
-        known_geno_map: dict[str, str] = {}
+        known_geno_map: dict[str, tuple[str, bool]] = {}
         for g in profile.known_genotypes:
             ng = normalize_pgx_gene(g.gene)
             np = normalize_pgx_phenotype(ng, g.phenotype)
             if np:
-                known_geno_map[ng] = np
+                known_geno_map[ng] = (np, g.evidence_status == "exploratory_raw_unconfirmed")
         for d in active_drugs:
             disp_name = inns_to_disp[d.inn_en]
             for cpic_spec in CURATED_CPIC_BY_DRUG.get(d.inn_en, ()):
                 gene_key = normalize_pgx_gene(cpic_spec.gene)
-                kp = known_geno_map.get(gene_key)
-                if not kp or kp not in cpic_spec.actionable_phenotypes:
+                entry = known_geno_map.get(gene_key)
+                if not entry:
+                    continue
+                kp, is_exp = entry
+                if kp not in cpic_spec.actionable_phenotypes:
                     continue
                 guidance = get_pgx_action_guidance(d.inn_en, gene_key, kp)
                 exam_ids = list(guidance.linked_lab_exam_ids) if guidance else []
                 if gene_key == "G6PD" and "g6pd_hemolysis_screen" not in exam_ids:
                     exam_ids.append("g6pd_hemolysis_screen")
                 for ex_id in exam_ids:
-                    pgx_linked_exams.setdefault(ex_id, []).append((disp_name, f"{gene_key} {kp}"))
+                    pgx_linked_exams.setdefault(ex_id, []).append((disp_name, f"{gene_key} {kp}", is_exp))
 
     matched: list[tuple[int, LabExamSpec, list[str], str]] = []
     for spec in LAB_EXAMS_CATALOG:
         linked_disp = list(dict.fromkeys(inns_to_disp[inn] for inn in spec.trigger_drug_inns if inn in inns_to_disp))
         pgx_hits = pgx_linked_exams.get(spec.exam_id, [])
-        for p_drug_disp, _ in pgx_hits:
+        for p_drug_disp, _, _ in pgx_hits:
             if p_drug_disp not in linked_disp:
                 linked_disp.append(p_drug_disp)
         purpose_hit = bool(purposes & set(spec.trigger_indications))
@@ -1024,17 +1035,28 @@ def match_labs_for_regimen(
             has_older_poly=older_hit,
             lang=lang,
         )
+        has_confirmed_pgx = any(not is_exp for _, _, is_exp in pgx_hits)
         if pgx_hits:
-            pgx_tag_str = ", ".join(dict.fromkeys(tag for _, tag in pgx_hits))
-            pgx_suffix = (
-                f" · Prioritized by confirmed PGx ({pgx_tag_str})"
-                if lang == "en"
-                else f" · Priorizado por PGx confirmado ({pgx_tag_str})"
-                if lang == "pt"
-                else f" · Priorizado por genotipo confirmado ({pgx_tag_str})"
-            )
+            pgx_tag_str = ", ".join(dict.fromkeys(tag for _, tag, _ in pgx_hits))
+            if has_confirmed_pgx:
+                pgx_suffix = (
+                    f" · Prioritized by confirmed PGx ({pgx_tag_str})"
+                    if lang == "en"
+                    else f" · Priorizado por PGx confirmado ({pgx_tag_str})"
+                    if lang == "pt"
+                    else f" · Priorizado por genotipo confirmado ({pgx_tag_str})"
+                )
+            else:
+                pgx_suffix = (
+                    f" · Exploratory unconfirmed PGx signal ({pgx_tag_str})"
+                    if lang == "en"
+                    else f" · Sinal PGx exploratório não confirmado ({pgx_tag_str})"
+                    if lang == "pt"
+                    else f" · Señal PGx exploratoria sin confirmar ({pgx_tag_str})"
+                )
             reason = f"{reason}{pgx_suffix}"
-        effective_rank = spec.priority_rank - min(6, max(0, len(linked_disp) - 1) * 3) - (15 if pgx_hits else 0)
+        pgx_boost = 15 if has_confirmed_pgx else (6 if pgx_hits else 0)
+        effective_rank = spec.priority_rank - min(6, max(0, len(linked_disp) - 1) * 3) - pgx_boost
         matched.append((effective_rank, spec, linked_disp, reason))
 
     matched.sort(key=lambda item: (item[0], item[1].priority_rank))

@@ -184,7 +184,13 @@ export function formatProfileClinicalMarkersEs(profile: Partial<PatientProfileIn
   }
 
   const highImpactPgx = (profile.known_genotypes || [])
-    .filter((g) => g.phenotype !== "NM" && g.phenotype !== "NEG")
+    .filter(
+      (g) =>
+        g.phenotype !== "NM" &&
+        g.phenotype !== "NEG" &&
+        g.evidence_status !== "exploratory_raw_unconfirmed" &&
+        (!g.assay_modality || g.assay_modality === "validated_pgx_report"),
+    )
     .slice(0, 4)
     .map((g) => `${g.gene} ${g.diplotype ? `${g.diplotype} ` : ""}(${g.phenotype})`);
   if (highImpactPgx.length > 0) {

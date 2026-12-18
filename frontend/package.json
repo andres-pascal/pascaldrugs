@@ -1,6 +1,6 @@
 {
   "name": "concomitant-pascal-web",
-  "version": "2.21.0",
+  "version": "2.22.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "barcode-detector": "^3.2.6",
+    "fflate": "^0.8.4",
     "lucide-react": "^0.511.0",
     "next": "^15.5.29",
     "pdfjs-dist": "^6.5.438",

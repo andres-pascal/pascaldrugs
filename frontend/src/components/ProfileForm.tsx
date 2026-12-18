@@ -29,7 +29,7 @@ interface ProfileFormProps {
   biogeogGroups: BiogeogGroupOption[];
   supportedGenes: SupportedGeneOption[];
   medications?: string[];
-  onOpenPgxModal?: (tab?: "upload" | "paste" | "guided", gene?: string) => void;
+  onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
 }
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
@@ -627,7 +627,7 @@ export function ProfileForm({
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-800"
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  Subir reporte PGx (PDF / Foto)
+                  {isPro ? "Importar PGx (PDF / VCF / ADN)" : "Subir reporte o archivo ADN"}
                 </button>
                 <button
                   type="button"
@@ -665,32 +665,67 @@ export function ProfileForm({
               </div>
             )}
 
-            {/* Declared genotypes always visible without expanding accordion */}
+            {/* Declared genotypes always visible without expanding accordion (3-tier visual distinction) */}
             {profile.known_genotypes.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {profile.known_genotypes.map((kg) => (
-                  <span
-                    key={`top-${kg.gene}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 py-1 pl-2.5 pr-1 text-[11px] font-semibold text-indigo-950 ring-1 ring-indigo-300"
-                    title={formatPgxSourceLabel(kg.source_context, "es")}
-                  >
-                    <span className="font-mono-code font-bold">{kg.gene}</span>
-                    {kg.diplotype && (
-                      <span className="font-mono-code text-indigo-700">{kg.diplotype}</span>
-                    )}
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono-code text-[10px] font-extrabold text-indigo-900">
-                      {kg.phenotype}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeKnownGenotype(kg.gene)}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded text-rose-700 hover:bg-rose-100"
-                      aria-label={`Eliminar resultado de ${kg.gene}`}
-                    >
-                      <Trash2 className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  </span>
-                ))}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {profile.known_genotypes.map((kg) => {
+                    const isRaw =
+                      kg.evidence_status === "exploratory_raw_unconfirmed" ||
+                      (kg.assay_modality != null && kg.assay_modality !== "validated_pgx_report");
+                    const isVcfRaw =
+                      kg.assay_modality === "clinical_wes_vcf" ||
+                      kg.assay_modality === "clinical_wgs_vcf" ||
+                      kg.assay_modality === "clinical_gvcf";
+                    const chipStyle = !isRaw
+                      ? "bg-indigo-50 text-indigo-950 ring-indigo-300"
+                      : isVcfRaw
+                        ? "bg-sky-50 text-sky-950 ring-sky-300"
+                        : "bg-amber-50 text-amber-950 ring-amber-300";
+                    const badgeStyle = !isRaw
+                      ? "text-indigo-900"
+                      : isVcfRaw
+                        ? "text-sky-900"
+                        : "text-amber-900";
+                    return (
+                      <span
+                        key={`top-${kg.gene}`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg py-1 pl-2.5 pr-1 text-[11px] font-semibold ring-1 ${chipStyle}`}
+                        title={formatPgxSourceLabel(kg.source_context, "es")}
+                      >
+                        <span className="font-mono-code font-bold">{kg.gene}</span>
+                        {kg.diplotype && (
+                          <span className="font-mono-code opacity-80">{kg.diplotype}</span>
+                        )}
+                        <span className={`rounded bg-white px-1.5 py-0.5 font-mono-code text-[10px] font-extrabold ${badgeStyle}`}>
+                          {kg.phenotype}
+                        </span>
+                        {isRaw && (
+                          <span className="rounded bg-white/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-tight">
+                            {isVcfRaw ? "VCF sin confirmar" : "DTC orientativo"}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeKnownGenotype(kg.gene)}
+                          className="inline-flex h-5 w-5 items-center justify-center rounded text-rose-700 hover:bg-rose-100"
+                          aria-label={`Eliminar resultado de ${kg.gene}`}
+                        >
+                          <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+                {profile.known_genotypes.some(
+                  (kg) =>
+                    kg.evidence_status === "exploratory_raw_unconfirmed" ||
+                    (kg.assay_modality != null && kg.assay_modality !== "validated_pgx_report"),
+                ) && (
+                  <p className="text-[10px] font-medium text-amber-900">
+                    Solo sesión actual (RAM): las señales de archivos crudos de ADN no se guardan en el navegador ni sustituyen un examen clínico validado.
+                  </p>
+                )}
               </div>
             )}
           </div>

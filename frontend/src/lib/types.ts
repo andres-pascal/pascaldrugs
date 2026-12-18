@@ -201,7 +201,28 @@ export type PgxSourceContext =
   | "lab_report_manual"
   | "clinician_record"
   | "patient_verbal"
+  | "dtc_raw_array"
+  | "vcf_wes_local"
+  | "vcf_wgs_local"
+  | "vcf_gvcf_local"
   | "unknown";
+
+export type PgxAssayModality =
+  | "validated_pgx_report"
+  | "dtc_genotyping_array"
+  | "clinical_wes_vcf"
+  | "clinical_wgs_vcf"
+  | "clinical_gvcf"
+  | "verbal_or_unknown";
+
+export type PgxEvidenceStatus =
+  | "clinical_confirmed"
+  | "exploratory_raw_unconfirmed";
+
+export type PgxCoverageCompleteness =
+  | "complete_panel"
+  | "partial_markers_only"
+  | "unverified_reference_sites";
 
 export type PgxRecommendedActionCode =
   | "avoid_drug"
@@ -210,6 +231,7 @@ export type PgxRecommendedActionCode =
   | "increase_dose"
   | "standard_dose_monitor"
   | "confirmed_standard_compatible"
+  | "exploratory_confirm_in_clinical_lab"
   | "pre_rx_test_recommended"
   | "population_context_only";
 
@@ -218,7 +240,8 @@ export type PgxConstancyAction =
   | "dose_adjust"
   | "avoid"
   | "keep_confirmed"
-  | "order_test";
+  | "order_test"
+  | "confirm_exploratory_lab";
 
 export interface KnownGenotypeInput {
   gene: string;
@@ -226,6 +249,11 @@ export interface KnownGenotypeInput {
   diplotype?: string | null;
   activity_score?: number | null;
   source_context?: PgxSourceContext | null;
+  assay_modality?: PgxAssayModality | null;
+  evidence_status?: PgxEvidenceStatus | null;
+  coverage_completeness?: PgxCoverageCompleteness | null;
+  phasing_ambiguous?: boolean;
+  observed_markers_summary?: string | null;
 }
 
 export interface MedicationCaseItem {
@@ -483,6 +511,12 @@ export interface PgxFinding {
   known_diplotype?: string | null;
   known_activity_score?: number | null;
   genotype_source_context?: PgxSourceContext | null;
+  evidence_status?: PgxEvidenceStatus | null;
+  assay_modality?: PgxAssayModality | null;
+  coverage_completeness?: PgxCoverageCompleteness | null;
+  phasing_ambiguous?: boolean;
+  observed_markers_summary?: string | null;
+  technique_limitations_es?: string | null;
   effective_phenotype?: PhenotypeCode | null;
   phenoconverted_by_es?: string | null;
   requires_pre_rx_test?: boolean;
@@ -1345,6 +1379,7 @@ export interface PosologyAlert {
     | "SAME_CLASS_DUPLICATE_POSOLOGY"
     | "ALLERGY_OR_CONTRAINDICATION"
     | "PGX_DOSE_OR_CONTRAINDICATION"
+    | "PGX_EXPLORATORY_CONFIRM_REQUIRED"
     | "ISMP_NOTATION_OR_HIGH_ALERT";
   severity: "critical" | "major" | "caution";
   drug_inn_en: string;
@@ -1559,6 +1594,9 @@ export interface AgreedPgxAdjustment {
   phenotype?: PhenotypeCode | null;
   diplotype?: string | null;
   source_context?: PgxSourceContext;
+  evidence_status?: PgxEvidenceStatus | null;
+  assay_modality?: PgxAssayModality | null;
+  technique_limitations_es?: string | null;
   target_drug_en: string;
   target_drug_es: string;
   action: PgxConstancyAction;

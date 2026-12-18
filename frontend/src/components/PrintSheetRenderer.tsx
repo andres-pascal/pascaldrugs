@@ -484,11 +484,17 @@ export function PrintableScheduleSheetBody({
             AJUSTE FARMACOGENÉTICO ACORDADO EN CONSULTA (PGx):
           </div>
           <ul className="mt-0.5 space-y-0.5">
-            {agreedPlan!.pgx_adjustments!.map((adj) => (
-              <li key={`pb-pgx-${adj.id}`}>
-                • <strong>{adj.gene}{adj.phenotype ? ` (${adj.phenotype})` : ""}:</strong> {adj.summary_es}
-              </li>
-            ))}
+            {agreedPlan!.pgx_adjustments!.map((adj) => {
+              const isExp =
+                adj.evidence_status === "exploratory_raw_unconfirmed" ||
+                adj.action === "confirm_exploratory_lab";
+              return (
+                <li key={`pb-pgx-${adj.id}`}>
+                  • <strong>{adj.gene}{adj.phenotype ? ` (${adj.phenotype})` : ""}{isExp ? " [SIN CONFIRMAR]" : ""}:</strong>{" "}
+                  {adj.summary_es}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -754,12 +760,22 @@ export function PrintSheetRenderer({
               CONSTANCIA DE AJUSTE FARMACOGENÉTICO (PGx · PLAN ACORDADO):
             </div>
             <ul className="mt-1 space-y-0.5">
-              {agreedPlan!.pgx_adjustments!.map((adj) => (
-                <li key={`dos-pgx-adj-${adj.id}`}>
-                  • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}]</strong>{" "}
-                  {adj.summary_es} <span className="text-slate-600">({adj.evidence_basis_es})</span>
-                </li>
-              ))}
+              {agreedPlan!.pgx_adjustments!.map((adj) => {
+                const isExp =
+                  adj.evidence_status === "exploratory_raw_unconfirmed" ||
+                  adj.action === "confirm_exploratory_lab";
+                return (
+                  <li key={`dos-pgx-adj-${adj.id}`}>
+                    • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}{isExp ? " · DATOS CRUDOS SIN CONFIRMAR" : ""}]</strong>{" "}
+                    {adj.summary_es} <span className="text-slate-600">({adj.evidence_basis_es})</span>
+                    {isExp && adj.technique_limitations_es && (
+                      <div className="pl-3 text-[9px] text-amber-950">
+                        Límite técnico: {adj.technique_limitations_es}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -789,9 +805,11 @@ export function PrintSheetRenderer({
                   {pgxAll.slice(0, 6).map((p, i) => (
                     <li key={`dos-pgx-${i}`}>
                       • <strong>{p.drug_inn_es} / {p.gene}</strong> (
-                      {p.using_known_genotype
-                        ? `Genotipo: ${p.known_phenotype}`
-                        : `~${p.actionable_population_pct.toFixed(0)}% accionable`}
+                      {p.evidence_status === "exploratory_raw_unconfirmed"
+                        ? `Datos crudos SIN CONFIRMAR: ${p.known_phenotype || "no excluyente"}`
+                        : p.using_known_genotype
+                          ? `Genotipo confirmado: ${p.known_phenotype}`
+                          : `~${p.actionable_population_pct.toFixed(0)}% accionable`}
                       ): {p.clinical_detail_es}
                     </li>
                   ))}
@@ -996,13 +1014,23 @@ export function PrintSheetRenderer({
               Constancia de Ajuste Farmacogenético (PGx)
             </div>
             <ul className="mt-1 space-y-1">
-              {agreedPlan!.pgx_adjustments!.map((adj) => (
-                <li key={`print-pgx-${adj.id}`}>
-                  • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}]</strong>{" "}
-                  {adj.summary_es}{" "}
-                  <span className="text-[10px] text-slate-700">({adj.evidence_basis_es})</span>
-                </li>
-              ))}
+              {agreedPlan!.pgx_adjustments!.map((adj) => {
+                const isExp =
+                  adj.evidence_status === "exploratory_raw_unconfirmed" ||
+                  adj.action === "confirm_exploratory_lab";
+                return (
+                  <li key={`print-pgx-${adj.id}`}>
+                    • <strong>[{adj.gene}{adj.diplotype ? ` ${adj.diplotype}` : ""}{adj.phenotype ? ` · ${adj.phenotype}` : ""}{isExp ? " · SIN CONFIRMAR (DATOS CRUDOS)" : ""}]</strong>{" "}
+                    {adj.summary_es}{" "}
+                    <span className="text-[10px] text-slate-700">({adj.evidence_basis_es})</span>
+                    {isExp && adj.technique_limitations_es && (
+                      <div className="pl-3 text-[9.5px] text-amber-950">
+                        Límite técnico: {adj.technique_limitations_es}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -1176,8 +1204,14 @@ export function PrintSheetRenderer({
           </p>
           {data.profile_echo.known_genotypes.length > 0 && (
             <p className="font-mono-code text-[11px] font-bold text-indigo-950">
-              Genotipos ingresados:{" "}
-              {data.profile_echo.known_genotypes.map((g) => `${g.gene}:${g.phenotype}`).join(", ")}
+              Genotipos registrados:{" "}
+              {data.profile_echo.known_genotypes
+                .map((g) =>
+                  g.evidence_status === "exploratory_raw_unconfirmed"
+                    ? `${g.gene}:${g.phenotype}[SIN CONFIRMAR]`
+                    : `${g.gene}:${g.phenotype}`,
+                )
+                .join(", ")}
             </p>
           )}
         </div>

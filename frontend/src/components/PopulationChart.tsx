@@ -65,7 +65,10 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
   const nonNormalOutOf10 = tenPeople.filter((x) => x !== "normal").length;
   const isPro = viewMode === "professional";
   const isConfirmedCompatible =
-    pgx.using_known_genotype && pgx.recommended_action_code === "confirmed_standard_compatible";
+    pgx.using_known_genotype &&
+    pgx.evidence_status !== "exploratory_raw_unconfirmed" &&
+    pgx.recommended_action_code === "confirmed_standard_compatible";
+  const isExploratoryRaw = pgx.evidence_status === "exploratory_raw_unconfirmed";
   const hasEffectiveShift = Boolean(
     pgx.effective_phenotype &&
       pgx.known_phenotype &&
@@ -78,9 +81,11 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
       className={`rounded-xl border p-3.5 print-break-inside-avoid ${
         isConfirmedCompatible
           ? "border-emerald-300 bg-emerald-50/50"
-          : pgx.using_known_genotype && pgx.actionability_tier === "avoid_modify"
-            ? "border-rose-300 bg-rose-50/40"
-            : "border-teal-200 bg-teal-50/40"
+          : isExploratoryRaw
+            ? "border-amber-300 bg-amber-50/50"
+            : pgx.using_known_genotype && pgx.actionability_tier === "avoid_modify"
+              ? "border-rose-300 bg-rose-50/40"
+              : "border-teal-200 bg-teal-50/40"
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -105,6 +110,12 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Compatible · pauta estándar
             </span>
+          ) : isExploratoryRaw ? (
+            <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-xs font-bold text-white">
+              {pgx.using_known_genotype
+                ? "Señal datos crudos · SIN CONFIRMAR"
+                : "Datos crudos · NO excluyente"}
+            </span>
           ) : pgx.actionability_tier === "avoid_modify" ? (
             <span className="rounded-full bg-rose-700 px-2.5 py-0.5 text-xs font-bold text-white">
               {pgx.using_known_genotype
@@ -119,7 +130,11 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
             </span>
           )}
           {pgx.using_known_genotype && pgx.known_phenotype ? (
-            <span className="rounded-full bg-indigo-700 px-2.5 py-0.5 text-xs font-bold text-white">
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold text-white ${
+                isExploratoryRaw ? "bg-amber-800" : "bg-indigo-700"
+              }`}
+            >
               {pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}
               {pgx.known_phenotype}
               {pgx.known_activity_score !== null && pgx.known_activity_score !== undefined
@@ -134,7 +149,7 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
                 : ""}
             </span>
           )}
-          {pgx.using_known_genotype && pgx.genotype_source_context && (
+          {(pgx.using_known_genotype || isExploratoryRaw) && pgx.genotype_source_context && (
             <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
               {formatPgxSourceLabel(pgx.genotype_source_context, "es")}
             </span>
@@ -187,16 +202,43 @@ export function PopulationChart({ pgx, viewMode, forcePrintOpen = false, onEnter
             : pgx.clinical_detail_es}
       </p>
 
+      {/* Explicit Technique Limitations & Assay Gaps Banner for Lane 2 raw genomic files */}
+      {isExploratoryRaw && pgx.technique_limitations_es && (
+        <div className="mt-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 space-y-1">
+          <div className="font-bold">
+            {isPro
+              ? "Límites técnicos del archivo crudo (No-SaMD · Confirmación clínica obligatoria):"
+              : "Qué NO puede ver este archivo de ADN:"}
+          </div>
+          <p className="leading-relaxed">{pgx.technique_limitations_es}</p>
+          {isPro && pgx.observed_markers_summary && (
+            <p className="font-mono-code text-[11px] text-amber-900">
+              Marcadores observados localmente: {pgx.observed_markers_summary}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Structured CPIC / FDA dose guidance when confirmed actionable */}
       {pgx.using_known_genotype && pgx.dose_guidance_summary_es && (
         <div
           className={`mt-2.5 rounded-lg px-3 py-2 text-xs ring-1 ${
             isConfirmedCompatible
               ? "bg-white text-emerald-950 ring-emerald-200"
-              : "bg-white text-indigo-950 ring-indigo-200"
+              : isExploratoryRaw
+                ? "bg-white text-amber-950 ring-amber-300"
+                : "bg-white text-indigo-950 ring-indigo-200"
           }`}
         >
-          <strong>{isPro ? "Guía de conducta PGx (referencia No-SaMD):" : "Qué conversarlo con tu médico:"}</strong>{" "}
+          <strong>
+            {isExploratoryRaw
+              ? isPro
+                ? "Conducta ante dato crudo sin confirmar:"
+                : "Qué conversar con tu médico (sin cambiar dosis solo):"
+              : isPro
+                ? "Guía de conducta PGx (referencia No-SaMD):"
+                : "Qué conversarlo con tu médico:"}
+          </strong>{" "}
           {pgx.dose_guidance_summary_es}
         </div>
       )}

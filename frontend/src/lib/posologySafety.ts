@@ -792,6 +792,29 @@ export function evaluatePosologyAlerts(
       });
     }
 
+    // 10C. Lane 2 Exploratory Raw Genomic Signal (NEVER critical, NEVER blocks QR or auto-stops drug!)
+    const drugSummaryForPos = data.drugs.find((d) => d.drug.inn_en.toLowerCase() === inn);
+    const expPgxHits = (drugSummaryForPos?.pgx_findings || []).filter(
+      (pf) =>
+        pf.evidence_status === "exploratory_raw_unconfirmed" &&
+        pf.recommended_action_code === "exploratory_confirm_in_clinical_lab",
+    );
+    for (const ep of expPgxHits) {
+      alerts.push({
+        alert_id: `pgx_exp_${inn}_${ep.gene}`,
+        rule_id: "PGX_EXPLORATORY_CONFIRM_REQUIRED",
+        severity: ep.clinical_severity === "fatal_toxicity" ? "major" : "caution",
+        drug_inn_en: inn,
+        drug_inn_es: p.drug_display_es,
+        title_es: `Señal PGx exploratoria SIN CONFIRMAR (${ep.gene} ${ep.known_phenotype || ""}) en ${p.drug_display_es}`,
+        detail_es:
+          ep.technique_limitations_es ||
+          `Hallazgo en datos genómicos crudos sin validación clínica; no modificar ni suspender ${p.drug_display_es} sin ensayo PGx clínico confirmatorio.`,
+        suggested_check_es: `Registrar solicitud de test farmacogenético clínico confirmatorio ${ep.gene} en el Plan Acordado.`,
+        source: `Datos crudos locales · Referencia ${ep.cpic_level} (No-SaMD)`,
+      });
+    }
+
     // 1. Weekly / Non-Daily Fatal-Error Trap
     if (ref && freq && ref.forbidden_frequencies.includes(freq)) {
       const fixFreq = (ref.default_frequency_code || "weekly") as PosologyFrequencyCode;

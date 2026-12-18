@@ -28,6 +28,9 @@ from app.schemas import (
     KnownGenotypeInput,
     NormalizedDrug,
     PatientProfileInput,
+    PgxAssayModality,
+    PgxCoverageCompleteness,
+    PgxEvidenceStatus,
     PgxFinding,
     PhenotypeCode,
     PhenotypeFrequency,
@@ -86,16 +89,25 @@ def _pgx_actionability_tier(
     clinical_severity: str = "high_impact",
     is_chronic_tolerated: bool = False,
     requires_pre_rx_test: bool = False,
+    is_exploratory: bool = False,
 ) -> ActionabilityTier:
-    """Anti-false-alarm & Zero-False-Red rule (PGx 2.0):
-    - Known positive/actionable genotype -> 'avoid_modify' (priority).
-    - Known confirmed compatible genotype (NEG / NM -> dominant_risk == 'low') -> 'reference_only'
-      (NEVER trigger Pre-Rx fatal hold when the patient already tested NEG/NM!).
-    - Untested Pre-Rx fatal gate (HLA/DPYD/TPMT/NUDT15/POLG) OR mandatory pre-Rx CYP test
-      (siponimod/mavacamten/eliglustat/pimozide/tetrabenazine/CFTR) -> 'avoid_modify' ONLY on de novo start.
+    """Anti-false-alarm, Zero-False-Red & Zero-False-Green rule (PGx 2.1):
+    - Lane 1 (clinical_confirmed) positive/actionable genotype -> 'avoid_modify'.
+    - Lane 1 (clinical_confirmed) compatible genotype (NEG / NM -> dominant_risk == 'low') -> 'reference_only'.
+    - Lane 2 (exploratory_raw_unconfirmed) positive signal:
+      * 'avoid_modify' ONLY for de novo fatal_toxicity / requires_pre_rx_test (never chronic tolerated).
+      * 'adjust_monitor' for non-fatal genes (NEVER false red from unvalidated raw genomic data).
+    - Lane 2 (exploratory_raw_unconfirmed) negative/NM -> using_known_genotype is False (NEVER exculpatory!).
+    - Untested Pre-Rx fatal gate (HLA/DPYD/TPMT/NUDT15/POLG) OR mandatory pre-Rx CYP test -> 'avoid_modify' ONLY on de novo start.
     - All other untested population-only PGx -> 'pgx_population_context'.
     """
     if using_known_genotype:
+        if is_exploratory:
+            if dominant_risk == "low":
+                return "pgx_population_context"
+            if (clinical_severity == "fatal_toxicity" or requires_pre_rx_test) and not is_chronic_tolerated:
+                return "avoid_modify"
+            return "adjust_monitor"
         if dominant_risk != "low":
             return "avoid_modify"
         return "reference_only"
@@ -158,8 +170,100 @@ def _source_context_label_es(src: str | None) -> str:
         "patient_recalled": "antecedente referido por paciente/cuidador (confirmar informe)",
         "patient_verbal": "antecedente referido por paciente/cuidador (confirmar informe)",
         "pending_test": "examen solicitado / pendiente",
+        "dtc_raw_array": "archivo crudo de genotipado DTC (orientativo · sin confirmar)",
+        "vcf_wes_local": "VCF de exoma clínico WES leído localmente (sin confirmar)",
+        "vcf_wgs_local": "VCF de genoma completo WGS leído localmente (sin confirmar)",
+        "vcf_gvcf_local": "gVCF clínico leído localmente (sin confirmar)",
         "unknown": "perfil ingresado",
     }.get(src or "", "perfil ingresado")
+
+
+def _assay_modality_label_es(modality: PgxAssayModality | None) -> str:
+    return {
+        "validated_pgx_report": "informe clínico PGx validado",
+        "dtc_genotyping_array": "microarray DTC (genotipado de SNPs)",
+        "clinical_wes_vcf": "exoma clínico (WES VCF)",
+        "clinical_wgs_vcf": "genoma completo (WGS VCF solo-variantes)",
+        "clinical_gvcf": "gVCF clínico (con bloques de referencia)",
+        "verbal_or_unknown": "antecedente referido sin informe",
+    }.get(modality or "validated_pgx_report", "archivo genómico local")
+
+
+def _build_technique_limitations_es(
+    gene: str,
+    modality: PgxAssayModality | None,
+    coverage: PgxCoverageCompleteness | None,
+    phasing_ambiguous: bool = False,
+) -> str | None:
+    if not modality or modality == "validated_pgx_report":
+        return None
+    g = gene.upper()
+    parts: list[str] = []
+    if modality == "dtc_genotyping_array":
+        parts.append(
+            "Microarray DTC (genotipado de marcadores comunes): no detecta variantes raras/nuevas, indels complejos ni alteraciones del número de copias (CNV) y puede generar falsos positivos en variantes poco frecuentes."
+        )
+    elif modality == "clinical_wes_vcf":
+        parts.append(
+            "Exoma clínico (WES VCF): captura exones codificantes, pero es ciego o subcubierto en promotores e intrones profundos; en un VCF solo-variantes la ausencia de registro no confirma alelo normal (*1)."
+        )
+    elif modality == "clinical_wgs_vcf":
+        parts.append(
+            "Genoma completo (WGS VCF solo-variantes): sin bloques de referencia (gVCF) un sitio ausente no demuestra alelo normal (*1), y un VCF estándar sin BAM/CRAM no resuelve CNVs estructurales ni tipificación HLA."
+        )
+    elif modality == "clinical_gvcf":
+        parts.append(
+            "gVCF clínico (con bloques de referencia): mejora la verificación de sitios normales con profundidad suficiente, pero sin análisis estructural sobre BAM/CRAM no resuelve CNVs, híbridos CYP2D6 ni tipificación HLA."
+        )
+    else:
+        parts.append(
+            "Dato referido sin informe de laboratorio verificado: confirmar diplotipo y fenotipo en el informe clínico original."
+        )
+
+    if g == "CYP2D6":
+        parts.append(
+            "Límite crítico CYP2D6: deleciones (*5), duplicaciones (*1xN/*2xN → UM) e híbridos con pseudogén CYP2D7 son invisibles en arrays DTC y VCF estándar."
+        )
+    elif g.startswith("HLA-"):
+        parts.append(
+            "Límite crítico HLA: arrays y VCF estándar solo leen tag SNPs dependientes de ancestría; jamás descartan portación y requieren tipificación HLA clínica de 4 dígitos."
+        )
+    elif g == "UGT1A1":
+        parts.append(
+            "Límite crítico UGT1A1: el repetido promotor STR *28 (TA)n es ciego en arrays/WES y propenso a error en VCF short-read estándar."
+        )
+    elif g == "CYP2C19" and modality == "clinical_wes_vcf":
+        parts.append(
+            "Límite crítico WES en CYP2C19: el alelo promotor *17 (rs12248560) y el intrónico *35 quedan fuera de la captura exónica habitual."
+        )
+    elif g in ("VKORC1", "CYP3A5", "CYP3A4") and modality == "clinical_wes_vcf":
+        parts.append(
+            f"Límite crítico WES en {g}: sus variantes clave son promotoras o intrónicas y quedan ciegas en exoma estándar."
+        )
+    elif g == "DPYD":
+        parts.append(
+            "Límite crítico DPYD: en WES el marcador intrónico HapB3 (rs75017182) puede requerir confirmación y en arrays DTC faltan variantes raras patogénicas; jamás sustituye un panel clínico DPYD."
+        )
+    elif g == "G6PD":
+        parts.append(
+            "Límite crítico G6PD: existen >200 variantes y en mujeres (XX) la actividad depende de lyonización del cromosoma X; ante dudas se requiere medición enzimática sanguínea."
+        )
+    elif g == "MT-RNR1":
+        parts.append(
+            "Límite crítico MT-RNR1: ADN mitocondrial frecuentemente no capturado en WES y sujeto a heteroplasmia (VAF baja) que puede escapar a arrays."
+        )
+    elif g == "F5" and modality in ("clinical_wes_vcf", "clinical_wgs_vcf"):
+        parts.append(
+            "Límite crítico F5 en VCF: en GRCh37 la referencia porta la variante Leiden (REF=T); en VCF solo-variantes un homocigoto puede no listarse si no se verifica con gVCF o GRCh38."
+        )
+
+    if coverage == "unverified_reference_sites" and modality in ("clinical_wes_vcf", "clinical_wgs_vcf"):
+        parts.append("Sitios de referencia no verificables sin bloques gVCF (END= / MIN_DP>=10).")
+    if phasing_ambiguous:
+        parts.append(
+            "Ambigüedad de fase (cis vs trans): se detectaron ≥2 variantes sin faseado molecular (|), impidiendo descartar heterocigocidad compuesta en trans de mayor riesgo."
+        )
+    return " ".join(parts)
 
 
 def _build_constancy_note_es(
@@ -172,8 +276,26 @@ def _build_constancy_note_es(
     dominant_risk: str,
     dose_guidance_es: str | None,
     requires_pre_rx: bool,
+    is_exploratory: bool = False,
+    assay_modality: PgxAssayModality | None = None,
+    technique_limitations_es: str | None = None,
 ) -> str | None:
     level_lbl = f"CPIC Nivel {cpic_level}" if cpic_level in ("A", "A/B", "B") else cpic_level
+    if known_pheno and is_exploratory:
+        dip_txt = f" ({known_diplotype})" if known_diplotype else ""
+        mod_txt = _assay_modality_label_es(assay_modality)
+        if dominant_risk == "low":
+            return (
+                f"Lectura exploratoria en datos crudos — NO EXCLUYENTE ({gene} · {mod_txt}): sin variantes en "
+                f"marcadores cubiertos, pero NO descarta variantes raras ni sustituye prueba clínica para {drug_inn_es} "
+                f"({level_lbl})."
+            )
+        lim_short = f" Límite técnico: {technique_limitations_es}" if technique_limitations_es else ""
+        return (
+            f"Hallazgo exploratorio en datos crudos — SIN CONFIRMAR ({gene} {known_pheno}{dip_txt} · {mod_txt}): "
+            f"solicitar ensayo farmacogenético clínico confirmatorio antes de modificar o suspender {drug_inn_es} "
+            f"(Referencia {level_lbl}; No-SaMD).{lim_short}"
+        )
     if known_pheno:
         dip_txt = f" ({known_diplotype})" if known_diplotype else ""
         src_txt = _source_context_label_es(source_context)
@@ -204,7 +326,20 @@ def _caregiver_pgx_summary(
     known_pheno: PhenotypeCode | None,
     monitor_tip: str,
     clinical_severity: str = "high_impact",
+    is_exploratory: bool = False,
+    assay_modality: PgxAssayModality | None = None,
 ) -> str:
+    if is_exploratory and known_pheno:
+        mod_txt = _assay_modality_label_es(assay_modality)
+        if not using_known or dominant_risk == "low":
+            return (
+                f"El archivo de datos crudos ({mod_txt}) no mostró cambios en los puntos revisados de {gene}, "
+                f"pero no sustituye un examen clínico completo para {drug_inn_es}. {monitor_tip}"
+            )
+        return (
+            f"El archivo de ADN crudo ({mod_txt}) señala una posible variante sin confirmar en {gene} vinculada a "
+            f"{drug_inn_es}. No modificar ni suspender la dosis en casa; preguntar al médico por un examen clínico confirmatorio."
+        )
     if using_known and known_pheno:
         if dominant_risk == "low":
             return (
@@ -318,11 +453,45 @@ def _summarize_curated_pair(
         1,
     )
 
+    gene_up = normalize_pgx_gene(pair.gene)
+    known_entry = known_meta_map.get(gene_up)
     known_pheno = _normalize_known_pheno(pair.gene, known_map)
-    if known_pheno:
-        risk_for_known = effective_risk_map.get(known_pheno, "normal")
+    is_exploratory = bool(
+        known_pheno and known_entry and known_entry.evidence_status == "exploratory_raw_unconfirmed"
+    )
+    assay_modality: PgxAssayModality | None = (
+        known_entry.assay_modality if (known_pheno and known_entry) else None
+    )
+    coverage_comp: PgxCoverageCompleteness | None = (
+        known_entry.coverage_completeness if (known_pheno and known_entry) else None
+    )
+    phasing_amb = bool(known_entry.phasing_ambiguous) if (known_pheno and known_entry) else False
+    obs_summary = known_entry.observed_markers_summary if (known_pheno and known_entry) else None
+    evidence_status: PgxEvidenceStatus | None = (
+        known_entry.evidence_status if (known_pheno and known_entry) else None
+    )
+    technique_limits = (
+        _build_technique_limitations_es(gene_up, assay_modality, coverage_comp, phasing_amb)
+        if is_exploratory
+        else None
+    )
+
+    risk_for_known = effective_risk_map.get(known_pheno, "normal") if known_pheno else "normal"
+    is_exploratory_negative = bool(is_exploratory and risk_for_known == "normal")
+    # State S3 (exploratory NM/NEG): NEVER exculpatory -> using_known_genotype MUST be False!
+    effective_using_known = bool(known_pheno) and not is_exploratory_negative
+
+    if effective_using_known and known_pheno:
         label_known = patient_phenotype_label_es(pair.gene, known_pheno)
-        if risk_for_known == "efficacy_loss":
+        if is_exploratory:
+            mod_txt = _assay_modality_label_es(assay_modality)
+            dominant_risk = risk_for_known if risk_for_known in ("efficacy_loss", "increased_exposure") else "both"
+            patient_summary = (
+                f"Tu archivo de datos crudos ({mod_txt}) sugiere una posible variante en {pair.gene} ({label_known}), "
+                f"pero los datos crudos tienen limitaciones técnicas y pueden contener falsos positivos. "
+                f"NO suspendas ni cambies {drug.inn_es} por tu cuenta: coméntalo con tu médico para valorar un examen farmacogenético clínico confirmatorio."
+            )
+        elif risk_for_known == "efficacy_loss":
             dominant_risk = "efficacy_loss"
             patient_summary = (
                 f"Con tu resultado ingresado ({pair.gene}: {label_known}), {drug.inn_es} puede presentar "
@@ -353,6 +522,12 @@ def _summarize_curated_pair(
             dominant_risk = "low"
 
         parts: list[str] = []
+        if is_exploratory_negative:
+            mod_txt = _assay_modality_label_es(assay_modality)
+            parts.append(
+                f"En tu archivo de datos crudos ({mod_txt}) no se detectaron variantes en los marcadores cubiertos de {pair.gene}, "
+                f"pero esta técnica NO descarta variantes raras ni sustituye un examen clínico validado."
+            )
         if pair.patient_note_efficacy_es and eff_pct > 0:
             parts.append(pair.patient_note_efficacy_es.format(eff_pct=eff_pct))
         if pair.patient_note_exposure_es and exp_pct > 0:
@@ -374,7 +549,7 @@ def _summarize_curated_pair(
     # Filter live recommendations to known phenotype if provided — match ONLY this gene's segment
     # in multi-gene tuples (e.g. "TPMT: Intermediate + NUDT15: Poor" must NOT match NUDT15 IM!).
     filtered_recs = live_recs
-    if known_pheno and live_recs:
+    if effective_using_known and known_pheno and live_recs:
         pheno_keywords = {
             "PM": ("poor", "lento"),
             "IM": ("intermediate", "decreased"),
@@ -385,8 +560,8 @@ def _summarize_curated_pair(
             "NEG": ("negative",),
             "HIGH": ("high", "increased", "sensitive"),
         }.get(known_pheno, ())
-        gene_up = pair.gene.upper()
-        base_gene_up = gene_up.split("*")[0]
+        gene_up_raw = pair.gene.upper()
+        base_gene_up = gene_up_raw.split("*")[0]
 
         def _rec_matches_gene_pheno(rec_line: str) -> bool:
             header = rec_line.split("→", 1)[0]
@@ -398,7 +573,7 @@ def _summarize_curated_pair(
                 if ":" in seg:
                     g_part, p_part = seg.split(":", 1)
                     g_clean = g_part.strip().upper()
-                    if g_clean in (gene_up, base_gene_up):
+                    if g_clean in (gene_up_raw, base_gene_up):
                         p_low = p_part.lower()
                         return any(k in p_low for k in pheno_keywords)
             return any(k in header.lower() for k in pheno_keywords)
@@ -408,14 +583,13 @@ def _summarize_curated_pair(
             filtered_recs = matched
 
     monitor_tip = _how_to_monitor(drug.inn_en, pair.gene)
-    gene_up = normalize_pgx_gene(pair.gene)
-    known_entry = known_meta_map.get(gene_up)
     requires_pre_rx = bool(
         (gene_up in PRE_RX_FATAL_GATE_GENES and pair.clinical_severity == "fatal_toxicity")
         or (drug.inn_en.lower(), gene_up) in MANDATORY_PRE_RX_PAIRS
     )
     is_chronic_tolerated = bool(
-        (drug.is_chronic or drug.treatment_stage == "chronic_months") and not known_pheno
+        (drug.is_chronic or drug.treatment_stage == "chronic_months")
+        and (not effective_using_known or is_exploratory)
     )
     if (
         is_chronic_tolerated
@@ -429,16 +603,25 @@ def _summarize_curated_pair(
         )
     tier = _pgx_actionability_tier(
         pair.gene,
-        bool(known_pheno),
+        effective_using_known,
         dominant_risk,
         pair.clinical_severity,
         is_chronic_tolerated=is_chronic_tolerated,
         requires_pre_rx_test=requires_pre_rx,
+        is_exploratory=is_exploratory,
     )
 
-    guidance = get_pgx_action_guidance(drug.inn_en, gene_up, known_pheno) if known_pheno else None
-    if known_pheno:
-        if dominant_risk == "low":
+    guidance = get_pgx_action_guidance(drug.inn_en, gene_up, known_pheno) if effective_using_known else None
+    if effective_using_known and known_pheno:
+        if is_exploratory:
+            mod_txt = _assay_modality_label_es(assay_modality)
+            rec_action = "exploratory_confirm_in_clinical_lab"
+            cpic_str = "informational"
+            dose_guide = (
+                f"Hallazgo exploratorio en datos crudos ({mod_txt} · SIN CONFIRMAR): posible señal {gene_up} ({known_pheno}). "
+                f"Confirmar mediante ensayo farmacogenético clínico certificado (ISO 15189 / CLIA) antes de modificar o suspender {drug.inn_es}."
+            )
+        elif dominant_risk == "low":
             rec_action = "confirmed_standard_compatible"
             cpic_str = "informational"
             dose_guide = f"Genotipo confirmado {gene_up} {known_pheno}: compatible con pauta habitual de {drug.inn_es} en esta vía."
@@ -479,16 +662,45 @@ def _summarize_curated_pair(
         known_pheno,
         known_entry.diplotype if known_entry else None,
         known_entry.source_context if known_entry else None,
-        dominant_risk,
+        "low" if is_exploratory_negative else dominant_risk,
         dose_guide,
         requires_pre_rx and not is_chronic_tolerated,
+        is_exploratory=is_exploratory,
+        assay_modality=assay_modality,
+        technique_limitations_es=technique_limits,
     )
-    clinical_detail_final = (
-        f"Resultado confirmado ({gene_up} {known_pheno}"
-        + (f" · {known_entry.diplotype}" if (known_entry and known_entry.diplotype) else "")
-        + f"): compatible con dosificación estándar de {drug.inn_es} en esta vía ({pair.guideline_name})."
-        if (known_pheno and dominant_risk == "low")
-        else pair.clinical_summary_es
+    if is_exploratory and known_pheno:
+        mod_txt = _assay_modality_label_es(assay_modality)
+        if is_exploratory_negative:
+            clinical_detail_final = (
+                f"Lectura exploratoria no excluyente ({gene_up} · {mod_txt}): sin variantes en los marcadores evaluados; "
+                f"NO confirma metabolización normal ni sustituye prueba clínica. {pair.clinical_summary_es}"
+            )
+        else:
+            clinical_detail_final = (
+                f"Señal exploratoria SIN CONFIRMAR ({gene_up} {known_pheno}"
+                + (f" · {known_entry.diplotype}" if (known_entry and known_entry.diplotype) else "")
+                + f" · {mod_txt}): confirmar en laboratorio PGx clínico antes de modificar pauta. {pair.clinical_summary_es}"
+            )
+    elif known_pheno and dominant_risk == "low":
+        clinical_detail_final = (
+            f"Resultado confirmado ({gene_up} {known_pheno}"
+            + (f" · {known_entry.diplotype}" if (known_entry and known_entry.diplotype) else "")
+            + f"): compatible con dosificación estándar de {drug.inn_es} en esta vía ({pair.guideline_name})."
+        )
+    else:
+        clinical_detail_final = pair.clinical_summary_es
+
+    # Never emit 1-click switch_drug/dose_adjust structured alternatives from unconfirmed raw genomic data (Lane 2 S4)!
+    alts_out = (
+        []
+        if (is_exploratory and effective_using_known)
+        else _structured_alts(
+            drug.inn_en,
+            pair.gene,
+            known_pheno=known_pheno if effective_using_known else None,
+            dominant_risk=dominant_risk,
+        )
     )
 
     return PgxFinding(
@@ -503,12 +715,18 @@ def _summarize_curated_pair(
         guideline_url=live_guideline_url or pair.guideline_url,
         reference_population=biogeog_group,
         reference_population_es=pop_label_es,
-        using_known_genotype=bool(known_pheno),
+        using_known_genotype=effective_using_known,
         known_phenotype=known_pheno,
         known_diplotype=known_entry.diplotype if (known_pheno and known_entry) else None,
         known_activity_score=known_entry.activity_score if (known_pheno and known_entry) else None,
         genotype_source_context=known_entry.source_context if (known_pheno and known_entry) else None,
-        effective_phenotype=known_pheno,
+        evidence_status=evidence_status,
+        assay_modality=assay_modality,
+        coverage_completeness=coverage_comp,
+        phasing_ambiguous=phasing_amb,
+        observed_markers_summary=obs_summary,
+        technique_limitations_es=technique_limits,
+        effective_phenotype=known_pheno if (effective_using_known and not is_exploratory) else None,
         requires_pre_rx_test=requires_pre_rx,
         cpic_recommendation_strength=cpic_str,  # type: ignore[arg-type]
         recommended_action_code=rec_action,  # type: ignore[arg-type]
@@ -521,12 +739,21 @@ def _summarize_curated_pair(
         population_comparison=comparisons,
         patient_summary_es=patient_summary,
         caregiver_summary_es=_caregiver_pgx_summary(
-            drug.inn_es, pair.gene, actionable_pct, dominant_risk, bool(known_pheno), known_pheno, monitor_tip, pair.clinical_severity
+            drug.inn_es,
+            pair.gene,
+            actionable_pct,
+            dominant_risk,
+            effective_using_known,
+            known_pheno,
+            monitor_tip,
+            pair.clinical_severity,
+            is_exploratory=is_exploratory,
+            assay_modality=assay_modality,
         ),
         how_to_monitor_without_test_es=monitor_tip,
         sns_spain_note_es=_sns_spain_note(pair.gene, country),
         clinical_detail_es=clinical_detail_final,
-        structured_alternatives=_structured_alts(drug.inn_en, pair.gene, known_pheno=known_pheno, dominant_risk=dominant_risk),
+        structured_alternatives=alts_out,
         cpic_recommendations_raw=filtered_recs[:6],
         data_source="hybrid" if has_live_cpic else "curated_population",
     )
@@ -643,39 +870,75 @@ async def analyze_drug_pgx(
         severity = "fatal_toxicity" if is_high_risk_gene else ("high_impact" if level.startswith("A") else "moderate")
 
         known_entry = known_meta_map.get(gene_up)
-        is_chronic_tol = bool((drug.is_chronic or drug.treatment_stage == "chronic_months") and not known_pheno)
+        is_exp_live = bool(known_pheno and known_entry and known_entry.evidence_status == "exploratory_raw_unconfirmed")
+        assay_mod_live: PgxAssayModality | None = known_entry.assay_modality if (known_pheno and known_entry) else None
+        cov_live: PgxCoverageCompleteness | None = known_entry.coverage_completeness if (known_pheno and known_entry) else None
+        phase_live = bool(known_entry.phasing_ambiguous) if (known_pheno and known_entry) else False
+        limits_live = _build_technique_limitations_es(gene_up, assay_mod_live, cov_live, phase_live) if is_exp_live else None
+
         if known_pheno:
             if gene_up == "CYP3A5":
-                dom_risk = "efficacy_loss" if known_pheno in ("NM", "IM") else "low"
+                raw_dom_risk = "efficacy_loss" if known_pheno in ("NM", "IM") else "low"
             else:
-                dom_risk = "both" if known_pheno not in ("NM", "NEG") else "low"
-            patient_txt = (
-                f"Con tu resultado ingresado ({gene_up}: {patient_phenotype_label_es(gene_up, known_pheno)}), "
-                + (
-                    f"no se anticipa alteración genética mayor para {drug.inn_es} en esta vía."
-                    if dom_risk == "low"
-                    else f"{drug.inn_es} cuenta con guía CPIC Nivel {level}. Revisa las recomendaciones con tu médico o farmacéutico."
-                )
-            )
+                raw_dom_risk = "both" if known_pheno not in ("NM", "NEG") else "low"
         else:
+            raw_dom_risk = "low"
+
+        is_exp_neg_live = bool(is_exp_live and raw_dom_risk == "low")
+        eff_using_live = bool(known_pheno) and not is_exp_neg_live
+        is_chronic_tol = bool((drug.is_chronic or drug.treatment_stage == "chronic_months") and (not eff_using_live or is_exp_live))
+
+        if eff_using_live and known_pheno:
+            dom_risk = raw_dom_risk
+            if is_exp_live:
+                mod_txt = _assay_modality_label_es(assay_mod_live)
+                patient_txt = (
+                    f"Tu archivo de datos crudos ({mod_txt}) sugiere una posible variante en {gene_up} "
+                    f"({patient_phenotype_label_es(gene_up, known_pheno)}), pero requiere confirmación en laboratorio "
+                    f"clínico antes de ajustar o suspender {drug.inn_es}."
+                )
+            else:
+                patient_txt = (
+                    f"Con tu resultado ingresado ({gene_up}: {patient_phenotype_label_es(gene_up, known_pheno)}), "
+                    + (
+                        f"no se anticipa alteración genética mayor para {drug.inn_es} en esta vía."
+                        if dom_risk == "low"
+                        else f"{drug.inn_es} cuenta con guía CPIC Nivel {level}. Revisa las recomendaciones con tu médico o farmacéutico."
+                    )
+                )
+        else:
+            prefix_exp = (
+                f"En tu archivo de datos crudos ({_assay_modality_label_es(assay_mod_live)}) no se detectaron variantes "
+                f"en los sitios cubiertos de {gene_up}, pero NO sustituye un examen clínico validado. "
+                if is_exp_neg_live
+                else ""
+            )
             patient_txt = (
-                f"{drug.inn_es} cuenta con una guía farmacogenómica CPIC (Nivel {level}) vinculada al gen {gene_up}. "
+                prefix_exp
+                + f"{drug.inn_es} cuenta con una guía farmacogenómica CPIC (Nivel {level}) vinculada al gen {gene_up}. "
                 f"Existen variantes poblacionales relevantes que pueden modificar su eficacia o tolerabilidad."
             )
             dom_risk = "both" if (non_normal_pct >= 10.0 or level.startswith("A")) else "low"
 
         monitor_tip = _how_to_monitor(drug.inn_en, gene_up)
-        if non_normal_pct == 0.0 and not known_pheno and not is_high_risk_gene:
+        if non_normal_pct == 0.0 and not eff_using_live and not is_high_risk_gene:
             dom_risk = "low"
             tier = "reference_only"
         else:
             tier = _pgx_actionability_tier(
                 gene_up,
-                bool(known_pheno),
+                eff_using_live,
                 dom_risk,
                 clinical_severity=severity,
                 is_chronic_tolerated=is_chronic_tol,
+                is_exploratory=is_exp_live,
             )
+
+        rec_code_live = (
+            "exploratory_confirm_in_clinical_lab"
+            if (is_exp_live and eff_using_live)
+            else ("confirmed_standard_compatible" if (eff_using_live and dom_risk == "low") else "population_context_only")
+        )
 
         findings.append(
             PgxFinding(
@@ -690,20 +953,35 @@ async def analyze_drug_pgx(
                 guideline_url=str(gurl) if gurl else None,
                 reference_population=biogeog_group,
                 reference_population_es=BIOGEOGRAPHICAL_GROUP_LABELS_ES.get(biogeog_group, biogeog_group),
-                using_known_genotype=bool(known_pheno),
+                using_known_genotype=eff_using_live,
                 known_phenotype=known_pheno,
                 known_diplotype=known_entry.diplotype if (known_pheno and known_entry) else None,
                 known_activity_score=known_entry.activity_score if (known_pheno and known_entry) else None,
                 genotype_source_context=known_entry.source_context if (known_pheno and known_entry) else None,
-                effective_phenotype=known_pheno,
-                recommended_action_code="confirmed_standard_compatible" if (known_pheno and dom_risk == "low") else "population_context_only",
+                evidence_status=known_entry.evidence_status if (known_pheno and known_entry) else None,
+                assay_modality=assay_mod_live,
+                coverage_completeness=cov_live,
+                phasing_ambiguous=phase_live,
+                observed_markers_summary=known_entry.observed_markers_summary if (known_pheno and known_entry) else None,
+                technique_limitations_es=limits_live,
+                effective_phenotype=known_pheno if (eff_using_live and not is_exp_live) else None,
+                recommended_action_code=rec_code_live,  # type: ignore[arg-type]
                 actionable_population_pct=non_normal_pct,
                 dominant_risk_type=dom_risk,  # type: ignore[arg-type]
                 phenotype_distribution=dist,
                 population_comparison=comparisons,
                 patient_summary_es=patient_txt,
                 caregiver_summary_es=_caregiver_pgx_summary(
-                    drug.inn_es, gene_up, non_normal_pct, dom_risk, bool(known_pheno), known_pheno, monitor_tip, severity
+                    drug.inn_es,
+                    gene_up,
+                    non_normal_pct,
+                    dom_risk,
+                    eff_using_live,
+                    known_pheno,
+                    monitor_tip,
+                    severity,
+                    is_exploratory=is_exp_live,
+                    assay_modality=assay_mod_live,
                 ),
                 how_to_monitor_without_test_es=monitor_tip,
                 sns_spain_note_es=_sns_spain_note(gene_up, country),
@@ -711,7 +989,11 @@ async def analyze_drug_pgx(
                     f"Par gen–fármaco obtenido desde CPIC API ({gene_up} / {drug.inn_en}, Nivel {level}). "
                     + (recs[0] if recs else "Consultar guía oficial CPIC para ajuste según diplotipo.")
                 ),
-                structured_alternatives=_structured_alts(drug.inn_en, gene_up, known_pheno=known_pheno, dominant_risk=dom_risk),
+                structured_alternatives=(
+                    []
+                    if (is_exp_live and eff_using_live)
+                    else _structured_alts(drug.inn_en, gene_up, known_pheno=known_pheno if eff_using_live else None, dominant_risk=dom_risk)
+                ),
                 cpic_recommendations_raw=recs[:6],
                 data_source="cpic_live",
             )

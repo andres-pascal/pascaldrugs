@@ -127,16 +127,29 @@ export function ClinicalBriefCard({
                 Embarazo activo
               </span>
             )}
-            {(data.profile_echo.known_genotypes || []).map((kg) => (
-              <span
-                key={`brief-pgx-${kg.gene}`}
-                className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-mono-code text-[11px] font-bold text-indigo-950 ring-1 ring-indigo-300"
-              >
-                <Dna className="h-3 w-3 text-indigo-700" aria-hidden="true" />
-                {kg.gene}
-                {kg.diplotype ? ` ${kg.diplotype}` : ""} ({kg.phenotype})
-              </span>
-            ))}
+            {(data.profile_echo.known_genotypes || []).map((kg) => {
+              const isRaw =
+                kg.evidence_status === "exploratory_raw_unconfirmed" ||
+                (kg.assay_modality != null && kg.assay_modality !== "validated_pgx_report");
+              return (
+                <span
+                  key={`brief-pgx-${kg.gene}`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono-code text-[11px] font-bold ring-1 ${
+                    isRaw
+                      ? "bg-amber-100 text-amber-950 ring-amber-400"
+                      : "bg-indigo-100 text-indigo-950 ring-indigo-300"
+                  }`}
+                >
+                  <Dna
+                    className={`h-3 w-3 ${isRaw ? "text-amber-700" : "text-indigo-700"}`}
+                    aria-hidden="true"
+                  />
+                  {kg.gene}
+                  {kg.diplotype ? ` ${kg.diplotype}` : ""} ({kg.phenotype})
+                  {isRaw ? " · SIN CONFIRMAR" : ""}
+                </span>
+              );
+            })}
             {data.unresolved_inputs.length > 0 && (
               <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-bold text-amber-950 ring-1 ring-amber-400">
                 Sin resolver ({data.unresolved_inputs.length}): {data.unresolved_inputs.join(", ")}

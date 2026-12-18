@@ -52,6 +52,9 @@ import {
   idbSet,
   loadProfileOfflineResult,
   saveProfileOfflineResult,
+  stripExploratoryFromAnalyzeResponse,
+  stripExploratoryGenotypesFromFamilyProfiles,
+  stripExploratoryGenotypesFromProfile,
 } from "@/lib/durableStore";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
@@ -318,7 +321,7 @@ export default function HomePage() {
   const [emergencyCardOpen, setEmergencyCardOpen] = useState<boolean>(false);
   const [monographQuery, setMonographQuery] = useState<string | null>(null);
   const [pgxModalOpen, setPgxModalOpen] = useState<boolean>(false);
-  const [pgxModalTab, setPgxModalTab] = useState<"upload" | "paste" | "guided">("upload");
+  const [pgxModalTab, setPgxModalTab] = useState<"upload" | "raw_dna" | "paste" | "guided">("upload");
   const [pgxModalGene, setPgxModalGene] = useState<string | null>(null);
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
@@ -708,11 +711,11 @@ export default function HomePage() {
         setAnalyzedAt(nowFormatted);
         try {
           const cachedPayload: OfflineCachedAnalysis = {
-            result: response,
+            result: stripExploratoryFromAnalyzeResponse(response),
             analyzedAt: nowFormatted,
             scheduleConfig: nextScheduleCfg,
             medications: medsToAnalyze,
-            profile: profileToUse,
+            profile: stripExploratoryGenotypesFromProfile(profileToUse),
           };
           window.localStorage.setItem(OFFLINE_RESULT_STORAGE_KEY, JSON.stringify(cachedPayload));
           if (activeProfileIdRef.current) {
@@ -1098,7 +1101,7 @@ export default function HomePage() {
     setProfile(next);
   };
 
-  const handleOpenPgxModal = (tab: "upload" | "paste" | "guided" = "upload", gene?: string) => {
+  const handleOpenPgxModal = (tab: "upload" | "raw_dna" | "paste" | "guided" = "upload", gene?: string) => {
     setPgxModalTab(tab);
     setPgxModalGene(gene || null);
     setPgxModalOpen(true);
@@ -1487,13 +1490,14 @@ export default function HomePage() {
   };
 
   const persistProfiles = (nextList: LocalFamilyProfile[]) => {
-    setSavedProfiles(nextList);
+    const sanitized = stripExploratoryGenotypesFromFamilyProfiles(nextList);
+    setSavedProfiles(sanitized);
     try {
-      window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(nextList));
+      window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(sanitized));
     } catch {
       // Ignore storage quota errors
     }
-    void idbSet(IDB_PROFILES_KEY, nextList);
+    void idbSet(IDB_PROFILES_KEY, sanitized);
   };
 
   /** 2-second Bidirectional QR Handoff: open any scanned `#case=` Pascal QR directly inside the app! */

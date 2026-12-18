@@ -911,7 +911,13 @@ def enrich_duplicate_alerts_head_to_head(
             pgx_notes: list[str] = []
             if summary and summary.pgx_findings:
                 for pf in summary.pgx_findings:
-                    if pf.using_known_genotype:
+                    if pf.using_known_genotype and pf.evidence_status == "exploratory_raw_unconfirmed":
+                        # Lane 2 exploratory: soft tie-breaker ONLY (-8 max), NEVER is_avoid or +10 bonus!
+                        score -= 8
+                        n_txt = f"Señal exploratoria SIN CONFIRMAR {pf.gene} ({pf.known_phenotype}): confirmar en laboratorio PGx"
+                        pgx_notes.append(n_txt)
+                        cons.append(n_txt)
+                    elif pf.using_known_genotype:
                         if pf.recommended_action_code == "avoid_drug":
                             score -= 50
                             is_avoid = True

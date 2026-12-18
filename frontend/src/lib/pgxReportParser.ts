@@ -43,17 +43,40 @@ export interface PgxReportParseResult {
   };
 }
 
-const FORBIDDEN_GENOMIC_EXTENSIONS = [
-  ".vcf",
-  ".vcf.gz",
-  ".gvcf",
+const FORBIDDEN_ALIGNMENT_EXTENSIONS = [
   ".fastq",
   ".fq",
+  ".fastq.gz",
+  ".fq.gz",
   ".bam",
   ".cram",
   ".sam",
   ".bed",
+  ".bcf",
 ];
+
+const RAW_GENOMIC_EXTENSIONS = [
+  ".vcf",
+  ".vcf.gz",
+  ".gvcf",
+  ".gvcf.gz",
+  ".g.vcf",
+  ".g.vcf.gz",
+  ".zip",
+  ".csv",
+  ".csv.gz",
+  ".tsv",
+];
+
+export function isForbiddenAlignmentFile(fileName: string): boolean {
+  const low = fileName.toLowerCase().trim();
+  return FORBIDDEN_ALIGNMENT_EXTENSIONS.some((ext) => low.endsWith(ext));
+}
+
+export function isLikelyRawGenomicFile(fileName: string): boolean {
+  const low = fileName.toLowerCase().trim();
+  return RAW_GENOMIC_EXTENSIONS.some((ext) => low.endsWith(ext));
+}
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB safety guard
 
@@ -354,13 +377,24 @@ export async function parsePgxFileLocal(
   onProgress?: (pct: number, stage: string) => void,
 ): Promise<PgxReportParseResult> {
   const lowerName = (file.name || "").toLowerCase();
-  if (FORBIDDEN_GENOMIC_EXTENSIONS.some((ext) => lowerName.endsWith(ext))) {
+  if (isForbiddenAlignmentFile(lowerName)) {
     throw new Error(
       lang === "en"
-        ? "Raw genomic sequence files (.vcf/.fastq/.bam) are not processed here (Non-SaMD). Please upload the interpreted clinical lab report (PDF, photo, or text)."
+        ? "Raw alignment/read files (.fastq/.bam/.cram/.sam/.bed/.bcf) require an external bioinformatics pipeline and are not processed in-browser (Non-SaMD)."
         : lang === "pt"
-          ? "Arquivos genômicos brutos (.vcf/.fastq/.bam) não são processados aqui (Não-SaMD). Envie o laudo clínico interpretado (PDF, foto ou texto)."
-          : "Los archivos de secuenciación cruda (.vcf/.fastq/.bam) no se procesan en Pascal (No-SaMD). Sube el informe clínico interpretado en PDF, foto o texto.",
+          ? "Arquivos brutos de alinhamento/leituras (.fastq/.bam/.cram/.sam/.bed/.bcf) requerem um pipeline bioinformático externo e não são processados no navegador (Não-SaMD)."
+          : "Los archivos de lecturas o alineamiento (.fastq/.bam/.cram/.sam/.bed/.bcf) requieren un pipeline bioinformático externo y no se procesan en el navegador (No-SaMD).",
+    );
+  }
+  if (
+    lowerName.endsWith(".vcf") ||
+    lowerName.endsWith(".vcf.gz") ||
+    lowerName.endsWith(".gvcf") ||
+    lowerName.endsWith(".gvcf.gz") ||
+    lowerName.endsWith(".zip")
+  ) {
+    throw new Error(
+      "USE_RAW_GENOMIC_TAB: Los archivos .vcf/.gvcf/ADN crudo se procesan en modo exploratorio (No-SaMD) en la pestaña «ADN crudo / VCF».",
     );
   }
   if (file.size > MAX_FILE_BYTES) {
@@ -527,5 +561,8 @@ export function toAnonymousGenotypes(
       diplotype: e.diplotype || undefined,
       activity_score: e.activityScore ?? undefined,
       source_context: sourceContext,
+      assay_modality: "validated_pgx_report",
+      evidence_status: "clinical_confirmed",
+      coverage_completeness: "complete_panel",
     }));
 }

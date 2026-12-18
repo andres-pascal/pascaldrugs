@@ -244,19 +244,35 @@ def _apply_pgx_posology_folding(
     """Fold confirmed actionable pharmacogenomic findings into posology caps and contraindications (No-SaMD)."""
     if not profile.known_genotypes:
         return False, None
-    known_map: dict[str, str] = {}
+    known_map: dict[str, tuple[str, bool]] = {}
     for g in profile.known_genotypes:
         norm_g = normalize_pgx_gene(g.gene)
         norm_p = normalize_pgx_phenotype(norm_g, g.phenotype)
         if norm_p:
-            known_map[norm_g] = norm_p
+            known_map[norm_g] = (norm_p, g.evidence_status == "exploratory_raw_unconfirmed")
 
     pgx_contra = False
     pgx_contra_reason: str | None = None
     for cpic_spec in CURATED_CPIC_BY_DRUG.get(inn_en, ()):
         gene_key = normalize_pgx_gene(cpic_spec.gene)
-        known_pheno = known_map.get(gene_key)
-        if not known_pheno or known_pheno not in cpic_spec.actionable_phenotypes:
+        entry = known_map.get(gene_key)
+        if not entry:
+            continue
+        known_pheno, is_exploratory = entry
+        if known_pheno not in cpic_spec.actionable_phenotypes:
+            continue
+        if is_exploratory:
+            # Lane 2 (exploratory_raw_unconfirmed): NEVER set contraindication or blocking dose cap!
+            # Only surface an explicit non-blocking cue prompting confirmatory clinical PGx testing.
+            organ_cues.insert(
+                0,
+                _tr(
+                    norm_lang,
+                    f"PGx exploratorio (SIN CONFIRMAR) {gene_key} ({known_pheno}): posible señal en archivo crudo — confirmar mediante ensayo PGx clínico antes de modificar dosis habitual.",
+                    f"Exploratory PGx (UNCONFIRMED) {gene_key} ({known_pheno}): raw genomic signal — confirm with a clinical PGx assay before changing standard dosing.",
+                    f"PGx exploratório (NÃO CONFIRMADO) {gene_key} ({known_pheno}): sinal em dados brutos — confirmar com exame PGx clínico antes de alterar a dose padrão.",
+                ),
+            )
             continue
         guidance = get_pgx_action_guidance(inn_en, gene_key, known_pheno)
         source_label = f"CPIC ({gene_key} · {cpic_spec.cpic_level}) / FDA PGx"

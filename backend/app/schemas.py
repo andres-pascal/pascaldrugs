@@ -100,6 +100,7 @@ SafeMedicationStr = Annotated[
 
 GENE_PATTERN = re.compile(r"^[A-Z0-9*_:-]{2,20}$")
 DIPLOTYPE_PATTERN = re.compile(r"^[A-Za-z0-9*:/+\->. ]{2,32}$")
+OBSERVED_MARKERS_PATTERN = re.compile(r"^[A-Za-z0-9:;,/|+_.\- ()\[\]=<>]{1,120}$")
 PgxSourceContext = Literal[
     "lab_report",
     "lab_report_uploaded",
@@ -109,8 +110,42 @@ PgxSourceContext = Literal[
     "patient_recalled",
     "patient_verbal",
     "pending_test",
+    "dtc_raw_array",
+    "vcf_wes_local",
+    "vcf_wgs_local",
+    "vcf_gvcf_local",
     "unknown",
 ]
+PgxAssayModality = Literal[
+    "validated_pgx_report",
+    "dtc_genotyping_array",
+    "clinical_wes_vcf",
+    "clinical_wgs_vcf",
+    "clinical_gvcf",
+    "verbal_or_unknown",
+]
+PgxEvidenceStatus = Literal[
+    "clinical_confirmed",
+    "exploratory_raw_unconfirmed",
+]
+PgxCoverageCompleteness = Literal[
+    "complete_panel",
+    "partial_markers_only",
+    "unverified_reference_sites",
+]
+
+_RAW_GENOMIC_MODALITIES = {
+    "dtc_genotyping_array",
+    "clinical_wes_vcf",
+    "clinical_wgs_vcf",
+    "clinical_gvcf",
+}
+_RAW_SOURCE_TO_MODALITY: dict[str, PgxAssayModality] = {
+    "dtc_raw_array": "dtc_genotyping_array",
+    "vcf_wes_local": "clinical_wes_vcf",
+    "vcf_wgs_local": "clinical_wgs_vcf",
+    "vcf_gvcf_local": "clinical_gvcf",
+}
 
 
 class KnownGenotypeInput(BaseModel):
@@ -119,6 +154,11 @@ class KnownGenotypeInput(BaseModel):
     diplotype: str | None = Field(default=None, max_length=32, examples=["*1/*17"])
     activity_score: float | None = Field(default=None, ge=0.0, le=6.0)
     source_context: PgxSourceContext = "clinician_entered"
+    assay_modality: PgxAssayModality = "validated_pgx_report"
+    evidence_status: PgxEvidenceStatus = "clinical_confirmed"
+    coverage_completeness: PgxCoverageCompleteness = "complete_panel"
+    phasing_ambiguous: bool = False
+    observed_markers_summary: str | None = Field(default=None, max_length=120)
 
     @field_validator("gene", mode="before")
     @classmethod
@@ -142,6 +182,18 @@ class KnownGenotypeInput(BaseModel):
             raise ValueError("Formato de diplotipo farmacogenómico inválido")
         return s
 
+    @field_validator("observed_markers_summary", mode="before")
+    @classmethod
+    def validate_observed_markers_summary(cls, v: object) -> str | None:
+        if v is None:
+            return None
+        s = str(v).strip()
+        if not s:
+            return None
+        if not OBSERVED_MARKERS_PATTERN.match(s):
+            raise ValueError("Resumen de marcadores observados contiene caracteres no permitidos")
+        return s
+
     @field_validator("phenotype", mode="before")
     @classmethod
     def normalize_phenotype_input(cls, v: object, info) -> object:
@@ -156,6 +208,24 @@ class KnownGenotypeInput(BaseModel):
     @model_validator(mode="after")
     def resolve_diplotype_if_needed(self) -> "KnownGenotypeInput":
         from app.data.pgx_diplotype_tables import normalize_pgx_phenotype, resolve_diplotype_to_phenotype
+
+        # Infer assay_modality from raw source_context when caller did not set assay_modality explicitly.
+        if self.assay_modality == "validated_pgx_report" and self.source_context in _RAW_SOURCE_TO_MODALITY:
+            self.assay_modality = _RAW_SOURCE_TO_MODALITY[self.source_context]
+
+        # Strict Option A (No-SaMD / Non-IVDR Class C): ALL raw genomic files (DTC arrays & WES/WGS VCF/gVCF)
+        # MUST remain strictly in Lane 2 (exploratory_raw_unconfirmed) and can NEVER spoof clinical_confirmed.
+        if (
+            self.assay_modality in _RAW_GENOMIC_MODALITIES
+            or self.source_context in _RAW_SOURCE_TO_MODALITY
+            or self.assay_modality == "verbal_or_unknown"
+        ):
+            self.evidence_status = "exploratory_raw_unconfirmed"
+            if self.coverage_completeness == "complete_panel":
+                if self.assay_modality in ("clinical_wes_vcf", "clinical_wgs_vcf"):
+                    self.coverage_completeness = "unverified_reference_sites"
+                else:
+                    self.coverage_completeness = "partial_markers_only"
 
         if self.diplotype:
             res = resolve_diplotype_to_phenotype(self.gene, self.diplotype)
@@ -449,6 +519,12 @@ class PgxFinding(BaseModel):
     known_diplotype: str | None = None
     known_activity_score: float | None = None
     genotype_source_context: PgxSourceContext | None = None
+    evidence_status: PgxEvidenceStatus | None = None
+    assay_modality: PgxAssayModality | None = None
+    coverage_completeness: PgxCoverageCompleteness | None = None
+    phasing_ambiguous: bool = False
+    observed_markers_summary: str | None = None
+    technique_limitations_es: str | None = None
     effective_phenotype: PhenotypeCode | None = None
     phenoconverted_by_es: str | None = None
     requires_pre_rx_test: bool = False
@@ -460,6 +536,7 @@ class PgxFinding(BaseModel):
         "increase_dose",
         "standard_dose_monitor",
         "confirmed_standard_compatible",
+        "exploratory_confirm_in_clinical_lab",
         "pre_rx_test_recommended",
         "population_context_only",
     ] = "population_context_only"

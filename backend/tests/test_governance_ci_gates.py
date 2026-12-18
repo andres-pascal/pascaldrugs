@@ -64,6 +64,7 @@ RESTRICTED_COMMERCIAL_NC_RE = re.compile(
     r"UpToDate|DynaMed|Lexicomp|Lexidrug|Micromedex|Sanford|BNF|BNFc|Martindale|"
     r"AHFS|Stockley|DrugBank|Medscape|Epocrates|ClinicalKey|DDInter|Liverpool|"
     r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB|KNMP|PharmVar|PharmCAT|GeneSight|OneOme|Genomind|"
+    r"SNPedia|Promethease|Stargazer|PyPGx|Aldy|Genetic\s+Genie|SelfDecode|"
     r"NCCN\s+Compendium|NCCN\s+Guidelines|NCCN\s+Clinical\s+Practice\s+Guidelines|"
     r"BMJ\s+Best\s+Practice|STOPP/START|VisualDx|Vademecum\.es|PR\s+Vademecum|Kairos"
     r")\b",
@@ -223,11 +224,12 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "lvef", "bp_systolic", "bp_diastolic", "cha2ds2", "hasbled", "das28", "phq9", "gad7",
         "cpk", "anc", "neutrophils", "ferritin", "trough_level", "lithium_level", "digoxin_level",
         "tacrolimus_level", "pdf_upload", "ecg_upload",
+        "raw_vcf", "vcf_content", "vcf_text", "raw_dna", "rsids", "sample_id", "bam", "fastq",
     }
-    for model_name in ("PatientProfileInput", "AnalyzeRequest"):
+    for model_name in ("PatientProfileInput", "AnalyzeRequest", "KnownGenotypeInput"):
         props = set(schemas.get(model_name, {}).get("properties", {}).keys())
         leaked = props & forbidden_lab_fields
-        assert not leaked, f"Gate 2 violation: numeric lab fields in {model_name}: {leaked}"
+        assert not leaked, f"Gate 2 violation: forbidden clinical/raw-genomic fields in {model_name}: {leaked}"
 
 
 # ===========================================================================
@@ -846,3 +848,57 @@ def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
     for lang_code in ("eng", "spa", "por"):
         f = FRONTEND_DIR / "public" / "tesseract" / "lang" / f"{lang_code}.traineddata.gz"
         assert f.exists() and f.stat().st_size > 100_000, f"Gate 8E: missing self-hosted OCR lang {f}"
+
+    # 8D-2. Anti-False-Green Lane 2 Lock (Raw DTC/WES/WGS MUST NEVER exculpate fatal Pre-Rx gates or spoof clinical_confirmed!)
+    spoof_dtc = KnownGenotypeInput(
+        gene="HLA-B*57:01",
+        phenotype="NEG",
+        source_context="dtc_raw_array",
+        assay_modality="dtc_genotyping_array",
+        evidence_status="clinical_confirmed",  # Attempted client spoof -> MUST be forced to exploratory!
+    )
+    assert spoof_dtc.evidence_status == "exploratory_raw_unconfirmed", "Gate 8D-2: DTC array spoofed clinical_confirmed!"
+    dtc_neg_profile = PatientProfileInput(
+        age_band="40-64",
+        country_iso2="CL",
+        known_genotypes=[spoof_dtc],
+    )
+    pgx_dtc_out, _ = asyncio.run(analyze_drug_pgx(abacavir_norm, dtc_neg_profile, get_country("CL"), use_live=False))
+    assert len(pgx_dtc_out) == 1
+    assert pgx_dtc_out[0].using_known_genotype is False, "Gate 8D-2: DTC NEG falsely exculpated abacavir!"
+    assert pgx_dtc_out[0].recommended_action_code != "confirmed_standard_compatible"
+    assert pgx_dtc_out[0].actionability_tier == "avoid_modify"
+    assert pgx_dtc_out[0].technique_limitations_es
+
+    # 8E-2. Isolated Raw Genomic Web Worker Static Audit (ZERO network / ZERO disk storage primitives)
+    forbidden_worker_tokens = (
+        "fetch(",
+        "XMLHttpRequest",
+        "WebSocket",
+        "EventSource",
+        "sendBeacon",
+        "localStorage",
+        "sessionStorage",
+        "indexedDB",
+    )
+    for worker_rel in (
+        "src/workers/pgxGenomicStream.worker.ts",
+        "src/lib/pgxGenomicCore.ts",
+        "src/lib/pgxVariantCatalog.ts",
+    ):
+        w_path = FRONTEND_DIR / worker_rel
+        assert w_path.exists(), f"Gate 8E-2: missing raw genomic module {worker_rel}"
+        w_txt = w_path.read_text(encoding="utf-8")
+        for tok in forbidden_worker_tokens:
+            assert tok not in w_txt, f"Gate 8E-2: forbidden primitive '{tok}' found in {worker_rel}"
+        cr_hits = sorted({m.group(0) for m in RESTRICTED_COMMERCIAL_NC_RE.finditer(w_txt)})
+        assert cr_hits == [], f"Gate 1/8E-2 clean-room violation in {worker_rel}: {cr_hits}"
+
+    # 8F. Strict 24-Pharmacogene Whitelist in pgxVariantCatalog.ts (ZERO incidentalomas like BRCA1/2, APOE, MTHFR, COMT!)
+    cat_txt = (FRONTEND_DIR / "src" / "lib" / "pgxVariantCatalog.ts").read_text(encoding="utf-8")
+    catalog_genes = set(re.findall(r'^\s*gene:\s*"([^"]+)"', cat_txt, flags=re.MULTILINE))
+    assert len(catalog_genes) >= 18, f"Gate 8F: unexpected low marker gene count: {catalog_genes}"
+    for cg in catalog_genes:
+        assert normalize_pgx_gene(cg) in VALID_PHENOTYPES_BY_GENE, f"Gate 8F: unauthorized non-cube gene '{cg}' in pgxVariantCatalog.ts"
+    for forbidden_incidental in ("BRCA1", "BRCA2", "APOE", "MTHFR", "COMT", "TP53", "MLH1", "HTT"):
+        assert f'gene: "{forbidden_incidental}"' not in cat_txt, f"Gate 8F: incidentaloma {forbidden_incidental} leaked into catalog"

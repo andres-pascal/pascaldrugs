@@ -297,26 +297,43 @@ export function AgreedPlanBanner({
             Constancia de ajuste farmacogenético ({safePlan.pgx_adjustments!.length})
           </div>
           <ul className="space-y-1.5">
-            {safePlan.pgx_adjustments!.map((adj) => (
-              <li
-                key={adj.id}
-                className="rounded-lg bg-indigo-50/70 px-2.5 py-2 text-slate-900 ring-1 ring-indigo-200"
-              >
-                <div className="flex flex-wrap items-center gap-1.5 font-bold">
-                  <span className="rounded bg-indigo-800 px-1.5 py-0.5 font-mono-code text-[10px] text-white">
-                    {adj.gene}
-                    {adj.diplotype ? ` ${adj.diplotype}` : ""}
-                    {adj.phenotype ? ` (${adj.phenotype})` : ""}
-                  </span>
-                  <span>{adj.summary_es}</span>
-                </div>
-                {adj.evidence_basis_es && (
-                  <div className="mt-0.5 text-[11px] text-indigo-900">
-                    Respaldo: <strong>{adj.evidence_basis_es}</strong>
+            {safePlan.pgx_adjustments!.map((adj) => {
+              const isExp =
+                adj.evidence_status === "exploratory_raw_unconfirmed" ||
+                adj.action === "confirm_exploratory_lab";
+              return (
+                <li
+                  key={adj.id}
+                  className={`rounded-lg px-2.5 py-2 text-slate-900 ring-1 ${
+                    isExp ? "bg-amber-50/80 ring-amber-300" : "bg-indigo-50/70 ring-indigo-200"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-1.5 font-bold">
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] text-white ${
+                        isExp ? "bg-amber-700" : "bg-indigo-800"
+                      }`}
+                    >
+                      {adj.gene}
+                      {adj.diplotype ? ` ${adj.diplotype}` : ""}
+                      {adj.phenotype ? ` (${adj.phenotype})` : ""}
+                      {isExp ? " · SIN CONFIRMAR" : ""}
+                    </span>
+                    <span>{adj.summary_es}</span>
                   </div>
-                )}
-              </li>
-            ))}
+                  {adj.evidence_basis_es && (
+                    <div className={`mt-0.5 text-[11px] ${isExp ? "text-amber-950" : "text-indigo-900"}`}>
+                      Respaldo: <strong>{adj.evidence_basis_es}</strong>
+                    </div>
+                  )}
+                  {isExp && adj.technique_limitations_es && (
+                    <div className="mt-0.5 text-[10.5px] text-amber-900">
+                      Límite técnico: {adj.technique_limitations_es}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <p className="text-[11px] text-slate-600">
             Tu equipo de salud adaptó esta pauta considerando tu perfil farmacogenético; sigue las dosis acordadas y nunca cambies un medicamento por tu cuenta.

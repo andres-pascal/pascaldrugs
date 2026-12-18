@@ -2000,6 +2000,9 @@ def analyze_concomitant_interactions(
 
     known_map: dict[str, PhenotypeCode] = {}
     for g in profile.known_genotypes:
+        # Lane 2 (exploratory_raw_unconfirmed) MUST NOT drive phenoconversion genetic floors!
+        if g.evidence_status != "clinical_confirmed":
+            continue
         gn = normalize_pgx_gene(g.gene)
         pn = normalize_pgx_phenotype(gn, g.phenotype) if g.phenotype else None
         if pn:

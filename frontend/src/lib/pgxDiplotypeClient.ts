@@ -488,7 +488,7 @@ export function resolveDiplotypeClient(
     if (!f1 || !f2) return null;
     const fns = [f1, f2].sort().join("+");
     const map: Record<string, PhenotypeCode> = {
-      "no+no": "PM", "decreased+no": "PM", "decreased+decreased": "PM",
+      "no+no": "PM", "decreased+no": "PM", "decreased+decreased": "IM",
       "no+normal": "IM", "decreased+normal": "IM", "increased+no": "IM", "decreased+increased": "IM",
       "normal+normal": "NM",
       "increased+normal": "RM",
@@ -635,6 +635,26 @@ export function formatPgxSourceLabel(
       es: "Referido por paciente / cuidador",
       en: "Patient / caregiver reported",
       pt: "Informado por paciente / cuidador",
+    },
+    dtc_raw_array: {
+      es: "Microarray DTC (orientativo · sin confirmar)",
+      en: "DTC genotyping array (exploratory · unconfirmed)",
+      pt: "Microarray DTC (orientativo · não confirmado)",
+    },
+    vcf_wes_local: {
+      es: "VCF Exoma WES local (sin confirmar)",
+      en: "Local WES VCF (unconfirmed)",
+      pt: "VCF Exoma WES local (não confirmado)",
+    },
+    vcf_wgs_local: {
+      es: "VCF Genoma WGS local (sin confirmar)",
+      en: "Local WGS VCF (unconfirmed)",
+      pt: "VCF Genoma WGS local (não confirmado)",
+    },
+    vcf_gvcf_local: {
+      es: "gVCF clínico local (sin confirmar)",
+      en: "Local clinical gVCF (unconfirmed)",
+      pt: "gVCF clínico local (não confirmado)",
     },
     unknown: {
       es: "Origen no especificado",

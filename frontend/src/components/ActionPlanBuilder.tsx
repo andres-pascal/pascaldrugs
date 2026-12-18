@@ -86,7 +86,7 @@ interface ActionPlanBuilderProps {
   onPrintAdjustedPillbox?: () => void;
   onJumpToGuidelines?: () => void;
   onJumpToSchedule?: () => void;
-  onOpenPgxModal?: (tab?: "upload" | "paste" | "guided", gene?: string) => void;
+  onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
 }
 
 type PlanCategoryTab = "all" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
@@ -234,7 +234,12 @@ export function ActionPlanBuilder({
     // 0. Pharmacogenetic (PGx) structured options — prioritized first when patient genotype is confirmed!
     for (const ds of data.drugs) {
       for (const pgx of ds.pgx_findings) {
-        if (pgx.using_known_genotype || pgx.requires_pre_rx_test || pgx.actionability_tier === "avoid_modify") {
+        if (
+          pgx.using_known_genotype ||
+          pgx.evidence_status === "exploratory_raw_unconfirmed" ||
+          pgx.requires_pre_rx_test ||
+          pgx.actionability_tier === "avoid_modify"
+        ) {
           relevantPgx.push(pgx);
         }
         const gradeLabel =
@@ -598,9 +603,12 @@ export function ActionPlanBuilder({
       pgx.cpic_level.includes("FDA") || pgx.cpic_level.includes("AEMPS") || pgx.cpic_level.includes("EMA")
         ? pgx.cpic_level
         : `CPIC Nivel ${pgx.cpic_level}`;
-    const genoSummary = pgx.using_known_genotype
-      ? `${pgx.gene}${pgx.known_diplotype ? ` ${pgx.known_diplotype}` : ""} (${pgx.known_phenotype})`
-      : `${pgx.gene} (sin test previo)`;
+    const isExp = pgx.evidence_status === "exploratory_raw_unconfirmed";
+    const genoSummary = isExp
+      ? `${pgx.gene}${pgx.known_diplotype ? ` ${pgx.known_diplotype}` : ""}${pgx.known_phenotype ? ` (${pgx.known_phenotype})` : ""} [DATOS CRUDOS SIN CONFIRMAR]`
+      : pgx.using_known_genotype
+        ? `${pgx.gene}${pgx.known_diplotype ? ` ${pgx.known_diplotype}` : ""} (${pgx.known_phenotype})`
+        : `${pgx.gene} (sin test previo)`;
     const firstSwitchAlt = pgx.structured_alternatives.find(
       (a) => a.action_type === "switch_drug" && a.replacement_drug_es,
     );
@@ -613,8 +621,11 @@ export function ActionPlanBuilder({
         : `Cambiar ${pgx.drug_inn_es} a alternativa no dependiente de ${pgx.gene} (${genoSummary})`,
       dose_adjust: `Ajustar dosis de ${pgx.drug_inn_es} por ${genoSummary} (${gradeLabel})`,
       avoid: `Evitar / suspender ${pgx.drug_inn_es} por riesgo farmacogenético ${genoSummary} (${gradeLabel})`,
-      keep_confirmed: `Mantener ${pgx.drug_inn_es} sin cambios: ${genoSummary} confirmado compatible (${gradeLabel})`,
+      keep_confirmed: isExp
+        ? `Mantener ${pgx.drug_inn_es} bajo vigilancia mientras se confirma ${pgx.gene} en laboratorio clínico (dato crudo sin confirmar)`
+        : `Mantener ${pgx.drug_inn_es} sin cambios: ${genoSummary} confirmado compatible (${gradeLabel})`,
       order_test: `Solicitar test farmacogenético ${pgx.gene} antes/durante ${pgx.drug_inn_es} (${gradeLabel})`,
+      confirm_exploratory_lab: `Solicitar test PGx clínico confirmatorio ${pgx.gene} (señal sin confirmar en datos crudos; mantener sin cambios bruscos en ${pgx.drug_inn_es})`,
     };
 
     const nextAdj: AgreedPgxAdjustment = {
@@ -623,11 +634,16 @@ export function ActionPlanBuilder({
       phenotype: pgx.known_phenotype,
       diplotype: pgx.known_diplotype || null,
       source_context: pgx.genotype_source_context || "clinician_record",
+      evidence_status: pgx.evidence_status || "clinical_confirmed",
+      assay_modality: pgx.assay_modality || "validated_pgx_report",
+      technique_limitations_es: pgx.technique_limitations_es || null,
       target_drug_en: pgx.drug_inn_en.toLowerCase(),
       target_drug_es: pgx.drug_inn_es,
       action,
       replacement_drug_es: repEs,
-      evidence_basis_es: `${gradeLabel} · ${pgx.guideline_name}`,
+      evidence_basis_es: isExp
+        ? `Datos crudos SIN CONFIRMAR (${formatPgxSourceLabel(pgx.genotype_source_context, "es")}) · ${gradeLabel}`
+        : `${gradeLabel} · ${pgx.guideline_name}`,
       summary_es: summaryByAction[action],
     };
 
@@ -718,6 +734,9 @@ export function ActionPlanBuilder({
     if (action === "order_test") {
       const testLab = `Test farmacogenético ${pgx.gene}`;
       if (!nextLabs.includes(testLab)) nextLabs = [...nextLabs, testLab];
+    } else if (action === "confirm_exploratory_lab") {
+      const confirmLab = `Test farmacogenético clínico confirmatorio ${pgx.gene}`;
+      if (!nextLabs.includes(confirmLab)) nextLabs = [...nextLabs, confirmLab];
     }
 
     const nextPlan: AgreedActionPlan = {
@@ -1273,7 +1292,9 @@ export function ActionPlanBuilder({
               {relevantPgxFindings.map((pgx) => {
                 const adjId = `pgx_const_${pgx.drug_inn_en.toLowerCase()}_${pgx.gene}`;
                 const recorded = currentPgxAdjustments.find((a) => a.id === adjId);
-                const isCompatible = pgx.recommended_action_code === "confirmed_standard_compatible";
+                const isExploratory = pgx.evidence_status === "exploratory_raw_unconfirmed";
+                const isCompatible =
+                  !isExploratory && pgx.recommended_action_code === "confirmed_standard_compatible";
                 const firstSwitch = pgx.structured_alternatives.find(
                   (a) => a.action_type === "switch_drug" && a.replacement_drug_es,
                 );
@@ -1283,18 +1304,30 @@ export function ActionPlanBuilder({
                     className={`rounded-xl border p-3 space-y-2 ${
                       recorded
                         ? "border-emerald-300 bg-emerald-50/40"
-                        : isCompatible
-                          ? "border-emerald-200 bg-emerald-50/20"
-                          : "border-indigo-200 bg-indigo-50/30"
+                        : isExploratory
+                          ? "border-amber-300 bg-amber-50/50"
+                          : isCompatible
+                            ? "border-emerald-200 bg-emerald-50/20"
+                            : "border-indigo-200 bg-indigo-50/30"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-extrabold text-slate-900">{pgx.drug_inn_es}</span>
-                        <span className="rounded bg-indigo-900 px-1.5 py-0.5 font-mono-code text-[11px] font-bold text-white">
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-mono-code text-[11px] font-bold text-white ${
+                            isExploratory ? "bg-amber-700" : "bg-indigo-900"
+                          }`}
+                        >
                           {pgx.gene}
                         </span>
-                        {pgx.using_known_genotype ? (
+                        {isExploratory ? (
+                          <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-extrabold text-amber-950">
+                            {pgx.using_known_genotype && pgx.known_phenotype
+                              ? `Datos crudos SIN CONFIRMAR · ${pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}${pgx.known_phenotype}`
+                              : "Datos crudos · NO excluyente"}
+                          </span>
+                        ) : pgx.using_known_genotype ? (
                           <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-mono-code text-[11px] font-bold text-indigo-950">
                             {pgx.known_diplotype ? `${pgx.known_diplotype} · ` : ""}
                             {pgx.known_phenotype}
@@ -1321,6 +1354,13 @@ export function ActionPlanBuilder({
                       )}
                     </div>
 
+                    {isExploratory && pgx.technique_limitations_es && (
+                      <div className="rounded-lg border border-amber-300 bg-white/90 px-2.5 py-1.5 text-[11px] text-amber-950">
+                        <strong>Límite técnico ({formatPgxSourceLabel(pgx.genotype_source_context, "es")}):</strong>{" "}
+                        {pgx.technique_limitations_es}
+                      </div>
+                    )}
+
                     {pgx.dose_guidance_summary_es && (
                       <p className="text-[11px] text-slate-700 leading-relaxed">
                         {pgx.dose_guidance_summary_es}
@@ -1328,70 +1368,99 @@ export function ActionPlanBuilder({
                     )}
 
                     <div className="flex flex-wrap gap-1.5">
-                      {!isCompatible && (
+                      {isExploratory ? (
                         <>
                           <button
                             type="button"
-                            onClick={() => handleRecordPgxConstancia(pgx, "switch")}
+                            onClick={() => handleRecordPgxConstancia(pgx, "confirm_exploratory_lab")}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                              recorded?.action === "switch"
-                                ? "bg-indigo-800 text-white shadow-2xs"
-                                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                              recorded?.action === "confirm_exploratory_lab"
+                                ? "bg-amber-700 text-white shadow-2xs"
+                                : "bg-amber-100 text-amber-950 ring-1 ring-amber-400 hover:bg-amber-200"
                             }`}
                           >
-                            {firstSwitch?.replacement_drug_es
-                              ? `Cambiar por ${firstSwitch.replacement_drug_es}`
-                              : "Cambiar por alternativa"}
+                            Solicitar test PGx clínico confirmatorio {pgx.gene} (recomendado)
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleRecordPgxConstancia(pgx, "dose_adjust")}
+                            onClick={() => handleRecordPgxConstancia(pgx, "keep_confirmed")}
                             className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                              recorded?.action === "dose_adjust"
-                                ? "bg-indigo-800 text-white shadow-2xs"
-                                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                              recorded?.action === "keep_confirmed"
+                                ? "bg-emerald-700 text-white shadow-2xs"
+                                : "bg-white text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-50"
                             }`}
                           >
-                            Ajustar dosis por PGx
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRecordPgxConstancia(pgx, "avoid")}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                              recorded?.action === "avoid"
-                                ? "bg-rose-700 text-white shadow-2xs"
-                                : "bg-white text-rose-900 ring-1 ring-rose-300 hover:bg-rose-50"
-                            }`}
-                          >
-                            Evitar / Suspender
+                            Mantener bajo vigilancia clínica mientras se confirma
                           </button>
                         </>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleRecordPgxConstancia(pgx, "keep_confirmed")}
-                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                          recorded?.action === "keep_confirmed"
-                            ? "bg-emerald-700 text-white shadow-2xs"
-                            : "bg-white text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-50"
-                        }`}
-                      >
-                        {isCompatible
-                          ? "Dejar constancia: compatible (mantener)"
-                          : "Mantener bajo vigilancia clínica"}
-                      </button>
-                      {!pgx.using_known_genotype && (
-                        <button
-                          type="button"
-                          onClick={() => handleRecordPgxConstancia(pgx, "order_test")}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                            recorded?.action === "order_test"
-                              ? "bg-amber-700 text-white shadow-2xs"
-                              : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
-                          }`}
-                        >
-                          Solicitar test {pgx.gene}
-                        </button>
+                      ) : (
+                        <>
+                          {!isCompatible && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleRecordPgxConstancia(pgx, "switch")}
+                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                  recorded?.action === "switch"
+                                    ? "bg-indigo-800 text-white shadow-2xs"
+                                    : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                                }`}
+                              >
+                                {firstSwitch?.replacement_drug_es
+                                  ? `Cambiar por ${firstSwitch.replacement_drug_es}`
+                                  : "Cambiar por alternativa"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRecordPgxConstancia(pgx, "dose_adjust")}
+                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                  recorded?.action === "dose_adjust"
+                                    ? "bg-indigo-800 text-white shadow-2xs"
+                                    : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                                }`}
+                              >
+                                Ajustar dosis por PGx
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRecordPgxConstancia(pgx, "avoid")}
+                                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                  recorded?.action === "avoid"
+                                    ? "bg-rose-700 text-white shadow-2xs"
+                                    : "bg-white text-rose-900 ring-1 ring-rose-300 hover:bg-rose-50"
+                                }`}
+                              >
+                                Evitar / Suspender
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRecordPgxConstancia(pgx, "keep_confirmed")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              recorded?.action === "keep_confirmed"
+                                ? "bg-emerald-700 text-white shadow-2xs"
+                                : "bg-white text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-50"
+                            }`}
+                          >
+                            {isCompatible
+                              ? "Dejar constancia: compatible (mantener)"
+                              : "Mantener bajo vigilancia clínica"}
+                          </button>
+                          {!pgx.using_known_genotype && (
+                            <button
+                              type="button"
+                              onClick={() => handleRecordPgxConstancia(pgx, "order_test")}
+                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                recorded?.action === "order_test"
+                                  ? "bg-amber-700 text-white shadow-2xs"
+                                  : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
+                              }`}
+                            >
+                              Solicitar test {pgx.gene}
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
 
@@ -1961,8 +2030,12 @@ export function ActionPlanBuilder({
             )}
           </div>
 
-          {/* Genetic Privacy Toggle for Return QR when genotypes exist */}
-          {(data.profile_echo.known_genotypes?.length || 0) > 0 && (
+          {/* Genetic Privacy Toggle for Return QR (ONLY for Lane 1 confirmed clinical genotypes; Lane 2 raw files NEVER enter QR payload.gn!) */}
+          {(data.profile_echo.known_genotypes || []).some(
+            (g) =>
+              g.evidence_status !== "exploratory_raw_unconfirmed" &&
+              (!g.assay_modality || g.assay_modality === "validated_pgx_report"),
+          ) && (
             <label className="w-full flex cursor-pointer items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 text-left text-[11px] text-indigo-950">
               <input
                 type="checkbox"
@@ -1977,7 +2050,7 @@ export function ActionPlanBuilder({
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-indigo-700"
               />
               <span>
-                <strong>Incluir genotipos crudos en QR de retorno</strong> (desactivado por defecto por privacidad genética; la constancia de ajuste PGx sí viaja en el plan; usa <em>Respaldo PIN AES-256</em> si lo activas).
+                <strong>Incluir genotipos clínicos confirmados en QR de retorno</strong> (desactivado por defecto por privacidad genética; las señales de archivos crudos de ADN nunca se incluyen en el QR; la constancia de ajuste PGx sí viaja en el plan).
               </span>
             </label>
           )}

@@ -113,9 +113,9 @@ interface CompactCaseV1 {
     dt: string;
     gl?: string[];
     ig?: 1;
-    // Compact PGx constancia tuples (v2.21.0, NEVER dropped when trimming notes):
-    // [gene, phenoOrEmpty, diplotypeOrEmpty, targetDrugEs, action1c, summary90?, repDrugEs?, basis60?]
-    pg?: [string, string, string, string, string, string?, string?, string?][];
+    // Compact PGx constancia tuples (v2.21.0 + v2.22.0 modality tag at index 8, NEVER dropped):
+    // [gene, phenoOrEmpty, diplotypeOrEmpty, targetDrugEs, action1c, summary90?, repDrugEs?, basis60?, meta3c?]
+    pg?: [string, string, string, string, string, string?, string?, string?, string?][];
     // Compact posology tuples (v2.8.0, 100% backward-compatible):
     // [medIdxOrName, status1c, doseVal?, unit1c?, freq1c?, durDays?, concStr?, note60?, dayOrResume?]
     px?: [
@@ -165,6 +165,10 @@ const PGX_SRC_TO_SHORT: Record<PgxSourceContext, string> = {
   lab_report_manual: "m",
   clinician_record: "c",
   patient_verbal: "v",
+  dtc_raw_array: "r",
+  vcf_wes_local: "e",
+  vcf_wgs_local: "w",
+  vcf_gvcf_local: "g",
   unknown: "k",
 };
 
@@ -173,6 +177,10 @@ const SHORT_TO_PGX_SRC: Record<string, PgxSourceContext> = {
   m: "lab_report_manual",
   c: "clinician_record",
   v: "patient_verbal",
+  r: "dtc_raw_array",
+  e: "vcf_wes_local",
+  w: "vcf_wgs_local",
+  g: "vcf_gvcf_local",
   k: "unknown",
 };
 
@@ -182,6 +190,7 @@ const PGX_ACT_TO_SHORT: Record<PgxConstancyAction, string> = {
   avoid: "a",
   keep_confirmed: "k",
   order_test: "t",
+  confirm_exploratory_lab: "x",
 };
 
 const SHORT_TO_PGX_ACT: Record<string, PgxConstancyAction> = {
@@ -190,6 +199,21 @@ const SHORT_TO_PGX_ACT: Record<string, PgxConstancyAction> = {
   a: "avoid",
   k: "keep_confirmed",
   t: "order_test",
+  x: "confirm_exploratory_lab",
+};
+
+const PGX_MOD_TO_SHORT: Record<string, string> = {
+  dtc_genotyping_array: "dtc",
+  clinical_wes_vcf: "wes",
+  clinical_wgs_vcf: "wgs",
+  clinical_gvcf: "gvf",
+};
+
+const SHORT_TO_PGX_MOD: Record<string, NonNullable<AgreedPgxAdjustment["assay_modality"]>> = {
+  dtc: "dtc_genotyping_array",
+  wes: "clinical_wes_vcf",
+  wgs: "clinical_wgs_vcf",
+  gvf: "clinical_gvcf",
 };
 
 const POS_STATUS_TO_SHORT: Record<PosologyStatus, string> = {
@@ -350,12 +374,25 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         (state.agreedPlan.guideline_references_es && state.agreedPlan.guideline_references_es.length > 0) ||
         state.agreedPlan.clinician_note_es.trim().length > 0),
   );
-  // Privacy-by-default: in Return QR carrying an Agreed Plan, only include raw genotypes when explicitly opted in!
+  // Privacy & IVDR Guardrail:
+  // 1) Lane 2 raw genomic files (exploratory_raw_unconfirmed) are RAM-only and MUST NEVER enter `#case=` `payload.gn`!
+  // 2) In Return QR carrying an Agreed Plan, even confirmed genotypes require explicit opt-in (`include_genotypes_in_qr`).
+  const confirmedOnlyGenotypes = state.profile.known_genotypes.filter(
+    (g) =>
+      g.evidence_status !== "exploratory_raw_unconfirmed" &&
+      !(
+        g.source_context === "dtc_raw_array" ||
+        g.source_context === "vcf_wes_local" ||
+        g.source_context === "vcf_wgs_local" ||
+        g.source_context === "vcf_gvcf_local"
+      ) &&
+      (!g.assay_modality || g.assay_modality === "validated_pgx_report"),
+  );
   const shouldEncodeRawGenotypes =
-    state.profile.known_genotypes.length > 0 &&
+    confirmedOnlyGenotypes.length > 0 &&
     (!hasAgreedPlan || Boolean(state.agreedPlan?.include_genotypes_in_qr));
   if (shouldEncodeRawGenotypes) {
-    payload.gn = state.profile.known_genotypes.map((g) => {
+    payload.gn = confirmedOnlyGenotypes.map((g) => {
       const dip = g.diplotype?.trim().slice(0, 24) || "";
       const src = g.source_context ? PGX_SRC_TO_SHORT[g.source_context] || "" : "";
       if (src) return [g.gene, g.phenotype, dip, src];
@@ -443,7 +480,11 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         const cleanSum = sanitizeNoteNoPhi(adj.summary_es).slice(0, 90);
         const cleanRep = adj.replacement_drug_es ? adj.replacement_drug_es.slice(0, 28) : "";
         const cleanBasis = includePlanNote ? sanitizeNoteNoPhi(adj.evidence_basis_es).slice(0, 60) : "";
-        const tup: [string, string, string, string, string, string?, string?, string?] = [
+        const meta3c =
+          adj.evidence_status === "exploratory_raw_unconfirmed"
+            ? (adj.assay_modality && PGX_MOD_TO_SHORT[adj.assay_modality]) || "dtc"
+            : "";
+        const tup: [string, string, string, string, string, string?, string?, string?, string?] = [
           adj.gene.slice(0, 16),
           adj.phenotype || "",
           (adj.diplotype || "").slice(0, 20),
@@ -452,6 +493,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
           cleanSum,
           cleanRep,
           cleanBasis,
+          meta3c,
         ];
         while (tup.length > 5 && !tup[tup.length - 1]) tup.pop();
         return tup;
@@ -932,11 +974,16 @@ export async function decodeCaseHash(
                 const summary = typeof row[5] === "string" && row[5].trim() ? row[5].trim() : `${targetEs} (${gene})`;
                 const repEs = typeof row[6] === "string" && row[6].trim() ? row[6].trim() : null;
                 const basis = typeof row[7] === "string" && row[7].trim() ? row[7].trim() : `CPIC / FDA PGx (${gene})`;
+                const metaTag = typeof row[8] === "string" ? row[8].trim() : "";
+                const decodedModality = metaTag && SHORT_TO_PGX_MOD[metaTag] ? SHORT_TO_PGX_MOD[metaTag] : null;
+                const isExpDecoded = Boolean(decodedModality || action === "confirm_exploratory_lab");
                 return {
                   id: `pgx_qr_${idx}_${gene}`,
                   gene,
                   phenotype: pheno,
                   diplotype: dip,
+                  evidence_status: isExpDecoded ? "exploratory_raw_unconfirmed" : "clinical_confirmed",
+                  assay_modality: decodedModality || (isExpDecoded ? "dtc_genotyping_array" : "validated_pgx_report"),
                   target_drug_en: targetEs.toLowerCase(),
                   target_drug_es: targetEs,
                   action,

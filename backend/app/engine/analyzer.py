@@ -257,7 +257,12 @@ def _build_before_first_dose(
     major_allergies = [a for a in (allergy_alerts or []) if a.severity == "major"]
     known_pgx_avoid = [
         p for p in (pgx_findings or [])
-        if p.using_known_genotype and p.actionability_tier == "avoid_modify"
+        if p.using_known_genotype
+        and p.actionability_tier == "avoid_modify"
+        and (
+            p.evidence_status != "exploratory_raw_unconfirmed"
+            or p.clinical_severity == "fatal_toxicity"
+        )
     ]
     is_older_or_frail = bool(profile and (profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult))
     high_acb_geriatric = bool(
@@ -313,8 +318,29 @@ def _build_before_first_dose(
             pgx_drug_obj and pgx_drug_obj.is_chronic and pgx_drug_obj.discontinuation_class == "never_stop_abruptly"
         )
         is_cyp3a5_tacro = pgx0.gene.upper() == "CYP3A5" and pgx0.drug_inn_en == "tacrolimus"
-        pgx_pairs = [f"Genotipo {p.gene} ({p.known_phenotype or 'riesgo'}): {p.drug_inn_es}" for p in known_pgx_avoid]
-        if is_cyp3a5_tacro:
+        is_exp_pgx0 = pgx0.evidence_status == "exploratory_raw_unconfirmed"
+        pgx_pairs = [
+            (
+                f"Señal ADN crudo SIN CONFIRMAR {p.gene} ({p.known_phenotype or 'riesgo'}): {p.drug_inn_es}"
+                if p.evidence_status == "exploratory_raw_unconfirmed"
+                else f"Genotipo {p.gene} ({p.known_phenotype or 'riesgo'}): {p.drug_inn_es}"
+            )
+            for p in known_pgx_avoid
+        ]
+        if is_exp_pgx0:
+            quick_cg.append(f"El archivo de ADN crudo señala posible riesgo en {pgx0.gene} con {pgx0.drug_inn_es}: ¿corresponde solicitar examen PGx clínico confirmatorio antes de iniciar?")
+            quick_pat.append(f"Mi archivo de ADN crudo muestra una posible variante sin confirmar en {pgx0.gene} para {pgx0.drug_inn_es}: ¿debemos confirmar con un examen clínico antes de iniciar?")
+            h_pat = (
+                f"Tu archivo de ADN crudo muestra una posible señal sin confirmar en {pgx0.gene} para {pgx0.drug_inn_es}: NO lo suspendas ni cambies sin confirmarlo con tu médico mediante examen clínico."
+                if is_chronic_critical
+                else f"Antes de iniciar {pgx0.drug_inn_es}, confirma hoy con tu médico: tu archivo de ADN crudo señala una posible variante sin confirmar en {pgx0.gene} (requiere examen PGx clínico confirmatorio)."
+            )
+            h_cg = (
+                f"Consultar hoy con el médico (sin suspender {pgx0.drug_inn_es}): señal sin confirmar en archivo de ADN crudo ({pgx0.gene}); valorar examen clínico confirmatorio."
+                if is_chronic_critical
+                else f"Confirmar hoy con el médico antes de iniciar {pgx0.drug_inn_es}: señal sin confirmar en archivo de ADN crudo ({pgx0.gene}) que requiere examen clínico."
+            )
+        elif is_cyp3a5_tacro:
             quick_cg.append("Con resultado genético CYP3A5 expresor en Tacrolimus: ¿corresponde ajustar la dosis inicial guiada por niveles valle (C0)?")
             quick_pat.append("Mi resultado genético (CYP3A5) indica metabolización rápida de Tacrolimus: ¿debemos ajustar dosis según niveles C0 (sin suspenderlo)?")
             h_pat = "Confirma con tu equipo de trasplante el ajuste de dosis de Tacrolimus guiado por niveles valle (C0) según tu resultado genético CYP3A5; NUNCA lo suspendas por tu cuenta."
@@ -644,7 +670,15 @@ def _build_monitoring_orders(
             _add(lab, timing, inter.title_es, [inter.drug_a_es, inter.drug_b_es], "safety")
 
     for pgx in pgx_findings:
-        if pgx.actionability_tier == "avoid_modify" and not pgx.using_known_genotype:
+        if pgx.evidence_status == "exploratory_raw_unconfirmed" and pgx.recommended_action_code == "exploratory_confirm_in_clinical_lab":
+            _add(
+                f"Test farmacogenético clínico confirmatorio {pgx.gene}",
+                "Antes de modificar pauta (confirmación obligatoria de datos crudos)",
+                f"Señal exploratoria sin confirmar en datos crudos para {pgx.drug_inn_es} ({pgx.cpic_level}); requiere ensayo clínico validado.",
+                [pgx.drug_inn_es],
+                "safety",
+            )
+        elif pgx.actionability_tier == "avoid_modify" and not pgx.using_known_genotype:
             _add(
                 f"Test farmacogenético {pgx.gene}",
                 "Antes de iniciar terapia (si disponible)",
@@ -1090,7 +1124,11 @@ def _build_clinical_brief_30s(
             prm_eff.append(f"Riesgo de fallo terapéutico/absorción: {inter.drug_a_es} + {inter.drug_b_es} ({inter.title_es}).")
     for pgx in pgx_findings:
         if pgx.dominant_risk_type == "efficacy_loss" and (pgx.using_known_genotype or pgx.actionable_population_pct >= 20.0):
-            if pgx.using_known_genotype:
+            if pgx.using_known_genotype and pgx.evidence_status == "exploratory_raw_unconfirmed":
+                prm_eff.append(
+                    f"PGx exploratorio SIN CONFIRMAR ({pgx.gene} = {pgx.known_phenotype} en {pgx.drug_inn_es}): solicitar confirmación en laboratorio clínico antes de modificar pauta."
+                )
+            elif pgx.using_known_genotype:
                 prm_eff.append(
                     f"PGx eficacia confirmada ({pgx.gene} = {pgx.known_phenotype} en {pgx.drug_inn_es}): requiere ajuste/alternativa según guía CPIC."
                 )
@@ -1126,7 +1164,12 @@ def _build_clinical_brief_30s(
         if not _is_class_dup(inter) and not _is_efficacy_ddi(inter):
             prm_safety.append(f"{inter.drug_a_es} + {inter.drug_b_es} ({inter.mechanism_type}): {inter.title_es}.")
     for pgx in known_tier1_pgx:
-        prm_safety.append(f"PGx genotipo confirmado ({pgx.gene}={pgx.known_phenotype}/{pgx.drug_inn_es}): {pgx.clinical_detail_es}")
+        if pgx.evidence_status == "exploratory_raw_unconfirmed":
+            prm_safety.append(
+                f"PGx exploratorio SIN CONFIRMAR ({pgx.gene}={pgx.known_phenotype}/{pgx.drug_inn_es}): confirmar con ensayo PGx clínico. {pgx.clinical_detail_es}"
+            )
+        else:
+            prm_safety.append(f"PGx genotipo confirmado ({pgx.gene}={pgx.known_phenotype}/{pgx.drug_inn_es}): {pgx.clinical_detail_es}")
     for ex in exposure_alerts:
         if ex.severity == "major":
             prm_safety.append(f"Exposición mayor ({ex.exposure_label_es} + {ex.drug_inn_es}): {ex.title_es}.")
@@ -1229,7 +1272,11 @@ def _build_clinical_brief_30s(
     if pgx_actionable_ehr:
         ehr_lines.append(
             "- Contexto PGx poblacional/genotipo: " + "; ".join(
-                f"{p.drug_inn_es}/{p.gene} ({p.known_phenotype if p.using_known_genotype else f'~{p.actionable_population_pct:.0f}% accionable'})"
+                (
+                    f"{p.drug_inn_es}/{p.gene} ({p.known_phenotype} EXPLORATORIO SIN CONFIRMAR)"
+                    if (p.using_known_genotype and p.evidence_status == "exploratory_raw_unconfirmed")
+                    else f"{p.drug_inn_es}/{p.gene} ({p.known_phenotype if p.using_known_genotype else f'~{p.actionable_population_pct:.0f}% accionable'})"
+                )
                 for p in pgx_actionable_ehr[:6]
             )
         )
@@ -1268,7 +1315,11 @@ def _build_clinical_brief_30s(
         ped_alt = "paracetamol en mg/kg (evitar ibuprofeno junto a corticoide)" if has_ped_steroid else "paracetamol o ibuprofeno en mg/kg"
         sbar_options.append(f"Retirar {ped_reye_drugs[0].inn_es} en <18a (síndrome de Reye); usar {ped_alt}")
     for pgx in known_tier1_pgx[:4]:
-        if pgx.gene.upper() == "CYP3A5" and pgx.drug_inn_en == "tacrolimus":
+        if pgx.evidence_status == "exploratory_raw_unconfirmed":
+            sbar_options.append(
+                f"PGx exploratorio SIN CONFIRMAR {pgx.gene}={pgx.known_phenotype} ({pgx.drug_inn_es}): solicitar ensayo PGx clínico confirmatorio antes de modificar tratamiento"
+            )
+        elif pgx.gene.upper() == "CYP3A5" and pgx.drug_inn_en == "tacrolimus":
             sbar_options.append("Tacrolimus (CYP3A5 expresor): considerar ajuste de dosis inicial 1.5–2× guiado por niveles valle (C0), sin suspender")
         elif pgx.structured_alternatives:
             sbar_options.append(f"PGx {pgx.gene}={pgx.known_phenotype} ({pgx.drug_inn_es}): {pgx.structured_alternatives[0].label_es}")
@@ -1739,7 +1790,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                 # Confirmed NEG / NM compatible genotype -> ZERO risk points, never leak population score!
                 continue
             if pgx.using_known_genotype and pgx.dominant_risk_type != "low":
-                score += 50 if pgx.clinical_severity == "fatal_toxicity" else 42
+                if pgx.evidence_status == "exploratory_raw_unconfirmed":
+                    score += 38 if pgx.clinical_severity == "fatal_toxicity" else 20
+                else:
+                    score += 50 if pgx.clinical_severity == "fatal_toxicity" else 42
                 reasons_patient.append(pgx.patient_summary_es)
                 reasons_caregiver.append(pgx.caregiver_summary_es)
                 reasons_clinical.append(f"{pgx.gene} ({pgx.known_phenotype}, {pgx.cpic_level}): {pgx.clinical_detail_es}")
@@ -1960,6 +2014,13 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         for p in active_pgx_findings
         if p.using_known_genotype
         and p.actionability_tier == "avoid_modify"
+        and (
+            p.evidence_status != "exploratory_raw_unconfirmed"
+            or (
+                p.clinical_severity == "fatal_toxicity"
+                and not (p.drug_inn_en in active_by_en and active_by_en[p.drug_inn_en].is_chronic)
+            )
+        )
         and not (
             p.drug_inn_en in active_by_en
             and active_by_en[p.drug_inn_en].is_chronic
@@ -2231,7 +2292,17 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             )
     for ds in drug_summaries:
         for pgx in ds.pgx_findings:
-            if pgx.actionability_tier == "avoid_modify" or pgx.actionable_population_pct >= 20.0:
+            if pgx.recommended_action_code == "exploratory_confirm_in_clinical_lab":
+                questions.append(
+                    ConsultationQuestion(
+                        category="pgx",
+                        question_es=f"Mi archivo de ADN crudo señala una posible variante sin confirmar en {pgx.gene} para {pgx.drug_inn_es}: ¿corresponde pedir un examen farmacogenético clínico para confirmarlo?",
+                        question_caregiver_es=f"El archivo de ADN crudo muestra una posible señal sin confirmar en {pgx.gene} para {pgx.drug_inn_es}: ¿conviene solicitar un examen clínico confirmatorio antes de hacer cambios?",
+                        rationale_es=f"Señal exploratoria en datos crudos ({pgx.gene} · {pgx.cpic_level}); requiere validación clínica.",
+                        resolution_owner="prescriber",
+                    )
+                )
+            elif pgx.actionability_tier == "avoid_modify" or pgx.actionable_population_pct >= 20.0:
                 if pgx.actionability_tier == "avoid_modify" and not pgx.using_known_genotype:
                     questions.append(
                         ConsultationQuestion(

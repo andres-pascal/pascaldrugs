@@ -397,7 +397,7 @@ def resolve_diplotype_to_phenotype(gene: str, diplotype: str) -> DiplotypeResolu
         if not f1 or not f2:
             return None
         fs = tuple(sorted((f1, f2)))
-        if fs == ("no", "no"):
+        if fs == ("no", "no") or fs == ("dec", "no"):
             pheno = "PM"
         elif "no" in fs or "dec" in fs:
             pheno = "IM"

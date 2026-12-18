@@ -263,15 +263,24 @@ export function formatHceClinicalNote(
       : null;
 
   const declaredGenos = data.profile_echo.known_genotypes || [];
+  const confirmedGenos = declaredGenos.filter(
+    (g) => g.evidence_status !== "exploratory_raw_unconfirmed",
+  );
+  const exploratoryGenos = declaredGenos.filter(
+    (g) => g.evidence_status === "exploratory_raw_unconfirmed",
+  );
   const pgxAdj = agreedPlan?.pgx_adjustments || [];
   const pgxSummaryLine =
     declaredGenos.length > 0 || pgxAdj.length > 0
       ? [
-          declaredGenos.length > 0
-            ? `Genotipos declarados: ${declaredGenos.map((g) => `${g.gene}${g.diplotype ? ` ${g.diplotype}` : ""} (${g.phenotype})`).join(", ")}`
+          confirmedGenos.length > 0
+            ? `Genotipos clínicos confirmados: ${confirmedGenos.map((g) => `${g.gene}${g.diplotype ? ` ${g.diplotype}` : ""} (${g.phenotype})`).join(", ")}`
+            : null,
+          exploratoryGenos.length > 0
+            ? `Señales exploratorias en datos crudos SIN CONFIRMAR (requieren ensayo PGx clínico): ${exploratoryGenos.map((g) => `${g.gene}${g.diplotype ? ` ${g.diplotype}` : ""} (${g.phenotype})`).join(", ")}`
             : null,
           pgxAdj.length > 0
-            ? `Constancia PGx: ${pgxAdj.map((a) => `${a.summary_es} [${a.evidence_basis_es}]`).join(" ; ")}`
+            ? `Constancia PGx: ${pgxAdj.map((a) => `${a.summary_es} [${a.evidence_basis_es}]${a.technique_limitations_es ? ` {Límite: ${a.technique_limitations_es.slice(0, 120)}}` : ""}`).join(" ; ")}`
             : null,
         ]
           .filter(Boolean)

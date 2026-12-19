@@ -6,6 +6,8 @@ import {
   Bell,
   BellOff,
   BellRing,
+  BookOpen,
+  CalendarDays,
   CalendarPlus,
   CheckCircle2,
   ChevronDown,
@@ -20,6 +22,11 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
+import {
+  CalendarImportGuide,
+  detectCalendarPlatform,
+  type CalendarPlatform,
+} from "./CalendarImportGuide";
 import {
   buildGoogleCalendarAlarmLinks,
   buildPillboxAlarmsIcsString,
@@ -75,6 +82,36 @@ const WEEKDAY_DEFS = [
 ] as const;
 
 const ALL_WEEKDAY_CODES = WEEKDAY_DEFS.map((d) => d.code);
+
+const ALARM_DURATION_PRESETS: Array<{
+  days: number | null;
+  labelEs: string;
+  labelEn: string;
+  labelPt: string;
+  textEs: string;
+}> = [
+  { days: null, labelEs: "Continuo", labelEn: "Ongoing", labelPt: "Contínuo", textEs: "Uso continuo (crónico)" },
+  { days: 5, labelEs: "5 d", labelEn: "5 d", labelPt: "5 d", textEs: "5 días" },
+  { days: 7, labelEs: "7 d", labelEn: "7 d", labelPt: "7 d", textEs: "7 días" },
+  { days: 14, labelEs: "14 d", labelEn: "14 d", labelPt: "14 d", textEs: "14 días" },
+  { days: 30, labelEs: "30 d", labelEn: "30 d", labelPt: "30 d", textEs: "30 días (1 mes)" },
+  { days: 90, labelEs: "3 meses", labelEn: "3 mo", labelPt: "3 meses", textEs: "90 días (3 meses)" },
+  { days: 180, labelEs: "6 meses", labelEn: "6 mo", labelPt: "6 meses", textEs: "180 días (6 meses)" },
+];
+
+function computeEndDateLabel(startIso: string, durationDays: number | null): string | null {
+  if (!durationDays || durationDays < 1) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((startIso || "").trim());
+  if (!m) return null;
+  const startYear = Number(m[1]);
+  const dt = new Date(startYear, Number(m[2]) - 1, Number(m[3]));
+  if (Number.isNaN(dt.getTime())) return null;
+  dt.setDate(dt.getDate() + Math.max(0, durationDays - 1));
+  const dd = String(dt.getDate()).padStart(2, "0");
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const yyyy = dt.getFullYear();
+  return yyyy !== startYear ? `${dd}/${mm}/${yyyy}` : `${dd}/${mm}`;
+}
 
 function formatSelectedDaysSummary(
   row: PrintableScheduleRowOverride,
@@ -148,8 +185,11 @@ export function MedicationAlarmsCard({
   const { locale } = useLocale();
   const [expanded, setExpanded] = useState(false);
   const [showGcalLinks, setShowGcalLinks] = useState(false);
+  const [showImportGuide, setShowImportGuide] = useState(false);
+  const [lastExportCount, setLastExportCount] = useState<number | null>(null);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
   const [permState, setPermState] = useState<AlarmPermissionState>("default");
+  const [platform, setPlatform] = useState<CalendarPlatform>("windows");
 
   const t = (es: string, en: string, pt: string) =>
     locale === "en" ? en : locale === "pt" ? pt : es;
@@ -158,6 +198,7 @@ export function MedicationAlarmsCard({
 
   useEffect(() => {
     void adapter.getPermissionStatus().then(setPermState);
+    setPlatform(detectCalendarPlatform());
   }, [adapter]);
 
   const effectiveConfig = useMemo(
@@ -446,6 +487,37 @@ export function MedicationAlarmsCard({
     });
   };
 
+  const handleDurationChange = (
+    rowKey: string,
+    days: number | null,
+    explicitLabelEs?: string,
+  ) => {
+    if (days === null || Number.isNaN(days)) {
+      updateRowOverride(rowKey, {
+        duration_days: null,
+        duration_label_es: explicitLabelEs || "Uso continuo (crónico)",
+      });
+      return;
+    }
+    const clamped = Math.max(1, Math.min(365, Math.round(days)));
+    const presetMatch = ALARM_DURATION_PRESETS.find((p) => p.days === clamped);
+    updateRowOverride(rowKey, {
+      duration_days: clamped,
+      duration_label_es:
+        explicitLabelEs ||
+        presetMatch?.textEs ||
+        (clamped === 1 ? "1 día (dosis única)" : `${clamped} días`),
+    });
+  };
+
+  const handleStartDateChange = (nextIso: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nextIso)) return;
+    onChangeScheduleConfig({
+      ...effectiveConfig,
+      startDateIso: nextIso,
+    });
+  };
+
   const handleExportIcs = async () => {
     const { icsBody, eventCount } = buildPillboxAlarmsIcsString(schedule, effectiveConfig, {
       discreetMode: alarmPrefs.discreetMode,
@@ -470,6 +542,9 @@ export function MedicationAlarmsCard({
           files: [file],
           title: t("Alarmas de medicamentos (Pascal)", "Medication alarms (Pascal)", "Alarmes de medicamentos (Pascal)"),
         });
+        setLastExportCount(eventCount);
+        setShowImportGuide(true);
+        setExpanded(true);
         setExportFeedback(
           t(
             `Listo: ${eventCount} alarma(s) compartidas con tu calendario.`,
@@ -477,7 +552,6 @@ export function MedicationAlarmsCard({
             `Pronto: ${eventCount} alarme(s) compartilhados com sua agenda.`,
           ),
         );
-        window.setTimeout(() => setExportFeedback(null), 4000);
         return;
       }
     } catch {
@@ -491,14 +565,16 @@ export function MedicationAlarmsCard({
       alarmPrefs.groupedBySlot,
       { leadMinutes: alarmPrefs.leadMinutes, enabledDrugKeys },
     );
+    setLastExportCount(count);
+    setShowImportGuide(true);
+    setExpanded(true);
     setExportFeedback(
       t(
-        `Descargado archivo .ics con ${count} alarma(s) (abre el archivo para añadirlas a tu calendario).`,
-        `Downloaded .ics file with ${count} alarm(s) (open the file to add them to your calendar).`,
-        `Arquivo .ics baixado com ${count} alarme(s) (abra o arquivo para adicionar à sua agenda).`,
+        `Descargamos pascal-alarmas-medicamentos.ics con ${count} alarma(s). Revisa abajo los 3 pasos para cargarlo en tu calendario sin instalar ninguna app.`,
+        `Downloaded pascal-alarmas-medicamentos.ics with ${count} alarm(s). Follow the 3 steps below to load it into your calendar with no extra app.`,
+        `Baixamos pascal-alarmas-medicamentos.ics com ${count} alarme(s). Veja abaixo os 3 passos para carregar na sua agenda sem instalar nenhum app.`,
       ),
     );
-    window.setTimeout(() => setExportFeedback(null), 5000);
   };
 
   const handleToggleInAppAlarms = async (nextOn: boolean) => {
@@ -696,17 +772,30 @@ export function MedicationAlarmsCard({
 
           {/* 3. Per-Medication Editable Alarm Rows */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800">
               <span>
                 {t(
-                  "Horarios y días por medicamento (toca los días o la hora para ajustarlos)",
-                  "Days & times per medication (tap weekdays or clock times to adjust)",
-                  "Dias e horários por medicamento (toque nos dias ou na hora para ajustar)",
+                  "Horarios, días y duración por medicamento",
+                  "Times, days & duration per medication",
+                  "Horários, dias e duração por medicamento",
                 )}
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
-                {activeCount}/{schedulableRows.length} {t("activos", "active", "ativos")}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700">
+                  <CalendarDays className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  <span>{t("Inicio:", "Start:", "Início:")}</span>
+                  <input
+                    type="date"
+                    value={effectiveConfig.startDateIso}
+                    onChange={(ev) => handleStartDateChange(ev.target.value)}
+                    aria-label={t("Fecha de inicio de las alarmas", "Alarm start date", "Data de início dos alarmes")}
+                    className="bg-transparent text-[11px] font-bold text-slate-900 focus:outline-none"
+                  />
+                </label>
+                <span className="text-[11px] font-medium text-slate-500">
+                  {activeCount}/{schedulableRows.length} {t("activos", "active", "ativos")}
+                </span>
+              </div>
             </div>
 
             {schedulableRows.map((entry) => {
@@ -794,6 +883,17 @@ export function MedicationAlarmsCard({
                           >
                             {daysSummary}
                           </span>
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-950 ring-1 ring-amber-200">
+                            {entry.row.duration_days
+                              ? (() => {
+                                  const endLbl = computeEndDateLabel(
+                                    effectiveConfig.startDateIso,
+                                    entry.row.duration_days,
+                                  );
+                                  return `${entry.row.duration_days} ${t("días", "days", "dias")}${endLbl ? ` · ${t("hasta", "until", "até")} ${endLbl}` : ""}`;
+                                })()
+                              : t("Continuo", "Ongoing", "Contínuo")}
+                          </span>
                           {isEnabled && !entry.dueToday && (
                             <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                               {t("Hoy no toca", "Not due today", "Hoje não há dose")}
@@ -802,9 +902,6 @@ export function MedicationAlarmsCard({
                         </div>
                         <p className="mt-0.5 text-[11px] text-slate-600">
                           {entry.row.food_instruction_es}
-                          {entry.row.duration_days
-                            ? ` · ${entry.row.duration_days} ${t("días", "days", "dias")}`
-                            : ""}
                         </p>
                       </div>
                     </div>
@@ -964,6 +1061,79 @@ export function MedicationAlarmsCard({
                       )}
                     </div>
                   )}
+
+                  {/* Interactive Duration Selector Strip ("Por cuánto tiempo") */}
+                  {isEnabled && (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/60 pt-2">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="mr-0.5 text-[11px] font-semibold text-slate-600">
+                          {t("Por cuánto tiempo:", "Duration:", "Por quanto tempo:")}
+                        </span>
+                        {ALARM_DURATION_PRESETS.map((opt) => {
+                          const isSelected =
+                            opt.days === null
+                              ? !entry.row.duration_days
+                              : entry.row.duration_days === opt.days;
+                          const lbl =
+                            locale === "en"
+                              ? opt.labelEn
+                              : locale === "pt"
+                                ? opt.labelPt
+                                : opt.labelEs;
+                          return (
+                            <button
+                              key={`${entry.innKey}-dur-${opt.days ?? "ongoing"}`}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() =>
+                                handleDurationChange(entry.rowKey, opt.days, opt.textEs)
+                              }
+                              className={`rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                                isSelected
+                                  ? "bg-teal-800 text-white shadow-2xs"
+                                  : "border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-950"
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-[11px]">
+                        <label className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-0.5">
+                          <span className="text-[10px] font-semibold text-slate-500">
+                            {t("Exacto:", "Exact:", "Exato:")}
+                          </span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={entry.row.duration_days ?? ""}
+                            placeholder="∞"
+                            aria-label={`${t("Duración en días para", "Duration in days for", "Duração em dias para")} ${entry.drugInnEs}`}
+                            onChange={(ev) => {
+                              const raw = ev.target.value.trim();
+                              if (!raw) {
+                                handleDurationChange(entry.rowKey, null);
+                              } else {
+                                handleDurationChange(entry.rowKey, Number(raw));
+                              }
+                            }}
+                            className="w-12 bg-transparent text-center font-mono-code text-xs font-bold text-slate-900 focus:outline-none"
+                          />
+                          <span className="text-[10px] font-semibold text-slate-500">
+                            {t("días", "days", "dias")}
+                          </span>
+                        </label>
+                        {entry.row.duration_days && (
+                          <span className="text-[10px] font-semibold text-teal-900">
+                            → {computeEndDateLabel(effectiveConfig.startDateIso, entry.row.duration_days)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -1031,44 +1201,100 @@ export function MedicationAlarmsCard({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
+                {platform === "android" ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={activeCount === 0 || isSafetyHoldActive}
+                      onClick={() => setShowGcalLinks((v) => !v)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900 disabled:opacity-40"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("Google Calendar directo (1 toque · sin archivo)", "Direct Google Calendar (1 tap · no file)", "Google Agenda direto (1 toque · sem arquivo)")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeCount === 0 || isSafetyHoldActive}
+                      onClick={() => void handleExportIcs()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-bold text-teal-950 transition hover:bg-teal-50 disabled:opacity-40"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      {t("Descargar archivo .ics", "Download .ics file", "Baixar arquivo .ics")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={activeCount === 0 || isSafetyHoldActive}
+                      onClick={() => void handleExportIcs()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900 disabled:opacity-40"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("Exportar alarmas (.ics · iPhone / PC)", "Export alarms (.ics · iPhone / PC)", "Exportar alarmes (.ics · iPhone / PC)")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeCount === 0 || isSafetyHoldActive}
+                      onClick={() => setShowGcalLinks((v) => !v)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-bold text-teal-950 transition hover:bg-teal-50 disabled:opacity-40"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      {t("Google Calendar (1 clic · sin archivo)", "Google Calendar (1 click · no file)", "Google Agenda (1 clique · sem arquivo)")}
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  disabled={activeCount === 0 || isSafetyHoldActive}
-                  onClick={() => void handleExportIcs()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900 disabled:opacity-40"
+                  aria-expanded={showImportGuide}
+                  onClick={() => setShowImportGuide((v) => !v)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-800 transition hover:border-teal-400 hover:bg-teal-50/70"
                 >
-                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t("Exportar alarmas (.ics · iPhone / PC)", "Export alarms (.ics · iPhone / PC)", "Exportar alarmes (.ics · iPhone / PC)")}
-                </button>
-                <button
-                  type="button"
-                  disabled={activeCount === 0 || isSafetyHoldActive}
-                  onClick={() => setShowGcalLinks((v) => !v)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-bold text-teal-950 transition hover:bg-teal-50 disabled:opacity-40"
-                >
-                  <ExternalLink className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  {t("Google Calendar (Android)", "Google Calendar (Android)", "Google Agenda (Android)")}
+                  <BookOpen className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  {showImportGuide
+                    ? t("Ocultar tutorial .ics", "Hide .ics tutorial", "Ocultar tutorial .ics")
+                    : t("¿Cómo agregarlo a mi calendario? (Tutorial)", "How do I load the .ics file? (Tutorial)", "Como adicionar à minha agenda? (Tutorial)")}
                 </button>
               </div>
 
               {showGcalLinks && gcalLinks.length > 0 && (
                 <div className="space-y-1 rounded-lg border border-teal-200 bg-white p-2.5">
+                  <div className="mb-1 text-[10.5px] font-bold text-teal-950">
+                    {t(
+                      "Toca cada medicamento para guardarlo directo en Google Calendar (sin descargar archivo):",
+                      "Tap each medicine to save directly into Google Calendar (no file download):",
+                      "Toque em cada remédio para salvar direto no Google Agenda (sem baixar arquivo):",
+                    )}
+                  </div>
                   {gcalLinks.map((lnk) => (
                     <a
                       key={lnk.id}
                       href={lnk.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-50"
+                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] font-semibold text-teal-900 hover:bg-teal-50"
                     >
                       <span>{lnk.label_es}</span>
-                      <span className="inline-flex items-center gap-1 font-mono-code text-[10px] text-slate-600">
+                      <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] text-slate-600">
+                        {lnk.duration_es && (
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-sans font-semibold text-amber-950 ring-1 ring-amber-200">
+                            {lnk.duration_es}
+                          </span>
+                        )}
                         {lnk.time_es}
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </span>
                     </a>
                   ))}
                 </div>
+              )}
+
+              {showImportGuide && (
+                <CalendarImportGuide
+                  justDownloadedCount={lastExportCount}
+                  onOpenDirectGoogleCalendar={() => setShowGcalLinks(true)}
+                  onClose={() => setShowImportGuide(false)}
+                />
               )}
             </div>
 

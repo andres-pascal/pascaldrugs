@@ -285,4 +285,79 @@ describe("scheduleSpacingGuard, calendarIcs & alarmScheduler (v2.24.0)", () => {
     expect(buildTodayAlarmOccurrences(altSchedule, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, day1)).toHaveLength(0);
     expect(buildTodayAlarmOccurrences(altSchedule, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, day2)).toHaveLength(1);
   });
+
+  it("honors edited duration_days (7d, 180d L·X·V, and ongoing null) in .ics COUNT, Google Calendar duration_es, and end-date cutoff", () => {
+    const durSchedule: DailySchedulePlan = {
+      slots: [
+        {
+          slot_id: "with_dinner",
+          label_es: "Con la cena",
+          suggested_time_es: "19:30",
+          items: [
+            {
+              drug_inn_es: "Isotretinoína (Acné severo)",
+              drug_inn_en: "isotretinoin",
+              is_chronic: true,
+              dose_text: "20 mg",
+              food_instruction_es: "Con comida",
+              frequency_label_es: "Días: L-X-V",
+              suggested_times_es: ["19:30"],
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+            {
+              drug_inn_es: "Ácido tranexámico",
+              drug_inn_en: "tranexamic acid",
+              is_chronic: false,
+              dose_text: "500 mg",
+              food_instruction_es: "Con o sin comidas",
+              frequency_label_es: "1 vez al día",
+              suggested_times_es: ["08:00"],
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+          ],
+        },
+      ],
+      spacing_conflicts_resolved_es: [],
+      pillbox_warnings_es: [],
+      cannot_fix_by_spacing_es: [],
+    };
+    const cfg = buildDefaultPrintableScheduleConfig(durSchedule);
+    cfg.startDateIso = "2026-12-18";
+    // Isotretinoin: L·X·V for 180 days (~6 months -> ceil(180/7 * 3) = 78 occurrences)
+    cfg.rowOverrides.isotretinoin.cadence_mode = "specific_weekdays";
+    cfg.rowOverrides.isotretinoin.weekdays = ["L", "X", "V"];
+    cfg.rowOverrides.isotretinoin.duration_days = 180;
+    // Tranexamic acid: 7 days daily -> COUNT=7, stops firing on day 8 (Dec 25)
+    cfg.rowOverrides["tranexamic acid"].duration_days = 7;
+
+    const { icsBody } = buildPillboxAlarmsIcsString(durSchedule, cfg, { groupedBySlot: false });
+    expect(icsBody).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR;COUNT=78");
+    expect(icsBody).toContain("RRULE:FREQ=DAILY;COUNT=7");
+
+    const gcal = buildGoogleCalendarAlarmLinks(durSchedule, cfg, false);
+    expect(gcal.find((l) => l.id.startsWith("isotretinoin"))?.duration_es).toBe("180 días");
+    expect(gcal.find((l) => l.id.startsWith("tranexamic acid"))?.duration_es).toBe("7 días");
+
+    const day7 = new Date(2026, 11, 24, 7, 0, 0); // diffDays = 6 (< 7 -> still due!)
+    const day8 = new Date(2026, 11, 25, 7, 0, 0); // diffDays = 7 (>= 7 -> finished!)
+    expect(
+      buildTodayAlarmOccurrences(durSchedule, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, day7).map(
+        (o) => o.drugInnEn,
+      ),
+    ).toContain("tranexamic acid");
+    expect(
+      buildTodayAlarmOccurrences(durSchedule, cfg, DEFAULT_MEDICATION_ALARM_PREFS, {}, day8).map(
+        (o) => o.drugInnEn,
+      ),
+    ).not.toContain("tranexamic acid");
+
+    // Ongoing (null) omits COUNT completely
+    cfg.rowOverrides["tranexamic acid"].duration_days = null;
+    const { icsBody: ongoingIcs } = buildPillboxAlarmsIcsString(durSchedule, cfg, { groupedBySlot: false });
+    expect(ongoingIcs).toContain("RRULE:FREQ=DAILY\r\n");
+  });
 });

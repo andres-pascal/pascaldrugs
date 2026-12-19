@@ -642,6 +642,7 @@ export interface GoogleCalendarAlarmLink {
   id: string;
   label_es: string;
   time_es: string;
+  duration_es?: string;
   url: string;
   isChronic: boolean;
 }
@@ -768,6 +769,11 @@ export function buildGoogleCalendarAlarmLinks(
             ? `Toma ${discreetBandLabel} 💊 (modo discreto)`
             : `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
           time_es: `${gcalDayPrefix}${hhmmLabel}`,
+          duration_es: isSingle
+            ? "1 día"
+            : finiteDays
+              ? `${finiteDays} días`
+              : "Continuo",
           url: `https://calendar.google.com/calendar/render?${qParts.join("&")}`,
           isChronic: !finiteDays && !isSingle,
         });

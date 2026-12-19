@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   BellRing,
+  BookOpen,
   CalendarPlus,
   Check,
   Copy,
@@ -16,6 +17,7 @@ import {
   Smartphone,
   Stethoscope,
 } from "lucide-react";
+import { CalendarImportGuide } from "./CalendarImportGuide";
 import { loadAlarmPrefs } from "@/lib/alarmStorage";
 import {
   buildCaregiverEmailPayload,
@@ -64,6 +66,7 @@ export function PillboxMobileHandoff({
   profileKey = "default",
 }: PillboxMobileHandoffProps) {
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
+  const [showImportGuide, setShowImportGuide] = useState(false);
   const [showGoogleCal, setShowGoogleCal] = useState(false);
   const [discreetCalendar, setDiscreetCalendar] = useState(false);
   const [groupedAlarms, setGroupedAlarms] = useState(true);
@@ -108,6 +111,7 @@ export function PillboxMobileHandoff({
       enabledDrugKeys: enabledAlarmDrugKeys,
     });
     setAlarmsCount(count);
+    if (count > 0) setShowImportGuide(true);
   };
 
   const takenTodayMap = typeof window !== "undefined" ? loadDailyTakenDoses(profileKey) : null;
@@ -268,6 +272,16 @@ export function PillboxMobileHandoff({
 
           <button
             type="button"
+            aria-expanded={showImportGuide}
+            onClick={() => setShowImportGuide((prev) => !prev)}
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 transition hover:border-teal-400 hover:bg-teal-50/70"
+          >
+            <BookOpen className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+            {showImportGuide ? "Ocultar tutorial .ics" : "¿Cómo cargar el .ics?"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => void handleNativeShare()}
             className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800"
           >
@@ -374,15 +388,21 @@ export function PillboxMobileHandoff({
           </button>
         </div>
 
-        {alarmsCount !== null && (
-          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950">
+        {alarmsCount !== null && alarmsCount === 0 && (
+          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
             <strong>
-              {alarmsCount > 0
-                ? `Archivo .ics listo con ${alarmsCount} ${alarmsCount === 1 ? "alarma" : "alarmas"} (aviso 10 min antes y a la hora exacta).`
-                : "No hay tomas con horario fijo para generar alarmas (solo PRN o retenidos por confirmar)."}
-            </strong>{" "}
-            {alarmsCount > 0 &&
-              "En iPhone/Mac se importa directo a Apple Calendar. Si usas Android y no abre el archivo .ics, usa el botón verde 'Alarmas Google Calendar' de arriba."}
+              No hay tomas con horario fijo para generar alarmas (solo PRN o retenidos por confirmar).
+            </strong>
+          </div>
+        )}
+
+        {showImportGuide && (
+          <div className="mt-3">
+            <CalendarImportGuide
+              justDownloadedCount={alarmsCount && alarmsCount > 0 ? alarmsCount : null}
+              onOpenDirectGoogleCalendar={() => setShowGoogleCal(true)}
+              onClose={() => setShowImportGuide(false)}
+            />
           </div>
         )}
 

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
+import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, Network, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
 import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
@@ -355,14 +355,24 @@ export function Header({
           </Link>
 
           {viewMode === "professional" && (
-            <Link
-              href="/guias"
-              title={t.header.guidelinesTitle}
-              className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
-            >
-              <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-              {t.header.guidelinesBtn}
-            </Link>
+            <>
+              <Link
+                href="/guias"
+                title={t.header.guidelinesTitle}
+                className="hidden items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100 sm:inline-flex"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                {t.header.guidelinesBtn}
+              </Link>
+              <Link
+                href="/grafo"
+                title="Atlas del Grafo Farmacológico: comunidades terapéuticas y fármacos puente entre especialidades"
+                className="hidden items-center gap-1 rounded-xl border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-xs font-bold text-teal-950 transition hover:bg-teal-100 sm:inline-flex"
+              >
+                <Network className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                Grafo
+              </Link>
+            </>
           )}
 
           {onOpenTour && (

@@ -43,6 +43,7 @@ from app.engine.lab_guideline_engine import (
     get_lab_reference_catalog_payload,
 )
 from app.engine.monograph_engine import build_quick_monograph
+from app.engine.pharmacological_graph import get_pharmacological_graph_state
 from app.engine.posology_engine import build_posology_reference_for_drug
 from app.engine.vaccine_engine import build_standalone_vaccine_catalog
 from app.i18n.catalog_i18n import (
@@ -64,6 +65,7 @@ from app.schemas import (
     BoxTextMatchResponse,
     DrugPosologyReference,
     DrugSearchItem,
+    GraphAtlasResponse,
     GuidelineCatalogResponse,
     LabReferenceCatalogResponse,
     PassiveAdrAssessment,
@@ -770,6 +772,19 @@ def list_vaccines_catalog(
         latex_allergy=latex_allergy,
         lang=normalize_lang(lang),
     )
+
+
+@app.get("/api/v1/graph/atlas", response_model=GraphAtlasResponse)
+def get_pharmacological_graph_atlas(request: Request):
+    """Read-only multilayer pharmacological graph atlas: therapeutic communities, specialty bridge drugs & gap audit (0% PHI, No-SaMD)."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return get_pharmacological_graph_state().atlas
 
 
 @app.get("/api/v1/posology/reference", response_model=DrugPosologyReference)

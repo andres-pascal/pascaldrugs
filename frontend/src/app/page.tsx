@@ -3265,6 +3265,7 @@ export default function HomePage() {
                           anticholinergicBurden={result.anticholinergic_burden}
                           hideAcb={isPediatric}
                           familyComparisons={result.family_comparisons}
+                          graphInsights={result.graph_insights}
                           currentMedications={medications}
                           onIntegrateFamilyDrugs={(drugsToAdd, opts) =>
                             handleIntegrateExploratoryDrugs(drugsToAdd, {

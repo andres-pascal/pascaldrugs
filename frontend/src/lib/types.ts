@@ -748,6 +748,10 @@ export interface FamilyAlternativeOption {
   selectable_query_values?: string[];
   therapeutic_function_es?: string;
   mechanism_of_action_es?: string;
+  is_graph_derived?: boolean;
+  regimen_major_clashes?: number | null;
+  regimen_moderate_clashes?: number | null;
+  structural_similarity_pct?: number | null;
 }
 
 export interface FamilyAlternativeComparison {
@@ -759,6 +763,128 @@ export interface FamilyAlternativeComparison {
   trigger_reason_es: string;
   options: FamilyAlternativeOption[];
   shared_decision_note_es: string;
+  is_graph_derived?: boolean;
+  clash_reduction_badge_es?: string | null;
+}
+
+export interface GraphAtlasCommunityMember {
+  inn_en: string;
+  inn_es: string;
+  atc_code: string;
+  ddi_degree: number;
+  is_supplement: boolean;
+}
+
+export interface GraphAtlasCommunity {
+  community_id: string;
+  label_es: string;
+  primary_atc1: string;
+  atc1_codes: string[];
+  member_count: number;
+  medications_count: number;
+  supplements_count: number;
+  internal_ddi_edges: number;
+  external_bridge_edges: number;
+  avg_ddi_degree: number;
+  top_hubs_es: string[];
+  top_guidelines_es: string[];
+  members_sample: GraphAtlasCommunityMember[];
+}
+
+export interface GraphBridgeDrugItem {
+  inn_en: string;
+  inn_es: string;
+  atc_code: string;
+  home_community_id: string;
+  home_community_label_es: string;
+  ddi_degree: number;
+  participation_coeff: number;
+  betweenness_norm: number;
+  communities_bridged_count: number;
+  communities_bridged_labels_es: string[];
+  guidelines_bridged_count: number;
+  guidelines_bridged_es: string[];
+  bridge_score: number;
+  bridge_role_es: string;
+}
+
+export interface GraphCrossAtcSiblingItem {
+  drug_a_en: string;
+  drug_a_es: string;
+  atc4_a: string;
+  drug_b_en: string;
+  drug_b_es: string;
+  atc4_b: string;
+  jaccard_similarity: number;
+  shared_ddi_neighbors_count: number;
+  shared_ddi_neighbors_sample_es: string[];
+}
+
+export interface GraphCoverageGapAudit {
+  total_inns: number;
+  connected_clinical_inns: number;
+  connected_clinical_pct: number;
+  ddi_covered_inns: number;
+  cyp_covered_inns: number;
+  pgx_covered_inns: number;
+  guideline_covered_inns: number;
+  isolated_count: number;
+  isolated_by_atc1: Record<string, number>;
+  isolated_sample: Array<{
+    inn_en: string;
+    inn_es: string;
+    atc_code: string;
+    is_supplement: boolean;
+  }>;
+}
+
+export interface GraphAtlasResponse {
+  total_inns: number;
+  medications_count: number;
+  supplements_count: number;
+  ddi_edges: number;
+  ddi_connected_components: number;
+  giant_component_nodes: number;
+  giant_component_pct: number;
+  modularity_q: number;
+  atc1_count: number;
+  atc3_count: number;
+  atc4_count: number;
+  communities_count: number;
+  atc1_distribution: Array<{ code: string; label_es: string; count: number }>;
+  communities: GraphAtlasCommunity[];
+  top_bridge_drugs: GraphBridgeDrugItem[];
+  cross_atc_siblings: GraphCrossAtcSiblingItem[];
+  coverage_audit: GraphCoverageGapAudit;
+}
+
+export interface RegimenCommunityTouch {
+  community_id: string;
+  label_es: string;
+  drugs_es: string[];
+}
+
+export interface RegimenBridgeDrugAlert {
+  inn_en: string;
+  inn_es: string;
+  home_community_label_es: string;
+  ddi_degree: number;
+  participation_coeff: number;
+  betweenness_norm: number;
+  communities_bridged_count: number;
+  communities_bridged_labels_es: string[];
+  guidelines_bridged_es: string[];
+  bridge_score: number;
+  bridge_role_es: string;
+  patient_tip_es: string;
+}
+
+export interface RegimenGraphInsights {
+  cross_specialty_span_count: number;
+  communities_touched: RegimenCommunityTouch[];
+  bridge_drugs: RegimenBridgeDrugAlert[];
+  graph_substitutes_generated: number;
+  modularity_q_reference: number;
 }
 
 export interface ExposureAlert {
@@ -1589,6 +1715,7 @@ export interface AnalyzeResponse {
   unresolved_inputs: string[];
   knowledge_last_reviewed_iso?: string;
   data_confidence?: DataConfidenceAssessment | null;
+  graph_insights?: RegimenGraphInsights | null;
 }
 
 export interface DrugSearchItem {

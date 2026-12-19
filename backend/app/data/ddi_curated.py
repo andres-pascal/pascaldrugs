@@ -1817,10 +1817,235 @@ _apply_v230_supplements_ddi_expansion()
 _apply_v260_youth_ddi_expansion()
 _apply_v282_clinical_safety_ddis()
 _apply_v290_ddi_expansion()
+def _apply_v2250_graph_gap_ddis() -> None:
+    """Cure clinically documented peripheral-node DDI gaps surfaced by the v2.25.0 Multilayer Graph Audit.
+    Note: Methotrexate + Folic Acid is intentionally modeled as a protective synergy (`synergy_mtx_folate`)
+    in regimen_coherence + schedule spacing guardrails rather than an alarming DDI card."""
+    CURATED_DDIS.extend(
+        [
+            CuratedDdi(
+                drug_a="folic acid",
+                drug_b="phenytoin",
+                severity="moderate",
+                mechanism_type="PK",
+                shared_pathways=("Folate cofactor / CYP2C9"),
+                title_es="Descenso de niveles de fenitoína al iniciar dosis altas de ácido fólico",
+                patient_title_es="El ácido fólico en dosis altas puede bajar el efecto de la fenitoína",
+                patient_summary_es=(
+                    "La fenitoína puede bajar tus reservas de ácido fólico, pero empezar suplementos en dosis altas "
+                    "sin ajuste puede acelerar la eliminación de la fenitoína y facilitar crisis convulsivas."
+                ),
+                clinical_detail_es=(
+                    "El folato actúa como cofactor en el metabolismo de fenitoína; suplementaciones ≥1–5 mg/día pueden reducir "
+                    "concentraciones séricas de fenitoína entre 15–50 %, precipitando pérdida de control comicial."
+                ),
+                red_flag_symptoms_es=("reaparición o aumento de convulsiones", "auras o episodios de desconexión"),
+                management_es="No iniciar ni suspender ácido fólico en dosis terapéuticas sin avisar a neurología; monitorizar niveles plasmáticos de fenitoína si se ajusta.",
+                source="FDA Drug Label / AEMPS SmPC",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Niveles séricos de fenitoína (valle)",),
+            ),
+            CuratedDdi(
+                drug_a="folic acid",
+                drug_b="phenobarbital",
+                severity="moderate",
+                mechanism_type="PK",
+                shared_pathways=("Folate cofactor / Hepatic metabolism"),
+                title_es="Interacción bidireccional fenobarbital ↔ ácido fólico",
+                patient_title_es="El ácido fólico en dosis altas puede modificar el nivel de fenobarbital",
+                patient_summary_es=(
+                    "El uso prolongado de fenobarbital puede bajar el ácido fólico, pero iniciar dosis altas de ácido fólico "
+                    "sin control médico puede reducir ligeramente la concentración de fenobarbital."
+                ),
+                clinical_detail_es=(
+                    "La suplementación con folato puede incrementar el aclaramiento metabólico del fenobarbital en algunos pacientes; "
+                    "conviene mantener una dosis estable supervisada."
+                ),
+                red_flag_symptoms_es=("aumento de frecuencia de crisis",),
+                management_es="Mantener una pauta estable acordada con neurología y vigilar control clínico si se inicia o modifica el suplemento.",
+                source="FDA Drug Label / AEMPS SmPC",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Niveles de fenobarbital si cambia el control clínico",),
+            ),
+            CuratedDdi(
+                drug_a="garlic extract",
+                drug_b="warfarin",
+                severity="moderate",
+                mechanism_type="PD",
+                shared_pathways=("Platelet aggregation", "Hemostasis"),
+                title_es="Riesgo aumentado de sangrado por efecto antiagregante del ajo concentrado con warfarina",
+                patient_title_es="El suplemento de ajo concentrado puede aumentar el riesgo de sangrado con warfarina",
+                patient_summary_es=(
+                    "El ajo en cápsulas o extracto concentrado (a diferencia del ajo usado normalmente para cocinar) "
+                    "afina la sangre y sumado a warfarina puede favorecer moretones o sangrados."
+                ),
+                clinical_detail_es=(
+                    "Los extractos concentrados de Allium sativum (alicina/ajoeno) inhiben la agregación plaquetaria "
+                    "y pueden potenciar el riesgo hemorrágico en pacientes anticoagulados con antagonistas de vitamina K."
+                ),
+                red_flag_symptoms_es=("sangrado de encías o nariz que no cede", "moretones grandes sin golpe", "heces negras o con sangre", "orina rojiza"),
+                management_es="Evitar suplementos concentrados de ajo mientras tomes warfarina o consultar antes de iniciar/suspender y vigilar INR.",
+                source="FDA / NIH ODS / AEMPS SmPC",
+                resolution_owner="pharmacist",
+                monitoring_labs_es=("INR si hubo consumo reciente o suspensión",),
+            ),
+            CuratedDdi(
+                drug_a="garlic extract",
+                drug_b="acenocoumarol",
+                severity="moderate",
+                mechanism_type="PD",
+                shared_pathways=("Platelet aggregation", "Hemostasis"),
+                title_es="Riesgo aumentado de sangrado por ajo concentrado con acenocumarol",
+                patient_title_es="El suplemento de ajo concentrado puede sumar riesgo de sangrado con acenocumarol",
+                patient_summary_es=(
+                    "Las cápsulas o extractos concentrados de ajo tienen efecto antiagregante y, junto a acenocumarol, "
+                    "pueden aumentar el riesgo de hematomas o hemorragias."
+                ),
+                clinical_detail_es=(
+                    "Inhibición plaquetaria aditiva por compuestos organosulfurados de extractos concentrados de ajo sobre anticoagulación con AVK."
+                ),
+                red_flag_symptoms_es=("sangrado inusual", "moretones extensos", "heces oscuras"),
+                management_es="Evitar suplementos concentrados de ajo (el ajo culinario en comida habitual no suele ser problema) y vigilar INR ante cambios.",
+                source="AEMPS SmPC / NIH ODS",
+                resolution_owner="pharmacist",
+                monitoring_labs_es=("INR",),
+            ),
+            CuratedDdi(
+                drug_a="garlic extract",
+                drug_b="clopidogrel",
+                severity="moderate",
+                mechanism_type="PD",
+                shared_pathways=("Platelet aggregation",),
+                title_es="Efecto antiagregante aditivo entre extracto concentrado de ajo y clopidogrel",
+                patient_title_es="El suplemento de ajo concentrado suma efecto antiagregante al clopidogrel",
+                patient_summary_es=(
+                    "Tanto el clopidogrel como los suplementos concentrados de ajo reducen la agregación de las plaquetas; "
+                    "combinarlos puede aumentar la aparición de moretones o sangrados."
+                ),
+                clinical_detail_es=(
+                    "Sumación farmacodinámica antiplaquetaria (inhibición P2Y12 + inhibición de tromboxano/agregación por extracto concentrado de ajo)."
+                ),
+                red_flag_symptoms_es=("moretones frecuentes sin golpe", "sangrado nasal o gingival prolongado", "sangre en heces u orina"),
+                management_es="Evitar suplementos concentrados de ajo (en especial antes de cirugías o procedimientos dentales) o consultarlo en farmacia/medicina.",
+                source="NIH ODS / FDA Label",
+                resolution_owner="pharmacist",
+            ),
+            CuratedDdi(
+                drug_a="cranberry",
+                drug_b="warfarin",
+                severity="moderate",
+                mechanism_type="PK+PD",
+                shared_pathways=("CYP2C9 (possible)", "INR modulation"),
+                title_es="Posible elevación del INR con extracto concentrado de arándano rojo y warfarina",
+                patient_title_es="El arándano rojo concentrado puede descontrolar el INR con warfarina",
+                patient_summary_es=(
+                    "En dosis altas o cápsulas concentradas, el arándano rojo se ha asociado en reportes clínicos "
+                    "a subidas del INR y mayor riesgo de sangrado en personas que toman warfarina."
+                ),
+                clinical_detail_es=(
+                    "Reportes de farmacovigilancia (MHRA/FDA/AEMPS) describen elevación de INR con extractos concentrados o grandes volúmenes de jugo de arándano rojo."
+                ),
+                red_flag_symptoms_es=("sangrado inusual", "moretones nuevos", "orina rosada o heces negras"),
+                management_es="Evitar cápsulas concentradas de arándano rojo durante el tratamiento con warfarina o controlar el INR si se inicia o suspende.",
+                source="FDA Drug Label / AEMPS / MHRA",
+                resolution_owner="pharmacist",
+                monitoring_labs_es=("INR",),
+            ),
+            CuratedDdi(
+                drug_a="cranberry",
+                drug_b="acenocoumarol",
+                severity="moderate",
+                mechanism_type="PK+PD",
+                shared_pathways=("CYP2C9 (possible)", "INR modulation"),
+                title_es="Posible potenciación del efecto anticoagulante de acenocumarol con arándano rojo concentrado",
+                patient_title_es="El arándano rojo concentrado puede elevar el INR con acenocumarol",
+                patient_summary_es=(
+                    "Los suplementos concentrados de arándano rojo pueden alterar el control del acenocumarol y favorecer sangrados."
+                ),
+                clinical_detail_es=(
+                    "Potenciación potencial del efecto AVK descrita en fichas técnicas europeas de acenocumarol/warfarina."
+                ),
+                red_flag_symptoms_es=("sangrado de encías o nariz", "moretones espontáneos"),
+                management_es="Evitar extractos concentrados de arándano rojo mientras tomes acenocumarol o realizar control de INR.",
+                source="AEMPS SmPC / EMA",
+                resolution_owner="pharmacist",
+                monitoring_labs_es=("INR",),
+            ),
+            CuratedDdi(
+                drug_a="green tea extract",
+                drug_b="nadolol",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("OATP1A2 intestinal",),
+                title_es="Bloqueo de absorción de nadolol por catequinas del té verde (EGCG) vía OATP1A2",
+                patient_title_es="El extracto de té verde puede impedir que el nadolol se absorba y pierda su efecto",
+                patient_summary_es=(
+                    "Las catequinas concentradas del té verde (EGCG) bloquean el transportador intestinal que absorbe el nadolol, "
+                    "reduciendo drásticamente la cantidad de medicamento que llega a la sangre."
+                ),
+                clinical_detail_es=(
+                    "Estudios farmacocinéticos clínicos demostraron que el té verde/EGCG inhibe OATP1A2 intestinal y reduce el AUC de nadolol hasta en ~85 %, "
+                    "atenuando su efecto antihipertensivo y antiarrítmico."
+                ),
+                red_flag_symptoms_es=("subida de presión arterial", "palpitaciones o pulso acelerado"),
+                management_es="Evitar extractos concentrados de té verde (EGCG) mientras tomes nadolol y consultar con tu médico si notas pérdida de control.",
+                source="NIH ODS / Clinical PK Literature (OATP1A2)",
+                resolution_owner="pharmacist",
+            ),
+            CuratedDdi(
+                drug_a="green tea extract",
+                drug_b="atorvastatin",
+                severity="moderate",
+                mechanism_type="PK+PD",
+                shared_pathways=("OATP1B1 / OATP1B3", "Hepatic safety"),
+                title_es="Interferencia en transportadores OATP y riesgo hepático aditivo con extracto concentrado de té verde (EGCG)",
+                patient_title_es="El extracto concentrado de té verde puede interferir con la atorvastatina y sobrecargar el hígado",
+                patient_summary_es=(
+                    "Los suplementos concentrados de té verde (cápsulas «quemagrasa» con EGCG alto) pueden alterar la absorción "
+                    "de la atorvastatina y sumar estrés hepático, sobre todo si se toman en ayunas."
+                ),
+                clinical_detail_es=(
+                    "Dosis altas de EGCG (≥800 mg/día, alerta EFSA) se asocian a elevación de transaminasas e inhibición de OATP1B1/1B3; "
+                    "junto a estatinas incrementa la vigilancia de función hepática y mialgias."
+                ),
+                red_flag_symptoms_es=("color amarillento en piel u ojos", "orina oscura", "dolor abdominal superior derecho", "dolor muscular intenso"),
+                management_es="Evitar suplementos concentrados de EGCG junto a estatinas (el té verde en infusión moderada tiene mucho menos riesgo) y revisar transaminasas si hubo consumo alto.",
+                source="EFSA Safety Opinion / NIH LiverTox / AEMPS",
+                resolution_owner="pharmacist",
+                monitoring_labs_es=("Transaminasas (ALT/AST) si consumo concentrado o síntomas",),
+            ),
+            CuratedDdi(
+                drug_a="hydroxocobalamin",
+                drug_b="metformin",
+                severity="minor",
+                mechanism_type="PK",
+                shared_pathways=("Ileal vitamin B12 absorption",),
+                title_es="Uso complementario: metformina crónica reduce absorción de B12; hidroxocobalamina corrige el déficit",
+                patient_title_es="La metformina a largo plazo puede bajar la vitamina B12 (esta combinación suele ser protectora)",
+                patient_summary_es=(
+                    "Tomar metformina durante años puede disminuir gradualmente la vitamina B12; la hidroxocobalamina "
+                    "se utiliza precisamente para reponerla y evitar hormigueos o anemia."
+                ),
+                clinical_detail_es=(
+                    "La metformina interfiere con la absorción ileal calcio-dependiente del complejo factor intrínseco-B12 (alerta MHRA/ADA); "
+                    "la reposición con hidroxocobalamina parenteral u oral a dosis altas es compatible y frecuentemente intencional."
+                ),
+                red_flag_symptoms_es=("hormigueo en manos o pies", "cansancio persistente o palidez"),
+                management_es="Combinación segura y habitualmente intencional; confirmar periódicamente niveles de vitamina B12 con tu médico.",
+                source="ADA Standards of Care / MHRA / AEMPS SmPC",
+                resolution_owner="shared",
+                is_often_intentional=True,
+                monitoring_labs_es=("Vitamina B12 sérica anual en uso crónico de metformina",),
+            ),
+        ]
+    )
+
+
 _apply_v2100_ddi_expansion()
 _apply_v2110_ddi_expansion()
 _apply_v2111_symmetry_ddis()
 _apply_registered_waves_ddi()
+_apply_v2250_graph_gap_ddis()
 
 # Canonical deduplication: guarantees 1:1 parity between CURATED_DDIS and CURATED_DDI_MAP (latest pack wins)
 CURATED_DDI_MAP: dict[tuple[str, str], CuratedDdi] = {

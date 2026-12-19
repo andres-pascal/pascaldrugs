@@ -871,8 +871,32 @@ def build_family_comparisons(
             )
         )
 
-    final_comps = comparisons[:4]
+    # Append Graph-Powered Low-Clash Substitutes for active clashing drugs outside the 9 hand-curated families
     es_to_en = {d.inn_es.lower(): d.inn_en for d in active_drugs}
+    already_covered_triggers: set[str] = set()
+    for comp in comparisons:
+        if comp.trigger_drug_en:
+            already_covered_triggers.add(comp.trigger_drug_en)
+        elif comp.trigger_drug_es.lower() in es_to_en:
+            already_covered_triggers.add(es_to_en[comp.trigger_drug_es.lower()])
+        for opt in comp.options:
+            if opt.is_current_in_regimen:
+                already_covered_triggers.add(opt.inn_en)
+
+    remaining_slots = max(0, 4 - len(comparisons))
+    if remaining_slots > 0 and interactions:
+        from app.engine.pharmacological_graph import build_graph_substitute_comparisons
+
+        graph_comps = build_graph_substitute_comparisons(
+            active_drugs=active_drugs,
+            interactions=interactions,
+            profile=profile,
+            already_covered_triggers_en=already_covered_triggers,
+            max_new_tables=min(2, remaining_slots),
+        )
+        comparisons.extend(graph_comps)
+
+    final_comps = comparisons[:4]
     for comp in final_comps:
         if not comp.therapeutic_function_es:
             comp.therapeutic_function_es = _THERAPEUTIC_FUNCTION_BY_FAMILY_ES.get(

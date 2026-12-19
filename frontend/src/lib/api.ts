@@ -8,6 +8,7 @@ import type {
   CountryOption,
   DrugPosologyReference,
   DrugSearchItem,
+  GraphAtlasResponse,
   GuidelineCatalogResponse,
   LabReferenceCatalogResponse,
   PassiveAdrAssessment,
@@ -299,6 +300,12 @@ export async function getVaccinesCatalog(
   if (options.anticoagulated) params.set("anticoagulated", "true");
   if (options.latexAllergy) params.set("latex_allergy", "true");
   return fetchJson(`/vaccines/catalog?${params.toString()}`, { signal, timeoutMs: 12_000 });
+}
+
+export async function getPharmacologicalGraphAtlas(
+  signal?: AbortSignal,
+): Promise<GraphAtlasResponse> {
+  return fetchJson("/graph/atlas", { signal, timeoutMs: 15_000 });
 }
 
 export async function getDrugPosologyReference(

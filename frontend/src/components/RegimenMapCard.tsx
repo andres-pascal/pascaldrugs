@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowRightLeft,
@@ -10,11 +11,13 @@ import {
   Compass,
   Droplets,
   ExternalLink,
+  GitBranch,
   Globe2,
   Handshake,
   HelpCircle,
   ListChecks,
   MessageSquarePlus,
+  Network,
   Pill,
   Plus,
   PlusCircle,
@@ -29,6 +32,7 @@ import type {
   FamilyAlternativeComparison,
   FamilyAlternativeOption,
   RegimenCoherenceSummary,
+  RegimenGraphInsights,
   RegimenOptimizationPrompt,
   TherapeuticGoal,
   ViewMode,
@@ -45,6 +49,7 @@ interface RegimenMapCardProps {
   anticholinergicBurden?: AnticholinergicBurdenSummary | null;
   hideAcb?: boolean;
   familyComparisons?: FamilyAlternativeComparison[];
+  graphInsights?: RegimenGraphInsights | null;
   currentMedications?: string[];
   onIntegrateFamilyDrugs?: (
     drugsToAdd: string[],
@@ -80,6 +85,7 @@ export function RegimenMapCard({
   anticholinergicBurden,
   hideAcb = false,
   familyComparisons = [],
+  graphInsights = null,
   currentMedications = [],
   onIntegrateFamilyDrugs,
   ribefSubregionNote,
@@ -156,7 +162,11 @@ export function RegimenMapCard({
       anticholinergicBurden &&
       (anticholinergicBurden.total_acb_score >= 1 || anticholinergicBurden.sedative_count >= 2),
   );
-  if (!coherence && !showAcb && familyComparisons.length === 0) return null;
+  const hasBridgeInsights = Boolean(
+    graphInsights &&
+      (graphInsights.bridge_drugs.length > 0 || graphInsights.cross_specialty_span_count >= 2),
+  );
+  if (!coherence && !showAcb && familyComparisons.length === 0 && !hasBridgeInsights) return null;
 
   const isPro = viewMode === "professional";
   const hasMapContent = Boolean(
@@ -171,7 +181,8 @@ export function RegimenMapCard({
     !hasMapContent &&
     !(coherence && coherence.optimization_prompts.length > 0) &&
     !showAcb &&
-    familyComparisons.length === 0
+    familyComparisons.length === 0 &&
+    !hasBridgeInsights
   ) {
     return null;
   }
@@ -401,7 +412,93 @@ export function RegimenMapCard({
         </section>
       )}
 
-      {/* 1C. Side-by-Side Same-Family Safe Alternative Comparator */}
+      {/* 1B.5 Specialty Bridge Drugs & Multilayer Graph Span */}
+      {hasBridgeInsights && graphInsights && (
+        <section className="space-y-3 rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 via-white to-teal-50/40 p-4 shadow-xs">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base">
+                <GitBranch className="h-4.5 w-4.5 text-indigo-700" aria-hidden="true" />
+                {isPro
+                  ? "Fármacos Puente entre Especialidades (Grafo Farmacológico Multicapa)"
+                  : "Medicamentos clave que cruzan varias especialidades"}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                {isPro
+                  ? `Este esquema abarca ${graphInsights.cross_specialty_span_count} ${graphInsights.cross_specialty_span_count === 1 ? "comunidad terapéutica" : "comunidades terapéuticas"} (modularidad del cubo Q = ${graphInsights.modularity_q_reference.toFixed(3)}). Los fármacos puente requieren conciliación activa ante cualquier prescripción de otra especialidad.`
+                  : "Algunos medicamentos de tu lista tienen muchos cruces posibles con remedios de otras especialidades; conviene revisarlos siempre que te indiquen un tratamiento nuevo."}
+              </p>
+            </div>
+            <Link
+              href="/grafo"
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 shadow-2xs transition hover:border-teal-400 hover:bg-teal-50"
+            >
+              <Network className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Explorar Atlas del Grafo
+            </Link>
+          </div>
+
+          {graphInsights.communities_touched.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-bold text-slate-600">Áreas terapéuticas activas:</span>
+              {graphInsights.communities_touched.map((c) => (
+                <span
+                  key={c.community_id}
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-semibold text-slate-800 ring-1 ring-slate-200"
+                >
+                  <span className="font-mono-code text-[10px] font-extrabold text-teal-800">
+                    {c.community_id}
+                  </span>
+                  <span>{c.label_es}</span>
+                  <span className="text-slate-500">({c.drugs_es.join(", ")})</span>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {graphInsights.bridge_drugs.length > 0 && (
+            <div className="grid gap-2.5 md:grid-cols-2">
+              {graphInsights.bridge_drugs.map((b) => (
+                <div
+                  key={`bridge-${b.inn_en}`}
+                  className="space-y-1.5 rounded-xl border border-indigo-200/80 bg-white p-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="font-extrabold text-slate-900">{b.inn_es}</span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                        Conecta {b.communities_bridged_count} áreas
+                      </span>
+                      {isPro && (
+                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-mono-code text-[10px] font-bold text-indigo-950">
+                          P={b.participation_coeff.toFixed(2)} · Brandes={b.betweenness_norm.toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <p className="leading-relaxed text-slate-700">
+                    {isPro ? b.bridge_role_es : b.patient_tip_es}
+                  </p>
+                  {isPro && b.communities_bridged_labels_es.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {b.communities_bridged_labels_es.slice(0, 3).map((lbl) => (
+                        <span
+                          key={lbl}
+                          className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700"
+                        >
+                          {lbl}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 1C. Side-by-Side Same-Family Safe Alternative Comparator (curated + graph low-clash substitutes!) */}
       {familyComparisons.length > 0 && (
         <section className="space-y-3 rounded-2xl border border-teal-200 bg-white p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -422,9 +519,23 @@ export function RegimenMapCard({
             {familyComparisons.map((comp) => (
               <div key={comp.family_id} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-xs font-bold text-teal-950">{comp.family_label_es}</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-bold text-teal-950">{comp.family_label_es}</span>
+                    {comp.is_graph_derived && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold text-indigo-950 ring-1 ring-indigo-300">
+                        <Network className="h-3 w-3" aria-hidden="true" />
+                        Motor de sustitutos · Grafo
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[11px] font-medium text-slate-600">{comp.trigger_reason_es}</span>
                 </div>
+                {comp.clash_reduction_badge_es && (
+                  <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-950 ring-1 ring-emerald-300">
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>{comp.clash_reduction_badge_es}</span>
+                  </div>
+                )}
 
                 {/* Mobile Stacked Comparator Cards (< 640px — zero clipped "ACB" column!) */}
                 <div className="space-y-2 sm:hidden">

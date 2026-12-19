@@ -1026,3 +1026,86 @@ def test_gate8_pgx_governance_0phi_nosamd_and_clean_room():
     box_item_schema = schemas_all.get("BoxTextMatchItem", {})
     assert "detected_frequency_text" not in box_item_schema.get("required", [])
     assert "detected_frequency_text" in box_item_schema.get("properties", {})
+
+
+# ===========================================================================
+# GATE 9: Multilayer Pharmacological Graph Integrity, Bridges & Safe Substitutes (v2.25.0)
+# ===========================================================================
+
+
+def test_gate9_pharmacological_graph_integrity():
+    """Verify multilayer graph modularity, Specialty Bridge Drugs, peripheral-node curation,
+    strict specialist-locked substitute safety, and OpenAPI retrocompatibility."""
+    from app.engine.pharmacological_graph import (
+        _NEVER_SUGGEST_AS_SUBSTITUTE_INNS,
+        build_graph_substitute_comparisons,
+        get_pharmacological_graph_state,
+    )
+    from app.main import app as fastapi_app
+    from app.schemas import InteractionFinding, NormalizedDrug, PatientProfileInput
+
+    state = get_pharmacological_graph_state()
+    atlas = state.atlas
+
+    # 9A. Structural integrity of the multilayer Knowledge Cube graph
+    assert atlas.modularity_q >= 0.60, f"Gate 9A: degraded community modularity Q={atlas.modularity_q}"
+    assert atlas.giant_component_pct >= 95.0, f"Gate 9A: fragmented DDI giant component {atlas.giant_component_pct}%"
+    assert atlas.communities_count >= 20
+    assert atlas.coverage_audit.connected_clinical_pct >= 98.5
+    assert atlas.coverage_audit.isolated_count <= 15, (
+        f"Gate 9A: too many clinically isolated peripheral nodes ({atlas.coverage_audit.isolated_count})"
+    )
+
+    isolated_set = {row["inn_en"] for row in atlas.coverage_audit.isolated_sample}
+    for must_be_connected in ("folic acid", "garlic extract", "cranberry", "green tea extract", "hydroxocobalamin"):
+        assert must_be_connected not in isolated_set, f"Gate 9A: {must_be_connected} regressed into isolated node"
+
+    # 9B. Core Specialty Bridge Drugs retain cross-specialty Participation P_i and Brandes Betweenness
+    bridge_map = {b.inn_en: b for b in atlas.top_bridge_drugs}
+    for anchor in ("warfarin", "clarithromycin", "rifampin", "amiodarone", "carbamazepine"):
+        assert anchor in bridge_map, f"Gate 9B: missing bridge anchor {anchor}"
+        assert bridge_map[anchor].participation_coeff >= 0.65
+        assert bridge_map[anchor].betweenness_norm > 0.0
+
+    # 9C. Safety Lock: REMS / last-line / high-alert drugs NEVER proposed as routine class substitutes
+    active_q = [
+        NormalizedDrug(input_query="Quetiapina", inn_en="quetiapine", inn_es="Quetiapina", resolved=True),
+        NormalizedDrug(input_query="Claritromicina", inn_en="clarithromycin", inn_es="Claritromicina", resolved=True),
+    ]
+    inter_q = [
+        InteractionFinding(
+            drug_a_es="Quetiapina",
+            drug_b_es="Claritromicina",
+            drug_a_en="quetiapine",
+            drug_b_en="clarithromycin",
+            involved_drugs_en=["quetiapine", "clarithromycin"],
+            severity="major",
+            actionability_tier="avoid_modify",
+            mechanism_type="PK",
+            title_es="Bloqueo CYP3A4 de quetiapina",
+            patient_summary_es="Riesgo de acumulación de quetiapina.",
+            clinical_detail_es="Inhibición CYP3A4 fuerte.",
+            management_es="Valorar alternativa.",
+            source="FDA Label",
+        )
+    ]
+    comps = build_graph_substitute_comparisons(
+        active_q,
+        inter_q,
+        PatientProfileInput(age_band="40-64", country_iso2="CL"),
+        already_covered_triggers_en=set(),
+    )
+    for comp in comps:
+        for opt in comp.options:
+            if not opt.is_current_in_regimen:
+                assert opt.inn_en not in _NEVER_SUGGEST_AS_SUBSTITUTE_INNS, (
+                    f"Gate 9C: forbidden high-alert substitute '{opt.inn_en}' leaked!"
+                )
+
+    # 9D. OpenAPI optionality & clean route compliance
+    schema = fastapi_app.openapi()
+    schemas_all = schema.get("components", {}).get("schemas", {})
+    assert "/api/v1/graph/atlas" in schema.get("paths", {})
+    assert "graph_insights" not in schemas_all.get("AnalyzeResponse", {}).get("required", [])
+    assert "graph_insights" in schemas_all.get("AnalyzeResponse", {}).get("properties", {})
+    assert "is_graph_derived" not in schemas_all.get("FamilyAlternativeComparison", {}).get("required", [])

@@ -3,7 +3,7 @@
   "medications": 930,
   "supplements": 76,
   "combos": 300,
-  "ddis": 1613,
+  "ddis": 1623,
   "cpicDrugs": 105,
   "cpicGenes": 24,
   "guidelines": 32,
@@ -12,5 +12,5 @@
   "labExams": 29,
   "posologyCurated": 857,
   "countries": 34,
-  "reviewedIso": "2026-12-18"
+  "reviewedIso": "2026-12-19"
 }

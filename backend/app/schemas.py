@@ -793,6 +793,10 @@ class FamilyAlternativeOption(BaseModel):
     selectable_query_values: list[str] = Field(default_factory=list)
     therapeutic_function_es: str = ""
     mechanism_of_action_es: str = ""
+    is_graph_derived: bool = False
+    regimen_major_clashes: int | None = None
+    regimen_moderate_clashes: int | None = None
+    structural_similarity_pct: int | None = None
 
 
 class FamilyAlternativeComparison(BaseModel):
@@ -804,6 +808,115 @@ class FamilyAlternativeComparison(BaseModel):
     trigger_reason_es: str
     options: list[FamilyAlternativeOption] = Field(default_factory=list)
     shared_decision_note_es: str
+    is_graph_derived: bool = False
+    clash_reduction_badge_es: str | None = None
+
+
+class GraphAtlasCommunity(BaseModel):
+    community_id: str
+    label_es: str
+    primary_atc1: str
+    atc1_codes: list[str] = Field(default_factory=list)
+    member_count: int
+    medications_count: int
+    supplements_count: int
+    internal_ddi_edges: int
+    external_bridge_edges: int
+    avg_ddi_degree: float
+    top_hubs_es: list[str] = Field(default_factory=list)
+    top_guidelines_es: list[str] = Field(default_factory=list)
+    members_sample: list[dict] = Field(default_factory=list)
+
+
+class GraphBridgeDrugItem(BaseModel):
+    inn_en: str
+    inn_es: str
+    atc_code: str = ""
+    home_community_id: str
+    home_community_label_es: str
+    ddi_degree: int
+    participation_coeff: float
+    betweenness_norm: float
+    communities_bridged_count: int
+    communities_bridged_labels_es: list[str] = Field(default_factory=list)
+    guidelines_bridged_count: int = 0
+    guidelines_bridged_es: list[str] = Field(default_factory=list)
+    bridge_score: float
+    bridge_role_es: str
+
+
+class GraphCrossAtcSiblingItem(BaseModel):
+    drug_a_en: str
+    drug_a_es: str
+    atc4_a: str
+    drug_b_en: str
+    drug_b_es: str
+    atc4_b: str
+    jaccard_similarity: float
+    shared_ddi_neighbors_count: int
+    shared_ddi_neighbors_sample_es: list[str] = Field(default_factory=list)
+
+
+class GraphCoverageGapAudit(BaseModel):
+    total_inns: int
+    connected_clinical_inns: int
+    connected_clinical_pct: float
+    ddi_covered_inns: int
+    cyp_covered_inns: int
+    pgx_covered_inns: int
+    guideline_covered_inns: int
+    isolated_count: int
+    isolated_by_atc1: dict[str, int] = Field(default_factory=dict)
+    isolated_sample: list[dict] = Field(default_factory=list)
+
+
+class GraphAtlasResponse(BaseModel):
+    total_inns: int
+    medications_count: int
+    supplements_count: int
+    ddi_edges: int
+    ddi_connected_components: int
+    giant_component_nodes: int
+    giant_component_pct: float
+    modularity_q: float
+    atc1_count: int
+    atc3_count: int
+    atc4_count: int
+    communities_count: int
+    atc1_distribution: list[dict] = Field(default_factory=list)
+    communities: list[GraphAtlasCommunity] = Field(default_factory=list)
+    top_bridge_drugs: list[GraphBridgeDrugItem] = Field(default_factory=list)
+    cross_atc_siblings: list[GraphCrossAtcSiblingItem] = Field(default_factory=list)
+    coverage_audit: GraphCoverageGapAudit
+
+
+class RegimenCommunityTouch(BaseModel):
+    community_id: str
+    label_es: str
+    drugs_es: list[str] = Field(default_factory=list)
+
+
+class RegimenBridgeDrugAlert(BaseModel):
+    inn_en: str
+    inn_es: str
+    home_community_label_es: str
+    ddi_degree: int
+    participation_coeff: float
+    betweenness_norm: float
+    communities_bridged_count: int
+    communities_bridged_labels_es: list[str] = Field(default_factory=list)
+    guidelines_bridged_es: list[str] = Field(default_factory=list)
+    bridge_score: float
+    bridge_role_es: str
+    patient_tip_es: str
+
+
+class RegimenGraphInsights(BaseModel):
+    cross_specialty_span_count: int = 0
+    communities_touched: list[RegimenCommunityTouch] = Field(default_factory=list)
+    bridge_drugs: list[RegimenBridgeDrugAlert] = Field(default_factory=list)
+    graph_substitutes_generated: int = 0
+    modularity_q_reference: float = 0.0
 
 
 class ExposureAlert(BaseModel):
@@ -1598,6 +1711,7 @@ class AnalyzeResponse(BaseModel):
     unresolved_inputs: list[str] = Field(default_factory=list)
     knowledge_last_reviewed_iso: str = "2026-12-03"
     data_confidence: DataConfidenceAssessment | None = None
+    graph_insights: RegimenGraphInsights | None = None
 
 
 class DrugSearchItem(BaseModel):

@@ -28,6 +28,7 @@ from app.engine.burden_and_allergies import (
 from app.engine.ddi_engine import analyze_concomitant_interactions, get_enzyme_roles_for_drug
 from app.engine.duplication_resolver import enrich_duplicate_alerts_head_to_head
 from app.engine.family_comparator import build_family_comparisons
+from app.engine.pharmacological_graph import build_regimen_graph_insights
 from app.engine.friendly_guide import build_patient_friendly_guide
 from app.engine.lab_guideline_engine import (
     build_drug_guideline_matches,
@@ -1522,6 +1523,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
     allergy_alerts = evaluate_allergies_and_excipients(active_drugs, profile)
     anticholinergic_burden = compute_anticholinergic_burden(active_drugs, profile)
     family_comparisons = build_family_comparisons(active_drugs, interactions, profile)
+    graph_insights = build_regimen_graph_insights(
+        active_drugs,
+        graph_substitutes_generated=sum(1 for c in family_comparisons if c.is_graph_derived),
+    )
 
     # 3. Layer 1 (PGx) and Layer 3 (Pharmacovigilance) + Top-2 Major Pair FAERS co-reporting in parallel
     pgx_tasks = [analyze_drug_pgx(d, profile, country, use_live=use_live) for d in normalized_drugs]
@@ -2558,6 +2563,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         unresolved_inputs=unresolved_inputs,
         knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
         data_confidence=data_confidence,
+        graph_insights=graph_insights,
     )
     return localize_analyze_response(response, lang)
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Award, BookOpenCheck, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, PlusCircle, ShieldAlert, Syringe } from "lucide-react";
+import { Award, BookOpenCheck, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, Network, PlusCircle, ShieldAlert, Syringe } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import { APP_VERSION, CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -108,6 +108,13 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 {t.footer.guidelinesLink}
               </Link>
             )}
+            <Link
+              href="/grafo"
+              className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
+            >
+              <Network className="h-3.5 w-3.5" aria-hidden="true" />
+              Atlas del Grafo
+            </Link>
             <Link
               href="/vacunas"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"

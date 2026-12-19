@@ -30,6 +30,9 @@ interface ProfileFormProps {
   biogeogGroups: BiogeogGroupOption[];
   supportedGenes: SupportedGeneOption[];
   medications?: string[];
+  countrySourceHint?: string | null;
+  detectedTimezoneIso2?: string | null;
+  onConfirmCountry?: (iso2: string) => void;
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
   onOpenPgxTour?: () => void;
 }
@@ -115,6 +118,9 @@ export function ProfileForm({
   biogeogGroups,
   supportedGenes,
   medications = [],
+  countrySourceHint = null,
+  detectedTimezoneIso2 = null,
+  onConfirmCountry,
   onOpenPgxModal,
   onOpenPgxTour,
 }: ProfileFormProps) {
@@ -289,9 +295,28 @@ export function ProfileForm({
         </div>
 
         <div>
-          <label htmlFor="country-select" className="mb-1 block text-xs font-semibold text-slate-700">
-            {isPro ? "País / Región de referencia" : "País"}
-          </label>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+            <label htmlFor="country-select" className="text-xs font-semibold text-slate-700">
+              {isPro ? "País / Región de referencia" : "País"}
+            </label>
+            {detectedTimezoneIso2 &&
+            detectedTimezoneIso2 !== profile.country_iso2 &&
+            onConfirmCountry ? (
+              <button
+                type="button"
+                onClick={() => onConfirmCountry(detectedTimezoneIso2)}
+                className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950 ring-1 ring-amber-300 transition hover:bg-amber-200"
+              >
+                Usar {countries.find((c) => c.iso2 === detectedTimezoneIso2)?.name_es || detectedTimezoneIso2} (tu zona horaria)
+              </button>
+            ) : (
+              countrySourceHint && (
+                <span className="text-[10px] font-medium text-slate-500">
+                  {countrySourceHint}
+                </span>
+              )
+            )}
+          </div>
           <select
             id="country-select"
             value={profile.country_iso2}

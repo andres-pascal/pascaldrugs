@@ -9,10 +9,12 @@ import {
   BookOpenCheck,
   Brain,
   CalendarRange,
+  Check,
   FlaskConical,
   GitCompareArrows,
   Loader2,
   Lock,
+  MapPin,
   Pill,
   QrCode,
   RefreshCw,
@@ -341,6 +343,9 @@ export default function HomePage() {
   const [examsSubTab, setExamsSubTab] = useState<"labs" | "vaccines">("labs");
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
+  const [detectedTimezoneIso2, setDetectedTimezoneIso2] = useState<string | null>(null);
+  const [hasTimezoneCountryMismatch, setHasTimezoneCountryMismatch] = useState(false);
+  const [showLocationClarifyBar, setShowLocationClarifyBar] = useState(false);
 
   const [savedProfiles, setSavedProfiles] = useState<LocalFamilyProfile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
@@ -1079,9 +1084,16 @@ export default function HomePage() {
         };
         setProfile(hydratedProfile);
         setCareContext(hydratedCare);
+        setDetectedTimezoneIso2(detected.timezoneIso2);
+        setHasTimezoneCountryMismatch(detected.hasTimezoneMismatch);
+        setShowLocationClarifyBar(detected.needsUpfrontClarification);
         setCountrySourceHint(
           detected.source === "saved"
-            ? "preferencia guardada en tu navegador"
+            ? detected.hasTimezoneMismatch
+              ? "guardado antes (difiere de tu zona horaria)"
+              : detected.isConfirmedByUser
+                ? "confirmado por ti"
+                : "preferencia guardada en tu navegador"
             : detected.source === "timezone"
               ? "detectado pasivamente por zona horaria local"
               : detected.source === "locale"
@@ -1199,13 +1211,34 @@ export default function HomePage() {
   const handleProfileChange = (next: PatientProfileInput) => {
     if (next.country_iso2 !== profile.country_iso2) {
       saveCountryPreference(next.country_iso2);
-      setCountrySourceHint("seleccionado por ti");
+      setCountrySourceHint("confirmado por ti");
+      setShowLocationClarifyBar(false);
+      setHasTimezoneCountryMismatch(false);
       setCareContext((prev) => ({
         ...prev,
         dinner_style: next.country_iso2 === "ES" ? "spain" : "latam",
       }));
     }
     setProfile(next);
+  };
+
+  const handleConfirmLocationCountry = (iso2: string) => {
+    const cleanIso = iso2.toUpperCase();
+    saveCountryPreference(cleanIso);
+    setCountrySourceHint("confirmado por ti");
+    setShowLocationClarifyBar(false);
+    setHasTimezoneCountryMismatch(false);
+    if (cleanIso !== profile.country_iso2) {
+      setProfile((prev) => ({
+        ...prev,
+        country_iso2: cleanIso,
+        biogeographical_group: null,
+      }));
+      setCareContext((prev) => ({
+        ...prev,
+        dinner_style: cleanIso === "ES" ? "spain" : "latam",
+      }));
+    }
   };
 
   const handleOpenPgxModal = (tab: "upload" | "raw_dna" | "paste" | "guided" = "upload", gene?: string) => {
@@ -1857,10 +1890,12 @@ export default function HomePage() {
   };
 
   const handleApplyPreset = (preset: PresetRegimen) => {
+    // Preserve the user's confirmed/detected country instead of silently hijacking it (e.g. to Colombia/Spain)!
+    const keptCountry = profile.country_iso2 || preset.suggested_country_iso2;
     const nextProfile: PatientProfileInput = {
       ...profile,
       age_band: preset.suggested_age_band,
-      country_iso2: preset.suggested_country_iso2,
+      country_iso2: keptCountry,
       biogeographical_group: null,
     };
     const nextPurposes: Record<string, string> = {};
@@ -1882,7 +1917,7 @@ export default function HomePage() {
     }
     const nextCare: CareContextInput = {
       ...careContext,
-      dinner_style: preset.suggested_country_iso2 === "ES" ? "spain" : "latam",
+      dinner_style: keptCountry === "ES" ? "spain" : "latam",
     };
     setMedications(preset.medications);
     setChronicMedications(preset.chronic_medications || []);
@@ -2363,6 +2398,96 @@ export default function HomePage() {
             id="pascal-meds-search-anchor"
             className="no-print scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
           >
+            {showLocationClarifyBar && (() => {
+              const currentCountryName =
+                countries.find((c) => c.iso2 === profile.country_iso2)?.name_es || profile.country_iso2;
+              const tzCountryName = detectedTimezoneIso2
+                ? countries.find((c) => c.iso2 === detectedTimezoneIso2)?.name_es || detectedTimezoneIso2
+                : null;
+              return (
+                <div
+                  role="region"
+                  aria-label="Confirmar ubicación actual para marcas, guías y urgencias"
+                  className={`mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs ${
+                    hasTimezoneCountryMismatch
+                      ? "border-amber-300 bg-amber-50/90 text-amber-950"
+                      : "border-teal-200 bg-teal-50/75 text-teal-950"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    <MapPin
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        hasTimezoneCountryMismatch ? "text-amber-700" : "text-teal-700"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-0.5">
+                      {hasTimezoneCountryMismatch && tzCountryName && detectedTimezoneIso2 ? (
+                        <>
+                          <div className="font-extrabold">
+                            Confirma tu país actual: tienes marcado {currentCountryName}, pero tu zona horaria indica {tzCountryName}
+                          </div>
+                          <p className="text-[11px] opacity-90">
+                            El país define marcas comerciales, guías clínicas locales y teléfono de urgencias (0 % PHI · sin GPS). En tus búsquedas habituales no volverá a preguntarse.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <div className="font-extrabold">
+                            ¿Consultas desde {currentCountryName}?
+                          </div>
+                          <p className="text-[11px] opacity-90">
+                            Lo usamos para marcas locales, guías de tu país y urgencias (detectado pasivamente sin GPS · 0 % PHI). Una vez confirmado no aparecerá en tus búsquedas regulares.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {hasTimezoneCountryMismatch && detectedTimezoneIso2 && tzCountryName ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmLocationCountry(detectedTimezoneIso2)}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-teal-800 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900"
+                        >
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          Cambiar a {tzCountryName}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmLocationCountry(profile.country_iso2)}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
+                        >
+                          Seguir en {currentCountryName}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleConfirmLocationCountry(profile.country_iso2)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-teal-800 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900"
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Sí, estoy en {currentCountryName}
+                      </button>
+                    )}
+                    <select
+                      aria-label="Elegir otro país"
+                      value={profile.country_iso2}
+                      onChange={(e) => handleConfirmLocationCountry(e.target.value)}
+                      className="min-h-[34px] rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none"
+                    >
+                      {countries.map((c) => (
+                        <option key={`clarify-${c.iso2}`} value={c.iso2}>
+                          {c.name_es}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              );
+            })()}
             {lastExploratoryIntegration && !lastExploratoryIntegration.ranImmediately && (
               <div
                 role="status"
@@ -2456,6 +2581,9 @@ export default function HomePage() {
                   biogeogGroups={biogeogGroups}
                   supportedGenes={supportedGenes}
                   medications={medications}
+                  countrySourceHint={countrySourceHint}
+                  detectedTimezoneIso2={detectedTimezoneIso2}
+                  onConfirmCountry={handleConfirmLocationCountry}
                   onOpenPgxModal={handleOpenPgxModal}
                   onOpenPgxTour={() => {
                     setTourInitialStepId("pharmacogenetics_pgx");

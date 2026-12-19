@@ -3056,6 +3056,7 @@ export default function HomePage() {
                             schedule={effectiveDailySchedule}
                             scheduleConfig={effectiveScheduleConfig}
                             interactions={result.interactions}
+                            posologyReferences={result.posology_references}
                             alarmPrefs={alarmPrefs}
                             takenMap={takenTodayMap}
                             profileKey={activeProfileKey}

@@ -9,13 +9,16 @@ import {
   BookOpen,
   CalendarDays,
   CalendarPlus,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
+  Copy,
   ExternalLink,
   EyeOff,
   Lock,
+  Pill,
   Plus,
   ShieldAlert,
   Sparkles,
@@ -25,13 +28,23 @@ import {
 import {
   CalendarImportGuide,
   detectCalendarPlatform,
+  detectIosNonSafariBrowser,
   type CalendarPlatform,
 } from "./CalendarImportGuide";
 import {
+  ALARM_DOSE_UNITS,
   buildGoogleCalendarAlarmLinks,
+  buildOutlookCalendarAlarmLinks,
   buildPillboxAlarmsIcsString,
+  buildPlainAlarmChecklistText,
+  composeAlarmDoseText,
   downloadPillboxAlarmsIcs,
+  isFractionalPillCode,
+  parseAlarmDoseText,
+  PILL_FRACTION_OPTIONS,
+  type PillFractionCode,
 } from "@/lib/calendarIcs";
+import { copyTextSafe } from "@/lib/mobileUtils";
 import {
   buildTodayAlarmOccurrences,
   getActiveAlarmSchedulerAdapter,
@@ -53,6 +66,7 @@ import {
 } from "@/lib/scheduleSpacingGuard";
 import type {
   DailySchedulePlan,
+  DrugPosologyReference,
   InteractionFinding,
   PrintableScheduleConfig,
   PrintableScheduleRowOverride,
@@ -63,6 +77,7 @@ interface MedicationAlarmsCardProps {
   schedule: DailySchedulePlan;
   scheduleConfig: PrintableScheduleConfig | null;
   interactions: InteractionFinding[];
+  posologyReferences?: DrugPosologyReference[];
   alarmPrefs: MedicationAlarmPrefs;
   takenMap: Record<string, string>;
   profileKey: string;
@@ -175,6 +190,7 @@ export function MedicationAlarmsCard({
   schedule,
   scheduleConfig,
   interactions,
+  posologyReferences = [],
   alarmPrefs,
   takenMap,
   profileKey,
@@ -185,11 +201,14 @@ export function MedicationAlarmsCard({
   const { locale } = useLocale();
   const [expanded, setExpanded] = useState(false);
   const [showGcalLinks, setShowGcalLinks] = useState(false);
+  const [directCalendarTab, setDirectCalendarTab] = useState<"google" | "outlook">("google");
+  const [copiedChecklist, setCopiedChecklist] = useState(false);
   const [showImportGuide, setShowImportGuide] = useState(false);
   const [lastExportCount, setLastExportCount] = useState<number | null>(null);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
   const [permState, setPermState] = useState<AlarmPermissionState>("default");
   const [platform, setPlatform] = useState<CalendarPlatform>("windows");
+  const [iosNonSafari, setIosNonSafari] = useState(false);
 
   const t = (es: string, en: string, pt: string) =>
     locale === "en" ? en : locale === "pt" ? pt : es;
@@ -199,7 +218,16 @@ export function MedicationAlarmsCard({
   useEffect(() => {
     void adapter.getPermissionStatus().then(setPermState);
     setPlatform(detectCalendarPlatform());
+    setIosNonSafari(detectIosNonSafariBrowser());
   }, [adapter]);
+
+  const posologyByInn = useMemo(() => {
+    const m = new Map<string, DrugPosologyReference>();
+    for (const ref of posologyReferences) {
+      if (ref?.inn_en) m.set(ref.inn_en.trim().toLowerCase(), ref);
+    }
+    return m;
+  }, [posologyReferences]);
 
   const effectiveConfig = useMemo(
     () => scheduleConfig || buildDefaultPrintableScheduleConfig(schedule),
@@ -218,6 +246,9 @@ export function MedicationAlarmsCard({
       times: string[];
       isWeekly: boolean;
       dueToday: boolean;
+      doNotCrush: boolean;
+      swallowingNoteEs: string | null;
+      posologyRef: DrugPosologyReference | null;
     }> = [];
     const held: string[] = [];
 
@@ -278,11 +309,14 @@ export function MedicationAlarmsCard({
           times,
           isWeekly,
           dueToday,
+          doNotCrush: Boolean(item.do_not_crush),
+          swallowingNoteEs: item.swallowing_note_es || null,
+          posologyRef: posologyByInn.get(innKey) ?? null,
         });
       }
     }
     return { schedulableRows: active, holdConfirmItems: held };
-  }, [schedule, effectiveConfig]);
+  }, [schedule, effectiveConfig, posologyByInn]);
 
   const enabledDrugKeys = useMemo(() => {
     const s = new Set<string>();
@@ -336,6 +370,19 @@ export function MedicationAlarmsCard({
           )
         : [],
     [showGcalLinks, schedule, effectiveConfig, alarmPrefs.discreetMode, enabledDrugKeys],
+  );
+
+  const outlookLinks = useMemo(
+    () =>
+      showGcalLinks && directCalendarTab === "outlook"
+        ? buildOutlookCalendarAlarmLinks(
+            schedule,
+            effectiveConfig,
+            alarmPrefs.discreetMode,
+            enabledDrugKeys,
+          )
+        : [],
+    [showGcalLinks, directCalendarTab, schedule, effectiveConfig, alarmPrefs.discreetMode, enabledDrugKeys],
   );
 
   if (schedulableRows.length === 0 && holdConfirmItems.length === 0) {
@@ -518,6 +565,25 @@ export function MedicationAlarmsCard({
     });
   };
 
+  const handleDosePartsChange = (
+    rowKey: string,
+    amount: string,
+    unit: string,
+    fraction: PillFractionCode,
+  ) => {
+    const composed = composeAlarmDoseText(amount, unit, fraction);
+    updateRowOverride(rowKey, { dose_text: composed });
+  };
+
+  const handleCopyChecklist = async () => {
+    const text = buildPlainAlarmChecklistText(schedule, effectiveConfig, enabledDrugKeys);
+    const ok = await copyTextSafe(text);
+    if (ok) {
+      setCopiedChecklist(true);
+      window.setTimeout(() => setCopiedChecklist(false), 3200);
+    }
+  };
+
   const handleExportIcs = async () => {
     const { icsBody, eventCount } = buildPillboxAlarmsIcsString(schedule, effectiveConfig, {
       discreetMode: alarmPrefs.discreetMode,
@@ -527,7 +593,9 @@ export function MedicationAlarmsCard({
     });
     if (!icsBody || eventCount === 0) return;
 
-    // Prefer native Web Share file handoff on mobile iOS/Android when supported, else clean download
+    // IMPORTANT: Never call navigator.share({ files: [.ics] }) on iPhone/iPad!
+    // Apple Calendar does NOT appear in the iOS Share Sheet for .ics files, causing "no app can open this".
+    // Only offer Web Share on Android when supported; on iOS/Desktop use direct .ics download + guided fallback.
     try {
       const file = new File([icsBody], "pascal-alarmas-medicamentos.ics", {
         type: "text/calendar;charset=utf-8",
@@ -536,7 +604,7 @@ export function MedicationAlarmsCard({
         typeof navigator !== "undefined" &&
         typeof navigator.canShare === "function" &&
         navigator.canShare({ files: [file] }) &&
-        /iPhone|iPad|Android/i.test(navigator.userAgent || "")
+        /Android/i.test(navigator.userAgent || "")
       ) {
         await navigator.share({
           files: [file],
@@ -569,11 +637,17 @@ export function MedicationAlarmsCard({
     setShowImportGuide(true);
     setExpanded(true);
     setExportFeedback(
-      t(
-        `Descargamos pascal-alarmas-medicamentos.ics con ${count} alarma(s). Revisa abajo los 3 pasos para cargarlo en tu calendario sin instalar ninguna app.`,
-        `Downloaded pascal-alarmas-medicamentos.ics with ${count} alarm(s). Follow the 3 steps below to load it into your calendar with no extra app.`,
-        `Baixamos pascal-alarmas-medicamentos.ics com ${count} alarme(s). Veja abaixo os 3 passos para carregar na sua agenda sem instalar nenhum app.`,
-      ),
+      platform === "ios"
+        ? t(
+            `Descargamos pascal-alarmas-medicamentos.ics (${count} alarma(s)). En iPhone, si tu navegador dice que no hay app para abrirlo, usa «Google Calendar / Outlook directo (sin archivo)» o revisa los pasos para Safari abajo.`,
+            `Downloaded pascal-alarmas-medicamentos.ics (${count} alarm(s)). On iPhone, if your browser says no app can open it, use Direct Google/Outlook Calendar (no file) or check the Safari steps below.`,
+            `Baixamos pascal-alarmas-medicamentos.ics (${count} alarme(s)). No iPhone, se aparecer que não há app para abrir, use Google/Outlook Agenda direto (sem arquivo) ou veja os passos do Safari abaixo.`,
+          )
+        : t(
+            `Descargamos pascal-alarmas-medicamentos.ics con ${count} alarma(s). Revisa abajo los 3 pasos para cargarlo en tu calendario sin instalar ninguna app.`,
+            `Downloaded pascal-alarmas-medicamentos.ics with ${count} alarm(s). Follow the 3 steps below to load it into your calendar with no extra app.`,
+            `Baixamos pascal-alarmas-medicamentos.ics com ${count} alarme(s). Veja abaixo os 3 passos para carregar na sua agenda sem instalar nenhum app.`,
+          ),
     );
   };
 
@@ -964,6 +1038,194 @@ export function MedicationAlarmsCard({
                     )}
                   </div>
 
+                  {/* Interactive Dose per Intake + Tablet Fraction (½, ⅓, ¼) + Do-Not-Split Safety Guardrail */}
+                  {isEnabled && (() => {
+                    const parsedDose = parseAlarmDoseText(
+                      entry.row.dose_text,
+                      entry.posologyRef?.canonical_unit || "mg",
+                    );
+                    const splitForbidden =
+                      entry.doNotCrush || entry.posologyRef?.allow_tablet_split === false;
+                    const splitSelected = isFractionalPillCode(parsedDose.fraction);
+                    const thirdsSelected =
+                      parsedDose.fraction === "1/3" || parsedDose.fraction === "2/3";
+                    const quickStrengths: Array<{ val: string; unit: string; label: string }> = [];
+                    const seenStrength = new Set<string>();
+                    for (const reg of entry.posologyRef?.typical_regimens || []) {
+                      if (typeof reg.dose_value === "number" && reg.dose_value > 0 && reg.unit) {
+                        const key = `${reg.dose_value} ${reg.unit}`;
+                        if (!seenStrength.has(key)) {
+                          seenStrength.add(key);
+                          quickStrengths.push({
+                            val: String(reg.dose_value),
+                            unit: reg.unit,
+                            label: key,
+                          });
+                        }
+                        if (quickStrengths.length >= 3) break;
+                      }
+                    }
+
+                    return (
+                      <div className="mt-2.5 space-y-1.5 border-t border-slate-200/70 pt-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                              <Pill className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                              {t("Dosis por toma:", "Dose per intake:", "Dose por tomada:")}
+                            </span>
+                            <div className="inline-flex items-center overflow-hidden rounded-lg border border-slate-300 bg-white">
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={parsedDose.amount}
+                                placeholder={t("Ej. 500", "e.g. 500", "Ex. 500")}
+                                aria-label={`${t("Cantidad de dosis para", "Dose amount for", "Quantidade de dose para")} ${entry.drugInnEs}`}
+                                onChange={(ev) =>
+                                  handleDosePartsChange(
+                                    entry.rowKey,
+                                    ev.target.value,
+                                    parsedDose.unit,
+                                    parsedDose.fraction,
+                                  )
+                                }
+                                className="w-20 px-2 py-1 text-xs font-bold text-slate-900 focus:outline-none"
+                              />
+                              <select
+                                value={parsedDose.unit}
+                                aria-label={`${t("Unidad de dosis para", "Dose unit for", "Unidade da dose para")} ${entry.drugInnEs}`}
+                                onChange={(ev) =>
+                                  handleDosePartsChange(
+                                    entry.rowKey,
+                                    parsedDose.amount,
+                                    ev.target.value,
+                                    parsedDose.fraction,
+                                  )
+                                }
+                                className="border-l border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-bold text-slate-800 focus:outline-none"
+                              >
+                                {ALARM_DOSE_UNITS.map((u) => (
+                                  <option key={u} value={u}>
+                                    {u}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            {quickStrengths.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1">
+                                {quickStrengths.map((qs) => {
+                                  const activeQs =
+                                    parsedDose.amount === qs.val &&
+                                    parsedDose.unit.toLowerCase() === qs.unit.toLowerCase();
+                                  return (
+                                    <button
+                                      key={`${entry.innKey}-qs-${qs.label}`}
+                                      type="button"
+                                      onClick={() =>
+                                        handleDosePartsChange(
+                                          entry.rowKey,
+                                          qs.val,
+                                          qs.unit,
+                                          parsedDose.fraction,
+                                        )
+                                      }
+                                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold transition ${
+                                        activeQs
+                                          ? "bg-teal-800 text-white"
+                                          : "border border-teal-200 bg-teal-50/70 text-teal-900 hover:bg-teal-100"
+                                      }`}
+                                    >
+                                      {qs.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Tablet / Unit Fraction Pills (1, ½, ⅓, ¼, ⅔, 1½, 2) */}
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span className="text-[10.5px] font-semibold text-slate-500">
+                              {t("Pastilla:", "Tablet:", "Comprimido:")}
+                            </span>
+                            {PILL_FRACTION_OPTIONS.filter((o) => o.code !== "").map((opt) => {
+                              const activeFrac = parsedDose.fraction === opt.code;
+                              const label =
+                                locale === "en"
+                                  ? opt.shortEn
+                                  : locale === "pt"
+                                    ? opt.shortPt
+                                    : opt.shortEs;
+                              return (
+                                <button
+                                  key={`${entry.innKey}-frac-${opt.code}`}
+                                  type="button"
+                                  aria-pressed={activeFrac}
+                                  onClick={() =>
+                                    handleDosePartsChange(
+                                      entry.rowKey,
+                                      parsedDose.amount,
+                                      parsedDose.unit,
+                                      activeFrac ? "" : opt.code,
+                                    )
+                                  }
+                                  className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition ${
+                                    activeFrac
+                                      ? opt.isSplit && splitForbidden
+                                        ? "bg-rose-700 text-white shadow-2xs"
+                                        : "bg-teal-800 text-white shadow-2xs"
+                                      : "border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-950"
+                                  }`}
+                                >
+                                  {label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Safety Guardrail when splitting a Do-Not-Crush / Soft-Capsule / XR / Enteric drug */}
+                        {splitSelected && splitForbidden && (
+                          <div className="flex items-start gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-950">
+                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-700" aria-hidden="true" />
+                            <span>
+                              <strong>
+                                {t(
+                                  "Atención — no partir ni abrir sin confirmar:",
+                                  "Caution — do not split or open without confirming:",
+                                  "Atenção — não partir nem abrir sem confirmar:",
+                                )}
+                              </strong>{" "}
+                              {entry.swallowingNoteEs ||
+                                t(
+                                  "Este medicamento suele venir en cápsula blanda o con recubrimiento/liberación especial que no debe partirse ni triturarse. Confirma con tu médico o farmacéutico si tu presentación es divisible.",
+                                  "This medicine is commonly supplied as a soft capsule or special-release/coated tablet that must not be split or crushed. Confirm with your doctor or pharmacist first.",
+                                  "Este medicamento costuma vir em cápsula mole ou comprimido especial que não deve ser partido nem aberto. Confirme com seu médico ou farmacêutico.",
+                                )}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* Practical pharmacy reminder for splitting into thirds (⅓ or ⅔) */}
+                        {thirdsSelected && !splitForbidden && (
+                          <div className="flex items-start gap-1.5 rounded-lg border border-amber-300 bg-amber-50/90 px-2.5 py-1.5 text-[10.5px] text-amber-950">
+                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+                            <span>
+                              <strong>
+                                {t("División en tercios (⅓ / ⅔):", "Splitting into thirds (⅓ / ⅔):", "Divisão em terços (⅓ / ⅔):")}
+                              </strong>{" "}
+                              {t(
+                                "Solo algunos comprimidos traen doble ranura para partirse en 3 partes iguales. Si tu tableta no tiene ranuras de tercios, consulta en farmacia por una concentración menor o un cortador adecuado.",
+                                "Only select double-scored tablets split evenly into thirds. If your tablet is not scored for thirds, ask your pharmacist about a lower strength.",
+                                "Apenas alguns comprimidos têm dupla ranhura para dividir em 3 partes iguais. Consulte na farmácia se existe concentração menor.",
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
                   {/* Interactive Day-of-Week Selector Strip (L M X J V S D + Quick Presets) */}
                   {isEnabled && (
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2">
@@ -1201,16 +1463,19 @@ export function MedicationAlarmsCard({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                {platform === "android" ? (
+                {platform === "android" || iosNonSafari ? (
                   <>
                     <button
                       type="button"
                       disabled={activeCount === 0 || isSafetyHoldActive}
-                      onClick={() => setShowGcalLinks((v) => !v)}
+                      onClick={() => {
+                        setDirectCalendarTab("google");
+                        setShowGcalLinks((v) => !v);
+                      }}
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900 disabled:opacity-40"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t("Google Calendar directo (1 toque · sin archivo)", "Direct Google Calendar (1 tap · no file)", "Google Agenda direto (1 toque · sem arquivo)")}
+                      {t("Google / Outlook directo (1 toque · sin archivo)", "Direct Google / Outlook (1 tap · no file)", "Google / Outlook direto (1 toque · sem arquivo)")}
                     </button>
                     <button
                       type="button"
@@ -1231,19 +1496,40 @@ export function MedicationAlarmsCard({
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-teal-900 disabled:opacity-40"
                     >
                       <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t("Exportar alarmas (.ics · iPhone / PC)", "Export alarms (.ics · iPhone / PC)", "Exportar alarmes (.ics · iPhone / PC)")}
+                      {t("Exportar alarmas (.ics · Safari / PC)", "Export alarms (.ics · Safari / PC)", "Exportar alarmes (.ics · Safari / PC)")}
                     </button>
                     <button
                       type="button"
                       disabled={activeCount === 0 || isSafetyHoldActive}
-                      onClick={() => setShowGcalLinks((v) => !v)}
+                      onClick={() => {
+                        setDirectCalendarTab("google");
+                        setShowGcalLinks((v) => !v);
+                      }}
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-bold text-teal-950 transition hover:bg-teal-50 disabled:opacity-40"
                     >
                       <ExternalLink className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                      {t("Google Calendar (1 clic · sin archivo)", "Google Calendar (1 click · no file)", "Google Agenda (1 clique · sem arquivo)")}
+                      {t("Google / Outlook (1 clic · sin archivo)", "Google / Outlook (1 click · no file)", "Google / Outlook (1 clique · sem arquivo)")}
                     </button>
                   </>
                 )}
+                <button
+                  type="button"
+                  disabled={activeCount === 0 || isSafetyHoldActive}
+                  onClick={() => void handleCopyChecklist()}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-800 transition hover:border-teal-400 hover:bg-teal-50/70 disabled:opacity-40"
+                >
+                  {copiedChecklist ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                      {t("Lista copiada ✓", "List copied ✓", "Lista copiada ✓")}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      {t("Copiar para Recordatorios / Reloj", "Copy for Reminders / Clock", "Copiar para Lembretes / Relógio")}
+                    </>
+                  )}
+                </button>
                 <button
                   type="button"
                   aria-expanded={showImportGuide}
@@ -1257,42 +1543,75 @@ export function MedicationAlarmsCard({
                 </button>
               </div>
 
-              {showGcalLinks && gcalLinks.length > 0 && (
-                <div className="space-y-1 rounded-lg border border-teal-200 bg-white p-2.5">
-                  <div className="mb-1 text-[10.5px] font-bold text-teal-950">
-                    {t(
-                      "Toca cada medicamento para guardarlo directo en Google Calendar (sin descargar archivo):",
-                      "Tap each medicine to save directly into Google Calendar (no file download):",
-                      "Toque em cada remédio para salvar direto no Google Agenda (sem baixar arquivo):",
-                    )}
+              {showGcalLinks && (gcalLinks.length > 0 || outlookLinks.length > 0) && (
+                <div className="space-y-2 rounded-lg border border-teal-200 bg-white p-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[10.5px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setDirectCalendarTab("google")}
+                        className={`rounded-md px-2.5 py-1 transition ${
+                          directCalendarTab === "google"
+                            ? "bg-teal-800 text-white"
+                            : "text-slate-700 hover:text-teal-900"
+                        }`}
+                      >
+                        Google Calendar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDirectCalendarTab("outlook")}
+                        className={`rounded-md px-2.5 py-1 transition ${
+                          directCalendarTab === "outlook"
+                            ? "bg-teal-800 text-white"
+                            : "text-slate-700 hover:text-teal-900"
+                        }`}
+                      >
+                        Outlook Calendar
+                      </button>
+                    </div>
+                    <span className="text-[10px] text-slate-500">
+                      {t("Sin descargar archivos · 1 toque", "Zero file downloads · 1 tap", "Sem baixar arquivos · 1 toque")}
+                    </span>
                   </div>
-                  {gcalLinks.map((lnk) => (
-                    <a
-                      key={lnk.id}
-                      href={lnk.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] font-semibold text-teal-900 hover:bg-teal-50"
-                    >
-                      <span>{lnk.label_es}</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] text-slate-600">
-                        {lnk.duration_es && (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 font-sans font-semibold text-amber-950 ring-1 ring-amber-200">
-                            {lnk.duration_es}
-                          </span>
-                        )}
-                        {lnk.time_es}
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                    </a>
-                  ))}
+                  <div className="space-y-1">
+                    {(directCalendarTab === "outlook" ? outlookLinks : gcalLinks).map((lnk) => (
+                      <a
+                        key={lnk.id}
+                        href={lnk.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11px] font-semibold text-teal-900 hover:bg-teal-50"
+                      >
+                        <span className="truncate">{lnk.label_es}</span>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 font-mono-code text-[10px] text-slate-600">
+                          {lnk.duration_es && (
+                            <span className="rounded bg-amber-50 px-1.5 py-0.5 font-sans font-semibold text-amber-950 ring-1 ring-amber-200">
+                              {lnk.duration_es}
+                            </span>
+                          )}
+                          {lnk.time_es}
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {showImportGuide && (
                 <CalendarImportGuide
                   justDownloadedCount={lastExportCount}
-                  onOpenDirectGoogleCalendar={() => setShowGcalLinks(true)}
+                  onOpenDirectGoogleCalendar={() => {
+                    setDirectCalendarTab("google");
+                    setShowGcalLinks(true);
+                  }}
+                  onOpenDirectOutlookCalendar={() => {
+                    setDirectCalendarTab("outlook");
+                    setShowGcalLinks(true);
+                  }}
+                  onCopyChecklist={() => void handleCopyChecklist()}
+                  copiedChecklist={copiedChecklist}
                   onClose={() => setShowImportGuide(false)}
                 />
               )}

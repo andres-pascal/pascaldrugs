@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildGoogleCalendarAlarmLinks, buildPillboxAlarmsIcsString } from "../calendarIcs";
+import {
+  buildGoogleCalendarAlarmLinks,
+  buildOutlookCalendarAlarmLinks,
+  buildPillboxAlarmsIcsString,
+  buildPlainAlarmChecklistText,
+  composeAlarmDoseText,
+  isFractionalPillCode,
+  parseAlarmDoseText,
+} from "../calendarIcs";
 import { buildTodayAlarmOccurrences } from "../alarmScheduler";
 import { DEFAULT_MEDICATION_ALARM_PREFS } from "../alarmTypes";
 import {
@@ -359,5 +367,71 @@ describe("scheduleSpacingGuard, calendarIcs & alarmScheduler (v2.24.0)", () => {
     cfg.rowOverrides["tranexamic acid"].duration_days = null;
     const { icsBody: ongoingIcs } = buildPillboxAlarmsIcsString(durSchedule, cfg, { groupedBySlot: false });
     expect(ongoingIcs).toContain("RRULE:FREQ=DAILY\r\n");
+  });
+
+  it("parses and composes mg/unit doses with tablet fractions (½, ⅓, ¼, ⅔) and exports them to .ics, Google, Outlook & plain checklist", () => {
+    const composedHalf = composeAlarmDoseText("500", "mg", "1/2");
+    expect(composedHalf).toBe("500 mg · ½ pastilla");
+    expect(parseAlarmDoseText(composedHalf)).toEqual({
+      amount: "500",
+      unit: "mg",
+      fraction: "1/2",
+    });
+
+    const composedThird = composeAlarmDoseText("150", "mg", "1/3");
+    expect(composedThird).toBe("150 mg · ⅓ pastilla");
+    expect(parseAlarmDoseText(composedThird)).toEqual({
+      amount: "150",
+      unit: "mg",
+      fraction: "1/3",
+    });
+    expect(isFractionalPillCode("1/3")).toBe(true);
+    expect(isFractionalPillCode("1/2")).toBe(true);
+    expect(isFractionalPillCode("1")).toBe(false);
+    expect(composeAlarmDoseText("", "mg", "1/3")).toBe("⅓ pastilla");
+
+    const fracSchedule: DailySchedulePlan = {
+      slots: [
+        {
+          slot_id: "bedtime",
+          label_es: "Antes de dormir",
+          suggested_time_es: "22:00",
+          items: [
+            {
+              drug_inn_es: "Trazodona",
+              drug_inn_en: "trazodone",
+              is_chronic: true,
+              dose_text: composedThird,
+              food_instruction_es: "Antes de dormir",
+              frequency_label_es: "1 vez al día",
+              suggested_times_es: ["22:00"],
+              badges_es: [],
+              do_not_crush: false,
+              swallowing_note_es: null,
+            },
+          ],
+        },
+      ],
+      spacing_conflicts_resolved_es: [],
+      pillbox_warnings_es: [],
+      cannot_fix_by_spacing_es: [],
+    };
+    const cfg = buildDefaultPrintableScheduleConfig(fracSchedule);
+    cfg.startDateIso = "2026-12-19";
+
+    const { icsBody } = buildPillboxAlarmsIcsString(fracSchedule, cfg, { groupedBySlot: false });
+    expect(icsBody).toContain("150 mg · ⅓ pastilla");
+
+    const gcal = buildGoogleCalendarAlarmLinks(fracSchedule, cfg, false);
+    expect(gcal[0].label_es).toContain("150 mg · ⅓ pastilla");
+
+    const outlook = buildOutlookCalendarAlarmLinks(fracSchedule, cfg, false);
+    expect(outlook).toHaveLength(1);
+    expect(outlook[0].url).toContain("outlook.live.com/calendar/0/deeplink/compose");
+    expect(decodeURIComponent(outlook[0].url)).toContain("150 mg · ⅓ pastilla");
+
+    const checklist = buildPlainAlarmChecklistText(fracSchedule, cfg);
+    expect(checklist).toContain("Trazodona — 150 mg · ⅓ pastilla");
+    expect(checklist).toContain("22:00");
   });
 });

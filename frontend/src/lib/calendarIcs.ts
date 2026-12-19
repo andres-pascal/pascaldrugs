@@ -767,7 +767,7 @@ export function buildGoogleCalendarAlarmLinks(
           id: `${item.drug_inn_en}-${doseIdx}`,
           label_es: discreetMode
             ? `Toma ${discreetBandLabel} 💊 (modo discreto)`
-            : `${item.drug_inn_es.split(" (")[0]}${doseSuffix}`,
+            : `${item.drug_inn_es.split(" (")[0]}${row.dose_text ? ` · ${row.dose_text}` : ""}${doseSuffix}`,
           time_es: `${gcalDayPrefix}${hhmmLabel}`,
           duration_es: isSingle
             ? "1 día"
@@ -781,6 +781,275 @@ export function buildGoogleCalendarAlarmLinks(
     }
   }
   return links;
+}
+
+export type PillFractionCode =
+  | ""
+  | "1"
+  | "1/2"
+  | "1/3"
+  | "1/4"
+  | "2/3"
+  | "3/4"
+  | "1.5"
+  | "2";
+
+export const ALARM_DOSE_UNITS = [
+  "mg",
+  "mcg",
+  "g",
+  "mL",
+  "UI",
+  "gotas",
+  "comp.",
+  "cáps.",
+  "puff",
+  "parche",
+] as const;
+
+export const PILL_FRACTION_OPTIONS: Array<{
+  code: PillFractionCode;
+  shortEs: string;
+  shortEn: string;
+  shortPt: string;
+  displayEs: string;
+  isSplit: boolean;
+  isThirds: boolean;
+}> = [
+  { code: "", shortEs: "Sin fracción", shortEn: "No split", shortPt: "Sem fração", displayEs: "", isSplit: false, isThirds: false },
+  { code: "1", shortEs: "1 entera", shortEn: "1 whole", shortPt: "1 inteira", displayEs: "1 pastilla", isSplit: false, isThirds: false },
+  { code: "1/2", shortEs: "½ pastilla", shortEn: "½ tablet", shortPt: "½ comp.", displayEs: "½ pastilla", isSplit: true, isThirds: false },
+  { code: "1/3", shortEs: "⅓ pastilla", shortEn: "⅓ tablet", shortPt: "⅓ comp.", displayEs: "⅓ pastilla", isSplit: true, isThirds: true },
+  { code: "1/4", shortEs: "¼ pastilla", shortEn: "¼ tablet", shortPt: "¼ comp.", displayEs: "¼ pastilla", isSplit: true, isThirds: false },
+  { code: "2/3", shortEs: "⅔ pastilla", shortEn: "⅔ tablet", shortPt: "⅔ comp.", displayEs: "⅔ pastilla", isSplit: true, isThirds: true },
+  { code: "1.5", shortEs: "1½ pastillas", shortEn: "1½ tablets", shortPt: "1½ comp.", displayEs: "1½ pastillas", isSplit: true, isThirds: false },
+  { code: "2", shortEs: "2 pastillas", shortEn: "2 tablets", shortPt: "2 comp.", displayEs: "2 pastillas", isSplit: false, isThirds: false },
+];
+
+export function isFractionalPillCode(code: PillFractionCode): boolean {
+  return Boolean(PILL_FRACTION_OPTIONS.find((o) => o.code === code)?.isSplit);
+}
+
+/** Parse a free-form `dose_text` into structured `{ amount, unit, fraction }` for clean UI editing. */
+export function parseAlarmDoseText(
+  rawDose: string | null | undefined,
+  fallbackUnit = "mg",
+): { amount: string; unit: string; fraction: PillFractionCode } {
+  const clean = (rawDose || "").trim();
+  const normalizedFallback = ALARM_DOSE_UNITS.includes(fallbackUnit as (typeof ALARM_DOSE_UNITS)[number])
+    ? fallbackUnit
+    : "mg";
+  if (!clean) {
+    return { amount: "", unit: normalizedFallback, fraction: "" };
+  }
+
+  let fraction: PillFractionCode = "";
+  let rest = clean;
+
+  const fracPatterns: Array<[RegExp, PillFractionCode]> = [
+    [/\b(?:1\s*½|1½|1\.5|1,5)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?|comprimidos?)\b/i, "1.5"],
+    [/(?:^|[\s·(])(?:½|1\/2)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?)?/i, "1/2"],
+    [/(?:^|[\s·(])(?:⅓|1\/3)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?)?/i, "1/3"],
+    [/(?:^|[\s·(])(?:¼|1\/4)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?)?/i, "1/4"],
+    [/(?:^|[\s·(])(?:⅔|2\/3)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?)?/i, "2/3"],
+    [/(?:^|[\s·(])(?:¾|3\/4)\s*(?:pastillas?|comp(?:rimidos?)?\.?|tablets?)?/i, "3/4"],
+    [/\b2\s*(?:pastillas?|comprimidos?)\b/i, "2"],
+    [/\b1\s*(?:pastilla|comprimido)\b/i, "1"],
+  ];
+  for (const [rx, code] of fracPatterns) {
+    if (rx.test(rest)) {
+      fraction = code;
+      rest = rest.replace(rx, " ").replace(/[·()]/g, " ").trim();
+      break;
+    }
+  }
+
+  const strengthRe = /(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?)\s*(mcg|µg|ug|mg|g|ml|ui|iu|gotas|comp\.?|cáps\.?|caps\.?|puff|parche)\b/i;
+  const m = strengthRe.exec(rest);
+  if (m) {
+    const rawAmt = m[1].replace(/\s+/g, "");
+    const rawUnit = m[2].toLowerCase();
+    const mappedUnit =
+      rawUnit === "µg" || rawUnit === "ug"
+        ? "mcg"
+        : rawUnit === "ml"
+          ? "mL"
+          : rawUnit === "ui" || rawUnit === "iu"
+            ? "UI"
+            : rawUnit.startsWith("comp")
+              ? "comp."
+              : rawUnit.startsWith("cáps") || rawUnit.startsWith("caps")
+                ? "cáps."
+                : rawUnit;
+    return { amount: rawAmt, unit: mappedUnit, fraction };
+  }
+
+  // Fallback bare number
+  const bareNum = /^(\d+(?:[.,]\d+)?)$/.exec(rest);
+  if (bareNum) {
+    return { amount: bareNum[1], unit: normalizedFallback, fraction };
+  }
+
+  return { amount: "", unit: normalizedFallback, fraction };
+}
+
+/** Compose structured dose amount, unit, and optional tablet fraction into canonical `dose_text`. */
+export function composeAlarmDoseText(
+  amount: string,
+  unit: string,
+  fraction: PillFractionCode,
+): string {
+  const cleanAmt = amount.trim().replace(/\s+/g, "");
+  const strength = cleanAmt ? `${cleanAmt} ${unit || "mg"}` : "";
+  const fracDisplay = PILL_FRACTION_OPTIONS.find((o) => o.code === fraction)?.displayEs || "";
+  if (strength && fracDisplay) {
+    return `${strength} · ${fracDisplay}`;
+  }
+  return strength || fracDisplay;
+}
+
+/** Build 1-tap Outlook Calendar web deeplinks (works on iPhone/Android/PC with zero .ics file downloads). */
+export function buildOutlookCalendarAlarmLinks(
+  schedule: DailySchedulePlan,
+  config?: PrintableScheduleConfig | null,
+  discreetMode = false,
+  enabledDrugKeys?: Set<string> | null,
+): GoogleCalendarAlarmLink[] {
+  const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
+  const startDate = parseLocalIsoDate(
+    effectiveConfig.startDateIso || new Date().toISOString().slice(0, 10),
+  );
+  const links: GoogleCalendarAlarmLink[] = [];
+  const WEEKDAY_CODE_TO_ICS_LOCAL: Record<string, string> = {
+    L: "MO",
+    M: "TU",
+    X: "WE",
+    J: "TH",
+    V: "FR",
+    S: "SA",
+    D: "SU",
+  };
+
+  for (const slot of schedule.slots) {
+    if (slot.slot_id === "prn_as_needed" || slot.slot_id === "hold_confirm") continue;
+    for (const item of slot.items) {
+      if (enabledDrugKeys && !enabledDrugKeys.has(item.drug_inn_en.trim().toLowerCase())) continue;
+      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
+      const effectiveSlot = row.slot_override || slot.slot_id;
+      if (effectiveSlot === "prn_as_needed" || effectiveSlot === "hold_confirm") continue;
+
+      const doseLines = parseDoseLinesForRow(row, effectiveSlot);
+      const isWeekly = effectiveSlot === "weekly_fixed";
+      const isSingle = effectiveSlot === "single_dose";
+      const finiteDays = row.duration_days && row.duration_days > 0 ? row.duration_days : null;
+
+      doseLines.forEach((dose, doseIdx) => {
+        const rawTimeSource =
+          isWeekly && row.weekly_time_hhmm ? row.weekly_time_hhmm : dose.suggestedTime_es;
+        const { hour, minute } = parseHourMinute(rawTimeSource);
+        const endTotal = hour * 60 + minute + 15;
+        const endHour = Math.floor(endTotal / 60) % 24;
+        const endMinute = endTotal % 60;
+
+        let eventDate = startDate;
+        let dayPrefix = "";
+        if (row.cadence_mode === "alternate_days" && !isSingle) {
+          dayPrefix = "c/2 d · ";
+        } else if (row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && !isSingle) {
+          const bydays = row.weekdays.map((w) => WEEKDAY_CODE_TO_ICS_LOCAL[w.toUpperCase()]).filter(Boolean);
+          if (bydays.length > 0) eventDate = alignStartDateToByDays(startDate, bydays);
+          dayPrefix = `${row.weekdays.join("-")} · `;
+        } else if (isWeekly) {
+          const byday = WEEKDAY_ES_TO_ICS[(row.weekly_day_es || "Domingo").toLowerCase()] || "SU";
+          eventDate = alignStartDateToByDays(startDate, [byday]);
+          dayPrefix = `${row.weekly_day_es || "Domingo"} · `;
+        }
+
+        const isoDay = `${eventDate.getFullYear()}-${String(eventDate.getMonth() + 1).padStart(2, "0")}-${String(eventDate.getDate()).padStart(2, "0")}`;
+        const hhmmLabel = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+        const endHhmm = `${String(endHour).padStart(2, "0")}:${String(endMinute).padStart(2, "0")}`;
+        const doseSuffix = doseLines.length > 1 ? ` (${dose.label_es})` : "";
+        const bandLabel =
+          hour < 7 ? "Ayunas" : hour < 12 ? "Mañana" : hour < 17 ? "Mediodía" : hour < 21 ? "Tarde / Cena" : "Noche";
+
+        const subject = discreetMode
+          ? `Toma ${bandLabel} (${hhmmLabel})`
+          : `Tomar ${item.drug_inn_es}${row.dose_text ? ` (${row.dose_text})` : ""}${doseSuffix}`;
+        const body = discreetMode
+          ? `Recordatorio discreto · ${dayPrefix}${hhmmLabel} · ${finiteDays ? `${finiteDays} días` : "Continuo"}. Activa repetición en Outlook.`
+          : [
+              `Horario: ${dayPrefix}${hhmmLabel} · ${row.frequency_label_es}`,
+              row.dose_text ? `Dosis por toma: ${row.dose_text}` : "",
+              `Duración: ${finiteDays ? `${finiteDays} días` : "Uso continuo"}`,
+              row.food_instruction_es ? `Comidas: ${row.food_instruction_es}` : "",
+              "Activa la opción «Repetir» en Outlook según los días indicados. Creado localmente con Concomitant Pascal (0 % PHI).",
+            ]
+              .filter(Boolean)
+              .join("\n");
+
+        const params = [
+          "path=/calendar/action/compose",
+          "rru=addevent",
+          `subject=${encodeURIComponent(subject)}`,
+          `startdt=${encodeURIComponent(`${isoDay}T${hhmmLabel}:00`)}`,
+          `enddt=${encodeURIComponent(`${isoDay}T${endHhmm}:00`)}`,
+          `body=${encodeURIComponent(body)}`,
+        ];
+
+        links.push({
+          id: `outlook-${item.drug_inn_en}-${doseIdx}`,
+          label_es: discreetMode
+            ? `Toma ${bandLabel} (modo discreto)`
+            : `${item.drug_inn_es.split(" (")[0]}${row.dose_text ? ` · ${row.dose_text}` : ""}${doseSuffix}`,
+          time_es: `${dayPrefix}${hhmmLabel}`,
+          duration_es: isSingle ? "1 día" : finiteDays ? `${finiteDays} días` : "Continuo",
+          url: `https://outlook.live.com/calendar/0/deeplink/compose?${params.join("&")}`,
+          isChronic: !finiteDays && !isSingle,
+        });
+      });
+    }
+  }
+  return links;
+}
+
+/** Build a clean plain-text alarm checklist for copying straight into Apple Reminders, Notes, or Clock alarms (0% PHI). */
+export function buildPlainAlarmChecklistText(
+  schedule: DailySchedulePlan,
+  config?: PrintableScheduleConfig | null,
+  enabledDrugKeys?: Set<string> | null,
+): string {
+  const effectiveConfig = config || buildDefaultPrintableScheduleConfig(schedule);
+  const lines: string[] = [
+    `⏰ Mis alarmas de medicamentos (desde ${effectiveConfig.startDateIso})`,
+  ];
+
+  for (const slot of schedule.slots) {
+    if (slot.slot_id === "hold_confirm" || slot.slot_id === "prn_as_needed") continue;
+    for (const item of slot.items) {
+      const innKey = item.drug_inn_en.trim().toLowerCase();
+      if (enabledDrugKeys && !enabledDrugKeys.has(innKey)) continue;
+      const row = resolveScheduleRow(item, slot.suggested_time_es, effectiveConfig, slot.slot_id);
+      const effectiveSlot = row.slot_override || slot.slot_id;
+      if (effectiveSlot === "hold_confirm" || effectiveSlot === "prn_as_needed") continue;
+
+      const isWeekly = effectiveSlot === "weekly_fixed";
+      const times = isWeekly
+        ? [row.weekly_time_hhmm || "09:00"]
+        : parseDoseLinesForRow(row, effectiveSlot).map((d) => d.suggestedTime_es);
+      const daysLabel = isWeekly
+        ? `Solo ${row.weekly_day_es || "Domingo"}`
+        : row.cadence_mode === "alternate_days"
+          ? "Día por medio (c/2 d)"
+          : row.cadence_mode === "specific_weekdays" && row.weekdays && row.weekdays.length > 0 && row.weekdays.length < 7
+            ? `Días ${row.weekdays.join("-")}`
+            : "Todos los días";
+      const durLabel = row.duration_days ? `${row.duration_days} días` : "Continuo";
+      const dosePart = row.dose_text ? ` — ${row.dose_text}` : "";
+      lines.push(`• ${item.drug_inn_es}${dosePart} | ${times.join(", ")} | ${daysLabel} | ${durLabel}`);
+    }
+  }
+  lines.push("— Generado localmente en Concomitant Pascal (0 % PHI)");
+  return lines.join("\n");
 }
 
 const SLOT_LABELS_ORDERED: Array<{ id: ScheduleSlotId; label: string }> = [

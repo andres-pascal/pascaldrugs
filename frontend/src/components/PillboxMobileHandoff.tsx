@@ -23,6 +23,7 @@ import {
   buildCaregiverEmailPayload,
   buildGoogleCalendarAlarmLinks,
   buildPillboxWhatsappText,
+  buildPlainAlarmChecklistText,
   downloadPillboxAlarmsIcs,
 } from "@/lib/calendarIcs";
 import {
@@ -67,6 +68,7 @@ export function PillboxMobileHandoff({
 }: PillboxMobileHandoffProps) {
   const [alarmsCount, setAlarmsCount] = useState<number | null>(null);
   const [showImportGuide, setShowImportGuide] = useState(false);
+  const [copiedChecklist, setCopiedChecklist] = useState(false);
   const [showGoogleCal, setShowGoogleCal] = useState(false);
   const [discreetCalendar, setDiscreetCalendar] = useState(false);
   const [groupedAlarms, setGroupedAlarms] = useState(true);
@@ -401,6 +403,16 @@ export function PillboxMobileHandoff({
             <CalendarImportGuide
               justDownloadedCount={alarmsCount && alarmsCount > 0 ? alarmsCount : null}
               onOpenDirectGoogleCalendar={() => setShowGoogleCal(true)}
+              onCopyChecklist={() => {
+                const txt = buildPlainAlarmChecklistText(schedule, config, enabledAlarmDrugKeys);
+                void copyTextSafe(txt).then((ok) => {
+                  if (ok) {
+                    setCopiedChecklist(true);
+                    window.setTimeout(() => setCopiedChecklist(false), 3200);
+                  }
+                });
+              }}
+              copiedChecklist={copiedChecklist}
               onClose={() => setShowImportGuide(false)}
             />
           </div>

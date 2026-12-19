@@ -24,11 +24,25 @@ export function detectCalendarPlatform(): CalendarPlatform {
   return "windows";
 }
 
+/** True when on iPhone/iPad inside Chrome, Firefox, Edge, Opera, or in-app WebView (where iOS blocks .ics -> Apple Calendar). */
+export function detectIosNonSafariBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (!/iPhone|iPad|iPod/i.test(ua)) return false;
+  return /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua) || !/Safari/i.test(ua);
+}
+
 interface CalendarImportGuideProps {
   /** Whether the user just triggered a .ics download (shows celebratory confirmation header). */
   justDownloadedCount?: number | null;
   /** Optional callback to open the direct 1-tap Google Calendar links list (no file needed). */
   onOpenDirectGoogleCalendar?: () => void;
+  /** Optional callback to open the direct 1-tap Outlook Calendar links list (no file needed). */
+  onOpenDirectOutlookCalendar?: () => void;
+  /** Optional callback to copy a clean plain-text alarm list for Apple Reminders / Clock. */
+  onCopyChecklist?: () => void;
+  /** Optional feedback state after copying checklist. */
+  copiedChecklist?: boolean;
   /** Optional callback to close the guide drawer. */
   onClose?: () => void;
 }
@@ -38,13 +52,18 @@ const GCAL_IMPORT_URL = "https://calendar.google.com/calendar/u/0/r/settings/exp
 export function CalendarImportGuide({
   justDownloadedCount = null,
   onOpenDirectGoogleCalendar,
+  onOpenDirectOutlookCalendar,
+  onCopyChecklist,
+  copiedChecklist = false,
   onClose,
 }: CalendarImportGuideProps) {
   const { locale } = useLocale();
   const [platform, setPlatform] = useState<CalendarPlatform>("android");
+  const [iosNonSafari, setIosNonSafari] = useState(false);
 
   useEffect(() => {
     setPlatform(detectCalendarPlatform());
+    setIosNonSafari(detectIosNonSafariBrowser());
   }, []);
 
   const t = (es: string, en: string, pt: string) =>
@@ -212,29 +231,96 @@ export function CalendarImportGuide({
         )}
 
         {platform === "ios" && (
-          <ol className="list-decimal space-y-1.5 pl-4">
-            <li>
-              {t(
-                "En Safari: pulsa «Exportar alarmas (.ics)» y luego «Descargar». Toca la flecha azul de descargas (↓) en la barra de direcciones y pulsa el archivo pascal-alarmas-medicamentos.ics.",
-                "In Safari: tap 'Export alarms (.ics)' then 'Download'. Tap the blue download arrow (↓) in Safari's address bar and open pascal-alarmas-medicamentos.ics.",
-                "No Safari: toque em «Exportar alarmes (.ics)» e em «Baixar». Toque na seta azul de downloads (↓) na barra do Safari e abra pascal-alarmas-medicamentos.ics.",
-              )}
-            </li>
-            <li>
-              {t(
-                "Apple Calendar se abrirá mostrando todas tus tomas (con sus días y duración): toca «Añadir todo» arriba a la derecha.",
-                "Apple Calendar will preview all your scheduled doses (with days and duration): tap 'Add All' at the top right.",
-                "O Apple Calendar mostrará todas as suas doses (com dias e duração): toque em «Adicionar Tudo» no canto superior direito.",
-              )}
-            </li>
-            <li>
-              {t(
-                "Si usas Chrome en iPhone: toca «Abrir en…» → «Calendario», o abre la app «Archivos» → «Descargas» y toca el archivo .ics.",
-                "If using Chrome on iPhone: tap 'Open in…' → 'Calendar', or open the 'Files' app → 'Downloads' and tap the .ics file.",
-                "Se usar Chrome no iPhone: toque em «Abrir em…» → «Calendário», ou abra o app «Arquivos» → «Downloads» e toque no .ics.",
-              )}
-            </li>
-          </ol>
+          <div className="space-y-2.5">
+            <div className="rounded-lg border border-amber-300 bg-amber-50/90 p-2.5 text-amber-950">
+              <div className="font-extrabold">
+                {iosNonSafari
+                  ? t(
+                      "Detectamos que abriste Pascal en Chrome/app dentro de tu iPhone (por eso iOS no abre el .ics)",
+                      "You opened Pascal in Chrome or an in-app browser on iPhone (iOS blocks .ics handoff outside Safari)",
+                      "Detectamos que você abriu o Pascal no Chrome/app no iPhone (o iOS bloqueia .ics fora do Safari)",
+                    )
+                  : t(
+                      "¿Tu iPhone dice que «no hay una app» para abrir el .ics? Aquí tienes 3 soluciones sin trabas:",
+                      "Does your iPhone say there is 'no app' to open the .ics file? Here are 3 reliable fixes:",
+                      "Seu iPhone diz que «não há app» para abrir o .ics? Aqui estão 3 soluções diretas:",
+                    )}
+              </div>
+              <p className="mt-1">
+                {t(
+                  "Apple solo permite abrir archivos .ics desde Safari y únicamente si tienes instalada la app oficial «Calendario» de Apple. Si usas Chrome/WhatsApp en iPhone o desinstalaste Calendario de Apple, usa cualquiera de estas opciones sin descargar archivos:",
+                  "Apple only routes .ics files to Apple Calendar from Safari—and only if Apple's built-in Calendar app is still installed. If you use Chrome/in-app browser on iPhone or uninstalled Apple Calendar, use any of these zero-file options:",
+                  "A Apple só abre arquivos .ics direto no Calendário a partir do Safari e se o app nativo «Calendário» estiver instalado. Se usa Chrome ou removeu o Calendário da Apple, use uma destas opções sem arquivo:",
+                )}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {onOpenDirectGoogleCalendar && (
+                  <button
+                    type="button"
+                    onClick={onOpenDirectGoogleCalendar}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-teal-900"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("Google Calendar directo (sin archivo)", "Direct Google Calendar (no file)", "Google Agenda direto (sem arquivo)")}
+                  </button>
+                )}
+                {onOpenDirectOutlookCalendar && (
+                  <button
+                    type="button"
+                    onClick={onOpenDirectOutlookCalendar}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 hover:bg-teal-50"
+                  >
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    {t("Outlook Calendar (sin archivo)", "Outlook Calendar (no file)", "Outlook Agenda (sem arquivo)")}
+                  </button>
+                )}
+                {onCopyChecklist && (
+                  <button
+                    type="button"
+                    onClick={onCopyChecklist}
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                  >
+                    {copiedChecklist
+                      ? t("✓ Lista copiada", "✓ List copied", "✓ Lista copiada")
+                      : t("Copiar para Recordatorios / Reloj", "Copy for Reminders / Clock", "Copiar para Lembretes / Relógio")}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="font-bold text-slate-900">
+                {t(
+                  "Si prefieres cargarlo en Apple Calendar (requiere Safari + app Calendario instalada):",
+                  "If you prefer Apple Calendar (requires Safari + Apple Calendar app installed):",
+                  "Se preferir carregar no Apple Calendar (requer Safari + app Calendário instalado):",
+                )}
+              </div>
+              <ol className="list-decimal space-y-1 pl-4">
+                <li>
+                  {t(
+                    "Abre Pascal en Safari (no en Chrome/Instagram/WhatsApp) y verifica que la app oficial «Calendario» de Apple esté instalada en tu iPhone.",
+                    "Open Pascal in Safari (not Chrome/in-app browser) and verify Apple's official 'Calendar' app is installed.",
+                    "Abra o Pascal no Safari (não no Chrome/app interno) e verifique se o app «Calendário» da Apple está instalado.",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Toca «Exportar alarmas (.ics)» → «Descargar» → toca la flecha azul (↓) en la barra de Safari → toca el archivo → «Añadir todo».",
+                    "Tap 'Export alarms (.ics)' → 'Download' → tap the blue download arrow (↓) in Safari → open the file → 'Add All'.",
+                    "Toque em «Exportar alarmes (.ics)» → «Baixar» → seta azul (↓) no Safari → toque no arquivo → «Adicionar Tudo».",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Truco infalible si el archivo quedó en «Archivos» y no abre: compártelo por correo a ti mismo en la app «Mail» de iPhone y toca el adjunto .ics ahí (Mail siempre abre la ventana «Añadir todo» de Apple Calendar).",
+                    "Foolproof trick if the file in 'Files' won't open: email the .ics to yourself in Apple's Mail app and tap the attachment (Apple Mail always opens the native 'Add All' Calendar sheet).",
+                    "Truque infalível se o arquivo em «Arquivos» não abrir: envie o .ics para seu próprio e-mail no app «Mail» do iPhone e toque no anexo (o Mail sempre abre «Adicionar Tudo» no Calendário).",
+                  )}
+                </li>
+              </ol>
+            </div>
+          </div>
         )}
 
         {platform === "windows" && (

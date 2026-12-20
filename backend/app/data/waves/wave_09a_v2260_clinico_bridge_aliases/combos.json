@@ -1,0 +1,68 @@
+[
+  {
+    "brand_display": "Ciprodex / Ciproxina HC (Ciprofloxacino + Dexametasona ótico)",
+    "aliases": [
+      "ciprofloxacin dexamethasone otic",
+      "ciprofloxacin_dexamethasone_otic",
+      "ciprodex",
+      "ciprofloxacino dexametasona otico",
+      "ciprofloxacino + dexametasona gotas oticas"
+    ],
+    "ingredients_en": [
+      "ciprofloxacin",
+      "dexamethasone"
+    ],
+    "note_es": "Gotas óticas combinadas no ototóxicas (otitis externa / otitis media supurada con tubo de timpanostomía). Absorción sistémica mínima en oído íntegro.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Humalog Mix (Insulina Lispro + Insulina Lispro Protamina / NPH)",
+    "aliases": [
+      "insulin nph lispro",
+      "insulin_nph_lispro",
+      "humalog mix",
+      "humalog mix 25",
+      "humalog mix 50",
+      "insulina nph lispro"
+    ],
+    "ingredients_en": [
+      "insulin isophane",
+      "insulin lispro"
+    ],
+    "note_es": "Insulina bifásica / esquema combinado prandial + basal (incluido uso frecuente en diabetes gestacional bajo seguimiento obstétrico).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "Truvada (Emtricitabina + Tenofovir disoproxilo TDF)",
+    "aliases": [
+      "tenofovir disoproxil emtricitabine",
+      "tenofovir_disoproxil_emtricitabine"
+    ],
+    "ingredients_en": [
+      "emtricitabine",
+      "tenofovir disoproxil"
+    ],
+    "note_es": "Alias puente Pascal Clínico (fusionado automáticamente sobre Truvada FDC).",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  },
+  {
+    "brand_display": "DTG + TDF + FTC (Dolutegravir + Tenofovir disoproxilo + Emtricitabina)",
+    "aliases": [
+      "dolutegravir tenofovir emtricitabine",
+      "dolutegravir_tenofovir_emtricitabine",
+      "dtg tdf ftc",
+      "dolutegravir + tenofovir + emtricitabina"
+    ],
+    "ingredients_en": [
+      "dolutegravir",
+      "tenofovir disoproxil",
+      "emtricitabine"
+    ],
+    "note_es": "Esquema antirretroviral de 1.ª línea VIH (OMS / DHHS / GeSIDA). Separar dolutegravir de suplementos de hierro, calcio, magnesio y antiácidos.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  }
+]

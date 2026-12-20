@@ -1,0 +1,3357 @@
+[
+  {
+    "inn_en": "carboplatin",
+    "inn_es": "Carboplatino IV",
+    "display_en": "Carboplatin",
+    "display_pt": "Carboplatina",
+    "rxcui": null,
+    "atc_code": "L01XA02",
+    "therapeutic_class_es": "Quimioterapia citotóxica derivada del platino IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "carboplatin",
+      "carboplatino",
+      "carboplatino iv",
+      "paraplatin"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C, hematomas o sangrados (trombocitopenia y neutropenia dosis-limitante — FDA Boxed Warning)",
+      "ronchas, opresión torácica o falta de aire durante infusión (hipersensibilidad tras ciclos repetidos)"
+    ],
+    "common_effects_es": [
+      "náuseas",
+      "fatiga",
+      "descenso de plaquetas y glóbulos blancos",
+      "neuropatía leve"
+    ],
+    "practical_tips_es": [
+      "Dosis calculada estrictamente por fórmula de Calvert (AUC × [TFG + 25]); evitar aminoglucósidos y AINEs nefrotóxicos."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "nephrotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Calcular dosis estrictamente por fórmula de Calvert según TFG actual.",
+      "severe_ckd": "Alto riesgo de trombocitopenia severa; ajuste estrecho con oncología."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa basada en platino para tumores ginecológicos, pulmonares y otros",
+      "default_indications": [
+        "Cáncer de ovario / endometrio / cuello uterino",
+        "Cáncer de pulmón / esófago"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cisplatin",
+    "inn_es": "Cisplatino IV",
+    "display_en": "Cisplatin",
+    "display_pt": "Cisplatina",
+    "rxcui": null,
+    "atc_code": "L01XA01",
+    "therapeutic_class_es": "Quimioterapia citotóxica alquilante de platino IV (alta nefro/ototoxicidad)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cisplatin",
+      "cisplatino",
+      "cisplatino iv",
+      "platinol"
+    ],
+    "red_flag_symptoms_es": [
+      "disminución brusca de orina o hinchazón (nefrotoxicidad severa — requiere prehidratación salina y magnesio)",
+      "zumbido en oídos o pérdida de audición (ototoxicidad irreversible)",
+      "fiebre ≥38 °C (neutropenia febril)"
+    ],
+    "common_effects_es": [
+      "náuseas intensas (requiere antiemesis profiláctica triple)",
+      "neuropatía periférica",
+      "hipomagnesemia e hipokalemia",
+      "fatiga"
+    ],
+    "practical_tips_es": [
+      "Evitar diuréticos de asa (furosemida), aminoglucósidos y AINEs por toxicidad renal y auditiva aditiva; controlar creatinina y magnesio antes de cada ciclo."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "nephrotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Contraindicado o sustituir por carboplatino si TFGe <50–60 mL/min (alto riesgo de fallo renal agudo)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa de platino para tumores de cabeza y cuello, testículo, vejiga y pulmón",
+      "default_indications": [
+        "Cáncer testicular / urotelial / cabeza y cuello",
+        "Cáncer de pulmón / cuello uterino"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "paclitaxel",
+    "inn_es": "Paclitaxel IV",
+    "display_en": "Paclitaxel",
+    "display_pt": "Paclitaxel",
+    "rxcui": null,
+    "atc_code": "L01CD01",
+    "therapeutic_class_es": "Quimioterapia taxano estabilizador de microtúbulos IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "abraxane",
+      "nab paclitaxel",
+      "paclitaxel",
+      "paclitaxel iv",
+      "taxol"
+    ],
+    "red_flag_symptoms_es": [
+      "opresión torácica, rubor intenso o falta de aire en los primeros minutos de infusión (reacción de hipersensibilidad — premedicación obligatoria)",
+      "fiebre ≥38 °C (neutropenia)",
+      "hormigueo intenso o pérdida de fuerza en manos/pies"
+    ],
+    "common_effects_es": [
+      "caída del cabello (alopecia)",
+      "dolores musculares/articulares",
+      "entumecimiento en pies/manos",
+      "neutropenia"
+    ],
+    "practical_tips_es": [
+      "Sustrato de CYP2C8 y CYP3A4: revisar siempre antibióticos macrólidos, antifúngicos azoles, clopidogrel/gemfibrozilo y anticonvulsivos con oncología."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP2C8",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Requiere reducción estricta de dosis en elevación de bilirrubina o transaminasas (alto riesgo de neutropenia severa).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa de la familia de los taxanos para mama, ovario, pulmón y tumores ginecológicos",
+      "default_indications": [
+        "Cáncer de mama / ovario / cuello uterino / endometrio",
+        "Cáncer de pulmón / esófago"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pembrolizumab",
+    "inn_es": "Pembrolizumab IV",
+    "display_en": "Pembrolizumab",
+    "display_pt": "Pembrolizumabe",
+    "rxcui": null,
+    "atc_code": "L01FF02",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-PD-1 IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "keytruda",
+      "pembrolizumab",
+      "pembrolizumab iv",
+      "pembrolizumabe"
+    ],
+    "red_flag_symptoms_es": [
+      "diarrea persistente o con sangre (colitis inmune)",
+      "tos nueva o falta de aire (neumonitis inmune)",
+      "ictericia (hepatitis inmune)",
+      "dolor torácico o palpitaciones (miocarditis inmune)",
+      "fatiga extrema/cefalea/sed excesiva (endocrinopatías: tiroides, hipófisis, diabetes tipo 1)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "picor o sarpullido leve",
+      "dolor articular",
+      "alteración tiroidea (controlar TSH en cada ciclo)"
+    ],
+    "practical_tips_es": [
+      "Avisar de inmediato a oncología ante CUALQUIER síntoma inflamatorio nuevo (incluso meses después de terminar); evitar corticoides sistémicos basales >10 mg/día salvo indicación para tratar toxicidad inmune."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia intravenosa anti-PD-1 que activa tus defensas frente a diversos tumores",
+      "default_indications": [
+        "Melanoma / cáncer de pulmón / renal / urotelial",
+        "Cabeza y cuello / cuello uterino / endometrio / linfoma"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "gemcitabine",
+    "inn_es": "Gemcitabina IV",
+    "display_en": "Gemcitabine",
+    "display_pt": "Gencitabina",
+    "rxcui": null,
+    "atc_code": "L01BC05",
+    "therapeutic_class_es": "Quimioterapia antimetabolito análogo de nucleósido IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "gemcitabina",
+      "gemcitabina iv",
+      "gemcitabine",
+      "gemzar",
+      "gencitabina"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C o hematomas (mielosupresión)",
+      "falta de aire nueva con tos seca (neumonitis rara)",
+      "anemia con plaquetas bajas y caída de orina (microangiopatía trombótica)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "síntomas gripales breves 24–48 h tras infusión",
+      "náuseas leves",
+      "edema periférico"
+    ],
+    "practical_tips_es": [
+      "Vigilar hemograma antes de cada infusión e INR si el paciente toma warfarina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa para cáncer de páncreas, vía biliar, vejiga, pulmón y ovario",
+      "default_indications": [
+        "Adenocarcinoma de páncreas / colangiocarcinoma",
+        "Cáncer urotelial / pulmón / mama"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "doxorubicin",
+    "inn_es": "Doxorrubicina IV (convencional / liposomal)",
+    "display_en": "Doxorubicin",
+    "display_pt": "Doxorrubicina",
+    "rxcui": null,
+    "atc_code": "L01DB01",
+    "therapeutic_class_es": "Quimioterapia antraciclina IV (cardiotoxicidad dosis-acumulativa)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "adriamicina",
+      "adriamycin",
+      "caelyx",
+      "doxil",
+      "doxorrubicina",
+      "doxorrubicina iv (convencional / liposomal)",
+      "doxorrubicina liposomal",
+      "doxorubicin",
+      "doxorubicin liposomal",
+      "doxorubicin_liposomal",
+      "myocet"
+    ],
+    "red_flag_symptoms_es": [
+      "falta de aire al acostarse, hinchazón rápida de piernas o palpitaciones (cardiotoxicidad — control periódico de FEVI)",
+      "ardor/dolor agudo en vena durante infusión (vesicante — avisar de inmediato)",
+      "fiebre ≥38 °C (neutropenia febril)"
+    ],
+    "common_effects_es": [
+      "orina rojiza/anaranjada durante 24–48 h tras infusión (NORMAL e inofensivo)",
+      "alopecia",
+      "náuseas",
+      "mucositis o síndrome mano-pie (en forma liposomal)"
+    ],
+    "practical_tips_es": [
+      "EVITAR administración concurrente con trastuzumab por alto riesgo de insuficiencia cardíaca; vigilar dosis acumulada de por vida y función ventricular (FEVI)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "cardiotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis estrictamente según bilirrubina sérica (contraindicado si bilirrubina >5 mg/dL).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa antraciclina para linfomas, cáncer de mama, sarcomas y ovario",
+      "default_indications": [
+        "Linfoma de Hodgkin y No Hodgkin",
+        "Cáncer de mama / sarcomas / ovario"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nivolumab",
+    "inn_es": "Nivolumab IV",
+    "display_en": "Nivolumab",
+    "display_pt": "Nivolumabe",
+    "rxcui": null,
+    "atc_code": "L01FF01",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-PD-1 IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "nivolumab",
+      "nivolumab iv",
+      "nivolumabe",
+      "opdivo"
+    ],
+    "red_flag_symptoms_es": [
+      "diarrea intensa o con sangre (colitis inmune)",
+      "tos seca o falta de aire (neumonitis)",
+      "ictericia (hepatitis)",
+      "dolor torácico (miocarditis)",
+      "debilidad muscular o visión doble (miastenia/miositis inmune)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "sarpullido o picor",
+      "dolor articular",
+      "alteraciones tiroideas"
+    ],
+    "practical_tips_es": [
+      "Consultar precozmente con oncología ante síntomas inmunomediados (especialmente si se combina con ipilimumab); evitar corticoides sistémicos basales innecesarios antes de iniciar."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia intravenosa anti-PD-1 que potencia el sistema inmunitario frente al tumor",
+      "default_indications": [
+        "Melanoma / cáncer renal / gástrico / pulmón",
+        "Linfoma de Hodgkin / mesotelioma"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bendamustine",
+    "inn_es": "Bendamustina IV",
+    "display_en": "Bendamustine",
+    "display_pt": "Bendamustina",
+    "rxcui": null,
+    "atc_code": "L01AA09",
+    "therapeutic_class_es": "Quimioterapia agente alquilante bifuncional IV (linfomas / LLC)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bendamustina",
+      "bendamustina iv",
+      "bendamustine",
+      "bendeka",
+      "levact",
+      "treanda"
+    ],
+    "red_flag_symptoms_es": [
+      "erupción cutánea extensa con ampollas o llagas en boca (síndrome de Stevens-Johnson — mayor riesgo si se combina con alopurinol)",
+      "fiebre ≥38 °C o infecciones oportunistas (linfopenia prolongada)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "náuseas",
+      "neutropenia y linfopenia",
+      "fiebre infusional leve"
+    ],
+    "practical_tips_es": [
+      "EVITAR alopurinol concomitante cuando sea posible por alerta oficial de reacciones cutáneas graves (SJS/NET); vigilar profilaxis de PJP/herpes por linfopenia prolongada."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": "Metabolismo menor por CYP1A2 (evitar inhibidores/inductores fuertes CYP1A2)."
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "severe_ckd": "Evitar si ClCr <30 mL/min."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa hematológica para linfoma folicular, del manto, LLC y Waldenström",
+      "default_indications": [
+        "Linfoma folicular / del manto / Waldenström",
+        "Leucemia linfocítica crónica (LLC)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "etoposide",
+    "inn_es": "Etopósido IV / VO",
+    "display_en": "Etoposide",
+    "display_pt": "Etoposídeo",
+    "rxcui": null,
+    "atc_code": "L01CB01",
+    "therapeutic_class_es": "Quimioterapia inhibidor de topoisomerasa II IV/VO",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "etoposide",
+      "etoposideo",
+      "etoposido",
+      "etopósido iv / vo",
+      "toposar",
+      "vepesid"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C o sangrados (mielosupresión severa)",
+      "hipotensión o broncoespasmo si se infunde rápido (<30–60 min)"
+    ],
+    "common_effects_es": [
+      "alopecia",
+      "náuseas",
+      "neutropenia",
+      "mucositis"
+    ],
+    "practical_tips_es": [
+      "Sustrato de CYP3A4 y P-gp: ciclosporina en dosis altas aumenta su exposición ~80 % y los inductores (fenitoína/rifampicina) reducen eficacia; vigilar INR con warfarina."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Reducir dosis al 75 % si ClCr 15–50 mL/min."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia citotóxica usada en tumores germinales, pulmón de células pequeñas, linfomas y HLH",
+      "default_indications": [
+        "Tumor germinal testicular / coriocarcinoma",
+        "Linfohistiocitosis hemofagocítica (HLH) / cáncer pulmonar"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxaliplatin",
+    "inn_es": "Oxaliplatino IV",
+    "display_en": "Oxaliplatin",
+    "display_pt": "Oxaliplatina",
+    "rxcui": null,
+    "atc_code": "L01XA03",
+    "therapeutic_class_es": "Quimioterapia derivada del platino de 3.ª generación IV (tumores digestivos)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "eloxatin",
+      "oxaliplatin",
+      "oxaliplatina",
+      "oxaliplatino",
+      "oxaliplatino iv"
+    ],
+    "red_flag_symptoms_es": [
+      "espasmo laríngeo súbito o dificultad para tragar desencadenado por bebidas/aire frío (evitar frío 48–72 h tras infusión)",
+      "palpitaciones o síncope (prolongación QTc)",
+      "fiebre ≥38 °C o sangrados"
+    ],
+    "common_effects_es": [
+      "hormigueo agudo en manos/boca con el frío",
+      "neuropatía periférica acumulativa",
+      "náuseas y diarrea",
+      "trombocitopenia"
+    ],
+    "practical_tips_es": [
+      "Evitar bebidas frías, hielo o tocar objetos congelados los primeros días tras cada infusión; vigilar ECG (QTc) y electrólitos si se combina con otros fármacos QT."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "qt_prolongation",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "severe_ckd": "Reducir dosis a 65 mg/m² si ClCr <30 mL/min."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa de base para cáncer colorrectal, gástrico, esofágico y pancreático",
+      "default_indications": [
+        "Cáncer colorrectal (FOLFOX / CAPOX)",
+        "Cáncer gástrico / esofágico / páncreas"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vincristine",
+    "inn_es": "Vincristina IV",
+    "display_en": "Vincristine",
+    "display_pt": "Vincristina",
+    "rxcui": null,
+    "atc_code": "L01CA02",
+    "therapeutic_class_es": "Quimioterapia alcaloide de la vinca IV (SOLO VÍA INTRAVENOSA — FATAL SI INTRATECAL)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "oncovin",
+      "vincristina",
+      "vincristina iv",
+      "vincristine"
+    ],
+    "red_flag_symptoms_es": [
+      "estreñimiento severo sin ventosear con distensión abdominal (íleo paralítico)",
+      "debilidad progresiva de pies/manos, caída del párpado o ronquera (neurotoxicidad severa — agravada gravemente por azoles/CYP3A4)",
+      "confusión o convulsiones por sodio bajo (SIADH)"
+    ],
+    "common_effects_es": [
+      "hormigueo en dedos",
+      "estreñimiento (suele requerir profilaxis laxante)",
+      "alopecia",
+      "dolor mandibular transitorio"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO con itraconazol, voriconazol, posaconazol y otros inhibidores fuertes CYP3A4/P-gp (riesgo de neurotoxicidad grave, íleo paralítico y convulsiones); SOLO administración IV."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "teratogen",
+      "hyponatremia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis en un 50 % si bilirrubina directa >3 mg/dL (eliminación biliar predominante).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa esencial en leucemias, linfomas y tumores pediátricos",
+      "default_indications": [
+        "Leucemia linfoblástica aguda (LLA)",
+        "Linfomas / sarcoma de Ewing / tumor de Wilms"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bevacizumab",
+    "inn_es": "Bevacizumab IV",
+    "display_en": "Bevacizumab",
+    "display_pt": "Bevacizumabe",
+    "rxcui": null,
+    "atc_code": "L01FG01",
+    "therapeutic_class_es": "Anticuerpo monoclonal anti-VEGF inhibidor de angiogénesis IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "avastin",
+      "bevacizumab",
+      "bevacizumab iv",
+      "bevacizumabe",
+      "mvasi",
+      "zirabev"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor abdominal súbito muy intenso con fiebre (perforación gastrointestinal — urgencia)",
+      "sangrado importante o tos con sangre",
+      "presión arterial muy elevada con cefalea/visión borrosa",
+      "dolor de pecho o déficit neurológico súbito (trombosis arterial)"
+    ],
+    "common_effects_es": [
+      "hipertensión arterial",
+      "sangrado nasal leve (epistaxis)",
+      "proteinuria (control en orina antes de cada ciclo)",
+      "retraso en cicatrización de heridas"
+    ],
+    "practical_tips_es": [
+      "Suspender al menos 28 días antes y después de cirugías electivas para permitir cicatrización; monitorizar presión arterial y proteinuria antes de cada dosis."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding",
+      "hypertension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia biológica intravenosa que frena la formación de vasos sanguíneos del tumor o malformaciones vasculares",
+      "default_indications": [
+        "Cáncer colorrectal / hepatocelular / cuello uterino / ovario",
+        "Telangiectasia hemorrágica hereditaria (HHT grave)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bleomycin",
+    "inn_es": "Bleomicina IV / IM",
+    "display_en": "Bleomycin",
+    "display_pt": "Bleomicina",
+    "rxcui": null,
+    "atc_code": "L01DC01",
+    "therapeutic_class_es": "Antibiótico antineoplásico citotóxico IV (toxicidad pulmonar dosis-acumulativa)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "blenoxane",
+      "bleomicina",
+      "bleomicina iv / im",
+      "bleomycin"
+    ],
+    "red_flag_symptoms_es": [
+      "tos seca nueva o falta de aire progresiva (FDA Boxed Warning: neumonitis/fibrosis pulmonar — avisar SIEMPRE antes de cualquier cirugía o anestesia para limitar oxígeno suplementario FiO2)"
+    ],
+    "common_effects_es": [
+      "fiebre y escalofríos el día de la infusión",
+      "oscurecimiento lineal de la piel (hiperpigmentación flagelada)",
+      "mucositis"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO con brentuximab vedotina (toxicidad pulmonar severa/fatal); portar alerta médica sobre restricción de oxígeno a altas concentraciones (FiO2) en urgencias/cirugías."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Reducir dosis estrictamente si ClCr <50 mL/min (eliminación renal; la acumulación dispara toxicidad pulmonar)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa empleada en linfoma de Hodgkin y tumores germinales testiculares",
+      "default_indications": [
+        "Linfoma de Hodgkin (ABVD)",
+        "Tumor germinal testicular (BEP)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bortezomib",
+    "inn_es": "Bortezomib SC / IV",
+    "display_en": "Bortezomib",
+    "display_pt": "Bortezomibe",
+    "rxcui": null,
+    "atc_code": "L01XG01",
+    "therapeutic_class_es": "Inhibidor del proteasoma SC/IV (mieloma múltiple / amiloidosis AL / linfoma del manto)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bortezomib",
+      "bortezomib sc / iv",
+      "bortezomibe",
+      "velcade"
+    ],
+    "red_flag_symptoms_es": [
+      "hormigueo doloroso, ardor o debilidad progresiva en pies/manos (neuropatía periférica — menor riesgo por vía SC)",
+      "vesículas dolorosas en un lado del cuerpo (reactivación de herpes zóster — requiere profilaxis con aciclovir/valaciclovir)",
+      "mareo intenso al ponerse de pie"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "trombocitopenia transitoria",
+      "diarrea o estreñimiento",
+      "neuropatía leve"
+    ],
+    "practical_tips_es": [
+      "Sustrato CYP3A4: evitar rifampicina, hierba de San Juan y EVITAR extracto de té verde (EGCG) o megadosis de vitamina C el día de la administración porque inactivan bortezomib."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP2C19",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "hypotension",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis inicial a 0,7 mg/m² en insuficiencia hepática moderada o grave.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia dirigida subcutánea/IV fundamental en mieloma múltiple y amiloidosis AL",
+      "default_indications": [
+        "Mieloma múltiple",
+        "Amiloidosis sistémica AL / linfoma del manto"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "docetaxel",
+    "inn_es": "Docetaxel IV",
+    "display_en": "Docetaxel",
+    "display_pt": "Docetaxel",
+    "rxcui": null,
+    "atc_code": "L01CD02",
+    "therapeutic_class_es": "Quimioterapia taxano IV (próstata, mama, pulmón, sarcomas)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "docetaxel",
+      "docetaxel iv",
+      "taxotere"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C (FDA Boxed Warning: neutropenia febril severa, mayor riesgo en hepatopatía o con inhibidores CYP3A4)",
+      "hinchazón progresiva de piernas y aumento rápido de peso (retención hídrica — cumplir estrictamente premedicación con dexametasona)",
+      "reacción alérgica infusional"
+    ],
+    "common_effects_es": [
+      "alopecia",
+      "fatiga",
+      "cambios en las uñas",
+      "neuropatía periférica",
+      "mucositis"
+    ],
+    "practical_tips_es": [
+      "Sustrato CRÍTICO de CYP3A4: EVITAR claritromicina, itraconazol, voriconazol, ketoconazol y ritonavir (disparan toxicidad medular mortal); completar premedicación corticoidea indicada."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "FDA Boxed Warning: CONTRAINDICADO si bilirrubina >LSN o transaminasas >1,5x LSN con fosfatasa alcalina >2,5x LSN (alto riesgo de muerte tóxica).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa taxano utilizada en cáncer de próstata, mama, pulmón y sarcomas",
+      "default_indications": [
+        "Cáncer de próstata avanzado",
+        "Cáncer de mama / sarcomas / pulmón"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "durvalumab",
+    "inn_es": "Durvalumab IV",
+    "display_en": "Durvalumab",
+    "display_pt": "Durvalumabe",
+    "rxcui": null,
+    "atc_code": "L01FF03",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-PD-L1 IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "durvalumab",
+      "durvalumab iv",
+      "durvalumabe",
+      "imfinzi"
+    ],
+    "red_flag_symptoms_es": [
+      "tos seca nueva o falta de aire (neumonitis inmune)",
+      "diarrea persistente (colitis inmune)",
+      "ictericia (hepatitis)",
+      "dolor torácico o alteración tiroidea/suprarrenal"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "sarpullido leve",
+      "dolor musculoesquelético",
+      "hipotiroidismo"
+    ],
+    "practical_tips_es": [
+      "Avisar inmediatamente a oncología ante cualquier síntoma inflamatorio nuevo; evitar corticoides sistémicos innecesarios antes de iniciar."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia intravenosa anti-PD-L1 para cáncer de pulmón, vía biliar y hepatocarcinoma",
+      "default_indications": [
+        "Colangiocarcinoma / carcinoma hepatocelular",
+        "Cáncer de pulmón"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ifosfamide",
+    "inn_es": "Ifosfamida IV",
+    "display_en": "Ifosfamide",
+    "display_pt": "Ifosfamida",
+    "rxcui": null,
+    "atc_code": "L01AA06",
+    "therapeutic_class_es": "Quimioterapia agente alquilante oxazafosforina IV (siempre con Mesna)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "holoxan",
+      "ifex",
+      "ifosfamida",
+      "ifosfamida iv",
+      "ifosfamide",
+      "tronoxal"
+    ],
+    "red_flag_symptoms_es": [
+      "sangre en la orina o dolor intenso al orinar (cistitis hemorrágica — requiere Mesna e hidratación IV obligatoria)",
+      "somnolencia brusca, confusión, alucinaciones o coma (encefalopatía por ifosfamida — agravada por aprepitant o hipoalbuminemia)",
+      "fiebre ≥38 °C (neutropenia)"
+    ],
+    "common_effects_es": [
+      "náuseas y vómitos",
+      "alopecia",
+      "neutropenia",
+      "tubulopatía renal (síndrome de Fanconi)"
+    ],
+    "practical_tips_es": [
+      "Profármaco activado por CYP3A4/2B6: vigilar aprepitant (aumenta riesgo de encefalopatía) y warfarina (eleva INR); administrar SIEMPRE junto a uropotección con Mesna."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": true,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP2B6",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": true,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "nephrotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Alto riesgo de encefalopatía y nefrotoxicidad; ajustar estrictamente con oncología."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia intravenosa utilizada en sarcomas óseos/partes blandas, linfomas y tumores germinales",
+      "default_indications": [
+        "Osteosarcoma / sarcoma de Ewing",
+        "Tumor germinal testicular / sarcomas"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "peginterferon alfa-2a",
+    "inn_es": "Peginterferón alfa-2a SC",
+    "display_en": "Peginterferon alfa-2a",
+    "display_pt": "Peginterferona alfa-2a",
+    "rxcui": null,
+    "atc_code": "L03AB11",
+    "therapeutic_class_es": "Inmunomodulador interferón pegilado SC (neoplasias mieloproliferativas / Hepatitis B y Delta)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "pegasys",
+      "peginterferon",
+      "peginterferon alfa 2a",
+      "peginterferon alfa-2a",
+      "peginterferon_alfa_2a",
+      "peginterferón alfa-2a sc"
+    ],
+    "red_flag_symptoms_es": [
+      "depresión severa, irritabilidad intensa o ideas de autolesión (FDA Boxed Warning)",
+      "fiebre o sangrados (neutropenia/trombocitopenia)",
+      "pérdida visual súbita o falta de aire"
+    ],
+    "common_effects_es": [
+      "síntomas seudogripales (fiebre, escalofríos, dolores musculares 24 h tras inyección)",
+      "fatiga",
+      "alteración tiroidea",
+      "pérdida de peso"
+    ],
+    "practical_tips_es": [
+      "Inhibe CYP1A2 (aumenta niveles de teofilina ~25 %); vigilar estado de ánimo, hemograma y TSH mensualmente."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Reduce aclaramiento de teofilina (~25 %) y otros sustratos CYP1A2."
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Contraindicado en cirrosis descompensada (Child-Pugh B/C).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inyección subcutánea semanal para trombocitemia esencial, policitemia vera o hepatitis viral crónica",
+      "default_indications": [
+        "Trombocitemia esencial / policitemia vera",
+        "Hepatitis B / Hepatitis Delta crónica"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "anagrelide",
+    "inn_es": "Anagrelida VO",
+    "display_en": "Anagrelide",
+    "display_pt": "Anagrelida",
+    "rxcui": null,
+    "atc_code": "L01XX35",
+    "therapeutic_class_es": "Inhibidor selectivo de PDE3 oral reductor de plaquetas (trombocitemia esencial)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "agrylin",
+      "anagrelida",
+      "anagrelida vo",
+      "anagrelide",
+      "xagrid"
+    ],
+    "red_flag_symptoms_es": [
+      "palpitaciones intensas, dolor torácico o falta de aire (vasodilatación / prolongación QTc / insuficiencia cardíaca)",
+      "sangrado gastrointestinal o hematomas extensos (mayor riesgo con aspirina)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza pulsátil",
+      "palpitaciones",
+      "diarrea",
+      "retención leve de líquidos",
+      "mareo"
+    ],
+    "practical_tips_es": [
+      "Sustrato CYP1A2 (evitar fluvoxamina/ciprofloxacino); no suspender bruscamente por riesgo de rebote rápido de plaquetas en 4–8 días con riesgo trombótico."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "qt_prolongation",
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento oral diario que reduce de forma selectiva el exceso de plaquetas en trombocitemia esencial",
+      "default_indications": [
+        "Trombocitemia esencial (2.ª línea o intolerancia a hidroxiurea)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "arsenic trioxide",
+    "inn_es": "Trióxido de arsénico (ATO IV)",
+    "display_en": "Arsenic trioxide",
+    "display_pt": "Trióxido de arsênio",
+    "rxcui": null,
+    "atc_code": "L01XX27",
+    "therapeutic_class_es": "Agente diferenciador antileucémico IV (Leucemia Promielocítica Aguda — LPA)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "arsenic trioxide",
+      "arsenic_trioxide",
+      "ato",
+      "trioxido de arsenico",
+      "trisenox",
+      "trióxido de arsénico (ato iv)"
+    ],
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o desmayo (FDA Boxed Warning: prolongación severa del QTc / Torsades — mantener K+ >4,0 y Mg2+ >1,8 mg/dL)",
+      "fiebre inexplicable, ganancia rápida de peso y falta de aire (síndrome de diferenciación APL — iniciar dexametasona urgente)",
+      "elevación marcada de transaminasas"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "náuseas",
+      "prolongación asintomática del QTc",
+      "hiperglucemia",
+      "neuropatía leve"
+    ],
+    "practical_tips_es": [
+      "Realizar ECG (QTc) y medir potasio/magnesio al menos 2 veces/semana; EVITAR estrictamente otros fármacos que prolonguen el QT o causen hipokalemia (diuréticos tiazídicos/asa sin reposición)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "qt_prolongation",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento intravenoso curativo de primera línea (junto a ATRA) en Leucemia Promielocítica Aguda",
+      "default_indications": [
+        "Leucemia promielocítica aguda (LPA)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "atezolizumab",
+    "inn_es": "Atezolizumab IV / SC",
+    "display_en": "Atezolizumab",
+    "display_pt": "Atezolizumabe",
+    "rxcui": null,
+    "atc_code": "L01FF05",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-PD-L1 IV/SC",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "atezolizumab",
+      "atezolizumab iv / sc",
+      "atezolizumabe",
+      "tecentriq"
+    ],
+    "red_flag_symptoms_es": [
+      "diarrea persistente (colitis inmune)",
+      "tos o falta de aire (neumonitis)",
+      "ictericia (hepatitis inmune)",
+      "dolor torácico o alteración endocrina"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "disminución del apetito",
+      "sarpullido leve",
+      "dolor articular"
+    ],
+    "practical_tips_es": [
+      "Frecuentemente combinado con bevacizumab en hepatocarcinoma; vigilar síntomas inmunomediados y evitar corticoides sistémicos basales innecesarios."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia anti-PD-L1 que activa las defensas contra hepatocarcinoma, cáncer de pulmón y otros",
+      "default_indications": [
+        "Carcinoma hepatocelular (con bevacizumab)",
+        "Cáncer de pulmón"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "avapritinib",
+    "inn_es": "Avapritinib VO",
+    "display_en": "Avapritinib",
+    "display_pt": "Avapritinibe",
+    "rxcui": null,
+    "atc_code": "L01EX18",
+    "therapeutic_class_es": "Inhibidor oral selectivo de tirosina quinasa KIT D816V / PDGFRA (mastocitosis sistémica / GIST)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "avapritinib",
+      "avapritinib vo",
+      "avapritinibe",
+      "ayvakit",
+      "ayvakyt"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor de cabeza súbito severo, confusión, somnolencia o alteración del habla/visión (HEMORRAGIA INTRACRANEAL — contraindicado si plaquetas <50.000/µL)",
+      "alteraciones cognitivas o de memoria progresivas"
+    ],
+    "common_effects_es": [
+      "edema periorbitario/periférico",
+      "fatiga",
+      "náuseas",
+      "anemia o trombocitopenia"
+    ],
+    "practical_tips_es": [
+      "Sustrato mayor CYP3A4: EVITAR inhibidores/inductores fuertes y moderados de CYP3A4; vigilar plaquetas estrictamente y extremar cautela con anticoagulantes/antiagregantes."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "bleeding",
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia oral dirigida frente a mutaciones KIT D816V en mastocitosis sistémica o PDGFRA en GIST",
+      "default_indications": [
+        "Mastocitosis sistémica avanzada o indolente",
+        "Tumor del estroma gastrointestinal (GIST PDGFRA exón 18)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "azacitidine",
+    "inn_es": "Azacitidina SC / IV / VO",
+    "display_en": "Azacitidine",
+    "display_pt": "Azacitidina",
+    "rxcui": null,
+    "atc_code": "L01BC07",
+    "therapeutic_class_es": "Agente hipometilante antimetabolito (Síndromes Mielodisplásicos / LMA)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "azacitidina",
+      "azacitidina sc / iv / vo",
+      "azacitidine",
+      "onureg",
+      "vidaza"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C, hematomas o sangrados (neutropenia y trombocitopenia frecuentes en los primeros 2 ciclos)",
+      "caída de diuresis o ictericia"
+    ],
+    "common_effects_es": [
+      "reacción/eritema en sitio de inyección subcutánea",
+      "náuseas o estreñimiento",
+      "fatiga",
+      "citopenias transitorias"
+    ],
+    "practical_tips_es": [
+      "Las formas SC/IV (Vidaza) y oral (Onureg) NO son intercambiables en dosis ni indicaciones; vigilar hemograma y función renal/hepática antes de cada ciclo."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento hipometilante de primera línea en síndromes mielodisplásicos de alto riesgo y LMA",
+      "default_indications": [
+        "Síndromes mielodisplásicos (SMD)",
+        "Leucemia mieloide aguda (LMA)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "belzutifan",
+    "inn_es": "Belzutifán VO",
+    "display_en": "Belzutifan",
+    "display_pt": "Belzutifana",
+    "rxcui": null,
+    "atc_code": "L01XX74",
+    "therapeutic_class_es": "Inhibidor oral selectivo de HIF-2alfa (Síndrome de von Hippel-Lindau / carcinoma renal)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "belzutifan",
+      "belzutifana",
+      "belzutifán vo",
+      "welireg"
+    ],
+    "red_flag_symptoms_es": [
+      "fatiga extrema o palidez (anemia muy frecuente por descenso de eritropoyetina)",
+      "falta de aire o saturación de oxígeno baja (hipoxia — controlar pulsioximetría)",
+      "EMBARAZO: FDA Boxed Warning de toxicidad embriofetal e inactivación de anticonceptivos hormonales"
+    ],
+    "common_effects_es": [
+      "anemia",
+      "fatiga",
+      "dolor de cabeza",
+      "mareo",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "FDA Boxed Warning: belzutifán induce CYP3A4 y ANULA la eficacia de anticonceptivos hormonales (pastillas, parches, implantes) — usar método no hormonal eficaz; sustrato CYP2C19/UGT2B17."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "inducer",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Inductor CYP3A4: anula anticonceptivos hormonales y reduce sustratos sensibles CYP3A4."
+      },
+      {
+        "enzyme": "CYP2C19",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia oral dirigida anti-HIF-2alfa para tumores asociados a von Hippel-Lindau o carcinoma renal",
+      "default_indications": [
+        "Síndrome de von Hippel-Lindau (VHL)",
+        "Carcinoma de células renales avanzado"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bexarotene",
+    "inn_es": "Bexaroteno VO",
+    "display_en": "Bexarotene",
+    "display_pt": "Bexaroteno",
+    "rxcui": null,
+    "atc_code": "L01XF03",
+    "therapeutic_class_es": "Retinoide selectivo de receptores RXR oral (linfoma cutáneo de células T)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bexarotene",
+      "bexaroteno",
+      "bexaroteno vo",
+      "targretin"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor abdominal agudo en cinturón con vómitos (pancreatitis por hipertrigliceridemia severa — EVITAR gemfibrozilo, usar fenofibrato/atorvastatina)",
+      "EMBARAZO: teratógeno mayor (FDA Boxed Warning — anticoncepción dual obligatoria)"
+    ],
+    "common_effects_es": [
+      "hipertrigliceridemia e hipercolesterolemia muy frecuentes",
+      "hipotiroidismo central reversible (requiere levotiroxina y control de T4 libre, NO solo TSH)",
+      "fotosensibilidad",
+      "cefalea"
+    ],
+    "practical_tips_es": [
+      "EVITAR gemfibrozilo (dispara niveles de bexaroteno y triglicéridos); tomar con comida y evitar suplementos altos de vitamina A (>15.000 UI/día)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP3A4",
+        "role": "inducer",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Retinoide oral especializado para linfoma cutáneo de células T (micosis fungoide / síndrome de Sézary)",
+      "default_indications": [
+        "Linfoma cutáneo de células T (LCCT)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "blinatumomab",
+    "inn_es": "Blinatumomab IV continuo",
+    "display_en": "Blinatumomab",
+    "display_pt": "Blinatumomabe",
+    "rxcui": null,
+    "atc_code": "L01FX07",
+    "therapeutic_class_es": "Anticuerpo biespecífico BiTE anti-CD19/CD3 en infusión continua (LLA de células B)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "blinatumomab",
+      "blinatumomab iv continuo",
+      "blinatumomabe",
+      "blincyto"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre alta, hipotensión o falta de aire (FDA Boxed Warning: síndrome de liberación de citoquinas — CRS)",
+      "confusión, dificultad para hablar, temblor o convulsiones (neurotoxicidad ICANS — no conducir)"
+    ],
+    "common_effects_es": [
+      "fiebre",
+      "dolor de cabeza",
+      "edema periférico",
+      "neutropenia febril",
+      "hipogammaglobulinemia"
+    ],
+    "practical_tips_es": [
+      "Durante los primeros 9 días del ciclo 1, la liberación de citoquinas (IL-6) suprime enzimas CYP450: monitorizar fármacos de margen estrecho (warfarina, ciclosporina, tacrolimus); vacunas vivas contraindicadas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": true,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia biespecífica en infusión continua que conecta linfocitos T contra células de leucemia B",
+      "default_indications": [
+        "Leucemia linfoblástica aguda de precursores B (LLA-B)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "brentuximab vedotin",
+    "inn_es": "Brentuximab vedotina IV",
+    "display_en": "Brentuximab vedotin",
+    "display_pt": "Brentuximabe vedotina",
+    "rxcui": null,
+    "atc_code": "L01FX05",
+    "therapeutic_class_es": "Anticuerpo conjugado (ADC) anti-CD30 con monometil auristatina E (linfoma de Hodgkin / ALCL)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "adcetris",
+      "brentuximab vedotin",
+      "brentuximab vedotina",
+      "brentuximab vedotina iv",
+      "brentuximab_vedotin",
+      "brentuximabe vedotina"
+    ],
+    "red_flag_symptoms_es": [
+      "tos seca o falta de aire (CONTRAINDICADO con bleomicina por toxicidad pulmonar grave/fatal)",
+      "hormigueo o debilidad progresiva en pies/manos (neuropatía periférica)",
+      "dolor abdominal severo (pancreatitis)",
+      "cambios neurológicos subagudos (FDA Boxed Warning: LMP rara)"
+    ],
+    "common_effects_es": [
+      "neuropatía periférica",
+      "fatiga",
+      "neutropenia",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICACIÓN ABSOLUTA con bleomicina; la toxina MMAE es sustrato CYP3A4/P-gp (evitar claritromicina/itraconazol/rifampicina)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis a 1,2 mg/kg en insuficiencia hepática leve; evitar en moderada o grave.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anticuerpo conjugado dirigido contra CD30 para linfoma de Hodgkin y linfomas T anaplásicos",
+      "default_indications": [
+        "Linfoma de Hodgkin clásico",
+        "Linfoma anaplásico de células grandes (ALCL) / LCCT CD30+"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cemiplimab",
+    "inn_es": "Cemiplimab IV",
+    "display_en": "Cemiplimab",
+    "display_pt": "Cemiplimabe",
+    "rxcui": null,
+    "atc_code": "L01FF06",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-PD-1 IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cemiplimab",
+      "cemiplimab iv",
+      "cemiplimabe",
+      "libtayo"
+    ],
+    "red_flag_symptoms_es": [
+      "diarrea persistente (colitis)",
+      "tos seca o falta de aire (neumonitis)",
+      "ictericia (hepatitis)",
+      "dolor torácico o alteración tiroidea/suprarrenal"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "sarpullido o picor",
+      "dolor musculoesquelético",
+      "hipotiroidismo"
+    ],
+    "practical_tips_es": [
+      "Consultar precozmente ante cualquier síntoma inflamatorio nuevo; evitar corticoides sistémicos basales >10 mg/día salvo manejo de toxicidad inmune."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia anti-PD-1 de elección en carcinoma espinocelular o basocelular cutáneo avanzado",
+      "default_indications": [
+        "Carcinoma espinocelular cutáneo avanzado",
+        "Carcinoma basocelular avanzado / cáncer de pulmón / cérvix"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "chlormethine",
+    "inn_es": "Clormetina gel tópico (Mecloretamina)",
+    "display_en": "Chlormethine topical",
+    "display_pt": "Clormetina tópica",
+    "rxcui": null,
+    "atc_code": "L01AA05",
+    "therapeutic_class_es": "Agente alquilante tópico dermatológico (micosis fungoide / linfoma cutáneo de células T)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "chlormethine",
+      "clormetina",
+      "clormetina gel tópico (mecloretamina)",
+      "ledaga",
+      "mecloretamina topica",
+      "valchlor"
+    ],
+    "red_flag_symptoms_es": [
+      "ampollas, ulceración intensa o dermatitis alérgica grave en la zona aplicada",
+      "contacto accidental en ojos o mucosas (lavar de inmediato ≥15 min con agua)"
+    ],
+    "common_effects_es": [
+      "enrojecimiento local",
+      "picor",
+      "sequedad e hiperpigmentación cutánea"
+    ],
+    "practical_tips_es": [
+      "Usar guantes desechables de nitrilo si un cuidador aplica el gel; evitar contacto con piel sana de otras personas y evitar otros irritantes tópicos (tretinoína/5-FU) en la misma lesión."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Gel tópico de quimioterapia dirigida para lesiones cutáneas de linfoma T (micosis fungoide)",
+      "default_indications": [
+        "Linfoma cutáneo de células T tipo micosis fungoide"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cytarabine",
+    "inn_es": "Citarabina (Ara-C IV / SC / IT)",
+    "display_en": "Cytarabine",
+    "display_pt": "Citarabina",
+    "rxcui": null,
+    "atc_code": "L01BC01",
+    "therapeutic_class_es": "Quimioterapia antimetabolito análogo de pirimidina (LMA / LLA / linfomas)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ara c",
+      "citarabina",
+      "citarabina (ara-c iv / sc / it)",
+      "cytarabine",
+      "cytosar"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C o hemorragias (aplasia medular profunda)",
+      "inestabilidad al caminar, visión doble o dificultad para hablar con dosis altas (toxicidad cerebelosa — alto riesgo en ERC o >60 años)",
+      "ojos muy rojos/dolorosos (conjuntivitis química — profilaxis con colirio corticoide en dosis altas)"
+    ],
+    "common_effects_es": [
+      "pancitopenia profunda",
+      "náuseas y mucositis",
+      "fiebre por citarabina",
+      "erupción cutánea"
+    ],
+    "practical_tips_es": [
+      "A dosis altas requiere ajuste estricto renal/edad por toxicidad cerebelosa y gotas oftálmicas profilácticas de esteroide; reduce absorción oral de digoxina en tabletas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Alto riesgo de neurotoxicidad cerebelosa irreversible con dosis altas si ClCr <60 mL/min — reducir dosis estrictamente."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia pilar en el tratamiento curativo de leucemias agudas (LMA y LLA)",
+      "default_indications": [
+        "Leucemia mieloide aguda (LMA)",
+        "Leucemia linfoblástica aguda (LLA) / linfomas"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "daratumumab",
+    "inn_es": "Daratumumab SC / IV",
+    "display_en": "Daratumumab",
+    "display_pt": "Daratumumabe",
+    "rxcui": null,
+    "atc_code": "L01FC01",
+    "therapeutic_class_es": "Anticuerpo monoclonal humano anti-CD38 SC/IV (mieloma múltiple / amiloidosis AL)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "daratumumab",
+      "daratumumab sc / iv",
+      "daratumumabe",
+      "darzalex",
+      "darzalex faspro"
+    ],
+    "red_flag_symptoms_es": [
+      "dificultad para respirar, tos o escalofríos durante la primera dosis (reacción infusional — premedicación obligatoria)",
+      "fiebre ≥38 °C o reactivación de herpes zóster/hepatitis B (profilaxis antiviral y tamizaje VHB obligatorios)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "infecciones respiratorias altas",
+      "neutropenia/trombocitopenia (en combinación)",
+      "reacción leve en abdomen (vía SC)"
+    ],
+    "practical_tips_es": [
+      "IMPORTANTE: daratumumab se une a CD38 en glóbulos rojos y produce falsos positivos en la prueba de Coombs indirecto (interfiere en pruebas cruzadas de sangre hasta 6 meses después): tipificar sangre ANTES de iniciar y portar tarjeta de alerta para banco de sangre."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia biológica anti-CD38 de primera línea en mieloma múltiple y amiloidosis AL",
+      "default_indications": [
+        "Mieloma múltiple",
+        "Amiloidosis de cadenas ligeras (AL)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "daunorubicin",
+    "inn_es": "Daunorrubicina IV",
+    "display_en": "Daunorubicin",
+    "display_pt": "Daunorrubicina",
+    "rxcui": null,
+    "atc_code": "L01DB02",
+    "therapeutic_class_es": "Quimioterapia antraciclina IV (inducción de Leucemia Mieloide Aguda / LLA)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cerubidine",
+      "daunoblastina",
+      "daunorrubicina",
+      "daunorrubicina iv",
+      "daunorubicin"
+    ],
+    "red_flag_symptoms_es": [
+      "falta de aire o hinchazón de piernas (FDA Boxed Warning: cardiotoxicidad acumulativa — vigilar FEVI)",
+      "fiebre ≥38 °C o sangrados (mielosupresión severa)",
+      "dolor/ardor local durante infusión (vesicante severo)"
+    ],
+    "common_effects_es": [
+      "orina rojiza durante 24–48 h (inofensivo)",
+      "alopecia",
+      "náuseas y mucositis"
+    ],
+    "practical_tips_es": [
+      "Evitar coadministración con trastuzumab u otras antraciclinas por cardiotoxicidad aditiva; ajustar dosis en hiperbilirrubinemia o ERC grave."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "cardiotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis al 75 % si bilirrubina 1,2–3 mg/dL y al 50 % si >3 mg/dL.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia antraciclina intravenosa clave en la inducción de leucemias agudas",
+      "default_indications": [
+        "Leucemia mieloide aguda (LMA — esquema 7+3)",
+        "Leucemia linfoblástica aguda (LLA)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "glofitamab",
+    "inn_es": "Glofitamab IV",
+    "display_en": "Glofitamab",
+    "display_pt": "Glofitamabe",
+    "rxcui": null,
+    "atc_code": "L01FX28",
+    "therapeutic_class_es": "Anticuerpo biespecífico CD20×CD3 IV (Linfoma B Difuso de Células Grandes R/R)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "columvi",
+      "glofitamab",
+      "glofitamab iv",
+      "glofitamabe"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre alta, escalofríos, caída de presión o falta de aire (FDA Boxed Warning: síndrome de liberación de citoquinas — escalada escalonada tras pretratamiento con obinutuzumab)",
+      "confusión o dificultad para hablar (ICANS)",
+      "dolor brusco en masas tumorales (tumor flare)"
+    ],
+    "common_effects_es": [
+      "CRS grado 1–2 en ciclo 1",
+      "fatiga",
+      "neutropenia",
+      "hipofosfatemia"
+    ],
+    "practical_tips_es": [
+      "Requiere dosis única previa de obinutuzumab 7 días antes del ciclo 1; durante el ciclo 1 la liberación de citoquinas puede suprimir CYP450 y elevar warfarina/ciclosporina/digoxina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": true,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia biespecífica intravenosa CD20×CD3 para linfoma difuso de células grandes B en recaída",
+      "default_indications": [
+        "Linfoma B difuso de células grandes (LDCGB) en recaída o refractario"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "melphalan",
+    "inn_es": "Melfalán IV / VO / intraarterial",
+    "display_en": "Melphalan",
+    "display_pt": "Melfalana",
+    "rxcui": null,
+    "atc_code": "L01AA03",
+    "therapeutic_class_es": "Quimioterapia agente alquilante (mieloma múltiple / acondicionamiento trasplante / retinoblastoma)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "alkeran",
+      "evomela",
+      "melfalan",
+      "melfalana",
+      "melfalán iv / vo / intraarterial",
+      "melphalan"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C o hemorragias (FDA Boxed Warning: supresión profunda de médula ósea)",
+      "caída brusca de orina si se combina con ciclosporina (fallo renal agudo grave)",
+      "mucositis severa"
+    ],
+    "common_effects_es": [
+      "neutropenia y trombocitopenia",
+      "mucositis oral/digestiva",
+      "náuseas",
+      "alopecia"
+    ],
+    "practical_tips_es": [
+      "EVITAR ciclosporina junto a altas dosis de melfalán (nefrotoxicidad severa); ajustar dosis en insuficiencia renal."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "Reducir dosis hasta 50 % en insuficiencia renal moderada/grave por riesgo de mielotoxicidad prolongada."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia alquilante usada en mieloma múltiple, acondicionamiento de trasplante y retinoblastoma",
+      "default_indications": [
+        "Mieloma múltiple / acondicionamiento TAPH",
+        "Retinoblastoma (quimioterapia intraarterial selectiva)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "obinutuzumab",
+    "inn_es": "Obinutuzumab IV",
+    "display_en": "Obinutuzumab",
+    "display_pt": "Obinutuzumabe",
+    "rxcui": null,
+    "atc_code": "L01FA03",
+    "therapeutic_class_es": "Anticuerpo monoclonal anti-CD20 tipo II IV (LLC / linfoma folicular)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "gazyva",
+      "gazyvaro",
+      "obinutuzumab",
+      "obinutuzumab iv",
+      "obinutuzumabe"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre, escalofríos, caída brusca de presión o ahogo en la primera infusión (reacción infusional grave — premedicación + fraccionamiento día 1–2)",
+      "ictericia (FDA Boxed Warning: reactivación mortal de Hepatitis B — tamizaje VHB obligatorio antes de iniciar)",
+      "síntomas neurológicos nuevos (LMP rara)"
+    ],
+    "common_effects_es": [
+      "reacción infusional en ciclo 1",
+      "neutropenia",
+      "trombocitopenia",
+      "infecciones respiratorias"
+    ],
+    "practical_tips_es": [
+      "Depletor profundo de células B: considerar pausar antihipertensivos 12 horas antes de la infusión si el médico lo indica por riesgo de hipotensión; vacunas vivas contraindicadas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": true,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anticuerpo intravenoso anti-CD20 para leucemia linfocítica crónica y linfoma folicular",
+      "default_indications": [
+        "Leucemia linfocítica crónica (LLC)",
+        "Linfoma folicular"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pemetrexed",
+    "inn_es": "Pemetrexed IV",
+    "display_en": "Pemetrexed",
+    "display_pt": "Pemetrexede",
+    "rxcui": null,
+    "atc_code": "L01BA04",
+    "therapeutic_class_es": "Quimioterapia antifolato multidiana IV (mesotelioma pleural / cáncer pulmonar no escamoso)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "alimta",
+      "pemetrexed",
+      "pemetrexed iv",
+      "pemetrexede"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C, llagas extensas en boca o diarrea grave (toxicidad letal si se toman AINEs como ibuprofeno/naproxeno en ERC leve-moderada o si falta suplemento de ácido fólico/B12)",
+      "disminución de orina"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "náuseas",
+      "neutropenia/anemia",
+      "erupción cutánea (premedicación con dexametasona)"
+    ],
+    "practical_tips_es": [
+      "IMPRESCINDIBLE tomar ácido fólico diario + vitamina B12 IM y dexametasona según pauta oncológica; EVITAR ibuprofeno, naproxeno y otros AINEs 2–5 días antes y 2 días después de pemetrexed (especialmente si ClCr 45–79 mL/min)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "nephrotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": {
+      "moderate_ckd": "CONTRAINDICADO si ClCr <45 mL/min; si ClCr 45–79 mL/min suspender AINEs estrictamente 2–5 días antes y 2 días después."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": true,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia antifolato intravenosa para mesotelioma y adenocarcinoma de pulmón",
+      "default_indications": [
+        "Mesotelioma pleural maligno",
+        "Cáncer de pulmón no microcítico no escamoso"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sargramostim",
+    "inn_es": "Sargramostim (GM-CSF SC / inhalado)",
+    "display_en": "Sargramostim",
+    "display_pt": "Sargramostim",
+    "rxcui": null,
+    "atc_code": "L03AA09",
+    "therapeutic_class_es": "Factor estimulante de colonias de granulocitos y macrófagos humano recombinante (GM-CSF)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "gm csf",
+      "leukine",
+      "sargramostim",
+      "sargramostim (gm-csf sc / inhalado)"
+    ],
+    "red_flag_symptoms_es": [
+      "hinchazón rápida, aumento de peso y falta de aire (síndrome de fuga capilar / derrame pleural)",
+      "reacción alérgica o hipotensión tras primera dosis",
+      "recuento excesivamente alto de glóbulos blancos"
+    ],
+    "common_effects_es": [
+      "fiebre leve",
+      "dolor óseo o muscular",
+      "molestia local SC o tos leve si inhalado"
+    ],
+    "practical_tips_es": [
+      "No administrar dentro de las 24 horas previas o posteriores a quimioterapia mielosupresora (sensibiliza progenitores medulares); litio y corticoides potencian el aumento de neutrófilos."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Factor de crecimiento inmunitario (GM-CSF) usado en proteinosis alveolar pulmonar o recuperación de defensas",
+      "default_indications": [
+        "Proteinosis alveolar pulmonar autoinmune (inhalado)",
+        "Recuperación mieloide post-quimioterapia / trasplante"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "selumetinib",
+    "inn_es": "Selumetinib VO",
+    "display_en": "Selumetinib",
+    "display_pt": "Selumetinibe",
+    "rxcui": null,
+    "atc_code": "L01EE04",
+    "therapeutic_class_es": "Inhibidor oral selectivo de MEK1/2 (neurofibromatosis tipo 1 con neurofibromas plexiformes)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "koselugo",
+      "selumetinib",
+      "selumetinib vo",
+      "selumetinibe"
+    ],
+    "red_flag_symptoms_es": [
+      "visión borrosa súbita o manchas oscuras en visión (oclusión venosa retiniana / desprendimiento epitelial — oftalmología urgente)",
+      "falta de aire o hinchazón de piernas (caída de FEVI)",
+      "sangrados o hematomas (cápsulas contienen Vitamina E TPGS que potencia warfarina/anticoagulantes)"
+    ],
+    "common_effects_es": [
+      "erupción acneiforme y sequedad de piel",
+      "paroniquia en uñas",
+      "diarrea",
+      "elevación asintomática de CK"
+    ],
+    "practical_tips_es": [
+      "Sustrato CYP3A4 y CYP2C19 (evitar claritromicina, fluconazol, rifampicina y pomelo); NO tomar suplementos extra de Vitamina E (las cápsulas ya llevan TPGS) y vigilar INR si toma warfarina."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP2C19",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "bleeding",
+      "cardiotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {
+      "grapefruit": [
+        "major",
+        "Evitar pomelo/toronja con selumetinib",
+        "No consumir pomelo ni jugo de pomelo durante el tratamiento.",
+        "Inhibición CYP3A4 intestinal aumenta toxicidad cardíaca, ocular y cutánea.",
+        "FDA SPL Koselugo §7"
+      ]
+    },
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia oral diaria inhibidora de MEK para reducir neurofibromas plexiformes en NF1",
+      "default_indications": [
+        "Neurofibromatosis tipo 1 (NF1) con neurofibromas plexiformes sintomáticos inoperables"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ipilimumab",
+    "inn_es": "Ipilimumab IV",
+    "display_en": "Ipilimumab",
+    "display_pt": "Ipilimumabe",
+    "rxcui": null,
+    "atc_code": "L01FX04",
+    "therapeutic_class_es": "Inmunoterapia inhibidor de punto de control inmunitario anti-CTLA-4 IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ipilimumab",
+      "ipilimumab iv",
+      "ipilimumabe",
+      "yervoy"
+    ],
+    "red_flag_symptoms_es": [
+      "diarrea intensa, cólicos o sangre en heces (colitis inmunomediada frecuente — riesgo de perforación si se retrasa el manejo)",
+      "cefalea intensa/fatiga severa (hipofisitis/insuficiencia suprarrenal)",
+      "ictericia o falta de aire (hepatitis/neumonitis)"
+    ],
+    "common_effects_es": [
+      "picor o sarpullido",
+      "diarrea leve",
+      "fatiga",
+      "endocrinopatías (hipofisitis, tiroiditis)"
+    ],
+    "practical_tips_es": [
+      "Mayor incidencia de efectos inmunomediados que anti-PD-1 (sobre todo combinado con nivolumab); reportar cualquier diarrea o cefalea inusual el mismo día a oncología."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunoterapia anti-CTLA-4 usada sola o junto a nivolumab en melanoma, renal, mesotelioma y otros",
+      "default_indications": [
+        "Melanoma / carcinoma renal / mesotelioma",
+        "Cáncer de pulmón / colorrectal MSI-H"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pertuzumab",
+    "inn_es": "Pertuzumab IV",
+    "display_en": "Pertuzumab",
+    "display_pt": "Pertuzumabe",
+    "rxcui": null,
+    "atc_code": "L01FD02",
+    "therapeutic_class_es": "Anticuerpo monoclonal humanizado anti-HER2 (inhibidor de dimerización HER2/HER3 — mama HER2+)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "perjeta",
+      "pertuzumab",
+      "pertuzumab iv",
+      "pertuzumabe"
+    ],
+    "red_flag_symptoms_es": [
+      "falta de aire al esfuerzo o al acostarse, hinchazón de tobillos (FDA Boxed Warning: caída de FEVI / insuficiencia cardíaca — control ecocardiográfico periódico)",
+      "diarrea severa persistente",
+      "EMBARAZO: FDA Boxed Warning de oligohidramnios y toxicidad embriofetal"
+    ],
+    "common_effects_es": [
+      "diarrea",
+      "fatiga",
+      "sarpullido",
+      "neutropenia (cuando se combina con quimioterapia)"
+    ],
+    "practical_tips_es": [
+      "Administrado siempre en combinación con trastuzumab y quimioterapia; evitar antraciclinas concurrentes y usar anticoncepción eficaz hasta 7 meses después de la última dosis."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "cardiotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia dirigida anti-HER2 combinada con trastuzumab en cáncer de mama HER2 positivo",
+      "default_indications": [
+        "Cáncer de mama HER2 positivo (neoadyuvante, adyuvante o metastásico)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "trastuzumab",
+    "inn_es": "Trastuzumab IV / SC",
+    "display_en": "Trastuzumab",
+    "display_pt": "Trastuzumabe",
+    "rxcui": null,
+    "atc_code": "L01FD01",
+    "therapeutic_class_es": "Anticuerpo monoclonal humanizado anti-HER2 IV/SC (cáncer de mama y gástrico HER2+)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "herceptin",
+      "herzuma",
+      "kanjinti",
+      "ogivri",
+      "trastuzumab",
+      "trastuzumab iv / sc",
+      "trastuzumabe",
+      "trazimera"
+    ],
+    "red_flag_symptoms_es": [
+      "falta de aire progresiva, hinchazón de piernas o aumento súbito de peso (FDA Boxed Warning: miocardiopatía / descenso de FEVI — ecocardiograma c/3 meses)",
+      "fiebre/escalofríos o dificultad respiratoria en la primera infusión",
+      "EMBARAZO: FDA Boxed Warning de oligohidramnios mortal fetal"
+    ],
+    "common_effects_es": [
+      "escalofríos o febrícula leve en la 1.ª dosis",
+      "dolor de cabeza",
+      "fatiga",
+      "diarrea leve"
+    ],
+    "practical_tips_es": [
+      "EVITAR antraciclinas (doxorrubicina/epirrubicina) de forma concurrente y hasta 7 meses tras finalizar trastuzumab por alto riesgo de insuficiencia cardíaca; anticoncepción eficaz hasta 7 meses después."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "cardiotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno / riesgo embriofetal oncológico: anticoncepción eficaz obligatoria y evaluación especializada.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia biológica dirigida fundamental frente al receptor HER2 en cáncer de mama y cáncer gástrico",
+      "default_indications": [
+        "Cáncer de mama HER2 positivo",
+        "Adenocarcinoma gástrico o gastroesofágico HER2+"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspendas ni modifiques un esquema oncológico o hematológico sin indicación de tu equipo de oncología/hematología.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  }
+]

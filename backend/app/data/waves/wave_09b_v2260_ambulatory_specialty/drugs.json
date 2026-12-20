@@ -1,0 +1,4210 @@
+[
+  {
+    "inn_en": "icatibant",
+    "inn_es": "Icatibant",
+    "display_en": "Icatibant",
+    "display_pt": "Icatibanto",
+    "rxcui": null,
+    "atc_code": "B06AC02",
+    "therapeutic_class_es": "Antagonista selectivo del receptor B2 de bradicinina (angioedema hereditario)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "firazyr",
+      "icatibant",
+      "icatibanto"
+    ],
+    "red_flag_symptoms_es": [
+      "hinchazón de lengua, garganta o dificultad para respirar (acudir de inmediato a urgencias incluso tras inyección)",
+      "dolor torácico o angina en pacientes coronarios"
+    ],
+    "common_effects_es": [
+      "enrojecimiento, ardor o picor transitorio en el sitio de inyección abdominal"
+    ],
+    "practical_tips_es": [
+      "Inyección subcutánea lenta en el abdomen ante crisis aguda; si compromete vía aérea acudir siempre a urgencias."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento subcutáneo de rescate para crisis de angioedema mediado por bradicinina",
+      "default_indications": [
+        "Angioedema hereditario (AEH)",
+        "Angioedema mediado por bradicinina"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "prn",
+      "allowed_frequencies": [
+        "prn",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "icat_30",
+          "label_es": "30 mg SC dosis única (máx. 90 mg/24 h)",
+          "indication_es": "Crisis aguda AEH",
+          "dose_value": 30.0,
+          "unit": "mg",
+          "frequency_code": "prn",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 30.0,
+      "max_daily_dose": 90.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "burosumab",
+    "inn_es": "Burosumab",
+    "display_en": "Burosumab",
+    "display_pt": "Burosumabe",
+    "rxcui": null,
+    "atc_code": "M05BX05",
+    "therapeutic_class_es": "Anticuerpo monoclonal humano anti-FGF23 (hipofosfatemia ligada al X / TIO)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "burosumab",
+      "burosumabe",
+      "crysvita"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor óseo nuevo o empeoramiento, debilidad severa o signos de cálculos renales (hiperfosfatemia/nefrocalcinosis)",
+      "reacción alérgica tras la inyección"
+    ],
+    "common_effects_es": [
+      "reacción en el sitio de inyección",
+      "dolor de cabeza",
+      "dolor musculoesquelético",
+      "síndrome de piernas inquietas"
+    ],
+    "practical_tips_es": [
+      "Suspender fosfato oral y análogos activos de vitamina D (calcitriol/alfacalcidol) al menos 1 semana antes de iniciar burosumab según indicación de endocrinología."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Contraindicado en insuficiencia renal grave o terminal por riesgo de hiperfosfatemia severa."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anticuerpo subcutáneo para normalizar el fósforo en hipofosfatemia ligada al X u osteomalacia tumoral",
+      "default_indications": [
+        "Hipofosfatemia ligada al X (XLH)",
+        "Osteomalacia inducida por tumor (FGF-23)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4w",
+      "allowed_frequencies": [
+        "q2w",
+        "q4w"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "buro_1mgkg",
+          "label_es": "1 mg/kg SC c/4 semanas (máx. 90 mg)",
+          "indication_es": "XLH adulto",
+          "dose_value": 70.0,
+          "unit": "mg",
+          "frequency_code": "q4w",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10.0,
+      "max_single_dose": 90.0,
+      "max_daily_dose": 90.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": true,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "emicizumab",
+    "inn_es": "Emicizumab",
+    "display_en": "Emicizumab",
+    "display_pt": "Emicizumabe",
+    "rxcui": null,
+    "atc_code": "B02BX06",
+    "therapeutic_class_es": "Anticuerpo monoclonal biespecífico mimético de Factor VIII (hemofilia A)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "emicizumab",
+      "emicizumabe",
+      "hemlibra"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón súbita de una pierna, falta de aire, dolor torácico o cambios neurológicos (riesgo de trombosis o microangiopatía trombótica si se combina con agentes bypass)",
+      "hematuria u orina muy oscura"
+    ],
+    "common_effects_es": [
+      "reacción leve en el sitio de inyección",
+      "dolor de cabeza",
+      "dolor articular"
+    ],
+    "practical_tips_es": [
+      "Informar siempre en urgencias que recibes emicizumab: altera pruebas habituales de coagulación (TTPa) y requiere hematología antes de usar agentes bypass."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Profilaxis subcutánea para prevenir sangrados en hemofilia A",
+      "default_indications": [
+        "Hemofilia A congénita (con o sin inhibidores)",
+        "Hemofilia A adquirida (uso especializado)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q1w",
+      "allowed_frequencies": [
+        "q1w",
+        "q2w",
+        "q4w"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "emi_maint",
+          "label_es": "1,5 mg/kg SC semanal (o 3 mg/kg c/2 sem)",
+          "indication_es": "Profilaxis hemofilia A",
+          "dose_value": 105.0,
+          "unit": "mg",
+          "frequency_code": "q1w",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 30.0,
+      "max_single_dose": 420.0,
+      "max_daily_dose": 420.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Evitar aPCC a dosis >100 U/kg/24 h por riesgo de microangiopatía trombótica (FDA Boxed Warning).",
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "luspatercept",
+    "inn_es": "Luspatercept",
+    "display_en": "Luspatercept",
+    "display_pt": "Luspatercepte",
+    "rxcui": null,
+    "atc_code": "B03XA06",
+    "therapeutic_class_es": "Agente de maduración eritroide subcutáneo (SMD / beta-talasemia)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "luspatercept",
+      "luspatercepte",
+      "reblozyl"
+    ],
+    "red_flag_symptoms_es": [
+      "hinchazón dolorosa de una pierna, falta de aire súbita o cefalea intensa con presión arterial muy elevada (tromboembolismo / hipertensión)",
+      "dolor dorsal severo con debilidad en piernas (masas hematopoyesis extramedular)"
+    ],
+    "common_effects_es": [
+      "fatiga",
+      "dolor óseo o articular",
+      "mareo",
+      "náuseas",
+      "hipertensión arterial"
+    ],
+    "practical_tips_es": [
+      "Controlar presión arterial y hemoglobina antes de cada ciclo subcutáneo c/3 semanas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Riesgo embriofetal en animales: anticoncepción eficaz durante tratamiento y al menos 3 meses tras la última dosis.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "No recomendado durante la lactancia y hasta 3 meses después de la última dosis.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inyección subcutánea cada 3 semanas para reducir necesidad de transfusiones en SMD o talasemia",
+      "default_indications": [
+        "Síndromes mielodisplásicos (SMD)",
+        "Beta-talasemia dependiente de transfusiones"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oral phosphate salts",
+    "inn_es": "Sales de fosfato oral",
+    "display_en": "Oral phosphate salts",
+    "display_pt": "Sais de fosfato oral",
+    "rxcui": null,
+    "atc_code": "A12CX01",
+    "therapeutic_class_es": "Suplemento terapéutico de fosfato oral (hipofosfatemia crónica / XLH)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "fosfato oral",
+      "fosfato sodico potasico",
+      "jouvie",
+      "k phos",
+      "neutra phos",
+      "oral phosphate salts",
+      "oral_phosphate_salts",
+      "redoxon fosfato",
+      "sales de fosfato oral",
+      "sales neutras de fosfato oral"
+    ],
+    "red_flag_symptoms_es": [
+      "calambres musculares, hormigueo en labios/dedos o palpitaciones (hipocalcemia o hiperpotasemia)",
+      "disminución brusca de orina o dolor lumbar (nefrocalcinosis)"
+    ],
+    "common_effects_es": [
+      "diarrea osmótica",
+      "malestar abdominal",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "Espaciar al menos 2 horas respecto a calcio, antiácidos con aluminio/magnesio y sucralfato; tomar con abundante agua y comidas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hyperkalemia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Evitar o usar solo bajo estricto control nefrología en ERC avanzada (riesgo de hiperfosfatemia, hiperpotasemia y calcificación vascular)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Reposición oral fraccionada de fósforo en hipofosfatemia renal o genética",
+      "default_indications": [
+        "Hipofosfatemia ligada al X (XLH)",
+        "Osteomalacia hipofosfatémica"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 2,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mmol"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "phos_500",
+          "label_es": "250–500 mg de fósforo elemental VO c/6–8 h",
+          "indication_es": "Hipofosfatemia crónica",
+          "dose_value": 500.0,
+          "unit": "mg",
+          "frequency_code": "q6h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 125.0,
+      "max_single_dose": 1000.0,
+      "max_daily_dose": 3000.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "paromomycin",
+    "inn_es": "Paromomicina",
+    "display_en": "Paromomycin",
+    "display_pt": "Paromomicina",
+    "rxcui": null,
+    "atc_code": "A07AA06",
+    "therapeutic_class_es": "Antibiótico aminoglucósido oral intraluminal (amebiasis / giardiasis)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "humatin",
+      "paromomicina",
+      "paromomycin"
+    ],
+    "red_flag_symptoms_es": [
+      "zumbido en oídos, disminución de audición o vértigo (ototoxicidad si úlceras intestinales aumentan absorción)",
+      "diarrea severa persistente"
+    ],
+    "common_effects_es": [
+      "náuseas",
+      "calambres abdominales",
+      "diarrea leve"
+    ],
+    "practical_tips_es": [
+      "Tomar con las comidas para mejorar tolerancia gastrointestinal y completar todos los días del ciclo."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Precaución si existe ulceración intestinal extensa + ERC (posible absorción sistémica con riesgo oto/nefrotóxico)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario oral de acción en el intestino para erradicar quistes de ameba o giardia",
+      "default_indications": [
+        "Amebiasis intestinal (erradicación luminal)",
+        "Giardiasis intestinal"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "paro_500",
+          "label_es": "500 mg VO c/8 h durante 7 días (25–35 mg/kg/día)",
+          "indication_es": "Amebiasis luminal",
+          "dose_value": 500.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 250.0,
+      "max_single_dose": 1000.0,
+      "max_daily_dose": 3000.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "zinc acetate",
+    "inn_es": "Acetato de zinc (Prescripción — Wilson)",
+    "display_en": "Zinc acetate",
+    "display_pt": "Acetato de zinco",
+    "rxcui": null,
+    "atc_code": "A16AX05",
+    "therapeutic_class_es": "Bloqueador de absorción intestinal de cobre (Enfermedad de Wilson)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "acetato de zinc",
+      "acetato de zinc (prescripción — wilson)",
+      "galzin",
+      "wilzin",
+      "zinc acetate",
+      "zinc_acetate"
+    ],
+    "red_flag_symptoms_es": [
+      "empeoramiento de temblor, habla, ictericia o dolor abdominal intenso (descompensación de Wilson)",
+      "anemia persistente o hormigueo en extremidades (déficit excesivo de cobre)"
+    ],
+    "common_effects_es": [
+      "ardor o irritación gástrica",
+      "elevación leve asintomática de amilasa/lipasa"
+    ],
+    "practical_tips_es": [
+      "Tomar con el estómago vacío (al menos 1 hora antes o 2–3 horas después de comidas) y separar estrictamente ≥2 h de penicilamina, trientina, antibióticos y levotiroxina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento crónico que bloquea la absorción de cobre en la Enfermedad de Wilson",
+      "default_indications": [
+        "Enfermedad de Wilson (mantenimiento / gestación)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspender el tratamiento de la Enfermedad de Wilson sin hepatología/neurología: riesgo de recaída hepática fulminante.",
+      "expected_harmless_es": [],
+      "preferred_slot": "fasting_early",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 2,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "zn_ac_50",
+          "label_es": "50 mg de zinc elemental VO c/8 h en ayunas",
+          "indication_es": "Enfermedad de Wilson",
+          "dose_value": 50.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 25.0,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 150.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "afamelanotide",
+    "inn_es": "Afamelanotida",
+    "display_en": "Afamelanotide",
+    "display_pt": "Afamelanotida",
+    "rxcui": null,
+    "atc_code": "D02BB02",
+    "therapeutic_class_es": "Análogo de alfa-MSH en implante subcutáneo (protoporfiria eritropoyética)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "afamelanotida",
+      "afamelanotide",
+      "scenesse"
+    ],
+    "red_flag_symptoms_es": [
+      "cambio rápido de forma, tamaño o color en lunares o manchas pigmentadas (control dermatológico periódico)",
+      "reacción alérgica o infección en zona del implante"
+    ],
+    "common_effects_es": [
+      "oscurecimiento cutáneo/bronceado",
+      "náuseas leves",
+      "dolor de cabeza",
+      "molestia en sitio de implante"
+    ],
+    "practical_tips_es": [
+      "Implantación exclusiva por médico capacitado cada 2 meses; mantener fotoprotección y revisión dermatológica de nevus cada 6 meses."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Evitar en embarazo y lactancia (datos insuficientes); usar anticoncepción durante el tratamiento y 3 meses después.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar durante la lactancia por ausencia de datos en leche materna.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Contraindicado en insuficiencia hepática.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Implante subcutáneo para reducir el dolor por exposición solar en protoporfiria eritropoyética",
+      "default_indications": [
+        "Protoporfiria eritropoyética (PPE)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "aluminum chloride topical",
+    "inn_es": "Cloruro de aluminio tópico (20 %)",
+    "display_en": "Aluminum chloride topical",
+    "display_pt": "Cloreto de alumínio tópico",
+    "rxcui": null,
+    "atc_code": "D11AA",
+    "therapeutic_class_es": "Antitranspirante dermatológico tópico de prescripción (hiperhidrosis primaria)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "aluminum chloride topical",
+      "aluminum_chloride_topical",
+      "cloruro de aluminio hexahidratado",
+      "cloruro de aluminio topico",
+      "cloruro de aluminio tópico (20 %)",
+      "drysol",
+      "hiposudol",
+      "perspirex fuerte"
+    ],
+    "red_flag_symptoms_es": [
+      "quemadura química, ampollas o dermatitis intensa en axilas/manos/pies"
+    ],
+    "common_effects_es": [
+      "picazón o ardor leve nocturno en la piel aplicada",
+      "irritación cutánea local"
+    ],
+    "practical_tips_es": [
+      "Aplicar por la noche sobre piel completamente SECA e intacta (nunca justo después de afeitarse) y lavar suavemente por la mañana."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Solución tópica nocturna para controlar sudoración excesiva localizada",
+      "default_indications": [
+        "Hiperhidrosis primaria axilar, palmar o plantar"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "amifampridine",
+    "inn_es": "Amifampridina",
+    "display_en": "Amifampridine",
+    "display_pt": "Amifampridina",
+    "rxcui": null,
+    "atc_code": "N07XX05",
+    "therapeutic_class_es": "Bloqueador de canales de potasio presinápticos (síndrome de Lambert-Eaton)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "3 4 diaminopiridina",
+      "amifampridina",
+      "amifampridine",
+      "firdapse",
+      "ruzurgi"
+    ],
+    "red_flag_symptoms_es": [
+      "convulsiones o sacudidas súbitas (riesgo dosis-dependiente — contraindicado en epilepsia)",
+      "palpitaciones o desmayo (prolongación QTc)",
+      "sibilancias o crisis de asma"
+    ],
+    "common_effects_es": [
+      "hormigueo alrededor de la boca o en dedos (parestesias periorales)",
+      "dolor abdominal",
+      "insomnio",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "No superar la dosis máxima indicada ni duplicar dosis olvidadas por riesgo de convulsiones; avisar si tomas medicamentos que bajen el umbral convulsivo o prolonguen el QT."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "NAT2",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Acetiladores lentos NAT2 presentan exposición 3–5 veces mayor; iniciar a dosis mínima."
+      }
+    ],
+    "pd_risk_tags": [
+      "qt_prolongation",
+      "seizure_threshold"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento oral de 1.ª línea para mejorar la fuerza muscular en el síndrome miasténico de Lambert-Eaton",
+      "default_indications": [
+        "Síndrome miasténico de Lambert-Eaton (LEMS)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "amif_10",
+          "label_es": "10–20 mg VO c/6–8 h (máx. 80 mg/día)",
+          "indication_es": "LEMS adultos",
+          "dose_value": 10.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 5.0,
+      "max_single_dose": 20.0,
+      "max_daily_dose": 80.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Riesgo de convulsiones >80 mg/día o en acetiladores lentos NAT2.",
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "bulevirtide",
+    "inn_es": "Bulevirtida",
+    "display_en": "Bulevirtide",
+    "display_pt": "Bulevirtida",
+    "rxcui": null,
+    "atc_code": "J05AX28",
+    "therapeutic_class_es": "Inhibidor de entrada viral NTCP subcutáneo (Hepatitis Delta — VHD)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bulevirtida",
+      "bulevirtide",
+      "hepcludex"
+    ],
+    "red_flag_symptoms_es": [
+      "coloración amarilla nueva de piel/ojos, ascitis o confusión (descompensación hepática o reactivación viral tras suspensión)",
+      "picor generalizado muy intenso por elevación de sales biliares"
+    ],
+    "common_effects_es": [
+      "elevación asintomática de ácidos biliares en sangre",
+      "reacción leve en sitio de inyección",
+      "dolor de cabeza",
+      "prurito leve"
+    ],
+    "practical_tips_es": [
+      "Mantener refrigerado según prospecto y nunca suspender sin hepatología (riesgo de rebote de hepatitis); informar si tomas estatinas (vía OATP1B1)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "SLCO1B1",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Inhibición de NTCP y OATP1B1/1B3 (posible aumento de exposición a estatinas)."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Evaluado en enfermedad hepática compensada; uso en cirrosis descompensada solo bajo protocolo de hepatología.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiviral subcutáneo diario para controlar la infección crónica por virus de la Hepatitis Delta",
+      "default_indications": [
+        "Hepatitis Delta crónica compensada (VHD)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "bule_2",
+          "label_es": "2 mg SC c/24 h",
+          "indication_es": "Hepatitis Delta crónica",
+          "dose_value": 2.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 2.0,
+      "max_single_dose": 2.0,
+      "max_daily_dose": 2.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "celiprolol",
+    "inn_es": "Celiprolol",
+    "display_en": "Celiprolol",
+    "display_pt": "Celiprolol",
+    "rxcui": null,
+    "atc_code": "C07AB08",
+    "therapeutic_class_es": "Betabloqueador β1-selectivo con actividad agonista parcial β2 (EDS vascular / HTA)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cardem",
+      "celectol",
+      "celiprolol",
+      "selectol"
+    ],
+    "red_flag_symptoms_es": [
+      "pulso muy lento (<50 lpm) con mareo o desmayo",
+      "dolor torácico o abdominal súbito e intenso en Síndrome de Ehlers-Danlos vascular (urgencia arterial)"
+    ],
+    "common_effects_es": [
+      "cansancio leve",
+      "mareo al levantarse",
+      "manos frías",
+      "cefalea"
+    ],
+    "practical_tips_es": [
+      "Tomar con agua 30 min antes o 2 h después de comidas (los alimentos y el jugo de naranja reducen mucho su absorción por OATP2B1/P-gp)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Transporte intestinal P-gp y OATP2B1; el jugo de naranja y la comida reducen absorción."
+      }
+    ],
+    "pd_risk_tags": [
+      "bradycardia_av_block",
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Betabloqueador protector arterial de elección en Síndrome de Ehlers-Danlos vascular y control de presión",
+      "default_indications": [
+        "Síndrome de Ehlers-Danlos vascular",
+        "Hipertensión arterial"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspender betabloqueadores de forma brusca (riesgo de taquicardia/hipertensión de rebote).",
+      "expected_harmless_es": [],
+      "preferred_slot": "fasting_early",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "celi_200",
+          "label_es": "200 mg VO c/24 h (titular hasta 400 mg/día en vEDS)",
+          "indication_es": "vEDS / HTA",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 100.0,
+      "max_single_dose": 400.0,
+      "max_daily_dose": 400.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "chorionic gonadotropin",
+    "inn_es": "Gonadotrofina coriónica humana (hCG)",
+    "display_en": "Chorionic gonadotropin",
+    "display_pt": "Gonadotrofina coriônica humana",
+    "rxcui": null,
+    "atc_code": "G03GA01",
+    "therapeutic_class_es": "Hormona gonadotropa inyectable (hipogonadismo hipogonadotrópico / fertilidad)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "choriomon",
+      "chorionic gonadotropin",
+      "chorionic_gonadotropin",
+      "gonadotrofina corionica humana",
+      "gonadotrofina coriónica humana (hcg)",
+      "gonadotropina corionica",
+      "hcg",
+      "ovitrelle",
+      "pregnyl"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor abdominal intenso con hinchazón rápida, náuseas y falta de aire (síndrome de hiperestimulación ovárica en mujeres)",
+      "dolor/hinchazón súbita en una pierna o falta de aire (tromboembolismo)"
+    ],
+    "common_effects_es": [
+      "sensibilidad en mamas o ginecomastia en varones",
+      "molestia local en sitio de inyección",
+      "cambios de ánimo o edema leve"
+    ],
+    "practical_tips_es": [
+      "Uso estrictamente pautado por endocrinología o medicina reproductiva; puede dar falsos positivos en pruebas de embarazo durante ~10–14 días."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Hormona inyectable que estimula la producción propia de testosterona/espermatogénesis o la maduración folicular",
+      "default_indications": [
+        "Hipogonadismo masculino (preservación de fertilidad)",
+        "Inducción de ovulación"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diazoxide",
+    "inn_es": "Diazóxido oral",
+    "display_en": "Diazoxide",
+    "display_pt": "Diazóxido",
+    "rxcui": null,
+    "atc_code": "V03AH01",
+    "therapeutic_class_es": "Activador de canales de potasio K-ATP pancreáticos (hiperinsulinismo / insulinoma)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "diazoxide",
+      "diazoxido",
+      "diazóxido oral",
+      "proglicem",
+      "proglycem"
+    ],
+    "red_flag_symptoms_es": [
+      "hinchazón rápida de piernas/tobillos o falta de aire (retención severa de líquidos / insuficiencia cardíaca)",
+      "sed extrema, confusión o glucosa muy alta (cetoacidosis)",
+      "hematomas o sangrado inusual"
+    ],
+    "common_effects_es": [
+      "retención de sodio y agua (suele asociarse diurético tiazídico con vigilancia)",
+      "aumento de vello corporal (hipertricosis)",
+      "náuseas",
+      "hiperuricemia"
+    ],
+    "practical_tips_es": [
+      "Medir glucosa capilar y peso diariamente; avisar si se añade un diurético tiazídico o anticoagulante (potencia efectos)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension",
+      "hyperglycemia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": "Alta unión a proteínas plasmáticas (>90 %): puede desplazar warfarina y fenitoína y causar retención hídrica significativa.",
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento oral que frena la liberación excesiva de insulina para evitar hipoglucemias graves",
+      "default_indications": [
+        "Insulinoma",
+        "Hiperinsulinismo congénito"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "diaz_100",
+          "label_es": "3–8 mg/kg/día VO divididos c/8–12 h",
+          "indication_es": "Hipoglucemia por hiperinsulinismo",
+          "dose_value": 100.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 25.0,
+      "max_single_dose": 300.0,
+      "max_daily_dose": 800.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diethylcarbamazine",
+    "inn_es": "Dietilcarbamazina (DEC)",
+    "display_en": "Diethylcarbamazine",
+    "display_pt": "Dietilcarbamazina",
+    "rxcui": null,
+    "atc_code": "P02CB02",
+    "therapeutic_class_es": "Antiparasitario antifilárico (filariasis linfática / eosinofilia pulmonar tropical)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "banocide",
+      "dec",
+      "diethylcarbamazine",
+      "dietilcarbamazina",
+      "dietilcarbamazina (dec)",
+      "hetrazan"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre alta, confusión, rigidez de cuello o convulsiones (encefalopatía grave si existe coinfección no descartada por Loa loa)",
+      "pérdida brusca de visión (contraindicado si existe oncocercosis ocular)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "fiebre leve y dolores musculares por destrucción de microfilarias",
+      "náuseas",
+      "adenopatías sensibles"
+    ],
+    "practical_tips_es": [
+      "Antes de tomar DEC en personas procedentes de África central/occidental, infectología debe descartar estrictamente Loa loa y Onchocerca volvulus."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario oral contra filarias linfáticas",
+      "default_indications": [
+        "Filariasis linfática",
+        "Eosinofilia pulmonar tropical"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dec_6mgkg",
+          "label_es": "6 mg/kg/día VO en 3 tomas durante 12 días",
+          "indication_es": "Filariasis linfática",
+          "dose_value": 150.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 400.0,
+      "max_daily_dose": 600.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "faricimab",
+    "inn_es": "Faricimab (intravítreo)",
+    "display_en": "Faricimab",
+    "display_pt": "Faricimabe",
+    "rxcui": null,
+    "atc_code": "S01LA09",
+    "therapeutic_class_es": "Anticuerpo biespecífico anti-VEGF-A / Ang-2 intravítreo (DMAE / EMD)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "faricimab",
+      "faricimab (intravítreo)",
+      "faricimab intravitreal",
+      "faricimab intravitreo",
+      "faricimab_intravitreal",
+      "faricimabe",
+      "vabysmo"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso, ojo muy rojo, sensibilidad extrema a la luz o pérdida brusca de visión tras inyección (urgencia oftalmológica: descartar endoftalmitis o inflamación intraocular)"
+    ],
+    "common_effects_es": [
+      "pequeña mancha roja en el blanco del ojo (hemorragia subconjuntival benigna)",
+      "moscas volantes pasajeras",
+      "irritación leve 24 h"
+    ],
+    "practical_tips_es": [
+      "Administración exclusiva por oftalmología en sala estéril; no frotar el ojo y avisar si tomas anticoagulantes."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inyección intraocular especializada para frenar la pérdida visual en degeneración macular o edema macular",
+      "default_indications": [
+        "Degeneración macular asociada a la edad (DMAE húmeda)",
+        "Edema macular diabético (EMD)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4w",
+      "allowed_frequencies": [
+        "q4w",
+        "q8w",
+        "q12w"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "fari_6",
+          "label_es": "6 mg (0,05 mL) inyección intravítrea c/4–16 semanas",
+          "indication_es": "DMAE / EMD",
+          "dose_value": 6.0,
+          "unit": "mg",
+          "frequency_code": "q4w",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 6.0,
+      "max_single_dose": 6.0,
+      "max_daily_dose": 6.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fexinidazole",
+    "inn_es": "Fexinidazol",
+    "display_en": "Fexinidazole",
+    "display_pt": "Fexinidazol",
+    "rxcui": null,
+    "atc_code": "P01CA03",
+    "therapeutic_class_es": "Antiparasitario nitroimidazol oral (Tripanosomiasis Africana Humana — OMS)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "fexinidazol",
+      "fexinidazole",
+      "fexinidazole winthrop"
+    ],
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o desmayo (prolongación QTc)",
+      "fiebre con dolor de garganta (neutropenia)",
+      "alteraciones psiquiátricas agudas o confusión"
+    ],
+    "common_effects_es": [
+      "náuseas y vómitos (frecuentes; tomar con comida sólida)",
+      "dolor de cabeza",
+      "insomnio",
+      "debilidad"
+    ],
+    "practical_tips_es": [
+      "IMPRESCINDIBLE tomar cada dosis con comida sólida (sin comida la absorción cae ~3 veces) y evitar completamente alcohol durante el tratamiento y 48 h después."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      },
+      {
+        "enzyme": "CYP2C19",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [
+      "qt_prolongation"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {
+      "alcohol": [
+        "major",
+        "Reacción tipo disulfiram con alcohol",
+        "Evitar alcohol por completo durante fexinidazol y hasta 48 h tras finalizar.",
+        "El grupo nitroimidazol puede desencadenar rubor intenso, náuseas, vómitos, taquicardia e hipotensión con etanol.",
+        "EMA EPAR / WHO HAT Guidelines"
+      ]
+    },
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario oral de 10 días para la enfermedad del sueño (tripanosomiasis africana)",
+      "default_indications": [
+        "Tripanosomiasis Africana Humana (T. b. gambiense / rhodesiense)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "fexi_1800",
+          "label_es": "1.800 mg VO c/24 h días 1–4, luego 1.200 mg VO c/24 h días 5–10 (con comida)",
+          "indication_es": "Tripanosomiasis africana",
+          "dose_value": 1800.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 600.0,
+      "max_single_dose": 1800.0,
+      "max_daily_dose": 1800.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "givosiran",
+    "inn_es": "Givosirán",
+    "display_en": "Givosiran",
+    "display_pt": "Givosirana",
+    "rxcui": null,
+    "atc_code": "A16AX16",
+    "therapeutic_class_es": "ARN pequeño de interferencia (ARNsi) anti-ALAS1 subcutáneo (porfiria aguda)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "givlaari",
+      "givosiran",
+      "givosirana",
+      "givosirán"
+    ],
+    "red_flag_symptoms_es": [
+      "ictericia, orina oscura o dolor abdominal derecho (hepatotoxicidad)",
+      "disminución de orina o hinchazón (deterioro renal)",
+      "reacción anafiláctica tras inyección"
+    ],
+    "common_effects_es": [
+      "náuseas",
+      "fatiga",
+      "reacción en sitio de inyección",
+      "elevación de homocisteína (vigilar vit B6/B12/folato)"
+    ],
+    "practical_tips_es": [
+      "Givosirán inhibe moderadamente CYP1A2 y CYP2D6: revisar siempre con el médico antes de usar teofilina, tizanidina, cafeína en exceso, codeína, tramadol o clozapina."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Aumenta exposición de sustratos CYP1A2 (cafeína, teofilina, tizanidina, clozapina)."
+      },
+      {
+        "enzyme": "CYP2D6",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Aumenta sustratos CYP2D6 y reduce activación de profármacos (codeína, tramadol)."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Monitorizar creatinina/TFGe periódicamente durante el tratamiento."
+    },
+    "hepatic_alert_es": "Controlar transaminasas mensualmente durante los primeros 6 meses de tratamiento.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inyección subcutánea mensual para prevenir crisis de porfiria hepática aguda",
+      "default_indications": [
+        "Porfiria aguda intermitente / porfiria hepática aguda"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "inosine pranobex",
+    "inn_es": "Inosina pranobex (Isoprinosina)",
+    "display_en": "Inosine pranobex",
+    "display_pt": "Inosina pranobex",
+    "rxcui": null,
+    "atc_code": "J05AX05",
+    "therapeutic_class_es": "Inmunomodulador antiviral oral (panencefalitis esclerosante subaguda / infecciones virales)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "imunovir",
+      "inosina pranobex (isoprinosina)",
+      "inosine pranobex",
+      "inosine_pranobex",
+      "isoprinosina",
+      "isoprinosine",
+      "pranosine"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor articular agudo intenso en dedo gordo del pie o cólico renal (hiperuricemia / crisis de gota o cálculos)"
+    ],
+    "common_effects_es": [
+      "elevación transitoria de ácido úrico en sangre y orina",
+      "náuseas leves",
+      "dolor de cabeza",
+      "fatiga"
+    ],
+    "practical_tips_es": [
+      "Beber abundante agua y monitorizar ácido úrico en tratamientos prolongados, especialmente si hay antecedente de gota, cálculos renales o uso de diuréticos."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Precaución y control de ácido úrico en insuficiencia renal o litiasis úrica."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inmunomodulador antiviral usado en protocolos especializados como panencefalitis esclerosante subaguda",
+      "default_indications": [
+        "Panencefalitis esclerosante subaguda (PEES)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ino_1000",
+          "label_es": "50–100 mg/kg/día VO divididos c/6–8 h (máx. 3–4 g/día)",
+          "indication_es": "PEES",
+          "dose_value": 1000.0,
+          "unit": "mg",
+          "frequency_code": "q6h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 500.0,
+      "max_single_dose": 1000.0,
+      "max_daily_dose": 4000.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "iptacopan",
+    "inn_es": "Iptacopán",
+    "display_en": "Iptacopan",
+    "display_pt": "Iptacopana",
+    "rxcui": null,
+    "atc_code": "L04AJ08",
+    "therapeutic_class_es": "Inhibidor oral selectivo del Factor B del complemento (HPN / Glomerulopatía C3)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "fabhalta",
+      "iptacopan",
+      "iptacopana",
+      "iptacopán"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre súbita con dolor de cabeza intenso, rigidez de cuello o manchas en piel (urgencia inmediata: riesgo de infección grave por meningococo/neumococo)",
+      "orina oscura o fatiga brusca tras omitir dosis (hemólisis de rebote)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "diarrea",
+      "infección respiratoria leve",
+      "aumento leve de lípidos"
+    ],
+    "practical_tips_es": [
+      "Requiere vacunación vigente contra meningococo (MenACWY + MenB) y neumococo antes o al iniciar; nunca omitir dosis sin hematología/nefrología."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP2C8",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Evitar inhibidores fuertes (gemfibrozilo) o inductores fuertes CYP2C8 (rifampicina)."
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "minor",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento oral dos veces al día que controla el complemento en HPN o glomerulopatía C3",
+      "default_indications": [
+        "Hemoglobinuria paroxística nocturna (HPN)",
+        "Glomerulopatía C3"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspender bruscamente iptacopán: riesgo de hemólisis intravascular grave de rebote.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ipta_200",
+          "label_es": "200 mg VO c/12 h",
+          "indication_es": "HPN / C3G",
+          "dose_value": 200.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 200.0,
+      "max_single_dose": 200.0,
+      "max_daily_dose": 400.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Riesgo de infecciones graves por bacterias encapsuladas (REMS / vacunas MenACWY, MenB y PCV20 obligatorias).",
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "FDA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "meclizine",
+    "inn_es": "Meclizina",
+    "display_en": "Meclizine",
+    "display_pt": "Meclizina",
+    "rxcui": null,
+    "atc_code": "R06AE05",
+    "therapeutic_class_es": "Antihistamínico H1 anticolinérgico antivertiginoso",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "antivert",
+      "bonadoxina mono",
+      "bonine",
+      "dramamine less drowsy",
+      "meclizina",
+      "meclizine",
+      "meclozina"
+    ],
+    "red_flag_symptoms_es": [
+      "confusión aguda, retención urinaria o visión borrosa intensa (especialmente en mayores de 65 años)",
+      "somnolencia extrema al combinar con alcohol o sedantes"
+    ],
+    "common_effects_es": [
+      "somnolencia",
+      "boca seca",
+      "visión borrosa leve",
+      "estreñimiento"
+    ],
+    "practical_tips_es": [
+      "En vértigo agudo vestibular limitar su uso a un máximo de 48–72 horas para no retrasar la compensación cerebral; evitar conducir si produce sueño."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP2D6",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Metabolismo predominante por CYP2D6."
+      }
+    ],
+    "pd_risk_tags": [
+      "cns_depression",
+      "anticholinergic"
+    ],
+    "acb_score": 3,
+    "is_sedative": true,
+    "geriatric_alert_es": "Alta carga anticolinérgica (ACB=3): riesgo de confusión, delirium, retención urinaria y caídas en adultos mayores; evitar uso prolongado.",
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {
+      "alcohol": [
+        "moderate",
+        "Somnolencia y enlentecimiento con alcohol",
+        "Evitar alcohol mientras tomas meclizina.",
+        "Efecto depresor aditivo sobre el sistema nervioso central y deterioro de reflejos al conducir.",
+        "FDA SPL §7"
+      ]
+    },
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento de rescate corto para aliviar el vértigo agudo o mareo por movimiento",
+      "default_indications": [
+        "Neuritis vestibular aguda (rescate ≤48 h)",
+        "Cinetosis"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mecl_25",
+          "label_es": "25 mg VO c/8–12 h (máx. 48–72 h en vértigo agudo)",
+          "indication_es": "Vértigo agudo",
+          "dose_value": 25.0,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 12.5,
+      "max_single_dose": 50.0,
+      "max_daily_dose": 100.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "metreleptin",
+    "inn_es": "Metreleptina",
+    "display_en": "Metreleptin",
+    "display_pt": "Metreleptina",
+    "rxcui": null,
+    "atc_code": "A16AA07",
+    "therapeutic_class_es": "Análogo recombinante humano de leptina subcutáneo (lipodistrofia generalizada)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "metreleptin",
+      "metreleptina",
+      "myalept",
+      "myalepta"
+    ],
+    "red_flag_symptoms_es": [
+      "temblor, sudoración fría o confusión (hipoglucemia severa si usas insulina o sulfonilureas)",
+      "ganglios aumentados de tamaño persistentes o pérdida de eficacia por anticuerpos neutralizantes"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "hipoglucemia (con antidiabéticos)",
+      "pérdida de peso",
+      "dolor abdominal"
+    ],
+    "practical_tips_es": [
+      "Al iniciar metreleptina, endocrinología suele reducir de forma estrecha las dosis de insulina o sulfonilureas por rápida mejoría de la sensibilidad a la insulina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": true,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Reemplazo subcutáneo de leptina para controlar resistencia severa a la insulina y triglicéridos en lipodistrofia",
+      "default_indications": [
+        "Lipodistrofia generalizada congénita o adquirida"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "migalastat",
+    "inn_es": "Migalastat",
+    "display_en": "Migalastat",
+    "display_pt": "Migalastate",
+    "rxcui": null,
+    "atc_code": "A16AX14",
+    "therapeutic_class_es": "Chaperona farmacológica oral para alfa-galactosidasa A (Enfermedad de Fabry)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "galafold",
+      "migalastat",
+      "migalastate"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor torácico, palpitaciones o empeoramiento renal (vigilancia de órganos diana en Fabry)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "congestión nasal",
+      "molestia abdominal",
+      "infección urinaria leve"
+    ],
+    "practical_tips_es": [
+      "Tomar 1 cápsula CADA 2 DÍAS a la misma hora, con ayuno estricto de alimentos y cafeína 2 horas antes y 2 horas después (la comida/cafeína reduce su absorción >40 %)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "No recomendado si TFGe <30 mL/min/1,73 m² (acumulación renal sin datos de eficacia/seguridad)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Chaperona oral en días alternos para mutaciones susceptibles de la Enfermedad de Fabry",
+      "default_indications": [
+        "Enfermedad de Fabry (mutaciones susceptibles)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "fasting_early",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q48h",
+      "allowed_frequencies": [
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "miga_123",
+          "label_es": "123 mg VO cada 48 h (día por medio, en ayunas 2 h antes/después)",
+          "indication_es": "Enfermedad de Fabry",
+          "dose_value": 123.0,
+          "unit": "mg",
+          "frequency_code": "q48h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 123.0,
+      "max_single_dose": 123.0,
+      "max_daily_dose": 123.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": true,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nicotinamide",
+    "inn_es": "Nicotinamida (Vitamina B3 / Niacinamida)",
+    "display_en": "Nicotinamide",
+    "display_pt": "Nicotinamida",
+    "rxcui": null,
+    "atc_code": "A11HA01",
+    "therapeutic_class_es": "Vitamina hidrosoluble B3 sin efecto rubefaciente (pelagra / quimioprevención dermatológica)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "niacinamida",
+      "niacinamide",
+      "nicotinamida",
+      "nicotinamida (vitamina b3 / niacinamida)",
+      "nicotinamide",
+      "vitamin b3",
+      "vitamina b3"
+    ],
+    "red_flag_symptoms_es": [
+      "ictericia, náuseas intensas o fatiga severa con dosis farmacológicas altas (>3 g/día)",
+      "somnolencia o visión doble si se toma junto a carbamazepina"
+    ],
+    "common_effects_es": [
+      "molestia gástrica leve",
+      "dolor de cabeza leve (no produce el sofoco cutáneo típico del ácido nicotínico)"
+    ],
+    "practical_tips_es": [
+      "A diferencia de la niacina (ácido nicotínico), la nicotinamida no causa rubor intenso ni baja el colesterol; avisar si tomas carbamazepina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Vitamina B3 terapéutica para tratar la pelagra o prevenir cáncer cutáneo no melanoma en alto riesgo",
+      "default_indications": [
+        "Pelagra (déficit de niacina)",
+        "Quimioprevención dermatológica de alto riesgo"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "nico_500",
+          "label_es": "500 mg VO c/12 h (o 100–300 mg/día en pelagra)",
+          "indication_es": "Pelagra / dermatología",
+          "dose_value": 500.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 500.0,
+      "max_daily_dose": 1500.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nusinersen",
+    "inn_es": "Nusinersén",
+    "display_en": "Nusinersen",
+    "display_pt": "Nusinersena",
+    "rxcui": null,
+    "atc_code": "M09AX07",
+    "therapeutic_class_es": "Oligonucleótido antisentido intratecal modificador de SMN2 (Atrofia Muscular Espinal)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "nusinersen",
+      "nusinersena",
+      "nusinersén",
+      "spinraza"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor de cabeza intenso pospunción, fiebre, rigidez de cuello o debilidad aguda nueva en piernas (urgencia neurológica: descartar meningitis o hematoma espinal)",
+      "sangrados o petequias (trombocitopenia)"
+    ],
+    "common_effects_es": [
+      "dolor de espalda o cabeza tras la punción lumbar",
+      "vómitos posprocedimiento"
+    ],
+    "practical_tips_es": [
+      "Requiere control de plaquetas, coagulación y proteínas en orina antes de cada dosis intratecal; coordinar estrictamente anticoagulantes antes del procedimiento."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Vigilar proteinuria cuantitativa antes de cada administración (riesgo de toxicidad renal de clase oligonucleótido)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento intratecal especializado para preservar la función motora en Atrofia Muscular Espinal",
+      "default_indications": [
+        "Atrofia muscular espinal (AME) 5q"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4m",
+      "allowed_frequencies": [
+        "q2w",
+        "q4w",
+        "q4m"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "nusi_12",
+          "label_es": "12 mg intratecal (4 dosis de carga, luego mantenimiento c/4 meses)",
+          "indication_es": "Atrofia Muscular Espinal",
+          "dose_value": 12.0,
+          "unit": "mg",
+          "frequency_code": "q4m",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 12.0,
+      "max_single_dose": 12.0,
+      "max_daily_dose": 12.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "omaveloxolone",
+    "inn_es": "Omaveloxolona",
+    "display_en": "Omaveloxolone",
+    "display_pt": "Omaveloxolona",
+    "rxcui": null,
+    "atc_code": "N07XX24",
+    "therapeutic_class_es": "Activador oral de Nrf2 (Ataxia de Friedreich)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "omaveloxolona",
+      "omaveloxolone",
+      "skyclarys"
+    ],
+    "red_flag_symptoms_es": [
+      "fatiga extrema, ictericia u orina oscura (elevación importante de transaminasas hepáticas)",
+      "hinchazón rápida de piernas o falta de aire (elevación de BNP / sobrecarga de volumen)"
+    ],
+    "common_effects_es": [
+      "elevación de ALT/AST",
+      "dolor de cabeza",
+      "náuseas",
+      "dolor abdominal",
+      "fatiga"
+    ],
+    "practical_tips_es": [
+      "Tomar en ayunas (≥1 h antes de comer), evitar jugo de pomelo y revisar SIEMPRE cualquier antibiótico, antifúngico o anticonvulsivo (vía CYP3A4 crítica)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Inhibidores fuertes CYP3A4 cuadruplican AUC; inductores eliminan eficacia."
+      },
+      {
+        "enzyme": "CYP2C8",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Contraindicado en insuficiencia hepática grave (Child-Pugh C); reducir a 100 mg/día en Child-Pugh B.",
+    "exposures": {
+      "grapefruit": [
+        "major",
+        "Evitar pomelo/toronja con omaveloxolona",
+        "No consumir pomelo ni su jugo durante el tratamiento.",
+        "Inhibición CYP3A4 intestinal aumenta significativamente la exposición sistémica y riesgo hepático.",
+        "FDA SPL §7 · EMA EPAR"
+      ]
+    },
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento oral diario para enlentecer la progresión neurológica en Ataxia de Friedreich",
+      "default_indications": [
+        "Ataxia de Friedreich (≥16 años)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "fasting_early",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "omav_150",
+          "label_es": "150 mg (3 cápsulas de 50 mg) VO c/24 h en ayunas",
+          "indication_es": "Ataxia de Friedreich",
+          "dose_value": 150.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50.0,
+      "max_single_dose": 150.0,
+      "max_daily_dose": 150.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "FDA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pegcetacoplan",
+    "inn_es": "Pegcetacoplán",
+    "display_en": "Pegcetacoplan",
+    "display_pt": "Pegcetacoplana",
+    "rxcui": null,
+    "atc_code": "L04AJ03",
+    "therapeutic_class_es": "Inhibidor proximal de la proteína C3 del complemento (HPN)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "aspaveli",
+      "empaveli",
+      "pegcetacoplan",
+      "pegcetacoplana",
+      "pegcetacoplán"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre repentina, escalofríos, rigidez de cuello o manchas cutáneas (urgencia inmediata: riesgo de sepsis por bacterias encapsuladas)",
+      "orina rojiza/oscura o falta de aire (hemólisis aguda)"
+    ],
+    "common_effects_es": [
+      "reacción en el sitio de infusión subcutánea",
+      "diarrea",
+      "dolor abdominal",
+      "infección respiratoria leve"
+    ],
+    "practical_tips_es": [
+      "Mantener vacunación actualizada frente a meningococo (MenACWY/MenB), neumococo y H. influenzae b; nunca interrumpir sin plan de transición de hematología."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión subcutánea dos veces por semana que inhibe C3 en hemoglobinuria paroxística nocturna",
+      "default_indications": [
+        "Hemoglobinuria paroxística nocturna (HPN)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "biw",
+      "allowed_frequencies": [
+        "biw"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "pegc_1080",
+          "label_es": "1.080 mg infusión SC dos veces por semana",
+          "indication_es": "HPN",
+          "dose_value": 1080.0,
+          "unit": "mg",
+          "frequency_code": "biw",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1080.0,
+      "max_single_dose": 1080.0,
+      "max_daily_dose": 1080.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Riesgo de infecciones graves por bacterias encapsuladas (vacunas MenACWY, MenB, PCV20 y Hib obligatorias).",
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pentamidine",
+    "inn_es": "Pentamidina isetionato",
+    "display_en": "Pentamidine",
+    "display_pt": "Pentamidina",
+    "rxcui": null,
+    "atc_code": "P01CX01",
+    "therapeutic_class_es": "Antiprotozoario parenteral / inhalado (PJP / tripanosomiasis / leishmaniasis)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "nebupent",
+      "pentacarinat",
+      "pentamidina",
+      "pentamidina isetionato",
+      "pentamidine"
+    ],
+    "red_flag_symptoms_es": [
+      "mareo súbito, palpitaciones rápidas o desmayo (prolongación severa del QTc / Torsades de Pointes)",
+      "sudoración fría y temblor severo (hipoglucemia súbita por lisis de células beta) seguida luego de hiperglucemia",
+      "disminución de orina o dolor abdominal en cinturón (nefrotoxicidad / pancreatitis)"
+    ],
+    "common_effects_es": [
+      "hipotensión durante infusión IV (infundir lento ≥60 min en decúbito)",
+      "alteraciones de glucosa y electrolitos (K+, Mg2+, Ca2+)",
+      "tos/broncoespasmo si vía inhalada"
+    ],
+    "practical_tips_es": [
+      "Requiere monitorización estrecha de ECG (QTc), glucemia, creatinina y electrolitos; evitar otros fármacos que prolonguen el QT o dañen el riñón."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "qt_prolongation",
+      "nephrotoxic",
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar intervalo cada 24–48 h según función renal; evitar nefrotóxicos concomitantes.",
+      "severe_ckd": "Alto riesgo de nefrotoxicidad aguda; espaciar a c/48 h y monitorizar creatinina diaria."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": true,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiprotozoario hospitalario/especializado para infecciones parasitarias o neumonía por Pneumocystis",
+      "default_indications": [
+        "Tripanosomiasis africana (estadio 1)",
+        "Neumonía por Pneumocystis jirovecii (alternativa)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "salicylic acid topical",
+    "inn_es": "Ácido salicílico tópico (queratolítico)",
+    "display_en": "Salicylic acid topical",
+    "display_pt": "Ácido salicílico tópico",
+    "rxcui": null,
+    "atc_code": "D11AF",
+    "therapeutic_class_es": "Queratolítico tópico dermatológico (verrugas virales / hiperqueratosis)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "acido salicilico topico",
+      "antiverrugas isdin",
+      "compound w",
+      "duofilm",
+      "salicylic acid topical",
+      "salicylic_acid_topical",
+      "verrufilm",
+      "ácido salicílico tópico (queratolítico)"
+    ],
+    "red_flag_symptoms_es": [
+      "enrojecimiento extenso, ulceración o dolor en pies (EVITAR en diabéticos o neuropatía/enfermedad vascular periférica)",
+      "zumbido en oídos o respiración agitada si se aplicó en áreas extensas en niños (salicilismo)"
+    ],
+    "common_effects_es": [
+      "descamación, blanqueamiento e irritación leve en la piel tratada"
+    ],
+    "practical_tips_es": [
+      "Aplicar SOLO sobre la verruga protegiendo la piel sana; evitar en rostro, genitales, lunares y pies de personas con diabetes o mala circulación."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": "No aplicar en zonas extensas ni en menores de 2 años por riesgo de absorción sistémica de salicilato.",
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento tópico queratolítico para eliminar verrugas comunes o plantares",
+      "default_indications": [
+        "Verrugas virales (VPH)",
+        "Hiperqueratosis localizada"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sapropterin",
+    "inn_es": "Sapropterina (BH4)",
+    "display_en": "Sapropterin",
+    "display_pt": "Sapropterina",
+    "rxcui": null,
+    "atc_code": "A16AX07",
+    "therapeutic_class_es": "Cofactor sintético de fenilalanina hidroxilasa — tetrahidrobiopterina (fenilcetonuria)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bh4",
+      "kuvan",
+      "sapropterin",
+      "sapropterina",
+      "sapropterina (bh4)"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor abdominal severo con vómitos persistentes o heces negras (gastritis/esofagitis)",
+      "mareo intenso al levantarse si se combina con nitratos o sildenafilo",
+      "convulsiones o irritabilidad marcada con levodopa"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "congestión nasal",
+      "diarrea",
+      "dolor abdominal leve"
+    ],
+    "practical_tips_es": [
+      "Tomar con comida a la misma hora cada día para maximizar absorción; mantener los controles periódicos de fenilalanina en sangre."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Cofactor oral que ayuda a reducir los niveles de fenilalanina en fenilcetonuria sensible a BH4",
+      "default_indications": [
+        "Fenilcetonuria (PKU) sensible a BH4",
+        "Déficit de tetrahidrobiopterina (BH4)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "sapro_10mgkg",
+          "label_es": "10–20 mg/kg VO c/24 h con comida",
+          "indication_es": "Fenilcetonuria",
+          "dose_value": 700.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 100.0,
+      "max_single_dose": 1600.0,
+      "max_daily_dose": 1600.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sodium hyaluronate ophthalmic",
+    "inn_es": "Hialuronato sódico oftálmico (lágrimas artificiales)",
+    "display_en": "Sodium hyaluronate ophthalmic",
+    "display_pt": "Hialuronato de sódio oftálmico",
+    "rxcui": null,
+    "atc_code": "S01XA20",
+    "therapeutic_class_es": "Lubricante ocular sin conservantes (síndrome de ojo seco)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "artelac",
+      "hialuronato sodico oftalmico",
+      "hialuronato sódico oftálmico (lágrimas artificiales)",
+      "hyabak",
+      "hylo comod",
+      "lagricel",
+      "lagrimas artificiales",
+      "sodium hyaluronate ophthalmic",
+      "sodium_hyaluronate_ophthalmic",
+      "systane hydration"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso, secreción purulenta o pérdida de agudeza visual (acudir a oftalmología)"
+    ],
+    "common_effects_es": [
+      "visión borrosa muy breve (1–2 minutos) tras instilar la gota"
+    ],
+    "practical_tips_es": [
+      "Si usas otros colirios (ej. para glaucoma o alergia), espera 10–15 minutos entre gotas y aplica el lubricante siempre al FINAL para no lavar el medicamento activo."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Gotas lubricantes sin conservantes para hidratar y proteger la superficie ocular",
+      "default_indications": [
+        "Síndrome de ojo seco",
+        "Irritación ocular por pantallas o lentes"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "gotas",
+      "allowed_units": [
+        "gotas"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q4h",
+        "q6h",
+        "q8h",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "hyal_1g",
+          "label_es": "1 gota en cada ojo 3–6 veces/día según síntomas",
+          "indication_es": "Ojo seco",
+          "dose_value": 1.0,
+          "unit": "gotas",
+          "frequency_code": "q6h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1.0,
+      "max_single_dose": 2.0,
+      "max_daily_dose": 12.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sodium oxybate",
+    "inn_es": "Oxibato sódico (GHB terapéutico)",
+    "display_en": "Sodium oxybate",
+    "display_pt": "Oxibato de sódio",
+    "rxcui": null,
+    "atc_code": "N07XX04",
+    "therapeutic_class_es": "Depresor nocturno del SNC de control especial (narcolepsia con cataplejía)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "oxibato de sodio",
+      "oxibato sodico",
+      "oxibato sódico (ghb terapéutico)",
+      "sodium oxybate",
+      "sodium_oxybate",
+      "xyrem",
+      "xywav"
+    ],
+    "red_flag_symptoms_es": [
+      "respiración muy lenta, dificultad para despertar o confusión grave (URGENCIA: riesgo mortal de depresión respiratoria con alcohol, benzodiacepinas u opioides)",
+      "sonambulismo peligroso o ideación depresiva nueva"
+    ],
+    "common_effects_es": [
+      "náuseas",
+      "mareo",
+      "enuresis nocturna",
+      "somnolencia residual si no se completan 6 horas de sueño"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO ABSOLUTO con alcohol y sedantes/hipnóticos; tomar acostado en cama (dos tomas nocturnas separadas 2,5–4 h), al menos 2 h tras cenar; no conducir en las 6 h siguientes."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "cns_depression"
+    ],
+    "acb_score": 0,
+    "is_sedative": true,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {
+      "alcohol": [
+        "major",
+        "CONTRAINDICACIÓN ABSOLUTA: alcohol + oxibato sódico",
+        "Nunca ingerir alcohol durante el tratamiento con oxibato sódico.",
+        "Riesgo potencialmente mortal de depresión respiratoria, coma y fallecimiento (FDA Boxed Warning / EMA).",
+        "FDA SPL Boxed Warning · EMA EPAR"
+      ]
+    },
+    "nti_note_es": "Fármaco de altísimo riesgo de depresión respiratoria y alta carga de sodio (precaución en IC, HTA y ERC); requiere reducción ≥20 % con ácido valproico.",
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Solución oral nocturna de uso estrictamente controlado para cataplejía y somnolencia en narcolepsia",
+      "default_indications": [
+        "Narcolepsia con cataplejía"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "oxyb_45",
+          "label_es": "4,5 g a 9 g/noche VO (divididos en 2 tomas nocturnas en cama)",
+          "indication_es": "Narcolepsia con cataplejía",
+          "dose_value": 4.5,
+          "unit": "g",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 2.25,
+      "max_single_dose": 4.5,
+      "max_daily_dose": 9.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "FDA Boxed Warning: contraindicado con alcohol y sedantes/hipnóticos; riesgo de depresión respiratoria fatal.",
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "FDA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tafamidis",
+    "inn_es": "Tafamidis",
+    "display_en": "Tafamidis",
+    "display_pt": "Tafamidis",
+    "rxcui": null,
+    "atc_code": "N07XX08",
+    "therapeutic_class_es": "Estabilizador oral de transtiretina — TTR (amiloidosis cardíaca ATTR / polineuropatía)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "tafamidis",
+      "tafamidis meglumina",
+      "vyndamax",
+      "vyndaqel"
+    ],
+    "red_flag_symptoms_es": [
+      "empeoramiento de falta de aire o hinchazón de piernas (control de insuficiencia cardíaca de base)",
+      "dolor muscular intenso si se combina con rosuvastatina (interacción BCRP)"
+    ],
+    "common_effects_es": [
+      "generalmente muy bien tolerado; molestias digestivas leves ocasionales"
+    ],
+    "practical_tips_es": [
+      "Tragar la cápsula entera sin abrir ni triturar; vigilar estatinas dependientes de BCRP (rosuvastatina) o metotrexato junto con cardiología."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "BCRP",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "is_prodrug_activation": false,
+        "note_es": "Inhibe transportador BCRP; puede aumentar exposición de rosuvastatina y metotrexato."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Evitar en embarazo (datos animales de toxicidad fetal); anticoncepción eficaz durante tratamiento y 1 mes después.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Estabilizador oral que frena el depósito de amiloide en el corazón o nervios (ATTR)",
+      "default_indications": [
+        "Miocardiopatía amiloide por transtiretina (ATTR-CM)",
+        "Polineuropatía amiloide ATTR"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tafa_61",
+          "label_es": "61 mg ácido libre (o 80 mg meglumina) VO c/24 h",
+          "indication_es": "Amiloidosis cardíaca ATTR-CM",
+          "dose_value": 61.0,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 20.0,
+      "max_single_dose": 80.0,
+      "max_daily_dose": 80.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tasimelteon",
+    "inn_es": "Tasimelteón",
+    "display_en": "Tasimelteon",
+    "display_pt": "Tasimelteona",
+    "rxcui": null,
+    "atc_code": "N05CH03",
+    "therapeutic_class_es": "Agonista de receptores de melatonina MT1/MT2 (trastorno ritmo circadiano no-24 h)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "hetlioz",
+      "tasimelteon",
+      "tasimelteona",
+      "tasimelteón"
+    ],
+    "red_flag_symptoms_es": [
+      "somnolencia residual intensa o caídas al día siguiente (evitar inhibidores CYP1A2 como fluvoxamina/ciprofloxacino)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "sueños vívidos o pesadillas",
+      "somnolencia",
+      "elevación leve de ALT"
+    ],
+    "practical_tips_es": [
+      "Tomar cada noche a la misma hora antes de acostarse, sin alimentos; el tabaquismo reduce su efecto y fluvoxamina/rifampicina están contraindicados."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Fluvoxamina aumenta exposición 7 veces; tabaquismo la reduce ~40 %."
+      },
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "is_prodrug_activation": false,
+        "note_es": "Rifampicina reduce exposición ~89 %."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": true,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {
+      "smoking": [
+        "moderate",
+        "El tabaco reduce el efecto de tasimelteón",
+        "Comentar si fumas al médico tratante.",
+        "Los hidrocarburos del tabaco inducen CYP1A2 y reducen ~40 % la exposición a tasimelteón.",
+        "FDA SPL §7 · EMA EPAR"
+      ]
+    },
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Regulador circadiano nocturno especializado para trastorno de sueño-vigilia no-24 horas",
+      "default_indications": [
+        "Trastorno del ritmo circadiano no-24 horas (ceguera total)",
+        "Síndrome de Smith-Magenis"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "empty_stomach",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tasi_20",
+          "label_es": "20 mg VO c/24 h antes de acostarse sin comida",
+          "indication_es": "Trastorno no-24 h",
+          "dose_value": 20.0,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 20.0,
+      "max_single_dose": 20.0,
+      "max_daily_dose": 20.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "FDA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tecovirimat",
+    "inn_es": "Tecovirimat",
+    "display_en": "Tecovirimat",
+    "display_pt": "Tecovirimate",
+    "rxcui": null,
+    "atc_code": "J05AX24",
+    "therapeutic_class_es": "Antiviral inhibidor de proteína VP37 de ortopoxvirus (Mpox / viruela símica)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "tecovirimat",
+      "tecovirimate",
+      "tpoxx"
+    ],
+    "red_flag_symptoms_es": [
+      "sudoración fría, temblor o confusión si tomas repaglinida (hipoglucemia severa por inhibición CYP2C8)",
+      "empeoramiento de lesiones cutáneas o fiebre alta persistente"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "náuseas",
+      "dolor abdominal",
+      "vómitos leves"
+    ],
+    "practical_tips_es": [
+      "Tomar SIEMPRE dentro de los 30 minutos posteriores a una comida con contenido graso moderado-alto (≥600 kcal y ~25 g grasa) para asegurar absorción adecuada."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "inducer",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": "Inductor débil CYP3A4 (puede reducir niveles de midazolam, tacrolimus, sildenafilo)."
+      },
+      {
+        "enzyme": "CYP2C8",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": "Inhibición CYP2C8: riesgo de hipoglucemia con repaglinida."
+      },
+      {
+        "enzyme": "CYP2C19",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": ""
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiviral oral específico para cuadros graves o de alto riesgo de Mpox (viruela símica)",
+      "default_indications": [
+        "Mpox (viruela símica grave o inmunocomprometidos)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "teco_600",
+          "label_es": "600 mg VO c/12 h durante 14 días (con comida rica en grasas)",
+          "indication_es": "Mpox adultos ≥40–119 kg",
+          "dose_value": 600.0,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 200.0,
+      "max_single_dose": 600.0,
+      "max_daily_dose": 1800.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "urea",
+    "inn_es": "Urea oral (SIADH)",
+    "display_en": "Urea (oral)",
+    "display_pt": "Ureia oral",
+    "rxcui": null,
+    "atc_code": "B05BC02",
+    "therapeutic_class_es": "Agente osmótico acuarético oral (hiponatremia crónica por SIADH)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ure na",
+      "urea",
+      "urea oral",
+      "urea oral (siadh)",
+      "urea-na",
+      "ureia"
+    ],
+    "red_flag_symptoms_es": [
+      "confusión aguda, dificultad para hablar o debilidad en extremidades (descartar corrección demasiado rápida del sodio sérico >8–10 mEq/L/24 h)"
+    ],
+    "common_effects_es": [
+      "sabor amargo (mezclar con jugo o saborizante frío)",
+      "náuseas leves",
+      "sed o aumento del volumen urinario"
+    ],
+    "practical_tips_es": [
+      "Monitorizar sodio sérico de forma estrecha al inicio y evitar combinar con tolvaptán para no sobrecorregir el sodio demasiado rápido."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Soluto osmótico oral que ayuda a eliminar agua libre y corregir el sodio bajo crónico (SIADH)",
+      "default_indications": [
+        "SIADH crónico refractario a restricción hídrica"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspendas ni cambies la dosis sin consultarlo con tu médico o especialista.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "urea_15",
+          "label_es": "15–30 g VO/día disueltos en líquido (máx. 60 g/día)",
+          "indication_es": "SIADH crónico",
+          "dose_value": 15.0,
+          "unit": "g",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 7.5,
+      "max_single_dose": 30.0,
+      "max_daily_dose": 60.0,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · EMA EPAR · AEMPS CIMA §4.2",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-19"
+    },
+    "review_status": "approved"
+  }
+]

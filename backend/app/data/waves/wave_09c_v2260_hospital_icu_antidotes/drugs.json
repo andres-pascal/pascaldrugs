@@ -1,0 +1,4119 @@
+[
+  {
+    "inn_en": "norepinephrine",
+    "inn_es": "Noradrenalina (Norepinefrina IV)",
+    "display_en": "Norepinephrine",
+    "display_pt": "Norepinefrina",
+    "rxcui": null,
+    "atc_code": "C01CA03",
+    "therapeutic_class_es": "Vasopresor catecolaminérgico alfa-1/beta-1 IV (shock séptico y distributivo — UCI)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "levophed",
+      "noradrenalina",
+      "noradrenalina (norepinefrina iv)",
+      "norepinefrina",
+      "norepinephrine",
+      "pridam"
+    ],
+    "red_flag_symptoms_es": [
+      "palidez, frialdad o necrosis en el sitio de punción venosa (extravasación — requiere vía central)",
+      "dedos fríos o azulados (isquemia distal)",
+      "arritmias cardíacas o hipertensión severa"
+    ],
+    "common_effects_es": [
+      "bradicardia refleja",
+      "vasoconstricción periférica",
+      "ansiedad o cefalea durante infusión"
+    ],
+    "practical_tips_es": [
+      "Administración IV continua en bomba de infusión bajo monitorización hemodinámica (UCI/urgencias); informar si el paciente tomaba IMAO, antidepresivos tricíclicos o linezolid."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypertension",
+      "arrhythmia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": "Fármaco vasoactivo de alto riesgo en UCI: requiere titulación continua en bomba y vigilancia de extravasación/isquemia.",
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Vasopresor hospitalario de primera línea para mantener la presión arterial en shock",
+      "default_indications": [
+        "Shock séptico",
+        "Shock cardiogénico / distributivo"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cefazolin",
+    "inn_es": "Cefazolina IV",
+    "display_en": "Cefazolin",
+    "display_pt": "Cefazolina",
+    "rxcui": null,
+    "atc_code": "J01DB04",
+    "therapeutic_class_es": "Antibiótico cefalosporina de 1.ª generación IV/IM (SAMS y profilaxis quirúrgica)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ancef",
+      "cefazolin",
+      "cefazolina",
+      "cefazolina iv",
+      "kefzol",
+      "kurgan"
+    ],
+    "red_flag_symptoms_es": [
+      "ronchas generalizadas, hinchazón facial o falta de aire (alergia betalactámica)",
+      "diarrea acuosa severa persistente (descartar C. difficile)",
+      "confusión o mioclonías en ERC grave sin ajuste"
+    ],
+    "common_effects_es": [
+      "molestia en zona de infusión",
+      "diarrea leve",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "Requiere ajuste de intervalo en insuficiencia renal; cadena lateral R1 distinta a penicilinas (baja reactividad cruzada salvo anafilaxia severa previa — evaluar con alergología/infectología)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar intervalo a c/12 h si ClCr 10–35 mL/min.",
+      "severe_ckd": "Ajustar a c/24–48 h si ClCr <10 mL/min (riesgo de neurotoxicidad/convulsiones)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso de elección para infecciones por Staphylococcus aureus sensible (SAMS) y profilaxis quirúrgica",
+      "default_indications": [
+        "Bacteriemia / endocarditis por SAMS",
+        "Celulitis hospitalaria y profilaxis quirúrgica"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "alteplase",
+    "inn_es": "Alteplasa (rtPA IV)",
+    "display_en": "Alteplase",
+    "display_pt": "Alteplase",
+    "rxcui": null,
+    "atc_code": "B01AD02",
+    "therapeutic_class_es": "Fibrinolítico trombolítico IV — activador tisular del plasminógeno (ACV isquémico / TEP masivo)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "actilyse",
+      "activase",
+      "alteplasa",
+      "alteplasa (rtpa iv)",
+      "alteplase",
+      "rtpa"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor de cabeza súbito muy intenso, deterioro neurológico agudo o vómitos (hemorragia intracraneal — urgencia inmediata)",
+      "sangrado activo grave",
+      "hinchazón súbita de lengua/labios (angioedema orolingual, mayor riesgo con IECA)"
+    ],
+    "common_effects_es": [
+      "hematomas en sitios de punción",
+      "sangrado leve de encías"
+    ],
+    "practical_tips_es": [
+      "Uso exclusivo hospitalario bajo protocolo estricto de ventana terapéutica y verificación de anticoagulantes previos (warfarina/DOACs) e IECA."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": "Alto riesgo de hemorragia intracraneal y sistémica: contraindicado si anticoagulación plena activa o sangrado reciente.",
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": true,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento trombolítico de urgencia para disolver coágulos en ACV isquémico o embolia pulmonar grave",
+      "default_indications": [
+        "ACV isquémico agudo",
+        "Embolia pulmonar masiva"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "benzylpenicillin",
+    "inn_es": "Penicilina G sódica / Bencilpenicilina IV",
+    "display_en": "Benzylpenicillin (Penicillin G)",
+    "display_pt": "Benzilpenicilina potássica / sódica",
+    "rxcui": null,
+    "atc_code": "J01CE01",
+    "therapeutic_class_es": "Antibiótico betalactámico penicilina natural IV (neurosífilis, estreptococo, gangrena, actinomicosis)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bencilpenicilina",
+      "benzylpenicillin",
+      "benzylpenicillin crystalline iv",
+      "benzylpenicillin_crystalline_iv",
+      "penicilina g cristalina",
+      "penicilina g sodica",
+      "penicilina g sódica / bencilpenicilina iv",
+      "penicilina sodica",
+      "penicillin g",
+      "penicillin_g"
+    ],
+    "red_flag_symptoms_es": [
+      "ronchas, hinchazón facial o ahogo (anafilaxia a penicilinas)",
+      "convulsiones o mioclonías a altas dosis IV en insuficiencia renal",
+      "fiebre brusca y escalofríos en las primeras 24 h al tratar sífilis (reacción de Jarisch-Herxheimer)"
+    ],
+    "common_effects_es": [
+      "dolor en sitio IV/IM",
+      "alteraciones leves de sodio o potasio según la sal empleada"
+    ],
+    "practical_tips_es": [
+      "Ajustar dosis en insuficiencia renal para evitar neurotoxicidad y vigilar carga de sodio/potasio en dosis altas (18–24 millones UI/día)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Reducir dosis total diaria en ERC grave (ClCr <10–30 mL/min) para prevenir encefalopatía y convulsiones."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Penicilina intravenosa de hospital para infecciones graves como neurosífilis, endocarditis estreptocócica o gangrena",
+      "default_indications": [
+        "Neurosífilis",
+        "Infecciones graves por estreptococo / Clostridium / Actinomyces"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ceftazidime",
+    "inn_es": "Ceftazidima IV",
+    "display_en": "Ceftazidime",
+    "display_pt": "Ceftazidima",
+    "rxcui": null,
+    "atc_code": "J01DD02",
+    "therapeutic_class_es": "Antibiótico cefalosporina de 3.ª generación antipseudomónica IV",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ceftazidima",
+      "ceftazidima iv",
+      "ceftazidime",
+      "ceftazidime ophthalmic",
+      "ceftazidime_ophthalmic",
+      "fortam",
+      "fortaz",
+      "tazicef"
+    ],
+    "red_flag_symptoms_es": [
+      "confusión, mioclonías o estado epiléptico no convulsivo en ERC sin ajuste de dosis",
+      "reacción alérgica grave",
+      "diarrea acuosa severa persistente"
+    ],
+    "common_effects_es": [
+      "flebitis local",
+      "diarrea leve",
+      "elevación transitoria de transaminasas"
+    ],
+    "practical_tips_es": [
+      "Ajustar obligatoriamente a función renal (ClCr) para prevenir neurotoxicidad/encefalopatía por cefalosporinas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar a 1–2 g c/12–24 h según ClCr.",
+      "severe_ckd": "Reducir a 0,5–1 g c/24–48 h (riesgo alto de encefalopatía/convulsiones)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso hospitalario activo frente a Pseudomonas aeruginosa y bacilos gramnegativos",
+      "default_indications": [
+        "Neutropenia febril / infección por Pseudomonas",
+        "Endoftalmitis / queratitis fortificada"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "daptomycin",
+    "inn_es": "Daptomicina IV",
+    "display_en": "Daptomycin",
+    "display_pt": "Daptomicina",
+    "rxcui": null,
+    "atc_code": "J01XX09",
+    "therapeutic_class_es": "Antibiótico lipopéptido cíclico IV (bacteriemia/endocarditis por SARM y Enterococcus)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cubicin",
+      "daptomicina",
+      "daptomicina iv",
+      "daptomycin"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor o debilidad muscular intensa con orina oscura (rabdomiólisis — medir CK semanal y suspender estatinas temporalmente)",
+      "fiebre nueva con tos y falta de aire (neumonía eosinofílica)"
+    ],
+    "common_effects_es": [
+      "elevación asintomática de creatina quinasa (CK)",
+      "cefalea",
+      "molestia gastrointestinal leve"
+    ],
+    "practical_tips_es": [
+      "NO sirve para neumonía bacteriana (la inactiva el surfactante pulmonar). Considerar pausa temporal de estatinas durante el ciclo de daptomicina con infectología."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myopathy"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Espaciar administración a cada 48 horas si ClCr <30 mL/min o hemodiálisis y vigilar CK 2 veces por semana."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso potente para infecciones graves de sangre, piel o válvulas cardíacas por bacterias resistentes",
+      "default_indications": [
+        "Bacteriemia / endocarditis por SARM",
+        "Infección complicada de piel y partes blandas"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dobutamine",
+    "inn_es": "Dobutamina IV",
+    "display_en": "Dobutamine",
+    "display_pt": "Dobutamina",
+    "rxcui": null,
+    "atc_code": "C01CA07",
+    "therapeutic_class_es": "Inotrópico catecolaminérgico agonista beta-1 IV (shock cardiogénico / IC descompensada)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "dobutamina",
+      "dobutamina iv",
+      "dobutamine",
+      "dobutrex"
+    ],
+    "red_flag_symptoms_es": [
+      "palpitaciones muy rápidas, arritmias ventriculares o dolor torácico anginoso",
+      "caída brusca de presión arterial (vasodilatación beta-2)"
+    ],
+    "common_effects_es": [
+      "taquicardia",
+      "extrasístoles",
+      "cefalea o náuseas durante infusión"
+    ],
+    "practical_tips_es": [
+      "Infusión IV continua en UCI/unidad coronaria; los betabloqueadores previos pueden atenuar su efecto inotrópico."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "arrhythmia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento intravenoso hospitalario que aumenta la fuerza de contracción del corazón en shock cardiogénico",
+      "default_indications": [
+        "Shock cardiogénico",
+        "Insuficiencia cardíaca aguda con bajo gasto"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "esmolol",
+    "inn_es": "Esmolol IV",
+    "display_en": "Esmolol",
+    "display_pt": "Esmolol",
+    "rxcui": null,
+    "atc_code": "C07AB09",
+    "therapeutic_class_es": "Betabloqueador β1-selectivo IV de acción ultracorta (disección aórtica / taquiarritmias)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "brevibloc",
+      "esmolol",
+      "esmolol iv"
+    ],
+    "red_flag_symptoms_es": [
+      "pulso excesivamente lento, bloqueo AV o caída marcada de presión arterial",
+      "broncoespasmo agudo en asma/EPOC severo"
+    ],
+    "common_effects_es": [
+      "hipotensión transitoria rápidamente reversible al reducir infusión",
+      "bradicardia",
+      "irritación venosa"
+    ],
+    "practical_tips_es": [
+      "Semivida ultracorta (~9 min por esterasas eritrocitarias): ideal para control rápido de frecuencia cardíaca y presión en urgencias/disección aórtica."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block",
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Betabloqueador intravenoso de acción ultracorta y titulable minuto a minuto en urgencias o UCI",
+      "default_indications": [
+        "Disección aórtica aguda",
+        "Taquiarritmias supraventriculares / crisis adrenérgica"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "micafungin",
+    "inn_es": "Micafungina IV",
+    "display_en": "Micafungin",
+    "display_pt": "Micafungina",
+    "rxcui": null,
+    "atc_code": "J02AX05",
+    "therapeutic_class_es": "Antifúngico equinocandina IV (candidemia / candidiasis invasiva)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "micafungin",
+      "micafungina",
+      "micafungina iv",
+      "mycamine"
+    ],
+    "red_flag_symptoms_es": [
+      "coloración amarilla en piel/ojos o elevación marcada de transaminasas (hepatotoxicidad)",
+      "reacción infusional con rubor/sibilancias (infundir en ≥1 h)",
+      "orina oscura o anemia hemolítica rara"
+    ],
+    "common_effects_es": [
+      "fiebre leve",
+      "náuseas",
+      "hipokalemia leve",
+      "elevación transitoria de enzimas hepáticas"
+    ],
+    "practical_tips_es": [
+      "Inhibidor débil CYP3A4: vigilar niveles de sirolimus, nifedipino e itraconazol si se coadministran; no requiere ajuste en insuficiencia renal."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "inhibitor",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": "Aumenta exposición de sirolimus (~21 %) y nifedipino (~18 %)."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Monitorizar función hepática durante el tratamiento; precaución en hepatopatía avanzada.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antifúngico intravenoso hospitalario de 1.ª línea para infecciones invasivas por Candida",
+      "default_indications": [
+        "Candidemia y candidiasis invasiva",
+        "Candidiasis esofágica grave"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "alprostadil",
+    "inn_es": "Alprostadil (Prostaglandina E1)",
+    "display_en": "Alprostadil",
+    "display_pt": "Alprostadil",
+    "rxcui": null,
+    "atc_code": "C01EA01",
+    "therapeutic_class_es": "Prostaglandina E1 vasodilatadora (cardiopatía ductus-dependiente neonatal / disfunción eréctil)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "alprostadil",
+      "alprostadil (prostaglandina e1)",
+      "caverject",
+      "muse",
+      "pge1",
+      "prostaglandina e1",
+      "prostin vr",
+      "viridal"
+    ],
+    "red_flag_symptoms_es": [
+      "pausas respiratorias (apnea en recién nacidos — preparar soporte ventilatorio en UCI neonatal)",
+      "caída severa de presión arterial",
+      "erección dolorosa >4 horas en uso urológico (priapismo — urgencia)"
+    ],
+    "common_effects_es": [
+      "rubor cutáneo",
+      "fiebre leve",
+      "hipotensión en infusión IV neonatal",
+      "dolor local en uso intracavernoso"
+    ],
+    "practical_tips_es": [
+      "En neonatología mantiene abierto el ductus arterioso en cardiopatías congénitas críticas; en urología vigilar coagulación y priapismo."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension",
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Prostaglandina E1 vasodilatadora usada en UCI neonatal (ductus arterioso) o protocolos vasculares/urológicos",
+      "default_indications": [
+        "Cardiopatía congénita ductus-dependiente neonatal",
+        "Disfunción eréctil refractaria (local)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "isoproterenol",
+    "inn_es": "Isoproterenol (Isoprenalina IV)",
+    "display_en": "Isoproterenol",
+    "display_pt": "Isoprenalina",
+    "rxcui": null,
+    "atc_code": "C01CA02",
+    "therapeutic_class_es": "Agonista beta-adrenérgico no selectivo IV (tormenta eléctrica Brugada / Torsades dependiente de bradicardia)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "aleudrina",
+      "isoprenalina",
+      "isoprenaline",
+      "isoproterenol",
+      "isoproterenol (isoprenalina iv)",
+      "isuprel"
+    ],
+    "red_flag_symptoms_es": [
+      "taquicardia severa, arritmias ventriculares o dolor torácico isquémico",
+      "hipotensión diastólica marcada"
+    ],
+    "common_effects_es": [
+      "palpitaciones",
+      "temblor",
+      "rubor facial",
+      "sudoración"
+    ],
+    "practical_tips_es": [
+      "Uso exclusivo en urgencias/UCI bajo monitorización ECG continua; evitar con adrenalina simultánea o en intoxicación digitálica."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "arrhythmia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Estimulante beta-adrenérgico intravenoso de rescate para bradicardias extremas o tormentas arrítmicas específicas",
+      "default_indications": [
+        "Tormenta eléctrica en síndrome de Brugada",
+        "Torsades de Pointes dependiente de pausa / bloqueo AV completo puente a marcapasos"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vasopressin",
+    "inn_es": "Vasopresina (Argipresina IV)",
+    "display_en": "Vasopressin",
+    "display_pt": "Vasopressina",
+    "rxcui": null,
+    "atc_code": "H01BA01",
+    "therapeutic_class_es": "Vasopresor no catecolaminérgico agonista V1/V2 IV (shock séptico/vasopléjico)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "argipresina",
+      "empressin",
+      "pitressin",
+      "vasopresina",
+      "vasopresina (argipresina iv)",
+      "vasopressin",
+      "vasostrict"
+    ],
+    "red_flag_symptoms_es": [
+      "isquemia de dedos, intestino o miocardio (vasoconstricción intensa)",
+      "hiponatremia severa con confusión",
+      "bradicardia o caída de gasto cardíaco"
+    ],
+    "common_effects_es": [
+      "palidez cutánea",
+      "calambres abdominales",
+      "retención de agua libre"
+    ],
+    "practical_tips_es": [
+      "Suele añadirse a dosis fija (0,03 UI/min) junto a noradrenalina en shock séptico o vasopléjico refractario en UCI."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypertension",
+      "hyponatremia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Hormona vasopresora intravenosa de segunda línea en UCI para estabilizar la presión arterial en shock",
+      "default_indications": [
+        "Shock séptico refractario",
+        "Shock vasopléjico post-cardiotomía"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "adenosine",
+    "inn_es": "Adenosina IV",
+    "display_en": "Adenosine",
+    "display_pt": "Adenosina",
+    "rxcui": null,
+    "atc_code": "C01EB10",
+    "therapeutic_class_es": "Antiarrítmico nucleósido IV de acción ultracorta (cardioversión de TSV paroxística)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "adenocard",
+      "adenocor",
+      "adenosina",
+      "adenosina iv",
+      "adenosine"
+    ],
+    "red_flag_symptoms_es": [
+      "pausa cardíaca prolongada o bloqueo AV completo (potenciado gravemente por dipiridamol o carbamazepina)",
+      "broncoespasmo agudo en asma/EPOC severo",
+      "arritmia rápida si existe preexcitación WPW con FA (contraindicado)"
+    ],
+    "common_effects_es": [
+      "sensación breve de opresión torácica, rubor intenso y falta de aire (dura 10–20 segundos — normal y transitorio)"
+    ],
+    "practical_tips_es": [
+      "Bolo IV ultrarrápido seguido de lavado salino bajo monitor ECG; reducir dosis si el paciente toma dipiridamol o es trasplantado cardíaco; cafeína/teofilina antagonizan su efecto."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Fármaco de urgencias en bolo rápido para frenar y normalizar taquicardias supraventriculares",
+      "default_indications": [
+        "Taquicardia supraventricular paroxística (TRNAV / TSVP)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "c1 esterase inhibitor",
+    "inn_es": "Inhibidor de C1-esterasa humano IV/SC",
+    "display_en": "C1 esterase inhibitor",
+    "display_pt": "Inibidor de C1-esterase humano",
+    "rxcui": null,
+    "atc_code": "B06AC01",
+    "therapeutic_class_es": "Concentrado plasmático o recombinante de inhibidor C1 (angioedema hereditario)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "berinert",
+      "c1 esterase inhibitor",
+      "c1_esterase_inhibitor",
+      "cinryze",
+      "haegarda",
+      "inhibidor de c1 esterasa",
+      "inhibidor de c1-esterasa humano iv/sc",
+      "ruconest"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón súbita de pierna, dolor torácico o falta de aire (eventos trombóticos raros a altas dosis o con catéter central)",
+      "reacción alérgica infusional"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza leve",
+      "náuseas",
+      "molestia en sitio de inyección"
+    ],
+    "practical_tips_es": [
+      "Tratamiento de elección en crisis agudas y profilaxis de angioedema hereditario (seguro en embarazo y pediatría); suspender IECA de forma definitiva."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Reemplazo de la proteína C1-inhibidor para detener o prevenir crisis graves de angioedema hereditario",
+      "default_indications": [
+        "Angioedema hereditario (AEH tipo I/II)",
+        "Angioedema adquirido por déficit de C1-INH"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "caspofungin",
+    "inn_es": "Caspofungina IV",
+    "display_en": "Caspofungin",
+    "display_pt": "Caspofungina",
+    "rxcui": null,
+    "atc_code": "J02AX04",
+    "therapeutic_class_es": "Antifúngico equinocandina IV (candidiasis invasiva / aspergilosis refractaria)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cancidas",
+      "caspofungin",
+      "caspofungina",
+      "caspofungina iv"
+    ],
+    "red_flag_symptoms_es": [
+      "ictericia o elevación marcada de transaminasas (mayor riesgo con ciclosporina)",
+      "reacción alérgica o rubor infusional"
+    ],
+    "common_effects_es": [
+      "fiebre",
+      "flebitis en vena",
+      "dolor de cabeza",
+      "hipokalemia leve"
+    ],
+    "practical_tips_es": [
+      "Inductores enzimáticos (rifampicina, fenitoína, carbamazepina, efavirenz, dexametasona) requieren subir mantenimiento a 70 mg/día; monitorizar tacrolimus y transaminasas con ciclosporina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis de mantenimiento a 35 mg/día en insuficiencia hepática moderada (Child-Pugh B).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antifúngico intravenoso hospitalario contra infecciones fúngicas invasivas graves",
+      "default_indications": [
+        "Candidemia y candidiasis invasiva",
+        "Neutropenia febril empírica / aspergilosis refractaria"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cefotaxime",
+    "inn_es": "Cefotaxima IV/IM",
+    "display_en": "Cefotaxime",
+    "display_pt": "Cefotaxima",
+    "rxcui": null,
+    "atc_code": "J01DD01",
+    "therapeutic_class_es": "Antibiótico cefalosporina de 3.ª generación IV/IM (elección en neonatología y meningitis)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cefotaxima",
+      "cefotaxima iv/im",
+      "cefotaxime",
+      "claforan",
+      "primafen"
+    ],
+    "red_flag_symptoms_es": [
+      "reacción alérgica severa (urticaria, edema facial, broncoespasmo)",
+      "diarrea acuosa grave persistente (C. difficile)",
+      "arritmias si se inyecta demasiado rápido por vía central (<1 min)"
+    ],
+    "common_effects_es": [
+      "dolor local IV/IM",
+      "diarrea leve",
+      "erupción cutánea leve"
+    ],
+    "practical_tips_es": [
+      "A diferencia de ceftriaxona, cefotaxima NO desplaza bilirrubina ni precipita con calcio IV, siendo la cefalosporina de 3.ª generación de elección en neonatos (<28 días)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Reducir dosis a la mitad si ClCr <10–20 mL/min."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso hospitalario seguro en recién nacidos, meningitis bacteriana y sepsis",
+      "default_indications": [
+        "Sepsis y meningitis neonatal",
+        "Infecciones bacterianas graves hospitalarias"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dexmedetomidine",
+    "inn_es": "Dexmedetomidina IV",
+    "display_en": "Dexmedetomidine",
+    "display_pt": "Dexmedetomidina",
+    "rxcui": null,
+    "atc_code": "N05CM18",
+    "therapeutic_class_es": "Sedante agonista alfa-2 adrenérgico IV de UCI (sedación cooperativa sin depresión respiratoria)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "dexdor",
+      "dexmedetomidina",
+      "dexmedetomidina iv",
+      "dexmedetomidine",
+      "precedex"
+    ],
+    "red_flag_symptoms_es": [
+      "bradicardia severa, pausa sinusal o hipotensión marcada (especialmente con betabloqueadores o digoxina)",
+      "hipertensión transitoria inicial si se usa bolo rápido"
+    ],
+    "common_effects_es": [
+      "bradicardia moderada",
+      "hipotensión",
+      "sequedad bucal",
+      "sedación ligera a moderada"
+    ],
+    "practical_tips_es": [
+      "Uso exclusivo en UCI/quirófano con monitorización continua de ECG y presión arterial; reduce incidencia de delirium frente a benzodiacepinas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block",
+      "hypotension",
+      "cns_depression"
+    ],
+    "acb_score": 0,
+    "is_sedative": true,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis en insuficiencia hepática (metabolismo hepático por glucuronidación y CYP2A6).",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Sedante intravenoso de UCI que permite mantener al paciente tranquilo y fácilmente despertable",
+      "default_indications": [
+        "Sedación y prevención de delirium en UCI (Bundle ABCDEF)",
+        "Sedación procedimental monitorizada"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dimercaprol",
+    "inn_es": "Dimercaprol (BAL IM)",
+    "display_en": "Dimercaprol",
+    "display_pt": "Dimercaprol",
+    "rxcui": null,
+    "atc_code": "V03AB09",
+    "therapeutic_class_es": "Antídoto quelante parenteral IM en aceite (intoxicación grave por plomo, arsénico, mercurio)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bal",
+      "british anti lewisite",
+      "dimercaprol",
+      "dimercaprol (bal im)"
+    ],
+    "red_flag_symptoms_es": [
+      "subida brusca de presión arterial con taquicardia",
+      "hemólisis aguda en déficit de G6PD",
+      "reacción tóxica severa si el paciente toma suplementos de hierro simultáneamente (CONTRAINDICADO)"
+    ],
+    "common_effects_es": [
+      "dolor intenso en sitio IM",
+      "náuseas y vómitos",
+      "sensación de ardor en boca/ojos",
+      "fiebre en niños"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO con suplementos de hierro (forma complejo hierro-BAL nefrotóxico) y en alergia al maní/cacahuete (vehículo en aceite de cacahuete); alcalinizar orina para proteger riñón."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Contraindicado en insuficiencia hepática salvo ictericia post-arsenical.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto quelante inyectable de urgencia hospitalaria para intoxicaciones graves por metales pesados",
+      "default_indications": [
+        "Encefalopatía por plomo (junto a CaNa2EDTA)",
+        "Intoxicación grave por arsénico o mercurio inorgánico"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "eculizumab",
+    "inn_es": "Eculizumab IV",
+    "display_en": "Eculizumab",
+    "display_pt": "Eculizumabe",
+    "rxcui": null,
+    "atc_code": "L04AJ01",
+    "therapeutic_class_es": "Anticuerpo monoclonal humanizado anti-C5 del complemento IV (SHUa / HPN / MG / NMOSD)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "eculizumab",
+      "eculizumab iv",
+      "eculizumabe",
+      "soliris"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre súbita, cefalea intensa, rigidez de cuello, fotofobia o manchas violáceas (URGENCIA VITAL: riesgo 1.000–2.000 veces mayor de enfermedad meningocócica invasiva)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "nasofaringitis",
+      "náuseas",
+      "reacción infusional leve"
+    ],
+    "practical_tips_es": [
+      "Requiere vacunación meningocócica (MenACWY + MenB) al menos 2 semanas antes o profilaxis antibiótica puente; portar siempre la tarjeta de seguridad del paciente."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anticuerpo intravenoso que bloquea el complemento C5 en enfermedades hematológicas, renales o neurológicas graves",
+      "default_indications": [
+        "Síndrome hemolítico urémico atípico (SHUa)",
+        "HPN / Miastenia gravis refractaria / NMOSD"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "edetate calcium disodium",
+    "inn_es": "Edetato cálcico disódico (CaNa2EDTA IV)",
+    "display_en": "Edetate calcium disodium",
+    "display_pt": "Edetato cálcico dissódico",
+    "rxcui": null,
+    "atc_code": "V03AB03",
+    "therapeutic_class_es": "Antídoto quelante IV de metales pesados (intoxicación severa por plomo)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "calcium disodium versenate",
+      "cana2edta",
+      "edetate calcium disodium",
+      "edetate_calcium_disodium",
+      "edetato cálcico disódico (cana2edta iv)",
+      "edta calcico disodico"
+    ],
+    "red_flag_symptoms_es": [
+      "disminución del volumen de orina o proteinuria (necrosis tubular renal dosis-dependiente)",
+      "empeoramiento neurológico si se inicia antes de dimercaprol en encefalopatía por plomo"
+    ],
+    "common_effects_es": [
+      "hipotensión leve",
+      "cefalea",
+      "depleción de zinc tras ciclos prolongados"
+    ],
+    "practical_tips_es": [
+      "En encefalopatía por plomo debe administrarse SIEMPRE después de la primera dosis de dimercaprol; NO confundir jamás con EDTA disódico (Na2EDTA, causa hipocalcemia fatal!)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Contraindicado en anuria activa; requiere diuresis asegurada e hidratación estrecha."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto quelante intravenoso hospitalario para eliminar plomo del organismo en intoxicaciones graves",
+      "default_indications": [
+        "Intoxicación aguda/grave por plomo"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ganciclovir",
+    "inn_es": "Ganciclovir IV",
+    "display_en": "Ganciclovir",
+    "display_pt": "Ganciclovir",
+    "rxcui": null,
+    "atc_code": "J05AB06",
+    "therapeutic_class_es": "Antiviral análogo de nucleósido IV (enfermedad invasiva por Citomegalovirus — CMV)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cymevene",
+      "cytovene",
+      "ganciclovir",
+      "ganciclovir iv"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C, hematomas o cansancio severo (neutropenia, trombocitopenia y anemia muy frecuentes — FDA Boxed Warning)",
+      "disminución de orina (nefrotoxicidad)",
+      "convulsiones si se combina con carbapenémicos"
+    ],
+    "common_effects_es": [
+      "neutropenia/leucopenia",
+      "anemia",
+      "diarrea",
+      "fiebre",
+      "elevación de creatinina"
+    ],
+    "practical_tips_es": [
+      "Ajustar estrictamente a función renal (ClCr) y monitorizar hemograma y creatinina 2–3 veces por semana; alta toxicidad medular aditiva con micofenolato, zidovudina o trimetoprima."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression",
+      "nephrotoxic",
+      "teratogen"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": "Teratógeno y mutágeno confirmado: anticoncepción estricta en mujeres (durante y ≥30 días) y varones (≥90 días tras fin).",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Reducir dosis a 2,5 mg/kg c/12–24 h según ClCr.",
+      "severe_ckd": "Reducir a 1,25 mg/kg c/24 h o posdiálisis con control estricto de hemograma."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiviral intravenoso hospitalario de elección para infecciones graves por Citomegalovirus (CMV)",
+      "default_indications": [
+        "Enfermedad invasiva por CMV (retinitis, colitis, neumonitis)",
+        "Profilaxis CMV en trasplante"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sodium thiosulfate",
+    "inn_es": "Tiosulfato de sodio IV",
+    "display_en": "Sodium thiosulfate",
+    "display_pt": "Tiossulfato de sódio",
+    "rxcui": null,
+    "atc_code": "V03AB06",
+    "therapeutic_class_es": "Antídoto donador de azufre IV (intoxicación por cianuro / calcifilaxis / otoprotección cisplatino)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "pedmark",
+      "pedmarqsi",
+      "sodium thiosulfate",
+      "sodium_thiosulfate",
+      "tiosulfato de sodio",
+      "tiosulfato de sodio iv"
+    ],
+    "red_flag_symptoms_es": [
+      "hipotensión o náuseas intensas durante infusión rápida",
+      "acidosis metabólica o sobrecarga de sodio (en ERC/calcifilaxis)"
+    ],
+    "common_effects_es": [
+      "náuseas y vómitos",
+      "hipernatremia leve",
+      "dolor de cabeza"
+    ],
+    "practical_tips_es": [
+      "En intoxicación por cianuro se infunde por vía IV SEPARADA de hidroxocobalamina (incompatibilidad física en Y); en pediatría oncológica reduce ototoxicidad por cisplatino."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto intravenoso hospitalario para cianuro, calcifilaxis urémica o protección auditiva frente a cisplatino",
+      "default_indications": [
+        "Intoxicación aguda por cianuro",
+        "Calcifilaxis (arteriolopatía urémica)",
+        "Otoprotección pediátrica con cisplatino"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "succimer",
+    "inn_es": "Succímero (DMSA oral)",
+    "display_en": "Succimer (DMSA)",
+    "display_pt": "Succímero (DMSA)",
+    "rxcui": null,
+    "atc_code": "V03AB",
+    "therapeutic_class_es": "Antídoto quelante oral de metales pesados (intoxicación por plomo, mercurio, arsénico)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "acido dimercaptosuccinico",
+      "chemet",
+      "dmsa",
+      "succimer",
+      "succimero",
+      "succímero (dmsa oral)"
+    ],
+    "red_flag_symptoms_es": [
+      "erupción cutánea extensa con ampollas o fiebre (reacción mucocutánea)",
+      "fiebre con dolor de garganta (neutropenia rara)",
+      "elevación marcada de transaminasas"
+    ],
+    "common_effects_es": [
+      "olor sulfuroso característico en orina/aliento (normal)",
+      "náuseas o diarrea leve",
+      "elevación leve y transitoria de ALT/AST"
+    ],
+    "practical_tips_es": [
+      "A diferencia de dimercaprol, puede administrarse junto a suplementos de hierro si el niño tiene ferropenia, pero separar unas horas y asegurar buena hidratación."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Monitorizar transaminasas basal y semanalmente durante el ciclo de 19 días.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Quelante oral de primera línea para intoxicación moderada por plomo en niños y adultos",
+      "default_indications": [
+        "Intoxicación por plomo (plumbemia ≥45 mcg/dL)",
+        "Intoxicación por arsénico o mercurio"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "terlipressin",
+    "inn_es": "Terlipresina IV",
+    "display_en": "Terlipressin",
+    "display_pt": "Terlipressina",
+    "rxcui": null,
+    "atc_code": "H01BA04",
+    "therapeutic_class_es": "Análogo vasoconstrictor esplácnico de vasopresina IV (síndrome hepatorrenal / hemorragia variceal)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "glypressin",
+      "terlipresina",
+      "terlipresina iv",
+      "terlipressin",
+      "terlivaz",
+      "variquel"
+    ],
+    "red_flag_symptoms_es": [
+      "falta de aire brusca o desaturación de oxígeno (FDA Boxed Warning: riesgo de insuficiencia respiratoria grave en ACLF grado 3 o sobrecarga de volumen)",
+      "dolor torácico, arritmias o isquemia de dedos/intestino"
+    ],
+    "common_effects_es": [
+      "dolor abdominal tipo cólico",
+      "diarrea",
+      "palidez",
+      "bradicardia o hipertensión transitoria"
+    ],
+    "practical_tips_es": [
+      "Evitar en insuficiencia hepática aguda sobre crónica (ACLF) grado 3 o saturación O2 <90 %; monitorizar estrictamente oxigenación, ECG (QT) y signos de isquemia."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "qt_prolongation",
+      "hypertension",
+      "bradycardia_av_block"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Vasoconstrictor intravenoso hospitalario para síndrome hepatorrenal y hemorragia digestiva por várices esofágicas",
+      "default_indications": [
+        "Síndrome hepatorrenal (SHR-AKI)",
+        "Hemorragia digestiva variceal"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "agalsidase beta",
+    "inn_es": "Agalsidasa beta IV",
+    "display_en": "Agalsidase beta",
+    "display_pt": "Agalsidase beta",
+    "rxcui": null,
+    "atc_code": "A16AB04",
+    "therapeutic_class_es": "Terapia de reemplazo enzimático IV — alfa-galactosidasa A recombinante (Enfermedad de Fabry)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "agalsidasa alfa",
+      "agalsidasa beta",
+      "agalsidasa beta iv",
+      "agalsidase beta",
+      "agalsidase_beta",
+      "fabrazyme",
+      "replagal"
+    ],
+    "red_flag_symptoms_es": [
+      "escalofríos intensos, fiebre alta, broncoespasmo, hinchazón facial o caída de presión durante la infusión (reacción infusional/anafilaxia)"
+    ],
+    "common_effects_es": [
+      "escalofríos o febrícula durante las primeras infusiones (premedicación médica)",
+      "cefalea",
+      "parestesias transitorias"
+    ],
+    "practical_tips_es": [
+      "EVITAR cloroquina, hidroxicloroquina, amiodarona y gentamicina: inhiben la actividad intracelular de la enzima alfa-galactosidasa A (ficha técnica FDA/EMA)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión enzimática quincenal para reemplazar la enzima faltante en la Enfermedad de Fabry",
+      "default_indications": [
+        "Enfermedad de Fabry"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "alpha-1 antitrypsin",
+    "inn_es": "Inhibidor de alfa-1 antitripsina humana IV",
+    "display_en": "Alpha-1 proteinase inhibitor",
+    "display_pt": "Inibidor de alfa-1 antitripsina humana",
+    "rxcui": null,
+    "atc_code": "B02AB02",
+    "therapeutic_class_es": "Terapia de aumentación proteica IV (enfisema por déficit grave de alfa-1 antitripsina)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "alfa 1 antitripsina",
+      "alpha 1 antitrypsin",
+      "alpha-1 antitrypsin",
+      "alpha1_antitrypsin",
+      "aralast",
+      "inhibidor de alfa-1 antitripsina humana iv",
+      "prolastin",
+      "respreeza",
+      "zemaira"
+    ],
+    "red_flag_symptoms_es": [
+      "urticaria generalizada, opresión torácica o falta de aire (CONTRAINDICADO en déficit selectivo de IgA con anticuerpos anti-IgA por riesgo de anafilaxia)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "mareo leve",
+      "molestia transitoria en infusión"
+    ],
+    "practical_tips_es": [
+      "Verificar niveles de IgA antes de iniciar terapia; infusión IV semanal supervisada."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Terapia intravenosa semanal para frenar la progresión del enfisema en déficit de alfa-1 antitripsina",
+      "default_indications": [
+        "Déficit grave de alfa-1 antitripsina (DAAT) con enfisema"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "argatroban",
+    "inn_es": "Argatrobán IV",
+    "display_en": "Argatroban",
+    "display_pt": "Argatrobana",
+    "rxcui": null,
+    "atc_code": "B01AE03",
+    "therapeutic_class_es": "Anticoagulante inhibidor directo de la trombina IV (trombocitopenia inducida por heparina — HIT)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "acova",
+      "argatroban",
+      "argatroban iv",
+      "argatrobán iv",
+      "exembol",
+      "novastan"
+    ],
+    "red_flag_symptoms_es": [
+      "sangrado activo grave, hematomas extensos, orina rojiza o heces negras",
+      "dolor de cabeza súbito intenso o déficit neurológico"
+    ],
+    "common_effects_es": [
+      "sangrado leve en sitios de venopunción",
+      "elevación falsa del INR (requiere protocolo puente cuidadoso al pasar a warfarina)"
+    ],
+    "practical_tips_es": [
+      "Seguro en insuficiencia renal/diálisis (eliminación hepática); reducir dosis en hepatopatía y seguir protocolo estricto de transición a warfarina porque argatrobán eleva el INR."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Reducir dosis inicial a 0,5 mcg/kg/min (un cuarto de la dosis estándar) en insuficiencia hepática moderada (Child-Pugh B); contraindicado en hepatopatía severa.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": true,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anticoagulante intravenoso hospitalario libre de heparina para pacientes con HIT",
+      "default_indications": [
+        "Trombocitopenia inducida por heparina (HIT)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ceftazidime/avibactam",
+    "inn_es": "Ceftazidima / Avibactam IV",
+    "display_en": "Ceftazidime / Avibactam",
+    "display_pt": "Ceftazidima + Avibactam",
+    "rxcui": null,
+    "atc_code": "J01DD52",
+    "therapeutic_class_es": "Antibiótico cefalosporina + inhibidor de beta-lactamasas IV (enterobacterias CRE KPC/OXA-48)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "avycaz",
+      "ceftazidima / avibactam iv",
+      "ceftazidima avibactam",
+      "ceftazidime avibactam",
+      "ceftazidime/avibactam",
+      "ceftazidime_avibactam",
+      "zavicefta"
+    ],
+    "red_flag_symptoms_es": [
+      "confusión, mioclonías o convulsiones si no se ajusta en ERC",
+      "diarrea acuosa grave (C. difficile)",
+      "reacción alérgica betalactámica"
+    ],
+    "common_effects_es": [
+      "diarrea leve",
+      "náuseas",
+      "cefalea",
+      "test de Coombs directo positivo sin hemólisis"
+    ],
+    "practical_tips_es": [
+      "Reserva hospitalaria frente a gramnegativos productores de KPC/OXA-48; ajustar estrictamente según ClCr (riesgo de fracaso terapéutico si se subdosifica tras recuperación renal o neurotoxicidad si sobredosis)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar a 1,25 g c/8 h si ClCr 31–50 mL/min.",
+      "severe_ckd": "Ajustar a 0,94 g c/12–48 h según ClCr/hemodiálisis."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso de reserva hospitalaria para bacterias gramnegativas multirresistentes (CRE)",
+      "default_indications": [
+        "Bacteriemia / neumonía hospitalaria / ITU complicada por CRE (KPC / OXA-48)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "defibrotide",
+    "inn_es": "Defibrotida IV",
+    "display_en": "Defibrotide",
+    "display_pt": "Defibrotida",
+    "rxcui": null,
+    "atc_code": "B01AX01",
+    "therapeutic_class_es": "Oligodesoxirribonucleótido profibrinolítico endotelial IV (enfermedad venooclusiva hepática SOS/VOD)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "defibrotida",
+      "defibrotida iv",
+      "defibrotide",
+      "defitelio"
+    ],
+    "red_flag_symptoms_es": [
+      "sangrado digestivo, pulmonar, urinario o intracraneal grave (CONTRAINDICADO con anticoagulantes sistémicos o fibrinolíticos)",
+      "reacción de hipersensibilidad severa"
+    ],
+    "common_effects_es": [
+      "hipotensión durante infusión",
+      "diarrea",
+      "vómitos",
+      "epistaxis leve"
+    ],
+    "practical_tips_es": [
+      "Contraindicado de forma absoluta con heparinas sistémicas, warfarina, DOACs o trombolíticos por alto riesgo de hemorragia mortal."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": true,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento intravenoso especializado para el síndrome de obstrucción sinusoidal hepática post-trasplante",
+      "default_indications": [
+        "Síndrome de obstrucción sinusoidal hepática grave (SOS / VOD)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "digoxin immune fab",
+    "inn_es": "Fragmentos Fab antidigoxina IV",
+    "display_en": "Digoxin immune Fab",
+    "display_pt": "Fragmentos Fab antidigoxina",
+    "rxcui": null,
+    "atc_code": "V03AB24",
+    "therapeutic_class_es": "Antídoto inmunológico específico IV (intoxicación digitálica grave)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "digibind",
+      "digifab",
+      "digoxin immune fab",
+      "digoxin_immune_fab",
+      "fab antidigoxina",
+      "fragmentos fab antidigoxina iv"
+    ],
+    "red_flag_symptoms_es": [
+      "arritmias por caída brusca de potasio en sangre tras revertir la toxicidad (vigilar K+ seriamente)",
+      "reaparición de fibrilación auricular rápida o descompensación de IC",
+      "reacción alérgica (origen ovino)"
+    ],
+    "common_effects_es": [
+      "hipokalemia posreversión",
+      "empeoramiento transitorio de IC previa"
+    ],
+    "practical_tips_es": [
+      "Tras administrar DigiFab, los niveles totales de digoxina sérica quedan falsamente muy elevados durante días (mide digoxina unida al Fab); vigilar potasio y ECG."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto intravenoso específico que neutraliza de inmediato la intoxicación grave por digoxina",
+      "default_indications": [
+        "Intoxicación digitálica grave / arritmia o hiperkalemia por digoxina"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "eflornithine",
+    "inn_es": "Eflornitina IV",
+    "display_en": "Eflornithine",
+    "display_pt": "Eflornitina",
+    "rxcui": null,
+    "atc_code": "P01CX03",
+    "therapeutic_class_es": "Antiprotozoario inhibidor de ornitina descarboxilasa IV (Tripanosomiasis Africana fase meningoencefalítica)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "eflornithine",
+      "eflornitina",
+      "eflornitina iv",
+      "ornidyl"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre o sangrados (anemia, leucopenia o trombocitopenia frecuentes)",
+      "convulsiones durante infusión",
+      "disminución de audición"
+    ],
+    "common_effects_es": [
+      "diarrea",
+      "náuseas y vómitos",
+      "alopecia reversible",
+      "mielosupresión reversible"
+    ],
+    "practical_tips_es": [
+      "Usada frecuentemente en combinación NECT (junto a nifurtimox) bajo protocolos OMS; vigilar hemograma y función renal."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "myelosuppression"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar dosis en insuficiencia renal (eliminación ~80 % renal sin cambios)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario intravenoso hospitalario para la fase neurológica de la enfermedad del sueño",
+      "default_indications": [
+        "Tripanosomiasis Africana Humana estadio 2 (T. b. gambiense)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ethanol",
+    "inn_es": "Etanol IV terapéutico (antídoto alcoholes tóxicos)",
+    "display_en": "Ethanol (IV antidote)",
+    "display_pt": "Etanol IV (antídoto)",
+    "rxcui": null,
+    "atc_code": "V03AB16",
+    "therapeutic_class_es": "Antídoto bloqueador competitivo de alcohol deshidrogenasa IV (metanol / etilenglicol)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "alcohol etilico iv",
+      "etanol iv",
+      "etanol iv terapéutico (antídoto alcoholes tóxicos)",
+      "etanol terapeutico",
+      "ethanol"
+    ],
+    "red_flag_symptoms_es": [
+      "depresión respiratoria o coma (etanol >150 mg/dL)",
+      "hipoglucemia severa (especialmente en niños y desnutridos)",
+      "flebitis severa si se infunde >10 % por vía periférica"
+    ],
+    "common_effects_es": [
+      "sedación/embriaguez",
+      "náuseas",
+      "diuresis osmótica"
+    ],
+    "practical_tips_es": [
+      "Alternativa hospitalaria cuando no hay fomepizol disponible; requiere monitoreo frecuente de etanolemia (meta 100–150 mg/dL) y glucemia."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "cns_depression"
+    ],
+    "acb_score": 0,
+    "is_sedative": true,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": true,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto intravenoso hospitalario alternativo al fomepizol para intoxicación por metanol o etilenglicol",
+      "default_indications": [
+        "Intoxicación por metanol o etilenglicol (cuando no hay fomepizol)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "foscarnet",
+    "inn_es": "Foscarnet IV",
+    "display_en": "Foscarnet",
+    "display_pt": "Foscarnete",
+    "rxcui": null,
+    "atc_code": "J05AD01",
+    "therapeutic_class_es": "Antiviral inhibidor directo de ADN polimerasa IV (CMV resistente a ganciclovir / VHS resistente a aciclovir)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "foscarnet",
+      "foscarnet iv",
+      "foscarnete",
+      "foscavir"
+    ],
+    "red_flag_symptoms_es": [
+      "calambres, espasmos musculares, hormigueos o convulsiones (hipocalcemia ionizada severa, hipomagnesemia, hipokalemia — FDA Boxed Warning)",
+      "caída brusca de diuresis (nefrotoxicidad grave)",
+      "úlceras genitales dolorosas por excreción urinaria"
+    ],
+    "common_effects_es": [
+      "deterioro renal",
+      "alteraciones electrolíticas múltiples",
+      "anemia",
+      "náuseas y cefalea"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO con pentamidina IV (hipocalcemia potencialmente mortal); requiere prehidratación salina obligatoria antes de cada dosis y ajuste estricto por ClCr."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "nephrotoxic",
+      "qt_prolongation",
+      "seizure_threshold"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar estrictamente según tabla de ClCr (mL/min/kg) con hidratación previa.",
+      "severe_ckd": "No recomendado si ClCr <0,4 mL/min/kg (altísimo riesgo de fallo renal y convulsiones)."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiviral intravenoso hospitalario de segunda línea para CMV o herpes resistente",
+      "default_indications": [
+        "CMV resistente a ganciclovir",
+        "Herpes simple mucocutáneo resistente a aciclovir"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "glucarpidase",
+    "inn_es": "Glucarpidasa IV",
+    "display_en": "Glucarpidase",
+    "display_pt": "Glucarpidase",
+    "rxcui": null,
+    "atc_code": "V03AF09",
+    "therapeutic_class_es": "Antídoto enzimático recombinante — carboxipeptidasa G2 IV (toxicidad aguda por metotrexato)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "glucarpidasa",
+      "glucarpidasa iv",
+      "glucarpidase",
+      "voraxaze"
+    ],
+    "red_flag_symptoms_es": [
+      "reacción alérgica o rubor durante el bolo IV",
+      "pérdida de rescate si se administra ácido folínico (leucovorina) dentro de las 2 horas previas o posteriores (glucarpidasa degrada la leucovorina)"
+    ],
+    "common_effects_es": [
+      "parestesias leves",
+      "rubor facial",
+      "náuseas",
+      "cefalea"
+    ],
+    "practical_tips_es": [
+      "Hidroliza >95 % del metotrexato plasmático en 15 min; separar ácido folínico (leucovorina) ≥2 h antes y ≥2 h después y usar HPLC para medir MTX (el inmunoensayo sobreestima por el metabolito DAMPA durante 48 h)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto enzimático de urgencia que destruye el exceso tóxico de metotrexato en sangre cuando falla el riñón",
+      "default_indications": [
+        "Toxicidad aguda por altas dosis de metotrexato con fallo renal"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "hemin",
+    "inn_es": "Hemina IV (Arginato de hemo / Hematina)",
+    "display_en": "Hemin",
+    "display_pt": "Hemina (arginato de heme)",
+    "rxcui": null,
+    "atc_code": "B06AB01",
+    "therapeutic_class_es": "Derivado de hemo humano IV (tratamiento específico de crisis de porfiria aguda)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "arginato de hemo",
+      "hemin",
+      "hemina",
+      "hemina iv (arginato de hemo / hematina)",
+      "normosang",
+      "panhematin"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor, induración o trombosis venosa severa (infundir por vía central o vena de gran calibre + reconstituir con albúmina)",
+      "sangrado inusual (coagulopatía transitoria)",
+      "sobrecarga de hierro con ciclos repetidos"
+    ],
+    "common_effects_es": [
+      "flebitis venosa",
+      "fiebre leve transitoria",
+      "prolongación transitoria de TP/TTPa"
+    ],
+    "practical_tips_es": [
+      "Evitar anticoagulantes concomitantes durante la infusión por efecto anticoagulante transitorio de la hemina; suspender de inmediato todo fármaco porfirinogénico."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Tratamiento intravenoso de primera línea para frenar crisis agudas graves de porfiria hepática",
+      "default_indications": [
+        "Crisis aguda de porfiria intermitente / variegata / coproporfiria"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "iloprost",
+    "inn_es": "Iloprost IV / inhalado",
+    "display_en": "Iloprost",
+    "display_pt": "Iloprosta",
+    "rxcui": null,
+    "atc_code": "B01AC11",
+    "therapeutic_class_es": "Análogo sintético de prostaciclina PGI2 (enfermedad de Buerger / isquemia crítica / HAP)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ilomedin",
+      "iloprost",
+      "iloprost iv / inhalado",
+      "iloprosta",
+      "ventavis"
+    ],
+    "red_flag_symptoms_es": [
+      "caída importante de presión arterial o síncope",
+      "sangrado activo (inhibición potente de agregación plaquetaria)",
+      "broncoespasmo agudo en vía inhalada"
+    ],
+    "common_effects_es": [
+      "rubor facial intenso",
+      "dolor de cabeza pulsátil",
+      "náuseas",
+      "dolor mandibular",
+      "hipotensión"
+    ],
+    "practical_tips_es": [
+      "Potencia antihipertensivos, anticoagulantes y antiagregantes; titulación progresiva en bomba IV o nebulizador específico."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension",
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Vasodilatador potente análogo de prostaciclina para isquemia crítica de extremidades o hipertensión pulmonar",
+      "default_indications": [
+        "Tromboangeítis obliterante (enfermedad de Buerger)",
+        "Fenómeno de Raynaud grave / hipertensión arterial pulmonar"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "imiglucerase",
+    "inn_es": "Imiglucerasa IV",
+    "display_en": "Imiglucerase",
+    "display_pt": "Imiglucerase",
+    "rxcui": null,
+    "atc_code": "A16AB02",
+    "therapeutic_class_es": "Terapia de reemplazo enzimático IV — glucocerebrosidasa recombinante (Enfermedad de Gaucher)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "cerezyme",
+      "imiglucerasa",
+      "imiglucerasa iv",
+      "imiglucerase",
+      "velaglucerasa alfa",
+      "vpriv"
+    ],
+    "red_flag_symptoms_es": [
+      "urticaria, angioedema, broncoespasmo o hipotensión durante la infusión (reacción de hipersensibilidad)"
+    ],
+    "common_effects_es": [
+      "malestar transitorio en sitio IV",
+      "cefalea",
+      "náuseas leves"
+    ],
+    "practical_tips_es": [
+      "Infusión IV cada 2 semanas en centro especializado; vigilar interacciones con sustratos metabólicos si existe compromiso hepático de base."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión enzimática quincenal para tratar la Enfermedad de Gaucher tipo 1 y visceral tipo 3",
+      "default_indications": [
+        "Enfermedad de Gaucher"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "inebilizumab",
+    "inn_es": "Inebilizumab IV",
+    "display_en": "Inebilizumab",
+    "display_pt": "Inebilizumabe",
+    "rxcui": null,
+    "atc_code": "L04AG10",
+    "therapeutic_class_es": "Anticuerpo monoclonal anti-CD19 depletor de linfocitos B IV (NMOSD AQP4-IgG+)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "inebilizumab",
+      "inebilizumab iv",
+      "inebilizumabe",
+      "uplizna"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre persistente, tos o infecciones graves (tamizaje obligatorio de VHB y TB antes de iniciar)",
+      "reacción infusional severa (premedicar con corticoide, antihistamínico y antipirético)",
+      "síntomas neurológicos nuevos progresivos (descartar LMP)"
+    ],
+    "common_effects_es": [
+      "infección urinaria",
+      "dolor articular",
+      "descenso de inmunoglobulinas (hipogammaglobulinemia)",
+      "reacción infusional leve"
+    ],
+    "practical_tips_es": [
+      "Depletor prolongado de células B: vacunas vivas contraindicadas; completar vacunas inactivadas ≥4 semanas antes de iniciar."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": true,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión semestral anti-CD19 para prevenir brotes en neuromielitis óptica (NMOSD)",
+      "default_indications": [
+        "Trastorno del espectro de neuromielitis óptica (NMOSD AQP4+)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "prilocaine",
+    "inn_es": "Prilocaína",
+    "display_en": "Prilocaine",
+    "display_pt": "Prilocaína",
+    "rxcui": null,
+    "atc_code": "N01BB04",
+    "therapeutic_class_es": "Anestésico local tipo amida (tópico eutéctico con lidocaína o infiltración/espinal)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "citanest",
+      "prilocaina",
+      "prilocaine",
+      "prilocaína",
+      "takipril"
+    ],
+    "red_flag_symptoms_es": [
+      "labios, uñas o piel azulada/grisácea con falta de aire o mareo (METAHEMOGLOBINEMIA — especialmente en lactantes o combinada con nitratos, dapsona o sulfonamidas)",
+      "zumbido en oídos, sabor metálico o convulsiones por toxicidad sistémica si exceso de dosis"
+    ],
+    "common_effects_es": [
+      "entumecimiento y blanqueamiento cutáneo transitorio",
+      "eritema local leve"
+    ],
+    "practical_tips_es": [
+      "El metabolito o-toluidina de prilocaína puede inducir metahemoglobinemia; evitar en déficit de G6PD, menores de 3 meses en áreas extensas o junto a otros inductores de metahemoglobina (dapsona, nitratos, sulfamidas)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Anestésico local usado frecuentemente combinado con lidocaína en crema o aerosol tópico",
+      "default_indications": [
+        "Anestesia tópica cutánea / mucosa (con lidocaína)",
+        "Anestesia regional / odontológica"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "melarsoprol",
+    "inn_es": "Melarsoprol IV",
+    "display_en": "Melarsoprol",
+    "display_pt": "Melarsoprol",
+    "rxcui": null,
+    "atc_code": "P01CD01",
+    "therapeutic_class_es": "Antiprotozoario arsenical orgánico IV (Tripanosomiasis Africana por T. b. rhodesiense estadio 2)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "arsobal",
+      "melarsoprol",
+      "melarsoprol iv"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre alta, convulsiones, coma o edema cerebral entre los días 5–10 (ENCEFALOPATÍA REACTIVA — 5–10 % de casos, requiere premedicación con prednisolona)",
+      "necrosis venosa grave por extravasación",
+      "hemólisis en déficit de G6PD"
+    ],
+    "common_effects_es": [
+      "fiebre",
+      "náuseas y vómitos",
+      "neuropatía periférica",
+      "flebitis severa"
+    ],
+    "practical_tips_es": [
+      "Uso estrictamente hospitalario bajo protocolos OMS con cobertura corticoidea simultánea (prednisolona) para reducir riesgo de encefalopatía reactiva."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario intravenoso de uso hospitalario exclusivo para la forma oriental neurológica de la enfermedad del sueño",
+      "default_indications": [
+        "Tripanosomiasis Africana Humana estadio 2 por T. b. rhodesiense"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "milrinone",
+    "inn_es": "Milrinona IV",
+    "display_en": "Milrinone",
+    "display_pt": "Milrinona",
+    "rxcui": null,
+    "atc_code": "C01CE02",
+    "therapeutic_class_es": "Inodilatador inhibidor de fosfodiesterasa 3 (PDE3) IV (insuficiencia cardíaca avanzada / shock cardiogénico)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "corotrope",
+      "milrinona",
+      "milrinona iv",
+      "milrinone",
+      "primacor"
+    ],
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o arritmias ventriculares (supraventriculares/TV)",
+      "caída marcada de presión arterial (vasodilatación periférica — evitar bolo en hipotensos)",
+      "acumulación tóxica en insuficiencia renal"
+    ],
+    "common_effects_es": [
+      "hipotensión",
+      "extrasístoles ventriculares",
+      "cefalea",
+      "hipokalemia"
+    ],
+    "practical_tips_es": [
+      "Eliminación predominantemente renal (>80 % sin cambios): ajustar velocidad de infusión en ERC; conserva efecto incluso en pacientes tratados con betabloqueadores."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension",
+      "arrhythmia"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Reducir velocidad de infusión de mantenimiento según ClCr.",
+      "severe_ckd": "Reducir infusión a 0,2–0,28 mcg/kg/min por acumulación renal."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Inodilatador intravenoso de UCI que fortalece el corazón y dilata los vasos en insuficiencia cardíaca avanzada",
+      "default_indications": [
+        "Insuficiencia cardíaca avanzada descompensada (estadio D)",
+        "Falla ventricular derecha / hipertensión pulmonar aguda"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "neostigmine",
+    "inn_es": "Neostigmina IV",
+    "display_en": "Neostigmine",
+    "display_pt": "Neostigmina",
+    "rxcui": null,
+    "atc_code": "N07AA01",
+    "therapeutic_class_es": "Inhibidor reversible de acetilcolinesterasa IV (síndrome de Ogilvie / reversión bloqueo neuromuscular)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "neostigmina",
+      "neostigmina iv",
+      "neostigmine",
+      "prostigmine",
+      "vagostigmin"
+    ],
+    "red_flag_symptoms_es": [
+      "bradicardia severa o asistolia (tener atropina preparada a pie de cama y monitor ECG continuo)",
+      "broncoespasmo severo",
+      "perforación intestinal si existe obstrucción mecánica (descartar antes con TC en Ogilvie)"
+    ],
+    "common_effects_es": [
+      "calambres abdominales",
+      "salivación abundante",
+      "sudoración",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "Administración IV hospitalaria con monitorización ECG y atropina lista; contraindicada en obstrucción mecánica intestinal o urinaria."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Medicamento intravenoso hospitalario para descomprimir pseudoobstrucción colónica aguda (Ogilvie) o revertir relajantes musculares",
+      "default_indications": [
+        "Pseudoobstrucción colónica aguda (síndrome de Ogilvie)",
+        "Reversión de bloqueo neuromuscular"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxacillin",
+    "inn_es": "Oxacilina IV",
+    "display_en": "Oxacillin",
+    "display_pt": "Oxacilina",
+    "rxcui": null,
+    "atc_code": "J01CF04",
+    "therapeutic_class_es": "Antibiótico penicilina antiestafilocócica IV (bacteriemia/endocarditis por SAMS / SSSS)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "bactocill",
+      "oxacilina",
+      "oxacilina iv",
+      "oxacillin",
+      "prostaphlin"
+    ],
+    "red_flag_symptoms_es": [
+      "reacción alérgica betalactámica grave",
+      "ictericia o elevación marcada de enzimas hepáticas (hepatitis colestásica)",
+      "fiebre con erupción y caída de neutrófilos o fallo renal (nefritis intersticial)"
+    ],
+    "common_effects_es": [
+      "flebitis en vena periférica",
+      "diarrea leve",
+      "elevación transitoria de transaminasas"
+    ],
+    "practical_tips_es": [
+      "No requiere ajuste renal habitual, pero vigilar transaminasas, creatinina y hemograma semanalmente en tratamientos prolongados (2–6 semanas); puede inducir ligeramente CYP2C9/warfarina."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP2C9",
+        "role": "inducer",
+        "strength": "weak",
+        "is_prodrug_activation": false,
+        "note_es": "Las penicilinas isoxazólicas (oxacilina/cloxacilina/nafcilina) pueden reducir el INR con warfarina."
+      }
+    ],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Vigilar enzimas hepáticas periódicamente; precaución en disfunción hepática.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico intravenoso de primera línea para infecciones graves por Staphylococcus aureus sensible a meticilina",
+      "default_indications": [
+        "Bacteriemia / endocarditis / osteomielitis por SAMS",
+        "Síndrome de piel escaldada estafilocócica (SSSS)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pegloticase",
+    "inn_es": "Pegloticasa IV",
+    "display_en": "Pegloticase",
+    "display_pt": "Pegloticase",
+    "rxcui": null,
+    "atc_code": "M04AX02",
+    "therapeutic_class_es": "Uricasa recombinante pegilada IV (gota tofácea crónica refractaria)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "krystexxa",
+      "pegloticasa",
+      "pegloticasa iv",
+      "pegloticase"
+    ],
+    "red_flag_symptoms_es": [
+      "urticaria, broncoespasmo, hinchazón o hipotensión durante la infusión (FDA Boxed Warning: ANAFILAXIA — medir ácido úrico antes de CADA infusión y suspender si >6 mg/dL)",
+      "orina oscura o ictericia en déficit de G6PD (CONTRAINDICADO en déficit de G6PD)"
+    ],
+    "common_effects_es": [
+      "brotes transitorios de gota al inicio (profilaxis con colchicina/AINE)",
+      "reacción infusional",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "CONTRAINDICADO en déficit de G6PD y junto a hipouricemiantes orales (alopurinol/febuxostat), porque enmascaran la pérdida de respuesta (anticuerpos anti-pegloticasa) y disparan riesgo de anafilaxia; suele coadministrarse con metotrexato bajo protocolo reumatológico para prevenir inmunogenicidad."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión quincenal hospitalaria para disolver tofos en gota grave que no respondió a tratamientos orales",
+      "default_indications": [
+        "Gota tofácea crónica refractaria"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "physostigmine",
+    "inn_es": "Fisostigmina IV",
+    "display_en": "Physostigmine",
+    "display_pt": "Fisostigmina",
+    "rxcui": null,
+    "atc_code": "V03AB19",
+    "therapeutic_class_es": "Antídoto inhibidor central de acetilcolinesterasa IV (síndrome anticolinérgico puro)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "antilirium",
+      "fisostigmina",
+      "fisostigmina iv",
+      "physostigmine"
+    ],
+    "red_flag_symptoms_es": [
+      "bradicardia extrema, bloqueo AV, convulsiones o asistolia (CONTRAINDICADO en intoxicación por antidepresivos tricíclicos o ensanchamiento de QRS >100 ms)",
+      "broncoespasmo o secreciones bronquiales profusas"
+    ],
+    "common_effects_es": [
+      "náuseas y vómitos",
+      "sudoración",
+      "salivación",
+      "calambres abdominales"
+    ],
+    "practical_tips_es": [
+      "Antídoto de urgencias solo tras confirmar ECG sin ensanchamiento QRS/QT y descartar coingesta de tricíclicos; administrar lentamente con atropina disponible."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block",
+      "seizure_threshold"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto intravenoso hospitalario para revertir delirium grave por intoxicación anticolinérgica pura",
+      "default_indications": [
+        "Síndrome anticolinérgico central agudo (sin coingesta de tricíclicos)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "poractant alfa",
+    "inn_es": "Poractant alfa (Surfactante pulmonar endotraqueal)",
+    "display_en": "Poractant alfa",
+    "display_pt": "Alfafactante / Poractanto alfa",
+    "rxcui": null,
+    "atc_code": "R07AA02",
+    "therapeutic_class_es": "Surfactante pulmonar natural porcino intratraqueal (síndrome de distrés respiratorio neonatal)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "curosurf",
+      "poractant alfa",
+      "poractant alfa (surfactante pulmonar endotraqueal)",
+      "poractant_alfa",
+      "surfactante pulmonar"
+    ],
+    "red_flag_symptoms_es": [
+      "bradicardia o desaturación transitoria durante la instilación endotraqueal",
+      "neumotórax o hemorragia pulmonar si no se reduce rápidamente presión ventilatoria al mejorar la distensibilidad"
+    ],
+    "common_effects_es": [
+      "bradicardia o desaturación breve durante administración LISA/INSURE"
+    ],
+    "practical_tips_es": [
+      "Uso exclusivo en UCI neonatal por personal entrenado; ajustar parámetros de CPAP/ventilador de inmediato tras administración por rápida mejoría de la oxigenación."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Surfactante pulmonar intratraqueal para recién nacidos prematuros con síndrome de distrés respiratorio",
+      "default_indications": [
+        "Síndrome de distrés respiratorio neonatal (membrana hialina)"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ravulizumab",
+    "inn_es": "Ravulizumab IV",
+    "display_en": "Ravulizumab",
+    "display_pt": "Ravulizumabe",
+    "rxcui": null,
+    "atc_code": "L04AJ02",
+    "therapeutic_class_es": "Anticuerpo monoclonal anti-C5 de acción prolongada IV (HPN / SHUa / MG / NMOSD)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "ravulizumab",
+      "ravulizumab iv",
+      "ravulizumabe",
+      "ultomiris"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre súbita, dolor de cabeza severo, rigidez de cuello o manchas cutáneas (URGENCIA VITAL: riesgo grave de infección meningocócica invasiva)"
+    ],
+    "common_effects_es": [
+      "dolor de cabeza",
+      "infección respiratoria alta",
+      "diarrea",
+      "fatiga"
+    ],
+    "practical_tips_es": [
+      "Vacunación MenACWY + MenB obligatoria ≥2 semanas antes (o profilaxis antibiótica puente); plasmaféresis o IVIG pueden reducir sus concentraciones y requerir dosis suplementaria."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión cada 8 semanas que inhibe el complemento C5 en HPN, SHUa, miastenia gravis o NMOSD",
+      "default_indications": [
+        "Hemoglobinuria paroxística nocturna (HPN)",
+        "SHUa / Miastenia gravis / NMOSD"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "remdesivir",
+    "inn_es": "Remdesivir IV",
+    "display_en": "Remdesivir",
+    "display_pt": "Rendesivir",
+    "rxcui": null,
+    "atc_code": "J05AB16",
+    "therapeutic_class_es": "Antiviral inhibidor de ARN polimerasa viral IV (COVID-19 hospitalizado o alto riesgo)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "remdesivir",
+      "remdesivir iv",
+      "rendesivir",
+      "veklury"
+    ],
+    "red_flag_symptoms_es": [
+      "bradicardia sinusal marcada",
+      "ictericia o elevación importante de transaminasas (>10x LSN)",
+      "reacción alérgica o hipotensión durante la infusión"
+    ],
+    "common_effects_es": [
+      "elevación leve de ALT/AST",
+      "náuseas",
+      "bradicardia sinusal leve",
+      "prolongación leve de tiempo de protrombina"
+    ],
+    "practical_tips_es": [
+      "EVITAR cloroquina e hidroxicloroquina (antagonizan la activación intracelular de remdesivir — alerta oficial FDA); vigilar transaminasas, pulso e INR con warfarina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bradycardia_av_block"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": "Monitorizar transaminasas antes y durante el tratamiento; suspender si ALT >10x LSN o signos de hepatitis.",
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiviral intravenoso temprano para prevenir progresión grave en COVID-19 de alto riesgo o neumonía",
+      "default_indications": [
+        "COVID-19 grave / neumonía hospitalizada",
+        "COVID-19 temprano en alto riesgo"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "siltuximab",
+    "inn_es": "Siltuximab IV",
+    "display_en": "Siltuximab",
+    "display_pt": "Siltuximabe",
+    "rxcui": null,
+    "atc_code": "L04AC11",
+    "therapeutic_class_es": "Anticuerpo monoclonal quimérico anti-IL-6 IV (Enfermedad de Castleman multicéntrica idiopática)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "siltuximab",
+      "siltuximab iv",
+      "siltuximabe",
+      "sylvant"
+    ],
+    "red_flag_symptoms_es": [
+      "reacción infusional grave o anafilaxia",
+      "dolor abdominal súbito intenso (perforación gastrointestinal rara)",
+      "infecciones graves enmascaradas (siltuximab suprime la elevación de PCR y fiebre)"
+    ],
+    "common_effects_es": [
+      "erupción cutánea o prurito",
+      "edema periférico",
+      "infección respiratoria leve",
+      "aumento de peso"
+    ],
+    "practical_tips_es": [
+      "Al bloquear IL-6, restaura la actividad CYP450 suprimida por la inflamación: vigilar descenso de niveles de warfarina, ciclosporina y teofilina; vacunas vivas contraindicadas."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión cada 3 semanas anti-IL-6 para controlar la enfermedad de Castleman multicéntrica VIH-/VHH-8-",
+      "default_indications": [
+        "Enfermedad de Castleman multicéntrica idiopática (iMCD)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sodium nitrite",
+    "inn_es": "Nitrito de sodio IV",
+    "display_en": "Sodium nitrite",
+    "display_pt": "Nitrito de sódio",
+    "rxcui": null,
+    "atc_code": "V03AB08",
+    "therapeutic_class_es": "Antídoto vasodilatador inductor de metahemoglobina IV (intoxicación por cianuro / H2S)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "nithiodote",
+      "nitrito de sodio",
+      "nitrito de sodio iv",
+      "sodium nitrite",
+      "sodium_nitrite"
+    ],
+    "red_flag_symptoms_es": [
+      "hipotensión severa o shock (FDA Boxed Warning — infundir lento)",
+      "cianosis grisácea y falta de aire (metahemoglobinemia excesiva >30 % — evitar en intoxicación simultánea por monóxido de carbono/humo de incendio)"
+    ],
+    "common_effects_es": [
+      "hipotensión",
+      "cefalea pulsátil",
+      "taquicardia refleja",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "Preferir hidroxocobalamina si hay sospecha de humo de incendio (monóxido de carbono) o embarazo; contraindicado con inhibidores PDE-5 (sildenafilo/tadalafilo)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto intravenoso hospitalario de segunda línea para intoxicación grave por cianuro o ácido sulfhídrico",
+      "default_indications": [
+        "Intoxicación por cianuro (junto a tiosulfato de sodio)",
+        "Intoxicación precoz severa por H2S"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sodium nitroprusside",
+    "inn_es": "Nitroprusiato de sodio IV",
+    "display_en": "Sodium nitroprusside",
+    "display_pt": "Nitroprussiato de sódio",
+    "rxcui": null,
+    "atc_code": "C02DD01",
+    "therapeutic_class_es": "Vasodilatador arterial y venoso IV de acción inmediata (emergencia hipertensiva / insuficiencia aórtica aguda)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "nipride",
+      "nitropress",
+      "nitroprusiato de sodio",
+      "nitroprusiato de sodio iv",
+      "sodium nitroprusside",
+      "sodium_nitroprusside"
+    ],
+    "red_flag_symptoms_es": [
+      "caída abrupta de presión arterial con isquemia cerebral/coronaria (FDA Boxed Warning — línea arterial obligatoria)",
+      "acidosis láctica, confusión o agitación en infusiones prolongadas >24–48 h o dosis altas (toxicidad por cianuro/tiocianato, especialmente en ERC)"
+    ],
+    "common_effects_es": [
+      "hipotensión",
+      "taquicardia refleja",
+      "cefalea",
+      "náuseas"
+    ],
+    "practical_tips_es": [
+      "Proteger la infusión de la luz; contraindicado con sildenafilo/tadalafilo; vigilar lactato/cianuro en infusiones prolongadas o ERC."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "hypotension"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "severe_ckd": "Alto riesgo de acumulación de tiocianato (confusión, psicosis, convulsiones); evitar infusiones prolongadas >24 h."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Vasodilatador intravenoso de UCI para reducir de inmediato la presión arterial en emergencias graves",
+      "default_indications": [
+        "Emergencia hipertensiva / insuficiencia aórtica aguda",
+        "Insuficiencia cardíaca aguda con poscarga elevada"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "suramin",
+    "inn_es": "Suramina sódica IV",
+    "display_en": "Suramin",
+    "display_pt": "Suramina sódica",
+    "rxcui": null,
+    "atc_code": "P01CX02",
+    "therapeutic_class_es": "Antiprotozoario parenteral IV (Tripanosomiasis Africana por T. b. rhodesiense estadio 1)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "germanin",
+      "suramin",
+      "suramina",
+      "suramina sodica",
+      "suramina sódica iv"
+    ],
+    "red_flag_symptoms_es": [
+      "colapso circulatorio o shock anafiláctico tras la primera dosis (administrar SIEMPRE dosis de prueba de 100–200 mg IV lenta)",
+      "proteinuria intensa o deterioro renal (nefrotoxicidad)",
+      "dermatitis exfoliativa"
+    ],
+    "common_effects_es": [
+      "proteinuria leve",
+      "fiebre",
+      "parestesias",
+      "fotofobia"
+    ],
+    "practical_tips_es": [
+      "Realizar examen de orina antes de cada dosis semanal; excluir oncocercosis previa antes de administrar suramina."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "nephrotoxic"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": {
+      "moderate_ckd": "Evitar o suspender si aparece proteinuria intensa con cilindros o deterioro agudo de función renal."
+    },
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antiparasitario intravenoso hospitalario para la fase temprana de la tripanosomiasis africana oriental",
+      "default_indications": [
+        "Tripanosomiasis Africana Humana estadio 1 por T. b. rhodesiense"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sutimlimab",
+    "inn_es": "Sutimlimab IV",
+    "display_en": "Sutimlimab",
+    "display_pt": "Sutimlimabe",
+    "rxcui": null,
+    "atc_code": "L04AJ04",
+    "therapeutic_class_es": "Anticuerpo monoclonal humanizado anti-C1s de la vía clásica del complemento IV (enfermedad por crioaglutininas)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "enjaymo",
+      "sutimlimab",
+      "sutimlimab iv",
+      "sutimlimabe"
+    ],
+    "red_flag_symptoms_es": [
+      "fiebre súbita, cefalea intensa o rigidez de cuello (riesgo de infecciones por bacterias encapsuladas — requiere vacunas MenACWY/MenB, PCV20 y Hib)",
+      "reacción infusional grave",
+      "orina oscura o fatiga brusca si se suspende el tratamiento (recaída hemolítica)"
+    ],
+    "common_effects_es": [
+      "cefalea",
+      "hipertensión leve",
+      "acrocianosis/Raynaud",
+      "infección respiratoria leve"
+    ],
+    "practical_tips_es": [
+      "Vacunar frente a bacterias encapsuladas ≥2 semanas antes de iniciar; vigilar signos de autoinmunidad (LES) e infecciones."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": true,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Infusión quincenal que frena la destrucción autoinmune de glóbulos rojos en enfermedad por crioaglutininas",
+      "default_indications": [
+        "Enfermedad por crioaglutininas (CAD)"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tenecteplase",
+    "inn_es": "Tenecteplasa (TNK-tPA IV)",
+    "display_en": "Tenecteplase",
+    "display_pt": "Tenecteplase",
+    "rxcui": null,
+    "atc_code": "B01AD11",
+    "therapeutic_class_es": "Fibrinolítico trombolítico en bolo IV único (IAM con elevación ST / ACV isquémico agudo)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "metalyse",
+      "tenecteplasa",
+      "tenecteplasa (tnk-tpa iv)",
+      "tenecteplase",
+      "tnk tpa",
+      "tnkase"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor de cabeza súbito severo o deterioro neurológico agudo (hemorragia intracraneal)",
+      "sangrado gastrointestinal o sistémico activo",
+      "arritmias de reperfusión"
+    ],
+    "common_effects_es": [
+      "hematomas en sitios de punción",
+      "sangrado leve de mucosas"
+    ],
+    "practical_tips_es": [
+      "Bolo IV único ajustado estrictamente a peso (NO confundir dosis de IAM vs ACV isquémico 0,25 mg/kg máx. 25 mg); contraindicado si anticoagulación plena activa."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "bleeding"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": true,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Trombolítico en bolo intravenoso único para abrir arterias obstruidas en infarto agudo o ACV isquémico",
+      "default_indications": [
+        "Infarto agudo de miocardio con elevación del ST",
+        "ACV isquémico agudo / oclusión arteria basilar"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "uridine triacetate",
+    "inn_es": "Triacetato de uridina (gránulos orales)",
+    "display_en": "Uridine triacetate",
+    "display_pt": "Triacetato de uridina",
+    "rxcui": null,
+    "atc_code": "V03AB",
+    "therapeutic_class_es": "Antídoto oral específico de fluoropirimidinas (sobredosis o toxicidad severa por 5-FU / capecitabina)",
+    "product_category": "medication",
+    "supplement_subtype": null,
+    "aliases": [
+      "triacetato de uridina",
+      "triacetato de uridina (gránulos orales)",
+      "uridine triacetate",
+      "uridine_triacetate",
+      "vistogard",
+      "xuriden"
+    ],
+    "red_flag_symptoms_es": [
+      "vómitos repetidos en las 2 horas posteriores a la toma (requiere repetir la dosis para mantener el rescate frente a 5-FU)",
+      "empeoramiento de mucositis, diarrea severa o dolor torácico por cardiotoxicidad de 5-FU"
+    ],
+    "common_effects_es": [
+      "náuseas leves",
+      "vómitos",
+      "diarrea leve"
+    ],
+    "practical_tips_es": [
+      "Iniciar idealmente dentro de las 96 horas tras el fin de 5-FU o capecitabina (10 g VO c/6 h por 20 dosis mezclados con alimento blando) y completar las 20 dosis."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": null,
+    "pregnancy_alert_es": null,
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": null,
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Antídoto oral de urgencia que rescata las células sanas ante sobredosis o toxicidad grave por 5-FU/capecitabina (déficit DPYD)",
+      "default_indications": [
+        "Toxicidad severa precoz o sobredosis de 5-fluorouracilo / capecitabina"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Fármaco de uso hospitalario/especializado: los cambios o suspensiones son gestionados exclusivamente por el equipo médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  }
+]

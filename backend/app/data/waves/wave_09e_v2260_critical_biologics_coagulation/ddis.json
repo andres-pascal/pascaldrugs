@@ -1,0 +1,825 @@
+[
+  {
+    "drug_a": "human normal immunoglobulin",
+    "drug_b": "furosemide",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad osmótica aguda + hemoconcentración / riesgo trombótico"
+    ],
+    "title_es": "IVIG + Furosemida: mayor riesgo de fallo renal agudo y trombosis (FDA Boxed Warning)",
+    "patient_title_es": "Evitar deshidratación por diuréticos durante infusiones de inmunoglobulina (IVIG)",
+    "patient_summary_es": "La inmunoglobulina IV espesa temporalmente la sangre y exige al riñón; los diuréticos de asa como furosemida favorecen la deshidratación y aumentan el riesgo de coágulos y daño renal.",
+    "clinical_detail_es": "FDA Boxed Warning señala que los diuréticos de asa aumentan el riesgo de lesión renal aguda y eventos trombóticos con IVIG; asegurar hidratación previa adecuada y usar formulaciones sin sacarosa.",
+    "red_flag_symptoms_es": [
+      "disminución de orina",
+      "hinchazón dolorosa de una pierna o falta de aire súbita"
+    ],
+    "management_es": "Asegurar hidratación óptima antes de IVIG, infundir a velocidad lenta y evitar furosemida rutinaria salvo sobrecarga de volumen evidente.",
+    "source": "FDA SPL Privigen / Gammagard Boxed Warning · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina",
+      "Diuresis"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "human normal immunoglobulin",
+    "drug_b": "ethinyl estradiol",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hiperviscosidad plasmática + estado protrombótico estrogénico"
+    ],
+    "title_es": "IVIG + Estrógenos (Etinilestradiol): riesgo tromboembólico venoso/arterial aditivo",
+    "patient_title_es": "Mayor riesgo de coágulos al recibir IVIG si usas anticonceptivos con estrógeno",
+    "patient_summary_es": "Tanto la inmunoglobulina IV como los estrógenos aumentan el riesgo de trombosis; avisar siempre al equipo antes de la infusión.",
+    "clinical_detail_es": "FDA Boxed Warning identifica explícitamente el uso de estrógenos como factor de riesgo trombótico mayor durante infusiones de IVIG.",
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón en pantorrilla",
+      "dolor torácico o falta de aire súbita"
+    ],
+    "management_es": "Hidratar adecuadamente, utilizar velocidad de infusión reducida y evaluar perfil trombótico con el especialista.",
+    "source": "FDA SPL Privigen Boxed Warning · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "magnesium sulfate",
+    "drug_b": "nifedipine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo de canales de calcio sinérgico (hipotensión severa y bloqueo neuromuscular)"
+    ],
+    "title_es": "Sulfato de magnesio IV + Nifedipino: riesgo de hipotensión severa y parálisis respiratoria",
+    "patient_title_es": "Combinación obstétrica que requiere vigilancia estrecha de presión, reflejos y respiración",
+    "patient_summary_es": "Aunque en obstetricia pueden coincidir en preeclampsia grave, juntos pueden potenciar una bajada brusca de presión arterial y debilidad muscular.",
+    "clinical_detail_es": "Sinergia antagonista del calcio a nivel vascular y de placa motora; reportes clínicos documentan hipotensión profunda y bloqueo neuromuscular severo.",
+    "red_flag_symptoms_es": [
+      "caída brusca de presión arterial",
+      "debilidad muscular intensa o dificultad para respirar",
+      "abolición de reflejos"
+    ],
+    "management_es": "Monitorizar estrechamente presión arterial, reflejos rotulianos, frecuencia respiratoria y saturación; tener gluconato de calcio IV disponible a pie de cama.",
+    "source": "FDA SPL Magnesium Sulfate §7 · ACOG Hypertension in Pregnancy",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "magnesium sulfate",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo neuromuscular presináptico aditivo (depresión respiratoria)"
+    ],
+    "title_es": "Sulfato de magnesio IV + Gentamicina: riesgo de bloqueo neuromuscular y apnea",
+    "patient_title_es": "Vigilar debilidad muscular y respiración al combinar magnesio IV con gentamicina",
+    "patient_summary_es": "Ambos medicamentos frenan la liberación de acetilcolina en el músculo, pudiendo causar debilidad intensa o dificultad para respirar (incluido en el recién nacido).",
+    "clinical_detail_es": "Sinergia presináptica en la unión neuromuscular documentada en ficha técnica; riesgo incrementado en miastenia gravis, ERC y neonatos.",
+    "red_flag_symptoms_es": [
+      "debilidad muscular marcada",
+      "respiración lenta o superficial"
+    ],
+    "management_es": "Vigilar reflejos, fuerza muscular y respiración estrechamente; disponer de gluconato de calcio IV.",
+    "source": "FDA SPL Magnesium Sulfate §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "calcium gluconate",
+    "drug_b": "ceftriaxone",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Precipitación fatal ceftriaxona-calcio (FDA Boxed Warning / CONTRAINDICADO)"
+    ],
+    "title_es": "CONTRAINDICACIÓN: Gluconato de calcio IV + Ceftriaxona IV (precipitación pulmonar/renal mortal)",
+    "patient_title_es": "NUNCA mezclar ni pasar por la misma vía calcio IV y ceftriaxona (PROHIBIDO en recién nacidos)",
+    "patient_summary_es": "El calcio y la ceftriaxona forman cristales sólidos insolubles que pueden taponar los vasos del pulmón y el riñón.",
+    "clinical_detail_es": "En neonatos (≤28 días) la coadministración de ceftriaxona con cualquier solución con calcio IV está ABSOLUTAMENTE CONTRAINDICADA incluso por vías distintas (usar cefotaxima). En niños mayores y adultos jamás mezclar en la misma bolsa ni en Y sin lavado exhaustivo entre infusiones.",
+    "red_flag_symptoms_es": [
+      "dificultad respiratoria súbita o fallo renal agudo en neonatos"
+    ],
+    "management_es": "En recién nacidos usar cefotaxima en lugar de ceftriaxona; en mayores de 28 días administrar SIEMPRE secuencialmente lavando la vía con solución compatible.",
+    "source": "FDA SPL Rocephin / Calcium Gluconate §4/§7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "calcium gluconate",
+    "drug_b": "digoxin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Potenciación de toxicidad digitálica (arritmias ventriculares graves)"
+    ],
+    "title_es": "Gluconato de calcio IV + Digoxina: riesgo de arritmias ventriculares graves",
+    "patient_title_es": "Avisar de inmediato si tomas digoxina antes de recibir calcio intravenoso",
+    "patient_summary_es": "El calcio intravenoso rápido en una persona que toma digoxina aumenta mucho la irritabilidad del corazón y puede desencadenar arritmias peligrosas.",
+    "clinical_detail_es": "El calcio potencia sinérgicamente el inotropismo y la toxicidad arritmogénica de los glucósidos cardíacos; si es indispensable administrarlo, infundir muy lentamente (≥30 min) bajo monitor ECG continuo (en intoxicación digitálica preferir DigiFab).",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o irregulares",
+      "mareo o pérdida de conciencia"
+    ],
+    "management_es": "Evitar bolos rápidos de calcio IV en pacientes digitalizados; si es imprescindible, infusión lenta monitorizada con ECG.",
+    "source": "FDA SPL Calcium Gluconate §5/§7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sodium bicarbonate",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Carga de sodio y alcalinización aumentan excreción renal de litio"
+    ],
+    "title_es": "Bicarbonato de sodio + Litio: descenso de niveles de litio en sangre",
+    "patient_title_es": "El bicarbonato de sodio puede bajar los niveles protectores de litio",
+    "patient_summary_es": "El aporte extra de sodio y bicarbonato acelera la salida del litio por el riñón, pudiendo provocar recaída de síntomas.",
+    "clinical_detail_es": "El aumento de la carga tubular de sodio y la alcalinización urinaria incrementan el aclaramiento renal de litio y reducen la litemia.",
+    "red_flag_symptoms_es": [
+      "reaparición de síntomas maníacos o depresivos"
+    ],
+    "management_es": "Evitar antiácidos con bicarbonato de sodio de uso habitual en pacientes con litio y controlar litemia si se requiere bicarbonato IV.",
+    "source": "FDA SPL Lithium §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sodium bicarbonate",
+    "drug_b": "methotrexate",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Alcalinización urinaria protectora (acelera eliminación de metotrexato — intencional en altas dosis)"
+    ],
+    "title_es": "Bicarbonato de sodio + Metotrexato: alcalinización urinaria obligatoria en altas dosis (reduce niveles en dosis bajas)",
+    "patient_title_es": "En quimioterapia con metotrexato en dosis altas el bicarbonato protege al riñón",
+    "patient_summary_es": "Al volver la orina alcalina (pH ≥7), el bicarbonato evita que metotrexato forme cristales que dañan el riñón y acelera su salida.",
+    "clinical_detail_es": "Alcalinización urinaria estandarizada en protocolos de altas dosis de MTX; en dosis crónicas orales el uso habitual de bicarbonato puede reducir ligeramente la exposición.",
+    "red_flag_symptoms_es": [
+      "cristaluria o elevación de creatinina si pH urinario <7 en dosis altas"
+    ],
+    "management_es": "Mantener pH urinario ≥7,0 durante protocolos hospitalarios de metotrexato en altas dosis.",
+    "source": "FDA SPL Methotrexate · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "pH urinario",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "mannitol",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Diuresis osmótica aumenta excreción renal de litio"
+    ],
+    "title_es": "Manitol IV + Litio: descenso de litemia (y riesgo de rebote si sobreviene deshidratación)",
+    "patient_title_es": "Manitol altera rápidamente la eliminación renal del litio",
+    "patient_summary_es": "Al provocar eliminación abundante de orina, manitol arrastra litio inicialmente pero luego la deshidratación puede concentrarlo.",
+    "clinical_detail_es": "La diuresis osmótica altera de forma bifásica el aclaramiento de litio y el balance de sodio.",
+    "red_flag_symptoms_es": [
+      "temblor, confusión o desequilibrio electrolítico"
+    ],
+    "management_es": "Monitorizar electrolitos (Na+, K+), creatinina y litemia tras administración hospitalaria de manitol.",
+    "source": "FDA SPL Osmitrol §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia",
+      "Sodio",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "potassium phosphate",
+    "drug_b": "spironolactone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hiperpotasemia severa sinérgica (riesgo de arritmia/paro cardíaco)"
+    ],
+    "title_es": "Fosfato de potasio IV + Espironolactona: alto riesgo de hiperpotasemia mortal",
+    "patient_title_es": "Combinación de alto riesgo de subida peligrosa del potasio en sangre",
+    "patient_summary_es": "Espironolactona retiene potasio en el riñón; infundir fosfato de potasio IV puede elevar bruscamente el potasio y alterar el ritmo del corazón.",
+    "clinical_detail_es": "Los ahorradores de potasio (espironolactona, eplerenona), IECA y ARA-II multiplican el riesgo de hiperpotasemia aguda durante la infusión de sales potásicas IV; valorar fosfato de sodio IV si K+ ≥4,0 mEq/L.",
+    "red_flag_symptoms_es": [
+      "palpitaciones irregulares",
+      "debilidad muscular súbita",
+      "cambios en ECG (ondas T picudas)"
+    ],
+    "management_es": "Usar fosfato de sodio IV (en lugar de fosfato de potasio) si el potasio sérico es ≥4,0 mEq/L o existe ERC/ahorradores de potasio; monitorizar ECG y K+ seriados.",
+    "source": "FDA SPL Potassium Phosphates §5/§7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Potasio sérico",
+      "Fósforo",
+      "ECG"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "potassium phosphate",
+    "drug_b": "calcium gluconate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Precipitación física inmediata de fosfato cálcico insoluble en vía IV"
+    ],
+    "title_es": "Fosfato de potasio IV + Gluconato de calcio IV: incompatibilidad física (precipitación embolígena)",
+    "patient_title_es": "NUNCA pasar calcio IV y fosfato IV por la misma vía intravenosa",
+    "patient_summary_es": "Si se mezclan en el mismo tubo, forman precipitados sólidos peligrosos para los pulmones y los vasos sanguíneos.",
+    "clinical_detail_es": "Formación inmediata de cristales insolubles de fosfato cálcico; infundir estrictamente por accesos venosos separados y nunca en la misma solución sin validación farmacéutica.",
+    "red_flag_symptoms_es": [
+      "oclusión de catéter o dificultad respiratoria aguda por microémbolos"
+    ],
+    "management_es": "Utilizar lúmenes venosos completamente independientes para calcio IV y fosfato IV.",
+    "source": "FDA SPL Potassium Phosphates §2/§5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "human albumin",
+    "drug_b": "enalapril",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Reacciones bradicinínicas hipotensivas durante recambio plasmático / albúmina rápida"
+    ],
+    "title_es": "Albúmina humana IV + Enalapril (IECA): riesgo de rubor intenso e hipotensión aguda",
+    "patient_title_es": "Riesgo de bajada súbita de presión con rubor si recibes albúmina/plasmaféresis mientras tomas IECA",
+    "patient_summary_es": "Algunas preparaciones de albúmina contienen trazas de activadores de precalicreína; en personas que toman IECA pueden liberar bradicinina y bajar la presión.",
+    "clinical_detail_es": "Los IECA inhiben la cininasa II bloqueando la degradación de bradicinina generada durante infusiones rápidas de albúmina o recambio plasmático; se sugiere pausar IECA 24–48 h antes de recambio programado.",
+    "red_flag_symptoms_es": [
+      "rubor facial intenso",
+      "mareo o caída brusca de presión arterial durante infusión"
+    ],
+    "management_es": "Vigilar presión arterial durante la infusión y considerar pausa temporal del IECA 24–48 h antes de plasmaféresis electiva con nefrología/hematología.",
+    "source": "FDA SPL Albumin · ASFA Apheresis Guidelines",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fat emulsions",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Contenido de vitamina K1 en aceite de soja antagoniza anticoagulantes cumarínicos"
+    ],
+    "title_es": "Emulsión lipídica IV (Intralipid) + Warfarina: posible reducción del INR",
+    "patient_title_es": "Las emulsiones lipídicas basadas en soja contienen vitamina K y pueden bajar el efecto de warfarina",
+    "patient_summary_es": "Las emulsiones intravenosas de aceite de soja aportan vitamina K1 que puede reducir el efecto anticoagulante de warfarina o acenocumarol.",
+    "clinical_detail_es": "FDA/EMA advierten resistencia transitoria a warfarina durante nutrición parenteral con emulsiones de soja ricas en filoquinona; monitorizar INR estrechamente.",
+    "red_flag_symptoms_es": [
+      "descenso del INR por debajo del rango terapéutico"
+    ],
+    "management_es": "Monitorizar INR frecuentemente durante y tras retirar emulsiones lipídicas IV.",
+    "source": "FDA SPL Intralipid §7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nitric oxide",
+    "drug_b": "prilocaine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inducción aditiva de metahemoglobinemia severa"
+    ],
+    "title_es": "Óxido nítrico inhalado + Prilocaína: alto riesgo de metahemoglobinemia",
+    "patient_title_es": "Combinación de alto riesgo de bajar la capacidad de la sangre para transportar oxígeno",
+    "patient_summary_es": "Tanto el óxido nítrico inhalado como la prilocaína transforman la hemoglobina en metahemoglobina, causando cianosis e hipoxia.",
+    "clinical_detail_es": "FDA advierte explícitamente evitar donadores de óxido nítrico (prilocaína, nitroprusiato, nitroglicerina) durante terapia con iNO por riesgo elevado de metahemoglobinemia grave.",
+    "red_flag_symptoms_es": [
+      "piel o labios grisáceos/azulados",
+      "desaturación persistente que no mejora con oxígeno"
+    ],
+    "management_es": "Evitar prilocaína (incluida crema EMLA) y nitratos durante iNO; monitorizar co-oximetría (MetaHb) seriamente en UCI.",
+    "source": "FDA SPL INOmax §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Metahemoglobina (co-oximetría)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "prothrombin complex concentrate",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Reversión rápida de antagonistas de vitamina K (requiere Vitamina K concomitante)"
+    ],
+    "title_es": "CCP-4F + Warfarina: reversión hemostática de urgencia (añadir SIEMPRE Vitamina K IV)",
+    "patient_title_es": "El CCP-4F detiene la hemorragia en minutos, pero necesita Vitamina K para que el efecto no se pierda a las 6–8 horas",
+    "patient_summary_es": "Aporta factores II, VII, IX y X de inmediato; sin embargo el Factor VII dura pocas horas y el INR vuelve a subir si no se administra Vitamina K IV simultáneamente.",
+    "clinical_detail_es": "Reversión estándar de hemorragia mayor por AVK (INR se normaliza en 10–30 min); administrar Vitamina K 5–10 mg IV lenta simultánea y vigilar riesgo trombótico posterior.",
+    "red_flag_symptoms_es": [
+      "reaparición de sangrado a las 6–12 h si se omite Vitamina K",
+      "signos de trombosis venosa o arterial"
+    ],
+    "management_es": "Coadministrar Vitamina K IV según protocolo de reversión y repetir INR a los 30 min y a las 6 h.",
+    "source": "FDA SPL Kcentra §2/§5 · ACC Reversal Consensus",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR a 30 min y 6 h"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "eptacog alfa",
+    "drug_b": "prothrombin complex concentrate",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hipercoagulabilidad sinérgica / tromboembolismo grave (EVITAR concomitante)"
+    ],
+    "title_es": "EVITAR: Factor VIIa recombinante (Eptacog alfa) + CCP-4F / aPCC (alto riesgo de trombosis)",
+    "patient_title_es": "No combinar Factor VIIa recombinante con concentrado de complejo protrombínico simultáneamente",
+    "patient_summary_es": "Usar dos agentes procoagulantes potentes a la vez multiplica peligrosamente el riesgo de infarto, ACV o embolia pulmonar.",
+    "clinical_detail_es": "FDA y EMA advierten evitar la administración simultánea de rFVIIa y concentrados de complejo protrombínico (activados o no) por riesgo trombótico severo y CID.",
+    "red_flag_symptoms_es": [
+      "dolor torácico, falta de aire súbita",
+      "hinchazón de pierna o déficit neurológico"
+    ],
+    "management_es": "Seleccionar un único agente hemostático de rescate bajo dirección directa de hematología.",
+    "source": "FDA SPL NovoSeven §5/§7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "octocog alfa",
+    "drug_b": "aspirin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inhibición irreversible plaquetaria en paciente con Hemofilia A"
+    ],
+    "title_es": "Factor VIII (Octocog alfa) + Aspirina: contraindicación relativa por alto riesgo de sangrado",
+    "patient_title_es": "Evitar aspirina y AINEs en Hemofilia A salvo indicación cardiológica estricta con hematología",
+    "patient_summary_es": "Aspirina bloquea las plaquetas durante 7–10 días y puede desencadenar hemorragias articulares o digestivas graves en personas con hemofilia A.",
+    "clinical_detail_es": "Los antiagregantes plaquetarios y AINEs tradicionales aumentan significativamente la tasa de hemorragias en hemofilia A; preferir paracetamol o inhibidores COX-2 selectivos si se requiere analgesia.",
+    "red_flag_symptoms_es": [
+      "dolor e hinchazón articular aguda (hemartrosis)",
+      "sangrado digestivo o nasal persistente"
+    ],
+    "management_es": "Evitar aspirina y AINEs no selectivos; consultar con el centro de hemofilia por analgésicos seguros (paracetamol).",
+    "source": "WFH Hemophilia Guidelines · EMA EPAR Advate",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nonacog alfa",
+    "drug_b": "aspirin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inhibición irreversible plaquetaria en paciente con Hemofilia B"
+    ],
+    "title_es": "Factor IX (Nonacog alfa) + Aspirina: alto riesgo de hemorragias en Hemofilia B",
+    "patient_title_es": "Evitar aspirina y AINEs en Hemofilia B salvo evaluación cardiológica/hematológica conjunta",
+    "patient_summary_es": "Aspirina impide que las plaquetas formen el tapón inicial y agrava los sangrados en hemofilia B.",
+    "clinical_detail_es": "Evitar fármacos con efecto antiplaquetario irreversible en hemofilia B para prevenir hemartrosis y hemorragia digestiva.",
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón articular (hemartrosis)",
+      "hematomas o sangrado prolongado"
+    ],
+    "management_es": "Preferir paracetamol para dolor/fiebre y coordinar cualquier indicación cardiovascular con hematología.",
+    "source": "WFH Hemophilia Guidelines · FDA SPL BeneFIX",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "von willebrand factor",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Disfunción plaquetaria inducida por AINE en Enfermedad de von Willebrand"
+    ],
+    "title_es": "Factor von Willebrand + Ibuprofeno (AINEs): mayor riesgo de hemorragia mucosa y digestiva",
+    "patient_title_es": "Evitar ibuprofeno y otros AINEs en Enfermedad de von Willebrand",
+    "patient_summary_es": "Los antiinflamatorios como ibuprofeno inhiben las plaquetas e irritan el estómago, agravando los sangrados propios de la Enfermedad de von Willebrand.",
+    "clinical_detail_es": "Las guías ASH/ISTH/WFH recomiendan evitar AINEs no selectivos y aspirina en pacientes con EvW por riesgo elevado de sangrado mucocutáneo y gastrointestinal.",
+    "red_flag_symptoms_es": [
+      "epistaxis prolongada, sangrado menstrual muy abundante o heces negras"
+    ],
+    "management_es": "Utilizar paracetamol (o analgesia sin efecto antiplaquetario) y consultar con hematología.",
+    "source": "ASH/ISTH/NHF/WFH VWD Guidelines · FDA SPL Vonvendi",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "anti-d immunoglobulin",
+    "drug_b": "prednisone",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Coadministración frecuente en PTI (vigilar hemólisis IV y calendario de vacunas vivas)"
+    ],
+    "title_es": "Inmunoglobulina Anti-D + Prednisona: compatible (vigilar vacunas vivas 3 meses)",
+    "patient_title_es": "Compatibles; recuerda posponer vacunas vivas (SRP/varicela) 3 meses tras Anti-D",
+    "patient_summary_es": "En PTI pueden combinarse sin conflicto, pero los anticuerpos pasivos de Anti-D pueden disminuir la respuesta a vacunas vivas atenuadas durante 3 meses.",
+    "clinical_detail_es": "Sin interacción farmacocinética directa; la inmunoglobulina anti-D interfiere con la replicación de vacunas vivas (SRP, varicela) durante 3 meses según CDC ACIP.",
+    "red_flag_symptoms_es": [
+      "orina oscura o dolor lumbar si se usó Anti-D IV en PTI"
+    ],
+    "management_es": "Confirmar calendario de vacunas vivas posparto o post-tratamiento con el equipo de salud.",
+    "source": "FDA SPL RhoGAM / WinRho · CDC ACIP General Best Practices",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "tetanus immunoglobulin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Riesgo de hematoma intramuscular en paciente anticoagulado"
+    ],
+    "title_es": "Inmunoglobulina Antitetánica (IM) + Warfarina: precaución de hematoma en sitio de inyección",
+    "patient_title_es": "NO impide protegerte contra el tétanos, pero avisa que tomas warfarina para aplicar técnica segura",
+    "patient_summary_es": "La inyección intramuscular sigue estando indicada cuando hace falta proteger contra el tétanos; usar aguja fina y presionar firmemente sin frotar durante 2–5 minutos evita hematomas.",
+    "clinical_detail_es": "La anticoagulación NO contraindica TIG en heridas tetanígenas de riesgo; aplicar técnica IM cuidadosa con aguja de calibre fino y compresión prolongada (o subcutánea solo si ficha técnica local lo autoriza).",
+    "red_flag_symptoms_es": [
+      "hinchazón dolorosa creciente o hematoma tenso en el músculo inyectado"
+    ],
+    "management_es": "Informar uso de anticoagulantes al vacunatorio/urgencias y comprimir firmemente el sitio durante ≥2–5 minutos sin frotar.",
+    "source": "FDA SPL HyperTET · CDC ACIP",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hepatitis b immunoglobulin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Riesgo de hematoma intramuscular en paciente anticoagulado"
+    ],
+    "title_es": "Inmunoglobulina Anti-Hepatitis B (IM) + Warfarina: aplicar compresión prolongada post-inyección",
+    "patient_title_es": "Compatible; avisa que tomas anticoagulante antes de la inyección IM",
+    "patient_summary_es": "No contraindica la profilaxis frente a Hepatitis B, pero conviene usar aguja fina y compresión firme durante 2–5 minutos sin masajear.",
+    "clinical_detail_es": "Aplicar en sitio anatómico distinto a la vacuna de Hepatitis B con técnica cuidadosa en anticoagulados.",
+    "red_flag_symptoms_es": [
+      "hematoma expansivo o dolor muscular severo en zona de inyección"
+    ],
+    "management_es": "Comprimir el sitio de punción 2–5 minutos sin frotar y vigilar evolución local.",
+    "source": "FDA SPL HyperHEP B · CDC ACIP",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "rabies immunoglobulin",
+    "drug_b": "prednisone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inmunosupresión atenúa respuesta inmune activa en PEP antirrábica (exige 5.ª dosis de vacuna)"
+    ],
+    "title_es": "Inmunoglobulina Antirrábica (HRIG) + Prednisona: esquema PEP extendido obligatorio (5 dosis de vacuna + serología)",
+    "patient_title_es": "Los corticoides bajan la respuesta a la vacuna antirrábica: requiere 5 dosis (días 0, 3, 7, 14 y 28) y control de anticuerpos",
+    "patient_summary_es": "La inmunoglobulina antirrábica da protección inmediata, pero los corticoides sistémicos pueden debilitar la inmunidad de la vacuna; por eso OMS y CDC exigen una 5.ª dosis el día 28 y confirmar anticuerpos.",
+    "clinical_detail_es": "Pacientes con corticoides sistémicos u otros inmunosupresores deben recibir SIEMPRE HRIG + 5 dosis de vacuna antirrábica (días 0, 3, 7, 14 y 28) y titulación de anticuerpos neutralizantes (RFFIT) 1–2 semanas tras la última dosis.",
+    "red_flag_symptoms_es": [
+      "no suspender la pauta PEP bajo ningún concepto; confirmar serología post-vacunal"
+    ],
+    "management_es": "Aplicar esquema completo de 5 dosis + HRIG (en sitios separados) y solicitar titulación serológica RFFIT al terminar.",
+    "source": "WHO Rabies Position Paper · CDC ACIP Rabies PEP",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Anticuerpos neutralizantes antirrábicos (RFFIT)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "botulinum immunoglobulin",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Lisis intestinal de C. botulinum + bloqueo neuromuscular sinérgico (CONTRAINDICADO en botulismo del lactante)"
+    ],
+    "title_es": "EVITAR: Botulismo del lactante (BIG-IV) + Gentamicina (riesgo de paro respiratorio agudo)",
+    "patient_title_es": "Los aminoglucósidos como gentamicina empeoran gravemente la parálisis en botulismo del lactante",
+    "patient_summary_es": "En botulismo del lactante, gentamicina u otros aminoglucósidos liberan más toxina en el intestino y bloquean aún más los músculos respiratorios.",
+    "clinical_detail_es": "FDA/AAP contraindican aminoglucósidos en botulismo del lactante porque precipitan debilidad neuromuscular aguda y necesidad de ventilación mecánica.",
+    "red_flag_symptoms_es": [
+      "empeoramiento súbito de hipotonía, llanto débil o pausas respiratorias"
+    ],
+    "management_es": "Evitar estrictamente gentamicina y otros aminoglucósidos en botulismo del lactante; elegir antibióticos alternativos solo si existe infección secundaria documentada.",
+    "source": "FDA SPL BabyBIG · AAP Red Book",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "botulinum antitoxin",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo neuromuscular presináptico aditivo (agravamiento de parálisis respiratoria)"
+    ],
+    "title_es": "EVITAR: Antitoxina botulínica (BAT) + Gentamicina (empeoramiento de parálisis respiratoria)",
+    "patient_title_es": "No usar aminoglucósidos como gentamicina durante un cuadro de botulismo",
+    "patient_summary_es": "Gentamicina bloquea la transmisión nervio-músculo en el mismo punto que la toxina botulínica, agravando la parálisis respiratoria.",
+    "clinical_detail_es": "Aminoglucósidos, polimixinas, tetraciclinas y sulfato de magnesio potencian el bloqueo neuromuscular en botulismo y pueden precipitar insuficiencia respiratoria.",
+    "red_flag_symptoms_es": [
+      "empeoramiento rápido de debilidad, caída de párpados o dificultad para respirar"
+    ],
+    "management_es": "Evitar gentamicina y magnesio parenteral en botulismo (en botulismo de heridas usar penicilina G o metronidazol tras administrar BAT).",
+    "source": "FDA SPL BAT · CDC Botulism Clinical Guidelines",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diphtheria antitoxin",
+    "drug_b": "erythromycin",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Terapia combinada estándar obligatoria (antitoxina + antibiótico erradicador)"
+    ],
+    "title_es": "Antitoxina diftérica + Eritromicina: combinación estándar recomendada (neutralización + erradicación)",
+    "patient_title_es": "Se administran juntas a propósito: la antitoxina bloquea la toxina y el antibiótico elimina la bacteria",
+    "patient_summary_es": "No hay conflicto: la antitoxina detiene el daño inmediato y eritromicina (o penicilina G) elimina la bacteria para que deje de fabricar toxina.",
+    "clinical_detail_es": "Tratamiento combinado obligatorio según OMS y CDC; monitorizar ECG (QTc) por eritromicina y posible miocarditis diftérica.",
+    "red_flag_symptoms_es": [
+      "reacción alérgica a la antitoxina",
+      "arritmias o dolor torácico por miocarditis diftérica"
+    ],
+    "management_es": "Completar 14 días de antibiótico y verificar cultivos negativos post-tratamiento.",
+    "source": "WHO Diphtheria Guidelines · CDC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "snake venom antiserum",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inhibición plaquetaria + coagulopatía de consumo por veneno ofídico"
+    ],
+    "title_es": "Suero antiofídico + Ibuprofeno (y otros AINEs/Aspirina): mayor riesgo de hemorragia grave",
+    "patient_title_es": "NO usar ibuprofeno ni aspirina para el dolor tras una mordedura de serpiente",
+    "patient_summary_es": "El veneno de muchas serpientes altera gravemente la coagulación; los AINEs y la aspirina empeoran los sangrados internos y dañan el riñón.",
+    "clinical_detail_es": "En envenenamiento ofídico con coagulopatía o trombocitopenia, los AINEs y la aspirina potencian el sangrado y la lesión renal aguda; usar paracetamol u opioides seguros bajo monitoreo.",
+    "red_flag_symptoms_es": [
+      "sangrado persistente por la mordedura, encías u orina",
+      "hematomas extensos"
+    ],
+    "management_es": "Evitar AINEs y aspirina durante la fase aguda y el seguimiento de coagulopatía (2 semanas); usar analgésicos sin efecto antiplaquetario.",
+    "source": "WHO Snakebite Guidelines · FDA SPL CroFab",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "snake venom antiserum",
+    "drug_b": "metoprolol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo beta atenúa respuesta a adrenalina ante anafilaxia por suero antiofídico"
+    ],
+    "title_es": "Suero antiofídico + Metoprolol (betabloqueador): riesgo de anafilaxia refractaria a adrenalina",
+    "patient_title_es": "Avisar de inmediato al equipo de urgencias si tomas betabloqueadores antes de recibir antiveneno",
+    "patient_summary_es": "Los sueros antiofídicos pueden causar reacciones alérgicas agudas; los betabloqueadores frenan parcialmente la respuesta a la adrenalina de rescate.",
+    "clinical_detail_es": "No contraindica el antiveneno cuando hay envenenamiento grave, pero alerta al equipo hospitalario a tener glucagón IV disponible además de adrenalina ante anafilaxia refractaria.",
+    "red_flag_symptoms_es": [
+      "ronchas extensas, opresión de garganta, broncoespasmo o caída de presión durante infusión"
+    ],
+    "management_es": "Monitorizar estrechamente durante la infusión IV y disponer de adrenalina y glucagón IV en urgencias.",
+    "source": "FDA SPL CroFab / Anavip · WHO Snakebite Guidelines",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "arthropod antivenom",
+    "drug_b": "metoprolol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo beta atenúa respuesta a adrenalina ante anafilaxia por suero equino"
+    ],
+    "title_es": "Suero antiarácnido/antiescorpiónico + Metoprolol: alerta de anafilaxia refractaria",
+    "patient_title_es": "Informar en urgencias si tomas betabloqueadores antes de recibir el suero antiveneno",
+    "patient_summary_es": "Al ser un antiveneno de origen equino, el equipo de urgencias necesita saber si tomas betabloqueadores por si hubiera que tratar una reacción alérgica.",
+    "clinical_detail_es": "Los betabloqueadores pueden atenuar la respuesta broncodilatadora y vasopresora de la adrenalina en reacciones anafilácticas agudas; tener adrenalina y glucagón disponibles.",
+    "red_flag_symptoms_es": [
+      "urticaria generalizada, silbido en pecho o caída de presión"
+    ],
+    "management_es": "Infundir bajo vigilancia médica directa con equipo de anafilaxia (adrenalina + glucagón) listo.",
+    "source": "FDA SPL Anascorp · PAHO/OMS Envenenamientos",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  }
+]

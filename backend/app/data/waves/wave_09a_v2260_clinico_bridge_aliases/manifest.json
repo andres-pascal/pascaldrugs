@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_09a_v2260_clinico_bridge_aliases",
+  "app_version": "2.26.0",
+  "reviewed_iso": "2026-12-19",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 9A (Puente Pascal Clínico v10.7.0 · Alias & Vías Locales): enlaces canónicos snake_case, sinónimos ATC-7 verificados (69 claves) y 18 variantes de vía local sobre moléculas base ya existentes + 2 combinaciones FDC (Ciprofloxacino + Dexametasona ótico e Insulina NPH + Lispro)."
+}

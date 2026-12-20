@@ -749,6 +749,40 @@ VACCINE_CATALOG: tuple[VaccineSpec, ...] = (
             "CL": "No endémica en Chile continental (excepto viajeros a zonas endémicas e Isla de Pascua según indicación epidemiológica); evaluar en vacunatorio internacional.",
         },
     ),
+    VaccineSpec(
+        vaccine_id="rabies_inactivated",
+        name_es="Antirrábica inactivada de cultivos celulares (PVRV / PCECV — PEP y PrEP)",
+        short_label_es="Antirrábica (PEP/PrEP)",
+        vaccine_type="inactivated_recombinant_mrna",
+        platform_label_es="Virus inactivado en cultivos celulares (sin virus vivo · segura en embarazo e inmunosupresión)",
+        target_diseases_es="Rabia humana (profilaxis postexposición de urgencia tras mordedura/arañazo y profilaxis preexposición ocupacional/viajeros)",
+        routine_stages=(),
+        pregnancy_status="recommended",
+        pregnancy_note_es="El embarazo y la lactancia JAMÁS contraindican la profilaxis antirrábica postexposición (PEP): la rabia clínica es prácticamente 100 % mortal y la vacuna es inactivada.",
+        risk_groups=("travel_endemic", "immunosuppressed"),
+        schedule_summary_es="Postexposición (PEP) sin vacunación previa: lavado inmediato con agua y jabón ≥15 min + esquema IM días 0, 3, 7 y 14 (5.ª dosis el día 28 en inmunocomprometidos) + Inmunoglobulina Antirrábica Humana (HRIG) en exposiciones categoría III (en sitio anatómico distinto a la vacuna). Preexposición (PrEP): días 0 y 7.",
+        patient_summary_es="Vacuna de urgencia que salva la vida tras una mordedura, rasguño o contacto con saliva de perro, gato, murciélago u otro mamífero sospechoso. Es inactivada (no contiene virus vivo) y puede aplicarse a cualquier edad, incluso en embarazo.",
+        clinical_notes_es="Esquema Essen/CDC ACIP/OMS (4 dosis días 0, 3, 7, 14 IM en deltoides o muslo anterolateral en niños; NUNCA en glúteo por baja inmunogenicidad). En inmunocomprometidos (incluidos corticoides sistémicos, antimetabolitos o antimaláricos como cloroquina/hidroxicloroquina), aplicar 5 dosis (días 0, 3, 7, 14 y 28) + HRIG obligatoria en categoría II–III y valorar titulación serológica (RFFIT).",
+        allergy_guidance_es="No existe contraindicación absoluta para PEP ante exposición real de alto riesgo: en caso de alergia grave a componentes (ej. neomicina/polimixina B/anfotericina B según fabricante o huevo en PCECV), cambiar de plataforma celular (PVRV ↔ HDCV) y administrar bajo vigilancia hospitalaria con equipo de anafilaxia.",
+        expected_side_effects_es=(
+            "Dolor, enrojecimiento o leve endurecimiento en el lugar del pinchazo durante 24–48 h.",
+            "Dolor de cabeza suave, malestar muscular o febrícula pasajera.",
+        ),
+        red_flag_side_effects_es=(
+            "Signos de reacción alérgica inmediata (ronchas extendidas, dificultad respiratoria o edema facial) en los primeros 15–30 minutos.",
+            "Síntomas neurológicos agudos inusuales o fiebre alta persistente.",
+        ),
+        evidence_basis_es="OMS SAGE Rabies Position Paper · OPS · CDC ACIP · AEMPS CIMA",
+        official_source_url="https://www.who.int/news-room/fact-sheets/detail/rabies",
+        country_notes_es={
+            "CL": "MINSAL garantiza profilaxis antirrábica gratuita en urgencias públicas (especialmente relevante ante exposición a murciélagos — principal reservorio en Chile).",
+            "CO": "PAI MinSalud / INS garantiza vacuna antirrábica e inmunoglobulina gratuitas en urgencias ante exposiciones graves o leves por animales sospechosos.",
+            "ES": "Ministerio de Sanidad / CCAA dispone de centros de vacunación antirrábica PEP gratuitos y circuitos de urgencia hospitalaria (atención a murciélagos y viajeros).",
+            "MX": "SSA / CENAPRECE provee profilaxis antirrábica postexposición gratuita en unidades de salud públicas según norma oficial.",
+            "AR": "MSAL provee vacuna antirrábica gratuita en centros antirrábicos y hospitales públicos (atención a mordeduras urbanas y murciélagos).",
+            "BR": "PNI/SUS garantiza vacuna antirrábica de cultivo celular y soro/imunoglobulina gratuitos en unidades de urgencia.",
+        },
+    ),
 )
 
 

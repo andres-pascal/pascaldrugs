@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_09d_v2260_oncology_ici_hematology",
+  "app_version": "2.26.0",
+  "reviewed_iso": "2026-12-19",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 9D (Paridad Pascal Clínico · Tier 2 Oncología IV, Inmunoterapia ICI, ADCs y Hematología): +41 INNs nuevos y +48 DDIs curadas Clean-Room (incluyendo Boxed Warnings FDA/EMA) conectadas al grafo principal."
+}

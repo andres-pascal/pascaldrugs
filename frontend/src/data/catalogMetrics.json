@@ -1,16 +1,16 @@
 {
-  "inns": 1006,
-  "medications": 930,
+  "inns": 1161,
+  "medications": 1085,
   "supplements": 76,
-  "combos": 300,
-  "ddis": 1623,
+  "combos": 303,
+  "ddis": 1818,
   "cpicDrugs": 105,
   "cpicGenes": 24,
   "guidelines": 32,
-  "vaccines": 15,
+  "vaccines": 16,
   "vaccinePrograms": 10,
   "labExams": 29,
-  "posologyCurated": 857,
+  "posologyCurated": 885,
   "countries": 34,
   "reviewedIso": "2026-12-19"
 }

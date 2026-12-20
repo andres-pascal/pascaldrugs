@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_09e_v2260_critical_biologics_coagulation",
+  "app_version": "2.26.0",
+  "reviewed_iso": "2026-12-19",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 9E (Paridad Pascal Clínico · Biológicos Críticos, Factores de Coagulación, Sueros Hiperinmunes y Electrolitos Farmacológicos IV — excluyendo procedimientos/dispositivos/cristaloides): +23 INNs nuevos y +29 DDIs curadas Clean-Room conectadas al grafo principal."
+}

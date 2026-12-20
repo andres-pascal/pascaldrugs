@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_09c_v2260_hospital_icu_antidotes",
+  "app_version": "2.26.0",
+  "reviewed_iso": "2026-12-19",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Ola 9C (Paridad Pascal Clínico · Tier 3 Hospitalario, UCI, Urgencias, Antibióticos IV y Antídotos): +55 INNs nuevos, +1 FDC (EMLA Lidocaína + Prilocaína) y +66 DDIs curadas Clean-Room conectadas al grafo principal."
+}

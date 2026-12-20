@@ -1,0 +1,20 @@
+[
+  {
+    "brand_display": "EMLA / Fortacin (Lidocaína + Prilocaína tópica)",
+    "aliases": [
+      "lidocaine prilocaine",
+      "lidocaine_prilocaine",
+      "lidocaina prilocaina",
+      "emla",
+      "fortacin",
+      "crema emla"
+    ],
+    "ingredients_en": [
+      "lidocaine",
+      "prilocaine"
+    ],
+    "note_es": "Anestésico tópico eutéctico (crema/aerosol). Vigilar dosis máxima y riesgo de metahemoglobinemia por prilocaína en lactantes o si se combina con nitratos/dapsona/sulfamidas.",
+    "acetaminophen_mg_per_unit": null,
+    "review_status": "approved"
+  }
+]

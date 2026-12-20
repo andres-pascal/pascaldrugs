@@ -2979,8 +2979,8 @@ def normalize_text(value: str) -> str:
     cleaned = _DOSE_REGEX.sub(" ", cleaned)
     if not _PROTECTED_BRAND_NUMBER_RE.search(cleaned):
         cleaned = _BARE_DOSE_SUFFIX_REGEX.sub(" ", cleaned)
-    # Normalize hyphens & minor punctuation to spaces so "XL-3" == "XL 3" and "Co-Diovan" == "Co Diovan"
-    cleaned = re.sub(r"[-–—.,]+", " ", cleaned)
+    # Normalize hyphens, underscores & minor punctuation to spaces so "XL-3" == "XL 3", "Co-Diovan" == "Co Diovan" & Pascal Clínico snake_case IDs match seamlessly
+    cleaned = re.sub(r"[-–—.,_]+", " ", cleaned)
     return " ".join(cleaned.split())
 
 
@@ -3093,7 +3093,7 @@ def _tokenize_combo_text(raw: str) -> list[str]:
     cleaned = _strip_diacritics(raw.strip().lower())
     cleaned = _COMBO_SLASH_DOSE_REGEX.sub(" ", cleaned)
     cleaned = _DOSE_REGEX.sub(" ", cleaned)
-    parts = re.split(r"[\s+/;,()·&\-–—.]+", cleaned)
+    parts = re.split(r"[\s+/;,()·&\-–—._]+", cleaned)
     out: list[str] = []
     seen: set[str] = set()
     for p in parts:

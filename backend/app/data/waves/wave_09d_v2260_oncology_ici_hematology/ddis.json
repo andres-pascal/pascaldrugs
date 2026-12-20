@@ -1,0 +1,1413 @@
+[
+  {
+    "drug_a": "carboplatin",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad y ototoxicidad aditivas"
+    ],
+    "title_es": "Carboplatino + Gentamicina: riesgo aumentado de daño renal y auditivo",
+    "patient_title_es": "Vigilar riñón y audición al combinar carboplatino con aminoglucósidos",
+    "patient_summary_es": "Ambos medicamentos pueden afectar el riñón y el oído interno; juntos suman ese riesgo.",
+    "clinical_detail_es": "Sinergia nefrotóxica y ototóxica; además la caída de TFG prolonga la vida media de carboplatino agravando la trombocitopenia.",
+    "red_flag_symptoms_es": [
+      "disminución de orina",
+      "zumbido en oídos o pérdida auditiva",
+      "hematomas"
+    ],
+    "management_es": "Evitar aminoglucósidos durante quimioterapia con platino si existe alternativa antibiótica y vigilar creatinina/hemograma.",
+    "source": "FDA SPL Carboplatin §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina/TFG",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cisplatin",
+    "drug_b": "furosemide",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Ototoxicidad irreversible y nefrotoxicidad sinérgicas"
+    ],
+    "title_es": "Cisplatino + Furosemida: riesgo alto de pérdida auditiva y fallo renal",
+    "patient_title_es": "Cuidado: furosemida potencia la toxicidad de cisplatino sobre el oído y el riñón",
+    "patient_summary_es": "Los diuréticos de asa como furosemida multiplican el riesgo de sordera y daño renal del cisplatino.",
+    "clinical_detail_es": "FDA advierte que los diuréticos de asa potencian la ototoxicidad y la lesión tubular renal por cisplatino; además agravan la hipomagnesemia e hipokalemia.",
+    "red_flag_symptoms_es": [
+      "zumbido en oídos o disminución de audición",
+      "caída del volumen urinario"
+    ],
+    "management_es": "Evitar diuréticos de asa rutinarios con cisplatino (preferir hidratación salina ± manitol si protocolo) y reponer magnesio y potasio.",
+    "source": "FDA SPL Cisplatin §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina",
+      "Magnesio",
+      "Potasio",
+      "Audiometría si síntomas"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cisplatin",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vasoconstricción aferente renal + toxicidad tubular por platino"
+    ],
+    "title_es": "Cisplatino + Ibuprofeno (AINEs): alto riesgo de insuficiencia renal aguda",
+    "patient_title_es": "Evitar ibuprofeno y otros AINEs mientras recibes cisplatino",
+    "patient_summary_es": "Los antiinflamatorios reducen el riego sanguíneo al riñón justo cuando necesita eliminar cisplatino, disparando el riesgo de fallo renal.",
+    "clinical_detail_es": "La inhibición de prostaglandinas renales por AINEs potencia gravemente la nefrotoxicidad directa de cisplatino.",
+    "red_flag_symptoms_es": [
+      "disminución de orina",
+      "hinchazón de piernas o náuseas persistentes"
+    ],
+    "management_es": "Evitar AINEs durante los ciclos de cisplatino; consultar con oncología por analgésicos seguros (p. ej. paracetamol si función hepática normal).",
+    "source": "AEMPS CIMA Cisplatino §4.5 · FDA SPL",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina",
+      "Electrolitos"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "paclitaxel",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 y P-gp"
+    ],
+    "title_es": "Paclitaxel + Claritromicina: acumulación tóxica (neutropenia febril y neuropatía)",
+    "patient_title_es": "Evitar claritromicina durante quimioterapia con paclitaxel",
+    "patient_summary_es": "Claritromicina bloquea la eliminación de paclitaxel en el hígado, aumentando mucho el riesgo de bajada grave de defensas y daño nervioso.",
+    "clinical_detail_es": "Los inhibidores fuertes de CYP3A4/P-gp elevan la exposición sistémica de paclitaxel e incrementan la mielosupresión y neuropatía periférica.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "hormigueo intenso o debilidad en manos/pies"
+    ],
+    "management_es": "Elegir un antibiótico sin inhibición CYP3A4/P-gp junto con oncología e infectología.",
+    "source": "FDA SPL Taxol §7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "paclitaxel",
+    "drug_b": "cisplatin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Dependencia de secuencia de infusión (↓aclaramiento paclitaxel ~20 % si cisplatino primero)"
+    ],
+    "title_es": "Paclitaxel + Cisplatino: administrar SIEMPRE Paclitaxel ANTES que Cisplatino",
+    "patient_title_es": "El orden de infusión en hospital importa para reducir la bajada de defensas",
+    "patient_summary_es": "Cuando cisplatino se infunde antes que paclitaxel, frena su eliminación y produce mucha más bajada de glóbulos blancos.",
+    "clinical_detail_es": "Estudios PK oficiales demuestran reducción ~20–33 % del aclaramiento de paclitaxel y neutropenia más profunda cuando cisplatino precede a paclitaxel.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C tras el ciclo"
+    ],
+    "management_es": "Protocolo estándar oncológico: infundir SIEMPRE paclitaxel primero seguido de cisplatino.",
+    "source": "FDA SPL Taxol §7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pembrolizumab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de respuesta inmune antitumoral (uso basal ≥10 mg/d)"
+    ],
+    "title_es": "Pembrolizumab + Prednisona (basal ≥10 mg/día): posible menor eficacia inmunoterápica",
+    "patient_title_es": "Evitar corticoides sistémicos diarios innecesarios al iniciar pembrolizumab (salvo indicación oncológica por toxicidad)",
+    "patient_summary_es": "Corticoides altos antes de iniciar inmunoterapia pueden frenar parcialmente las defensas que pembrolizumab busca activar; sin embargo, SÍ son el tratamiento necesario si aparece una toxicidad inmunomediada.",
+    "clinical_detail_es": "FDA/EMA advierten evitar corticoides sistémicos o inmunosupresores basales antes de iniciar anti-PD-1; una vez iniciado, los corticoides SÍ se indican para tratar colitis, neumonitis o hepatitis inmunomediadas.",
+    "red_flag_symptoms_es": [
+      "síntomas inflamatorios nuevos (diarrea, tos, ictericia)"
+    ],
+    "management_es": "No tomar corticoides por automedicación; confirmar con oncología si existe una dosis basal necesaria o una pauta por toxicidad inmune.",
+    "source": "FDA SPL Keytruda §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "gemcitabine",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Potenciación del efecto anticoagulante (↑INR)"
+    ],
+    "title_es": "Gemcitabina + Warfarina: posible elevación del INR y riesgo de sangrado",
+    "patient_title_es": "Vigilar el INR más seguido mientras recibes gemcitabina con warfarina",
+    "patient_summary_es": "Gemcitabina puede alterar el metabolismo hepático de warfarina y además bajar las plaquetas, aumentando el riesgo de hematomas o sangrados.",
+    "clinical_detail_es": "Reportes clínicos documentan elevación significativa del INR durante ciclos de gemcitabina sumada a trombocitopenia quimioterápica.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos",
+      "sangrado de encías, nariz u orina"
+    ],
+    "management_es": "Controlar INR con mayor frecuencia al iniciar ciclos de gemcitabina y verificar recuento plaquetario.",
+    "source": "FDA SPL Gemzar · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Plaquetas"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "doxorubicin",
+    "drug_b": "trastuzumab",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Cardiotoxicidad miocárdica sinérgica grave (FDA Boxed Warning)"
+    ],
+    "title_es": "EVITAR CONCOMITANTE: Doxorrubicina + Trastuzumab (insuficiencia cardíaca severa)",
+    "patient_title_es": "Alto riesgo de daño al corazón si se combinan doxorrubicina y trastuzumab",
+    "patient_summary_es": "Usar doxorrubicina al mismo tiempo que trastuzumab multiplica gravemente el riesgo de insuficiencia cardíaca (hasta ~27 % en ensayos).",
+    "clinical_detail_es": "FDA/EMA advierten evitar el uso concurrente de antraciclinas con trastuzumab y respetar el lavado prolongado (~7 meses) tras trastuzumab antes de administrar una antraciclina, monitorizando FEVI estrechamente.",
+    "red_flag_symptoms_es": [
+      "falta de aire al caminar o acostarse",
+      "hinchazón rápida de tobillos/piernas",
+      "palpitaciones"
+    ],
+    "management_es": "Administrar en esquemas secuenciales (nunca simultáneos) o regímenes libres de antraciclina con monitoreo ecocardiográfico de FEVI.",
+    "source": "FDA SPL Herceptin / Adriamycin Boxed Warning · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ecocardiograma (FEVI) basal y c/3 meses"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "doxorubicin",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente de P-gp y CYP3A4 (↑AUC doxorrubicina ~55 %)"
+    ],
+    "title_es": "Doxorrubicina + Ciclosporina: aumento marcado de mielotoxicidad y neurotoxicidad",
+    "patient_title_es": "Ciclosporina acumula doxorrubicina y aumenta sus efectos tóxicos",
+    "patient_summary_es": "Ciclosporina bloquea la proteína P-gp que expulsa doxorrubicina, aumentando ~55 % su exposición y el riesgo de toxicidad severa.",
+    "clinical_detail_es": "Inhibición P-gp/CYP3A4 por ciclosporina aumenta el AUC de doxorrubicina y doxorrubicinol, incrementando neutropenia profunda, coma y convulsiones.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "somnolencia severa o convulsiones"
+    ],
+    "management_es": "Evitar la combinación; si es imprescindible, reducir dosis de doxorrubicina y monitorizar hemograma y FEVI con oncología.",
+    "source": "FDA SPL Doxorubicin §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nivolumab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de inmunoterapia (uso basal ≥10 mg/día)"
+    ],
+    "title_es": "Nivolumab + Prednisona (basal ≥10 mg/día): evitar corticoides basales innecesarios",
+    "patient_title_es": "Evitar corticoides diarios sin indicación oncológica al iniciar nivolumab",
+    "patient_summary_es": "Corticoides sistémicos previos pueden reducir la activación inmunitaria de nivolumab; sin embargo, son la primera línea si aparece una toxicidad inmunomediada.",
+    "clinical_detail_es": "Ficha técnica EMA/FDA desaconseja inmunosupresores sistémicos basales antes de iniciar anti-PD-1, manteniendo su uso terapéutico en manejo de irAEs.",
+    "red_flag_symptoms_es": [
+      "diarrea persistente, tos seca, ictericia o dolor torácico"
+    ],
+    "management_es": "Confirmar cualquier corticoide con oncología sin suspender dosis prescritas para toxicidad inmune.",
+    "source": "FDA SPL Opdivo §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nivolumab",
+    "drug_b": "ipilimumab",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo dual PD-1 + CTLA-4 (alta incidencia de toxicidades inmunomediadas grado 3–4)"
+    ],
+    "title_es": "Nivolumab + Ipilimumab: combinación oncológica eficaz con alta vigilancia de irAEs",
+    "patient_title_es": "Esta doble inmunoterapia potencia el efecto antitumoral pero exige avisar de inmediato ante cualquier efecto inflamatorio",
+    "patient_summary_es": "Combinar nivolumab e ipilimumab aumenta la respuesta contra el tumor, pero eleva considerablemente el riesgo de colitis, hepatitis, hipofisitis o miocarditis inmunomediada.",
+    "clinical_detail_es": "Combinación oncológica estándar que requiere vigilancia estrecha clínica y analítica (TSH, cortisol, ALT/AST, lipasa, troponina si síntomas) en cada ciclo.",
+    "red_flag_symptoms_es": [
+      "diarrea ≥4 deposiciones/día o con sangre",
+      "dolor torácico o falta de aire",
+      "cefalea intensa o ictericia"
+    ],
+    "management_es": "Consultar el mismo día a oncología ante síntomas nuevos; nunca esperar al siguiente ciclo.",
+    "source": "FDA SPL Opdivo/Yervoy §5 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ALT/AST",
+      "Bilirrubina",
+      "TSH/T4L",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bendamustine",
+    "drug_b": "allopurinol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Reacciones cutáneas graves SJS / NET (alerta oficial FDA/EMA)"
+    ],
+    "title_es": "Bendamustina + Alopurinol: riesgo elevado de síndrome de Stevens-Johnson / NET",
+    "patient_title_es": "Evitar alopurinol junto a bendamustina por riesgo de reacción grave en la piel",
+    "patient_summary_es": "La combinación de bendamustina y alopurinol se ha asociado a reacciones cutáneas graves con ampollas (Stevens-Johnson).",
+    "clinical_detail_es": "FDA y EMA reportan casos mortales de síndrome de Stevens-Johnson y necrólisis epidérmica tóxica cuando bendamustina se coadministra con alopurinol.",
+    "red_flag_symptoms_es": [
+      "sarpullido doloroso que se extiende rápido",
+      "ampollas en piel o llagas en boca/ojos",
+      "fiebre"
+    ],
+    "management_es": "Evitar la coadministración si es posible (valorar hidratación o rasburicasa en alto riesgo de lisis tumoral); suspender de inmediato ante cualquier exantema progresivo.",
+    "source": "FDA SPL Treanda §5 · EMA SmPC Levact",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "etoposide",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Desplazamiento proteico / inhibición metabólica (↑INR)"
+    ],
+    "title_es": "Etopósido + Warfarina: posible elevación del INR y riesgo de sangrado",
+    "patient_title_es": "Vigilar el INR si recibes etopósido mientras tomas warfarina",
+    "patient_summary_es": "Etopósido puede desplazar a warfarina de proteínas plasmáticas y además bajar las plaquetas.",
+    "clinical_detail_es": "Elevaciones significativas del INR se describen en ficha técnica durante ciclos de etopósido.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos",
+      "sangrado de encías o nariz"
+    ],
+    "management_es": "Monitorizar INR y plaquetas con mayor frecuencia durante y tras el ciclo.",
+    "source": "FDA SPL Etoposide §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oxaliplatin",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prolongación aditiva del intervalo QTc"
+    ],
+    "title_es": "Oxaliplatino + Amiodarona: riesgo aumentado de prolongación QT y Torsades de Pointes",
+    "patient_title_es": "Vigilar el electrocardiograma si recibes oxaliplatino y tomas amiodarona",
+    "patient_summary_es": "Oxaliplatino puede prolongar el intervalo eléctrico QT, especialmente si hay diarrea o vómitos que bajen el potasio y magnesio; sumado a amiodarona sube el riesgo de arritmias.",
+    "clinical_detail_es": "FDA/EMA advierten de prolongación QTc y arritmias ventriculares con oxaliplatino en presencia de antiarrítmicos clase III o alteraciones electrolíticas.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o irregulares",
+      "mareo severo o síncope"
+    ],
+    "management_es": "Realizar ECG basal/periódico y corregir estrictamente potasio y magnesio antes de cada infusión de oxaliplatino.",
+    "source": "FDA SPL Eloxatin §5/§7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc)",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "vincristine",
+    "drug_b": "itraconazole",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 y P-gp (neurotoxicidad/íleo paralítico severo)"
+    ],
+    "title_es": "CONTRAINDICACIÓN / EVITAR: Vincristina + Itraconazol (neurotoxicidad e íleo graves)",
+    "patient_title_es": "NO combinar vincristina con itraconazol (ni voriconazol/posaconazol)",
+    "patient_summary_es": "Estos antifúngicos bloquean la eliminación de vincristina, provocando daño nervioso severo, parálisis intestinal grave (íleo) y bajada peligrosa de sodio.",
+    "clinical_detail_es": "Inhibición dual potente CYP3A4/P-gp por azoles (itraconazol, voriconazol, posaconazol) causa neuropatía motora grave, neuropatía autonómica (íleo paralítico) y SIADH potencialmente mortales.",
+    "red_flag_symptoms_es": [
+      "estreñimiento severo con dolor e hinchazón abdominal",
+      "debilidad en piernas/manos o ptosis palpebral",
+      "confusión o convulsiones"
+    ],
+    "management_es": "Sustituir el azol por una equinocandina (micafungina/caspofungina) o anfotericina B liposomal durante el tratamiento con vincristina.",
+    "source": "FDA SPL Vincristine §7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "vincristine",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 y P-gp"
+    ],
+    "title_es": "Vincristina + Claritromicina: riesgo grave de neurotoxicidad e íleo paralítico",
+    "patient_title_es": "Evitar claritromicina mientras recibes vincristina",
+    "patient_summary_es": "Claritromicina frena la eliminación hepática de vincristina, multiplicando su toxicidad sobre nervios e intestino.",
+    "clinical_detail_es": "Inhibición fuerte de CYP3A4/P-gp incrementa drásticamente la exposición sistémica a vincristina.",
+    "red_flag_symptoms_es": [
+      "hormigueo intenso, pérdida de fuerza o estreñimiento severo"
+    ],
+    "management_es": "Usar un antibiótico alternativo sin inhibición CYP3A4 (p. ej. azitromicina si apropiado) con oncología.",
+    "source": "FDA SPL Vincristine §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bevacizumab",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Riesgo aumentado de sangrado grave (anti-VEGF + anticoagulación)"
+    ],
+    "title_es": "Bevacizumab + Warfarina: vigilancia estrecha de sangrados e INR",
+    "patient_title_es": "Vigilar signos de sangrado y mantener el INR controlado si usas bevacizumab con warfarina",
+    "patient_summary_es": "Bevacizumab aumenta la fragilidad vascular; si además tomas warfarina se requiere control estricto del INR y vigilancia de hemorragias.",
+    "clinical_detail_es": "Aunque la anticoagulación terapéutica no es contraindicación absoluta para bevacizumab (salvo hemoptisis grave o metástasis SNC sangrantes), aumenta el riesgo hemorrágico.",
+    "red_flag_symptoms_es": [
+      "tos con sangre",
+      "heces negras o sangrado nasal que no cede",
+      "dolor abdominal intenso"
+    ],
+    "management_es": "Mantener INR estrictamente en rango terapéutico y avisar de inmediato ante cualquier sangrado significativo.",
+    "source": "FDA SPL Avastin §5 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bleomycin",
+    "drug_b": "brentuximab vedotin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Toxicidad pulmonar severa/fatal sinérgica (FDA Boxed Warning / CONTRAINDICADO)"
+    ],
+    "title_es": "CONTRAINDICACIÓN ABSOLUTA: Bleomicina + Brentuximab vedotina (toxicidad pulmonar mortal)",
+    "patient_title_es": "Combinación PROHIBIDA: alto riesgo de daño pulmonar grave",
+    "patient_summary_es": "Los ensayos clínicos mostraron una tasa inaceptablemente alta de inflamación pulmonar grave y mortal al administrar bleomicina junto a brentuximab vedotina.",
+    "clinical_detail_es": "FDA y EMA contraindican formalmente el uso concomitante de brentuximab vedotina con bleomicina (toxicidad pulmonar en ~40 % de pacientes; sustituir ABVD por A+AVD sin bleomicina).",
+    "red_flag_symptoms_es": [
+      "tos seca persistente",
+      "falta de aire progresiva o fiebre"
+    ],
+    "management_es": "Nunca coadministrar bleomicina y brentuximab vedotina (esquema estándar A+AVD omite bleomicina).",
+    "source": "FDA SPL Adcetris §4 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bortezomib",
+    "drug_b": "green tea extract",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Inactivación química directa del grupo borónico por polifenoles EGCG"
+    ],
+    "title_es": "Bortezomib + Extracto de té verde (EGCG): anulación directa del efecto antitumoral",
+    "patient_title_es": "NO tomar té verde ni suplementos de té verde mientras recibes bortezomib",
+    "patient_summary_es": "Los polifenoles del té verde (EGCG) reaccionan químicamente con bortezomib y bloquean por completo su acción contra el mieloma.",
+    "clinical_detail_es": "Estudios experimentales y recomendaciones oficiales de hematología demuestran quelación directa entre catequinas vicinales (EGCG del té verde) y el ácido borónico de bortezomib, anulando la inhibición del proteasoma.",
+    "red_flag_symptoms_es": [
+      "pérdida de respuesta oncológica"
+    ],
+    "management_es": "Evitar completamente té verde en infusión y extractos/suplementos de té verde (y megadosis de vitamina C) durante todo el tratamiento con bortezomib.",
+    "source": "EMA EPAR Velcade · FDA SPL · IMWG Supportive Care",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bortezomib",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP3A4 (↓AUC bortezomib ~45 %)"
+    ],
+    "title_es": "Bortezomib + Rifampicina: reducción del 45 % de exposición y pérdida de eficacia",
+    "patient_title_es": "Evitar rifampicina durante el tratamiento con bortezomib",
+    "patient_summary_es": "Rifampicina acelera casi a la mitad la eliminación de bortezomib, comprometiendo el control del mieloma o amiloidosis.",
+    "clinical_detail_es": "FDA/EMA recomiendan evitar inductores potentes de CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan) durante bortezomib.",
+    "red_flag_symptoms_es": [
+      "pérdida de control hematológico"
+    ],
+    "management_es": "Evitar inductores fuertes CYP3A4 y consultar alternativas con hematología e infectología.",
+    "source": "FDA SPL Velcade §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "docetaxel",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 (riesgo de muerte tóxica por neutropenia febril)"
+    ],
+    "title_es": "Docetaxel + Claritromicina: riesgo grave de neutropenia febril severa",
+    "patient_title_es": "EVITAR claritromicina (y azoles fuertes) durante quimioterapia con docetaxel",
+    "patient_summary_es": "Claritromicina bloquea casi por completo la enzima CYP3A4 que elimina docetaxel, disparando la toxicidad medular.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 (ketoconazol, itraconazol, claritromicina, ritonavir) reducen el aclaramiento de docetaxel ~50 %; FDA exige evitarlos o reducir dosis de docetaxel un 50 % si son ineludibles.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C, escalofríos",
+      "mucositis o diarrea grave"
+    ],
+    "management_es": "Elegir un antibiótico que no inhiba CYP3A4 con oncología; si es inevitable, reducir dosis de docetaxel al 50 %.",
+    "source": "FDA SPL Taxotere §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma estrecho"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "durvalumab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de respuesta inmune antitumoral (uso basal ≥10 mg/d)"
+    ],
+    "title_es": "Durvalumab + Prednisona (basal ≥10 mg/día): evitar corticoides basales innecesarios",
+    "patient_title_es": "No iniciar corticoides sistémicos por cuenta propia durante durvalumab",
+    "patient_summary_es": "Dosis altas basales de corticoides pueden disminuir el efecto de durvalumab, aunque sí son la base para tratar toxicidades inmunomediadas.",
+    "clinical_detail_es": "Ficha técnica recomienda evitar inmunosupresores sistémicos basales antes de iniciar anti-PD-L1 salvo manejo de irAEs o premedicación de quimioterapia combinada.",
+    "red_flag_symptoms_es": [
+      "tos nueva, diarrea persistente o ictericia"
+    ],
+    "management_es": "Confirmar cualquier pauta corticoidea con el equipo de oncología.",
+    "source": "FDA SPL Imfinzi §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ifosfamide",
+    "drug_b": "aprepitant",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Modulación CYP3A4 aumenta metabolitos neurotóxicos (encefalopatía por ifosfamida)"
+    ],
+    "title_es": "Ifosfamida + Aprepitant: riesgo aumentado de encefalopatía aguda por ifosfamida",
+    "patient_title_es": "Vigilar somnolencia o confusión si recibes aprepitant junto a ifosfamida",
+    "patient_summary_es": "Aprepitant altera el metabolismo CYP3A4 de ifosfamida y puede favorecer la acumulación de metabolitos que producen somnolencia o confusión.",
+    "clinical_detail_es": "Reportes clínicos y fichas técnicas advierten mayor incidencia de neurotoxicidad central (encefalopatía por cloroacetaldehído) al coadministrar inhibidores/inductores CYP3A4 como aprepitant con ifosfamida.",
+    "red_flag_symptoms_es": [
+      "somnolencia brusca, confusión, desorientación o alucinaciones"
+    ],
+    "management_es": "Monitorizar estado neurológico diariamente durante la infusión (tener azul de metileno disponible según protocolo) o valorar antiemesis alternativa con oncología.",
+    "source": "EMA SmPC Ifosfamide / Emend · FDA SPL",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "peginterferon alfa-2a",
+    "drug_b": "theophylline",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición moderada CYP1A2 (↑AUC teofilina ~25 %)"
+    ],
+    "title_es": "Peginterferón alfa-2a + Teofilina: riesgo de toxicidad por acumulación de teofilina",
+    "patient_title_es": "Vigilar palpitaciones, náuseas o temblor si tomas teofilina con peginterferón",
+    "patient_summary_es": "Peginterferón frena la enzima CYP1A2 del hígado y hace que suban los niveles de teofilina en sangre.",
+    "clinical_detail_es": "Estudios oficiales en ficha técnica muestran aumento del 25 % en AUC de teofilina con peginterferón alfa-2a; requiere monitorizar teofilinemia y ajustar dosis.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "náuseas, vómitos o temblor"
+    ],
+    "management_es": "Monitorizar niveles séricos de teofilina y valorar reducción de dosis o alternativa broncodilatadora.",
+    "source": "FDA SPL Pegasys §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Teofilinemia"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "anagrelide",
+    "drug_b": "aspirin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Antiagregación plaquetaria dual (riesgo de hemorragia mayor en TE)"
+    ],
+    "title_es": "Anagrelida + Ácido acetilsalicílico (Aspirina): mayor riesgo de hemorragia grave",
+    "patient_title_es": "Evaluar cuidadosamente el riesgo de sangrado al combinar anagrelida con aspirina",
+    "patient_summary_es": "En ensayos de trombocitemia esencial, sumar aspirina a anagrelida aumentó los episodios de sangrado digestivo y hemorragias mayores.",
+    "clinical_detail_es": "FDA y EMA advierten que anagrelida inhibe PDE3 plaquetaria y potencia el riesgo hemorrágico de aspirina; valorar beneficio-riesgo individual antes de iniciar (especialmente si plaquetas >1.000.000/µL con enfermedad de von Willebrand adquirida).",
+    "red_flag_symptoms_es": [
+      "heces negras o con sangre",
+      "hematomas extensos o sangrado nasal prolongado"
+    ],
+    "management_es": "Confirmar con hematología si la aspirina en dosis bajas es apropiada en el contexto individual y vigilar signos de sangrado.",
+    "source": "FDA SPL Agrylin §5/§7 · EMA EPAR Xagrid",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Recuento plaquetario"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "arsenic trioxide",
+    "drug_b": "amiodarone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prolongación severa del QTc / Torsades de Pointes (FDA Boxed Warning)"
+    ],
+    "title_es": "Trióxido de arsénico + Amiodarona: riesgo muy elevado de Torsades de Pointes",
+    "patient_title_es": "Combinación de muy alto riesgo para el ritmo eléctrico del corazón",
+    "patient_summary_es": "El trióxido de arsénico prolonga frecuentemente el intervalo QT; combinarlo con amiodarona dispara el riesgo de arritmias ventriculares mortales.",
+    "clinical_detail_es": "FDA Boxed Warning exige evitar fármacos que prolonguen el QTc durante la terapia con trióxido de arsénico y mantener K+ >4,0 mEq/L y Mg2+ >1,8 mg/dL.",
+    "red_flag_symptoms_es": [
+      "palpitaciones muy rápidas",
+      "mareo severo o desmayo"
+    ],
+    "management_es": "Evitar amiodarona y otros fármacos QT; realizar ECG frecuente y reponer estrictamente potasio y magnesio.",
+    "source": "FDA SPL Trisenox Boxed Warning · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG (QTc) 2 veces/semana",
+      "Potasio y Magnesio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "atezolizumab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de respuesta inmune antitumoral (uso basal ≥10 mg/d)"
+    ],
+    "title_es": "Atezolizumab + Prednisona (basal ≥10 mg/día): evitar corticoides basales innecesarios",
+    "patient_title_es": "Evitar corticoides diarios sin indicación de oncología al iniciar atezolizumab",
+    "patient_summary_es": "El uso basal de corticoides altos puede disminuir el beneficio inmunoterápico, aunque SÍ son necesarios para tratar efectos inmunomediados.",
+    "clinical_detail_es": "Ficha técnica aconseja evitar corticoides sistémicos o inmunosupresores basales antes de iniciar anti-PD-L1.",
+    "red_flag_symptoms_es": [
+      "diarrea persistente, falta de aire o ictericia"
+    ],
+    "management_es": "Confirmar cualquier corticoide con oncología.",
+    "source": "FDA SPL Tecentriq §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "avapritinib",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 (riesgo de hemorragia intracraneal y toxicidad SNC)"
+    ],
+    "title_es": "Avapritinib + Claritromicina: aumento severo de toxicidad neurológica y hemorrágica",
+    "patient_title_es": "Evitar claritromicina y antifúngicos azoles mientras tomas avapritinib",
+    "patient_summary_es": "Claritromicina bloquea la eliminación de avapritinib, elevando el riesgo de sangrado intracraneal y efectos cognitivos.",
+    "clinical_detail_es": "Inhibidores potentes y moderados de CYP3A4 multiplican la exposición de avapritinib; FDA/EMA contraindican o exigen reducir dosis drásticamente si son inevitables.",
+    "red_flag_symptoms_es": [
+      "dolor de cabeza súbito intenso",
+      "confusión, somnolencia o alteración de memoria"
+    ],
+    "management_es": "Elegir antibióticos sin inhibición CYP3A4 y vigilar recuento de plaquetas con hematología/oncología.",
+    "source": "FDA SPL Ayvakit §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Recuento plaquetario"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "azacitidine",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Mielosupresión profunda y hepatotoxicidad aditivas"
+    ],
+    "title_es": "Azacitidina + Metotrexato: alto riesgo de pancitopenia grave",
+    "patient_title_es": "Combinación de alto riesgo de bajada severa de defensas, anemia y plaquetas",
+    "patient_summary_es": "Ambos son antimetabolitos que suprimen la médula ósea; juntos multiplican el riesgo de infecciones graves y sangrados.",
+    "clinical_detail_es": "Sinergia mielotóxica y mucositogénica que exige evitar coadministración salvo protocolo hematológico estricto.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "hematomas o sangrado de encías",
+      "llagas en boca"
+    ],
+    "management_es": "Revisar con hematología la suspensión o alternativa de metotrexato antes de iniciar ciclos de azacitidina.",
+    "source": "FDA SPL Vidaza · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "belzutifan",
+    "drug_b": "ethinyl estradiol",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción CYP3A4 (inactivación de anticonceptivos hormonales — FDA Boxed Warning)"
+    ],
+    "title_es": "Belzutifán + Anticonceptivos hormonales (Etinilestradiol): FALLO ANTICONCEPTIVO + TERATOGENICIDAD",
+    "patient_title_es": "Belzutifán hace que las pastillas anticonceptivas DEJEN DE FUNCIONAR (y es peligroso en embarazo)",
+    "patient_summary_es": "Belzutifán acelera la eliminación de las hormonas anticonceptivas y a la vez puede causar daño fetal grave si ocurre un embarazo.",
+    "clinical_detail_es": "FDA Boxed Warning: la inducción CYP3A4 por belzutifán reduce significativamente la exposición a anticonceptivos hormonales combinados/progestágenos; se exige anticoncepción no hormonal eficaz durante el tratamiento y 1 semana después.",
+    "red_flag_symptoms_es": [
+      "riesgo alto de embarazo no planificado bajo fármaco teratógeno"
+    ],
+    "management_es": "Utilizar un método anticonceptivo NO hormonal eficaz (DIU de cobre o método de barrera doble) durante todo el tratamiento con belzutifán.",
+    "source": "FDA SPL Welireg Boxed Warning / §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "bexarotene",
+    "drug_b": "gemfibrozil",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Inhibición de metabolismo de bexaroteno → hipertrigliceridemia extrema y pancreatitis"
+    ],
+    "title_es": "EVITAR / CONTRAINDICADO: Bexaroteno + Gemfibrozilo (riesgo de pancreatitis grave)",
+    "patient_title_es": "NO usar gemfibrozilo para bajar los triglicéridos si tomas bexaroteno",
+    "patient_summary_es": "Paradójicamente, gemfibrozilo bloquea la eliminación de bexaroteno y dispara todavía más los triglicéridos, causando pancreatitis aguda.",
+    "clinical_detail_es": "FDA/EMA desaconsejan formalmente gemfibrozilo con bexaroteno por incremento marcado de concentraciones plasmáticas de bexaroteno y triglicéridos; utilizar fenofibrato o atorvastatina en su lugar.",
+    "red_flag_symptoms_es": [
+      "dolor abdominal agudo intenso en cinturón",
+      "náuseas y vómitos persistentes"
+    ],
+    "management_es": "Sustituir gemfibrozilo por fenofibrato y/o estatina bajo vigilancia de lípidos y dermatología/hematología.",
+    "source": "FDA SPL Targretin §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Triglicéridos en ayunas",
+      "Perfil hepático"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "blinatumomab",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Supresión transitoria de CYP450 por liberación de citoquinas (IL-6) días 1–9"
+    ],
+    "title_es": "Blinatumomab + Warfarina: posible elevación transitoria del INR en el ciclo 1",
+    "patient_title_es": "Vigilar el INR durante las primeras semanas de blinatumomab",
+    "patient_summary_es": "Durante los primeros 9 días de infusión, las citoquinas inflamatorias frenan temporalmente el hígado y pueden elevar el efecto de warfarina.",
+    "clinical_detail_es": "La elevación de IL-6 durante los primeros 9 días del ciclo 1 (y primeros 2 días del ciclo 2) suprime CYP2C9/CYP3A4 y puede elevar niveles de sustratos de margen estrecho.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos o sangrado"
+    ],
+    "management_es": "Monitorizar INR estrechamente durante las primeras 2 semanas de cada ciclo de blinatumomab.",
+    "source": "FDA SPL Blincyto §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "brentuximab vedotin",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 / P-gp de la toxina MMAE (+34 % exposición)"
+    ],
+    "title_es": "Brentuximab vedotina + Claritromicina: mayor riesgo de neutropenia y neuropatía",
+    "patient_title_es": "Evitar claritromicina y azoles fuertes durante brentuximab vedotina",
+    "patient_summary_es": "Claritromicina frena la eliminación del agente citotóxico MMAE, aumentando la bajada de defensas y el daño nervioso.",
+    "clinical_detail_es": "Inhibidores potentes de CYP3A4 (ketoconazol, claritromicina, itraconazol, ritonavir) incrementan el AUC de MMAE ~34 % y aumentan la incidencia de neutropenia grado 3–4.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "hormigueo o debilidad progresiva en pies y manos"
+    ],
+    "management_es": "Preferir antibióticos sin inhibición CYP3A4 o monitorizar hemograma muy estrechamente con hematología.",
+    "source": "FDA SPL Adcetris §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cemiplimab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de respuesta inmune antitumoral (uso basal ≥10 mg/d)"
+    ],
+    "title_es": "Cemiplimab + Prednisona (basal ≥10 mg/día): evitar corticoides basales innecesarios",
+    "patient_title_es": "No tomar corticoides por cuenta propia al iniciar cemiplimab",
+    "patient_summary_es": "Los corticoides diarios altos antes de iniciar pueden restar eficacia a la inmunoterapia, pero sí son clave si aparece una toxicidad inmunomediada.",
+    "clinical_detail_es": "Ficha técnica EMA/FDA recomienda evitar inmunosupresores sistémicos basales previos a anti-PD-1.",
+    "red_flag_symptoms_es": [
+      "diarrea persistente, tos seca nueva o ictericia"
+    ],
+    "management_es": "Confirmar cualquier corticoide con oncología.",
+    "source": "FDA SPL Libtayo §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "chlormethine",
+    "drug_b": "tretinoin",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Irritación y dermatitis cutánea aditiva"
+    ],
+    "title_es": "Clormetina tópica + Tretinoína tópica: irritación cutánea severa si se aplican en misma área",
+    "patient_title_es": "Evitar aplicar otros productos irritantes en la misma piel tratada con clormetina",
+    "patient_summary_es": "Aplicar ambos geles en la misma lesión provoca enrojecimiento intenso, ampollas o ardor.",
+    "clinical_detail_es": "Efecto irritativo aditivo sobre la epidermis; además esperar al menos 2 horas entre clormetina y emolientes/corticoides tópicos.",
+    "red_flag_symptoms_es": [
+      "ampollas, dolor intenso o ulceración cutánea"
+    ],
+    "management_es": "No aplicar retinoides ni queratolíticos tópicos sobre las lesiones tratadas con clormetina.",
+    "source": "EMA EPAR Ledaga · FDA SPL Valchlor",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cytarabine",
+    "drug_b": "digoxin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Mucositis gastrointestinal reduce absorción oral de digoxina en tabletas"
+    ],
+    "title_es": "Citarabina + Digoxina oral: posible descenso de niveles de digoxina",
+    "patient_title_es": "Citarabina puede reducir cuánto absorbe el intestino de las pastillas de digoxina",
+    "patient_summary_es": "La irritación reversible de la mucosa intestinal causada por citarabina disminuye la absorción de tabletas de digoxina, pudiendo descontrolar el pulso.",
+    "clinical_detail_es": "FDA advierte reducciones reversibles de digoxinemia en estado estacionario cuando se administran regímenes con citarabina; el efecto no ocurre con cápsulas líquidas o digitoxina.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o falta de aire por pérdida de control de FA/IC"
+    ],
+    "management_es": "Monitorizar niveles plasmáticos de digoxina y frecuencia cardíaca durante ciclos de citarabina.",
+    "source": "FDA SPL Cytarabine §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "daratumumab",
+    "drug_b": "lenalidomide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Combinación oncológica estándar con neutropenia y tromboembolismo aditivos"
+    ],
+    "title_es": "Daratumumab + Lenalidomida: vigilancia de neutropenia y profilaxis antitrombótica obligatoria",
+    "patient_title_es": "Esquema eficaz en mieloma que requiere control estrecho de defensas y prevención de coágulos",
+    "patient_summary_es": "Esta combinación es estándar de primera línea en mieloma múltiple, pero suma bajada de glóbulos blancos y requiere medicación preventiva contra coágulos (aspirina o anticoagulante).",
+    "clinical_detail_es": "La combinación DRd incrementa la incidencia de neutropenia grado 3–4 y eventos tromboembólicos (por lenalidomida + dexametasona); mantener profilaxis antiviral (herpes zóster) y antitrombótica.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "hinchazón dolorosa de una pierna o falta de aire súbita"
+    ],
+    "management_es": "Cumplir estrictamente la profilaxis antitrombótica y antiviral prescrita por hematología y realizar hemograma previo a cada ciclo.",
+    "source": "FDA SPL Darzalex §5 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma previo a cada ciclo"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "daunorubicin",
+    "drug_b": "trastuzumab",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Cardiotoxicidad miocárdica sinérgica grave"
+    ],
+    "title_es": "EVITAR CONCOMITANTE: Daunorrubicina + Trastuzumab (miocardiopatía severa)",
+    "patient_title_es": "Alto riesgo de daño al corazón si se combinan antraciclinas y trastuzumab",
+    "patient_summary_es": "Combinar daunorrubicina con trastuzumab multiplica gravemente el riesgo de insuficiencia cardíaca.",
+    "clinical_detail_es": "Efecto cardiotóxico acumulativo sinérgico sobre cardiomiocitos; evitar administración concurrente y monitorizar FEVI.",
+    "red_flag_symptoms_es": [
+      "falta de aire al acostarse",
+      "hinchazón de piernas o fatiga severa"
+    ],
+    "management_es": "Evitar la coadministración y realizar vigilancia ecocardiográfica estricta con oncohematología.",
+    "source": "FDA SPL Daunorubicin / Herceptin",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ecocardiograma (FEVI)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "glofitamab",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Supresión transitoria de CYP450 por síndrome de liberación de citoquinas (ciclo 1)"
+    ],
+    "title_es": "Glofitamab + Warfarina: posible elevación transitoria del INR en el ciclo 1",
+    "patient_title_es": "Vigilar el INR durante las primeras semanas de glofitamab",
+    "patient_summary_es": "El aumento de citoquinas (IL-6) tras las primeras dosis frena temporalmente el metabolismo hepático de warfarina.",
+    "clinical_detail_es": "EMA/FDA recomiendan monitorizar sustratos CYP450 de margen estrecho (warfarina, ciclosporina, tacrolimus) durante el ciclo 1 y tras cualquier episodio de CRS.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos o sangrados"
+    ],
+    "management_es": "Controlar INR con mayor frecuencia durante el ciclo 1 y tras episodios febriles/CRS.",
+    "source": "FDA SPL Columvi §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "melphalan",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Insuficiencia renal aguda severa post-acondicionamiento"
+    ],
+    "title_es": "Melfalán (altas dosis) + Ciclosporina: riesgo elevado de fallo renal agudo grave",
+    "patient_title_es": "Vigilar estrechamente el riñón si se combinan melfalán y ciclosporina",
+    "patient_summary_es": "La combinación de melfalán intravenoso en dosis altas seguido de ciclosporina se ha asociado a deterioro renal agudo severo.",
+    "clinical_detail_es": "FDA/EMA advierten alteración severa de la función renal tras dosis altas IV de melfalán seguidas de ciclosporina para profilaxis de EICH.",
+    "red_flag_symptoms_es": [
+      "disminución rápida de orina",
+      "hinchazón o elevación brusca de creatinina"
+    ],
+    "management_es": "Monitorizar creatinina diaria y niveles valle de ciclosporina estrechamente en unidad de trasplante.",
+    "source": "FDA SPL Alkeran §7 · EMA SmPC",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina diaria",
+      "Niveles de ciclosporina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "obinutuzumab",
+    "drug_b": "amlodipine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hipotensión infusional aditiva (ciclo 1)"
+    ],
+    "title_es": "Obinutuzumab + Amlodipino (antihipertensivos): riesgo de bajada brusca de presión durante la infusión",
+    "patient_title_es": "Preguntar a hematología si debes pausar tu pastilla de la presión 12 horas antes de la infusión de obinutuzumab",
+    "patient_summary_es": "La primera infusión de obinutuzumab suele bajar la presión arterial; las fichas técnicas sugieren valorar pausar antihipertensivos 12 h antes.",
+    "clinical_detail_es": "FDA/EMA recomiendan considerar la suspensión temporal de medicación antihipertensiva 12 horas antes, durante y hasta 1 hora después de la infusión de obinutuzumab en pacientes sin hipertensión crítica.",
+    "red_flag_symptoms_es": [
+      "mareo intenso o desmayo durante la infusión"
+    ],
+    "management_es": "Consultar expresamente con hematología si pausar antihipertensivos la noche previa a cada infusión (sin suspenderlos por cuenta propia).",
+    "source": "FDA SPL Gazyva §5 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pemetrexed",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición de secreción tubular renal OAT3 (toxicidad letal por pemetrexed)"
+    ],
+    "title_es": "Pemetrexed + Ibuprofeno (y otros AINEs): acumulación renal y toxicidad medular/mucosa grave",
+    "patient_title_es": "EVITAR ibuprofeno y antiinflamatorios 2–5 días antes y 2 días después de pemetrexed",
+    "patient_summary_es": "Los antiinflamatorios bloquean la salida de pemetrexed por el riñón y pueden provocar bajada mortal de defensas y llagas digestivas severas.",
+    "clinical_detail_es": "Ibuprofeno y otros AINEs inhiben OAT3 reduciendo ~20 % el aclaramiento renal de pemetrexed; FDA exige evitar AINEs de semivida corta 2 días antes/después (y 5 días antes para AINEs de semivida larga como naproxeno/meloxicam/piroxicam) en pacientes con ClCr 45–79 mL/min.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "llagas severas en boca o diarrea intensa",
+      "sangrados"
+    ],
+    "management_es": "Suspender ibuprofeno 2 días antes y hasta 2 días después de pemetrexed (5 días antes si naproxeno/meloxicam) y usar alternativas analgésicas acordadas con oncología.",
+    "source": "FDA SPL Alimta §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina/ClCr",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pemetrexed",
+    "drug_b": "naproxen",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición prolongada de secreción tubular OAT3 (AINE semivida larga)"
+    ],
+    "title_es": "Pemetrexed + Naproxeno: alto riesgo de toxicidad hematológica y renal grave",
+    "patient_title_es": "EVITAR naproxeno desde 5 días antes hasta 2 días después de cada dosis de pemetrexed",
+    "patient_summary_es": "Naproxeno permanece mucho tiempo en el cuerpo y bloquea la eliminación renal de pemetrexed.",
+    "clinical_detail_es": "Por su semivida prolongada, la ficha técnica FDA/EMA exige suspender naproxeno (y piroxicam/meloxicam) al menos 5 días antes, el día de la dosis y 2 días después de pemetrexed.",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "mucositis o diarrea grave",
+      "disminución de orina"
+    ],
+    "management_es": "Evitar naproxeno en la ventana de −5 a +2 días alrededor de cada ciclo de pemetrexed.",
+    "source": "FDA SPL Alimta §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina/ClCr",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sargramostim",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Potenciación aditiva de neutrofilia / mieloproliferación"
+    ],
+    "title_es": "Sargramostim (GM-CSF) + Litio: potenciación del efecto mieloproliferativo",
+    "patient_title_es": "Vigilar el recuento de glóbulos blancos si usas sargramostim junto a litio o corticoides",
+    "patient_summary_es": "Tanto el litio como los corticoides estimulan la salida de glóbulos blancos y potencian la acción de sargramostim.",
+    "clinical_detail_es": "FDA advierte que litio y corticoides pueden potenciar los efectos mieloproliferativos de GM-CSF; monitorizar hemograma 2 veces/semana.",
+    "red_flag_symptoms_es": [
+      "dolor óseo intenso o recuento muy elevado de leucocitos"
+    ],
+    "management_es": "Controlar hemograma frecuente durante la coadministración.",
+    "source": "FDA SPL Leukine §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma 2 veces/semana"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "selumetinib",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Excipiente Vitamina E (TPGS) en cápsulas + inhibición plaquetaria (↑INR y sangrado)"
+    ],
+    "title_es": "Selumetinib + Warfarina: riesgo aumentado de hemorragia por contenido de Vitamina E (TPGS)",
+    "patient_title_es": "Vigilar el INR de cerca: las cápsulas de selumetinib contienen vitamina E que potencia la warfarina",
+    "patient_summary_es": "Cada cápsula de selumetinib lleva vitamina E (TPGS) como excipiente; combinada con warfarina o anticoagulantes aumenta el riesgo de sangrado.",
+    "clinical_detail_es": "FDA/EMA advierten que las cápsulas de Koselugo contienen tocoferol polietilenglicol succinato (Vitamina E), pudiendo potenciar antagonistas de la vitamina K y antiagregantes; evitar suplementos extra de Vitamina E y monitorear INR frecuentemente.",
+    "red_flag_symptoms_es": [
+      "hematomas espontáneos",
+      "sangrado de encías, nariz u orina"
+    ],
+    "management_es": "Monitorizar INR estrechamente al iniciar o ajustar selumetinib y evitar cualquier suplemento adicional de vitamina E.",
+    "source": "FDA SPL Koselugo §5/§7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR frecuente"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "selumetinib",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inhibición potente CYP3A4 (↑AUC selumetinib ~50 %)"
+    ],
+    "title_es": "Selumetinib + Claritromicina: aumento de exposición y riesgo cardíaco/ocular",
+    "patient_title_es": "Evitar claritromicina y antifúngicos azoles mientras tomas selumetinib",
+    "patient_summary_es": "Claritromicina frena la eliminación de selumetinib y aumenta el riesgo de toxicidad en ojos, corazón, piel y músculos.",
+    "clinical_detail_es": "Inhibidores fuertes/moderados CYP3A4 o CYP2C19 (claritromicina, itraconazol, fluconazol) aumentan exposición a selumetinib; FDA indica evitarlos o reducir dosis.",
+    "red_flag_symptoms_es": [
+      "visión borrosa súbita",
+      "falta de aire o dolor muscular"
+    ],
+    "management_es": "Elegir antibióticos sin inhibición CYP3A4/2C19 o reducir dosis según tabla oficial con oncología/neurología.",
+    "source": "FDA SPL Koselugo §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ipilimumab",
+    "drug_b": "prednisone",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Atenuación potencial de respuesta inmune antitumoral (uso basal ≥10 mg/d)"
+    ],
+    "title_es": "Ipilimumab + Prednisona (basal ≥10 mg/día): evitar corticoides basales innecesarios",
+    "patient_title_es": "Evitar corticoides diarios sin indicación oncológica al iniciar ipilimumab",
+    "patient_summary_es": "Usar corticoides altos antes de iniciar puede disminuir el efecto antitumoral, aunque sí son el pilar cuando aparece colitis o hipofisitis inmunomediada.",
+    "clinical_detail_es": "Evitar inmunosupresión sistémica basal previa a anti-CTLA-4; emplear corticoides de inmediato si surge toxicidad inmunomediada grado ≥2.",
+    "red_flag_symptoms_es": [
+      "diarrea intensa o con sangre",
+      "cefalea intensa o cansancio extremo"
+    ],
+    "management_es": "Confirmar cualquier corticoide con el equipo de oncología.",
+    "source": "FDA SPL Yervoy §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pertuzumab",
+    "drug_b": "doxorubicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Cardiotoxicidad miocárdica sinérgica anti-HER2 + antraciclina"
+    ],
+    "title_es": "Pertuzumab + Doxorrubicina: riesgo elevado de disfunción ventricular (FEVI)",
+    "patient_title_es": "Vigilar la función del corazón si un esquema incluye antraciclinas y pertuzumab",
+    "patient_summary_es": "Los anticuerpos anti-HER2 (pertuzumab + trastuzumab) suman riesgo de debilitar el corazón si se administran junto a antraciclinas.",
+    "clinical_detail_es": "FDA/EMA recomiendan esquemas secuenciales (antraciclina primero, luego taxano + pertuzumab + trastuzumab) o esquemas sin antraciclina (TCHP) con control ecocardiográfico de FEVI cada 3 meses.",
+    "red_flag_symptoms_es": [
+      "falta de aire al esfuerzo o al acostarse",
+      "hinchazón de piernas"
+    ],
+    "management_es": "Monitorizar FEVI basal y cada 3 meses; nunca coadministrar simultáneamente con doxorrubicina.",
+    "source": "FDA SPL Perjeta §5 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ecocardiograma (FEVI) c/3 meses"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  }
+]

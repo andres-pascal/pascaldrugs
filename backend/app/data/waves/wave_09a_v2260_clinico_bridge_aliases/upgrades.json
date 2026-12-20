@@ -1,0 +1,621 @@
+[
+  {
+    "inn_en": "aflibercept",
+    "add_aliases": [
+      "aflibercept intravitreal",
+      "aflibercept intravitreo"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "amphotericin b",
+    "add_aliases": [
+      "amphotericin b liposomal",
+      "liposomal amphotericin b",
+      "anfotericina b liposomal"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "andexanet alfa",
+    "add_aliases": [
+      "andexanet alfa"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "aspirin",
+    "add_aliases": [
+      "acetylsalicylic acid",
+      "aspirin low dose"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "benzathine benzylpenicillin",
+    "add_aliases": [
+      "benzathine benzylpenicillin"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "betamethasone",
+    "add_aliases": [
+      "betamethasone topical",
+      "betamethasone dipropionate"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "brimonidine",
+    "add_aliases": [
+      "brimonidine topical",
+      "brimonidina topica",
+      "mirvaso"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "budesonide",
+    "add_aliases": [
+      "budesonide swallowed",
+      "budesonida deglutida",
+      "budesonida oral viscosa",
+      "jorveza",
+      "budesonide ileocolonic",
+      "budesonida ileocolonica",
+      "entocort"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "caffeine",
+    "add_aliases": [
+      "caffeine citrate",
+      "citrato de cafeina"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "calcium folinate",
+    "add_aliases": [
+      "calcium folinate leucovorin",
+      "folinato calcico leucovorina"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ciprofloxacin",
+    "add_aliases": [
+      "ciprofloxacin ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "clobetasol",
+    "add_aliases": [
+      "clobetasol propionate",
+      "clobetasol topical",
+      "clobetasol or triamcinolone topical",
+      "clobetasol propionato",
+      "clobetasol topico"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cyclopentolate",
+    "add_aliases": [
+      "cyclopentolate ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cyclosporine",
+    "add_aliases": [
+      "cyclosporine ophthalmic",
+      "ciclosporina colirio",
+      "ciclosporina oftalmica",
+      "restasis",
+      "ikervis"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "dexamethasone",
+    "add_aliases": [
+      "dexamethasone intravitreal",
+      "dexamethasone intravitreal implant",
+      "dexametasona intravitrea",
+      "ozurdex",
+      "dexamethasone intratympanic",
+      "dexametasona intratimpanica"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diclofenac",
+    "add_aliases": [
+      "diclofenac topical ak",
+      "diclofenac topical",
+      "diclofenaco topico",
+      "diclofenaco gel",
+      "solaraze"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diltiazem",
+    "add_aliases": [
+      "diltiazem topical",
+      "diltiazem topico",
+      "diltiazem gel 2%"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "epinephrine",
+    "add_aliases": [
+      "epinephrine nebulized",
+      "adrenalina nebulizada",
+      "adrenalina racemica"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "epoetin alfa",
+    "add_aliases": [
+      "epoetin alfa"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "erythromycin",
+    "add_aliases": [
+      "erythromycin ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ferrous sulfate",
+    "add_aliases": [
+      "ferrous sulfate oral iron"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fluorometholone",
+    "add_aliases": [
+      "fluorometholone ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fluorouracil",
+    "add_aliases": [
+      "fluorouracil topical",
+      "fluorouracilo topico",
+      "5 fluorouracilo topico",
+      "efudix"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "fluticasone",
+    "add_aliases": [
+      "fluticasone nasal",
+      "fluticasona nasal",
+      "fluticasona spray nasal"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "heparin",
+    "add_aliases": [
+      "unfractionated heparin",
+      "heparin unfractionated",
+      "heparina no fraccionada"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "hydrocortisone",
+    "add_aliases": [
+      "hydrocortisone topical",
+      "hidrocortisona topica",
+      "hidrocortisona crema"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "icosapent ethyl",
+    "add_aliases": [
+      "omega 3 acid ethyl esters",
+      "acidos grasos omega 3 etil esteres"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "imiquimod",
+    "add_aliases": [
+      "imiquimod topical",
+      "imiquimod topico",
+      "aldara"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "insulin isophane",
+    "add_aliases": [
+      "insulin isophane nph"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "insulin regular",
+    "add_aliases": [
+      "insulin regular",
+      "insulin human analog",
+      "insulin regular hiet"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ipratropium",
+    "add_aliases": [
+      "ipratropium bromide"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "isosorbide mononitrate",
+    "add_aliases": [
+      "isosorbide mononitrate"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ivermectin",
+    "add_aliases": [
+      "ivermectin topical",
+      "ivermectina topica",
+      "soolantra"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ketoconazole topical",
+    "add_aliases": [
+      "ketoconazole topical"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "latanoprost",
+    "add_aliases": [
+      "latanoprost ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "levodopa",
+    "add_aliases": [
+      "levodopa carbidopa"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "levothyroxine",
+    "add_aliases": [
+      "levothyroxine sodium",
+      "levotiroxina sodica"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "lithium",
+    "add_aliases": [
+      "lithium carbonate",
+      "carbonato de litio"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "macrogol",
+    "add_aliases": [
+      "polyethylene glycol 3350",
+      "macrogol 3350",
+      "polietilenglicol 3350",
+      "peg 3350"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "methylthioninium chloride",
+    "add_aliases": [
+      "methylthioninium chloride"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "mometasone",
+    "add_aliases": [
+      "mometasone intranasal",
+      "mometasone nasal",
+      "mometasone furoate",
+      "mometasone topical",
+      "mometasona topica",
+      "mometasona nasal",
+      "mometasona furoato"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "morphine",
+    "add_aliases": [
+      "morphine oral solution",
+      "morfina solucion oral"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "moxifloxacin",
+    "add_aliases": [
+      "moxifloxacin ophthalmic",
+      "moxifloxacino oftalmico",
+      "vigamox"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "mupirocin",
+    "add_aliases": [
+      "mupirocin topical",
+      "mupirocina topica",
+      "bactroban"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "mycophenolate",
+    "add_aliases": [
+      "mycophenolate mofetil",
+      "mycophenolic acid",
+      "acido micofenolico"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "nifedipine",
+    "add_aliases": [
+      "nifedipine extended release",
+      "nifedipine xr"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "olopatadine",
+    "add_aliases": [
+      "olopatadine ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxymetazoline",
+    "add_aliases": [
+      "oxymetazoline nasal"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pancreatin",
+    "add_aliases": [
+      "pancrelipase",
+      "pancrelipasa"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "permethrin",
+    "add_aliases": [
+      "permethrin 5pct",
+      "permetrina 5%",
+      "permetrina crema"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pilocarpine",
+    "add_aliases": [
+      "pilocarpine ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pimecrolimus",
+    "add_aliases": [
+      "pimecrolimus topical",
+      "pimecrolimus topico",
+      "elidel"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "posaconazole",
+    "add_aliases": [
+      "posaconazole susp",
+      "posaconazol suspension"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "potassium chloride",
+    "add_aliases": [
+      "potassium chloride oral"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "prednisolone",
+    "add_aliases": [
+      "prednisolone ophthalmic",
+      "prednisolona colirio",
+      "acetato de prednisolona oftalmico"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tacrolimus topical",
+    "add_aliases": [
+      "tacrolimus topical"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "terbinafine",
+    "add_aliases": [
+      "terbinafine topical",
+      "terbinafina topica",
+      "terbinafina crema"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "testosterone",
+    "add_aliases": [
+      "testosterone cypionate",
+      "testosterone transdermal",
+      "cipionato de testosterona",
+      "testosterona transdermica",
+      "testosterona gel"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "thiamine",
+    "add_aliases": [
+      "thiamine oral"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "timolol",
+    "add_aliases": [
+      "timolol ophthalmic",
+      "timolol topical"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tranexamic acid",
+    "add_aliases": [
+      "tranexamic acid topical",
+      "acido tranexamico topico"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "triamcinolone",
+    "add_aliases": [
+      "triamcinolone acetonide",
+      "triamcinolone intralesional",
+      "triamcinolone topical"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "tropicamide",
+    "add_aliases": [
+      "tropicamide ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vancomycin",
+    "add_aliases": [
+      "vancomycin ophthalmic"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "vitamin k",
+    "add_aliases": [
+      "phytomenadione",
+      "phytonadione",
+      "konakion"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "zoledronic acid",
+    "add_aliases": [
+      "zoledronic acid"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  }
+]

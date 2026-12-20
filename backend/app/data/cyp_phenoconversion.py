@@ -352,6 +352,7 @@ ENZYME_ROLES_BY_DRUG: dict[str, list[EnzymeRoleSpec]] = {
     ],
     "st johns wort": [
         EnzymeRoleSpec("CYP3A4", "inducer", "strong"),
+        EnzymeRoleSpec("CYP2C9", "inducer", "moderate"),
         EnzymeRoleSpec("CYP2C19", "inducer", "moderate"),
         EnzymeRoleSpec("P-gp", "inducer", "strong"),
     ],

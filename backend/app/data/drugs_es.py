@@ -2912,9 +2912,29 @@ _MCG_DRUG_HINT_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Inline dosing-frequency phrases typed alongside strength in quick search / pasted lists
+# (e.g. "Metotrexato 10 mg diario", "Paracetamol 2000 mg cada 6 horas", "Alendronato 70 mg weekly").
+# NEVER matches bare "dia"/"noche" (which are composition-altering brand suffixes like "Tapsin Dia" / "Tapsin Noche").
+_INLINE_FREQ_PHRASE_RE = re.compile(
+    r"(?:"
+    r"\bcada\s+\d+(?:[.,]\d+)?\s*(?:h|hs|hrs?|horas?|d[ií]as?|semanas?)\b"
+    r"|\bc/\s*\d+\s*(?:h|hs|hrs?|d[ií]as?)\b"
+    r"|\bevery\s+\d+\s*(?:h|hr|hrs|hours?|days?|weeks?)\b"
+    r"|\b\d+\s*(?:vez|veces|x)\s*(?:al|por)\s*d[ií]a\b"
+    r"|\b(?:una|dos|tres|cuatro)\s+ve(?:z|ces)\s+(?:al|por)\s+d[ií]a\b"
+    r"|/\s*(?:d[ií]a|day|semana|week)\b"
+    r"|\b(?:diari[oa]s?|diariamente|al\s+d[ií]a|por\s+d[ií]a|todo\s+d[ií]a|todos\s+los\s+d[ií]as|"
+    r"daily|once\s+daily|twice\s+daily|three\s+times\s+daily|semanal(?:mente)?|weekly|"
+    r"q(?:4|6|8|12|24)h|bid|tid|qid|en\s+ayunas|antes\s+de\s+dormir|por\s+la\s+noche|en\s+la\s+ma[ñn]ana)\b"
+    r")",
+    re.IGNORECASE,
+)
+
 
 def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
-    """Extract optional numeric dose (mg/mcg, pediatric mg/5 mL, oncologic mg/m2, or combo slash ratio)."""
+    """Extract optional numeric dose (mg/mcg, pediatric mg/5 mL, oncologic mg/m2, or combo slash ratio)
+    AND preserve inline dosing-frequency text (e.g. '10 mg diario', '2000 mg cada 6 horas') so posology
+    prescribing-error guardrails fire even from single-line quick input."""
     raw_in = value.strip()
     parsed_mg: float | None = None
     raw_dose: str | None = None
@@ -2924,6 +2944,10 @@ def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
     if m_conc:
         raw_dose = " ".join(m_conc.group(1).split())
         cleaned = _LIQUID_CONC_DOSE_REGEX.sub(" ", raw_in)
+        freq_hits = [m.group(0).strip() for m in _INLINE_FREQ_PHRASE_RE.finditer(cleaned)]
+        if freq_hits:
+            cleaned = _INLINE_FREQ_PHRASE_RE.sub(" ", cleaned)
+            raw_dose = f"{raw_dose} {' '.join(freq_hits)}".strip()
         return " ".join(cleaned.split()), None, raw_dose
 
     # A. Combo slash-dose ratio first (e.g., "Augmentine 500/125", "Exforge 10/160 mg", "Zaldiar 37.5/325")
@@ -2931,6 +2955,10 @@ def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
     if m_ratio:
         raw_dose = " ".join(m_ratio.group(1).split())
         cleaned = _COMBO_SLASH_DOSE_REGEX.sub(" ", raw_in)
+        freq_hits = [m.group(0).strip() for m in _INLINE_FREQ_PHRASE_RE.finditer(cleaned)]
+        if freq_hits:
+            cleaned = _INLINE_FREQ_PHRASE_RE.sub(" ", cleaned)
+            raw_dose = f"{raw_dose} {' '.join(freq_hits)}".strip()
         return " ".join(cleaned.split()), None, raw_dose
 
     # B. Explicit dose with unit (mg, mcg, ug, g, ml, ui)
@@ -2950,6 +2978,15 @@ def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
             parsed_mg = None
     cleaned = _DOSE_REGEX.sub(" ", raw_in)
 
+    # B2. Extract & preserve inline dosing-frequency phrases (e.g. "diario", "cada 6 horas", "c/12h", "daily")
+    freq_hits = [m.group(0).strip() for m in _INLINE_FREQ_PHRASE_RE.finditer(cleaned)]
+    if freq_hits:
+        candidate_no_freq = " ".join(_INLINE_FREQ_PHRASE_RE.sub(" ", cleaned).split())
+        if candidate_no_freq:
+            cleaned = candidate_no_freq
+            freq_str = " ".join(freq_hits)
+            raw_dose = f"{raw_dose} {freq_str}".strip() if raw_dose else freq_str
+
     # C. Bare trailing strength (e.g. "Omeprazol 20", "Atorvastatina 40", "Eutirox 75")
     if parsed_mg is None and not _PROTECTED_BRAND_NUMBER_RE.search(cleaned.strip()):
         m_bare = _BARE_DOSE_SUFFIX_REGEX.search(cleaned.strip())
@@ -2958,10 +2995,11 @@ def extract_dose_info(value: str) -> tuple[str, float | None, str | None]:
                 num = float(m_bare.group(1).replace(",", "."))
                 if _MCG_DRUG_HINT_RE.search(cleaned) and num >= 12.5:
                     parsed_mg = round(num / 1000.0, 4)
-                    raw_dose = f"{m_bare.group(1)} mcg"
+                    bare_str = f"{m_bare.group(1)} mcg"
                 else:
                     parsed_mg = num
-                    raw_dose = f"{m_bare.group(1)} mg"
+                    bare_str = f"{m_bare.group(1)} mg"
+                raw_dose = f"{bare_str} {raw_dose}".strip() if raw_dose else bare_str
             except ValueError:
                 pass
             cleaned = _BARE_DOSE_SUFFIX_REGEX.sub(" ", cleaned.strip())

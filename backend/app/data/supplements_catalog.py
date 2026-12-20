@@ -455,6 +455,21 @@ SUPPLEMENT_SUBTYPE_BY_INN: dict[str, SupplementSubtype] = {
 }
 
 
+def _sync_wave_supplements() -> None:
+    """Auto-register declarative wave supplements (Wave 8+ / Wave 9F+) so /analyze & UI strictly separate supplements from medications."""
+    from app.data.wave_registry import load_registered_waves
+
+    for wave in load_registered_waves():
+        for d in wave.drugs:
+            if d.product_category == "supplement":
+                key = d.inn_en.strip().lower()
+                sub = d.supplement_subtype if d.supplement_subtype in ("vitamin", "mineral", "herbal", "nutraceutical") else "nutraceutical"
+                SUPPLEMENT_SUBTYPE_BY_INN.setdefault(key, sub)  # type: ignore[arg-type]
+
+
+_sync_wave_supplements()
+
+
 def is_supplement_inn(inn_en: str) -> bool:
     return (inn_en or "").strip().lower() in SUPPLEMENT_SUBTYPE_BY_INN
 

@@ -1,0 +1,49 @@
+[
+  {
+    "inn_en": "isosorbide mononitrate",
+    "add_aliases": [
+      "mononitrato de isosorbide",
+      "isosorbide mononitrato",
+      "isosorbide mononitrate",
+      "mononitrato isosorbide"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "isosorbide dinitrate",
+    "add_aliases": [
+      "dinitrato de isosorbide",
+      "isosorbide dinitrato",
+      "isosorbide dinitrate",
+      "dinitrato isosorbide"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "garlic extract",
+    "add_aliases": [
+      "ajo",
+      "garlic",
+      "ajo negro",
+      "capsulas de ajo",
+      "alho"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "green tea extract",
+    "add_aliases": [
+      "te verde",
+      "té verde",
+      "green tea",
+      "matcha",
+      "cha verde",
+      "chá verde"
+    ],
+    "remove_aliases": [],
+    "review_status": "approved"
+  }
+]

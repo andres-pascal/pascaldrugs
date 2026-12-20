@@ -716,16 +716,41 @@ def build_posology_reference_for_drug(
         is_contra_t2 = True
         contra_t2_reason = contra_t2_reason or pgx_contra_reason_t2
 
-    return DrugPosologyReference(
-        inn_en=inn_en,
-        inn_es=display_name,
-        coverage_tier="class_reference",
-        coverage_badge_es=_tr(
+    atc_upper = (entry.atc_code or "").upper() if entry else ""
+    is_hospital_protocol_iv = atc_upper.startswith(
+        ("L01", "B01AD", "C01CA", "B02BD", "J06AA", "J06BA", "J06BB", "V03AB", "B05XA", "B05BC", "B05BA", "B05AA", "V03AN")
+    )
+    t2_badge = (
+        _tr(
+            norm_lang,
+            "Protocolo hospitalario / especialista · dosis por m², kg o bomba IV (verificar protocolo institucional)",
+            "Hospital / specialist protocol · BSA (m²), weight-based, or IV infusion dosing (verify institutional protocol)",
+            "Protocolo hospitalar / especialista · dose por m², kg ou bomba IV (verificar protocolo institucional)",
+        )
+        if is_hospital_protocol_iv
+        else _tr(
             norm_lang,
             "Referencia de clase · verificar dosis y topes en ficha técnica oficial",
             "Class reference · verify dosing and ceilings in official product labeling",
             "Referência de classe · verificar dose e limites na bula oficial",
-        ),
+        )
+    )
+    t2_high_alert = NARROW_THERAPEUTIC_INDEX_NOTES_ES.get(inn_en) or (
+        _tr(
+            norm_lang,
+            "Fármaco de uso hospitalario/especializado (dosificación individualizada por m², peso o protocolo IV institucional; no autoajustar).",
+            "Hospital/specialist medication (individualized BSA, weight, or institutional IV infusion protocol dosing).",
+            "Medicamento hospitalar/especializado (dosagem individualizada por m², peso ou protocolo IV institucional).",
+        )
+        if is_hospital_protocol_iv
+        else None
+    )
+
+    return DrugPosologyReference(
+        inn_en=inn_en,
+        inn_es=display_name,
+        coverage_tier="class_reference",
+        coverage_badge_es=t2_badge,
         canonical_unit=canonical_u,
         allowed_units=allowed_u,
         confusable_units=["g"] if canonical_u in ("mg", "mcg") else [],
@@ -740,7 +765,7 @@ def build_posology_reference_for_drug(
         liquid_concentrations=liquids,
         allow_tablet_split=allow_split,
         is_narrow_ti=is_nti,
-        high_alert_note_es=NARROW_THERAPEUTIC_INDEX_NOTES_ES.get(inn_en),
+        high_alert_note_es=t2_high_alert,
         organ_and_age_cues_es=organ_cues,
         fdc_known_acetaminophen_mg=fdc_apap_mg,
         official_source=_tr(
@@ -888,6 +913,21 @@ def validate_initial_doses(
                 )
             )
 
+        # Estimate daily multiplier when an explicit inline frequency is present (e.g. "cada 6 horas" -> 4x/day)
+        freq_mult = 1.0
+        m_every_h = re.search(r"(?:cada|c/|every|q)\s*(\d+)\s*(?:h|hs|hrs?|horas?|hours?)\b", raw, re.IGNORECASE)
+        if m_every_h:
+            hrs = float(m_every_h.group(1))
+            if 1.0 <= hrs <= 24.0:
+                freq_mult = round(24.0 / hrs, 2)
+        elif re.search(r"\b(?:4\s*(?:veces|x)|cuatro\s+veces|qid)\b", raw, re.IGNORECASE):
+            freq_mult = 4.0
+        elif re.search(r"\b(?:3\s*(?:veces|x)|tres\s+veces|three\s+times|tid)\b", raw, re.IGNORECASE):
+            freq_mult = 3.0
+        elif re.search(r"\b(?:2\s*(?:veces|x)|dos\s+veces|twice\s+daily|bid)\b", raw, re.IGNORECASE):
+            freq_mult = 2.0
+        estimated_daily_val = round(val * freq_mult, 4)
+
         # 3. Single dose 10x / ceiling / pediatric mg/kg check in canonical unit
         if unit_norm == ref.canonical_unit:
             is_ped_w = profile.age_band == "0-17" and profile.weight_kg and profile.weight_kg > 0
@@ -955,7 +995,12 @@ def validate_initial_doses(
                         source=ref.official_source,
                     )
                 )
-            elif ref.effective_max_daily_dose and val > ref.effective_max_daily_dose:
+            elif ref.effective_max_daily_dose and estimated_daily_val > ref.effective_max_daily_dose:
+                daily_disp = (
+                    f"{estimated_daily_val:g} {unit_norm}{day_sfx} ({raw})"
+                    if freq_mult > 1.0
+                    else f"{val:g} {unit_norm}"
+                )
                 is_pgx_cap = bool(
                     ref.cap_breakdown
                     and any(
@@ -987,14 +1032,14 @@ def validate_initial_doses(
                     PosologyAlert(
                         alert_id=f"init_cap_{inn_en}",
                         rule_id=cap_rule_id,
-                        severity="critical" if (is_pgx_cap or val >= 1.5 * ref.effective_max_daily_dose) else "major",
+                        severity="critical" if (is_pgx_cap or estimated_daily_val >= 1.5 * ref.effective_max_daily_dose) else "major",
                         drug_inn_en=inn_en,
                         drug_inn_es=display_name,
                         title_es=_tr(
                             norm_lang,
-                            f"{display_name} ({val:g} {unit_norm}) supera el tope de referencia ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
-                            f"{display_name} ({val:g} {unit_norm}) exceeds reference ceiling ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
-                            f"{display_name} ({val:g} {unit_norm}) excede o limite de referência ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                            f"{display_name} ({daily_disp}) supera el tope de referencia ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                            f"{display_name} ({daily_disp}) exceeds reference ceiling ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
+                            f"{display_name} ({daily_disp}) excede o limite de referência ({ref.effective_max_daily_dose:g} {unit_norm}{day_sfx})",
                         ),
                         detail_es=ref.effective_cap_reason_es
                         or _tr(

@@ -1,0 +1,148 @@
+[
+  {
+    "inn_en": "star anise",
+    "inn_es": "Anís estrella (Illicium verum · Alerta pediátrica · Fitoterápico)",
+    "display_en": "Star anise (Herbal supplement · Pediatric alert)",
+    "display_pt": "Anis-estrelado (Fitoterápico · Alerta pediátrico)",
+    "rxcui": null,
+    "atc_code": "V03AX",
+    "therapeutic_class_es": "Fitoterápico / infusión popular (riesgo neurotóxico en lactantes y niños pequeños)",
+    "product_category": "supplement",
+    "supplement_subtype": "herbal",
+    "aliases": [
+      "star anise",
+      "anis estrella",
+      "anís estrella",
+      "anis estrellado",
+      "anís estrellado",
+      "illicium verum",
+      "anis-estrelado",
+      "te de anis estrella",
+      "té de anís estrella"
+    ],
+    "red_flag_symptoms_es": [
+      "sacudidas, convulsiones, llanto inconsolable, rigidez o somnolencia extrema en un bebé o niño pequeño (URGENCIA PEDIÁTRICA: intoxicación por anisatina / contaminación con anís estrellado japonés Illicium anisatum)",
+      "vómitos repetidos o movimientos oculares anormales (nistagmo)"
+    ],
+    "common_effects_es": [
+      "irritabilidad, vómitos o neurotoxicidad en lactantes (NO es seguro como infusión para cólicos)"
+    ],
+    "practical_tips_es": [
+      "FDA, AEMPS, COFEPRIS y MINSAL advierten NO administrar infusiones de anís estrella a lactantes ni menores de 2–6 años: existe riesgo documentado de convulsiones graves por contaminación con anís estrellado japonés (Illicium anisatum) o sobredosis de aceites esenciales."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [
+      "seizure_threshold"
+    ],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": "CONTRAINDICADO en lactantes y niños pequeños: alertas sanitarias oficiales (FDA / AEMPS / COFEPRIS / MINSAL) advierten riesgo de convulsiones, vómitos y neurotoxicidad grave por anisatina (especialmente por adulteración con Illicium anisatum).",
+    "pregnancy_alert_es": "Evitar infusiones concentradas o aceites esenciales de anís estrella en embarazo y lactancia (seguridad no establecida).",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar infusiones concentradas durante la lactancia (posible paso de compuestos neuroactivos a la leche).",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Hierba / infusión tradicional (NO medicamento · evitar totalmente en lactantes y niños)",
+      "default_indications": [
+        "Uso popular en infusión (sin respaldo clínico seguro en pediatría)"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Suplemento/infusión herbaria: si se dio a un bebé y presenta irritabilidad, vómitos o convulsiones, acudir de inmediato a urgencias.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "matico",
+    "inn_es": "Matico (Buddleja globosa / Piper aduncum · Fitoterápico LATAM)",
+    "display_en": "Matico (Andean herbal supplement)",
+    "display_pt": "Matico (Fitoterápico andino)",
+    "rxcui": null,
+    "atc_code": "V03AX",
+    "therapeutic_class_es": "Fitoterápico andino/chileno (uso tradicional gástrico y cicatrizante — evidencia clínica limitada)",
+    "product_category": "supplement",
+    "supplement_subtype": "herbal",
+    "aliases": [
+      "matico",
+      "buddleja globosa",
+      "piper aduncum",
+      "hoja de matico",
+      "te de matico",
+      "té de matico",
+      "pañil"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor abdominal intenso, vómitos con sangre o heces negras (no sustituir consulta médica ni protectores gástricos validados ante sospecha de úlcera)",
+      "sangrados inusuales o desajuste del INR si se consume junto a warfarina/acenocumarol"
+    ],
+    "common_effects_es": [
+      "molestia digestiva leve o variabilidad de composición según especie botánica (Buddleja globosa en Chile vs Piper aduncum en Perú/Andes)"
+    ],
+    "practical_tips_es": [
+      "El nombre «matico» corresponde a dos plantas distintas según el país (Buddleja globosa en Chile; Piper aduncum en Perú/Colombia/Bolivia) y carece de ensayos clínicos controlados de interacciones: separar ≥2 horas de fármacos críticos y avisar al médico si tomas anticoagulantes."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "acb_score": 0,
+    "is_sedative": false,
+    "geriatric_alert_es": null,
+    "pediatric_alert_es": "Sin datos de seguridad sistemáticos en niños pequeños: evitar infusiones concentradas sin orientación pediátrica.",
+    "pregnancy_alert_es": "Sin datos suficientes de seguridad en embarazo y lactancia: preferir evitar consumo oral concentrado.",
+    "pregnancy_adjustment_note_es": null,
+    "lactation_alert_es": "Evitar uso oral concentrado durante la lactancia por ausencia de datos de seguridad.",
+    "renal_alerts_es": null,
+    "hepatic_alert_es": null,
+    "exposures": {},
+    "nti_note_es": null,
+    "schedule_sets": [],
+    "vaccine_immunosuppressant": false,
+    "vaccine_biologic_immuno": false,
+    "vaccine_anticoagulant": false,
+    "vaccine_s1p_or_bcell_timing": false,
+    "hypoglycemia_driving": false,
+    "lasa_denylist_tokens": [],
+    "cpic_pairs": [],
+    "pediatric_liquid_trap": null,
+    "transversal_meta": {
+      "patient_role_es": "Fitoterápico tradicional andino (NO medicamento; evidencia clínica limitada en interacciones)",
+      "default_indications": [
+        "Uso tradicional en molestias gástricas leves o lavado tópico"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "No reemplaza tratamientos médicos indicados para úlcera, gastritis por AINEs o infecciones.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": null,
+    "review_status": "approved"
+  }
+]

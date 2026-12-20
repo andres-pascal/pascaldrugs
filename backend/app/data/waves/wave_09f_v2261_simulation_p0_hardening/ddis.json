@@ -1,0 +1,403 @@
+[
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP2C9 / CYP3A4 / CYP1A2 (↓INR y riesgo trombótico)"
+    ],
+    "title_es": "Hierba de San Juan + Warfarina: pérdida del efecto anticoagulante (riesgo de trombosis)",
+    "patient_title_es": "NO tomar Hierba de San Juan si tomas warfarina (baja peligrosamente la protección contra coágulos)",
+    "patient_summary_es": "La Hierba de San Juan acelera el hígado y elimina warfarina mucho más rápido, haciendo caer el INR y exponiendo a coágulos; además al dejar la hierba de golpe el INR puede subir y causar sangrados.",
+    "clinical_detail_es": "Inducción enzimática potente de CYP2C9/CYP3A4/CYP1A2 por hiperforina documentada en AEMPS, EMA y FDA: reduce concentraciones plasmáticas de R- y S-warfarina y el INR. La inducción persiste 1–2 semanas tras suspenderla.",
+    "red_flag_symptoms_es": [
+      "hinchazón dolorosa de una pierna o falta de aire (trombosis)",
+      "sangrados o hematomas al suspender la hierba si se subió warfarina"
+    ],
+    "management_es": "Evitar la Hierba de San Juan; si ya la estabas tomando, consultar antes de suspenderla de golpe para vigilar el INR durante 2 semanas.",
+    "source": "EMA HMPC Hypericum · AEMPS CIMA · FDA SPL Warfarin §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR estrecho durante 2 semanas"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "acenocoumarol",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP2C9 / CYP3A4 (↓INR con Sintrom)"
+    ],
+    "title_es": "Hierba de San Juan + Acenocumarol (Sintrom): pérdida de efecto anticoagulante",
+    "patient_title_es": "Evitar Hierba de San Juan con Sintrom: hace caer el INR y sube el riesgo de coágulos",
+    "patient_summary_es": "El hipérico acelera la eliminación de acenocumarol y desajusta el control de tu coagulación.",
+    "clinical_detail_es": "Inducción CYP2C9/CYP3A4 por hiperforina que reduce la eficacia de antagonistas de vitamina K (acenocumarol); al retirarla puede aparecer rebote hemorrágico.",
+    "red_flag_symptoms_es": [
+      "signos de trombosis",
+      "sangrados tras retirar la hierba"
+    ],
+    "management_es": "Evitar el uso conjunto y controlar el INR estrechamente si se retira la Hierba de San Juan.",
+    "source": "AEMPS CIMA Sintrom §4.5 · EMA HMPC Hypericum",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR seriado"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "apixaban",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción dual potente CYP3A4 y P-gp (↓exposición apixabán ~50 %)"
+    ],
+    "title_es": "CONTRAINDICACIÓN / EVITAR: Hierba de San Juan + Apixabán (pérdida de anticoagulación)",
+    "patient_title_es": "NO combinar Hierba de San Juan con apixabán (Eliquis): riesgo de ACV o trombosis",
+    "patient_summary_es": "La Hierba de San Juan activa simultáneamente dos vías (CYP3A4 y P-gp) que eliminan apixabán a la mitad, dejándote sin protección frente a coágulos.",
+    "clinical_detail_es": "FDA y EMA contraindican/evitan inductores duales fuertes de CYP3A4 y P-gp (rifampicina, carbamazepina, fenitoína, Hierba de San Juan) con apixabán por reducción ~50 % del AUC.",
+    "red_flag_symptoms_es": [
+      "debilidad súbita facial o de brazo, dificultad para hablar",
+      "hinchazón de pierna o falta de aire"
+    ],
+    "management_es": "Evitar completamente la Hierba de San Juan durante tratamiento con apixabán y consultar opciones seguras para el ánimo.",
+    "source": "FDA SPL Eliquis §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "rivaroxaban",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción dual potente CYP3A4 y P-gp (↓exposición rivaroxabán ~50 %)"
+    ],
+    "title_es": "EVITAR: Hierba de San Juan + Rivaroxabán (pérdida severa de anticoagulación)",
+    "patient_title_es": "NO tomar Hierba de San Juan junto a rivaroxabán (Xarelto): alto riesgo de coágulos",
+    "patient_summary_es": "El hipérico elimina muy rápido el rivaroxabán y reduce aproximadamente a la mitad su efecto protector.",
+    "clinical_detail_es": "Inducción fuerte dual CYP3A4 + P-gp reduce ~50 % el AUC de rivaroxabán con aumento del riesgo de eventos tromboembólicos.",
+    "red_flag_symptoms_es": [
+      "dolor o hinchazón en pantorrilla",
+      "falta de aire o síntomas neurológicos súbitos"
+    ],
+    "management_es": "Evitar la Hierba de San Juan mientras tomes rivaroxabán.",
+    "source": "FDA SPL Xarelto §7 · EMA EPAR",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP3A4 y P-gp (rechazo agudo de trasplante — CONTRAINDICADO)"
+    ],
+    "title_es": "CONTRAINDICACIÓN ABSOLUTA: Hierba de San Juan + Ciclosporina (rechazo de trasplante)",
+    "patient_title_es": "PROHIBIDO mezclar Hierba de San Juan con ciclosporina: puede provocar rechazo agudo del órgano",
+    "patient_summary_es": "La Hierba de San Juan desploma los niveles de ciclosporina en sangre y ha causado rechazos graves de trasplante.",
+    "clinical_detail_es": "EMA, FDA y AEMPS contraindican formalmente Hypericum perforatum con ciclosporina por caídas >50 % de niveles valle y rechazo documentado de injerto.",
+    "red_flag_symptoms_es": [
+      "fiebre, dolor sobre el injerto o caída de función renal/hepática"
+    ],
+    "management_es": "Evitar estrictamente la Hierba de San Juan y monitorizar niveles valle de ciclosporina con el equipo de trasplante si hubo exposición.",
+    "source": "EMA HMPC Hypericum · FDA SPL Neoral §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Niveles valle de ciclosporina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "tacrolimus",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP3A4 y P-gp (rechazo de trasplante — CONTRAINDICADO)"
+    ],
+    "title_es": "CONTRAINDICACIÓN ABSOLUTA: Hierba de San Juan + Tacrolimus (pérdida de niveles / rechazo)",
+    "patient_title_es": "PROHIBIDO tomar Hierba de San Juan si usas tacrolimus: riesgo de rechazo del trasplante",
+    "patient_summary_es": "El hipérico elimina bruscamente el tacrolimus del organismo y deja el trasplante desprotegido.",
+    "clinical_detail_es": "Inducción fuerte CYP3A4/P-gp que desploma niveles valle de tacrolimus; contraindicación expresa en ficha técnica.",
+    "red_flag_symptoms_es": [
+      "signos de rechazo de injerto o alteración analítica"
+    ],
+    "management_es": "Evitar absolutamente Hierba de San Juan; si ya se tomó, avisar hoy al centro de trasplante para medir tacrolinemia.",
+    "source": "EMA HMPC Hypericum · FDA SPL Prograf §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Niveles valle de tacrolimus"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "ethinyl estradiol",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente CYP3A4 (fallo anticonceptivo y sangrado intermenstrual)"
+    ],
+    "title_es": "Hierba de San Juan + Anticonceptivos hormonales (Etinilestradiol): riesgo de embarazo no deseado",
+    "patient_title_es": "La Hierba de San Juan puede hacer que las pastillas anticonceptivas pierdan su efecto",
+    "patient_summary_es": "Acelera la eliminación de las hormonas anticonceptivas, provocando sangrados irregulares y embarazos no planificados.",
+    "clinical_detail_es": "Inducción CYP3A4 por hiperforina reduce la exposición a etinilestradiol y progestágenos (desogestrel, drospirenona, levonorgestrel); alerta oficial AEMPS/EMA/FDA.",
+    "red_flag_symptoms_es": [
+      "sangrado intermenstrual irregular",
+      "riesgo de fallo anticonceptivo"
+    ],
+    "management_es": "Evitar la Hierba de San Juan o usar método anticonceptivo adicional no hormonal durante y hasta 28 días después de suspenderla.",
+    "source": "EMA HMPC Hypericum · AEMPS CIMA · FDA SPL",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "sertraline",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Potenciación serotoninérgica aditiva (síndrome serotoninérgico)"
+    ],
+    "title_es": "Hierba de San Juan + Sertralina: alto riesgo de síndrome serotoninérgico",
+    "patient_title_es": "NO combinar Hierba de San Juan con antidepresivos como sertralina",
+    "patient_summary_es": "Ambos aumentan la serotonina cerebral; mezclar un remedio natural para el ánimo con tu antidepresivo puede causar una sobrecarga peligrosa.",
+    "clinical_detail_es": "Inhibición sinérgica de la recaptación de serotonina con riesgo de síndrome serotoninérgico (agitación, sudoración, temblor, hiperreflexia, fiebre, taquicardia).",
+    "red_flag_symptoms_es": [
+      "agitación intensa, confusión o temblores",
+      "sudoración profusa, fiebre o rigidez muscular",
+      "palpitaciones rápidas"
+    ],
+    "management_es": "Evitar la Hierba de San Juan junto a cualquier ISRS/IRSN; consultar con el médico si necesitas ajustar tu tratamiento del ánimo.",
+    "source": "EMA HMPC Hypericum · FDA SPL Zoloft §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "escitalopram",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Potenciación serotoninérgica aditiva (síndrome serotoninérgico)"
+    ],
+    "title_es": "Hierba de San Juan + Escitalopram: alto riesgo de síndrome serotoninérgico",
+    "patient_title_es": "NO tomar Hierba de San Juan mientras tomas escitalopram",
+    "patient_summary_es": "Sumar hipérico a un antidepresivo ISRS eleva el riesgo de toxicidad por exceso de serotonina.",
+    "clinical_detail_es": "Efecto serotoninérgico aditivo documentado en EMA/AEMPS/FDA; contraindicación práctica con ISRS.",
+    "red_flag_symptoms_es": [
+      "temblor, agitación, sudoración excesiva, fiebre o confusión"
+    ],
+    "management_es": "Evitar el uso conjunto y comentar con el médico cualquier suplemento para el estado de ánimo.",
+    "source": "EMA HMPC Hypericum · AEMPS CIMA Escitalopram §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "st johns wort",
+    "drug_b": "digoxin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción potente de P-gp intestinal (↓niveles de digoxina ~25 %)"
+    ],
+    "title_es": "Hierba de San Juan + Digoxina: descenso de niveles y pérdida de control cardíaco",
+    "patient_title_es": "La Hierba de San Juan baja los niveles de digoxina y puede descontrolar el pulso",
+    "patient_summary_es": "El hipérico activa la bomba intestinal P-gp que expulsa digoxina, reduciendo su efecto y causando rebote tóxico si se suspende de golpe.",
+    "clinical_detail_es": "Estudios clínicos oficiales muestran descenso ~25 % del AUC de digoxina con Hypericum perforatum; al retirarlo sin monitorización puede aparecer toxicidad digitálica.",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas o falta de aire",
+      "náuseas o visión amarillenta al suspender la hierba"
+    ],
+    "management_es": "Evitar Hierba de San Juan con digoxina y controlar digoxinemia si se retira tras uso prolongado.",
+    "source": "EMA HMPC Hypericum · FDA SPL Lanoxin §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "methylphenidate",
+    "drug_b": "sertraline",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Inhibición metabólica leve de ISRS + vigilancia de ansiedad, taquicardia y serotonina"
+    ],
+    "title_es": "Metilfenidato + Sertralina: combinación frecuente que requiere vigilancia de ansiedad, pulso y síntomas serotoninérgicos",
+    "patient_title_es": "Pueden usarse juntos bajo control médico, pero conviene vigilar nerviosismo, pulso rápido, sueño o temblor",
+    "patient_summary_es": "En TDAH con ansiedad o depresión es habitual combinarlos; sin embargo, al iniciar o subir dosis pueden sumar nerviosismo, insomnio, pulso acelerado o, raramente, exceso de serotonina.",
+    "clinical_detail_es": "La ficha técnica FDA de metilfenidato señala que puede inhibir el metabolismo de ciertos ISRS y advierte vigilancia clínica de síndrome serotoninérgico, hipertensión/taquicardia y agitación al iniciar o titular dosis.",
+    "red_flag_symptoms_es": [
+      "agitación intensa, temblor, sudoración excesiva o fiebre",
+      "palpitaciones persistentes o insomnio severo"
+    ],
+    "management_es": "Titular dosis gradualmente bajo control de psiquiatría/neurología pediátrica y controlar presión arterial, pulso y calidad del sueño.",
+    "source": "FDA SPL Ritalin / Concerta §7 · AEMPS CIMA",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Presión arterial y frecuencia cardíaca"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "star anise",
+    "drug_b": "valproic acid",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Neurotoxicidad proconvulsivante por anisatina (antagonismo de antiepilépticos)"
+    ],
+    "title_es": "Anís estrella + Ácido valproico: riesgo de convulsiones y pérdida de control epiléptico",
+    "patient_title_es": "Evitar infusiones de anís estrella en personas con epilepsia (especialmente en niños)",
+    "patient_summary_es": "El anís estrella puede contener sustancias neurotóxicas (anisatina) que desencadenan convulsiones y contrarrestan el efecto de medicamentos antiepilépticos.",
+    "clinical_detail_es": "Alertas de FDA, AEMPS y COFEPRIS documentan crisis convulsivas por antagonismo GABA-A de anisatina (presente en Illicium anisatum contaminante y en dosis altas de aceites de Illicium verum).",
+    "red_flag_symptoms_es": [
+      "crisis convulsivas",
+      "irritabilidad extrema, temblor o vómitos"
+    ],
+    "management_es": "Evitar completamente infusiones o aceites de anís estrella en personas con epilepsia y en todos los lactantes/niños pequeños.",
+    "source": "FDA Advisory Star Anise · AEMPS · COFEPRIS",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "star anise",
+    "drug_b": "acetaminophen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Alerta práctica pediátrica: evitar infusiones de anís estrella en lactantes con fiebre o cólicos"
+    ],
+    "title_es": "Anís estrella + Paracetamol (en lactantes/niños): NO administrar anís estrella para cólicos o fiebre",
+    "patient_title_es": "NUNCA dar té de anís estrella a bebés o niños pequeños junto a paracetamol",
+    "patient_summary_es": "Aunque no chocan químicamente con paracetamol, dar infusiones de anís estrella a lactantes ha causado convulsiones e ingresos a urgencias por neurotoxicidad.",
+    "clinical_detail_es": "Las autoridades sanitarias (FDA, AEMPS, MINSAL, COFEPRIS) desaconsejan estrictamente las infusiones de anís estrella en lactantes y niños pequeños por contaminación frecuente con Illicium anisatum neurotóxico.",
+    "red_flag_symptoms_es": [
+      "llanto inconsolable, sacudidas, convulsiones o somnolencia inusual en el bebé"
+    ],
+    "management_es": "Usar únicamente las medidas y dosis de paracetamol indicadas por pediatría y evitar por completo infusiones herbarias en menores de 2 años.",
+    "source": "FDA Advisory Star Anise · AEMPS · MINSAL Chile",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "matico",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Evidencia clínica limitada + potencial interferencia en INR / absorción por taninos y compuestos vegetales"
+    ],
+    "title_es": "Matico (fitoterápico) + Warfarina: precaución por falta de estudios de interacción y posible desajuste del INR",
+    "patient_title_es": "Evitar infusiones concentradas de matico si tomas warfarina (o vigilar el INR con tu médico)",
+    "patient_summary_es": "El matico carece de estudios formales de interacción con anticoagulantes y además corresponde a especies distintas según el país; sus taninos y compuestos vegetales pueden alterar el control del INR.",
+    "clinical_detail_es": "Por ausencia de datos farmacocinéticos controlados en humanos y variabilidad botánica (Buddleja globosa vs Piper aduncum), se recomienda evitar suplementos herbarios no estandarizados con fármacos de margen estrecho como warfarina.",
+    "red_flag_symptoms_es": [
+      "moretones espontáneos",
+      "sangrado de encías/nariz o variación inesperada del INR"
+    ],
+    "management_es": "Evitar consumo oral concentrado junto a warfarina; si ya se consumía de forma habitual, consultar antes de cambiarlo bruscamente y controlar INR.",
+    "source": "MINSAL Chile Medicamentos Herbarios Tradicionales · AEMPS Fitoterapia",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-19",
+    "review_status": "approved"
+  }
+]

@@ -7,7 +7,7 @@ import logging
 import time
 import uuid
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -45,6 +45,7 @@ from app.engine.lab_guideline_engine import (
 from app.engine.monograph_engine import build_quick_monograph
 from app.engine.pharmacological_graph import get_pharmacological_graph_state
 from app.engine.posology_engine import build_posology_reference_for_drug
+from app.engine.rx_contract_exporter import build_pascal_rx_contract
 from app.engine.vaccine_engine import build_standalone_vaccine_catalog
 from app.i18n.catalog_i18n import (
     get_biogeog_label,
@@ -159,7 +160,8 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "If-None-Match"],
+    expose_headers=["ETag"],
 )
 
 
@@ -845,6 +847,50 @@ def get_posology_reference_by_inn(
         if clean_t:
             inns_set.add(clean_t)
     return build_posology_reference_for_drug(norm, profile, inns_set, lang=normalize_lang(lang))
+
+
+@app.get("/api/v1/rx-contract/snapshot")
+def get_pascal_rx_contract_snapshot(
+    request: Request,
+    include_supplements: bool = Query(default=True, description="Include supplements/herbals in snapshot."),
+    include_combos: bool = Query(default=True, description="Include canonical FDC combination entries."),
+    include_supportive: bool = Query(
+        default=True,
+        description="Include isolated clinical_bridge_only hospital supportive entries (oxygen, crystalloids, blood products, PLEX) exclusively for Pascal Clínico.",
+    ),
+    include_atc_matrix: bool = Query(default=True, description="Include full Tier-2 ATC class safety matrix."),
+):
+    """Canonical Clean-Room PASCAL-Rx Contract Snapshot for Pascal Clínico sync (0% PHI, No-SaMD)."""
+    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas consultas seguidas. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    contract = build_pascal_rx_contract(
+        include_supplements=include_supplements,
+        include_combos=include_combos,
+        include_supportive=include_supportive,
+        include_atc_matrix=include_atc_matrix,
+    )
+    etag = f'"{contract["snapshot"]["snapshot_sha256"]}"'
+    if_none_match = (request.headers.get("if-none-match") or "").strip()
+    if if_none_match in (etag, f"W/{etag}", contract["snapshot"]["snapshot_sha256"]):
+        return Response(
+            status_code=304,
+            headers={
+                "ETag": etag,
+                "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+            },
+        )
+    return JSONResponse(
+        content=contract,
+        headers={
+            "ETag": etag,
+            "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        },
+    )
 
 
 @app.post("/api/v1/license/verify", response_model=ProLicenseVerifyResponse)

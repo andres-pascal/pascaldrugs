@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_10a_v2270_posology_and_monograph_parity",
+  "app_version": "2.27.0",
+  "reviewed_iso": "2026-12-21",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Wave 10A (v2.27.0): +72 fichas de Posología Tier-1 SmPC Clean-Room (ambulatorios, tópicos, onco-orales, IV/SC fijos) + 39 TRANSVERSAL_META + 55 practical_tips_es para paridad con Pascal Clínico."
+}

@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_10b_v2270_ddi_cyp_closure",
+  "app_version": "2.27.0",
+  "reviewed_iso": "2026-12-21",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Wave 10B (v2.27.0): Cierre DDI Clean-Room y metadatos CYP/PD/órgano para los 37 fármacos sistémicos silenciosos + 14 dinámicos de Pascal Clínico + conexión de 4 nodos aislados del grafo."
+}

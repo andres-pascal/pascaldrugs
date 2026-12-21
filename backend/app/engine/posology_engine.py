@@ -718,7 +718,16 @@ def build_posology_reference_for_drug(
 
     atc_upper = (entry.atc_code or "").upper() if entry else ""
     is_hospital_protocol_iv = atc_upper.startswith(
-        ("L01", "B01AD", "C01CA", "B02BD", "J06AA", "J06BA", "J06BB", "V03AB", "B05XA", "B05BC", "B05BA", "B05AA", "V03AN")
+        (
+            "L01", "L03AA09", "L04AJ", "L04AC11", "L04AG10",
+            "B01AD", "B01AE03", "B01AX01", "B01AC11",
+            "B02AB02", "B02BD", "B05AA", "B05BA", "B05BC", "B05XA", "B06AB", "B06AC",
+            "C01CA", "C01CE02", "C01EA01", "C01EB10", "C02DD01", "C07AB09",
+            "H01BA", "H01BB02",
+            "J01GB", "J05AB06", "J05AD01", "J06AA", "J06BA", "J06BB",
+            "N05CM18", "N07AA01", "P01CD", "P01CX", "R07AA02",
+            "A16AB", "V03AB", "V03AF09", "V03AN",
+        )
     )
     t2_badge = (
         _tr(
@@ -842,8 +851,15 @@ def validate_initial_doses(
             else unit_raw
         )
 
-        # 1. Unit mismatch (e.g., levothyroxine 100 mg instead of mcg!)
-        if unit_norm in ref.confusable_units:
+        is_explicit_parenteral_iv = bool(
+            re.search(r"\b(?:iv|i\.v\.|intravenos[oa]|infusi[oó]n)\b", raw, re.IGNORECASE)
+        )
+        is_explicit_daily_total = bool(
+            re.search(r"/\s*(?:24\s*h|d[ií]a|day)\b|\b(?:al|por)\s+d[ií]a\b|\bdosis\s+diaria\b", raw, re.IGNORECASE)
+        )
+
+        # 1. Unit mismatch (e.g., levothyroxine 100 mg instead of mcg!), skipping explicit IV parenteral overrides on transdermal-modeled drugs (e.g. fentanyl IV mg/24h)
+        if unit_norm in ref.confusable_units and not (ref.canonical_unit == "mcg/h" and is_explicit_parenteral_iv):
             alerts.append(
                 PosologyAlert(
                     alert_id=f"init_unit_{inn_en}",
@@ -874,9 +890,11 @@ def validate_initial_doses(
             )
             continue
 
-        # 2. Weekly-as-daily text trap (e.g., "10 mg/día" or "10 mg daily" on methotrexate)
-        if ref.forbidden_frequencies and re.search(
-            r"diari|c/24|cada\s*24|/d[ií]a|1\s*vez\s*al\s*d[ií]a|\bdaily\b|/day\b|once\s+daily|todo\s*dia",
+        # 2. Weekly-as-daily text trap (e.g., "10 mg/día" or "10 mg daily" on methotrexate/alendronate/semaglutide).
+        # Only fires when once-daily schedules ("q24h_*") are actually forbidden — avoids false positives on BID drugs like apixaban!
+        forbids_once_daily = any(f in ("q24h_am", "q24h_pm", "q24h_fasting") for f in ref.forbidden_frequencies)
+        if forbids_once_daily and re.search(
+            r"diari|c/24|cada\s*24|/24\s*h|/d[ií]a|1\s*vez\s*al\s*d[ií]a|\bdaily\b|/day\b|once\s+daily|todo\s*dia",
             raw,
             re.IGNORECASE,
         ):
@@ -913,19 +931,21 @@ def validate_initial_doses(
                 )
             )
 
-        # Estimate daily multiplier when an explicit inline frequency is present (e.g. "cada 6 horas" -> 4x/day)
+        # Estimate daily multiplier when an explicit inline frequency is present (e.g. "cada 6 horas" -> 4x/day),
+        # unless the text already expresses a 24h daily total (e.g. "2000 mg/24h" or "1000 mg/día").
         freq_mult = 1.0
-        m_every_h = re.search(r"(?:cada|c/|every|q)\s*(\d+)\s*(?:h|hs|hrs?|horas?|hours?)\b", raw, re.IGNORECASE)
-        if m_every_h:
-            hrs = float(m_every_h.group(1))
-            if 1.0 <= hrs <= 24.0:
-                freq_mult = round(24.0 / hrs, 2)
-        elif re.search(r"\b(?:4\s*(?:veces|x)|cuatro\s+veces|qid)\b", raw, re.IGNORECASE):
-            freq_mult = 4.0
-        elif re.search(r"\b(?:3\s*(?:veces|x)|tres\s+veces|three\s+times|tid)\b", raw, re.IGNORECASE):
-            freq_mult = 3.0
-        elif re.search(r"\b(?:2\s*(?:veces|x)|dos\s+veces|twice\s+daily|bid)\b", raw, re.IGNORECASE):
-            freq_mult = 2.0
+        if not is_explicit_daily_total:
+            m_every_h = re.search(r"(?:cada|c/|every|q)\s*(\d+)\s*(?:h|hs|hrs?|horas?|hours?)\b", raw, re.IGNORECASE)
+            if m_every_h:
+                hrs = float(m_every_h.group(1))
+                if 1.0 <= hrs <= 24.0:
+                    freq_mult = round(24.0 / hrs, 2)
+            elif re.search(r"\b(?:4\s*(?:veces|x)|cuatro\s+veces|qid)\b", raw, re.IGNORECASE):
+                freq_mult = 4.0
+            elif re.search(r"\b(?:3\s*(?:veces|x)|tres\s+veces|three\s+times|tid)\b", raw, re.IGNORECASE):
+                freq_mult = 3.0
+            elif re.search(r"\b(?:2\s*(?:veces|x)|dos\s+veces|twice\s+daily|bid)\b", raw, re.IGNORECASE):
+                freq_mult = 2.0
         estimated_daily_val = round(val * freq_mult, 4)
 
         # 3. Single dose 10x / ceiling / pediatric mg/kg check in canonical unit
@@ -933,6 +953,7 @@ def validate_initial_doses(
             is_ped_w = profile.age_band == "0-17" and profile.weight_kg and profile.weight_kg > 0
             if (
                 is_ped_w
+                and not is_explicit_daily_total
                 and unit_norm == "mg"
                 and ref.pediatric_max_single_mg_kg
                 and val > profile.weight_kg * ref.pediatric_max_single_mg_kg * 1.15
@@ -966,7 +987,10 @@ def validate_initial_doses(
                         source=ref.official_source,
                     )
                 )
-            elif ref.max_single_dose and val >= 2.0 * ref.max_single_dose:
+            elif (
+                (not is_explicit_daily_total and ref.max_single_dose and val >= 2.0 * ref.max_single_dose)
+                or (is_explicit_daily_total and ref.effective_max_daily_dose and val >= 2.0 * ref.effective_max_daily_dose)
+            ):
                 alerts.append(
                     PosologyAlert(
                         alert_id=f"init_10x_{inn_en}",

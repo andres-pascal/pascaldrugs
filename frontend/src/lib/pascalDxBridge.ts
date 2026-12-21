@@ -1,0 +1,610 @@
+/**
+ * Stateless Zero-PHI Handoff Bridge: Pascal Clínico (`#pascal_dx_orders=`) -> Concomitant Pascal.
+ *
+ * - Decodes Base64URL UTF-8 JSON emitted by `clinico.drugsconcomitant.com` (`buildConcomitantDeepLink`).
+ * - Strictly RAM-only clinical context banner (0% PHI in server logs or localStorage).
+ * - Isolates `clinical_bridge_only` hospital supportive interventions (oxygen, IV crystalloids,
+ *   dextrose IV, blood products, therapeutic plasma exchange, CPAP/BiPAP) into informational
+ *   banner chips so they NEVER pollute Concomitant Pascal's medication list.
+ */
+
+import { sanitizeNoteNoPhi } from "./caseCodec";
+import type {
+  AgeBand,
+  AllergyTag,
+  CareContextInput,
+  PatientProfileInput,
+  PediatricSubBand,
+  PrescriptionSource,
+  TreatmentStage,
+} from "./types";
+
+const MAX_PASCAL_DX_TOKEN_CHARS = 32_768;
+const MAX_ANALYZE_MEDICATIONS = 18;
+
+export interface PascalDxOrderInput {
+  drug_id: string;
+  atc?: string[];
+  daily_dose_mg?: number | null;
+  route?: string;
+  infusion_mode?: string;
+  therapy_status?: string;
+  days_on_therapy?: number;
+  loading_dose_given?: boolean;
+  indication?: string;
+  indication_criticality?: number;
+  relapse_daily_hazard?: number;
+}
+
+export interface PascalDxExternalDrugInput {
+  drug_id: string;
+  name_es?: string;
+  inn_en?: string;
+  atc?: string[];
+  tags?: string[];
+}
+
+export interface PascalDxUnlinkedDrugInput {
+  drug_name_es?: string;
+  inn_en?: string;
+  rxcui?: string;
+  atc?: string[];
+  reason?: string;
+}
+
+export interface PascalDxPayload {
+  contract_version?: string;
+  source?: string;
+  disease_id?: string;
+  disease_name_es?: string;
+  icd11_code?: string;
+  scenario_id?: string | null;
+  line_id?: string | null;
+  patient_state?: {
+    setting?: string;
+    weight_kg?: number | null;
+    age_years?: number | null;
+    sex?: string | null;
+    allergies?: string[];
+    modifiers?: Record<string, unknown>;
+    baseline_tier1_drugs?: string[];
+    external_baseline_drugs?: PascalDxExternalDrugInput[];
+  };
+  orders?: PascalDxOrderInput[];
+  unlinked_drugs?: PascalDxUnlinkedDrugInput[];
+}
+
+export interface PascalDxSupportiveChip {
+  id: string;
+  label_es: string;
+  note_es: string;
+}
+
+export interface PascalDxOriginBanner {
+  diseaseId: string;
+  diseaseNameEs: string;
+  icd11Code: string;
+  scenarioId: string | null;
+  lineId: string | null;
+  settingLabelEs: string;
+  contractVersion: string;
+  baselineCount: number;
+  proposedCount: number;
+  supportiveCareItems: PascalDxSupportiveChip[];
+  supportiveCrossAlerts: string[];
+  unmappedAllergies: string[];
+  contextBadges: string[];
+  notices: string[];
+}
+
+export interface DecodedPascalDxHandoff {
+  medications: string[];
+  chronicMedications: string[];
+  stages: Record<string, TreatmentStage>;
+  prescriptionSources: Record<string, PrescriptionSource>;
+  purposes: Record<string, string>;
+  doses: Record<string, string>;
+  prescribers: Record<string, string>;
+  profile: PatientProfileInput;
+  careContext: CareContextInput;
+  banner: PascalDxOriginBanner;
+}
+
+const SETTING_LABELS_ES: Record<string, string> = {
+  outpatient: "Consultorio / APS",
+  emergency: "Guardia / Urgencias",
+  ward: "Sala de Internación",
+  icu: "Terapia Intensiva (UCI)",
+};
+
+const ALLERGY_MAP: Record<string, AllergyTag> = {
+  betalactam: "penicillin_betalactam",
+  macrolide: "macrolides",
+  fluoroquinolone: "fluoroquinolones",
+  acei_angioedema: "ace_inhibitors",
+  nsaid: "nsaid_aspirin",
+};
+
+const UNMAPPED_ALLERGY_LABELS_ES: Record<string, string> = {
+  azole: "Antifúngicos azoles (ATC J02AC)",
+  ssri_snri: "ISRS / IRSN (ATC N06AB / N06AX)",
+};
+
+// Special external_baseline_drugs IDs whose raw snake_case IDs differ from Concomitant Pascal's catalog
+const EXTERNAL_ID_BRIDGES: Record<string, string | null> = {
+  hidrocortisona_corticoides: "Hidrocortisona",
+  amoxicilina_clavulanico: "Amoxicilina / Ácido clavulánico",
+  anticonceptivos_orales: "Etinilestradiol",
+  aine_generico: null, // Generic class placeholder — surfaced in banner notice instead of medications[]
+};
+
+// Clean display names for Tier-1 / canonical FDC snake_case keys
+const FRIENDLY_DISPLAY_OVERRIDES: Record<string, string> = {
+  acetaminophen: "Paracetamol",
+  amiodarone: "Amiodarona",
+  amlodipine: "Amlodipino",
+  apixaban: "Apixabán",
+  atorvastatin: "Atorvastatina",
+  calcium_carbonate: "Carbonato de calcio",
+  ciprofloxacin: "Ciprofloxacino",
+  clarithromycin: "Claritromicina",
+  doxycycline: "Doxiciclina",
+  fentanyl: "Fentanilo",
+  furosemide: "Furosemida",
+  ibuprofen: "Ibuprofeno",
+  isavuconazole: "Isavuconazol",
+  levofloxacin: "Levofloxacino",
+  linezolid: "Linezolid",
+  meropenem: "Meropenem",
+  metronidazole: "Metronidazol",
+  omeprazole: "Omeprazol",
+  ondansetron: "Ondansetrón",
+  paroxetine: "Paroxetina",
+  phenytoin: "Fenitoína",
+  posaconazole_susp: "Posaconazol",
+  quetiapine: "Quetiapina",
+  rifampin: "Rifampicina",
+  rosuvastatin: "Rosuvastatina",
+  simvastatin: "Simvastatina",
+  spironolactone: "Espironolactona",
+  tamoxifen: "Tamoxifeno",
+  valproate: "Ácido valproico",
+  venlafaxine: "Venlafaxina",
+  voriconazole: "Voriconazol",
+  amoxicillin_clavulanate: "Amoxicilina / Ácido clavulánico",
+  ampicillin_sulbactam: "Ampicilina / Sulbactam",
+  piperacillin_tazobactam: "Piperacilina / Tazobactam",
+  sulfamethoxazole_trimethoprim: "Trimetoprim / Sulfametoxazol",
+  trimethoprim_sulfamethoxazole: "Trimetoprim / Sulfametoxazol",
+};
+
+// Isolated clinical_bridge_only hospital supportive items — NEVER enter medications[]!
+const SUPPORTIVE_SPECS: Record<string, { id: string; label_es: string; note_es: string }> = {
+  medical_oxygen: {
+    id: "medical_oxygen",
+    label_es: "Oxígeno medicinal",
+    note_es: "Soporte ventilatorio/O2 activo en Pascal Clínico.",
+  },
+  cpap_positive_airway_pressure: {
+    id: "cpap_positive_airway_pressure",
+    label_es: "CPAP / Auto-PAP",
+    note_es: "Soporte de presión positiva continua (dispositivo no farmacológico).",
+  },
+  bipap_noninvasive_ventilation: {
+    id: "bipap_noninvasive_ventilation",
+    label_es: "Ventilación BiPAP",
+    note_es: "Soporte ventilatorio no invasivo (dispositivo no farmacológico).",
+  },
+  balanced_crystalloid: {
+    id: "balanced_crystalloid",
+    label_es: "Cristaloide balanceado IV (Ringer Lactato)",
+    note_es: "Fluidoterapia hospitalaria IV (Ringer Lactato contiene calcio: no mezclar con ceftriaxona).",
+  },
+  sodium_chloride_0_9: {
+    id: "sodium_chloride_0_9",
+    label_es: "Solución salina NaCl 0,9 % IV",
+    note_es: "Cristaloide isotónico IV hospitalario.",
+  },
+  hypertonic_saline_3pct: {
+    id: "hypertonic_saline_3pct",
+    label_es: "Solución salina hipertónica NaCl 3 % IV",
+    note_es: "Solución hiperosmolar IV de alto riesgo (control estricto de Na+).",
+  },
+  dextrose_iv: {
+    id: "dextrose_iv",
+    label_es: "Dextrosa IV",
+    note_es: "Aporte parenteral de glucosa IV (en riesgo de Wernicke administrar Tiamina IV antes).",
+  },
+  packed_red_blood_cells: {
+    id: "packed_red_blood_cells",
+    label_es: "Concentrado de glóbulos rojos",
+    note_es: "Hemoterapia hospitalaria (protocolo transfusional).",
+  },
+  balanced_blood_products: {
+    id: "balanced_blood_products",
+    label_es: "Hemoderivados balanceados 1:1:1",
+    note_es: "Protocolo de transfusión masiva balanceada.",
+  },
+  fresh_frozen_plasma: {
+    id: "fresh_frozen_plasma",
+    label_es: "Plasma fresco congelado (PFC)",
+    note_es: "Hemoderivado hospitalario.",
+  },
+  therapeutic_plasma_exchange: {
+    id: "therapeutic_plasma_exchange",
+    label_es: "Plasmaféresis terapéutica (PLEX)",
+    note_es: "Aféresis terapéutica: puede depurar mAbs/fármacos de alta unión proteica (administrar tras PLEX).",
+  },
+};
+
+const SUPPORTIVE_ATC_PREFIXES = ["B05BB", "B05AX", "V03AN", "B05BA03"];
+
+function matchSupportiveEntry(rawId: string, atcs?: string[]): { id: string; label_es: string; note_es: string } | null {
+  const norm = rawId.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (SUPPORTIVE_SPECS[norm]) return SUPPORTIVE_SPECS[norm];
+  if (norm.includes("oxygen") || norm === "oxigeno") return SUPPORTIVE_SPECS.medical_oxygen;
+  if (norm.includes("cpap")) return SUPPORTIVE_SPECS.cpap_positive_airway_pressure;
+  if (norm.includes("bipap")) return SUPPORTIVE_SPECS.bipap_noninvasive_ventilation;
+  if (norm.includes("plasma_exchange") || norm.includes("plasmapheresis")) return SUPPORTIVE_SPECS.therapeutic_plasma_exchange;
+  if (norm.includes("fresh_frozen_plasma")) return SUPPORTIVE_SPECS.fresh_frozen_plasma;
+  if (norm.includes("blood_products")) return SUPPORTIVE_SPECS.balanced_blood_products;
+  if (norm.includes("red_blood_cell")) return SUPPORTIVE_SPECS.packed_red_blood_cells;
+  if (norm.includes("hypertonic_saline") || norm.includes("sodium_chloride_3")) return SUPPORTIVE_SPECS.hypertonic_saline_3pct;
+  if (norm.includes("dextrose") && norm !== "dextromethorphan") return SUPPORTIVE_SPECS.dextrose_iv;
+  if (norm.includes("ringer") || norm.includes("balanced_crystalloid") || norm.includes("balanced_isotonic")) {
+    return SUPPORTIVE_SPECS.balanced_crystalloid;
+  }
+  if (norm.includes("normal_saline") || norm.includes("sodium_chloride_0") || norm.includes("isotonic_saline") || norm.includes("isotonic_crystalloid") || norm.includes("sodium_chloride_isotonic") || norm.includes("sodium_chloride_cold")) {
+    return SUPPORTIVE_SPECS.sodium_chloride_0_9;
+  }
+  if (atcs && atcs.some((a) => SUPPORTIVE_ATC_PREFIXES.some((p) => a.toUpperCase().startsWith(p)))) {
+    const a0 = atcs[0]?.toUpperCase() ?? "";
+    if (a0.startsWith("V03AN")) return SUPPORTIVE_SPECS.medical_oxygen;
+    if (a0.startsWith("B05BA03")) return SUPPORTIVE_SPECS.dextrose_iv;
+    if (a0.startsWith("B05AX")) return SUPPORTIVE_SPECS.packed_red_blood_cells;
+    return SUPPORTIVE_SPECS.balanced_crystalloid;
+  }
+  return null;
+}
+
+function base64UrlToUtf8(b64url: string): string {
+  const padded = b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function humanizeDrugId(rawId: string, fallbackNameEs?: string): string {
+  const cleanId = rawId.trim().toLowerCase();
+  if (FRIENDLY_DISPLAY_OVERRIDES[cleanId]) return FRIENDLY_DISPLAY_OVERRIDES[cleanId];
+  if (fallbackNameEs) {
+    // Strip parenthetical clinical prose from Pascal Clínico display names so the drug token stays clean
+    const stripped = fallbackNameEs.replace(/\s*\([^)]*\)/g, "").trim();
+    if (stripped.length >= 2 && stripped.length <= 72) return stripped;
+  }
+  const spaced = rawId.trim().replace(/_+/g, " ").replace(/\s+/g, " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+function formatDailyDoseForBridge(dailyDoseMg: number | null | undefined, route?: string): string | null {
+  if (dailyDoseMg == null || !Number.isFinite(dailyDoseMg) || dailyDoseMg <= 0) return null;
+  const rounded = Math.round(dailyDoseMg * 100) / 100;
+  const routeSfx = route && route !== "oral" && route !== "enteral_tube" ? ` ${route.toUpperCase()}` : "";
+  const formatted = `${rounded} mg/24h${routeSfx}`;
+  return formatted.slice(0, 32);
+}
+
+function mapAge(ageYears: number | null | undefined, frailModifier: boolean): { age_band: AgeBand; pediatric_sub_band: PediatricSubBand | null } {
+  if (ageYears != null && Number.isFinite(ageYears) && ageYears >= 0) {
+    if (ageYears < 18) {
+      const sub: PediatricSubBand =
+        ageYears <= 2 ? "0-2" : ageYears <= 5 ? "3-5" : ageYears <= 11 ? "6-11" : "12-17";
+      return { age_band: "0-17", pediatric_sub_band: sub };
+    }
+    if (ageYears <= 39) return { age_band: "18-39", pediatric_sub_band: null };
+    if (ageYears <= 64) return { age_band: "40-64", pediatric_sub_band: null };
+    if (ageYears <= 79) return { age_band: "65-79", pediatric_sub_band: null };
+    return { age_band: "80+", pediatric_sub_band: null };
+  }
+  if (frailModifier) return { age_band: "65-79", pediatric_sub_band: null };
+  return { age_band: "40-64", pediatric_sub_band: null };
+}
+
+export function extractPascalDxTokenFromUrlOrHash(rawInput: string): string | null {
+  const hashIdx = rawInput.indexOf("#");
+  const fragment = hashIdx >= 0 ? rawInput.slice(hashIdx + 1) : rawInput.replace(/^#/, "");
+  if (!fragment.includes("pascal_dx_orders=")) return null;
+  try {
+    const params = new URLSearchParams(fragment);
+    const token = params.get("pascal_dx_orders");
+    if (!token || token.length > MAX_PASCAL_DX_TOKEN_CHARS) return null;
+    return token.trim();
+  } catch {
+    return null;
+  }
+}
+
+export function decodePascalDxOrdersHash(
+  rawHashOrUrl: string,
+  defaultCountryIso2 = "CL",
+): DecodedPascalDxHandoff | null {
+  const token = extractPascalDxTokenFromUrlOrHash(rawHashOrUrl);
+  if (!token) return null;
+
+  let payload: PascalDxPayload;
+  try {
+    const parsed = JSON.parse(base64UrlToUtf8(token));
+    if (!parsed || typeof parsed !== "object") return null;
+    payload = parsed as PascalDxPayload;
+    if (payload.source !== "pascal-dx" && !Array.isArray(payload.orders) && !payload.patient_state) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  const ps = payload.patient_state ?? {};
+  const mods = ps.modifiers ?? {};
+  const notices: string[] = [];
+  const contextBadges: string[] = [];
+  const unmappedAllergies: string[] = [];
+  const supportiveMap = new Map<string, PascalDxSupportiveChip>();
+
+  // 1. Profile hydration (0% PHI)
+  const frailFlag = Boolean(mods.age_ge_75_or_frail);
+  const { age_band, pediatric_sub_band } = mapAge(ps.age_years, frailFlag);
+  const sexRaw = (ps.sex ?? "unknown").toLowerCase();
+  const sex: PatientProfileInput["sex"] =
+    sexRaw === "female" ? "female" : sexRaw === "male" ? "male" : "unspecified";
+
+  // Guard Pascal Clínico's default 70 kg weight when age_years <= 10!
+  let safeWeightKg: number | null = null;
+  if (typeof ps.weight_kg === "number" && Number.isFinite(ps.weight_kg) && ps.weight_kg >= 2 && ps.weight_kg <= 250) {
+    if (age_band === "0-17") {
+      const isDefaultAdultTrap = ps.age_years != null && ps.age_years <= 10 && ps.weight_kg === 70;
+      if (!isDefaultAdultTrap) {
+        safeWeightKg = Math.round(ps.weight_kg * 10) / 10;
+      } else {
+        notices.push("Se omitió el peso por defecto (70 kg) en paciente pediátrico ≤10 años; ingresa el peso real en kg para posología pediátrica.");
+      }
+    }
+  }
+
+  const mappedAllergies: AllergyTag[] = [];
+  for (const al of ps.allergies ?? []) {
+    const k = String(al).trim().toLowerCase();
+    if (ALLERGY_MAP[k]) {
+      if (!mappedAllergies.includes(ALLERGY_MAP[k])) mappedAllergies.push(ALLERGY_MAP[k]);
+    } else if (UNMAPPED_ALLERGY_LABELS_ES[k]) {
+      unmappedAllergies.push(UNMAPPED_ALLERGY_LABELS_ES[k]);
+    } else if (k) {
+      unmappedAllergies.push(sanitizeNoteNoPhi(k));
+    }
+  }
+
+  const isReproductiveAge =
+    age_band === "18-39" || age_band === "40-64" || (age_band === "0-17" && pediatric_sub_band === "12-17");
+  const pregnant = Boolean(mods.pregnancy) && sex !== "male" && isReproductiveAge;
+  const lactating = Boolean(mods.lactating) && sex !== "male" && isReproductiveAge && !pregnant;
+  const renal_status: PatientProfileInput["renal_status"] = mods.ckd_gfr_lt_30
+    ? "severe_ckd"
+    : mods.ckd_moderate
+      ? "moderate_ckd"
+      : "normal";
+  const hepatic_status: PatientProfileInput["hepatic_status"] =
+    mods.hepatic_impairment || mods.cirrhosis ? "impaired" : "normal";
+
+  if (mods.active_cancer || mods.metastatic_cancer) contextBadges.push("Cáncer activo");
+  if (mods.atrial_fibrillation) contextBadges.push("Fibrilación auricular");
+  if (mods.diabetes_mellitus) contextBadges.push("Diabetes mellitus");
+  if (mods.obesity_bmi_ge_30) contextBadges.push("Obesidad IMC ≥30");
+  if (typeof mods.host_immune_status === "string" && mods.host_immune_status !== "unknown" && mods.host_immune_status !== "immunocompetent") {
+    contextBadges.push(`Inmunocompromiso: ${sanitizeNoteNoPhi(mods.host_immune_status)}`);
+  }
+
+  // 2. Map external_baseline_drugs metadata by drug_id for friendly names & ATC fallback
+  const extById = new Map<string, PascalDxExternalDrugInput>();
+  for (const ext of ps.external_baseline_drugs ?? []) {
+    if (ext?.drug_id) extById.set(ext.drug_id.toLowerCase(), ext);
+  }
+  const baselineTier1Set = new Set((ps.baseline_tier1_drugs ?? []).map((x) => x.toLowerCase()));
+
+  // 3. Reconcile orders + optional future v2.2 unlinked_drugs
+  const medications: string[] = [];
+  const seenLower = new Set<string>();
+  const chronicMedications: string[] = [];
+  const stages: Record<string, TreatmentStage> = {};
+  const prescriptionSources: Record<string, PrescriptionSource> = {};
+  const purposes: Record<string, string> = {};
+  const doses: Record<string, string> = {};
+  const prescribers: Record<string, string> = {};
+  let baselineCount = 0;
+  let proposedCount = 0;
+  let overflowCount = 0;
+
+  const pushDrug = (
+    rawId: string,
+    opts: {
+      nameEs?: string;
+      atc?: string[];
+      dailyDoseMg?: number | null;
+      route?: string;
+      therapyStatus?: string;
+      daysOnTherapy?: number;
+      indication?: string;
+      isBaseline: boolean;
+    },
+  ) => {
+    const cleanId = rawId.trim().toLowerCase();
+    if (!cleanId) return;
+
+    // 3A. Isolate hospital supportive/procedural entries (clinical_bridge_only) into banner chips
+    const sup = matchSupportiveEntry(cleanId, opts.atc);
+    if (sup) {
+      supportiveMap.set(sup.id, sup);
+      return;
+    }
+
+    // 3B. Handle special external_baseline_drugs IDs (including generic NSAID class placeholder)
+    if (cleanId in EXTERNAL_ID_BRIDGES) {
+      const bridged = EXTERNAL_ID_BRIDGES[cleanId];
+      if (bridged === null) {
+        notices.push("Se indicó AINE genérico en Pascal Clínico: agrega arriba el AINE concreto (ej. ibuprofeno o naproxeno) para analizar interacciones exactas.");
+        return;
+      }
+      rawId = bridged;
+      opts.nameEs = bridged;
+    }
+
+    const displayName = humanizeDrugId(rawId, opts.nameEs);
+    const key = displayName.toLowerCase();
+    if (seenLower.has(key)) {
+      if (opts.isBaseline && stages[key] === "to_start") {
+        stages[key] = "chronic_months";
+        if (!chronicMedications.includes(displayName)) chronicMedications.push(displayName);
+      }
+      return;
+    }
+    if (medications.length >= MAX_ANALYZE_MEDICATIONS) {
+      overflowCount += 1;
+      return;
+    }
+
+    seenLower.add(key);
+    medications.push(displayName);
+    if (opts.isBaseline) baselineCount += 1;
+    else proposedCount += 1;
+
+    const status = (opts.therapyStatus ?? (opts.isBaseline ? "chronic" : "new_start")).toLowerCase();
+    if (status === "chronic" || (status === "days_known" && (opts.daysOnTherapy ?? 0) >= 60)) {
+      stages[key] = "chronic_months";
+      chronicMedications.push(displayName);
+    } else if (status === "days_known") {
+      stages[key] = "starting_weeks";
+    } else {
+      stages[key] = "to_start";
+    }
+
+    prescriptionSources[key] = "prescribed_md";
+    prescribers[key] = opts.isBaseline ? "Basal" : "Pascal Clínico";
+    if (opts.indication && opts.indication.trim()) {
+      purposes[key] = sanitizeNoteNoPhi(opts.indication).slice(0, 64);
+    }
+    const doseStr = formatDailyDoseForBridge(opts.dailyDoseMg, opts.route);
+    if (doseStr) {
+      doses[key] = doseStr;
+    }
+  };
+
+  for (const ord of payload.orders ?? []) {
+    if (!ord?.drug_id) continue;
+    const ext = extById.get(ord.drug_id.toLowerCase());
+    const isBase =
+      baselineTier1Set.has(ord.drug_id.toLowerCase()) ||
+      Boolean(ext) ||
+      ord.therapy_status === "chronic";
+    pushDrug(ext?.inn_en || ord.drug_id, {
+      nameEs: ext?.name_es,
+      atc: ord.atc ?? ext?.atc,
+      dailyDoseMg: ord.daily_dose_mg,
+      route: ord.route,
+      therapyStatus: ord.therapy_status,
+      daysOnTherapy: ord.days_on_therapy,
+      indication: ord.indication,
+      isBaseline: isBase,
+    });
+  }
+
+  // Forward-compatible support for contract v2.2 `unlinked_drugs[]`
+  for (const u of payload.unlinked_drugs ?? []) {
+    const rawKey = (u.inn_en || u.drug_name_es || "").trim();
+    if (!rawKey) continue;
+    pushDrug(rawKey, {
+      nameEs: u.drug_name_es,
+      atc: u.atc,
+      therapyStatus: "new_start",
+      isBaseline: false,
+    });
+  }
+
+  if (overflowCount > 0) {
+    notices.push(`Se importaron los primeros ${MAX_ANALYZE_MEDICATIONS} medicamentos (${overflowCount} omitidos por el límite máximo por consulta).`);
+  }
+  if (medications.length === 0) {
+    notices.push("Se importó el perfil y contexto clínico desde Pascal Clínico sin fármacos vinculados aún — agrega medicamentos arriba para analizar.");
+  }
+
+  // 4. Contextual cross-alerts between isolated hospital supportive items and imported drugs
+  const supportiveCrossAlerts: string[] = [];
+  const medJoined = medications.join(" ").toLowerCase();
+  if (supportiveMap.has("medical_oxygen") && medJoined.includes("bleomicin") || (supportiveMap.has("medical_oxygen") && medJoined.includes("bleomycin"))) {
+    supportiveCrossAlerts.push("Oxígeno medicinal + Bleomicina: riesgo de toxicidad pulmonar grave con FiO2 elevada (mantener SpO2 objetivo 88–92 % según protocolo).");
+  }
+  if (supportiveMap.has("balanced_crystalloid") && (medJoined.includes("ceftriaxon") || medJoined.includes("ceftriaxone"))) {
+    supportiveCrossAlerts.push("Cristaloide con calcio (Ringer Lactato) + Ceftriaxona: no administrar simultáneamente por la misma vía Y (riesgo de precipitación, contraindicado en neonatos).");
+  }
+  if (supportiveMap.has("therapeutic_plasma_exchange") && /(rituximab|eculizumab|ravulizumab|inmunoglobulina|ivig|enalapril|ramipril|lisinopril)/.test(medJoined)) {
+    supportiveCrossAlerts.push("Plasmaféresis (PLEX): depura anticuerpos monoclonales/IGIV (administrar tras la sesión) y puede causar reacciones bradicinérgicas graves con IECA.");
+  }
+
+  const iso2 = /^[A-Z]{2}$/.test(defaultCountryIso2.toUpperCase()) ? defaultCountryIso2.toUpperCase() : "CL";
+  const allChronic = medications.length > 0 && chronicMedications.length === medications.length;
+
+  const profile: PatientProfileInput = {
+    age_band,
+    pediatric_sub_band,
+    weight_kg: safeWeightKg,
+    sex,
+    country_iso2: iso2,
+    pregnant,
+    lactating,
+    pregnant_or_lactating: pregnant || lactating,
+    renal_status,
+    hepatic_status,
+    is_frail_older_adult: frailFlag && (age_band === "65-79" || age_band === "80+"),
+    allergies: mappedAllergies,
+    exposures: [],
+    treatment_duration: allChronic ? "chronic" : "short_course",
+    known_genotypes: [],
+  };
+
+  const careContext: CareContextInput = {
+    observed_symptoms: [],
+    adherence_barriers: [],
+    dinner_style: iso2 === "ES" ? "spain" : "latam",
+  };
+
+  const settingKey = (ps.setting ?? "outpatient").toLowerCase();
+  const banner: PascalDxOriginBanner = {
+    diseaseId: sanitizeNoteNoPhi(payload.disease_id || ""),
+    diseaseNameEs: sanitizeNoteNoPhi(payload.disease_name_es || "Caso clínico"),
+    icd11Code: sanitizeNoteNoPhi(payload.icd11_code || ""),
+    scenarioId: payload.scenario_id ? sanitizeNoteNoPhi(payload.scenario_id) : null,
+    lineId: payload.line_id ? sanitizeNoteNoPhi(payload.line_id) : null,
+    settingLabelEs: SETTING_LABELS_ES[settingKey] || sanitizeNoteNoPhi(settingKey),
+    contractVersion: sanitizeNoteNoPhi(payload.contract_version || "2.1.0"),
+    baselineCount,
+    proposedCount,
+    supportiveCareItems: Array.from(supportiveMap.values()),
+    supportiveCrossAlerts,
+    unmappedAllergies,
+    contextBadges,
+    notices,
+  };
+
+  return {
+    medications,
+    chronicMedications,
+    stages,
+    prescriptionSources,
+    purposes,
+    doses,
+    prescribers,
+    profile,
+    careContext,
+    banner,
+  };
+}

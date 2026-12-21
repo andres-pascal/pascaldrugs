@@ -1,0 +1,8 @@
+{
+  "wave_id": "wave_10c_v2270_rxcui_and_route_hygiene",
+  "app_version": "2.27.0",
+  "reviewed_iso": "2026-12-21",
+  "license_attestation": "clean_room_commercial_no_samd_zero_phi",
+  "status": "approved",
+  "summary_es": "Wave 10C (v2.27.0): Backfill de RxCUI NLM RxNav (dominio público) + códigos ATC secundarios/rutas explícitas + separación de 6 rutas locales/oftálmicas de alto riesgo sin CYP sistémico."
+}

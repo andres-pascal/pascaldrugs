@@ -1,0 +1,251 @@
+[
+  {
+    "inn_en": "rifaximin",
+    "enzyme_roles": [
+      {
+        "enzyme": "P-gp",
+        "role": "substrate",
+        "strength": "major",
+        "note_es": "Absorción sistémica muy aumentada si se inhibe P-gp (ej. ciclosporina)."
+      }
+    ],
+    "hepatic_alert_es": "En cirrosis Child-Pugh C aumenta la exposición sistémica a rifaximina; extremar vigilancia si coexisten inhibidores P-gp como ciclosporina.",
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "sulfasalazine",
+    "pd_risk_tags": [
+      "myelosuppression",
+      "gi_bleed",
+      "nephrotoxic"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Mantener hidratación adecuada por riesgo de cristaluria y vigilar creatinina.",
+      "severe_ckd": "Evitar o extremar precaución en ERC severa por acumulación de metabolitos y riesgo de nefrotoxicidad/cristaluria."
+    },
+    "hepatic_alert_es": "Monitorizar transaminasas y hemograma; evitar en insuficiencia hepática grave.",
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "desmopressin",
+    "pd_risk_tags": [
+      "hyponatremia_risk"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Precaución y vigilancia de sodio sérico; evitar en TFG <50 mL/min para indicaciones de nicturia.",
+      "severe_ckd": "Contraindicada en ERC moderada-severa (TFG <50 mL/min) por riesgo alto de hiponatremia severa."
+    },
+    "geriatric_alert_es": "Alto riesgo de hiponatremia sintomática en ≥65 años; controlar sodio sérico basal y a los 3–7 días.",
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "clindamycin",
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "minor",
+        "note_es": "Metabolismo parcial por CYP3A4."
+      }
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "eplerenone",
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "sensitive",
+        "note_es": "Contraindicada con inhibidores potentes de CYP3A4 (riesgo de hiperkalemia grave)."
+      }
+    ],
+    "pd_risk_tags": [
+      "hyperkalemia",
+      "potassium_sparing_diuretic"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Monitorizar potasio y creatinina estrechamente; contraindicada si K+ >5,5 mEq/L o TFG <30 mL/min.",
+      "severe_ckd": "Contraindicada en ERC severa (TFG <30 mL/min) por alto riesgo de hiperkalemia potencialmente mortal."
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "darunavir",
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "inhibitor",
+        "strength": "strong",
+        "note_es": "Habitualmente coadministrado con ritonavir/cobicistat (inhibición potente CYP3A4)."
+      },
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "note_es": "Inductores potentes CYP3A4 (rifampicina) desploman niveles y provocan fracaso virológico."
+      },
+      {
+        "enzyme": "P-gp",
+        "role": "inhibitor",
+        "strength": "moderate",
+        "note_es": "Aumenta exposición de sustratos de P-gp."
+      }
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "telmisartan",
+    "enzyme_roles": [
+      {
+        "enzyme": "P-gp",
+        "role": "inhibitor",
+        "strength": "weak",
+        "note_es": "Puede elevar concentraciones plasmáticas de digoxina."
+      }
+    ],
+    "pd_risk_tags": [
+      "hyperkalemia",
+      "raas_blocker",
+      "arb"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "valsartan",
+    "pd_risk_tags": [
+      "hyperkalemia",
+      "raas_blocker",
+      "arb"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "labetalol",
+    "pd_risk_tags": [
+      "beta_blocker",
+      "nonselective_beta_blocker",
+      "bradycardia_av_block"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "doxazosin",
+    "pd_risk_tags": [
+      "antihypertensive",
+      "orthostatic_hypotension"
+    ],
+    "geriatric_alert_es": "Riesgo aumentado de hipotensión ortostática y caídas en adultos mayores; iniciar por la noche en dosis bajas.",
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "melatonin",
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP1A2",
+        "role": "substrate",
+        "strength": "sensitive",
+        "note_es": "Fluvoxamina eleva AUC de melatonina hasta 17 veces."
+      }
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ezetimibe",
+    "enzyme_roles": [
+      {
+        "enzyme": "SLCO1B1",
+        "role": "substrate",
+        "strength": "minor",
+        "note_es": "Ciclosporina eleva exposición a ezetimiba 3–12 veces."
+      }
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "acyclovir",
+    "pd_risk_tags": [
+      "nephrotoxic"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar intervalo posológico según TFG y mantener hidratación adecuada.",
+      "severe_ckd": "Reducción obligatoria de dosis/intervalo en ERC severa por riesgo de cristaluria y neurotoxicidad por aciclovir."
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "valacyclovir",
+    "pd_risk_tags": [
+      "nephrotoxic"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar frecuencia posológica según TFG y mantener hidratación.",
+      "severe_ckd": "Ajuste estricto obligatorio en ERC severa para evitar encefalopatía/neurotoxicidad por aciclovir."
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cefepime",
+    "renal_alerts_es": {
+      "moderate_ckd": "Ajustar intervalo según TFG para evitar acumulación neurotóxica.",
+      "severe_ckd": "Ajuste renal crítico obligatorio: el exceso de dosis en ERC severa provoca encefalopatía, mioclonías y estatus epiléptico no convulsivo."
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "progesterone",
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP3A4",
+        "role": "substrate",
+        "strength": "major",
+        "note_es": "Inductores potentes de CYP3A4 (rifampicina, carbamazepina) reducen su eficacia."
+      }
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "oxytocin",
+    "pd_risk_tags": [
+      "uterotonic"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "cetirizine",
+    "pd_risk_tags": [
+      "cns_depression"
+    ],
+    "renal_alerts_es": {
+      "moderate_ckd": "Valorar reducción a 5 mg/día si TFG 30–49 mL/min.",
+      "severe_ckd": "Reducir a 5 mg cada 48 h en ERC severa (TFG 10–29 mL/min) y evitar en diálisis/TFG <10."
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "formoterol",
+    "pd_risk_tags": [
+      "beta2_agonist"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "olodaterol",
+    "pd_risk_tags": [
+      "beta2_agonist"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "icosapent ethyl",
+    "pd_risk_tags": [
+      "bleeding_risk"
+    ],
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "pyrazinamide",
+    "hepatic_alert_es": "Riesgo relevante de hepatotoxicidad (DILI); contraindicada en hepatopatía grave activa y requiere control de transaminasas.",
+    "review_status": "approved"
+  }
+]

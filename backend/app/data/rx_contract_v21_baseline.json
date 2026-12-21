@@ -1,0 +1,2986 @@
+{
+  "snapshot": {
+    "contract_version": "2.1.0",
+    "source_kb_version": "2.1.0-seed",
+    "source_last_reviewed_at": "2026-12-12",
+    "drug_count": 30,
+    "drugs": {
+      "acetaminophen": {
+        "name_es": "Paracetamol",
+        "rxcui": "161",
+        "atc": [
+          "N02BE01"
+        ],
+        "tags": [
+          "ANALGESIC_NON_NSAID"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 2000
+      },
+      "amiodarone": {
+        "name_es": "Amiodarona",
+        "rxcui": "703",
+        "atc": [
+          "C01BD01"
+        ],
+        "tags": [
+          "ANTIARRHYTHMIC_III",
+          "QT_KNOWN",
+          "CYP3A4_MOD_INH",
+          "PGP_INH"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 200
+      },
+      "amlodipine": {
+        "name_es": "Amlodipino",
+        "rxcui": "17767",
+        "atc": [
+          "C08CA01"
+        ],
+        "tags": [
+          "CCB_DHP",
+          "ANTIHYPERTENSIVE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 5
+      },
+      "apixaban": {
+        "name_es": "Apixabán",
+        "rxcui": "1364430",
+        "atc": [
+          "B01AF02"
+        ],
+        "tags": [
+          "DOAC",
+          "ANTICOAGULANT",
+          "CYP3A4_PGP_DUAL_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 10
+      },
+      "atorvastatin": {
+        "name_es": "Atorvastatina",
+        "rxcui": "83367",
+        "atc": [
+          "C10AA05"
+        ],
+        "tags": [
+          "STATIN",
+          "CYP3A4_SUBSTRATE",
+          "OATP1B1_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 40
+      },
+      "calcium_carbonate": {
+        "name_es": "Carbonato de calcio",
+        "rxcui": "1897",
+        "atc": [
+          "A12AA04"
+        ],
+        "tags": [
+          "POLYVALENT_CATION"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1500
+      },
+      "ciprofloxacin": {
+        "name_es": "Ciprofloxacino",
+        "rxcui": "2551",
+        "atc": [
+          "J01MA02"
+        ],
+        "tags": [
+          "FLUOROQUINOLONE",
+          "QT_KNOWN",
+          "CHELATABLE_CATION",
+          "CYP1A2_STRONG_INH",
+          "ANTIMICROBIAL"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1000
+      },
+      "clarithromycin": {
+        "name_es": "Claritromicina",
+        "rxcui": "21212",
+        "atc": [
+          "J01FA09"
+        ],
+        "tags": [
+          "MACROLIDE",
+          "QT_KNOWN",
+          "CYP3A4_STRONG_INH",
+          "CYP3A4_STRONG_MBI",
+          "PGP_INH",
+          "OATP1B1_INH",
+          "ANTIMICROBIAL"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1000
+      },
+      "doxycycline": {
+        "name_es": "Doxiciclina",
+        "rxcui": "3640",
+        "atc": [
+          "J01AA02"
+        ],
+        "tags": [
+          "TETRACYCLINE",
+          "CHELATABLE_CATION",
+          "ANTIMICROBIAL"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 200
+      },
+      "fentanyl": {
+        "name_es": "Fentanilo",
+        "rxcui": "4337",
+        "atc": [
+          "N01AH01"
+        ],
+        "tags": [
+          "OPIOID",
+          "SEROTONERGIC",
+          "CYP3A4_SUBSTRATE",
+          "HIGH_EH"
+        ],
+        "available_routes": [
+          "iv",
+          "transdermal"
+        ],
+        "route": "iv",
+        "daily_dose_mg": 1.2
+      },
+      "furosemide": {
+        "name_es": "Furosemida",
+        "rxcui": "4603",
+        "atc": [
+          "C03CA01"
+        ],
+        "tags": [
+          "LOOP_DIURETIC",
+          "K_DEPLETING",
+          "OAT1_3_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 40
+      },
+      "ibuprofen": {
+        "name_es": "Ibuprofeno",
+        "rxcui": "5640",
+        "atc": [
+          "M01AE01"
+        ],
+        "tags": [
+          "NSAID",
+          "NEPHROTOXIC",
+          "BLEED_GI"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1200
+      },
+      "isavuconazole": {
+        "name_es": "Isavuconazol",
+        "rxcui": "1605257",
+        "atc": [
+          "J02AC05"
+        ],
+        "tags": [
+          "ANTIFUNGAL_AZOLE",
+          "QT_SHORTENING",
+          "CYP3A4_MOD_INH"
+        ],
+        "available_routes": [
+          "iv",
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 200
+      },
+      "levofloxacin": {
+        "name_es": "Levofloxacino",
+        "rxcui": "82122",
+        "atc": [
+          "J01MA12"
+        ],
+        "tags": [
+          "FLUOROQUINOLONE",
+          "QT_KNOWN",
+          "CHELATABLE_CATION",
+          "ANTIMICROBIAL"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 750
+      },
+      "linezolid": {
+        "name_es": "Linezolid",
+        "rxcui": "190376",
+        "atc": [
+          "J01XX08"
+        ],
+        "tags": [
+          "OXAZOLIDINONE",
+          "MAOI_REVERSIBLE",
+          "ANTIMICROBIAL",
+          "MYELOSUPPRESSIVE"
+        ],
+        "available_routes": [
+          "iv",
+          "oral",
+          "enteral_tube"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1200
+      },
+      "meropenem": {
+        "name_es": "Meropenem",
+        "rxcui": "29561",
+        "atc": [
+          "J01DH02"
+        ],
+        "tags": [
+          "CARBAPENEM",
+          "ANTIMICROBIAL",
+          "BETA_LACTAM_HYDROPHILIC"
+        ],
+        "available_routes": [
+          "iv"
+        ],
+        "route": "iv",
+        "daily_dose_mg": 3000
+      },
+      "omeprazole": {
+        "name_es": "Omeprazol",
+        "rxcui": "7646",
+        "atc": [
+          "A02BC01"
+        ],
+        "tags": [
+          "PPI",
+          "CYP2C19_MBI"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 40
+      },
+      "ondansetron": {
+        "name_es": "Ondansetrón",
+        "rxcui": "26225",
+        "atc": [
+          "A04AA01"
+        ],
+        "tags": [
+          "ANTIEMETIC_5HT3",
+          "QT_KNOWN",
+          "SEROTONERGIC"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 12
+      },
+      "paroxetine": {
+        "name_es": "Paroxetina",
+        "rxcui": "32937",
+        "atc": [
+          "N06AB05"
+        ],
+        "tags": [
+          "SSRI",
+          "SSRI_OR_SNRI",
+          "SEROTONERGIC",
+          "CYP2D6_STRONG_MBI",
+          "ANTIDEPRESSANT"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 20
+      },
+      "phenytoin": {
+        "name_es": "Fenitoína",
+        "rxcui": "8183",
+        "atc": [
+          "N03AB02"
+        ],
+        "tags": [
+          "ANTICONVULSANT",
+          "NTI_TDM",
+          "CYP3A4_STRONG_IND",
+          "NONLINEAR_MM"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 300
+      },
+      "posaconazole_susp": {
+        "name_es": "Posaconazol suspensión oral",
+        "rxcui": "282446",
+        "atc": [
+          "J02AC04"
+        ],
+        "tags": [
+          "ANTIFUNGAL_AZOLE",
+          "PH_DEPENDENT_ABSORPTION",
+          "CYP3A4_STRONG_INH",
+          "QT_CONDITIONAL"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 600
+      },
+      "quetiapine": {
+        "name_es": "Quetiapina",
+        "rxcui": "51272",
+        "atc": [
+          "N05AH04"
+        ],
+        "tags": [
+          "ANTIPSYCHOTIC_ATYPICAL",
+          "QT_CONDITIONAL",
+          "ANTICHOLINERGIC",
+          "SEDATIVE_FRID",
+          "CYP3A4_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 50
+      },
+      "rifampin": {
+        "name_es": "Rifampicina",
+        "rxcui": "9384",
+        "atc": [
+          "J04AB02"
+        ],
+        "tags": [
+          "ANTIMICROBIAL",
+          "CYP3A4_STRONG_IND",
+          "OATP1B1_INH"
+        ],
+        "available_routes": [
+          "oral",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 600
+      },
+      "rosuvastatin": {
+        "name_es": "Rosuvastatina",
+        "rxcui": "301542",
+        "atc": [
+          "C10AA07"
+        ],
+        "tags": [
+          "STATIN",
+          "OATP1B1_SUBSTRATE",
+          "BCRP_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 20
+      },
+      "simvastatin": {
+        "name_es": "Simvastatina",
+        "rxcui": "36567",
+        "atc": [
+          "C10AA01"
+        ],
+        "tags": [
+          "STATIN",
+          "SIMVASTATIN_SENSITIVE_3A4",
+          "CYP3A4_SUBSTRATE",
+          "OATP1B1_SUBSTRATE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 40
+      },
+      "spironolactone": {
+        "name_es": "Espironolactona",
+        "rxcui": "9997",
+        "atc": [
+          "C03DA01"
+        ],
+        "tags": [
+          "K_SPARING_DIURETIC",
+          "HYPERKALEMIC"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 25
+      },
+      "tamoxifen": {
+        "name_es": "Tamoxifeno",
+        "rxcui": "10324",
+        "atc": [
+          "L02BA01"
+        ],
+        "tags": [
+          "PRODRUG_CYP2D6",
+          "ONCOLOGY_ENDOCRINE"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 20
+      },
+      "valproate": {
+        "name_es": "Ácido valproico",
+        "rxcui": "11118",
+        "atc": [
+          "N03AG01"
+        ],
+        "tags": [
+          "ANTICONVULSANT",
+          "VALPROATE",
+          "NTI_TDM"
+        ],
+        "available_routes": [
+          "oral",
+          "enteral_tube",
+          "iv"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 1000
+      },
+      "venlafaxine": {
+        "name_es": "Venlafaxina",
+        "rxcui": "39786",
+        "atc": [
+          "N06AX16"
+        ],
+        "tags": [
+          "SNRI",
+          "SSRI_OR_SNRI",
+          "SEROTONERGIC",
+          "ANTIDEPRESSANT"
+        ],
+        "available_routes": [
+          "oral"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 75
+      },
+      "voriconazole": {
+        "name_es": "Voriconazol",
+        "rxcui": "121243",
+        "atc": [
+          "J02AC03"
+        ],
+        "tags": [
+          "ANTIFUNGAL_AZOLE",
+          "QT_KNOWN",
+          "CYP3A4_STRONG_INH",
+          "NTI_TDM"
+        ],
+        "available_routes": [
+          "iv",
+          "oral",
+          "enteral_tube"
+        ],
+        "route": "oral",
+        "daily_dose_mg": 400
+      }
+    },
+    "hard_guardrails": [
+      {
+        "id": "GR_CARBAPENEM_VALPROATE",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "CARBAPENEM",
+          "VALPROATE"
+        ],
+        "message": "Contraindicación clínica crítica: Carbapenémico + Valproato desploma niveles séricos 60-90% en <48h (estatus epiléptico)."
+      },
+      {
+        "id": "GR_LINEZOLID_SSRI",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "MAOI_REVERSIBLE",
+          "SSRI_OR_SNRI"
+        ],
+        "message": "Alerta FDA de alto riesgo: Linezolid + ISRS/IRSN (síndrome serotoninérgico grave; evitar salvo sin alternativa bajo vigilancia intensiva)."
+      },
+      {
+        "id": "GR_RIFAMPIN_DOAC",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "CYP3A4_STRONG_IND",
+          "DOAC"
+        ],
+        "message": "Contraindicación FDA/ESC/ISTH: Inductor potente CYP3A4/P-gp (rifampicina/fenitoína) + DOAC (pérdida crítica de anticoagulación)."
+      },
+      {
+        "id": "GR_SIMVASTATIN_STRONG_3A4",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "SIMVASTATIN_SENSITIVE_3A4",
+          "CYP3A4_STRONG_INH"
+        ],
+        "message": "Contraindicación FDA (Boxed/Label): Simvastatina + inhibidor potente CYP3A4 (claritromicina, voriconazol, posaconazol — riesgo extremo de rabdomiólisis)."
+      }
+    ],
+    "snapshot_sha256": "ce7f779f559cd185"
+  },
+  "atc_class_matrix": {
+    "matrix_version": "2.4.0-prescale-v62",
+    "last_updated": "2026-12-18",
+    "description_es": "Matriz Tier-2 v1.2 de seguridad farmacológica por clase ATC-7/RxClass para medicamentos esenciales OMS con monografía PK pendiente o medicación basal fuera del catálogo PASCAL-Rx v2.1. Jamás fabrica parámetros PK cuantitativos (AUCR/fm_h).",
+    "atc_tag_rules": [
+      {
+        "rule_id": "ATC_CARBAPENEMS",
+        "atc_prefix": "J01DH",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CARBAPENEM",
+          "ANTIMICROBIAL",
+          "BETA_LACTAM_HYDROPHILIC"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "FDA_CLASS_CARBAPENEM_VALPROATE"
+      },
+      {
+        "rule_id": "ATC_SSRI",
+        "atc_prefix": "N06AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SSRI",
+          "SSRI_OR_SNRI",
+          "SEROTONERGIC",
+          "ANTIDEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_SEROTONIN"
+      },
+      {
+        "rule_id": "ATC_SNRI_VENLA_DESVENLA_DULOX",
+        "atc_prefix": "N06AX16",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SNRI",
+          "SSRI_OR_SNRI",
+          "SEROTONERGIC",
+          "ANTIDEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_SEROTONIN"
+      },
+      {
+        "rule_id": "ATC_SNRI_DULOXETINE",
+        "atc_prefix": "N06AX21",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SNRI",
+          "SSRI_OR_SNRI",
+          "SEROTONERGIC",
+          "ANTIDEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_SEROTONIN"
+      },
+      {
+        "rule_id": "ATC_MACROLIDES_QT",
+        "atc_prefix": "J01FA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MACROLIDE",
+          "QT_KNOWN",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_EMA_QT_KNOWN"
+      },
+      {
+        "rule_id": "ATC_MACROLIDES_CYP3A4_EXCL_AZITHRO",
+        "atc_prefix": "J01FA",
+        "exclude_atc_codes": [
+          "J01FA10",
+          "J01FA02"
+        ],
+        "inferred_tags": [
+          "CYP3A4_STRONG_INH"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "FDA_DDI_MACROLIDE_CYP3A4"
+      },
+      {
+        "rule_id": "ATC_FLUOROQUINOLONES",
+        "atc_prefix": "J01MA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "FLUOROQUINOLONE",
+          "QT_KNOWN",
+          "CHELATABLE_CATION",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_CLASS_FLUOROQUINOLONE"
+      },
+      {
+        "rule_id": "ATC_BENZODIAZEPINES_ANXIOLYTIC",
+        "atc_prefix": "N05BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BENZODIAZEPINE",
+          "CNS_RESP_DEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_BZD_OPIOID"
+      },
+      {
+        "rule_id": "ATC_BENZODIAZEPINES_HYPNOTIC",
+        "atc_prefix": "N05CD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BENZODIAZEPINE",
+          "CNS_RESP_DEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_BZD_OPIOID"
+      },
+      {
+        "rule_id": "ATC_OPIOIDS",
+        "atc_prefix": "N02A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "OPIOID",
+          "CNS_RESP_DEPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_BOXED_WARNING_BZD_OPIOID"
+      },
+      {
+        "rule_id": "ATC_ACEI",
+        "atc_prefix": "C09AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ACE_INHIBITOR",
+          "RAAS_BLOCKER",
+          "HYPERKALEMIC",
+          "ANGIOEDEMA_BRADYKININ"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_ARNI",
+        "atc_prefix": "C09DX04",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ARNI",
+          "RAAS_BLOCKER",
+          "HYPERKALEMIC",
+          "ANGIOEDEMA_BRADYKININ"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_BETA_BLOCKERS",
+        "atc_prefix": "C07A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_BLOCKER",
+          "BRADYCARDIC_AV_BLOCK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_NON_DHP_CCB_VERAPAMIL",
+        "atc_prefix": "C08DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NON_DHP_CCB",
+          "BRADYCARDIC_AV_BLOCK",
+          "NEGATIVE_INOTROPE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AHA_ACC_HFSA_HF_2022"
+      },
+      {
+        "rule_id": "ATC_NON_DHP_CCB_DILTIAZEM",
+        "atc_prefix": "C08DB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NON_DHP_CCB",
+          "BRADYCARDIC_AV_BLOCK",
+          "NEGATIVE_INOTROPE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AHA_ACC_HFSA_HF_2022"
+      },
+      {
+        "rule_id": "ATC_NSAIDS",
+        "atc_prefix": "M01A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NSAID",
+          "NEPHROTOXIC",
+          "BLEED_GI"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AHA_ACC_HFSA_HF_2022"
+      },
+      {
+        "rule_id": "ATC_AMPHOTERICIN_B",
+        "atc_prefix": "J02AA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "POLYENE_NEPHROTOXIC",
+          "NEPHROTOXIC",
+          "K_DEPLETING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_ASPERGILLOSIS_2016"
+      },
+      {
+        "rule_id": "ATC_DOAC_XA",
+        "atc_prefix": "B01AF",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DOAC",
+          "ANTICOAGULANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_CLASS_DOAC_CYP3A4"
+      },
+      {
+        "rule_id": "ATC_TRIAZOLES",
+        "atc_prefix": "J02AC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIFUNGAL_AZOLE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_ASPERGILLOSIS_2016"
+      },
+      {
+        "rule_id": "ATC_HEPARINS_LMWH",
+        "atc_prefix": "B01AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTICOAGULANT",
+          "HEPARIN_OR_LMWH"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_PE_2019"
+      },
+      {
+        "rule_id": "ATC_THROMBOLYTICS",
+        "atc_prefix": "B01AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "THROMBOLYTIC",
+          "HIGH_BLEED_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_PE_2019"
+      },
+      {
+        "rule_id": "ATC_CLOPIDOGREL",
+        "atc_prefix": "B01AC04",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPLATELET",
+          "P2Y12_INHIBITOR",
+          "PRODRUG_CLOPIDOGREL_2C19"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_TICAGRELOR",
+        "atc_prefix": "B01AC24",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPLATELET",
+          "P2Y12_INHIBITOR",
+          "TICAGRELOR_3A4"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_ASPIRIN",
+        "atc_prefix": "B01AC06",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPLATELET",
+          "BLEED_GI"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_VANCOMYCIN_GLYCOPEPTIDE",
+        "atc_prefix": "J01XA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "GLYCOPEPTIDE_NEPHROTOXIC",
+          "NEPHROTOXIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "SSC_SEPSIS_2021"
+      },
+      {
+        "rule_id": "ATC_PIPERACILLIN_TAZOBACTAM",
+        "atc_prefix": "J01CR05",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PIPERACILLIN_TAZOBACTAM",
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "SSC_SEPSIS_2021"
+      },
+      {
+        "rule_id": "ATC_DEXAMETHASONE",
+        "atc_prefix": "H02AB02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SYSTEMIC_CORTICOSTEROID",
+          "HYPERGLYCEMIC",
+          "CYP3A4_IND_MODERATE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESCMID_MENINGITIS_2016"
+      },
+      {
+        "rule_id": "ATC_SGLT2_INHIBITORS",
+        "atc_prefix": "A10BK",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SGLT2_INHIBITOR",
+          "EUGLYCEMIC_DKA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ADA_EASD_JBDS_DKA_2024"
+      },
+      {
+        "rule_id": "ATC_METFORMIN",
+        "atc_prefix": "A10BA02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "METFORMIN",
+          "LACTIC_ACIDOSIS_AKI_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ADA_EASD_JBDS_DKA_2024"
+      },
+      {
+        "rule_id": "ATC_INSULINS",
+        "atc_prefix": "A10A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "INSULIN",
+          "HYPOKALEMIA_SHIFT",
+          "HYPOGLYCEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ADA_EASD_JBDS_DKA_2024"
+      },
+      {
+        "rule_id": "ATC_LITHIUM",
+        "atc_prefix": "N05AN01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "LITHIUM_NTI",
+          "NTI_TDM",
+          "MOOD_STABILIZER"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "CANMAT_ISBD_BIPOLAR_2018"
+      },
+      {
+        "rule_id": "ATC_PREDNISONE_METHYLPRED",
+        "atc_prefix": "H02AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SYSTEMIC_CORTICOSTEROID",
+          "HYPERGLYCEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GOLD_COPD_2023_2024"
+      },
+      {
+        "rule_id": "ATC_NONSELECTIVE_BB",
+        "atc_prefix": "C07AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NONSELECTIVE_BETA_BLOCKER",
+          "BRONCHOSPASM_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GOLD_COPD_2023_2024"
+      },
+      {
+        "rule_id": "ATC_CEPHALOSPORINS_3RD_4TH",
+        "atc_prefix": "J01DD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CEPHALOSPORIN_3G",
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_CEPHALOSPORINS_4TH",
+        "atc_prefix": "J01DE",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CEPHALOSPORIN_4G",
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL",
+          "RENAL_NEUROTOXIC_CEFEPIME"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_PENICILLIN_BETA_LACTAMASE_INH",
+        "atc_prefix": "J01CR",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PENICILLIN_BLI",
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_AMINOGLYCOSIDES",
+        "atc_prefix": "J01GB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "AMINOGLYCOSIDE",
+          "NEPHROTOXIC",
+          "OTOTOXIC",
+          "NTI_TDM",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_TMP_SMX",
+        "atc_prefix": "J01EE01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TMP_SMX",
+          "HYPERKALEMIC",
+          "ANTIMICROBIAL",
+          "CYP2C9_INH"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_NITROFURANTOIN",
+        "atc_prefix": "J01XE01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NITROFURANTOIN",
+          "URINARY_ANTISEPTIC",
+          "AVOID_CRCL_LT_30"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_METRONIDAZOLE",
+        "atc_prefix": "J01XD01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NITROIMIDAZOLE",
+          "CYP2C9_INH",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_PPI_ALL",
+        "atc_prefix": "A02BC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PPI",
+          "GASTROPROTECTIVE",
+          "PH_ELEVATING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_PPI_OMEPRAZOLE_ESOMEPRAZOLE_2C19",
+        "atc_prefix": "A02BC01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CYP2C19_MBI"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_PPI_ESOMEPRAZOLE_2C19",
+        "atc_prefix": "A02BC05",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CYP2C19_MBI"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_SOMATOSTATIN_OCTREOTIDE",
+        "atc_prefix": "H01CB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VASOACTIVE_SPLANCHNIC",
+          "QT_CONDITIONAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_INHALED_BRONCHODILATORS_SABA",
+        "atc_prefix": "R03AC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BRONCHODILATOR_BETA2",
+          "HYPOKALEMIA_SHIFT",
+          "TACHYCARDIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GINA_ASTHMA_2024"
+      },
+      {
+        "rule_id": "ATC_INHALED_COMBO_SABA_SAMA_ICS",
+        "atc_prefix": "R03AL",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BRONCHODILATOR_BETA2",
+          "ANTICHOLINERGIC_INHALED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GOLD_COPD_2023_2024"
+      },
+      {
+        "rule_id": "ATC_INHALED_ICS_LABA",
+        "atc_prefix": "R03AK",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ICS_CONTROLLER",
+          "BRONCHODILATOR_BETA2"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GINA_ASTHMA_2024"
+      },
+      {
+        "rule_id": "ATC_INHALED_ANTICHOLINERGICS",
+        "atc_prefix": "R03BB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTICHOLINERGIC_INHALED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GOLD_COPD_2023_2024"
+      },
+      {
+        "rule_id": "ATC_MAGNESIUM_SULFATE",
+        "atc_prefix": "B05XA05",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MAGNESIUM_IV",
+          "RENAL_ACCUMULATION_MG"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GINA_ASTHMA_2024"
+      },
+      {
+        "rule_id": "ATC_ARB",
+        "atc_prefix": "C09CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ARB",
+          "RAAS_BLOCKER",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_THIAZIDES",
+        "atc_prefix": "C03AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "THIAZIDE_DIURETIC",
+          "K_DEPLETING",
+          "HYPONATREMIA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_LOOP_DIURETICS",
+        "atc_prefix": "C03CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "LOOP_DIURETIC",
+          "K_DEPLETING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_MRA",
+        "atc_prefix": "C03DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MRA",
+          "K_SPARING_DIURETIC",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "rule_id": "ATC_VKA_WARFARIN",
+        "atc_prefix": "B01AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VKA_WARFARIN",
+          "ANTICOAGULANT",
+          "NTI_TDM",
+          "CYP2C9_SUBSTRATE"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_DABIGATRAN",
+        "atc_prefix": "B01AE07",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DOAC",
+          "ANTICOAGULANT",
+          "PGP_SUBSTRATE"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_AF_2024"
+      },
+      {
+        "rule_id": "ATC_DIGOXIN",
+        "atc_prefix": "C01AA05",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DIGOXIN_NTI",
+          "NTI_TDM",
+          "PGP_SUBSTRATE",
+          "BRADYCARDIC_AV_BLOCK"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ESC_AF_2024"
+      },
+      {
+        "rule_id": "ATC_ANTIARRHYTHMIC_IC",
+        "atc_prefix": "C01BC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIARRHYTHMIC_IC",
+          "PROARRHYTHMIC_STRUCTURAL_HD"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_AF_2024"
+      },
+      {
+        "rule_id": "ATC_VASOPRESSORS_ADRENERGIC",
+        "atc_prefix": "C01CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VASOPRESSOR_CATECHOLAMINE",
+          "TACHYCARDIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "SSC_SEPSIS_2021"
+      },
+      {
+        "rule_id": "ATC_DHP_CCB",
+        "atc_prefix": "C08CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CCB_DHP",
+          "ANTIHYPERTENSIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_NITRATES",
+        "atc_prefix": "C01DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NITRATE_VASODILATOR",
+          "HYPOTENSIVE_PDE5_CONTRA"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_LEVOTHYROXINE",
+        "atc_prefix": "H03AA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "THYROID_HORMONE",
+          "CHELATABLE_CATION",
+          "NTI_TDM"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_COLCHICINE",
+        "atc_prefix": "M04AC01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "COLCHICINE_NTI",
+          "CYP3A4_PGP_DUAL_SUBSTRATE",
+          "NTI_TDM"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_METHOTREXATE",
+        "atc_prefix": "L04AX03",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "METHOTREXATE_NTI",
+          "NTI_TDM",
+          "MYELOSUPPRESSIVE"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_BALANCED_CRYSTALLOIDS",
+        "atc_prefix": "B05BB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IV_CRYSTALLOID_FLUID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIEPILEPTIC_LEVETIRACETAM",
+        "atc_prefix": "N03AX14",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTICONVULSANT_NON_INDUCER"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AES_SE_2016"
+      },
+      {
+        "rule_id": "ATC_ANALGESIC_NON_NSAID",
+        "atc_prefix": "N02BE01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANALGESIC_NON_NSAID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_OXYTOCIN_UTEROTONIC",
+        "atc_prefix": "H01BB02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "UTEROTONIC",
+          "OXYTOCIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_MISOPROSTOL_OB",
+        "atc_prefix": "G02AD06",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PROSTAGLANDIN_UTEROTONIC",
+          "TERATOGEN_PREGNANCY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_METHOTREXATE_L01BA",
+        "atc_prefix": "L01BA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "METHOTREXATE_NTI",
+          "TERATOGEN_PREGNANCY",
+          "RENAL_ELIMINATED"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_HYDRALAZINE",
+        "atc_prefix": "C02DB02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VASODILATOR_OB",
+          "ANTIHYPERTENSIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ARTEMISININ_ANTIMALARIAL",
+        "atc_prefix": "P01B",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIMALARIAL_ARTEMISININ",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTITUBERCULAR_RIPE",
+        "atc_prefix": "J04A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTITUBERCULAR",
+          "HEPATOTOXIC_MONITOR"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_HUMAN_ALBUMIN",
+        "atc_prefix": "B05AA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VOLUME_EXPANDER_ALBUMIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_PENICILLINS_BROAD_AMPICILLIN",
+        "atc_prefix": "J01CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTISTAPHYLOCOCCAL_PENICILLIN",
+        "atc_prefix": "J01CF",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTITHYROID_THIONAMIDES",
+        "atc_prefix": "H03B",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTITHYROID_THIONAMIDE",
+          "HEPATOTOXIC_MONITOR"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_GLUCAGON",
+        "atc_prefix": "H04AA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "COUNTERREGULATORY_GLUCAGON",
+          "ANTIDOTE_BB_HYPOGLYCEMIA"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_DEXTROSE_GLUCOSE_IV",
+        "atc_prefix": "B05BA03",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DEXTROSE_IV_RESCUE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIDOTES_NAC_NALOXONE_PRALIDOXIME",
+        "atc_prefix": "V03AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOXICOLOGY_ANTIDOTE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ATROPINE_ANTICHOLINERGIC",
+        "atc_prefix": "A03BA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTICHOLINERGIC_RESCUE",
+          "CHRONOTROPE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ADENOSINE",
+        "atc_prefix": "C01EB10",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "AV_NODAL_BLOCKER_ULTRASHORT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIHISTAMINES_H1",
+        "atc_prefix": "R06A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIHISTAMINE_H1"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_OSMOTIC_LAXATIVES_LACTULOSE",
+        "atc_prefix": "A06AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "OSMOTIC_LAXATIVE_AMMONIA_LOWERING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_INTESTINAL_ANTIINFECTIVES_RIFAXIMIN_VANCO_PO",
+        "atc_prefix": "A07AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NONABSORBABLE_GI_ANTIBIOTIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_TRIPTANS_5HT1B1D_MIGRAINE",
+        "atc_prefix": "N02CC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SEROTONERGIC_TRIPTAN",
+          "VASOCONSTRICTOR_CORONARY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIEPILEPTICS_OTHER_LEVETIRACETAM_LAMOTRIGINE",
+        "atc_prefix": "N03AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIEPILEPTIC_NON_INDUCER"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIVIRALS_ACYCLOVIR_ART",
+        "atc_prefix": "J05A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SYSTEMIC_ANTIVIRAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIGOUT_ALLOPURINOL_COLCHICINE",
+        "atc_prefix": "M04A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIGOUT_THERAPY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_IMMUNOSUPPRESSANTS_DMARDS_MTX",
+        "atc_prefix": "L04A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IMMUNOSUPPRESSANT_DMARD"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_IRON_PREPARATIONS_ANEMIA",
+        "atc_prefix": "B03A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "POLYVALENT_CATION",
+          "IRON_SUPPLEMENT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIGLAUCOMA_OPHTHALMIC_ACETAZOLAMIDE",
+        "atc_prefix": "S01E",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIGLAUCOMA_IOP_LOWERING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_TOPICAL_CORTICOSTEROIDS_DERM",
+        "atc_prefix": "D07A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOPICAL_CORTICOSTEROID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_MEDICAL_GASES_OXYGEN_CO",
+        "atc_prefix": "V03AN",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MEDICAL_OXYGEN_THERAPY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_VITAMINS_THIAMINE_B1",
+        "atc_prefix": "A11DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "THIAMINE_WERNICKE_PROPHYLAXIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_DERM_IMMUNOMODULATORS",
+        "atc_prefix": "D11AH",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOPICAL_CALCINEURIN_OR_BIOLOGIC_AD"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAD_ATOPIC_DERM_2023"
+      },
+      {
+        "rule_id": "ATC_VITAMIN_D_ANALOGS",
+        "atc_prefix": "A11CC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VITAMIN_D_BONE_HEALTH"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WORLD_FALLS_GUIDELINES_2022"
+      },
+      {
+        "rule_id": "ATC_BLOOD_PRODUCTS_PEX",
+        "atc_prefix": "B05AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BLOOD_PRODUCT_PLASMA_EXCHANGE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ISTH_TTP_2020"
+      },
+      {
+        "rule_id": "ATC_BISPHOSPHONATES",
+        "atc_prefix": "M05BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BISPHOSPHONATE_OSTEOPOROSIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WORLD_FALLS_GUIDELINES_2022"
+      },
+      {
+        "rule_id": "ATC_ATYPICAL_ANTIPSYCHOTICS_DIBENZ",
+        "atc_prefix": "N05AH",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPSYCHOTIC",
+          "QT_PROLONGING",
+          "ANTICHOLINERGIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "APA_SCHIZOPHRENIA_2020"
+      },
+      {
+        "rule_id": "ATC_ATYPICAL_ANTIPSYCHOTICS_OTHER",
+        "atc_prefix": "N05AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPSYCHOTIC",
+          "QT_PROLONGING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "APA_SCHIZOPHRENIA_2020"
+      },
+      {
+        "rule_id": "ATC_HALOPERIDOL_BUTYROPHENONES",
+        "atc_prefix": "N05AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPSYCHOTIC",
+          "QT_PROLONGING",
+          "DOPAMINE_BLOCKER"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAEP_PROJECT_BETA_2012"
+      },
+      {
+        "rule_id": "ATC_DEXMEDETOMIDINE_ICU_SEDATIVE",
+        "atc_prefix": "N05CM",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ALPHA2_SEDATIVE_ICU",
+          "BRADYCARDIA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "SCCM_PADIS_2018"
+      },
+      {
+        "rule_id": "ATC_TRICYCLIC_ANTIDEPRESSANTS",
+        "atc_prefix": "N06AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TCA",
+          "ANTICHOLINERGIC",
+          "QT_PROLONGING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FDA_AEMPS_GERIATRIC_SAFETY"
+      },
+      {
+        "rule_id": "ATC_MOUD_OPIOID_AGONISTS",
+        "atc_prefix": "N07BC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MOUD_OPIOID_THERAPY",
+          "OPIOID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ASAM_OUD_2020"
+      },
+      {
+        "rule_id": "ATC_ALPHA1_BLOCKERS_PRAZOSIN",
+        "atc_prefix": "C02CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ALPHA1_BLOCKER",
+          "ORTHOSTATIC_HYPOTENSION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "VA_DOD_PTSD_2023"
+      },
+      {
+        "rule_id": "ATC_CLASS_III_AMIODARONE_ANTIARRHYTHMIC",
+        "atc_prefix": "C01BD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "AMIO_CLASS_III",
+          "QT_KNOWN",
+          "BRADYCARDIC_AV_BLOCK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACC_AHA_HRS_SVT_FLUTTER_2016"
+      },
+      {
+        "rule_id": "ATC_STATINS_HMG_COA_REDUCTASE",
+        "atc_prefix": "C10AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "STATIN",
+          "MYOPATHY_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACC_AHA_PAD_2024"
+      },
+      {
+        "rule_id": "ATC_BROMOCRIPTINE_DOPAMINE_AGONIST",
+        "atc_prefix": "G02CB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PROLACTIN_INHIBITOR",
+          "THROMBOSIS_CAUTION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_HFA_PPCM_2019"
+      },
+      {
+        "rule_id": "ATC_FLUDROCORTISONE_MINERALOCORTICOID",
+        "atc_prefix": "H02AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MINERALOCORTICOID",
+          "FLUID_RETENTION_HYPOKALEMIA"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_SYNCOPE_2018"
+      },
+      {
+        "rule_id": "ATC_INTRANASAL_CORTICOSTEROIDS",
+        "atc_prefix": "R01AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "INTRANASAL_STEROID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_RHINOSINUSITIS_2012"
+      },
+      {
+        "rule_id": "ATC_LINEZOLID_OXAZOLIDINONE_MAOI",
+        "atc_prefix": "J01XX08",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MAOI_LINEZOLID",
+          "ANTI_MRSA",
+          "SEROTONERGIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_ATS_HAP_VAP_2016"
+      },
+      {
+        "rule_id": "ATC_PENICILLIN_G_BENZATHINE_NARROW",
+        "atc_prefix": "J01CE",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AHA_JONES_RHD_2015"
+      },
+      {
+        "rule_id": "ATC_POTASSIUM_SALTS",
+        "atc_prefix": "A12BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "POTASSIUM_SUPPLEMENT",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NEJM_HYPOKALEMIA_1998"
+      },
+      {
+        "rule_id": "ATC_CALCIUM_SALTS_IV_ORAL",
+        "atc_prefix": "A12AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CALCIUM_ELECTROLYTE",
+          "CHELATABLE_CATION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IWH_HYPOPARATHYROIDISM_2022"
+      },
+      {
+        "rule_id": "ATC_NON_STATIN_LIPID_EZETIMIBE_PCSK9",
+        "atc_prefix": "C10AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "LIPID_LOWERING_NON_STATIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AHA_ACC_CHOLESTEROL_2018"
+      },
+      {
+        "rule_id": "ATC_DENOSUMAB_RANKL_INHIBITOR",
+        "atc_prefix": "M05BX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIRESORPTIVE_RANKL",
+          "HYPOCALCEMIA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ES_OSTEOPOROSIS_2019"
+      },
+      {
+        "rule_id": "ATC_RASBURICASE_TLS_DETOX",
+        "atc_prefix": "V03AF",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "URATE_OXIDASE",
+          "G6PD_HEMOLYSIS_CONTRAINDICATED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NEJM_TLS_2011"
+      },
+      {
+        "rule_id": "ATC_DIRECT_THROMBIN_INHIBITORS_NON_HEPARIN",
+        "atc_prefix": "B01AE",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NON_HEPARIN_ANTICOAGULANT",
+          "ANTICOAGULANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ASH_HIT_2018"
+      },
+      {
+        "rule_id": "ATC_HEMATO_ONCOLOGY_CYTOREDUCTIVE_PI",
+        "atc_prefix": "L01XX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTINEOPLASTIC_HEMATO",
+          "MYELOSUPPRESSIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IMWG_MYELOMA_2014"
+      },
+      {
+        "rule_id": "ATC_LENALIDOMIDE_IMID",
+        "atc_prefix": "L04AX04",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IMID_TERATOGEN",
+          "VTE_PROPHYLAXIS_REQUIRED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IMWG_MYELOMA_2014"
+      },
+      {
+        "rule_id": "ATC_TOPICAL_VITAMIN_D_ANALOGS_PSORIASIS",
+        "atc_prefix": "D05AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOPICAL_ANTIPSORIATIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAD_NPF_PSORIASIS_2021"
+      },
+      {
+        "rule_id": "ATC_PERMETHRIN_PYRETHRIN_SCABICIDE",
+        "atc_prefix": "P03AC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOPICAL_ECTOPARASITICIDE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IACS_SCABIES_2020"
+      },
+      {
+        "rule_id": "ATC_IVERMECTIN_ORAL_ANTIPARASITIC",
+        "atc_prefix": "P02CF",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ORAL_ANTIPARASITIC_IVERMECTIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IACS_SCABIES_2020"
+      },
+      {
+        "rule_id": "ATC_VESTIBULAR_SUPPRESSANTS_VERTIGO",
+        "atc_prefix": "N07CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VESTIBULAR_SUPPRESSANT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAO_HNS_BPPV_2017"
+      },
+      {
+        "rule_id": "ATC_CEPHALOSPORIN_2ND_GEN",
+        "atc_prefix": "J01DC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAP_PEDIATRIC_UTI_2011"
+      },
+      {
+        "rule_id": "ATC_VASOPRESSIN_TERLIPRESSIN_ANALOGS",
+        "atc_prefix": "H01BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VASOPRESSOR_SPLANCHNIC",
+          "ISCHEMIA_CAUTION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "EASL_HRSAKI_2024"
+      },
+      {
+        "rule_id": "ATC_AMINOSALICYLATES_5ASA_IBD",
+        "atc_prefix": "A07EC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IBD_5ASA_ANTIINFLAMMATORY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AGA_UC_2024"
+      },
+      {
+        "rule_id": "ATC_TNF_ALPHA_INHIBITORS_BIOLOGIC",
+        "atc_prefix": "L04AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BIOLOGIC_IMMUNOSUPPRESSANT",
+          "TB_HBV_SCREEN_REQUIRED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AGA_UC_2024"
+      },
+      {
+        "rule_id": "ATC_ECHINOCANDINS_INVASIVE_CANDIDA",
+        "atc_prefix": "J02AX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIFUNGAL_ECHINOCANDIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_CANDIDIASIS_2016"
+      },
+      {
+        "rule_id": "ATC_CEPHALOSPORIN_1ST_GEN_MSSA",
+        "atc_prefix": "J01DB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "JAMA_SAB_2025"
+      },
+      {
+        "rule_id": "ATC_DAPTOMYCIN_LIPOPEPTIDE",
+        "atc_prefix": "J01XX",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIMICROBIAL",
+          "MYOPATHY_CK_MONITOR"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "JAMA_SAB_2025"
+      },
+      {
+        "rule_id": "ATC_IVIG_IMMUNOGLOBULIN",
+        "atc_prefix": "J06BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IMMUNOMODULATOR_IVIG",
+          "THROMBOSIS_VOLUME_CAUTION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACR_MISC_2022"
+      },
+      {
+        "rule_id": "ATC_ALBUMIN_PLASMA_SUBSTITUTE",
+        "atc_prefix": "B05AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "COLLOID_ALBUMIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "EASL_HRSAKI_2024"
+      },
+      {
+        "rule_id": "ATC_AMPHOTERICIN_B_POLYENE",
+        "atc_prefix": "J02AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIFUNGAL_POLYENE",
+          "NEPHROTOXIC_K_MG_WASTING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_CRYPTO_2022"
+      },
+      {
+        "rule_id": "ATC_PYRIMETHAMINE_ANTITOXOPLASMA",
+        "atc_prefix": "P01BD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIFOLATE_MYELOSUPPRESSIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NIH_TOXO_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIVIRAL_NUCLEOSIDES_REMDESIVIR_VALACICLOVIR",
+        "atc_prefix": "J05AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIVIRAL_NUCLEOSIDE",
+          "RENAL_ADJUST_REQUIRED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NEJM_ZOSTER_2013"
+      },
+      {
+        "rule_id": "ATC_PDE5_INHIBITORS_ERECTILE",
+        "atc_prefix": "G04BE",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PDE5_INHIBITOR",
+          "NITRATE_CONTRAINDICATED_FATAL_HYPOTENSION"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AUA_ED_2018"
+      },
+      {
+        "rule_id": "ATC_ALPHA_BLOCKERS_UROSELECTIVE_BPH",
+        "atc_prefix": "G04CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ALPHA1_BLOCKER_ORTHOSTASIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AUA_BPH_AUR_2021"
+      },
+      {
+        "rule_id": "ATC_TETANUS_IMMUNOGLOBULIN",
+        "atc_prefix": "J06BB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "HYPERIMMUNE_GLOBULIN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "LANCET_TETANUS_2026"
+      },
+      {
+        "rule_id": "ATC_CYCLOPHOSPHAMIDE_ALKYLATING",
+        "atc_prefix": "L01AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CYTOTOXIC_IMMUNOSUPPRESSANT",
+          "TERATOGEN_MAJOR"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "KDIGO_GLOMERULAR_2021"
+      },
+      {
+        "rule_id": "ATC_RITUXIMAB_ANTI_CD20",
+        "atc_prefix": "L01FA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BIOLOGIC_IMMUNOSUPPRESSANT",
+          "HBV_REACTIVATION_SCREEN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "KDIGO_GLOMERULAR_2021"
+      },
+      {
+        "rule_id": "ATC_ANTICHOLINESTERASE_PYRIDOSTIGMINE",
+        "atc_prefix": "N07AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CHOLINERGIC_AGENT",
+          "HOLD_ON_INTUBATION_MG_CRISIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "MG_CONSENSUS_2020"
+      },
+      {
+        "rule_id": "ATC_DANTROLENE_MUSCLE_RELAXANT",
+        "atc_prefix": "M03CA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "RYR1_ANTAGONIST_ANTIDOTE",
+          "HEPATOTOXIC_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AJP_NMS_2007"
+      },
+      {
+        "rule_id": "ATC_DOPAMINE_AGONIST_BROMOCRIPTINE",
+        "atc_prefix": "N04BC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DOPAMINE_AGONIST"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AJP_NMS_2007"
+      },
+      {
+        "rule_id": "ATC_CYPROHEPTADINE_5HT2A_ANTAGONIST",
+        "atc_prefix": "R06AX02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SEROTONIN_ANTAGONIST_ANTIDOTE",
+          "ANTICHOLINERGIC_BURDEN"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NEJM_SEROTONIN_2005"
+      },
+      {
+        "rule_id": "ATC_LEVODOPA_CARBIDOPA_DOPAMINERGIC",
+        "atc_prefix": "N04BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DOPAMINERGIC_NEVER_ABRUPT_STOP"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "JAMA_PARKINSON_2020"
+      },
+      {
+        "rule_id": "ATC_NITROFURANTOIN_URINARY_STEWARDSHIP",
+        "atc_prefix": "J01XE",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "URINARY_ANTISEPTIC_AVOID_GFR_LT30_AND_PROSTATITIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_CYSTITIS_2011"
+      },
+      {
+        "rule_id": "ATC_FOSFOMYCIN_URINARY_SINGLE_DOSE",
+        "atc_prefix": "J01XX01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "URINARY_SINGLE_DOSE_STEWARDSHIP"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "IDSA_CYSTITIS_2011"
+      },
+      {
+        "rule_id": "ATC_PROSTAGLANDINS_MISOPROSTOL_OBGYN",
+        "atc_prefix": "G02AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "UTEROTONIC_PROSTAGLANDIN",
+          "TERATOGEN_ABORTIFACIENT"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACOG_PB200_EPL_2018"
+      },
+      {
+        "rule_id": "ATC_ANTI_D_IMMUNOGLOBULIN_RHIG",
+        "atc_prefix": "J06BB01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "RH_ISOIMMUNIZATION_PROPHYLAXIS"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACOG_PB200_EPL_2018"
+      },
+      {
+        "rule_id": "ATC_URSODEOXYCHOLIC_ACID_ICP",
+        "atc_prefix": "A05AA02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "BILE_ACID_THERAPY_PREGNANCY_SAFE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "SMFM_ICP_2021"
+      },
+      {
+        "rule_id": "ATC_TRANEXAMIC_ACID_ANTIFIBRINOLYTIC",
+        "atc_prefix": "B02AA02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIFIBRINOLYTIC",
+          "THROMBOSIS_CHECK_WITH_COC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "FIGO_AUB_2018"
+      },
+      {
+        "rule_id": "ATC_EMERGENCY_CONTRACEPTION_LEVONORGESTREL",
+        "atc_prefix": "G03AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "EMERGENCY_CONTRACEPTION_CYP3A4_SENSITIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_IPV_2013"
+      },
+      {
+        "rule_id": "ATC_HAE_BRADYKININ_C1INH_ICATIBANT",
+        "atc_prefix": "B06AC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "HAE_TARGETED_ON_DEMAND_THERAPY"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WAO_EAACI_HAE_2021"
+      },
+      {
+        "rule_id": "ATC_HYDROXYCHLOROQUINE_SLE_ANCHOR",
+        "atc_prefix": "P01BA02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIMALARIAL_SLE_UNIVERSAL",
+          "RETINAL_SCREENING_AND_QT_CHECK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "EULAR_SLE_2023"
+      },
+      {
+        "rule_id": "ATC_HYPERICUM_ST_JOHNS_WORT_POTENT_INDUCER",
+        "atc_prefix": "N06AX25",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CYP3A4_STRONG_INDUCER",
+          "PGP_INDUCER",
+          "SEROTONERGIC_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "BJCP_SJW_INTERACTIONS_2002"
+      },
+      {
+        "rule_id": "ATC_DOXYLAMINE_PYRIDOXINE_PREGNANCY",
+        "atc_prefix": "R06AA09",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIEMETIC_PREGNANCY_1L"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACOG_PB189_NVP_2018"
+      },
+      {
+        "rule_id": "ATC_VKA_WARFARIN_ACENOCOUMAROL",
+        "atc_prefix": "B01AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "VITAMIN_K_ANTAGONIST",
+          "ANTICOAGULANT",
+          "BLEED_GI"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "CHEST_VTE_2021"
+      },
+      {
+        "rule_id": "ATC_NONSEL_BB_PROPRANOLOL_CARV_NADOLOL",
+        "atc_prefix": "C07AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "NONSEL_BETA_BLOCKER",
+          "BETA_BLOCKER",
+          "BRADYCARDIC_AV_BLOCK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GINA_2024"
+      },
+      {
+        "rule_id": "ATC_SYSTEMIC_CORTICOSTEROIDS",
+        "atc_prefix": "H02AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CORTICOSTEROID",
+          "CORTICOSTEROID_SYSTEMIC",
+          "HYPERGLYCEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_2023"
+      },
+      {
+        "rule_id": "ATC_POTASSIUM_SPARING_MRA",
+        "atc_prefix": "C03DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "POTASSIUM_SPARING",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "KDIGO_CKD_2024"
+      },
+      {
+        "rule_id": "ATC_POTASSIUM_SPARING_AMILORIDE",
+        "atc_prefix": "C03DB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "POTASSIUM_SPARING",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "KDIGO_CKD_2024"
+      },
+      {
+        "rule_id": "ATC_CLASS_IC_ANTIARRHYTHMIC",
+        "atc_prefix": "C01BC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CLASS_IC_ANTIARRHYTHMIC",
+          "PROARRHYTHMIC_STRUCTURAL_HD"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_AF_2024"
+      },
+      {
+        "rule_id": "ATC_ANTIEPILEPTICS_GENERAL",
+        "atc_prefix": "N03A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIEPILEPTIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ILAE_SE_2015"
+      },
+      {
+        "rule_id": "ATC_ASPIRIN_ANTIPLATELET",
+        "atc_prefix": "B01AC06",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIPLATELET_ASPIRIN",
+          "ANTIPLATELET",
+          "BLEED_GI"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_ACS_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIGOUT_ULT",
+        "atc_prefix": "M04AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIGOUT_ULT",
+          "SCAR_DRESS_SJS_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACR_GOUT_2020"
+      },
+      {
+        "rule_id": "ATC_PROKINETICS",
+        "atc_prefix": "A03FA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PROKINETIC",
+          "QT_KNOWN",
+          "DOPAMINE_ANTAGONIST"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WSES_BOLOGNA_SBO_2018"
+      },
+      {
+        "rule_id": "ATC_STIMULANT_LAXATIVES",
+        "atc_prefix": "A06AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "STIMULANT_LAXATIVE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WSES_BOLOGNA_SBO_2018"
+      },
+      {
+        "rule_id": "ATC_DIVALENT_CATIONS_IRON_CA",
+        "atc_prefix": "A12AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "DIVALENT_CATION"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "FDA_CLASS_FLUOROQUINOLONE"
+      },
+      {
+        "rule_id": "ATC_STATINS_CYP3A4_SENSITIVE",
+        "atc_prefix": "C10AA01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "STATIN_CYP3A4_SENSITIVE",
+          "MYOTOXIC"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "FDA_DDI_STATIN_CYP3A4"
+      },
+      {
+        "rule_id": "ATC_STATINS_ATORVA_CYP3A4",
+        "atc_prefix": "C10AA05",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "STATIN_CYP3A4_SENSITIVE",
+          "MYOTOXIC"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "FDA_DDI_STATIN_CYP3A4"
+      },
+      {
+        "rule_id": "ATC_PENICILLINS",
+        "atc_prefix": "J01C",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "PENICILLIN",
+          "BETA_LACTAM_HYDROPHILIC",
+          "ANTIMICROBIAL"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_2023"
+      },
+      {
+        "rule_id": "ATC_SABA_INHALED",
+        "atc_prefix": "R03AC",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "SABA"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "GINA_2024"
+      },
+      {
+        "rule_id": "ATC_TOPICAL_STEROIDS",
+        "atc_prefix": "D07A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOPICAL_STEROID"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAD_AD_2023"
+      },
+      {
+        "rule_id": "ATC_ONCOLOGY_CYTOTOXIC_L01",
+        "atc_prefix": "L01",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "MYELOSUPPRESSIVE",
+          "TERATOGEN_HIGH_RISK",
+          "LIVE_VACCINE_CONTRAINDICATED"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ASCO_IDSA_FN_2018"
+      },
+      {
+        "rule_id": "ATC_IMMUNOSUPPRESSANTS_L04",
+        "atc_prefix": "L04A",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IMMUNOSUPPRESSANT",
+          "LIVE_VACCINE_CONTRAINDICATED",
+          "INFECTION_REACTIVATION_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "EULAR_RA_2022"
+      },
+      {
+        "rule_id": "ATC_CALCINEURIN_INH_L04AD",
+        "atc_prefix": "L04AD",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CALCINEURIN_INHIBITOR",
+          "CYP3A4_SUBSTRATE_NTI",
+          "NEPHROTOXIC",
+          "HYPERKALEMIC"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "KDIGO_TRANSPLANT_2009"
+      },
+      {
+        "rule_id": "ATC_ESTROGENS_COMBINED_G03A",
+        "atc_prefix": "G03AA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ESTROGEN_PROTHROMBOTIC",
+          "VTE_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_PE_2019"
+      },
+      {
+        "rule_id": "ATC_ESTROGENS_G03C",
+        "atc_prefix": "G03C",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ESTROGEN_PROTHROMBOTIC",
+          "VTE_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ESC_PE_2019"
+      },
+      {
+        "rule_id": "ATC_RETINOIDS_SYSTEMIC_D10BA",
+        "atc_prefix": "D10BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TERATOGEN_HIGH_RISK",
+          "HEPATOTOXIC",
+          "RETINOID_SYSTEMIC"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAD_ACNE_2024"
+      },
+      {
+        "rule_id": "ATC_OPHTHALMIC_BETA_BLOCKERS_S01ED",
+        "atc_prefix": "S01ED",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "OPHTHALMIC_BETA_BLOCKER",
+          "BRADYCARDIC_AV_BLOCK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAO_POAG_2020"
+      },
+      {
+        "rule_id": "ATC_OPHTHALMIC_STEROIDS_S01BA",
+        "atc_prefix": "S01BA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "OPHTHALMIC_STEROID",
+          "IOP_ELEVATING"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "AAO_AACG_2020"
+      },
+      {
+        "rule_id": "ATC_ANTIDOTES_V03AB",
+        "atc_prefix": "V03AB",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "TOXICOLOGY_ANTIDOTE"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_2023"
+      },
+      {
+        "rule_id": "ATC_CDK46_INHIBITORS_PALBO_ABEMA",
+        "atc_prefix": "L01EF",
+        "exclude_atc_codes": [
+          "L01EF02"
+        ],
+        "inferred_tags": [
+          "CDK4_6_INHIBITOR",
+          "CYP3A4_SENSITIVE_CDK46",
+          "MYELOSUPPRESSIVE",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ABC_6_7_BREAST_CANCER_2024"
+      },
+      {
+        "rule_id": "ATC_CDK46_RIBOCICLIB_QT",
+        "atc_prefix": "L01EF02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CDK4_6_INHIBITOR",
+          "CYP3A4_SENSITIVE_CDK46",
+          "MYELOSUPPRESSIVE",
+          "ONCOLOGY_GI_DIARRHEA_RISK",
+          "QT_KNOWN"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "ABC_6_7_BREAST_CANCER_2024"
+      },
+      {
+        "rule_id": "ATC_CHECKPOINT_INHIBITORS_PD1_PDL1",
+        "atc_prefix": "L01FF",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CHECKPOINT_INHIBITOR_ICI",
+          "IRAE_IMMUNE_TOXICITY_RISK",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NCCN_IRAE_2024"
+      },
+      {
+        "rule_id": "ATC_CHECKPOINT_INHIBITOR_IPILIMUMAB",
+        "atc_prefix": "L01FX04",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "CHECKPOINT_INHIBITOR_ICI",
+          "IRAE_IMMUNE_TOXICITY_RISK",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "NCCN_IRAE_2024"
+      },
+      {
+        "rule_id": "ATC_FLUOROPYRIMIDINES_5FU",
+        "atc_prefix": "L01BC02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "FLUOROPYRIMIDINE_DPD",
+          "MYELOSUPPRESSIVE",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_FLUOROPYRIMIDINES_CAPECITABINE",
+        "atc_prefix": "L01BC06",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "FLUOROPYRIMIDINE_DPD",
+          "MYELOSUPPRESSIVE",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_IRINOTECAN_TOPO1",
+        "atc_prefix": "L01CE02",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "IRINOTECAN_UGT1A1",
+          "MYELOSUPPRESSIVE",
+          "ONCOLOGY_GI_DIARRHEA_RISK"
+        ],
+        "safety_scope": "pk_class_sentinel",
+        "provenance_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "rule_id": "ATC_ANTIMOTILITY_LOPERAMIDE",
+        "atc_prefix": "A07DA",
+        "exclude_atc_codes": [],
+        "inferred_tags": [
+          "ANTIMOTILITY_GI"
+        ],
+        "safety_scope": "pd_class_verified",
+        "provenance_ref": "ACG_ACUTE_DIARRHEA_2016"
+      }
+    ],
+    "class_guardrails": [
+      {
+        "id": "GR_CLASS_ACEI_ARNI_WASHOUT_36H",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "ACE_INHIBITOR",
+          "ARNI"
+        ],
+        "message": "IECA + ARNI (Sacubitril/Valsartán) concomitantes: riesgo grave de angioedema por bradicinina; obligatorio período de lavado ≥36 horas entre ambos.",
+        "guideline_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "id": "GR_CLASS_BZD_OPIOID_RESP_DEP",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "BENZODIAZEPINE",
+          "OPIOID"
+        ],
+        "message": "Benzodiacepina + opioide (Tier-2 clase ATC): riesgo aditivo de depresión respiratoria y sedación profunda; monitorizar oximetría/capnografía y vía aérea.",
+        "guideline_ref": "AES_SE_2016"
+      },
+      {
+        "id": "GR_CLASS_TRIPLE_WHAMMY_AKI",
+        "severity": "AVOID",
+        "required_tags": [
+          "RAAS_BLOCKER",
+          "LOOP_DIURETIC",
+          "NSAID"
+        ],
+        "message": "Triple Whammy (Bloqueante SRAA + diurético de asa + AINE): alto riesgo de lesión renal aguda hemodinámica y descompensación de IC.",
+        "guideline_ref": "AHA_ACC_HFSA_HF_2022"
+      },
+      {
+        "id": "GR_CLASS_NON_DHP_CCB_BB_AV_BLOCK",
+        "severity": "AVOID",
+        "required_tags": [
+          "NON_DHP_CCB",
+          "BETA_BLOCKER"
+        ],
+        "message": "Calcioantagonista no-DHP (verapamilo/diltiazem) + betabloqueante: riesgo de bradicardia severa, bloqueo AV y depresión miocárdica.",
+        "guideline_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "id": "GR_CLASS_POLYENE_NEPHRO_STACK",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "POLYENE_NEPHROTOXIC",
+          "NEPHROTOXIC"
+        ],
+        "message": "Anfotericina B + otro nefrotóxico: vigilar creatinina, K+ y Mg2+ diarios y asegurar prehidratación salina.",
+        "guideline_ref": "IDSA_ASPERGILLOSIS_2016"
+      },
+      {
+        "id": "GR_CLASS_ANTICOAG_NSAID_BLEED",
+        "severity": "AVOID",
+        "required_tags": [
+          "ANTICOAGULANT",
+          "NSAID"
+        ],
+        "message": "Anticoagulante + AINE (Tier-2 clase ATC): incrementa sustancialmente el riesgo de hemorragia digestiva y mayor; evitar AINEs sistémicos y preferir paracetamol o analgesia no AINE.",
+        "guideline_ref": "ESC_PE_2019"
+      },
+      {
+        "id": "GR_CLASS_OMEPRAZOLE_CLOPIDOGREL_2C19",
+        "severity": "AVOID",
+        "required_tags": [
+          "CYP2C19_MBI",
+          "PRODRUG_CLOPIDOGREL_2C19"
+        ],
+        "message": "Omeprazol/Esomeprazol + Clopidogrel (Tier-2 clase ATC): inhibición basada en mecanismo de CYP2C19 reduce la bioactivación de clopidogrel; reemplazar por pantoprazol.",
+        "guideline_ref": "ESC_ACS_2023"
+      },
+      {
+        "id": "GR_CLASS_TICAGRELOR_STRONG_3A4_INH",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "TICAGRELOR_3A4",
+          "CYP3A4_STRONG_INH"
+        ],
+        "message": "Ticagrelor + inhibidor potente CYP3A4 (claritromicina, voriconazol, posaconazol): aumento marcado de exposición a ticagrelor y sangrado mayor; contraindicado según ficha técnica/ESC.",
+        "guideline_ref": "ESC_ACS_2023"
+      },
+      {
+        "id": "GR_CLASS_TICAGRELOR_STRONG_3A4_IND",
+        "severity": "AVOID",
+        "required_tags": [
+          "TICAGRELOR_3A4",
+          "CYP3A4_STRONG_IND"
+        ],
+        "message": "Ticagrelor + inductor potente CYP3A4 (rifampicina, fenitoína): pérdida crítica de inhibición plaquetaria con riesgo de trombosis del stent.",
+        "guideline_ref": "ESC_ACS_2023"
+      },
+      {
+        "id": "GR_CLASS_VANC_PIPTAZO_AKI",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "GLYCOPEPTIDE_NEPHROTOXIC",
+          "PIPERACILLIN_TAZOBACTAM"
+        ],
+        "message": "Vancomicina + Piperacilina/Tazobactam (Tier-2 clase ATC): asociación consistente con lesión renal aguda (AKI); monitorizar creatinina diaria y AUC de vancomicina o preferir cefepima/meropenem cuando sea equivalente.",
+        "guideline_ref": "SSC_SEPSIS_2021"
+      },
+      {
+        "id": "GR_CLASS_INSULIN_LOOP_HYPOKALEMIA",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "INSULIN",
+          "LOOP_DIURETIC"
+        ],
+        "message": "Insulina IV + diurético de asa (Tier-2 clase ATC): riesgo aditivo de hipokalemia severa y arritmias durante el tratamiento de CAD; medir K+ cada 2 h y reponer agresivamente.",
+        "guideline_ref": "ADA_EASD_JBDS_DKA_2024"
+      },
+      {
+        "id": "GR_CLASS_LITHIUM_NSAID_TOXICITY",
+        "severity": "AVOID",
+        "required_tags": [
+          "LITHIUM_NTI",
+          "NSAID"
+        ],
+        "message": "Litio + AINE (Tier-2 clase ATC): los AINEs reducen el aclaramiento renal de litio hasta 25-60%, precipitando intoxicación lítica grave (temblor, ataxia, encefalopatía, AKI). Usar paracetamol.",
+        "guideline_ref": "CANMAT_ISBD_BIPOLAR_2018"
+      },
+      {
+        "id": "GR_CLASS_LITHIUM_LOOP_DIURETIC_TOXICITY",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "LITHIUM_NTI",
+          "LOOP_DIURETIC"
+        ],
+        "message": "Litio + diurético de asa (Tier-2 clase ATC): la depleción de sodio/volumen eleva la litemia; monitorizar litemia y función renal estrechamente.",
+        "guideline_ref": "CANMAT_ISBD_BIPOLAR_2018"
+      },
+      {
+        "id": "GR_CLASS_THROMBOLYTIC_DOAC_BLEED",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "THROMBOLYTIC",
+          "DOAC"
+        ],
+        "message": "Trombolítico IV (Alteplasa/Tenecteplasa) + DOAC reciente (<48 h, Tier-2 clase ATC): alto riesgo de hemorragia intracerebral fatal; contraindicado salvo pruebas de coagulación/anti-Xa normales o reversión específica (AHA/ASA 2019).",
+        "guideline_ref": "AHA_ASA_AIS_2019"
+      },
+      {
+        "id": "GR_CLASS_NONSEL_BB_BETA2_ANTAGONISM",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "NONSELECTIVE_BETA_BLOCKER",
+          "BRONCHODILATOR_BETA2"
+        ],
+        "message": "Betabloqueante no selectivo (propranolol/carvedilol/nadolol) + broncodilatador beta-2 (Tier-2 clase ATC): antagonismo beta-2 directo con riesgo de broncoespasmo grave refractario en asma/EPOC.",
+        "guideline_ref": "GOLD_COPD_2023_2024"
+      },
+      {
+        "id": "GR_CLASS_AMINOGLYCOSIDE_LOOP_OTONEPHRO",
+        "severity": "AVOID",
+        "required_tags": [
+          "AMINOGLYCOSIDE",
+          "LOOP_DIURETIC"
+        ],
+        "message": "Aminoglucósido + diurético de asa (Furosemida, Tier-2 clase ATC): sinergia severa de ototoxicidad irreversible y nefrotoxicidad; monitorizar TFG y niveles o elegir alternativa.",
+        "guideline_ref": "SSC_SEPSIS_2021"
+      },
+      {
+        "id": "GR_CLASS_TMP_SMX_RAAS_MRA_HYPERK",
+        "severity": "AVOID",
+        "required_tags": [
+          "TMP_SMX",
+          "HYPERKALEMIC"
+        ],
+        "message": "Trimetoprima-Sulfametoxazol + ahorrador de K+/ARM/IECA (Tier-2 clase ATC): bloqueo de canales ENaC renales con alto riesgo de hiperpotasemia grave y muerte súbita; vigilar K+ o rotar antibiótico.",
+        "guideline_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "id": "GR_CLASS_COLCHICINE_STRONG_3A4_PGP",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "COLCHICINE_NTI",
+          "CYP3A4_STRONG_INH"
+        ],
+        "message": "Colchicina + inhibidor potente CYP3A4/P-gp (claritromicina, voriconazol, posaconazol — Tier-2 clase ATC): toxicidad fatal por colchicina (pancitopenia, falla multiorgánica); CONTRAINDICADO.",
+        "guideline_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "id": "GR_CLASS_DIGOXIN_PGP_TOXICITY",
+        "severity": "AVOID",
+        "required_tags": [
+          "DIGOXIN_NTI",
+          "PGP_INH"
+        ],
+        "message": "Digoxina + inhibidor de P-gp (amiodarona, claritromicina — Tier-2 clase ATC): elevación de digoxinemia 50-100% con riesgo de arritmias letales; reducir dosis 50% y monitorear digoxinemia.",
+        "guideline_ref": "ESC_HF_2021_2023"
+      },
+      {
+        "id": "GR_CLASS_WARFARIN_CYP2C9_BLEED",
+        "severity": "AVOID",
+        "required_tags": [
+          "VKA_WARFARIN",
+          "CYP2C9_INH"
+        ],
+        "message": "Warfarina/AVK + inhibidor CYP2C9 (TMP-SMX, metronidazol, fluconazol/voriconazol — Tier-2 clase ATC): elevación brusca de RIN y sangrado mayor; reducir dosis y controlar RIN en 48-72 h.",
+        "guideline_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "id": "GR_CLASS_MTX_NSAID_TOXICITY",
+        "severity": "AVOID",
+        "required_tags": [
+          "METHOTREXATE_NTI",
+          "NSAID"
+        ],
+        "message": "Metotrexato + AINE (Tier-2 clase ATC): reduce la secreción tubular renal de metotrexato con riesgo de pancitopenia, mucositis severa y lesión renal aguda.",
+        "guideline_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "id": "GR_CLASS_LEVOTHYROXINE_CATION_CHELATION",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "THYROID_HORMONE",
+          "POLYVALENT_CATION"
+        ],
+        "message": "Levotiroxina + catión polivalente (calcio/hierro — Tier-2 clase ATC): malabsorción marcada; separar al menos 4 horas.",
+        "guideline_ref": "WHO_EML_ATC_2023"
+      },
+      {
+        "id": "GR_CLASS_CDK46_STRONG_3A4_INH",
+        "severity": "CONTRAINDICATED",
+        "required_tags": [
+          "CYP3A4_SENSITIVE_CDK46",
+          "CYP3A4_STRONG_INH"
+        ],
+        "message": "Inhibidor CDK4/6 (palbociclib/ribociclib/abemaciclib) + inhibidor potente CYP3A4 (claritromicina, voriconazol, posaconazol, ketoconazol): CONTRAINDICADO por elevación marcada de exposición AUC del CDK4/6i con riesgo de mielosupresión grado 3–4 y toxicidad GI.",
+        "guideline_ref": "ABC_6_7_BREAST_CANCER_2024"
+      },
+      {
+        "id": "GR_CLASS_CDK46_STRONG_3A4_IND",
+        "severity": "AVOID",
+        "required_tags": [
+          "CYP3A4_SENSITIVE_CDK46",
+          "CYP3A4_STRONG_IND"
+        ],
+        "message": "Inhibidor CDK4/6 + inductor potente CYP3A4 (rifampicina, fenitoína, carbamazepina): EVITAR por caída crítica (>80%) de exposición antineoplásica y pérdida de eficacia oncológica.",
+        "guideline_ref": "ABC_6_7_BREAST_CANCER_2024"
+      },
+      {
+        "id": "GR_CLASS_MYELO_LINEZOLID_STACK",
+        "severity": "CAUTION_MONITOR",
+        "required_tags": [
+          "MYELOSUPPRESSIVE",
+          "OXAZOLIDINONE"
+        ],
+        "message": "Terapia mielosupresora (antineoplásico/CDK4-6i) + linezolid: riesgo aditivo de neutropenia y trombocitopenia severa; monitorizar hemograma semanalmente o preferir alternativa no mielosupresora.",
+        "guideline_ref": "IDSA_FEBRILE_NEUTROPENIA_2011"
+      }
+    ]
+  }
+}

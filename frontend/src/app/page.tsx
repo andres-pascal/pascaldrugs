@@ -48,6 +48,10 @@ import {
   saveCountryPreference,
 } from "@/lib/countryDetect";
 import {
+  decodePascalDxOrdersHash,
+  type PascalDxOriginBanner,
+} from "@/lib/pascalDxBridge";
+import {
   IDB_PROFILES_KEY,
   idbClearAll,
   idbGet,
@@ -364,6 +368,7 @@ export default function HomePage() {
   const [pgxModalGene, setPgxModalGene] = useState<string | null>(null);
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
+  const [pascalDxBanner, setPascalDxBanner] = useState<PascalDxOriginBanner | null>(null);
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
 
   // Pascal Pro Clínico (Zero-PHI Ed25519 local license, local clinic branding & clinical protocols)
@@ -684,7 +689,9 @@ export default function HomePage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hasSharedCase =
-      window.location.hash.includes("case=") || window.location.search.includes("meds=");
+      window.location.hash.includes("case=") ||
+      window.location.hash.includes("pascal_dx_orders=") ||
+      window.location.search.includes("meds=");
     if (!hasSharedCase && !hasSeenOnboardingTour()) {
       setTourInitialMode("welcome");
       setTourOpen(true);
@@ -989,6 +996,49 @@ export default function HomePage() {
         }
       } catch {
         // Ignore storage failures
+      }
+
+      if (window.location.hash && window.location.hash.includes("pascal_dx_orders=")) {
+        const detectedCountry = detectInitialCountry();
+        const dxDecoded = decodePascalDxOrdersHash(window.location.hash, detectedCountry.iso2);
+        if (dxDecoded) {
+          // Clear fragment immediately for 0-PHI browser history hygiene
+          try {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          } catch {
+            // ignore history API errors
+          }
+          handleRequestViewMode("professional");
+          setPascalDxBanner(dxDecoded.banner);
+          setMedications(dxDecoded.medications);
+          setChronicMedications(dxDecoded.chronicMedications);
+          setStages(dxDecoded.stages);
+          setPrescriptionSources(dxDecoded.prescriptionSources);
+          setPurposes(dxDecoded.purposes);
+          setDoses(dxDecoded.doses);
+          setPrescribers(dxDecoded.prescribers);
+          setProfile(dxDecoded.profile);
+          setCareContext(dxDecoded.careContext);
+          setAgreedPlan(null);
+          if (dxDecoded.medications.length > 0) {
+            void runQuery(
+              dxDecoded.medications,
+              dxDecoded.chronicMedications,
+              dxDecoded.stages,
+              dxDecoded.prescriptionSources,
+              dxDecoded.purposes,
+              dxDecoded.doses,
+              dxDecoded.prescribers,
+              dxDecoded.profile,
+              dxDecoded.careContext,
+              true,
+              null,
+              null,
+              "summary",
+            );
+          }
+          return;
+        }
       }
 
       if (window.location.hash && window.location.hash.includes("case=")) {
@@ -1640,10 +1690,45 @@ export default function HomePage() {
     void idbSet(IDB_PROFILES_KEY, sanitized);
   };
 
-  /** 2-second Bidirectional QR Handoff: open any scanned `#case=` Pascal QR directly inside the app! */
+  /** 2-second Bidirectional QR Handoff: open any scanned `#case=` or `#pascal_dx_orders=` link directly inside the app! */
   const handleImportPascalCaseUrl = async (rawCaseUrl: string) => {
     const hashIdx = rawCaseUrl.indexOf("#");
     const hashPart = hashIdx >= 0 ? rawCaseUrl.slice(hashIdx) : rawCaseUrl;
+    if (hashPart.includes("pascal_dx_orders=")) {
+      const dxDecoded = decodePascalDxOrdersHash(hashPart, profile.country_iso2 || "CL");
+      if (dxDecoded) {
+        handleRequestViewMode("professional");
+        setPascalDxBanner(dxDecoded.banner);
+        setMedications(dxDecoded.medications);
+        setChronicMedications(dxDecoded.chronicMedications);
+        setStages(dxDecoded.stages);
+        setPrescriptionSources(dxDecoded.prescriptionSources);
+        setPurposes(dxDecoded.purposes);
+        setDoses(dxDecoded.doses);
+        setPrescribers(dxDecoded.prescribers);
+        setProfile(dxDecoded.profile);
+        setCareContext(dxDecoded.careContext);
+        setAgreedPlan(null);
+        if (dxDecoded.medications.length > 0) {
+          void runQuery(
+            dxDecoded.medications,
+            dxDecoded.chronicMedications,
+            dxDecoded.stages,
+            dxDecoded.prescriptionSources,
+            dxDecoded.purposes,
+            dxDecoded.doses,
+            dxDecoded.prescribers,
+            dxDecoded.profile,
+            dxDecoded.careContext,
+            true,
+            null,
+            null,
+            "summary",
+          );
+        }
+        return;
+      }
+    }
     const decoded = await decodeCaseHash(hashPart);
     if (decoded?.needsPin) {
       setPendingEncryptedHash(hashPart);
@@ -2216,6 +2301,100 @@ export default function HomePage() {
                   Tarjeta de Urgencias
                 </button>
               )}
+            </div>
+          )}
+
+          {pascalDxBanner && (
+            <div
+              role="status"
+              className="no-print space-y-2 rounded-2xl border border-indigo-300 bg-indigo-50/90 px-4 py-3 text-xs text-indigo-950 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    Pascal Clínico
+                  </span>
+                  <strong className="text-sm font-bold text-indigo-950">
+                    {pascalDxBanner.diseaseNameEs}
+                    {pascalDxBanner.icd11Code ? ` (${pascalDxBanner.icd11Code})` : ""}
+                  </strong>
+                  <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-800">
+                    {pascalDxBanner.settingLabelEs}
+                  </span>
+                  <span className="text-[11px] text-indigo-700">
+                    {pascalDxBanner.baselineCount} basal · {pascalDxBanner.proposedCount} propuesto · 0 % PHI en servidor
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://clinico.drugsconcomitant.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold text-indigo-800 underline hover:text-indigo-950"
+                  >
+                    ← Volver a Pascal Clínico
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPascalDxBanner(null)}
+                    className="text-xs font-bold text-indigo-700 underline hover:text-indigo-950"
+                  >
+                    Ocultar
+                  </button>
+                </div>
+              </div>
+
+              {pascalDxBanner.contextBadges.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {pascalDxBanner.contextBadges.map((badge) => (
+                    <span
+                      key={badge}
+                      className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-indigo-900 ring-1 ring-indigo-200"
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {pascalDxBanner.supportiveCareItems.length > 0 && (
+                <div className="rounded-xl border border-sky-200 bg-sky-50/90 px-3 py-2 text-[11px] text-sky-950">
+                  <span className="font-bold">Soporte hospitalario activo en Pascal Clínico (fuera de lista de medicamentos): </span>
+                  <span className="inline-flex flex-wrap gap-1.5 align-middle">
+                    {pascalDxBanner.supportiveCareItems.map((sup) => (
+                      <span
+                        key={sup.id}
+                        title={sup.note_es}
+                        className="rounded-full bg-white px-2 py-0.5 font-semibold text-sky-900 ring-1 ring-sky-300"
+                      >
+                        {sup.label_es}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              )}
+
+              {pascalDxBanner.supportiveCrossAlerts.map((alertText) => (
+                <div
+                  key={alertText}
+                  className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-950"
+                >
+                  ⚠ {alertText}
+                </div>
+              ))}
+
+              {pascalDxBanner.unmappedAllergies.length > 0 && (
+                <div className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-950">
+                  Alergias adicionales recibidas desde Pascal Clínico (verificar manualmente):{" "}
+                  {pascalDxBanner.unmappedAllergies.join(" · ")}
+                </div>
+              )}
+
+              {pascalDxBanner.notices.map((msg) => (
+                <p key={msg} className="text-[11px] text-indigo-900">
+                  • {msg}
+                </p>
+              ))}
             </div>
           )}
 

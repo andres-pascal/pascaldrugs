@@ -154,6 +154,8 @@ class WaveDrugSpec(BaseModel):
     display_pt: str
     rxcui: str | None = None
     atc_code: str
+    secondary_atc_codes: list[str] = Field(default_factory=list)
+    available_routes: list[str] = Field(default_factory=list)
     therapeutic_class_es: str
     product_category: Literal["medication", "supplement"] = "medication"
     supplement_subtype: str | None = None
@@ -238,6 +240,21 @@ class WaveUpgradeSpec(BaseModel):
     inn_en: str
     add_aliases: list[str] = Field(default_factory=list)
     remove_aliases: list[str] = Field(default_factory=list)
+    rxcui: str | None = None
+    atc_code: str | None = None
+    secondary_atc_codes: list[str] = Field(default_factory=list)
+    available_routes: list[str] = Field(default_factory=list)
+    practical_tips_es: list[str] = Field(default_factory=list)
+    enzyme_roles: list[WaveEnzymeRole] = Field(default_factory=list)
+    pd_risk_tags: list[str] = Field(default_factory=list)
+    renal_alerts_es: dict[str, str] | None = None
+    hepatic_alert_es: str | None = None
+    geriatric_alert_es: str | None = None
+    pediatric_alert_es: str | None = None
+    pregnancy_alert_es: str | None = None
+    lactation_alert_es: str | None = None
+    nti_note_es: str | None = None
+    transversal_meta: WaveTransversalMeta | None = None
     posology_tier1: WavePosologySpec | None = None
     display_en: str | None = None
     display_pt: str | None = None
@@ -326,22 +343,56 @@ def apply_waves_to_drug_catalog(
     combo_idx_by_ing_set = {frozenset(i.lower() for i in c.ingredients_en): idx for idx, c in enumerate(combo_catalog)}
 
     for wave in waves:
-        # 1. Alias upgrades & clean splits on pre-existing INNs
-        upgrades_by_inn = {u.inn_en.lower(): u for u in wave.upgrades if u.add_aliases or u.remove_aliases}
+        # 1. Alias, RxCUI, ATC, route & practical-tip upgrades on pre-existing INNs
+        upgrades_by_inn = {
+            u.inn_en.lower(): u
+            for u in wave.upgrades
+            if (
+                u.add_aliases
+                or u.remove_aliases
+                or u.rxcui is not None
+                or u.atc_code is not None
+                or u.secondary_atc_codes
+                or u.available_routes
+                or u.practical_tips_es
+            )
+        }
         if upgrades_by_inn:
             for i, entry in enumerate(drug_catalog):
                 up = upgrades_by_inn.get(entry.inn_en.lower())
                 if not up:
                     continue
-                rem = {normalize_text(a) for a in up.remove_aliases}
-                merged = [a for a in entry.aliases if normalize_text(a) not in rem]
-                seen = {normalize_text(a) for a in merged}
-                for a in up.add_aliases:
-                    na = normalize_text(a)
-                    if na and na not in seen and na not in country_scoped_brands:
-                        merged.append(a)
-                        seen.add(na)
-                drug_catalog[i] = _dc_replace(entry, aliases=tuple(merged))
+                patch: dict = {}
+                if up.add_aliases or up.remove_aliases:
+                    rem = {normalize_text(a) for a in up.remove_aliases}
+                    merged = [a for a in entry.aliases if normalize_text(a) not in rem]
+                    seen = {normalize_text(a) for a in merged}
+                    for a in up.add_aliases:
+                        na = normalize_text(a)
+                        if na and na not in seen and na not in country_scoped_brands:
+                            merged.append(a)
+                            seen.add(na)
+                    patch["aliases"] = tuple(merged)
+                if up.rxcui is not None:
+                    patch["rxcui"] = up.rxcui
+                if up.atc_code is not None:
+                    patch["atc_code"] = up.atc_code
+                if up.secondary_atc_codes:
+                    merged_sec = list(getattr(entry, "secondary_atc_codes", ()))
+                    for code in up.secondary_atc_codes:
+                        if code and code != entry.atc_code and code not in merged_sec:
+                            merged_sec.append(code)
+                    patch["secondary_atc_codes"] = tuple(merged_sec)
+                if up.available_routes:
+                    patch["available_routes"] = tuple(up.available_routes)
+                if up.practical_tips_es:
+                    merged_tips = list(entry.practical_tips_es)
+                    for tip in up.practical_tips_es:
+                        if tip and tip not in merged_tips:
+                            merged_tips.append(tip)
+                    patch["practical_tips_es"] = tuple(merged_tips)
+                if patch:
+                    drug_catalog[i] = _dc_replace(entry, **patch)
 
         # 2. Net new INNs + LASA denylist tokens
         for d in wave.drugs:
@@ -366,6 +417,8 @@ def apply_waves_to_drug_catalog(
                     practical_tips_es=tuple(d.practical_tips_es),
                     product_category=d.product_category,
                     supplement_subtype=d.supplement_subtype,
+                    secondary_atc_codes=tuple(d.secondary_atc_codes),
+                    available_routes=tuple(d.available_routes),
                 )
             )
             existing_inns.add(key)
@@ -446,6 +499,41 @@ def apply_waves_to_cyp(
                 hepatic_alerts[inn] = d.hepatic_alert_es
             for exp_key, rule_tuple in d.exposures.items():
                 exposure_rules[(exp_key, inn)] = tuple(rule_tuple)
+        for u in wave.upgrades:
+            inn = u.inn_en.lower()
+            if u.enzyme_roles:
+                existing_roles = list(enzyme_roles_by_drug.get(inn, []))
+                existing_keys = {(r.enzyme, r.role) for r in existing_roles}
+                for er in u.enzyme_roles:
+                    enz = slco1b1_canonical if er.enzyme.upper() in ("SLCO1B1", "OATP1B1") else er.enzyme
+                    if (enz, er.role) not in existing_keys:
+                        existing_roles.append(
+                            EnzymeRoleSpec(
+                                enz,
+                                er.role,
+                                er.strength,
+                                is_prodrug_activation=er.is_prodrug_activation,
+                                note_es=er.note_es,
+                            )
+                        )
+                        existing_keys.add((enz, er.role))
+                enzyme_roles_by_drug[inn] = existing_roles
+            if u.pd_risk_tags:
+                pd_risk_tags[inn] = set(pd_risk_tags.get(inn, set())) | set(u.pd_risk_tags)
+            if u.geriatric_alert_es:
+                geriatric_alerts[inn] = u.geriatric_alert_es
+            if u.pediatric_alert_es:
+                pediatric_alerts[inn] = u.pediatric_alert_es
+            if u.pregnancy_alert_es:
+                pregnancy_alerts[inn] = u.pregnancy_alert_es
+            if u.lactation_alert_es:
+                lactation_alerts[inn] = u.lactation_alert_es
+            if u.renal_alerts_es:
+                merged_r = dict(renal_alerts.get(inn, {}))
+                merged_r.update(u.renal_alerts_es)
+                renal_alerts[inn] = merged_r
+            if u.hepatic_alert_es:
+                hepatic_alerts[inn] = u.hepatic_alert_es
 
 
 def apply_waves_to_ddis(curated_ddis: list, CuratedDdi: type, pair_key_fn) -> None:
@@ -492,6 +580,29 @@ def apply_waves_to_transversal(
                 nti_notes[inn] = d.nti_note_es
             if d.transversal_meta:
                 tm = d.transversal_meta
+                transversal_meta[inn] = DrugTransversalMeta(
+                    patient_role_es=tm.patient_role_es,
+                    default_indications=tuple(tm.default_indications),
+                    discontinuation_class=tm.discontinuation_class,
+                    discontinuation_note_es=tm.discontinuation_note_es,
+                    expected_harmless_es=tuple(tm.expected_harmless_es),
+                    schedule=DrugScheduleSpec(
+                        tm.preferred_slot,
+                        tm.food_relation,
+                        separate_cations_h=tm.separate_cations_h,
+                        do_not_crush=tm.do_not_crush,
+                        stay_upright_min=tm.stay_upright_min,
+                        avoid_bedtime_diuresis=tm.avoid_bedtime_diuresis,
+                        swallowing_note_es=tm.swallowing_note_es,
+                        consistent_time_daily=tm.consistent_time_daily,
+                    ),
+                )
+        for u in wave.upgrades:
+            inn = u.inn_en.lower()
+            if u.nti_note_es:
+                nti_notes[inn] = u.nti_note_es
+            if u.transversal_meta:
+                tm = u.transversal_meta
                 transversal_meta[inn] = DrugTransversalMeta(
                     patient_role_es=tm.patient_role_es,
                     default_indications=tuple(tm.default_indications),

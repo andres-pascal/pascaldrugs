@@ -1,0 +1,545 @@
+[
+  {
+    "inn_en": "cyclosporine ophthalmic",
+    "inn_es": "Ciclosporina oftálmica (colirio)",
+    "display_en": "Cyclosporine ophthalmic",
+    "display_pt": "Ciclosporina oftálmica",
+    "rxcui": null,
+    "atc_code": "S01XA18",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "Inmunomodulador oftálmico tópico (ojo seco moderado-grave)",
+    "aliases": [
+      "cyclosporine ophthalmic",
+      "cyclosporine_ophthalmic",
+      "ciclosporina oftalmica",
+      "ciclosporina colirio",
+      "restasis",
+      "ikervis",
+      "cequa"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso o disminución súbita de la visión",
+      "enrojecimiento ocular progresivo con secreción purulenta"
+    ],
+    "common_effects_es": [
+      "ardor o escozor ocular transitorio al instilar",
+      "lagrimeo leve o enrojecimiento conjuntival pasajero"
+    ],
+    "practical_tips_es": [
+      "Absorción sistémica insignificante (NO equivale a ciclosporina oral ni genera sus interacciones CYP3A4 sistémicas). Retirar lentes de contacto y esperar 15 min antes de otros colirios."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Colirio inmunomodulador tópico para aumentar la producción lagrimal en ojo seco",
+      "default_indications": [
+        "Ojo seco moderado-grave",
+        "Queratoconjuntivitis seca"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso oftálmico local; el beneficio suele apreciarse tras semanas de uso regular.",
+      "expected_harmless_es": [
+        "leve escozor ocular durante los primeros segundos tras la gota"
+      ],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "posology_tier1": {
+      "canonical_unit": "gota_oft",
+      "allowed_units": [
+        "gota_oft"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "csa_oph_q12h",
+          "label_es": "1 gota en cada ojo afectado c/12h",
+          "indication_es": "Ojo seco moderado-grave (0,05–0,1%)",
+          "dose_value": 1,
+          "unit": "gota_oft",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 2,
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vía exclusivamente oftálmica: sin exposición sistémica relevante de ciclosporina. Separar ≥15 minutos de lágrimas artificiales u otros colirios.",
+      "official_source": "FDA SPL §2 · EMA EPAR",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "erythromycin ophthalmic",
+    "inn_es": "Eritromicina oftálmica (ungüento)",
+    "display_en": "Erythromycin ophthalmic",
+    "display_pt": "Eritromicina oftálmica",
+    "rxcui": null,
+    "atc_code": "S01AA17",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "Antibiótico macrólido oftálmico tópico",
+    "aliases": [
+      "erythromycin ophthalmic",
+      "erythromycin_ophthalmic",
+      "eritromicina oftalmica",
+      "eritromicina ungüento oftalmico"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso",
+      "pérdida de visión o empeoramiento tras 48–72 h"
+    ],
+    "common_effects_es": [
+      "visión borrosa temporal tras aplicar el ungüento",
+      "irritación ocular leve"
+    ],
+    "practical_tips_es": [
+      "Uso ocular tópico con absorción sistémica mínima (no genera la inhibición CYP3A4 ni el riesgo QTc de la eritromicina oral)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Ungüento antibiótico ocular para conjuntivitis bacteriana o profilaxis neonatal",
+      "default_indications": [
+        "Conjuntivitis bacteriana",
+        "Profilaxis oftalmía neonatal"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar los días indicados y no tocar el ojo con la punta del tubo.",
+      "expected_harmless_es": [
+        "visión borrosa pasajera unos minutos tras la aplicación"
+      ],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h",
+        "single_dose"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ery_oph_q6h",
+          "label_es": "Tira de 1 cm en saco conjuntival c/6h (5–7 d)",
+          "indication_es": "Conjuntivitis bacteriana superficial",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q6h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 6,
+      "max_course_days": 14,
+      "allow_tablet_split": false,
+      "official_source": "FDA SPL §2",
+      "official_reference_url_key": "FDA",
+      "license_class": "public_domain_spl_cc0",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "ciprofloxacin ophthalmic",
+    "inn_es": "Ciprofloxacino oftálmico (colirio)",
+    "display_en": "Ciprofloxacin ophthalmic",
+    "display_pt": "Ciprofloxacino oftálmico",
+    "rxcui": null,
+    "atc_code": "S01AE03",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "Antibiótico fluoroquinolona oftálmica tópica",
+    "aliases": [
+      "ciprofloxacin ophthalmic",
+      "ciprofloxacin_ophthalmic",
+      "ciprofloxacino oftalmico",
+      "ciprofloxacino colirio",
+      "ciloxan"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso o disminución de visión",
+      "precipitado blanco corneal extenso o empeoramiento"
+    ],
+    "common_effects_es": [
+      "escozor ocular leve",
+      "sabor amargo transitorio al drenar por conducto lagrimal"
+    ],
+    "practical_tips_es": [
+      "Uso ocular tópico: absorción sistémica mínima (no produce la inhibición CYP1A2 ni el riesgo QTc del ciprofloxacino oral). Evitar lentes de contacto durante la infección."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Colirio antibiótico para conjuntivitis bacteriana o úlcera corneal",
+      "default_indications": [
+        "Conjuntivitis bacteriana",
+        "Úlcera corneal bacteriana"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar la pauta oftálmica indicada sin usar lentes de contacto.",
+      "expected_harmless_es": [
+        "ligero sabor amargo fugaz tras instilar la gota"
+      ],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": {
+      "canonical_unit": "gota_oft",
+      "allowed_units": [
+        "gota_oft"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cip_oph_q6h",
+          "label_es": "1–2 gotas c/4–6h (5–7 días)",
+          "indication_es": "Conjuntivitis bacteriana",
+          "dose_value": 1,
+          "unit": "gota_oft",
+          "frequency_code": "q6h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 16,
+      "max_course_days": 14,
+      "allow_tablet_split": false,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "moxifloxacin ophthalmic",
+    "inn_es": "Moxifloxacino oftálmico (colirio)",
+    "display_en": "Moxifloxacin ophthalmic",
+    "display_pt": "Moxifloxacino oftálmico",
+    "rxcui": null,
+    "atc_code": "S01AE07",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "Antibiótico fluoroquinolona oftálmica tópica",
+    "aliases": [
+      "moxifloxacin ophthalmic",
+      "moxifloxacin_ophthalmic",
+      "moxifloxacino oftalmico",
+      "moxifloxacino colirio",
+      "vigamox"
+    ],
+    "red_flag_symptoms_es": [
+      "dolor ocular severo o pérdida visual",
+      "reacción alérgica ocular intensa"
+    ],
+    "common_effects_es": [
+      "irritación ocular leve transitoria",
+      "lagrimeo pasajero"
+    ],
+    "practical_tips_es": [
+      "Uso ocular tópico con exposición sistémica despreciable (no conlleva el riesgo QTc del moxifloxacino sistémico). No usar lentes de contacto durante la infección."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Colirio antibiótico de amplio espectro para infecciones oculares o profilaxis quirúrgica",
+      "default_indications": [
+        "Conjuntivitis bacteriana",
+        "Profilaxis perioperatoria ocular"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar el esquema ocular de 7 días sin lentes de contacto.",
+      "expected_harmless_es": [
+        "molestia ocular breve al aplicar la gota"
+      ],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": {
+      "canonical_unit": "gota_oft",
+      "allowed_units": [
+        "gota_oft"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q6h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mox_oph_q8h",
+          "label_es": "1 gota en ojo afectado c/8h × 7 días",
+          "indication_es": "Conjuntivitis bacteriana",
+          "dose_value": 1,
+          "unit": "gota_oft",
+          "frequency_code": "q8h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 4,
+      "max_course_days": 14,
+      "allow_tablet_split": false,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diltiazem topical",
+    "inn_es": "Diltiazem tópico 2 % (gel/crema perianal)",
+    "display_en": "Diltiazem topical",
+    "display_pt": "Diltiazem tópico",
+    "rxcui": null,
+    "atc_code": "C05AE03",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "Antagonista de calcio tópico perianal (fisura anal)",
+    "aliases": [
+      "diltiazem topical",
+      "diltiazem_topical",
+      "diltiazem topico",
+      "diltiazem crema 2%",
+      "diltiazem gel perianal"
+    ],
+    "red_flag_symptoms_es": [
+      "mareo intenso al ponerse de pie",
+      "sangrado rectal abundante o dolor anal severo persistente"
+    ],
+    "common_effects_es": [
+      "picor o irritación perianal leve",
+      "dolor de cabeza ocasional (menos frecuente que nitroglicerina tópica)"
+    ],
+    "practical_tips_es": [
+      "Aplicación perianal tópica: absorción sistémica muy baja (no equivale a diltiazem oral ni inhibe CYP3A4 sistémico, aunque conviene vigilar hipotensión si se suma a vasodilatadores potentes)."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Crema/gel local para relajar el esfínter anal y cicatrizar fisura anal crónica",
+      "default_indications": [
+        "Fisura anal crónica"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Suele indicarse durante 6–8 semanas junto con fibra y baños de asiento; lavar manos tras aplicar.",
+      "expected_harmless_es": [
+        "ligero picor local pasajero"
+      ],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dilt_top_q12h",
+          "label_es": "Crema/gel 2% perianal c/12h (6–8 sem.)",
+          "indication_es": "Fisura anal crónica",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q12h",
+          "duration_days_hint": 56,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 3,
+      "max_course_days": 60,
+      "allow_tablet_split": false,
+      "official_source": "AEMPS CIMA §4.2 · EMA",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  },
+  {
+    "inn_en": "diclofenac topical",
+    "inn_es": "Diclofenaco tópico (gel cutáneo)",
+    "display_en": "Diclofenac topical",
+    "display_pt": "Diclofenaco tópico",
+    "rxcui": null,
+    "atc_code": "M02AA15",
+    "available_routes": [
+      "transdermal"
+    ],
+    "therapeutic_class_es": "AINE tópico cutáneo (dolor articular / queratosis actínica)",
+    "aliases": [
+      "diclofenac topical",
+      "diclofenac_topical",
+      "diclofenac topical ak",
+      "diclofenac_topical_ak",
+      "diclofenaco topico",
+      "diclofenaco gel",
+      "voltaren gel",
+      "voltaren emulgel",
+      "solaraze"
+    ],
+    "red_flag_symptoms_es": [
+      "reacción cutánea extensa o ampollas",
+      "dolor estomacal o sangrado si se aplica en áreas extensas junto a anticoagulantes o AINE oral"
+    ],
+    "common_effects_es": [
+      "enrojecimiento, sequedad o picor leve en la zona de aplicación"
+    ],
+    "practical_tips_es": [
+      "Exposición sistémica ~6 % respecto al diclofenaco oral: opción más segura para artrosis localizada, pero evitar sumar AINE oral ni aplicar en piel herida o grandes superficies."
+    ],
+    "enzyme_roles": [],
+    "pd_risk_tags": [],
+    "transversal_meta": {
+      "patient_role_es": "Gel antiinflamatorio tópico de acción localizada sobre articulaciones o piel",
+      "default_indications": [
+        "Artrosis localizada de rodilla/mano",
+        "Esguince/dolor muscular",
+        "Queratosis actínica (3%)"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Aplicar solo sobre piel intacta sin superar la dosis medida del envase y lavar las manos después.",
+      "expected_harmless_es": [
+        "sequedad cutánea leve local"
+      ],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación",
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "diclo_gel_q6h",
+          "label_es": "Gel 1% 2–4 g sobre articulación c/6–8h (máx. 32 g/día)",
+          "indication_es": "Artrosis localizada / dolor musculoesquelético",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q6h",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 4,
+      "max_daily_dose": 4,
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Exposición sistémica muy inferior al AINE oral, pero evitar duplicar con AINEs sistémicos o exceder 32 g/día en total.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "FDA",
+      "license_class": "public_domain_spl_cc0",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "review_status": "approved"
+  }
+]

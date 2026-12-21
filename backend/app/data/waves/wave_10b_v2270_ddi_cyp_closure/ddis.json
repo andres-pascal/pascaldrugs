@@ -1,0 +1,3187 @@
+[
+  {
+    "drug_a": "rifaximin",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp",
+      "OATP1B1"
+    ],
+    "title_es": "Ciclosporina + Rifaximina: aumento marcado de exposición sistémica a rifaximina",
+    "patient_title_es": "Ciclosporina puede multiplicar la absorción de rifaximina",
+    "patient_summary_es": "Ciclosporina bloquea la proteína que mantiene la rifaximina dentro del intestino, aumentando su paso a la sangre.",
+    "clinical_detail_es": "La inhibición de P-gp y OATP por ciclosporina incrementa la Cmax y el AUC sistémico de rifaximina decenas de veces según ficha técnica FDA SPL §7, especialmente en insuficiencia hepática.",
+    "red_flag_symptoms_es": [
+      "mareo intenso o cefalea persistente",
+      "erupción cutánea o edema periférico",
+      "malestar abdominal inusual"
+    ],
+    "management_es": "Valorar vigilancia clínica estrecha si coexisten, especialmente en cirrosis Child-Pugh C, o evaluar alternativa no dependiente de P-gp.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Función hepática basal",
+      "Niveles valle de ciclosporina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "rifaximin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Microbiota / Vitamina K",
+      "INR"
+    ],
+    "title_es": "Rifaximina + Warfarina: posible oscilación del INR",
+    "patient_title_es": "Rifaximina puede cambiar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Al modificar la flora intestinal que produce vitamina K, rifaximina puede subir o bajar el control de coagulación (INR).",
+    "clinical_detail_es": "Se han notificado aumentos y descensos del INR durante la coadministración de rifaximina y warfarina en farmacovigilancia postcomercialización (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "sangrado de encías o nariz",
+      "moretones sin golpe",
+      "orina rosada o heces oscuras"
+    ],
+    "management_es": "Controlar INR al iniciar y al finalizar rifaximina para valorar ajuste de warfarina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR / tiempo de protrombina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sulfasalazine",
+    "drug_b": "azathioprine",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "TPMT",
+      "Mielosupresión"
+    ],
+    "title_es": "Sulfasalazina + Azatioprina: inhibición de TPMT y riesgo de mielosupresión grave",
+    "patient_title_es": "Riesgo elevado de baja de defensas al juntar sulfasalazina con azatioprina",
+    "patient_summary_es": "Sulfasalazina frena la enzima que elimina la azatioprina, lo que puede bajar peligrosamente los glóbulos blancos.",
+    "clinical_detail_es": "Los aminosalicilatos inhiben in vitro la tiopurina metiltransferasa (TPMT), elevando los metabolitos 6-TGN y el riesgo de leucopenia/pancitopenia (AEMPS CIMA §4.5 · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "fiebre o escalofríos",
+      "dolor de garganta o úlceras bucales",
+      "cansancio extremo o sangrado fácil"
+    ],
+    "management_es": "Valorar hemograma frecuente (cada 1–2 semanas al inicio) y fenotipo/genotipo TPMT; considerar ajuste o alternativa.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo con recuento absoluto de neutrófilos",
+      "TPMT/NUDT15 si disponible"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sulfasalazine",
+    "drug_b": "mercaptopurine",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "TPMT",
+      "Mielosupresión"
+    ],
+    "title_es": "Sulfasalazina + Mercaptopurina: inhibición de TPMT y toxicidad hematológica",
+    "patient_title_es": "Riesgo de baja importante de defensas al combinar sulfasalazina con mercaptopurina",
+    "patient_summary_es": "Sulfasalazina dificulta la eliminación de mercaptopurina y aumenta la probabilidad de anemia o baja de glóbulos blancos.",
+    "clinical_detail_es": "Inhibición enzimática de TPMT por sulfasalazina con incremento de 6-tioguanina y mielotoxicidad potencialmente severa (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "fiebre inesperada",
+      "infecciones frecuentes",
+      "moretones o sangrado inusual"
+    ],
+    "management_es": "Monitorizar hemograma de forma estrecha y revisar necesidad de reducción posológica o alternativa con especialista.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo",
+      "Perfil hepático"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sulfasalazine",
+    "drug_b": "methotrexate",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vía folato",
+      "Hepatotoxicidad / Médula ósea"
+    ],
+    "title_es": "Sulfasalazina + Metotrexato: toxicidad aditiva gastrointestinal, hepática y hematológica",
+    "patient_title_es": "Vigilar estómago, hígado y defensas al combinar sulfasalazina y metotrexato",
+    "patient_summary_es": "Es una combinación frecuente en reumatología, pero suma carga sobre el hígado y las células de la sangre.",
+    "clinical_detail_es": "Uso combinado habitual en artritis reumatoide (terapia triple); la inhibición aditiva de vías del folato incrementa náuseas, transaminitis y citopenias (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "náuseas intensas persistentes",
+      "ictericia u orina oscura",
+      "fiebre o úlceras orales"
+    ],
+    "management_es": "Mantener suplementación con ácido fólico y vigilancia periódica de hemograma y transaminasas.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Hemograma completo",
+      "AST / ALT",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "sulfasalazine",
+    "drug_b": "digoxin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Absorción intestinal"
+    ],
+    "title_es": "Sulfasalazina + Digoxina: posible reducción de absorción de digoxina",
+    "patient_title_es": "Sulfasalazina puede disminuir el efecto de la digoxina",
+    "patient_summary_es": "Sulfasalazina puede reducir la cantidad de digoxina que absorbe el intestino y debilitar el control del ritmo cardíaco.",
+    "clinical_detail_es": "La coadministración con sulfasalazina se asocia con descenso de concentraciones plasmáticas de digoxina por menor absorción enteral (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "palpitaciones o pulso acelerado",
+      "falta de aire o hinchazón de tobillos"
+    ],
+    "management_es": "Valorar niveles séricos de digoxina y respuesta clínica al iniciar o retirar sulfasalazina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desmopressin",
+    "drug_b": "carbamazepine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Retención hídrica / ADH",
+      "Hiponatremia"
+    ],
+    "title_es": "Desmopresina + Carbamazepina: riesgo elevado de hiponatremia grave",
+    "patient_title_es": "Alto riesgo de sodio bajo en sangre al combinar desmopresina y carbamazepina",
+    "patient_summary_es": "Ambos medicamentos retienen agua en el organismo y pueden diluir peligrosamente el sodio sanguíneo.",
+    "clinical_detail_es": "La carbamazepina potencia la liberación/efecto antidiurético, sumándose a desmopresina con riesgo de hiponatremia severa, convulsiones y edema cerebral (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "dolor de cabeza intenso o náuseas",
+      "confusión o somnolencia inusual",
+      "convulsiones"
+    ],
+    "management_es": "Evitar si es posible o monitorizar sodio sérico de forma estrecha con restricción hídrica guiada por el médico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Sodio sérico (Na+)",
+      "Osmolaridad plasmática"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desmopressin",
+    "drug_b": "sertraline",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "SIADH / Retención hídrica",
+      "Hiponatremia"
+    ],
+    "title_es": "Desmopresina + Sertralina: riesgo aumentado de hiponatremia",
+    "patient_title_es": "Juntar desmopresina con sertralina aumenta el riesgo de sodio bajo",
+    "patient_summary_es": "Los antidepresivos ISRS y la desmopresina favorecen la retención de agua, lo que puede bajar el sodio en sangre.",
+    "clinical_detail_es": "Los ISRS inducen secreción inadecuada de ADH (SIADH), potenciando el efecto antidiurético de desmopresina y elevando el riesgo de hiponatremia grave (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "confusión o debilidad súbita",
+      "cefalea y vómitos",
+      "calambres musculares o convulsiones"
+    ],
+    "management_es": "Controlar electrolitos basales y a los 3–7 días; reforzar pauta de restricción de líquidos nocturna si aplica.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Sodio sérico (Na+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desmopressin",
+    "drug_b": "hydrochlorothiazide",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Balance hídrico / Sodio",
+      "Hiponatremia"
+    ],
+    "title_es": "Desmopresina + Hidroclorotiazida: alto riesgo de hiponatremia severa",
+    "patient_title_es": "Combinar desmopresina con hidroclorotiazida puede bajar peligrosamente el sodio",
+    "patient_summary_es": "Las tiazidas impiden eliminar agua libre y, sumadas a desmopresina, facilitan caídas rápidas del sodio sanguíneo.",
+    "clinical_detail_es": "Contraindicación o precaución mayor en ficha técnica: diuréticos tiazídicos potencian la hiponatremia dilucional por desmopresina, sobre todo en adultos mayores (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "mareo o confusión progresiva",
+      "náuseas o vómitos",
+      "inestabilidad al caminar o caídas"
+    ],
+    "management_es": "Revisar alternativa terapéutica o monitorizar natremia estrechamente.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Sodio sérico (Na+)",
+      "Potasio (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "desmopressin",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prostaglandinas renales / ADH",
+      "Hiponatremia"
+    ],
+    "title_es": "Desmopresina + Ibuprofeno: mayor retención de agua y riesgo de hiponatremia",
+    "patient_title_es": "Los antiinflamatorios como ibuprofeno potencian la retención de líquidos de desmopresina",
+    "patient_summary_es": "Ibuprofeno bloquea prostaglandinas renales que contrarrestan la retención de agua, elevando el riesgo de sodio bajo.",
+    "clinical_detail_es": "Los AINEs inducen retención de agua/sodio y potencian la acción antidiurética de desmopresina (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "hinchazón súbita o aumento rápido de peso",
+      "cefalea o somnolencia"
+    ],
+    "management_es": "Preferir analgésico no AINE si se requiere analgesia ocasional o vigilar natremia.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Sodio sérico (Na+)",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acyclovir",
+    "drug_b": "tenofovir disoproxil",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Secreción tubular OAT1/3",
+      "Nefrotoxicidad"
+    ],
+    "title_es": "Aciclovir + Tenofovir disoproxilo: competencia tubular y riesgo de nefrotoxicidad",
+    "patient_title_es": "Aciclovir y tenofovir pueden sobrecargar el riñón si se usan juntos",
+    "patient_summary_es": "Ambos fármacos se eliminan por los mismos canales renales, pudiendo acumularse y afectar la función del riñón.",
+    "clinical_detail_es": "Competencia por secreción tubular renal activa (OAT1/3) que puede elevar concentraciones de ambos agentes e incrementar el riesgo de lesión renal aguda/tubulopatía (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "disminución marcada de la orina",
+      "hinchazón de piernas o fatiga inusual",
+      "confusión o temblores"
+    ],
+    "management_es": "Asegurar adecuada hidratación y monitorizar creatinina/TFG durante el ciclo antiviral.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica y TFGe",
+      "Fósforo sérico si uso prolongado"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acyclovir",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad aditiva"
+    ],
+    "title_es": "Aciclovir + Gentamicina: riesgo elevado de daño renal agudo",
+    "patient_title_es": "Aciclovir y gentamicina suman carga sobre los riñones",
+    "patient_summary_es": "Usar juntos aciclovir (en especial intravenoso) y gentamicina eleva la probabilidad de deterioro renal agudo.",
+    "clinical_detail_es": "Efecto nefrotóxico aditivo (cristaluria/toxicidad tubular por aciclovir + necrosis tubular por aminoglucósido) descrito en ficha técnica (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "menor volumen de orina",
+      "hinchazón de tobillos o náuseas",
+      "mareo o zumbido de oídos"
+    ],
+    "management_es": "Vigilar función renal diaria en ámbito hospitalario, mantener hidratación y ajustar dosis según aclaramiento.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Niveles valle de gentamicina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acyclovir",
+    "drug_b": "mycophenolate",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular renal"
+    ],
+    "title_es": "Aciclovir + Micofenolato: elevación mutua por competencia renal",
+    "patient_title_es": "Aciclovir y micofenolato compiten por la salida renal",
+    "patient_summary_es": "En personas con función renal reducida, ambos medicamentos pueden acumularse más de lo esperado.",
+    "clinical_detail_es": "Competencia por secreción tubular de aciclovir y el metabolito glucurónido MPAG de micofenolato, clínicamente relevante ante deterioro renal (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "temblor, somnolencia o confusión",
+      "diarrea intensa o fiebre"
+    ],
+    "management_es": "Monitorizar función renal y síntomas neurológicos/hematológicos si existe ERC.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica",
+      "Hemograma"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "valacyclovir",
+    "drug_b": "tenofovir disoproxil",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Secreción tubular OAT1/3",
+      "Nefrotoxicidad"
+    ],
+    "title_es": "Valaciclovir + Tenofovir disoproxilo: competencia tubular y riesgo renal",
+    "patient_title_es": "Valaciclovir junto a tenofovir exige cuidar los riñones",
+    "patient_summary_es": "Valaciclovir se transforma en aciclovir y comparte la vía renal con tenofovir, pudiendo sobrecargar el riñón.",
+    "clinical_detail_es": "Inhibición competitiva de secreción tubular renal activa con elevación potencial de concentraciones plasmáticas y nefrotoxicidad (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "disminución de orina",
+      "hinchazón o cansancio marcado",
+      "confusión o somnolencia"
+    ],
+    "management_es": "Mantener buena hidratación y monitorizar función renal durante la coadministración.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "valacyclovir",
+    "drug_b": "cyclosporine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad aditiva"
+    ],
+    "title_es": "Valaciclovir + Ciclosporina: vigilancia renal estrecha",
+    "patient_title_es": "Combinar valaciclovir con ciclosporina puede aumentar el desgaste renal",
+    "patient_summary_es": "Ambos medicamentos pueden exigir un esfuerzo adicional al riñón, en especial con dosis altas de valaciclovir.",
+    "clinical_detail_es": "El uso concomitante con fármacos nefrotóxicos como ciclosporina incrementa el riesgo de disfunción renal y neurotoxicidad secundaria por aciclovir acumulado (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "disminución de la orina",
+      "temblor o confusión inusual"
+    ],
+    "management_es": "Controlar creatinina y niveles de ciclosporina, ajustando valaciclovir si baja la TFG.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica",
+      "Ciclosporina valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acetylcysteine",
+    "drug_b": "nitroglycerin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Óxido nítrico / Vasodilatación"
+    ],
+    "title_es": "Acetilcisteína + Nitroglicerina: vasodilatación intensa e hipotensión marcada",
+    "patient_title_es": "Acetilcisteína potencia mucho el efecto de la nitroglicerina",
+    "patient_summary_es": "Al combinarse, los vasos sanguíneos se dilatan de más, pudiendo causar bajada brusca de presión y dolor de cabeza fuerte.",
+    "clinical_detail_es": "N-acetilcisteína aporta grupos sulfhidrilo que potencian el efecto vasodilatador y antiagregante de nitroglicerina, provocando hipotensión significativa y cefalea intensa (AEMPS CIMA §4.5 · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "mareo intenso o sensación de desmayo",
+      "dolor de cabeza pulsátil intenso",
+      "palpitaciones"
+    ],
+    "management_es": "Vigilar presión arterial de forma estrecha si se administran conjuntamente y valorar ajuste de nitroglicerina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Monitorización de presión arterial"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acetylcysteine",
+    "drug_b": "carbamazepine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Concentración antiepiléptica"
+    ],
+    "title_es": "Acetilcisteína + Carbamazepina: posible reducción de niveles de carbamazepina",
+    "patient_title_es": "Acetilcisteína puede reducir el nivel de carbamazepina en sangre",
+    "patient_summary_es": "En algunos casos, usar ambos juntos se ha asociado a niveles más bajos de carbamazepina.",
+    "clinical_detail_es": "Reportes clínicos en ficha técnica describen niveles subterapéuticos de carbamazepina durante la coadministración con acetilcisteína (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "reaparición de crisis convulsivas",
+      "dolor neurálgico recurrente"
+    ],
+    "management_es": "Vigilar control clínico de crisis y considerar niveles séricos de carbamazepina si el uso es prolongado.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Carbamazepinemia si uso sostenido"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oxytocin",
+    "drug_b": "misoprostol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Contractilidad uterina / Taquisistolia"
+    ],
+    "title_es": "Oxitocina + Misoprostol: riesgo de hiperestimulación y rotura uterina",
+    "patient_title_es": "No combinar oxitocina y misoprostol al mismo tiempo sin intervalo protocolizado",
+    "patient_summary_es": "Ambos medicamentos provocan contracciones uterinas intensas y juntos pueden generar contracciones excesivas.",
+    "clinical_detail_es": "Potenciación sinérgica uterotónica con riesgo de taquisistolia uterina, sufrimiento fetal o rotura uterina; ficha técnica exige intervalo mínimo tras prostaglandinas antes de iniciar oxitocina (AEMPS CIMA §4.5 · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "contracciones muy seguidas o dolor abdominal intenso continuo",
+      "alteración de frecuencia cardíaca fetal"
+    ],
+    "management_es": "Respetar estrictamente el intervalo obstétrico protocolizado tras misoprostol antes de iniciar infusión de oxitocina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Monitorización cardiotocográfica continua"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oxytocin",
+    "drug_b": "epinephrine",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vasoconstricción simpaticomimética"
+    ],
+    "title_es": "Oxitocina + Epinefrina (vasopresores): riesgo de hipertensión grave postparto",
+    "patient_title_es": "Oxitocina junto con vasoconstrictores puede disparar la presión arterial",
+    "patient_summary_es": "La combinación con vasopresores puede causar subidas peligrosas de presión arterial y dolor de cabeza intenso.",
+    "clinical_detail_es": "Oxitocina potencia el efecto presor de agentes simpaticomiméticos/vasoconstrictores, asociándose a hipertensión arterial severa y eventos cerebrovasculares en obstetricia (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "cefalea súbita muy intensa",
+      "visión borrosa o dolor torácico",
+      "presión arterial muy elevada"
+    ],
+    "management_es": "Vigilar presión arterial estrechamente en contexto anestésico-obstétrico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Monitorización hemodinámica / PA"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "oxytocin",
+    "drug_b": "ondansetron",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prolongación QTc"
+    ],
+    "title_es": "Oxitocina + Ondansetrón: vigilancia del intervalo QTc",
+    "patient_title_es": "Combinar oxitocina y ondansetrón suma efecto sobre el ritmo cardíaco",
+    "patient_summary_es": "En dosis en bolo o en pacientes con otros factores de riesgo, ambos pueden prolongar el intervalo QT del corazón.",
+    "clinical_detail_es": "Efecto aditivo potencial sobre la repolarización ventricular (QTc), especialmente tras bolos IV rápidos de oxitocina en pacientes obstétricas (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "palpitaciones rápidas",
+      "mareo intenso o síncope"
+    ],
+    "management_es": "Preferir infusión controlada de oxitocina y vigilar ECG/electrolitos si existen factores de riesgo de QTc largo.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG / QTc y K+/Mg2+ en riesgo"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clindamycin",
+    "drug_b": "erythromycin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Subunidad ribosomal 50S",
+      "Antagonismo antimicrobiano"
+    ],
+    "title_es": "Clindamicina + Eritromicina: antagonismo antibiótico en la subunidad 50S",
+    "patient_title_es": "Clindamicina y eritromicina se estorban entre sí y pierden eficacia",
+    "patient_summary_es": "Ambos antibióticos compiten por el mismo punto en la bacteria, por lo que juntos funcionan peor.",
+    "clinical_detail_es": "Antagonismo in vitro y resistencia cruzada inducible (fenotipo MLSB) por competencia en el sitio 23S rRNA de la subunidad ribosomal 50S (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de mejoría de la infección",
+      "fiebre persistente o empeoramiento"
+    ],
+    "management_es": "Evitar coadministración concomitante y revisar esquema antimicrobiano con el prescriptor.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clindamycin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Microbiota / Vitamina K",
+      "INR"
+    ],
+    "title_es": "Clindamicina + Warfarina: posible elevación del INR y riesgo de sangrado",
+    "patient_title_es": "Clindamicina puede aumentar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Los antibióticos de amplio espectro pueden potenciar la warfarina y facilitar sangrados.",
+    "clinical_detail_es": "Alteración de flora intestinal productora de vitamina K y desplazamiento/cambios en respuesta a antagonistas de vitamina K (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "sangrado nasal o gingival",
+      "moretones espontáneos",
+      "heces negras u orina rojiza"
+    ],
+    "management_es": "Controlar INR durante y después del ciclo con clindamicina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR / tiempo de protrombina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "clindamycin",
+    "drug_b": "cyclosporine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 / Absorción"
+    ],
+    "title_es": "Clindamicina + Ciclosporina: posible descenso de niveles de ciclosporina",
+    "patient_title_es": "Clindamicina puede disminuir el nivel de ciclosporina en sangre",
+    "patient_summary_es": "Se han descrito bajadas en los niveles de ciclosporina al usar clindamicina, lo que requiere vigilancia.",
+    "clinical_detail_es": "Interacción farmacocinética reportada en pacientes trasplantados con reducción de concentraciones séricas de ciclosporina (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "signos de rechazo o empeoramiento clínico"
+    ],
+    "management_es": "Monitorizar concentraciones valle de ciclosporina durante el tratamiento antibiótico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ciclosporina valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "glucagon",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Coagulación / Vitamina K"
+    ],
+    "title_es": "Glucagón + Warfarina: potenciación importante del efecto anticoagulante",
+    "patient_title_es": "Glucagón puede aumentar mucho el riesgo de sangrado con warfarina",
+    "patient_summary_es": "En especial si se usan dosis altas o repetidas de glucagón, la warfarina puede volverse demasiado fuerte.",
+    "clinical_detail_es": "Glucagón potencia el efecto hipoprotrombinémico de antagonistas de la vitamina K por incremento de afinidad receptorial o reducción de síntesis de factores (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "sangrado activo o persistente",
+      "hematomas extensos",
+      "orina con sangre o melena"
+    ],
+    "management_es": "Monitorizar INR estrechamente tras administración de glucagón (sobre todo protocolos de dosis altas en toxicología).",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR / TP",
+      "Hemoglobina si signos de sangrado"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "glucagon",
+    "drug_b": "propranolol",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Receptores beta-adrenérgicos / AMPc"
+    ],
+    "title_es": "Glucagón + Propranolol: aumento transitorio de pulso/presión y uso como antídoto",
+    "patient_title_es": "Interacción conocida entre glucagón y betabloqueantes como propranolol",
+    "patient_summary_es": "Los betabloqueantes atenúan la respuesta glucémica; en urgencias el glucagón se usa precisamente como rescate en sobredosis de betabloqueantes.",
+    "clinical_detail_es": "En pacientes con betabloqueantes, glucagón puede provocar mayor incremento transitorio de frecuencia cardíaca y presión arterial; en intoxicación por betabloqueantes actúa vía AMPc independiente del receptor beta (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "palpitaciones bruscas",
+      "presión arterial elevada",
+      "náuseas o vómitos"
+    ],
+    "management_es": "Vigilar glucemia capilar, frecuencia cardíaca y presión arterial.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Glucemia capilar",
+      "PA y FC"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cefepime",
+    "drug_b": "gentamicin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad",
+      "Neurotoxicidad por cefepima"
+    ],
+    "title_es": "Cefepima + Gentamicina: mayor riesgo de daño renal y neurotoxicidad por cefepima",
+    "patient_title_es": "Combinar cefepima y gentamicina exige vigilar de cerca el riñón",
+    "patient_summary_es": "Si gentamicina afecta al riñón, cefepima se acumula y puede causar confusión o convulsiones.",
+    "clinical_detail_es": "Los aminoglucósidos aumentan la nefrotoxicidad; el deterioro de la TFG eleva niveles de cefepima en SNC con riesgo de encefalopatía, mioclonías y estatus epiléptico no convulsivo (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "confusión aguda o somnolencia",
+      "sacudidas musculares (mioclonías) o convulsiones",
+      "disminución de orina"
+    ],
+    "management_es": "Monitorizar creatinina diaria y reajustar cefepima inmediatamente ante cualquier caída de la TFG.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Niveles valle de gentamicina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cefepime",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad aditiva / Volumen"
+    ],
+    "title_es": "Cefepima + Furosemida: mayor riesgo de disfunción renal con dosis altas",
+    "patient_title_es": "Diuréticos potentes como furosemida junto a cefepima requieren vigilar la función renal",
+    "patient_summary_es": "La deshidratación por furosemida puede facilitar el deterioro renal y la acumulación de cefepima.",
+    "clinical_detail_es": "La administración concomitante de diuréticos de asa potentes y cefalosporinas de 4.ª generación puede potenciar nefrotoxicidad, especialmente en adultos mayores (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "orinar muy poco",
+      "confusión o desorientación nueva"
+    ],
+    "management_es": "Vigilar balance hídrico y creatinina para ajustar la pauta de cefepima si empeora la función renal.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Electrolitos"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cefepime",
+    "drug_b": "vancomycin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Nefrotoxicidad aditiva"
+    ],
+    "title_es": "Cefepima + Vancomicina: vigilancia renal (menor riesgo que piperacilina-tazobactam)",
+    "patient_title_es": "Combinación hospitalaria frecuente que requiere vigilar función renal",
+    "patient_summary_es": "Es un esquema antibiótico muy usado y en general más seguro para el riñón que otras parejas, pero exige control de creatinina.",
+    "clinical_detail_es": "Esquema empírico estándar (frente a vancomicina + piperacilina-tazobactam tiene menor tasa de IRA, pero el deterioro renal secundario a vancomicina predispone a neurotoxicidad por cefepima).",
+    "red_flag_symptoms_es": [
+      "disminución del volumen urinario",
+      "confusión o sacudidas musculares"
+    ],
+    "management_es": "Monitorizar creatinina sérica y niveles valle/AUC de vancomicina, ajustando cefepima según TFG.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Vancomicina AUC/valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "empagliflozin",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Diuresis osmótica + asa",
+      "Depleción de volumen"
+    ],
+    "title_es": "Empagliflozina + Furosemida: riesgo aditivo de deshidratación e hipotensión",
+    "patient_title_es": "Empagliflozina y furosemida suman efecto diurético y pueden bajar la presión",
+    "patient_summary_es": "Ambos hacen eliminar más líquido por la orina, aumentando el riesgo de mareos al levantarse o desgaste renal transitorio.",
+    "clinical_detail_es": "Efecto natriurético/osmótico aditivo con riesgo de depleción de volumen, hipotensión ortostática y lesión renal prerrenal, especialmente en >75 años o enfermedad intercurrente (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "mareo intenso al ponerse de pie",
+      "boca muy seca o sed extrema",
+      "orinar muy poco"
+    ],
+    "management_es": "Valorar ajuste temporal de furosemida, hidratación adecuada y suspensión transitoria de empagliflozina ante enfermedad aguda con vómitos/diarrea.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Electrolitos",
+      "Presión arterial"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "empagliflozin",
+    "drug_b": "insulin glargine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hipoglucemia aditiva"
+    ],
+    "title_es": "Empagliflozina + Insulina glargina: mayor riesgo de hipoglucemia",
+    "patient_title_es": "Combinar empagliflozina con insulina puede bajar demasiado el azúcar",
+    "patient_summary_es": "Al añadir empagliflozina sobre insulina, suele ser necesario vigilar más la glucosa y ajustar la dosis de insulina.",
+    "clinical_detail_es": "La combinación es habitual y beneficiosa, pero incrementa el riesgo de hipoglucemia; ficha técnica FDA SPL §7 sugiere valorar reducción de dosis de insulina al iniciar SGLT2.",
+    "red_flag_symptoms_es": [
+      "temblor, sudor frío o palpitaciones",
+      "confusión o visión borrosa",
+      "glucemia <70 mg/dL"
+    ],
+    "management_es": "Reforzar automonitoreo glucémico al iniciar o titular empagliflozina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Glucemia capilar / HbA1c"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "empagliflozin",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Reabsorción tubular proximal de sodio/litio"
+    ],
+    "title_es": "Empagliflozina + Litio: posible descenso de niveles de litio",
+    "patient_title_es": "Empagliflozina puede bajar los niveles de litio en sangre",
+    "patient_summary_es": "Los inhibidores SGLT2 aumentan la eliminación renal de litio, lo que puede reducir su efecto estabilizador del ánimo.",
+    "clinical_detail_es": "Los iSGLT2 incrementan la excreción renal de litio por menor reabsorción proximal, reduciendo la litemia (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "cambios bruscos del estado de ánimo",
+      "insomnio o irritabilidad marcados"
+    ],
+    "management_es": "Controlar litemia al iniciar, ajustar o suspender empagliflozina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia valle",
+      "Creatinina sérica"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cephalexin",
+    "drug_b": "metformin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Transportadores OCT2 / MATE1"
+    ],
+    "title_es": "Cefalexina + Metformina: aumento de concentraciones plasmáticas de metformina",
+    "patient_title_es": "Cefalexina puede subir temporalmente los niveles de metformina",
+    "patient_summary_es": "Cefalexina frena la salida renal de metformina, aumentando el riesgo de malestar digestivo o acidosis láctica si hay daño renal.",
+    "clinical_detail_es": "Cefalexina inhibe los transportadores renales OCT2/MATE1, aumentando la Cmax (~34 %) y el AUC (~24 %) de metformina según FDA SPL §7.",
+    "red_flag_symptoms_es": [
+      "dolor abdominal intenso o vómitos",
+      "respiración agitada o debilidad extrema",
+      "somnolencia inusual"
+    ],
+    "management_es": "Vigilar tolerancia y función renal durante el ciclo antibiótico, especialmente si existe ERC moderada.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe en ERC"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cephalexin",
+    "drug_b": "probenecid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular renal OAT"
+    ],
+    "title_es": "Cefalexina + Probenecid: niveles más altos y prolongados de cefalexina",
+    "patient_title_es": "Probenecid retrasa la eliminación de cefalexina por el riñón",
+    "patient_summary_es": "Probenecid hace que la cefalexina permanezca más tiempo en el cuerpo, aumentando tanto su efecto como posibles molestias.",
+    "clinical_detail_es": "Inhibición de la secreción tubular renal de cefalosporinas por probenecid, duplicando o prolongando su exposición sistémica (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "diarrea intensa",
+      "erupción cutánea o picazón"
+    ],
+    "management_es": "Confirmar si la combinación es intencional; de lo contrario vigilar efectos adversos o ajustar pauta.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cephalexin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Microbiota / Vitamina K",
+      "INR"
+    ],
+    "title_es": "Cefalexina + Warfarina: posible incremento del INR",
+    "patient_title_es": "Cefalexina puede aumentar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Durante un ciclo de antibiótico el control de la warfarina puede subir y facilitar sangrados.",
+    "clinical_detail_es": "Reportes de elevación del INR con antibióticos betalactámicos coadministrados con antagonistas de vitamina K (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "sangrado de encías o nariz",
+      "moretones sin golpe"
+    ],
+    "management_es": "Considerar control de INR si el ciclo supera 3–5 días o aparecen signos de sangrado.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pyrazinamide",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hepatotoxicidad sinérgica"
+    ],
+    "title_es": "Pirazinamida + Rifampicina: hepatotoxicidad aditiva (esquema RIPE vigilado)",
+    "patient_title_es": "Combinación antituberculosa estándar que requiere cuidar y controlar el hígado",
+    "patient_summary_es": "Son medicamentos clave juntos contra la tuberculosis, pero exigen vigilancia estricta del hígado.",
+    "clinical_detail_es": "Combinación de primera línea en fase intensiva de TB (RIPE), asociada a mayor riesgo de lesión hepática inducida por fármacos (DILI), especialmente fuera de esquemas TB estándar o en hepatopatía previa (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "ojos o piel amarillentos",
+      "orina oscura como té",
+      "náuseas, vómitos o dolor en lado derecho del abdomen"
+    ],
+    "management_es": "Solicitar perfil hepático basal y seguimiento clínico/analítico según protocolo antituberculoso; evitar alcohol.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "AST / ALT",
+      "Bilirrubina total"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pyrazinamide",
+    "drug_b": "allopurinol",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Ácido úrico / Excreción renal"
+    ],
+    "title_es": "Pirazinamida + Alopurinol: hiperuricemia inducida por pirazinamida",
+    "patient_title_es": "Pirazinamida puede subir el ácido úrico y restar eficacia al alopurinol",
+    "patient_summary_es": "Pirazinamida frena la eliminación de ácido úrico y puede desencadenar gota pese al alopurinol.",
+    "clinical_detail_es": "El ácido pirazinoico inhibe la excreción tubular de uratos (URAT1), antagonizando la reducción de uricemia por alopurinol y precipitando artralgias/gota (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "dolor agudo, enrojecimiento e inflamación de articulaciones (gota)"
+    ],
+    "management_es": "Vigilar síntomas de gota y uricemia; no suspender pirazinamida por hiperuricemia asintomática sin indicación médica.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ácido úrico sérico"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pyrazinamide",
+    "drug_b": "cyclosporine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Niveles de ciclosporina"
+    ],
+    "title_es": "Pirazinamida + Ciclosporina: posible descenso de concentraciones de ciclosporina",
+    "patient_title_es": "Pirazinamida puede reducir el nivel de ciclosporina en sangre",
+    "patient_summary_es": "Se han observado niveles más bajos de ciclosporina durante esquemas con pirazinamida.",
+    "clinical_detail_es": "La coadministración con pirazinamida puede disminuir los niveles plasmáticos de ciclosporina (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "empeoramiento clínico o señales de rechazo en trasplante"
+    ],
+    "management_es": "Monitorizar concentraciones valle de ciclosporina y ajustar según protocolo de trasplante.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ciclosporina valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ethambutol",
+    "drug_b": "sucralfate",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Absorción intestinal / Sales de aluminio"
+    ],
+    "title_es": "Etambutol + Sucralfato (sales de aluminio): reducción de absorción del antibiótico",
+    "patient_title_es": "Los protectores/antiácidos con aluminio reducen la absorción de etambutol",
+    "patient_summary_es": "Tomar etambutol junto con sales de aluminio hace que se absorba menos medicamento.",
+    "clinical_detail_es": "Las sales de aluminio reducen la Cmax y el AUC de etambutol (~10–28 %) según FDA SPL §7.",
+    "red_flag_symptoms_es": [
+      "falta de respuesta al tratamiento antituberculoso"
+    ],
+    "management_es": "Separar la toma de sucralfato o antiácidos con aluminio al menos 4 horas después de etambutol.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ethambutol",
+    "drug_b": "linezolid",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Neuropatía óptica aditiva"
+    ],
+    "title_es": "Etambutol + Linezolid: riesgo aditivo de neuropatía óptica y periférica",
+    "patient_title_es": "Combinar etambutol y linezolid aumenta el riesgo de problemas de visión",
+    "patient_summary_es": "Ambos antibióticos pueden afectar el nervio óptico, especialmente en tratamientos prolongados.",
+    "clinical_detail_es": "Toxicidad mitocondrial aditiva sobre el nervio óptico y nervios periféricos en esquemas prolongados (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "visión borrosa o pérdida de agudeza visual",
+      "dificultad para distinguir colores rojo y verde",
+      "hormigueo persistente en pies o manos"
+    ],
+    "management_es": "Realizar evaluación oftalmológica basal y mensual (agudeza visual y discriminación de colores) durante el uso combinado.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Evaluación oftalmológica periódica"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "filgrastim",
+    "drug_b": "bleomycin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Toxicidad pulmonar / Neutrófilos"
+    ],
+    "title_es": "Filgrastim + Bleomicina: riesgo aumentado de toxicidad pulmonar",
+    "patient_title_es": "Filgrastim junto con bleomicina requiere estrecha vigilancia respiratoria",
+    "patient_summary_es": "El aumento rápido de glóbulos blancos puede agravar la inflamación pulmonar asociada a bleomicina.",
+    "clinical_detail_es": "Estudios y ficha técnica describen mayor riesgo de neumonitis/toxicidad pulmonar por bleomicina cuando se coadministra G-CSF (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de aire progresiva",
+      "tos seca persistente o fiebre"
+    ],
+    "management_es": "Evaluar función pulmonar y signos respiratorios bajo supervisión hemato-oncológica.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Radiografía/TC tórax y DLCO si síntomas"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "filgrastim",
+    "drug_b": "fluorouracil",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Sensibilidad de precursores mieloides"
+    ],
+    "title_es": "Filgrastim + 5-Fluorouracilo: no administrar en la ventana de 24 horas de la quimioterapia",
+    "patient_title_es": "Filgrastim debe separarse al menos 24 horas de la quimioterapia con fluorouracilo",
+    "patient_summary_es": "Dar filgrastim el mismo día de la quimioterapia puede empeorar la bajada de glóbulos blancos.",
+    "clinical_detail_es": "La estimulación de progenitores mieloides durante la exposición citotóxica a 5-FU agrava la neutropenia; ficha técnica contraindica administración dentro de las 24 h previas o posteriores (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "fiebre ≥38 °C",
+      "escalofríos o signos de infección"
+    ],
+    "management_es": "Administrar filgrastim al menos 24 horas después de finalizar la infusión de fluorouracilo según protocolo oncológico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma con recuento absoluto de neutrófilos"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "filgrastim",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Liberación de neutrófilos"
+    ],
+    "title_es": "Filgrastim + Litio: posible potenciación de neutrofilia",
+    "patient_title_es": "El litio puede potenciar el aumento de glóbulos blancos producido por filgrastim",
+    "patient_summary_es": "Ambos estimulan la salida de glóbulos blancos desde la médula ósea.",
+    "clinical_detail_es": "El litio promueve la liberación de neutrófilos y puede potenciar la respuesta leucocitaria a filgrastim (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "dolor óseo intenso",
+      "dolor en cuadrante superior izquierdo del abdomen"
+    ],
+    "management_es": "Monitorizar hemograma con mayor frecuencia durante la administración concomitante.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ferric carboxymaltose",
+    "drug_b": "ferrous sulfate",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Hepcidina / Absorción oral de hierro"
+    ],
+    "title_es": "Carboximaltosa férrica IV + Sulfato ferroso VO: hierro oral ineficaz tras hierro IV",
+    "patient_title_es": "No hace falta tomar hierro en pastillas junto al hierro intravenoso",
+    "patient_summary_es": "El hierro intravenoso bloquea temporalmente la absorción del hierro oral y solo suma molestias de estómago.",
+    "clinical_detail_es": "El hierro parenteral induce hepcidina y reduce la absorción entérica de preparados orales de hierro; ficha técnica recomienda no iniciar hierro oral hasta ≥5 días tras la última inyección (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "estreñimiento o dolor abdominal marcado"
+    ],
+    "management_es": "Suspender hierro oral durante la pauta de hierro IV y esperar al menos 5 días si se retomara posteriormente.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ferric carboxymaltose",
+    "drug_b": "tenofovir disoproxil",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "FGF23 / Pérdida renal de fosfato",
+      "Hipofosfatemia"
+    ],
+    "title_es": "Carboximaltosa férrica + Tenofovir disoproxilo: riesgo elevado de hipofosfatemia grave",
+    "patient_title_es": "Carboximaltosa férrica y tenofovir pueden bajar mucho el fósforo en sangre",
+    "patient_summary_es": "Ambos medicamentos favorecen la pérdida de fósforo por la orina, lo que puede causar debilidad muscular y dolor óseo.",
+    "clinical_detail_es": "Carboximaltosa férrica eleva FGF23 intacto causando hipofosfatemia fosfatúrica, efecto sinérgico con la tubulopatía proximal por tenofovir disoproxilo (EMA EPAR · FDA SPL §5/§7).",
+    "red_flag_symptoms_es": [
+      "debilidad muscular intensa o fatiga marcada",
+      "dolor óseo difuso"
+    ],
+    "management_es": "Monitorizar fósforo sérico tras infusiones repetidas o valorar hierro IV alternativo (p. ej. hierro sacarosa/derisomaltosa).",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Fósforo sérico",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ursodeoxycholic acid",
+    "drug_b": "cholestyramine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Quelación de ácidos biliares"
+    ],
+    "title_es": "Ácido ursodesoxicólico + Colestiramina: colestiramina anula su absorción",
+    "patient_title_es": "Colestiramina atrapa el ácido ursodesoxicólico e impide que haga efecto",
+    "patient_summary_es": "Si se toman juntos, la colestiramina arrastra el ácido ursodesoxicólico fuera del intestino antes de absorberse.",
+    "clinical_detail_es": "Las resinas secuestradoras de ácidos biliares unen el ácido ursodesoxicólico en la luz intestinal, bloqueando su biodisponibilidad (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de mejoría de pruebas hepáticas o prurito"
+    ],
+    "management_es": "Separar las tomas al menos 2–4 horas (idealmente ≥4 horas después o ≥2 horas antes de colestiramina).",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ursodeoxycholic acid",
+    "drug_b": "sucralfate",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Adsorción intestinal / Sales de aluminio"
+    ],
+    "title_es": "Ácido ursodesoxicólico + Sucralfato (sales de aluminio): menor absorción enteral",
+    "patient_title_es": "Los preparados con aluminio reducen la absorción del ácido ursodesoxicólico",
+    "patient_summary_es": "El aluminio fija el ácido ursodesoxicólico en el estómago e impide que se absorba bien.",
+    "clinical_detail_es": "Sucralfato y antiácidos con aluminio adsorben ácidos biliares in vivo reduciendo su eficacia (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de respuesta clínica esperada"
+    ],
+    "management_es": "Separar al menos 2 horas entre ambos medicamentos.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ursodeoxycholic acid",
+    "drug_b": "cyclosporine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Absorción intestinal / Biliar"
+    ],
+    "title_es": "Ácido ursodesoxicólico + Ciclosporina: aumento de absorción de ciclosporina",
+    "patient_title_es": "El ácido ursodesoxicólico puede elevar los niveles de ciclosporina",
+    "patient_summary_es": "Al mejorar la solubilización biliar, puede aumentar la cantidad de ciclosporina que pasa a la sangre.",
+    "clinical_detail_es": "El ácido ursodesoxicólico puede incrementar la absorción intestinal de ciclosporina (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "temblor, subida de presión arterial o malestar renal"
+    ],
+    "management_es": "Controlar concentraciones valle de ciclosporina y ajustar dosis si es necesario.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ciclosporina valle",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "benzathine benzylpenicillin",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular OAT3"
+    ],
+    "title_es": "Penicilina G benzatínica + Metotrexato: riesgo de acumulación y toxicidad por metotrexato",
+    "patient_title_es": "Las penicilinas pueden frenar la eliminación del metotrexato",
+    "patient_summary_es": "Penicilina benzatínica puede retrasar la salida de metotrexato por el riñón y subir su riesgo de toxicidad.",
+    "clinical_detail_es": "Las penicilinas reducen el aclaramiento renal de metotrexato por inhibición de la secreción tubular, aumentando toxicidad hematológica y mucosa (AEMPS CIMA §4.5 · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "úlceras en la boca",
+      "fiebre o sangrados inusuales",
+      "náuseas intensas"
+    ],
+    "management_es": "Vigilar hemograma y signos de toxicidad por metotrexato tras la inyección, en especial con dosis medias/altas de metotrexato.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo",
+      "Creatinina sérica"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "benzathine benzylpenicillin",
+    "drug_b": "probenecid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular OAT"
+    ],
+    "title_es": "Penicilina G benzatínica + Probenecid: niveles más elevados y sostenidos de penicilina",
+    "patient_title_es": "Probenecid prolonga la permanencia de la penicilina en el organismo",
+    "patient_summary_es": "A veces se combinan a propósito en ciertas infecciones, pero requiere supervisión médica.",
+    "clinical_detail_es": "Inhibición competitiva de la secreción tubular renal de bencilpenicilina, elevando concentraciones séricas y vida media (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "erupción cutánea o molestias locales marcadas"
+    ],
+    "management_es": "Confirmar indicación clínica (p. ej. neurosífilis alternativa) y vigilar tolerancia.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "propylthiouracil",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vitamina K / Recambio factores coagulación"
+    ],
+    "title_es": "Propiltiouracilo + Warfarina: alteración marcada del INR (riesgo de sangrado)",
+    "patient_title_es": "Propiltiouracilo puede aumentar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Tanto el medicamento como los cambios de la tiroides alteran la coagulación y pueden disparar el riesgo de sangrado.",
+    "clinical_detail_es": "Propiltiouracilo posee actividad antivitamina K intrínseca y, al revertir el hipertiroidismo, modifica el catabolismo de factores de coagulación dependientes de vitamina K (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "sangrado nasal o gingival",
+      "moretones frecuentes",
+      "orina roja o heces oscuras"
+    ],
+    "management_es": "Monitorizar INR con frecuencia al iniciar, titular o suspender propiltiouracilo.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR / TP",
+      "TSH / T4 libre"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "propylthiouracil",
+    "drug_b": "digoxin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Aclaramiento tiroideo-dependiente"
+    ],
+    "title_es": "Propiltiouracilo + Digoxina: posible aumento de digoxinemia al controlar hipertiroidismo",
+    "patient_title_es": "Al normalizarse la tiroides con propiltiouracilo puede subir el nivel de digoxina",
+    "patient_summary_es": "Cuando baja el exceso de hormona tiroidea, el cuerpo elimina la digoxina más despacio.",
+    "clinical_detail_es": "Al pasar del estado hipertiroideo al eutiroideo, disminuye el aclaramiento de digoxina, elevando riesgo de intoxicación digitálica si no se reajusta la dosis (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "náuseas o pérdida de apetito",
+      "pulso muy lento",
+      "visión amarillenta o borrosa"
+    ],
+    "management_es": "Controlar niveles séricos de digoxina y frecuencia cardíaca durante la normalización tiroidea.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia valle",
+      "TSH / T4 libre",
+      "Potasio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "rasburicase",
+    "drug_b": "methylthioninium chloride",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Estrés oxidativo / Metahemoglobinemia / G6PD"
+    ],
+    "title_es": "Rasburicasa + Azul de metileno: riesgo de hemólisis grave en déficit de G6PD",
+    "patient_title_es": "Cuidado extremo al usar azul de metileno tras metahemoglobinemia por rasburicasa",
+    "patient_summary_es": "Si rasburicasa causa falta de oxígeno en la sangre por déficit de G6PD, el azul de metileno puede empeorar gravemente la destrucción de glóbulos rojos.",
+    "clinical_detail_es": "La rasburicasa genera peróxido de hidrógeno capaz de provocar hemólisis y metahemoglobinemia; en déficit de G6PD el azul de metileno es ineficaz y agrava la hemólisis oxidativa (FDA SPL §5).",
+    "red_flag_symptoms_es": [
+      "coloración azulada en labios o uñas",
+      "orina oscura (color cola)",
+      "fatiga súbita o falta de aire"
+    ],
+    "management_es": "Descartar déficit de G6PD antes de rasburicasa y antes de administrar azul de metileno en caso de metahemoglobinemia.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Actividad G6PD",
+      "Metahemoglobina",
+      "Hemoglobina / LDH / haptoglobina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "misoprostol",
+    "drug_b": "magnesium",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Motilidad / Secreción intestinal"
+    ],
+    "title_es": "Misoprostol + Sales de magnesio: riesgo elevado de diarrea intensa",
+    "patient_title_es": "Combinar misoprostol con magnesio puede provocar diarrea fuerte",
+    "patient_summary_es": "Ambos aceleran el tránsito intestinal y juntos aumentan mucho el riesgo de diarrea y cólicos.",
+    "clinical_detail_es": "Las sales/antiácidos que contienen magnesio exacerban la diarrea secretora inducida por misoprostol (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "diarrea acuosa abundante o deshidratación",
+      "calambres abdominales intensos"
+    ],
+    "management_es": "Evitar suplementos o antiácidos con magnesio durante el uso de misoprostol.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydralazine",
+    "drug_b": "propranolol",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Flujo hepático / Primer paso",
+      "Frecuencia cardíaca"
+    ],
+    "title_es": "Hidralazina + Propranolol: mayor biodisponibilidad de propranolol y control de taquicardia refleja",
+    "patient_title_es": "Combinación frecuente, pero hidralazina puede intensificar el efecto del propranolol",
+    "patient_summary_es": "Se suelen usar juntos para controlar la presión y evitar palpitaciones, pero conviene vigilar la presión y el pulso.",
+    "clinical_detail_es": "Hidralazina incrementa el flujo sanguíneo esplácnico reduciendo el metabolismo de primer paso de propranolol (aumentando su AUC), mientras propranolol frena la taquicardia refleja por hidralazina (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "pulso muy lento o mareo",
+      "bajada brusca de presión arterial"
+    ],
+    "management_es": "Monitorizar presión arterial y frecuencia cardíaca al iniciar o ajustar dosis.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "PA y frecuencia cardíaca"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydralazine",
+    "drug_b": "sildenafil",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vasodilatación sistémica aditiva"
+    ],
+    "title_es": "Hidralazina + Sildenafilo: riesgo de hipotensión sintomática",
+    "patient_title_es": "Combinar hidralazina con sildenafilo puede bajar demasiado la presión",
+    "patient_summary_es": "Ambos dilatan los vasos sanguíneos y pueden provocar mareo o desmayo al levantarse.",
+    "clinical_detail_es": "Efecto vasodilatador aditivo con mayor riesgo de hipotensión arterial sintomática (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "mareo intenso o visión nublada al ponerse de pie",
+      "desmayo"
+    ],
+    "management_es": "Vigilar presión arterial y empezar con la dosis mínima efectiva si se autoriza su uso conjunto.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "hydralazine",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Prostaglandinas vasodilatadoras renales"
+    ],
+    "title_es": "Hidralazina + Ibuprofeno: atenuación del efecto antihipertensivo",
+    "patient_title_es": "Ibuprofeno puede restar efecto a la hidralazina para bajar la presión",
+    "patient_summary_es": "Los antiinflamatorios retienen sodio y agua y pueden dificultar el control de la presión arterial.",
+    "clinical_detail_es": "Los AINEs inhiben prostaglandinas vasodilatadoras y atenúan el efecto hipotensor de hidralazina (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "subida sostenida de la presión arterial",
+      "hinchazón de tobillos"
+    ],
+    "management_es": "Limitar uso de AINEs o monitorizar presión arterial; considerar paracetamol si se busca analgesia.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nitrofurantoin",
+    "drug_b": "probenecid",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular renal OAT"
+    ],
+    "title_es": "Nitrofurantoína + Probenecid: menor concentración urinaria y mayor toxicidad sistémica",
+    "patient_title_es": "Probenecid impide que la nitrofurantoína llegue bien a la orina y sube sus efectos adversos",
+    "patient_summary_es": "Probenecid bloquea el paso de nitrofurantoína a la orina, haciendo que falle contra la infección urinaria y se acumule en sangre.",
+    "clinical_detail_es": "Los uricosúricos inhiben la secreción tubular de nitrofurantoína, reduciendo niveles terapéuticos en orina y elevando exposición sistémica y riesgo de toxicidad pulmonar/neuropática (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "persistencia de ardor al orinar o fiebre",
+      "tos o falta de aire",
+      "hormigueo en manos o pies"
+    ],
+    "management_es": "Evitar coadministración y seleccionar un antibiótico urinario alternativo.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nitrofurantoin",
+    "drug_b": "magnesium",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Adsorción gastrointestinal"
+    ],
+    "title_es": "Nitrofurantoína + Sales/antiácidos con magnesio: reducción de absorción",
+    "patient_title_es": "Los productos con magnesio disminuyen la absorción de nitrofurantoína",
+    "patient_summary_es": "Tomarlos juntos reduce la cantidad de antibiótico que absorbe el cuerpo.",
+    "clinical_detail_es": "Las sales y antiácidos de magnesio adsorben nitrofurantoína en el tracto gastrointestinal reduciendo velocidad y grado de absorción (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de alivio de la infección urinaria"
+    ],
+    "management_es": "Separar al menos 2 horas y tomar nitrofurantoína con alimentos.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pyridoxine",
+    "drug_b": "levodopa",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Descarboxilasa periférica (AADC)"
+    ],
+    "title_es": "Piridoxina (Vitamina B6) + Levodopa: posible pérdida de eficacia si levodopa no lleva inhibidor periférico",
+    "patient_title_es": "La vitamina B6 en dosis altas puede anular el efecto de levodopa sin carbidopa/benserazida",
+    "patient_summary_es": "La vitamina B6 acelera la descomposición de levodopa antes de llegar al cerebro si no se acompaña de carbidopa o benserazida.",
+    "clinical_detail_es": "La piridoxina es cofactor de la L-aminoácido aromático descarboxilasa periférica y acelera el metabolismo periférico de levodopa; el efecto se bloquea cuando levodopa se administra con carbidopa o benserazida, pero conviene vigilar dosis altas de B6 (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "empeoramiento de rigidez, temblor o lentitud motora"
+    ],
+    "management_es": "Confirmar que levodopa se administra junto con carbidopa o benserazida y evitar megadosis innecesarias de vitamina B6.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pyridoxine",
+    "drug_b": "phenytoin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Metabolismo de fenitoína"
+    ],
+    "title_es": "Piridoxina en dosis altas + Fenitoína: posible descenso de niveles de fenitoína",
+    "patient_title_es": "Dosis altas de vitamina B6 pueden bajar los niveles de fenitoína",
+    "patient_summary_es": "Cantidades elevadas de vitamina B6 (≥200 mg/día) pueden disminuir la eficacia anticonvulsiva de la fenitoína.",
+    "clinical_detail_es": "Dosis elevadas de piridoxina reducen concentraciones plasmáticas de fenitoína hasta un 40–50 % en reportes clínicos (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "reaparición de crisis convulsivas"
+    ],
+    "management_es": "Evitar megadosis de vitamina B6 o monitorizar fenitoinemia si se indica piridoxina terapéutica.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Fenitoinemia valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cloxacillin",
+    "drug_b": "warfarin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Inducción enzimática / INR"
+    ],
+    "title_es": "Cloxacilina + Warfarina: posible reducción del efecto anticoagulante (caída del INR)",
+    "patient_title_es": "Cloxacilina puede debilitar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Las penicilinas antiestafilocócicas pueden bajar el INR y aumentar el riesgo de trombosis durante el tratamiento.",
+    "clinical_detail_es": "Las isoxazolilpenicilinas (cloxacilina/dicloxacilina/flucloxacilina) reducen el efecto anticoagulante de warfarina vía inducción de CYP2C9/CYP3A4, con riesgo de INR subterapéutico (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "hinchazón y dolor en una pantorrilla",
+      "falta de aire súbita o dolor torácico"
+    ],
+    "management_es": "Monitorizar INR al iniciar y al terminar cloxacilina para ajustar warfarina en ambos sentidos.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR / TP"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cloxacillin",
+    "drug_b": "methotrexate",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular renal OAT3"
+    ],
+    "title_es": "Cloxacilina + Metotrexato: menor eliminación renal y riesgo de toxicidad por metotrexato",
+    "patient_title_es": "Cloxacilina puede hacer que el metotrexato se acumule en el cuerpo",
+    "patient_summary_es": "Las penicilinas retrasan la salida de metotrexato por el riñón y elevan el riesgo de toxicidad.",
+    "clinical_detail_es": "Reducción de la secreción tubular renal de metotrexato por penicilinas con riesgo de mielosupresión y mucositis (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "úlceras orales",
+      "fiebre o sangrado inusual",
+      "náuseas severas"
+    ],
+    "management_es": "Monitorizar hemograma y función renal si coexisten o valorar antibiótico alternativo.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Hemograma completo",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cefuroxime",
+    "drug_b": "omeprazole",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "pH gástrico / Biodisponibilidad"
+    ],
+    "title_es": "Cefuroxima axetilo VO + Omeprazol: menor absorción del antibiótico oral",
+    "patient_title_es": "Omeprazol puede reducir la absorción de cefuroxima en pastillas",
+    "patient_summary_es": "Al bajar la acidez del estómago, el omeprazol reduce la cantidad de cefuroxima oral que pasa a la sangre.",
+    "clinical_detail_es": "Los medicamentos que elevan el pH gástrico (IBP/anti-H2) reducen la biodisponibilidad de cefuroxima axetilo oral y anulan el beneficio de tomarla tras las comidas (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de mejoría de la infección tras 48–72 horas"
+    ],
+    "management_es": "Valorar pausa temporal del IBP si es seguro o elegir otro antibiótico sin dependencia del pH gástrico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cefuroxime",
+    "drug_b": "probenecid",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Secreción tubular renal OAT"
+    ],
+    "title_es": "Cefuroxima + Probenecid: aumento de exposición a cefuroxima",
+    "patient_title_es": "Probenecid prolonga el tiempo que cefuroxima permanece en el cuerpo",
+    "patient_summary_es": "Probenecid reduce la salida de cefuroxima por el riñón y aumenta su concentración en sangre.",
+    "clinical_detail_es": "La administración concomitante con probenecid aumenta el AUC de cefuroxima alrededor de un 50 % (AEMPS CIMA §4.5 · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "diarrea intensa o erupción cutánea"
+    ],
+    "management_es": "Vigilar efectos adversos; no se recomienda coadministración salvo pauta específica.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fosfomycin",
+    "drug_b": "metoclopramide",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Motilidad gastrointestinal"
+    ],
+    "title_es": "Fosfomicina oral + Metoclopramida: menor concentración del antibiótico en orina",
+    "patient_title_es": "Metoclopramida puede reducir el efecto de fosfomicina contra la infección urinaria",
+    "patient_summary_es": "Al acelerar el vaciado intestinal, metoclopramida hace que se absorba menos fosfomicina y llegue menos a la vejiga.",
+    "clinical_detail_es": "Metoclopramida disminuye significativamente las concentraciones séricas y la excreción urinaria de fosfomicina trometamol (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "persistencia de ardor al orinar o urgencia urinaria"
+    ],
+    "management_es": "Evitar coadministración o separar al menos 2–3 horas; valorar otro antiemético si es necesario.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "fomepizole",
+    "drug_b": "ethanol",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Alcohol deshidrogenasa (ADH)"
+    ],
+    "title_es": "Fomepizol + Etanol: inhibición mutua del metabolismo vía alcohol deshidrogenasa",
+    "patient_title_es": "Fomepizol retrasa mucho la eliminación del alcohol y viceversa",
+    "patient_summary_es": "Ambos compiten por la misma enzima hepática; en intoxicación por alcoholes tóxicos se elige uno u otro protocolo, no juntos.",
+    "clinical_detail_es": "Fomepizol reduce la velocidad de eliminación de etanol ~40 % y etanol reduce el aclaramiento de fomepizol ~50 % por competencia en ADH (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "somnolencia profunda o confusión",
+      "alteración respiratoria"
+    ],
+    "management_es": "En toxicología de metanol/etilenglicol utilizar fomepizol como monoterapia antídoto salvo protocolo de transición supervisado.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Osmolaridad / brecha aniónica / gasometría"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "pralidoxime",
+    "drug_b": "atropine",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Receptores muscarínicos / Nicotínicos"
+    ],
+    "title_es": "Pralidoxima + Atropina: combinación antídoto sinérgica (acelera atropinización)",
+    "patient_title_es": "Pralidoxima y atropina se combinan a propósito en intoxicación por organofosforados",
+    "patient_summary_es": "Al reactivar la colinesterasa, pralidoxima hace que los signos de exceso de atropina aparezcan más rápido.",
+    "clinical_detail_es": "Terapia antídoto estándar en intoxicación por organofosforados; cuando se administra pralidoxima junto a atropina, los signos de atropinización pueden aparecer antes de lo esperado (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "taquicardia marcada, agitación o delirio anticolinérgico"
+    ],
+    "management_es": "Titular atropina por objetivo de secreciones bronquiales y vigilar signos de sobreatropinización tras pralidoxima.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Monitorización ECG y estado neurológico"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "lactulose",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Pérdida de potasio / Electrolitos"
+    ],
+    "title_es": "Lactulosa + Furosemida: riesgo aditivo de hipokalemia y deshidratación en cirrosis",
+    "patient_title_es": "Combinar lactulosa con furosemida exige vigilar hidratación y potasio",
+    "patient_summary_es": "Si la lactulosa produce muchas deposiciones líquidas junto con furosemida, puede bajar el potasio y empeorar la encefalopatía.",
+    "clinical_detail_es": "La pérdida gastrointestinal de potasio y agua por exceso de lactulosa suma riesgo de hipokalemia, deshidratación e insuficiencia prerrenal junto a diuréticos de asa (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "diarrea excesiva (>3–4 deposiciones/día)",
+      "debilidad muscular, calambres o confusión"
+    ],
+    "management_es": "Titular lactulosa para lograr 2–3 deposiciones blandas/día y monitorizar potasio, sodio y creatinina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Potasio (K+)",
+      "Sodio (Na+)",
+      "Creatinina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "cetirizine",
+    "drug_b": "alprazolam",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Depresión leve del SNC"
+    ],
+    "title_es": "Cetirizina + Alprazolam: posible aumento leve de somnolencia",
+    "patient_title_es": "Juntar cetirizina con alprazolam puede dar algo más de sueño",
+    "patient_summary_es": "Aunque cetirizina da poco sueño, sumada a alprazolam puede reducir la concentración o reflejos al conducir.",
+    "clinical_detail_es": "Precaución en ficha técnica ante la combinación de cetirizina con depresores del SNC o alcohol por somnolencia aditiva individual (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "somnolencia inusual",
+      "dificultad para mantener atención al conducir"
+    ],
+    "management_es": "Evaluar tolerancia individual y evitar conducir o manejar maquinaria si aparece sueño.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "patient_self",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "acamprosate",
+    "drug_b": "naltrexone",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Exposición sistémica a acamprosato"
+    ],
+    "title_es": "Acamprosato + Naltrexona: aumento de concentraciones de acamprosato (combinación tolerada)",
+    "patient_title_es": "Combinar acamprosato y naltrexona aumenta los niveles de acamprosato sin exigir cambio de rutina",
+    "patient_summary_es": "Es una combinación estudiada para mantener la abstinencia de alcohol, aunque puede aumentar molestias digestivas leves.",
+    "clinical_detail_es": "La coadministración con naltrexona incrementa la Cmax (+33 %) y el AUC (+25 %) de acamprosato; no requiere ajuste sistemático pero conviene vigilar diarrea o cefalea (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "diarrea persistente o malestar abdominal"
+    ],
+    "management_es": "No requiere ajuste rutinario de dosis; vigilar tolerancia digestiva.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nicotine",
+    "drug_b": "theophylline",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP1A2 (cese tabáquico)"
+    ],
+    "title_es": "Terapia con Nicotina (cese tabáquico) + Teofilina: posible subida de niveles de teofilina",
+    "patient_title_es": "Al dejar de fumar con parches o chicles de nicotina, la teofilina puede acumularse",
+    "patient_summary_es": "El humo del tabaco acelera la eliminación de teofilina; al dejar de fumar, la misma dosis puede resultar demasiado alta.",
+    "clinical_detail_es": "El cese del tabaco (no la nicotina en sí) revierte la inducción de CYP1A2 en pocos días, elevando las concentraciones plasmáticas de teofilina y el riesgo de toxicidad (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "náuseas o vómitos",
+      "palpitaciones rápidas o temblor intenso",
+      "nerviosismo marcado"
+    ],
+    "management_es": "Monitorizar niveles séricos de teofilina al dejar de fumar y valorar reducción de dosis.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Teofilinemia valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "nicotine",
+    "drug_b": "clozapine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP1A2 (cese tabáquico)"
+    ],
+    "title_es": "Terapia con Nicotina (cese tabáquico) + Clozapina: aumento brusco de clozapina al dejar de fumar",
+    "patient_title_es": "Dejar de fumar mientras tomas clozapina requiere ajustar la dosis con tu psiquiatra",
+    "patient_summary_es": "El humo del cigarrillo aceleraba la eliminación de clozapina; al pasar a nicotina sin humo, los niveles de clozapina pueden subir mucho.",
+    "clinical_detail_es": "La suspensión del humo de tabaco normaliza CYP1A2 en 3–7 días, pudiendo elevar la clozapinemia 50–100 % con riesgo de sedación profunda, hipotensión y convulsiones (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "somnolencia extrema o confusión",
+      "mareo severo al levantarse",
+      "convulsiones o babeo excesivo"
+    ],
+    "management_es": "Coordinar con psiquiatría control de clozapinemia y ajuste preventivo al iniciar terapia sustitutiva con nicotina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Niveles séricos de clozapina"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "miltefosine",
+    "drug_b": "ethinyl estradiol",
+    "severity": "major",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Vómitos/diarrea + Teratogenicidad mayor"
+    ],
+    "title_es": "Miltefosina + Anticonceptivos orales: riesgo de fallo anticonceptivo por vómitos/diarrea",
+    "patient_title_es": "Miltefosina causa vómitos o diarrea que pueden hacer fallar la pastilla anticonceptiva",
+    "patient_summary_es": "Miltefosina puede dañar gravemente al feto y sus molestias digestivas reducen la eficacia de las pastillas anticonceptivas.",
+    "clinical_detail_es": "Miltefosina es altamente teratogénica y produce vómitos/diarrea frecuentes que comprometen la absorción de anticonceptivos hormonales orales (FDA SPL §5/§7).",
+    "red_flag_symptoms_es": [
+      "vómitos o diarrea tras tomar la píldora",
+      "sospecha de embarazo"
+    ],
+    "management_es": "Emplear método anticonceptivo no oral adicional altamente efectivo durante el tratamiento y hasta 5 meses después.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Prueba de embarazo basal y seguimiento"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "thiamine",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Excreción urinaria de tiamina"
+    ],
+    "title_es": "Tiamina (Vitamina B1) + Furosemida: pérdida urinaria aumentada de tiamina por diurético de asa",
+    "patient_title_es": "Furosemida aumenta la pérdida de vitamina B1 por la orina",
+    "patient_summary_es": "El uso prolongado de furosemida puede agotar las reservas de vitamina B1; suplementar tiamina ayuda a prevenir carencias.",
+    "clinical_detail_es": "Los diuréticos de asa incrementan la excreción renal de tiamina de manera dosis-dependiente, favoreciendo déficit subclínico en insuficiencia cardíaca o malnutrición (referencia regulatoria/clínica).",
+    "red_flag_symptoms_es": [
+      "fatiga inusual o debilidad en piernas",
+      "confusión o inestabilidad al caminar"
+    ],
+    "management_es": "Confirmar aporte adecuado de tiamina en pacientes con furosemida crónica y riesgo nutricional.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "thiamine",
+    "drug_b": "fluorouracil",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Metabolismo de tiamina / Encefalopatía"
+    ],
+    "title_es": "Tiamina + 5-Fluorouracilo: depleción de tiamina asociada a 5-FU",
+    "patient_title_es": "La quimioterapia con fluorouracilo puede reducir los niveles de vitamina B1",
+    "patient_summary_es": "Mantener niveles adecuados de tiamina es relevante cuando aparecen confusión o alteraciones del equilibrio durante 5-FU.",
+    "clinical_detail_es": "El 5-fluorouracilo inhibe la fosforilación de tiamina a pirofosfato activo, asociándose raramente a encefalopatía sensible a tiamina (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "confusión aguda",
+      "alteración de la marcha o movimientos oculares anormales"
+    ],
+    "management_es": "Evaluar reposición de tiamina IV si aparecen síntomas neurológicos agudos durante protocolos con 5-FU.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "milk thistle",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9 / Modulación hepática"
+    ],
+    "title_es": "Cardo mariano (Silimarina) + Warfarina: posible variación del INR",
+    "patient_title_es": "El cardo mariano puede modificar el efecto anticoagulante de la warfarina",
+    "patient_summary_es": "Este suplemento herbal puede interferir con el metabolismo hepático de la warfarina y mover el INR.",
+    "clinical_detail_es": "La silimarina/silibinina exhibe inhibición variable de CYP2C9 y UGT in vitro; se aconseja vigilancia del INR si se inicia o suspende el suplemento durante anticoagulación con warfarina (EMA HMPC).",
+    "red_flag_symptoms_es": [
+      "sangrado nasal o gingival",
+      "moretones sin explicación"
+    ],
+    "management_es": "Evitar cambios no supervisados del suplemento y controlar INR si se usa de forma concomitante.",
+    "source": "EMA HMPC Monograph · FDA Dietary Supplement Safety",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "milk thistle",
+    "drug_b": "losartan",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9 (activación a E-3174)"
+    ],
+    "title_es": "Cardo mariano (Silimarina) + Losartán: posible disminución leve de activación de losartán",
+    "patient_title_es": "El cardo mariano puede reducir ligeramente el efecto de losartán en algunas personas",
+    "patient_summary_es": "La silimarina puede frenar la enzima CYP2C9 que activa al losartán, sobre todo según perfil genético.",
+    "clinical_detail_es": "Estudios clínicos farmacocinéticos muestran que silimarina reduce la conversión de losartán a su metabolito activo E-3174 vía CYP2C9 (EMA HMPC).",
+    "red_flag_symptoms_es": [
+      "presión arterial por encima de la meta habitual"
+    ],
+    "management_es": "Vigilar la presión arterial en casa si se inicia o suspende suplemento de cardo mariano.",
+    "source": "EMA HMPC Monograph",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diosmin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "Agregación plaquetaria / CYP2C9"
+    ],
+    "title_es": "Diosmina + Warfarina: posible aumento leve del riesgo de sangrado",
+    "patient_title_es": "Diosmina junto con warfarina puede aumentar ligeramente el riesgo de moretones o sangrado",
+    "patient_summary_es": "La diosmina tiene efecto leve sobre las plaquetas y la microcirculación, por lo que conviene vigilar señales de sangrado.",
+    "clinical_detail_es": "Estudios farmacocinéticos y de farmacovigilancia sugieren inhibición leve de CYP2C9/agregación plaquetaria con flavonoides venotónicos coadministrados con anticoagulantes (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "moretones frecuentes",
+      "sangrado prolongado de encías o heridas"
+    ],
+    "management_es": "Vigilar signos de sangrado y controlar INR tras iniciar diosmina en pacientes con warfarina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diosmin",
+    "drug_b": "diclofenac",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP2C9"
+    ],
+    "title_es": "Diosmina + Diclofenaco: posible leve aumento de exposición a diclofenaco",
+    "patient_title_es": "Diosmina puede hacer que diclofenaco permanezca algo más tiempo en el cuerpo",
+    "patient_summary_es": "La diosmina inhibe levemente la enzima que procesa el diclofenaco, lo que puede aumentar molestias estomacales.",
+    "clinical_detail_es": "Inhibición moderada de CYP2C9 por diosmina observada en estudios humanos con sustratos como diclofenaco (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "ardor o dolor de estómago persistente"
+    ],
+    "management_es": "Usar la dosis mínima efectiva de diclofenaco por el menor tiempo posible.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "eplerenone",
+    "drug_b": "clarithromycin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 (sustrato sensible)",
+      "Hiperkalemia"
+    ],
+    "title_es": "Eplerenona + Claritromicina: contraindicación por aumento ~5× de exposición e hiperkalemia",
+    "patient_title_es": "No combinar eplerenona con claritromicina por alto riesgo de potasio elevado",
+    "patient_summary_es": "Claritromicina bloquea la eliminación de eplerenona y puede elevar peligrosamente el potasio en sangre.",
+    "clinical_detail_es": "Contraindicación formal en ficha técnica (FDA SPL §4/§7 · AEMPS CIMA §4.3): los inhibidores potentes de CYP3A4 multiplican el AUC de eplerenona hasta 5 veces, con riesgo grave de hiperkalemia y arritmias.",
+    "red_flag_symptoms_es": [
+      "debilidad muscular súbita",
+      "palpitaciones o pulso irregular",
+      "mareo intenso"
+    ],
+    "management_es": "Evitar claritromicina; valorar antibiótico sin inhibición potente de CYP3A4 (p. ej. azitromicina o amoxicilina según foco).",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Potasio sérico (K+)",
+      "Creatinina sérica"
+    ],
+    "alternative_discussion_es": "Valorar azitromicina (sin inhibición CYP3A4) o betalactámico según indicación clínica.",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "eplerenone",
+    "drug_b": "spironolactone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Antagonismo mineralocorticoide duplicado",
+      "Hiperkalemia"
+    ],
+    "title_es": "Eplerenona + Espironolactona: duplicidad terapéutica y alto riesgo de hiperkalemia grave",
+    "patient_title_es": "Eplerenona y espironolactona hacen lo mismo y juntas disparan el potasio",
+    "patient_summary_es": "Son medicamentos de la misma familia; combinarlos duplica el riesgo de potasio peligrosamente alto.",
+    "clinical_detail_es": "Duplicidad farmacológica de antagonistas de receptores de mineralocorticoides con riesgo crítico de hiperkalemia severa y deterioro renal (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "palpitaciones o pulso lento irregular",
+      "debilidad muscular marcada"
+    ],
+    "management_es": "Evitar la coadministración y mantener solo un antagonista mineralocorticoide.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Potasio sérico (K+)",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "darunavir",
+    "drug_b": "simvastatin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 (inhibición potente)"
+    ],
+    "title_es": "Darunavir + Simvastatina: contraindicación absoluta por riesgo de rabdomiólisis",
+    "patient_title_es": "No combinar darunavir con simvastatina por riesgo grave de daño muscular",
+    "patient_summary_es": "Darunavir (habitualmente potenciado con ritonavir/cobicistat) multiplica la concentración de simvastatina y puede dañar los músculos.",
+    "clinical_detail_es": "Contraindicación absoluta en ficha técnica (FDA SPL §4/§7 · EMA EPAR): inhibición potente de CYP3A4 que eleva drásticamente la exposición a simvastatina con riesgo de miopatía severa y rabdomiólisis.",
+    "red_flag_symptoms_es": [
+      "dolor o debilidad muscular intensa",
+      "orina muy oscura (color té/cola)"
+    ],
+    "management_es": "Sustituir simvastatina por pitavastatina, pravastatina o rosuvastatina en dosis ajustada bajo control médico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatina quinasa (CK)",
+      "Perfil lipídico"
+    ],
+    "alternative_discussion_es": "Preferir pravastatina o pitavastatina (mínimo metabolismo CYP3A4).",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "darunavir",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 (inducción potente)"
+    ],
+    "title_es": "Darunavir + Rifampicina: contraindicación absoluta por pérdida de eficacia antiviral",
+    "patient_title_es": "No juntar darunavir con rifampicina porque anula el tratamiento del VIH",
+    "patient_summary_es": "Rifampicina destruye rápidamente el darunavir en el hígado, causando rebote viral y resistencia del VIH.",
+    "clinical_detail_es": "Contraindicación absoluta en ficha técnica (FDA SPL §4/§7 · EMA EPAR): la inducción potente de CYP3A4 por rifampicina desploma las concentraciones valle de darunavir con riesgo de fracaso virológico.",
+    "red_flag_symptoms_es": [
+      "pérdida de control virológico"
+    ],
+    "management_es": "No coadministrar; en coinfección TB-VIH sustituir rifampicina por rifabutina ajustada o cambiar el esquema ARV a dolutegravir ajustado con infectología.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Carga viral VIH",
+      "Perfil hepático"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "labetalol",
+    "drug_b": "verapamil",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Conducción nodo AV / Inotropismo negativo"
+    ],
+    "title_es": "Labetalol + Verapamilo: riesgo elevado de bradicardia grave, bloqueo AV e hipotensión",
+    "patient_title_es": "Combinar labetalol y verapamilo puede bajar demasiado el pulso y la presión",
+    "patient_summary_es": "Ambos frenan el impulso eléctrico del corazón y dilatan vasos, pudiendo causar mareos intensos o desmayos.",
+    "clinical_detail_es": "Depresión aditiva del automatismo sinusal, conducción auriculoventricular y contractilidad miocárdica (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "pulso muy lento (<50 lpm)",
+      "mareo intenso o desmayo",
+      "falta de aire o fatiga brusca"
+    ],
+    "management_es": "Evitar combinación salvo supervisión cardiológica estricta; preferir antagonista de calcio dihidropiridínico (p. ej. amlodipino).",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG / frecuencia cardíaca",
+      "Presión arterial"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "labetalol",
+    "drug_b": "diltiazem",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Conducción nodo AV / Bradicardia"
+    ],
+    "title_es": "Labetalol + Diltiazem: riesgo de bloqueo AV, bradicardia e hipotensión marcada",
+    "patient_title_es": "Juntar labetalol con diltiazem puede enlentecer demasiado el corazón",
+    "patient_summary_es": "Ambos reducen el ritmo cardíaco y la presión arterial, elevando el riesgo de mareos o bloqueo cardíaco.",
+    "clinical_detail_es": "Interacción farmacodinámica mayor sobre el nodo sinusal y auriculoventricular con riesgo de bradiarritmia y descompensación hemodinámica (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "mareo o desmayo",
+      "pulso lento o irregular",
+      "cansancio súbito"
+    ],
+    "management_es": "Vigilar ECG y presión arterial de cerca o valorar reemplazo por amlodipino.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "ECG",
+      "PA y frecuencia cardíaca"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "valsartan",
+    "drug_b": "spironolactone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Eje RAA / Retención de potasio",
+      "Hiperkalemia"
+    ],
+    "title_es": "Valsartán + Espironolactona: riesgo elevado de hiperkalemia y deterioro renal",
+    "patient_title_es": "Valsartán junto con espironolactona puede subir demasiado el potasio",
+    "patient_summary_es": "Es una pareja habitual en insuficiencia cardíaca, pero ambos retienen potasio y exigen exámenes periódicos.",
+    "clinical_detail_es": "Bloqueo dual del sistema renina-angiotensina-aldosterona con riesgo de hiperkalemia severa y caída de TFG, especialmente en ERC o diabetes (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "debilidad muscular intensa",
+      "palpitaciones o pulso irregular",
+      "disminución de orina"
+    ],
+    "management_es": "Controlar potasio y creatinina a los 7–14 días de iniciar o titular y evitar suplementos de potasio o AINEs.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Potasio sérico (K+)",
+      "Creatinina sérica / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "valsartan",
+    "drug_b": "lithium",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Aclaramiento renal de litio"
+    ],
+    "title_es": "Valsartán + Litio: aumento de litemia y riesgo de intoxicación por litio",
+    "patient_title_es": "Valsartán puede subir los niveles de litio en sangre hasta resultar tóxico",
+    "patient_summary_es": "Los medicamentos para la presión tipo ARA-II hacen que el riñón retenga más litio.",
+    "clinical_detail_es": "Aumento reversible de concentraciones séricas y toxicidad por litio durante coadministración con ARA-II (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "temblor grueso de manos",
+      "náuseas, vómitos o diarrea",
+      "confusión o marcha inestable"
+    ],
+    "management_es": "Monitorizar litemia estrechamente al iniciar, ajustar o suspender valsartán.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia valle",
+      "Creatinina sérica"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "valsartan",
+    "drug_b": "ibuprofen",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hemodinamia glomerular",
+      "Triple Whammy / IRA"
+    ],
+    "title_es": "Valsartán + Ibuprofeno: riesgo de lesión renal aguda y pérdida de control hipertensivo",
+    "patient_title_es": "Ibuprofeno reduce el efecto de valsartán y puede dañar el riñón",
+    "patient_summary_es": "Los antiinflamatorios estrechan la arteria del riñón mientras valsartán la relaja a la salida, bajando el filtrado renal.",
+    "clinical_detail_es": "Los AINEs antagonizan el efecto antihipertensivo de valsartán e incrementan el riesgo de insuficiencia renal aguda e hiperkalemia, en particular con diuréticos o deshidratación (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "hinchazón de piernas o menor orina",
+      "subida de presión arterial"
+    ],
+    "management_es": "Preferir paracetamol para dolor leve o controlar creatinina y potasio si el AINE es imprescindible.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Creatinina sérica",
+      "Potasio (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "telmisartan",
+    "drug_b": "spironolactone",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Eje RAA / Retención de potasio",
+      "Hiperkalemia"
+    ],
+    "title_es": "Telmisartán + Espironolactona: riesgo elevado de hiperkalemia",
+    "patient_title_es": "Combinar telmisartán con espironolactona puede subir el potasio en sangre",
+    "patient_summary_es": "Ambos medicamentos ahorran potasio y requieren controles periódicos de sangre.",
+    "clinical_detail_es": "Aumento significativo del riesgo de hiperkalemia y deterioro de la función renal en coadministración de ARA-II con antagonistas de aldosterona (EMA EPAR · FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "debilidad muscular o calambres",
+      "palpitaciones o pulso lento irregular"
+    ],
+    "management_es": "Controlar potasio y creatinina tras inicio o cambio de dosis; evitar sales sustitutivas con potasio.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Potasio sérico (K+)",
+      "Creatinina / TFGe"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "telmisartan",
+    "drug_b": "lithium",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Aclaramiento renal de litio"
+    ],
+    "title_es": "Telmisartán + Litio: riesgo de intoxicación por litio",
+    "patient_title_es": "Telmisartán puede acumular litio en la sangre",
+    "patient_summary_es": "Al reducir la salida renal de litio, telmisartán puede subir sus niveles a rangos tóxicos.",
+    "clinical_detail_es": "Elevación reversible de concentraciones plasmáticas de litio y toxicidad descrita en ficha técnica de telmisartán (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "temblor marcado",
+      "vómitos o diarrea",
+      "confusión o somnolencia"
+    ],
+    "management_es": "Vigilar litemia y función renal al iniciar o modificar telmisartán.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia valle",
+      "Creatinina sérica"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "telmisartan",
+    "drug_b": "digoxin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "P-gp / Aclaramiento de digoxina"
+    ],
+    "title_es": "Telmisartán + Digoxina: aumento de concentraciones plasmáticas de digoxina",
+    "patient_title_es": "Telmisartán puede subir los niveles de digoxina en sangre",
+    "patient_summary_es": "Telmisartán aumenta la concentración de digoxina y puede requerir ajustar su dosis.",
+    "clinical_detail_es": "Estudios farmacocinéticos (FDA SPL §7 · EMA EPAR) muestran incrementos medianos de ~20–49 % en Cmax y ~20 % en concentraciones valle de digoxina con telmisartán.",
+    "red_flag_symptoms_es": [
+      "náuseas o falta de apetito",
+      "pulso lento o irregular",
+      "alteraciones visuales"
+    ],
+    "management_es": "Monitorizar digoxinemia al iniciar, titular o retirar telmisartán.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Digoxinemia valle",
+      "Potasio"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dapagliflozin",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Diuresis aditiva",
+      "Depleción de volumen"
+    ],
+    "title_es": "Dapagliflozina + Furosemida: riesgo aditivo de deshidratación e hipotensión",
+    "patient_title_es": "Dapagliflozina y furosemida suman efecto diurético y pueden causar mareo",
+    "patient_summary_es": "Al combinarse se elimina más líquido y puede bajar demasiado la presión arterial si faltan líquidos.",
+    "clinical_detail_es": "Efecto diurético aditivo con riesgo de depleción de volumen, hipotensión ortostática y caída transitoria de TFG (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "mareo al levantarse",
+      "sed intensa o boca seca",
+      "disminución de la orina"
+    ],
+    "management_es": "Revisar estado de hidratación, considerar ajuste de furosemida y aplicar regla de días de enfermedad aguda.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Creatinina sérica / TFGe",
+      "Presión arterial"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dapagliflozin",
+    "drug_b": "insulin glargine",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Hipoglucemia aditiva"
+    ],
+    "title_es": "Dapagliflozina + Insulina glargina: mayor riesgo de hipoglucemia",
+    "patient_title_es": "Añadir dapagliflozina a insulina puede bajar demasiado la glucosa",
+    "patient_summary_es": "Es una combinación frecuente, pero puede requerir reducir algo la insulina para evitar bajadas de azúcar.",
+    "clinical_detail_es": "Incremento del riesgo de hipoglucemia cuando se añade dapagliflozina a insulina o secretagogos; valorar reducción preventiva de insulina (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "sudor frío, temblor o palpitaciones",
+      "glucemia <70 mg/dL"
+    ],
+    "management_es": "Reforzar controles de glucemia capilar al iniciar dapagliflozina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [
+      "Glucemia capilar / HbA1c"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "dapagliflozin",
+    "drug_b": "lithium",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Excreción renal de litio"
+    ],
+    "title_es": "Dapagliflozina + Litio: posible descenso de la litemia",
+    "patient_title_es": "Dapagliflozina puede reducir los niveles de litio en sangre",
+    "patient_summary_es": "Aumenta la eliminación de litio por la orina y puede restar estabilidad al tratamiento psiquiátrico.",
+    "clinical_detail_es": "Los inhibidores SGLT2 pueden disminuir las concentraciones séricas de litio por mayor excreción renal (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "cambios notorios del estado de ánimo o insomnio"
+    ],
+    "management_es": "Controlar litemia tras iniciar o suspender dapagliflozina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Litemia valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "doxazosin",
+    "drug_b": "sildenafil",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Bloqueo alfa-1 + Inhibición PDE5",
+      "Hipotensión ortostática"
+    ],
+    "title_es": "Doxazosina + Sildenafilo: riesgo de hipotensión ortostática severa y síncope",
+    "patient_title_es": "Juntar doxazosina y sildenafilo puede provocar una bajada brusca de presión",
+    "patient_summary_es": "Ambos relajan las arterias y al tomarse cerca pueden causar mareo intenso o desmayo.",
+    "clinical_detail_es": "Efecto vasodilatador sinérgico alfa-bloqueante + inhibidor PDE5 con hipotensión sintomática descrita en ficha técnica FDA SPL §7.",
+    "red_flag_symptoms_es": [
+      "mareo súbito al ponerse de pie",
+      "visión borrosa o desmayo"
+    ],
+    "management_es": "Asegurar estabilidad previa con doxazosina, usar la dosis mínima de sildenafilo y separar las tomas al menos 4 horas.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ezetimibe",
+    "drug_b": "cyclosporine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "OATP1B1 / Recirculación enterohepática"
+    ],
+    "title_es": "Ezetimiba + Ciclosporina: aumento marcado de exposición a ezetimiba (3–12×)",
+    "patient_title_es": "Ciclosporina multiplica la concentración de ezetimiba en sangre",
+    "patient_summary_es": "Ciclosporina frena la salida biliar de ezetimiba y puede aumentar el riesgo de efectos musculares o hepáticos.",
+    "clinical_detail_es": "La coadministración con ciclosporina aumenta el AUC total de ezetimiba 3,4 a 12 veces (mayor en ERC); además ezetimiba puede elevar levemente ciclosporina (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "dolor o debilidad muscular",
+      "fatiga inusual o ictericia"
+    ],
+    "management_es": "Iniciar ezetimiba con precaución bajo estrecha vigilancia y monitorizar niveles de ciclosporina y transaminasas.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Ciclosporina valle",
+      "AST / ALT",
+      "CK si mialgias"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ezetimibe",
+    "drug_b": "cholestyramine",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Quelación intestinal"
+    ],
+    "title_es": "Ezetimiba + Colestiramina: disminución del 55 % de absorción de ezetimiba",
+    "patient_title_es": "Colestiramina bloquea más de la mitad de la absorción de ezetimiba",
+    "patient_summary_es": "Si se toman juntos, la colestiramina atrapa la ezetimiba y le resta gran parte de su efecto sobre el colesterol.",
+    "clinical_detail_es": "Colestiramina reduce el AUC medio de ezetimiba total aproximadamente en un 55 % (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "colesterol LDL por encima de la meta"
+    ],
+    "management_es": "Administrar ezetimiba al menos 2 horas antes o 4 horas después de colestiramina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": true,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "melatonin",
+    "drug_b": "fluvoxamine",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP1A2 (inhibición potente)"
+    ],
+    "title_es": "Melatonina + Fluvoxamina (CYP1A2): aumento extremo de melatonina (~17× AUC)",
+    "patient_title_es": "Fluvoxamina multiplica muchísimo la melatonina y provoca somnolencia intensa",
+    "patient_summary_es": "Fluvoxamina bloquea la enzima que elimina la melatonina, haciendo que se acumule hasta 17 veces más.",
+    "clinical_detail_es": "Fluvoxamina inhibe potentemente CYP1A2 y CYP2C19, incrementando la Cmax ~12 veces y el AUC ~17 veces de melatonina exógena (EMA EPAR · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "somnolencia excesiva al día siguiente",
+      "mareo, confusión o caídas"
+    ],
+    "management_es": "Evitar la combinación de melatonina y fluvoxamina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "melatonin",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PK+PD",
+    "shared_pathways": [
+      "INR / Coagulación"
+    ],
+    "title_es": "Melatonina + Warfarina: posibles variaciones del INR",
+    "patient_title_es": "Melatonina puede alterar el control de anticoagulación con warfarina",
+    "patient_summary_es": "Se han notificado aumentos del INR y pequeños sangrados al iniciar melatonina junto con warfarina.",
+    "clinical_detail_es": "Reportes de farmacovigilancia describen potenciación del efecto anticoagulante de antagonistas de vitamina K (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "moretones fáciles",
+      "sangrado nasal o de encías"
+    ],
+    "management_es": "Vigilar INR al iniciar o suspender melatonina si se toma warfarina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "formoterol",
+    "drug_b": "propranolol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Receptores beta-2 bronquiales",
+      "Broncoespasmo"
+    ],
+    "title_es": "Formoterol + Propranolol: antagonismo broncodilatador y riesgo de broncoespasmo",
+    "patient_title_es": "Propranolol bloquea el efecto del inhalador formoterol y puede cerrar los bronquios",
+    "patient_summary_es": "Los betabloqueantes no selectivos como propranolol anulan el efecto de los inhaladores broncodilatadores.",
+    "clinical_detail_es": "Los betabloqueantes no cardioselectivos antagonizan el efecto broncodilatador beta-2 de formoterol y pueden precipitar broncoespasmo grave en asma/EPOC (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "falta de aire súbita o silbidos en el pecho",
+      "necesidad frecuente de inhalador de rescate"
+    ],
+    "management_es": "Evitar betabloqueantes no selectivos; si es imprescindible un betabloqueante en EPOC, valorar cardioselectivo (bisoprolol/metoprolol) con el médico.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "formoterol",
+    "drug_b": "furosemide",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Desplazamiento intracelular / Pérdida de K+",
+      "Hipokalemia"
+    ],
+    "title_es": "Formoterol + Furosemida: riesgo aditivo de hipokalemia y QTc",
+    "patient_title_es": "Combinar formoterol y furosemida puede bajar el potasio en sangre",
+    "patient_summary_es": "Ambos medicamentos tienden a bajar el potasio, lo que aumenta calambres y riesgo de arritmias en crisis respiratorias.",
+    "clinical_detail_es": "Los agonistas beta-2 adrenérgicos potencian la hipokalemia inducida por diuréticos no ahorradores de potasio (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "calambres musculares o debilidad",
+      "palpitaciones rápidas"
+    ],
+    "management_es": "Vigilar potasio sérico especialmente con dosis altas de broncodilatadores o en pacientes cardiópatas.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Potasio sérico (K+)"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "olodaterol",
+    "drug_b": "propranolol",
+    "severity": "major",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Receptores beta-2 bronquiales",
+      "Broncoespasmo"
+    ],
+    "title_es": "Olodaterol + Propranolol: antagonismo broncodilatador y riesgo de broncoespasmo",
+    "patient_title_es": "Propranolol bloquea el efecto del inhalador olodaterol",
+    "patient_summary_es": "Los betabloqueantes no selectivos contrarrestan la apertura bronquial de olodaterol y pueden empeorar la falta de aire.",
+    "clinical_detail_es": "Los bloqueadores beta-adrenérgicos no selectivos pueden debilitar o antagonizar el efecto de olodaterol y desencadenar broncoespasmo severo (FDA SPL §7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "silbidos en el pecho",
+      "opresión torácica o dificultad respiratoria"
+    ],
+    "management_es": "Evitar betabloqueantes no selectivos en pacientes con EPOC tratados con olodaterol.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "vigabatrin",
+    "drug_b": "phenytoin",
+    "severity": "moderate",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Aclaramiento plasmático de fenitoína"
+    ],
+    "title_es": "Vigabatrina + Fenitoína: descenso del 16–33 % en niveles de fenitoína",
+    "patient_title_es": "Vigabatrina puede reducir los niveles de fenitoína en sangre",
+    "patient_summary_es": "Al añadir vigabatrina puede disminuir la concentración de fenitoína y reaparecer crisis si no se controla.",
+    "clinical_detail_es": "En ensayos clínicos vigabatrina redujo las concentraciones plasmáticas totales de fenitoína entre un 16 % y 33 % por mecanismo aún no completamente dilucidado (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "aumento de frecuencia de crisis convulsivas"
+    ],
+    "management_es": "Monitorizar niveles séricos de fenitoína y control clínico al iniciar o retirar vigabatrina.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "Fenitoinemia valle"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "icosapent ethyl",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Agregación plaquetaria / Sangrado"
+    ],
+    "title_es": "Icosapento de etilo + Warfarina: riesgo aumentado de sangrado",
+    "patient_title_es": "Icosapento de etilo junto con warfarina puede aumentar la tendencia a sangrar",
+    "patient_summary_es": "Los ácidos grasos omega-3 en dosis de prescripción reducen la agregación plaquetaria y suman riesgo de sangrado con anticoagulantes.",
+    "clinical_detail_es": "Los ensayos clínicos de icosapento de etilo mostraron mayor incidencia de sangrado, acentuada en coadministración con anticoagulantes o antiagregantes (FDA SPL §5/§7 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "sangrado nasal o de encías prolongado",
+      "moretones extensos",
+      "orina rosada o heces oscuras"
+    ],
+    "management_es": "Vigilar signos clínicos de sangrado y mantener control periódico de INR.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "progesterone",
+    "drug_b": "rifampin",
+    "severity": "major",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "CYP3A4 (inducción potente)"
+    ],
+    "title_es": "Progesterona + Rifampicina: pérdida marcada de eficacia de progesterona",
+    "patient_title_es": "Rifampicina acelera la eliminación de la progesterona y le quita efecto",
+    "patient_summary_es": "Rifampicina reduce drásticamente los niveles de progesterona en sangre, pudiendo provocar sangrados o fallo terapéutico.",
+    "clinical_detail_es": "La inducción potente de CYP3A4 por rifampicina incrementa notablemente el aclaramiento metabólico de progesterona y progestágenos (FDA SPL §7 · AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "sangrado uterino irregular",
+      "pérdida de control hormonal o fallo anticonceptivo"
+    ],
+    "management_es": "Evitar la combinación o consultar con ginecología una alternativa no afectada por inductores CYP3A4.",
+    "source": "FDA SPL §7 · AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  }
+]

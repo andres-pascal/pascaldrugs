@@ -1,0 +1,1146 @@
+[
+  {
+    "inn_en": "acetylcysteine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "V03AB23"
+    ],
+    "available_routes": [
+      "oral",
+      "iv",
+      "inhaled"
+    ]
+  },
+  {
+    "inn_en": "adenosine",
+    "review_status": "approved",
+    "rxcui": "296"
+  },
+  {
+    "inn_en": "afamelanotide",
+    "review_status": "approved",
+    "rxcui": "2262250"
+  },
+  {
+    "inn_en": "agalsidase beta",
+    "review_status": "approved",
+    "rxcui": "338817"
+  },
+  {
+    "inn_en": "alpha-1 antitrypsin",
+    "review_status": "approved",
+    "rxcui": "535"
+  },
+  {
+    "inn_en": "alprostadil",
+    "review_status": "approved",
+    "rxcui": "598"
+  },
+  {
+    "inn_en": "alteplase",
+    "review_status": "approved",
+    "rxcui": "8410"
+  },
+  {
+    "inn_en": "amifampridine",
+    "review_status": "approved",
+    "rxcui": "2106337"
+  },
+  {
+    "inn_en": "anagrelide",
+    "review_status": "approved",
+    "rxcui": "236612"
+  },
+  {
+    "inn_en": "anti-d immunoglobulin",
+    "review_status": "approved",
+    "rxcui": "35465"
+  },
+  {
+    "inn_en": "argatroban",
+    "review_status": "approved",
+    "rxcui": "15202"
+  },
+  {
+    "inn_en": "arsenic trioxide",
+    "review_status": "approved",
+    "rxcui": "18330"
+  },
+  {
+    "inn_en": "atezolizumab",
+    "review_status": "approved",
+    "rxcui": "1792776"
+  },
+  {
+    "inn_en": "atropine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "A03BA01"
+    ],
+    "available_routes": [
+      "iv",
+      "im",
+      "sc",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "avapritinib",
+    "review_status": "approved",
+    "rxcui": "2272107"
+  },
+  {
+    "inn_en": "azacitidine",
+    "review_status": "approved",
+    "rxcui": "1251"
+  },
+  {
+    "inn_en": "belzutifan",
+    "review_status": "approved",
+    "rxcui": "2567226"
+  },
+  {
+    "inn_en": "bendamustine",
+    "review_status": "approved",
+    "rxcui": "1114693"
+  },
+  {
+    "inn_en": "benzylpenicillin",
+    "review_status": "approved",
+    "rxcui": "7980"
+  },
+  {
+    "inn_en": "betamethasone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D07AC01"
+    ],
+    "available_routes": [
+      "oral",
+      "im",
+      "iv",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "bevacizumab",
+    "review_status": "approved",
+    "rxcui": "253337"
+  },
+  {
+    "inn_en": "bexarotene",
+    "review_status": "approved",
+    "rxcui": "233272"
+  },
+  {
+    "inn_en": "bleomycin",
+    "review_status": "approved",
+    "rxcui": "1621"
+  },
+  {
+    "inn_en": "boldo",
+    "review_status": "approved",
+    "rxcui": "1310049"
+  },
+  {
+    "inn_en": "bortezomib",
+    "review_status": "approved",
+    "rxcui": "358258"
+  },
+  {
+    "inn_en": "brentuximab vedotin",
+    "review_status": "approved",
+    "rxcui": "1147320"
+  },
+  {
+    "inn_en": "brimonidine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D11AX21"
+    ],
+    "available_routes": [
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "budesonide",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "A07EA06"
+    ],
+    "available_routes": [
+      "inhaled",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "bulevirtide",
+    "review_status": "approved",
+    "rxcui": "2743603"
+  },
+  {
+    "inn_en": "burosumab",
+    "review_status": "approved",
+    "rxcui": "2043855"
+  },
+  {
+    "inn_en": "c1 esterase inhibitor",
+    "review_status": "approved",
+    "rxcui": "1599832"
+  },
+  {
+    "inn_en": "calcium gluconate",
+    "review_status": "approved",
+    "rxcui": "1908"
+  },
+  {
+    "inn_en": "carboplatin",
+    "review_status": "approved",
+    "rxcui": "40048"
+  },
+  {
+    "inn_en": "caspofungin",
+    "review_status": "approved",
+    "rxcui": "140108"
+  },
+  {
+    "inn_en": "cefazolin",
+    "review_status": "approved",
+    "rxcui": "2180"
+  },
+  {
+    "inn_en": "cefotaxime",
+    "review_status": "approved",
+    "rxcui": "2186"
+  },
+  {
+    "inn_en": "ceftazidime",
+    "review_status": "approved",
+    "rxcui": "2191"
+  },
+  {
+    "inn_en": "ceftazidime/avibactam",
+    "review_status": "approved",
+    "rxcui": "1603839"
+  },
+  {
+    "inn_en": "celiprolol",
+    "review_status": "approved",
+    "rxcui": "203145"
+  },
+  {
+    "inn_en": "cemiplimab",
+    "review_status": "approved",
+    "rxcui": "2058826"
+  },
+  {
+    "inn_en": "chlormethine",
+    "review_status": "approved",
+    "rxcui": "155036"
+  },
+  {
+    "inn_en": "chorionic gonadotropin",
+    "review_status": "approved",
+    "rxcui": "340705"
+  },
+  {
+    "inn_en": "ciprofloxacin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "S01AE03"
+    ],
+    "available_routes": [
+      "oral",
+      "enteral_tube",
+      "iv"
+    ],
+    "remove_aliases": [
+      "ciprofloxacin ophthalmic",
+      "ciprofloxacin_ophthalmic"
+    ]
+  },
+  {
+    "inn_en": "cisplatin",
+    "review_status": "approved",
+    "rxcui": "2555"
+  },
+  {
+    "inn_en": "cyclosporine",
+    "review_status": "approved",
+    "remove_aliases": [
+      "cyclosporine ophthalmic",
+      "cyclosporine_ophthalmic",
+      "ciclosporina colirio",
+      "ciclosporina oftalmica",
+      "ciclosporina oftálmica",
+      "ikervis",
+      "restasis"
+    ]
+  },
+  {
+    "inn_en": "cytarabine",
+    "review_status": "approved",
+    "rxcui": "3041"
+  },
+  {
+    "inn_en": "danshen",
+    "review_status": "approved",
+    "rxcui": "1307580"
+  },
+  {
+    "inn_en": "daptomycin",
+    "review_status": "approved",
+    "rxcui": "22299"
+  },
+  {
+    "inn_en": "daratumumab",
+    "review_status": "approved",
+    "rxcui": "1721947"
+  },
+  {
+    "inn_en": "daunorubicin",
+    "review_status": "approved",
+    "rxcui": "1364321"
+  },
+  {
+    "inn_en": "defibrotide",
+    "review_status": "approved",
+    "rxcui": "1311089"
+  },
+  {
+    "inn_en": "dexamethasone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "S01BA01"
+    ],
+    "available_routes": [
+      "oral",
+      "iv",
+      "im"
+    ]
+  },
+  {
+    "inn_en": "dexmedetomidine",
+    "review_status": "approved",
+    "rxcui": "228054"
+  },
+  {
+    "inn_en": "diazoxide",
+    "review_status": "approved",
+    "rxcui": "3327"
+  },
+  {
+    "inn_en": "diclofenac",
+    "review_status": "approved",
+    "remove_aliases": [
+      "diclofenac topical",
+      "diclofenac_topical",
+      "diclofenac topical ak",
+      "diclofenac_topical_ak",
+      "diclofenaco gel",
+      "diclofenaco topico",
+      "diclofenaco tópico",
+      "solaraze"
+    ]
+  },
+  {
+    "inn_en": "diethylcarbamazine",
+    "review_status": "approved",
+    "rxcui": "203175"
+  },
+  {
+    "inn_en": "digoxin immune fab",
+    "review_status": "approved",
+    "rxcui": "203223"
+  },
+  {
+    "inn_en": "diltiazem",
+    "review_status": "approved",
+    "remove_aliases": [
+      "diltiazem topical",
+      "diltiazem_topical",
+      "diltiazem topico",
+      "diltiazem tópico"
+    ]
+  },
+  {
+    "inn_en": "dimercaprol",
+    "review_status": "approved",
+    "rxcui": "3445"
+  },
+  {
+    "inn_en": "diphtheria antitoxin",
+    "review_status": "approved",
+    "rxcui": "3510"
+  },
+  {
+    "inn_en": "dobutamine",
+    "review_status": "approved",
+    "rxcui": "203121"
+  },
+  {
+    "inn_en": "docetaxel",
+    "review_status": "approved",
+    "rxcui": "72962"
+  },
+  {
+    "inn_en": "dong quai",
+    "review_status": "approved",
+    "rxcui": "328141"
+  },
+  {
+    "inn_en": "doxorubicin",
+    "review_status": "approved",
+    "rxcui": "142433"
+  },
+  {
+    "inn_en": "durvalumab",
+    "review_status": "approved",
+    "rxcui": "1919503"
+  },
+  {
+    "inn_en": "eculizumab",
+    "review_status": "approved",
+    "rxcui": "591781"
+  },
+  {
+    "inn_en": "edetate calcium disodium",
+    "review_status": "approved",
+    "rxcui": "1903"
+  },
+  {
+    "inn_en": "eflornithine",
+    "review_status": "approved",
+    "rxcui": "569"
+  },
+  {
+    "inn_en": "emicizumab",
+    "review_status": "approved",
+    "rxcui": "1989794"
+  },
+  {
+    "inn_en": "eptacog alfa",
+    "review_status": "approved",
+    "rxcui": "4256"
+  },
+  {
+    "inn_en": "erythromycin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "S01AA17"
+    ],
+    "available_routes": [
+      "oral",
+      "iv"
+    ],
+    "remove_aliases": [
+      "erythromycin ophthalmic",
+      "erythromycin_ophthalmic"
+    ]
+  },
+  {
+    "inn_en": "esmolol",
+    "review_status": "approved",
+    "rxcui": "203222"
+  },
+  {
+    "inn_en": "ethanol",
+    "review_status": "approved",
+    "rxcui": "448"
+  },
+  {
+    "inn_en": "etoposide",
+    "review_status": "approved",
+    "rxcui": "24614"
+  },
+  {
+    "inn_en": "faricimab",
+    "review_status": "approved",
+    "rxcui": "2591519"
+  },
+  {
+    "inn_en": "fat emulsions",
+    "review_status": "approved",
+    "rxcui": "9949"
+  },
+  {
+    "inn_en": "fentanyl",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "N01AH01"
+    ],
+    "available_routes": [
+      "iv",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "fexinidazole",
+    "review_status": "approved",
+    "rxcui": "2564146"
+  },
+  {
+    "inn_en": "fluorouracil",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "L01BC02"
+    ],
+    "available_routes": [
+      "iv",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "fluticasone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "R01AD08"
+    ],
+    "available_routes": [
+      "inhaled"
+    ]
+  },
+  {
+    "inn_en": "foscarnet",
+    "review_status": "approved",
+    "rxcui": "33562"
+  },
+  {
+    "inn_en": "ganciclovir",
+    "review_status": "approved",
+    "rxcui": "4678"
+  },
+  {
+    "inn_en": "gemcitabine",
+    "review_status": "approved",
+    "rxcui": "12574"
+  },
+  {
+    "inn_en": "givosiran",
+    "review_status": "approved",
+    "rxcui": "2265712"
+  },
+  {
+    "inn_en": "glofitamab",
+    "review_status": "approved",
+    "rxcui": "2639782"
+  },
+  {
+    "inn_en": "glucarpidase",
+    "review_status": "approved",
+    "rxcui": "1242127"
+  },
+  {
+    "inn_en": "guarana",
+    "review_status": "approved",
+    "rxcui": "236953"
+  },
+  {
+    "inn_en": "hemin",
+    "review_status": "approved",
+    "rxcui": "5175"
+  },
+  {
+    "inn_en": "hepatitis b immunoglobulin",
+    "review_status": "approved",
+    "rxcui": "26744"
+  },
+  {
+    "inn_en": "horse chestnut",
+    "review_status": "approved",
+    "rxcui": "317825"
+  },
+  {
+    "inn_en": "human albumin",
+    "review_status": "approved",
+    "rxcui": "828529"
+  },
+  {
+    "inn_en": "human normal immunoglobulin",
+    "review_status": "approved",
+    "rxcui": "42386"
+  },
+  {
+    "inn_en": "hydrocortisone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D07AA02"
+    ],
+    "available_routes": [
+      "oral",
+      "iv",
+      "im",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "icatibant",
+    "review_status": "approved",
+    "rxcui": "1148138"
+  },
+  {
+    "inn_en": "ifosfamide",
+    "review_status": "approved",
+    "rxcui": "5657"
+  },
+  {
+    "inn_en": "iloprost",
+    "review_status": "approved",
+    "rxcui": "40138"
+  },
+  {
+    "inn_en": "imiglucerase",
+    "review_status": "approved",
+    "rxcui": "84959"
+  },
+  {
+    "inn_en": "inebilizumab",
+    "review_status": "approved",
+    "rxcui": "2373951"
+  },
+  {
+    "inn_en": "inosine pranobex",
+    "review_status": "approved",
+    "rxcui": "6048"
+  },
+  {
+    "inn_en": "ipilimumab",
+    "review_status": "approved",
+    "rxcui": "1094833"
+  },
+  {
+    "inn_en": "iptacopan",
+    "review_status": "approved",
+    "rxcui": "2671061"
+  },
+  {
+    "inn_en": "isavuconazole",
+    "review_status": "approved",
+    "rxcui": "1605257",
+    "available_routes": [
+      "iv",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "isoproterenol",
+    "review_status": "approved",
+    "rxcui": "6054"
+  },
+  {
+    "inn_en": "isosorbide dinitrate",
+    "review_status": "approved",
+    "available_routes": [
+      "oral",
+      "sublingual"
+    ]
+  },
+  {
+    "inn_en": "ivermectin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D11AX22"
+    ],
+    "available_routes": [
+      "oral",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "lidocaine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "C01BB01"
+    ],
+    "available_routes": [
+      "iv",
+      "transdermal",
+      "sc"
+    ]
+  },
+  {
+    "inn_en": "luspatercept",
+    "review_status": "approved",
+    "rxcui": "2262544"
+  },
+  {
+    "inn_en": "magnesium sulfate",
+    "review_status": "approved",
+    "rxcui": "6585"
+  },
+  {
+    "inn_en": "mannitol",
+    "review_status": "approved",
+    "rxcui": "6628"
+  },
+  {
+    "inn_en": "meclizine",
+    "review_status": "approved",
+    "rxcui": "6676"
+  },
+  {
+    "inn_en": "melphalan",
+    "review_status": "approved",
+    "rxcui": "235857"
+  },
+  {
+    "inn_en": "methotrexate",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "L01BA01"
+    ],
+    "available_routes": [
+      "oral",
+      "sc",
+      "im",
+      "iv"
+    ]
+  },
+  {
+    "inn_en": "methylprednisolone aceponate",
+    "review_status": "approved",
+    "rxcui": "62136"
+  },
+  {
+    "inn_en": "metreleptin",
+    "review_status": "approved",
+    "rxcui": "1491625"
+  },
+  {
+    "inn_en": "metronidazole",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "P01AB01"
+    ],
+    "available_routes": [
+      "oral",
+      "iv",
+      "enteral_tube"
+    ]
+  },
+  {
+    "inn_en": "micafungin",
+    "review_status": "approved",
+    "rxcui": "325887"
+  },
+  {
+    "inn_en": "migalastat",
+    "review_status": "approved",
+    "rxcui": "2054252"
+  },
+  {
+    "inn_en": "milrinone",
+    "review_status": "approved",
+    "rxcui": "155120"
+  },
+  {
+    "inn_en": "mometasone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D07AC13"
+    ],
+    "available_routes": [
+      "inhaled",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "moxifloxacin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "S01AE07"
+    ],
+    "available_routes": [
+      "oral",
+      "iv"
+    ],
+    "remove_aliases": [
+      "moxifloxacin ophthalmic",
+      "moxifloxacin_ophthalmic",
+      "moxifloxacino oftalmico",
+      "moxifloxacino oftálmico",
+      "vigamox"
+    ]
+  },
+  {
+    "inn_en": "neostigmine",
+    "review_status": "approved",
+    "rxcui": "7315"
+  },
+  {
+    "inn_en": "nicotinamide",
+    "review_status": "approved",
+    "rxcui": "7405"
+  },
+  {
+    "inn_en": "nitric oxide",
+    "review_status": "approved",
+    "rxcui": "7442"
+  },
+  {
+    "inn_en": "nitroglycerin",
+    "review_status": "approved",
+    "available_routes": [
+      "sublingual",
+      "iv",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "nivolumab",
+    "review_status": "approved",
+    "rxcui": "1597876"
+  },
+  {
+    "inn_en": "nonacog alfa",
+    "review_status": "approved",
+    "rxcui": "1300488"
+  },
+  {
+    "inn_en": "norepinephrine",
+    "review_status": "approved",
+    "rxcui": "7508"
+  },
+  {
+    "inn_en": "nusinersen",
+    "review_status": "approved",
+    "rxcui": "1863556"
+  },
+  {
+    "inn_en": "obinutuzumab",
+    "review_status": "approved",
+    "rxcui": "974779"
+  },
+  {
+    "inn_en": "octocog alfa",
+    "review_status": "approved",
+    "rxcui": "4257"
+  },
+  {
+    "inn_en": "omaveloxolone",
+    "review_status": "approved",
+    "rxcui": "2631931"
+  },
+  {
+    "inn_en": "oral phosphate salts",
+    "review_status": "approved",
+    "rxcui": "34322"
+  },
+  {
+    "inn_en": "oxacillin",
+    "review_status": "approved",
+    "rxcui": "7773"
+  },
+  {
+    "inn_en": "oxaliplatin",
+    "review_status": "approved",
+    "rxcui": "32592"
+  },
+  {
+    "inn_en": "paclitaxel",
+    "review_status": "approved",
+    "rxcui": "56946"
+  },
+  {
+    "inn_en": "paromomycin",
+    "review_status": "approved",
+    "rxcui": "66912"
+  },
+  {
+    "inn_en": "pegcetacoplan",
+    "review_status": "approved",
+    "rxcui": "2557372"
+  },
+  {
+    "inn_en": "peginterferon alfa-2a",
+    "review_status": "approved",
+    "rxcui": "120608"
+  },
+  {
+    "inn_en": "pegloticase",
+    "review_status": "approved",
+    "rxcui": "1011650"
+  },
+  {
+    "inn_en": "pembrolizumab",
+    "review_status": "approved",
+    "rxcui": "1547545"
+  },
+  {
+    "inn_en": "pemetrexed",
+    "review_status": "approved",
+    "rxcui": "2590669"
+  },
+  {
+    "inn_en": "pentamidine",
+    "review_status": "approved",
+    "rxcui": "7994"
+  },
+  {
+    "inn_en": "pertuzumab",
+    "review_status": "approved",
+    "rxcui": "1298944"
+  },
+  {
+    "inn_en": "phenylephrine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "C01CA06"
+    ],
+    "available_routes": [
+      "oral",
+      "iv"
+    ]
+  },
+  {
+    "inn_en": "physostigmine",
+    "review_status": "approved",
+    "rxcui": "106047"
+  },
+  {
+    "inn_en": "pilocarpine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "N07AX01"
+    ],
+    "available_routes": [
+      "transdermal",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "poractant alfa",
+    "review_status": "approved",
+    "rxcui": "236381"
+  },
+  {
+    "inn_en": "prednisolone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "S01BA04"
+    ],
+    "available_routes": [
+      "oral",
+      "iv"
+    ]
+  },
+  {
+    "inn_en": "prilocaine",
+    "review_status": "approved",
+    "rxcui": "2557"
+  },
+  {
+    "inn_en": "prothrombin complex concentrate",
+    "review_status": "approved",
+    "rxcui": "1670383"
+  },
+  {
+    "inn_en": "rabies immunoglobulin",
+    "review_status": "approved",
+    "rxcui": "89886"
+  },
+  {
+    "inn_en": "ravulizumab",
+    "review_status": "approved",
+    "rxcui": "2107301"
+  },
+  {
+    "inn_en": "red clover",
+    "review_status": "approved",
+    "rxcui": "285193"
+  },
+  {
+    "inn_en": "remdesivir",
+    "review_status": "approved",
+    "rxcui": "2284718"
+  },
+  {
+    "inn_en": "sapropterin",
+    "review_status": "approved",
+    "rxcui": "753340"
+  },
+  {
+    "inn_en": "sargramostim",
+    "review_status": "approved",
+    "rxcui": "69634"
+  },
+  {
+    "inn_en": "selumetinib",
+    "review_status": "approved",
+    "rxcui": "2289380"
+  },
+  {
+    "inn_en": "siltuximab",
+    "review_status": "approved",
+    "rxcui": "1535218"
+  },
+  {
+    "inn_en": "sodium bicarbonate",
+    "review_status": "approved",
+    "rxcui": "36676"
+  },
+  {
+    "inn_en": "sodium nitrite",
+    "review_status": "approved",
+    "rxcui": "9894"
+  },
+  {
+    "inn_en": "sodium nitroprusside",
+    "review_status": "approved",
+    "rxcui": "9895"
+  },
+  {
+    "inn_en": "sodium oxybate",
+    "review_status": "approved",
+    "rxcui": "9899"
+  },
+  {
+    "inn_en": "sodium thiosulfate",
+    "review_status": "approved",
+    "rxcui": "36726"
+  },
+  {
+    "inn_en": "succimer",
+    "review_status": "approved",
+    "rxcui": "3446"
+  },
+  {
+    "inn_en": "suramin",
+    "review_status": "approved",
+    "rxcui": "10256"
+  },
+  {
+    "inn_en": "sutimlimab",
+    "review_status": "approved",
+    "rxcui": "2591404"
+  },
+  {
+    "inn_en": "tafamidis",
+    "review_status": "approved",
+    "rxcui": "1545063"
+  },
+  {
+    "inn_en": "tasimelteon",
+    "review_status": "approved",
+    "rxcui": "1490468"
+  },
+  {
+    "inn_en": "tecovirimat",
+    "review_status": "approved",
+    "rxcui": "2055104"
+  },
+  {
+    "inn_en": "tenecteplase",
+    "review_status": "approved",
+    "rxcui": "259280"
+  },
+  {
+    "inn_en": "terbinafine",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D01AE15"
+    ],
+    "available_routes": [
+      "oral",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "terlipressin",
+    "review_status": "approved",
+    "rxcui": "57048"
+  },
+  {
+    "inn_en": "tetanus immunoglobulin",
+    "review_status": "approved",
+    "rxcui": "1727875"
+  },
+  {
+    "inn_en": "timolol",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "C07AA06"
+    ],
+    "available_routes": [
+      "transdermal",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "tranexamic acid",
+    "review_status": "approved",
+    "available_routes": [
+      "oral",
+      "iv"
+    ]
+  },
+  {
+    "inn_en": "trastuzumab",
+    "review_status": "approved",
+    "rxcui": "224905"
+  },
+  {
+    "inn_en": "tretinoin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "L01XF01"
+    ],
+    "available_routes": [
+      "transdermal",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "triamcinolone",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "D07AB09"
+    ],
+    "available_routes": [
+      "im",
+      "sc",
+      "transdermal"
+    ]
+  },
+  {
+    "inn_en": "urea",
+    "review_status": "approved",
+    "rxcui": "1008343"
+  },
+  {
+    "inn_en": "uridine triacetate",
+    "review_status": "approved",
+    "rxcui": "1665222"
+  },
+  {
+    "inn_en": "vancomycin",
+    "review_status": "approved",
+    "secondary_atc_codes": [
+      "A07AA09"
+    ],
+    "available_routes": [
+      "iv",
+      "oral"
+    ]
+  },
+  {
+    "inn_en": "vasopressin",
+    "review_status": "approved",
+    "rxcui": "11149"
+  },
+  {
+    "inn_en": "vincristine",
+    "review_status": "approved",
+    "rxcui": "11202"
+  },
+  {
+    "inn_en": "von willebrand factor",
+    "review_status": "approved",
+    "rxcui": "11274"
+  },
+  {
+    "inn_en": "zinc acetate",
+    "review_status": "approved",
+    "rxcui": "58295"
+  }
+]

@@ -18,6 +18,8 @@ class DrugEntry:
     practical_tips_es: tuple[str, ...] = ()
     product_category: str = "medication"  # "medication" | "supplement"
     supplement_subtype: str | None = None  # "vitamin" | "mineral" | "herbal" | "nutraceutical"
+    secondary_atc_codes: tuple[str, ...] = ()
+    available_routes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -2886,9 +2888,10 @@ COUNTRY_SCOPED_BRANDS: dict[str, dict[str, str]] = {
 }
 
 
-# 0. Concentration & BSA doses BEFORE combo-slash regex (e.g. "250 mg/5 mL", "100 mg/5ml", "1000 mg/m2", "180 mg/m²")
+# 0. Concentration, BSA & hourly patch doses BEFORE combo-slash regex (e.g. "250 mg/5 mL", "1000 mg/m2", "25 mcg/h").
+# Excludes "/día", "/dia", "/24h" so daily-total doses preserve parsed_dose_mg for DDI & posology validation!
 _LIQUID_CONC_DOSE_REGEX = re.compile(
-    r"\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui)\s*/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|día|dia|24\s*h|h))\b",
+    r"\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|μg|ug|g|ui)\s*/\s*(?:(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg)|h))\b",
     re.IGNORECASE,
 )
 # 1. Combo slash-dose ratio regex (e.g. "500/125", "875/125 mg", "10/160", "50/12.5", "37.5/325")
@@ -2922,7 +2925,7 @@ _INLINE_FREQ_PHRASE_RE = re.compile(
     r"|\bevery\s+\d+\s*(?:h|hr|hrs|hours?|days?|weeks?)\b"
     r"|\b\d+\s*(?:vez|veces|x)\s*(?:al|por)\s*d[ií]a\b"
     r"|\b(?:una|dos|tres|cuatro)\s+ve(?:z|ces)\s+(?:al|por)\s+d[ií]a\b"
-    r"|/\s*(?:d[ií]a|day|semana|week)\b"
+    r"|/\s*(?:d[ií]a|day|24\s*h|semana|week)\b"
     r"|\b(?:diari[oa]s?|diariamente|al\s+d[ií]a|por\s+d[ií]a|todo\s+d[ií]a|todos\s+los\s+d[ií]as|"
     r"daily|once\s+daily|twice\s+daily|three\s+times\s+daily|semanal(?:mente)?|weekly|"
     r"q(?:4|6|8|12|24)h|bid|tid|qid|en\s+ayunas|antes\s+de\s+dormir|por\s+la\s+noche|en\s+la\s+ma[ñn]ana)\b"
@@ -3690,8 +3693,10 @@ def split_multi_drug_input(raw: str) -> list[str]:
     stripped = _strip_safe_packaging_tokens(norm)
     if norm in COMBO_BY_ALIAS or norm in DRUG_BY_ALIAS or stripped in COMBO_BY_ALIAS or stripped in DRUG_BY_ALIAS:
         return [raw.strip()]
-    # Protect numeric slash-doses (e.g. 500/125, 10/160, 37.5/325) before splitting on '/'
+    # Protect numeric slash-doses (e.g. 500/125), liquid/BSA ratios (250 mg/5 mL), and inline slash frequencies (/día, /24h, c/12h) before splitting on '/'
     raw_no_ratio = _COMBO_SLASH_DOSE_REGEX.sub(" ", raw.strip())
+    raw_no_ratio = _LIQUID_CONC_DOSE_REGEX.sub(" ", raw_no_ratio)
+    raw_no_ratio = _INLINE_FREQ_PHRASE_RE.sub(" ", raw_no_ratio)
     norm_no_ratio = normalize_text(raw_no_ratio)
     if norm_no_ratio in COMBO_BY_ALIAS or norm_no_ratio in DRUG_BY_ALIAS:
         return [raw.strip()]

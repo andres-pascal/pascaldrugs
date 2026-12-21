@@ -40,7 +40,7 @@ def test_v2260_catalog_scale_and_rabies_vaccine():
         ("fluticasone_nasal", "fluticasone"),
         ("prednisolone_ophthalmic", "prednisolone"),
         ("budesonide_swallowed", "budesonide"),
-        ("moxifloxacin_ophthalmic", "moxifloxacin"),
+        ("moxifloxacin_ophthalmic", "moxifloxacin ophthalmic"),
         # Wave 9B Tier 1 Ambulatory / Specialty / Rare
         ("icatibant", "icatibant"),
         ("burosumab", "burosumab"),

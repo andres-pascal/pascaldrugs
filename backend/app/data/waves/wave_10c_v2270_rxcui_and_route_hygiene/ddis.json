@@ -1,0 +1,198 @@
+[
+  {
+    "drug_a": "cyclosporine ophthalmic",
+    "drug_b": "latanoprost",
+    "severity": "minor",
+    "mechanism_type": "PK",
+    "shared_pathways": [
+      "Lavado lagrimal / Instilación ocular"
+    ],
+    "title_es": "Ciclosporina oftálmica + Latanoprost: separar colirios al menos 15 minutos",
+    "patient_title_es": "Deja pasar 15 minutos entre ambos colirios para que no se laven entre sí",
+    "patient_summary_es": "Si aplicas dos gotas oculares seguidas, la segunda arrastra a la primera y resta eficacia.",
+    "clinical_detail_es": "La instilación simultánea de múltiples soluciones/emulsiones oftálmicas reduce el tiempo de residencia corneal por lavado lagrimal (FDA SPL §2 · EMA EPAR).",
+    "red_flag_symptoms_es": [
+      "enrojecimiento ocular intenso o dolor"
+    ],
+    "management_es": "Espaciar ambos colirios al menos 15 minutos (aplicar emulsiones/geles al final).",
+    "source": "FDA SPL §2 · EMA EPAR",
+    "resolution_owner": "patient_self",
+    "spacing_solvable": true,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "erythromycin ophthalmic",
+    "drug_b": "clindamycin",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Antagonismo ribosomal 50S local"
+    ],
+    "title_es": "Eritromicina oftálmica + Clindamicina: posible antagonismo antimicrobiano",
+    "patient_title_es": "Estos dos antibióticos pueden interferir levemente si tratan la misma infección",
+    "patient_summary_es": "Eritromicina y clindamicina compiten en la bacteria; en uso ocular tópico el efecto sistémico es mínimo, pero conviene confirmar esquema.",
+    "clinical_detail_es": "Competencia en el sitio 50S entre macrólidos y lincosamidas; absorción sistémica ocular mínima pero relevante si se busca sinergia frente a la misma bacteria (FDA SPL §7).",
+    "red_flag_symptoms_es": [
+      "falta de mejoría de la infección ocular"
+    ],
+    "management_es": "Confirmar si tratan focos distintos o simplificar con el médico.",
+    "source": "FDA SPL §7",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "public_domain_spl_cc0",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "ciprofloxacin ophthalmic",
+    "drug_b": "dexamethasone",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Cicatrización corneal / Riesgo de sobreinfección"
+    ],
+    "title_es": "Ciprofloxacino oftálmico + Corticoides: vigilancia oftalmológica en úlcera corneal",
+    "patient_title_es": "Usar corticoides durante una infección ocular requiere control oftalmológico",
+    "patient_summary_es": "Los corticoides pueden retrasar la cicatrización de la córnea o enmascarar infecciones por hongos o virus.",
+    "clinical_detail_es": "Aunque la combinación controlada se usa bajo supervisión oftalmológica, los corticoides pueden enmascarar infección fúngica/herpética y retrasar la reepitelización corneal (AEMPS CIMA §4.4/§4.5).",
+    "red_flag_symptoms_es": [
+      "dolor ocular creciente",
+      "visión borrosa progresiva"
+    ],
+    "management_es": "Mantener seguimiento con oftalmología y nunca automedicar gotas con corticoide en ojo rojo.",
+    "source": "AEMPS CIMA §4.4",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "moxifloxacin ophthalmic",
+    "drug_b": "dexamethasone",
+    "severity": "minor",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Cicatrización corneal / Presión intraocular"
+    ],
+    "title_es": "Moxifloxacino oftálmico + Corticoides: control oftalmológico de córnea y presión ocular",
+    "patient_title_es": "Combinación ocular habitual tras cirugía, pero requiere revisión médica",
+    "patient_summary_es": "Se usa frecuentemente tras cirugías oculares; evita prolongar el corticoide más allá del plan indicado.",
+    "clinical_detail_es": "Combinación postoperatoria estándar (p. ej. catarata); el uso prolongado de corticoides oculares exige vigilar presión intraocular y cicatrización corneal (AEMPS CIMA §4.4).",
+    "red_flag_symptoms_es": [
+      "dolor ocular intenso",
+      "halos alrededor de luces o baja visión"
+    ],
+    "management_es": "Seguir la pauta decreciente indicada por oftalmología y separar ambos colirios 5–10 minutos.",
+    "source": "AEMPS CIMA §4.4",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": true,
+    "is_often_intentional": true,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diltiazem topical",
+    "drug_b": "nitroglycerin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Vasodilatación perianal/sistémica aditiva"
+    ],
+    "title_es": "Diltiazem tópico + Nitroglicerina: duplicidad o vasodilatación aditiva",
+    "patient_title_es": "Usar diltiazem tópico junto con nitroglicerina puede causar mareo o dolor de cabeza",
+    "patient_summary_es": "Ambos relajan vasos sanguíneos y esfínteres; combinarlos puede provocar bajada de presión o cefalea.",
+    "clinical_detail_es": "Potenciación vasodilatadora local y sistémica parcial si coexisten diltiazem tópico perianal y nitratos (AEMPS CIMA §4.5).",
+    "red_flag_symptoms_es": [
+      "mareo intenso al levantarse",
+      "dolor de cabeza pulsátil intenso"
+    ],
+    "management_es": "Evitar duplicar tratamientos tópicos para fisura anal y vigilar mareo si el paciente toma nitratos crónicos.",
+    "source": "AEMPS CIMA §4.5",
+    "resolution_owner": "prescriber",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "risp_public_smpc",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diclofenac topical",
+    "drug_b": "warfarin",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Absorción sistémica parcial AINE / Sangrado"
+    ],
+    "title_es": "Diclofenaco tópico + Warfarina: riesgo bajo pero no nulo de sangrado si se aplica en áreas extensas",
+    "patient_title_es": "El gel de diclofenaco es más seguro que las pastillas, pero evita grandes zonas si tomas warfarina",
+    "patient_summary_es": "Aunque se absorbe poco por la piel, usar mucho gel o durante semanas puede aumentar el riesgo de moretones o sangrado.",
+    "clinical_detail_es": "La absorción sistémica de diclofenaco tópico (~6 %) es mucho menor que la oral, pero ficha técnica FDA SPL §7 advierte vigilar sangrado/INR si se usa extensamente o de forma prolongada con warfarina.",
+    "red_flag_symptoms_es": [
+      "moretones inusuales",
+      "sangrado nasal o de encías"
+    ],
+    "management_es": "Limitar estrictamente a la dosis medida sobre piel sana en la articulación afectada y vigilar signos de sangrado.",
+    "source": "FDA SPL §7",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [
+      "INR si uso extenso/prolongado"
+    ],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "public_domain_spl_cc0",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  },
+  {
+    "drug_a": "diclofenac topical",
+    "drug_b": "ibuprofen",
+    "severity": "moderate",
+    "mechanism_type": "PD",
+    "shared_pathways": [
+      "Duplicidad AINE (tópico + oral)"
+    ],
+    "title_es": "Diclofenaco tópico + Ibuprofeno oral: evitar sumar AINE tópico y oral innecesariamente",
+    "patient_title_es": "Evita usar gel antiinflamatorio y pastillas antiinflamatorias al mismo tiempo salvo indicación",
+    "patient_summary_es": "Ambos son antiinflamatorios de la misma familia; sumarlos añade carga innecesaria al estómago y riñones.",
+    "clinical_detail_es": "Ficha técnica FDA SPL §7 advierte que la coadministración de diclofenaco tópico con AINEs orales incrementa efectos adversos gastrointestinales, renales y hepáticos sin claro beneficio adicional.",
+    "red_flag_symptoms_es": [
+      "dolor de estómago persistente",
+      "hinchazón de piernas"
+    ],
+    "management_es": "Elegir preferentemente la vía tópica localizada o consultar con médico/farmacéutico antes de combinar.",
+    "source": "FDA SPL §7",
+    "resolution_owner": "pharmacist",
+    "spacing_solvable": false,
+    "is_often_intentional": false,
+    "monitoring_labs_es": [],
+    "alternative_discussion_es": "",
+    "structured_alternatives": [],
+    "license_class": "public_domain_spl_cc0",
+    "last_reviewed_iso": "2026-12-21",
+    "review_status": "approved"
+  }
+]

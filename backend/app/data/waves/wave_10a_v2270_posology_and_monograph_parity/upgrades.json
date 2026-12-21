@@ -1,0 +1,5374 @@
+[
+  {
+    "inn_en": "acetylcysteine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "sobre",
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "nac_600_qd",
+          "label_es": "600 mg VO c/24h",
+          "indication_es": "Mucolítico adulto",
+          "dose_value": 600,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 200,
+      "max_single_dose": 600,
+      "max_daily_dose": 1200,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "En intoxicación por paracetamol aplicar protocolo IV en mg/kg (150 mg/kg + 50 mg/kg + 100 mg/kg en 21 h) en servicio de urgencias.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Mucolítico / antídoto hepático en sobredosis de paracetamol",
+      "default_indications": [
+        "Tos con flema espesa",
+        "Antídoto paracetamol (IV)"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "En uso mucolítico oral puede suspenderse al ceder síntomas; en uso hospitalario IV seguir protocolo completo.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "afamelanotide",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4m",
+      "allowed_frequencies": [
+        "q4m",
+        "monthly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "afam_16_q2m",
+          "label_es": "16 mg implante SC cada 2 meses",
+          "indication_es": "Protoporfiria eritropoyética",
+          "dose_value": 16,
+          "unit": "mg",
+          "frequency_code": "q4m",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 16,
+      "max_single_dose": 16,
+      "max_daily_dose": null,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "allopurinol",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar después de las comidas con abundante agua; suspender y consultar de urgencia si aparece erupción cutánea o fiebre."
+    ]
+  },
+  {
+    "inn_en": "aluminum chloride topical",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "biw",
+        "weekly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "alcl_pm",
+          "label_es": "Solución 20% por la noche sobre piel seca",
+          "indication_es": "Hiperhidrosis axilar/palmar primaria",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "amikacin",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico aminoglucósido hospitalario de amplio espectro",
+      "default_indications": [
+        "Infección bacteriana grave Gram negativa"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Uso hospitalario IV/IM: completar ciclo definido bajo vigilancia renal y niveles séricos.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Administración hospitalaria IV/IM con control de creatinina, hidratación y vigilancia auditiva."
+    ]
+  },
+  {
+    "inn_en": "amitriptyline",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar por la noche para reducir somnolencia diurna; levantarse despacio para evitar mareo."
+    ]
+  },
+  {
+    "inn_en": "amlodipine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Puede tomarse con o sin alimentos a la misma hora cada día; vigilar leve hinchazón de tobillos."
+    ]
+  },
+  {
+    "inn_en": "anagrelide",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q6h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "anag_05_q12h",
+          "label_es": "0,5 mg VO c/12h (inicio)",
+          "indication_es": "Trombocitemia esencial",
+          "dose_value": 0.5,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "anag_1_q12h",
+          "label_es": "1 mg VO c/12h (mantenimiento)",
+          "indication_es": "Trombocitemia esencial",
+          "dose_value": 1,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 2.5,
+      "max_daily_dose": 10,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vigilar QTc, palpitaciones y recuento plaquetario; no suspender bruscamente (riesgo de trombocitosis de rebote y trombosis).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "apixaban",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar cada 12 horas con o sin comidas; avisar siempre antes de procedimientos dentales o cirugías."
+    ]
+  },
+  {
+    "inn_en": "aripiprazole",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antipsicótico atípico / estabilizador del ánimo",
+      "default_indications": [
+        "Esquizofrenia",
+        "Trastorno bipolar",
+        "Coadyuvante depresión"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Nunca suspender de golpe por riesgo de recaída o síntomas de retirada; ajustar gradualmente con psiquiatría.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Tomar a la misma hora cada día; avisar si aparece inquietud interna (acatisia) o insomnio."
+    ]
+  },
+  {
+    "inn_en": "aspirin",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "En dosis cardioprotectora tomar tras las comidas; evitar sumar AINEs como ibuprofeno sin consejo médico."
+    ]
+  },
+  {
+    "inn_en": "avapritinib",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_fasting",
+      "allowed_frequencies": [
+        "q24h_fasting",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "avap_200_qd",
+          "label_es": "200 mg VO en ayunas c/24h",
+          "indication_es": "Mastocitosis sistémica avanzada",
+          "dose_value": 200,
+          "unit": "mg",
+          "frequency_code": "q24h_fasting",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "avap_300_qd",
+          "label_es": "300 mg VO en ayunas c/24h",
+          "indication_es": "GIST con mutación PDGFRA exón 18",
+          "dose_value": 300,
+          "unit": "mg",
+          "frequency_code": "q24h_fasting",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 25,
+      "max_single_dose": 300,
+      "max_daily_dose": 300,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Sustrato CYP3A4: evitar inhibidores/inductores fuertes CYP3A4; vigilar hemorragia intracraneal (recuento plaquetario <50.000/µL) y toxicidad cognitiva.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "azathioprine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar con comida para mejorar tolerancia gástrica y cumplir controles periódicos de hemograma."
+    ]
+  },
+  {
+    "inn_en": "belzutifan",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "belz_120_qd",
+          "label_es": "120 mg VO c/24h",
+          "indication_es": "Síndrome VHL / CCR avanzado (inhibidor HIF-2α)",
+          "dose_value": 120,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 40,
+      "max_single_dose": 120,
+      "max_daily_dose": 120,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar hemoglobina (anemia muy frecuente) y SpO2 (hipoxia); embriotóxico e inductor CYP3A4 (anula anticonceptivos hormonales).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "benzoyl peroxide",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "bpo_qd",
+          "label_es": "Gel 2,5–5% 1 vez/día",
+          "indication_es": "Acné vulgar leve-moderado",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Antiséptico y queratolítico tópico contra el acné",
+      "default_indications": [
+        "Acné vulgar"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso externo cutáneo; si causa irritación intensa espaciar aplicación y consultar.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "benzylpenicillin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "UI",
+      "allowed_units": [
+        "UI",
+        "unidades"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q48h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "peng_4m_q4h",
+          "label_es": "3–4 millones UI IV c/4h",
+          "indication_es": "Neurosífilis / endocarditis / infección estreptocócica invasiva",
+          "dose_value": 4000000,
+          "unit": "UI",
+          "frequency_code": "q6h",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1000000,
+      "max_single_dose": 4000000,
+      "max_daily_dose": 24000000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Dosis altas IV en ERC severa requieren ajuste estricto por riesgo de convulsiones y sobrecarga de sodio/potasio.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "betahistine",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Modulador vestibular para el vértigo",
+      "default_indications": [
+        "Enfermedad de Ménière",
+        "Vértigo vestibular"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Conversar con tu médico antes de suspender si el vértigo aún está activo.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "bexarotene",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "bex_300_m2",
+          "label_es": "300 mg/m² VO c/24h con comida (≈450–600 mg/día)",
+          "indication_es": "Linfoma cutáneo de células T refractario",
+          "dose_value": 450,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 75,
+      "max_single_dose": 675,
+      "max_daily_dose": 675,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "TERATÓGENO MAYOR (doble anticoncepción obligatoria); monitorizar triglicéridos (riesgo pancreatitis) y TSH/T4 libre (hipotiroidismo central).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "caffeine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "caf_200_qd",
+          "label_es": "100–200 mg VO",
+          "indication_es": "Cefalea / coadyuvante analgésico adulto",
+          "dose_value": 200,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 20,
+      "max_single_dose": 400,
+      "max_daily_dose": 400,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "En neonatología (citrato de cafeína para apnea de la prematuridad) aplicar protocolo neonatal estricto en mg/kg (20 mg/kg carga, 5–10 mg/kg/día).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "practical_tips_es": [
+      "Evitar tomas tardías que alteren el sueño y moderar otras fuentes de cafeína (café, energizantes)."
+    ]
+  },
+  {
+    "inn_en": "calcipotriol",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "calci_qd",
+          "label_es": "1 aplicación fina c/24h (≤100 g/sem.)",
+          "indication_es": "Psoriasis en placas leve-moderada",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 28,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "No superar 100 g de pomada/semana (riesgo de hipercalcemia por absorción sistémica en superficies extensas).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Análogo tópico de vitamina D para psoriasis",
+      "default_indications": [
+        "Psoriasis en placas"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso cutáneo localizado; no exceder 100 g/semana y consultar antes de cambiar pauta.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "calcium carbonate",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "g",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ca_500_q12h",
+          "label_es": "500 mg calcio elem. c/12h",
+          "indication_es": "Suplementación / osteoporosis",
+          "dose_value": 500,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "ca_1000_q24h",
+          "label_es": "1000 mg/día",
+          "indication_es": "Aporte basal calcio elemental",
+          "dose_value": 1000,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 250,
+      "max_single_dose": 1500,
+      "max_daily_dose": 2500,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Tomar con comidas para mejor absorción (carbonato) y separar ≥2–4 h de levotiroxina, bisfosfonatos, fluoroquinolonas y hierro.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "calcium gluconate",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "q8h",
+        "q6h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cagluc_1_iv",
+          "label_es": "1–2 g (10–20 mL al 10 %) IV lento",
+          "indication_es": "Estabilización membrana en hiperkalemia / hipocalcemia aguda",
+          "dose_value": 1,
+          "unit": "g",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 3,
+      "max_daily_dose": 9,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Infundir IV lento bajo monitorización ECG; NUNCA mezclar en la misma vía con ceftriaxona ni bicarbonato (riesgo de precipitación).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "capecitabine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar dentro de los 30 minutos siguientes a una comida con agua; avisar de inmediato si aparece diarrea o enrojecimiento en palmas/plantas."
+    ]
+  },
+  {
+    "inn_en": "carbamazepine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar con comidas para reducir mareos y molestias digestivas; avisar ante cualquier erupción cutánea nueva."
+    ]
+  },
+  {
+    "inn_en": "carvedilol",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Betabloqueante alfa/beta protector cardíaco y antihipertensivo",
+      "default_indications": [
+        "Insuficiencia cardíaca",
+        "Hipertensión arterial",
+        "Post-infarto"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "NUNCA suspender de golpe (riesgo de taquicardia de rebote, angina o descompensación cardíaca).",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_required",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    }
+  },
+  {
+    "inn_en": "caspofungin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "casp_50_qd",
+          "label_es": "70 mg IV día 1, luego 50 mg IV c/24h",
+          "indication_es": "Candidiasis invasiva / aspergilosis rescate",
+          "dose_value": 50,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 35,
+      "max_single_dose": 70,
+      "max_daily_dose": 70,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": 35,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Reducir mantenimiento a 35 mg/día en insuficiencia hepática moderada (Child-Pugh B) o subir a 70 mg/día con inductores (rifampicina/efavirenz).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "cefazolin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "single_dose"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cfz_1_q8h",
+          "label_es": "1–2 g IV c/8h",
+          "indication_es": "Infección SAMS / tejidos blandos / bacteriemia",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "q8h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "cfz_2_px",
+          "label_es": "2 g IV dosis única preincisión",
+          "indication_es": "Profilaxis quirúrgica",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 3,
+      "max_daily_dose": 12,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": 4,
+      "renal_max_daily_severe_ckd": 2,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "cefotaxime",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q6h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ctax_2_q8h",
+          "label_es": "2 g IV c/8h",
+          "indication_es": "Peritonitis bacteriana espontánea / neumonía grave",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "q8h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "ctax_2_q6h",
+          "label_es": "2 g IV c/4–6h",
+          "indication_es": "Meningitis bacteriana",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "q6h",
+          "duration_days_hint": 10,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 12,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": 4,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "ceftazidime",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ctaz_2_q8h",
+          "label_es": "2 g IV c/8h",
+          "indication_es": "Infección grave por Pseudomonas / neutropenia febril",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "q8h",
+          "duration_days_hint": 10,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 2,
+      "max_daily_dose": 6,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": 2,
+      "renal_max_daily_severe_ckd": 1,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Ajuste renal obligatorio en TFG <50 mL/min para evitar neurotoxicidad/convulsiones.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "ceftazidime/avibactam",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "cavi_25_q8h",
+          "label_es": "2,5 g (2 g/0,5 g) IV en 2 h c/8h",
+          "indication_es": "Enterobacterales KPC/OXA-48 o P. aeruginosa MDR",
+          "dose_value": 2.5,
+          "unit": "g",
+          "frequency_code": "q8h",
+          "duration_days_hint": 10,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.94,
+      "max_single_dose": 2.5,
+      "max_daily_dose": 7.5,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": 3.75,
+      "renal_max_daily_severe_ckd": 1.88,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "cephalexin",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico cefalosporina de 1.ª generación",
+      "default_indications": [
+        "Infección de piel y tejidos blandos",
+        "Faringitis / ITU"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar todos los días recetados aunque los síntomas mejoren antes.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Puede tomarse con comida si produce acidez; completar todos los días indicados."
+    ]
+  },
+  {
+    "inn_en": "cetirizine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Si provoca algo de sueño, preferir la toma al anochecer y evitar alcohol."
+    ]
+  },
+  {
+    "inn_en": "chlormethine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "chlor_gel_qd",
+          "label_es": "Gel 0,016% capa fina c/24h",
+          "indication_es": "Micosis fungoide (linfoma cutáneo células T)",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Agente alquilante tópico: aplicar con guantes de nitrilo, evitar mucosas/ojos y contacto con terceros.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "chorionic gonadotropin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "UI",
+      "allowed_units": [
+        "UI",
+        "mcg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "biw"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "hcg_5000_sd",
+          "label_es": "5.000–10.000 UI IM/SC dosis única",
+          "indication_es": "Inducción ovulación / hipogonadismo hipogonadotrópico",
+          "dose_value": 5000,
+          "unit": "UI",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1000,
+      "max_single_dose": 10000,
+      "max_daily_dose": 10000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vigilar riesgo de síndrome de hiperestimulación ovárica en protocolos de fertilidad.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "clindamycin",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico lincosamida contra cocos Gram positivos y anaerobios",
+      "default_indications": [
+        "Infección de piel / dental",
+        "Infección anaerobia"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar el tratamiento indicado; consultar de inmediato si aparece diarrea acuosa persistente.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "clobetasol",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "clob_app_q12h",
+          "label_es": "Capa fina 1–2 veces/día (≤2 sem.)",
+          "indication_es": "Dermatosis inflamatoria grave / psoriasis en placas",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q12h",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": 14,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Corticoide tópico de potencia muy alta: limitar a ≤50 g/semana y ≤2 semanas continuas; evitar cara, pliegues y oclusión prolongada (supresión eje HHA).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "clonazepam",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Evitar alcohol y no conducir hasta conocer tu respuesta; nunca suspender bruscamente tras uso continuado."
+    ]
+  },
+  {
+    "inn_en": "clopidogrel",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar a la misma hora cada día; evitar omeprazol/esomeprazol (preferir pantoprazol si necesitas protector gástrico)."
+    ]
+  },
+  {
+    "inn_en": "colchicine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "No exceder nunca la dosis pautada ni tomar pomelo; consultar ante diarrea intensa o debilidad muscular."
+    ]
+  },
+  {
+    "inn_en": "dapsone",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico/antiinflamatorio sulfona (profilaxis PJP, dermatología)",
+      "default_indications": [
+        "Dermatitis herpetiforme",
+        "Profilaxis Pneumocystis",
+        "Lepra"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspender ni modificar sin indicación médica; vigilar coloración azulada de labios (metahemoglobinemia) y hemograma.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Acudir a los controles de hemograma; consultar de urgencia si aparece coloración azulada en labios o fatiga súbita."
+    ]
+  },
+  {
+    "inn_en": "daptomycin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dapt_500_qd",
+          "label_es": "6–10 mg/kg IV c/24h (≈500–700 mg/día)",
+          "indication_es": "Bacteriemia SARM / endocarditis derecha / tejidos blandos",
+          "dose_value": 500,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 250,
+      "max_single_dose": 1200,
+      "max_daily_dose": 1200,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Inactivada por surfactante pulmonar (NO usar en neumonía). Monitorizar CK semanal y ajustar a c/48h si TFG <30 mL/min.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "dexamethasone",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Corticoide sistémico de alta potencia antiinflamatoria",
+      "default_indications": [
+        "Edema cerebral / inflamación aguda",
+        "Crup / COVID-19 grave",
+        "Oncología"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "En ciclos >7–14 días nunca suspender bruscamente por riesgo de insuficiencia suprarrenal; seguir descenso guiado.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Tomar idealmente por la mañana con desayuno para evitar insomnio y proteger el estómago."
+    ]
+  },
+  {
+    "inn_en": "diazepam",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Limitar a la dosis mínima por el menor tiempo posible; evitar alcohol y otros sedantes."
+    ]
+  },
+  {
+    "inn_en": "digoxin",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar a la misma hora cada día y controlar pulso y potasio; consultar si aparecen náuseas o visión amarillenta."
+    ]
+  },
+  {
+    "inn_en": "diphenhydramine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mL",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q6h",
+        "q24h_pm",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "diph_25_q6h",
+          "label_es": "25–50 mg c/6–8h",
+          "indication_es": "Reacción alérgica aguda / prurito adulto",
+          "dose_value": 25,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 12.5,
+      "max_single_dose": 50,
+      "max_daily_dose": 300,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 50,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Antihistamínico 1.ª generación altamente sedante y anticolinérgico: evitar en ≥65 años (alto riesgo de delirio/caídas) y menores de 6 años como antitusivo.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "donepezil",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Inhibidor de acetilcolinesterasa para memoria y cognición",
+      "default_indications": [
+        "Enfermedad de Alzheimer",
+        "Demencia"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No suspender sin evaluación médica; la interrupción puede empeorar síntomas cognitivos.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Tomar por la noche antes de acostarse; si genera pesadillas o insomnio consultar cambio a la mañana."
+    ]
+  },
+  {
+    "inn_en": "doxylamine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "dox_10_q12h",
+          "label_es": "10–20 mg (con piridoxina)",
+          "indication_es": "Náuseas y vómitos del embarazo",
+          "dose_value": 20,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "dox_25_pm",
+          "label_es": "12,5–25 mg noche",
+          "indication_es": "Insomnio ocasional corto plazo",
+          "dose_value": 25,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10,
+      "max_single_dose": 25,
+      "max_daily_dose": 40,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": 12.5,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Fuerte efecto anticolinérgico y sedante; evitar uso crónico en ≥65 años.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "eculizumab",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q14d",
+      "allowed_frequencies": [
+        "weekly",
+        "q14d"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ecul_900_q14d",
+          "label_es": "900–1200 mg IV cada 14 días (mantenimiento)",
+          "indication_es": "HPN / SHUa / MG generalizada refractaria",
+          "dose_value": 900,
+          "unit": "mg",
+          "frequency_code": "q14d",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 600,
+      "max_single_dose": 1200,
+      "max_daily_dose": null,
+      "max_weekly_dose": 1200,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "REQUISITO CRÍTICO: vacunación antimeningocócica MenACWY + MenB ≥2 semanas antes (o profilaxis antibiótica); riesgo de sepsis meningocócica fulminante.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "enalapril",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Mantener buena hidratación y evitar sustitutos de sal ricos en potasio o AINEs frecuentes."
+    ]
+  },
+  {
+    "inn_en": "epoetin alfa",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "UI",
+      "allowed_units": [
+        "UI",
+        "unidades"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "biw",
+      "allowed_frequencies": [
+        "biw",
+        "weekly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "epo_4000_3xw",
+          "label_es": "4.000–10.000 UI SC/IV 1–3 veces/semana",
+          "indication_es": "Anemia en ERC / quimioterapia",
+          "dose_value": 10000,
+          "unit": "UI",
+          "frequency_code": "weekly",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1000,
+      "max_single_dose": 40000,
+      "max_daily_dose": null,
+      "max_weekly_dose": 60000,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Objetivo Hb 10–11,5 g/dL (niveles >12 g/dL elevan riesgo de trombosis, ACV y mortalidad CV); controlar hierro/ferritina y PA.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "escitalopram",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "El efecto completo suele notarse tras 2–4 semanas; no suspender de golpe."
+    ]
+  },
+  {
+    "inn_en": "ezetimibe",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Puede tomarse a cualquier hora con o sin comida; si usas colestiramina separar al menos 2–4 horas."
+    ]
+  },
+  {
+    "inn_en": "fenofibrate",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Fibrato reductor de triglicéridos en sangre",
+      "default_indications": [
+        "Hipertrigliceridemia severa",
+        "Dislipidemia mixta"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Conversar con tu médico antes de pausar; avisar ante dolor muscular o coloración amarilla.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_dinner",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "finasteride",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Inhibidor de 5-alfa-reductasa prostático/capilar",
+      "default_indications": [
+        "Hiperplasia prostática benigna",
+        "Alopecia androgenética"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Requiere uso sostenido de meses para notar efecto; mujeres embarazadas no deben manipular comprimidos rotos.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "fluconazole",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Avisar siempre qué otros fármacos tomas (especialmente estatinas, anticoagulantes o antiarrítmicos)."
+    ]
+  },
+  {
+    "inn_en": "flumazenil",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "flum_02_iv",
+          "label_es": "0,2 mg IV lento (titular hasta 1–3 mg máx.)",
+          "indication_es": "Reversión sedación por benzodiacepinas",
+          "dose_value": 0.2,
+          "unit": "mg",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.1,
+      "max_single_dose": 1,
+      "max_daily_dose": 3,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "ALTO RIESGO DE CONVULSIONES refractarias si coexiste intoxicación por antidepresivos tricíclicos o uso crónico de benzodiacepinas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "fluorouracil",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Protocolo oncológico especializado; acudir a urgencias ante fiebre ≥38 °C, úlceras orales graves o diarrea intensa."
+    ]
+  },
+  {
+    "inn_en": "formoterol",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "puff"
+      ],
+      "confusable_units": [
+        "mg"
+      ],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_am",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "form_12_q12h",
+          "label_es": "12 mcg inhalado c/12h",
+          "indication_es": "EPOC / asma (en asma SIEMPRE asociado a CSI)",
+          "dose_value": 12,
+          "unit": "mcg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 4.5,
+      "max_single_dose": 24,
+      "max_daily_dose": 48,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "En asma bronquial no utilizar como monoterapia sin corticoide inhalado (riesgo de exacerbación grave).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "furosemide",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar en la mañana (y antes de las 16 h si hay segunda dosis) para evitar despertares nocturnos para orinar."
+    ]
+  },
+  {
+    "inn_en": "gentamicin",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antibiótico aminoglucósido parenteral de uso hospitalario",
+      "default_indications": [
+        "Sepsis / pielonefritis complicada",
+        "Endocarditis (sinergia)"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Uso hospitalario bajo vigilancia renal, auditiva y de niveles plasmáticos.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Uso hospitalario parenteral con vigilancia estrecha de creatinina, hidratación y función auditiva/vestibular."
+    ]
+  },
+  {
+    "inn_en": "givosiran",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "monthly",
+      "allowed_frequencies": [
+        "monthly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "givo_25mgkg",
+          "label_es": "2,5 mg/kg SC 1 vez/mes (≈175 mg)",
+          "indication_es": "Porfiria hepática aguda (ARNsi ALAS1)",
+          "dose_value": 175,
+          "unit": "mg",
+          "frequency_code": "monthly",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 75,
+      "max_single_dose": 300,
+      "max_daily_dose": null,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar transaminasas, función renal y homocisteína sérica mensualmente al inicio.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "glycopyrronium",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "puff"
+      ],
+      "confusable_units": [
+        "mg"
+      ],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "gly_50_qd",
+          "label_es": "44–50 mcg inhalado c/24h",
+          "indication_es": "EPOC mantenimiento (LAMA)",
+          "dose_value": 50,
+          "unit": "mcg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 15.6,
+      "max_single_dose": 50,
+      "max_daily_dose": 100,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "haloperidol",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antipsicótico clásico de alta potencia",
+      "default_indications": [
+        "Delirium / agitación aguda",
+        "Esquizofrenia",
+        "Tics severos"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "En tratamiento crónico no suspender bruscamente; vigilar rigidez muscular, temblor o palpitaciones (QTc).",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_dinner",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Consultar si aparece rigidez muscular, inquietud extrema o palpitaciones; evitar alcohol."
+    ]
+  },
+  {
+    "inn_en": "hydrochlorothiazide",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar en la mañana para evitar micción nocturna y usar protección solar diaria."
+    ]
+  },
+  {
+    "inn_en": "hydroxychloroquine",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Inmunomodulador antimalárico de mantenimiento",
+      "default_indications": [
+        "Lupus eritematoso sistémico",
+        "Artritis reumatoide"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Mantener constancia diaria para prevenir brotes; requiere control oftalmológico periódico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    }
+  },
+  {
+    "inn_en": "imiquimod",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación",
+        "sobre"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "biw",
+      "allowed_frequencies": [
+        "biw",
+        "weekly",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "imiq_3xw",
+          "label_es": "Crema 5% 3 noches/semana (lavar a las 6–10 h)",
+          "indication_es": "Verrugas anogenitales / queratosis actínica / CBC superficial",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q48h",
+          "duration_days_hint": 42,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Aplicar antes de dormir y lavar con agua y jabón a las 6–10 horas; vigilar reacción inflamatoria local intensa.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Inmunomodulador tópico activador TLR-7",
+      "default_indications": [
+        "Queratosis actínica",
+        "Verrugas anogenitales",
+        "Carcinoma basocelular superficial"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Aplicar solo las noches pautadas y lavar a las 6–10 horas; consultar si hay ulceración intensa.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "ipratropium",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "puff",
+        "mL"
+      ],
+      "confusable_units": [
+        "mg"
+      ],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ipra_40_q6h",
+          "label_es": "40 mcg (2 puls.) c/6h",
+          "indication_es": "EPOC / broncoespasmo",
+          "dose_value": 40,
+          "unit": "mcg",
+          "frequency_code": "q6h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "ipra_500_neb",
+          "label_es": "500 mcg nebulizado",
+          "indication_es": "Exacerbación aguda EPOC/asma",
+          "dose_value": 500,
+          "unit": "mcg",
+          "frequency_code": "q6h",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 20,
+      "max_single_dose": 500,
+      "max_daily_dose": 2000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "irinotecan",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Quimioterapia citotóxica IV inhibidora de topoisomerasa I",
+      "default_indications": [
+        "Cáncer colorrectal / digestivo",
+        "Oncología IV"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Protocolo oncológico supervisado; consultar de urgencia ante diarrea intensa o fiebre.",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Seguir el plan antiemético y antidiarreico indicado por oncología; consultar de inmediato ante fiebre o diarrea persistente."
+    ]
+  },
+  {
+    "inn_en": "ketoconazole",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "keto_200_qd",
+          "label_es": "200 mg VO c/24h",
+          "indication_es": "Síndrome de Cushing (uso endocrinológico especializado)",
+          "dose_value": 200,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 200,
+      "max_single_dose": 400,
+      "max_daily_dose": 1200,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Uso sistémico restringido por hepatotoxicidad grave e inhibición extrema de CYP3A4 (NO indicado para micosis superficiales). Monitorizar transaminasas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "ketoconazole topical",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "biw",
+      "allowed_frequencies": [
+        "biw",
+        "q24h_pm",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ketotop_biw",
+          "label_es": "Champú 2% 2 veces/semana (2–4 sem.)",
+          "indication_es": "Dermatitis seborreica / pitiriasis versicolor",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "biw",
+          "duration_days_hint": 28,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "ketotop_qd",
+          "label_es": "Crema 2% 1 vez/día",
+          "indication_es": "Tiña / candidiasis cutánea",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 21,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Antifúngico tópico en champú o crema",
+      "default_indications": [
+        "Dermatitis seborreica",
+        "Tiña / pitiriasis versicolor"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Uso externo cutáneo o capilar; completar las semanas recomendadas para evitar recaídas.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "l-carnitine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "g",
+        "mL"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "lcarn_990_q8h",
+          "label_es": "990 mg VO c/8h",
+          "indication_es": "Déficit primario/secundario de carnitina / hiperamonemia por valproato",
+          "dose_value": 990,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 330,
+      "max_single_dose": 1000,
+      "max_daily_dose": 3000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "lactulose",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Laxante osmótico y reductor de amonio en enfermedad hepática",
+      "default_indications": [
+        "Encefalopatía hepática",
+        "Estreñimiento crónico"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "En encefalopatía hepática NO suspender; ajustar volumen con el médico para lograr 2–3 deposiciones blandas al día.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "latanoprost",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "gota_oft",
+      "allowed_units": [
+        "gota_oft"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [
+        "q12h",
+        "q8h",
+        "q6h"
+      ],
+      "typical_regimens": [
+        {
+          "regimen_id": "lat_1gt_pm",
+          "label_es": "1 gota en cada ojo afectado por la noche",
+          "indication_es": "Glaucoma ángulo abierto / hipertensión ocular",
+          "dose_value": 1,
+          "unit": "gota_oft",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "No administrar más de 1 vez al día (frecuencias mayores reducen el efecto hipotensor ocular). Retirar lentes de contacto y esperar 15 min.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "levodopa",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Precursor de dopamina esencial para el movimiento en Parkinson",
+      "default_indications": [
+        "Enfermedad de Parkinson"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "NUNCA suspender ni retrasar bruscamente (riesgo grave de síndrome parkinsonismo-hiperpirexia).",
+      "expected_harmless_es": [],
+      "preferred_slot": "before_breakfast",
+      "food_relation": "before_meal_30_60m",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    }
+  },
+  {
+    "inn_en": "levonorgestrel",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "mcg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "lng_1_5_sd",
+          "label_es": "1,5 mg dosis única VO",
+          "indication_es": "Anticoncepción de emergencia (≤72 h)",
+          "dose_value": 1.5,
+          "unit": "mg",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "lng_0_03_qd",
+          "label_es": "0,03 mg (30 mcg) c/24h",
+          "indication_es": "Anticoncepción oral progestágeno solo",
+          "dose_value": 0.03,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.03,
+      "max_single_dose": 1.5,
+      "max_daily_dose": 1.5,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Inductores CYP3A4 (rifampicina, carbamazepina, fenitoína, hierba de San Juan) reducen eficacia; en emergencia valorar dosis doble o DIU-Cu según guía.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "loperamide",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antidiarreico sintomático de acción intestinal",
+      "default_indications": [
+        "Diarrea aguda no infecciosa",
+        "Diarrea crónica"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Suspender tras 48 h sin mejoría o si aparece fiebre o sangre en las heces; nunca exceder dosis máxima (riesgo cardíaco).",
+      "expected_harmless_es": [],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "lorazepam",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Reservar para el período más breve indicado; nunca combinar con alcohol ni opioides."
+    ]
+  },
+  {
+    "inn_en": "losartan",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar a la misma hora cada día y evitar suplementos de potasio o AINEs sin indicación médica."
+    ]
+  },
+  {
+    "inn_en": "luspatercept",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4w",
+      "allowed_frequencies": [
+        "q4w",
+        "q14d"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "lusp_1mgkg",
+          "label_es": "1–1,75 mg/kg SC cada 3 semanas (≈70–120 mg)",
+          "indication_es": "Anemia en SMD bajo riesgo / beta-talasemia",
+          "dose_value": 75,
+          "unit": "mg",
+          "frequency_code": "q4w",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 25,
+      "max_single_dose": 175,
+      "max_daily_dose": null,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vigilar presión arterial y eventos tromboembólicos; suspender/reducir si hemoglobina sube >2 g/dL en 3 semanas o >11,5 g/dL.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "macrogol",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "sobre"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "peg_17_qd",
+          "label_es": "17 g en agua c/24h",
+          "indication_es": "Estreñimiento crónico (PEG 3350)",
+          "dose_value": 17,
+          "unit": "g",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 4,
+      "max_single_dose": 34,
+      "max_daily_dose": 68,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "medroxyprogesterone",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h",
+        "q4m"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mpa_10_qd",
+          "label_es": "10 mg VO c/24h (5–10 días)",
+          "indication_es": "Amenorrea secundaria / sangrado uterino anormal",
+          "dose_value": 10,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 10,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "mpa_150_q3m",
+          "label_es": "150 mg IM cada 12 semanas",
+          "indication_es": "Anticoncepción inyectable trimestral",
+          "dose_value": 150,
+          "unit": "mg",
+          "frequency_code": "q4m",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 2.5,
+      "max_single_dose": 150,
+      "max_daily_dose": 150,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "melatonin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mel_2_pm",
+          "label_es": "2 mg LP noche (1–2 h antes de dormir)",
+          "indication_es": "Insomnio primario ≥55 años",
+          "dose_value": 2,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "mel_3_pm",
+          "label_es": "3 mg noche",
+          "indication_es": "Trastorno ritmo circadiano / jet lag",
+          "dose_value": 3,
+          "unit": "mg",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 10,
+      "max_daily_dose": 10,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "memantine",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Modulador glutamatérgico NMDA para memoria y cognición",
+      "default_indications": [
+        "Enfermedad de Alzheimer moderada-grave"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Mantener toma diaria constante y conversar cualquier cambio con neurología/geriatría.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Aumentar la dosis de forma gradual según pauta para minimizar mareos o cefalea."
+    ]
+  },
+  {
+    "inn_en": "metoclopramide",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antiemético y procinético digestivo de uso breve",
+      "default_indications": [
+        "Náuseas y vómitos",
+        "Gastroparesia (corto plazo)"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Limitar uso a ≤5 días salvo indicación especialista (riesgo de movimientos involuntarios/discinesia).",
+      "expected_harmless_es": [],
+      "preferred_slot": "before_breakfast",
+      "food_relation": "before_meal_30_60m",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "metreleptin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "metr_5_qd",
+          "label_es": "2,5–5 mg SC c/24h (ajustado por sexo/peso)",
+          "indication_es": "Lipodistrofia generalizada congénita o adquirida",
+          "dose_value": 5,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1.25,
+      "max_single_dose": 10,
+      "max_daily_dose": 10,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vigilar hipoglucemia al reducir resistencia insulínica (ajustar insulina/sulfonilureas) y riesgo de anticuerpos neutralizantes.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "micafungin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mica_100_qd",
+          "label_es": "100 mg IV c/24h",
+          "indication_es": "Candidemia / candidiasis invasiva",
+          "dose_value": 100,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "mica_150_qd",
+          "label_es": "150 mg IV c/24h",
+          "indication_es": "Candidiasis esofágica",
+          "dose_value": 150,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50,
+      "max_single_dose": 150,
+      "max_daily_dose": 150,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "milk thistle",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q8h",
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "sily_140_q8h",
+          "label_es": "140 mg silimarina c/8–12h",
+          "indication_es": "Suplemento herbal (cardo mariano)",
+          "dose_value": 140,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 70,
+      "max_single_dose": 280,
+      "max_daily_dose": 420,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "EMA HMPC Monograph",
+      "official_reference_url_key": "EMA",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Suplemento herbal (cardo mariano / silimarina)",
+      "default_indications": [
+        "Soporte hepático tradicional (suplemento)"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Suplemento no sustituye tratamiento médico; avisar si se toma warfarina u otros fármacos hepáticos.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "mometasone",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "puff",
+      "allowed_units": [
+        "puff",
+        "mcg",
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mom_nasal_qd",
+          "label_es": "2 puls./fosa nasal (200 mcg/día) c/24h",
+          "indication_es": "Rinitis alérgica / poliposis nasal",
+          "dose_value": 2,
+          "unit": "puff",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "mom_cream_qd",
+          "label_es": "1 aplicación tópica fina c/24h",
+          "indication_es": "Dermatosis inflamatoria",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 4,
+      "max_daily_dose": 8,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "mupirocin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "mup_q8h",
+          "label_es": "Aplicación local 3 veces/día (5–10 días)",
+          "indication_es": "Impétigo / infección cutánea localizada",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q8h",
+          "duration_days_hint": 10,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 3,
+      "max_daily_dose": 3,
+      "max_weekly_dose": null,
+      "max_course_days": 10,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "naproxen",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar con comida o leche y por el menor tiempo necesario; evitar si hay úlcera, ERC o anticoagulación."
+    ]
+  },
+  {
+    "inn_en": "octreotide",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "mg"
+      ],
+      "confusable_units": [
+        "g"
+      ],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "monthly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "oct_100_q8h",
+          "label_es": "50–100 mcg SC c/8h",
+          "indication_es": "Síndrome carcinoide / acromegalia",
+          "dose_value": 100,
+          "unit": "mcg",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50,
+      "max_single_dose": 500,
+      "max_daily_dose": 1500,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "En hemorragia variceal aguda usar bolo 50 mcg IV + infusión 50 mcg/h (protocolo hospitalario); octreotida LAR es IM cada 28 días (10–30 mg).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "olanzapine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar por la noche si produce sueño; realizar controles periódicos de peso, glucosa y lípidos."
+    ]
+  },
+  {
+    "inn_en": "ondansetron",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Usar la dosis mínima eficaz y avisar si tomas otros fármacos que prolonguen el intervalo QT."
+    ]
+  },
+  {
+    "inn_en": "oxacillin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "oxa_2_q4h",
+          "label_es": "2 g IV c/4–6h",
+          "indication_es": "Bacteriemia / endocarditis por SAMS",
+          "dose_value": 2,
+          "unit": "g",
+          "frequency_code": "q6h",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 2,
+      "max_daily_dose": 12,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar transaminasas, hemograma y potasio/sodio en pautas prolongadas de altas dosis.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "pancreatin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "unidades",
+      "allowed_units": [
+        "unidades",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h",
+        "q6h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "panc_25000_meal",
+          "label_es": "25.000–40.000 U lipasa por comida",
+          "indication_es": "Insuficiencia pancreática exocrina",
+          "dose_value": 25000,
+          "unit": "unidades",
+          "frequency_code": "q8h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10000,
+      "max_single_dose": 80000,
+      "max_daily_dose": 240000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Tomar SIEMPRE junto con las comidas y sin masticar ni triturar los microgránulos gastrorresistentes.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "paroxetine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar por la mañana con desayuno y nunca interrumpir bruscamente (requiere descenso gradual)."
+    ]
+  },
+  {
+    "inn_en": "peginterferon alfa-2a",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg"
+      ],
+      "confusable_units": [
+        "mg"
+      ],
+      "default_frequency_code": "weekly",
+      "allowed_frequencies": [
+        "weekly"
+      ],
+      "forbidden_frequencies": [
+        "q24h_am",
+        "q24h_pm",
+        "q12h",
+        "q8h",
+        "q6h"
+      ],
+      "typical_regimens": [
+        {
+          "regimen_id": "pegifn_180_q1w",
+          "label_es": "180 mcg SC 1 vez/semana",
+          "indication_es": "Hepatitis B/D crónica / neoplasia mieloproliferativa",
+          "dose_value": 180,
+          "unit": "mcg",
+          "frequency_code": "weekly",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 90,
+      "max_single_dose": 180,
+      "max_daily_dose": null,
+      "max_weekly_dose": 180,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Pauta estrictamente SEMANAL. Monitorizar hemograma, TSH, función hepática y síntomas depresivos.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "pegloticase",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q14d",
+      "allowed_frequencies": [
+        "q14d"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "peglo_8_q14d",
+          "label_es": "8 mg IV cada 2 semanas",
+          "indication_es": "Gota crónica refractaria",
+          "dose_value": 8,
+          "unit": "mg",
+          "frequency_code": "q14d",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 8,
+      "max_single_dose": 8,
+      "max_daily_dose": null,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "CONTRAINDICADA en déficit de G6PD (hemólisis/metahemoglobinemia); medir ácido úrico antes de cada infusión (si >6 mg/dL en 2 controles, suspender por riesgo de anafilaxia).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "permethrin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "weekly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "perm_5pct_sd",
+          "label_es": "Crema 5% cuerpo completo 8–14 h (repetir día 7–14)",
+          "indication_es": "Escabiosis (sarna)",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Aplicar del cuello a los pies por 8–14 horas y lavar; tratar convivientes y ropa simultáneamente; repetir a los 7–14 días.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "phenylephrine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q48h",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "phen_10_q6h",
+          "label_es": "10 mg VO c/4–6h",
+          "indication_es": "Descongestivo nasal oral (corto plazo)",
+          "dose_value": 10,
+          "unit": "mg",
+          "frequency_code": "q6h",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 5,
+      "max_single_dose": 10,
+      "max_daily_dose": 60,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Evitar en hipertensión no controlada, cardiopatía isquémica o junto a IMAO. En perfusión IV de UCI seguir protocolo hospitalario en mcg/min.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "phenytoin",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Mantener horarios exactos y buena higiene dental; no cambiar de marca comercial sin control de niveles."
+    ]
+  },
+  {
+    "inn_en": "pimecrolimus",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_pm"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "pime_q12h",
+          "label_es": "Crema 1% capa fina c/12h",
+          "indication_es": "Dermatitis atópica leve-moderada (cara/pliegues)",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q12h",
+          "duration_days_hint": 21,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Inmunomodulador tópico ahorrador de corticoides",
+      "default_indications": [
+        "Dermatitis atópica leve-moderada"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso cutáneo en capa fina; suspender al resolver el brote según plan dermatológico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "prilocaine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación",
+        "g"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "single_dose",
+      "allowed_frequencies": [
+        "single_dose",
+        "prn"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "prilo_emla",
+          "label_es": "Capa gruesa oclusiva 60 min (en FDC lidocaína/prilocaína)",
+          "indication_es": "Anestesia tópica cutánea",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "single_dose",
+          "duration_days_hint": 1,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Riesgo de metahemoglobinemia si se excede dosis/superficie o en lactantes <3 meses y déficit de G6PD.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "primaquine",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antipalúdico erradicador de formas hepáticas (hipnozoítos)",
+      "default_indications": [
+        "Cura radical malaria P. vivax / P. ovale"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar los 14 días indicados SOLO tras confirmar actividad normal de G6PD.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "practical_tips_es": [
+      "Tomar con alimentos para reducir dolor abdominal y confirmar prueba de G6PD normal antes de iniciar."
+    ]
+  },
+  {
+    "inn_en": "pyridoxine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "b6_25_qd",
+          "label_es": "25–50 mg VO c/24h",
+          "indication_es": "Profilaxis neuropatía por isoniazida / déficit B6",
+          "dose_value": 50,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10,
+      "max_single_dose": 200,
+      "max_daily_dose": 200,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Dosis crónicas >100–200 mg/día se asocian a neuropatía sensitiva paradójica.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "quetiapine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar por la noche y levantarse despacio al inicio; vigilar peso, glucemia y somnolencia."
+    ]
+  },
+  {
+    "inn_en": "ramipril",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Inhibidor de la ECA antihipertensivo y protector cardiovascular",
+      "default_indications": [
+        "Hipertensión arterial",
+        "Insuficiencia cardíaca",
+        "Nefropatía diabética"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "No suspender sin supervisión médica; consultar de urgencia si aparece hinchazón de labios o lengua.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Tomar a la misma hora diaria; avisar ante tos seca persistente o hinchazón de labios/rostro."
+    ]
+  },
+  {
+    "inn_en": "ravulizumab",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q4w",
+      "allowed_frequencies": [
+        "q14d",
+        "q4w",
+        "q4m"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "ravu_3300_q8w",
+          "label_es": "3000–3600 mg IV cada 8 semanas (mantenimiento)",
+          "indication_es": "HPN / SHUa / MG / NMOSD",
+          "dose_value": 3300,
+          "unit": "mg",
+          "frequency_code": "q4w",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1200,
+      "max_single_dose": 3600,
+      "max_daily_dose": null,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "REQUISITO CRÍTICO: vacunación antimeningocócica MenACWY + MenB obligatoria antes del inicio por riesgo elevado de infección meningocócica invasiva.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "remdesivir",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "remd_100_qd",
+          "label_es": "200 mg IV día 1, luego 100 mg IV c/24h (3–5 d)",
+          "indication_es": "COVID-19 hospitalizado o alto riesgo",
+          "dose_value": 100,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 100,
+      "max_single_dose": 200,
+      "max_daily_dose": 200,
+      "max_weekly_dose": null,
+      "max_course_days": 10,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar AST/ALT y TP basal y diario; evitar coadministración con cloroquina/hidroxicloroquina.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "rifampin",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar en ayunas 1 h antes o 2 h después de comer; la coloración naranja de orina y lágrimas es esperada e inofensiva."
+    ]
+  },
+  {
+    "inn_en": "risperidone",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Mantener constancia diaria; informar si aparece rigidez, temblor o aumento rápido de peso."
+    ]
+  },
+  {
+    "inn_en": "rosuvastatin",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Puede tomarse a cualquier hora; separar ≥2 horas de antiácidos con aluminio o magnesio."
+    ]
+  },
+  {
+    "inn_en": "sacubitril/valsartan",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Inhibidor dual ARNI protector en insuficiencia cardíaca",
+      "default_indications": [
+        "Insuficiencia cardíaca con FEVI reducida"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "NUNCA suspender de golpe ni combinar con IECA (debe mediar lavado de ≥36 horas por riesgo de angioedema grave).",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": true,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    }
+  },
+  {
+    "inn_en": "salbutamol",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Agitar antes de usar y utilizar cámara espaciadora si está disponible; usar >2 veces/semana indica mal control."
+    ]
+  },
+  {
+    "inn_en": "salicylic acid topical",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "saltop_qd",
+          "label_es": "Aplicación localizada 1–2 veces/día",
+          "indication_es": "Queratolítico (verrugas, hiperqueratosis, psoriasis)",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 14,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Evitar aplicación en áreas corporales extensas o piel erosionada (riesgo de salicilismo sistémico, especialmente en niños).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "selumetinib",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "selu_25_m2",
+          "label_es": "25 mg/m² VO c/12h (máx. 50 mg/toma)",
+          "indication_es": "Neurofibromatosis tipo 1 con neurofibromas plexiformes",
+          "dose_value": 50,
+          "unit": "mg",
+          "frequency_code": "q12h",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10,
+      "max_single_dose": 50,
+      "max_daily_dose": 100,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Tragar cápsulas enteras con agua; monitorizar FEVI (ecocardiograma), examen oftalmológico (RPED/RVO) y CK sérica.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "sertraline",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar con comida si da náuseas iniciales; el beneficio completo tarda 2–4 semanas."
+    ]
+  },
+  {
+    "inn_en": "succimer",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q8h",
+      "allowed_frequencies": [
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "succ_10mgkg",
+          "label_es": "10 mg/kg VO c/8h × 5 d, luego c/12h × 14 d",
+          "indication_es": "Quelación de plomo (DMSA)",
+          "dose_value": 500,
+          "unit": "mg",
+          "frequency_code": "q8h",
+          "duration_days_hint": 19,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 100,
+      "max_single_dose": 700,
+      "max_daily_dose": 2100,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "sulbactam",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h",
+        "q8h",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "sulb_1_q6h",
+          "label_es": "0,5–1 g IV c/6h (en ampicilina/sulbactam)",
+          "indication_es": "Inhibidor betalactamasa IV",
+          "dose_value": 1,
+          "unit": "g",
+          "frequency_code": "q6h",
+          "duration_days_hint": 7,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 0.5,
+      "max_single_dose": 3,
+      "max_daily_dose": 9,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": 2,
+      "renal_max_daily_severe_ckd": 1,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "sulfamethoxazole",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Beber abundante agua durante el tratamiento y usar fotoprotección solar; consultar ante cualquier rash."
+    ]
+  },
+  {
+    "inn_en": "tacrolimus topical",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q12h",
+      "allowed_frequencies": [
+        "q12h",
+        "q24h_pm",
+        "biw"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tactop_q12h",
+          "label_es": "Capa fina 0,03–0,1% c/12h",
+          "indication_es": "Dermatitis atópica moderada-grave",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q12h",
+          "duration_days_hint": 21,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 2,
+      "max_daily_dose": 2,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Uso externo tópico en capa fina; evitar fotoprotección deficiente/UV intensos y no aplicar sobre piel infectada.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Inhibidor tópico de calcineurina para eccema",
+      "default_indications": [
+        "Dermatitis atópica moderada-grave"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso cutáneo exclusivo; evitar exposición solar intensa y consultar antes de cambiar frecuencia.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "tamoxifen",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar a la misma hora cada día; evitar antidepresivos inhibidores fuertes de CYP2D6 como paroxetina o fluoxetina."
+    ]
+  },
+  {
+    "inn_en": "telmisartan",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antagonista ARA-II antihipertensivo y protector cardiovascular",
+      "default_indications": [
+        "Hipertensión arterial",
+        "Prevención cardiovascular"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "Mantener toma diaria constante; nunca usar en embarazo.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    },
+    "practical_tips_es": [
+      "Conservar los comprimidos en su blíster original hasta el momento de la toma (sensibles a la humedad)."
+    ]
+  },
+  {
+    "inn_en": "terbinafine",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antifúngico alilamina para hongos en uñas o piel",
+      "default_indications": [
+        "Onicomicosis",
+        "Tiña cutánea/capitis"
+      ],
+      "discontinuation_class": "complete_full_course",
+      "discontinuation_note_es": "Completar el ciclo indicado; suspender y consultar si aparecen ictericia, orina oscura o pérdida del gusto.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "testosterone",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "aplicación"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q14d",
+        "monthly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "test_50_gel",
+          "label_es": "40–50 mg gel transdérmico c/24h",
+          "indication_es": "Hipogonadismo masculino (gel)",
+          "dose_value": 50,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "test_200_q14d",
+          "label_es": "100–200 mg cipionato IM c/14 días",
+          "indication_es": "Hipogonadismo masculino (IM)",
+          "dose_value": 200,
+          "unit": "mg",
+          "frequency_code": "q14d",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10,
+      "max_single_dose": 250,
+      "max_daily_dose": 250,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Monitorizar hematocrito, PSA y perfil lipídico; en gel evitar contacto piel-con-piel con mujeres/niños tras aplicación.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "tezacaftor",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "teza_100_qd",
+          "label_es": "100 mg VO c/24h (con comidas grasas)",
+          "indication_es": "Fibrosis quística (en combinación CFTR)",
+          "dose_value": 100,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50,
+      "max_single_dose": 100,
+      "max_daily_dose": 100,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Sustrato CYP3A4: reducir pauta con inhibidores moderados/potentes CYP3A4 y evitar inductores potentes. Monitorizar función hepática.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "thiamine",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h",
+        "q8h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "b1_100_qd",
+          "label_es": "100 mg VO c/24h",
+          "indication_es": "Profilaxis / mantenimiento déficit B1",
+          "dose_value": 100,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "b1_300_qd",
+          "label_es": "300 mg/día",
+          "indication_es": "Reposición déficit / neuropatía alcohólica",
+          "dose_value": 300,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 10,
+      "max_single_dose": 500,
+      "max_daily_dose": 1500,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "En sospecha de encefalopatía de Wernicke administrar vía IV ANTES de soluciones glucosadas (protocolo hospitalario).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Vitamina B1 esencial para el metabolismo nervioso y energético",
+      "default_indications": [
+        "Déficit de vitamina B1",
+        "Prevención encefalopatía de Wernicke"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "En riesgo nutricional o consumo de alcohol mantener la suplementación indicada por el médico.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "ticagrelor",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Antiagregante plaquetario P2Y12 protector de stents coronarios",
+      "default_indications": [
+        "Síndrome coronario agudo",
+        "Post-stent coronario"
+      ],
+      "discontinuation_class": "never_stop_abruptly",
+      "discontinuation_note_es": "NUNCA suspender sin autorización expresa de cardiología (riesgo vital de trombosis de stent).",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": true
+    }
+  },
+  {
+    "inn_en": "tiotropium",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "puff"
+      ],
+      "confusable_units": [
+        "mg"
+      ],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tio_18_qd",
+          "label_es": "18 mcg (HandiHaler) c/24h",
+          "indication_es": "EPOC mantenimiento",
+          "dose_value": 18,
+          "unit": "mcg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "tio_5_qd",
+          "label_es": "5 mcg (2 puls. Respimat) c/24h",
+          "indication_es": "EPOC / asma escalón avanzado",
+          "dose_value": 5,
+          "unit": "mcg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 2.5,
+      "max_single_dose": 18,
+      "max_daily_dose": 18,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Vía inhalada únicamente (NO tragar las cápsulas de polvo seco). Vigilar retención urinaria o glaucoma de ángulo cerrado.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "tretinoin",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "aplicación",
+      "allowed_units": [
+        "aplicación",
+        "mg"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_pm",
+      "allowed_frequencies": [
+        "q24h_pm",
+        "q48h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "tret_pm",
+          "label_es": "Capa fina nocturna (tamaño guisante)",
+          "indication_es": "Acné vulgar / fotoenvejecimiento (tópico)",
+          "dose_value": 1,
+          "unit": "aplicación",
+          "frequency_code": "q24h_pm",
+          "duration_days_hint": 60,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1,
+      "max_single_dose": 1,
+      "max_daily_dose": 1,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Evitar en embarazo. Uso fotoprotector diario obligado. (En leucemia promielocítica aguda, ATRA oral 45 mg/m²/día sigue protocolo hemato-oncológico).",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Retinoide tópico para acné (o terapia especializada ATRA oral)",
+      "default_indications": [
+        "Acné vulgar"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Aplicar solo de noche con fotoprotección diurna; evitar durante embarazo.",
+      "expected_harmless_es": [],
+      "preferred_slot": "bedtime",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "trimethoprim",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Asegurar buena hidratación y vigilar potasio si tomas IECA, ARA-II o espironolactona."
+    ]
+  },
+  {
+    "inn_en": "uridine triacetate",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "g",
+      "allowed_units": [
+        "g",
+        "sobre"
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q6h",
+      "allowed_frequencies": [
+        "q6h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "urid_10_q6h",
+          "label_es": "10 g VO c/6h × 20 dosis (5 días)",
+          "indication_es": "Antídoto sobredosis / toxicidad precoz 5-FU o capecitabina",
+          "dose_value": 10,
+          "unit": "g",
+          "frequency_code": "q6h",
+          "duration_days_hint": 5,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 5,
+      "max_single_dose": 10,
+      "max_daily_dose": 40,
+      "max_weekly_dose": null,
+      "max_course_days": 5,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": false,
+      "high_alert_note_es": "Iniciar idealmente dentro de las primeras 96 horas tras sobredosis o toxicidad severa precoz por fluoropirimidinas.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    }
+  },
+  {
+    "inn_en": "valsartan",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar a la misma hora diaria; evitar AINEs frecuentes y nunca usar durante el embarazo."
+    ]
+  },
+  {
+    "inn_en": "venlafaxine",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar con comida (preferiblemente en la mañana) y nunca suspender bruscamente por riesgo de síndrome de retirada."
+    ]
+  },
+  {
+    "inn_en": "vitamin a",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "UI",
+      "allowed_units": [
+        "UI",
+        "mcg",
+        "cáps."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "single_dose"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "vita_5000_qd",
+          "label_es": "5.000 UI VO c/24h",
+          "indication_es": "Suplementación déficit vitamina A",
+          "dose_value": 5000,
+          "unit": "UI",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 1000,
+      "max_single_dose": 200000,
+      "max_daily_dose": 200000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Dosis altas (>10.000 UI/día crónicas) son TERATÓGENAS en embarazo y hepatotóxicas. Dosis única 200.000 UI solo en protocolo OMS de sarampión/xeroftalmia.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Vitamina A liposoluble esencial para visión y epitelios",
+      "default_indications": [
+        "Déficit de vitamina A",
+        "Protocolo sarampión OMS"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "No superar dosis recomendadas por riesgo de toxicidad hepática y teratogenicidad.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "vitamin b12",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mcg",
+      "allowed_units": [
+        "mcg",
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "weekly",
+        "monthly"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "b12_1000_qd",
+          "label_es": "1000 mcg VO c/24h",
+          "indication_es": "Déficit vitamina B12 / anemia megaloblástica",
+          "dose_value": 1000,
+          "unit": "mcg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        },
+        {
+          "regimen_id": "b12_1000_mo",
+          "label_es": "1000 mcg IM mensual",
+          "indication_es": "Mantenimiento anemia perniciosa",
+          "dose_value": 1000,
+          "unit": "mcg",
+          "frequency_code": "monthly",
+          "duration_days_hint": null,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 50,
+      "max_single_dose": 2000,
+      "max_daily_dose": 2000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": null,
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "practical_tips_es": [
+      "En déficit por malabsorción (anemia perniciosa o cirugía bariátrica) respetar la vía y frecuencia indicadas."
+    ]
+  },
+  {
+    "inn_en": "vitamin c",
+    "review_status": "approved",
+    "posology_tier1": {
+      "canonical_unit": "mg",
+      "allowed_units": [
+        "mg",
+        "comp."
+      ],
+      "confusable_units": [],
+      "default_frequency_code": "q24h_am",
+      "allowed_frequencies": [
+        "q24h_am",
+        "q12h"
+      ],
+      "forbidden_frequencies": [],
+      "typical_regimens": [
+        {
+          "regimen_id": "vitc_500_qd",
+          "label_es": "500 mg VO c/24h",
+          "indication_es": "Déficit vitamina C / soporte absorción hierro",
+          "dose_value": 500,
+          "unit": "mg",
+          "frequency_code": "q24h_am",
+          "duration_days_hint": 30,
+          "population": "adult",
+          "note_es": null
+        }
+      ],
+      "min_plausible_single_dose": 60,
+      "max_single_dose": 1000,
+      "max_daily_dose": 2000,
+      "max_weekly_dose": null,
+      "max_course_days": null,
+      "renal_max_daily_moderate_ckd": null,
+      "renal_max_daily_severe_ckd": null,
+      "renal_contra_severe_ckd": false,
+      "hepatic_max_daily_dose": null,
+      "hepatic_contra_impaired": false,
+      "older_adult_max_daily_dose": null,
+      "pediatric_mg_kg_day_range": null,
+      "pediatric_mg_kg_day_max": null,
+      "pediatric_max_single_mg_kg": null,
+      "pediatric_absolute_max_daily_mg": null,
+      "pediatric_contra_note_es": null,
+      "liquid_concentrations": [],
+      "ddi_dose_caps": [],
+      "allow_tablet_split": true,
+      "high_alert_note_es": "Dosis altas (>1–2 g/día) aumentan el riesgo de litiasis renal por oxalato y pueden interferir con tiras reactivas de glucemia.",
+      "official_source": "FDA SPL §2 · AEMPS CIMA §4.2",
+      "official_reference_url_key": "AEMPS",
+      "license_class": "risp_public_smpc",
+      "verbatim_text_allowed": false,
+      "last_reviewed_iso": "2026-12-21"
+    },
+    "transversal_meta": {
+      "patient_role_es": "Vitamina C (ácido ascórbico) antioxidante y cofactor",
+      "default_indications": [
+        "Déficit de vitamina C",
+        "Mejora absorción de hierro oral"
+      ],
+      "discontinuation_class": "symptom_driven_prn",
+      "discontinuation_note_es": "Evitar megadosis si tienes antecedente de cálculos renales.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "vitamin k",
+    "review_status": "approved",
+    "transversal_meta": {
+      "patient_role_es": "Vitamina K1 (fitomenadiona) cofactor esencial de coagulación",
+      "default_indications": [
+        "Reversión de anticoagulantes AVK",
+        "Déficit de vitamina K"
+      ],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "En pacientes anticoagulados con warfarina/acenocumarol usar únicamente bajo pauta médica exacta.",
+      "expected_harmless_es": [],
+      "preferred_slot": "with_breakfast",
+      "food_relation": "with_food_preferred",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    }
+  },
+  {
+    "inn_en": "voriconazole",
+    "review_status": "approved",
+    "practical_tips_es": [
+      "Tomar 1 hora antes o 1 hora después de las comidas y usar protección solar estricta (fotosensibilidad marcada)."
+    ]
+  }
+]

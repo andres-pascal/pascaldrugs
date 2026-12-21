@@ -486,10 +486,6 @@ PD_RISK_TAGS: dict[str, set[str]] = {
     "celecoxib": {"bleeding_risk", "nephrotox_nsaid", "nsaid"},
     "dexketoprofen": {"bleeding_risk", "gi_bleed", "nephrotox_nsaid", "nsaid"},
     "diclofenac": {"bleeding_risk", "gi_bleed", "nephrotox_nsaid", "nsaid"},
-    "enalapril": {
-        "moderate_ckd": "Controlar creatinina y potasio (K+) a las 1–2 semanas de inicio o ajuste; evitar AINEs y suplementos de potasio.",
-        "severe_ckd": "Alerta renal prioritaria: alto riesgo de hiperkalemia y caída aguda de TFG si se suma deshidratación, AINEs o ahorradores/suplementos de potasio; ajustar dosis con nefrología.",
-    },
     "ketoprofen": {"bleeding_risk", "gi_bleed", "nephrotox_nsaid", "nsaid"},
     "prednisone": {"gi_bleed", "corticosteroid"},
     "enalapril": {"hyperkalemia", "raas_blocker"},

@@ -9,9 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.26.1"
-    knowledge_last_reviewed_iso: str = "2026-12-19"
-    cube_version: str = "2026.12.19-v2261-sim100-p0-hardening-1163-inns-1832-ddis"
+    app_version: str = "2.27.0"
+    knowledge_last_reviewed_iso: str = "2026-12-21"
+    cube_version: str = "2026.12.21-v2270-clinico-rx-contract-1169-inns-1944-ddis"
     admin_status_token: str | None = None
     cube_refresh_cadence: str = "quincenal/mensual"
     sqlite_path: Path = BASE_DIR / "pascal_cache.db"
@@ -47,12 +47,13 @@ class Settings(BaseSettings):
     rate_limit_analyze_per_min: int = 25
     rate_limit_search_per_min: int = 90
 
-    # CORS (includes Capacitor iOS & Android WebView origins for future native builds)
+    # CORS (includes Capacitor iOS & Android WebView origins + sister app Pascal Clínico)
     cors_origins: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "capacitor://localhost",
         "https://localhost",
+        "https://clinico.drugsconcomitant.com",
     ]
 
 

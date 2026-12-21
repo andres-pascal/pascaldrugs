@@ -1,7 +1,24 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "blacklists_noise_v31",
-  "description": "Etapa 0.5 Pre-QC: variantes, genes CPIC C y PRS sin validez/utilidad clínica que se suprimen ANTES del QC técnico (jamás re-testear ni reportar como punto ciego).",
+  "description": "Core v3.2 Etapa 0.5 Pre-QC: variantes refutadas, genes CPIC C, nutrigenómica/deporte, PGT-P y pares fármaco-gen sin respaldo (suprimidos por coincidencia exacta sin afectar genes válidos como ACE2 o CYP2D6/CYP2B6 en sus fármacos Nivel A).",
+  "suppressed_drug_gene_pairs": {
+    "CYP2D6::oxicodona": {
+      "reason_code": "CPIC_LEVEL_C_DRUG_GENE_PAIR",
+      "evidence_ref": "CPIC Opioids Guideline 2021 (CYP2D6-Oxycodone = sin recomendación accionable)",
+      "note": "Aunque CYP2D6 es Nivel A para codeína y tramadol, la evidencia para oxicodona es CPIC Nivel C/insuficiente: no cambiar oxicodona únicamente por CYP2D6."
+    },
+    "CYP2B6::metadona": {
+      "reason_code": "CPIC_LEVEL_C_DRUG_GENE_PAIR",
+      "evidence_ref": "CPIC Methadone / CYP2B6 Oct 2024 (Nivel C — sin recomendación accionable)",
+      "note": "Aunque CYP2B6 es Nivel A para sertralina y efavirenz, NO guía dosis de metadona (CPIC 2024)."
+    },
+    "NAT2::isoniazida": {
+      "reason_code": "CPIC_LEVEL_C_DRUG_GENE_PAIR",
+      "evidence_ref": "CPIC NAT2 2025 (Nivel A solo para hidralazina; isoniazida sin grado Nivel A)",
+      "note": "NAT2 alcanzó grado Nivel A CPIC para hidralazina, pero aún no tiene recomendación CPIC Nivel A vinculante para isoniazida."
+    }
+  },
   "suppressed_markers": {
     "MTHFR": {
       "category": "REFUTED_NUTRIGENETIC_THROMBOPHILIA",
@@ -64,7 +81,7 @@
       "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
       "evidence_ref": "CPIC Beta-Blockers 2024",
       "patient_what_it_does_not_mean": "ADRB1 no tiene soporte suficiente para elegir betabloqueantes.",
-      "gp_15sec_script": "CPIC 2024 solo respalda CYP2D6 para metoprolol; ADRB1/ADRB2/GRK4/5 no son accionables.",
+      "gp_15sec_script": "CPIC 2024 solo respalda CYP2D6 para metoprolol; ADRB1/ADRB2/ADRA2C/GRK4/5 no son accionables.",
       "orthogonal_clinical_alternative": "none"
     },
     "ADRB2": {
@@ -73,6 +90,14 @@
       "evidence_ref": "CPIC Beta-Blockers 2024",
       "patient_what_it_does_not_mean": "ADRB2 no cambia la indicación de broncodilatadores ni betabloqueantes.",
       "gp_15sec_script": "ADRB2 no es accionable según CPIC.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "ADRA2C": {
+      "category": "CPIC_LEVEL_C_NO_ACTION",
+      "reason_code": "PRE_QC_BLACKLIST_CPIC_C_BETA_BLOCKERS",
+      "evidence_ref": "CPIC Beta-Blockers 2024",
+      "patient_what_it_does_not_mean": "ADRA2C no tiene respaldo clínico para elegir betabloqueantes ni tratamientos de insuficiencia cardíaca.",
+      "gp_15sec_script": "ADRA2C es CPIC Nivel C/sin acción; ignorar.",
       "orthogonal_clinical_alternative": "none"
     },
     "GRK4": {
@@ -123,6 +148,14 @@
       "gp_15sec_script": "Suprimir PRS de Alzheimer en pacientes sanos o con EA ya diagnosticada; solo APOE CLIA es accionable para seguridad ARIA ante terapia anti-amiloide.",
       "orthogonal_clinical_alternative": "none"
     },
+    "PGT_P": {
+      "category": "REJECTED_EMBRYO_SELECTION",
+      "reason_code": "PRE_QC_BLACKLIST_ACMG_ISPG_PGT_P",
+      "evidence_ref": "ACMG Statement on PGT-P 2024 / ESHG / ISPG",
+      "patient_what_it_does_not_mean": "La selección embrionaria por puntajes poligénicos (PGT-P) está expresamente rechazada por ACMG y ESHG por falta de validez clínica y riesgo de daños éticos y pleiotrópicos.",
+      "gp_15sec_script": "ACMG y ESHG desaconsejan el uso clínico de PGT-P; solo PGT-M está validado para enfermedades monogénicas graves.",
+      "orthogonal_clinical_alternative": "none"
+    },
     "ABO_RHD_DTC": {
       "category": "UNSAFE_DTC_BLOOD_GROUP",
       "reason_code": "PRE_QC_BLACKLIST_DTC_SEROLOGY_REQUIRED",
@@ -137,6 +170,78 @@
       "evidence_ref": "DIETFITS RCT (Gardner et al., JAMA 2018: genotipo x dieta P=0.20)",
       "patient_what_it_does_not_mean": "No existe dieta 'baja en carbohidratos vs. baja en grasas por ADN'; los ensayos clínicos aleatorizados demostraron que esas fórmulas no mejoran el resultado.",
       "gp_15sec_script": "El ensayo DIETFITS (JAMA 2018) refutó la prescripción de macronutrientes por genotipo; indicar patrón mediterráneo/DASH sostenible.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "FTO": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_FTO_DIETFITS",
+      "evidence_ref": "Livingstone BMJ 2016 (metaanálisis: FTO responde igual a pérdida de peso)",
+      "patient_what_it_does_not_mean": "FTO NO te impide bajar de peso ni dicta una dieta especial; las intervenciones habituales funcionan igual independientemente del genotipo FTO.",
+      "gp_15sec_script": "Metaanálisis BMJ 2016 confirmó que FTO no altera la respuesta a dieta ni ejercicio.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "APOE_DIET_SATFAT": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_FOOD4ME",
+      "evidence_ref": "Food4Me RCT / AHA Dietary Guidance",
+      "patient_what_it_does_not_mean": "Las recomendaciones de grasas saludables y control de LDL/ApoB se guían por tu perfil lipídico real en sangre, no por marketing nutrigenético.",
+      "gp_15sec_script": "Guiar dieta lipídica y terapia por LDL-C/ApoB sérico, no por paneles comerciales de nutrigenómica.",
+      "orthogonal_clinical_alternative": "Perfil lipídico (LDL-C / ApoB) directo"
+    },
+    "FUT2": {
+      "category": "DIRECT_BIOMARKER_SUPERSEDES_DNA",
+      "reason_code": "PRE_QC_BLACKLIST_DIRECT_LAB_SUPERSEDES",
+      "evidence_ref": "Direct B12 serum assay supersedes DNA",
+      "patient_what_it_does_not_mean": "FUT2 no reemplaza medir vitamina B12 en sangre si hay sospecha de déficit.",
+      "gp_15sec_script": "Medir vitamina B12 sérica si hay indicación clínica; no usar FUT2.",
+      "orthogonal_clinical_alternative": "Vitamina B12 sérica"
+    },
+    "FADS1": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_NUTRIGENOMICS",
+      "evidence_ref": "Sin evidencia ECA para suplementación omega-3 guiada por ADN",
+      "patient_what_it_does_not_mean": "No justifica comprar suplementos especiales de omega-3 por ADN.",
+      "gp_15sec_script": "Sin validez clínica para prescribir suplementación.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "FADS2": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_NUTRIGENOMICS",
+      "evidence_ref": "Sin evidencia ECA para suplementación omega-3 guiada por ADN",
+      "patient_what_it_does_not_mean": "No justifica suplementación personalizada por ADN.",
+      "gp_15sec_script": "Sin validez clínica para prescribir suplementación.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "COL1A1": {
+      "category": "REFUTED_SPORTS_FITNESS",
+      "reason_code": "PRE_QC_BLACKLIST_IOC_BJSM",
+      "evidence_ref": "Consensos COI/AIS BJSM (lesiones tendinosas por ADN no validadas)",
+      "patient_what_it_does_not_mean": "COL1A1 en chips comerciales no predice ni previene lesiones deportivas.",
+      "gp_15sec_script": "Refutado por consenso deportivo COI/BJSM para prevención de lesiones.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "COL5A1": {
+      "category": "REFUTED_SPORTS_FITNESS",
+      "reason_code": "PRE_QC_BLACKLIST_IOC_BJSM",
+      "evidence_ref": "Consensos COI/AIS BJSM",
+      "patient_what_it_does_not_mean": "COL5A1 no predice lesiones deportivas ni cambia el entrenamiento.",
+      "gp_15sec_script": "Refutado por consenso deportivo COI/BJSM.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "PPARG": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_DIETFITS_JAMA_2018",
+      "evidence_ref": "DIETFITS RCT JAMA 2018",
+      "patient_what_it_does_not_mean": "El SNP común PPARG Pro12Ala no sirve para elegir dietas comerciales.",
+      "gp_15sec_script": "Refutado en DIETFITS JAMA 2018.",
+      "orthogonal_clinical_alternative": "none"
+    },
+    "FABP2": {
+      "category": "REFUTED_NUTRIGENETIC_DIET",
+      "reason_code": "PRE_QC_BLACKLIST_DIETFITS_JAMA_2018",
+      "evidence_ref": "DIETFITS RCT JAMA 2018",
+      "patient_what_it_does_not_mean": "FABP2 no define dietas por ADN.",
+      "gp_15sec_script": "Refutado en DIETFITS JAMA 2018.",
       "orthogonal_clinical_alternative": "none"
     }
   }

@@ -518,6 +518,57 @@ export function CubeIngestionPanel({
                   </button>
                 </div>
               ))}
+              {reconciledPreview &&
+                (reconciledPreview.inferredAncestry || reconciledPreview.inferredSex) && (
+                  <div className="rounded-xl border border-emerald-300 bg-emerald-50/80 p-3 text-[11px] text-emerald-950 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-extrabold">
+                        <Globe2 className="h-3.5 w-3.5 text-emerald-700" />
+                        Detectado automáticamente desde tu archivo (100 % local · 0 % PHI):
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const patch: Partial<CubeQueryRequest["patient"]> = {};
+                          if (
+                            reconciledPreview.inferredAncestry &&
+                            reconciledPreview.inferredAncestry.confidence !== "INSUFICIENTE"
+                          ) {
+                            patch.ancestry_weights = reconciledPreview.inferredAncestry.weights;
+                          }
+                          if (
+                            reconciledPreview.inferredSex &&
+                            reconciledPreview.inferredSex.inferredSex !== "INDETERMINATE"
+                          ) {
+                            patch.sex = reconciledPreview.inferredSex.inferredSex;
+                          }
+                          if (Object.keys(patch).length > 0) {
+                            onUpdatePatientMeta(patch);
+                          }
+                        }}
+                        className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-emerald-800"
+                      >
+                        Aplicar ahora a tus datos clínicos
+                      </button>
+                    </div>
+                    {reconciledPreview.inferredAncestry && (
+                      <p className="leading-snug">
+                        <strong>Ancestría estimada:</strong>{" "}
+                        {reconciledPreview.inferredAncestry.plainSummary}
+                      </p>
+                    )}
+                    {reconciledPreview.inferredSex && (
+                      <p className="leading-snug">
+                        <strong>Sexo cromosómico:</strong>{" "}
+                        {reconciledPreview.inferredSex.plainSummary}
+                      </p>
+                    )}
+                    <p className="text-[10px] text-emerald-800">
+                      Al pulsar <em>«Unir y Consultar Cubo»</em> se aplicarán automáticamente (puedes editarlos a la derecha cuando quieras).
+                    </p>
+                  </div>
+                )}
+
               {reconciledPreview && reconciledPreview.conflicts.length > 0 && (
                 <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-[11px] text-indigo-950">
                   <strong>Fusión inteligente entre pruebas aplicada:</strong>
@@ -606,7 +657,7 @@ export function CubeIngestionPanel({
               </button>
             </div>
             <p className="text-[11px] leading-relaxed text-slate-700">
-              <strong>Sí en pruebas amplias:</strong> un genoma completo o un chip casero (tellmeGen, 23andMe) sí calcula tus porcentajes de mezcla genética (ej. 55 % latinoamericana, 40 % europea, 5 % africana). En cambio, un <strong>panel médico pequeño o Sanger</strong> solo mira unos pocos genes y no permite inferir ancestría, por eso puedes ajustarla aquí para calibrar bien tus riesgos.
+              <strong>Sí, automáticamente y en privado:</strong> al subir un chip completo (tellmeGen, 23andMe, Ancestry) o un genoma/gVCF, el Cubo calcula <strong>100 % en tu dispositivo</strong> tu mezcla genética con 42 marcadores informativos de ancestría (EM local) y tu sexo cromosómico (<code>46,XX</code> / <code>46,XY</code>), desplegando los datos clínicos más relevantes para ti. Si usas un panel médico pequeño, ajústala aquí libremente.
             </p>
 
             {showAdmixtureHelper && (
@@ -631,12 +682,12 @@ export function CubeIngestionPanel({
             )}
           </div>
 
-          {/* Complementary Clinical Scores Panel (Answers: "solo requiere edad, sexo y ancestría?") */}
+          {/* Complementary Clinical Scores Panel — Progressively tailored to Sex & Ancestry */}
           {showComplementaryScores && (
             <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2.5">
               <p className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-950">
                 <Info className="h-3.5 w-3.5 text-indigo-600" />
-                No basta con edad, sexo y ancestría — sumar estos datos afina tus puntajes reales:
+                Datos clínicos priorizados para tu perfil ({activeRequest.patient.sex === "F" ? "Femenino" : "Masculino"} · ancestría {dominantAnc}):
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
@@ -709,6 +760,40 @@ export function CubeIngestionPanel({
                     className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
                   />
                 </label>
+                {activeRequest.patient.sex === "F" && (
+                  <label className="space-y-0.5 text-[11px] font-semibold text-indigo-900">
+                    Densidad mamaria <span className="text-[9px] text-indigo-500">(BI-RADS)</span>
+                    <select
+                      value={activeRequest.patient.breast_density_birads ?? ""}
+                      onChange={(e) =>
+                        onUpdatePatientMeta({
+                          breast_density_birads: e.target.value
+                            ? (e.target.value as "A" | "B" | "C" | "D")
+                            : null,
+                        })
+                      }
+                      className="w-full rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs font-bold text-slate-900"
+                    >
+                      <option value="">Sin dato</option>
+                      <option value="A">A · Grasa</option>
+                      <option value="B">B · Dispersa</option>
+                      <option value="C">C · Heterogénea densa</option>
+                      <option value="D">D · Extremadamente densa</option>
+                    </select>
+                  </label>
+                )}
+                {(dominantAnc === "EUR" || activeRequest.variants.some((v) => v.gene.toUpperCase() === "HFE")) && (
+                  <label className="space-y-0.5 text-[11px] font-semibold text-indigo-900">
+                    Saturación transferrina <span className="text-[9px] text-indigo-500">(TSAT %)</span>
+                    <input
+                      type="number"
+                      placeholder="ej. 38"
+                      value={activeRequest.patient.labs?.tsat_pct ?? ""}
+                      onChange={(e) => updateLabField("tsat_pct", e.target.value)}
+                      className="w-full rounded-lg border border-indigo-300 bg-white px-2 py-1 text-xs"
+                    />
+                  </label>
+                )}
               </div>
 
               {/* Family history & Established conditions quick toggles */}

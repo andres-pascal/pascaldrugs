@@ -38,7 +38,7 @@ def get_manifest_status() -> dict[str, Any]:
             verified = False
             mismatches.append(f"checksum_mismatch:{filename}")
     return {
-        "kb_version": manifest.get("kb_version", "3.1.0"),
+        "kb_version": manifest.get("kb_version", "3.2.0"),
         "engine_compatibility": manifest.get("engine_compatibility", "core_engine_v31"),
         "phi_policy": manifest.get("phi_policy", "0_PERCENT_PHI_STATIC_REFERENCE_ONLY"),
         "bundle_sha256": manifest.get("bundle_sha256", ""),

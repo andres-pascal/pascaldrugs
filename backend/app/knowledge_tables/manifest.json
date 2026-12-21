@@ -1,50 +1,50 @@
 {
-  "kb_version": "3.1.0",
+  "kb_version": "3.2.0",
   "engine_compatibility": "core_engine_v31",
   "phi_policy": "0_PERCENT_PHI_STATIC_REFERENCE_ONLY",
-  "bundle_sha256": "d7915a9e9928d706562e65c6ec8b5938e83b50bd6f7819600be744eb5bf97bef",
+  "bundle_sha256": "ca444dce6acb9def0c905a7aeefc31034baccce62b7058c5acc27cef48008f55",
   "table_count": 7,
   "tables": {
     "acmg_monogenic_v31.json": {
-      "sha256": "316fa2a46a72e12468e075a43bb1c42dbbd192653f8f8297c0c1ee2d51111f75",
-      "bytes": 9120,
-      "schema_version": "3.1.0",
+      "sha256": "e1f2a8ace7aaf42cca044db4829352d7f3064971c422dd6cfa0f8d5a7455161a",
+      "bytes": 33338,
+      "schema_version": "3.2.0",
       "table_name": "acmg_monogenic_v31"
     },
     "assay_manifests_qc_v31.json": {
-      "sha256": "7923ede35279ad6a856292e3a319ab1b40267f7e00b833a908607b1c63f36d62",
-      "bytes": 10935,
-      "schema_version": "3.1.0",
+      "sha256": "af63f08d8b08b4b98ac3d5a630dc0e6f8aebfa24f14676f886aeaa96eb3bcb3c",
+      "bytes": 13458,
+      "schema_version": "3.2.0",
       "table_name": "assay_manifests_qc_v31"
     },
     "blacklists_noise_v31.json": {
-      "sha256": "b53207b3965bcbd015458e542b180c256cffc361eaa292426b2d67665c613935",
-      "bytes": 9293,
-      "schema_version": "3.1.0",
+      "sha256": "029f4f2dae7e1149c508da4cef51a726ab3354d206c5118bc548d931e50c2c1f",
+      "bytes": 15593,
+      "schema_version": "3.2.0",
       "table_name": "blacklists_noise_v31"
     },
     "cpic_pharmvar_v31.json": {
-      "sha256": "075a46d1164d6f42b76a6aee634aafcb7b1abfe7dd4a17d2f24eb936eeaee2eb",
-      "bytes": 14675,
-      "schema_version": "3.1.0",
+      "sha256": "df754cb4d3baf158c1c3e064eee23301c90e0f7abf071c00af3a7d1c94d4a244",
+      "bytes": 19813,
+      "schema_version": "3.2.0",
       "table_name": "cpic_pharmvar_v31"
     },
     "lifestyle_redflags_v31.json": {
-      "sha256": "e6b27b17e0b49c07eadd8c69ac9cb93d3b5e0d0fd48f954a3698279fe659c664",
-      "bytes": 13431,
-      "schema_version": "3.1.0",
+      "sha256": "3b87535773460e074e7c08542e0ff4739df5705ee6433248e01bbf59efa890ff",
+      "bytes": 17127,
+      "schema_version": "3.2.0",
       "table_name": "lifestyle_redflags_v31"
     },
     "phenoconversion_v31.json": {
-      "sha256": "9f0ab7e46154f633cc3cfd25c44eb16abab74ee3c7748ee59b44c0070460c8aa",
-      "bytes": 3495,
-      "schema_version": "3.1.0",
+      "sha256": "c5be9dd2bf46ed4d3f8a6048bde435c5dda3e87c1800f92976844b59c419a3b3",
+      "bytes": 8515,
+      "schema_version": "3.2.0",
       "table_name": "phenoconversion_v31"
     },
     "prs_calpred_v31.json": {
-      "sha256": "37ec516be4b4caa8b71568fecc49fcd19b46169574227521be3bc0de6c370d22",
-      "bytes": 5886,
-      "schema_version": "3.1.0",
+      "sha256": "6797a77ee09ed393af04439441a18a083e0ae2b43e29b296b11b26ab2359b01a",
+      "bytes": 7535,
+      "schema_version": "3.2.0",
       "table_name": "prs_calpred_v31"
     }
   }

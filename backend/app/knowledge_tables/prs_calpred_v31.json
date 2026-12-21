@@ -1,12 +1,13 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "prs_calpred_v31",
-  "description": "Calibración multi-ancestría (6 ancestrías EUR/AMR/AFR/EAS/SAS/MENA), lambda_beta=sqrt(lambda_R2), P_base desagregado (ASCVD vs ICH, BOADICEA v7 Breast), CalPred 90% CI y abstención ortogonal.",
+  "description": "Core v3.2: Calibración multi-ancestría (EUR/AMR/AFR/EAS/SAS/MENA), PROSTATE_MULTI (Chen Nat Genet 2023), CRC multi-ancestría, CAD PREVENT/PCE + Lp(a) mediana 15 mg/dL, BREAST PRS313 + BI-RADS + 6q25 dosis alélica, T2D corte IMC asiático >=23 y TTB por dominio.",
   "ancestry_retention_lambda_r2": {
     "CAD": {"EUR": 1.00, "AMR": 0.72, "AFR": 0.45, "EAS": 0.78, "SAS": 0.75, "MENA": 0.80},
     "BREAST": {"EUR": 1.00, "AMR": 0.74, "AFR": 0.48, "EAS": 0.80, "SAS": 0.74, "MENA": 0.78},
     "PROSTATE_BARCODE1": {"EUR": 1.00, "AMR": 0.45, "AFR": 0.30, "EAS": 0.45, "SAS": 0.45, "MENA": 0.55},
     "PROSTATE_MULTI": {"EUR": 1.00, "AMR": 0.78, "AFR": 0.68, "EAS": 0.82, "SAS": 0.76, "MENA": 0.80},
+    "CRC": {"EUR": 1.00, "AMR": 0.74, "AFR": 0.58, "EAS": 0.82, "SAS": 0.74, "MENA": 0.76},
     "T2D": {"EUR": 1.00, "AMR": 0.76, "AFR": 0.52, "EAS": 0.82, "SAS": 0.78, "MENA": 0.78},
     "CKD": {"EUR": 1.00, "AMR": 0.70, "AFR": 0.58, "EAS": 0.74, "SAS": 0.72, "MENA": 0.75},
     "AF": {"EUR": 1.00, "AMR": 0.72, "AFR": 0.46, "EAS": 0.76, "SAS": 0.72, "MENA": 0.76}
@@ -30,22 +31,26 @@
       "age_decay_per_year_after_45": 0.008,
       "decision_threshold_10y_pct": 7.5,
       "borderline_threshold_10y_pct": 5.0,
+      "prevent_action_threshold_10y_pct": 5.0,
+      "prevent_borderline_threshold_10y_pct": 3.0,
       "ttb_years": 2.5,
       "ancestry_baseline_multiplier": {"EUR": 1.0, "AMR": 1.05, "AFR": 1.15, "EAS": 0.60, "SAS": 1.55, "MENA": 1.15},
       "ich_baseline_multiplier": {"EUR": 1.0, "AMR": 1.20, "AFR": 1.45, "EAS": 2.60, "SAS": 1.30, "MENA": 1.15},
       "lpa_mg_dl_threshold": 50.0,
+      "lpa_reference_median_mg_dl": 15.0,
       "lpa_hr_per_50_mg_dl": 1.24,
-      "sas_bmi_risk_cutoff": 25.0,
+      "sas_bmi_risk_cutoff": 23.0,
       "sas_bmi_hr": 1.25,
       "orthogonal_tiebreaker": "Score de calcio coronario (CAC) + perfil lipídico con ApoB y Lipoproteína(a) [Lp(a)]",
       "established_diagnoses_blocking": ["CAD", "IAM", "MI", "ICP", "STENT", "STROKE_ISCHEMIC", "PAD"]
     },
     "BREAST": {
-      "beta_eur_per_sd_ref45": 0.56,
+      "beta_eur_per_sd_ref45": 0.50,
       "age_decay_per_year_after_45": 0.004,
       "lifetime_mri_threshold_pct": 20.0,
       "eas_peak_10y_threshold_pct": 3.0,
       "ttb_years": 10.0,
+      "breast_density_hr": {"A": 0.78, "B": 1.0, "C": 1.30, "D": 1.65},
       "p_base_lifetime_pct": {"EUR": 12.5, "AMR": 9.8, "AFR": 11.2, "EAS": 6.5, "SAS": 7.2, "MENA": 8.5},
       "p_base_10y_by_age_band": {
         "EUR": {"lt45": 1.2, "45_54": 2.4, "55_64": 3.4, "ge65": 3.8},
@@ -69,10 +74,34 @@
       "orthogonal_tiebreaker": "PSA seriado + RMN prostática multiparamétrica (solo si ventana 55-69 a. y p_EUR >= 0,80)",
       "established_diagnoses_blocking": ["PROSTATE_CANCER", "CA_PROSTATA"]
     },
+    "PROSTATE_MULTI": {
+      "beta_eur_per_sd_ref45": 0.58,
+      "age_decay_per_year_after_45": 0.002,
+      "percentile_action_threshold": 90.0,
+      "min_age": 45,
+      "min_age_afr": 40,
+      "max_age": 69,
+      "decision_threshold_10y_pct": 5.0,
+      "ttb_years": 10.0,
+      "ancestry_baseline_multiplier": {"EUR": 1.0, "AMR": 0.90, "AFR": 1.75, "EAS": 0.55, "SAS": 0.65, "MENA": 0.85},
+      "orthogonal_tiebreaker": "Decisión compartida con urólogo: PSA basal + RMN prostática multiparamétrica (Chen et al., Nat Genet 2023)",
+      "established_diagnoses_blocking": ["PROSTATE_CANCER", "CA_PROSTATA"]
+    },
+    "CRC": {
+      "beta_eur_per_sd_ref45": 0.42,
+      "age_decay_per_year_after_45": 0.003,
+      "decision_threshold_10y_pct": 3.0,
+      "ttb_years": 10.0,
+      "ancestry_baseline_multiplier": {"EUR": 1.0, "AMR": 0.92, "AFR": 1.22, "EAS": 1.05, "SAS": 0.72, "MENA": 0.85},
+      "orthogonal_tiebreaker": "Colonoscopía (o FIT anual) — NUNCA retrasar colonoscopía >=45 años por PRS bajo ni sustituir estudio de Lynch",
+      "established_diagnoses_blocking": ["CRC", "CA_COLON", "COLORECTAL_CANCER"]
+    },
     "T2D": {
       "beta_eur_per_sd_ref45": 0.50,
       "age_decay_per_year_after_45": 0.006,
       "decision_threshold_10y_pct": 15.0,
+      "asian_bmi_cutoff": 23.0,
+      "standard_bmi_cutoff": 25.0,
       "ttb_years": 3.0,
       "ancestry_baseline_multiplier": {"EUR": 1.0, "AMR": 1.45, "AFR": 1.35, "EAS": 1.25, "SAS": 1.65, "MENA": 1.30},
       "orthogonal_tiebreaker": "Glucosa en ayunas + OGTT 75 g / HbA1c (o fructosamina si déficit de G6PD)",
@@ -103,11 +132,12 @@
     "base_log_hr_se": 0.14,
     "non_eur_admixture_penalty_se": 0.18,
     "dtc_array_imputation_penalty_se": 0.12,
-    "afr_dtc_extra_penalty_se": 0.15
+    "afr_dtc_extra_penalty_se": 0.15,
+    "eur_only_legacy_extra_se": 0.12
   },
   "competing_mortality_tiers": {
     "STANDARD": {"p_os_gt_2_5y": 0.96, "p_os_gt_5y": 0.90, "p_os_gt_10y": 0.78, "suppress_prs": false},
-    "MODERATE_COMORBID": {"p_os_gt_2_5y": 0.85, "p_os_gt_5y": 0.70, "p_os_gt_10y": 0.45, "suppress_prs": false},
+    "MODERATE_COMORBID": {"p_os_gt_2_5y": 0.85, "p_os_gt_5y": 0.70, "p_os_gt_10y": 0.45, "suppress_prs": false, "suppress_ttb_ge_10y": true},
     "LIMITED_OS_P_LT50_TTB": {"p_os_gt_2_5y": 0.35, "p_os_gt_5y": 0.15, "p_os_gt_10y": 0.05, "suppress_prs": true},
     "PALLIATIVE_EOL": {"p_os_gt_2_5y": 0.10, "p_os_gt_5y": 0.02, "p_os_gt_10y": 0.0, "suppress_prs": true}
   }

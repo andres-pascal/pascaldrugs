@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  BookOpen,
   CheckCircle2,
   Compass,
   HelpCircle,
@@ -28,6 +29,7 @@ interface CubePolygenicRiskPanelProps {
   request: CubeQueryRequest;
   response: CubeSliceResponse;
   onUpdatePrsInputs: (nextPrs: PRSInput[]) => void;
+  onInspectFeatureEvidence?: (domain: string) => void;
 }
 
 interface PrsDomainMeta {
@@ -247,6 +249,7 @@ export function CubePolygenicRiskPanel({
   request,
   response,
   onUpdatePrsInputs,
+  onInspectFeatureEvidence,
 }: CubePolygenicRiskPanelProps) {
   const [newDomain, setNewDomain] = useState<string>("CAD");
   const [newPercentile, setNewPercentile] = useState<number>(85);
@@ -430,7 +433,7 @@ export function CubePolygenicRiskPanel({
                         )}
                       </div>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        {meta?.evidenceBadge || "Dominio poligénico evaluado por el Cubo v3.1"}
+                        {meta?.evidenceBadge || "Dominio poligénico evaluado por el Cubo v3.2"}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -527,6 +530,22 @@ export function CubePolygenicRiskPanel({
                       )}
                     </div>
                   </div>
+
+                  {onInspectFeatureEvidence && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
+                      <span className="text-[10px] font-semibold text-slate-500">
+                        Ubicación en la Jerarquía del Cubo: Grado B · Modificador Calibrado
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onInspectFeatureEvidence(cell.gene_or_domain)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-[11px] font-extrabold text-indigo-900 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
+                        Ver evidencia y jerarquía de este puntaje →
+                      </button>
+                    </div>
+                  )}
                 </article>
               );
             })}

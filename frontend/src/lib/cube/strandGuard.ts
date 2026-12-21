@@ -1,9 +1,10 @@
 /**
- * Strand Orientation & Palindromic SNP Safety Guard for DTC microarrays.
- * Fixes two silent failure modes:
+ * Strand Orientation & Palindromic SNP Safety Guard for DTC microarrays (Core v3.2).
+ * Fixes three silent failure modes:
  * 1. Mixed-strand custom probes: if >=1 non-palindromic SNP is strand-inverted, degrade ALL palindromic SNPs.
- * 2. Statistical rare palindromic homozygote trap: rare palindromic variant (AF_pop < 0.02) appearing
- *    homozygous variant on DTC (e.g. DPYD rs67376798 AA) has >99.9% probability of strand flip -> BLOCK.
+ * 2. Statistical rare palindromic homozygote trap (B-05): palindromic variant with AF_pop < 0.05 appearing
+ *    homozygous variant on DTC (e.g. DPYD rs67376798 AA or DPYD HapB3 rs75017182 CC) -> BLOCK.
+ * 3. Illumina A/B generic allele coding (B-05): explicitly reject "B" coding instead of treating "A" as Adenine.
  */
 
 export const COMPLEMENT_BASE: Record<string, string> = {
@@ -74,11 +75,24 @@ export function evaluateDtcStrandBatch(sites: DtcStrandSiteInput[]): {
   const mixedStrandDetected = invertedNonPalindromicCount >= 1;
   const results: Record<string, DtcStrandSiteResult> = {};
 
-  // Pass 2: Evaluate each site with strict palindromic & rare-homozygote guards
+  // Pass 2: Evaluate each site with strict Illumina A/B, palindromic & rare-homozygote guards
   for (const s of sites) {
     const nPlus = s.normalPlus.toUpperCase();
     const vPlus = s.variantPlus.toUpperCase();
     const obs = s.observedAlleles.map((a) => a.toUpperCase());
+
+    // B-05: Reject Illumina TOP/AB generic allele coding ("A"/"B") explicitly
+    if (obs.some((a) => a === "B")) {
+      results[s.markerId] = {
+        markerId: s.markerId,
+        normalizedAlleles: obs,
+        variantCopies: 0,
+        strandStatus: "STRAND_AMBIGUOUS_BLOCKED",
+        qcFlag: "ILLUMINA_AB_CODING_BLOCKED",
+      };
+      continue;
+    }
+
     const pal = nPlus.length === 1 && vPlus.length === 1 && isPalindromicPair(nPlus, vPlus);
 
     if (pal) {
@@ -93,7 +107,8 @@ export function evaluateDtcStrandBatch(sites: DtcStrandSiteInput[]): {
         };
         continue;
       }
-      if (varCopies === 2 && s.afPopMatched < 0.02) {
+      // B-05: Raise rare palindromic homozygote block from <0.02 to <0.05 (catches DPYD HapB3 rs75017182 AF=0.02!)
+      if (varCopies === 2 && s.afPopMatched < 0.05) {
         results[s.markerId] = {
           markerId: s.markerId,
           normalizedAlleles: obs,

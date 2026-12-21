@@ -39,6 +39,7 @@ interface PatientCubeViewProps {
   onOpenTutorial?: () => void;
   onOpenEvidenceTab?: () => void;
   onOpenPolygenicTab?: () => void;
+  onInspectFeatureEvidence?: (geneOrDomain: string) => void;
 }
 
 interface PatientIconArray {
@@ -217,6 +218,7 @@ export function PatientCubeView({
   onOpenTutorial,
   onOpenEvidenceTab,
   onOpenPolygenicTab,
+  onInspectFeatureEvidence,
 }: PatientCubeViewProps) {
   const [calmMode, setCalmMode] = useState(true);
   const [unlockedShields, setUnlockedShields] = useState<Record<string, boolean>>({});
@@ -594,15 +596,29 @@ export function PatientCubeView({
                       Siguiente paso exacto para tu consulta: <strong>{card.siguiente_examen.titulo}</strong>{" "}
                       {card.siguiente_examen.tat ? `(demora habitual: ${card.siguiente_examen.tat})` : ""}.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setUnlockedShields((prev) => ({ ...prev, [card.cell_id]: true }))
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-orange-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-orange-700"
-                    >
-                      Entiendo que NO es un diagnóstico — ver explicación completa y paso confirmatorio
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setUnlockedShields((prev) => ({ ...prev, [card.cell_id]: true }))
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-2xl bg-orange-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-orange-700"
+                      >
+                        Entiendo que NO es un diagnóstico — ver explicación completa y paso confirmatorio
+                      </button>
+                      {onInspectFeatureEvidence && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onInspectFeatureEvidence(card.codigo_tecnico || card.titulo)
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-3.5 py-2.5 text-xs font-extrabold text-indigo-900 ring-1 ring-indigo-200 transition hover:bg-indigo-50"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          Ver evidencia y jerarquía →
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -818,12 +834,24 @@ export function PatientCubeView({
                   )}
                 </div>
 
-                {/* Tiny Transparent Evidence Footer */}
-                {card.fuentes_evidencia && card.fuentes_evidencia.length > 0 && (
+                {/* Transparent Evidence Footer + 1-Click Feature-X Dossier Link */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
                   <p className="text-[10px] font-medium text-slate-400">
-                    Respaldo científico: {card.fuentes_evidencia.join(" · ")}
+                    {card.fuentes_evidencia && card.fuentes_evidencia.length > 0
+                      ? `Respaldo científico: ${card.fuentes_evidencia.join(" · ")}`
+                      : "Regla verificada en las 7 tablas científicas del Cubo"}
                   </p>
-                )}
+                  {onInspectFeatureEvidence && (
+                    <button
+                      type="button"
+                      onClick={() => onInspectFeatureEvidence(card.codigo_tecnico || card.titulo)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-[11px] font-extrabold text-indigo-900 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
+                      Ver evidencia y jerarquía de esta característica →
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           );

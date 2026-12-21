@@ -168,7 +168,7 @@ def render_gp_brief_1page(response: CubeSliceResponse) -> dict[str, Any]:
     )
 
     md_lines = [
-        "# Brief Clínico APS (1 Página — Lectura <90 s) | Motor Cubo v3.1 (0 % PHI · Apoyo No-SaMD)",
+        f"# Brief Clínico APS (1 Página — Lectura <90 s) | Motor Cubo v{response.engine_version} (0 % PHI · Apoyo No-SaMD)",
         f"- **Ancestría dominante / Motor PRS:** `{response.dominant_ancestry}` / `{response.prs_engine_selected}`",
         f"- **Utilidad del ensayo actual:** `{response.overall_utility_grade}` | **Prioridad máxima:** `{response.top_alert_tier}` | **KB SHA-256:** `{response.kb_bundle_sha256[:12]}`",
         "",

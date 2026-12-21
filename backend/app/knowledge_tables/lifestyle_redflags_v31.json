@@ -1,7 +1,7 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "lifestyle_redflags_v31",
-  "description": "Acciones rutinarias modificables cuantificadas en 3 capas (ARR/RRR/NNT), señales de alarma (red flags) y validador anti-hype nutrigenético.",
+  "description": "Core v3.2: Acciones rutinarias modificables cuantificadas en 3 capas (citas forenses corregidas: Khera ARR observacional, GUARDD-US 2026, ERSPC, AF, CRC, Cardiopatías Hereditarias), señales de alarma y validador anti-hype.",
   "anti_hype_prohibited_phrases": [
     "dieta por ADN",
     "macronutrientes según tu genotipo",
@@ -12,14 +12,14 @@
   "domains": {
     "CAD": {
       "layer": "CAPA_1_AMPLIFIED_ARR",
-      "evidence_citation": "Khera NEJM 2016 (-46 % RRR en quintil superior, NNT ~18); Life's Essential 8 (HR 0,34); Hasbani 2022 (+20 años libres de CHD).",
+      "evidence_citation": "Khera NEJM 2016 (cohorte observacional: -46 % RRR en quintil superior, ARR 2,6–5,6 % a 10 años); Life's Essential 8 (HR 0,34); Hasbani 2022.",
       "rrr_pct": 46,
-      "nnt_text": "NNT ~18 con adherencia favorable en alto riesgo genético",
+      "nnt_text": "Reducción observacional 2,6–5,6 puntos de riesgo a 10 años con adherencia favorable en alto riesgo",
       "routine_actions": [
         "Cero tabaco y evitar humo de segunda mano.",
         "Actividad física regular: >=150 min/semana aeróbico moderado + 2 sesiones/semana de fuerza muscular.",
         "Patrón alimentario mediterráneo o DASH (verduras, legumbres, aceite de oliva, pescado, fibra soluble; reducir ultraprocesados y grasas trans).",
-        "Control estricto de presión arterial (<120/80 mmHg si tolerable), sueño de 7-9 horas y control de peso/cintura (corte IMC <23-25 en ancestría SAS/EAS).",
+        "Control estricto de presión arterial (<120/80 mmHg si tolerable), sueño de 7-9 horas y control de peso/cintura (corte IMC <23 en ancestría SAS/EAS).",
         "Control periódico de LDL-C, ApoB y Lipoproteína(a) [Lp(a) al menos 1 vez en la vida]."
       ],
       "non_substitution_guardrail": "Los hábitos potencian y complementan, pero NUNCA sustituyen estatinas/ezetimibe/iPCSK9 cuando existe FH o el riesgo absoluto/CAC supera el umbral clínico.",
@@ -29,13 +29,61 @@
         "Desmayo o palpitaciones sostenidas con mareo"
       ]
     },
+    "AF": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "LEGACY / ARREST-AF (pérdida >=10 % peso reduce 6x recurrencia); Voskoboinik NEJM 2020 (abstinencia alcohol reduce carga de FA); manejo de apnea del sueño y PA.",
+      "rrr_pct": 40,
+      "nnt_text": "Control de alcohol, peso (>=10 %), presión arterial y sueño reduce sustancialmente episodios de arritmia",
+      "routine_actions": [
+        "Reducir al mínimo o suspender el alcohol (incluso consumo moderado desencadena fibrilación auricular).",
+        "Si existe sobrepeso, meta progresiva de descenso >=10 % del peso corporal + ejercicio aeróbico regular moderado.",
+        "Control estricto de presión arterial (<130/80 mmHg) y evaluar apnea obstructiva del sueño si roncas o tienes somnolencia diurna.",
+        "Consultar ante palpitaciones irregulares para confirmación mediante electrocardiograma (ECG)."
+      ],
+      "non_substitution_guardrail": "JAMÁS iniciar ni suspender anticoagulantes solo por un puntaje poligénico sin electrocardiograma que confirme fibrilación auricular.",
+      "red_flags": [
+        "Palpitaciones rápidas con mareo, falta de aire o dolor de pecho",
+        "Debilidad súbita en cara/brazo/pierna o dificultad para hablar (llamar a emergencias)"
+      ]
+    },
+    "CRC": {
+      "layer": "CAPA_1_AMPLIFIED_ARR",
+      "evidence_citation": "USPSTF / NCCN Colorectal Screening; Jeon Gastroenterology 2018 (estilo de vida + tamizaje colonoscópico/FIT).",
+      "rrr_pct": 30,
+      "nnt_text": "Colonoscopía oportuna + dieta rica en fibra, peso saludable y cero tabaco/alcohol",
+      "routine_actions": [
+        "Cumplir tamizaje oportuno (colonoscopía o FIT según edad/riesgo; NUNCA retrasar más allá de los 45 años por un PRS bajo).",
+        "Alimentación rica en fibra (>=25-35 g/día), limitar carnes procesadas y carnes rojas en exceso.",
+        "Cero tabaco, limitar alcohol y realizar >=150 min/semana de actividad física."
+      ],
+      "non_substitution_guardrail": "Los hábitos saludables jamás sustituyen la colonoscopía preventiva ni la vigilancia del Síndrome de Lynch.",
+      "red_flags": [
+        "Sangre en las heces, cambio persistente en el ritmo intestinal, anemia inexplicable o pérdida de peso involuntaria"
+      ]
+    },
+    "CARDIO_HEREDITARY": {
+      "layer": "CAPA_2_TARGETED_ZERO_HARM",
+      "evidence_citation": "ESC 2023 / AHA-ACC Cardiomyopathies & Channelopathies Guidelines; CredibleMeds / BrugadaDrugs.",
+      "rrr_pct": 50,
+      "nnt_text": "Evitación de disparadores arrítmicos + controles cardiológicos periódicos",
+      "routine_actions": [
+        "Revisar SIEMPRE cualquier medicamento nuevo frente a listas de riesgo arrítmico (QT largo / Brugada) o aórtico (evitar fluoroquinolonas en aortopatías).",
+        "Mantener controles periódicos de ECG, ecocardiograma o imagen aórtica en cardiogenética y avisar a familiares de 1.er grado (50 %).",
+        "Acordar con tu cardiólogo el tipo e intensidad de ejercicio seguro para tu condición."
+      ],
+      "non_substitution_guardrail": "Nunca suspender betabloqueantes ni tratamientos cardiológicos indicados ni ignorar síncopes.",
+      "red_flags": [
+        "Desmayo (síncope) súbito durante el esfuerzo o ante sobresaltos",
+        "Dolor torácico o dorsal desgarrante súbito, palpitaciones sostenidas o falta de aire en reposo"
+      ]
+    },
     "T2D": {
       "layer": "CAPA_1_AMPLIFIED_ARR",
       "evidence_citation": "DPP RCT (NEJM 2002: -58 % RRR, NNT 6,9 a 3 años); Hivert 2011; Said 2018.",
       "rrr_pct": 58,
       "nnt_text": "NNT 6,9 a 3 años en prediabetes con reducción de peso 5-7 %",
       "routine_actions": [
-        "Meta realista de descenso del 5-7 % del peso corporal si hay sobrepeso u obesidad abdominal.",
+        "Meta realista de descenso del 5-7 % del peso corporal si hay sobrepeso u obesidad abdominal (corte IMC >=23 en ancestría asiática).",
         ">=150 min/semana de caminata rápida combinada con 2 días/semana de entrenamiento de resistencia.",
         "Eliminar bebidas azucaradas y aumentar fibra dietética a >=25-35 g/día.",
         "Tamizaje glucémico oportuno (OGTT 75 g o fructosamina si existe déficit de G6PD; HbA1c en el resto)."
@@ -65,7 +113,7 @@
     },
     "BRAIN_DEMENTIA": {
       "layer": "CAPA_1_AMPLIFIED_ARR",
-      "evidence_citation": "Lancet Commission 2024 (14 factores modificables = ~45 % de casos); Lourida JAMA 2019 (-32 % RRR en alto riesgo genético); U.S. POINTER JAMA 2025 (igual beneficio en APOE e4).",
+      "evidence_citation": "Lancet Commission 2024 (14 factores modificables = ~45 % de casos); Lourida JAMA 2019 (-32 % RRR en alto riesgo genético); U.S. POINTER JAMA 2025.",
       "rrr_pct": 32,
       "nnt_text": "Beneficio consistente incluso en portadores de APOE ε4",
       "routine_actions": [
@@ -81,9 +129,9 @@
     },
     "CKD_APOL1": {
       "layer": "CAPA_2_TARGETED_ZERO_HARM",
-      "evidence_citation": "AASK (HR 1,88 ERCT); GUARDD-US 2026 (divulgación mejoró control PAS y tamizaje UACR); AINEs HR 1,3-1,5+.",
+      "evidence_citation": "AASK (HR 1,88 ERCT); GUARDD-US 2026 (desenlace global PAS nulo; subgrupo HTA no controlada -4,1 mmHg y +17,3 % tamizaje UACR); AINEs HR 1,3-1,5+.",
       "rrr_pct": 35,
-      "nnt_text": "Alto impacto en preservación de filtrado glomerular",
+      "nnt_text": "Alto impacto en preservación renal (+17,3 % detección precoz con UACR)",
       "routine_actions": [
         "EVITACIÓN ESTRICTA de AINEs de venta libre (ibuprofeno, naproxeno, diclofenaco, ketorolaco).",
         "Restricción de sodio (<2 g/día), hidratación adecuada y monitoreo domiciliario de presión arterial (meta <120/80 mmHg).",
@@ -120,7 +168,7 @@
         "Evitar mariscos crudos (especialmente ostras) si hay elevación de ferritina/TSAT por riesgo de infección grave por Vibrio vulnificus.",
         "Limitar el alcohol y realizar control periódico de TSAT y ferritina en ayunas (donación de sangre voluntaria si elegible)."
       ],
-      "non_substitution_guardrail": "No iniciar flebotomías terapéuticas sin confirmar sobrecarga bioquímica (TSAT >45 % F / >50 % M y ferritina >200 F / >300 M).",
+      "non_substitution_guardrail": "No iniciar flebotomías terapéuticas sin confirmar sobrecarga bioquímica conjunta (TSAT >45 % F / >50 % M Y ferritina >200 F pre / >300 M o posmenopausia).",
       "red_flags": [
         "Fiebre súbita con ampollas cutáneas tras ingerir mariscos crudos (urgencia médica)",
         "Dolor abdominal superior derecho, fatiga marcada o coloración amarillenta de ojos/piel"
@@ -173,9 +221,9 @@
     },
     "PROSTATE": {
       "layer": "CAPA_1_AMPLIFIED_ARR",
-      "evidence_citation": "BARCODE1 (NEJM 2025): tamizaje dirigido por PSA+RMN en varones EUR 55-69 años percentil >=90.",
+      "evidence_citation": "ERSPC (RRR ~20 % mortalidad prostática con tamizaje PSA) + BARCODE1 (NEJM 2025) / Chen Nat Genet 2023 (451-SNP multi-ancestría).",
       "rrr_pct": 20,
-      "nnt_text": "Detección precoz de tumores clínicamente significativos en ventana 55-69 a.",
+      "nnt_text": "Detección precoz de tumores clínicamente significativos en ventana validada",
       "routine_actions": [
         "Mantener peso saludable, ejercicio regular y cero tabaco (reduce mortalidad cardiovascular competitiva y progresión).",
         "Discutir en consulta protocolo PSA + RMN multiparamétrica únicamente dentro de la ventana etaria y de ancestría validada."

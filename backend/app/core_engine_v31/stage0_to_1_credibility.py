@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal, Optional
 
 from .kb_loader import get_kb_bundle
@@ -50,15 +51,39 @@ def normalize_ancestry(
     return norm, dominant, is_admixed, prs_engine
 
 
+def _compact_token(text: str) -> str:
+    """Normalize gene/variant tokens for B-09 exact matching (removes spaces, underscores, hyphens, dots)."""
+    return (
+        text.strip()
+        .upper()
+        .replace(" ", "")
+        .replace("_", "")
+        .replace("-", "")
+        .replace(".", "")
+        .replace(":", "")
+    )
+
+
 def check_stage05_blacklist(marker_key: str) -> Optional[dict[str, Any]]:
-    """Stage 0.5 executes BEFORE Stage 1 QC: refuted/CPIC-C noise NEVER becomes BLIND_SPOT."""
+    """Stage 0.5 executes BEFORE Stage 1 QC: exact-match only (never prefix-match ACE->ACE2!)."""
     kb = get_kb_bundle()["blacklists_noise_v31"]["suppressed_markers"]
     norm = marker_key.strip().upper()
+    norm_u = norm.replace("-", "_")
     if norm in kb:
         return {"marker": norm, **kb[norm]}
-    for key, payload in kb.items():
-        if norm.startswith(key) or key == norm.replace("-", "_"):
-            return {"marker": key, **payload}
+    if norm_u in kb:
+        return {"marker": norm_u, **kb[norm_u]}
+    return None
+
+
+def check_stage05_drug_gene_pair(gene: str, all_drugs_norm: set[str]) -> Optional[dict[str, Any]]:
+    """Return CPIC Level C drug-gene suppression note without blocking the entire Level A gene."""
+    pairs = get_kb_bundle()["blacklists_noise_v31"].get("suppressed_drug_gene_pairs", {})
+    g = gene.strip().upper()
+    for drug in all_drugs_norm:
+        key = f"{g}::{drug}"
+        if key in pairs:
+            return {"pair": key, "drug": drug, **pairs[key]}
     return None
 
 
@@ -120,15 +145,23 @@ def _lookup_af_pop_matched(
     dominant_ancestry: str,
     supplied_af_pop: Optional[float],
     supplied_af_global: Optional[float],
+    rsid: Optional[str] = None,
 ) -> float:
-    """Patch 4: Decouple batch-cluster CLIA check from ancestry-matched Bayesian PPV."""
+    """Patch 4 + B-09: Normalized token & rsID lookup for ancestry-matched Bayesian PPV."""
     if supplied_af_pop is not None:
         return float(supplied_af_pop)
     overrides = get_kb_bundle()["assay_manifests_qc_v31"]["af_pop_matched_thresholds"][
         "pop_matched_overrides"
     ]
+    if rsid:
+        rs_clean = rsid.strip().lower()
+        for k, pop_map in overrides.items():
+            if k.lower() == rs_clean and dominant_ancestry in pop_map:
+                return float(pop_map[dominant_ancestry])
+    compact_v = _compact_token(variant_key)
     for k, pop_map in overrides.items():
-        if k.upper() in variant_key.upper():
+        compact_k = _compact_token(k)
+        if compact_k and (compact_k in compact_v or k.upper() in variant_key.upper()):
             if dominant_ancestry in pop_map:
                 return float(pop_map[dominant_ancestry])
     if supplied_af_global is not None:
@@ -143,16 +176,24 @@ def _infer_variant_token(v: GenomicVariantInput) -> str:
 
 def _is_reversible_precautionary_gene(gene: str, patient: PatientContextInput, active_or_planned_drugs: set[str]) -> bool:
     g = gene.upper()
-    if g in {"F5", "F2", "MT-RNR1", "RYR1", "CACNA1S", "NUDT15", "HFE", "ALDH2", "LCT"}:
+    if g in {"F5", "F2", "MT-RNR1", "RYR1", "CACNA1S", "BCHE", "NUDT15", "TPMT", "HFE", "ALDH2", "ADH1B", "LCT", "HLA-DQ2", "HLA-DQ8"}:
         return True
-    if g in {"VKORC1", "CYP2C9", "CYP2C19", "SLCO1B1", "ABCG2", "G6PD", "APOE"}:
+    if g in {"VKORC1", "CYP2C9", "CYP2C19", "CYP4F2", "CYP2B6", "NAT2", "CYP3A4", "SLCO1B1", "ABCG2", "G6PD", "APOE"}:
         return True
     if g == "UGT1A1":
         # *6/*6 on chip reaches PM floor; avoid blind full dose, confirm CLIA before chemo final dosing
         return False
-    if g in {"DPYD", "BRCA1", "BRCA2", "PALB2", "MLH1", "LDLR", "ATM", "CHEK2"}:
-        return False
     return False
+
+
+def _get_all_rare_monogenic_genes() -> set[str]:
+    """Load ALL 84 ACMG SF v3.3 genes (except common HFE) + indication non-ACMG + moderate penetrance."""
+    acmg_kb = get_kb_bundle()["acmg_monogenic_v31"]
+    genes = set(acmg_kb.get("high_penetrance_acmg_sf_v33", {}).keys())
+    genes.discard("HFE")
+    genes |= set(acmg_kb.get("indication_based_non_acmg_cancer", {}).keys())
+    genes |= set(acmg_kb.get("moderate_penetrance_pleiotropy_buffer", {}).keys())
+    return genes
 
 
 def evaluate_variant_credibility(
@@ -175,10 +216,22 @@ def evaluate_variant_credibility(
     is_wes = assay.platform == "WES"
     is_long_read = assay.platform == "LONG_READ_HIFI" or assay.has_physical_phasing
 
-    # 1. WES blind spots (intronic PGx & CYP2D6 CNV)
+    # 1. WES blind spots (B-09: normalized per-allele token matching catches *1/*17, *1/*22, HapB3, *28!)
     if is_wes:
-        wes_blind = {x.upper() for x in gsa["blind_loci_on_wes"]}
-        if gene_up in wes_blind or any(b in token_up for b in wes_blind):
+        wes_blind_compact = {_compact_token(x) for x in gsa["blind_loci_on_wes"]}
+        token_compact = _compact_token(token)
+        gene_compact = _compact_token(gene_up)
+        allele_tokens = {token_compact, gene_compact}
+        for raw_part in (v.variant or "", v.diplotype or "", v.genotype or "", v.rsid or ""):
+            for piece in re.split(r"[/|+,\s]+", raw_part.strip()):
+                cp = _compact_token(piece)
+                if cp:
+                    allele_tokens.add(cp)
+                    allele_tokens.add(gene_compact + cp)
+        if any(
+            b and (b in allele_tokens or any(b in at for at in allele_tokens))
+            for b in wes_blind_compact
+        ):
             return (
                 CredibilityVerdict(
                     tier=5,
@@ -189,7 +242,7 @@ def evaluate_variant_credibility(
                     ppv_statement="WES no cubre variantes intrónicas/promotoras ni CNVs complejas de PGx.",
                     npv_statement="Sensibilidad nula en este locus sobre WES.",
                     declared_limits=[
-                        "WES captura exones codificantes y es ciego a CYP2C19*17, VKORC1, CYP3A5*3, UGT1A1*28, DPYD HapB3 y CNV de CYP2D6."
+                        "WES captura exones codificantes y es ciego a CYP2C19*17, VKORC1, CYP3A5*3, CYP3A4*22, UGT1A1*28, DPYD HapB3 y CNV de CYP2D6."
                     ],
                     subcodes=["WES_INTRONIC_OR_CNV_BLIND_SPOT"],
                 ),
@@ -199,6 +252,58 @@ def evaluate_variant_credibility(
                     f"WES es ciego a {token}; ordenar Panel PGx Pan-Étnico CLIA rápido (o WGS 30x CLIA si se busca cobertura integral).",
                 ),
             )
+
+    # 1b. B-08: Explicit DTC Strand / Replicate Probe / Illumina A/B QC blocks from local parser
+    qc_set = {f.upper() for f in (v.qc_flags or [])}
+    strand_blocked = (
+        (v.strand_status or "").upper() in {"STRAND_AMBIGUOUS_BLOCKED", "STRAND_FLIP_SUSPECTED_RARE_HOM"}
+        or bool(qc_set & {
+            "REPLICATE_PROBE_DISCORDANT",
+            "ILLUMINA_AB_CODING_BLOCKED",
+            "MIXED_STRAND_PALINDROMIC_BLOCKED",
+            "STRAND_FLIP_SUSPECTED_RARE_HOM",
+        })
+    )
+    if is_dtc and strand_blocked:
+        return (
+            CredibilityVerdict(
+                tier=5,
+                score_0_100=6,
+                label=tiers["5"]["label"],
+                epistemic_state="INDETERMINATE_BLIND_SPOT",
+                prov_subtype="NONE",
+                ppv_statement=f"Llamada DTC en {token} bloqueada por QC bioinformático (discordancia de sondas o ambigüedad/inversión de hebra).",
+                npv_statement="No utilizable para confirmar ni descartar este marcador.",
+                declared_limits=[f"Guardia de QC/hebra Core v3.2 activada ({', '.join(sorted(qc_set)) or v.strand_status})."],
+                subcodes=sorted(qc_set) or ["DTC_STRAND_OR_PROBE_QC_BLOCKED"],
+            ),
+            make_next_exam(
+                "qpcr_pgx" if gene_up not in _get_all_rare_monogenic_genes() else "ngs_panel",
+                "STAT_24_72H" if all_drugs_lower else "SHORT_TERM_1_4W",
+                f"Confirmar {token} en ensayo clínico CLIA para resolver discordancia de sonda o hebra del archivo DTC.",
+            ),
+        )
+
+    # 1c. LCT non-EUR DTC blind spot (EUR -13910 probe misses AFR/MENA lactase persistence alleles)
+    if is_dtc and gene_up == "LCT" and dominant_ancestry in {"AFR", "MENA"} and (v.rsid or "").lower() in {"", "rs4988235"}:
+        return (
+            CredibilityVerdict(
+                tier=5,
+                score_0_100=10,
+                label=tiers["5"]["label"],
+                epistemic_state="INDETERMINATE_BLIND_SPOT",
+                prov_subtype="NONE",
+                ppv_statement="La sonda europea LCT -13910 (rs4988235) no cubre los alelos de persistencia de lactasa de África/Medio Oriente (-14010, -13915, -13907).",
+                npv_statement="No permite inferir tolerancia a la lactosa en ancestría AFR/MENA desde un chip DTC estándar.",
+                declared_limits=["LCT pan-étnico: en AFR/MENA existen variantes de persistencia distintas a -13910; guiar por tolerancia clínica."],
+                subcodes=["LCT_NON_EUR_ALLELES_UNPROBED_ON_DTC"],
+            ),
+            make_next_exam(
+                "none",
+                "NONE",
+                "No requiere pruebas de ADN adicionales: guiar tolerancia a la lactosa por síntomas clínicos y prueba de hidrógeno espirado si fuera necesario.",
+            ),
+        )
 
     # 2. Patch 1: Asymmetric MT-RNR1 rule on DTC Array
     if gene_up == "MT-RNR1" and is_dtc:
@@ -520,12 +625,9 @@ def evaluate_variant_credibility(
                 ),
             )
 
-        # Monogenic rare / ultra-rare POSITIVE on DTC Array (Weedon BMJ 2021: 4-16% VPP!)
-        rare_monogenic_genes = {
-            "BRCA1", "BRCA2", "PALB2", "MLH1", "MSH2", "MSH6", "PMS2",
-            "LDLR", "APOB", "PCSK9", "RYR1", "CACNA1S", "ATM", "CHEK2", "CDH1", "TP53",
-        }
-        af_pop = _lookup_af_pop_matched(token, dominant_ancestry, v.af_pop_matched, v.af_global)
+        # Monogenic rare / ultra-rare POSITIVE on DTC Array (ALL 84 ACMG SF v3.3 + indication + moderate!)
+        rare_monogenic_genes = _get_all_rare_monogenic_genes()
+        af_pop = _lookup_af_pop_matched(token, dominant_ancestry, v.af_pop_matched, v.af_global, rsid=v.rsid)
         if gene_up in rare_monogenic_genes and v.probed_directly is False:
             return (
                 CredibilityVerdict(
@@ -681,6 +783,37 @@ def evaluate_variant_credibility(
         )
 
     # 6. Clinical-grade platforms (WGS_30X_SHORT, NGS_PANEL, LONG_READ_HIFI, CLIA WES)
+    # 6a. B-10: WGS_30X_SHORT specialized caller blind spots (SMN1/FMR1 always; CYP2D6/HLA/PMS2/CHEK2/MT-RNR1 on raw/non-CLIA VCF without caller)
+    if assay.platform == "WGS_30X_SHORT":
+        wgs_blinds = gsa.get("blind_loci_on_wgs_short_standard_vcf", {})
+        declared_callers = {c.upper() for c in (assay.specialized_callers or [])}
+        wgs_blind_key = "HLA" if gene_up.startswith("HLA") else gene_up
+        if wgs_blind_key in wgs_blinds:
+            b_cfg = wgs_blinds[wgs_blind_key]
+            req_caller = b_cfg["required_caller"].upper()
+            has_caller = req_caller in declared_callers
+            if not has_caller and (b_cfg.get("always_blind_without_caller") or not is_clia):
+                return (
+                    CredibilityVerdict(
+                        tier=5,
+                        score_0_100=12,
+                        label=tiers["5"]["label"],
+                        epistemic_state="INDETERMINATE_BLIND_SPOT",
+                        prov_subtype="NONE",
+                        ppv_statement=b_cfg["note"],
+                        npv_statement=f"Un VCF WGS short-read estándar sin {req_caller} no certifica {gene_up}.",
+                        declared_limits=[
+                            f"B-10 Core v3.2: {b_cfg['note']}"
+                        ],
+                        subcodes=["WGS_SHORT_READ_NO_SPECIALIZED_CALLER", f"{wgs_blind_key}_CALLER_REQUIRED"],
+                    ),
+                    make_next_exam(
+                        b_cfg["modality"],
+                        "STAT_24_72H" if all_drugs_lower else "SHORT_TERM_1_4W",
+                        f"VCF WGS short-read sin caller especializado ({req_caller}) para {gene_up}: confirmar con estudio dirigido CLIA.",
+                    ),
+                )
+
     # Check unphased cis/trans ambiguity on double heterozygotes where action diverges
     unphased_double_het = (
         v.format_ps_phased is False
@@ -717,24 +850,43 @@ def evaluate_variant_credibility(
             ),
         )
 
-    # Low NGS read depth / quality check
-    if (v.dp is not None and v.dp < 20) or (v.gq is not None and v.gq < 30):
+    # 6b. B-08 Complete NGS/VCF QC Gate (FILTER, DP/GQ, MQ<40, R2<0.90, VAF/CHIP, MT DP<100, UNEXPECTED_ALT)
+    qc_fail_reasons: list[str] = []
+    if v.filter_pass is False or "VCF_FILTER_NON_PASS" in qc_set:
+        qc_fail_reasons.append("VCF_FILTER_NON_PASS")
+    if (v.dp is not None and v.dp < 20) or (v.gq is not None and v.gq < 30) or "QC_MISSING_DP_OR_GQ" in qc_set:
+        qc_fail_reasons.append("NGS_LOW_DP_OR_GQ")
+    if (v.mq is not None and v.mq < 40) or "LOW_MAPPING_QUALITY_PARALOG_RISK" in qc_set:
+        qc_fail_reasons.append("LOW_MAPPING_QUALITY_PARALOG_RISK")
+    if (v.imputation_r2 is not None and v.imputation_r2 < 0.90) or "LOW_IMPUTATION_R2" in qc_set:
+        qc_fail_reasons.append("LOW_IMPUTATION_R2")
+    if gene_up == "MT-RNR1" and ((v.dp is not None and v.dp < 100) or "LOW_MTDNA_DEPTH_NUMT_RISK" in qc_set):
+        qc_fail_reasons.append("LOW_MTDNA_DEPTH_NUMT_RISK")
+    if v.vaf is not None and not v.is_negative_report and gene_up != "MT-RNR1":
+        if v.vaf < 0.20 or (v.vaf < 0.30 and gene_up in {"TP53", "ASXL1", "DNMT3A", "TET2", "JAK2"}):
+            qc_fail_reasons.append("ANOMALOUS_VAF_OR_CHIP_RISK")
+    if any(f.startswith("UNEXPECTED_ALT_OR_COMPLEX") for f in qc_set):
+        qc_fail_reasons.append("UNEXPECTED_ALT_OR_COMPLEX")
+
+    if qc_fail_reasons:
         return (
             CredibilityVerdict(
                 tier=3,
-                score_0_100=60,
+                score_0_100=58,
                 label=tiers["3"]["label"],
                 epistemic_state="ACTIONABLE_PROVISIONAL_CONFIRM",
                 prov_subtype="PROV_NO_IRREVERSIBLE_ACTION",
-                ppv_statement=f"Cobertura/calidad NGS subóptima (DP={v.dp}, GQ={v.gq}) en {token}.",
-                npv_statement="Requiere verificación ortogonal antes de decisión definitiva.",
-                declared_limits=["Umbral de QC NGS (DP>=20, GQ>=30) no satisfecho."],
-                subcodes=["NGS_LOW_DP_OR_GQ"],
+                ppv_statement=f"Control de calidad NGS/VCF no superado en {token} ({', '.join(qc_fail_reasons)}; DP={v.dp}, GQ={v.gq}, MQ={v.mq}, VAF={v.vaf}).",
+                npv_statement="Requiere verificación ortogonal CLIA antes de decisión definitiva (posible artefacto técnico, paralogía o hematopoyesis clonal CHIP).",
+                declared_limits=[
+                    f"Puerta de QC Core v3.2 ({', '.join(qc_fail_reasons)}): degradado a confirmación obligatoria."
+                ],
+                subcodes=qc_fail_reasons,
             ),
             make_next_exam(
-                "sanger",
-                "SHORT_TERM_1_4W",
-                f"Confirmar variante {token} de baja profundidad/calidad mediante Sanger CLIA dirigido.",
+                "sanger" if "ANOMALOUS_VAF_OR_CHIP_RISK" not in qc_fail_reasons else "ngs_panel",
+                "STAT_24_72H" if all_drugs_lower else "SHORT_TERM_1_4W",
+                f"Confirmar {token} en laboratorio CLIA ({'descartar mosaicismo/CHIP en tejido no hematopoyético si TP53 VAF <30 %' if 'ANOMALOUS_VAF_OR_CHIP_RISK' in qc_fail_reasons else 'resolver falla de QC técnico'}).",
             ),
         )
 

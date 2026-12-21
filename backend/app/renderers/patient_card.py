@@ -281,6 +281,261 @@ PLAIN_MECHANISM_BY_GENE: dict[str, dict[str, str]] = {
         "pregunta_al_medico": "Doctor, si reduzco leche entera por molestias digestivas, ¿cómo aseguro suficiente calcio y vitamina D en mi alimentación?",
         "antecedente_corto": "Rasgo benigno de menor tolerancia a la lactosa (preferir yogur, quesos curados o lácteos sin lactosa manteniendo calcio).",
     },
+    "HLA-B*57:01": {
+        "nombre_claro": "Marcador inmunológico HLA-B*57:01 (seguridad con abacavir)",
+        "como_funciona": (
+            "Este marcador del sistema inmune identifica con enorme precisión quiénes tienen riesgo de una reacción de hipersensibilidad grave al medicamento antiviral abacavir. "
+            "Cuando es positivo, evitar abacavir y usar otros tratamientos modernos elimina por completo este riesgo."
+        ),
+        "pregunta_al_medico": "Doctor, tengo marcador HLA-B*57:01 positivo: ¿lo dejamos anotado de por vida para evitar abacavir en cualquier esquema futuro?",
+        "antecedente_corto": "ALERTA DE SEGURIDAD HLA-B*57:01: contraindicación absoluta de por vida para abacavir.",
+    },
+    "HLA-DQ2": {
+        "nombre_claro": "Marcador HLA-DQ2 (herramienta de descarte de enfermedad celíaca)",
+        "como_funciona": (
+            "Aproximadamente 30–40 % de la población sana porta este marcador y jamás desarrollará enfermedad celíaca. "
+            "Su valor médico real es al revés (valor predictivo negativo >99 %): si falta tanto HLA-DQ2 como HLA-DQ8, la enfermedad celíaca queda prácticamente descartada. "
+            "Tenerlo positivo NO diagnostica celiaquía ni justifica retirar el gluten sin análisis de anticuerpos."
+        ),
+        "pregunta_al_medico": "Doctor, si tengo síntomas digestivos, ¿el examen apropiado para evaluar celiaquía son los anticuerpos en sangre (tTG-IgA) sin suspender antes el gluten?",
+        "antecedente_corto": "Marcador HLA-DQ2 (solo útil para descarte por valor predictivo negativo; NO diagnostica celiaquía).",
+    },
+    "HLA-DQ8": {
+        "nombre_claro": "Marcador HLA-DQ8 (herramienta de descarte de enfermedad celíaca)",
+        "como_funciona": (
+            "Muchas personas sanas portan este marcador sin desarrollar nunca enfermedad celíaca. Su utilidad clínica principal es descartarla (>99 % de probabilidad) cuando está ausente junto con HLA-DQ2. "
+            "Nunca suspendas el gluten por este dato antes de hablar con tu médico."
+        ),
+        "pregunta_al_medico": "Doctor, si tengo molestias digestivas, ¿corresponde medir anticuerpos en sangre comiendo normal en lugar de guiarme solo por el marcador HLA?",
+        "antecedente_corto": "Marcador HLA-DQ8 (solo útil para descarte por valor predictivo negativo; NO diagnostica celiaquía).",
+    },
+    "CYP2B6": {
+        "nombre_claro": "Enzima del hígado CYP2B6 (sertralina y tratamientos antivirales)",
+        "como_funciona": (
+            "Esta enzima ayuda a eliminar del organismo medicamentos como la sertralina (antidepresivo frecuente) y el efavirenz. "
+            "Cuando trabaja lento, el medicamento se acumula más en sangre y tu médico puede iniciar con dosis más bajas o elegir una alternativa mejor tolerada."
+        ),
+        "pregunta_al_medico": "Doctor, tengo actividad reducida en CYP2B6: ¿si necesito sertralina o medicamentos de esta vía conviene empezar con dosis más baja o elegir otra opción?",
+        "antecedente_corto": "Variante en enzima CYP2B6 (ajustar dosis o elegir alternativa si se indica sertralina o efavirenz).",
+    },
+    "NAT2": {
+        "nombre_claro": "Enzima NAT2 (velocidad de eliminación de hidralazina)",
+        "como_funciona": (
+            "Esta enzima desactiva medicamentos específicos como la hidralazina (usada en algunos casos de presión arterial alta o insuficiencia cardíaca). "
+            "En quienes la tienen lenta ('acetiladores lentos'), dosis altas prolongadas pueden favorecer reacciones autoinmunes reversibles; ajustar el techo diario o elegir otro fármaco evita el problema."
+        ),
+        "pregunta_al_medico": "Doctor, soy acetilador lento en NAT2: ¿si alguna vez se considera hidralazina, preferimos otra opción o una dosis controlada?",
+        "antecedente_corto": "Perfil NAT2 acetilador lento (ajustar dosis máxima o elegir alternativa si se considera hidralazina).",
+    },
+    "BCHE": {
+        "nombre_claro": "Enzima BCHE (seguridad con relajantes musculares en anestesia)",
+        "como_funciona": (
+            "En el día a día no produce síntomas, pero en quirófano esta enzima desactiva rápidamente relajantes musculares como la succinilcolina y el mivacurio. "
+            "Si falta o trabaja muy lento, el efecto del relajante dura horas de más; avisando antes al anestesiólogo se usa otro relajante totalmente seguro (como rocuronio)."
+        ),
+        "pregunta_al_medico": "Doctor / Anestesiólogo: tengo deficiencia en BCHE; ¿dejamos anotado evitar succinilcolina y mivacurio y usar rocuronio o cisatracurio en cualquier cirugía?",
+        "antecedente_corto": "ALERTA DE ANESTESIA BCHE: evitar succinilcolina y mivacurio (usar rocuronio o cisatracurio).",
+    },
+    "CYP3A4": {
+        "nombre_claro": "Enzima del hígado CYP3A4 (procesa quetiapina y numerosos fármacos)",
+        "como_funciona": (
+            "CYP3A4 es una de las principales enzimas del hígado para limpiar medicamentos. Cuando tiene actividad muy baja, fármacos como la quetiapina se acumulan mucho más en sangre y conviene iniciar con dosis mucho menores."
+        ),
+        "pregunta_al_medico": "Doctor, tengo actividad reducida en CYP3A4: ¿si necesito quetiapina u otros tratamientos de esta vía ajustamos la dosis inicial?",
+        "antecedente_corto": "Actividad reducida en enzima CYP3A4 (reducir dosis inicial de quetiapina y revisar interacciones).",
+    },
+    "CFTR": {
+        "nombre_claro": "Gen CFTR (elegibilidad para moduladores en fibrosis quística)",
+        "como_funciona": (
+            "En personas con diagnóstico médico confirmado de fibrosis quística, conocer la variante exacta de CFTR define qué terapias moduladoras dirigidas funcionan. "
+            "En personas sanas portadoras de 1 copia, no produce enfermedad y solo tiene interés informativo si se planifica embarazo."
+        ),
+        "pregunta_al_medico": "Doctor, ¿este hallazgo en CFTR es solo un estado de portador sano o requiere evaluación especializada?",
+        "antecedente_corto": "Variante en CFTR registrada (relevante para terapia dirigida solo ante diagnóstico de fibrosis quística o consejería reproductiva).",
+    },
+    "CYP4F2": {
+        "nombre_claro": "Enzima CYP4F2 (ajuste fino de warfarina junto a VKORC1 y CYP2C9)",
+        "como_funciona": (
+            "Regula la eliminación de vitamina K en el hígado. Su variante *3 hace que necesites aproximadamente un 8–10 % más de warfarina; "
+            "siempre se interpreta en conjunto con VKORC1 y CYP2C9 (nunca aislada)."
+        ),
+        "pregunta_al_medico": "Doctor, tengo CYP4F2*3: si alguna vez se calcula warfarina por algoritmo genético, ¿lo incluimos junto a VKORC1 y CYP2C9?",
+        "antecedente_corto": "Variante modificadora CYP4F2*3 (se integra junto a VKORC1/CYP2C9 solo si se indica warfarina).",
+    },
+    "ADH1B": {
+        "nombre_claro": "Enzima ADH1B (conversión rápida del alcohol)",
+        "como_funciona": (
+            "Convierte el alcohol en acetaldehído más rápido, lo que suele generar incomodidad temprana al beber y protege contra consumo excesivo; sin embargo, si bebes a pesar de las molestias, la exposición al acetaldehído irrita el esófago."
+        ),
+        "pregunta_al_medico": "Doctor, ¿qué límites de alcohol son más seguros para mi salud digestiva y cardiovascular?",
+        "antecedente_corto": "Variante modificadora ADH1B en metabolismo del alcohol.",
+    },
+    "PROSTATE_MULTI": {
+        "nombre_claro": "Riesgo acumulado multi-ancestría de cáncer de próstata",
+        "como_funciona": (
+            "Evalúa cientos de variantes genéticas calibradas para múltiples ancestrías (incluyendo población africana, latina, europea y asiática) para decidir junto al médico la edad más útil de iniciar controles prostáticos dirigidos."
+        ),
+        "pregunta_al_medico": "Doctor, con mi edad, mi ancestría y este riesgo acumulado, ¿me conviene empezar controles de antígeno prostático y resonancia dirigida o seguir el esquema estándar?",
+        "antecedente_corto": "Riesgo acumulado multi-ancestría de próstata (conversar edad e intervalo de tamizaje urológico).",
+    },
+    "CRC": {
+        "nombre_claro": "Riesgo acumulado de cáncer colorrectal (colon)",
+        "como_funciona": (
+            "Combina múltiples variantes comunes para orientar la importancia de no atrasar tus exámenes preventivos de colon (colonoscopía o sangre oculta en heces). "
+            "Nunca reemplaza el tamizaje a partir de los 45 años ni el estudio familiar si hubo cáncer de colon joven en la familia."
+        ),
+        "pregunta_al_medico": "Doctor, considerando este riesgo acumulado y mis antecedentes familiares, ¿cuándo me corresponde mi próxima colonoscopía o prueba preventiva de colon?",
+        "antecedente_corto": "Riesgo acumulado colorrectal (priorizar tamizaje preventivo oportuno desde los 45 años o antes si hay antecedentes).",
+    },
+    "AF": {
+        "nombre_claro": "Riesgo acumulado de fibrilación auricular (arritmia cardíaca)",
+        "como_funciona": (
+            "Indica mayor sensibilidad del ritmo cardíaco frente a factores muy modificables: presión arterial alta, alcohol, sobrepeso y apnea del sueño. "
+            "Reducir el alcohol y cuidar el peso y el sueño disminuyen drásticamente los episodios de arritmia."
+        ),
+        "pregunta_al_medico": "Doctor, ¿conviene controlar mi presión arterial, evaluar si ronco o tengo apnea del sueño y vigilar mi pulso en los chequeos?",
+        "antecedente_corto": "Riesgo acumulado de fibrilación auricular (priorizar control de presión, alcohol, peso y sueño).",
+    },
+    "LDLR": {
+        "nombre_claro": "Gen LDLR (colesterol familiar elevado desde joven)",
+        "como_funciona": (
+            "Este gen fabrica los 'receptores' del hígado que limpian el colesterol malo (LDL) de la sangre. Cuando una variante confirmada reduce esos receptores, el colesterol sube mucho incluso llevando buena dieta, "
+            "y tratarlo temprano protege eficazmente las arterias y a los familiares directos."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en LDLR, ¿cuál es mi meta de colesterol LDL, qué tratamiento temprano corresponde y cómo evaluamos a mis familiares directos?",
+        "antecedente_corto": "Variante hereditaria en LDLR (hipercolesterolemia familiar; requiere control intensivo de colesterol y evaluación familiar).",
+    },
+    "APOB": {
+        "nombre_claro": "Gen APOB (colesterol familiar elevado)",
+        "como_funciona": (
+            "Ayuda a que las partículas de colesterol malo (LDL) sean captadas y eliminadas por el hígado. Su confirmación médica permite iniciar tratamiento preventivo temprano y revisar el colesterol de familiares directos."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en APOB, ¿qué meta de colesterol LDL me recomienda y conviene chequear a mis familiares directos?",
+        "antecedente_corto": "Variante hereditaria en APOB (control intensivo de colesterol LDL y valoración familiar).",
+    },
+    "PCSK9": {
+        "nombre_claro": "Gen PCSK9 (regulador de receptores de colesterol)",
+        "como_funciona": (
+            "Solo las variantes confirmadas que aceleran este gen (ganancia de función) elevan el colesterol familiar; las variantes opuestas son protectoras y no generan enfermedad."
+        ),
+        "pregunta_al_medico": "Doctor, ¿podemos revisar mi perfil de colesterol y confirmar si esta variante de PCSK9 requiere tratamiento preventivo?",
+        "antecedente_corto": "Hallazgo en PCSK9 evaluado para control de colesterol.",
+    },
+    "MYBPC3": {
+        "nombre_claro": "Gen MYBPC3 (salud del músculo cardíaco · miocardiopatía)",
+        "como_funciona": (
+            "Forma parte de la estructura que contrae el músculo del corazón. Una variante confirmada en laboratorio médico indica realizar controles periódicos con cardiología (electrocardiograma y ecocardiograma) y ofrecer estudio a familiares directos."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en MYBPC3, ¿me deriva a cardiología para ecocardiograma, electrocardiograma y consejería familiar?",
+        "antecedente_corto": "Variante en MYBPC3 (requiere seguimiento cardiológico con ecocardiograma y evaluación familiar si está confirmada).",
+    },
+    "MYH7": {
+        "nombre_claro": "Gen MYH7 (salud del músculo cardíaco · miocardiopatía)",
+        "como_funciona": (
+            "Participa directamente en la fuerza de contracción del corazón. Confirmarlo en laboratorio médico permite chequeos cardiológicos preventivos a tiempo."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en MYH7, ¿programamos evaluación cardiológica preventiva y estudio dirigido familiar?",
+        "antecedente_corto": "Variante en MYH7 (seguimiento cardiológico preventivo si está confirmada en laboratorio médico).",
+    },
+    "KCNQ1": {
+        "nombre_claro": "Gen KCNQ1 (ritmo eléctrico del corazón · QT largo)",
+        "como_funciona": (
+            "Regula canales eléctricos que recargan el latido cardíaco. Si se confirma en laboratorio médico, saberlo salva vidas: permite evitar medicamentos que alargan el intervalo QT, indicar betabloqueantes protectores y avisar a familiares."
+        ),
+        "pregunta_al_medico": "Doctor, tengo un hallazgo en KCNQ1: ¿hacemos un electrocardiograma y revisamos la lista de medicamentos que debo evitar?",
+        "antecedente_corto": "Variante eléctrica cardíaca KCNQ1 (evaluar con cardiología y evitar fármacos que prolongan el intervalo QT).",
+    },
+    "KCNH2": {
+        "nombre_claro": "Gen KCNH2 (ritmo eléctrico del corazón · QT largo)",
+        "como_funciona": (
+            "Regula un canal eléctrico esencial para recuperar el latido cardíaco. Confirmarlo permite prevenir arritmias evitando medicamentos que prolongan el QT y con seguimiento cardiológico."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en KCNH2, ¿podemos realizar electrocardiograma y revisar cualquier medicamento que afecte el ritmo cardíaco?",
+        "antecedente_corto": "Variante eléctrica cardíaca KCNH2 (seguimiento cardiológico y precaución con fármacos que prolongan el QT).",
+    },
+    "SCN5A": {
+        "nombre_claro": "Gen SCN5A (ritmo eléctrico del corazón · Brugada / QT largo)",
+        "como_funciona": (
+            "Controla los canales de sodio del corazón. Si se confirma, el cardiólogo indica tratar rápidamente la fiebre alta y evitar medicamentos específicos listados en BrugadaDrugs/CredibleMeds."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en SCN5A, ¿me deriva a cardiología para electrocardiograma y lista de medicamentos a evitar?",
+        "antecedente_corto": "Variante eléctrica cardíaca SCN5A (evitar medicamentos desencadenantes y tratar fiebre precozmente si está confirmada).",
+    },
+    "TTN": {
+        "nombre_claro": "Gen TTN (elasticidad del músculo cardíaco)",
+        "como_funciona": (
+            "Solo las variantes truncantes confirmadas en zonas críticas del corazón ('exones de alta expresión') aumentan el riesgo de debilidad del músculo cardíaco; las variantes comunes o fuera de esa zona no se consideran enfermedad."
+        ),
+        "pregunta_al_medico": "Doctor, ¿confirmamos si esta variante de TTN requiere ecocardiograma preventivo y seguimiento cardiológico?",
+        "antecedente_corto": "Variante truncante cardíaca en TTN (seguimiento con cardiología si está confirmada).",
+    },
+    "LMNA": {
+        "nombre_claro": "Gen LMNA (estructura celular y conducción eléctrica del corazón)",
+        "como_funciona": (
+            "Variantes cardíacas confirmadas en este gen justifican vigilancia estrecha con cardiología (electrocardiograma, Holter y ecocardiograma) para prevenir arritmias a tiempo."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en LMNA, ¿coordinamos control con cardiología y evaluación familiar?",
+        "antecedente_corto": "Variante cardíaca en LMNA (seguimiento especializado de conducción y función cardíaca).",
+    },
+    "TTR": {
+        "nombre_claro": "Gen TTR (proteína transtiretina · amiloidosis hereditaria)",
+        "como_funciona": (
+            "Variantes confirmadas (como p.Val142Ile) pueden hacer que esta proteína se deposite lentamente en el corazón o nervios a partir de los 50–60 años. Hoy existen tratamientos específicos muy efectivos cuando se vigila a tiempo."
+        ),
+        "pregunta_al_medico": "Doctor, tengo una variante confirmada en TTR: ¿cuándo conviene iniciar vigilancia cardiológica y neurológica preventiva?",
+        "antecedente_corto": "Variante hereditaria TTR (vigilancia preventiva cardiológica/neurológica; hoy existen terapias estabilizadoras).",
+    },
+    "ABCD1": {
+        "nombre_claro": "Gen ABCD1 (metabolismo de ácidos grasos de cadena muy larga)",
+        "como_funciona": (
+            "Ubicado en el cromosoma X: en varones confirmados permite vigilar función suprarrenal y neurológica de forma temprana (con tratamientos preventivos); en mujeres con dos cromosomas X no se reporta como hallazgo secundario de rutina."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo confirmado en ABCD1, ¿me deriva a genética médica y endocrinología para vigilancia preventiva?",
+        "antecedente_corto": "Variante confirmada en ABCD1 (seguimiento especializado endocrino y neurológico en varones).",
+    },
+    "CDH1": {
+        "nombre_claro": "Gen CDH1 (evaluación oncológica según historia familiar)",
+        "como_funciona": (
+            "Aunque no forma parte de la lista de búsqueda incidental sin antecedentes, cuando existe historia familiar de cáncer gástrico difuso o lobulillar de mama su confirmación en laboratorio médico guía el seguimiento en unidad de alto riesgo."
+        ),
+        "pregunta_al_medico": "Doctor, con este hallazgo en CDH1, ¿lo revisamos junto con genética médica y mis antecedentes familiares?",
+        "antecedente_corto": "Hallazgo en CDH1 (interpretar siempre junto a historia familiar en unidad de genética médica).",
+    },
+    "DPYD_DDI_PHENOCONVERSION": {
+        "nombre_claro": "Bloqueo total de la enzima DPYD por antiviral brivudina",
+        "como_funciona": (
+            "La brivudina (usada para herpes zóster) apaga por completo y durante semanas la enzima DPYD aunque tus genes sean totalmente normales. "
+            "Combinarla con quimioterapias como 5-fluorouracilo o capecitabina (incluso en crema) produce una toxicidad potencialmente mortal; deben separarse al menos 4 semanas."
+        ),
+        "pregunta_al_medico": "Doctor, estoy tomando o tomé brivudina recientemente: ¿confirmamos esperar al menos 4 semanas antes de cualquier quimioterapia con 5-fluorouracilo o capecitabina?",
+        "antecedente_corto": "ALERTA DE INTERACCIÓN: brivudina bloquea DPYD (prohibido combinar con 5-fluorouracilo o capecitabina durante 4 semanas).",
+    },
+    "XO_THIOPURINE_DDI_PHENOCONVERSION": {
+        "nombre_claro": "Interacción crítica entre alopurinol/febuxostat y azatioprina",
+        "como_funciona": (
+            "El alopurinol y el febuxostat (usados para la gota) bloquean la enzima que elimina la azatioprina y la 6-mercaptopurina. "
+            "Juntos multiplican peligrosamente los niveles del inmunosupresor y pueden desplomar las defensas aunque tus genes TPMT y NUDT15 sean normales."
+        ),
+        "pregunta_al_medico": "Doctor, tomo alopurinol o febuxostat junto con azatioprina/6-mercaptopurina: ¿revisamos hoy mismo esta interacción y el ajuste urgente de dosis?",
+        "antecedente_corto": "ALERTA DE INTERACCIÓN: alopurinol/febuxostat multiplican la toxicidad de azatioprina/6-mercaptopurina.",
+    },
+    "CYP3A4_DDI_PHENOCONVERSION": {
+        "nombre_claro": "Bloqueo fuerte de la enzima CYP3A4 por un medicamento actual",
+        "como_funciona": (
+            "Medicamentos como Paxlovid (ritonavir), claritromicina o ketoconazol frenan bruscamente la principal enzima limpiadora del hígado (CYP3A4). "
+            "Mientras los tomes, otras medicinas como simvastatina, anticoagulantes o quetiapina pueden acumularse demasiado."
+        ),
+        "pregunta_al_medico": "Doctor, estoy tomando un inhibidor fuerte de CYP3A4 (como Paxlovid o claritromicina): ¿debemos pausar o ajustar temporalmente alguna de mis medicinas crónicas?",
+        "antecedente_corto": "Bloqueo temporal fuerte de CYP3A4 por medicación actual (revisar estatinas, anticoagulantes y otros fármacos).",
+    },
+    "CYP_STRONG_INDUCER_PHENOCONVERSION": {
+        "nombre_claro": "Aceleración brusca del hígado por un medicamento inductor actual",
+        "como_funciona": (
+            "Medicamentos como rifampicina, carbamazepina, fenitoína o la hierba de San Juan aceleran el hígado y eliminan demasiado rápido otros tratamientos (anticoagulantes, anticonceptivos, inmunosupresores o antidepresivos), haciendo que pierdan efecto."
+        ),
+        "pregunta_al_medico": "Doctor, tomo un inductor hepático potente: ¿alguna de mis otras medicinas podría estar perdiendo efecto y necesita ajuste?",
+        "antecedente_corto": "Inducción hepática activa por medicación actual (riesgo de pérdida de eficacia en otros fármacos).",
+    },
 }
 
 
@@ -672,18 +927,51 @@ def _build_personalized_drug_profile(
         )
         return speed, meds, plain_yes
 
-    # ---- HLA-* (Skin allergic reactions) ----
+    # ---- HLA-* (Skin allergic reactions, Abacavir, or Celiac NPV) ----
     if gene.startswith("HLA"):
+        if "DQ2" in gene or "DQ8" in gene:
+            speed = {
+                "etiqueta_clara": "Solo sirve para descartar celiaquía si es negativo (>99 %)",
+                "explicacion_directa": (
+                    "Tener este marcador positivo NO significa que seas celíaco/a (lo tiene hasta 30–40 % de la población sana). "
+                    "Nunca suspendas el gluten por este dato sin hablar con tu médico y hacer los anticuerpos en sangre."
+                ),
+                "ref_tecnica_pequena": f"Marcador {gene} · Valor predictivo negativo",
+            }
+            plain_yes = (
+                f"El marcador {gene} por sí solo NO diagnostica enfermedad celíaca. Si tienes síntomas digestivos, consulta a tu médico para medir anticuerpos (tTG-IgA) comiendo normal."
+            )
+            return speed, [], plain_yes
+
+        is_abacavir = "57:01" in gene or "57:01" in dip
         is_allopurinol = "58:01" in gene or "58:01" in dip
         speed = {
-            "etiqueta_clara": "Alerta de reacción alérgica grave en piel ante un grupo específico",
+            "etiqueta_clara": (
+                "Contraindicación absoluta de por vida para abacavir"
+                if is_abacavir
+                else "Alerta de reacción alérgica grave en piel ante un grupo específico"
+            ),
             "explicacion_directa": (
-                "Este marcador del sistema inmune indica que ciertos medicamentos muy concretos pueden desencadenar una reacción severa en la piel y mucosas. "
-                "Evitarlos y elegir alternativas seguras elimina por completo ese riesgo."
+                "Este marcador del sistema inmune predice una reacción de hipersensibilidad potencialmente grave si recibes abacavir. Evitarlo y usar alternativas modernas elimina por completo el riesgo."
+                if is_abacavir
+                else "Este marcador del sistema inmune indica que ciertos medicamentos muy concretos pueden desencadenar una reacción severa en la piel y mucosas. Evitarlos y elegir alternativas seguras elimina por completo ese riesgo."
             ),
             "ref_tecnica_pequena": f"Marcador inmune {gene}",
         }
-        if is_allopurinol:
+        if is_abacavir:
+            meds = [
+                {
+                    "familia": "Tratamiento antirretroviral (VIH)",
+                    "ejemplos_conocidos": "Abacavir (Ziagen, Triumeq, Kivexa)",
+                    "estado_corto": "PROHIBIDO de por vida (reacción grave)",
+                    "tono": "alerta",
+                    "efecto_y_alternativa": (
+                        "Contraindicación absoluta. Existen esquemas modernos igual de efectivos sin abacavir (como combinaciones con tenofovir alafenamida y dolutegravir o bictegravir)."
+                    ),
+                }
+            ]
+            plain_yes = "Debes evitar el medicamento abacavir (Ziagen/Triumeq) de por vida por alto riesgo de reacción grave de hipersensibilidad. Existen alternativas modernas seguras."
+        elif is_allopurinol:
             meds = [
                 {
                     "familia": "Tratamiento para la gota y el ácido úrico alto",
@@ -700,15 +988,15 @@ def _build_personalized_drug_profile(
             meds = [
                 {
                     "familia": "Medicamentos para epilepsia o dolor nervioso (ej. neuralgia)",
-                    "ejemplos_conocidos": "Carbamazepina (Tegretol), oxcarbazepina (Trileptal), fenitoína (Epamin)",
+                    "ejemplos_conocidos": "Carbamazepina (Tegretol), oxcarbazepina (Trileptal), fenitoína (Epamin) y lamotrigina",
                     "estado_corto": "Riesgo de alergia grave en piel",
                     "tono": "alerta",
                     "efecto_y_alternativa": (
-                        "Deben evitarse. Existen alternativas modernas igual de eficaces y seguras para tu perfil (como levetiracetam para epilepsia o pregabalina/gabapentina para dolor nervioso)."
+                        "Deben evitarse (incluyendo lamotrigina por advertencia FDA). Existen alternativas modernas seguras para tu perfil (como levetiracetam o lacosamida en epilepsia, y pregabalina o gabapentina en dolor nervioso)."
                     ),
                 }
             ]
-            plain_yes = "Debes evitar carbamazepina (Tegretol) y anticonvulsivos emparentados por riesgo de una reacción alérgica severa en la piel. Existen alternativas seguras como levetiracetam o pregabalina."
+            plain_yes = "Debes evitar carbamazepina (Tegretol), oxcarbazepina, fenitoína y lamotrigina por riesgo de una reacción alérgica severa en la piel. Existen alternativas seguras como levetiracetam, lacosamida o pregabalina."
         return speed, meds, plain_yes
 
     # ---- DPYD ----
@@ -856,10 +1144,31 @@ def _build_personalized_drug_profile(
 
     # ---- CYP3A5 ----
     if gene == "CYP3A5":
+        is_non_expresser = eff == "NON_EXPRESSER" or ("*3/*3" in dip and "*1" not in dip)
+        if is_non_expresser:
+            speed = {
+                "etiqueta_clara": "Perfil habitual (no expresor): dosis estándar de tacrolimus",
+                "explicacion_directa": (
+                    "En tu perfil la enzima CYP3A5 no se expresa (es el patrón más común en población europea y latinoamericana). "
+                    "Si alguna vez necesitaras tacrolimus, se usa la dosis estándar habitual — NUNCA se duplica."
+                ),
+                "ref_tecnica_pequena": f"CYP3A5{dip_txt} · No expresor (dosis estándar)",
+            }
+            meds = [
+                {
+                    "familia": "Medicamento para proteger órganos trasplantados",
+                    "ejemplos_conocidos": "Tacrolimus (Prograf)",
+                    "estado_corto": "Dosis estándar habitual (no aumentar)",
+                    "tono": "seguro",
+                    "efecto_y_alternativa": "Si alguna vez lo requieres, tu médico emplea la dosis inicial estándar y ajusta por análisis de sangre.",
+                }
+            ]
+            return speed, meds, "En tu perfil CYP3A5 no expresor, si alguna vez necesitaras tacrolimus corresponde la dosis estándar habitual (no aumentarla)."
+
         speed = {
             "etiqueta_clara": "Eliminación más rápida de tacrolimus (trasplantes)",
-            "explicacion_directa": "Tu hígado limpia más rápido el medicamento tacrolimus (usado en trasplantes de órganos), por lo que un especialista ajustaría la dosis inicial hacia arriba si alguna vez fuera necesario.",
-            "ref_tecnica_pequena": f"CYP3A5{dip_txt}",
+            "explicacion_directa": "Tu hígado limpia más rápido el medicamento tacrolimus (usado en trasplantes de órganos), por lo que un especialista ajustaría la dosis inicial hacia arriba (1,5–2×) si alguna vez fuera necesario.",
+            "ref_tecnica_pequena": f"CYP3A5{dip_txt} · Expresor",
         }
         meds = [
             {
@@ -868,6 +1177,75 @@ def _build_personalized_drug_profile(
                 "estado_corto": "Se elimina más rápido",
                 "tono": "informativo",
                 "efecto_y_alternativa": "Dato útil de pasaporte para el equipo de trasplante si alguna vez lo requieres.",
+            }
+        ]
+        return speed, meds, None
+
+    # ---- CYP2B6 / NAT2 / BCHE / CYP3A4 ----
+    if gene == "CYP2B6":
+        speed = {
+            "etiqueta_clara": "Eliminación más lenta por vía CYP2B6",
+            "explicacion_directa": "Tu hígado elimina más lento medicamentos como la sertralina y el efavirenz, que pueden acumularse más en sangre con dosis estándar.",
+            "ref_tecnica_pequena": f"CYP2B6{dip_txt} · {eff or 'Actividad reducida'}",
+        }
+        meds = [
+            {
+                "familia": "Antidepresivos y antivirales específicos",
+                "ejemplos_conocidos": "Sertralina (Zoloft) · Efavirenz",
+                "estado_corto": "Se eliminan más lento (ajustar dosis)",
+                "tono": "alerta" if is_urgent else "precaucion",
+                "efecto_y_alternativa": "Tu médico puede iniciar con una dosis más baja y gradual, o preferir alternativas que no dependan de esta vía.",
+            }
+        ]
+        return speed, meds, None
+
+    if gene == "NAT2":
+        speed = {
+            "etiqueta_clara": "Eliminación lenta por enzima NAT2 (acetilador lento)",
+            "explicacion_directa": "Tu cuerpo procesa más lento la hidralazina, aumentando la probabilidad de efectos secundarios si se usan dosis altas prolongadas.",
+            "ref_tecnica_pequena": f"NAT2{dip_txt} · Acetilador lento",
+        }
+        meds = [
+            {
+                "familia": "Tratamiento de presión alta / corazón",
+                "ejemplos_conocidos": "Hidralazina",
+                "estado_corto": "Se acumula más (limitar dosis o cambiar)",
+                "tono": "alerta" if is_urgent else "precaucion",
+                "efecto_y_alternativa": "Tu médico puede elegir otro antihipertensivo habitual o limitar la dosis diaria.",
+            }
+        ]
+        return speed, meds, None
+
+    if gene == "BCHE":
+        speed = {
+            "etiqueta_clara": "Alerta de quirófano (relajantes musculares en anestesia)",
+            "explicacion_directa": "En cirugías, relajantes como succinilcolina o mivacurio duran horas de más en tu organismo; existen relajantes modernos (rocuronio/cisatracurio) totalmente seguros.",
+            "ref_tecnica_pequena": f"BCHE{dip_txt}",
+        }
+        meds = [
+            {
+                "familia": "Relajantes musculares en anestesia general",
+                "ejemplos_conocidos": "Succinilcolina y mivacurio",
+                "estado_corto": "Evitar en quirófano",
+                "tono": "alerta",
+                "efecto_y_alternativa": "Avisando antes al anestesiólogo se usa rocuronio o cisatracurio con total seguridad.",
+            }
+        ]
+        return speed, meds, None
+
+    if gene == "CYP3A4":
+        speed = {
+            "etiqueta_clara": "Actividad muy reducida de la enzima hepática CYP3A4",
+            "explicacion_directa": "Medicamentos que dependen mucho de esta vía (como la quetiapina) se acumulan más y requieren dosis iniciales reducidas.",
+            "ref_tecnica_pequena": f"CYP3A4{dip_txt} · {eff or 'Actividad reducida'}",
+        }
+        meds = [
+            {
+                "familia": "Antipsicóticos / sueño y tratamientos de vía CYP3A4",
+                "ejemplos_conocidos": "Quetiapina (Seroquel)",
+                "estado_corto": "Se acumula mucho más (reducir dosis)",
+                "tono": "alerta" if is_urgent else "precaucion",
+                "efecto_y_alternativa": "Tu médico suele iniciar al 30 % de la dosis habitual o elegir una alternativa segura.",
             }
         ]
         return speed, meds, None
@@ -897,6 +1275,16 @@ _JARGON_REPLACEMENTS: list[tuple[str, str]] = [
     (r"\bSTAT_PROCEDURAL_HARD_STOP\b", "Alerta obligatoria antes de cirugía"),
     (r"\bSTAT_VTE_STOP\b", "Alerta prioritaria por coágulos"),
     (r"\bSTAT_DDI_PHENOCONVERSION\b", "Interacción importante entre medicamentos actuales"),
+    (r"\bSTAT_ABACAVIR_STOP\b", "Prohibición de por vida de abacavir"),
+    (r"\bSTAT_OPIOID_UM_TOXICITY_STOP\b", "Evitar codeína y tramadol por riesgo de toxicidad"),
+    (r"\bSTAT_BRIVUDINE_DPYD_STOP\b", "Alerta grave: no combinar brivudina con quimioterapia"),
+    (r"\bSTAT_XO_THIOPURINE_STOP\b", "Alerta grave: interacción alopurinol con azatioprina"),
+    (r"\bSTAT_CYP3A4_PAXLOVID_STOP\b", "Revisar medicinas actuales por bloqueo fuerte de CYP3A4"),
+    (r"\bSTAT_CYP_INDUCER_LOSS_OF_EFFICACY\b", "Revisar posible pérdida de efecto por medicamento inductor"),
+    (r"\bSTAT_SUCCINYLCHOLINE_BCHE_AVOID\b", "Evitar succinilcolina y mivacurio en cirugía"),
+    (r"\bSTAT_HYDRALAZINE_NAT2_ADJUST\b", "Ajustar o evitar hidralazina"),
+    (r"\bSTAT_CYP2B6_EFAVIRENZ_SERTRALINE\b", "Ajustar dosis de sertralina o efavirenz"),
+    (r"\bSTAT_CYP3A4_QUETIAPINE_REDUCE\b", "Reducir dosis inicial de quetiapina"),
     (r"\bTRIPLE_COLLISION_HARD_SAFETY_STOP\b", "Alerta máxima de seguridad"),
     (r"\bEMERGENCY_BANNER\b", "Alerta permanente de emergencia"),
     (r"\bOVERRIDE_HBA1C_USE_OGTT_FRUCTOSAMINE\b", "Cambiar el análisis de azúcar en sangre"),
@@ -1086,7 +1474,7 @@ def _plain_mechanism_for(gene: str) -> dict[str, str]:
             "controles preventivos o si requiere confirmación en un laboratorio médico acreditado."
         ),
         "pregunta_al_medico": f"Doctor, ¿cómo debemos interpretar y registrar este hallazgo de {gene} en mis antecedentes médicos?",
-        "antecedente_corto": f"Hallazgo en {gene} revisado con el Cubo v3.1.",
+        "antecedente_corto": f"Hallazgo en {gene} revisado con el Cubo v3.2.",
     }
 
 
@@ -1206,11 +1594,12 @@ _PLAIN_PLATFORM_LABELS: dict[str, str] = {
     "NO_TEST": "Sin prueba genética cargada aún",
 }
 
-_PGX_CLINICAL_GENES: tuple[str, ...] = (
+_PGX_CLINICAL_GENES_FALLBACK: tuple[str, ...] = (
     "CYP2C19",
     "CYP2D6",
     "CYP2C9",
     "VKORC1",
+    "CYP4F2",
     "SLCO1B1",
     "ABCG2",
     "DPYD",
@@ -1218,16 +1607,28 @@ _PGX_CLINICAL_GENES: tuple[str, ...] = (
     "NUDT15",
     "TPMT",
     "CYP3A5",
+    "CYP2B6",
+    "NAT2",
+    "CYP3A4",
     "G6PD",
     "MT-RNR1",
+    "BCHE",
+    "CFTR",
     "HLA-B*15:02",
     "HLA-A*31:01",
     "HLA-B*58:01",
+    "HLA-B*57:01",
     "APOE",
 )
 
 
-def _is_marker_blind_on_platform(marker: str, platform: str, blind_dtc: set[str], blind_wes: set[str]) -> bool:
+def _is_marker_blind_on_platform(
+    marker: str,
+    platform: str,
+    blind_dtc: set[str],
+    blind_wes: set[str],
+    blind_wgs: set[str] | None = None,
+) -> bool:
     m = marker.upper()
     if platform == "DTC_ARRAY_RAW":
         if m in blind_dtc:
@@ -1236,37 +1637,44 @@ def _is_marker_blind_on_platform(marker: str, platform: str, blind_dtc: set[str]
             return True
         return False
     if platform == "WES":
-        if m in {"CAD", "BREAST", "PROSTATE_BARCODE1", "T2D", "CKD", "AF"}:
+        if m in {"CAD", "BREAST", "PROSTATE_BARCODE1", "PROSTATE_MULTI", "T2D", "CKD", "AF", "CRC"}:
             return True
         if m in blind_wes:
             return True
         if any(b.startswith(m + "_") or b.startswith(m + "*") for b in blind_wes):
             return True
         return False
+    if platform == "WGS_30X_SHORT" and blind_wgs:
+        if m in blind_wgs:
+            return True
+        if any(b.startswith(m + "_") or b.startswith(m + "*") for b in blind_wgs):
+            return True
     return False
 
 
 def _build_cube_numerical_summary(
     response: CubeSliceResponse, audit_rows: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Build exact, auditable numerical accounting of the Cube universe vs. analyzed vs. usable vs. unusable."""
+    """Build exact, auditable numerical accounting of the Cube Core v3.2 universe vs. analyzed vs. usable vs. unusable."""
     kb = get_kb_bundle()
+    cpic_kb = kb["cpic_pharmvar_v31"]
     acmg_kb = kb["acmg_monogenic_v31"]
     prs_kb = kb["prs_calpred_v31"]
     bl_kb = kb["blacklists_noise_v31"]
     assay_kb = kb["assay_manifests_qc_v31"]["dtc_gsa_v3_probe_coverage"]
 
+    pgx_genes = list(cpic_kb.get("core_level1_pgx_genes") or _PGX_CLINICAL_GENES_FALLBACK)
     high_genes = list(acmg_kb["high_penetrance_acmg_sf_v33"].keys())
+    indication_genes = list(acmg_kb.get("indication_based_non_acmg_cancer", {}).keys())
     mod_genes = list(acmg_kb["moderate_penetrance_pleiotropy_buffer"].keys())
     etio_genes = list(acmg_kb["etiologic_and_exposure_modifiers"].keys())
     prs_domains = list(prs_kb["domains"].keys())
-    pgx_genes = list(_PGX_CLINICAL_GENES)
     noise_markers = list(bl_kb["suppressed_markers"].keys())
 
     # Deduplicated clinical universe of the Cube (exact!)
     clinical_universe_list: list[str] = []
     seen_u: set[str] = set()
-    for g in pgx_genes + high_genes + mod_genes + etio_genes + prs_domains:
+    for g in pgx_genes + high_genes + indication_genes + mod_genes + etio_genes + prs_domains:
         gu = g.upper()
         if gu not in seen_u:
             seen_u.add(gu)
@@ -1286,9 +1694,10 @@ def _build_cube_numerical_summary(
 
     blind_dtc = {x.upper() for x in assay_kb["blind_loci_on_dtc_array"]}
     blind_wes = {x.upper() for x in assay_kb["blind_loci_on_wes"]}
+    blind_wgs = {x.upper() for x in assay_kb.get("blind_loci_on_wgs_short_standard_vcf", [])}
 
     absent_blind_by_technique = [
-        m for m in clinical_absent if _is_marker_blind_on_platform(m, platform, blind_dtc, blind_wes)
+        m for m in clinical_absent if _is_marker_blind_on_platform(m, platform, blind_dtc, blind_wes, blind_wgs)
     ]
     absent_potentially_readable = [
         m for m in clinical_absent if m not in set(absent_blind_by_technique)
@@ -1332,7 +1741,7 @@ def _build_cube_numerical_summary(
     platform_plain = _PLAIN_PLATFORM_LABELS.get(platform, platform)
 
     summary_sentence = (
-        f"El Cubo v3.1 contiene {len(clinical_universe_list)} marcadores clínicos útiles (más {len(noise_markers)} marcadores de marketing vigilados para descartar). "
+        f"El Cubo v{response.engine_version} contiene {len(clinical_universe_list)} marcadores clínicos útiles (más {len(noise_markers)} marcadores de marketing vigilados para descartar). "
         f"En esta consulta se analizaron {total_analyzed} elementos: {total_usable} SÍ se pueden comparar "
         f"({comp_direct} directos y {comp_reserve} orientativos por confirmar), {total_not_usable_in_query} presentes no se pudieron usar o se filtraron, "
         f"y {len(clinical_absent)} marcadores clínicos del Cubo no vinieron en estos datos "
@@ -1348,9 +1757,9 @@ def _build_cube_numerical_summary(
             "total_ruido_vigilado": len(noise_markers),
             "total_referencias_cubo": len(clinical_universe_list) + len(noise_markers),
             "desglose_bloques": [
-                {"bloque": "Respuesta a medicamentos (farmacogenética)", "cantidad": len(pgx_genes)},
-                {"bloque": "Genes hereditarios de alto impacto", "cantidad": len(high_genes)},
-                {"bloque": "Genes hereditarios de impacto moderado", "cantidad": len(mod_genes)},
+                {"bloque": "Respuesta a medicamentos (farmacogenética Nivel 1)", "cantidad": len(pgx_genes)},
+                {"bloque": "Genes hereditarios de alto impacto (ACMG SF v3.3 exacto)", "cantidad": len(high_genes)},
+                {"bloque": "Genes hereditarios según indicación clínica (CDH1/EPCAM) e impacto moderado", "cantidad": len(indication_genes) + len(mod_genes)},
                 {"bloque": "Modificadores etiológicos y de hábitos", "cantidad": len(etio_genes)},
                 {"bloque": "Puntajes de riesgo acumulado calibrados", "cantidad": len(prs_domains)},
                 {"bloque": "Marcadores sin validez vigilados para descartar", "cantidad": len(noise_markers)},

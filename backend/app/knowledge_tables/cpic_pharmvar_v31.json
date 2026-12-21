@@ -1,7 +1,33 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "cpic_pharmvar_v31",
-  "description": "Alelos pan-étnicos PharmVar/CPIC A/DPWG/PMDA/FDA, Activity Scores (incluyendo CYP2D6 *10=0.25 y *36+*10), módulos IWPC/DOAC, G6PD XY/XX+HbA1c, MT-RNR1 asimétrico y bloqueos cruzados.",
+  "description": "Core v3.2: 24 genes farmacogenéticos Nivel 1 (CPIC A / FDA Sec. 1 / DPWG / PMDA), cutoffs completos (incl. CYP2D6 IM_max=1.24, TPMT, NUDT15, CYP3A5, CYP2B6, NAT2, CYP3A4), regla CYP2C19 *2/*17=IM, IWPC auténtico, HLA-B*15:02 sin lamotrigina y G6PD+MT-RNR1.",
+  "core_level1_pgx_genes": [
+    "CYP2C19",
+    "CYP2D6",
+    "CYP2C9",
+    "VKORC1",
+    "CYP4F2",
+    "SLCO1B1",
+    "ABCG2",
+    "DPYD",
+    "UGT1A1",
+    "NUDT15",
+    "TPMT",
+    "CYP3A5",
+    "CYP2B6",
+    "NAT2",
+    "CYP3A4",
+    "G6PD",
+    "MT-RNR1",
+    "BCHE",
+    "CFTR",
+    "HLA-B*15:02",
+    "HLA-A*31:01",
+    "HLA-B*58:01",
+    "HLA-B*57:01",
+    "APOE"
+  ],
   "activity_scores": {
     "CYP2D6": {
       "*1": 1.0,
@@ -17,12 +43,15 @@
       "*29": 0.5,
       "*41": 0.5,
       "*1x2": 2.0,
-      "*2x2": 2.0
+      "*2x2": 2.0,
+      "*1x3": 3.0,
+      "*2x3": 3.0
     },
     "CYP2C19": {
       "*1": 1.0,
       "*2": 0.0,
       "*3": 0.0,
+      "*4": 0.0,
       "*35": 0.0,
       "*17": 1.5
     },
@@ -49,30 +78,57 @@
       "*2": 0.0,
       "*3A": 0.0,
       "*3B": 0.0,
-      "*3C": 0.0
+      "*3C": 0.0,
+      "*4": 0.0
     },
     "NUDT15": {
       "*1": 1.0,
       "*2": 0.0,
-      "*3": 0.0
+      "*3": 0.0,
+      "*6": 0.5
     },
     "UGT1A1": {
       "*1": 1.0,
       "*28": 0.5,
       "*6": 0.5,
-      "*37": 0.5
+      "*37": 0.5,
+      "*80": 0.5
     },
     "CYP3A5": {
       "*1": 1.0,
       "*3": 0.0,
       "*6": 0.0,
       "*7": 0.0
+    },
+    "CYP2B6": {
+      "*1": 1.0,
+      "*4": 1.5,
+      "*6": 0.5,
+      "*9": 0.5,
+      "*18": 0.0
+    },
+    "NAT2": {
+      "*4": 1.0,
+      "*1": 1.0,
+      "*5": 0.0,
+      "*6": 0.0,
+      "*7": 0.0,
+      "*14": 0.0
+    },
+    "CYP3A4": {
+      "*1": 1.0,
+      "*20": 0.0,
+      "*22": 0.5
+    },
+    "CYP4F2": {
+      "*1": 1.0,
+      "*3": 0.5
     }
   },
   "phenotype_cutoffs": {
     "CYP2D6": {
       "PM_max": 0.0,
-      "IM_max": 1.0,
+      "IM_max": 1.24,
       "NM_max": 2.25,
       "UM_min": 2.26
     },
@@ -93,7 +149,39 @@
       "IM_max": 1.5,
       "NM_min": 2.0
     },
+    "TPMT": {
+      "PM_max": 0.0,
+      "IM_max": 1.0,
+      "NM_min": 2.0
+    },
+    "NUDT15": {
+      "PM_max": 0.0,
+      "IM_max": 1.5,
+      "NM_min": 2.0
+    },
     "UGT1A1": {
+      "PM_max": 1.0,
+      "IM_max": 1.5,
+      "NM_min": 2.0
+    },
+    "CYP3A5": {
+      "PM_max": 0.0,
+      "IM_max": 1.0,
+      "NM_min": 2.0
+    },
+    "CYP2B6": {
+      "PM_max": 1.0,
+      "IM_max": 1.5,
+      "NM_max": 2.0,
+      "RM_max": 2.5,
+      "UM_min": 2.51
+    },
+    "NAT2": {
+      "PM_max": 0.0,
+      "IM_max": 1.0,
+      "NM_min": 2.0
+    },
+    "CYP3A4": {
       "PM_max": 1.0,
       "IM_max": 1.5,
       "NM_min": 2.0
@@ -121,7 +209,7 @@
       "risk_phenotypes": ["UM", "PM"],
       "guideline": "CPIC SSRI 2023",
       "reversible_precautionary_hold": true,
-      "action_confirmed": "En CYP2C19 UM riesgo alto de falla terapéutica por aclaramiento acelerado; si además existe fenoconversión CYP2D6 PM (ej. bupropión), evitar ISRS/TCAs dependientes de 2D6 y preferir desvenlafaxina (eliminación independiente de CYP2C19/2D6).",
+      "action_confirmed": "En CYP2C19 UM riesgo alto de falla terapéutica por aclaramiento acelerado; en CYP2C19 PM reducir dosis 50 % por riesgo de prolongación QT. Si coexiste fenoconversión CYP2D6 PM (ej. bupropión), preferir desvenlafaxina (independiente de CYP2C19/2D6).",
       "action_provisional": "Revisar respuesta clínica; valorar alternativa independiente de CYP2C19/2D6 (desvenlafaxina) mientras se confirma CYP2C19 CLIA."
     },
     "azatioprina": {
@@ -129,17 +217,17 @@
       "risk_phenotypes": ["PM", "IM"],
       "guideline": "CPIC Thiopurines 2018/2024",
       "reversible_precautionary_hold": true,
-      "action_confirmed": "CONTRAINDICAR azatioprina/6-MP en NUDT15 PM o TPMT PM (riesgo letal de mielosupresión/pancitopenia). En enfermedad de Crohn elegir terapia biológica anti-TNF o metotrexato. Nota: TPMT *1/*1 NO protege si NUDT15 es *3/*3.",
+      "action_confirmed": "CONTRAINDICAR azatioprina/6-MP en NUDT15 PM o TPMT PM (riesgo letal de mielosupresión/pancitopenia); en IM reducir dosis inicial 30–70 % y titular con hemograma estrecho. En enfermedad de Crohn elegir terapia biológica anti-TNF o metotrexato. Nota: TPMT *1/*1 NO protege si NUDT15 es *3/*3.",
       "action_provisional": "FRENO PRECAUTORIO STAT: NO iniciar azatioprina hoy; usar puente terapéutico seguro (anti-TNF/corticoides/MTX) mientras se confirma NUDT15 + TPMT en CLIA (24-72 h)."
     },
     "carbamazepina": {
       "gene": "HLA_CLASS_AROMATIC",
       "risk_phenotypes": ["HLA-B*15:02_POS", "HLA-A*31:01_POS"],
       "guideline": "CPIC HLA-Carbamazepine 2017 / FDA Boxed Warning",
-      "aromatic_class_blocked": ["carbamazepina", "oxcarbazepina", "fenitoina", "fosfenitoina"],
+      "aromatic_class_blocked": ["carbamazepina", "oxcarbazepina", "fenitoina", "fosfenitoina", "lamotrigina"],
       "reversible_precautionary_hold": true,
-      "action_confirmed": "PROHIBIR carbamazepina y TODA la clase aromática (oxcarbazepina, fenitoína, fosfenitoína) si HLA-B*15:02 (+) por riesgo letal de SJS/TEN; si HLA-A*31:01 (+) prohibir carbamazepina por DRESS. Alternativa segura inmediata: levetiracetam (epilepsia) o pregabalina/gabapentina (neuralgia).",
-      "action_provisional": "Puente seguro inmediato: iniciar alternativa no aromática (levetiracetam / pregabalina) y ordenar tipificación HLA PCR-SSO CLIA (24-72 h)."
+      "action_confirmed": "PROHIBIR carbamazepina y TODA la clase aromática (oxcarbazepina, fenitoína, fosfenitoína; evitar también lamotrigina por FDA Boxed Warning) si HLA-B*15:02 (+) por riesgo letal de SJS/TEN; si HLA-A*31:01 (+) prohibir carbamazepina por DRESS. Alternativa segura inmediata: levetiracetam / lacosamida (epilepsia) o pregabalina/gabapentina (neuralgia).",
+      "action_provisional": "Puente seguro inmediato: iniciar alternativa no aromática (levetiracetam / lacosamida / pregabalina) y ordenar tipificación HLA PCR-SSO CLIA (24-72 h)."
     },
     "alopurinol": {
       "gene": "HLA-B*58:01",
@@ -148,6 +236,14 @@
       "reversible_precautionary_hold": true,
       "action_confirmed": "CONTRAINDICAR alopurinol por alto riesgo de SJS/TEN/DRESS. Alternativa: febuxostat (si el paciente tiene CAD/enfermedad cardiovascular establecida, evaluar advertencia CV CARES y priorizar uricosúricos coadyuvantes como losartán + iSGLT2 o benzbromarona según eGFR).",
       "action_provisional": "Retener inicio de alopurinol; ordenar PCR-SSO HLA-B*58:01 CLIA (24-48 h) y controlar brote agudo con manejo antiinflamatorio seguro."
+    },
+    "abacavir": {
+      "gene": "HLA-B*57:01",
+      "risk_phenotypes": ["HLA-B*57:01_POS"],
+      "guideline": "CPIC Abacavir 2014 / FDA Boxed Warning / PREDICT-1 NEJM",
+      "reversible_precautionary_hold": true,
+      "action_confirmed": "CONTRAINDICACIÓN ABSOLUTA DE POR VIDA para abacavir (Ziagen/Triumeq) por riesgo ~50 % de reacción de hipersensibilidad potencialmente mortal. Elegir régimen sin abacavir (ej. tenofovir alafenamida/emtricitabina + dolutegravir o bictegravir).",
+      "action_provisional": "NO iniciar abacavir hasta confirmar tipificación HLA-B*57:01 negativa en laboratorio CLIA."
     },
     "irinotecan": {
       "gene": "UGT1A1",
@@ -160,7 +256,7 @@
     "capecitabina": {
       "gene": "DPYD",
       "risk_phenotypes": ["PM", "IM"],
-      "guideline": "CPIC Fluoropyrimidines 2018/2024 (incluye *2A, HapB3 y c.557A>G)",
+      "guideline": "CPIC Fluoropyrimidines 2018/2024 (incluye *2A, *13, HapB3, c.2846A>T y c.557A>G)",
       "reversible_precautionary_hold": false,
       "action_confirmed": "En DPYD IM (AS 1,0-1,5, incl. c.557A>G o HapB3): reducir dosis inicial al 50 % y titular por toxicidad/TDM. En DPYD PM (AS 0-0,5): CONTRAINDICAR fluoropirimidinas.",
       "action_provisional": "NO recortar quimioterapia curativa solo por un chip DTC; solicitar confirmación DPYD CLIA STAT + uracilo plasmático en frío antes del ciclo 1."
@@ -186,7 +282,7 @@
       "risk_phenotypes": ["HIGH_SENSITIVITY", "MODERATE_SENSITIVITY"],
       "guideline": "CPIC Warfarin 2017 + IWPC Quantitative Algorithm + EAS/ACC-AHA Non-Valvular AF DOAC Gate",
       "reversible_precautionary_hold": true,
-      "action_confirmed": "Si es FA NO valvular (especialmente en ancestría EAS con riesgo HIC 2-4x o edad >=70): PREFERIR DOAC (apixabán/edoxabán ajustado a eGFR) que reduce HIC ~50 %. Si warfarina es obligatoria (FA valvular/prótesis): usar dosis inicial calculada por algoritmo IWPC (frec. 1,0-2,0 mg/d, jamás 5 mg/d) + INR día 3.",
+      "action_confirmed": "Si es FA NO valvular (especialmente en ancestría EAS con riesgo HIC 2-4x o edad >=70): PREFERIR DOAC (apixabán/edoxabán ajustado a eGFR) que reduce HIC ~50 %. Si warfarina es obligatoria (FA valvular/prótesis): usar dosis inicial calculada por algoritmo IWPC conjunto (VKORC1 + CYP2C9 + CYP4F2, jamás 5 mg/d a ciegas) + INR día 3.",
       "action_provisional": "Puente seguro inmediato en FA no valvular: cambiar hoy a DOAC tras medir creatinina/eGFR (evita esperar CLIA). Si FA valvular: iniciar baja dosis conservadora con INR estricto y confirmar VKORC1/CYP2C9 por qPCR CLIA 24-48 h."
     },
     "simvastatina": {
@@ -210,7 +306,7 @@
       "risk_phenotypes": ["PM", "IM"],
       "guideline": "CPIC NSAIDs 2020",
       "reversible_precautionary_hold": true,
-      "action_confirmed": "SUSPENDER celecoxib/AINEs (CYP2C9 PM/IM eleva exposición y sangrado GI/renal, colisión crítica si coexiste warfarina y ERC 3b-5). Preferir analgesia tópica o paracetamol ajustado.",
+      "action_confirmed": "SUSPENDER o reducir 50–75 % celecoxib/AINEs (CYP2C9 PM/IM eleva exposición y sangrado GI/renal, colisión crítica si coexiste warfarina y ERC 3b-5). Preferir analgesia tópica o paracetamol ajustado.",
       "action_provisional": "Puente reversible seguro: suspender AINE oral hoy (alto riesgo de sangrado/nefrotoxicidad con warfarina/ERC) y confirmar CYP2C9 CLIA."
     },
     "lecanemab": {
@@ -250,7 +346,7 @@
       "risk_phenotypes": ["EXPRESSER"],
       "guideline": "CPIC Tacrolimus 2015 (incluye *3, *6, *7)",
       "reversible_precautionary_hold": false,
-      "action_confirmed": "CYP3A5 expresor (*1/*1 o *1/*3): requiere iniciar 1,5-2x dosis estándar (máx 0,3 mg/kg/d) con TDM estrecho en caso de futuro trasplante renal para evitar rechazo agudo.",
+      "action_confirmed": "CYP3A5 expresor (*1/*1 o *1/*3): requiere iniciar 1,5-2x dosis estándar (máx 0,3 mg/kg/d) con TDM estrecho en trasplante renal para evitar rechazo agudo. En no-expresor (*3/*3, *3/*6, *3/*7): usar dosis estándar habitual (NUNCA duplicar).",
       "action_provisional": "Guardar alerta de triage y confirmar CYP3A5 (*3/*6/*7) por panel CLIA antes de un eventual trasplante."
     },
     "oxidativos_g6pd": {
@@ -260,6 +356,46 @@
       "reversible_precautionary_hold": true,
       "action_confirmed": "EVITAR rasburicasa, primaquina, tafenoquina, dapsona, azul de metileno y habas (riesgo de hemólisis aguda severa). Además, G6PD invalida HbA1c (falsa baja por menor vida media eritrocitaria): usar OGTT 75 g o fructosamina para tamizaje/control glucémico.",
       "action_provisional": "Precaución preventiva contra rasburicasa/primaquina/dapsona y habas; confirmar con actividad enzimática cuantitativa G6PD RBC (sin transfusión <90-120 d) y reemplazar HbA1c por OGTT/fructosamina."
+    },
+    "sertralina_efavirenz": {
+      "gene": "CYP2B6",
+      "risk_phenotypes": ["PM", "IM"],
+      "guideline": "CPIC Efavirenz 2019 / CPIC SSRI 2023 / FDA Sec. 1",
+      "reversible_precautionary_hold": true,
+      "action_confirmed": "CYP2B6 PM: reducir efavirenz a 200 mg/día o cambiar a dolutegravir/bictegravir (evita toxicidad neurológica 3-5x); en sertralina iniciar a dosis menor y titular lento (o elegir alternativa independiente).",
+      "action_provisional": "Vigilar efectos adversos de sertralina/efavirenz y confirmar CYP2B6 (*6/*18) en panel PGx CLIA."
+    },
+    "hidralazina": {
+      "gene": "NAT2",
+      "risk_phenotypes": ["PM"],
+      "guideline": "CPIC NAT2-Hydralazine 2025 (Nivel A)",
+      "reversible_precautionary_hold": true,
+      "action_confirmed": "NAT2 acetilador lento (PM): iniciar dosis reducida de hidralazina, limitar techo diario (<200 mg/día) o elegir otro antihipertensivo para prevenir lupus inducido por fármacos.",
+      "action_provisional": "Valorar antihipertensivo alternativo o dosis inicial baja de hidralazina hasta confirmar NAT2 CLIA."
+    },
+    "succinilcolina_mivacurio": {
+      "gene": "BCHE",
+      "risk_phenotypes": ["DEFICIENT"],
+      "guideline": "FDA Sec. 1 / DPWG / RNPGx (Exento de TTB)",
+      "reversible_precautionary_hold": true,
+      "action_confirmed": "HARD-STOP ANESTÉSICO (BCHE deficiente): EVITAR succinilcolina y mivacurio por riesgo >90 % de apnea postoperatoria prolongada (2-8+ h). Usar rocuronio o cisatracurio.",
+      "action_provisional": "Informar al anestesiólogo para preferir rocuronio/cisatracurio y confirmar actividad BChE plasmática o genética CLIA."
+    },
+    "quetiapina": {
+      "gene": "CYP3A4",
+      "risk_phenotypes": ["PM"],
+      "guideline": "DPWG CYP3A4-Quetiapine / FDA Sec. 1",
+      "reversible_precautionary_hold": true,
+      "action_confirmed": "CYP3A4 PM (*22/*22 o *20): reducir dosis inicial de quetiapina al 30 % de lo habitual o elegir antipsicótico alternativo (evita sedación severa, hipotensión y QT prolongado).",
+      "action_provisional": "Iniciar quetiapina con titulación muy baja y confirmar CYP3A4 en panel CLIA."
+    },
+    "ivacaftor_trikafta": {
+      "gene": "CFTR",
+      "risk_phenotypes": ["RESPONSIVE_VARIANT"],
+      "guideline": "CPIC CFTR / FDA Sec. 1",
+      "reversible_precautionary_hold": false,
+      "action_confirmed": "Elegibilidad farmacogenética CFTR: las variantes confirmadas guían terapia dirigida con moduladores CFTR (ivacaftor o terapia triple elexacaftor/tezacaftor/ivacaftor) exclusivamente en pacientes con fibrosis quística diagnosticada.",
+      "action_provisional": "Confirmar variantes exactas de CFTR en panel clínico CLIA en unidad de fibrosis quística."
     }
   }
 }

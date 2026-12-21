@@ -1,36 +1,61 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "phenoconversion_v31",
-  "description": "Factores multiplicativos isoforma-específicos de fenoconversión por DDI farmacológico, disfunción hepática (Child-Pugh), disfunción renal (eGFR) e inflamación aguda (CRP).",
+  "description": "Core v3.2: Factores multiplicativos isoforma-específicos de fenoconversión por DDI (~35 fármacos FDA incl. Paxlovid, brivudina->DPYD, alopurinol->XO e inductores potentes), Child-Pugh, eGFR e inflamación (CRP: CYP2C9 corregido a 1.0).",
   "hepatic_child_pugh": {
-    "NONE": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
-    "A": {"CYP3A4": 0.59, "CYP2C19": 0.32, "CYP2D6": 0.76, "CYP2C9": 0.69, "UGT1A1": 0.75, "OATP1B1": 0.70},
-    "B": {"CYP3A4": 0.39, "CYP2C19": 0.26, "CYP2D6": 0.33, "CYP2C9": 0.54, "UGT1A1": 0.22, "OATP1B1": 0.45},
-    "C": {"CYP3A4": 0.25, "CYP2C19": 0.12, "CYP2D6": 0.11, "CYP2C9": 0.33, "UGT1A1": 0.12, "OATP1B1": 0.25}
+    "NONE": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "A": {"CYP3A4": 0.59, "CYP2C19": 0.32, "CYP2D6": 0.76, "CYP2C9": 0.69, "UGT1A1": 0.75, "OATP1B1": 0.70, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "B": {"CYP3A4": 0.39, "CYP2C19": 0.26, "CYP2D6": 0.33, "CYP2C9": 0.54, "UGT1A1": 0.22, "OATP1B1": 0.45, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "C": {"CYP3A4": 0.25, "CYP2C19": 0.12, "CYP2D6": 0.11, "CYP2C9": 0.33, "UGT1A1": 0.12, "OATP1B1": 0.25, "DPYD": 1.0, "XO_THIOPURINE": 1.0}
   },
   "inflam_crp": {
     "threshold_mg_l": 50.0,
-    "normal": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
-    "elevated": {"CYP3A4": 0.39, "CYP2C19": 0.43, "CYP2D6": 1.0, "CYP2C9": 1.79, "UGT1A1": 0.85, "OATP1B1": 0.70}
+    "normal": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "elevated": {"CYP3A4": 0.39, "CYP2C19": 0.43, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 0.85, "OATP1B1": 0.70, "DPYD": 1.0, "XO_THIOPURINE": 1.0}
   },
   "renal_egfr": {
-    "normal_ge_60": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0},
-    "ckd3_30_to_59": {"CYP3A4": 1.0, "CYP2C19": 0.90, "CYP2D6": 0.80, "CYP2C9": 0.85, "UGT1A1": 0.90, "OATP1B1": 0.60},
-    "ckd45_le_30": {"CYP3A4": 1.0, "CYP2C19": 0.80, "CYP2D6": 0.60, "CYP2C9": 0.75, "UGT1A1": 0.80, "OATP1B1": 0.32}
+    "normal_ge_60": {"CYP3A4": 1.0, "CYP2C19": 1.0, "CYP2D6": 1.0, "CYP2C9": 1.0, "UGT1A1": 1.0, "OATP1B1": 1.0, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "ckd3_30_to_59": {"CYP3A4": 1.0, "CYP2C19": 0.90, "CYP2D6": 0.80, "CYP2C9": 0.85, "UGT1A1": 0.90, "OATP1B1": 0.60, "DPYD": 1.0, "XO_THIOPURINE": 1.0},
+    "ckd45_le_30": {"CYP3A4": 1.0, "CYP2C19": 0.80, "CYP2D6": 0.60, "CYP2C9": 0.75, "UGT1A1": 0.80, "OATP1B1": 0.32, "DPYD": 1.0, "XO_THIOPURINE": 1.0}
   },
   "ddi_modifiers": {
     "bupropion": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Bupropión inhibe fuertemente CYP2D6 (fenoconversión a PM efectiva independientemente del genotipo o chip DTC)."},
     "fluoxetine": {"CYP2D6": 0.0, "CYP2C19": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluoxetina (y norfluoxetina) convierte CYP2D6 a PM y reduce CYP2C19 hasta 5 semanas tras suspensión."},
     "paroxetine": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Paroxetina inhibe fuertemente CYP2D6 (fenoconversión PM)."},
     "quinidine": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Quinidina inhibe fuertemente CYP2D6."},
+    "terbinafine": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Terbinafina inhibe fuertemente CYP2D6 (fenoconversión PM prolongada)."},
+    "cinacalcet": {"CYP2D6": 0.0, "strength": "STRONG_INHIBITOR", "clinical_note": "Cinacalcet inhibe fuertemente CYP2D6."},
     "duloxetine": {"CYP2D6": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Duloxetina inhibe moderadamente CYP2D6."},
     "mirabegron": {"CYP2D6": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Mirabegrón inhibe moderadamente CYP2D6."},
+    "abiraterone": {"CYP2D6": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Abiraterona inhibe moderadamente CYP2D6."},
+    "sertraline": {"CYP2D6": 0.7, "strength": "WEAK_MODERATE_INHIBITOR", "clinical_note": "Sertralina en dosis altas (>=150 mg/d) inhibe moderadamente CYP2D6."},
     "omeprazole": {"CYP2C19": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Omeprazol inhibe CYP2C19 y reduce activación de clopidogrel."},
     "esomeprazole": {"CYP2C19": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Esomeprazol inhibe CYP2C19 y reduce activación de clopidogrel."},
     "fluvoxamine": {"CYP2C19": 0.1, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluvoxamina inhibe fuertemente CYP2C19."},
-    "fluconazole": {"CYP2C19": 0.2, "CYP2C9": 0.4, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluconazol inhibe CYP2C19 y CYP2C9 (alto riesgo con warfarina/AINEs)."},
-    "amiodarone": {"CYP2C9": 0.5, "CYP2D6": 0.5, "CYP3A4": 0.6, "strength": "MODERATE_INHIBITOR", "clinical_note": "Amiodarona inhibe CYP2C9 y potencia warfarina."},
+    "ticlopidine": {"CYP2C19": 0.1, "strength": "STRONG_INHIBITOR", "clinical_note": "Ticlopidina inhibe fuertemente CYP2C19."},
+    "moclobemide": {"CYP2C19": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Moclobemida inhibe moderadamente CYP2C19."},
+    "fluconazole": {"CYP2C19": 0.2, "CYP2C9": 0.4, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Fluconazol inhibe CYP2C19 y CYP2C9 (alto riesgo con warfarina/AINEs/clopidogrel)."},
+    "voriconazole": {"CYP3A4": 0.1, "CYP2C19": 0.3, "CYP2C9": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Voriconazol inhibe fuertemente CYP3A4 y CYP2C19/2C9."},
+    "miconazole": {"CYP2C9": 0.2, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Miconazol (incluso gel oral) inhibe fuertemente CYP2C9 y dispara INR con warfarina."},
+    "amiodarone": {"CYP2C9": 0.5, "CYP2D6": 0.5, "CYP3A4": 0.6, "strength": "MODERATE_INHIBITOR", "clinical_note": "Amiodarona inhibe CYP2C9 y potencia warfarina (vida media muy prolongada)."},
+    "sulfamethoxazole": {"CYP2C9": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Cotrimoxazol (sulfametoxazol) inhibe CYP2C9 y aumenta riesgo de sangrado con warfarina/fenitoína."},
+    "ritonavir": {"CYP3A4": 0.0, "CYP2D6": 0.5, "OATP1B1": 0.4, "strength": "STRONG_INHIBITOR", "clinical_note": "Ritonavir / Paxlovid inhibe de forma casi total CYP3A4 (riesgo grave con estatinas, quetiapina, tacrolimus, DOACs)."},
+    "paxlovid": {"CYP3A4": 0.0, "CYP2D6": 0.5, "OATP1B1": 0.4, "strength": "STRONG_INHIBITOR", "clinical_note": "Paxlovid (nirmatrelvir/ritonavir) bloquea fuertemente CYP3A4 durante 5-8 días (pausar o sustituir sustratos críticos)."},
+    "itraconazole": {"CYP3A4": 0.05, "strength": "STRONG_INHIBITOR", "clinical_note": "Itraconazol inhibe fuertemente CYP3A4."},
+    "ketoconazole": {"CYP3A4": 0.05, "strength": "STRONG_INHIBITOR", "clinical_note": "Ketoconazol inhibe fuertemente CYP3A4."},
+    "posaconazole": {"CYP3A4": 0.1, "strength": "STRONG_INHIBITOR", "clinical_note": "Posaconazol inhibe fuertemente CYP3A4."},
     "clarithromycin": {"CYP3A4": 0.15, "OATP1B1": 0.4, "strength": "STRONG_INHIBITOR", "clinical_note": "Claritromicina inhibe CYP3A4 y OATP1B1 (riesgo de rabdomiólisis con estatinas)."},
-    "rifampin": {"CYP3A4": 2.5, "CYP2C19": 2.0, "CYP2C9": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Rifampicina induce fuertemente múltiples CYPs."}
+    "erythromycin": {"CYP3A4": 0.4, "strength": "MODERATE_INHIBITOR", "clinical_note": "Eritromicina inhibe moderadamente CYP3A4."},
+    "diltiazem": {"CYP3A4": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Diltiazem inhibe moderadamente CYP3A4."},
+    "verapamil": {"CYP3A4": 0.5, "strength": "MODERATE_INHIBITOR", "clinical_note": "Verapamilo inhibe moderadamente CYP3A4."},
+    "cyclosporine": {"OATP1B1": 0.15, "CYP3A4": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Ciclosporina inhibe fuertemente OATP1B1 (contraindica simvastatina/pitavastatina y dispara exposición a estatinas)."},
+    "gemfibrozil": {"OATP1B1": 0.25, "CYP2C9": 0.5, "strength": "STRONG_INHIBITOR", "clinical_note": "Gemfibrozilo inhibe OATP1B1 y CYP2C8 (alto riesgo de rabdomiólisis con estatinas)."},
+    "brivudine": {"DPYD": 0.0, "strength": "LETHAL_NON_CYP_INHIBITOR", "clinical_note": "CONTRAINDICACIÓN LETAL (EMA/FDA): Brivudina bloquea irreversiblemente la enzima DPD (DPYD = PM completo durante >=4 semanas) -> toxicidad MORTAL con 5-FU, capecitabina o flucitosina aun con genotipo DPYD *1/*1."},
+    "allopurinol": {"XO_THIOPURINE": 0.2, "strength": "LETHAL_NON_CYP_INHIBITOR", "clinical_note": "Alopurinol inhibe xantina oxidasa (XO): cuadruplica toxicidad medular de azatioprina / 6-mercaptopurina (reducir tiopurina al 25-33 % o evitar combinación)."},
+    "febuxostat": {"XO_THIOPURINE": 0.1, "strength": "LETHAL_NON_CYP_INHIBITOR", "clinical_note": "CONTRAINDICACIÓN: Febuxostat inhibe potentemente xantina oxidasa -> pancitopenia grave con azatioprina/6-MP."},
+    "rifampin": {"CYP3A4": 2.5, "CYP2C19": 2.0, "CYP2C9": 1.8, "UGT1A1": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Rifampicina induce fuertemente múltiples CYPs y UGT1A1 (riesgo de falla terapéutica con warfarina, DOACs, anticonceptivos, tacrolimus, estatinas)."},
+    "carbamazepine": {"CYP3A4": 2.2, "CYP2C9": 1.8, "CYP2C19": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Carbamazepina induce potentemente CYP3A4/2C9/2C19 (reduce eficacia de DOACs, warfarina, anticonceptivos y psicofármacos)."},
+    "phenytoin": {"CYP3A4": 2.2, "CYP2C9": 1.8, "CYP2C19": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Fenitoína induce potentemente CYP3A4/2C9/2C19."},
+    "st_johns_wort": {"CYP3A4": 2.2, "CYP2C19": 1.8, "strength": "STRONG_INDUCER", "clinical_note": "Hierba de San Juan (Hypericum perforatum) induce potentemente CYP3A4 y P-gp (falla de anticonceptivos, anticoagulantes, inmunosupresores y antidepresivos)."}
   }
 }

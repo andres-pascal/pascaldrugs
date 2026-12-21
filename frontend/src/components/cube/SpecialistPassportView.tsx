@@ -66,7 +66,7 @@ export function SpecialistPassportView({
     }
     if (!isCube31QrPayload(raw)) {
       setDecodedOffline(null);
-      setDecodeErr("El código debe comenzar por 'CUBE31:' (pasaporte offline del Cubo v3.1).");
+      setDecodeErr("El código debe comenzar por 'CUBE31:' (pasaporte offline del Cubo v3.2).");
       return;
     }
     try {

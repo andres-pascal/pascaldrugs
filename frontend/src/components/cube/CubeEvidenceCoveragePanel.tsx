@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArrowUpRight,
   BarChart3,
   BookOpenCheck,
   CheckCircle2,
@@ -27,6 +28,7 @@ import {
   type EvidenceLevel,
   type KbManifestStatus,
 } from "@/lib/cube";
+import { CubeFeatureEvidenceDossier } from "./CubeFeatureEvidenceDossier";
 
 interface IngestionStats {
   totalRawLinesScanned: number;
@@ -39,6 +41,8 @@ interface CubeEvidenceCoveragePanelProps {
   response: CubeSliceResponse;
   manifest: KbManifestStatus | null;
   ingestionStats?: IngestionStats | null;
+  focusedFeatureKey?: string | null;
+  onSelectFeatureKey?: (key: string) => void;
 }
 
 interface CoverageRow {
@@ -206,11 +210,22 @@ export function CubeEvidenceCoveragePanel({
   response,
   manifest,
   ingestionStats,
+  focusedFeatureKey,
+  onSelectFeatureKey,
 }: CubeEvidenceCoveragePanelProps) {
   const [auditFilter, setAuditFilter] = useState<AuditFilter>("ALL");
   const [explorerLevel, setExplorerLevel] = useState<EvidenceLevel | "ALL">("ALL");
   const [explorerCat, setExplorerCat] = useState<EvidenceCategory | "ALL">("ALL");
   const [explorerQuery, setExplorerQuery] = useState("");
+
+  const focusDossierFeature = (featureKey: string) => {
+    onSelectFeatureKey?.(featureKey);
+    if (typeof document !== "undefined") {
+      document
+        .getElementById("dossier-evidencia-caracteristica")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const renderedView = response.rendered_view as {
     auditoria_comparabilidad_cubo?: CoverageRow[];
@@ -272,7 +287,7 @@ export function CubeEvidenceCoveragePanel({
     request.assay.platform;
 
   // Fallback derived counts if numerical summary wasn't attached yet
-  const totalCubeClinical = num?.universo_cubo.total_clinicos ?? 53;
+  const totalCubeClinical = num?.universo_cubo.total_clinicos ?? 131;
   const totalCubeNoise = num?.universo_cubo.total_ruido_vigilado ?? 17;
   const totalCubeRefs = num?.universo_cubo.total_referencias_cubo ?? 70;
   const analyzedCount = num?.en_esta_consulta.total_elementos_analizados ?? rows.length;
@@ -395,10 +410,10 @@ export function CubeEvidenceCoveragePanel({
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-0.5 text-xs font-extrabold">
               <Microscope className="h-3.5 w-3.5" />
-              Módulo de Evidencia y Comparabilidad con el Cubo
+              Módulo de Evidencia, Jerarquía y Comparabilidad con el Cubo
             </span>
             <h2 className="text-lg font-extrabold sm:text-xl">
-              ¿Cuántos datos analizamos, cuántos tiene el Cubo y por qué algunos no se pueden usar?
+              Evidencia por característica, jerarquía accionable y cobertura real de tu prueba
             </h2>
             <p className="max-w-3xl text-xs leading-relaxed text-white/95 sm:text-sm">
               Tipo de prueba evaluada: <strong>{platformPlain}</strong>{" "}
@@ -419,6 +434,14 @@ export function CubeEvidenceCoveragePanel({
           )}
         </div>
       </div>
+
+      {/* CENTERPIECE: Feature-Centered Evidence Dossier & 5-Grade Cube Hierarchy (Grado A -> E) */}
+      <CubeFeatureEvidenceDossier
+        request={request}
+        response={response}
+        focusedFeatureKey={focusedFeatureKey}
+        onSelectFeatureKey={onSelectFeatureKey}
+      />
 
       {/* NEW: Executive Numerical Accounting Dashboard */}
       <section className="rounded-3xl border border-indigo-200 bg-white p-4 shadow-xs sm:p-5 space-y-4">
@@ -715,11 +738,21 @@ export function CubeEvidenceCoveragePanel({
                     <span className="font-semibold text-teal-900">
                       Cómo resolver o confirmar: {r.modalidad_sugerida}
                     </span>
-                    {r.fuentes_evidencia.length > 0 && (
-                      <span className="text-slate-500">
-                        Guías: {r.fuentes_evidencia.join(" · ")}
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {r.fuentes_evidencia.length > 0 && (
+                        <span className="text-slate-500">
+                          Guías: {r.fuentes_evidencia.join(" · ")}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => focusDossierFeature(r.marcador)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-extrabold text-indigo-900 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                      >
+                        Ver dossier y jerarquía
+                        <ArrowUpRight className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -823,7 +856,7 @@ export function CubeEvidenceCoveragePanel({
           </div>
           <p className="text-xs leading-relaxed text-slate-600">
             Además de los <strong>{totalCubeClinical}</strong> marcadores clínicos que evalúa el motor
-            del Cubo v3.1 hoy, aquí puedes explorar <strong>toda la evidencia genética validada (2025–2026)</strong>:
+            del Cubo v3.2 hoy, aquí puedes explorar <strong>toda la evidencia genética validada (2025–2026)</strong>:
             qué sí sirve en medicina (Nivel 1 y 2), qué está debatido (Nivel 3), qué es solo curiosidad
             (Nivel 4) y qué está refutado (Nivel 5). Haz clic en cualquier nivel para filtrar:
           </p>
@@ -954,7 +987,7 @@ export function CubeEvidenceCoveragePanel({
                           }`}
                         >
                           {item.engineStatus === "ACTIVO_EN_MOTOR_V31"
-                            ? "Activo en Cubo v3.1"
+                            ? "Activo en Cubo v3.2"
                             : item.engineStatus === "FILTRADO_AUTOMATICAMENTE"
                               ? "Filtrado por el Cubo"
                               : "Catálogo de referencia"}
@@ -981,13 +1014,23 @@ export function CubeEvidenceCoveragePanel({
                     </p>
                   </div>
 
-                  <div className="space-y-1 border-t border-slate-200/80 pt-2 text-[11px]">
+                  <div className="space-y-1.5 border-t border-slate-200/80 pt-2 text-[11px]">
                     <p className="text-teal-950">
                       <strong>Qué técnica logra leerlo:</strong> {item.readableBy}
                     </p>
-                    <p className="font-semibold text-slate-500">
-                      Respaldo: {item.scientificSources}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-semibold text-slate-500">
+                        Respaldo: {item.scientificSources}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => focusDossierFeature(item.id)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-extrabold text-indigo-900 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                      >
+                        Abrir ficha completa
+                        <ArrowUpRight className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );

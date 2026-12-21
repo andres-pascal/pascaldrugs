@@ -1,7 +1,7 @@
 {
-  "schema_version": "3.1.0",
+  "schema_version": "3.2.0",
   "table_name": "assay_manifests_qc_v31",
-  "description": "Manifiestos de sondas (tellmeGen GSA v3 vs custom vs WES/WGS/HiFi), escala de credibilidad Tier 1-5, umbrales AF_pop_matched y enrutador de examen confirmatorio.",
+  "description": "Core v3.2: Manifiestos de sondas (GSA v3 vs custom vs WES vs WGS short-read sin callers especializados vs HiFi), escala Tier 1-5, overrides AF_pop_matched normalizados y enrutador confirmatorio.",
   "platforms": {
     "DTC_ARRAY_RAW": {
       "label": "Microarray DTC crudo (ej. tellmeGen / 23andMe / Illumina GSA v3 GRCh37)",
@@ -66,26 +66,35 @@
       "CYP2C9*2",
       "CYP2C9*3",
       "VKORC1_-1639",
+      "CYP4F2*3",
       "SLCO1B1*5",
       "ABCG2_c421CA",
       "NUDT15*3",
       "UGT1A1*6",
       "ALDH2*2",
+      "ADH1B*2",
       "F5_Leiden",
       "HFE_C282Y",
       "G6PD_A_minus",
       "LCT_13910",
       "TPMT*3B",
-      "TPMT*3C"
+      "TPMT*3C",
+      "NAT2*5",
+      "NAT2*6"
     ],
     "custom_manifest_dependent": [
       "APOE_rs429358",
       "MT-RNR1_m1555AG",
+      "MT-RNR1_m1494CT",
       "G6PD_Med_rs5030868",
       "DPYD*2A"
     ],
     "blind_loci_on_dtc_array": [
       "CYP2D6",
+      "CYP2B6",
+      "CYP3A4",
+      "BCHE",
+      "CFTR",
       "HLA-B*15:02",
       "HLA-B*58:01",
       "HLA-B*57:01",
@@ -115,18 +124,29 @@
     "blind_loci_on_wes": [
       "CYP2C19*17",
       "VKORC1_-1639",
+      "VKORC1",
       "CYP3A5*3",
+      "CYP3A4*22",
       "UGT1A1*28",
       "DPYD_HapB3",
       "CYP2D6",
       "PRS"
     ],
+    "blind_loci_on_wgs_short_standard_vcf": {
+      "SMN1": {"required_caller": "SMN1_CALLER", "always_blind_without_caller": true, "modality": "mlpa_ddpcr", "note": "SMN1/SMN2 exige caller especializado (SMNCopyNumberCaller) o MLPA/ddPCR."},
+      "FMR1": {"required_caller": "STR_EXPANSION_CALLER", "always_blind_without_caller": true, "modality": "tp_pcr", "note": "Expansión CGG de FMR1 es ciega en VCF estándar short-read (requiere ExpansionHunter o TP-PCR)."},
+      "CYP2D6": {"required_caller": "CYP2D6_CALLER", "always_blind_without_caller": false, "modality": "mlpa_ddpcr", "note": "En VCF WGS short-read sin Cyrius/Aldy4/Stargazer, los híbridos (*36+*10) y CNVs de CYP2D6 son puntos ciegos."},
+      "HLA": {"required_caller": "HLA_CALLER", "always_blind_without_caller": false, "modality": "hla_typing", "note": "En VCF WGS short-read sin HLA-HD/HLA-LA/OptiType, la tipificación HLA de alta resolución no es confiable."},
+      "PMS2": {"required_caller": "CNV_SV_CALLER", "always_blind_without_caller": false, "modality": "ngs_panel", "note": "Exones 12-15 de PMS2 tienen alta homología con el pseudogén PMS2CL en lecturas cortas estándar."},
+      "CHEK2": {"required_caller": "CNV_SV_CALLER", "always_blind_without_caller": false, "modality": "ngs_panel", "note": "Exones 10-14 de CHEK2 presentan pseudogenes en VCF short-read estándar sin caller dedicado."},
+      "MT-RNR1": {"required_caller": "MTDNA_CALLER", "always_blind_without_caller": false, "modality": "qpcr_pgx", "note": "Requiere caller mitocondrial dedicado (Mutect2-MT / DRAGEN-MT) y profundidad >=100x para evitar artefactos NUMT."}
+    },
     "asymmetric_loci_on_dtc": {
       "MT-RNR1": {
         "alt_homoplasmic_state": "ACTIONABLE_PROVISIONAL_CONFIRM",
         "alt_reversibility_subtype": "PROV_PRECAUTIONARY_HOLD_ALLOWED",
         "ref_or_negative_state": "INDETERMINATE_BLIND_SPOT",
-        "rationale": "Una llamada directa homoplásmica m.1555A>G en chip tiene alta probabilidad real y justifica evitar aminoglucósidos preventivamente hasta CLIA; en cambio 0/0 en chip es ciego a heteroplasmia (<35% VAF) y nunca descarta el riesgo."
+        "rationale": "Una llamada directa homoplásmica m.1555A>G o m.1494C>T en chip tiene alta probabilidad real y justifica evitar aminoglucósidos preventivamente hasta CLIA; en cambio 0/0 en chip es ciego a heteroplasmia (<35% VAF) y nunca descarta el riesgo."
       }
     },
     "per_variant_mixed_qc_genes": {
@@ -145,11 +165,17 @@
     "common_snp_high_vpp_cutoff": 0.01,
     "pop_matched_overrides": {
       "G6PD_Med_rs5030868": {"SAS": 0.035, "MENA": 0.04, "EUR": 0.0005, "EAS": 0.0002, "AFR": 0.0002, "AMR": 0.001},
+      "rs5030868": {"SAS": 0.035, "MENA": 0.04, "EUR": 0.0005, "EAS": 0.0002, "AFR": 0.0002, "AMR": 0.001},
       "APOL1_pN264K": {"AFR": 0.025, "AMR": 0.006, "EUR": 0.0001, "EAS": 0.0001, "SAS": 0.0001, "MENA": 0.0005},
+      "rs73885316": {"AFR": 0.025, "AMR": 0.006, "EUR": 0.0001, "EAS": 0.0001, "SAS": 0.0001, "MENA": 0.0005},
       "DPYD_c557AG": {"AFR": 0.022, "AMR": 0.004, "EUR": 0.0001, "EAS": 0.0001, "SAS": 0.0001, "MENA": 0.0003},
+      "rs115232898": {"AFR": 0.022, "AMR": 0.004, "EUR": 0.0001, "EAS": 0.0001, "SAS": 0.0001, "MENA": 0.0003},
       "NUDT15*3": {"EAS": 0.095, "AMR": 0.045, "SAS": 0.065, "EUR": 0.003, "AFR": 0.001, "MENA": 0.004},
+      "rs116855232": {"EAS": 0.095, "AMR": 0.045, "SAS": 0.065, "EUR": 0.003, "AFR": 0.001, "MENA": 0.004},
       "UGT1A1*6": {"EAS": 0.16, "AMR": 0.02, "SAS": 0.03, "EUR": 0.005, "AFR": 0.002, "MENA": 0.005},
-      "DPYD*2A": {"EUR": 0.008, "AMR": 0.003, "AFR": 0.0005, "EAS": 0.0002, "SAS": 0.001, "MENA": 0.002}
+      "rs4148323": {"EAS": 0.16, "AMR": 0.02, "SAS": 0.03, "EUR": 0.005, "AFR": 0.002, "MENA": 0.005},
+      "DPYD*2A": {"EUR": 0.008, "AMR": 0.003, "AFR": 0.0005, "EAS": 0.0002, "SAS": 0.001, "MENA": 0.002},
+      "rs3918290": {"EUR": 0.008, "AMR": 0.003, "AFR": 0.0005, "EAS": 0.0002, "SAS": 0.001, "MENA": 0.002}
     }
   },
   "credibility_tiers": {
@@ -212,7 +238,7 @@
       "title": "qPCR / Panel PGx Pan-Étnico CLIA Rápido (STAT)",
       "cost_usd": "$150–$500",
       "tat": "24–72 h (panel completo 3–7 días)",
-      "avoid_list": ["NUNCA pedir WES para PGx (ciego a CYP2C19*17, VKORC1, CYP3A5*3, UGT1A1*28, DPYD HapB3 y CNV de CYP2D6).", "NO pedir un nuevo chip DTC (TAT 4–6 semanas incompatible con prescripción aguda)."]
+      "avoid_list": ["NUNCA pedir WES para PGx (ciego a CYP2C19*17, VKORC1, CYP3A5*3, CYP3A4*22, UGT1A1*28, DPYD HapB3 y CNV de CYP2D6).", "NO pedir un nuevo chip DTC (TAT 4–6 semanas incompatible con prescripción aguda)."]
     },
     "hla_typing": {
       "title": "Tipificación HLA de alta resolución CLIA (PCR-SSO / HLA-NGS)",

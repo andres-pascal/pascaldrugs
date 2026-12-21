@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   buildDiscreetIcsEvent,
   classifyDroppedFile,
+  COMPLETE_EVIDENCE_VARIABLES,
   computeExactAlleleVaf,
+  CORE_ANCESTRY_AIMS,
   decodeCube31QrPayload,
   encodeCube31QrPayload,
   evaluateDtcStrandBatch,
   evaluateVcfAlleles,
   evaluateVcfBuildGate,
+  EVIDENCE_LEVEL_SUMMARIES,
   isCube31QrPayload,
+  LocalAncestrySexAccumulator,
   matchesCyclicIndel,
   normalizeContig,
   parseClinicalReportText,
@@ -16,6 +20,7 @@ import {
   parseVcfText,
   reconcileEvidenceSources,
   redactClinicalPii,
+  resolveFeatureEvidenceEntry,
 } from "../cube";
 
 describe("Cube v3.1 Portable Core — 9 Adversarial Bioinformatics & Safety Tests", () => {
@@ -249,5 +254,251 @@ describe("Cube v3.1 Portable Core — 9 Adversarial Bioinformatics & Safety Test
     });
     expect(ics).toContain("BEGIN:VCALENDAR");
     expect(ics).toContain("SUMMARY:Control preventivo de salud");
+  });
+
+  it("10. Cube 5-Grade Evidence Hierarchy (Grado A->E), exact 84 ACMG SF v3.3 count & Feature-X dossier resolver", () => {
+    // 5-Grade hierarchy completeness
+    expect(EVIDENCE_LEVEL_SUMMARIES.map((s) => s.grade)).toEqual(["A", "B", "C", "D", "E"]);
+    for (const item of COMPLETE_EVIDENCE_VARIABLES) {
+      expect(item.characteristicDefinition.trim().length).toBeGreaterThan(20);
+      expect(item.whyActionableDetail.trim().length).toBeGreaterThan(20);
+      expect(item.whenNotActionable.trim().length).toBeGreaterThan(15);
+      expect(item.inheritanceOrMechanism.trim().length).toBeGreaterThan(5);
+      expect(["A", "B", "C", "D", "E"]).toContain(item.hierarchyGrade);
+      expect(["APTO", "ORIENTATIVO", "CIEGO", "NO_REPETIR"]).toContain(item.techMatrix.dtc);
+      expect(["APTO", "ORIENTATIVO", "CIEGO", "NO_REPETIR"]).toContain(item.techMatrix.wes);
+      expect(["APTO", "ORIENTATIVO", "CIEGO", "NO_REPETIR"]).toContain(item.techMatrix.panel);
+      expect(["APTO", "ORIENTATIVO", "CIEGO", "NO_REPETIR"]).toContain(item.techMatrix.wgs);
+    }
+
+    // Exact official 84 ACMG SF v3.3 genes in Grade A (PMID 40568962) & CDH1 separated into Grade C
+    const acmgGradeACount = COMPLETE_EVIDENCE_VARIABLES.filter(
+      (e) => e.category === "HEREDITARIO_ACMG" && e.hierarchyGrade === "A",
+    ).reduce((acc, e) => acc + e.variableCount, 0);
+    expect(acmgGradeACount).toBe(84);
+
+    const abcd1 = resolveFeatureEvidenceEntry("ABCD1");
+    expect(abcd1?.hierarchyGrade).toBe("A");
+    const cyp27a1 = resolveFeatureEvidenceEntry("CYP27A1");
+    expect(cyp27a1?.hierarchyGrade).toBe("A");
+    const cdh1 = resolveFeatureEvidenceEntry("CDH1");
+    expect(cdh1?.hierarchyGrade).toBe("C");
+
+    // Resolver covers all 5 hierarchy grades + HLA prefix routing
+    expect(resolveFeatureEvidenceEntry("CYP2C19")?.hierarchyGrade).toBe("A");
+    expect(resolveFeatureEvidenceEntry("HLA-B*57:01")?.id).toBe("pgx_hla_b5701");
+    expect(resolveFeatureEvidenceEntry("HLA-B*15:02")?.id).toBe("pgx_hla_skin");
+    expect(resolveFeatureEvidenceEntry("HLA-DQ2")?.id).toBe("mod_hla_dq_celiac");
+    expect(resolveFeatureEvidenceEntry("CAD")?.hierarchyGrade).toBe("B");
+    expect(resolveFeatureEvidenceEntry("PROSTATE_BARCODE1")?.hierarchyGrade).toBe("B");
+    expect(resolveFeatureEvidenceEntry("ATM")?.hierarchyGrade).toBe("C");
+    expect(resolveFeatureEvidenceEntry("ABO")?.hierarchyGrade).toBe("D");
+    expect(resolveFeatureEvidenceEntry("MTHFR")?.hierarchyGrade).toBe("E");
+    expect(resolveFeatureEvidenceEntry("SLC6A4")?.hierarchyGrade).toBe("E");
+  });
+
+  it("11. Core v3.2 Forensic Bioinformatics Fixes (B-01..B-07, B-09, B-10, B-12)", () => {
+    // B-01: DPYD c.557A>G at true GRCh38 97699474 (NOT benign rs2297595 at +61 bp 97699535!)
+    // B-02: BRCA1 c.5266dupC on genomic + strand (43057062 T>TG) + alias rs397507246
+    // B-03: APOL1 G2 at 36265995 AATAATT>A (NOT G1 at 36265988)
+    // B-04: APOL1 p.N264K at 36265628 C>A
+    // B-07: Multiallelic 1/2 UGT1A1 *28/*37 preserved + spanning deletion "*"
+    // B-10: WES header + Cyrius caller detection
+    // B-12: Haploid chrX GT=1 formatting
+    const vcf38 = [
+      "##fileformat=VCFv4.2",
+      "##source=Illumina_DRAGEN_Exome_WES_Cyrius",
+      "##contig=<ID=chr1,length=248956422>",
+      "##contig=<ID=chr2,length=242193529>",
+      "##contig=<ID=chr17,length=83257441>",
+      "##contig=<ID=chr22,length=50818468>",
+      "##contig=<ID=chrX,length=156040895>",
+      "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE",
+      // Benign rs2297595 at old buggy +61bp coord MUST NOT match DPYD c.557A>G!
+      "chr1\t97699535\trs2297595\tT\tC\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:40:99",
+      // True DPYD c.557A>G
+      "chr1\t97699474\trs115232898\tT\tC\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:38:99",
+      // True BRCA1 c.5266dupC (+ strand T>TG with alias rs397507246)
+      "chr17\t43057062\trs397507246\tT\tTG\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:42:99",
+      // True APOL1 G2 (6bp deletion AATAATT>A) and p.N264K (36265628 C>A)
+      "chr22\t36265995\trs143830837\tAATAATT\tA\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:44:99",
+      "chr22\t36265628\trs73885316\tC\tA\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:45:99",
+      // B-07: UGT1A1 1/2 compound het (*28 = CAT, *37 = CATAT unexpected allele!)
+      "chr2\t233760233\trs3064744\tC\tCAT,CATAT\t99\tPASS\tMQ=60\tGT:DP:GQ\t1/2:40:99",
+      // B-12: Haploid chrX G6PD A- hemizygous call GT=1 -> "T" (not "C/T")
+      "chrX\t154536002\trs1050828\tC\tT\t99\tPASS\tMQ=60\tGT:DP:GQ\t1:32:99",
+    ].join("\n");
+
+    const parsed = parseVcfText(vcf38, "exome_test.vcf", { isCliaClinical: true });
+    expect(parsed.assay.platform).toBe("WES");
+    expect(parsed.assay.specialized_callers).toContain("CYP2D6_CALLER");
+
+    const dpydObs = parsed.observations.filter((o) => o.gene === "DPYD");
+    expect(dpydObs).toHaveLength(1);
+    expect(dpydObs[0].siteLabel).toBe("c.557A>G");
+    expect(dpydObs[0].isNegativeReport).toBe(false);
+
+    const brca1 = parsed.observations.find((o) => o.gene === "BRCA1");
+    expect(brca1?.isNegativeReport).toBe(false);
+    expect(brca1?.siteLabel).toBe("c.5266dupC");
+
+    const apol1G2 = parsed.observations.find((o) => o.gene === "APOL1" && o.siteLabel === "G2");
+    const apol1N264K = parsed.observations.find((o) => o.gene === "APOL1" && o.siteLabel === "p.N264K");
+    expect(apol1G2?.isNegativeReport).toBe(false);
+    expect(apol1N264K?.isNegativeReport).toBe(false);
+
+    const ugt = parsed.observations.find((o) => o.gene === "UGT1A1");
+    expect(ugt?.qcFlags.some((f) => f.includes("UNEXPECTED_ALT"))).toBe(true);
+
+    const g6pd = parsed.observations.find((o) => o.gene === "G6PD");
+    expect(g6pd?.genotype).toBe("T");
+
+    // B-07 spanning deletion "*"
+    const spanEval = evaluateVcfAlleles({
+      recordPos: 100,
+      targetPos: 100,
+      ref: "C",
+      alts: ["T", "*"],
+      gtIndices: [0, 2],
+      isIndel: false,
+      expectedNormalBase: "C",
+      expectedVariantBase: "T",
+    });
+    expect(spanEval.unexpectedAlleles).toContain("SPANNING_DELETION");
+    expect(spanEval.status).toBe("UNEXPECTED_ALT_OR_COMPLEX");
+
+    // B-06: gVCF INFO/END 0/0 block covering GRCh37 F5 Leiden (REF=T is variant!)
+    const gvcf37 = [
+      "##fileformat=VCFv4.2",
+      "##contig=<ID=1,length=249250621>",
+      "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE",
+      "1\t169519000\t.\tA\t<NON_REF>\t.\tPASS\tEND=169519100\tGT:MIN_DP:RGQ\t0/0:32:99",
+    ].join("\n");
+    const parsedGvcf = parseVcfText(gvcf37, "sample.g.vcf", { isCliaClinical: true });
+    const f5 = parsedGvcf.observations.find((o) => o.gene === "F5");
+    expect(f5?.isNegativeReport).toBe(false);
+    expect(f5?.genotype).toBe("T/T");
+    expect(f5?.qcFlags).toContain("GVCF_END_REF_BLOCK_EVALUATED");
+
+    // B-03 DTC DEL polarity (I/I = normal omitted, D/D = variant emitted) + B-05 DPYD HapB3 rare palindromic block (<0.05) + B-12 MyHeritage quoted CSV + LCT autosomal dominant
+    const myHeritageNormalCsv = [
+      'RSID,CHROMOSOME,POSITION,RESULT',
+      '"rs71785313","22","36662041","II"', // APOL1 G2 normal (insertion present = 0 del copies -> NOT emitted as variant!)
+      '"rs75017182","1","98039419","CC"', // DPYD HapB3 rare palindromic homozygote -> MUST BLOCK
+      '"rs4988235","2","136608646","AG"', // LCT -13910 het -> autosomal dominant lactase persistent -> NOT emitted as non-persistent!
+    ].join("\n");
+    const dtcNormal = parseDtcRawText(myHeritageNormalCsv, "myheritage_normal.csv");
+    expect(dtcNormal.observations.find((o) => o.gene === "APOL1" && o.siteLabel === "G2")).toBeUndefined();
+    const dtcHapB3 = dtcNormal.observations.find((o) => o.gene === "DPYD" && o.siteLabel === "HapB3");
+    expect(dtcHapB3?.strandStatus).toBe("STRAND_FLIP_SUSPECTED_RARE_HOM");
+    expect(dtcNormal.observations.find((o) => o.gene === "LCT")).toBeUndefined();
+
+    // Now confirm positive DEL polarity (DD) on APOL1 G2 and homozygous non-persistent (GG) on LCT ARE emitted!
+    const myHeritageVarCsv = [
+      'RSID,CHROMOSOME,POSITION,RESULT',
+      '"rs71785313","22","36662041","DD"',
+      '"rs4988235","2","136608646","GG"',
+    ].join("\n");
+    const dtcVar = parseDtcRawText(myHeritageVarCsv, "myheritage_var.csv");
+    const dtcG2Pos = dtcVar.observations.find((o) => o.gene === "APOL1" && o.siteLabel === "G2");
+    expect(dtcG2Pos?.isNegativeReport).toBe(false);
+    const dtcLctPos = dtcVar.observations.find((o) => o.gene === "LCT");
+    expect(dtcLctPos?.isNegativeReport).toBe(false);
+
+    // B-05 Illumina A/B allele coding rejection
+    const abVerdict = evaluateDtcStrandBatch([
+      { markerId: "ab_test", normalPlus: "G", variantPlus: "A", observedAlleles: ["A", "B"], afPopMatched: 0.15 },
+    ]);
+    expect(abVerdict.results["ab_test"].qcFlag).toBe("ILLUMINA_AB_CODING_BLOCKED");
+    expect(abVerdict.results["ab_test"].strandStatus).toBe("STRAND_AMBIGUOUS_BLOCKED");
+  });
+
+  it("12. Core v3.2 B-08 QC Propagation & B-11 Same-Source Unphased vs Shared-PS Phased Double-Het Aggregation", () => {
+    const vcfUnphased = [
+      "##fileformat=VCFv4.2",
+      "##contig=<ID=chr6,length=170805979>",
+      "##contig=<ID=chr12,length=133275309>",
+      "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE",
+      // TPMT *3B + *3C in the SAME VCF without shared PS -> MUST aggregate with format_ps_phased=false!
+      "chr6\t18138997\trs1800460\tC\tT\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:38:99",
+      "chr6\t18130687\trs1142345\tT\tC\t99\tPASS\tMQ=60\tGT:DP:GQ\t0/1:41:99",
+      // Low MQ + FAIL filter on SLCO1B1 -> MUST propagate mq & filter_pass=false!
+      "chr12\t21178615\trs4149056\tT\tC\t30\tLowQual\tMQ=24\tGT:DP:GQ\t0/1:18:45",
+    ].join("\n");
+    const srcUnphased = parseVcfText(vcfUnphased, "unphased.vcf", { isCliaClinical: true });
+    const recUnphased = reconcileEvidenceSources([srcUnphased]);
+    const tpmtUn = recUnphased.variants.find((v) => v.gene === "TPMT");
+    expect(tpmtUn?.diplotype).toContain("*3B");
+    expect(tpmtUn?.diplotype).toContain("*3C");
+    expect(tpmtUn?.format_ps_phased).toBe(false);
+
+    const slco = recUnphased.variants.find((v) => v.gene === "SLCO1B1");
+    expect(slco?.filter_pass).toBe(false);
+    expect(slco?.mq).toBe(24);
+    expect(slco?.qc_flags).toContain("VCF_FILTER_NON_PASS");
+
+    // Now SAME two TPMT variants with shared physical phase block PS=18130000 -> format_ps_phased=true!
+    const vcfPhased = [
+      "##fileformat=VCFv4.2",
+      "##contig=<ID=chr6,length=170805979>",
+      "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE",
+      "chr6\t18138997\trs1800460\tC\tT\t99\tPASS\tMQ=60\tGT:DP:GQ:PS\t0|1:38:99:18130000",
+      "chr6\t18130687\trs1142345\tT\tC\t99\tPASS\tMQ=60\tGT:DP:GQ:PS\t0|1:41:99:18130000",
+    ].join("\n");
+    const recPhased = reconcileEvidenceSources([parseVcfText(vcfPhased, "phased.vcf", { isCliaClinical: true })]);
+    const tpmtPh = recPhased.variants.find((v) => v.gene === "TPMT");
+    expect(tpmtPh?.format_ps_phased).toBe(true);
+  });
+
+  it("13. Local 0%-PHI EM Ancestry (42 AIMs) & Chromosomal Sex (46,XX / 46,XY) + Variant-Only VCF Safeguard", () => {
+    const buildSyntheticDtc = (pop: "EUR" | "AFR" | "EAS", sex: "F" | "M") => {
+      const lines = ["# rsid\tchromosome\tposition\tgenotype"];
+      for (const aim of CORE_ANCESTRY_AIMS) {
+        const p = aim.af[pop];
+        // Deterministic expected genotype from population allele frequency
+        const gt = p >= 0.72 ? `${aim.altPlus}${aim.altPlus}` : p <= 0.28 ? `${aim.refPlus}${aim.refPlus}` : `${aim.refPlus}${aim.altPlus}`;
+        lines.push(`${aim.rsid}\t${aim.chr}\t${aim.pos37}\t${gt}`);
+      }
+      // Synthetic non-PAR chrX SNPs (pos 10_000_000..12_000_000) & chrY SNPs
+      for (let i = 0; i < 60; i++) {
+        const pos = 10_000_000 + i * 1000;
+        const gt = sex === "F" ? (i % 3 === 0 ? "AG" : "AA") : "AA";
+        lines.push(`rsX${i}\tX\t${pos}\t${gt}`);
+      }
+      if (sex === "M") {
+        for (let i = 0; i < 25; i++) {
+          lines.push(`rsY${i}\tY\t${5_000_000 + i * 1000}\tG`);
+        }
+      }
+      return lines.join("\n");
+    };
+
+    const eurFemale = parseDtcRawText(buildSyntheticDtc("EUR", "F"), "eur_xx.txt");
+    expect(eurFemale.inferredAncestry?.confidence).not.toBe("INSUFICIENTE");
+    expect(eurFemale.inferredAncestry?.dominant).toBe("EUR");
+    expect(eurFemale.inferredAncestry?.weights.EUR).toBeGreaterThan(0.75);
+    expect(eurFemale.inferredSex?.inferredSex).toBe("F");
+    expect(eurFemale.inferredSex?.chromosomalLabel).toContain("46,XX");
+
+    const afrMale = parseDtcRawText(buildSyntheticDtc("AFR", "M"), "afr_xy.txt");
+    expect(afrMale.inferredAncestry?.confidence).not.toBe("INSUFICIENTE");
+    expect(afrMale.inferredAncestry?.dominant).toBe("AFR");
+    expect(afrMale.inferredAncestry?.weights.AFR).toBeGreaterThan(0.75);
+    expect(afrMale.inferredSex?.inferredSex).toBe("M");
+    expect(afrMale.inferredSex?.chromosomalLabel).toContain("46,XY");
+
+    const easFemale = parseDtcRawText(buildSyntheticDtc("EAS", "F"), "eas_xx.txt");
+    expect(easFemale.inferredAncestry?.dominant).toBe("EAS");
+
+    // Variant-only VCF safeguard: feeding only 1/1 ALT lines (0/0 absent) MUST refuse ancestry inference (anti-AFR/EAS bias!)
+    const varOnlyAcc = new LocalAncestrySexAccumulator();
+    for (const aim of CORE_ANCESTRY_AIMS.slice(0, 20)) {
+      varOnlyAcc.feedVcfLine(
+        `chr${aim.chr}\t${aim.pos38}\t${aim.rsid}\t${aim.refPlus}\t${aim.altPlus}\t99\tPASS\t.\tGT:DP\t1/1:30`,
+      );
+    }
+    const biasedRes = varOnlyAcc.finalizeAncestry();
+    expect(biasedRes.confidence).toBe("INSUFICIENTE");
+    expect(biasedRes.plainSummary.toLowerCase()).toContain("0/0");
   });
 });

@@ -105,6 +105,10 @@ class AssayInput(BaseModel):
     )
     has_idat: bool = False
     has_physical_phasing: bool = False
+    specialized_callers: list[str] = Field(
+        default_factory=list,
+        description="Validated specialized bioinformatics callers declared on WGS short-read (e.g. CYP2D6_CALLER, HLA_CALLER, STR_EXPANSION_CALLER, SMN1_CALLER, MTDNA_CALLER, CNV_SV_CALLER).",
+    )
 
 
 class PatientContextInput(BaseModel):
@@ -171,9 +175,14 @@ class GenomicVariantInput(BaseModel):
     dp: Optional[int] = None
     gq: Optional[int] = None
     vaf: Optional[float] = None
+    mq: Optional[float] = None
+    filter_pass: Optional[bool] = None
+    qc_flags: list[str] = Field(default_factory=list)
+    strand_status: Optional[str] = None
     af_global: Optional[float] = None
     af_pop_matched: Optional[float] = None
     format_ps_phased: Optional[bool] = None
+    phase_block_id: Optional[str] = None
     imputation_r2: Optional[float] = None
     hla_posterior_prob: Optional[float] = None
     homoplasmic_alt: Optional[bool] = None
@@ -181,6 +190,8 @@ class GenomicVariantInput(BaseModel):
     cis_rescue_variant: Optional[str] = None
     rs887829_tt_cue: bool = False
     clinical_classification: Literal["P_LP", "VUS", "B_LB"] = "P_LP"
+    zygosity: Optional[Literal["HET", "HOM", "HEMI", "COMPOUND_HET", "UNKNOWN"]] = None
+    variant_mechanism: Optional[str] = None
     assay_override: Optional[AssayInput] = None
     assay_scope: Literal["full_gene", "single_site_sanger", "targeted_panel", "dtc_probe"] = "full_gene"
     rsid: Optional[str] = None
@@ -194,12 +205,15 @@ class GenomicVariantInput(BaseModel):
 
 class PRSInput(BaseModel):
     domain: str = Field(
-        description="CAD, BREAST, PROSTATE_BARCODE1, PROSTATE_MULTI, T2D, CKD, AF, PRS_MDD, PRS_SCZ, PRS_AD_NON_APOE"
+        description="CAD, BREAST, PROSTATE_BARCODE1, PROSTATE_MULTI, CRC, T2D, CKD, AF, PRS_MDD, PRS_SCZ, PRS_AD_NON_APOE"
     )
     percentile: float = Field(ge=0.1, le=99.9)
     z_score: Optional[float] = None
     p_base_10y_override_pct: Optional[float] = None
     has_6q25_protective: bool = False
+    protective_6q25_allele_count: Optional[int] = Field(default=None, ge=0, le=2)
+    prs_training_ancestry: Literal["MULTI_ANCESTRY", "EUR_ONLY_LEGACY"] = "MULTI_ANCESTRY"
+    risk_calculator: Literal["PCE", "PREVENT", "SCORE2"] = "PCE"
     assay_override: Optional[AssayInput] = None
 
 
@@ -314,7 +328,7 @@ class ConsolidatedCliaOrder(BaseModel):
 
 
 class CubeSliceResponse(BaseModel):
-    engine_version: str = "3.1.0"
+    engine_version: str = "3.2.0"
     kb_version: str
     kb_bundle_sha256: str
     phi_storage_policy: str = "0_PERCENT_PHI_STATELESS_RAM"
@@ -379,7 +393,7 @@ class PassportExportRequest(BaseModel):
 
 
 class PassportExportResponse(BaseModel):
-    engine_version: str = "3.1.0"
+    engine_version: str = "3.2.0"
     kb_version: str
     qr_payload_encoded: str
     qr_payload_bytes: int

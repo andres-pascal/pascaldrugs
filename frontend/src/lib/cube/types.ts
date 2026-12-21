@@ -97,6 +97,7 @@ export interface AssayInput {
   manifest_custom_probes: string[];
   has_idat?: boolean;
   has_physical_phasing?: boolean;
+  specialized_callers?: string[];
 }
 
 export interface PatientContextInput {
@@ -146,9 +147,14 @@ export interface GenomicVariantInput {
   dp?: number | null;
   gq?: number | null;
   vaf?: number | null;
+  mq?: number | null;
+  filter_pass?: boolean | null;
+  qc_flags?: string[];
+  strand_status?: string | null;
   af_global?: number | null;
   af_pop_matched?: number | null;
   format_ps_phased?: boolean | null;
+  phase_block_id?: string | null;
   imputation_r2?: number | null;
   hla_posterior_prob?: number | null;
   homoplasmic_alt?: boolean | null;
@@ -416,11 +422,34 @@ export interface LocusObservation {
   imputationR2?: number | null;
   formatPsPhased?: boolean | null;
   phaseMethod?: "PS" | "GATK_PID_PGT" | "STATISTICAL_PIPE" | "UNPHASED";
+  phaseBlockId?: string | null;
+  filterPass?: boolean | null;
   homoplasmicAlt?: boolean | null;
   cisRescueVariant?: string | null;
   rs887829TtCue?: boolean;
   qcFlags: string[];
   strandStatus?: "OK" | "COMPLEMENTED" | "STRAND_AMBIGUOUS_BLOCKED" | "STRAND_FLIP_SUSPECTED_RARE_HOM";
+}
+
+export interface InferredAncestryResult {
+  weights: Record<string, number>;
+  dominant: string;
+  markersUsed: number;
+  markersTotal: number;
+  confidence: "ALTA" | "MEDIA" | "BAJA" | "INSUFICIENTE";
+  methodLabel: string;
+  plainSummary: string;
+}
+
+export interface InferredSexResult {
+  inferredSex: "F" | "M" | "INDETERMINATE";
+  chromosomalLabel: "46,XX (Femenino)" | "46,XY (Masculino)" | "Indeterminado";
+  xCalled: number;
+  xHetCount: number;
+  xHetRate: number;
+  yCalled: number;
+  confidence: "ALTA" | "MEDIA" | "INSUFICIENTE";
+  plainSummary: string;
 }
 
 export interface EvidenceSource {
@@ -433,6 +462,8 @@ export interface EvidenceSource {
   observations: LocusObservation[];
   warnings: string[];
   rawLinesScanned?: number;
+  inferredAncestry?: InferredAncestryResult | null;
+  inferredSex?: InferredSexResult | null;
 }
 
 export interface ReconciliationConflict {
@@ -450,4 +481,6 @@ export interface ReconciledEvidenceBundle {
   totalRawLinesScanned?: number;
   sourceCount?: number;
   sourceLabels?: string[];
+  inferredAncestry?: InferredAncestryResult | null;
+  inferredSex?: InferredSexResult | null;
 }

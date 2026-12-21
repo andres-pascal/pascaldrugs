@@ -8,6 +8,7 @@ export * from "./contigs";
 export * from "./variantNormalizer";
 export * from "./strandGuard";
 export * from "./bioinformaticsParser";
+export * from "./ancestryAndSexEstimator";
 export * from "./clinicalReportGuard";
 export * from "./reconciler";
 export * from "./qrCodec";

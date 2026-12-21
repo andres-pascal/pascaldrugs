@@ -49,6 +49,7 @@ export function CubeWorkspaceClient() {
   const [error, setError] = useState<string | null>(null);
   const [isWgsSubdomain, setIsWgsSubdomain] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [focusedFeatureKey, setFocusedFeatureKey] = useState<string | null>(null);
   const [ingestionStats, setIngestionStats] = useState<{
     totalRawLinesScanned: number;
     sourceCount: number;
@@ -135,7 +136,20 @@ export function CubeWorkspaceClient() {
     }
   };
 
+  const handleInspectFeatureEvidence = (featureKey: string) => {
+    setFocusedFeatureKey(featureKey);
+    handleSelectTab("EVIDENCE_COVERAGE");
+    if (typeof window !== "undefined") {
+      setTimeout(() => {
+        document
+          .getElementById("dossier-evidencia-caracteristica")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  };
+
   const handleApplyReconciled = (bundle: ReconciledEvidenceBundle) => {
+    setFocusedFeatureKey(null);
     setIngestionStats({
       totalRawLinesScanned: bundle.totalRawLinesScanned || 0,
       sourceCount: bundle.sourceCount || 1,
@@ -145,6 +159,15 @@ export function CubeWorkspaceClient() {
       ...prev,
       case_id: "LOCAL_MULTI_SOURCE",
       assay: bundle.primaryAssay,
+      patient: {
+        ...prev.patient,
+        ...(bundle.inferredAncestry && bundle.inferredAncestry.confidence !== "INSUFICIENTE"
+          ? { ancestry_weights: bundle.inferredAncestry.weights }
+          : {}),
+        ...(bundle.inferredSex && bundle.inferredSex.inferredSex !== "INDETERMINATE"
+          ? { sex: bundle.inferredSex.inferredSex }
+          : {}),
+      },
       variants: bundle.variants,
     }));
   };
@@ -176,7 +199,7 @@ export function CubeWorkspaceClient() {
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                 Cubo Genómico de Consulta y Acciones{" "}
                 <span className="rounded-md bg-teal-100 px-1.5 py-0.5 text-xs font-extrabold text-teal-800">
-                  v3.1
+                  v3.2
                 </span>
               </h1>
               <p className="text-[11px] text-slate-600">
@@ -214,6 +237,7 @@ export function CubeWorkspaceClient() {
           <CubeIngestionPanel
             activeRequest={request}
             onLoadPreset={(presetReq) => {
+              setFocusedFeatureKey(null);
               setIngestionStats(null);
               setRequest(presetReq);
               setActiveTab(presetReq.audience);
@@ -329,6 +353,7 @@ export function CubeWorkspaceClient() {
                 onOpenTutorial={() => setTutorialOpen(true)}
                 onOpenEvidenceTab={() => handleSelectTab("EVIDENCE_COVERAGE")}
                 onOpenPolygenicTab={() => handleSelectTab("POLYGENIC_RISK")}
+                onInspectFeatureEvidence={handleInspectFeatureEvidence}
               />
             )}
 
@@ -342,6 +367,7 @@ export function CubeWorkspaceClient() {
                     prs_inputs: nextPrs,
                   }))
                 }
+                onInspectFeatureEvidence={handleInspectFeatureEvidence}
               />
             )}
 
@@ -351,6 +377,8 @@ export function CubeWorkspaceClient() {
                 response={response}
                 manifest={manifest}
                 ingestionStats={ingestionStats}
+                focusedFeatureKey={focusedFeatureKey}
+                onSelectFeatureKey={setFocusedFeatureKey}
               />
             )}
 

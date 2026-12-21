@@ -129,7 +129,12 @@ export function evaluateVcfAlleles(params: {
   for (const idx of gtIndices) {
     if (idx < 0 || idx >= alleleTable.length) continue;
     const rawAllele = alleleTable[idx];
-    if (rawAllele === "<NON_REF>" || rawAllele === "*") {
+    if (rawAllele === "<NON_REF>") {
+      continue;
+    }
+    // B-07: Never silently drop VCF spanning deletions ("*")
+    if (rawAllele === "*") {
+      unexpectedAlleles.push("SPANNING_DELETION");
       continue;
     }
 
@@ -163,10 +168,11 @@ export function evaluateVcfAlleles(params: {
     }
   }
 
-  if (unexpectedAlleles.length > 0 && variantCopies === 0) {
+  // B-07: Preserve unexpectedAlleles even in compound heterozygotes (e.g. 1/2 UGT1A1 *28/*37)!
+  if (unexpectedAlleles.length > 0) {
     return {
       status: "UNEXPECTED_ALT_OR_COMPLEX",
-      variantCopies: 0,
+      variantCopies,
       refCopies,
       unexpectedAlleles,
       matchedAlleleIndices,

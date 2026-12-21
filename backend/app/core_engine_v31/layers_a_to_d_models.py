@@ -30,9 +30,151 @@ from .schemas_cube import (
 from .stage0_to_1_credibility import (
     check_established_disease_override,
     check_stage05_blacklist,
+    check_stage05_drug_gene_pair,
     evaluate_variant_credibility,
     make_next_exam,
 )
+
+# ------------------------- Shared Drug Normalizer (ES / EN / Brands / Accents) -------------------------
+
+_DRUG_CANONICAL_ALIASES: dict[str, str] = {
+    "plavix": "clopidogrel",
+    "codeine": "codeina",
+    "codeina": "codeina",
+    "tramadol": "tramadol",
+    "ultram": "tramadol",
+    "camptosar": "irinotecan",
+    "irinotecan": "irinotecan",
+    "warfarin": "warfarina",
+    "coumadin": "warfarina",
+    "acenocumarol": "warfarina",
+    "sintrom": "warfarina",
+    "simvastatin": "simvastatina",
+    "zocor": "simvastatina",
+    "rosuvastatin": "rosuvastatina",
+    "crestor": "rosuvastatina",
+    "capecitabine": "capecitabina",
+    "xeloda": "capecitabina",
+    "5-fluorouracil": "5-fu",
+    "5-fluorouracilo": "5-fu",
+    "fluorouracilo": "5-fu",
+    "fluorouracil": "5-fu",
+    "5fu": "5-fu",
+    "azathioprine": "azatioprina",
+    "imuran": "azatioprina",
+    "mercaptopurine": "6-mp",
+    "mercaptopurina": "6-mp",
+    "6-mercaptopurina": "6-mp",
+    "6-mercaptopurine": "6-mp",
+    "thioguanine": "tioguanina",
+    "tioguanina": "tioguanina",
+    "carbamazepine": "carbamazepina",
+    "tegretol": "carbamazepina",
+    "oxcarbazepine": "oxcarbazepina",
+    "trileptal": "oxcarbazepina",
+    "phenytoin": "fenitoina",
+    "dilantin": "fenitoina",
+    "epamin": "fenitoina",
+    "fosphenytoin": "fosfenitoina",
+    "lamotrigine": "lamotrigina",
+    "lamictal": "lamotrigina",
+    "allopurinol": "alopurinol",
+    "zyloprim": "alopurinol",
+    "abacavir": "abacavir",
+    "ziagen": "abacavir",
+    "triumeq": "abacavir",
+    "tamoxifen": "tamoxifeno",
+    "nolvadex": "tamoxifeno",
+    "sertraline": "sertralina",
+    "zoloft": "sertralina",
+    "efavirenz": "efavirenz",
+    "sustiva": "efavirenz",
+    "hydralazine": "hidralazina",
+    "apresoline": "hidralazina",
+    "succinylcholine": "succinilcolina",
+    "suxamethonium": "succinilcolina",
+    "mivacurium": "mivacurio",
+    "quetiapine": "quetiapina",
+    "seroquel": "quetiapina",
+    "ivacaftor": "ivacaftor",
+    "kalydeco": "ivacaftor",
+    "trikafta": "ivacaftor",
+    "kaftrio": "ivacaftor",
+    "paxlovid": "paxlovid",
+    "nirmatrelvir/ritonavir": "paxlovid",
+    "nirmatrelvir-ritonavir": "paxlovid",
+    "ritonavir": "ritonavir",
+    "brivudine": "brivudina",
+    "brivudina": "brivudina",
+    "nervinex": "brivudina",
+    "febuxostat": "febuxostat",
+    "uloric": "febuxostat",
+    "ibuprofen": "ibuprofeno",
+    "advil": "ibuprofeno",
+    "motrin": "ibuprofeno",
+    "naproxen": "naproxeno",
+    "celebrex": "celecoxib",
+    "meloxicam": "meloxicam",
+    "omeprazole": "omeprazol",
+    "prilosec": "omeprazol",
+    "esomeprazole": "esomeprazol",
+    "nexium": "esomeprazol",
+    "pantoprazole": "pantoprazol",
+    "protonix": "pantoprazol",
+    "escitalopram": "escitalopram",
+    "lexapro": "escitalopram",
+    "citalopram": "citalopram",
+    "amitriptyline": "amitriptilina",
+    "bupropion": "bupropion",
+    "wellbutrin": "bupropion",
+    "fluoxetine": "fluoxetina",
+    "prozac": "fluoxetina",
+    "paroxetine": "paroxetina",
+    "paxil": "paroxetina",
+    "rifampin": "rifampicina",
+    "rifampicin": "rifampicina",
+    "st john's wort": "hierba_de_san_juan",
+    "st johns wort": "hierba_de_san_juan",
+    "hierba de san juan": "hierba_de_san_juan",
+    "hiperico": "hierba_de_san_juan",
+    "oxycodone": "oxicodona",
+    "methadone": "metadona",
+    "isoniazid": "isoniazida",
+    "gentamicin": "gentamicina",
+    "amikacin": "amikacina",
+    "tobramycin": "tobramicina",
+    "amiodarone": "amiodarona",
+    "clarithromycin": "claritromicina",
+    "itraconazole": "itraconazol",
+    "ketoconazole": "ketoconazol",
+    "voriconazole": "voriconazol",
+    "fluconazole": "fluconazol",
+    "fluvoxamine": "fluvoxamina",
+    "cyclosporine": "ciclosporina",
+    "gemfibrozil": "gemfibrozilo",
+    "terbinafine": "terbinafina",
+    "diltiazem": "diltiazem",
+    "verapamil": "verapamilo",
+}
+
+
+def normalize_drug_token(raw: str) -> str:
+    folded = "".join(
+        ch for ch in unicodedata.normalize("NFKD", raw.strip().lower()) if not unicodedata.combining(ch)
+    )
+    return _DRUG_CANONICAL_ALIASES.get(folded, folded)
+
+
+def normalize_drug_set(drugs: list[str]) -> set[str]:
+    out: set[str] = set()
+    for d in drugs:
+        raw_low = d.strip().lower()
+        if raw_low:
+            out.add(raw_low)
+        norm = normalize_drug_token(d)
+        if norm:
+            out.add(norm)
+    return out
 
 # ------------------------- Pure Math Utilities -------------------------
 
@@ -157,7 +299,7 @@ def compute_dynamic_phenoconversion(
 ) -> dict[str, dict[str, Any]]:
     """Compute isoform-specific AS_eff multipliers: phi_DDI x phi_hepatic x phi_renal x phi_inflam."""
     kb = get_kb_bundle()["phenoconversion_v31"]
-    enzymes = ("CYP3A4", "CYP2C19", "CYP2D6", "CYP2C9", "UGT1A1", "OATP1B1")
+    enzymes = ("CYP3A4", "CYP2C19", "CYP2D6", "CYP2C9", "UGT1A1", "OATP1B1", "DPYD", "XO_THIOPURINE")
 
     hep_map = kb["hepatic_child_pugh"].get(patient.child_pugh, kb["hepatic_child_pugh"]["NONE"])
     crp_elevated = (
@@ -172,28 +314,53 @@ def compute_dynamic_phenoconversion(
         ren_map = kb["renal_egfr"]["ckd45_le_30"]
 
     ddi_kb = kb["ddi_modifiers"]
-    es_aliases = {
+    es_to_ddi_key = {
         "bupropion": "bupropion",
         "fluoxetina": "fluoxetine",
         "paroxetina": "paroxetine",
         "quinidina": "quinidine",
+        "terbinafina": "terbinafine",
+        "cinacalcet": "cinacalcet",
         "duloxetina": "duloxetine",
+        "mirabegron": "mirabegron",
+        "abiraterona": "abiraterone",
+        "sertralina": "sertraline",
         "omeprazol": "omeprazole",
         "esomeprazol": "esomeprazole",
         "fluvoxamina": "fluvoxamine",
+        "ticlopidina": "ticlopidine",
+        "moclobemida": "moclobemide",
         "fluconazol": "fluconazole",
+        "voriconazol": "voriconazole",
+        "miconazol": "miconazole",
         "amiodarona": "amiodarone",
+        "sulfametoxazol": "sulfamethoxazole",
+        "cotrimoxazol": "sulfamethoxazole",
+        "ritonavir": "ritonavir",
+        "paxlovid": "paxlovid",
+        "itraconazol": "itraconazole",
+        "ketoconazol": "ketoconazole",
+        "posaconazol": "posaconazole",
         "claritromicina": "clarithromycin",
+        "eritromicina": "erythromycin",
+        "diltiazem": "diltiazem",
+        "verapamilo": "verapamil",
+        "ciclosporina": "cyclosporine",
+        "gemfibrozilo": "gemfibrozil",
+        "brivudina": "brivudine",
+        "alopurinol": "allopurinol",
+        "febuxostat": "febuxostat",
         "rifampicina": "rifampin",
+        "carbamazepina": "carbamazepine",
+        "fenitoina": "phenytoin",
+        "hierba_de_san_juan": "st_johns_wort",
     }
 
-    def _norm_drug(name: str) -> str:
-        folded = "".join(
-            ch for ch in unicodedata.normalize("NFKD", name.strip().lower()) if not unicodedata.combining(ch)
-        )
-        return es_aliases.get(folded, folded)
+    def _norm_ddi_drug(name: str) -> str:
+        canon = normalize_drug_token(name)
+        return es_to_ddi_key.get(canon, canon)
 
-    drugs_lower = [_norm_drug(d) for d in active_and_planned_drugs]
+    drugs_lower = [_norm_ddi_drug(d) for d in active_and_planned_drugs]
     result: dict[str, dict[str, Any]] = {}
 
     for enz in enzymes:
@@ -233,38 +400,60 @@ def compute_dynamic_phenoconversion(
 
 def estimate_iwpc_warfarin_daily_mg(
     patient: PatientContextInput,
-    vkorc1_aa: bool,
-    cyp2c9_dip: str,
-    dominant_ancestry: str,
+    vkorc1_aa: bool = False,
+    cyp2c9_dip: str = "*1/*1",
+    dominant_ancestry: str = "EUR",
+    vkorc1_genotype: Optional[str] = None,
+    cyp4f2_star3: bool = False,
+    all_drugs_norm: Optional[set[str]] = None,
 ) -> float:
-    """Simplified quantitative IWPC warfarin daily dose estimator (mg/day)."""
-    # IWPC sqrt(weekly_mg) regression baseline (~5.6044 - age - vkorc1 - cyp2c9 - asian)
+    """Authentic published IWPC NEJM 2009 quantitative warfarin daily dose estimator (mg/day) + CYP4F2*3."""
     age_decades = patient.age / 10.0
-    sqrt_weekly = 5.6044 - 0.2614 * age_decades + 0.0087 * 168.0 + 0.0128 * (patient.weight_kg or 70.0)
-    if vkorc1_aa:
+    height_cm = 168.0
+    weight_kg = patient.weight_kg or 70.0
+    sqrt_weekly = 5.6044 - 0.2614 * age_decades + 0.0087 * height_cm + 0.0128 * weight_kg
+
+    # VKORC1 (-1639G>A): authentic distinction AA vs GA vs GG (never penalize GG as GA!)
+    vk = (vkorc1_genotype or "").upper().replace(" ", "")
+    if vkorc1_aa or vk in {"AA", "A/A", "TT", "T/T"}:
         sqrt_weekly -= 1.6974
-    else:
+    elif vk in {"GA", "G/A", "AG", "A/G", "CT", "C/T", "TC", "T/C"}:
         sqrt_weekly -= 0.8677
-    dip = cyp2c9_dip.upper()
-    if "*3/*3" in dip:
+    elif vk in {"GG", "G/G", "CC", "C/C"}:
+        pass  # Wild-type VKORC1 G/G -> 0 penalty
+    else:
+        # Unknown VKORC1 -> neutral IWPC missing term (-0.4854)
+        sqrt_weekly -= 0.4854
+
+    # CYP2C9 exact NEJM 2009 coefficients (including *1/*3 = -0.9357, *2/*2 = -1.0616, plus AFR *5/*6/*8/*11)
+    dip = (cyp2c9_dip or "*1/*1").upper()
+    if "*3/*3" in dip or "*6/*6" in dip:
         sqrt_weekly -= 2.3312
     elif "*2/*3" in dip or "*3/*2" in dip:
         sqrt_weekly -= 1.9206
-    elif "*1/*3" in dip or "*3/*1" in dip:
-        sqrt_weekly -= 1.2775
     elif "*2/*2" in dip:
-        sqrt_weekly -= 1.1816
-    elif "*1/*2" in dip or "*2/*1" in dip:
+        sqrt_weekly -= 1.0616
+    elif "*1/*3" in dip or "*3/*1" in dip or "*1/*6" in dip or "*6/*1" in dip:
+        sqrt_weekly -= 0.9357
+    elif any(tok in dip for tok in ("*1/*2", "*2/*1", "*1/*5", "*1/*8", "*1/*11")):
         sqrt_weekly -= 0.5211
+
     if dominant_ancestry in {"EAS", "SAS"}:
         sqrt_weekly -= 0.1092
-    weekly_mg = max(5.25, (max(1.8, sqrt_weekly) ** 2) * 0.48)
-    daily_mg = round(min(7.5, max(0.75, weekly_mg / 7.0)), 1)
-    # Calibrate to realistic clinical IWPC bands for high-sensitivity combinations
-    if vkorc1_aa and ("*2/*3" in dip or "*3/*3" in dip):
-        daily_mg = min(daily_mg, 1.5)
-    elif vkorc1_aa and "*3" in dip:
-        daily_mg = min(daily_mg, 2.0)
+    elif dominant_ancestry == "AFR":
+        sqrt_weekly -= 0.2760
+
+    drugs = all_drugs_norm or set()
+    if {"carbamazepina", "fenitoina", "rifampicina"} & drugs:
+        sqrt_weekly += 1.1816
+    if "amiodarona" in drugs:
+        sqrt_weekly -= 0.5503
+
+    weekly_mg = max(5.25, (max(1.8, sqrt_weekly) ** 2))
+    # CPIC Warfarin 2017: CYP4F2*3 increases maintenance dose ~5-10% in non-AFR ancestry
+    if cyp4f2_star3 and dominant_ancestry != "AFR":
+        weekly_mg *= 1.07
+    daily_mg = round(min(10.0, max(0.75, weekly_mg / 7.0)), 1)
     return daily_mg
 
 
@@ -410,9 +599,13 @@ def evaluate_prs_cell(
             extra_notes,
         )
 
-    # 4. Competing Mortality / TTB Gate (e.g. EUR-6)
+    # 4. Competing Mortality / Per-Domain TTB Gate (e.g. EUR-6 & MODERATE_COMORBID >=10y TTB cancer PRS)
     cm_cfg = kb_prs["competing_mortality_tiers"][req.patient.competing_mortality_tier]
-    if cm_cfg["suppress_prs"]:
+    dom_ttb_years = float(kb_prs["domains"].get(domain, {}).get("ttb_years", 5.0))
+    suppress_by_ttb = bool(cm_cfg["suppress_prs"]) or (
+        bool(cm_cfg.get("suppress_ttb_ge_10y")) and dom_ttb_years >= 10.0
+    )
+    if suppress_by_ttb:
         verdict = CredibilityVerdict(
             tier=5,
             score_0_100=0,
@@ -449,6 +642,48 @@ def evaluate_prs_cell(
                     gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
                     one_line_clinical_action=f"Suprimir PRS {domain} por compuerta TTB/mortalidad competitiva; evitar sobre-tamizaje.",
                     gp_15sec_noise_script="Este cálculo proyecta riesgos a 10 años y no aporta beneficio frente a las prioridades clínicas actuales.",
+                ),
+            ),
+            extra_notes,
+        )
+
+    # 4b. BREAST PRS strict biological sex gate (never emit female breast PRS MRI advice in 46,XY males)
+    if domain == "BREAST" and req.patient.sex != "F":
+        verdict = CredibilityVerdict(
+            tier=5,
+            score_0_100=0,
+            label="Suprimido — PRS Mamario No Indicado en Varones",
+            epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+            prov_subtype="NONE",
+            ppv_statement="Los puntajes poligénicos de cáncer de mama (BOADICEA/PRS313) están validados para tamizaje femenino; en varones la evaluación hereditaria depende de genes monogénicos (BRCA2/BRCA1/PALB2).",
+            npv_statement="No aplica.",
+            declared_limits=["BREAST_PRS_MALE_NOT_INDICATED: suprimido en sexo masculino (evaluar BRCA2/historia familiar si existe sospecha)."],
+            subcodes=["BREAST_PRS_MALE_NOT_INDICATED"],
+        )
+        return (
+            CubeActionCell(
+                cell_id="prs_breast",
+                gene_or_domain="BREAST",
+                branch="PRS_CALIBRATED",
+                alert_tier="TIER_4_SUPPRESSED",
+                coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "PRS_CALIBRATED", "TIER_4_SUPPRESSED"),
+                credibility_verdict=verdict,
+                next_exam_recommendation=make_next_exam(
+                    "none",
+                    "NONE",
+                    "No usar PRS mamario femenino en varones; en caso de antecedentes familiares importantes, evaluar panel monogénico (BRCA2).",
+                ),
+                meaning_block=MeaningBlock(
+                    what_it_means_yes="El puntaje poligénico mamario está calibrado para tamizaje femenino y no se utiliza en varones.",
+                    what_it_does_not_mean_no="No indica riesgo elevado ni justifica mamografía o RMN de rutina; si hubiera antecedentes familiares fuertes de cáncer de mama masculino, el estudio relevante es BRCA2.",
+                    relevance_now_vs_future="Relevancia clínica del PRS mamario en varones: NULA.",
+                    evidence_citations=["BOADICEA v7 / CanRisk", "NCCN HBOC"],
+                ),
+                daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                clinician_handover_block=ClinicianHandoverBlock(
+                    gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                    one_line_clinical_action="Suprimir PRS mamario en sexo masculino; usar historia familiar/BRCA2 si procede.",
+                    gp_15sec_noise_script="Este PRS está calibrado solo para mujeres y no cambia la conducta en varones.",
                 ),
             ),
             extra_notes,
@@ -595,13 +830,88 @@ def evaluate_prs_cell(
             extra_notes,
         )
 
-    # 6. Continuous Multi-Ancestry Calibrated PRS + CalPred 90% CI (CAD, BREAST, T2D, CKD, AF)
+    # 5b. PROSTATE_MULTI (Chen Nat Genet 2023 — Multi-Ancestry 451-SNP, ages 45-69 / 40-69 in AFR; NEVER falls into CAD!)
+    if domain == "PROSTATE_MULTI":
+        dom_cfg = kb_prs["domains"]["PROSTATE_MULTI"]
+        min_age = dom_cfg["min_age_afr"] if anc_norm.get("AFR", 0.0) >= 0.25 else dom_cfg["min_age"]
+        if req.patient.sex != "M" or req.patient.age < min_age or req.patient.age > dom_cfg["max_age"]:
+            verdict = CredibilityVerdict(
+                tier=5,
+                score_0_100=5,
+                label="Suprimido — Fuera de Ventana Etaria de Próstata Multi-Ancestría",
+                epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+                prov_subtype="NONE",
+                ppv_statement=f"PROSTATE_MULTI aplica en varones de {min_age}–{dom_cfg['max_age']} años (paciente: {req.patient.sex}, {req.patient.age} a.).",
+                npv_statement="Evita sobrediagnóstico fuera de la ventana clínica.",
+                declared_limits=[f"PROSTATE_MULTI_AGE_SEX_LOCK: fuera de ventana ({min_age}–{dom_cfg['max_age']} a., sexo M)."],
+                subcodes=["PROSTATE_MULTI_WINDOW_SUPPRESSED"],
+            )
+            return (
+                CubeActionCell(
+                    cell_id="prs_prostate_multi",
+                    gene_or_domain="PROSTATE_MULTI",
+                    branch="PRS_CALIBRATED",
+                    alert_tier="TIER_4_SUPPRESSED",
+                    coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "PRS_CALIBRATED", "TIER_4_SUPPRESSED"),
+                    credibility_verdict=verdict,
+                    next_exam_recommendation=make_next_exam("none", "NONE", "Fuera de ventana etaria/sexo para tamizaje prostático."),
+                    meaning_block=MeaningBlock(
+                        what_it_means_yes=f"El puntaje prostático multi-ancestría solo se utiliza en varones entre {min_age} y {dom_cfg['max_age']} años.",
+                        what_it_does_not_mean_no="No indica cáncer ni justifica biopsia prostática fuera de la ventana clínica.",
+                        relevance_now_vs_future="Relevancia clínica actual: NULA.",
+                        evidence_citations=["Chen et al., Nat Genet 2023 (451-SNP Multi-Ancestry)"],
+                    ),
+                    daily_modifiable_actions=build_daily_actions("PROSTATE"),
+                    clinician_handover_block=ClinicianHandoverBlock(
+                        gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                        one_line_clinical_action="Suprimir PROSTATE_MULTI por edad/sexo fuera de ventana.",
+                        gp_15sec_noise_script="Este puntaje prostático multi-ancestría solo aplica en varones dentro de la ventana etaria validada.",
+                    ),
+                ),
+                extra_notes,
+            )
+
+    # 6. Continuous Multi-Ancestry Calibrated PRS + CalPred 90% CI (CAD, BREAST, PROSTATE_MULTI, CRC, T2D, CKD, AF)
     if domain not in kb_prs["domains"]:
-        domain = "CAD"
+        verdict = CredibilityVerdict(
+            tier=5,
+            score_0_100=0,
+            label="Dominio PRS No Validado en Core v3.2",
+            epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+            prov_subtype="NONE",
+            ppv_statement=f"El dominio '{domain}' no pertenece a los puntajes calibrados validados del Core v3.2.",
+            npv_statement="No sustituye evaluación clínica.",
+            declared_limits=["UNRECOGNIZED_PRS_DOMAIN_SUPPRESSED: jamás redirigir un PRS desconocido a CAD."],
+            subcodes=["UNRECOGNIZED_PRS_DOMAIN_SUPPRESSED"],
+        )
+        return (
+            CubeActionCell(
+                cell_id=f"prs_{domain.lower()}",
+                gene_or_domain=domain,
+                branch="PRS_CALIBRATED",
+                alert_tier="TIER_4_SUPPRESSED",
+                coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "PRS_CALIBRATED", "TIER_4_SUPPRESSED"),
+                credibility_verdict=verdict,
+                next_exam_recommendation=make_next_exam("none", "NONE", "Dominio PRS fuera del catálogo clínico validado."),
+                meaning_block=MeaningBlock(
+                    what_it_means_yes=f"El dominio '{domain}' no tiene validación clínica calibrada en el Cubo.",
+                    what_it_does_not_mean_no="No genera alertas clínicas ni requiere pruebas adicionales.",
+                    relevance_now_vs_future="Sin uso clínico activo.",
+                ),
+                daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                clinician_handover_block=ClinicianHandoverBlock(
+                    gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                    one_line_clinical_action=f"Suprimir dominio PRS no reconocido ({domain}).",
+                ),
+            ),
+            extra_notes,
+        )
     dom_cfg = kb_prs["domains"][domain]
     lam_r2_map = kb_prs["ancestry_retention_lambda_r2"].get(domain, kb_prs["ancestry_retention_lambda_r2"]["CAD"])
     lambda_beta = sum(anc_norm.get(a, 0.0) * math.sqrt(lam_r2_map.get(a, 0.70)) for a in anc_norm)
-    lambda_beta = max(0.55, min(1.0, lambda_beta))
+    if prs.prs_training_ancestry == "EUR_ONLY_LEGACY" and dominant_ancestry != "EUR":
+        lambda_beta *= 0.85
+    lambda_beta = max(0.50, min(1.0, lambda_beta))
 
     z_val = prs.z_score if prs.z_score is not None else percentile_to_z(prs.percentile)
     beta_age = max(
@@ -617,6 +927,8 @@ def evaluate_prs_cell(
     se_log_hr = cp["base_log_hr_se"]
     if is_admixed or dominant_ancestry != "EUR":
         se_log_hr += cp["non_eur_admixture_penalty_se"] * (1.0 - anc_norm.get("EUR", 0.0))
+        if prs.prs_training_ancestry == "EUR_ONLY_LEGACY":
+            se_log_hr += cp.get("eur_only_legacy_extra_se", 0.12)
     if eff_prs_assay.platform == "DTC_ARRAY_RAW":
         se_log_hr += cp["dtc_array_imputation_penalty_se"]
         if anc_norm.get("AFR", 0.0) >= 0.35:
@@ -632,13 +944,16 @@ def evaluate_prs_cell(
     extra_mult = 1.0
     subcodes: list[str] = [f"PRS_ENGINE_{prs_engine.split()[0].upper()}"]
     declared_limits: list[str] = []
-    citations = ["Khera NEJM 2016", "CalPred Hou Nat Genet 2024", "PROSPER / GAUDI Nat Commun 2024"]
+    citations = ["Khera NEJM 2016 (observacional)", "CalPred Hou Nat Genet 2024", "PROSPER / GAUDI Nat Commun 2024"]
 
     if domain == "CAD":
-        tau = dom_cfg["decision_threshold_10y_pct"]
+        tau = (
+            dom_cfg.get("prevent_action_threshold_10y_pct", 5.0)
+            if prs.risk_calculator == "PREVENT"
+            else dom_cfg["decision_threshold_10y_pct"]
+        )
         base_prevent = prs.p_base_10y_override_pct or req.patient.labs.get("prevent_10y_pct")
         if base_prevent is None:
-            # Conservative age/sex default 10y ASCVD
             if req.patient.age < 45:
                 base_prevent = 2.0 if req.patient.sex == "M" else 1.2
             elif req.patient.age < 60:
@@ -651,13 +966,17 @@ def evaluate_prs_cell(
             subcodes.append("SAS_CAD_MULTIPLIER_APPLIED")
             if req.patient.bmi is not None and req.patient.bmi >= dom_cfg["sas_bmi_risk_cutoff"]:
                 extra_mult *= dom_cfg["sas_bmi_hr"]
-                subcodes.append("SAS_BMI_GE25_RISK_ENHANCER")
+                subcodes.append("SAS_BMI_GE23_RISK_ENHANCER")
         lpa = req.patient.labs.get("lpa_mg_dl")
+        if lpa is None and req.patient.labs.get("lpa_nmol_l") is not None:
+            lpa = round(float(req.patient.labs["lpa_nmol_l"]) / 2.4, 1)
         if lpa is not None and lpa >= dom_cfg["lpa_mg_dl_threshold"]:
-            lpa_hr = dom_cfg["lpa_hr_per_50_mg_dl"] ** ((lpa - 50.0) / 50.0)
+            # Core v3.2 FIX: Subtract reference median (15 mg/dL), NOT 50 mg/dL (which yielded HR=1.0 at 50!)
+            ref_med = float(dom_cfg.get("lpa_reference_median_mg_dl", 15.0))
+            lpa_hr = dom_cfg["lpa_hr_per_50_mg_dl"] ** (max(0.0, lpa - ref_med) / 50.0)
             extra_mult *= lpa_hr
             subcodes.append("LPA_RISK_ENHANCER_APPLIED")
-            citations.append("ESC/ACC-AHA Lp(a) Risk Enhancer")
+            citations.append("ESC/ACC-AHA Lp(a) Risk Enhancer (mediana ref 15 mg/dL)")
         if dominant_ancestry == "EAS":
             declared_limits.append(
                 "Ancestría EAS: ASCVD basal recalibrado (~0,6x) y separado explícitamente del riesgo de hemorragia intracraneal (HIC 2,6x)."
@@ -665,17 +984,25 @@ def evaluate_prs_cell(
             subcodes.append("EAS_ASCVD_ICH_SEPARATED")
 
     elif domain == "BREAST":
-        # BOADICEA v7 ancestry-calibrated lifetime/remaining AND EAS 45-55 10-year peak
-        citations.append("BOADICEA v7 / CanRisk (Br J Cancer 2025)")
+        citations.append("BOADICEA v7 / CanRisk (Br J Cancer 2025) / WISDOM 1.0 (JAMA 2025)")
         p_life_base = sum(anc_norm.get(a, 0.0) * dom_cfg["p_base_lifetime_pct"].get(a, 10.0) for a in anc_norm)
         rem_factor = max(0.28, min(1.0, (80.0 - req.patient.age) / 50.0))
         p_rem_base = p_life_base * rem_factor
-        if prs.has_6q25_protective:
-            extra_mult *= 0.63
-            subcodes.append("AMR_6Q25_PROTECTIVE_MODIFIER")
+        # Core v3.2: Support 6q25 allelic dosage (0|1|2) + BI-RADS breast density modifier
+        n_6q25 = (
+            prs.protective_6q25_allele_count
+            if prs.protective_6q25_allele_count is not None
+            else (1 if prs.has_6q25_protective else 0)
+        )
+        if n_6q25 > 0:
+            extra_mult *= 0.63 ** n_6q25
+            subcodes.append(f"AMR_6Q25_PROTECTIVE_DOSAGE_{n_6q25}")
             citations.append("Fejerman Nat Commun 2014 (6q25 rs140068132)")
+        if req.patient.breast_density_birads:
+            bd_hr = float(dom_cfg.get("breast_density_hr", {}).get(req.patient.breast_density_birads, 1.0))
+            extra_mult *= bd_hr
+            subcodes.append(f"BREAST_DENSITY_BIRADS_{req.patient.breast_density_birads}")
 
-        # EAS/SAS peak 45-55 uses 10-year conditional triage (tau = 3.0%) instead of EUR 20% lifetime curve
         if dominant_ancestry in {"EAS", "SAS"} and 40 <= req.patient.age <= 55:
             age_k = _breast_age_key(req.patient.age)
             p_base = dom_cfg["p_base_10y_by_age_band"][dominant_ancestry][age_k]
@@ -692,12 +1019,35 @@ def evaluate_prs_cell(
             if req.patient.age >= 65:
                 subcodes.append("CONDITIONAL_REMAINING_RISK_OLDER_ADULT")
 
+    elif domain == "PROSTATE_MULTI":
+        citations.append("Chen et al., Nat Genet 2023 (451-SNP Multi-Ancestry Prostate PRS)")
+        tau = dom_cfg["decision_threshold_10y_pct"]
+        anc_mult = sum(anc_norm.get(a, 0.0) * dom_cfg["ancestry_baseline_multiplier"].get(a, 1.0) for a in anc_norm)
+        p_base = (prs.p_base_10y_override_pct or (3.8 if req.patient.age >= 55 else 1.8)) * anc_mult
+        subcodes.append("PROSTATE_MULTI_ANCESTRY_CALIBRATED")
+
+    elif domain == "CRC":
+        citations.append("USPSTF Colorectal Screening / Multi-Ancestry CRC PRS")
+        tau = dom_cfg["decision_threshold_10y_pct"]
+        anc_mult = sum(anc_norm.get(a, 0.0) * dom_cfg["ancestry_baseline_multiplier"].get(a, 1.0) for a in anc_norm)
+        p_base = (prs.p_base_10y_override_pct or (1.8 if req.patient.age >= 50 else 0.7)) * anc_mult
+        declared_limits.append(
+            "CANDADO CRC: un puntaje poligénico bajo JAMÁS retrasa la colonoscopía de rutina desde los 45 años ni sustituye el estudio de Síndrome de Lynch ante antecedentes familiares."
+        )
+
     elif domain == "T2D":
         tau = dom_cfg["decision_threshold_10y_pct"]
         anc_mult = sum(anc_norm.get(a, 0.0) * dom_cfg["ancestry_baseline_multiplier"].get(a, 1.0) for a in anc_norm)
         p_base = (prs.p_base_10y_override_pct or 7.5) * anc_mult
-        if req.patient.bmi is not None and req.patient.bmi >= 25.0:
+        bmi_cut = (
+            dom_cfg.get("asian_bmi_cutoff", 23.0)
+            if dominant_ancestry in {"EAS", "SAS"}
+            else dom_cfg.get("standard_bmi_cutoff", 25.0)
+        )
+        if req.patient.bmi is not None and req.patient.bmi >= bmi_cut:
             extra_mult *= 1.35
+            if dominant_ancestry in {"EAS", "SAS"}:
+                subcodes.append("ASIAN_BMI_GE23_T2D_MODIFIER")
     elif domain == "CKD":
         tau = dom_cfg["decision_threshold_10y_pct"]
         anc_mult = sum(anc_norm.get(a, 0.0) * dom_cfg["ancestry_baseline_multiplier"].get(a, 1.0) for a in anc_norm)
@@ -715,23 +1065,23 @@ def evaluate_prs_cell(
     r_low = round(100.0 * (1.0 - (1.0 - p_base_frac) ** (hr_low * extra_mult)), 1)
     r_high = round(100.0 * (1.0 - (1.0 - p_base_frac) ** (hr_high * extra_mult)), 1)
 
-    # Selective Abstention Gate (CalPred 90% CI straddles tau OR severe DTC admixture bias)
+    # Selective Abstention Gate (CalPred 90% CI straddles tau OR severe DTC admixture bias — uses eff_prs_assay!)
     straddles_tau = (r_low < tau < r_high)
     severe_dtc_afr_bias = (
-        req.assay.platform == "DTC_ARRAY_RAW"
+        eff_prs_assay.platform == "DTC_ARRAY_RAW"
         and anc_norm.get("AFR", 0.0) >= 0.45
         and domain in {"CKD", "CAD"}
     )
     amr_dtc_t2d_uncertain = (
-        req.assay.platform == "DTC_ARRAY_RAW"
+        eff_prs_assay.platform == "DTC_ARRAY_RAW"
         and anc_norm.get("AMR", 0.0) >= 0.50
         and domain == "T2D"
     )
     should_abstain = straddles_tau or severe_dtc_afr_bias or amr_dtc_t2d_uncertain
 
-    # Patch 6: Young <45 extreme PRS or premature FH on DTC -> Monogenic CLIA Panel reflex
+    # Patch 6: Young <45 extreme PRS or premature FH on DTC -> Monogenic CLIA Panel reflex (uses eff_prs_assay!)
     young_monogenic_reflex = (
-        req.assay.platform == "DTC_ARRAY_RAW"
+        eff_prs_assay.platform == "DTC_ARRAY_RAW"
         and req.patient.age < 45
         and domain in {"CAD", "BREAST"}
         and (prs.percentile >= 95.0 or bool(req.patient.family_history_premature))
@@ -743,9 +1093,9 @@ def evaluate_prs_cell(
         )
         extra_notes.append(f"Reflejo monogénico CLIA indicado ({domain} en <45 a. sobre chip DTC).")
 
-    # Patch 6b: Low Breast PRS on DTC -> Anti-false-reassurance warning
+    # Patch 6b: Low Breast PRS on DTC -> Anti-false-reassurance warning (uses eff_prs_assay!)
     low_breast_dtc_warn = (
-        domain == "BREAST" and prs.percentile < 20.0 and req.assay.platform == "DTC_ARRAY_RAW"
+        domain == "BREAST" and prs.percentile < 20.0 and eff_prs_assay.platform == "DTC_ARRAY_RAW"
     )
     if low_breast_dtc_warn:
         subcodes.append("LOW_BREAST_PRS_DTC_BLIND_WARNING")
@@ -753,7 +1103,7 @@ def evaluate_prs_cell(
             "Parche 6 v3.1 (Anti-falsa tranquilidad): un PRS mamario bajo (<p20) en chip DTC NO descarta BRCA1/2, PALB2, ATM ni CHEK2."
         )
 
-    is_clia_wgs = req.assay.lab_grade == "CLIA_CAP_CLINICAL" and req.assay.platform == "WGS_30X_SHORT"
+    is_clia_wgs = eff_prs_assay.lab_grade == "CLIA_CAP_CLINICAL" and eff_prs_assay.platform in {"WGS_30X_SHORT", "LONG_READ_HIFI"}
     if should_abstain:
         epistemic: Any = "ABSTAIN_DEFER_ORTHOGONAL"
         tier_val: Any = 3
@@ -797,7 +1147,16 @@ def evaluate_prs_cell(
                 f"Riesgo absoluto ({r_point:.1f} %) por debajo del umbral de escalado ({tau:.1f} %); mantener tamizaje estándar por edad/sexo.",
             )
 
-    daily = build_daily_actions(domain if domain in {"CAD", "BREAST", "T2D"} else ("CKD_APOL1" if domain == "CKD" else "CAD"))
+    daily_domain_map = {
+        "CAD": "CAD",
+        "BREAST": "BREAST",
+        "T2D": "T2D",
+        "CKD": "CKD_APOL1",
+        "AF": "AF",
+        "CRC": "CRC",
+        "PROSTATE_MULTI": "PROSTATE",
+    }
+    daily = build_daily_actions(daily_domain_map.get(domain, "CAD"))
     rrr = (daily.rrr_pct or 30) / 100.0
     with_action = round(max(0.5, r_point * (1.0 - rrr)), 1)
 
@@ -905,6 +1264,79 @@ def _compute_activity_score(gene: str, diplotype: Optional[str]) -> Optional[flo
             return None
         total += matched
     return round(total, 2)
+
+
+def _resolve_cyp2c19_phenotype(diplotype: Optional[str], phi_total: float = 1.0) -> Optional[tuple[str, str]]:
+    """CPIC official non-additive CYP2C19 phenotyping (P0 FIX: *2/*17, *3/*17, *35/*17 = IM, NEVER NM!)."""
+    if not diplotype or "/" not in diplotype:
+        return None
+    parts = [p.strip().upper() for p in diplotype.split("/") if p.strip()]
+    if len(parts) != 2:
+        return None
+    no_func = {"*2", "*3", "*4", "*5", "*6", "*7", "*8", "*35"}
+    inc_func = {"*17"}
+    norm_func = {"*1", "*38"}
+
+    def _fn(a: str) -> str:
+        if a in no_func:
+            return "NO"
+        if a in inc_func:
+            return "INC"
+        if a in norm_func:
+            return "NORM"
+        return "UNK"
+
+    f1, f2 = _fn(parts[0]), _fn(parts[1])
+    if "UNK" in (f1, f2):
+        return None
+    pair = sorted([f1, f2])
+    if pair == ["NO", "NO"]:
+        geno = "PM"
+    elif pair in (["NO", "NORM"], ["INC", "NO"]):
+        geno = "IM"
+    elif pair == ["NORM", "NORM"]:
+        geno = "NM"
+    elif pair == ["INC", "NORM"]:
+        geno = "RM"
+    elif pair == ["INC", "INC"]:
+        geno = "UM"
+    else:
+        geno = "NM"
+
+    # Apply dynamic phenoconversion phi_total to discrete CPIC phenotype
+    eff = geno
+    if phi_total == 0.0:
+        eff = "PM"
+    elif phi_total <= 0.5:
+        eff = {"UM": "NM", "RM": "NM", "NM": "IM", "IM": "PM", "PM": "PM"}[geno]
+    elif phi_total >= 1.5:
+        eff = {"PM": "PM", "IM": "NM", "NM": "RM", "RM": "UM", "UM": "UM"}[geno]
+    return geno, eff
+
+
+def _is_explicit_monoallelic_het(v: GenomicVariantInput) -> bool:
+    """Detect explicit single-heterozygote calls for AR reportability gates (MUTYH, HFE, APOL1, GAA, etc.)."""
+    if v.zygosity == "HET":
+        return True
+    if v.zygosity in {"HOM", "COMPOUND_HET", "HEMI"}:
+        return False
+    gt = (v.genotype or "").strip().upper().replace(" ", "")
+    var = (v.variant or "").strip().upper().replace(" ", "")
+    if not gt and not var:
+        return False
+    if gt in {"HET", "0/1", "1/0", "G0/G1", "G1/G0", "G0/G2", "G2/G0", "G/A", "A/G", "C/T", "T/C", "G/T", "T/G", "C/A", "A/C", "C/G", "G/C", "A/T", "T/A"}:
+        return True
+    if any(tok in gt for tok in ("/WT", "WT/", "H63D/C282Y", "C282Y/H63D", "G0/G1", "G0/G2")):
+        return True
+    if len(gt) == 2 and gt[0] != gt[1] and set(gt).issubset({"A", "C", "G", "T"}):
+        return True
+    if "/" in gt:
+        p = gt.split("/")
+        if len(p) == 2 and p[0] != p[1] and not ({"G1", "G2"} == set(p)):
+            # Distinct non-compound alleles like C/T or G0/G1 -> monoallelic het
+            if any(x in {"WT", "G0", "REF", "*1"} for x in p) or (len(p[0]) == 1 and len(p[1]) == 1):
+                return True
+    return False
 
 
 def _phenotype_from_as(gene: str, score: float) -> str:
@@ -1028,7 +1460,182 @@ def evaluate_variant_cell(
             orthogonal_overrides,
         )
 
-    # 2b. Explicit VUS Clinical Lane (Anti-"Weak Positive Fallacy" + 12-month reclassification reminder)
+    # 2a. Stage 1.5 Benign / Likely Benign (B_LB) Suppression — NEVER enter active clinical lane!
+    if v.clinical_classification == "B_LB" and not v.is_negative_report:
+        verdict = CredibilityVerdict(
+            tier=5,
+            score_0_100=0,
+            label="Variante Benigna / Probablemente Benigna (Suprimida)",
+            epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+            prov_subtype="NONE",
+            ppv_statement="Clasificada como Benigna o Probablemente Benigna (ACMG/AMP): sin asociación con enfermedad.",
+            npv_statement="No aplica.",
+            declared_limits=["BENIGN_VARIANT_SUPPRESSED: las variantes B/LB no generan alertas ni requieren pruebas adicionales."],
+            subcodes=["BENIGN_VARIANT_SUPPRESSED"],
+        )
+        return (
+            CubeActionCell(
+                cell_id=f"var_{gene_up.lower()}",
+                gene_or_domain=gene_up,
+                branch="TRAIT_NOISE",
+                alert_tier="TIER_4_SUPPRESSED",
+                coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "TRAIT_NOISE", "TIER_4_SUPPRESSED"),
+                credibility_verdict=verdict,
+                next_exam_recommendation=make_next_exam("none", "NONE", "Variante benigna (B/LB): no requiere seguimiento ni confirmación."),
+                meaning_block=MeaningBlock(
+                    what_it_means_yes=f"Esta variante en {gene_up} es benigna (variación humana normal sin riesgo médico).",
+                    what_it_does_not_mean_no="NO representa enfermedad ni riesgo hereditario elevado y NO requiere controles especiales.",
+                    relevance_now_vs_future="Relevancia clínica: NULA.",
+                    evidence_citations=["ACMG/AMP Sequence Variant Interpretation"],
+                ),
+                daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                clinician_handover_block=ClinicianHandoverBlock(
+                    gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                    one_line_clinical_action=f"Suprimir variante benigna (B/LB) en {gene_up}; sin acción clínica.",
+                    gp_15sec_noise_script="Variante clasificada como benigna; no tiene impacto clínico ni requiere seguimiento.",
+                ),
+            ),
+            hard_stops,
+            orthogonal_overrides,
+        )
+
+    # 2b. Stage 1.5 ACMG SF v3.3 Reportability Gates (AR biallelic, ABCD1 46,XX exclusion, mechanism filters)
+    acmg_kb_pre = get_kb_bundle()["acmg_monogenic_v31"]
+    acmg_entry_pre = acmg_kb_pre["high_penetrance_acmg_sf_v33"].get(gene_up)
+    if acmg_entry_pre and not v.is_negative_report and v.clinical_classification == "P_LP":
+        # Gate 1: ABCD1 NEVER report simple 46,XX female heterozygotes as ACMG SF v3.3 (PMC12318660 note k)
+        if acmg_entry_pre.get("exclude_xx_female_sf") and req.patient.sex == "F" and v.zygosity != "HOM":
+            verdict = CredibilityVerdict(
+                tier=5,
+                score_0_100=0,
+                label="Excluido de Reporte ACMG SF v3.3 (ABCD1 en 46,XX)",
+                epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+                prov_subtype="NONE",
+                ppv_statement="ACMG SF v3.3 (PMID 40568962, nota k) excluye explícitamente heterocigotas 46,XX de ABCD1 del reporte secundario accionable.",
+                npv_statement="Solo relevante si existe planificación reproductiva explícita o síntomas neurológicos directos.",
+                declared_limits=["ABCD1_XX_FEMALE_EXCLUDED_ACMG_SF_V33: no reportar como hallazgo secundario en mujeres XX."],
+                subcodes=["ABCD1_XX_FEMALE_EXCLUDED_ACMG_SF_V33"],
+            )
+            return (
+                CubeActionCell(
+                    cell_id=f"var_{gene_up.lower()}",
+                    gene_or_domain=gene_up,
+                    branch="MONOGENIC_HIGH",
+                    alert_tier="TIER_4_SUPPRESSED",
+                    coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "MONOGENIC_HIGH", "TIER_4_SUPPRESSED"),
+                    credibility_verdict=verdict,
+                    next_exam_recommendation=make_next_exam("none", "NONE", "Excluido de reporte secundario ACMG SF v3.3 en mujeres 46,XX (valorar consejería solo en planificación reproductiva)."),
+                    meaning_block=MeaningBlock(
+                        what_it_means_yes="Según la guía oficial ACMG SF v3.3 (2025), las mujeres heterocigotas en ABCD1 no se reportan como hallazgo secundario de intervención aguda.",
+                        what_it_does_not_mean_no="No implica adrenoleucodistrofia cerebral; si planificas embarazo puedes comentarlo con genética reproductiva.",
+                        relevance_now_vs_future="No accionable como hallazgo secundario hoy.",
+                        evidence_citations=["ACMG SF v3.3 (PMID 40568962 / PMC12318660 nota k)"],
+                    ),
+                    daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                    clinician_handover_block=ClinicianHandoverBlock(
+                        gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                        one_line_clinical_action="Suprimir ABCD1 heterocigota en 46,XX según ACMG SF v3.3 nota k.",
+                        gp_15sec_noise_script="ACMG SF v3.3 restringe el reporte secundario de ABCD1 exclusivamente a varones 46,XY.",
+                    ),
+                ),
+                hard_stops,
+                orthogonal_overrides,
+            )
+
+        # Gate 2: Strictly biallelic AR genes (MUTYH, HFE C282Y/C282Y, GAA, BTD, ATP7B, CYP27A1, CASQ2, TRDN, RPE65)
+        if acmg_entry_pre.get("requires_biallelic") and _is_explicit_monoallelic_het(v):
+            is_repro = req.exposures.trigger_type == "REPRODUCTIVE"
+            verdict = CredibilityVerdict(
+                tier=3 if is_repro else 5,
+                score_0_100=65 if is_repro else 0,
+                label="Portador Monoalélico Recesivo (NO Hallazgo Secundario ACMG SF)",
+                epistemic_state="MODIFIER_CALIBRATED" if is_repro else "SUPPRESSED_NON_ACTIONABLE",
+                prov_subtype="NONE",
+                ppv_statement=f"{gene_up} es autosómico recesivo: una sola copia (portador heterocigoto) NO causa la enfermedad ni cumple criterio de reporte ACMG SF v3.3.",
+                npv_statement="Únicamente relevante para tamizaje de portadores de pareja si hay planificación reproductiva.",
+                declared_limits=[f"AR_MONOALLELIC_CARRIER_NOT_ACMG_SF ({gene_up}): requiere 2 copias (bialélico) para enfermedad."],
+                subcodes=["AR_MONOALLELIC_CARRIER_NOT_ACMG_SF"],
+            )
+            return (
+                CubeActionCell(
+                    cell_id=f"var_{gene_up.lower()}",
+                    gene_or_domain=gene_up,
+                    branch="MONOGENIC_HIGH",
+                    alert_tier="TIER_2_PASSPORT" if is_repro else "TIER_4_SUPPRESSED",
+                    coordinates=_make_coords(req, dominant_ancestry, verdict.epistemic_state, "MONOGENIC_HIGH", "TIER_2_PASSPORT" if is_repro else "TIER_4_SUPPRESSED"),
+                    credibility_verdict=verdict,
+                    next_exam_recommendation=make_next_exam(
+                        "none",
+                        "NONE",
+                        "Portador simple de gen recesivo: no requiere vigilancia ni tratamiento personal (solo estudio de pareja si hay planificación reproductiva).",
+                    ),
+                    meaning_block=MeaningBlock(
+                        what_it_means_yes=f"Portar una sola copia en {gene_up} (herencia recesiva) no causa enfermedad en tu salud personal."
+                        + (" En planificación reproductiva puede evaluarse si tu pareja también es portadora." if is_repro else ""),
+                        what_it_does_not_mean_no=f"NO necesitas tratamientos ni controles especiales por {gene_up} siendo portador simple (ej. un heterocigoto HFE C282Y/WT o H63D/C282Y NO tiene hemocromatosis clásica).",
+                        relevance_now_vs_future="Solo relevante en planificación reproductiva." if is_repro else "Relevancia médica personal: NULA.",
+                        evidence_citations=["ACMG SF v3.3 (PMID 40568962)", "EASL Hemochromatosis 2022"],
+                    ),
+                    daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                    clinician_handover_block=ClinicianHandoverBlock(
+                        gp_zone="ZONE_3_RISK_CALENDAR_CASCADE" if is_repro else "ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                        one_line_clinical_action=f"Portador monoalélico AR en {gene_up}: sin vigilancia personal" + ("; evaluar pareja en contexto reproductivo." if is_repro else " (suprimir alerta ACMG SF)."),
+                        gp_15sec_noise_script=f"{gene_up} requiere dos variantes (bialélico); ser portador de una sola copia no provoca la enfermedad.",
+                    ),
+                ),
+                hard_stops,
+                orthogonal_overrides,
+            )
+
+        # Gate 3: Variant mechanism filters (PCSK9 LOF protective, APC p.Ile1307Lys, TTN non-high-PSI)
+        mech = (v.variant_mechanism or "").upper()
+        var_txt = f"{v.variant} {v.hgvs_p or ''} {v.hgvs_c or ''}".upper()
+        mech_suppressed_reason: Optional[str] = None
+        if gene_up == "PCSK9" and (mech == "LOF" or "LOF" in var_txt):
+            mech_suppressed_reason = "PCSK9_LOF_PROTECTIVE_NOT_FH"
+        elif gene_up == "APC" and any(k in var_txt for k in ("I1307K", "ILE1307LYS", "3920T>A")):
+            mech_suppressed_reason = "APC_I1307K_LOW_PENETRANCE_NOT_FAP"
+        elif gene_up == "TTN" and mech in {"MISSENSE", "LOW_PSI"}:
+            mech_suppressed_reason = "TTN_NON_HIGH_PSI_NOT_ACMG_SF"
+        if mech_suppressed_reason:
+            verdict = CredibilityVerdict(
+                tier=5,
+                score_0_100=0,
+                label=f"Excluido por Mecanismo Molecular ({mech_suppressed_reason})",
+                epistemic_state="SUPPRESSED_NON_ACTIONABLE",
+                prov_subtype="NONE",
+                ppv_statement=f"El mecanismo de esta variante en {gene_up} no cumple el criterio patogénico ACMG SF v3.3 ({mech_suppressed_reason}).",
+                npv_statement="No aplica.",
+                declared_limits=[f"{mech_suppressed_reason}: evitar falsa alarma hereditaria."],
+                subcodes=[mech_suppressed_reason],
+            )
+            return (
+                CubeActionCell(
+                    cell_id=f"var_{gene_up.lower()}",
+                    gene_or_domain=gene_up,
+                    branch="MONOGENIC_HIGH",
+                    alert_tier="TIER_4_SUPPRESSED",
+                    coordinates=_make_coords(req, dominant_ancestry, "SUPPRESSED_NON_ACTIONABLE", "MONOGENIC_HIGH", "TIER_4_SUPPRESSED"),
+                    credibility_verdict=verdict,
+                    next_exam_recommendation=make_next_exam("none", "NONE", f"Mecanismo excluido de ACMG SF v3.3 ({mech_suppressed_reason})."),
+                    meaning_block=MeaningBlock(
+                        what_it_means_yes=f"Esta variante en {gene_up} no corresponde al mecanismo patogénico de alto riesgo incluido en ACMG SF v3.3.",
+                        what_it_does_not_mean_no="No implica síndrome hereditario de alto riesgo (por ejemplo, PCSK9 con pérdida de función reduce el colesterol de forma protectora; APC p.Ile1307Lys no es poliposis familiar FAP).",
+                        relevance_now_vs_future="Sin alerta ACMG SF de alto riesgo.",
+                        evidence_citations=["ACMG SF v3.3 (PMID 40568962)", "ClinGen Actionability Working Group"],
+                    ),
+                    daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                    clinician_handover_block=ClinicianHandoverBlock(
+                        gp_zone="ZONE_4_NO_ACTION_NOISE_SCRIPT",
+                        one_line_clinical_action=f"Suprimir {gene_up} ({mech_suppressed_reason}); no aplicar protocolo de alto riesgo.",
+                        gp_15sec_noise_script=f"El tipo de variante en {gene_up} no produce el síndrome de alto riesgo ACMG SF.",
+                    ),
+                ),
+                hard_stops,
+                orthogonal_overrides,
+            )
+
+    # 2c. Explicit VUS Clinical Lane (Anti-"Weak Positive Fallacy" + 12-month reclassification reminder)
     if v.clinical_classification == "VUS" and not v.is_negative_report:
         eff_assay = v.assay_override or req.assay
         verdict = CredibilityVerdict(
@@ -1351,27 +1958,39 @@ def evaluate_variant_cell(
         citations = ["NCCN Genetic/Familial High-Risk Assessment 2025", "CanRisk / BOADICEA v7"]
         passport_badge = f"PLEIOTROPY:{gene_up}"
 
-    # F. APOL1 G1/G2 + p.N264K Rescue (LAT-2)
+    # F. APOL1 Biallelic High-Risk (G1/G1, G1/G2, G2/G2) + p.N264K Rescue (LAT-2)
     elif gene_up == "APOL1":
         daily_domain = "CKD_APOL1"
-        rescued = bool(v.cis_rescue_variant and "N264K" in v.cis_rescue_variant.upper())
         citations = ["Hung et al., JASN 2023 (p.N264K rescue)", "GUARDD-US 2026", "Khan et al., Nat Med 2022"]
-        if rescued:
-            verdict.subcodes.append("APOL1_N264K_CIS_RESCUE_NEUTRALIZED")
-            alert_tier = "TIER_3_MONITOR"
-            gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
-            one_line = "APOL1 G1/G2 + modificador protector p.N264K en cis: exceso de riesgo de ERCT neutralizado (OR 3,94 -> 0,19); evitar falsa alarma renal."
-            what_yes = "Aunque existe un alelo G2 de APOL1, también tienes la variante protectora p.N264K en la misma copia, la cual bloquea casi por completo el riesgo renal adicional."
-            what_no = "NO significa inmunidad frente a la hipertensión: mantener PA <120/80 y evitar AINEs sigue protegiendo tus riñones."
-            relevance = "Evita sobre-etiquetado de nefropatía APOL1 hoy."
+        # Core v3.2 FIX: Suppress monoallelic heterozygote (G0/G1 or G0/G2) — APOL1 risk is strictly recessive (2 risk alleles)!
+        if _is_explicit_monoallelic_het(v):
+            verdict.epistemic_state = "SUPPRESSED_NON_ACTIONABLE"
+            verdict.subcodes.append("APOL1_MONOALLELIC_CARRIER_LOW_RISK")
+            alert_tier = "TIER_4_SUPPRESSED"
+            gp_zone = "ZONE_4_NO_ACTION_NOISE_SCRIPT"
+            next_exam = make_next_exam("none", "NONE", "Portador de 1 solo alelo APOL1 (G0/G1 o G0/G2): no confiere riesgo renal alto.")
+            one_line = "APOL1 monoalélico (1 solo alelo de riesgo): riesgo renal equivalente al basal (se requieren 2 alelos G1/G1, G1/G2 o G2/G2)."
+            what_yes = "Tener una sola copia de APOL1 (G0/G1 o G0/G2) NO eleva el riesgo de enfermedad renal crónica; se necesitan dos copias para constituir genotipo de riesgo."
+            what_no = "NO requiere etiqueta de nefropatía APOL1 ni estudios genéticos adicionales."
+            relevance = "Sin alerta renal especial hoy."
         else:
-            alert_tier = "TIER_1_SHORT_TERM"
-            gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
-            one_line = "APOL1 alto riesgo (G1/G2 sin rescate p.N264K): meta PA <120/80, IECA/ARA-II + iSGLT2 si proteinuria, PROHIBIR AINEs y UACR anual."
-            what_yes = "El genotipo APOL1 de alto riesgo explica una mayor vulnerabilidad renal frente a la hipertensión y la inflamación, pero actuar temprano cambia la evolución."
-            what_no = "NO significa diálisis inevitable: controlar la presión <120/80, usar nefroprotección (IECA/iSGLT2) y evitar ibuprofeno/AINEs protege la función renal."
-            relevance = "Alta relevancia HOY en ERC temprana/proteinuria (exento de override de enfermedad establecida)."
-            passport_badge = "NEPHRO:APOL1_NO_NSAIDS"
+            rescued = bool(v.cis_rescue_variant and "N264K" in v.cis_rescue_variant.upper())
+            if rescued:
+                verdict.subcodes.append("APOL1_N264K_CIS_RESCUE_NEUTRALIZED")
+                alert_tier = "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = "APOL1 G1/G2 + modificador protector p.N264K en cis: exceso de riesgo de ERCT neutralizado (OR 3,94 -> 0,19); evitar falsa alarma renal."
+                what_yes = "Aunque existe un alelo G2 de APOL1, también tienes la variante protectora p.N264K en la misma copia, la cual bloquea casi por completo el riesgo renal adicional."
+                what_no = "NO significa inmunidad frente a la hipertensión: mantener PA <120/80 y evitar AINEs sigue protegiendo tus riñones."
+                relevance = "Evita sobre-etiquetado de nefropatía APOL1 hoy."
+            else:
+                alert_tier = "TIER_1_SHORT_TERM"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = "APOL1 alto riesgo bialélico (G1/G1, G1/G2 o G2/G2 sin rescate p.N264K): meta PA <120/80, IECA/ARA-II + iSGLT2 si proteinuria, PROHIBIR AINEs y UACR anual."
+                what_yes = "El genotipo APOL1 de alto riesgo explica una mayor vulnerabilidad renal frente a la hipertensión y la inflamación, pero actuar temprano cambia la evolución."
+                what_no = "NO significa diálisis inevitable: controlar la presión <120/80, usar nefroprotección (IECA/iSGLT2) y evitar ibuprofeno/AINEs protege la función renal."
+                relevance = "Alta relevancia HOY en ERC temprana/proteinuria (exento de override de enfermedad establecida)."
+                passport_badge = "NEPHRO:APOL1_NO_NSAIDS"
 
     # G. Exposure-Gated F5 Leiden / F2 with Active Estrogen/SERM (EUR-1)
     elif gene_up in {"F5", "F2"}:
@@ -1388,42 +2007,58 @@ def evaluate_variant_cell(
         passport_badge = "AVOID:ESTROGENS_VTE"
         citations = ["CDC MEC Category 4", "ASH Thrombophilia 2023"]
 
-    # H. HFE p.C282Y/C282Y Stratified by Sex x Menopause x Ferritin/TSAT (EUR-1)
+    # H. HFE p.C282Y/C282Y Stratified by Sex x Menopause x EASL 2022 (TSAT AND Ferritin!)
     elif gene_up == "HFE":
         daily_domain = "HFE_IRON"
         ferritin = req.patient.labs.get("ferritin_ng_ml")
         tsat = req.patient.labs.get("tsat_pct")
         hfe_cfg = acmg_kb["high_penetrance_acmg_sf_v33"]["HFE"]
-        f_cut = hfe_cfg["ferritin_cutoff_female"] if req.patient.sex == "F" else hfe_cfg["ferritin_cutoff_male"]
-        t_cut = hfe_cfg["tsat_cutoff_female"] if req.patient.sex == "F" else hfe_cfg["tsat_cutoff_male"]
-        overload = (ferritin is not None and ferritin > f_cut) or (tsat is not None and tsat > t_cut)
+        if req.patient.sex == "F":
+            f_cut = (
+                hfe_cfg.get("ferritin_cutoff_female_post", 300.0)
+                if req.patient.postmenopausal
+                else hfe_cfg.get("ferritin_cutoff_female_pre", 200.0)
+            )
+            t_cut = hfe_cfg["tsat_cutoff_female"]
+        else:
+            f_cut = hfe_cfg["ferritin_cutoff_male"]
+            t_cut = hfe_cfg["tsat_cutoff_male"]
+        # Core v3.2 EASL 2022 FIX: Requires TSAT AND ferritin elevated when both are available (not OR!)
+        if ferritin is not None and tsat is not None:
+            overload = (ferritin > f_cut) and (tsat > t_cut)
+        elif ferritin is not None:
+            overload = ferritin > f_cut
+        elif tsat is not None:
+            overload = tsat > t_cut
+        else:
+            overload = False
         citations = ["EASL Hemochromatosis 2022", "ACMG SF v3.3"]
         if overload:
             alert_tier = "TIER_1_SHORT_TERM"
             gp_zone = "ZONE_2_CONFIRMATORY_ORDER" if not is_confirmed else "ZONE_3_RISK_CALENDAR_CASCADE"
-            one_line = f"HFE C282Y/C282Y con sobrecarga bioquímica (ferritina={ferritin}, TSAT={tsat}): evaluar flebotomía terapéutica" + (" tras confirmación CLIA." if not is_confirmed else ".")
+            one_line = f"HFE C282Y/C282Y con sobrecarga bioquímica (ferritina={ferritin}, TSAT={tsat}, umbrales >{f_cut}/>{t_cut}%): evaluar flebotomía terapéutica" + (" tras confirmación CLIA." if not is_confirmed else ".")
         else:
             alert_tier = "TIER_3_MONITOR"
             gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
             verdict.subcodes.append("HFE_NO_BIOCHEMICAL_OVERLOAD_NO_PHLEBOTOMY")
             one_line = (
-                f"HFE C282Y/C282Y SIN sobrecarga de hierro actual (ferritina={ferritin if ferritin is not None else 'pendiente'}): NO indicar flebotomía; vigilancia periódica de TSAT/ferritina (re-evaluar tras menopausia) y evitar hierro/mariscos crudos."
+                f"HFE C282Y/C282Y SIN sobrecarga conjunta TSAT+ferritina (ferritina={ferritin if ferritin is not None else 'pendiente'}, TSAT={tsat if tsat is not None else 'pendiente'}): NO indicar flebotomía; vigilancia periódica (re-evaluar tras menopausia) y evitar hierro/mariscos crudos."
             )
             if not is_confirmed and ferritin is not None:
                 next_exam = make_next_exam(
                     "none",
                     "NONE",
-                    "Ferritina normal: vigilar TSAT/ferritina cada 1–2 años; solo confirmar CLIA si se desarrolla sobrecarga.",
+                    "Sin sobrecarga férrica actual (regla EASL TSAT+ferritina): vigilar cada 1–2 años; confirmar CLIA solo si aparece sobrecarga.",
                 )
         what_yes = (
-            "Tienes predisposición genética a absorber más hierro, pero hoy tu ferritina es normal (las mujeres premenopáusicas suelen estar protegidas). Basta vigilar TSAT/ferritina periódicamente y evitar suplementos con hierro."
+            "Tienes predisposición genética a absorber más hierro, pero hoy no cumples criterio de sobrecarga bioquímica (EASL exige TSAT y ferritina elevadas). Basta vigilar periódicamente y evitar suplementos con hierro."
             if not overload
             else "Existe sobrecarga de hierro tratable: la flebotomía antes de daño hepático normaliza por completo la expectativa de vida."
         )
         what_no = "NO significa cirrosis ni necesidad de sangrías hoy si tu ferritina y saturación de transferrina son normales."
         relevance = "Vigilancia preventiva de bajo costo hoy; mayor atención tras la menopausia o en varones adultos."
 
-    # I. ALDH2*2 ESCC Prevention + Nitroglycerin Note (ASN-1)
+    # I. ALDH2*2 & ADH1B Alcohol Metabolism Modifiers
     elif gene_up == "ALDH2":
         daily_domain = "ALDH2_ESCC"
         alert_tier = "TIER_1_SHORT_TERM" if req.exposures.alcohol_use != "NONE" else "TIER_3_MONITOR"
@@ -1435,16 +2070,90 @@ def evaluate_variant_cell(
         passport_badge = "NOTE:ALDH2_NITROGLYCERIN"
         citations = ["China Kadoorie Biobank", "Brooks et al., PLoS Med"]
 
-    # J. LCT C/C Benign Lactase Trait (LAT-1)
+    elif gene_up == "ADH1B":
+        daily_domain = "ALDH2_ESCC"
+        alert_tier = "TIER_3_MONITOR"
+        gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+        one_line = "ADH1B*2 (rs1229984): metabolización rápida de alcohol a acetaldehído; efecto protector frente a dependencia alcohólica, pero evitar alcohol si coexiste ALDH2*2."
+        what_yes = "Tu cuerpo transforma el alcohol en acetaldehído más rápido de lo habitual, lo que suele generar menor tolerancia al alcohol."
+        what_no = "NO es una enfermedad ni requiere medicamentos ni repetir ADN."
+        relevance = "Modificador informativo de hábitos cotidianos."
+        citations = ["China Kadoorie Biobank", "Millwood Lancet 2019"]
+
+    # J. LCT Pan-Ethnic Benign Lactase Trait (LAT-1)
     elif gene_up == "LCT":
         daily_domain = "LCT_LACTOSE"
         alert_tier = "TIER_3_MONITOR"
         gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
-        one_line = "LCT C/C (no persistencia de lactasa): rasgo fisiológico benigno útil para ajustar dieta en Crohn/SII asegurando 1.000–1.200 mg/d de calcio + Vit D."
+        one_line = "LCT homocigoto no-persistente (4 alelos pan-étnicos): rasgo fisiológico benigno útil para ajustar dieta en Crohn/SII asegurando 1.000–1.200 mg/d de calcio + Vit D."
         what_yes = "Es una característica digestiva normal muy común en adultos: preferir yogur, quesos curados o lácteos deslactosados puede aliviar molestias intestinales."
         what_no = "NO es una alergia alimentaria ni una enfermedad; no elimines el calcio de tu dieta."
         relevance = "Ayuda práctica dietética sin necesidad de estudios adicionales."
         citations = ["Misselwitz et al., Gut 2019"]
+
+    # J2. HLA-DQ2 / HLA-DQ8 Celiac Disease Rule-Out (NPV >99% ONLY!)
+    elif gene_up in {"HLA-DQ2", "HLA-DQ8"}:
+        daily_domain = "LCT_LACTOSE"
+        alert_tier = "TIER_3_MONITOR"
+        gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+        one_line = (
+            f"{gene_up} presente (~30 % de población sana): NO diagnostica celiaquía ni justifica retirar el gluten. Si hay síntomas digestivos, medir anticuerpos tTG-IgA consumiendo gluten."
+        )
+        what_yes = f"Tener {gene_up} es muy frecuente en personas sanas (~30 %) y solo indica que la celiaquía no queda descartada por genética; su principal valor clínico es descartar celiaquía cuando es negativo (VPN >99 %)."
+        what_no = "JAMÁS inicies dieta sin gluten solo por tener HLA-DQ2/DQ8 positivo: retirar el gluten antes del análisis de sangre (tTG-IgA) arruina el diagnóstico."
+        relevance = "Uso diagnóstico estrictamente por médico/gastroenterólogo."
+        citations = ["ACG Celiac Disease Guidelines 2023", "ESPGHAN"]
+
+    # J3. ALL Remaining Official 84 ACMG SF v3.3 Monogenic Genes + Indication Non-ACMG (CDH1, EPCAM)
+    #     Fixes P0 bug where 12 confirmed CLIA ACMG genes (BRCA1/2, PALB2, LDLR, APOB, PCSK9, TP53, MYBPC3, MYH7, KCNQ1, SCN5A) fell into generic PGx!
+    elif (
+        gene_up in acmg_kb["high_penetrance_acmg_sf_v33"]
+        or gene_up in acmg_kb.get("indication_based_non_acmg_cancer", {})
+    ):
+        is_acmg_sf = gene_up in acmg_kb["high_penetrance_acmg_sf_v33"]
+        meta = (
+            acmg_kb["high_penetrance_acmg_sf_v33"][gene_up]
+            if is_acmg_sf
+            else acmg_kb["indication_based_non_acmg_cancer"][gene_up]
+        )
+        dom = meta.get("domain", "GENERAL")
+        inh = meta.get("inheritance", "AD")
+        cascade = is_confirmed and inh in {"AD", "XL"}
+        alert_tier = "TIER_1_SHORT_TERM"
+        gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE" if is_confirmed else "ZONE_2_CONFIRMATORY_ORDER"
+        if dom == "BREAST":
+            daily_domain = "BREAST"
+        elif dom in {"CAD"}:
+            daily_domain = "CAD"
+        elif dom in {"CRC_POLYPOSIS", "CRC_LYNCH"}:
+            daily_domain = "CRC"
+        elif dom in {"CARDIOMYOPATHY", "ARRHYTHMIA", "AORTOPATHY"}:
+            daily_domain = "CARDIO_HEREDITARY"
+        else:
+            daily_domain = "GENERAL_PGX"
+
+        one_line = (
+            f"{gene_up} ({'ACMG SF v3.3' if is_acmg_sf else 'Indicación clínica fuera de ACMG SF v3.3'}, herencia {inh}): {meta['action_summary']}"
+        )
+        what_yes = (
+            f"Variante confirmada en {gene_up} ({meta['action_summary']}). Conocer esto a tiempo permite vigilancia preventiva específica y avisar a familiares de 1.er grado."
+            if is_confirmed
+            else f"Señal en {gene_up} pendiente de confirmación en laboratorio médico acreditado. Una vez confirmada, guía prevención especializada."
+        )
+        what_no = (
+            "NO es un diagnóstico de enfermedad activa hoy ni una sentencia inevitable: la vigilancia temprana y los tratamientos preventivos cambian drásticamente el pronóstico."
+        )
+        relevance = (
+            f"Alta relevancia HOY para derivación a genética clínica/especialista y cascada familiar ({meta.get('cascade_pct', 50)} %)."
+            if is_confirmed
+            else "Prioridad a corto plazo: confirmar en laboratorio médico acreditado antes de tomar decisiones clínicas."
+        )
+        passport_badge = f"ACMG_SF33:{gene_up}" if is_acmg_sf else f"HEREDITARY:{gene_up}"
+        citations = (
+            ["ACMG SF v3.3 (PMID 40568962 / PMC12318660)", "ClinGen Actionability Working Group"]
+            if is_acmg_sf
+            else ["NCCN Genetic/Familial High-Risk Assessment", "CDC Tier 1 / Indicación clínica"]
+        )
 
     # K. G6PD (XY hemizygote / XX 3-way) + Automatic HbA1c Override (LAT-2, ASN-2)
     elif gene_up == "G6PD":
@@ -1496,40 +2205,83 @@ def evaluate_variant_cell(
         passport_badge = "EMERGENCY:NO_AMINOGLYCOSIDES"
         citations = ["CPIC Aminoglycosides 2021", "PALOH Trial JAMA Pediatr 2022"]
 
-    # M. Pan-Ethnic Dynamic PGx Genes (CYP2C19, CYP2D6, CYP2C9, VKORC1, DPYD, NUDT15, TPMT, UGT1A1, SLCO1B1, ABCG2, CYP3A5, HLA-*)
+    # M. Pan-Ethnic Dynamic PGx Genes (ALL 24 Level-1 PGx genes!)
     else:
         as_geno = _compute_activity_score(gene_up, v.diplotype)
         pheno_key = "OATP1B1" if gene_up == "SLCO1B1" else gene_up
         pheno_info = pheno_map.get(pheno_key)
-        as_eff = round(as_geno * pheno_info["phi_total"], 2) if (as_geno is not None and pheno_info) else as_geno
-        geno_pheno = _phenotype_from_as(gene_up, as_geno) if as_geno is not None else (v.genotype or v.diplotype or "POS")
-        eff_pheno = _phenotype_from_as(gene_up, as_eff) if as_eff is not None else geno_pheno
+        phi_tot = pheno_info["phi_total"] if pheno_info else 1.0
+        as_eff = round(as_geno * phi_tot, 2) if (as_geno is not None and pheno_info) else as_geno
 
-        # Dual germline + dynamic phenotype note
+        # P0 FIX #1: Official CPIC non-additive CYP2C19 phenotyping (*2/*17 = IM, NEVER NM!)
+        if gene_up == "CYP2C19":
+            c2c19_res = _resolve_cyp2c19_phenotype(v.diplotype, phi_tot)
+            if c2c19_res is not None:
+                geno_pheno, eff_pheno = c2c19_res
+            else:
+                geno_pheno = _phenotype_from_as(gene_up, as_geno) if as_geno is not None else (v.genotype or v.diplotype or "POS")
+                eff_pheno = _phenotype_from_as(gene_up, as_eff) if as_eff is not None else geno_pheno
+        else:
+            geno_pheno = _phenotype_from_as(gene_up, as_geno) if as_geno is not None else (v.genotype or v.diplotype or "POS")
+            eff_pheno = _phenotype_from_as(gene_up, as_eff) if as_eff is not None else geno_pheno
+
+        # Dual germline + dynamic phenotype note (+ CRP INR volatility note on CYP2C9)
         if as_geno is not None and as_eff is not None and pheno_info and pheno_info["phi_total"] != 1.0:
             verdict.subcodes.append(f"DYNAMIC_PHENOCONVERSION_{gene_up}_PHI_{pheno_info['phi_total']}")
             verdict.declared_limits.append(
                 f"Capa D PGx Dinámica ({gene_up}): AS_geno={as_geno} ({geno_pheno}) x phi_total={pheno_info['phi_total']} -> AS_eff={as_eff} ({eff_pheno})."
             )
+        if gene_up == "CYP2C9" and pheno_info and pheno_info.get("crp_elevated"):
+            verdict.declared_limits.append(
+                "Inflamación aguda (PCR >=50 mg/L): CYP2C9 no se asciende artificialmente (phi=1.0); vigilar volatilidad de INR estrechamente."
+            )
 
-        # Match active/planned drugs
-        if gene_up == "NUDT15" and ({"azatioprina", "6-mp", "mercaptopurina"} & all_drugs_lower):
+        # Check Stage 0.5 CPIC-C drug-gene pair note (e.g. CYP2D6::oxicodona, CYP2B6::metadona, NAT2::isoniazida)
+        pair_note = check_stage05_drug_gene_pair(gene_up, all_drugs_lower)
+        if pair_note:
+            verdict.declared_limits.append(f"Par CPIC Nivel C ({pair_note['pair']}): {pair_note['note']}")
+
+        # Match active/planned drugs across ALL 24 Level-1 PGx genes
+        if gene_up in {"NUDT15", "TPMT"}:
+            has_thio = bool({"azatioprina", "6-mp", "mercaptopurina", "tioguanina"} & all_drugs_lower)
+            is_risk = eff_pheno in {"PM", "IM"} or (as_geno is None and not v.is_negative_report)
             rule = pgx_kb["drug_gene_rules"]["azatioprina"]
-            alert_tier = "TIER_0_STAT"
-            gp_zone = "ZONE_1_ACT_TODAY_STAT"
-            hard_stops.append(f"STAT_THIOPURINE_STOP (NUDT15 {v.diplotype}): contraindicar/frenar azatioprina hoy (TPMT *1/*1 NO protege!).")
+            if has_thio and is_risk:
+                alert_tier = "TIER_0_STAT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT"
+                sev_txt = "CONTRAINDICAR (PM — riesgo letal de pancitopenia)" if eff_pheno == "PM" else "reducir dosis inicial 30–70 % y monitorear hemograma (IM)"
+                hard_stops.append(f"STAT_THIOPURINE_STOP ({gene_up} {v.diplotype or v.variant} {eff_pheno}): {sev_txt}" + (" (TPMT *1/*1 NO protege si NUDT15 alterado!)." if gene_up == "NUDT15" else "."))
+                one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+                alternatives = ["Terapia biológica anti-TNF (infliximab/adalimumab)", "Metotrexato"]
+            elif is_risk:
+                alert_tier = "TIER_2_PASSPORT"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE" if is_confirmed else "ZONE_2_CONFIRMATORY_ORDER"
+                one_line = f"Pasaporte PGx {gene_up} {v.diplotype or v.variant} ({eff_pheno}): evitar o reducir dosis de azatioprina/6-MP/tioguanina en futuras recetas."
+            else:
+                alert_tier = "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = f"{gene_up} {v.diplotype or '*1/*1'} (NM): metabolismo normal de tiopurinas (verificar siempre el gen compañero {'TPMT' if gene_up == 'NUDT15' else 'NUDT15'})."
+            passport_badge = f"HARD_STOP:NO_AZATHIOPRINE_{gene_up}" if (has_thio and is_risk) else f"PGX:{gene_up}_{eff_pheno}"
+            citations = [rule["guideline"]]
+        elif gene_up == "HLA-B*57:01" or (gene_up.startswith("HLA") and "57:01" in (v.variant + " " + (v.genotype or "") + " " + gene_up)):
+            rule = pgx_kb["drug_gene_rules"]["abacavir"]
+            is_active = "abacavir" in all_drugs_lower
+            alert_tier = "TIER_0_STAT" if is_active else "TIER_1_SHORT_TERM"
+            gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
+            hard_stops.append("STAT_ABACAVIR_CONTRAINDICATED (HLA-B*57:01+): CONTRAINDICACIÓN ABSOLUTA DE POR VIDA para abacavir (reacción de hipersensibilidad fatal).")
             one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-            alternatives = ["Terapia biológica anti-TNF (infliximab/adalimumab)", "Metotrexato"]
-            passport_badge = "HARD_STOP:NO_AZATHIOPRINE_NUDT15"
+            alternatives = ["Tenofovir alafenamida (TAF) / emtricitabina + dolutegravir o bictegravir"]
+            passport_badge = "HARD_STOP:HLA_B5701_NO_ABACAVIR"
             citations = [rule["guideline"]]
         elif gene_up == "HLA-B*15:02" or (gene_up.startswith("HLA") and "15:02" in (v.variant + " " + (v.genotype or "") + " " + gene_up)):
             rule = pgx_kb["drug_gene_rules"]["carbamazepina"]
             is_active = bool(set(rule["aromatic_class_blocked"]) & all_drugs_lower)
             alert_tier = "TIER_0_STAT" if is_active else "TIER_2_PASSPORT"
             gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
-            hard_stops.append("STAT_AROMATIC_CLASS_BLOCK (HLA-B*15:02): Prohibir carbamazepina, oxcarbazepina, fenitoína y fosfenitoína -> levetiracetam.")
+            hard_stops.append("STAT_AROMATIC_CLASS_BLOCK (HLA-B*15:02): Prohibir carbamazepina, oxcarbazepina, fenitoína, fosfenitoína y evitar lamotrigina (FDA Boxed Warning) -> levetiracetam / lacosamida.")
             one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-            alternatives = ["Levetiracetam (epilepsia)", "Ácido valproico / lamotrigina según perfil"]
+            # P0 FIX #4: NEVER list lamotrigina as a safe alternative for HLA-B*15:02!
+            alternatives = ["Levetiracetam (epilepsia)", "Lacosamida o ácido valproico según perfil", "Gabapentina / pregabalina (neuralgia)"]
             passport_badge = "HARD_STOP:HLA_B1502_NO_AROMATICS"
             citations = [rule["guideline"]]
         elif gene_up == "HLA-A*31:01" or (gene_up.startswith("HLA") and "31:01" in (v.variant + " " + (v.genotype or "") + " " + gene_up)):
@@ -1539,7 +2291,7 @@ def evaluate_variant_cell(
             gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
             hard_stops.append("STAT_CBZ_STOP (HLA-A*31:01): Prohibir carbamazepina (riesgo DRESS) -> pregabalina/gabapentina.")
             one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-            alternatives = ["Pregabalina / gabapentina (neuralgia del trigémino)"]
+            alternatives = ["Pregabalina / gabapentina (neuralgia del trigémino)", "Levetiracetam (epilepsia)"]
             passport_badge = "HARD_STOP:HLA_A3101_NO_CBZ"
             citations = [rule["guideline"]]
         elif gene_up == "HLA-B*58:01" or (gene_up.startswith("HLA") and "58:01" in (v.variant + " " + (v.genotype or "") + " " + gene_up)):
@@ -1564,35 +2316,50 @@ def evaluate_variant_cell(
             rule = pgx_kb["drug_gene_rules"]["irinotecan"]
             cirrhosis_bc = req.patient.child_pugh in {"B", "C"}
             is_active = bool({"irinotecan", "folfiri"} & all_drugs_lower) or req.patient.active_oncology
-            alert_tier = "TIER_0_STAT" if is_active else "TIER_2_PASSPORT"
-            gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
-            if cirrhosis_bc and is_confirmed:
-                hard_stops.append(
-                    f"STAT_IRINOTECAN_CONTRAINDICATED (UGT1A1 {v.diplotype} x Cirrosis Child-Pugh {req.patient.child_pugh}, phi_hepatic={pheno_info['phi_hepatic']}): contraindicar irinotecán."
-                )
-                one_line = f"CONTRAINDICAR irinotecán: UGT1A1 {v.diplotype} (PM) agravado por fenoconversión hepática Child-Pugh {req.patient.child_pugh} (phi={pheno_info['phi_hepatic']})."
+            # P0 FIX #7: Only PM triggers 70% irinotecan reduction (IM *1/*28 uses standard starting dose!)
+            if eff_pheno == "PM":
+                alert_tier = "TIER_0_STAT" if is_active else "TIER_2_PASSPORT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
+                if cirrhosis_bc and is_confirmed:
+                    hard_stops.append(
+                        f"STAT_IRINOTECAN_CONTRAINDICATED (UGT1A1 {v.diplotype} x Cirrosis Child-Pugh {req.patient.child_pugh}, phi_hepatic={pheno_info['phi_hepatic']}): contraindicar irinotecán."
+                    )
+                    one_line = f"CONTRAINDICAR irinotecán: UGT1A1 {v.diplotype} (PM) agravado por fenoconversión hepática Child-Pugh {req.patient.child_pugh} (phi={pheno_info['phi_hepatic']})."
+                else:
+                    one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+                    if is_active:
+                        hard_stops.append(f"STAT_IRINOTECAN_REDUCE_70PCT (UGT1A1 {v.diplotype} PM): iniciar irinotecán al 70 % (DPWG/PMDA).")
             else:
-                one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-                if is_active:
-                    hard_stops.append(f"STAT_IRINOTECAN_REDUCE_70PCT (UGT1A1 {v.diplotype} PM): iniciar irinotecán al 70 % (DPWG/PMDA).")
+                alert_tier = "TIER_2_PASSPORT"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE" if is_confirmed else "ZONE_2_CONFIRMATORY_ORDER"
+                one_line = f"UGT1A1 {v.diplotype or v.variant} ({eff_pheno}): dosis inicial estándar de irinotecán permitida según DPWG (reducción al 70 % solo aplica en PM *28/*28, *6/*6 o *6/*28)."
             passport_badge = f"ONCO_PGX:UGT1A1_{eff_pheno}"
             citations = [rule["guideline"]]
         elif gene_up == "DPYD":
             drug_hit = "capecitabina" if "capecitabina" in all_drugs_lower else ("5-fu" if "5-fu" in all_drugs_lower else None)
             rule = pgx_kb["drug_gene_rules"][drug_hit or "capecitabina"]
             is_active = drug_hit is not None or req.patient.active_oncology
-            alert_tier = "TIER_0_STAT" if is_active else "TIER_2_PASSPORT"
-            gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_2_CONFIRMATORY_ORDER"
-            if is_active:
-                hard_stops.append(f"STAT_FLUOROPYRIMIDINE_GUARD (DPYD {v.diplotype or v.variant}, AS={as_geno}): reducir 50 % (IM) o contraindicar (PM).")
-            one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-            passport_badge = f"HARD_STOP:DPYD_{eff_pheno}"
+            is_risk = eff_pheno in {"PM", "IM"} or (as_geno is None and not v.is_negative_report)
+            if is_risk:
+                alert_tier = "TIER_0_STAT" if is_active else "TIER_2_PASSPORT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_2_CONFIRMATORY_ORDER"
+                if is_active:
+                    hard_stops.append(f"STAT_FLUOROPYRIMIDINE_GUARD (DPYD {v.diplotype or v.variant}, AS_eff={as_eff} {eff_pheno}): {'CONTRAINDICAR fluoropirimidinas (PM)' if eff_pheno == 'PM' else 'reducir dosis inicial al 50 % (IM)'}.")
+                one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+            else:
+                alert_tier = "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = f"DPYD {v.diplotype or '*1/*1'} (NM, AS_eff={as_eff}): dosis estándar de fluoropirimidinas (verificar siempre ausencia de brivudina <4 semanas)."
+            passport_badge = f"HARD_STOP:DPYD_{eff_pheno}" if is_risk else f"PGX:DPYD_{eff_pheno}"
             citations = [rule["guideline"]]
         elif gene_up == "CYP2D6":
             is_tamox = "tamoxifeno" in all_drugs_lower
-            alert_tier = "TIER_0_STAT" if (is_tamox or ({"codeina", "tramadol", "metoprolol"} & all_drugs_lower)) else "TIER_2_PASSPORT"
-            gp_zone = "ZONE_1_ACT_TODAY_STAT" if alert_tier == "TIER_0_STAT" else "ZONE_3_RISK_CALENDAR_CASCADE"
+            has_opioid = bool({"codeina", "tramadol"} & all_drugs_lower)
+            has_meto = "metoprolol" in all_drugs_lower
+            # P0 FIX #7: Gate CYP2D6 STAT alerts strictly by eff_pheno (PM/IM for tamox/meto; PM/UM lethal respiratory depression for codeine/tramadol; NEVER fire STAT on NM *1/*1!)
             if is_tamox and eff_pheno in {"PM", "IM"}:
+                alert_tier = "TIER_0_STAT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT"
                 rule = pgx_kb["drug_gene_rules"]["tamoxifeno"]
                 hard_stops.append(f"STAT_TAMOXIFEN_AVOID (CYP2D6 {v.diplotype}, AS_eff={as_eff} {eff_pheno}): evitar tamoxifeno -> inhibidor de aromatasa.")
                 one_line = (
@@ -1600,10 +2367,33 @@ def evaluate_variant_cell(
                     + ("cambiar a inhibidor de aromatasa (posmenopáusica)." if req.patient.postmenopausal else "evaluar IA + supresión ovárica.")
                 )
                 alternatives = ["Anastrozol / letrozol (inhibidor de aromatasa)"]
+            elif has_opioid and eff_pheno == "UM":
+                alert_tier = "TIER_0_STAT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT"
+                hard_stops.append(f"STAT_OPIOID_UM_TOXICITY_STOP (CYP2D6 {v.diplotype} UM, AS_eff={as_eff}): CONTRAINDICAR codeína y tramadol por conversión ultrarrápida a morfina (riesgo mortal de depresión respiratoria).")
+                one_line = f"CONTRAINDICACIÓN STAT (CYP2D6 UM {v.diplotype}): PROHIBIR codeína y tramadol (toxicidad opioide letal por sobreactivación a morfina) -> analgesia no dependiente de CYP2D6."
+                alternatives = ["Morfina o hidromorfona tituladas", "Paracetamol / analgésicos no dependientes de CYP2D6"]
+            elif has_opioid and eff_pheno == "PM":
+                alert_tier = "TIER_0_STAT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT"
+                hard_stops.append(f"STAT_OPIOID_PM_FAILURE (CYP2D6 {v.diplotype} PM, AS_eff={as_eff}): evitar codeína y tramadol por falta de activación analgésica -> alternativa no dependiente de CYP2D6.")
+                one_line = f"CYP2D6 PM ({v.diplotype}): codeína y tramadol NO se activan (falla analgésica) -> usar analgésico independiente de CYP2D6."
+                alternatives = ["Morfina titulada / tapentadol / paracetamol según dolor"]
+            elif has_meto and eff_pheno == "PM":
+                alert_tier = "TIER_1_SHORT_TERM"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT"
+                one_line = f"CYP2D6 PM ({v.diplotype}): mayor exposición a metoprolol (riesgo de bradicardia) -> iniciar dosis menor o preferir bisoprolol/carvedilol según clínica."
+                alternatives = ["Bisoprolol", "Nebivolol/titulación lenta"]
+            elif eff_pheno == "NM":
+                alert_tier = "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = f"CYP2D6 {v.diplotype} (AS_geno={as_geno}, AS_eff={as_eff} -> NM): actividad enzimática normal (vigilar siempre fármacos inhibidores como bupropión/fluoxetina/paroxetina)."
             else:
+                alert_tier = "TIER_2_PASSPORT"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE" if is_confirmed else "ZONE_2_CONFIRMATORY_ORDER"
                 one_line = f"CYP2D6 {v.diplotype} (AS_geno={as_geno}, AS_eff={as_eff} -> {eff_pheno}): evitar codeína/tramadol y ajustar sustratos CYP2D6 (metoprolol, tamoxifeno, TCAs)."
             passport_badge = f"PGX:CYP2D6_{eff_pheno}"
-            citations = ["CPIC CYP2D6 (AS(*10)=0.25)", "PharmVar *36+*10 / *17 / *29"]
+            citations = ["CPIC CYP2D6 (AS(*10)=0.25, IM <1.25)", "PharmVar *36+*10 / *17 / *29"]
         elif gene_up == "CYP2C19":
             if "clopidogrel" in all_drugs_lower and eff_pheno in {"PM", "IM"}:
                 rule = pgx_kb["drug_gene_rules"]["clopidogrel"]
@@ -1643,19 +2433,26 @@ def evaluate_variant_cell(
                 alert_tier = "TIER_2_PASSPORT"
                 gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE" if is_confirmed else "ZONE_2_CONFIRMATORY_ORDER"
                 one_line = f"Pasaporte PGx CYP2C19 {v.diplotype} ({eff_pheno}): evitar clopidogrel en futura ICP/SCA y ajustar IBP/ISRS."
-                citations = ["CPIC CYP2C19"]
+                citations = ["CPIC CYP2C19 2022 (*2/*17 = IM)"]
             passport_badge = f"PGX:CYP2C19_{eff_pheno}"
-        elif gene_up in {"VKORC1", "CYP2C9"}:
+        elif gene_up in {"VKORC1", "CYP2C9", "CYP4F2"}:
             daily_domain = "STROKE_ICH_AF" if "warfarina" in all_drugs_lower else "GENERAL_PGX"
-            if "warfarina" in all_drugs_lower:
+            if gene_up == "CYP4F2":
+                alert_tier = "TIER_1_SHORT_TERM" if "warfarina" in all_drugs_lower else "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = f"CYP4F2 {v.diplotype or v.variant}: modificador de warfarina (+5–10 % de dosis de mantenimiento en ancestría no africana; integrar con VKORC1 + CYP2C9)."
+                citations = ["CPIC Warfarin 2017", "AMP Tier 1"]
+            elif "warfarina" in all_drugs_lower:
                 alert_tier = "TIER_0_STAT"
                 gp_zone = "ZONE_1_ACT_TODAY_STAT"
                 non_valvular = not req.patient.valvular_af
                 iwpc_mg = estimate_iwpc_warfarin_daily_mg(
                     req.patient,
-                    vkorc1_aa=(gene_up == "VKORC1" and "A/A" in (v.genotype or v.variant or "").upper()),
-                    cyp2c9_dip=v.diplotype or "*1/*3",
+                    vkorc1_aa=(gene_up == "VKORC1" and any(k in (v.genotype or v.variant or "").upper() for k in ("A/A", "AA", "T/T", "TT"))),
+                    vkorc1_genotype=(v.genotype or v.variant) if gene_up == "VKORC1" else None,
+                    cyp2c9_dip=v.diplotype or "*1/*1",
                     dominant_ancestry=dominant_ancestry,
+                    all_drugs_norm=all_drugs_lower,
                 )
                 if non_valvular:
                     hard_stops.append(
@@ -1664,7 +2461,7 @@ def evaluate_variant_cell(
                     one_line = (
                         f"COMPUERTA FA NO VALVULAR -> PREFERIR DOAC HOY (apixabán/edoxabán tras creatinina/eGFR; reduce HIC ~50 %). Si warfarina obligatoria: dosis IWPC ~{iwpc_mg} mg/d."
                     )
-                    if req.assay.platform == "DTC_ARRAY_RAW":
+                    if eff_assay.platform == "DTC_ARRAY_RAW":
                         next_exam = make_next_exam(
                             "biochemistry_imaging",
                             "STAT_24_72H",
@@ -1676,16 +2473,16 @@ def evaluate_variant_cell(
                     )
                     one_line = f"FA valvular (warfarina obligatoria) + {gene_up} alta sensibilidad: iniciar dosis IWPC ~{iwpc_mg} mg/d + INR estricto día 3."
                 citations = ["CPIC Warfarin 2017", "IWPC Algorithm NEJM 2009", "ARISTOTLE/RE-LY EAS ICH"]
-            elif "celecoxib" in all_drugs_lower and gene_up == "CYP2C9":
+            elif ({"celecoxib", "ibuprofeno", "naproxeno", "meloxicam"} & all_drugs_lower) and gene_up == "CYP2C9" and eff_pheno in {"PM", "IM"}:
                 rule = pgx_kb["drug_gene_rules"]["celecoxib"]
                 alert_tier = "TIER_0_STAT"
                 gp_zone = "ZONE_1_ACT_TODAY_STAT"
-                hard_stops.append(f"STAT_NSAID_STOP (CYP2C9 {v.diplotype} x celecoxib): suspender AINE oral por riesgo hemorrágico/renal.")
+                hard_stops.append(f"STAT_NSAID_STOP (CYP2C9 {v.diplotype} {eff_pheno} x AINE): suspender o reducir 50–75 % AINE oral por riesgo hemorrágico/renal.")
                 one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
                 citations = [rule["guideline"]]
             else:
                 alert_tier = "TIER_2_PASSPORT"
-                one_line = f"Pasaporte PGx {gene_up} ({v.diplotype or v.genotype}): precaución con warfarina, AINEs (celecoxib/ibuprofeno) y sulfonilureas."
+                one_line = f"Pasaporte PGx {gene_up} ({v.diplotype or v.genotype}, {eff_pheno}): precaución con warfarina, AINEs (celecoxib/ibuprofeno) y sulfonilureas."
                 citations = ["CPIC CYP2C9 2020"]
             passport_badge = f"PGX:{gene_up}_{eff_pheno}"
         elif gene_up in {"SLCO1B1", "ABCG2"}:
@@ -1712,11 +2509,71 @@ def evaluate_variant_cell(
                 citations = ["CPIC Statins 2022"]
             passport_badge = f"PGX:{gene_up}_STATIN"
         elif gene_up == "CYP3A5":
+            # P0 FIX #3: Check expresser (*1/*1 or *1/*3, AS > 0) vs non-expresser (*3/*3, AS = 0)! NEVER double tacrolimus in *3/*3!
             rule = pgx_kb["drug_gene_rules"]["tacrolimus"]
-            alert_tier = "TIER_0_STAT" if "tacrolimus" in all_drugs_lower else "TIER_2_PASSPORT"
-            gp_zone = "ZONE_1_ACT_TODAY_STAT" if "tacrolimus" in all_drugs_lower else "ZONE_3_RISK_CALENDAR_CASCADE"
+            is_expresser = (as_geno is not None and as_geno > 0.0) or ("*1" in (v.diplotype or v.variant or ""))
+            eff_pheno = "EXPRESSER" if is_expresser else "NON_EXPRESSER"
+            if is_expresser:
+                alert_tier = "TIER_0_STAT" if "tacrolimus" in all_drugs_lower else "TIER_2_PASSPORT"
+                gp_zone = "ZONE_1_ACT_TODAY_STAT" if "tacrolimus" in all_drugs_lower else "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+                passport_badge = "PGX:CYP3A5_EXPRESSER"
+            else:
+                alert_tier = "TIER_3_MONITOR"
+                gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+                one_line = f"CYP3A5 no-expresor ({v.diplotype or '*3/*3'}, PM): utilizar dosis inicial ESTÁNDAR de tacrolimus (NUNCA duplicar dosis -> riesgo de nefrotoxicidad)."
+                passport_badge = "PGX:CYP3A5_NON_EXPRESSER"
+            citations = [rule["guideline"]]
+        elif gene_up == "CYP2B6":
+            rule = pgx_kb["drug_gene_rules"]["sertralina_efavirenz"]
+            has_drug = bool({"sertralina", "efavirenz"} & all_drugs_lower)
+            is_risk = eff_pheno in {"PM", "IM"} or as_geno is None
+            alert_tier = "TIER_0_STAT" if (has_drug and eff_pheno == "PM") else ("TIER_1_SHORT_TERM" if (has_drug and is_risk) else "TIER_2_PASSPORT")
+            gp_zone = "ZONE_1_ACT_TODAY_STAT" if (has_drug and is_risk) else "ZONE_3_RISK_CALENDAR_CASCADE"
+            if has_drug and eff_pheno == "PM":
+                hard_stops.append(f"STAT_CYP2B6_ADJUST (CYP2B6 {v.diplotype} PM): ajustar efavirenz (200 mg/d o dolutegravir) / iniciar sertralina a dosis reducida.")
             one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
-            passport_badge = "PGX:CYP3A5_TACROLIMUS"
+            alternatives = ["Dolutegravir / bictegravir (en VIH)", "Titulación baja de sertralina o ISRS/IRSN alternativo"]
+            passport_badge = f"PGX:CYP2B6_{eff_pheno}"
+            citations = [rule["guideline"]]
+        elif gene_up == "NAT2":
+            rule = pgx_kb["drug_gene_rules"]["hidralazina"]
+            has_hydra = "hidralazina" in all_drugs_lower
+            is_slow = eff_pheno == "PM"
+            alert_tier = "TIER_0_STAT" if (has_hydra and is_slow) else "TIER_2_PASSPORT"
+            gp_zone = "ZONE_1_ACT_TODAY_STAT" if (has_hydra and is_slow) else "ZONE_3_RISK_CALENDAR_CASCADE"
+            if has_hydra and is_slow:
+                hard_stops.append(f"STAT_HYDRALAZINE_NAT2_SLOW (NAT2 {v.diplotype} acetilador lento): reducir dosis (<200 mg/d) o rotar antihipertensivo para evitar lupus inducido por fármacos.")
+            one_line = (rule["action_confirmed"] if is_confirmed else rule["action_provisional"]) if is_slow else f"NAT2 {v.diplotype or '*4/*4'} ({eff_pheno}): acetilación rápida/intermedia (dosis estándar de hidralazina)."
+            passport_badge = f"PGX:NAT2_{eff_pheno}"
+            citations = [rule["guideline"]]
+        elif gene_up == "BCHE":
+            rule = pgx_kb["drug_gene_rules"]["succinilcolina_mivacurio"]
+            is_active = req.patient.planned_surgery or bool({"succinilcolina", "mivacurio"} & all_drugs_lower)
+            alert_tier = "TIER_0_STAT" if is_active else "TIER_1_SHORT_TERM"
+            gp_zone = "ZONE_1_ACT_TODAY_STAT" if is_active else "ZONE_3_RISK_CALENDAR_CASCADE"
+            hard_stops.append("STAT_BCHE_APNEA_GUARD (BCHE deficiente): EVITAR succinilcolina y mivacurio en cirugía (apnea prolongada 2–8+ h) -> usar rocuronio o cisatracurio.")
+            one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+            alternatives = ["Rocuronio", "Cisatracurio"]
+            passport_badge = "EMERGENCY:BCHE_NO_SUCCINYLCHOLINE"
+            citations = [rule["guideline"]]
+        elif gene_up == "CYP3A4":
+            rule = pgx_kb["drug_gene_rules"]["quetiapina"]
+            has_quet = "quetiapina" in all_drugs_lower
+            is_pm = eff_pheno == "PM"
+            alert_tier = "TIER_0_STAT" if (has_quet and is_pm) else "TIER_2_PASSPORT"
+            gp_zone = "ZONE_1_ACT_TODAY_STAT" if (has_quet and is_pm) else "ZONE_3_RISK_CALENDAR_CASCADE"
+            if has_quet and is_pm:
+                hard_stops.append(f"STAT_QUETIAPINE_CYP3A4_PM (CYP3A4 {v.diplotype}): reducir dosis inicial de quetiapina al 30 % (DPWG) o elegir alternativa.")
+            one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+            passport_badge = f"PGX:CYP3A4_{eff_pheno}"
+            citations = [rule["guideline"]]
+        elif gene_up == "CFTR":
+            rule = pgx_kb["drug_gene_rules"]["ivacaftor_trikafta"]
+            alert_tier = "TIER_1_SHORT_TERM" if "ivacaftor" in all_drugs_lower else "TIER_2_PASSPORT"
+            gp_zone = "ZONE_3_RISK_CALENDAR_CASCADE"
+            one_line = rule["action_confirmed"] if is_confirmed else rule["action_provisional"]
+            passport_badge = "PGX:CFTR_MODULATORS"
             citations = [rule["guideline"]]
         else:
             one_line = f"{gene_up} ({v.diplotype or v.variant or v.genotype}): revisar compatibilidad en pasaporte."
@@ -1789,64 +2646,162 @@ def build_pure_ddi_phenoconversion_cells(
     dominant_ancestry: str,
     pheno_map: dict[str, dict[str, Any]],
 ) -> tuple[list[CubeActionCell], list[str]]:
-    """Generate Tier 1 ACTIONABLE_CONFIRMED cells for pure drug-drug / organ phenoconversion (DNA-independent!)."""
+    """Generate Tier 1 ACTIONABLE_CONFIRMED cells for pure DDI inhibition, non-CYP lethal blockers & strong induction (DNA-independent!)."""
     cells: list[CubeActionCell] = []
     hard_stops: list[str] = []
+    active_drugs_norm = normalize_drug_set(list(req.exposures.active_drugs))
+    all_drugs_norm = normalize_drug_set(list(req.exposures.active_drugs) + list(req.exposures.planned_drugs))
+    distinct_canonical_drugs = {
+        normalize_drug_token(d) for d in (list(req.exposures.active_drugs) + list(req.exposures.planned_drugs)) if d.strip()
+    }
+    has_thiopurine = bool({"azatioprina", "6-mp", "mercaptopurina", "tioguanina"} & all_drugs_norm)
+
+    inducer_enzymes: list[str] = []
+    inducer_sources: list[str] = []
+    max_inducer_phi = 1.0
+
     for enz, info in pheno_map.items():
-        if info["ddi_sources"] and info["phi_ddi"] <= 0.5:
-            is_strong_pm = info["phi_ddi"] == 0.0
-            verdict = CredibilityVerdict(
-                tier=1,
-                score_0_100=98,
-                label="Clínico-Definitivo (Fenoconversión Farmacológica DDI — Independiente de ADN)",
-                epistemic_state="ACTIONABLE_CONFIRMED",
-                prov_subtype="NONE",
-                ppv_statement="Interacción farmacológica directa validada (no depende de la plataforma genética ni de confirmación CLIA de ADN).",
-                npv_statement="Se revierte únicamente al suspender el inhibidor (tras su período de lavado).",
-                declared_limits=[
-                    f"El genotipo germinal de {enz} sigue siendo relevante cuando se suspenda el fármaco inhibidor."
-                ],
-                subcodes=["PURE_DDI_PHENOCONVERSION_CONFIRMED"],
-            )
+        if not info["ddi_sources"]:
+            continue
+        phi = float(info["phi_ddi"])
+        # Gate XO_THIOPURINE strictly to concomitant thiopurine exposure
+        if enz == "XO_THIOPURINE" and not has_thiopurine:
+            continue
+
+        is_inhibitor = phi <= 0.5
+        is_strong_inducer = phi >= 1.8
+        if is_strong_inducer:
+            # Strong induction is actionable when the inducer is an ACTIVE drug OR paired with >=1 concomitant victim drug
+            if active_drugs_norm or len(distinct_canonical_drugs) >= 2:
+                inducer_enzymes.append(enz)
+                max_inducer_phi = max(max_inducer_phi, phi)
+                for src in info["ddi_sources"]:
+                    if src not in inducer_sources:
+                        inducer_sources.append(src)
+            continue
+        if not is_inhibitor:
+            continue
+
+        is_strong_pm = phi == 0.0 or (enz == "XO_THIOPURINE" and has_thiopurine)
+        verdict = CredibilityVerdict(
+            tier=1,
+            score_0_100=98,
+            label="Clínico-Definitivo (Fenoconversión Farmacológica DDI — Independiente de ADN)",
+            epistemic_state="ACTIONABLE_CONFIRMED",
+            prov_subtype="NONE",
+            ppv_statement="Interacción farmacológica directa validada (no depende de la plataforma genética ni de confirmación CLIA de ADN).",
+            npv_statement="Se revierte únicamente al suspender el fármaco precipitante (tras su período de lavado; >=4 semanas en brivudina).",
+            declared_limits=[
+                f"El genotipo germinal de {enz} sigue siendo relevante cuando se suspenda el medicamento interactuante."
+            ],
+            subcodes=["PURE_DDI_PHENOCONVERSION_CONFIRMED"],
+        )
+
+        if enz == "DPYD":
             action = (
-                f"FENOCONVERSIÓN ACTIVA {enz} -> PM efectiva (phi_DDI={info['phi_ddi']}) por {', '.join(info['ddi_sources'])}: bloquear sustratos críticos de {enz} (codeína, tramadol, tamoxifeno, TCAs, metoprolol según contexto)."
-                if is_strong_pm
-                else f"Inhibición DDI moderada de {enz} (phi_DDI={info['phi_ddi']}) por {', '.join(info['ddi_sources'])}: revisar eficacia/toxicidad de sustratos."
+                f"CONTRAINDICACIÓN LETAL NO-CYP (brivudina -> DPYD=0.0): bloqueo irreversible de DPD por {', '.join(info['ddi_sources'])}. PROHIBIR 5-FU, capecitabina y flucitosina durante >=4 semanas aun con genotipo DPYD *1/*1."
             )
-            if is_strong_pm:
-                hard_stops.append(f"STAT_DDI_PHENOCONVERSION ({enz} PM por {', '.join(info['ddi_sources'])})")
-            cells.append(
-                CubeActionCell(
-                    cell_id=f"ddi_pheno_{enz.lower()}",
-                    gene_or_domain=f"{enz}_DDI_PHENOCONVERSION",
-                    branch="PGX_DDI_ORGAN",
-                    alert_tier="TIER_0_STAT" if is_strong_pm else "TIER_1_SHORT_TERM",
-                    coordinates=_make_coords(req, dominant_ancestry, "ACTIONABLE_CONFIRMED", "PGX_DDI_ORGAN", "TIER_0_STAT" if is_strong_pm else "TIER_1_SHORT_TERM"),
-                    credibility_verdict=verdict,
-                    next_exam_recommendation=make_next_exam(
-                        "none",
-                        "NONE",
-                        "La fenoconversión DDI depende de los medicamentos actuales; no requiere repetir ADN para actuar hoy.",
-                    ),
-                    meaning_block=MeaningBlock(
-                        what_it_means_yes=action,
-                        what_it_does_not_mean_no="No es una mutación permanente: ocurre mientras tomas el medicamento inhibidor, y desaparece después de suspenderlo.",
-                        relevance_now_vs_future="URGENTE HOY mientras continúe la medicación concomitante.",
-                        evidence_citations=["CPIC Phenoconversion Guidance", "FDA Table of CYP Inhibitors"],
-                    ),
-                    daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
-                    clinician_handover_block=ClinicianHandoverBlock(
-                        gp_zone="ZONE_1_ACT_TODAY_STAT" if is_strong_pm else "ZONE_3_RISK_CALENDAR_CASCADE",
-                        one_line_clinical_action=action,
-                        alternatives=["Desvenlafaxina (en psiquiatría) / analgésicos no dependientes de CYP2D6"],
-                        passport_badge=f"DDI_ACTIVE:{enz}_PM" if is_strong_pm else f"DDI_ACTIVE:{enz}_MOD",
-                    ),
-                    provenance_detail={
-                        "enzyme": enz,
-                        "ddi_sources": info["ddi_sources"],
-                        "phi_ddi": info["phi_ddi"],
-                        "eff_pheno": "PM" if is_strong_pm else "IM",
-                    },
-                )
+            hard_stops.append("STAT_LETHAL_NON_CYP_DDI (brivudina bloquea DPYD irreversiblemente -> contraindicar 5-FU/capecitabina >=4 sem)")
+        elif enz == "XO_THIOPURINE":
+            action = (
+                f"COLISIÓN LETAL XANTINA OXIDASA ({', '.join(info['ddi_sources'])} x tiopurina): riesgo grave de pancitopenia con azatioprina/6-MP. Reducir tiopurina al 25–33 % (si alopurinol) o CONTRAINDICAR combinación (si febuxostat)."
             )
+            hard_stops.append(f"STAT_LETHAL_XO_THIOPURINE_DDI ({', '.join(info['ddi_sources'])} x azatioprina/6-MP -> riesgo de pancitopenia severa)")
+        elif is_strong_pm:
+            action = (
+                f"FENOCONVERSIÓN ACTIVA {enz} -> PM efectiva (phi_DDI={phi}) por {', '.join(info['ddi_sources'])}: bloquear sustratos críticos de {enz}."
+            )
+            hard_stops.append(f"STAT_DDI_PHENOCONVERSION ({enz} PM por {', '.join(info['ddi_sources'])})")
+        else:
+            action = (
+                f"Inhibición DDI moderada de {enz} (phi_DDI={phi}) por {', '.join(info['ddi_sources'])}: revisar eficacia/toxicidad de sustratos."
+            )
+
+        tier_alert: AlertTier = "TIER_0_STAT" if is_strong_pm else "TIER_1_SHORT_TERM"
+        cells.append(
+            CubeActionCell(
+                cell_id=f"ddi_pheno_{enz.lower()}",
+                gene_or_domain=f"{enz}_DDI_PHENOCONVERSION",
+                branch="PGX_DDI_ORGAN",
+                alert_tier=tier_alert,
+                coordinates=_make_coords(req, dominant_ancestry, "ACTIONABLE_CONFIRMED", "PGX_DDI_ORGAN", tier_alert),
+                credibility_verdict=verdict,
+                next_exam_recommendation=make_next_exam(
+                    "none",
+                    "NONE",
+                    "La fenoconversión DDI depende de los medicamentos actuales; no requiere repetir ADN para actuar hoy.",
+                ),
+                meaning_block=MeaningBlock(
+                    what_it_means_yes=action,
+                    what_it_does_not_mean_no="No es una mutación permanente: ocurre mientras tomas el medicamento precipitante (y durante su período de lavado tras suspenderlo).",
+                    relevance_now_vs_future="URGENTE HOY mientras continúe la medicación concomitante.",
+                    evidence_citations=["CPIC Phenoconversion Guidance", "FDA Table of Clinical CYP Inhibitors & Inducers", "EMA Brivudine-5FU Warning"],
+                ),
+                daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                clinician_handover_block=ClinicianHandoverBlock(
+                    gp_zone="ZONE_1_ACT_TODAY_STAT" if is_strong_pm else "ZONE_3_RISK_CALENDAR_CASCADE",
+                    one_line_clinical_action=action,
+                    alternatives=["Revisar alternativas no dependientes de esta enzima en Concomitant Pascal"],
+                    passport_badge=f"DDI_ACTIVE:{enz}_PM" if is_strong_pm else f"DDI_ACTIVE:{enz}_MOD",
+                ),
+                provenance_detail={
+                    "enzyme": enz,
+                    "ddi_sources": info["ddi_sources"],
+                    "phi_ddi": phi,
+                    "eff_pheno": "PM" if is_strong_pm else "IM",
+                },
+            )
+        )
+
+    # Emit one consolidated Strong Inducer cell when an active or multi-drug inducer is present
+    if inducer_enzymes:
+        enz_list = ", ".join(inducer_enzymes)
+        src_list = ", ".join(inducer_sources)
+        action_ind = (
+            f"INDUCCIÓN ENZIMÁTICA POTENTE ({enz_list}; phi_DDI={max_inducer_phi}) por {src_list}: riesgo de falla terapéutica por aclaramiento acelerado de sustratos dependientes (DOACs, warfarina, anticonceptivos hormonales, tacrolimus, estatinas)."
+        )
+        cells.append(
+            CubeActionCell(
+                cell_id="ddi_pheno_strong_inducer",
+                gene_or_domain="CYP_STRONG_INDUCER_PHENOCONVERSION",
+                branch="PGX_DDI_ORGAN",
+                alert_tier="TIER_1_SHORT_TERM",
+                coordinates=_make_coords(req, dominant_ancestry, "ACTIONABLE_CONFIRMED", "PGX_DDI_ORGAN", "TIER_1_SHORT_TERM"),
+                credibility_verdict=CredibilityVerdict(
+                    tier=1,
+                    score_0_100=98,
+                    label="Clínico-Definitivo (Inducción Enzimática DDI — Independiente de ADN)",
+                    epistemic_state="ACTIONABLE_CONFIRMED",
+                    prov_subtype="NONE",
+                    ppv_statement="Inducción enzimática clínica validada (FDA Clinical Inducers; independiente de ADN).",
+                    npv_statement="La inducción tarda 1–2 semanas en revertir tras suspender el fármaco inductor.",
+                    declared_limits=[f"Vías enzimáticas aceleradas: {enz_list}."],
+                    subcodes=["PURE_DDI_STRONG_INDUCTION_CONFIRMED"],
+                ),
+                next_exam_recommendation=make_next_exam(
+                    "none",
+                    "NONE",
+                    "La inducción DDI depende de los medicamentos actuales; no requiere repetir ADN.",
+                ),
+                meaning_block=MeaningBlock(
+                    what_it_means_yes=action_ind,
+                    what_it_does_not_mean_no="No es una mutación permanente: ocurre mientras tomas el medicamento inductor y durante 1–2 semanas tras suspenderlo.",
+                    relevance_now_vs_future="REVISAR HOY frente a toda la medicación concomitante.",
+                    evidence_citations=["FDA Table of Clinical CYP Inducers", "CPIC Phenoconversion Guidance"],
+                ),
+                daily_modifiable_actions=build_daily_actions("GENERAL_PGX"),
+                clinician_handover_block=ClinicianHandoverBlock(
+                    gp_zone="ZONE_3_RISK_CALENDAR_CASCADE",
+                    one_line_clinical_action=action_ind,
+                    alternatives=["Revisar interacciones con inductores potentes en Concomitant Pascal"],
+                    passport_badge="DDI_INDUCER:STRONG",
+                ),
+                provenance_detail={
+                    "enzymes": inducer_enzymes,
+                    "ddi_sources": inducer_sources,
+                    "phi_ddi": max_inducer_phi,
+                    "eff_pheno": "UM_INDUCED",
+                },
+            )
+        )
     return cells, hard_stops

@@ -8,8 +8,10 @@ from .kb_loader import get_kb_bundle
 from .layers_a_to_d_models import (
     build_pure_ddi_phenoconversion_cells,
     compute_dynamic_phenoconversion,
+    estimate_iwpc_warfarin_daily_mg,
     evaluate_prs_cell,
     evaluate_variant_cell,
+    normalize_drug_set,
 )
 from .schemas_cube import (
     AlertTier,
@@ -36,12 +38,13 @@ ALERT_RANK: dict[AlertTier, int] = {
 def _apply_stage25_cross_branch_rules(
     cells: list[CubeActionCell],
     req: CubeQueryRequest,
+    dominant_ancestry: str,
     hard_stops: list[str],
     orthogonal_overrides: list[str],
 ) -> None:
     """Apply cross-branch synthesis bridges without duplicating clinical logic."""
     by_gene = {c.gene_or_domain.upper(): c for c in cells}
-    all_drugs = {d.strip().lower() for d in (req.exposures.active_drugs + req.exposures.planned_drugs)}
+    all_drugs = normalize_drug_set(list(req.exposures.active_drugs) + list(req.exposures.planned_drugs))
 
     # 1. Psychiatry/Pain cross-matrix: CYP2C19 UM/PM + CYP2D6 DDI PM (EUR-2)
     if "CYP2C19" in by_gene and "CYP2D6_DDI_PHENOCONVERSION" in by_gene:
@@ -82,6 +85,34 @@ def _apply_stage25_cross_branch_rules(
             orthogonal_overrides.append(
                 "PUENTE ONCOLÓGICO MLH1 -> IHC dMMR/MSI -> INMUNOTERAPIA PD-1 (permite evitar quimioterapia FOLFIRI de altísima toxicidad en cirrosis + UGT1A1 PM)."
             )
+
+    # 5. Core v3.2 P0 FIX: Joint IWPC Warfarin Synthesis combining VKORC1 + CYP2C9 + CYP4F2 + DDI
+    if "warfarina" in all_drugs and "VKORC1" in by_gene and "CYP2C9" in by_gene:
+        var_by_gene = {v.gene.strip().upper(): v for v in req.variants}
+        vk_var = var_by_gene.get("VKORC1")
+        c9_var = var_by_gene.get("CYP2C9")
+        c4_var = var_by_gene.get("CYP4F2")
+        vk_gt = (vk_var.genotype or vk_var.variant or "") if vk_var else ""
+        c9_dip = (c9_var.diplotype or c9_var.variant or "*1/*1") if c9_var else "*1/*1"
+        has_c4f2_3 = bool(c4_var and "*3" in (c4_var.diplotype or c4_var.variant or ""))
+        joint_mg = estimate_iwpc_warfarin_daily_mg(
+            req.patient,
+            vkorc1_aa=any(k in vk_gt.upper() for k in ("A/A", "AA", "T/T", "TT")),
+            vkorc1_genotype=vk_gt,
+            cyp2c9_dip=c9_dip,
+            dominant_ancestry=dominant_ancestry,
+            cyp4f2_star3=has_c4f2_3,
+            all_drugs_norm=all_drugs,
+        )
+        joint_note = (
+            f" SÍNTESIS IWPC CONJUNTA ETAPA 2.5 (VKORC1 {vk_gt or 'presente'} + CYP2C9 {c9_dip}"
+            + (" + CYP4F2*3" if has_c4f2_3 else "")
+            + f"): dosis estimada unificada ~{joint_mg} mg/día (si warfarina es obligatoria; en FA no valvular preferir DOAC)."
+        )
+        for g_key in ("VKORC1", "CYP2C9"):
+            c_item = by_gene[g_key]
+            c_item.meaning_block.what_it_means_yes += joint_note
+            c_item.provenance_detail["joint_iwpc_daily_mg"] = joint_mg
 
 
 def _build_consolidated_clia_order(
@@ -219,7 +250,7 @@ def evaluate_cube_query(
 
     anc_norm, dominant_ancestry, is_admixed, prs_engine = normalize_ancestry(req.patient.ancestry_weights)
     all_drugs_list = list(req.exposures.active_drugs) + list(req.exposures.planned_drugs)
-    all_drugs_lower = {d.strip().lower() for d in all_drugs_list}
+    all_drugs_lower = normalize_drug_set(all_drugs_list)
 
     pheno_map = compute_dynamic_phenoconversion(
         req.patient, all_drugs_list, external_ddi_overrides=external_ddi_overrides
@@ -252,7 +283,7 @@ def evaluate_cube_query(
         orthogonal_overrides.extend(prs_notes)
 
     # 4. Stage 2.5 Cross-branch synthesis
-    _apply_stage25_cross_branch_rules(cells, req, hard_stops, orthogonal_overrides)
+    _apply_stage25_cross_branch_rules(cells, req, dominant_ancestry, hard_stops, orthogonal_overrides)
 
     # Sort cells by AlertTier urgency (TIER_0_STAT first -> TIER_4_SUPPRESSED last)
     cells.sort(key=lambda c: ALERT_RANK[c.alert_tier])
@@ -315,7 +346,7 @@ def evaluate_cube_query(
     ]
 
     return CubeSliceResponse(
-        engine_version="3.1.0",
+        engine_version="3.2.0",
         kb_version=manifest["kb_version"],
         kb_bundle_sha256=manifest["bundle_sha256"],
         dominant_ancestry=dominant_ancestry,

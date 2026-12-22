@@ -61,6 +61,7 @@ from app.schemas import (
     ConflictGraphEdge,
     ConflictGraphNode,
     ConflictGraphPayload,
+    ExcludedCandidateItem,
     GraphOptimizationPath,
     GraphResolutionStep,
     NormalizedDrug,
@@ -71,6 +72,57 @@ from app.schemas import (
     SimulatedAlertCounts,
     SimulatedReplacementOption,
 )
+
+
+# Concise Spanish edge labels for all 4-Axis Hospital Safety mechanism codes (replaces raw snake_case on graph edges)
+_HOSPITAL_MECHANISM_SHORT_ES: dict[str, str] = {
+    "aki_nephrotoxin": "LRA: nefrotóxico",
+    "aki_rapid_accumulation": "LRA: acumulación",
+    "albumin_diuretic_resistance": "Albúmina / diurético",
+    "albumin_antimicrobial_clearance": "Albúmina / depur.",
+    "albumin_free_fraction_toxicity": "Albúmina / frac. libre",
+    "arc_underdosing_risk": "ARC: subdosif.",
+    "child_pugh_bc_contraindicated": "Child-Pugh B/C",
+    "child_pugh_c_contra_or_b_ceiling": "Tope Child-Pugh",
+    "cholestatic_biliary_accumulation": "Colestasis biliar",
+    "ckd_label_adjustment": "Ajuste renal ERC",
+    "crrt_clearance": "Depuración CRRT",
+    "dialysis_avoid_contraindicated": "Evitar en diálisis",
+    "digoxin_electrolyte_toxicity": "Digoxina + K+/Mg2+",
+    "dysphagia_aspiration_amplifier": "Disfagia / aspiración",
+    "dysphagia_pill_esophagitis": "Disfagia / esofagitis",
+    "enteral_feed_pause_required": "Pausa NE 1–2 h",
+    "euglycemic_dka_sglt2": "Riesgo CAD eugluc.",
+    "hyperglycemia_dka_precipitant": "Hiperglucemia / CAD",
+    "hd_dialyzable_post_dose": "Dializable (post-HD)",
+    "hd_non_dialyzable_nti": "No dializable (ITN)",
+    "hepatic_encephalopathy_load": "Encefalopatía hep.",
+    "hepatic_impairment_label": "Ajuste hepático",
+    "hyperkalemia_trap": "Hiperkalemia (K+)",
+    "hypoglycemia_masking": "Oculta hipoglucemia",
+    "severe_hypoglycemia_agent": "Hipoglucemia severa",
+    "hypokalemia_aggravation": "Hipokalemia (K+)",
+    "hypomagnesemia_aggravation": "Hipomagnesemia",
+    "hyponatremia_siadh_trigger": "Hiponatremia / SIADH",
+    "malnutrition_sarcopenia_glutathione": "Desnutrición / tope",
+    "metabolic_lactic_acidosis": "Acidosis láctica",
+    "npo_glp1_aspiration": "NPO: GLP-1 aspirac.",
+    "npo_antidiabetic_hold": "NPO: pausar antidiab.",
+    "npo_never_stop_bridge": "NPO: puente terapia",
+    "obesity_weight_scalar": "Ajuste peso (IMC)",
+    "pyroglutamic_acidosis_5oxoproline": "Acidosis 5-oxoprol.",
+    "qtc_torsades_electrolyte_stack": "QTc + electrolitos",
+    "refeeding_electrolyte_shift": "Realimentación",
+    "refeeding_phosphate_depletion_trap": "Fósforo / realiment.",
+    "refeeding_thiamine_prophylaxis": "Tiamina realiment.",
+    "synergistic_aki_vanco_piptazo": "Sinergia LRA",
+    "tpn_ceftriaxone_calcium_precipitation": "NPT Ca²⁺: lumen único",
+    "tpn_ifald_cholestasis": "NPT / colestasis",
+    "tpn_lipid_overload_htg": "NPT: carga lipídica",
+    "tpn_vitamin_k_vka": "NPT Vit K / AVK",
+    "tpn_ysite_incompatibility": "NPT: vía en Y",
+    "tube_do_not_crush": "SNG: NO triturar",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -860,7 +912,7 @@ def _evaluate_regimen_snapshot(
                         edge_kind="organ_4axis",
                         severity=hf.severity,
                         label_es=hf.title_es,
-                        mechanism_es=hf.mechanism_code.replace("_", " "),
+                        mechanism_es=_HOSPITAL_MECHANISM_SHORT_ES.get(hf.mechanism_code, "Alerta 4-Ejes"),
                         involved_drug_inns=(inn_h,),
                         state_node_label_es=st_lbl,
                         state_node_sublabel_es=st_sub,
@@ -1081,16 +1133,100 @@ def _describe_patient_state_fit(
     return " · ".join(notes[:2]), labs
 
 
+def _describe_pgx_context(
+    src_inn: str,
+    cand_inn: str | None,
+    profile: PatientProfileInput,
+) -> str | None:
+    """Return explicit CPIC / FDA PGx / AEMPS pharmacogenetic backing for source & candidate drugs."""
+    src_pairs = CURATED_CPIC_BY_DRUG.get(src_inn, [])
+    cand_pairs = CURATED_CPIC_BY_DRUG.get(cand_inn, []) if cand_inn else []
+    declared_pgx: dict[str, tuple[str, str]] = {}
+    for g in profile.known_genotypes or []:
+        gn = normalize_pgx_gene(g.gene)
+        pn = normalize_pgx_phenotype(gn, g.phenotype) if g.phenotype else None
+        if gn and pn:
+            tag = "confirmado" if g.evidence_status == "clinical_confirmed" else "exploratorio sin confirmar"
+            declared_pgx[gn] = (pn, tag)
+
+    if cand_inn:
+        src_genes = sorted({p.gene for p in src_pairs})
+        cand_genes = sorted({p.gene for p in cand_pairs})
+        if src_pairs:
+            top_src = src_pairs[0]
+            genes_str = "/".join(src_genes[:2])
+            decl_hit = next(
+                (f"{g} {declared_pgx[g][0]} ({declared_pgx[g][1]})" for g in src_genes if g in declared_pgx),
+                None,
+            )
+            decl_prefix = f"PGx declarado {decl_hit} · " if decl_hit else ""
+            overlap = sorted(set(src_genes) & set(cand_genes))
+            if not overlap:
+                return (
+                    f"{decl_prefix}CPIC Nivel {top_src.cpic_level} ({genes_str}): evita la dependencia farmacogenética "
+                    f"de {DRUG_BY_INN_EN[src_inn].inn_es.split(' (')[0] if src_inn in DRUG_BY_INN_EN else src_inn} "
+                    f"(menor variabilidad interindividual · CPIC CC0 / FDA PGx / AEMPS)."
+                )
+            ov_str = "/".join(overlap[:2])
+            return (
+                f"{decl_prefix}CPIC Nivel {top_src.cpic_level} ({ov_str}): esta alternativa aún comparte vía farmacogenética "
+                f"{ov_str}; valorar genotipo o ajuste por guía CPIC / FDA PGx si se dispone."
+            )
+        if cand_pairs:
+            top_c = cand_pairs[0]
+            return (
+                f"CPIC Nivel {top_c.cpic_level} ({top_c.gene}): alternativa con guía farmacogenética documentada "
+                f"({top_c.guideline_name} · FDA PGx / AEMPS)."
+            )
+        return None
+
+    # Non-swap / source drug PGx support
+    if not src_pairs:
+        return None
+    top_src = src_pairs[0]
+    genes_str = "/".join(sorted({p.gene for p in src_pairs})[:2])
+    decl_hit = next(
+        (f"{p.gene} {declared_pgx[p.gene][0]} ({declared_pgx[p.gene][1]})" for p in src_pairs if p.gene in declared_pgx),
+        None,
+    )
+    decl_prefix = f"PGx declarado {decl_hit} · " if decl_hit else ""
+    summary = (top_src.clinical_summary_es or "").strip()
+    if len(summary) > 165:
+        summary = summary[:162].rstrip(" ,;.") + "…"
+    return f"{decl_prefix}CPIC Nivel {top_src.cpic_level} ({genes_str}): {summary} (CPIC CC0 · FDA PGx · AEMPS MUH 16/2024)."
+
+
+def _compute_support_pillars(
+    mbe_txt: str,
+    pgx_txt: str | None,
+    action_type: OptimizerActionKind,
+) -> list[str]:
+    tags: list[str] = []
+    mbe_low = (mbe_txt or "").lower()
+    if any(tok in mbe_low for tok in ("mbe", "línea", "guía", "guia", "kdigo", "ada", "easl", "aga", "acg", "ast", "neupsig", "nice", "esc", "aha", "maastricht", "aspen")):
+        tags.append("MBE")
+    if pgx_txt:
+        tags.append("PGx (CPIC)")
+    if any(tok in mbe_low for tok in ("guía", "guia", "ficha técnica", "fda", "ema", "aemps", "kdigo", "ada", "easl", "ast", "aga", "acg", "neupsig", "nice", "cpic", "esc", "esh", "acc", "aha", "idsa", "gold", "gina", "who", "aspen")):
+        tags.append("Guías")
+    if action_type in ("switch_drug", "formulation_switch"):
+        tags.append("Mecanismo")
+    if not tags:
+        tags = ["MBE", "Guías"]
+    return tags
+
+
 def _gather_candidate_substitutes(
     source_drug: NormalizedDrug,
     active_inns: set[str],
     active_disease_codes: list[str],
     profile: PatientProfileInput,
+    excluded_inns: set[str] | None = None,
 ) -> list[str]:
     """Gather clean candidate INNs across cross-mechanism function groups, ATC-4 graph peers, and 4-axis/SNG rules."""
     src_inn = source_drug.inn_en
     candidates: list[str] = []
-    seen: set[str] = set(active_inns) | {src_inn}
+    seen: set[str] = set(active_inns) | {src_inn} | (excluded_inns or set())
 
     def _add(cand: str | None) -> None:
         if not cand or cand in seen or cand not in DRUG_BY_INN_EN:
@@ -1312,6 +1448,175 @@ def _build_non_swap_options(
             )
         )
 
+    # Enrich all non-swap options with PGx context & support pillars
+    for opt in out:
+        pgx_txt = _describe_pgx_context(src_inn, None, profile)
+        opt.pgx_basis_es = pgx_txt
+        opt.support_pillar_tags = _compute_support_pillars(opt.mbe_guideline_basis_es, pgx_txt, opt.action_type)
+
+    return out
+
+
+def _build_mbe_pgx_guideline_fallback_options(
+    source_drug: NormalizedDrug,
+    baseline_drugs: list[NormalizedDrug],
+    baseline_sim: _RegimenSimResult,
+    active_disease_codes: list[str],
+    profile: PatientProfileInput,
+    biogeog_group: str,
+    lang: SupportedLang,
+    existing_option_ids: set[str],
+    excluded_inns: set[str],
+) -> list[SimulatedReplacementOption]:
+    """Guarantee explicit MBE, Pharmacogenetic (CPIC/FDA/AEMPS) & Clinical Guideline support even when substitutes are excluded."""
+    src_inn = source_drug.inn_en
+    src_es = source_drug.inn_es.split(" (")[0].strip()
+    base_score = max(1, baseline_sim.counts.total_risk_score)
+    country = COUNTRIES.get(profile.country_iso2.upper())
+    country_lbl = country.name_es if country else profile.country_iso2.upper()
+    out: list[SimulatedReplacementOption] = []
+
+    # 1. AGA / ACG PPI Deprescribing / Reassessment when source is PPI/P-CAB (genuinely resolves pH & CYP2C19 clashes!)
+    deprescribe_id = f"opt_mbe_deprescribe_ppi:{src_inn}"
+    if (
+        _is_ppi_or_pcab(src_inn)
+        and "h_pylori" not in active_disease_codes
+        and deprescribe_id not in existing_option_ids
+        and f"opt_pause:{src_inn}" not in existing_option_ids
+    ):
+        without_src = [d for d in baseline_drugs if d.inn_en != src_inn]
+        if without_src:
+            sim_after = _evaluate_regimen_snapshot(without_src, profile, biogeog_group, lang)
+            score_diff = baseline_sim.counts.total_risk_score - sim_after.counts.total_risk_score
+            red_pct = max(0, min(100, round(100 * score_diff / base_score))) if score_diff > 0 else 0
+            resolves = [lbl for k, lbl in baseline_sim.all_alert_keys.items() if k not in sim_after.all_alert_keys]
+            pgx_txt = _describe_pgx_context(src_inn, None, profile)
+            mbe_txt = (
+                f"Guía AGA 2022 / ACG de Deprescripción de IBP: revisar si persiste indicación obligatoria "
+                f"(úlcera activa, esofagitis C/D, Barrett, alto riesgo de sangrado); si no, valorar desescalada o suspensión ({country_lbl})."
+            )
+            out.append(
+                SimulatedReplacementOption(
+                    option_id=deprescribe_id,
+                    action_type="pause_temporary",
+                    source_drug_inn_en=src_inn,
+                    source_drug_es=src_es,
+                    title_es=f"Reevaluar indicación estricta de {src_es} / desescalar (Guía AGA/ACG Deprescripción IBP)",
+                    suitability_tier="optimal" if red_pct >= 25 else "good_with_monitoring",
+                    suitability_badge_es="Respaldo Guía MBE (Deprescripción)",
+                    risk_reduction_pct=red_pct,
+                    alerts_before=baseline_sim.counts,
+                    alerts_after=sim_after.counts,
+                    resolves_alerts_es=resolves[:4],
+                    remaining_or_new_alerts_es=[],
+                    mechanism_basis_es="Retirar supresión ácida no indispensable elimina el bloqueo sostenido de pH gástrico y la inhibición CYP2C19.",
+                    mbe_guideline_basis_es=mbe_txt,
+                    mbe_evidence_grade_es="Guía AGA / ACG MBE",
+                    pgx_basis_es=pgx_txt,
+                    support_pillar_tags=_compute_support_pillars(mbe_txt, pgx_txt, "pause_temporary"),
+                    patient_state_fit_es="Válido cuando no exista indicación absoluta de gastroprotección crónica; ante úlcera activa priorizar EC-MPS o ajuste con especialista.",
+                    local_formulary_note_es=f"Sin costo adicional · protocolo deprescripción ({country_lbl})",
+                    suggested_timing_note_es=f"Desescalada gradual / reevaluación clínica de {src_es}",
+                    monitoring_labs_es=["Vigilar síntomas de rebote ácido durante 2–4 semanas"],
+                    official_sources_es="AGA 2022 · ACG · FDA SPL · CPIC",
+                )
+            )
+
+    # 2. Explicit Pharmacogenetic (CPIC / FDA PGx / AEMPS) Optimization Option when source drug is in CPIC catalog
+    pgx_pairs = CURATED_CPIC_BY_DRUG.get(src_inn, [])
+    pgx_opt_id = f"opt_pgx_support:{src_inn}"
+    if pgx_pairs and pgx_opt_id not in existing_option_ids:
+        top_pair = pgx_pairs[0]
+        genes_str = "/".join(sorted({p.gene for p in pgx_pairs})[:2])
+        pgx_txt = _describe_pgx_context(src_inn, None, profile)
+        mbe_txt = (
+            f"Guía Farmacogenética {top_pair.guideline_name} (CPIC Nivel {top_pair.cpic_level}) · "
+            f"FDA Table of Pharmacogenetic Associations · AEMPS MUH 16/2024 ({country_lbl})."
+        )
+        out.append(
+            SimulatedReplacementOption(
+                option_id=pgx_opt_id,
+                action_type="dose_adjust",
+                source_drug_inn_en=src_inn,
+                source_drug_es=src_es,
+                title_es=f"Orientación Farmacogenética ({genes_str} · CPIC Nivel {top_pair.cpic_level}) y titulación dirigida para {src_es}",
+                suitability_tier="good_with_monitoring",
+                suitability_badge_es=f"Soporte PGx · CPIC Nivel {top_pair.cpic_level}",
+                risk_reduction_pct=0,
+                alerts_before=baseline_sim.counts,
+                alerts_after=baseline_sim.counts,
+                resolves_alerts_es=[],
+                remaining_or_new_alerts_es=baseline_sim.alert_labels_by_drug.get(src_inn, [])[:2],
+                mechanism_basis_es=(
+                    f"La exposición/toxicidad de {src_es} varía de forma clínicamente relevante según el fenotipo {genes_str} "
+                    f"y la fenoconversión por fármacos concomitantes."
+                ),
+                mbe_guideline_basis_es=mbe_txt,
+                mbe_evidence_grade_es=f"CPIC Nivel {top_pair.cpic_level}",
+                pgx_basis_es=pgx_txt,
+                support_pillar_tags=_compute_support_pillars(mbe_txt, pgx_txt, "dose_adjust"),
+                patient_state_fit_es=(
+                    "Útil cuando las alternativas terapéuticas están excluidas, no disponibles o no toleradas; "
+                    "orienta inicio en dosis baja, genotipado clínico o vigilancia de toxicidad."
+                ),
+                local_formulary_note_es=f"Alineado a biomarcadores PGx ({country_lbl})",
+                suggested_timing_note_es=f"Titulación prudente / registro de solicitud PGx {genes_str} si procede",
+                monitoring_labs_es=[f"Considerar genotipado clínico {genes_str}", "Vigilar respuesta clínica y signos de toxicidad"],
+                official_sources_es="CPIC (CC0) · FDA PGx · AEMPS MUH 16/2024",
+            )
+        )
+
+    # 3. Guaranteed MBE / Clinical Guideline + Targeted Monitoring Fallback (ensures EVERY alert drug always has clinical support!)
+    mbe_opt_id = f"opt_mbe_support:{src_inn}"
+    if mbe_opt_id not in existing_option_ids:
+        mbe_txt, mbe_grade, _ = _describe_mbe_and_disease_fit(src_inn, active_disease_codes, profile.country_iso2)
+        pgx_txt = _describe_pgx_context(src_inn, None, profile)
+        mon_cues: list[str] = []
+        if profile.has_known_ckd or profile.renal_context != "none":
+            mon_cues.append("Creatinina sérica / TFGe")
+        if profile.hepatic_status == "impaired" or profile.hepatic_child_pugh != "none":
+            mon_cues.append("Transaminasas / bilirrubina / Child-Pugh")
+        if any(f in (profile.metabolic_flags or []) for f in ("hypokalemia", "hyperkalemia", "hypomagnesemia", "baseline_qtc_prolonged")):
+            mon_cues.append("Electrolitos (K+, Mg2+, Na+) y ECG (QTc)")
+        if "hypoalbuminemia_malnutrition" in (profile.nutritional_flags or []):
+            mon_cues.append("Albúmina sérica / fracción libre o TDM si aplica")
+        if not mon_cues:
+            mon_cues.append("Revisión clínica periódica y conciliación de seguridad")
+        excl_note = (
+            " (alternativas excluidas manualmente por criterio clínico o disponibilidad)"
+            if excluded_inns
+            else ""
+        )
+        out.append(
+            SimulatedReplacementOption(
+                option_id=mbe_opt_id,
+                action_type="dose_adjust",
+                source_drug_inn_en=src_inn,
+                source_drug_es=src_es,
+                title_es=f"Mantener {src_es} con soporte MBE, mínima dosis eficaz y vigilancia clínica dirigida",
+                suitability_tier="good_with_monitoring",
+                suitability_badge_es="Soporte MBE / Guías y Monitoreo",
+                risk_reduction_pct=0,
+                alerts_before=baseline_sim.counts,
+                alerts_after=baseline_sim.counts,
+                resolves_alerts_es=[],
+                remaining_or_new_alerts_es=baseline_sim.alert_labels_by_drug.get(src_inn, [])[:2],
+                mechanism_basis_es=_describe_mechanism(src_inn),
+                mbe_guideline_basis_es=f"{mbe_txt} Respaldo de conciliación con monitoreo activo{excl_note}.",
+                mbe_evidence_grade_es=mbe_grade or "Guía MBE",
+                pgx_basis_es=pgx_txt,
+                support_pillar_tags=_compute_support_pillars(mbe_txt, pgx_txt, "dose_adjust"),
+                patient_state_fit_es=(
+                    "Cuando no existe un sustituto equivalente libre de cruces o las alternativas se excluyen, "
+                    "las guías respaldan conservar la terapia esencial con dosis mínima eficaz y vigilancia estructurada."
+                ),
+                local_formulary_note_es=f"Protocolo de vigilancia local ({country_lbl})",
+                suggested_timing_note_es=f"Dosis mínima eficaz + monitoreo dirigido ({', '.join(mon_cues[:2])})",
+                monitoring_labs_es=mon_cues[:3],
+                official_sources_es="Guías MBE · FDA SPL · EMA EPAR · AEMPS CIMA",
+            )
+        )
+
     return out
 
 
@@ -1323,6 +1628,7 @@ def _simulate_drug_options(
     profile: PatientProfileInput,
     biogeog_group: str,
     lang: SupportedLang,
+    excluded_inns: set[str] | None = None,
 ) -> list[SimulatedReplacementOption]:
     """Simulate all candidate replacements + non-swap adjustments for a single alert-generating drug."""
     src_inn = source_drug.inn_en
@@ -1330,12 +1636,15 @@ def _simulate_drug_options(
     active_inns = {d.inn_en for d in baseline_drugs}
     other_drugs = [d for d in baseline_drugs if d.inn_en != src_inn]
     base_score = max(1, baseline_sim.counts.total_risk_score)
+    excl_set = excluded_inns or set()
 
     options: list[SimulatedReplacementOption] = _build_non_swap_options(
         source_drug, baseline_drugs, baseline_sim, profile, biogeog_group, lang
     )
 
-    candidate_inns = _gather_candidate_substitutes(source_drug, active_inns, active_disease_codes, profile)
+    candidate_inns = _gather_candidate_substitutes(
+        source_drug, active_inns, active_disease_codes, profile, excluded_inns=excl_set
+    )
     scored_swaps: list[tuple[int, int, SimulatedReplacementOption]] = []
     country = COUNTRIES.get(profile.country_iso2.upper())
     country_lbl = country.name_es if country else profile.country_iso2.upper()
@@ -1353,6 +1662,7 @@ def _simulate_drug_options(
         mbe_txt, mbe_grade, mbe_bonus = _describe_mbe_and_disease_fit(
             cand_inn, active_disease_codes, profile.country_iso2
         )
+        pgx_txt = _describe_pgx_context(src_inn, cand_inn, profile)
         state_fit_txt, mon_labs = _describe_patient_state_fit(cand_inn, profile, sim_after)
         mech_txt = _describe_mechanism(cand_inn)
 
@@ -1385,7 +1695,7 @@ def _simulate_drug_options(
             for e in sim_after.edges
         )
 
-        if score_diff > 0 and not cand_has_severe and not cand_has_moderate:
+        if score_diff > 0 and not cand_has_severe and not cand_has_moderate and not (cand_inn == "almagate" and "mycophenolate" in active_inns):
             tier: str = "optimal"
             badge = "Óptima (0 cruces en simulación)"
         elif score_diff > 0 and not cand_has_severe:
@@ -1416,11 +1726,17 @@ def _simulate_drug_options(
             mechanism_basis_es=mech_txt,
             mbe_guideline_basis_es=mbe_txt,
             mbe_evidence_grade_es=mbe_grade,
+            pgx_basis_es=pgx_txt,
+            support_pillar_tags=_compute_support_pillars(mbe_txt, pgx_txt, "switch_drug"),
             patient_state_fit_es=state_fit_txt,
             local_formulary_note_es=f"Verificar disponibilidad en formulario ({country_lbl})",
-            suggested_timing_note_es=f"Relevo simulado por {cand_es} (menor carga de cruces)",
+            suggested_timing_note_es=(
+                "Separar ≥2 h de Micofenolato (quelación Mg²⁺/Al³⁺)"
+                if cand_inn == "almagate" and "mycophenolate" in active_inns
+                else f"Relevo simulado por {cand_es} (menor carga de cruces)"
+            ),
             monitoring_labs_es=mon_labs,
-            official_sources_es="FDA SPL · EMA EPAR · AEMPS CIMA · Guías MBE",
+            official_sources_es="FDA SPL · EMA EPAR · AEMPS CIMA · Guías MBE" + (" · CPIC" if pgx_txt else ""),
         )
         # Composite rank: lower simulated residual score, higher MBE bonus, clean PK tiebreak
         rank_key = sim_after.counts.total_risk_score - mbe_bonus - (4 if cand_inn in _CLEAN_PK_PREFERENCE_INNS else 0)
@@ -1428,11 +1744,32 @@ def _simulate_drug_options(
 
     scored_swaps.sort(key=lambda t: (t[0], t[1], t[2].replacement_drug_es or ""))
 
-    # Combine non-swap + top clean swaps (keep up to 1 illustrative 'not_recommended' peer ONLY if useful to explain why same-class siblings still clash)
+    # Combine non-swap + top clean swaps + guaranteed MBE/PGx/Guideline support fallbacks
     good_swaps = [o for _r, _p, o in scored_swaps if o.suitability_tier != "not_recommended"]
     bad_swaps = [o for _r, _p, o in scored_swaps if o.suitability_tier == "not_recommended"]
 
     combined = [*options, *good_swaps[:5]]
+    strong_count = sum(1 for o in combined if o.suitability_tier in ("optimal", "good_with_monitoring"))
+    if strong_count < 2 or excl_set:
+        existing_ids = {o.option_id for o in combined}
+        fallbacks = _build_mbe_pgx_guideline_fallback_options(
+            source_drug=source_drug,
+            baseline_drugs=baseline_drugs,
+            baseline_sim=baseline_sim,
+            active_disease_codes=active_disease_codes,
+            profile=profile,
+            biogeog_group=biogeog_group,
+            lang=lang,
+            existing_option_ids=existing_ids,
+            excluded_inns=excl_set,
+        )
+        # Always add PPI deprescribing & CPIC PGx support when applicable; add generic MBE monitoring support if still thin
+        for fb in fallbacks:
+            if fb.option_id.startswith(("opt_mbe_deprescribe_ppi:", "opt_pgx_support:")):
+                combined.append(fb)
+            elif strong_count == 0 or not any(o.suitability_tier in ("optimal", "good_with_monitoring") for o in combined):
+                combined.append(fb)
+
     if bad_swaps and len(combined) < 5:
         combined.append(bad_swaps[0])
 
@@ -1440,9 +1777,10 @@ def _simulate_drug_options(
     combined.sort(
         key=lambda o: (
             tier_order.get(o.suitability_tier, 9),
+            0 if o.risk_reduction_pct > 0 else 1,
             o.alerts_after.total_risk_score,
             -o.risk_reduction_pct,
-            0 if o.replacement_drug_inn_en in ("famotidine", "pantoprazole", "rabeprazole", "fexuprazan", "rosuvastatin", "pravastatin", "duloxetine", "gabapentin", "apixaban", "fentanyl", "heparin") else 1,
+            0 if o.replacement_drug_inn_en in ("famotidine", "pantoprazole", "rabeprazole", "fexuprazan", "rosuvastatin", "pravastatin", "duloxetine", "gabapentin", "pregabalin", "apixaban", "fentanyl", "heparin") else 1,
             0 if o.action_type in ("switch_drug", "formulation_switch") else 1,
         )
     )
@@ -1490,6 +1828,8 @@ def _to_graph_step(opt: SimulatedReplacementOption) -> GraphResolutionStep:
         summary_es=opt.title_es,
         mechanism_basis_es=opt.mechanism_basis_es,
         mbe_basis_es=opt.mbe_guideline_basis_es,
+        pgx_basis_es=opt.pgx_basis_es,
+        support_pillar_tags=list(opt.support_pillar_tags),
         suggested_timing_note_es=opt.suggested_timing_note_es,
     )
 
@@ -1726,6 +2066,55 @@ def _build_conflict_graph_and_paths(
                 )
             )
 
+    # Strategy 4: Guaranteed MBE / Pharmacogenetics (CPIC) / Clinical Guidelines Fallback Path
+    # Ensures the clinician ALWAYS receives structured clinical support even if all clean swaps were excluded!
+    has_conservative = any(p.strategy_kind == "conservative_adjust" for p in optimal_paths)
+    if not optimal_paths or not has_conservative:
+        support_opts: list[SimulatedReplacementOption] = []
+        seen_sup_src: set[str] = set()
+        for g in drug_groups:
+            sup = next(
+                (
+                    o
+                    for o in g.options
+                    if o.option_id.startswith(("opt_pgx_support:", "opt_mbe_support:", "opt_form:", "opt_adj:", "opt_mbe_deprescribe_ppi:"))
+                ),
+                None,
+            )
+            if sup and sup.source_drug_inn_en not in seen_sup_src:
+                seen_sup_src.add(sup.source_drug_inn_en)
+                support_opts.append(sup)
+            if len(support_opts) >= 3:
+                break
+        if support_opts:
+            s_sim, s_res_ids, s_rem_ids, s_anchors = _evaluate_combo(support_opts)
+            s_red = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - s_sim.counts.total_risk_score) / base_score)))
+            has_pgx_step = any(bool(o.pgx_basis_es) for o in support_opts)
+            optimal_paths.append(
+                GraphOptimizationPath(
+                    path_id="graph_path:mbe_pgx_support",
+                    strategy_kind="conservative_adjust",
+                    title_es=(
+                        f"Ruta de soporte MBE, Farmacogenética (CPIC) y Guías ({len(support_opts)} respaldo(s))"
+                        if has_pgx_step
+                        else f"Ruta de soporte MBE y Guías clínicas ({len(support_opts)} respaldo(s))"
+                    ),
+                    rationale_es=(
+                        "Respaldo clínico basado en MBE, guías oficiales y farmacogenética (CPIC / FDA PGx / AEMPS) "
+                        "para guiar titulación, deprescripción o vigilancia activa cuando se excluyen o no existen sustitutos directos."
+                    ),
+                    changes_count=len(support_opts),
+                    anchors_preserved=s_anchors,
+                    alerts_before=baseline_sim.counts,
+                    alerts_after=s_sim.counts,
+                    risk_reduction_pct=s_red,
+                    resolved_edge_ids=s_res_ids,
+                    remaining_edge_ids=s_rem_ids,
+                    steps=[_to_graph_step(o) for o in support_opts],
+                    residual_notes_es=[e.label_es for e in s_sim.edges[:3]],
+                )
+            )
+
     hubs = [g.drug_inn_en for g in drug_groups if g.is_conflict_hub]
     hub_names = ", ".join(g.drug_inn_es for g in drug_groups if g.is_conflict_hub) or "los nodos activos"
     summary_es = (
@@ -1752,6 +2141,28 @@ def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResp
     active_disease_codes, active_disease_labels = _infer_active_disease_codes(drugs, req.active_disease_codes)
     state_tags = _patient_state_tags(req.profile)
 
+    # Resolve excluded candidate INNs (accepts canonical inn_en OR Spanish display name)
+    excluded_inns: set[str] = set()
+    excluded_items: list[ExcludedCandidateItem] = []
+    for raw_excl in req.excluded_candidate_inns or []:
+        cleaned = (raw_excl or "").strip()
+        if not cleaned:
+            continue
+        entry = DRUG_BY_INN_EN.get(cleaned.lower())
+        if entry is None:
+            found = find_local_drug(cleaned)
+            entry = found[0] if found else None
+        canon = entry.inn_en if entry else cleaned.lower()
+        if canon in excluded_inns:
+            continue
+        excluded_inns.add(canon)
+        disp = (
+            get_drug_display_name(entry.inn_en, entry.inn_es, lang).split(" (")[0].strip()
+            if entry
+            else cleaned
+        )
+        excluded_items.append(ExcludedCandidateItem(inn_en=canon, display_es=disp))
+
     if not drugs:
         return RegimenOptimizeResponse(
             lang=lang,
@@ -1759,6 +2170,7 @@ def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResp
             show_conflict_graph=False,
             inferred_disease_codes=active_disease_codes,
             active_disease_labels_es=active_disease_labels,
+            excluded_candidates=excluded_items,
             patient_state_tags_es=state_tags,
             baseline_alerts=SimulatedAlertCounts(),
             headline_es="No se detectaron medicamentos activos resueltos para simular optimizaciones.",
@@ -1783,6 +2195,7 @@ def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResp
             show_conflict_graph=False,
             inferred_disease_codes=active_disease_codes,
             active_disease_labels_es=active_disease_labels,
+            excluded_candidates=excluded_items,
             patient_state_tags_es=state_tags,
             baseline_alerts=baseline_sim.counts,
             headline_es="Esquema limpio: no se detectaron alertas mayores, moderadas ni orgánicas que requieran reemplazo.",
@@ -1821,6 +2234,7 @@ def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResp
             profile=req.profile,
             biogeog_group=biogeog,
             lang=lang,
+            excluded_inns=excluded_inns,
         )
         drug_groups.append(
             AlertDrugOptimizationGroup(
@@ -1884,6 +2298,7 @@ def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResp
         show_conflict_graph=show_graph,
         inferred_disease_codes=active_disease_codes,
         active_disease_labels_es=active_disease_labels,
+        excluded_candidates=excluded_items,
         patient_state_tags_es=state_tags,
         baseline_alerts=baseline_sim.counts,
         headline_es=headline,

@@ -2068,6 +2068,12 @@ export type OptimizerActionKind =
 
 export interface RegimenOptimizeRequest extends AnalyzeRequest {
   active_disease_codes?: string[];
+  excluded_candidate_inns?: string[];
+}
+
+export interface ExcludedCandidateItem {
+  inn_en: string;
+  display_es: string;
 }
 
 export interface SimulatedAlertCounts {
@@ -2102,6 +2108,8 @@ export interface SimulatedReplacementOption {
   mechanism_basis_es: string;
   mbe_guideline_basis_es: string;
   mbe_evidence_grade_es?: string | null;
+  pgx_basis_es?: string | null;
+  support_pillar_tags?: string[];
   patient_state_fit_es: string;
   local_formulary_note_es: string;
   suggested_timing_note_es?: string | null;
@@ -2157,6 +2165,8 @@ export interface GraphResolutionStep {
   summary_es: string;
   mechanism_basis_es: string;
   mbe_basis_es: string;
+  pgx_basis_es?: string | null;
+  support_pillar_tags?: string[];
   suggested_timing_note_es?: string | null;
 }
 
@@ -2191,6 +2201,7 @@ export interface RegimenOptimizeResponse {
   show_conflict_graph: boolean;
   inferred_disease_codes: string[];
   active_disease_labels_es: string[];
+  excluded_candidates?: ExcludedCandidateItem[];
   patient_state_tags_es: string[];
   baseline_alerts: SimulatedAlertCounts;
   headline_es: string;

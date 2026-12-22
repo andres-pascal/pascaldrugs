@@ -2031,6 +2031,12 @@ class RegimenOptimizeRequest(AnalyzeRequest):
     """On-demand deterministic regimen replacement & conflict-graph simulation request (0% PHI · No-SaMD)."""
 
     active_disease_codes: list[str] = Field(default_factory=list, max_length=8)
+    excluded_candidate_inns: list[str] = Field(default_factory=list, max_length=25)
+
+
+class ExcludedCandidateItem(BaseModel):
+    inn_en: str
+    display_es: str
 
 
 class SimulatedAlertCounts(BaseModel):
@@ -2067,6 +2073,8 @@ class SimulatedReplacementOption(BaseModel):
     mechanism_basis_es: str
     mbe_guideline_basis_es: str
     mbe_evidence_grade_es: str | None = None
+    pgx_basis_es: str | None = None
+    support_pillar_tags: list[str] = Field(default_factory=list)
     patient_state_fit_es: str
     local_formulary_note_es: str = ""
     suggested_timing_note_es: str | None = None
@@ -2122,6 +2130,8 @@ class GraphResolutionStep(BaseModel):
     summary_es: str
     mechanism_basis_es: str = ""
     mbe_basis_es: str = ""
+    pgx_basis_es: str | None = None
+    support_pillar_tags: list[str] = Field(default_factory=list)
     suggested_timing_note_es: str | None = None
 
 
@@ -2156,6 +2166,7 @@ class RegimenOptimizeResponse(BaseModel):
     show_conflict_graph: bool = False
     inferred_disease_codes: list[str] = Field(default_factory=list)
     active_disease_labels_es: list[str] = Field(default_factory=list)
+    excluded_candidates: list[ExcludedCandidateItem] = Field(default_factory=list)
     patient_state_tags_es: list[str] = Field(default_factory=list)
     baseline_alerts: SimulatedAlertCounts
     headline_es: str

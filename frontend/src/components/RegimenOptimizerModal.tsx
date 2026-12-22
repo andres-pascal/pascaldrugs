@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
   ArrowRight,
   ArrowRightLeft,
   Award,
+  Ban,
   BookOpenCheck,
   CheckCircle2,
+  Dna,
   FlaskConical,
   GitBranch,
   Loader2,
   Lock,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -84,6 +87,7 @@ const TIER_STYLES: Record<
 function buildOptimizeRequest(
   data: AnalyzeResponse,
   diseaseCodes: string[],
+  excludedCandidateInns: string[],
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -102,6 +106,7 @@ function buildOptimizeRequest(
     lang: data.lang || "es",
     use_live_apis: false,
     active_disease_codes: diseaseCodes,
+    excluded_candidate_inns: excludedCandidateInns,
   };
 }
 
@@ -121,14 +126,14 @@ function ConflictGraphSvg({
   const drugNodes = useMemo(() => nodes.filter((n) => n.node_kind === "drug"), [nodes]);
   const stateNodes = useMemo(() => nodes.filter((n) => n.node_kind !== "drug"), [nodes]);
 
-  const positions = useMemo(() => {
+  const layout = useMemo(() => {
     const map: Record<string, { x: number; y: number }> = {};
     const nDrugs = drugNodes.length;
     const hasStates = stateNodes.length > 0;
-    const cx = hasStates ? 265 : 380;
-    const cy = 178;
-    const rx = hasStates ? Math.min(185, 115 + nDrugs * 12) : Math.min(245, 130 + nDrugs * 15);
-    const ry = Math.min(126, 84 + nDrugs * 8);
+    const cx = hasStates ? 290 : 420;
+    const cy = 205;
+    const rx = hasStates ? Math.min(205, 132 + nDrugs * 13) : Math.min(265, 145 + nDrugs * 15);
+    const ry = Math.min(148, 96 + nDrugs * 9);
 
     drugNodes.forEach((n, idx) => {
       if (nDrugs === 1) {
@@ -144,21 +149,75 @@ function ConflictGraphSvg({
 
     const nStates = stateNodes.length;
     stateNodes.forEach((n, idx) => {
-      const span = Math.min(260, Math.max(80, (nStates - 1) * 76));
+      const span = Math.min(290, Math.max(92, (nStates - 1) * 86));
       const startY = cy - span / 2;
       map[n.node_id] = {
-        x: 632,
+        x: 705,
         y: nStates === 1 ? cy : Math.round(startY + (span * idx) / Math.max(1, nStates - 1)),
       };
     });
-    return map;
+    return { map, cx, cy };
   }, [drugNodes, stateNodes]);
+
+  const edgeGeometry = useMemo(() => {
+    const { map, cx, cy } = layout;
+    return edges
+      .map((edge, idx) => {
+        const p1 = map[edge.source_id];
+        const p2 = map[edge.target_id];
+        if (!p1 || !p2) return null;
+        const isResolved = resolvedEdgeIds.has(edge.edge_id);
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Normal vector; for short adjacent chords on the drug ring, bend outward away from ring center
+        let nx = -dy / len;
+        let ny = dx / len;
+        const isDrugToDrug = edge.source_id.startsWith("drug:") && edge.target_id.startsWith("drug:");
+        let bendMag = len < 165 ? 40 : 26;
+        if (isDrugToDrug && len < 190) {
+          const outDot = (mx - cx) * nx + (my - cy) * ny;
+          if (outDot < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          bendMag = 46;
+        } else if (idx % 2 === 1) {
+          nx = -nx;
+          ny = -ny;
+        }
+        const qx = mx + nx * bendMag;
+        const qy = my + ny * bendMag;
+        // Exact quadratic Bezier midpoint (t = 0.5)
+        const lx = Math.round(0.25 * p1.x + 0.5 * qx + 0.25 * p2.x);
+        const ly = Math.round(0.25 * p1.y + 0.5 * qy + 0.25 * p2.y);
+        const stroke = isResolved
+          ? "#059669"
+          : edge.severity === "critical"
+            ? "#e11d48"
+            : edge.severity === "major"
+              ? "#d97706"
+              : "#0284c7";
+        const shortMech =
+          edge.mechanism_es.length > 23
+            ? `${edge.mechanism_es.slice(0, 21)}…`
+            : edge.mechanism_es;
+        const pillText = isResolved ? "✓ Resuelto" : shortMech || "Conflicto";
+        const pillW = Math.max(82, Math.min(134, pillText.length * 5.6 + 18));
+        return { edge, p1, p2, qx, qy, lx, ly, isResolved, stroke, pillText, pillW };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [edges, layout, resolvedEdgeIds]);
+
+  const positions = layout.map;
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 p-2">
       <svg
-        viewBox="0 0 760 356"
-        className="mx-auto h-auto w-full min-w-[560px] max-w-[760px]"
+        viewBox="0 0 840 410"
+        className="mx-auto h-auto w-full min-w-[600px] max-w-[840px]"
         role="img"
         aria-label="Grafo interactivo de conflictos farmacológicos y estado del paciente"
       >
@@ -187,68 +246,20 @@ function ConflictGraphSvg({
           </marker>
         </defs>
 
-        {/* Conflict Edges */}
-        {edges.map((edge, idx) => {
-          const p1 = positions[edge.source_id];
-          const p2 = positions[edge.target_id];
-          if (!p1 || !p2) return null;
-          const isResolved = resolvedEdgeIds.has(edge.edge_id);
-          const mx = (p1.x + p2.x) / 2;
-          const my = (p1.y + p2.y) / 2;
-          const dx = p2.x - p1.x;
-          const dy = p2.y - p1.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const bend = (idx % 2 === 0 ? 1 : -1) * 22;
-          const qx = mx - (dy / len) * bend;
-          const qy = my + (dx / len) * bend;
-          const stroke = isResolved
-            ? "#059669"
-            : edge.severity === "critical"
-              ? "#e11d48"
-              : edge.severity === "major"
-                ? "#d97706"
-                : "#0284c7";
-          const shortMech =
-            edge.mechanism_es.length > 22
-              ? `${edge.mechanism_es.slice(0, 20)}…`
-              : edge.mechanism_es;
+        {/* Layer 1: Conflict Edge Curves */}
+        {edgeGeometry.map(({ edge, p1, p2, qx, qy, isResolved, stroke }) => (
+          <path
+            key={`line:${edge.edge_id}`}
+            d={`M ${p1.x} ${p1.y} Q ${Math.round(qx)} ${Math.round(qy)} ${p2.x} ${p2.y}`}
+            fill="none"
+            stroke={stroke}
+            strokeWidth={isResolved ? 2.4 : edge.severity === "critical" ? 3 : 2.2}
+            strokeDasharray={isResolved ? "6 4" : undefined}
+            opacity={isResolved ? 0.85 : 0.9}
+          />
+        ))}
 
-          return (
-            <g key={edge.edge_id}>
-              <path
-                d={`M ${p1.x} ${p1.y} Q ${qx} ${qy} ${p2.x} ${p2.y}`}
-                fill="none"
-                stroke={stroke}
-                strokeWidth={isResolved ? 2.4 : edge.severity === "critical" ? 3 : 2.2}
-                strokeDasharray={isResolved ? "6 4" : undefined}
-                opacity={isResolved ? 0.85 : 0.9}
-              />
-              <g transform={`translate(${Math.round((mx + qx) / 2)}, ${Math.round((my + qy) / 2)})`}>
-                <rect
-                  x={-54}
-                  y={-10}
-                  width={108}
-                  height={19}
-                  rx={9}
-                  fill={isResolved ? "#ecfdf5" : "#ffffff"}
-                  stroke={stroke}
-                  strokeWidth={1}
-                />
-                <text
-                  textAnchor="middle"
-                  y={3}
-                  fontSize="8.5"
-                  fontWeight="700"
-                  fill={isResolved ? "#065f46" : stroke}
-                >
-                  {isResolved ? "✓ Resuelto" : shortMech || "Conflicto"}
-                </text>
-              </g>
-            </g>
-          );
-        })}
-
-        {/* Drug Nodes */}
+        {/* Layer 2: Drug Nodes */}
         {drugNodes.map((n) => {
           const pos = positions[n.node_id];
           if (!pos) return null;
@@ -323,17 +334,17 @@ function ConflictGraphSvg({
           );
         })}
 
-        {/* Patient State / Organ / PGx Constraint Nodes */}
+        {/* Layer 2b: Patient State / Organ / PGx Constraint Nodes */}
         {stateNodes.map((n) => {
           const pos = positions[n.node_id];
           if (!pos) return null;
-          const shortLbl = n.label_es.length > 22 ? `${n.label_es.slice(0, 20)}…` : n.label_es;
+          const shortLbl = n.label_es.length > 23 ? `${n.label_es.slice(0, 21)}…` : n.label_es;
           return (
             <g key={n.node_id} transform={`translate(${pos.x}, ${pos.y})`}>
               <rect
-                x={-98}
+                x={-102}
                 y={-22}
-                width={196}
+                width={204}
                 height={44}
                 rx={10}
                 fill="#eef2ff"
@@ -349,6 +360,35 @@ function ConflictGraphSvg({
             </g>
           );
         })}
+
+        {/* Layer 3: Edge Label Pills rendered LAST so they are NEVER occluded behind node boxes */}
+        {edgeGeometry.map(({ edge, lx, ly, isResolved, stroke, pillText, pillW }) => (
+          <g
+            key={`pill:${edge.edge_id}`}
+            transform={`translate(${lx}, ${ly})`}
+            style={{ pointerEvents: "none" }}
+          >
+            <rect
+              x={-pillW / 2}
+              y={-10}
+              width={pillW}
+              height={20}
+              rx={10}
+              fill={isResolved ? "#ecfdf5" : "#ffffff"}
+              stroke={stroke}
+              strokeWidth={1.15}
+            />
+            <text
+              textAnchor="middle"
+              y={3.5}
+              fontSize="8.5"
+              fontWeight="700"
+              fill={isResolved ? "#065f46" : stroke}
+            >
+              {pillText}
+            </text>
+          </g>
+        ))}
       </svg>
 
       {/* Legend */}
@@ -379,33 +419,52 @@ export function RegimenOptimizerModal({
   onApplyGraphPath,
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
+  const [excludedCandidateInns, setExcludedCandidateInns] = useState<string[]>([]);
+  const [excludedDisplayMap, setExcludedDisplayMap] = useState<Record<string, string>>({});
   const [result, setResult] = useState<RegimenOptimizeResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"graph" | "per_drug">("graph");
   const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(null);
   const [selectedPathId, setSelectedPathId] = useState<string | null>(null);
+  const tabInitForDataRef = useRef<AnalyzeResponse | null>(null);
 
-  // Run optimization whenever modal opens or clinician refines disease context
+  // Reset exclusions & tab auto-selection when analyzing a brand-new regimen snapshot
+  useEffect(() => {
+    setExcludedCandidateInns([]);
+    setExcludedDisplayMap({});
+    tabInitForDataRef.current = null;
+  }, [data]);
+
+  // Run optimization whenever modal opens, disease context changes, or clinician excludes/restores a candidate
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
     setLoading(true);
     setErrorMsg(null);
 
-    void optimizeRegimen(buildOptimizeRequest(data, selectedDiseaseCodes), ctrl.signal)
+    void optimizeRegimen(
+      buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns),
+      ctrl.signal,
+    )
       .then((res) => {
         setResult(res);
-        if (selectedDiseaseCodes.length === 0 && res.inferred_disease_codes.length > 0) {
-          // Keep inferred codes displayed without triggering duplicate loop
+        if (tabInitForDataRef.current !== data) {
+          setActiveTab(res.show_conflict_graph ? "graph" : "per_drug");
+          tabInitForDataRef.current = data;
+        } else if (!res.show_conflict_graph) {
+          setActiveTab("per_drug");
         }
-        setActiveTab(res.show_conflict_graph ? "graph" : "per_drug");
         setSelectedDrugInn((prev) =>
           prev && res.drug_groups.some((g) => g.drug_inn_en === prev)
             ? prev
             : res.drug_groups[0]?.drug_inn_en || null,
         );
-        setSelectedPathId(res.conflict_graph?.optimal_paths?.[0]?.path_id || null);
+        setSelectedPathId((prev) =>
+          prev && res.conflict_graph?.optimal_paths?.some((p) => p.path_id === prev)
+            ? prev
+            : res.conflict_graph?.optimal_paths?.[0]?.path_id || null,
+        );
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -414,7 +473,19 @@ export function RegimenOptimizerModal({
       .finally(() => setLoading(false));
 
     return () => ctrl.abort();
-  }, [open, data, selectedDiseaseCodes]);
+  }, [open, data, selectedDiseaseCodes, excludedCandidateInns]);
+
+  const excludeCandidate = (innEn: string, displayEs: string) => {
+    const clean = innEn.trim().toLowerCase();
+    if (!clean) return;
+    setExcludedDisplayMap((prev) => ({ ...prev, [clean]: displayEs || clean }));
+    setExcludedCandidateInns((prev) => (prev.includes(clean) ? prev : [...prev, clean].slice(0, 25)));
+  };
+
+  const restoreCandidate = (innEn: string) => {
+    const clean = innEn.trim().toLowerCase();
+    setExcludedCandidateInns((prev) => prev.filter((c) => c !== clean));
+  };
 
   const effectiveDiseaseCodes = useMemo(
     () =>
@@ -543,6 +614,51 @@ export function RegimenOptimizerModal({
             )}
           </div>
 
+          {/* Active Excluded Candidates Bar (exclude unavailable / unwanted suggestions & re-solve live) */}
+          {excludedCandidateInns.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-extrabold text-amber-950">
+                  <Ban className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                  Excluidos de esta simulación ({excludedCandidateInns.length}):
+                </span>
+                {excludedCandidateInns.map((inn) => {
+                  const serverMatch = result?.excluded_candidates?.find((x) => x.inn_en === inn);
+                  const lbl = serverMatch?.display_es || excludedDisplayMap[inn] || inn;
+                  return (
+                    <button
+                      key={inn}
+                      type="button"
+                      onClick={() => restoreCandidate(inn)}
+                      title={`Volver a incluir ${lbl} en la simulación`}
+                      className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-400 transition hover:bg-amber-100"
+                    >
+                      <span className="line-through decoration-amber-700/70">{lbl}</span>
+                      <X className="h-3 w-3 text-amber-800" />
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={() => setExcludedCandidateInns([])}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-300 transition hover:bg-amber-100"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Restablecer todos
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/75 px-3 py-1.5 text-[11px] text-slate-600">
+              <Ban className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+              <span>
+                ¿Sin stock, intolerancia o prefieres descartar una alternativa (p. ej. Famotidina o Gabapentina)? Usa{" "}
+                <strong className="text-slate-800">× Excluir</strong> en cualquier propuesta y el grafo recalculará al instante con respaldo{" "}
+                <strong className="text-indigo-900">MBE, Farmacogenética (CPIC) y Guías</strong>.
+              </span>
+            </div>
+          )}
+
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-sm font-semibold text-indigo-900">
               <Loader2 className="h-7 w-7 animate-spin text-indigo-700" />
@@ -657,12 +773,15 @@ export function RegimenOptimizerModal({
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                       {result.conflict_graph.optimal_paths.map((path) => {
                         const isPicked = selectedPath?.path_id === path.path_id;
+                        const isSupportPath = path.path_id === "graph_path:mbe_pgx_support";
                         const strategyBadge =
                           path.strategy_kind === "combined_optimal"
                             ? { lbl: "Máxima limpieza conjunta", cls: "bg-emerald-800 text-white" }
                             : path.strategy_kind === "minimal_hub_change"
                               ? { lbl: "Mínima intervención (Hub)", cls: "bg-indigo-800 text-white" }
-                              : { lbl: "Conservadora (sin cambiar INN)", cls: "bg-teal-800 text-white" };
+                              : isSupportPath
+                                ? { lbl: "Soporte MBE / PGx / Guías", cls: "bg-violet-800 text-white" }
+                                : { lbl: "Conservadora (sin cambiar INN)", cls: "bg-teal-800 text-white" };
 
                         return (
                           <div
@@ -684,9 +803,15 @@ export function RegimenOptimizerModal({
                                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${strategyBadge.cls}`}>
                                   {strategyBadge.lbl}
                                 </span>
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
-                                  −{path.risk_reduction_pct} % riesgo
-                                </span>
+                                {path.risk_reduction_pct > 0 ? (
+                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                                    −{path.risk_reduction_pct} % riesgo
+                                  </span>
+                                ) : (
+                                  <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10.5px] font-extrabold text-violet-950 ring-1 ring-violet-300">
+                                    Respaldo MBE / PGx
+                                  </span>
+                                )}
                               </div>
                               <div className="text-xs font-extrabold text-slate-950">{path.title_es}</div>
                               <p className="text-[11px] leading-relaxed text-slate-700">{path.rationale_es}</p>
@@ -696,12 +821,55 @@ export function RegimenOptimizerModal({
                                 {path.steps.map((st: GraphResolutionStep) => (
                                   <div
                                     key={st.option_id}
-                                    className="rounded-lg bg-white/95 px-2.5 py-1.5 text-[11px] ring-1 ring-slate-200"
+                                    className="space-y-1 rounded-lg bg-white/95 px-2.5 py-2 text-[11px] ring-1 ring-slate-200"
                                   >
-                                    <div className="font-extrabold text-indigo-950">
-                                      • {st.summary_es}
+                                    <div className="flex items-start justify-between gap-1.5">
+                                      <div className="font-extrabold text-indigo-950">
+                                        • {st.summary_es}
+                                      </div>
+                                      {st.replacement_drug_inn_en && st.replacement_drug_es && (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            excludeCandidate(
+                                              st.replacement_drug_inn_en!,
+                                              st.replacement_drug_es!,
+                                            );
+                                          }}
+                                          title={`Excluir ${st.replacement_drug_es} y recalcular otras opciones MBE / PGx / Guías`}
+                                          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-amber-950 transition hover:bg-amber-100"
+                                        >
+                                          <Ban className="h-2.5 w-2.5" />
+                                          Excluir {st.replacement_drug_es}
+                                        </button>
+                                      )}
                                     </div>
                                     <div className="text-[10px] text-slate-600">{st.mechanism_basis_es}</div>
+                                    {st.pgx_basis_es && (
+                                      <div className="flex items-start gap-1 rounded bg-violet-50 px-1.5 py-1 text-[9.5px] font-semibold text-violet-950 ring-1 ring-violet-200/80">
+                                        <Dna className="mt-0.5 h-3 w-3 shrink-0 text-violet-700" />
+                                        <span>{st.pgx_basis_es}</span>
+                                      </div>
+                                    )}
+                                    {st.support_pillar_tags && st.support_pillar_tags.length > 0 && (
+                                      <div className="flex flex-wrap gap-1 pt-0.5">
+                                        {st.support_pillar_tags.map((tag) => (
+                                          <span
+                                            key={tag}
+                                            className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
+                                              tag.startsWith("PGx")
+                                                ? "bg-violet-100 text-violet-950"
+                                                : tag === "MBE"
+                                                  ? "bg-teal-100 text-teal-950"
+                                                  : "bg-slate-100 text-slate-700"
+                                            }`}
+                                          >
+                                            {tag}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
                                   </div>
                                 ))}
                               </div>
@@ -862,6 +1030,20 @@ export function RegimenOptimizerModal({
                                       {opt.mbe_evidence_grade_es}
                                     </span>
                                   )}
+                                  {opt.support_pillar_tags?.map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${
+                                        tag.startsWith("PGx")
+                                          ? "bg-violet-100 text-violet-950 ring-1 ring-violet-300"
+                                          : tag === "MBE"
+                                            ? "bg-teal-100 text-teal-950 ring-1 ring-teal-300"
+                                            : "bg-slate-100 text-slate-700 ring-1 ring-slate-200"
+                                      }`}
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
                                 </div>
                                 <h4 className="text-sm font-extrabold text-slate-950">
                                   {opt.title_es}
@@ -945,40 +1127,69 @@ export function RegimenOptimizerModal({
                               </div>
                             </div>
 
-                            {/* Action Buttons */}
-                            {opt.suitability_tier !== "not_recommended" && (
-                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <span className="text-[10.5px] font-medium text-slate-500">
-                                  Fuentes: {opt.official_sources_es}
-                                </span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => onApplySingleOption(opt, false)}
-                                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition ${
-                                      isApplied
-                                        ? "bg-emerald-700 text-white"
-                                        : "bg-indigo-900 text-white hover:bg-indigo-800"
-                                    }`}
-                                  >
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
-                                    {isApplied
-                                      ? "Aplicado en Plan Acordado"
-                                      : "Aplicar al Plan Acordado y Posología"}
-                                  </button>
-                                  {opt.action_type === "switch_drug" && opt.replacement_drug_es && (
-                                    <button
-                                      type="button"
-                                      onClick={() => onApplySingleOption(opt, true)}
-                                      className="inline-flex items-center gap-1.5 rounded-lg border border-teal-400 bg-teal-50 px-3 py-1.5 text-[11px] font-extrabold text-teal-950 transition hover:bg-teal-100"
-                                    >
-                                      <RefreshCw className="h-3.5 w-3.5" />
-                                      Sustituir y re-analizar esquema
-                                    </button>
-                                  )}
+                            {/* Pharmacogenetic (CPIC / FDA PGx / AEMPS) Backing Box */}
+                            {opt.pgx_basis_es && (
+                              <div className="flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50/75 p-2.5 text-[11px] text-violet-950">
+                                <Dna className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-700" />
+                                <div>
+                                  <span className="font-extrabold">Respaldo Farmacogenético (CPIC / FDA PGx / AEMPS): </span>
+                                  <span>{opt.pgx_basis_es}</span>
                                 </div>
                               </div>
                             )}
+
+                            {/* Action Buttons (including 1-click Exclude & Re-simulate) */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <span className="text-[10.5px] font-medium text-slate-500">
+                                Fuentes: {opt.official_sources_es}
+                              </span>
+                              <div className="flex flex-wrap gap-1.5">
+                                {opt.replacement_drug_inn_en && opt.replacement_drug_es && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      excludeCandidate(
+                                        opt.replacement_drug_inn_en!,
+                                        opt.replacement_drug_es!,
+                                      )
+                                    }
+                                    title={`Excluir ${opt.replacement_drug_es} del análisis y recalcular alternativas`}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-950 transition hover:bg-amber-100"
+                                  >
+                                    <Ban className="h-3.5 w-3.5" />
+                                    Excluir {opt.replacement_drug_es}
+                                  </button>
+                                )}
+                                {opt.suitability_tier !== "not_recommended" && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => onApplySingleOption(opt, false)}
+                                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition ${
+                                        isApplied
+                                          ? "bg-emerald-700 text-white"
+                                          : "bg-indigo-900 text-white hover:bg-indigo-800"
+                                      }`}
+                                    >
+                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                      {isApplied
+                                        ? "Aplicado en Plan Acordado"
+                                        : "Aplicar al Plan Acordado y Posología"}
+                                    </button>
+                                    {opt.action_type === "switch_drug" && opt.replacement_drug_es && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onApplySingleOption(opt, true)}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-teal-400 bg-teal-50 px-3 py-1.5 text-[11px] font-extrabold text-teal-950 transition hover:bg-teal-100"
+                                      >
+                                        <RefreshCw className="h-3.5 w-3.5" />
+                                        Sustituir y re-analizar esquema
+                                      </button>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            </div>
                           </article>
                         );
                       })}

@@ -152,3 +152,106 @@ def test_v2300_hospital_4axis_graph_and_greco_password_lock():
     res_allergy = run_regimen_optimization(req_allergy)
     clari_grp = next(g for g in res_allergy.drug_groups if g.drug_inn_en == "clarithromycin")
     assert all(o.replacement_drug_inn_en != "amoxicillin" for o in clari_grp.options)
+
+
+def test_v2301_exclude_candidates_pivots_graph_and_preserves_mbe_pgx_support():
+    """v2.30.1: Excluding Famotidina & Gabapentina must pivot the graph to next-best MBE/PGx/Guideline options with clean Spanish 4-axis labels."""
+    prof = PatientProfileInput(
+        age_band="65-79",
+        country_iso2="CO",
+        care_setting="hospital_ward",
+        renal_status="moderate_ckd",
+        hepatic_status="impaired",
+        metabolic_flags=["hypokalemia"],
+        nutritional_flags=["hypoalbuminemia_malnutrition"],
+    )
+    meds = [
+        "Omeprazol",
+        "Micofenolato",
+        "Amitriptilina",
+        "Hidroclorotiazida",
+        "Tamsulosina",
+        "Hidrocortisona",
+        "Losartán",
+        "Rosuvastatina",
+    ]
+    res = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=meds,
+            profile=prof,
+            excluded_candidate_inns=["Famotidina", "gabapentin"],
+            use_live_apis=False,
+        )
+    )
+    assert res.conflict_graph is not None
+    assert {e.inn_en for e in res.excluded_candidates} == {"famotidine", "gabapentin"}
+
+    # Clean Spanish 4-axis edge labels (zero raw English snake_case like "albumin free")
+    for edge in res.conflict_graph.edges:
+        assert "albumin free" not in edge.mechanism_es.lower()
+        assert "_" not in edge.mechanism_es
+    assert any("Albúmina" in e.mechanism_es for e in res.conflict_graph.edges)
+
+    # Neither excluded molecule may appear in any option or graph path step
+    for g in res.drug_groups:
+        assert all(o.replacement_drug_inn_en not in ("famotidine", "gabapentin") for o in g.options)
+    for p in res.conflict_graph.optimal_paths:
+        assert all(s.replacement_drug_inn_en not in ("famotidine", "gabapentin") for s in p.steps)
+
+    # Omeprazole pivots to AGA/ACG deprescribing, Almagate, and CPIC CYP2C19 PGx support
+    groups = {g.drug_inn_en: g for g in res.drug_groups}
+    omep_opts = groups["omeprazole"].options
+    assert any(o.option_id.startswith("opt_mbe_deprescribe_ppi:") for o in omep_opts)
+    assert any(o.pgx_basis_es and "CYP2C19" in o.pgx_basis_es for o in omep_opts)
+
+    # Amitriptyline pivots to Pregabalin / Venlafaxine and carries CPIC CYP2D6/CYP2C19 PGx context
+    ami_opts = groups["amitriptyline"].options
+    assert ami_opts[0].replacement_drug_inn_en in ("pregabalin", "venlafaxine", "duloxetine")
+    assert any(o.pgx_basis_es and "CYP2D6" in o.pgx_basis_es for o in ami_opts)
+
+
+def test_v2301_excluding_all_clean_swaps_still_guarantees_mbe_pgx_guideline_support():
+    """v2.30.1: Even when ALL clean swap candidates are excluded, every drug & the graph still deliver MBE/PGx/Guideline support."""
+    rate_limiter.reset()
+    payload = {
+        "medications": ["Omeprazol", "Micofenolato", "Amitriptilina", "Hidroclorotiazida"],
+        "profile": {
+            "age_band": "65-79",
+            "country_iso2": "CL",
+            "care_setting": "hospital_ward",
+            "renal_status": "moderate_ckd",
+            "hepatic_status": "impaired",
+            "metabolic_flags": ["hypokalemia"],
+            "nutritional_flags": ["hypoalbuminemia_malnutrition"],
+        },
+        "excluded_candidate_inns": [
+            "famotidine",
+            "almagate",
+            "gabapentin",
+            "pregabalin",
+            "duloxetine",
+            "venlafaxine",
+            "nortriptyline",
+            "desipramine",
+            "amlodipine",
+            "lercanidipine",
+            "indapamide",
+        ],
+        "use_live_apis": False,
+    }
+    resp = client.post("/api/v1/optimize-regimen", json=payload, headers=HOSPITAL_HEADERS)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["show_conflict_graph"] is True
+    assert len(body["excluded_candidates"]) == 11
+    assert len(body["conflict_graph"]["optimal_paths"]) >= 1
+
+    # Every single alert-generating drug MUST retain at least 1 MBE / PGx / Guideline-backed option
+    for grp in body["drug_groups"]:
+        assert len(grp["options"]) >= 1, f"{grp['drug_inn_en']} lost all clinical support options"
+        assert any(
+            o["suitability_tier"] in ("optimal", "good_with_monitoring")
+            and len(o.get("support_pillar_tags") or []) >= 1
+            for o in grp["options"]
+        ), f"{grp['drug_inn_en']} missing actionable MBE/PGx/Guideline fallback"
+

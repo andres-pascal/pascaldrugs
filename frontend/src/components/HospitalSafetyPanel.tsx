@@ -14,10 +14,16 @@ import {
   FlaskConical,
   HeartPulse,
   Info,
+  Lock,
   PlusCircle,
   ShieldAlert,
   Utensils,
 } from "lucide-react";
+import {
+  formatLocalLabsForClinicalRecord,
+  getEvaluatedLocalLabBadges,
+  type LocalHospitalLabsRecord,
+} from "@/lib/hospitalLocalLabs";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import type {
   HospitalAxisId,
@@ -29,6 +35,7 @@ import type {
 
 interface HospitalSafetyPanelProps {
   assessment: HospitalSafetyAssessment;
+  localHospitalLabs?: LocalHospitalLabsRecord;
   existingPlanLabs?: string[];
   onAddMonitoringCueToPlan?: (cueText: string) => void;
   onJumpToExam?: (examId: string) => void;
@@ -121,6 +128,7 @@ const ROUTE_BADGE: Partial<Record<RouteTubeCompatibility, { label: string; cls: 
 
 export function HospitalSafetyPanel({
   assessment,
+  localHospitalLabs,
   existingPlanLabs = [],
   onAddMonitoringCueToPlan,
   onJumpToExam,
@@ -128,6 +136,15 @@ export function HospitalSafetyPanel({
   const [selectedAxis, setSelectedAxis] = useState<HospitalAxisId | "all">("all");
   const [sevFilter, setSevFilter] = useState<"all" | "critical" | "major_plus">("all");
   const [copiedNote, setCopiedNote] = useState(false);
+
+  const localLabBadges = useMemo(
+    () => (localHospitalLabs ? getEvaluatedLocalLabBadges(localHospitalLabs) : []),
+    [localHospitalLabs],
+  );
+  const localLabTextLine = useMemo(
+    () => (localHospitalLabs ? formatLocalLabsForClinicalRecord(localHospitalLabs) : ""),
+    [localHospitalLabs],
+  );
 
   const existingLabsLower = useMemo(
     () => new Set(existingPlanLabs.map((l) => l.trim().toLowerCase())),
@@ -153,9 +170,12 @@ export function HospitalSafetyPanel({
           ? "Hospitalario / Sala"
           : "Complejidad orgánica/nutricional";
     const lines: string[] = [
-      `EVOLUCIÓN SEGURIDAD FARMACOLÓGICA 4-EJES (${settingLabel} · 0 % PHI · Concomitant Pascal No-SaMD):`,
+      `EVOLUCIÓN SEGURIDAD FARMACOLÓGICA 4-EJES (${settingLabel} · Concomitant Pascal No-SaMD):`,
       assessment.summary_headline_clinical_es,
     ];
+    if (localLabTextLine) {
+      lines.push(`- Parámetros de registro local (RAM): ${localLabTextLine}`);
+    }
     for (const card of assessment.axis_cards) {
       if (card.active_triggers.length === 0 && card.critical_count === 0 && card.major_count === 0) {
         continue;
@@ -181,7 +201,11 @@ export function HospitalSafetyPanel({
     if (assessment.priority_monitoring_cues_es.length > 0) {
       lines.push(`Controles TDM / laboratorio sugeridos: ${assessment.priority_monitoring_cues_es.join("; ")}`);
     }
-    lines.push("Nota: referencia bibliográfica categórica No-SaMD (sin valores numéricos de laboratorio ni PHI).");
+    lines.push(
+      localLabTextLine
+        ? "Nota: referencia bibliográfica categórica No-SaMD; los valores numéricos se añadieron localmente en el navegador para registro HCE (0 % PHI enviado al servidor)."
+        : "Nota: referencia bibliográfica categórica No-SaMD (sin valores numéricos de laboratorio ni PHI).",
+    );
 
     const ok = await copyTextSafe(lines.join("\n"));
     if (ok) {
@@ -254,6 +278,31 @@ export function HospitalSafetyPanel({
           )}
         </button>
       </div>
+
+      {/* Local RAM Numeric Values Record Strip (if clinician recorded values for HCE) */}
+      {localLabBadges.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/55 px-3 py-2 text-[11px]">
+          <span className="inline-flex items-center gap-1 font-extrabold text-teal-950">
+            <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+            Valores registrados localmente (RAM · incluidos al copiar evolución):
+          </span>
+          {localLabBadges.map((b) => (
+            <span
+              key={`panel-lab-${b.key}`}
+              className={`rounded-md px-2 py-0.5 font-bold ring-1 ${
+                b.tone === "critical"
+                  ? "bg-rose-50 text-rose-950 ring-rose-300"
+                  : b.tone === "caution"
+                    ? "bg-amber-50 text-amber-950 ring-amber-300"
+                    : "bg-white text-emerald-950 ring-emerald-200"
+              }`}
+            >
+              {b.shortLabel} {b.formattedValue} {b.unit}
+              {b.tone !== "normal" ? ` · ${b.tagEs}` : ""}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* 4 Interactive Axis Summary Cards */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">

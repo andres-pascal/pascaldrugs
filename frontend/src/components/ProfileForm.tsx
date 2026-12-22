@@ -20,6 +20,14 @@ import {
   Utensils,
 } from "lucide-react";
 import { formatPgxSourceLabel, getRelevantGenesForMedicationNames } from "@/lib/pgxDiplotypeClient";
+import {
+  applyLocalLabsToProfile,
+  evaluateLocalLabValue,
+  getEvaluatedLocalLabBadges,
+  HOSPITAL_LAB_SPECS,
+  type LocalHospitalLabsRecord,
+  type LocalLabKey,
+} from "@/lib/hospitalLocalLabs";
 import type {
   AgeBand,
   AllergyTag,
@@ -58,6 +66,8 @@ interface ProfileFormProps {
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
   onOpenPgxTour?: () => void;
   onLockHospitalMode?: () => void;
+  localHospitalLabs?: LocalHospitalLabsRecord;
+  onChangeLocalHospitalLabs?: (next: LocalHospitalLabsRecord) => void;
 }
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
@@ -134,39 +144,67 @@ const EXCIPIENT_OPTIONS: { id: ExcipientTag; label: string }[] = [
 ];
 
 const HOSPITAL_RENAL_CONTEXT_OPTIONS: { id: RenalContext; label: string; hint: string }[] = [
-  { id: "aki_unstable", label: "LRA / TFG inestable", hint: "Injuria renal aguda o creatinina en ascenso" },
-  { id: "hemodialysis", label: "Hemodiálisis (HD)", hint: "Hemodiálisis intermitente (fracción dializable)" },
-  { id: "peritoneal_dialysis", label: "Diálisis peritoneal (DP)", hint: "CAPD / APD" },
-  { id: "crrt", label: "TRRC / CRRT (UCI)", hint: "Terapia de reemplazo renal continua" },
-  { id: "arc_hyperfiltration", label: "Hiperfiltración (ARC)", hint: "TFG >130 mL/min (UCI sepsis/trauma/quemado)" },
+  {
+    id: "aki_unstable",
+    label: "LRA / TFG inestable (Cr ↑≥0,3 o ×1,5)",
+    hint: "Injuria renal aguda KDIGO ≥1 (aumento Cr ≥0,3 mg/dL en 48 h o ≥1,5× basal, u oliguria): fórmulas crónicas no son fiables",
+  },
+  {
+    id: "hemodialysis",
+    label: "Hemodiálisis (HD)",
+    hint: "Hemodiálisis intermitente (fracción dializable y programación posdiálisis)",
+  },
+  {
+    id: "peritoneal_dialysis",
+    label: "Diálisis peritoneal (DP)",
+    hint: "CAPD / APD",
+  },
+  {
+    id: "crrt",
+    label: "TRRC / CRRT (UCI)",
+    hint: "Terapia de reemplazo renal continua (evitar subdosificación por topes anúricos)",
+  },
+  {
+    id: "arc_hyperfiltration",
+    label: "Hiperfiltración / ARC (TFGe >130)",
+    hint: "Aclaramiento renal aumentado >130 mL/min (UCI sepsis, trauma, quemados: riesgo de infradosificación)",
+  },
 ];
 
-const HOSPITAL_HEPATIC_CHILD_OPTIONS: { id: HepaticChildPugh; label: string }[] = [
-  { id: "child_a", label: "Child-Pugh A" },
-  { id: "child_b", label: "Child-Pugh B" },
-  { id: "child_c", label: "Child-Pugh C" },
-  { id: "acute_cholestatic", label: "Colestasis / Falla aguda" },
+const HOSPITAL_HEPATIC_CHILD_OPTIONS: { id: HepaticChildPugh; label: string; hint: string }[] = [
+  { id: "child_a", label: "Child-Pugh A (5–6 pts)", hint: "Cirrosis compensada: puntaje Child-Pugh 5–6" },
+  { id: "child_b", label: "Child-Pugh B (7–9 pts)", hint: "Compromiso funcional moderado: puntaje Child-Pugh 7–9" },
+  { id: "child_c", label: "Child-Pugh C (10–15 pts)", hint: "Cirrosis descompensada: puntaje Child-Pugh 10–15" },
+  {
+    id: "acute_cholestatic",
+    label: "Colestasis / Falla aguda (BT >2 · FA/GGT ↑)",
+    hint: "Ictericia obstructiva / colestasis (bilirrubina total >2 mg/dL o FA/GGT elevadas) o falla hepática aguda",
+  },
 ];
 
-const HOSPITAL_METABOLIC_OPTIONS: { id: MetabolicFlag; label: string }[] = [
-  { id: "hypokalemia", label: "K+ bajo (Hipokalemia)" },
-  { id: "hyperkalemia", label: "K+ alto (Hiperkalemia)" },
-  { id: "hyponatremia", label: "Na+ bajo / SIADH" },
-  { id: "hypomagnesemia", label: "Mg2+ bajo" },
-  { id: "hyperglycemia_dka", label: "Hiperglucemia / CAD" },
-  { id: "hypoglycemia_risk", label: "Riesgo hipoglucemia" },
-  { id: "metabolic_acidosis", label: "Acidosis metabólica / láctica" },
-  { id: "baseline_qtc_prolonged", label: "QTc basal prolongado" },
-  { id: "obesity_severe", label: "Obesidad severa (IMC ≥35–40)" },
+const HOSPITAL_METABOLIC_OPTIONS: { id: MetabolicFlag; label: string; hint: string }[] = [
+  { id: "hypokalemia", label: "K+ bajo (<3,5 mEq/L)", hint: "Hipokalemia: K+ sérico <3,5 mEq/L (severa <3,0)" },
+  { id: "hyperkalemia", label: "K+ alto (>5,0 mEq/L)", hint: "Hiperkalemia: K+ sérico >5,0 mEq/L (severa >5,5–6,0)" },
+  { id: "hyponatremia", label: "Na+ bajo (<135 mEq/L)", hint: "Hiponatremia / SIADH: Na+ sérico <135 mEq/L (moderada-severa <130)" },
+  { id: "hypomagnesemia", label: "Mg2+ bajo (<1,7 mg/dL)", hint: "Hipomagnesemia: Mg2+ <1,7 mg/dL (<0,7 mmol/L)" },
+  { id: "hyperglycemia_dka", label: "Hiperglucemia / CAD (>180–250 mg/dL)", hint: "Hiperglucemia hospitalaria sostenida >180 mg/dL o cetoacidosis (incl. euDKA por iSGLT2)" },
+  { id: "hypoglycemia_risk", label: "Hipoglucemia (<70 mg/dL / riesgo)", hint: "Glucemia <70 mg/dL o alto riesgo de hipoglucemia intrahospitalaria" },
+  { id: "metabolic_acidosis", label: "Acidosis (pH <7,35 · HCO3 <20 · Lact ≥2)", hint: "Acidosis metabólica (pH <7,35, HCO3- <20 mEq/L) o hiperlactatemia (lactato ≥2 mmol/L)" },
+  { id: "baseline_qtc_prolonged", label: "QTc prolongado (≥470 ms)", hint: "QTc basal ≥470 ms (alto riesgo de Torsades de Pointes ≥500 ms)" },
+  { id: "obesity_severe", label: "Obesidad severa (IMC ≥35 kg/m²)", hint: "IMC ≥35–40 kg/m² (ajustes por peso real vs. ajustado/ideal en HBPM, vancomicina, aminoglucósidos)" },
 ];
 
-const HOSPITAL_NUTRITIONAL_OPTIONS: { id: NutritionalFlag; label: string }[] = [
-  { id: "hypoalbuminemia_malnutrition", label: "Hipoalbuminemia / desnutrición" },
-  { id: "enteral_tube_sng_peg", label: "Sonda enteral (SNG / PEG)" },
-  { id: "parenteral_nutrition_tpn", label: "Nutrición parenteral (NPT)" },
-  { id: "npo_fasting", label: "Ayuno / NPO" },
-  { id: "refeeding_risk", label: "Riesgo realimentación" },
-  { id: "dysphagia", label: "Disfagia" },
+const HOSPITAL_NUTRITIONAL_OPTIONS: { id: NutritionalFlag; label: string; hint: string }[] = [
+  {
+    id: "hypoalbuminemia_malnutrition",
+    label: "Hipoalbuminemia (<3,0 g/dL · <2,5 severa)",
+    hint: "Albúmina sérica <3,0 g/dL (<2,5 g/dL severa) o desnutrición/sarcopenia (IMC <18,5): eleva fracción libre de fenitoína, valproato, AVK",
+  },
+  { id: "enteral_tube_sng_peg", label: "Sonda enteral (SNG / PEG)", hint: "Administración por sonda nasogástrica/gastrostomía: alerta NO TRITURAR y pausa NE 1–2 h" },
+  { id: "parenteral_nutrition_tpn", label: "Nutrición parenteral (NPT)", hint: "NPT central/periférica: incompatibilidad Y-site (ceftriaxona + Ca2+) y carga lipídica (propofol)" },
+  { id: "npo_fasting", label: "Ayuno / NPO", hint: "Régimen cero / nada por boca: puente parenteral de críticos y pausa de antidiabéticos" },
+  { id: "refeeding_risk", label: "Realimentación (P <2,5 · ayuno >5 d)", hint: "Riesgo de síndrome de realimentación: fósforo <2,5 mg/dL, K+/Mg2+ bajos o ayuno prolongado >5 días" },
+  { id: "dysphagia", label: "Disfagia", hint: "Trastorno de deglución / riesgo aspiración y esofagitis cáustica por comprimidos" },
 ];
 
 export function ProfileForm({
@@ -183,20 +221,21 @@ export function ProfileForm({
   onOpenPgxModal,
   onOpenPgxTour,
   onLockHospitalMode,
+  localHospitalLabs,
+  onChangeLocalHospitalLabs,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
   const [showLocalClassifier, setShowLocalClassifier] = useState(false);
   const [localClassifierFeedback, setLocalClassifierFeedback] = useState<string | null>(null);
-  // 100% ephemeral RAM-only numeric inputs (NEVER sent to API, NEVER stored, wiped right after mapping!)
-  const [ramEgfr, setRamEgfr] = useState("");
-  const [ramAlbumin, setRamAlbumin] = useState("");
-  const [ramPotassium, setRamPotassium] = useState("");
-  const [ramSodium, setRamSodium] = useState("");
-  const [ramMagnesium, setRamMagnesium] = useState("");
-  const [ramQtc, setRamQtc] = useState("");
-  const [ramBmi, setRamBmi] = useState("");
-  const [ramChildScore, setRamChildScore] = useState("");
+  // Fallback local RAM state when parent does not manage `localHospitalLabs`
+  const [internalLabs, setInternalLabs] = useState<LocalHospitalLabsRecord>({});
+  const activeLocalLabs = localHospitalLabs ?? internalLabs;
+  const setActiveLocalLabs = onChangeLocalHospitalLabs ?? setInternalLabs;
+  const recordedLabBadges = useMemo(
+    () => getEvaluatedLocalLabBadges(activeLocalLabs),
+    [activeLocalLabs],
+  );
   const relevantPgxGenes = useMemo(
     () => getRelevantGenesForMedicationNames(medications),
     [medications],
@@ -315,121 +354,36 @@ export function ProfileForm({
     onChange({ ...profile, care_setting: nextSetting });
   };
 
-  const handleApplyLocalRamClassifier = () => {
-    let nextRenalStatus = profile.renal_status;
-    let nextRenalContext: RenalContext = profile.renal_context || "none";
-    let nextHepaticStatus = profile.hepatic_status;
-    let nextChild: HepaticChildPugh = profile.hepatic_child_pugh || "none";
-    const metSet = new Set<MetabolicFlag>(profile.metabolic_flags || []);
-    const nutSet = new Set<NutritionalFlag>(profile.nutritional_flags || []);
-    const appliedLabels: string[] = [];
-
-    const parseNum = (raw: string): number | null => {
-      const clean = raw.trim().replace(",", ".");
-      if (!clean) return null;
-      const n = Number(clean);
-      return Number.isFinite(n) ? n : null;
-    };
-
-    const egfr = parseNum(ramEgfr);
-    if (egfr !== null && egfr > 0) {
-      if (egfr < 30) {
-        nextRenalStatus = "severe_ckd";
-        appliedLabels.push("ERC <30");
-      } else if (egfr < 60) {
-        nextRenalStatus = "moderate_ckd";
-        appliedLabels.push("ERC 30–59");
-      } else if (egfr > 130) {
-        nextRenalStatus = "normal";
-        nextRenalContext = "arc_hyperfiltration";
-        appliedLabels.push("ARC (>130)");
-      } else {
-        nextRenalStatus = "normal";
-      }
-    }
-
-    const alb = parseNum(ramAlbumin);
-    if (alb !== null && alb > 0 && alb < 3.0) {
-      nutSet.add("hypoalbuminemia_malnutrition");
-      appliedLabels.push("Hipoalbuminemia");
-    }
-
-    const kVal = parseNum(ramPotassium);
-    if (kVal !== null && kVal > 0) {
-      if (kVal < 3.5) {
-        metSet.add("hypokalemia");
-        metSet.delete("hyperkalemia");
-        appliedLabels.push("K+ bajo");
-      } else if (kVal > 5.0) {
-        metSet.add("hyperkalemia");
-        metSet.delete("hypokalemia");
-        appliedLabels.push("K+ alto");
-      }
-    }
-
-    const naVal = parseNum(ramSodium);
-    if (naVal !== null && naVal > 0 && naVal < 135) {
-      metSet.add("hyponatremia");
-      appliedLabels.push("Na+ bajo");
-    }
-
-    const mgVal = parseNum(ramMagnesium);
-    if (mgVal !== null && mgVal > 0 && mgVal < 1.7) {
-      metSet.add("hypomagnesemia");
-      appliedLabels.push("Mg2+ bajo");
-    }
-
-    const qtcVal = parseNum(ramQtc);
-    if (qtcVal !== null && qtcVal >= 470) {
-      metSet.add("baseline_qtc_prolonged");
-      appliedLabels.push("QTc prolongado");
-    }
-
-    const bmiVal = parseNum(ramBmi);
-    if (bmiVal !== null && bmiVal >= 35) {
-      metSet.add("obesity_severe");
-      appliedLabels.push("IMC ≥35");
-    }
-
-    const cpScore = parseNum(ramChildScore);
-    if (cpScore !== null && cpScore >= 5 && cpScore <= 15) {
-      nextHepaticStatus = "impaired";
-      if (cpScore <= 6) {
-        nextChild = "child_a";
-        appliedLabels.push("Child-Pugh A");
-      } else if (cpScore <= 9) {
-        nextChild = "child_b";
-        appliedLabels.push("Child-Pugh B");
-      } else {
-        nextChild = "child_c";
-        appliedLabels.push("Child-Pugh C");
-      }
-    }
-
-    onChange({
-      ...profile,
-      renal_status: nextRenalStatus,
-      renal_context: nextRenalContext,
-      hepatic_status: nextHepaticStatus,
-      hepatic_child_pugh: nextChild,
-      metabolic_flags: Array.from(metSet),
-      nutritional_flags: Array.from(nutSet),
+  const handleUpdateLocalLabField = (key: LocalLabKey, val: string) => {
+    setActiveLocalLabs({
+      ...activeLocalLabs,
+      [key]: val,
     });
+    if (localClassifierFeedback) setLocalClassifierFeedback(null);
+  };
 
-    // Immediately wipe all numeric inputs from RAM (0% PHI / Zero numeric labs!)
-    setRamEgfr("");
-    setRamAlbumin("");
-    setRamPotassium("");
-    setRamSodium("");
-    setRamMagnesium("");
-    setRamQtc("");
-    setRamBmi("");
-    setRamChildScore("");
-    setLocalClassifierFeedback(
-      appliedLabels.length > 0
-        ? `Categorías aplicadas (${appliedLabels.join(" · ")}) y números borrados de la memoria (0 % PHI).`
-        : "Sin rangos anormales mapeados · números borrados de la memoria (0 % PHI).",
-    );
+  const handleApplyLocalRamClassifier = (wipeNumbersAfter: boolean) => {
+    const { nextProfile, appliedLabels } = applyLocalLabsToProfile(activeLocalLabs, profile);
+    onChange(nextProfile);
+    if (wipeNumbersAfter) {
+      setActiveLocalLabs({});
+      setLocalClassifierFeedback(
+        appliedLabels.length > 0
+          ? `Categorías aplicadas (${appliedLabels.join(" · ")}) y números borrados de la memoria (0 % PHI).`
+          : "Sin rangos anormales mapeados · números borrados de la memoria (0 % PHI).",
+      );
+    } else {
+      setLocalClassifierFeedback(
+        appliedLabels.length > 0
+          ? `Categorías activadas (${appliedLabels.join(" · ")}) · valores conservados solo en RAM local para tu registro/evolución HCE (nunca se envían al servidor).`
+          : "Valores conservados solo en RAM local para tu registro/evolución HCE (sin rangos anormales que activar · nunca se envían al servidor).",
+      );
+    }
+  };
+
+  const handleClearLocalLabs = () => {
+    setActiveLocalLabs({});
+    setLocalClassifierFeedback("Valores numéricos borrados de la memoria RAM.");
   };
   const isPediatric = profile.age_band === "0-17";
   const isChildUnder12 =
@@ -682,14 +636,23 @@ export function ProfileForm({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                aria-expanded={showLocalClassifier}
                 onClick={() => {
                   setShowLocalClassifier((s) => !s);
                   setLocalClassifierFeedback(null);
                 }}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 transition hover:bg-teal-50"
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  showLocalClassifier || recordedLabBadges.length > 0
+                    ? "border-teal-500 bg-teal-50 text-teal-950"
+                    : "border-teal-300 bg-white text-teal-950 hover:bg-teal-50"
+                }`}
               >
                 <Calculator className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                {showLocalClassifier ? "Ocultar clasificador local" : "Clasificador rápido local (0 % PHI)"}
+                {showLocalClassifier
+                  ? "Ocultar valores numéricos"
+                  : recordedLabBadges.length > 0
+                    ? `Valores numéricos (${recordedLabBadges.length} en registro RAM)`
+                    : "Ingresar valores numéricos + registro (RAM · 0 % PHI)"}
               </button>
               {onLockHospitalMode && (
                 <button
@@ -705,132 +668,148 @@ export function ProfileForm({
             </div>
           </div>
 
-          {/* 100% Client-Side RAM-only Numeric-to-Categorical Helper */}
-          {showLocalClassifier && (
-            <div className="space-y-2.5 rounded-xl border border-teal-300 bg-white p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-extrabold text-teal-950">
-                  <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  Clasificador 100 % local en RAM (los números jamás se envían al servidor ni se guardan)
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>TFGe (mL/min)</span>
-                  <input
-                    type="number"
-                    step="1"
-                    min="1"
-                    max="250"
-                    value={ramEgfr}
-                    onChange={(e) => setRamEgfr(e.target.value)}
-                    placeholder="Ej. 24 o 145"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>Albúmina (g/dL)</span>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.5"
-                    max="6"
-                    value={ramAlbumin}
-                    onChange={(e) => setRamAlbumin(e.target.value)}
-                    placeholder="Ej. 2.1"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>Potasio K+ (mEq/L)</span>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="1.5"
-                    max="9"
-                    value={ramPotassium}
-                    onChange={(e) => setRamPotassium(e.target.value)}
-                    placeholder="Ej. 3.1 o 5.7"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>Sodio Na+ (mEq/L)</span>
-                  <input
-                    type="number"
-                    step="1"
-                    min="100"
-                    max="180"
-                    value={ramSodium}
-                    onChange={(e) => setRamSodium(e.target.value)}
-                    placeholder="Ej. 128"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>Magnesio (mg/dL)</span>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.3"
-                    max="6"
-                    value={ramMagnesium}
-                    onChange={(e) => setRamMagnesium(e.target.value)}
-                    placeholder="Ej. 1.3"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>QTc basal (ms)</span>
-                  <input
-                    type="number"
-                    step="1"
-                    min="300"
-                    max="700"
-                    value={ramQtc}
-                    onChange={(e) => setRamQtc(e.target.value)}
-                    placeholder="Ej. 495"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>IMC (kg/m²)</span>
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="10"
-                    max="80"
-                    value={ramBmi}
-                    onChange={(e) => setRamBmi(e.target.value)}
-                    placeholder="Ej. 41"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
-                  <span>Child-Pugh (5–15 pts)</span>
-                  <input
-                    type="number"
-                    step="1"
-                    min="5"
-                    max="15"
-                    value={ramChildScore}
-                    onChange={(e) => setRamChildScore(e.target.value)}
-                    placeholder="Ej. 11"
-                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
-                  />
-                </label>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[10px] text-slate-600">
-                  Solo traduce valores locales a categorías (ej. K+ 3.1 → Hipokalemia) y limpia los campos al instante.
+          {/* Persistent 1-line summary bar when numeric labs are retained in RAM (even if editor is collapsed!) */}
+          {!showLocalClassifier && recordedLabBadges.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-white px-3 py-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-extrabold text-teal-950">
+                  <Lock className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                  Registro local (RAM · se incluye al copiar evolución HCE):
                 </span>
+                {recordedLabBadges.map((b) => (
+                  <span
+                    key={`ram-pill-${b.key}`}
+                    className={`rounded-md px-2 py-0.5 font-bold ring-1 ${
+                      b.tone === "critical"
+                        ? "bg-rose-50 text-rose-950 ring-rose-300"
+                        : b.tone === "caution"
+                          ? "bg-amber-50 text-amber-950 ring-amber-300"
+                          : "bg-emerald-50 text-emerald-950 ring-emerald-200"
+                    }`}
+                  >
+                    {b.shortLabel} {b.formattedValue} {b.unit}
+                    {b.tone !== "normal" ? ` · ${b.tagEs}` : ""}
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={handleApplyLocalRamClassifier}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-teal-800 px-3 py-1 text-xs font-bold text-white hover:bg-teal-900"
+                  onClick={() => setShowLocalClassifier(true)}
+                  className="rounded-md bg-teal-50 px-2 py-0.5 font-bold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
                 >
-                  Aplicar categorías y borrar números
+                  Editar
                 </button>
+                <button
+                  type="button"
+                  onClick={handleClearLocalLabs}
+                  className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-900"
+                >
+                  Borrar
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 100% Client-Side RAM-only Numeric Reference, Auto-Classifier & Clinical Record Entry */}
+          {showLocalClassifier && (
+            <div className="space-y-3 rounded-xl border border-teal-300 bg-white p-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5 font-extrabold text-teal-950">
+                    <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                    Ingreso numérico opcional para autoclasificación y registro local (100 % en RAM · 0 % PHI en servidor)
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    Puedes ingresar los valores que dispongas (ej. <strong>Albúmina 2,3</strong>, <strong>TFGe 26</strong>, <strong>K+ 3,1</strong>). Pascal marca automáticamente los chips de rango correspondientes y conserva los números solo en tu pantalla para copiarlos a la evolución HCE (nunca viajan al servidor ni se guardan en disco).
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {HOSPITAL_LAB_SPECS.map((spec) => {
+                  const val = activeLocalLabs[spec.key] || "";
+                  const evalBadge = evaluateLocalLabValue(spec.key, val);
+                  return (
+                    <label
+                      key={spec.key}
+                      className={`space-y-1 rounded-lg border p-2 text-[11px] ${
+                        evalBadge?.tone === "critical"
+                          ? "border-rose-300 bg-rose-50/40"
+                          : evalBadge?.tone === "caution"
+                            ? "border-amber-300 bg-amber-50/40"
+                            : "border-slate-200 bg-slate-50/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-slate-900">
+                          {spec.label}{" "}
+                          <span className="font-normal text-slate-500">({spec.unit})</span>
+                        </span>
+                        {evalBadge && (
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                              evalBadge.tone === "critical"
+                                ? "bg-rose-800 text-white"
+                                : evalBadge.tone === "caution"
+                                  ? "bg-amber-800 text-white"
+                                  : "bg-emerald-700 text-white"
+                            }`}
+                          >
+                            {evalBadge.tagEs}
+                          </span>
+                        )}
+                      </div>
+                      <input
+                        type="number"
+                        step={spec.step}
+                        min={spec.min}
+                        max={spec.max}
+                        value={val}
+                        onChange={(e) => handleUpdateLocalLabField(spec.key, e.target.value)}
+                        placeholder={spec.placeholder}
+                        className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
+                      />
+                      <div className="text-[10px] leading-tight text-slate-600">
+                        <span className="font-semibold text-slate-700">{spec.normalRangeEs}</span>
+                        {" · "}
+                        <span>{spec.alertCutoffEs}</span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                <span className="text-[10px] text-slate-600">
+                  Al analizar, al servidor solo se envían las categorías de rango (ej. «Hipoalbuminemia &lt;3,0 g/dL»). Los números quedan únicamente en tu memoria local para el registro clínico.
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {recordedLabBadges.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearLocalLabs}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-900"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Borrar números
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleApplyLocalRamClassifier(true)}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-teal-300 bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-950 hover:bg-teal-100"
+                  >
+                    Aplicar y borrar números
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApplyLocalRamClassifier(false)}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-teal-800 px-3 py-1 text-xs font-bold text-white hover:bg-teal-900"
+                  >
+                    Aplicar y conservar para registro HCE
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -851,6 +830,7 @@ export function ProfileForm({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
+                  title="Enfermedad renal crónica moderada: TFGe 30–59 mL/min/1,73 m²"
                   aria-pressed={profile.renal_status === "moderate_ckd"}
                   onClick={() =>
                     onChange({
@@ -864,10 +844,11 @@ export function ProfileForm({
                       : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-indigo-50"
                   }`}
                 >
-                  ERC 30–59
+                  ERC moderada (TFGe 30–59)
                 </button>
                 <button
                   type="button"
+                  title="Enfermedad renal crónica severa: TFGe <30 mL/min/1,73 m²"
                   aria-pressed={profile.renal_status === "severe_ckd"}
                   onClick={() =>
                     onChange({
@@ -881,7 +862,7 @@ export function ProfileForm({
                       : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-rose-50"
                   }`}
                 >
-                  ERC &lt;30
+                  ERC grave (TFGe &lt;30)
                 </button>
                 {HOSPITAL_RENAL_CONTEXT_OPTIONS.map((opt) => {
                   const active = (profile.renal_context || "none") === opt.id;
@@ -923,6 +904,7 @@ export function ProfileForm({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
+                  title="Transaminasas elevadas o hepatopatía crónica sin puntaje Child-Pugh especificado"
                   aria-pressed={profile.hepatic_status === "impaired" && (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none")}
                   onClick={() =>
                     onChange({
@@ -937,7 +919,7 @@ export function ProfileForm({
                       : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-amber-50"
                   }`}
                 >
-                  Alteración hepática
+                  Alteración hepática (AST/ALT ↑)
                 </button>
                 {HOSPITAL_HEPATIC_CHILD_OPTIONS.map((opt) => {
                   const active = (profile.hepatic_child_pugh || "none") === opt.id;
@@ -945,6 +927,7 @@ export function ProfileForm({
                     <button
                       key={opt.id}
                       type="button"
+                      title={opt.hint}
                       aria-pressed={active}
                       onClick={() =>
                         onChange({
@@ -981,6 +964,7 @@ export function ProfileForm({
                     <button
                       key={opt.id}
                       type="button"
+                      title={opt.hint}
                       aria-pressed={active}
                       onClick={() => toggleMetabolicFlag(opt.id)}
                       className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
@@ -1009,6 +993,7 @@ export function ProfileForm({
                     <button
                       key={opt.id}
                       type="button"
+                      title={opt.hint}
                       aria-pressed={active}
                       onClick={() => toggleNutritionalFlag(opt.id)}
                       className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${

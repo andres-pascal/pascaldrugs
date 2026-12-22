@@ -14,6 +14,10 @@ import {
   Send,
   Stethoscope,
 } from "lucide-react";
+import {
+  formatLocalLabsForClinicalRecord,
+  type LocalHospitalLabsRecord,
+} from "@/lib/hospitalLocalLabs";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import { formatHceClinicalNote } from "@/lib/proLicense";
 import { GlobalDataConfidencePill } from "./DataConfidenceCard";
@@ -29,6 +33,7 @@ interface ClinicalBriefCardProps {
   data: AnalyzeResponse;
   agreedPlan?: AgreedActionPlan | null;
   journalEntries?: SymptomJournalEntry[];
+  localHospitalLabs?: LocalHospitalLabsRecord;
   isProActive?: boolean;
   proBranding?: ProClinicBranding | null;
   onPrintClinicalDossier?: () => void;
@@ -50,6 +55,7 @@ export function ClinicalBriefCard({
   data,
   agreedPlan = null,
   journalEntries = [],
+  localHospitalLabs,
   isProActive = false,
   proBranding = null,
   onPrintClinicalDossier,
@@ -62,13 +68,17 @@ export function ClinicalBriefCard({
   if (!brief) return null;
 
   const buildEhrWithJournal = (mode: HceFormatMode) => {
-    const base = formatHceClinicalNote(data, mode, isProActive ? proBranding : null, agreedPlan);
-    if (journalEntries.length === 0) return base;
+    let note = formatHceClinicalNote(data, mode, isProActive ? proBranding : null, agreedPlan);
+    const localLabLine = localHospitalLabs ? formatLocalLabsForClinicalRecord(localHospitalLabs) : "";
+    if (localLabLine) {
+      note = `${note}\n- Parámetros numéricos registrados localmente (RAM · no enviados al servidor): ${localLabLine}.`;
+    }
+    if (journalEntries.length === 0) return note;
     const recent = journalEntries
       .slice(0, 4)
       .map((j) => `[${j.dateIso}] (${j.tag}) ${j.note}`)
       .join("; ");
-    return `${base}\n- Bitácora domiciliaria del paciente/cuidador: ${recent}.`;
+    return `${note}\n- Bitácora domiciliaria del paciente/cuidador: ${recent}.`;
   };
 
   const prmNeed = brief.prm_need_bullets_es || [];

@@ -66,6 +66,7 @@ import {
   clearHospitalAccessKeyInSession,
   isHospitalUnlockedInSession,
 } from "@/lib/hospitalAccess";
+import type { LocalHospitalLabsRecord } from "@/lib/hospitalLocalLabs";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
   EMPTY_PRO_BRANDING,
@@ -285,6 +286,7 @@ export default function HomePage() {
   const [pendingHospitalAfterGate, setPendingHospitalAfterGate] = useState(false);
   const [hospitalUnlocked, setHospitalUnlocked] = useState(false);
   const [hospitalGateOpen, setHospitalGateOpen] = useState(false);
+  const [localHospitalLabs, setLocalHospitalLabs] = useState<LocalHospitalLabsRecord>({});
   const pendingHospitalActionRef = useRef<(() => void) | null>(null);
   const pendingHospitalCancelRef = useRef<(() => void) | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
@@ -483,6 +485,7 @@ export default function HomePage() {
     clearHospitalAccessKeyInSession();
     setHospitalUnlocked(false);
     setPendingHospitalAfterGate(false);
+    setLocalHospitalLabs({});
     setProfile((prev) =>
       prev.care_setting && prev.care_setting !== "outpatient"
         ? { ...prev, care_setting: "outpatient" }
@@ -1577,6 +1580,7 @@ export default function HomePage() {
   const handleClearAll = () => {
     setMedications([]);
     setChronicMedications([]);
+    setLocalHospitalLabs({});
     setStages({});
     setPrescriptionSources({});
     setPurposes({});
@@ -3021,6 +3025,8 @@ export default function HomePage() {
                   onConfirmCountry={handleConfirmLocationCountry}
                   onOpenPgxModal={handleOpenPgxModal}
                   onLockHospitalMode={handleLockHospitalMode}
+                  localHospitalLabs={isHospitalMode ? localHospitalLabs : undefined}
+                  onChangeLocalHospitalLabs={setLocalHospitalLabs}
                   onOpenPgxTour={() => {
                     setTourInitialStepId("pharmacogenetics_pgx");
                     setTourInitialMode("tour");
@@ -3499,6 +3505,7 @@ export default function HomePage() {
                               data={result}
                               agreedPlan={agreedPlan}
                               journalEntries={journalEntries}
+                              localHospitalLabs={isHospitalMode ? localHospitalLabs : undefined}
                               isProActive={isProActive}
                               proBranding={proBranding}
                               onPrintClinicalDossier={() => handlePrintTemplate("clinical_dossier")}
@@ -3507,6 +3514,7 @@ export default function HomePage() {
                             {isHospitalMode && result.hospital_safety && (
                               <HospitalSafetyPanel
                                 assessment={result.hospital_safety}
+                                localHospitalLabs={localHospitalLabs}
                                 existingPlanLabs={agreedPlan?.follow_up_labs || []}
                                 onAddMonitoringCueToPlan={handleAddHospitalMonitoringCueToPlan}
                                 onJumpToExam={(examId) => {

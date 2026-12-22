@@ -6,6 +6,11 @@ import {
   encodeCaseHashSync,
   type CaseSnapshotState,
 } from "../caseCodec";
+import {
+  applyLocalLabsToProfile,
+  evaluateLocalLabValue,
+  formatLocalLabsForClinicalRecord,
+} from "../hospitalLocalLabs";
 import { decodePascalDxOrdersHash } from "../pascalDxBridge";
 import { parseBulkMedicationList } from "../proLicense";
 
@@ -127,5 +132,58 @@ describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & 
     expect(decoded?.profile.nutritional_flags).toContain("enteral_tube_sng_peg");
     expect(decoded?.profile.nutritional_flags).toContain("hypoalbuminemia_malnutrition");
     expect(decoded?.medications.length).toBe(24);
+  });
+
+  it("hospitalLocalLabs classifies numeric values into categorical 4-axis flags and formats RAM-only HCE record", () => {
+    const albEval = evaluateLocalLabValue("albumin_g_dl", "2.3");
+    expect(albEval?.tone).toBe("critical");
+    expect(albEval?.tagEs).toContain("<2,5");
+
+    const { nextProfile, appliedLabels } = applyLocalLabsToProfile(
+      {
+        egfr_ml_min: "26",
+        albumin_g_dl: "2.3",
+        potassium_meq_l: "3.1",
+        qtc_ms: "492",
+        phosphorus_mg_dl: "1.9",
+        child_pugh_pts: "11",
+      },
+      {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "male",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        care_setting: "icu",
+        renal_context: "none",
+        hepatic_child_pugh: "none",
+        metabolic_flags: [],
+        nutritional_flags: ["enteral_tube_sng_peg"],
+        treatment_duration: "short_course",
+        exposures: [],
+        known_genotypes: [],
+      },
+    );
+
+    expect(nextProfile.renal_status).toBe("severe_ckd");
+    expect(nextProfile.hepatic_child_pugh).toBe("child_c");
+    expect(nextProfile.metabolic_flags).toContain("hypokalemia");
+    expect(nextProfile.metabolic_flags).toContain("baseline_qtc_prolonged");
+    expect(nextProfile.nutritional_flags).toContain("hypoalbuminemia_malnutrition");
+    expect(nextProfile.nutritional_flags).toContain("refeeding_risk");
+    // Preserves manual non-numeric route flags
+    expect(nextProfile.nutritional_flags).toContain("enteral_tube_sng_peg");
+    expect(appliedLabels.length).toBeGreaterThanOrEqual(5);
+
+    const hceLine = formatLocalLabsForClinicalRecord({
+      egfr_ml_min: "26",
+      albumin_g_dl: "2.3",
+      potassium_meq_l: "3.1",
+    });
+    expect(hceLine).toContain("TFGe 26 mL/min");
+    expect(hceLine).toContain("Albúmina 2.3 g/dL");
+    expect(hceLine).toContain("K+ 3.1 mEq/L");
   });
 });

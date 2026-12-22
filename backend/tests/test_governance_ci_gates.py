@@ -156,9 +156,10 @@ def _clinical_content_files() -> list[Path]:
         "hospital_stratum_adjustments.py",
     ):
         files.extend(sorted(DATA_DIR.glob(pattern)))
-    hosp_engine = BACKEND_DIR / "app" / "engine" / "hospital_safety_engine.py"
-    if hosp_engine.exists():
-        files.append(hosp_engine)
+    for eng_name in ("hospital_safety_engine.py", "regimen_optimizer.py"):
+        eng_path = BACKEND_DIR / "app" / "engine" / eng_name
+        if eng_path.exists():
+            files.append(eng_path)
     i18n_dir = BACKEND_DIR / "app" / "i18n"
     for name in ("guidelines_i18n.py", "labs_en_data.py", "labs_pt_data.py", "response_localizer.py"):
         p = i18n_dir / name
@@ -396,6 +397,12 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
     stratum_orphans = sorted(inn for inn in ALL_HOSPITAL_STRATUM_INNS if inn not in DRUG_BY_INN_EN)
     assert stratum_orphans == [], (
         f"Gate 4 violation: orphan INNs in hospital_stratum_adjustments.py: {stratum_orphans}"
+    )
+    from app.engine.regimen_optimizer import ALL_OPTIMIZER_FUNCTION_INNS
+
+    opt_orphans = sorted(inn for inn in ALL_OPTIMIZER_FUNCTION_INNS if inn not in DRUG_BY_INN_EN)
+    assert opt_orphans == [], (
+        f"Gate 4 violation: orphan INNs in regimen_optimizer.py: {opt_orphans}"
     )
     dnc_non_oral_overlap = sorted(ENTERAL_DO_NOT_CRUSH_INNS & NON_ORAL_DNC_EXCLUSIONS)
     assert dnc_non_oral_overlap == [], (

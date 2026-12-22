@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, PD_RISK_TAGS
+from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_drug
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN
 from app.schemas import (
@@ -130,8 +131,9 @@ def build_family_comparisons(
         "posaconazole",
     }
     acid_dep_hit = inns & _ACID_DEPENDENT_INNS
+    has_mmf = "mycophenolate" in inns
     ppi_present = [d for d in active_drugs if d.inn_en in ("omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole")]
-    if ppi_present and ("clopidogrel" in inns or bool(acid_dep_hit) or any(p.inn_en in major_or_mod_inns for p in ppi_present)):
+    if ppi_present and ("clopidogrel" in inns or bool(acid_dep_hit) or has_mmf or any(p.inn_en in major_or_mod_inns for p in ppi_present)):
         trig = ppi_present[0]
         has_clopi = "clopidogrel" in inns
         has_acid_dep = bool(acid_dep_hit)
@@ -144,11 +146,15 @@ def build_family_comparisons(
                 inn_es="Omeprazol",
                 inn_en="omeprazole",
                 is_current_in_regimen="omeprazole" in inns,
-                has_cyp_clash=has_clopi or has_acid_dep,
+                has_cyp_clash=has_clopi or has_acid_dep or has_mmf,
                 cyp_note_es=(
                     f"CONTRAINDICADO con {acid_dep_names}: bloquea ácido gástrico y anula su absorción"
                     if has_acid_dep
-                    else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                    else (
+                        "Reduce 30–50 % la absorción de Micofenolato mofetilo (MMF) por pH gástrico"
+                        if has_mmf
+                        else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -159,11 +165,15 @@ def build_family_comparisons(
                 inn_es="Esomeprazol",
                 inn_en="esomeprazole",
                 is_current_in_regimen="esomeprazole" in inns,
-                has_cyp_clash=has_clopi or has_acid_dep,
+                has_cyp_clash=has_clopi or has_acid_dep or has_mmf,
                 cyp_note_es=(
                     f"CONTRAINDICADO con {acid_dep_names}: bloquea ácido gástrico y anula su absorción"
                     if has_acid_dep
-                    else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                    else (
+                        "Persiste choque con Micofenolato mofetilo (MMF): cualquier IBP eleva el pH gástrico"
+                        if has_mmf
+                        else ("Inhibidor CYP2C19 (evitar con clopidogrel)" if has_clopi else "Depende de CYP2C19")
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -174,11 +184,15 @@ def build_family_comparisons(
                 inn_es="Pantoprazol",
                 inn_en="pantoprazole",
                 is_current_in_regimen="pantoprazole" in inns,
-                has_cyp_clash=has_acid_dep,
+                has_cyp_clash=has_acid_dep or has_mmf,
                 cyp_note_es=(
                     f"CONTRAINDICADO con {acid_dep_names}: cualquier IBP eleva el pH gástrico >24 h"
                     if has_acid_dep
-                    else "Mínima inhibición CYP2C19 (preferido con clopidogrel)"
+                    else (
+                        "Persiste choque con Micofenolato mofetilo (MMF): el aumento de pH reduce su absorción"
+                        if has_mmf
+                        else "Mínima inhibición CYP2C19 (preferido con clopidogrel)"
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -189,11 +203,15 @@ def build_family_comparisons(
                 inn_es="Rabeprazol",
                 inn_en="rabeprazole",
                 is_current_in_regimen="rabeprazole" in inns,
-                has_cyp_clash=has_acid_dep,
+                has_cyp_clash=has_acid_dep or has_mmf,
                 cyp_note_es=(
                     f"CONTRAINDICADO con {acid_dep_names}: cualquier IBP eleva el pH gástrico >24 h"
                     if has_acid_dep
-                    else "Vía mayoritariamente no enzimática (menor variabilidad CYP2C19)"
+                    else (
+                        "Persiste choque con Micofenolato mofetilo (MMF): supresión ácida sostenida de IBP"
+                        if has_mmf
+                        else "Vía mayoritariamente no enzimática (menor variabilidad CYP2C19)"
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -208,7 +226,11 @@ def build_family_comparisons(
                 cyp_note_es=(
                     f"EVITAR con {acid_dep_names}: anti-H2 reduce marcadamente su absorción (preferir antiácido local separado ≥2 h)"
                     if has_acid_dep
-                    else "Sin choque CYP2C19 (útil en síntomas leves o desescalada de IBP)"
+                    else (
+                        "Alternativa anti-H2 sin impacto significativo sobre la disolución de Micofenolato (MMF)"
+                        if has_mmf
+                        else "Sin choque CYP2C19 (útil en síntomas leves o desescalada de IBP)"
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -219,11 +241,15 @@ def build_family_comparisons(
                 inn_es="Fexuprazán (P-CAB)",
                 inn_en="fexuprazan",
                 is_current_in_regimen="fexuprazan" in inns,
-                has_cyp_clash=has_acid_dep or bool(_active_inhibitors_for_enzyme(active_drugs, "CYP3A4")),
+                has_cyp_clash=has_acid_dep or has_mmf or bool(_active_inhibitors_for_enzyme(active_drugs, "CYP3A4")),
                 cyp_note_es=(
                     f"CONTRAINDICADO con {acid_dep_names}: supresión ácida potente (anula absorción dependiente de pH)"
                     if has_acid_dep
-                    else "Sin choque CYP2C19 (vía CYP3A4; no depende de ayunas estrictas; vigilar fármacos dependientes de pH ácido)"
+                    else (
+                        "Persiste choque con Micofenolato mofetilo (MMF): supresión ácida P-CAB muy potente"
+                        if has_mmf
+                        else "Sin choque CYP2C19 (vía CYP3A4; no depende de ayunas estrictas; vigilar fármacos dependientes de pH ácido)"
+                    )
                 ),
                 acb_score=0,
                 qt_risk_es="Bajo",
@@ -231,6 +257,20 @@ def build_family_comparisons(
                 public_formulary_es="Lanzamiento moderno LATAM (Fexuclue®)",
             ),
         ]
+        # Double-check live DDI against all non-PPI partners so no gastro option slips past a real curated DDI
+        non_gastro_partners = [
+            d for d in active_drugs
+            if d.inn_en not in ("omeprazole", "esomeprazole", "lansoprazole", "pantoprazole", "rabeprazole", "famotidine", "fexuprazan")
+        ]
+        for gopt in gastro_options:
+            if gopt.has_cyp_clash or gopt.is_current_in_regimen:
+                continue
+            for od in non_gastro_partners:
+                hit = find_curated_ddi(gopt.inn_en, od.inn_en)
+                if hit and hit.severity in ("major", "moderate"):
+                    gopt.has_cyp_clash = True
+                    gopt.cyp_note_es = f"Cruce {hit.severity} con {od.inn_es.split(' (')[0]}: {hit.title_es}"
+                    break
         if has_acid_dep:
             gastro_options.append(
                 FamilyAlternativeOption(
@@ -254,9 +294,13 @@ def build_family_comparisons(
                     f"Fármaco dependiente de acidez gástrica ({acid_dep_names}): TODOS los IBP, P-CAB y anti-H2 están contraindicados."
                     if has_acid_dep
                     else (
-                        "Choque CYP2C19 con Clopidogrel: omeprazol y esomeprazol frenan su activación."
-                        if has_clopi
-                        else f"Alternativas de menor interacción metabólica frente a {trig.inn_es}."
+                        "Choque de pH gástrico con Micofenolato mofetilo (MMF): todos los IBP y P-CAB reducen su absorción; Famotidina (anti-H2) o Micofenolato sódico (EC-MPS) evitan el choque."
+                        if has_mmf
+                        else (
+                            "Choque CYP2C19 con Clopidogrel: omeprazol y esomeprazol frenan su activación."
+                            if has_clopi
+                            else f"Alternativas de menor interacción metabólica frente a {trig.inn_es}."
+                        )
                     )
                 ),
                 options=gastro_options,

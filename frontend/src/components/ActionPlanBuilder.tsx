@@ -17,6 +17,7 @@ import {
   Dna,
   ExternalLink,
   FlaskConical,
+  GitBranch,
   Globe,
   GraduationCap,
   Landmark,
@@ -56,12 +57,14 @@ import type {
   DuplicateIngredientAlert,
   DuplicateResolutionCandidate,
   ExploratorySelectableDrug,
+  GraphOptimizationPath,
   PgxConstancyAction,
   PgxFinding,
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
   PosologyUnit,
   PrintableScheduleConfig,
+  SimulatedReplacementOption,
   TherapeuticOption,
 } from "@/lib/types";
 import { AdjustedPillboxPreview } from "./AdjustedPillboxPreview";
@@ -69,6 +72,7 @@ import { DuplicationResolverCard, getDuplicationResolutionState } from "./Duplic
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
 import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
+import { RegimenOptimizerModal } from "./RegimenOptimizerModal";
 
 interface ActionPlanBuilderProps {
   data: AnalyzeResponse;
@@ -184,6 +188,39 @@ export function ActionPlanBuilder({
   const [linkedByOption, setLinkedByOption] = useState<Record<string, SwitchLinkRecord>>({});
   const [autoExpandInn, setAutoExpandInn] = useState<string | null>(null);
   const [loadingRefInns, setLoadingRefInns] = useState<Record<string, boolean>>({});
+  const [optimizerOpen, setOptimizerOpen] = useState(false);
+
+  const alertGeneratingDrugCount = useMemo(() => {
+    const flagged = new Set<string>();
+    for (const inter of data.interactions || []) {
+      if (inter.actionability_tier === "avoid_modify" || inter.actionability_tier === "adjust_monitor") {
+        for (const inn of inter.involved_drugs_en || []) flagged.add(inn.toLowerCase());
+      }
+    }
+    for (const ph of data.phenoconversions || []) {
+      if (ph.perpetrator_en) flagged.add(ph.perpetrator_en.toLowerCase());
+      if (ph.victim_en) flagged.add(ph.victim_en.toLowerCase());
+    }
+    for (const al of data.allergy_alerts || []) {
+      if (al.drug_inn_en) flagged.add(al.drug_inn_en.toLowerCase());
+    }
+    for (const dup of data.duplicate_alerts || []) {
+      if (dup.severity === "major") {
+        for (const inn of dup.involved_inns_en || [dup.inn_en]) {
+          if (inn) flagged.add(inn.toLowerCase());
+        }
+      }
+    }
+    for (const ref of data.posology_references || []) {
+      if (ref.is_contraindicated_in_profile) flagged.add(ref.inn_en.toLowerCase());
+    }
+    for (const hf of data.hospital_safety?.findings || []) {
+      if ((hf.severity === "critical" || hf.severity === "major") && hf.drug_inn_en) {
+        flagged.add(hf.drug_inn_en.toLowerCase());
+      }
+    }
+    return flagged.size;
+  }, [data]);
   const extraPosologyRefs = externalExtraRefs ?? localExtraPosologyRefs;
   const handleAddExtraRef = (ref: DrugPosologyReference) => {
     if (onAddExtraPosologyRef) {
@@ -1235,6 +1272,178 @@ export function ActionPlanBuilder({
     }
   };
 
+  /** Apply a single simulated replacement/adjustment from RegimenOptimizerModal into Step 1 + Step 2 Posology. */
+  const handleApplyOptimizerSingleOption = (
+    opt: SimulatedReplacementOption,
+    reanalyze = false,
+  ) => {
+    const mappedAction: TherapeuticOption["action_type"] =
+      opt.action_type === "formulation_switch" ? "dose_adjust" : opt.action_type;
+    const basisTxt = `${opt.mbe_guideline_basis_es} · Mecanismo: ${opt.mechanism_basis_es}`.slice(0, 180);
+    const nextDecision: AgreedPlanDecision = {
+      option_id: opt.option_id,
+      action_type: mappedAction,
+      target_drug_es: opt.source_drug_es,
+      label_es: opt.title_es,
+      resume_days: mappedAction === "pause_temporary" ? 7 : null,
+      evidence_basis_es: basisTxt,
+      evidence_kind: isHospitalMode ? "hospital_4axis" : "mechanism_function",
+      evidence_grade_es: opt.mbe_evidence_grade_es || `Simulado (−${opt.risk_reduction_pct} % riesgo)`,
+    };
+    const nextDecisions = [
+      ...currentPlan.decisions.filter((d) => d.option_id !== opt.option_id),
+      nextDecision,
+    ];
+    const syncRes = applySwitchConductaToPosologies({
+      optionId: opt.option_id,
+      isSelecting: true,
+      actionType: mappedAction,
+      targetDrugEs: opt.source_drug_es,
+      labelEs: opt.title_es,
+      replacementInnEn: opt.replacement_drug_inn_en,
+      replacementDisplayEs: opt.replacement_drug_es,
+      currentPosologies,
+      dataDrugs: data.drugs,
+      posologyRefsByInn,
+      linkedByOption,
+      customNoteEs: opt.suggested_timing_note_es || opt.mechanism_basis_es.slice(0, 68),
+    });
+
+    setLinkedByOption(syncRes.nextLinkedByOption);
+    if (syncRes.addedReplacementKey || syncRes.adjustedTargetKey) {
+      setAutoExpandInn(syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null);
+    }
+
+    let nextLabs = [...currentPlan.follow_up_labs];
+    for (const lab of opt.monitoring_labs_es || []) {
+      const cl = lab.trim();
+      if (cl && !nextLabs.some((l) => l.trim().toLowerCase() === cl.toLowerCase())) {
+        nextLabs = [...nextLabs, cl];
+      }
+    }
+
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: nextDecisions,
+      posologies: syncRes.nextPosologies,
+      follow_up_labs: nextLabs,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+
+    if (
+      reanalyze &&
+      opt.action_type === "switch_drug" &&
+      opt.replacement_drug_es &&
+      onApplyPlanSwapToAnalysis
+    ) {
+      setOptimizerOpen(false);
+      onApplyPlanSwapToAnalysis({
+        addDrugName: opt.replacement_drug_es,
+        replaceDrugName: syncRes.matchedTarget?.drug.input_query || opt.source_drug_es,
+        nextPlan,
+        sourceLabel: "Simulador de Reemplazo Inteligente",
+      });
+    } else {
+      onChangePlan(nextPlan);
+      if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+        fetchAndBackfillPosologyRef(
+          syncRes.addedReplacementKey,
+          syncRes.addedReplacementDisplay || opt.replacement_drug_es || syncRes.addedReplacementKey,
+        );
+      }
+    }
+  };
+
+  /** Apply an entire multi-step Optimal Graph Path into Step 1 Decisions + Step 2 Posologies atomically. */
+  const handleApplyOptimizerGraphPath = (
+    path: GraphOptimizationPath,
+    reanalyze = false,
+  ) => {
+    let workingPos = [...currentPosologies];
+    let workingLinked = { ...linkedByOption };
+    let nextDecisions = [...currentPlan.decisions];
+    const refsToFetch: Array<{ key: string; disp: string }> = [];
+    let firstSwapStep: { add: string; replace: string | null } | null = null;
+    let expandKey: string | null = null;
+
+    for (const step of path.steps) {
+      const mappedAction: TherapeuticOption["action_type"] =
+        step.action_type === "formulation_switch" ? "dose_adjust" : step.action_type;
+      nextDecisions = [
+        ...nextDecisions.filter((d) => d.option_id !== step.option_id),
+        {
+          option_id: step.option_id,
+          action_type: mappedAction,
+          target_drug_es: step.source_drug_es,
+          label_es: step.summary_es,
+          resume_days: mappedAction === "pause_temporary" ? 7 : null,
+          evidence_basis_es: `Grafo de Conflictos (${path.title_es}) · ${step.mbe_basis_es || step.mechanism_basis_es}`.slice(
+            0,
+            180,
+          ),
+          evidence_kind: isHospitalMode ? "hospital_4axis" : "mechanism_function",
+          evidence_grade_es: `Ruta óptima (−${path.risk_reduction_pct} % riesgo)`,
+        },
+      ];
+      const syncRes = applySwitchConductaToPosologies({
+        optionId: step.option_id,
+        isSelecting: true,
+        actionType: mappedAction,
+        targetDrugEs: step.source_drug_es,
+        labelEs: step.summary_es,
+        replacementInnEn: step.replacement_drug_inn_en,
+        replacementDisplayEs: step.replacement_drug_es,
+        currentPosologies: workingPos,
+        dataDrugs: data.drugs,
+        posologyRefsByInn,
+        linkedByOption: workingLinked,
+        customNoteEs: step.suggested_timing_note_es || step.mechanism_basis_es.slice(0, 68),
+      });
+      workingPos = syncRes.nextPosologies;
+      workingLinked = syncRes.nextLinkedByOption;
+      expandKey = expandKey || syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null;
+      if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+        refsToFetch.push({
+          key: syncRes.addedReplacementKey,
+          disp: syncRes.addedReplacementDisplay || step.replacement_drug_es || syncRes.addedReplacementKey,
+        });
+      }
+      if (!firstSwapStep && step.action_type === "switch_drug" && step.replacement_drug_es) {
+        firstSwapStep = {
+          add: step.replacement_drug_es,
+          replace: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
+        };
+      }
+    }
+
+    setLinkedByOption(workingLinked);
+    if (expandKey) setAutoExpandInn(expandKey);
+
+    const nextPlan: AgreedActionPlan = {
+      ...currentPlan,
+      decisions: nextDecisions,
+      posologies: workingPos,
+      created_date_iso: new Date().toISOString().slice(0, 10),
+    };
+    latestPlanRef.current = nextPlan;
+    setOptimizerOpen(false);
+
+    if (reanalyze && firstSwapStep && onApplyPlanSwapToAnalysis) {
+      onApplyPlanSwapToAnalysis({
+        addDrugName: firstSwapStep.add,
+        replaceDrugName: firstSwapStep.replace,
+        nextPlan,
+        sourceLabel: `Ruta Óptima Grafo (${path.changes_count} cambio${path.changes_count === 1 ? "" : "s"})`,
+      });
+    } else {
+      onChangePlan(nextPlan);
+      for (const rf of refsToFetch) {
+        fetchAndBackfillPosologyRef(rf.key, rf.disp);
+      }
+    }
+  };
+
   const removeDecisionById = (optionId: string) => {
     const existingOpt = allOptions.find((o) => o.option_id === optionId);
     if (existingOpt) {
@@ -1656,6 +1865,50 @@ export function ActionPlanBuilder({
           </div>
         </div>
       )}
+
+      {/* v2.30.0 Smart Simulated Replacement & Multi-Drug Conflict Graph Launcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-indigo-300 bg-gradient-to-r from-indigo-950 via-indigo-900 to-teal-900 p-3.5 text-white shadow-xs">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-200 ring-1 ring-white/25">
+              <GitBranch className="h-3 w-3" aria-hidden="true" />
+              {alertGeneratingDrugCount >= 2
+                ? `Grafo de Conflictos (${alertGeneratingDrugCount} fármacos con alertas)`
+                : alertGeneratingDrugCount === 1
+                  ? "Simulador por fármaco (1 con alerta)"
+                  : "Simulador de optimización"}
+            </span>
+            <span className="text-[10px] font-bold text-emerald-200">
+              Interacciones + MBE + Mecanismo + Enfermedad y Estado
+            </span>
+          </div>
+          <p className="text-xs leading-snug text-indigo-100">
+            Evalúa en vivo cada reemplazo o ajuste contra el <strong>esquema completo</strong> (descartando alternativas que siguen chocando)
+            {alertGeneratingDrugCount >= 2
+              ? " y construye un grafo interactivo para identificar la ruta óptima protegiendo fármacos ancla."
+              : " y clasifica la mejor opción según mecanismo, guía MBE y estado actual del paciente."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOptimizerOpen(true)}
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-indigo-950 shadow-xs transition hover:bg-amber-300"
+        >
+          <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {alertGeneratingDrugCount >= 2
+            ? "Proponer reemplazo / ajuste + Grafo"
+            : "Proponer reemplazo / ajuste seguro"}
+        </button>
+      </div>
+
+      <RegimenOptimizerModal
+        open={optimizerOpen}
+        onClose={() => setOptimizerOpen(false)}
+        data={data}
+        appliedOptionIds={currentPlan.decisions.map((d) => d.option_id)}
+        onApplySingleOption={handleApplyOptimizerSingleOption}
+        onApplyGraphPath={handleApplyOptimizerGraphPath}
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Left 2 columns: structured options (DDI/PGx + Guidelines + MBE) + labs + short note */}

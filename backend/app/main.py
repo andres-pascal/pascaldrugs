@@ -46,6 +46,7 @@ from app.engine.lab_guideline_engine import (
 from app.engine.monograph_engine import build_quick_monograph
 from app.engine.pharmacological_graph import get_pharmacological_graph_state
 from app.engine.posology_engine import build_posology_reference_for_drug
+from app.engine.regimen_optimizer import run_regimen_optimization
 from app.engine.rx_contract_exporter import build_pascal_rx_contract
 from app.engine.vaccine_engine import build_standalone_vaccine_catalog
 from app.i18n.catalog_i18n import (
@@ -79,6 +80,8 @@ from app.schemas import (
     ProLicenseVerifyRequest,
     ProLicenseVerifyResponse,
     QuickMonographResponse,
+    RegimenOptimizeRequest,
+    RegimenOptimizeResponse,
     SuggestTermRequest,
     VaccineGuidancePayload,
 )
@@ -730,6 +733,24 @@ async def analyze(request: Request, payload: AnalyzeRequest):
             headers={"Retry-After": str(retry_after)},
         )
     return await run_analysis(payload)
+
+
+@app.post("/api/v1/optimize-regimen", response_model=RegimenOptimizeResponse)
+def optimize_regimen_endpoint(request: Request, payload: RegimenOptimizeRequest):
+    """On-demand simulated replacement & conflict-graph optimizer (No-SaMD · 0% PHI · GRECO-gated in Hospitalario)."""
+    if payload.profile.is_hospital_setting and not _is_hospital_access_granted(request):
+        raise HTTPException(
+            status_code=403,
+            detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
+        )
+    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Has superado temporalmente el límite de consultas por minuto. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return run_regimen_optimization(payload)
 
 
 @app.post("/api/v1/passive-adr-check", response_model=PassiveAdrAssessment)

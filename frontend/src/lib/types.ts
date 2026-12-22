@@ -2049,3 +2049,152 @@ export interface QuickEverydayScenario {
   country_iso2: string;
   exposures?: ExposureTag[];
 }
+
+export type AnchorProtectionTier = "protected_anchor" | "caution_specialist" | "modifiable";
+export type ConflictEdgeKind =
+  | "ddi_major"
+  | "ddi_moderate"
+  | "phenoconversion"
+  | "duplication"
+  | "organ_4axis"
+  | "pgx"
+  | "allergy";
+export type OptimizerActionKind =
+  | "switch_drug"
+  | "dose_adjust"
+  | "schedule_space"
+  | "pause_temporary"
+  | "formulation_switch";
+
+export interface RegimenOptimizeRequest extends AnalyzeRequest {
+  active_disease_codes?: string[];
+}
+
+export interface SimulatedAlertCounts {
+  total_risk_score: number;
+  major_ddi: number;
+  moderate_ddi: number;
+  phenoconversions: number;
+  pgx_actionable: number;
+  allergies: number;
+  duplications: number;
+  organ_contra: number;
+  hospital_4axis_critical: number;
+  hospital_4axis_major: number;
+  acb_total: number;
+}
+
+export interface SimulatedReplacementOption {
+  option_id: string;
+  action_type: OptimizerActionKind;
+  source_drug_inn_en: string;
+  source_drug_es: string;
+  replacement_drug_inn_en?: string | null;
+  replacement_drug_es?: string | null;
+  title_es: string;
+  suitability_tier: "optimal" | "good_with_monitoring" | "partial_improvement" | "not_recommended";
+  suitability_badge_es: string;
+  risk_reduction_pct: number;
+  alerts_before: SimulatedAlertCounts;
+  alerts_after: SimulatedAlertCounts;
+  resolves_alerts_es: string[];
+  remaining_or_new_alerts_es: string[];
+  mechanism_basis_es: string;
+  mbe_guideline_basis_es: string;
+  mbe_evidence_grade_es?: string | null;
+  patient_state_fit_es: string;
+  local_formulary_note_es: string;
+  suggested_timing_note_es?: string | null;
+  monitoring_labs_es: string[];
+  official_sources_es: string;
+}
+
+export interface AlertDrugOptimizationGroup {
+  drug_inn_en: string;
+  drug_inn_es: string;
+  input_query: string;
+  therapeutic_function_es: string;
+  declared_indication_es?: string | null;
+  anchor_protection_tier: AnchorProtectionTier;
+  anchor_protection_note_es: string;
+  conflict_score: number;
+  conflict_degree: number;
+  is_conflict_hub: boolean;
+  active_alert_summaries_es: string[];
+  options: SimulatedReplacementOption[];
+}
+
+export interface ConflictGraphNode {
+  node_id: string;
+  node_kind: "drug" | "patient_state" | "disease_context";
+  label_es: string;
+  sublabel_es: string;
+  inn_en?: string | null;
+  severity: "critical" | "major" | "moderate" | "clear";
+  conflict_score: number;
+  conflict_degree: number;
+  anchor_protection_tier?: AnchorProtectionTier | null;
+  is_conflict_hub: boolean;
+}
+
+export interface ConflictGraphEdge {
+  edge_id: string;
+  source_id: string;
+  target_id: string;
+  edge_kind: ConflictEdgeKind;
+  severity: "critical" | "major" | "moderate";
+  label_es: string;
+  mechanism_es: string;
+}
+
+export interface GraphResolutionStep {
+  option_id: string;
+  action_type: OptimizerActionKind;
+  source_drug_inn_en: string;
+  source_drug_es: string;
+  replacement_drug_inn_en?: string | null;
+  replacement_drug_es?: string | null;
+  summary_es: string;
+  mechanism_basis_es: string;
+  mbe_basis_es: string;
+  suggested_timing_note_es?: string | null;
+}
+
+export interface GraphOptimizationPath {
+  path_id: string;
+  strategy_kind: "minimal_hub_change" | "combined_optimal" | "conservative_adjust";
+  title_es: string;
+  rationale_es: string;
+  changes_count: number;
+  anchors_preserved: boolean;
+  alerts_before: SimulatedAlertCounts;
+  alerts_after: SimulatedAlertCounts;
+  risk_reduction_pct: number;
+  resolved_edge_ids: string[];
+  remaining_edge_ids: string[];
+  steps: GraphResolutionStep[];
+  residual_notes_es: string[];
+}
+
+export interface ConflictGraphPayload {
+  active_alert_drug_count: number;
+  hub_drug_inns_en: string[];
+  nodes: ConflictGraphNode[];
+  edges: ConflictGraphEdge[];
+  optimal_paths: GraphOptimizationPath[];
+  graph_summary_es: string;
+}
+
+export interface RegimenOptimizeResponse {
+  lang: "es" | "en" | "pt";
+  alert_drug_count: number;
+  show_conflict_graph: boolean;
+  inferred_disease_codes: string[];
+  active_disease_labels_es: string[];
+  patient_state_tags_es: string[];
+  baseline_alerts: SimulatedAlertCounts;
+  headline_es: string;
+  drug_groups: AlertDrugOptimizationGroup[];
+  conflict_graph?: ConflictGraphPayload | null;
+  no_samd_notice_es: string;
+}

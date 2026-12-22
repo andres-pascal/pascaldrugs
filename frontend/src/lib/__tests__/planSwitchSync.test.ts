@@ -156,4 +156,41 @@ describe("planSwitchSync (Conductas acordadas -> Posología)", () => {
     expect(res.nextPosologies.find((p) => p.drug_inn_en === "omeprazole")?.status).toBe("stop");
     expect(res.nextPosologies.find((p) => p.drug_inn_en === "fexuprazan")?.status).toBe("start");
   });
+
+  it("v2.30.0 sequentially applies a 2-step Conflict Graph optimal path without clobbering prior swaps", () => {
+    const step1 = applySwitchConductaToPosologies({
+      optionId: "opt_swap:omeprazole_to_famotidine",
+      isSelecting: true,
+      actionType: "switch_drug",
+      targetDrugEs: "Omeprazol",
+      labelEs: "Sustituir Omeprazol por Famotidina",
+      replacementInnEn: "famotidine",
+      replacementDisplayEs: "Famotidina",
+      currentPosologies: [],
+      dataDrugs: MOCK_DRUGS,
+      posologyRefsByInn: {},
+      linkedByOption: {},
+      customNoteEs: "Relevo simulado por Famotidina (0 cruces)",
+    });
+
+    const step2 = applySwitchConductaToPosologies({
+      optionId: "opt_adj:clopidogrel",
+      isSelecting: true,
+      actionType: "dose_adjust",
+      targetDrugEs: "Clopidogrel",
+      labelEs: "Mantener Clopidogrel sin interferencia CYP2C19",
+      currentPosologies: step1.nextPosologies,
+      dataDrugs: MOCK_DRUGS,
+      posologyRefsByInn: {},
+      linkedByOption: step1.nextLinkedByOption,
+      customNoteEs: "Ancla protegida sin choque CYP2C19",
+    });
+
+    expect(step2.nextPosologies.find((p) => p.drug_inn_en === "omeprazole")?.status).toBe("stop");
+    expect(step2.nextPosologies.find((p) => p.drug_inn_en === "famotidine")?.status).toBe("start");
+    expect(step2.nextPosologies.find((p) => p.drug_inn_en === "clopidogrel")?.status).toBe("adjust");
+    expect(step2.nextPosologies.find((p) => p.drug_inn_en === "clopidogrel")?.timing_note_es).toContain(
+      "Ancla protegida",
+    );
+  });
 });

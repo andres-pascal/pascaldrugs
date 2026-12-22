@@ -1,0 +1,154 @@
+"""v2.30.0 Simulated Regimen Replacement & Interactive Conflict-Graph Optimizer tests."""
+
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from app.engine.analyzer import run_analysis
+from app.engine.regimen_optimizer import run_regimen_optimization
+from app.main import app, rate_limiter
+from app.schemas import AnalyzeRequest, PatientProfileInput, RegimenOptimizeRequest
+
+import pytest
+
+client = TestClient(app)
+HOSPITAL_HEADERS = {"X-Hospital-Access-Key": "GRECO"}
+
+
+def test_v2300_mycophenolate_omeprazole_azathioprine_amitriptyline_graph_and_ranking():
+    """Exact clinical scenario: protects Mycophenolate anchor, ranks Famotidine #1 over PPIs/P-CABs, builds Conflict Graph."""
+    req = RegimenOptimizeRequest(
+        medications=["Micofenolato", "Omeprazol", "Azatioprina", "Amitriptilina"],
+        profile=PatientProfileInput(age_band="65-79", country_iso2="CO"),
+        use_live_apis=False,
+    )
+    res = run_regimen_optimization(req)
+    assert res.alert_drug_count >= 2
+    assert res.show_conflict_graph is True
+    assert res.conflict_graph is not None
+
+    groups_by_inn = {g.drug_inn_en: g for g in res.drug_groups}
+    assert "omeprazole" in groups_by_inn
+    assert "mycophenolate" in groups_by_inn
+    assert groups_by_inn["mycophenolate"].anchor_protection_tier == "protected_anchor"
+    assert groups_by_inn["omeprazole"].anchor_protection_tier == "modifiable"
+    assert groups_by_inn["omeprazole"].is_conflict_hub is True
+
+    # Omeprazole #1 replacement must be Famotidine (optimal, 0 clashes) — NEVER Pantoprazole/Esomeprazole/P-CAB as optimal!
+    omep_opts = groups_by_inn["omeprazole"].options
+    assert omep_opts[0].replacement_drug_inn_en == "famotidine"
+    assert omep_opts[0].suitability_tier == "optimal"
+    for bad_ppi in ("esomeprazole", "pantoprazole", "rabeprazole", "fexuprazan", "tegoprazan"):
+        matches = [o for o in omep_opts if o.replacement_drug_inn_en == bad_ppi]
+        assert all(m.suitability_tier != "optimal" for m in matches)
+
+    # Mycophenolate offers EC-MPS formulation switch (Myfortic)
+    mmf_opts = groups_by_inn["mycophenolate"].options
+    assert any(o.action_type == "formulation_switch" for o in mmf_opts)
+
+    # Conflict graph produces minimal hub path, combined multi-step path, and conservative path
+    strategies = {p.strategy_kind for p in res.conflict_graph.optimal_paths}
+    assert "minimal_hub_change" in strategies
+    assert "combined_optimal" in strategies
+    assert "conservative_adjust" in strategies
+    min_path = next(p for p in res.conflict_graph.optimal_paths if p.strategy_kind == "minimal_hub_change")
+    assert min_path.anchors_preserved is True
+    assert min_path.steps[0].source_drug_inn_en == "omeprazole"
+    assert min_path.steps[0].replacement_drug_inn_en == "famotidine"
+    assert len(min_path.resolved_edge_ids) >= 2
+
+
+@pytest.mark.asyncio
+async def test_v2300_family_comparator_blocks_ppis_and_pcabs_with_mycophenolate():
+    """Root-cause fix: family_comparator must flag ALL PPIs & Fexuprazan as clashing with Mycophenolate, leaving Famotidine clean."""
+    res = await run_analysis(
+        AnalyzeRequest(
+            medications=["Micofenolato", "Omeprazol"],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    gastro = next(c for c in res.family_comparisons if c.family_id == "family_gastroprotection")
+    by_inn = {o.inn_en: o for o in gastro.options}
+    for ppi in ("omeprazole", "esomeprazole", "pantoprazole", "rabeprazole", "fexuprazan"):
+        assert by_inn[ppi].has_cyp_clash is True, f"{ppi} should be flagged as clashing with mycophenolate"
+    assert by_inn["famotidine"].has_cyp_clash is False
+
+
+def test_v2300_disease_context_h_pylori_excludes_famotidine_for_clopidogrel_omeprazole():
+    """Current disease context (H. pylori) must demote Famotidine and promote CYP2C19-clean PPI/P-CABs."""
+    req = RegimenOptimizeRequest(
+        medications=["Clopidogrel", "Omeprazol"],
+        profile=PatientProfileInput(age_band="65-79", country_iso2="ES"),
+        active_disease_codes=["h_pylori", "antiplatelet_cv"],
+        use_live_apis=False,
+    )
+    res = run_regimen_optimization(req)
+    groups = {g.drug_inn_en: g for g in res.drug_groups}
+    assert groups["clopidogrel"].anchor_protection_tier == "protected_anchor"
+    omep_opts = groups["omeprazole"].options
+    assert omep_opts[0].replacement_drug_inn_en in ("pantoprazole", "rabeprazole", "fexuprazan")
+    assert omep_opts[0].suitability_tier == "optimal"
+    # Famotidine must NEVER be optimal in H. pylori eradication!
+    famo = [o for o in omep_opts if o.replacement_drug_inn_en == "famotidine"]
+    assert all(o.suitability_tier != "optimal" for o in famo)
+
+
+def test_v2300_single_alert_drug_uses_focused_view_without_graph():
+    """When only 1 drug generates alerts, show_conflict_graph must be False with clean per-drug proposals."""
+    req = RegimenOptimizeRequest(
+        medications=["Ibuprofeno"],
+        profile=PatientProfileInput(age_band="65-79", country_iso2="CL", renal_status="severe_ckd"),
+        use_live_apis=False,
+    )
+    res = run_regimen_optimization(req)
+    assert res.alert_drug_count == 1
+    assert res.show_conflict_graph is False
+    assert res.conflict_graph is None
+    assert res.drug_groups[0].drug_inn_en == "ibuprofen"
+    opt_targets = {o.replacement_drug_inn_en for o in res.drug_groups[0].options}
+    assert "acetaminophen" in opt_targets
+
+
+def test_v2300_hospital_4axis_graph_and_greco_password_lock():
+    """Hospitalario /api/v1/optimize-regimen must enforce GRECO (403 without key, 200 with key) and emit 4-axis state nodes."""
+    rate_limiter.reset()
+    payload = {
+        "medications": ["Meropenem", "Ibuprofeno", "Metformina", "Ceftriaxona", "Omeprazol"],
+        "profile": {
+            "age_band": "65-79",
+            "country_iso2": "CL",
+            "care_setting": "icu",
+            "renal_context": "aki_unstable",
+            "nutritional_flags": ["enteral_tube_sng_peg", "parenteral_nutrition_tpn"],
+        },
+        "use_live_apis": False,
+    }
+    # Blocked without GRECO
+    assert client.post("/api/v1/optimize-regimen", json=payload).status_code == 403
+
+    # Allowed with GRECO
+    resp = client.post("/api/v1/optimize-regimen", json=payload, headers=HOSPITAL_HEADERS)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["show_conflict_graph"] is True
+    assert body["alert_drug_count"] >= 3
+    cg = body["conflict_graph"]
+    assert cg is not None
+    state_nodes = [n for n in cg["nodes"] if n["node_kind"] == "patient_state"]
+    assert len(state_nodes) >= 2
+    assert len(cg["optimal_paths"]) >= 1
+
+    # Allergy lock: penicillin allergy must block Amoxicillin as a substitute for Clarithromycin
+    req_allergy = RegimenOptimizeRequest(
+        medications=["Claritromicina", "Simvastatina"],
+        profile=PatientProfileInput(
+            age_band="40-64",
+            country_iso2="CL",
+            allergies=["penicillin_betalactam"],
+        ),
+        use_live_apis=False,
+    )
+    res_allergy = run_regimen_optimization(req_allergy)
+    clari_grp = next(g for g in res_allergy.drug_groups if g.drug_inn_en == "clarithromycin")
+    assert all(o.replacement_drug_inn_en != "amoxicillin" for o in clari_grp.options)

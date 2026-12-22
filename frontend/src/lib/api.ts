@@ -17,6 +17,8 @@ import type {
   PresetRegimen,
   ProLicenseVerifyResponse,
   QuickMonographResponse,
+  RegimenOptimizeRequest,
+  RegimenOptimizeResponse,
   SupplementsCatalogResponse,
   SupportedGeneOption,
   VaccineGuidancePayload,
@@ -211,6 +213,19 @@ export async function analyzeMedications(
     body: JSON.stringify(payload),
     signal,
     timeoutMs: 60_000,
+  });
+}
+
+export async function optimizeRegimen(
+  payload: RegimenOptimizeRequest,
+  signal?: AbortSignal,
+): Promise<RegimenOptimizeResponse> {
+  return fetchJson("/optimize-regimen", {
+    method: "POST",
+    headers: buildHospitalHeaders(payload.profile?.care_setting),
+    body: JSON.stringify(payload),
+    signal,
+    timeoutMs: 25_000,
   });
 }
 

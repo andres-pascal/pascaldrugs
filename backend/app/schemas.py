@@ -2006,3 +2006,162 @@ class HospitalUnlockRequest(BaseModel):
 class HospitalUnlockResponse(BaseModel):
     unlocked: bool
     detail_es: str = ""
+
+
+AnchorProtectionTier = Literal["protected_anchor", "caution_specialist", "modifiable"]
+ConflictEdgeKind = Literal[
+    "ddi_major",
+    "ddi_moderate",
+    "phenoconversion",
+    "duplication",
+    "organ_4axis",
+    "pgx",
+    "allergy",
+]
+OptimizerActionKind = Literal[
+    "switch_drug",
+    "dose_adjust",
+    "schedule_space",
+    "pause_temporary",
+    "formulation_switch",
+]
+
+
+class RegimenOptimizeRequest(AnalyzeRequest):
+    """On-demand deterministic regimen replacement & conflict-graph simulation request (0% PHI · No-SaMD)."""
+
+    active_disease_codes: list[str] = Field(default_factory=list, max_length=8)
+
+
+class SimulatedAlertCounts(BaseModel):
+    total_risk_score: int = 0
+    major_ddi: int = 0
+    moderate_ddi: int = 0
+    phenoconversions: int = 0
+    pgx_actionable: int = 0
+    allergies: int = 0
+    duplications: int = 0
+    organ_contra: int = 0
+    hospital_4axis_critical: int = 0
+    hospital_4axis_major: int = 0
+    acb_total: int = 0
+
+
+class SimulatedReplacementOption(BaseModel):
+    option_id: str
+    action_type: OptimizerActionKind
+    source_drug_inn_en: str
+    source_drug_es: str
+    replacement_drug_inn_en: str | None = None
+    replacement_drug_es: str | None = None
+    title_es: str
+    suitability_tier: Literal["optimal", "good_with_monitoring", "partial_improvement", "not_recommended"] = (
+        "good_with_monitoring"
+    )
+    suitability_badge_es: str
+    risk_reduction_pct: int = 0
+    alerts_before: SimulatedAlertCounts
+    alerts_after: SimulatedAlertCounts
+    resolves_alerts_es: list[str] = Field(default_factory=list)
+    remaining_or_new_alerts_es: list[str] = Field(default_factory=list)
+    mechanism_basis_es: str
+    mbe_guideline_basis_es: str
+    mbe_evidence_grade_es: str | None = None
+    patient_state_fit_es: str
+    local_formulary_note_es: str = ""
+    suggested_timing_note_es: str | None = None
+    monitoring_labs_es: list[str] = Field(default_factory=list)
+    official_sources_es: str = ""
+
+
+class AlertDrugOptimizationGroup(BaseModel):
+    drug_inn_en: str
+    drug_inn_es: str
+    input_query: str = ""
+    therapeutic_function_es: str = ""
+    declared_indication_es: str | None = None
+    anchor_protection_tier: AnchorProtectionTier = "modifiable"
+    anchor_protection_note_es: str = ""
+    conflict_score: int = 0
+    conflict_degree: int = 0
+    is_conflict_hub: bool = False
+    active_alert_summaries_es: list[str] = Field(default_factory=list)
+    options: list[SimulatedReplacementOption] = Field(default_factory=list)
+
+
+class ConflictGraphNode(BaseModel):
+    node_id: str
+    node_kind: Literal["drug", "patient_state", "disease_context"]
+    label_es: str
+    sublabel_es: str = ""
+    inn_en: str | None = None
+    severity: Literal["critical", "major", "moderate", "clear"] = "clear"
+    conflict_score: int = 0
+    conflict_degree: int = 0
+    anchor_protection_tier: AnchorProtectionTier | None = None
+    is_conflict_hub: bool = False
+
+
+class ConflictGraphEdge(BaseModel):
+    edge_id: str
+    source_id: str
+    target_id: str
+    edge_kind: ConflictEdgeKind
+    severity: Literal["critical", "major", "moderate"]
+    label_es: str
+    mechanism_es: str = ""
+
+
+class GraphResolutionStep(BaseModel):
+    option_id: str
+    action_type: OptimizerActionKind
+    source_drug_inn_en: str
+    source_drug_es: str
+    replacement_drug_inn_en: str | None = None
+    replacement_drug_es: str | None = None
+    summary_es: str
+    mechanism_basis_es: str = ""
+    mbe_basis_es: str = ""
+    suggested_timing_note_es: str | None = None
+
+
+class GraphOptimizationPath(BaseModel):
+    path_id: str
+    strategy_kind: Literal["minimal_hub_change", "combined_optimal", "conservative_adjust"]
+    title_es: str
+    rationale_es: str
+    changes_count: int = 0
+    anchors_preserved: bool = True
+    alerts_before: SimulatedAlertCounts
+    alerts_after: SimulatedAlertCounts
+    risk_reduction_pct: int = 0
+    resolved_edge_ids: list[str] = Field(default_factory=list)
+    remaining_edge_ids: list[str] = Field(default_factory=list)
+    steps: list[GraphResolutionStep] = Field(default_factory=list)
+    residual_notes_es: list[str] = Field(default_factory=list)
+
+
+class ConflictGraphPayload(BaseModel):
+    active_alert_drug_count: int = 0
+    hub_drug_inns_en: list[str] = Field(default_factory=list)
+    nodes: list[ConflictGraphNode] = Field(default_factory=list)
+    edges: list[ConflictGraphEdge] = Field(default_factory=list)
+    optimal_paths: list[GraphOptimizationPath] = Field(default_factory=list)
+    graph_summary_es: str = ""
+
+
+class RegimenOptimizeResponse(BaseModel):
+    lang: SupportedLang = "es"
+    alert_drug_count: int = 0
+    show_conflict_graph: bool = False
+    inferred_disease_codes: list[str] = Field(default_factory=list)
+    active_disease_labels_es: list[str] = Field(default_factory=list)
+    patient_state_tags_es: list[str] = Field(default_factory=list)
+    baseline_alerts: SimulatedAlertCounts
+    headline_es: str
+    drug_groups: list[AlertDrugOptimizationGroup] = Field(default_factory=list)
+    conflict_graph: ConflictGraphPayload | None = None
+    no_samd_notice_es: str = (
+        "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
+        "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."
+    )

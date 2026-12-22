@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyOptimizerBundleToPlan,
   applySwitchConductaToPosologies,
   findTargetDrugInRegimen,
   parseDoseHintFromLabel,
 } from "../planSwitchSync";
-import type { DrugPosologyReference, DrugVigilanceSummary } from "../types";
+import type {
+  AgreedActionPlan,
+  DrugPosologyReference,
+  DrugVigilanceSummary,
+  FullResolutionBundle,
+} from "../types";
 
 const MOCK_DRUGS: DrugVigilanceSummary[] = [
   {
@@ -230,5 +236,177 @@ describe("planSwitchSync (Conductas acordadas -> Posología)", () => {
     expect(swapped.nextPosologies.find((p) => p.drug_inn_en === "famotidine")?.timing_note_es).toContain(
       "Reemplaza a Omeprazol",
     );
+  });
+
+  it("v2.31.0 applyOptimizerBundleToPlan syncs multi-swap, explicit null resume_days, Myfortic EC-MPS 140-char note, anchor labs, and batchMutations atomically", () => {
+    const mkDrug = (inn_en: string, inn_es: string, input_query: string): DrugVigilanceSummary =>
+      ({
+        drug: {
+          input_query,
+          inn_en,
+          inn_es,
+          resolved: true,
+          is_chronic: true,
+          is_paused_by_md: false,
+          treatment_stage: "chronic_months",
+          prescription_source: "prescribed_md",
+          therapeutic_class_es: "Medicamento",
+          patient_role_es: "Tratamiento",
+          resolution_source: "local_catalog",
+        },
+        vigilance_level: "priority",
+        data_coverage: "curated_cube",
+        pgx_findings: [],
+        common_effects_es: [],
+        red_flag_symptoms_es: [],
+        practical_tips_es: [],
+      }) as unknown as DrugVigilanceSummary;
+
+    const drugs = [
+      ...MOCK_DRUGS,
+      mkDrug("mycophenolate", "Micofenolato (Mofetilo / Sódico)", "Micofenolato"),
+      mkDrug("amitriptyline", "Amitriptilina", "Amitriptilina"),
+      mkDrug("hydrochlorothiazide", "Hidroclorotiazida", "Hidroclorotiazida"),
+    ];
+
+    const emptyPlan: AgreedActionPlan = {
+      decisions: [],
+      posologies: [],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-22",
+    };
+
+    const bundle: FullResolutionBundle = {
+      bundle_id: "bundle:test_integral",
+      is_custom_selection: false,
+      verification_status: "verified_with_anchor_monitoring",
+      status_badge_es: "Solución integral 4/4 (con vigilancia)",
+      summary_es: "Cobertura integral verificada.",
+      total_problems_count: 4,
+      problems_actively_resolved_count: 3,
+      problems_auto_resolved_cascade_count: 0,
+      problems_mitigated_count: 0,
+      problems_anchor_monitoring_count: 1,
+      problems_unresolved_count: 0,
+      minimal_steps_count: 4,
+      redundant_steps_pruned_count: 0,
+      anchors_preserved: true,
+      organ_shift_status: "none",
+      organ_shifts: [],
+      alerts_before: {
+        total_risk_score: 120,
+        major_ddi: 1,
+        moderate_ddi: 2,
+        phenoconversions: 1,
+        pgx_actionable: 0,
+        allergies: 0,
+        duplications: 0,
+        organ_contra: 0,
+        hospital_4axis_critical: 0,
+        hospital_4axis_major: 1,
+        acb_total: 3,
+      },
+      alerts_after: {
+        total_risk_score: 18,
+        major_ddi: 0,
+        moderate_ddi: 0,
+        phenoconversions: 0,
+        pgx_actionable: 0,
+        allergies: 0,
+        duplications: 0,
+        organ_contra: 0,
+        hospital_4axis_critical: 0,
+        hospital_4axis_major: 1,
+        acb_total: 1,
+      },
+      resolved_edge_ids: ["e1", "e2", "e3"],
+      mitigated_edge_ids: [],
+      monitored_anchor_edge_ids: ["e4"],
+      remaining_edge_ids: [],
+      steps: [
+        {
+          option_id: "opt_swap:amitriptyline_to_venlafaxine",
+          action_type: "switch_drug",
+          source_drug_inn_en: "amitriptyline",
+          source_drug_es: "Amitriptilina",
+          replacement_drug_inn_en: "venlafaxine",
+          replacement_drug_es: "Venlafaxina",
+          summary_es: "Sustituir Amitriptilina por Venlafaxina",
+          mechanism_basis_es: "IRSN sin prolongación QTc ni ACB alto",
+          mbe_basis_es: "1.ª línea dolor neuropático",
+          monitoring_labs_es: ["Presión arterial y Na+ sérico"],
+        },
+        {
+          option_id: "opt_form:mycophenolate_ec_mps",
+          action_type: "formulation_switch",
+          source_drug_inn_en: "mycophenolate",
+          source_drug_es: "Micofenolato",
+          summary_es: "Confirmar o valorar Micofenolato sódico entérico (Myfortic® / EC-MPS)",
+          mechanism_basis_es: "Liberación entérica inmune al pH gástrico",
+          mbe_basis_es: "FDA SPL / AST Trasplante",
+          suggested_timing_note_es: "Inmune al pH gástrico incluso junto a IBP/P-CAB",
+        },
+        {
+          option_id: "opt_pause_state:hydrochlorothiazide",
+          action_type: "pause_temporary",
+          source_drug_inn_en: "hydrochlorothiazide",
+          source_drug_es: "Hidroclorotiazida",
+          summary_es: "Pausar temporalmente Hidroclorotiazida mientras se corrige K+",
+          mechanism_basis_es: "Evita agravar hipokalemia",
+          mbe_basis_es: "Conciliación clínica",
+          suggested_resume_days: 7,
+        },
+        {
+          option_id: "opt_mbe_support:mycophenolate",
+          action_type: "monitor_keep",
+          source_drug_inn_en: "mycophenolate",
+          source_drug_es: "Micofenolato",
+          summary_es: "Mantener Micofenolato con monitoreo de albúmina y hemograma",
+          mechanism_basis_es: "Fracción libre aumentada en hipoalbuminemia",
+          mbe_basis_es: "Guías AST Trasplante",
+          monitoring_labs_es: ["Albúmina sérica y fracción libre / TDM", "Hemograma completo (CBC / RAN)"],
+        },
+      ],
+      problem_coverage: [],
+      anchor_monitoring_protocols_es: ["Micofenolato: Albúmina sérica y hemograma"],
+      cross_candidate_clashes: [],
+      redundant_selection_hints: [],
+      resulting_regimen_inns_en: ["mycophenolate", "venlafaxine"],
+      resulting_regimen_display_es: ["Micofenolato", "Venlafaxina"],
+    };
+
+    const res = applyOptimizerBundleToPlan({
+      bundle,
+      currentPlan: emptyPlan,
+      dataDrugs: drugs,
+      posologyRefsByInn: {},
+      linkedByOption: {},
+      resumeDaysOverrides: { "opt_pause_state:hydrochlorothiazide": null },
+    });
+
+    expect(res.nextPlan.decisions.length).toBe(4);
+    expect(res.nextPlan.posologies?.find((p) => p.drug_inn_en === "amitriptyline")?.status).toBe("stop");
+    expect(res.nextPlan.posologies?.find((p) => p.drug_inn_en === "venlafaxine")?.status).toBe("start");
+    const hctzRow = res.nextPlan.posologies?.find((p) => p.drug_inn_en === "hydrochlorothiazide");
+    expect(hctzRow?.status).toBe("pause");
+    expect(hctzRow?.resume_days).toBeNull();
+    const mmfRow = res.nextPlan.posologies?.find((p) => p.drug_inn_en === "mycophenolate");
+    expect(mmfRow?.status).toBe("adjust");
+    expect(mmfRow?.timing_note_es).toMatch(/myfortic|ec-?mps/i);
+    expect((mmfRow?.timing_note_es || "").length).toBeLessThanOrEqual(140);
+    expect(res.nextPlan.follow_up_labs.some((l) => l.includes("Albúmina"))).toBe(true);
+    expect(res.nextPlan.follow_up_labs.some((l) => l.includes("Presión arterial"))).toBe(true);
+    expect(res.batchMutations).toHaveLength(2);
+    expect(res.batchMutations[0]).toEqual({
+      kind: "swap",
+      replaceDrugName: "Amitriptilina",
+      addDrugName: "Venlafaxina",
+    });
+    expect(res.batchMutations[1]).toEqual({
+      kind: "pause",
+      drugName: "Hidroclorotiazida",
+      resumeDays: null,
+    });
   });
 });

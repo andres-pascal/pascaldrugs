@@ -603,24 +603,26 @@ _OPENFDA_SPL_CONTRA_RE = re.compile(
 )
 
 
-def lookup_openfda_spl_interaction_pairs_batch(
-    pairs: list[tuple[str, str]],
-    db_path: Path | None = None,
-) -> dict[tuple[str, str], dict[str, Any]]:
-    """Commercial-clean OpenFDA Drug Label (SPL, US Public Domain) fallback for uncovered drug pairs."""
-    if not pairs:
-        return {}
-    canonical_pairs = [tuple(sorted([a.strip().lower(), b.strip().lower()])) for a, b in pairs if a and b]
-    inns = sorted({inn for pair in canonical_pairs for inn in pair})
-    if not inns:
-        return {}
+_SPL_EXCERPTS_CACHE: dict[tuple[str, float], dict[str, str]] = {}
+_SPL_PAIR_RESULT_CACHE: dict[tuple[str, float, str, str], dict[str, Any] | None] = {}
+
+
+def _load_spl_excerpts_cached(db_path: Path | None = None) -> tuple[tuple[str, float], dict[str, str]]:
+    """Load static offline OpenFDA SPL section-7 excerpts once per DB mtime (cuts 506 ms -> <1 ms)."""
+    eff = db_path or settings.sqlite_path
+    try:
+        mtime = eff.stat().st_mtime if eff.exists() else 0.0
+    except OSError:
+        mtime = 0.0
+    cache_key = (str(eff), mtime)
+    cached = _SPL_EXCERPTS_CACHE.get(cache_key)
+    if cached is not None:
+        return cache_key, cached
     excerpts_by_inn: dict[str, str] = {}
     try:
         with closing(_connect(db_path)) as conn:
-            placeholders = ",".join("?" for _ in inns)
             rows = conn.execute(
-                f"SELECT drug_inn_en, payload_json FROM cube_faers_profiles WHERE scope_key = 'label' AND drug_inn_en IN ({placeholders})",
-                inns,
+                "SELECT drug_inn_en, payload_json FROM cube_faers_profiles WHERE scope_key = 'label'"
             ).fetchall()
             for row in rows:
                 try:
@@ -632,11 +634,38 @@ def lookup_openfda_spl_interaction_pairs_batch(
                     continue
     except sqlite3.Error as exc:
         logger.warning("lookup_openfda_spl_interaction_pairs_batch failed: %s", exc)
+        return cache_key, {}
+    if len(_SPL_EXCERPTS_CACHE) > 8:
+        _SPL_EXCERPTS_CACHE.clear()
+        _SPL_PAIR_RESULT_CACHE.clear()
+    _SPL_EXCERPTS_CACHE[cache_key] = excerpts_by_inn
+    return cache_key, excerpts_by_inn
+
+
+def lookup_openfda_spl_interaction_pairs_batch(
+    pairs: list[tuple[str, str]],
+    db_path: Path | None = None,
+) -> dict[tuple[str, str], dict[str, Any]]:
+    """Commercial-clean OpenFDA Drug Label (SPL, US Public Domain) fallback for uncovered drug pairs."""
+    if not pairs:
+        return {}
+    canonical_pairs = [tuple(sorted([a.strip().lower(), b.strip().lower()])) for a, b in pairs if a and b]
+    if not canonical_pairs:
+        return {}
+    cache_key, excerpts_by_inn = _load_spl_excerpts_cached(db_path)
+    if not excerpts_by_inn:
         return {}
 
     hits: dict[tuple[str, str], dict[str, Any]] = {}
+    db_str, db_mtime = cache_key
     for a, b in canonical_pairs:
         if len(a) < 5 or len(b) < 5:
+            continue
+        p_key = (db_str, db_mtime, a, b)
+        if p_key in _SPL_PAIR_RESULT_CACHE:
+            res = _SPL_PAIR_RESULT_CACHE[p_key]
+            if res is not None:
+                hits[(a, b)] = res
             continue
         matched_excerpt: str | None = None
         matched_in_drug: str | None = None
@@ -651,11 +680,17 @@ def lookup_openfda_spl_interaction_pairs_batch(
                 matched_in_drug = b
         if matched_excerpt and matched_in_drug:
             is_major = bool(_OPENFDA_SPL_CONTRA_RE.search(matched_excerpt))
-            hits[(a, b)] = {
+            hit_obj = {
                 "severity": "major" if is_major else "moderate",
                 "matched_in_drug": matched_in_drug,
                 "excerpt": matched_excerpt[:340],
             }
+            if len(_SPL_PAIR_RESULT_CACHE) < 20000:
+                _SPL_PAIR_RESULT_CACHE[p_key] = hit_obj
+            hits[(a, b)] = hit_obj
+        else:
+            if len(_SPL_PAIR_RESULT_CACHE) < 20000:
+                _SPL_PAIR_RESULT_CACHE[p_key] = None
     return hits
 
 

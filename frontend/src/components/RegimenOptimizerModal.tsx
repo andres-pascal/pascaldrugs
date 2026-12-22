@@ -1,35 +1,40 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Activity,
   AlertOctagon,
   AlertTriangle,
-  ArrowRight,
-  ArrowRightLeft,
-  Award,
   Ban,
   BookOpenCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Dna,
   FlaskConical,
   GitBranch,
+  Layers,
   Loader2,
   Lock,
   RefreshCw,
   RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
   Sparkles,
   Stethoscope,
+  Wrench,
   X,
 } from "lucide-react";
-import { optimizeRegimen } from "@/lib/api";
+import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
 import type {
   AlertDrugOptimizationGroup,
   AnalyzeResponse,
   ConflictGraphNode,
+  ConflictProblemItem,
+  FullResolutionBundle,
   GraphOptimizationPath,
-  GraphResolutionStep,
+  OrganConvergenceBand,
+  OrganDrugRoleKind,
+  OrganLoadProfile,
+  ProblemCoverageEntry,
   RegimenOptimizeRequest,
   RegimenOptimizeResponse,
   SimulatedReplacementOption,
@@ -42,6 +47,11 @@ interface RegimenOptimizerModalProps {
   appliedOptionIds: string[];
   onApplySingleOption: (opt: SimulatedReplacementOption, reanalyze?: boolean) => void;
   onApplyGraphPath: (path: GraphOptimizationPath, reanalyze?: boolean) => void;
+  onApplyBundle?: (
+    bundle: FullResolutionBundle,
+    reanalyze?: boolean,
+    resumeDaysOverrides?: Record<string, number | null>,
+  ) => void;
 }
 
 const DISEASE_QUICK_CHIPS: Array<{ code: string; label: string }> = [
@@ -61,6 +71,21 @@ const DISEASE_QUICK_CHIPS: Array<{ code: string; label: string }> = [
   { code: "pain_inflammation", label: "Dolor agudo / Inflamación" },
   { code: "infection_acute", label: "Infección aguda / Hospitalaria" },
 ];
+
+const DOMAIN_HEX: Record<string, string> = {
+  rose: "#e11d48",
+  teal: "#0d9488",
+  amber: "#d97706",
+  sky: "#0284c7",
+  orange: "#ea580c",
+  indigo: "#4f46e5",
+  emerald: "#059669",
+  violet: "#7c3aed",
+  cyan: "#0891b2",
+  pink: "#db2777",
+  slate: "#475569",
+  blue: "#2563eb",
+};
 
 const TIER_STYLES: Record<
   SimulatedReplacementOption["suitability_tier"],
@@ -84,10 +109,23 @@ const TIER_STYLES: Record<
   },
 };
 
+const BAND_COLORS: Record<OrganConvergenceBand, { fill: string; stroke: string; text: string; pill: string }> = {
+  habitual: { fill: "#ecfdf5", stroke: "#10b981", text: "#065f46", pill: "bg-emerald-100 text-emerald-900" },
+  vigilar: { fill: "#fffbeb", stroke: "#d97706", text: "#92400e", pill: "bg-amber-100 text-amber-950" },
+  atencion: { fill: "#fff1f2", stroke: "#e11d48", text: "#9f1239", pill: "bg-rose-100 text-rose-950" },
+};
+
+const ROLE_STROKE: Record<OrganDrugRoleKind, string> = {
+  protective_routine_check: "#10b981",
+  clearance_pathway: "#0284c7",
+  additive_caution: "#e11d48",
+};
+
 function buildOptimizeRequest(
   data: AnalyzeResponse,
   diseaseCodes: string[],
   excludedCandidateInns: string[],
+  selectedProblemOptions?: Record<string, string>,
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -107,6 +145,7 @@ function buildOptimizeRequest(
     use_live_apis: false,
     active_disease_codes: diseaseCodes,
     excluded_candidate_inns: excludedCandidateInns,
+    ...(selectedProblemOptions ? { selected_problem_options: selectedProblemOptions } : {}),
   };
 }
 
@@ -114,26 +153,43 @@ function ConflictGraphSvg({
   nodes,
   edges,
   resolvedEdgeIds,
+  monitoredEdgeIds,
   selectedDrugInn,
+  activeDomainFilter,
+  focusedProblemId,
   onSelectDrug,
+  onSelectProblem,
 }: {
   nodes: ConflictGraphNode[];
   edges: NonNullable<RegimenOptimizeResponse["conflict_graph"]>["edges"];
   resolvedEdgeIds: Set<string>;
+  monitoredEdgeIds: Set<string>;
   selectedDrugInn: string | null;
+  activeDomainFilter: string | null;
+  focusedProblemId: string | null;
   onSelectDrug: (innEn: string) => void;
+  onSelectProblem: (problemId: string) => void;
 }) {
-  const drugNodes = useMemo(() => nodes.filter((n) => n.node_kind === "drug"), [nodes]);
-  const stateNodes = useMemo(() => nodes.filter((n) => n.node_kind !== "drug"), [nodes]);
+  // Angularly sort drug nodes by therapeutic domain so same-function families cluster visually!
+  const drugNodes = useMemo(
+    () =>
+      [...nodes.filter((n) => n.node_kind === "drug")].sort((a, b) =>
+        (a.domain_id || "zzz").localeCompare(b.domain_id || "zzz") ||
+        b.conflict_score - a.conflict_score ||
+        a.label_es.localeCompare(b.label_es),
+      ),
+    [nodes],
+  );
+  const auxNodes = useMemo(() => nodes.filter((n) => n.node_kind !== "drug"), [nodes]);
 
   const layout = useMemo(() => {
     const map: Record<string, { x: number; y: number }> = {};
     const nDrugs = drugNodes.length;
-    const hasStates = stateNodes.length > 0;
-    const cx = hasStates ? 290 : 420;
+    const hasAux = auxNodes.length > 0;
+    const cx = hasAux ? 290 : 420;
     const cy = 205;
-    const rx = hasStates ? Math.min(205, 132 + nDrugs * 13) : Math.min(265, 145 + nDrugs * 15);
-    const ry = Math.min(148, 96 + nDrugs * 9);
+    const rx = hasAux ? Math.min(205, 132 + nDrugs * 13) : Math.min(265, 145 + nDrugs * 15);
+    const ry = Math.min(150, 96 + nDrugs * 9);
 
     drugNodes.forEach((n, idx) => {
       if (nDrugs === 1) {
@@ -147,17 +203,17 @@ function ConflictGraphSvg({
       }
     });
 
-    const nStates = stateNodes.length;
-    stateNodes.forEach((n, idx) => {
-      const span = Math.min(290, Math.max(92, (nStates - 1) * 86));
+    const nAux = auxNodes.length;
+    auxNodes.forEach((n, idx) => {
+      const span = Math.min(295, Math.max(92, (nAux - 1) * 84));
       const startY = cy - span / 2;
       map[n.node_id] = {
         x: 705,
-        y: nStates === 1 ? cy : Math.round(startY + (span * idx) / Math.max(1, nStates - 1)),
+        y: nAux === 1 ? cy : Math.round(startY + (span * idx) / Math.max(1, nAux - 1)),
       };
     });
     return { map, cx, cy };
-  }, [drugNodes, stateNodes]);
+  }, [drugNodes, auxNodes]);
 
   const edgeGeometry = useMemo(() => {
     const { map, cx, cy } = layout;
@@ -167,12 +223,13 @@ function ConflictGraphSvg({
         const p2 = map[edge.target_id];
         if (!p1 || !p2) return null;
         const isResolved = resolvedEdgeIds.has(edge.edge_id);
+        const isMonitored = !isResolved && monitoredEdgeIds.has(edge.edge_id);
+        const isFocused = Boolean(focusedProblemId && (edge.problem_id === focusedProblemId || edge.edge_id === focusedProblemId));
         const mx = (p1.x + p2.x) / 2;
         const my = (p1.y + p2.y) / 2;
         const dx = p2.x - p1.x;
         const dy = p2.y - p1.y;
         const len = Math.hypot(dx, dy) || 1;
-        // Normal vector; for short adjacent chords on the drug ring, bend outward away from ring center
         let nx = -dy / len;
         let ny = dx / len;
         const isDrugToDrug = edge.source_id.startsWith("drug:") && edge.target_id.startsWith("drug:");
@@ -190,26 +247,27 @@ function ConflictGraphSvg({
         }
         const qx = mx + nx * bendMag;
         const qy = my + ny * bendMag;
-        // Exact quadratic Bezier midpoint (t = 0.5)
         const lx = Math.round(0.25 * p1.x + 0.5 * qx + 0.25 * p2.x);
         const ly = Math.round(0.25 * p1.y + 0.5 * qy + 0.25 * p2.y);
         const stroke = isResolved
           ? "#059669"
-          : edge.severity === "critical"
-            ? "#e11d48"
-            : edge.severity === "major"
-              ? "#d97706"
-              : "#0284c7";
+          : isMonitored
+            ? "#0d9488"
+            : edge.severity === "critical"
+              ? "#e11d48"
+              : edge.severity === "major"
+                ? "#d97706"
+                : "#0284c7";
         const shortMech =
-          edge.mechanism_es.length > 23
-            ? `${edge.mechanism_es.slice(0, 21)}…`
+          edge.mechanism_es.length > 22
+            ? `${edge.mechanism_es.slice(0, 20)}…`
             : edge.mechanism_es;
-        const pillText = isResolved ? "✓ Resuelto" : shortMech || "Conflicto";
+        const pillText = isResolved ? "✓ Resuelto" : isMonitored ? "◎ Vigilado" : shortMech || "Conflicto";
         const pillW = Math.max(82, Math.min(134, pillText.length * 5.6 + 18));
-        return { edge, p1, p2, qx, qy, lx, ly, isResolved, stroke, pillText, pillW };
+        return { edge, p1, p2, qx, qy, lx, ly, isResolved, isMonitored, isFocused, stroke, pillText, pillW };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
-  }, [edges, layout, resolvedEdgeIds]);
+  }, [edges, layout, resolvedEdgeIds, monitoredEdgeIds, focusedProblemId]);
 
   const positions = layout.map;
 
@@ -219,53 +277,32 @@ function ConflictGraphSvg({
         viewBox="0 0 840 410"
         className="mx-auto h-auto w-full min-w-[600px] max-w-[840px]"
         role="img"
-        aria-label="Grafo interactivo de conflictos farmacológicos y estado del paciente"
+        aria-label="Grafo interactivo de conflictos farmacológicos, dominios terapéuticos y estado del paciente"
       >
-        <defs>
-          <marker
-            id="opt-arrow-crit"
-            viewBox="0 0 10 10"
-            refX="8"
-            refY="5"
-            markerWidth="5"
-            markerHeight="5"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
-          </marker>
-          <marker
-            id="opt-arrow-ok"
-            viewBox="0 0 10 10"
-            refX="8"
-            refY="5"
-            markerWidth="5"
-            markerHeight="5"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
-          </marker>
-        </defs>
-
         {/* Layer 1: Conflict Edge Curves */}
-        {edgeGeometry.map(({ edge, p1, p2, qx, qy, isResolved, stroke }) => (
+        {edgeGeometry.map(({ edge, p1, p2, qx, qy, isResolved, isMonitored, isFocused, stroke }) => (
           <path
             key={`line:${edge.edge_id}`}
             d={`M ${p1.x} ${p1.y} Q ${Math.round(qx)} ${Math.round(qy)} ${p2.x} ${p2.y}`}
             fill="none"
             stroke={stroke}
-            strokeWidth={isResolved ? 2.4 : edge.severity === "critical" ? 3 : 2.2}
-            strokeDasharray={isResolved ? "6 4" : undefined}
-            opacity={isResolved ? 0.85 : 0.9}
+            strokeWidth={isFocused ? 3.8 : isResolved ? 2.4 : edge.severity === "critical" ? 3 : 2.2}
+            strokeDasharray={isResolved ? "6 4" : isMonitored ? "3 3" : undefined}
+            opacity={isFocused ? 1 : isResolved ? 0.85 : 0.9}
+            style={{ cursor: "pointer" }}
+            onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
           />
         ))}
 
-        {/* Layer 2: Drug Nodes */}
+        {/* Layer 2: Drug Nodes with 4px therapeutic-domain stripe */}
         {drugNodes.map((n) => {
           const pos = positions[n.node_id];
           if (!pos) return null;
           const isSelected = Boolean(n.inn_en && selectedDrugInn === n.inn_en);
           const isAlert = n.severity !== "clear";
           const isAnchor = n.anchor_protection_tier === "protected_anchor";
+          const dimmed = Boolean(activeDomainFilter && n.domain_id !== activeDomainFilter);
+          const domHex = DOMAIN_HEX[n.domain_color || "slate"] || "#475569";
           const fill =
             n.severity === "critical"
               ? "#fff1f2"
@@ -283,12 +320,13 @@ function ConflictGraphSvg({
                 : n.severity === "moderate"
                   ? "#0284c7"
                   : "#10b981";
-          const shortName = n.label_es.length > 16 ? `${n.label_es.slice(0, 15)}…` : n.label_es;
+          const shortName = n.label_es.length > 15 ? `${n.label_es.slice(0, 14)}…` : n.label_es;
 
           return (
             <g
               key={n.node_id}
               transform={`translate(${pos.x}, ${pos.y})`}
+              opacity={dimmed ? 0.28 : 1}
               onClick={() => {
                 if (n.inn_en && isAlert) onSelectDrug(n.inn_en);
               }}
@@ -296,77 +334,82 @@ function ConflictGraphSvg({
             >
               {n.is_conflict_hub && (
                 <rect
-                  x={-68}
+                  x={-70}
                   y={-28}
-                  width={136}
+                  width={140}
                   height={56}
                   rx={16}
                   fill="none"
                   stroke="#4338ca"
                   strokeWidth={2}
                   strokeDasharray="4 3"
-                  opacity={0.75}
+                  opacity={0.78}
                 />
               )}
               <rect
-                x={-62}
+                x={-64}
                 y={-22}
-                width={124}
+                width={128}
                 height={44}
-                rx={12}
+                rx={11}
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={isSelected ? 3 : 2}
               />
-              <text textAnchor="middle" y={-3} fontSize="11" fontWeight="800" fill="#0f172a">
+              {/* 4px left therapeutic-domain color stripe */}
+              <rect x={-64} y={-20} width={5} height={40} rx={2.5} fill={domHex} />
+              <text textAnchor="middle" x={2} y={-3} fontSize="10.8" fontWeight="800" fill="#0f172a">
                 {shortName}
               </text>
-              <text textAnchor="middle" y={12} fontSize="8.5" fontWeight="700" fill={stroke}>
+              <text textAnchor="middle" x={2} y={12} fontSize="8.3" fontWeight="700" fill={stroke}>
                 {n.is_conflict_hub
                   ? `HUB · ${n.conflict_degree} alerta(s)`
                   : isAnchor
-                    ? `Ancla · ${n.conflict_degree} alerta(s)`
+                    ? `🔒 Ancla · ${n.conflict_degree} alerta(s)`
                     : isAlert
                       ? `${n.conflict_degree} alerta(s)`
-                      : "Sin alertas"}
+                      : n.domain_label_es || "Sin alertas"}
               </text>
             </g>
           );
         })}
 
-        {/* Layer 2b: Patient State / Organ / PGx Constraint Nodes */}
-        {stateNodes.map((n) => {
+        {/* Layer 2b: Patient State & Reified Syndrome-Hyperedge Nodes */}
+        {auxNodes.map((n) => {
           const pos = positions[n.node_id];
           if (!pos) return null;
-          const shortLbl = n.label_es.length > 23 ? `${n.label_es.slice(0, 21)}…` : n.label_es;
+          const isHyper = n.node_kind === "syndrome_hyperedge";
+          const shortLbl = n.label_es.length > 24 ? `${n.label_es.slice(0, 22)}…` : n.label_es;
           return (
             <g key={n.node_id} transform={`translate(${pos.x}, ${pos.y})`}>
               <rect
-                x={-102}
+                x={-106}
                 y={-22}
-                width={204}
+                width={212}
                 height={44}
-                rx={10}
-                fill="#eef2ff"
-                stroke="#4f46e5"
-                strokeWidth={1.8}
+                rx={isHyper ? 18 : 10}
+                fill={isHyper ? "#fef3c7" : "#eef2ff"}
+                stroke={isHyper ? "#b45309" : "#4f46e5"}
+                strokeWidth={1.9}
+                strokeDasharray={isHyper ? "5 2" : undefined}
               />
-              <text textAnchor="middle" y={-3} fontSize="10" fontWeight="800" fill="#1e1b4b">
-                {shortLbl}
+              <text textAnchor="middle" y={-3} fontSize="9.8" fontWeight="800" fill={isHyper ? "#78350f" : "#1e1b4b"}>
+                {isHyper ? `⚡ ${shortLbl}` : shortLbl}
               </text>
-              <text textAnchor="middle" y={11} fontSize="8.5" fontWeight="600" fill="#4338ca">
-                {n.sublabel_es || "Estado del paciente"}
+              <text textAnchor="middle" y={11} fontSize="8.3" fontWeight="600" fill={isHyper ? "#92400e" : "#4338ca"}>
+                {n.sublabel_es || (isHyper ? "Síndrome multifactorial" : "Estado del paciente")}
               </text>
             </g>
           );
         })}
 
-        {/* Layer 3: Edge Label Pills rendered LAST so they are NEVER occluded behind node boxes */}
-        {edgeGeometry.map(({ edge, lx, ly, isResolved, stroke, pillText, pillW }) => (
+        {/* Layer 3: Interactive Edge Label Pills rendered LAST so never occluded */}
+        {edgeGeometry.map(({ edge, lx, ly, isResolved, isMonitored, isFocused, stroke, pillText, pillW }) => (
           <g
             key={`pill:${edge.edge_id}`}
             transform={`translate(${lx}, ${ly})`}
-            style={{ pointerEvents: "none" }}
+            style={{ cursor: "pointer" }}
+            onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
           >
             <rect
               x={-pillW / 2}
@@ -374,16 +417,16 @@ function ConflictGraphSvg({
               width={pillW}
               height={20}
               rx={10}
-              fill={isResolved ? "#ecfdf5" : "#ffffff"}
+              fill={isResolved ? "#ecfdf5" : isMonitored ? "#f0fdfa" : "#ffffff"}
               stroke={stroke}
-              strokeWidth={1.15}
+              strokeWidth={isFocused ? 2.2 : 1.15}
             />
             <text
               textAnchor="middle"
               y={3.5}
-              fontSize="8.5"
+              fontSize="8.4"
               fontWeight="700"
-              fill={isResolved ? "#065f46" : stroke}
+              fill={isResolved ? "#065f46" : isMonitored ? "#115e59" : stroke}
             >
               {pillText}
             </text>
@@ -397,13 +440,216 @@ function ConflictGraphSvg({
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-600" /> Conflicto crítico / DDI mayor
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" /> Conflicto mayor / moderado
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" /> Mayor / moderado
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-indigo-700" /> Nodo Hub prioritario
+          <span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-indigo-700" /> Hub prioritario
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-emerald-600" /> Arista resuelta por ruta
+          <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-emerald-600" /> Resuelto en vivo
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="inline-block h-0.5 w-4 border-t-2 border-dotted border-teal-600" /> Ancla vigilada
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Lens 2: Strictly Categorical Bipartite Organ-Convergence Graph (Before -> After · Zero 0-100 Scores) */
+function OrganConvergenceBipartiteSvg({
+  organBefore,
+  organAfter,
+  drugNodes,
+  activeOrganId,
+  onSelectOrgan,
+}: {
+  organBefore: OrganLoadProfile;
+  organAfter: OrganLoadProfile | null;
+  drugNodes: ConflictGraphNode[];
+  activeOrganId: string | null;
+  onSelectOrgan: (organId: string | null) => void;
+}) {
+  const afterByOrgan = useMemo(() => {
+    const map: Record<string, OrganLoadProfile["organs"][number]> = {};
+    for (const o of organAfter?.organs || []) map[o.organ_id] = o;
+    return map;
+  }, [organAfter]);
+
+  const organs = organBefore.organs;
+  const displayOrgans = useMemo(() => organs.slice(0, 6), [organs]);
+  const activeProfileForRibbons = organAfter || organBefore;
+
+  // Build left-column drugs from the active regimen profile (preserving domain stripe if available)
+  const nodeByInn = useMemo(() => {
+    const m: Record<string, ConflictGraphNode> = {};
+    for (const n of drugNodes) {
+      if (n.inn_en) m[n.inn_en] = n;
+    }
+    return m;
+  }, [drugNodes]);
+
+  const leftDrugs = useMemo(() => {
+    const seen = new Map<string, { inn: string; label: string; color: string; isNew: boolean }>();
+    for (const org of activeProfileForRibbons.organs) {
+      for (const c of org.contributors) {
+        if (!seen.has(c.inn_en)) {
+          const base = nodeByInn[c.inn_en];
+          seen.set(c.inn_en, {
+            inn: c.inn_en,
+            label: c.inn_es,
+            color: DOMAIN_HEX[base?.domain_color || "teal"] || "#0d9488",
+            isNew: !base,
+          });
+        }
+      }
+    }
+    return Array.from(seen.values()).slice(0, 12);
+  }, [activeProfileForRibbons, nodeByInn]);
+
+  const svgHeight = Math.max(330, Math.max(leftDrugs.length * 36 + 32, displayOrgans.length * 56 + 32));
+  const drugY = useMemo(() => {
+    const map: Record<string, number> = {};
+    const step = (svgHeight - 48) / Math.max(1, leftDrugs.length);
+    leftDrugs.forEach((d, i) => {
+      map[d.inn] = Math.round(28 + step * i + step / 2);
+    });
+    return map;
+  }, [leftDrugs, svgHeight]);
+
+  const organY = useMemo(() => {
+    const map: Record<string, number> = {};
+    const step = (svgHeight - 48) / Math.max(1, displayOrgans.length);
+    displayOrgans.forEach((o, i) => {
+      map[o.organ_id] = Math.round(28 + step * i + step / 2);
+    });
+    return map;
+  }, [displayOrgans, svgHeight]);
+
+  const ribbons = useMemo(() => {
+    const out: Array<{ key: string; inn: string; organId: string; role: OrganDrugRoleKind }> = [];
+    for (const org of activeProfileForRibbons.organs) {
+      if (organY[org.organ_id] === undefined) continue;
+      for (const c of org.contributors) {
+        if (drugY[c.inn_en] === undefined) continue;
+        out.push({ key: `${c.inn_en}:${org.organ_id}`, inn: c.inn_en, organId: org.organ_id, role: c.role_kind });
+      }
+    }
+    return out;
+  }, [activeProfileForRibbons, drugY, organY]);
+
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-teal-200 bg-gradient-to-br from-slate-50 via-white to-teal-50/35 p-2">
+      <svg
+        viewBox={`0 0 840 ${svgHeight}`}
+        className="mx-auto h-auto w-full min-w-[600px] max-w-[840px]"
+        role="img"
+        aria-label="Convergencia orgánica antes y después por vías de procesamiento y cautela"
+      >
+        {/* Column headers */}
+        <text x={115} y={16} textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">
+          {organAfter ? "ESQUEMA PROPUESTO (DESPUÉS)" : "MEDICAMENTOS ACTIVOS"}
+        </text>
+        <text x={665} y={16} textAnchor="middle" fontSize="10" fontWeight="800" fill="#334155">
+          CONVERGENCIA POR ÓRGANO (ANTES → DESPUÉS)
+        </text>
+
+        {/* Center Role Ribbons */}
+        {ribbons.map((rb) => {
+          const y1 = drugY[rb.inn];
+          const y2 = organY[rb.organId];
+          const dimmed = Boolean(activeOrganId && activeOrganId !== rb.organId);
+          return (
+            <path
+              key={rb.key}
+              d={`M 215 ${y1} C 365 ${y1}, 415 ${y2}, 525 ${y2}`}
+              fill="none"
+              stroke={ROLE_STROKE[rb.role]}
+              strokeWidth={rb.role === "additive_caution" ? 2.6 : 1.9}
+              strokeDasharray={rb.role === "protective_routine_check" ? "5 3" : undefined}
+              opacity={dimmed ? 0.12 : 0.72}
+            />
+          );
+        })}
+
+        {/* Left column: Drug pills */}
+        {leftDrugs.map((d) => {
+          const y = drugY[d.inn];
+          const shortLbl = d.label.length > 20 ? `${d.label.slice(0, 18)}…` : d.label;
+          return (
+            <g key={`org-drug:${d.inn}`} transform={`translate(22, ${y - 14})`}>
+              <rect
+                x={0}
+                y={0}
+                width={193}
+                height={28}
+                rx={8}
+                fill={d.isNew ? "#ecfdf5" : "#ffffff"}
+                stroke={d.isNew ? "#059669" : "#cbd5e1"}
+                strokeWidth={d.isNew ? 1.8 : 1.2}
+              />
+              <rect x={0} y={2} width={5} height={24} rx={2.5} fill={d.color} />
+              <text x={12} y={17.5} fontSize="10.2" fontWeight="800" fill="#0f172a">
+                {shortLbl}
+              </text>
+              {d.isNew && (
+                <text x={185} y={17} textAnchor="end" fontSize="8.5" fontWeight="800" fill="#047857">
+                  NUEVO
+                </text>
+              )}
+            </g>
+          );
+        })}
+
+        {/* Right column: 5+1 Categorical Organ Cards (Before -> After) */}
+        {displayOrgans.map((ob) => {
+          const oa = afterByOrgan[ob.organ_id] || ob;
+          const y = organY[ob.organ_id];
+          const sty = BAND_COLORS[oa.band];
+          const isPicked = activeOrganId === ob.organ_id;
+          const changed = ob.band !== oa.band;
+          const lbl = ob.label_clinical_es.length > 29 ? `${ob.label_clinical_es.slice(0, 27)}…` : ob.label_clinical_es;
+          return (
+            <g
+              key={`org-box:${ob.organ_id}`}
+              transform={`translate(525, ${y - 23})`}
+              style={{ cursor: "pointer" }}
+              onClick={() => onSelectOrgan(isPicked ? null : ob.organ_id)}
+            >
+              <rect
+                x={0}
+                y={0}
+                width={294}
+                height={46}
+                rx={11}
+                fill={sty.fill}
+                stroke={isPicked ? "#312e81" : sty.stroke}
+                strokeWidth={isPicked ? 2.6 : 1.7}
+              />
+              <text x={11} y={17} fontSize="10.2" fontWeight="800" fill="#0f172a">
+                {lbl}
+              </text>
+              <text x={11} y={34} fontSize="8.7" fontWeight="700" fill={sty.text}>
+                {changed
+                  ? `${ob.band_label_clinical_es} → ${oa.band_label_clinical_es}`
+                  : oa.band_label_clinical_es}
+                {` · ${oa.caution_count} cautela · ${oa.clearance_count} depur. · ${oa.protective_count} prot.`}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Role legend */}
+      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3 text-[10.5px] font-semibold text-slate-600">
+        <span className="inline-flex items-center gap-1">
+          <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-emerald-600" /> Protector (control rutinario)
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="inline-block h-0.5 w-4 bg-sky-600" /> Vía de depuración (revisar dosis si órgano reducido)
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="inline-block h-0.5 w-4 bg-rose-600" /> Cautela aditiva / margen estrecho
         </span>
       </div>
     </div>
@@ -417,6 +663,7 @@ export function RegimenOptimizerModal({
   appliedOptionIds,
   onApplySingleOption,
   onApplyGraphPath,
+  onApplyBundle,
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
   const [excludedCandidateInns, setExcludedCandidateInns] = useState<string[]>([]);
@@ -424,19 +671,61 @@ export function RegimenOptimizerModal({
   const [result, setResult] = useState<RegimenOptimizeResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"graph" | "per_drug">("graph");
-  const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(null);
-  const [selectedPathId, setSelectedPathId] = useState<string | null>(null);
-  const tabInitForDataRef = useRef<AnalyzeResponse | null>(null);
 
-  // Reset exclusions & tab auto-selection when analyzing a brand-new regimen snapshot
+  // Guided 3-step UX Option 2 states
+  const [viewSurface, setViewSurface] = useState<"guided" | "per_drug">("guided");
+  const [graphLens, setGraphLens] = useState<"conflicts" | "organs">("conflicts");
+  const [step1Expanded, setStep1Expanded] = useState(true);
+  const [contextDrawerOpen, setContextDrawerOpen] = useState(false);
+  const [quickPathsOpen, setQuickPathsOpen] = useState(false);
+  const [activeDomainFilter, setActiveDomainFilter] = useState<string | null>(null);
+  const [activeOrganId, setActiveOrganId] = useState<string | null>(null);
+  const [focusedProblemId, setFocusedProblemId] = useState<string | null>(null);
+  const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(null);
+  const [expandedSiblingOverrideIds, setExpandedSiblingOverrideIds] = useState<Record<string, boolean>>({});
+
+  // Live problem-by-problem selection draft & verified bundle
+  const [draftSelections, setDraftSelections] = useState<Record<string, string>>({});
+  const [resumeDaysByOption, setResumeDaysByOption] = useState<Record<string, number | null>>({});
+  const [verifiedBundle, setVerifiedBundle] = useState<FullResolutionBundle | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const isCustomDraftRef = useRef(false);
+
+  // Close cleanly on Escape key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  // Reset exclusions & draft when analyzing a brand-new regimen snapshot
   useEffect(() => {
     setExcludedCandidateInns([]);
     setExcludedDisplayMap({});
-    tabInitForDataRef.current = null;
+    setDraftSelections({});
+    setResumeDaysByOption({});
+    setVerifiedBundle(null);
+    setActiveDomainFilter(null);
+    setActiveOrganId(null);
+    setFocusedProblemId(null);
+    isCustomDraftRef.current = false;
   }, [data]);
 
-  // Run optimization whenever modal opens, disease context changes, or clinician excludes/restores a candidate
+  const buildDefaultSelectionMap = useCallback((res: RegimenOptimizeResponse): Record<string, string> => {
+    const map: Record<string, string> = {};
+    for (const p of res.conflict_problems || []) {
+      const defOpt = p.options.find((o) => o.is_default_selected);
+      if (defOpt) {
+        map[p.problem_id] = defOpt.option_id;
+      }
+    }
+    return map;
+  }, []);
+
+  // Main optimization call on modal open / disease context change / candidate exclusion
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
@@ -449,21 +738,15 @@ export function RegimenOptimizerModal({
     )
       .then((res) => {
         setResult(res);
-        if (tabInitForDataRef.current !== data) {
-          setActiveTab(res.show_conflict_graph ? "graph" : "per_drug");
-          tabInitForDataRef.current = data;
-        } else if (!res.show_conflict_graph) {
-          setActiveTab("per_drug");
-        }
+        const defMap = buildDefaultSelectionMap(res);
+        setDraftSelections(defMap);
+        setVerifiedBundle(res.default_full_bundle || null);
+        isCustomDraftRef.current = false;
+        setExpandedSiblingOverrideIds({});
         setSelectedDrugInn((prev) =>
           prev && res.drug_groups.some((g) => g.drug_inn_en === prev)
             ? prev
             : res.drug_groups[0]?.drug_inn_en || null,
-        );
-        setSelectedPathId((prev) =>
-          prev && res.conflict_graph?.optimal_paths?.some((p) => p.path_id === prev)
-            ? prev
-            : res.conflict_graph?.optimal_paths?.[0]?.path_id || null,
         );
       })
       .catch((err: unknown) => {
@@ -473,7 +756,55 @@ export function RegimenOptimizerModal({
       .finally(() => setLoading(false));
 
     return () => ctrl.abort();
-  }, [open, data, selectedDiseaseCodes, excludedCandidateInns]);
+  }, [open, data, selectedDiseaseCodes, excludedCandidateInns, buildDefaultSelectionMap]);
+
+  // Live debounced bundle verification whenever clinician customizes draftSelections
+  useEffect(() => {
+    if (!open || !result || !isCustomDraftRef.current) return;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => {
+      setVerifying(true);
+      void verifyOptimizerBundle(
+        buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, draftSelections),
+        ctrl.signal,
+      )
+        .then((bundle) => {
+          setVerifiedBundle(bundle);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+        })
+        .finally(() => setVerifying(false));
+    }, 140);
+
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [open, data, result, selectedDiseaseCodes, excludedCandidateInns, draftSelections]);
+
+  const handleSelectProblemOption = (problemId: string, optionId: string) => {
+    isCustomDraftRef.current = true;
+    setDraftSelections((prev) => ({ ...prev, [problemId]: optionId }));
+  };
+
+  const handleClearProblemOption = (problemId: string) => {
+    isCustomDraftRef.current = true;
+    setDraftSelections((prev) => {
+      const next = { ...prev };
+      delete next[problemId];
+      return next;
+    });
+  };
+
+  const handlePrefillOptimal = () => {
+    if (!result) return;
+    const defMap = buildDefaultSelectionMap(result);
+    isCustomDraftRef.current = false;
+    setDraftSelections(defMap);
+    setVerifiedBundle(result.default_full_bundle || null);
+    setExpandedSiblingOverrideIds({});
+  };
 
   const excludeCandidate = (innEn: string, displayEs: string) => {
     const clean = innEn.trim().toLowerCase();
@@ -502,15 +833,42 @@ export function RegimenOptimizerModal({
     });
   };
 
-  const selectedPath: GraphOptimizationPath | null = useMemo(() => {
-    const paths = result?.conflict_graph?.optimal_paths || [];
-    return paths.find((p) => p.path_id === selectedPathId) || paths[0] || null;
-  }, [result?.conflict_graph?.optimal_paths, selectedPathId]);
+  const problems: ConflictProblemItem[] = useMemo(
+    () => result?.conflict_problems || [],
+    [result?.conflict_problems],
+  );
+
+  const coverageByProblemId = useMemo(() => {
+    const map: Record<string, ProblemCoverageEntry> = {};
+    for (const c of verifiedBundle?.problem_coverage || []) {
+      map[c.problem_id] = c;
+    }
+    return map;
+  }, [verifiedBundle?.problem_coverage]);
+
+  const problemNumberById = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const p of problems) map[p.problem_id] = p.problem_number;
+    return map;
+  }, [problems]);
 
   const resolvedEdgeSet = useMemo(
-    () => new Set(selectedPath?.resolved_edge_ids || []),
-    [selectedPath],
+    () => new Set(verifiedBundle?.resolved_edge_ids || []),
+    [verifiedBundle?.resolved_edge_ids],
   );
+  const monitoredEdgeSet = useMemo(
+    () => new Set([...(verifiedBundle?.monitored_anchor_edge_ids || []), ...(verifiedBundle?.mitigated_edge_ids || [])]),
+    [verifiedBundle?.monitored_anchor_edge_ids, verifiedBundle?.mitigated_edge_ids],
+  );
+
+  const jumpToProblem = (pid: string) => {
+    setViewSurface("guided");
+    setFocusedProblemId(pid);
+    window.setTimeout(() => {
+      const el = document.getElementById(`opt-problem-${pid}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 40);
+  };
 
   const focusedGroup: AlertDrugOptimizationGroup | null = useMemo(() => {
     if (!result?.drug_groups?.length) return null;
@@ -520,33 +878,63 @@ export function RegimenOptimizerModal({
     );
   }, [result?.drug_groups, selectedDrugInn]);
 
+  const hasBlockingClash = Boolean(
+    verifiedBundle?.cross_candidate_clashes?.some(
+      (c) => c.severity === "critical" || c.severity === "major",
+    ),
+  );
+  const hasReanalyzableMutations = Boolean(
+    verifiedBundle?.steps?.some(
+      (s) =>
+        (s.action_type === "switch_drug" && Boolean(s.replacement_drug_es)) ||
+        s.action_type === "pause_temporary" ||
+        (s.action_type === "add_prophylaxis" && Boolean(s.replacement_drug_es)),
+    ),
+  );
+  const coveredCount = verifiedBundle
+    ? Math.max(0, verifiedBundle.total_problems_count - verifiedBundle.problems_unresolved_count)
+    : 0;
+  const totalCount = verifiedBundle?.total_problems_count ?? problems.length;
+
+  const totalMonitoringLabsCount = useMemo(() => {
+    if (!verifiedBundle) return 0;
+    const set = new Set<string>();
+    for (const s of verifiedBundle.steps || []) {
+      for (const l of s.monitoring_labs_es || []) set.add(l.trim().toLowerCase());
+    }
+    for (const a of verifiedBundle.anchor_monitoring_protocols_es || []) {
+      set.add(a.trim().toLowerCase());
+    }
+    return set.size;
+  }, [verifiedBundle]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-xs sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Simulador de Reemplazo y Grafo de Conflictos"
+      aria-label="Resolución Integral de Interacciones y Grafo de Conflictos"
     >
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-indigo-950 via-indigo-900 to-teal-900 px-5 py-4 text-white">
-          <div className="space-y-1">
+      <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl">
+        {/* Top Gradient Header */}
+        <div className="flex items-start justify-between gap-3 bg-gradient-to-r from-indigo-950 via-indigo-900 to-teal-900 px-5 py-3.5 text-white">
+          <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-extrabold text-amber-200 ring-1 ring-white/20">
                 <GitBranch className="h-3 w-3" aria-hidden="true" />
-                Simulación en vivo + Grafo de Conflictos
+                Resolución Integral + Grafo Multicapa
               </span>
               <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-emerald-100">
                 No-SaMD · 0 % PHI
               </span>
             </div>
-            <h2 className="text-base font-extrabold sm:text-lg">
-              Propuesta de Reemplazo / Ajuste por Interacciones, MBE, Mecanismo y Estado del Paciente
+            <h2 className="text-sm font-extrabold sm:text-base">
+              Explicar cada interacción, leer el Grafo y resolver todos los problemas (1..N)
             </h2>
-            <p className="text-xs text-indigo-100/90">
-              Cada candidato se simula contra el esquema completo y el estado actual del paciente antes de proponerse (protegiendo fármacos ancla).
+            <p className="text-[11.5px] text-indigo-100/90">
+              Verifica en vivo todas las alternativas en conjunto (interacciones cruzadas, órganos vulnerables, MBE, PGx y fármacos ancla) y las traslada al Plan y Posología.
             </p>
           </div>
           <button
@@ -559,681 +947,1010 @@ export function RegimenOptimizerModal({
           </button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          {/* Current Disease / Indication Context Selector */}
-          <div className="rounded-xl border border-teal-200 bg-teal-50/45 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-extrabold text-teal-950">
-                <Stethoscope className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                Enfermedad / indicación actual del paciente (ajusta MBE y descarta opciones no válidas, ej. H. pylori):
+        {/* Sticky Progress Header (Always visible when results loaded!) */}
+        {!loading && result && problems.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/75 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+                  hasBlockingClash
+                    ? "bg-rose-700 text-white"
+                    : coveredCount === totalCount && totalCount > 0
+                      ? verifiedBundle?.verification_status === "verified_100pct_clean"
+                        ? "bg-emerald-700 text-white"
+                        : "bg-teal-800 text-white"
+                      : "bg-amber-600 text-white"
+                }`}
+              >
+                {verifying ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : hasBlockingClash ? (
+                  <AlertOctagon className="h-3.5 w-3.5" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                )}
+                Resueltos {coveredCount}/{totalCount}
               </span>
-              {selectedDiseaseCodes.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedDiseaseCodes([])}
-                  className="text-[11px] font-bold text-teal-800 underline hover:text-teal-950"
-                >
-                  Restablecer inferidas
-                </button>
-              )}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {DISEASE_QUICK_CHIPS.map((dc) => {
-                const active = effectiveDiseaseCodes.includes(dc.code);
-                return (
-                  <button
-                    key={dc.code}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleDiseaseCode(dc.code)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                      active
-                        ? "bg-teal-800 text-white shadow-2xs"
-                        : "bg-white text-slate-700 ring-1 ring-teal-200 hover:bg-teal-50"
-                    }`}
-                  >
-                    {active ? "✓ " : "+ "}
-                    {dc.label}
-                  </button>
-                );
-              })}
-            </div>
-            {result && result.patient_state_tags_es.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-teal-200/70 pt-2 text-[11px]">
-                <span className="font-bold text-slate-700">Estado del paciente considerado:</span>
-                {result.patient_state_tags_es.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md bg-indigo-50 px-2 py-0.5 font-bold text-indigo-950 ring-1 ring-indigo-200"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
 
-          {/* Active Excluded Candidates Bar (exclude unavailable / unwanted suggestions & re-solve live) */}
-          {excludedCandidateInns.length > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 font-extrabold text-amber-950">
-                  <Ban className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-                  Excluidos de esta simulación ({excludedCandidateInns.length}):
-                </span>
-                {excludedCandidateInns.map((inn) => {
-                  const serverMatch = result?.excluded_candidates?.find((x) => x.inn_en === inn);
-                  const lbl = serverMatch?.display_es || excludedDisplayMap[inn] || inn;
+              {/* 1-click problem jump pills */}
+              <div className="flex flex-wrap items-center gap-1">
+                {problems.map((p) => {
+                  const cov = coverageByProblemId[p.problem_id];
+                  const kind = cov?.coverage_kind || "unassigned";
+                  const pillCls =
+                    kind === "resolved_by_direct_action" || kind === "auto_resolved_by_sibling_action"
+                      ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
+                      : kind === "mitigated_by_protocol" || kind === "irreducible_anchor_monitoring"
+                        ? "bg-teal-100 text-teal-950 ring-teal-300"
+                        : "bg-rose-100 text-rose-950 ring-rose-300";
                   return (
                     <button
-                      key={inn}
+                      key={`jump:${p.problem_id}`}
                       type="button"
-                      onClick={() => restoreCandidate(inn)}
-                      title={`Volver a incluir ${lbl} en la simulación`}
-                      className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-400 transition hover:bg-amber-100"
+                      onClick={() => jumpToProblem(p.problem_id)}
+                      title={`Problema ${p.problem_number}: ${p.title_es}`}
+                      className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ring-1 transition hover:opacity-85 ${pillCls} ${
+                        focusedProblemId === p.problem_id ? "ring-2 ring-indigo-700" : ""
+                      }`}
                     >
-                      <span className="line-through decoration-amber-700/70">{lbl}</span>
-                      <X className="h-3 w-3 text-amber-800" />
+                      P{p.problem_number}
+                      {kind === "resolved_by_direct_action"
+                        ? " ✓"
+                        : kind === "auto_resolved_by_sibling_action"
+                          ? " ⚡"
+                          : kind === "irreducible_anchor_monitoring"
+                            ? " 🛡️"
+                            : kind === "mitigated_by_protocol"
+                              ? " ◎"
+                              : ""}
                     </button>
                   );
                 })}
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setExcludedCandidateInns([])}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-300 transition hover:bg-amber-100"
+                onClick={handlePrefillOptimal}
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-indigo-950 ring-1 ring-indigo-300 transition hover:bg-indigo-100"
               >
-                <RotateCcw className="h-3 w-3" />
-                Restablecer todos
+                <Sparkles className="h-3 w-3 text-amber-600" />
+                Pre-llenar solución óptima ({totalCount}/{totalCount})
               </button>
+              <button
+                type="button"
+                onClick={() => setContextDrawerOpen((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ring-1 transition ${
+                  contextDrawerOpen || excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0
+                    ? "bg-teal-800 text-white ring-teal-700"
+                    : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
+                }`}
+              >
+                <Stethoscope className="h-3 w-3" />
+                Contexto / Excluir
+                {(excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0) && (
+                  <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-extrabold text-indigo-950">
+                    {excludedCandidateInns.length + selectedDiseaseCodes.length}
+                  </span>
+                )}
+              </button>
+              <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-indigo-200">
+                <button
+                  type="button"
+                  onClick={() => setViewSurface("guided")}
+                  className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    viewSurface === "guided" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
+                  }`}
+                >
+                  Flujo Guiado ({problems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewSurface("per_drug")}
+                  className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    viewSurface === "per_drug" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
+                  }`}
+                >
+                  Por Fármaco ({result.drug_groups.length})
+                </button>
+              </div>
             </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/75 px-3 py-1.5 text-[11px] text-slate-600">
-              <Ban className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-              <span>
-                ¿Sin stock, intolerancia o prefieres descartar una alternativa (p. ej. Famotidina o Gabapentina)? Usa{" "}
-                <strong className="text-slate-800">× Excluir</strong> en cualquier propuesta y el grafo recalculará al instante con respaldo{" "}
-                <strong className="text-indigo-900">MBE, Farmacogenética (CPIC) y Guías</strong>.
-              </span>
+          </div>
+        )}
+
+        {/* Scrollable Modal Body */}
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+          {/* Collapsible Context & Exclusions Drawer (also auto-shows active exclusions bar if any) */}
+          {(contextDrawerOpen || excludedCandidateInns.length > 0) && (
+            <div className="space-y-2.5 rounded-xl border border-teal-200 bg-teal-50/45 p-3">
+              {contextDrawerOpen && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-extrabold text-teal-950">
+                      <Stethoscope className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                      Enfermedad / indicación actual del paciente (ajusta MBE y descarta opciones no válidas, ej. H. pylori):
+                    </span>
+                    {selectedDiseaseCodes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDiseaseCodes([])}
+                        className="text-[11px] font-bold text-teal-800 underline hover:text-teal-950"
+                      >
+                        Restablecer inferidas
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {DISEASE_QUICK_CHIPS.map((dc) => {
+                      const active = effectiveDiseaseCodes.includes(dc.code);
+                      return (
+                        <button
+                          key={dc.code}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleDiseaseCode(dc.code)}
+                          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                            active
+                              ? "bg-teal-800 text-white shadow-2xs"
+                              : "bg-white text-slate-700 ring-1 ring-teal-200 hover:bg-teal-50"
+                          }`}
+                        >
+                          {active ? "✓ " : "+ "}
+                          {dc.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {result && result.patient_state_tags_es.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-teal-200/70 pt-2 text-[11px]">
+                      <span className="font-bold text-slate-700">Estado clínico considerado:</span>
+                      {result.patient_state_tags_es.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md bg-indigo-50 px-2 py-0.5 font-bold text-indigo-950 ring-1 ring-indigo-200"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {excludedCandidateInns.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50/90 px-3 py-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-amber-950">
+                      <Ban className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                      Excluidos ({excludedCandidateInns.length}):
+                    </span>
+                    {excludedCandidateInns.map((inn) => {
+                      const serverMatch = result?.excluded_candidates?.find((x) => x.inn_en === inn);
+                      const lbl = serverMatch?.display_es || excludedDisplayMap[inn] || inn;
+                      return (
+                        <button
+                          key={inn}
+                          type="button"
+                          onClick={() => restoreCandidate(inn)}
+                          title={`Volver a incluir ${lbl}`}
+                          className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-400 hover:bg-amber-100"
+                        >
+                          <span className="line-through decoration-amber-700/70">{lbl}</span>
+                          <X className="h-3 w-3 text-amber-800" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExcludedCandidateInns([])}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Restablecer
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-12 text-sm font-semibold text-indigo-900">
+            <div className="flex flex-col items-center justify-center gap-2 py-14 text-sm font-semibold text-indigo-900">
               <Loader2 className="h-7 w-7 animate-spin text-indigo-700" />
-              Simulando reemplazos contra el esquema completo y construyendo grafo de conflictos…
+              Analizando todos los conflictos, convergencia orgánica y verificando solución integral…
             </div>
           ) : errorMsg ? (
             <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs font-semibold text-rose-950">
               {errorMsg}
             </div>
-          ) : !result || result.alert_drug_count === 0 ? (
+          ) : !result || (result.alert_drug_count === 0 && problems.length === 0) ? (
             <div className="flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
               <div>
                 <div>{result?.headline_es || "Sin alertas mayores o moderadas que requieran reemplazo."}</div>
                 <p className="mt-0.5 text-xs font-normal text-emerald-900">
-                  El esquema actual no presenta conflictos activos de DDI, fenoconversión, alergias, PGx confirmado ni 4-Ejes que requieran sustitución.
+                  El esquema actual no presenta conflictos activos de DDI, fenoconversión, alergias, PGx confirmado ni 4-Ejes que requieran ajuste.
                 </p>
               </div>
             </div>
-          ) : (
+          ) : viewSurface === "guided" ? (
             <>
-              {/* Headline Banner + View Mode Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5">
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="text-xs font-extrabold text-indigo-950">{result.headline_es}</div>
-                  <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-700">
-                    <span>
-                      Carga basal: <strong>{result.baseline_alerts.total_risk_score} pts</strong>
+              {/* STEP 1 (Collapsible): EXPLAIN WHAT COLLIDES & HOW TO READ THE 2-LENS GRAPH */}
+              <section className="rounded-2xl border border-indigo-200 bg-white shadow-2xs">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setStep1Expanded((v) => !v)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") setStep1Expanded((v) => !v);
+                  }}
+                  className="flex cursor-pointer flex-wrap items-center justify-between gap-2 bg-slate-50/90 px-4 py-3 rounded-t-2xl"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-900 text-xs font-extrabold text-white">
+                      1
                     </span>
-                    {result.baseline_alerts.major_ddi > 0 && (
-                      <span className="text-rose-800">
-                        · {result.baseline_alerts.major_ddi} DDI mayor(es)
-                      </span>
-                    )}
-                    {result.baseline_alerts.moderate_ddi > 0 && (
-                      <span className="text-amber-800">
-                        · {result.baseline_alerts.moderate_ddi} DDI mod.
-                      </span>
-                    )}
-                    {result.baseline_alerts.phenoconversions > 0 && (
-                      <span className="text-indigo-800">
-                        · {result.baseline_alerts.phenoconversions} fenoconversión(es)
-                      </span>
-                    )}
-                    {result.baseline_alerts.hospital_4axis_critical +
-                      result.baseline_alerts.hospital_4axis_major >
-                      0 && (
-                      <span className="text-rose-800">
-                        ·{" "}
-                        {result.baseline_alerts.hospital_4axis_critical +
-                          result.baseline_alerts.hospital_4axis_major}{" "}
-                        alerta(s) 4-Ejes
-                      </span>
-                    )}
+                    <div>
+                      <h3 className="text-xs font-extrabold text-indigo-950 sm:text-sm">
+                        Qué está en conflicto y cómo leer el Grafo
+                      </h3>
+                      {result.graph_explanation && (
+                        <p className="text-[11px] font-semibold text-slate-600">
+                          {result.graph_explanation.headline_es}
+                        </p>
+                      )}
+                    </div>
                   </div>
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-200">
+                    {step1Expanded ? (
+                      <>
+                        Contraer mapa <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        Mostrar Grafo y explicación <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </span>
                 </div>
 
-                {result.show_conflict_graph && result.conflict_graph && (
-                  <div className="inline-flex rounded-xl bg-white p-1 ring-1 ring-indigo-200">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("graph")}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
-                        activeTab === "graph"
-                          ? "bg-indigo-900 text-white shadow-2xs"
-                          : "text-slate-700 hover:bg-indigo-50"
-                      }`}
-                    >
-                      <GitBranch className="h-3.5 w-3.5" />
-                      Grafo y Rutas ({result.alert_drug_count} fármacos)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("per_drug")}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
-                        activeTab === "per_drug"
-                          ? "bg-indigo-900 text-white shadow-2xs"
-                          : "text-slate-700 hover:bg-indigo-50"
-                      }`}
-                    >
-                      <ArrowRightLeft className="h-3.5 w-3.5" />
-                      Detalle por Fármaco ({result.drug_groups.length})
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* TAB 1: Interactive Conflict Graph & Optimal Paths (>1 drug generating alerts) */}
-              {activeTab === "graph" && result.conflict_graph && (
-                <div className="space-y-4">
-                  <ConflictGraphSvg
-                    nodes={result.conflict_graph.nodes}
-                    edges={result.conflict_graph.edges}
-                    resolvedEdgeIds={resolvedEdgeSet}
-                    selectedDrugInn={selectedDrugInn}
-                    onSelectDrug={(inn) => {
-                      setSelectedDrugInn(inn);
-                      setActiveTab("per_drug");
-                    }}
-                  />
-
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wide text-indigo-950">
-                        Rutas de Resolución Evaluadas en el Grafo (toca una ruta para previsualizar aristas resueltas)
-                      </h3>
-                      <span className="text-[11px] font-semibold text-slate-500">
-                        Haz clic en cualquier nodo del grafo para ver sus alternativas individuales
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                      {result.conflict_graph.optimal_paths.map((path) => {
-                        const isPicked = selectedPath?.path_id === path.path_id;
-                        const isSupportPath = path.path_id === "graph_path:mbe_pgx_support";
-                        const strategyBadge =
-                          path.strategy_kind === "combined_optimal"
-                            ? { lbl: "Máxima limpieza conjunta", cls: "bg-emerald-800 text-white" }
-                            : path.strategy_kind === "minimal_hub_change"
-                              ? { lbl: "Mínima intervención (Hub)", cls: "bg-indigo-800 text-white" }
-                              : isSupportPath
-                                ? { lbl: "Soporte MBE / PGx / Guías", cls: "bg-violet-800 text-white" }
-                                : { lbl: "Conservadora (sin cambiar INN)", cls: "bg-teal-800 text-white" };
-
-                        return (
-                          <div
-                            key={path.path_id}
-                            onClick={() => setSelectedPathId(path.path_id)}
-                            role="button"
-                            tabIndex={0}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") setSelectedPathId(path.path_id);
-                            }}
-                            className={`flex cursor-pointer flex-col justify-between gap-3 rounded-xl border-2 p-3.5 text-left transition ${
-                              isPicked
-                                ? "border-indigo-700 bg-indigo-50/45 shadow-sm"
-                                : "border-slate-200 bg-white hover:border-indigo-300"
-                            }`}
-                          >
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${strategyBadge.cls}`}>
-                                  {strategyBadge.lbl}
-                                </span>
-                                {path.risk_reduction_pct > 0 ? (
-                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
-                                    −{path.risk_reduction_pct} % riesgo
-                                  </span>
-                                ) : (
-                                  <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10.5px] font-extrabold text-violet-950 ring-1 ring-violet-300">
-                                    Respaldo MBE / PGx
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs font-extrabold text-slate-950">{path.title_es}</div>
-                              <p className="text-[11px] leading-relaxed text-slate-700">{path.rationale_es}</p>
-
-                              {/* Steps */}
-                              <div className="space-y-1.5 pt-1">
-                                {path.steps.map((st: GraphResolutionStep) => (
-                                  <div
-                                    key={st.option_id}
-                                    className="space-y-1 rounded-lg bg-white/95 px-2.5 py-2 text-[11px] ring-1 ring-slate-200"
-                                  >
-                                    <div className="flex items-start justify-between gap-1.5">
-                                      <div className="font-extrabold text-indigo-950">
-                                        • {st.summary_es}
-                                      </div>
-                                      {st.replacement_drug_inn_en && st.replacement_drug_es && (
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            excludeCandidate(
-                                              st.replacement_drug_inn_en!,
-                                              st.replacement_drug_es!,
-                                            );
-                                          }}
-                                          title={`Excluir ${st.replacement_drug_es} y recalcular otras opciones MBE / PGx / Guías`}
-                                          className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-extrabold text-amber-950 transition hover:bg-amber-100"
-                                        >
-                                          <Ban className="h-2.5 w-2.5" />
-                                          Excluir {st.replacement_drug_es}
-                                        </button>
-                                      )}
-                                    </div>
-                                    <div className="text-[10px] text-slate-600">{st.mechanism_basis_es}</div>
-                                    {st.pgx_basis_es && (
-                                      <div className="flex items-start gap-1 rounded bg-violet-50 px-1.5 py-1 text-[9.5px] font-semibold text-violet-950 ring-1 ring-violet-200/80">
-                                        <Dna className="mt-0.5 h-3 w-3 shrink-0 text-violet-700" />
-                                        <span>{st.pgx_basis_es}</span>
-                                      </div>
-                                    )}
-                                    {st.support_pillar_tags && st.support_pillar_tags.length > 0 && (
-                                      <div className="flex flex-wrap gap-1 pt-0.5">
-                                        {st.support_pillar_tags.map((tag) => (
-                                          <span
-                                            key={tag}
-                                            className={`rounded px-1.5 py-0.5 text-[9px] font-extrabold ${
-                                              tag.startsWith("PGx")
-                                                ? "bg-violet-100 text-violet-950"
-                                                : tag === "MBE"
-                                                  ? "bg-teal-100 text-teal-950"
-                                                  : "bg-slate-100 text-slate-700"
-                                            }`}
-                                          >
-                                            {tag}
-                                          </span>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10.5px] font-bold">
-                                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900 ring-1 ring-emerald-200">
-                                  {path.resolved_edge_ids.length} conflicto(s) resuelto(s)
-                                </span>
-                                {path.remaining_edge_ids.length > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 rounded bg-rose-50 px-1.5 py-0.5 text-rose-900 ring-1 ring-rose-300">
-                                    <AlertTriangle className="h-3 w-3" /> {path.remaining_edge_ids.length} pendiente(s)
-                                  </span>
-                                )}
-                                {path.anchors_preserved && (
-                                  <span className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-900 ring-1 ring-indigo-200">
-                                    <ShieldCheck className="h-3 w-3" /> Anclas protegidas
-                                  </span>
-                                )}
-                              </div>
-
-                              {/* Explicit Pending / Unresolved Conflicts Warning inside Path Card (v2.30.2) */}
-                              {path.remaining_edge_ids.length > 0 && path.residual_notes_es.length > 0 && (
-                                <div className="rounded-lg border border-rose-200 bg-rose-50/85 px-2.5 py-1.5 text-[10.5px] text-rose-950">
-                                  <div className="flex items-center gap-1 font-extrabold text-rose-900">
-                                    <AlertTriangle className="h-3 w-3 shrink-0 text-rose-700" />
-                                    Conflicto(s) aún activo(s) con esta ruta:
-                                  </div>
-                                  <ul className="mt-0.5 space-y-0.5 pl-4 list-disc text-[10px] leading-snug text-rose-900">
-                                    {path.residual_notes_es.slice(0, 2).map((rn) => (
-                                      <li key={rn}>{rn}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
+                {step1Expanded && (
+                  <div className="space-y-3 border-t border-indigo-100 p-4">
+                    {/* Explicit Explanation Cards (Topology, Hub, Protected Anchor, Organ Vulnerability Guardrail) */}
+                    {result.graph_explanation && (
+                      <div className="space-y-2">
+                        <p className="text-xs leading-relaxed text-slate-700">
+                          {result.graph_explanation.topology_summary_es}
+                        </p>
+                        <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                          {result.graph_explanation.hub_leverage_explanation_es && (
+                            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 text-[11px] text-indigo-950">
+                              <div className="font-extrabold">🎯 Nodo Hub (máximo impacto)</div>
+                              <p className="mt-0.5 leading-snug text-slate-700">
+                                {result.graph_explanation.hub_leverage_explanation_es}
+                              </p>
                             </div>
+                          )}
+                          {result.graph_explanation.anchor_protection_explanation_es && (
+                            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-2.5 text-[11px] text-amber-950">
+                              <div className="font-extrabold">🔒 Fármacos ancla protegidos</div>
+                              <p className="mt-0.5 leading-snug text-slate-700">
+                                {result.graph_explanation.anchor_protection_explanation_es}
+                              </p>
+                            </div>
+                          )}
+                          {result.graph_explanation.organ_vulnerability_guardrail_es && (
+                            <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 text-[11px] text-rose-950">
+                              <div className="font-extrabold">🛡️ Guardrail de órganos vulnerables</div>
+                              <p className="mt-0.5 leading-snug text-slate-700">
+                                {result.graph_explanation.organ_vulnerability_guardrail_es}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
-                            <div className="flex flex-wrap gap-1.5 border-t border-slate-200/80 pt-2.5">
+                    {/* 2-Lens Segmented Switch + Domain Spotlight Pills */}
+                    {(result.conflict_graph || result.organ_load_before) && (
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="inline-flex rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200">
+                            {result.conflict_graph && (
                               <button
                                 type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onApplyGraphPath(path, false);
-                                }}
-                                className="flex-1 rounded-lg bg-indigo-900 px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-indigo-800"
+                                onClick={() => setGraphLens("conflicts")}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-extrabold transition ${
+                                  graphLens === "conflicts"
+                                    ? "bg-indigo-900 text-white shadow-2xs"
+                                    : "text-slate-700 hover:bg-white"
+                                }`}
                               >
-                                Aplicar al Plan Acordado
+                                <GitBranch className="h-3.5 w-3.5" />
+                                Conflictos y Rutas
                               </button>
-                              {path.steps.some(
-                                (s) => s.action_type === "switch_drug" && s.replacement_drug_es,
-                              ) && (
+                            )}
+                            {result.organ_load_before && (
+                              <button
+                                type="button"
+                                onClick={() => setGraphLens("organs")}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-extrabold transition ${
+                                  graphLens === "organs" || !result.conflict_graph
+                                    ? "bg-teal-800 text-white shadow-2xs"
+                                    : "text-slate-700 hover:bg-white"
+                                }`}
+                              >
+                                <Activity className="h-3.5 w-3.5" />
+                                Convergencia Orgánica (Antes → Después)
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Therapeutic Domain Filter Chips for Lens 1 */}
+                          {graphLens === "conflicts" &&
+                            result.conflict_graph?.therapeutic_domains &&
+                            result.conflict_graph.therapeutic_domains.length > 1 && (
+                              <div className="flex flex-wrap items-center gap-1">
+                                <span className="text-[10px] font-bold text-slate-500">Dominios:</span>
+                                {result.conflict_graph.therapeutic_domains.map((dom) => {
+                                  const isAct = activeDomainFilter === dom.domain_id;
+                                  const hex = DOMAIN_HEX[dom.color_token] || "#475569";
+                                  return (
+                                    <button
+                                      key={dom.domain_id}
+                                      type="button"
+                                      onClick={() =>
+                                        setActiveDomainFilter(isAct ? null : dom.domain_id)
+                                      }
+                                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 transition ${
+                                        isAct
+                                          ? "bg-slate-900 text-white ring-slate-900"
+                                          : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50"
+                                      }`}
+                                    >
+                                      <span
+                                        className="inline-block h-2 w-2 rounded-full"
+                                        style={{ backgroundColor: hex }}
+                                      />
+                                      {dom.label_es} ({dom.drug_inns_en.length})
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                        </div>
+
+                        {/* Active SVG Lens */}
+                        {graphLens === "conflicts" && result.conflict_graph ? (
+                          <ConflictGraphSvg
+                            nodes={result.conflict_graph.nodes}
+                            edges={result.conflict_graph.edges}
+                            resolvedEdgeIds={resolvedEdgeSet}
+                            monitoredEdgeIds={monitoredEdgeSet}
+                            selectedDrugInn={selectedDrugInn}
+                            activeDomainFilter={activeDomainFilter}
+                            focusedProblemId={focusedProblemId}
+                            onSelectDrug={(inn) => {
+                              setSelectedDrugInn(inn);
+                              const linked = problems.find((p) => p.involved_drug_inns_en.includes(inn));
+                              if (linked) jumpToProblem(linked.problem_id);
+                              else setViewSurface("per_drug");
+                            }}
+                            onSelectProblem={jumpToProblem}
+                          />
+                        ) : result.organ_load_before ? (
+                          <OrganConvergenceBipartiteSvg
+                            organBefore={result.organ_load_before}
+                            organAfter={verifiedBundle?.organ_load_after || null}
+                            drugNodes={(result.conflict_graph?.nodes || []).filter((n) => n.node_kind === "drug")}
+                            activeOrganId={activeOrganId}
+                            onSelectOrgan={setActiveOrganId}
+                          />
+                        ) : null}
+
+                        {/* Persistent Before -> After Organ Delta Strip */}
+                        {verifiedBundle && verifiedBundle.organ_shifts.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px]">
+                            <span className="inline-flex items-center gap-1 font-extrabold text-slate-800">
+                              <Layers className="h-3.5 w-3.5 text-teal-700" />
+                              Impacto orgánico de tu selección:
+                            </span>
+                            {verifiedBundle.organ_shifts.map((sh) => {
+                              const cls =
+                                sh.direction === "improved"
+                                  ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
+                                  : sh.direction === "worsened"
+                                    ? "bg-rose-100 text-rose-950 ring-rose-300"
+                                    : sh.direction === "tradeoff_caution"
+                                      ? "bg-amber-100 text-amber-950 ring-amber-300"
+                                      : "bg-white text-slate-700 ring-slate-200";
+                              return (
+                                <span
+                                  key={sh.organ_id}
+                                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ring-1 ${cls}`}
+                                  title={sh.summary_es}
+                                >
+                                  {sh.direction === "improved"
+                                    ? "↓ "
+                                    : sh.direction === "worsened" || sh.direction === "tradeoff_caution"
+                                      ? "↑ "
+                                      : ""}
+                                  {sh.summary_es}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Optional Quick Preset Paths Drawer */}
+                    {result.conflict_graph && result.conflict_graph.optimal_paths.length > 0 && (
+                      <div className="border-t border-slate-100 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setQuickPathsOpen((v) => !v)}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-800 hover:underline"
+                        >
+                          {quickPathsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                          Ver atajos de rutas clásicas del grafo ({result.conflict_graph.optimal_paths.length})
+                        </button>
+                        {quickPathsOpen && (
+                          <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                            {result.conflict_graph.optimal_paths.map((path) => (
+                              <div
+                                key={path.path_id}
+                                className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs"
+                              >
+                                <div className="space-y-1">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="rounded-full bg-indigo-800 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                                      −{path.risk_reduction_pct} % riesgo
+                                    </span>
+                                    <span className="text-[10px] font-bold text-slate-600">
+                                      {path.changes_count} paso(s)
+                                    </span>
+                                  </div>
+                                  <div className="font-extrabold text-slate-900">{path.title_es}</div>
+                                  <p className="text-[11px] text-slate-600">{path.rationale_es}</p>
+                                </div>
                                 <button
                                   type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onApplyGraphPath(path, true);
-                                  }}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-teal-400 bg-teal-50 px-2.5 py-1.5 text-[11px] font-extrabold text-teal-950 transition hover:bg-teal-100"
+                                  onClick={() => onApplyGraphPath(path, false)}
+                                  className="rounded-lg bg-indigo-900 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-950"
+                                >
+                                  Aplicar esta ruta al Plan
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              {/* LIVE CROSS-CANDIDATE CLASH WARNING BANNER + 1-CLICK AUTO-REPAIR */}
+              {verifiedBundle && verifiedBundle.cross_candidate_clashes.length > 0 && (
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-2xl border-2 border-rose-400 bg-rose-50/90 p-3.5 text-xs text-rose-950"
+                >
+                  <div className="flex items-center gap-2 font-extrabold text-rose-900">
+                    <AlertOctagon className="h-4 w-4 shrink-0 text-rose-700" />
+                    Choque cruzado entre las alternativas elegidas ({verifiedBundle.cross_candidate_clashes.length}):
+                  </div>
+                  {verifiedBundle.cross_candidate_clashes.map((clash) => (
+                    <div
+                      key={clash.clash_id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-white px-3 py-2"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="font-extrabold text-rose-950">{clash.title_es}</div>
+                        <p className="text-[11px] text-slate-700">{clash.explanation_es}</p>
+                      </div>
+                      {clash.suggested_repair_problem_id && clash.suggested_repair_option_ids.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSelectProblemOption(
+                              clash.suggested_repair_problem_id!,
+                              clash.suggested_repair_option_ids[0],
+                            )
+                          }
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-rose-800 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-900"
+                        >
+                          <Wrench className="h-3.5 w-3.5" />
+                          Reparar automáticamente
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* OPTIONAL REDUNDANT-SELECTION SIMPLIFICATION HINT */}
+              {verifiedBundle && verifiedBundle.redundant_selection_hints.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-2 text-[11px] text-sky-950">
+                  <div className="min-w-0 flex-1">
+                    <strong>Paso redundante detectado:</strong> {verifiedBundle.redundant_selection_hints[0].message_es}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleClearProblemOption(verifiedBundle.redundant_selection_hints[0].problem_id)
+                    }
+                    className="rounded-lg bg-white px-2.5 py-1 font-extrabold text-sky-900 ring-1 ring-sky-300 hover:bg-sky-100"
+                  >
+                    Simplificar (quitar redundante)
+                  </button>
+                </div>
+              )}
+
+              {/* STEP 2: PROBLEM-BY-PROBLEM EXPLANATION & RESOLUTION CARDS (1..N) */}
+              <section className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-900 text-xs font-extrabold text-white">
+                      2
+                    </span>
+                    <h3 className="text-xs font-extrabold text-indigo-950 sm:text-sm">
+                      Resolución problema por problema ({problems.length} conflicto{problems.length === 1 ? "" : "s"} activo{problems.length === 1 ? "" : "s"})
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-semibold text-slate-600">
+                    Cada cambio actualiza el Grafo y verifica choques cruzados en vivo
+                  </span>
+                </div>
+
+                {problems.map((prob) => {
+                  const cov = coverageByProblemId[prob.problem_id];
+                  const covKind = cov?.coverage_kind || "unassigned";
+                  const selectedOid = draftSelections[prob.problem_id] || null;
+                  const isAutoCascade =
+                    covKind === "auto_resolved_by_sibling_action" &&
+                    !selectedOid &&
+                    !expandedSiblingOverrideIds[prob.problem_id];
+                  const sevBadge =
+                    prob.severity === "critical"
+                      ? "bg-rose-700 text-white"
+                      : prob.severity === "major"
+                        ? "bg-amber-600 text-white"
+                        : "bg-sky-700 text-white";
+                  const covBadge =
+                    covKind === "resolved_by_direct_action"
+                      ? { txt: "✓ Resuelto", cls: "bg-emerald-100 text-emerald-950 ring-emerald-300" }
+                      : covKind === "auto_resolved_by_sibling_action"
+                        ? {
+                            txt: `⚡ Auto-resuelto por P${cov?.resolved_by_problem_id ? problemNumberById[cov.resolved_by_problem_id] || "" : ""}`,
+                            cls: "bg-emerald-100 text-emerald-950 ring-emerald-300",
+                          }
+                        : covKind === "mitigated_by_protocol"
+                          ? { txt: "◎ Mitigado por protocolo", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
+                          : covKind === "irreducible_anchor_monitoring"
+                            ? { txt: "🛡️ Vigilancia ancla", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
+                            : { txt: "○ Pendiente", cls: "bg-rose-100 text-rose-950 ring-rose-300" };
+
+                  return (
+                    <article
+                      key={prob.problem_id}
+                      id={`opt-problem-${prob.problem_id}`}
+                      className={`rounded-2xl border-2 bg-white p-4 shadow-2xs transition ${
+                        focusedProblemId === prob.problem_id
+                          ? "border-indigo-600 ring-2 ring-indigo-100"
+                          : covKind === "unassigned"
+                            ? "border-rose-200"
+                            : "border-slate-200"
+                      }`}
+                    >
+                      {/* Problem Header & Clinical Explanation */}
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                              Problema {prob.problem_number} de {problems.length}
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${sevBadge}`}>
+                              {prob.severity === "critical" ? "Crítico" : prob.severity === "major" ? "Mayor" : "Moderado"}
+                            </span>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-700">
+                              {prob.affected_axis_label_es}
+                            </span>
+                            {prob.touches_protected_anchor && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                                <Lock className="h-3 w-3" /> Ancla protegida
+                              </span>
+                            )}
+                          </div>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ring-1 ${covBadge.cls}`}>
+                            {covBadge.txt}
+                          </span>
+                        </div>
+
+                        <h4 className="text-xs font-extrabold text-slate-950 sm:text-sm">
+                          {prob.title_es}
+                        </h4>
+
+                        <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
+                          <strong className="text-slate-900">Qué ocurre ({prob.mechanism_short_es}):</strong>{" "}
+                          {prob.clinical_explanation_es}
+                          <div className="mt-1 text-[11px] font-semibold text-indigo-900">
+                            {prob.resolvability_note_es}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Auto-Resolved Sibling Banner OR Option Radio List */}
+                      {isAutoCascade ? (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50/75 px-3.5 py-2.5 text-xs text-emerald-950">
+                          <div className="flex items-center gap-2 font-bold">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                            <span>
+                              {cov?.action_summary_es || "Auto-resuelto en cascada por un ajuste hermano (sin añadir otro cambio)."}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedSiblingOverrideIds((prev) => ({ ...prev, [prob.problem_id]: true }))
+                            }
+                            className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-100"
+                          >
+                            Ver o cambiar opciones ({prob.options.length})
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mt-3 space-y-2">
+                          {prob.options.map((opt) => {
+                            const isPicked = selectedOid === opt.option_id;
+                            const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
+                            const curResume =
+                              resumeDaysByOption[opt.option_id] !== undefined
+                                ? resumeDaysByOption[opt.option_id]
+                                : opt.suggested_resume_days ?? 14;
+                            const isAlreadyInPlan = appliedOptionIds.includes(opt.option_id);
+
+                            return (
+                              <div
+                                key={`${prob.problem_id}:${opt.option_id}`}
+                                onClick={() => handleSelectProblemOption(prob.problem_id, opt.option_id)}
+                                role="radio"
+                                aria-checked={isPicked}
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    handleSelectProblemOption(prob.problem_id, opt.option_id);
+                                  }
+                                }}
+                                className={`cursor-pointer rounded-xl border-2 p-3 transition ${
+                                  isPicked
+                                    ? "border-indigo-700 bg-indigo-50/45 shadow-2xs"
+                                    : `${sty.wrap} hover:border-indigo-300`
+                                }`}
+                              >
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                                    <span
+                                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
+                                        isPicked ? "border-indigo-700 bg-indigo-700" : "border-slate-400 bg-white"
+                                      }`}
+                                    >
+                                      {isPicked && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                                    </span>
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
+                                          {opt.suitability_badge_es}
+                                        </span>
+                                        {opt.auto_resolves_sibling_problem_ids.length > 0 && (
+                                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                                            ⚡ Limpia +{opt.auto_resolves_sibling_problem_ids.length} problema(s) más
+                                          </span>
+                                        )}
+                                        {isAlreadyInPlan && (
+                                          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900">
+                                            En Plan actual
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <div className="text-xs font-extrabold text-slate-950">
+                                        {opt.title_es}
+                                      </div>
+
+                                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
+                                        <span>
+                                          <strong>Mecanismo:</strong> {opt.mechanism_basis_es}
+                                        </span>
+                                      </div>
+
+                                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
+                                        <span>
+                                          <strong>MBE / Guía:</strong> {opt.mbe_guideline_basis_es}
+                                        </span>
+                                      </div>
+
+                                      {opt.pgx_basis_es && (
+                                        <div className="flex items-start gap-1 rounded-lg bg-violet-50 px-2 py-1 text-[10.5px] font-semibold text-violet-950 ring-1 ring-violet-200">
+                                          <Dna className="mt-0.5 h-3 w-3 shrink-0 text-violet-700" />
+                                          <span>{opt.pgx_basis_es}</span>
+                                        </div>
+                                      )}
+
+                                      {opt.organ_shift_status !== "none" && opt.organ_shift_warnings_es.length > 0 && (
+                                        <div
+                                          className={`flex items-start gap-1 rounded-lg px-2 py-1 text-[10.5px] font-bold ring-1 ${
+                                            opt.organ_shift_status === "avoid_vulnerable_organ"
+                                              ? "bg-rose-50 text-rose-950 ring-rose-300"
+                                              : "bg-amber-50 text-amber-950 ring-amber-300"
+                                          }`}
+                                        >
+                                          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                                          <span>{opt.organ_shift_warnings_es[0]}</span>
+                                        </div>
+                                      )}
+
+                                      {opt.monitoring_labs_es.length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-900">
+                                          <FlaskConical className="h-3 w-3 shrink-0" />
+                                          <span>Monitoreo sugerido: {opt.monitoring_labs_es.join(" · ")}</span>
+                                        </div>
+                                      )}
+
+                                      {/* Inline resume_days chips when a temporary pause option is selected */}
+                                      {isPicked && opt.action_type === "pause_temporary" && (
+                                        <div
+                                          className="flex flex-wrap items-center gap-1.5 pt-1 text-[10.5px]"
+                                          onClick={(e) => e.stopPropagation()}
+                                        >
+                                          <span className="font-bold text-indigo-950">Revaluar pausa en:</span>
+                                          {[7, 14, 28, null].map((dVal) => (
+                                            <button
+                                              key={String(dVal)}
+                                              type="button"
+                                              onClick={() =>
+                                                setResumeDaysByOption((prev) => ({
+                                                  ...prev,
+                                                  [opt.option_id]: dVal,
+                                                }))
+                                              }
+                                              className={`rounded-md px-2 py-0.5 font-extrabold ring-1 transition ${
+                                                curResume === dVal
+                                                  ? "bg-indigo-900 text-white ring-indigo-900"
+                                                  : "bg-white text-slate-700 ring-slate-300 hover:bg-indigo-50"
+                                              }`}
+                                            >
+                                              {dVal ? `${dVal} días` : "Sin fecha fija"}
+                                            </button>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {/* Right-side Pillar tags & 1-click Exclude Candidate */}
+                                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                                    {opt.action_type === "switch_drug" && opt.replacement_drug_inn_en && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          excludeCandidate(
+                                            opt.replacement_drug_inn_en!,
+                                            opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                                          );
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 transition hover:bg-amber-100"
+                                      >
+                                        <Ban className="h-3 w-3" />
+                                        Excluir {opt.replacement_drug_es?.split(" (")[0]}
+                                      </button>
+                                    )}
+                                    <div className="flex flex-wrap justify-end gap-1">
+                                      {(opt.support_pillar_tags || []).map((tag) => (
+                                        <span
+                                          key={tag}
+                                          className="rounded bg-white/90 px-1.5 py-0.5 text-[9.5px] font-extrabold text-indigo-900 ring-1 ring-indigo-200"
+                                        >
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </section>
+            </>
+          ) : (
+            /* PER-DRUG DEEP INSPECTION VIEW (Preserved for clinicians wanting node-by-node ranking) */
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-1.5">
+                {result.drug_groups.map((grp) => {
+                  const active = focusedGroup?.drug_inn_en === grp.drug_inn_en;
+                  return (
+                    <button
+                      key={grp.drug_inn_en}
+                      type="button"
+                      onClick={() => setSelectedDrugInn(grp.drug_inn_en)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                        active
+                          ? "bg-indigo-900 text-white shadow-2xs"
+                          : "bg-slate-100 text-slate-800 hover:bg-indigo-50"
+                      }`}
+                    >
+                      {grp.anchor_protection_tier === "protected_anchor" && <Lock className="h-3 w-3 text-amber-400" />}
+                      {grp.drug_inn_es}
+                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? "bg-white/20 text-white" : "bg-white text-slate-700"}`}>
+                        {grp.conflict_degree}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {focusedGroup && (
+                <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-extrabold text-slate-950">{focusedGroup.drug_inn_es}</h3>
+                        <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10.5px] font-bold text-indigo-950">
+                          {focusedGroup.therapeutic_function_es}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-600">{focusedGroup.anchor_protection_note_es}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {focusedGroup.options.map((opt) => {
+                      const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
+                      const isApplied = appliedOptionIds.includes(opt.option_id);
+                      return (
+                        <div key={opt.option_id} className={`rounded-xl border p-3.5 ${sty.wrap}`}>
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
+                                  {opt.suitability_badge_es}
+                                </span>
+                                {opt.risk_reduction_pct > 0 && (
+                                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 ring-1 ring-emerald-300">
+                                    −{opt.risk_reduction_pct} % riesgo
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs font-extrabold text-slate-950">{opt.title_es}</div>
+                              <p className="text-[11px] text-slate-700">
+                                <strong>MBE:</strong> {opt.mbe_guideline_basis_es}
+                              </p>
+                              <p className="text-[11px] text-slate-700">
+                                <strong>Mecanismo:</strong> {opt.mechanism_basis_es}
+                              </p>
+                              {opt.pgx_basis_es && (
+                                <p className="text-[11px] font-semibold text-violet-950">
+                                  <strong>PGx:</strong> {opt.pgx_basis_es}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex flex-col items-end gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onApplySingleOption(opt, false)}
+                                className="rounded-lg bg-indigo-900 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-950"
+                              >
+                                {isApplied ? "✓ Aplicado" : "Aplicar al Plan"}
+                              </button>
+                              {opt.action_type === "switch_drug" && opt.replacement_drug_es && (
+                                <button
+                                  type="button"
+                                  onClick={() => onApplySingleOption(opt, true)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-teal-800 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-900"
                                 >
                                   <RefreshCw className="h-3 w-3" />
-                                  Re-analizar
+                                  Aplicar y Re-analizar
+                                </button>
+                              )}
+                              {opt.action_type === "switch_drug" && opt.replacement_drug_inn_en && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    excludeCandidate(
+                                      opt.replacement_drug_inn_en!,
+                                      opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                                >
+                                  <Ban className="h-3 w-3" />
+                                  Excluir
                                 </button>
                               )}
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: Per-Drug Simulated Replacement / Adjustment View */}
-              {activeTab === "per_drug" && focusedGroup && (
-                <div className="space-y-4">
-                  {/* Alert-Generating Drug Selector Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-extrabold text-slate-700">
-                      Fármacos generando alertas:
-                    </span>
-                    {result.drug_groups.map((grp) => {
-                      const active = grp.drug_inn_en === focusedGroup.drug_inn_en;
-                      return (
-                        <button
-                          key={grp.drug_inn_en}
-                          type="button"
-                          onClick={() => setSelectedDrugInn(grp.drug_inn_en)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                            active
-                              ? "bg-indigo-900 text-white shadow-2xs"
-                              : "bg-slate-100 text-slate-800 hover:bg-indigo-50"
-                          }`}
-                        >
-                          {grp.is_conflict_hub && (
-                            <span className="rounded bg-amber-300 px-1 text-[9px] font-black text-indigo-950">
-                              HUB
-                            </span>
-                          )}
-                          {grp.anchor_protection_tier === "protected_anchor" && (
-                            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{grp.drug_inn_es}</span>
-                          <span
-                            className={`rounded-full px-1.5 text-[10px] ${
-                              active ? "bg-white/20 text-white" : "bg-rose-100 text-rose-900"
-                            }`}
-                          >
-                            {grp.conflict_degree}
-                          </span>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
-
-                  {/* Focused Drug Alert Context Header */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 text-xs space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-extrabold text-slate-950">
-                          {focusedGroup.drug_inn_es}
-                        </span>
-                        <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 ring-1 ring-slate-200">
-                          {focusedGroup.therapeutic_function_es}
-                        </span>
-                        {focusedGroup.anchor_protection_tier === "protected_anchor" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-950 ring-1 ring-indigo-300">
-                            <Lock className="h-3 w-3" /> Fármaco ancla protegido
-                          </span>
-                        ) : focusedGroup.is_conflict_hub ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-rose-950 ring-1 ring-rose-300">
-                            <ShieldAlert className="h-3 w-3" /> Nodo hub prioritario para ajuste
-                          </span>
-                        ) : null}
-                      </div>
-                      <span className="text-[11px] font-bold text-rose-800">
-                        {focusedGroup.conflict_degree} alerta(s) activa(s)
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-600">{focusedGroup.anchor_protection_note_es}</p>
-                    <ul className="space-y-1 pt-0.5 text-[11px] font-semibold text-rose-950">
-                      {focusedGroup.active_alert_summaries_es.map((al) => (
-                        <li key={al} className="flex items-start gap-1.5">
-                          <AlertOctagon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
-                          <span>{al}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Simulated Ranked Proposals for Focused Drug */}
-                  {focusedGroup.options.length === 0 ? (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-                      Este medicamento es un fármaco ancla sin reemplazo automático equivalente seguro en la simulación; prioriza ajustar el fármaco acompañante desde las pestañas superiores o el Grafo de Conflictos.
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {focusedGroup.options.map((opt) => {
-                        const st = TIER_STYLES[opt.suitability_tier];
-                        const isApplied = appliedOptionIds.includes(opt.option_id);
-                        return (
-                          <article
-                            key={opt.option_id}
-                            className={`space-y-2.5 rounded-xl border p-3.5 text-xs ${st.wrap}`}
-                          >
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <div className="space-y-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${st.pill}`}>
-                                    {opt.suitability_badge_es}
-                                  </span>
-                                  {opt.risk_reduction_pct > 0 && (
-                                    <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-900 ring-1 ring-emerald-300">
-                                      −{opt.risk_reduction_pct} % riesgo global
-                                    </span>
-                                  )}
-                                  {opt.mbe_evidence_grade_es && (
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white">
-                                      <Award className="h-2.5 w-2.5 text-amber-300" />
-                                      {opt.mbe_evidence_grade_es}
-                                    </span>
-                                  )}
-                                  {opt.support_pillar_tags?.map((tag) => (
-                                    <span
-                                      key={tag}
-                                      className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-extrabold ${
-                                        tag.startsWith("PGx")
-                                          ? "bg-violet-100 text-violet-950 ring-1 ring-violet-300"
-                                          : tag === "MBE"
-                                            ? "bg-teal-100 text-teal-950 ring-1 ring-teal-300"
-                                            : "bg-slate-100 text-slate-700 ring-1 ring-slate-200"
-                                      }`}
-                                    >
-                                      {tag}
-                                    </span>
-                                  ))}
-                                </div>
-                                <h4 className="text-sm font-extrabold text-slate-950">
-                                  {opt.title_es}
-                                </h4>
-                              </div>
-
-                              {/* Before -> After Risk Pill */}
-                              <div className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold ring-1 ring-slate-200">
-                                <span className="text-rose-700">
-                                  Antes: {opt.alerts_before.total_risk_score}
-                                </span>
-                                <ArrowRight className="h-3 w-3 text-slate-400" />
-                                <span
-                                  className={
-                                    opt.alerts_after.total_risk_score <
-                                    opt.alerts_before.total_risk_score
-                                      ? "text-emerald-700"
-                                      : "text-rose-700"
-                                  }
-                                >
-                                  Después: {opt.alerts_after.total_risk_score}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* 4 Transparent Pillars Grid */}
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              <div className="rounded-lg bg-white/90 p-2.5 ring-1 ring-slate-200/80">
-                                <div className="flex items-center gap-1 text-[10.5px] font-extrabold text-indigo-950">
-                                  <FlaskConical className="h-3.5 w-3.5 text-sky-700" />
-                                  Mecanismo de acción y función
-                                </div>
-                                <p className="mt-0.5 text-[11px] leading-snug text-slate-700">
-                                  {opt.mechanism_basis_es}
-                                </p>
-                              </div>
-
-                              <div className="rounded-lg bg-white/90 p-2.5 ring-1 ring-slate-200/80">
-                                <div className="flex items-center gap-1 text-[10.5px] font-extrabold text-indigo-950">
-                                  <BookOpenCheck className="h-3.5 w-3.5 text-teal-700" />
-                                  MBE / Guía y enfermedad actual
-                                </div>
-                                <p className="mt-0.5 text-[11px] leading-snug text-slate-700">
-                                  {opt.mbe_guideline_basis_es}
-                                </p>
-                              </div>
-
-                              <div className="rounded-lg bg-white/90 p-2.5 ring-1 ring-slate-200/80">
-                                <div className="flex items-center gap-1 text-[10.5px] font-extrabold text-indigo-950">
-                                  <Stethoscope className="h-3.5 w-3.5 text-indigo-700" />
-                                  Compatibilidad con estado del paciente
-                                </div>
-                                <p className="mt-0.5 text-[11px] leading-snug text-slate-700">
-                                  {opt.patient_state_fit_es}
-                                </p>
-                              </div>
-
-                              <div className="rounded-lg bg-white/90 p-2.5 ring-1 ring-slate-200/80">
-                                <div className="flex items-center gap-1 text-[10.5px] font-extrabold text-indigo-950">
-                                  <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
-                                  Resultado simulado en interacciones
-                                </div>
-                                {opt.resolves_alerts_es.length > 0 && (
-                                  <div className="mt-0.5 text-[11px] font-semibold text-emerald-900">
-                                    ✓ Resuelve: {opt.resolves_alerts_es[0]}
-                                    {opt.resolves_alerts_es.length > 1
-                                      ? ` (+${opt.resolves_alerts_es.length - 1})`
-                                      : ""}
-                                  </div>
-                                )}
-                                {opt.remaining_or_new_alerts_es.length > 0 ? (
-                                  <div className="mt-0.5 flex items-start gap-1 text-[11px] font-semibold text-amber-900">
-                                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-700" />
-                                    <span>Persiste / vigilar: {opt.remaining_or_new_alerts_es[0]}</span>
-                                  </div>
-                                ) : (
-                                  <div className="mt-0.5 text-[11px] font-semibold text-emerald-800">
-                                    ✓ 0 alertas residuales detectadas sobre esta opción
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Pharmacogenetic (CPIC / FDA PGx / AEMPS) Backing Box */}
-                            {opt.pgx_basis_es && (
-                              <div className="flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50/75 p-2.5 text-[11px] text-violet-950">
-                                <Dna className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-700" />
-                                <div>
-                                  <span className="font-extrabold">Respaldo Farmacogenético (CPIC / FDA PGx / AEMPS): </span>
-                                  <span>{opt.pgx_basis_es}</span>
-                                </div>
-                              </div>
-                            )}
-
-                            {/* Action Buttons (including 1-click Exclude & Re-simulate) */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <span className="text-[10.5px] font-medium text-slate-500">
-                                Fuentes: {opt.official_sources_es}
-                              </span>
-                              <div className="flex flex-wrap gap-1.5">
-                                {opt.replacement_drug_inn_en && opt.replacement_drug_es && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      excludeCandidate(
-                                        opt.replacement_drug_inn_en!,
-                                        opt.replacement_drug_es!,
-                                      )
-                                    }
-                                    title={`Excluir ${opt.replacement_drug_es} del análisis y recalcular alternativas`}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-950 transition hover:bg-amber-100"
-                                  >
-                                    <Ban className="h-3.5 w-3.5" />
-                                    Excluir {opt.replacement_drug_es}
-                                  </button>
-                                )}
-                                {opt.suitability_tier !== "not_recommended" && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => onApplySingleOption(opt, false)}
-                                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold transition ${
-                                        isApplied
-                                          ? "bg-emerald-700 text-white"
-                                          : "bg-indigo-900 text-white hover:bg-indigo-800"
-                                      }`}
-                                    >
-                                      <CheckCircle2 className="h-3.5 w-3.5" />
-                                      {isApplied
-                                        ? "Aplicado en Plan Acordado"
-                                        : "Aplicar al Plan Acordado y Posología"}
-                                    </button>
-                                    {opt.action_type === "switch_drug" && opt.replacement_drug_es && (
-                                      <button
-                                        type="button"
-                                        onClick={() => onApplySingleOption(opt, true)}
-                                        className="inline-flex items-center gap-1.5 rounded-lg border border-teal-400 bg-teal-50 px-3 py-1.5 text-[11px] font-extrabold text-teal-950 transition hover:bg-teal-100"
-                                      >
-                                        <RefreshCw className="h-3.5 w-3.5" />
-                                        Sustituir y re-analizar esquema
-                                      </button>
-                                    )}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
 
-        {/* Footer No-SaMD Notice */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-2.5 text-[11px] text-slate-600">
-          <span>
-            {result?.no_samd_notice_es ||
-              "Referencia simulada No-SaMD (0 % PHI). La decisión terapéutica corresponde siempre al médico tratante."}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
-          >
-            Cerrar
-          </button>
+        {/* Sticky Step 3 Action Footer */}
+        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              {verifiedBundle && problems.length > 0 ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-extrabold text-slate-900">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-900 text-[10.5px] text-white">
+                      3
+                    </span>
+                    <span>{verifiedBundle.status_badge_es}</span>
+                    <span className="font-semibold text-slate-600">
+                      · {verifiedBundle.minimal_steps_count} paso(s) mínimo(s)
+                      {totalMonitoringLabsCount > 0 ? ` · ${totalMonitoringLabsCount} lab(s) de seguimiento` : ""}
+                    </span>
+                  </div>
+                  <p className="text-[10.5px] text-slate-600">
+                    {verifiedBundle.summary_es}
+                  </p>
+                </>
+              ) : (
+                <p className="text-[10.5px] text-slate-600">
+                  {result?.no_samd_notice_es ||
+                    "Simulación farmacológica comparativa basada en fichas técnicas oficiales y guías MBE (No-SaMD · 0 % PHI)."}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+              >
+                Cerrar
+              </button>
+
+              {verifiedBundle && verifiedBundle.steps.length > 0 && onApplyBundle && (
+                <>
+                  <button
+                    type="button"
+                    disabled={verifying || hasBlockingClash}
+                    onClick={() => onApplyBundle(verifiedBundle, false, resumeDaysByOption)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-950 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <BookOpenCheck className="h-3.5 w-3.5" />
+                    Aplicar solución ({coveredCount}/{totalCount}) al Plan y Posología
+                  </button>
+                  {hasReanalyzableMutations && (
+                    <button
+                      type="button"
+                      disabled={verifying || hasBlockingClash}
+                      onClick={() => onApplyBundle(verifiedBundle, true, resumeDaysByOption)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Aplicar y Re-analizar todos
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

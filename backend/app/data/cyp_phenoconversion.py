@@ -1722,3 +1722,55 @@ def _apply_v2210_pgx_phenoconversion_backfill() -> None:
 
 
 _apply_v2210_pgx_phenoconversion_backfill()
+
+
+def _normalize_pd_risk_tags_v2310() -> None:
+    """Canonicalize fragmented wave PD_RISK_TAGS (fixes uppercase MAOI, RAAS nephrotoxic tag, inhaled LAMA ACB)."""
+    alias_map: dict[str, str] = {
+        "MAOI": "maoi",
+        "maoi_activity": "maoi",
+        "bleeding": "bleeding_risk",
+        "cns_depressant": "cns_depression",
+        "benzodiazepine": "benzo",
+        "hypokalemia_risk": "hypokalemia",
+        "hyponatremia_risk": "hyponatremia",
+        "hypoglycemia_risk": "hypoglycemia",
+        "bradycardia": "bradycardia_av_block",
+        "bradycardia_risk": "bradycardia_av_block",
+        "seizure_risk": "seizure_threshold",
+        "nephrotox_nsaid": "nsaid",
+        "myopathy": "myopathy_risk",
+        "ergot_vasospasm": "ergot",
+        "raasi": "raas_blocker",
+        "ace_inhibitor": "raas_blocker",
+        "arb": "raas_blocker",
+        "thrombosis": "thrombosis_risk",
+        "serotonin_syndrome": "serotonergic",
+        "orthostatic_hypotension": "orthostasis",
+        "hypertension_risk": "hypertension",
+        "tendon_risk": "fluoroquinolone",
+    }
+    raas_nephroprotective = {
+        "enalapril", "lisinopril", "ramipril", "captopril", "perindopril", "benazepril",
+        "quinapril", "trandolapril", "losartan", "valsartan", "candesartan", "irbesartan",
+        "telmisartan", "olmesartan", "azilsartan", "sacubitril/valsartan", "aliskiren",
+    }
+    local_antichol_only = {
+        "glycopyrronium", "umeclidinium", "aclidinium", "tiotropium", "ipratropium",
+        "cyclopentolate", "tropicamide",
+    }
+    for inn, raw_tags in list(PD_RISK_TAGS.items()):
+        cleaned: set[str] = set()
+        for t in raw_tags:
+            cleaned.add(alias_map.get(t, t))
+        if inn in raas_nephroprotective:
+            cleaned.discard("nephrotoxic")
+            cleaned.discard("nephrotoxic_triple_whammy")
+            cleaned.add("raas_blocker")
+        if inn in local_antichol_only and "anticholinergic" in cleaned:
+            cleaned.discard("anticholinergic")
+            cleaned.add("anticholinergic_local")
+        PD_RISK_TAGS[inn] = cleaned
+
+
+_normalize_pd_risk_tags_v2310()

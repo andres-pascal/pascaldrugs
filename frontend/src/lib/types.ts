@@ -534,6 +534,12 @@ export interface NormalizedDrug {
   reassessment_note_es?: string | null;
   washout_note_es?: string | null;
   narrow_therapeutic_index_note_es?: string | null;
+  clinical_domain_id?: string | null;
+  clinical_domain_label_es?: string | null;
+  clinical_domain_short_es?: string | null;
+  clinical_domain_color?: string | null;
+  is_multi_indication?: boolean;
+  multi_indication_hint_es?: string | null;
   resolution_source: "local_catalog" | "rxnorm_live" | "hybrid" | "unresolved";
   resolved: boolean;
 }
@@ -1831,6 +1837,7 @@ export interface AnalyzeResponse {
   data_confidence?: DataConfidenceAssessment | null;
   graph_insights?: RegimenGraphInsights | null;
   hospital_safety?: HospitalSafetyAssessment | null;
+  organ_load_profile?: OrganLoadProfile | null;
 }
 
 export interface DrugSearchItem {
@@ -2064,11 +2071,80 @@ export type OptimizerActionKind =
   | "dose_adjust"
   | "schedule_space"
   | "pause_temporary"
-  | "formulation_switch";
+  | "formulation_switch"
+  | "monitor_keep"
+  | "add_prophylaxis";
+
+export type OrganSystemId =
+  | "renal"
+  | "hepatic"
+  | "cardiac_qtc"
+  | "gi_bleeding"
+  | "cns_acb"
+  | "hematologic_immune";
+export type OrganConvergenceBand = "habitual" | "vigilar" | "atencion";
+export type OrganDrugRoleKind =
+  | "protective_routine_check"
+  | "clearance_pathway"
+  | "additive_caution";
+export type OrganShiftStatus = "none" | "caution_monitor" | "avoid_vulnerable_organ";
+
+export interface OrganContributorDrug {
+  inn_en: string;
+  inn_es: string;
+  role_kind: OrganDrugRoleKind;
+  role_label_es: string;
+  is_never_stop: boolean;
+}
+
+export interface OrganSystemConvergenceItem {
+  organ_id: OrganSystemId;
+  label_patient_es: string;
+  label_clinical_es: string;
+  band: OrganConvergenceBand;
+  band_label_patient_es: string;
+  band_label_clinical_es: string;
+  profile_vulnerability_active: boolean;
+  vulnerability_label_es?: string | null;
+  protective_count: number;
+  clearance_count: number;
+  caution_count: number;
+  contributors: OrganContributorDrug[];
+  patient_care_habits_es: string[];
+  caregiver_watch_signs_es: string[];
+  clinical_note_es: string;
+  linked_lab_exam_id?: string | null;
+  has_never_stop_drug: boolean;
+}
+
+export interface OrganLoadProfile {
+  organs: OrganSystemConvergenceItem[];
+  elevated_count: number;
+  patient_headline_es: string;
+  caregiver_headline_es: string;
+  clinical_headline_es: string;
+  no_samd_notice_es: string;
+}
+
+export interface OrganConvergenceShift {
+  organ_id: OrganSystemId;
+  label_es: string;
+  band_before: OrganConvergenceBand;
+  band_after: OrganConvergenceBand;
+  direction: "improved" | "unchanged" | "worsened" | "tradeoff_caution";
+  clearance_count_before: number;
+  clearance_count_after: number;
+  caution_count_before: number;
+  caution_count_after: number;
+  added_drugs_es: string[];
+  removed_drugs_es: string[];
+  summary_es: string;
+}
 
 export interface RegimenOptimizeRequest extends AnalyzeRequest {
   active_disease_codes?: string[];
   excluded_candidate_inns?: string[];
+  selected_problem_options?: Record<string, string>;
 }
 
 export interface ExcludedCandidateItem {
@@ -2087,6 +2163,7 @@ export interface SimulatedAlertCounts {
   organ_contra: number;
   hospital_4axis_critical: number;
   hospital_4axis_major: number;
+  hospital_4axis_moderate?: number;
   acb_total: number;
 }
 
@@ -2100,6 +2177,12 @@ export interface SimulatedReplacementOption {
   title_es: string;
   suitability_tier: "optimal" | "good_with_monitoring" | "partial_improvement" | "not_recommended";
   suitability_badge_es: string;
+  resolution_rung?: number;
+  resolution_status?: "eliminated" | "mitigated_by_protocol" | "monitored_anchor";
+  organ_shift_status?: OrganShiftStatus;
+  organ_shift_warnings_es?: string[];
+  organ_shifts?: OrganConvergenceShift[];
+  suggested_resume_days?: number | null;
   risk_reduction_pct: number;
   alerts_before: SimulatedAlertCounts;
   alerts_after: SimulatedAlertCounts;
@@ -2132,9 +2215,16 @@ export interface AlertDrugOptimizationGroup {
   options: SimulatedReplacementOption[];
 }
 
+export interface TherapeuticDomainCluster {
+  domain_id: string;
+  label_es: string;
+  color_token: string;
+  drug_inns_en: string[];
+}
+
 export interface ConflictGraphNode {
   node_id: string;
-  node_kind: "drug" | "patient_state" | "disease_context";
+  node_kind: "drug" | "patient_state" | "disease_context" | "syndrome_hyperedge";
   label_es: string;
   sublabel_es: string;
   inn_en?: string | null;
@@ -2143,6 +2233,10 @@ export interface ConflictGraphNode {
   conflict_degree: number;
   anchor_protection_tier?: AnchorProtectionTier | null;
   is_conflict_hub: boolean;
+  domain_id?: string | null;
+  domain_label_es?: string | null;
+  domain_color?: string | null;
+  organ_roles?: Record<string, OrganDrugRoleKind>;
 }
 
 export interface ConflictGraphEdge {
@@ -2153,6 +2247,7 @@ export interface ConflictGraphEdge {
   severity: "critical" | "major" | "moderate";
   label_es: string;
   mechanism_es: string;
+  problem_id?: string | null;
 }
 
 export interface GraphResolutionStep {
@@ -2168,6 +2263,12 @@ export interface GraphResolutionStep {
   pgx_basis_es?: string | null;
   support_pillar_tags?: string[];
   suggested_timing_note_es?: string | null;
+  monitoring_labs_es?: string[];
+  suggested_resume_days?: number | null;
+  resolution_rung?: number;
+  resolution_status?: "eliminated" | "mitigated_by_protocol" | "monitored_anchor";
+  organ_shift_status?: OrganShiftStatus;
+  organ_shift_warnings_es?: string[];
 }
 
 export interface GraphOptimizationPath {
@@ -2181,9 +2282,13 @@ export interface GraphOptimizationPath {
   alerts_after: SimulatedAlertCounts;
   risk_reduction_pct: number;
   resolved_edge_ids: string[];
+  mitigated_edge_ids?: string[];
+  monitored_anchor_edge_ids?: string[];
   remaining_edge_ids: string[];
   steps: GraphResolutionStep[];
   residual_notes_es: string[];
+  organ_shifts?: OrganConvergenceShift[];
+  pruned_redundant_steps_count?: number;
 }
 
 export interface ConflictGraphPayload {
@@ -2192,7 +2297,170 @@ export interface ConflictGraphPayload {
   nodes: ConflictGraphNode[];
   edges: ConflictGraphEdge[];
   optimal_paths: GraphOptimizationPath[];
+  therapeutic_domains?: TherapeuticDomainCluster[];
   graph_summary_es: string;
+}
+
+export interface ProblemResolutionOption {
+  option_id: string;
+  action_type: OptimizerActionKind;
+  resolution_rung: number;
+  resolution_status: "eliminated" | "mitigated_by_protocol" | "monitored_anchor";
+  source_drug_inn_en: string;
+  source_drug_es: string;
+  replacement_drug_inn_en?: string | null;
+  replacement_drug_es?: string | null;
+  title_es: string;
+  suitability_tier: "optimal" | "good_with_monitoring" | "partial_improvement" | "not_recommended";
+  suitability_badge_es: string;
+  preserves_protected_anchors: boolean;
+  is_default_selected: boolean;
+  resolves_problem_ids: string[];
+  auto_resolves_sibling_problem_ids: string[];
+  persisting_or_new_conflict_titles_es: string[];
+  organ_shift_status: OrganShiftStatus;
+  organ_shift_warnings_es: string[];
+  organ_shifts: OrganConvergenceShift[];
+  mechanism_basis_es: string;
+  mbe_guideline_basis_es: string;
+  mbe_evidence_grade_es?: string | null;
+  pgx_basis_es?: string | null;
+  support_pillar_tags: string[];
+  patient_state_fit_es: string;
+  suggested_timing_note_es?: string | null;
+  suggested_resume_days?: number | null;
+  monitoring_labs_es: string[];
+  official_sources_es: string;
+}
+
+export interface ConflictProblemItem {
+  problem_id: string;
+  problem_number: number;
+  edge_kind: ConflictEdgeKind;
+  severity: "critical" | "major" | "moderate";
+  affected_organ_axis: string;
+  affected_axis_label_es: string;
+  is_hyperedge: boolean;
+  graph_edge_ids: string[];
+  involved_drug_inns_en: string[];
+  involved_drugs_es: string[];
+  patient_state_node_id?: string | null;
+  patient_state_label_es?: string | null;
+  title_es: string;
+  mechanism_short_es: string;
+  clinical_explanation_es: string;
+  touches_protected_anchor: boolean;
+  protected_anchor_inns_en: string[];
+  resolvability:
+    | "resolvable_modifiable"
+    | "resolvable_non_swap_preferred"
+    | "resolvable_specialist_caution"
+    | "irreducible_anchor_monitoring";
+  resolvability_note_es: string;
+  linked_hub_drug_inn_en?: string | null;
+  sibling_problem_ids: string[];
+  recommended_option_id?: string | null;
+  options: ProblemResolutionOption[];
+}
+
+export interface GraphExplanationHighlight {
+  highlight_kind:
+    | "hub_leverage"
+    | "protected_anchor"
+    | "patient_state_constraint"
+    | "syndrome_hyperedge";
+  node_id: string;
+  label_es: string;
+  linked_problem_count: number;
+  explanation_es: string;
+}
+
+export interface GraphExplanationBlock {
+  headline_es: string;
+  topology_summary_es: string;
+  hub_leverage_explanation_es?: string | null;
+  anchor_protection_explanation_es?: string | null;
+  organ_vulnerability_guardrail_es?: string | null;
+  highlights: GraphExplanationHighlight[];
+  reading_guide_es: string;
+}
+
+export interface ProblemCoverageEntry {
+  problem_id: string;
+  problem_title_es: string;
+  coverage_kind:
+    | "resolved_by_direct_action"
+    | "auto_resolved_by_sibling_action"
+    | "mitigated_by_protocol"
+    | "irreducible_anchor_monitoring"
+    | "unassigned";
+  resolved_by_option_id?: string | null;
+  resolved_by_problem_id?: string | null;
+  action_summary_es: string;
+  monitoring_protocol_es: string[];
+}
+
+export interface CrossCandidateClash {
+  clash_id: string;
+  severity: "critical" | "major" | "moderate";
+  clash_kind:
+    | "new_ddi_between_candidates"
+    | "same_class_or_exact_duplication"
+    | "same_source_drug_conflicting_actions"
+    | "vulnerable_organ_stack_shift";
+  source_problem_ids: string[];
+  clashing_option_ids: string[];
+  involved_drugs_es: string[];
+  title_es: string;
+  explanation_es: string;
+  suggested_repair_problem_id?: string | null;
+  suggested_repair_option_ids: string[];
+  suggested_repair_summary_es?: string | null;
+}
+
+export interface RedundantSelectionHint {
+  redundant_option_id: string;
+  problem_id: string;
+  covered_by_option_id: string;
+  message_es: string;
+}
+
+export interface FullResolutionBundle {
+  bundle_id: string;
+  is_custom_selection: boolean;
+  verification_status:
+    | "verified_100pct_clean"
+    | "verified_with_anchor_monitoring"
+    | "cross_candidate_conflict"
+    | "incomplete_coverage";
+  status_badge_es: string;
+  summary_es: string;
+  total_problems_count: number;
+  problems_actively_resolved_count: number;
+  problems_auto_resolved_cascade_count: number;
+  problems_mitigated_count: number;
+  problems_anchor_monitoring_count: number;
+  problems_unresolved_count: number;
+  minimal_steps_count: number;
+  redundant_steps_pruned_count: number;
+  anchors_preserved: boolean;
+  organ_shift_status: OrganShiftStatus;
+  organ_shift_summary_es?: string | null;
+  organ_shifts: OrganConvergenceShift[];
+  organ_load_after?: OrganLoadProfile | null;
+  alerts_before: SimulatedAlertCounts;
+  alerts_after: SimulatedAlertCounts;
+  resolved_edge_ids: string[];
+  mitigated_edge_ids: string[];
+  monitored_anchor_edge_ids: string[];
+  remaining_edge_ids: string[];
+  steps: GraphResolutionStep[];
+  problem_coverage: ProblemCoverageEntry[];
+  anchor_monitoring_protocols_es: string[];
+  cross_candidate_clashes: CrossCandidateClash[];
+  redundant_selection_hints: RedundantSelectionHint[];
+  resulting_regimen_inns_en: string[];
+  resulting_regimen_display_es: string[];
 }
 
 export interface RegimenOptimizeResponse {
@@ -2207,5 +2475,15 @@ export interface RegimenOptimizeResponse {
   headline_es: string;
   drug_groups: AlertDrugOptimizationGroup[];
   conflict_graph?: ConflictGraphPayload | null;
+  organ_load_before?: OrganLoadProfile | null;
+  conflict_problems?: ConflictProblemItem[];
+  graph_explanation?: GraphExplanationBlock | null;
+  default_full_bundle?: FullResolutionBundle | null;
+  custom_verified_bundle?: FullResolutionBundle | null;
   no_samd_notice_es: string;
 }
+
+export type PlanBatchRegimenMutation =
+  | { kind: "swap"; replaceDrugName: string; addDrugName: string }
+  | { kind: "pause"; drugName: string; resumeDays?: number | null }
+  | { kind: "add"; addDrugName: string };

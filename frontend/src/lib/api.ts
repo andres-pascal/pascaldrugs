@@ -9,6 +9,7 @@ import type {
   CountryOption,
   DrugPosologyReference,
   DrugSearchItem,
+  FullResolutionBundle,
   GraphAtlasResponse,
   GuidelineCatalogResponse,
   LabReferenceCatalogResponse,
@@ -226,6 +227,19 @@ export async function optimizeRegimen(
     body: JSON.stringify(payload),
     signal,
     timeoutMs: 25_000,
+  });
+}
+
+export async function verifyOptimizerBundle(
+  payload: RegimenOptimizeRequest,
+  signal?: AbortSignal,
+): Promise<FullResolutionBundle> {
+  return fetchJson("/optimize-regimen/verify-bundle", {
+    method: "POST",
+    headers: buildHospitalHeaders(payload.profile?.care_setting),
+    body: JSON.stringify(payload),
+    signal,
+    timeoutMs: 20_000,
   });
 }
 

@@ -186,6 +186,7 @@ def _eval_renal_axis(
                 severity="critical",
                 trigger_flags=triggers,
                 involved_drugs_es=[v_nm, p_nm],
+                involved_drugs_en=["vancomycin", "piperacillin/tazobactam"],
                 mechanism_code="synergistic_aki_vanco_piptazo",
                 title_es=_tr(
                     lang,
@@ -730,7 +731,7 @@ def _eval_hepatic_axis(
                 )
 
             if inn in HEPATIC_ENCEPHALOPATHY_PRECIPITANTS:
-                he_drugs.append(nm)
+                he_drugs.append((inn, nm))
 
         # Cholestasis / Acute liver injury
         elif cp == "acute_cholestatic":
@@ -827,7 +828,14 @@ def _eval_hepatic_axis(
 
     # Aggregate Hepatic Encephalopathy precipitant load in Child-Pugh B/C
     if he_drugs and cp in ("child_b", "child_c"):
-        uniq_he = list(dict.fromkeys(he_drugs))
+        uniq_he_pairs: list[tuple[str, str]] = []
+        seen_he_inns: set[str] = set()
+        for he_inn, he_nm in he_drugs:
+            if he_inn not in seen_he_inns:
+                seen_he_inns.add(he_inn)
+                uniq_he_pairs.append((he_inn, he_nm))
+        uniq_he = [nm for _inn, nm in uniq_he_pairs]
+        uniq_he_inns = [inn for inn, _nm in uniq_he_pairs]
         _add_finding(
             findings,
             HospitalSafetyFinding(
@@ -836,6 +844,7 @@ def _eval_hepatic_axis(
                 severity="critical" if (cp == "child_c" or len(uniq_he) >= 2) else "major",
                 trigger_flags=[cp],
                 involved_drugs_es=uniq_he[:8],
+                involved_drugs_en=uniq_he_inns[:8],
                 mechanism_code="hepatic_encephalopathy_load",
                 title_es=_tr(
                     lang,
@@ -907,6 +916,7 @@ def _eval_metabolic_axis(
                 severity=sev_qt,
                 trigger_flags=t_flags,
                 involved_drugs_es=qtc_names[:8],
+                involved_drugs_en=[d.inn_en for d in qtc_drugs[:8]],
                 mechanism_code="qtc_torsades_electrolyte_stack",
                 title_es=_tr(
                     lang,
@@ -998,6 +1008,7 @@ def _eval_metabolic_axis(
                 severity="critical",
                 trigger_flags=["metabolic_acidosis"] if "metabolic_acidosis" in flags else [profile.care_setting],
                 involved_drugs_es=[ap_n, fl_n],
+                involved_drugs_en=["acetaminophen", "flucloxacillin"],
                 mechanism_code="pyroglutamic_acidosis_5oxoproline",
                 title_es=_tr(
                     lang,

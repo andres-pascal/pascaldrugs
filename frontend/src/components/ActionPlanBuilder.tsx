@@ -37,6 +37,7 @@ import { copyTextSafe } from "@/lib/mobileUtils";
 import { formatPgxSourceLabel } from "@/lib/pgxDiplotypeClient";
 import {
   applyDuplicationResolutionToPosologies,
+  applyOptimizerBundleToPlan,
   applySwitchConductaToPosologies,
   findTargetDrugInRegimen,
   type SwitchLinkRecord,
@@ -57,9 +58,11 @@ import type {
   DuplicateIngredientAlert,
   DuplicateResolutionCandidate,
   ExploratorySelectableDrug,
+  FullResolutionBundle,
   GraphOptimizationPath,
   PgxConstancyAction,
   PgxFinding,
+  PlanBatchRegimenMutation,
   PlanEvidenceBasisKind,
   PosologyFrequencyCode,
   PosologyUnit,
@@ -82,8 +85,9 @@ interface ActionPlanBuilderProps {
   extraPosologyRefs?: Record<string, DrugPosologyReference>;
   onAddExtraPosologyRef?: (ref: DrugPosologyReference) => void;
   onApplyPlanSwapToAnalysis?: (params: {
-    addDrugName: string;
+    addDrugName?: string;
     replaceDrugName?: string | null;
+    batchMutations?: PlanBatchRegimenMutation[];
     nextPlan: AgreedActionPlan;
     sourceLabel: string;
   }) => void;
@@ -1031,77 +1035,117 @@ export function ActionPlanBuilder({
     });
   };
 
-  const fetchAndBackfillPosologyRef = (repKey: string, repDisplay: string) => {
-    const cleanKey = repKey.trim().toLowerCase();
-    if (!cleanKey) return;
-    setLoadingRefInns((prev) => ({ ...prev, [cleanKey]: true }));
+  const fetchAndBackfillPosologyRefsBatch = (items: Array<{ key: string; disp: string }>) => {
+    const dedup = new Map<string, string>();
+    for (const it of items) {
+      const ck = it.key.trim().toLowerCase();
+      if (ck && !dedup.has(ck)) dedup.set(ck, it.disp || ck);
+    }
+    if (dedup.size === 0) return;
+
+    const entries = Array.from(dedup.entries());
+    setLoadingRefInns((prev) => {
+      const next = { ...prev };
+      for (const [ck] of entries) next[ck] = true;
+      return next;
+    });
+
     const activeInns = data.drugs
       .filter((d) => d.drug.resolved && !d.drug.is_paused_by_md)
       .map((d) => d.drug.inn_en);
-    void getDrugPosologyReference(repDisplay || cleanKey, {
-      ageBand: data.profile_echo.age_band,
-      renalStatus: data.profile_echo.renal_status,
-      hepaticStatus: data.profile_echo.hepatic_status,
-      pregnant: data.profile_echo.pregnant,
-      lactating: data.profile_echo.lactating,
-      weightKg: data.profile_echo.weight_kg,
-      activeInns,
-    })
-      .then((fetched) => {
-        handleAddExtraRef(fetched);
-        const canonKey = fetched.inn_en.toLowerCase();
+
+    void Promise.allSettled(
+      entries.map(([ck, disp]) =>
+        getDrugPosologyReference(disp, {
+          ageBand: data.profile_echo.age_band,
+          renalStatus: data.profile_echo.renal_status,
+          hepaticStatus: data.profile_echo.hepatic_status,
+          pregnant: data.profile_echo.pregnant,
+          lactating: data.profile_echo.lactating,
+          weightKg: data.profile_echo.weight_kg,
+          activeInns,
+        }).then((fetched) => ({ cleanKey: ck, fetched })),
+      ),
+    )
+      .then((results) => {
+        const successes = results
+          .filter(
+            (r): r is PromiseFulfilledResult<{ cleanKey: string; fetched: DrugPosologyReference }> =>
+              r.status === "fulfilled",
+          )
+          .map((r) => r.value);
+        if (successes.length === 0) return;
+
+        for (const { fetched } of successes) {
+          handleAddExtraRef(fetched);
+        }
+
         const latest = latestPlanRef.current;
-        const latestPos = latest.posologies || [];
-        const idx = latestPos.findIndex(
-          (p) => p.drug_inn_en.toLowerCase() === cleanKey || p.drug_inn_en.toLowerCase() === canonKey,
-        );
-        if (idx >= 0) {
-          const cur = latestPos[idx];
-          const firstTyp = fetched.typical_regimens?.[0] || null;
-          const nextFreq: PosologyFrequencyCode =
-            cur.frequency_code === "q24h_am" && fetched.default_frequency_code === "q24h_fasting"
-              ? "q24h_fasting"
-              : ((cur.frequency_code as PosologyFrequencyCode | undefined) ||
-                  (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
-                  (fetched.default_frequency_code as PosologyFrequencyCode) ||
-                  "q24h_am");
-          const updatedPos = latestPos.map((p, i) =>
-            i === idx
-              ? {
-                  ...p,
-                  drug_inn_en: canonKey,
-                  drug_display_es: fetched.inn_es.split(" (")[0].trim() || p.drug_display_es,
-                  dose_value: p.dose_value ?? firstTyp?.dose_value ?? null,
-                  dose_unit:
-                    p.dose_value != null
-                      ? p.dose_unit
-                      : ((firstTyp?.unit as PosologyUnit | undefined) ||
-                          (fetched.canonical_unit as PosologyUnit) ||
-                          p.dose_unit ||
-                          "mg"),
-                  frequency_code: nextFreq,
-                  weekly_day: nextFreq === "weekly" ? p.weekly_day || "L" : p.weekly_day,
-                }
-              : p,
+        let updatedPos = [...(latest.posologies || [])];
+        let didUpdate = false;
+        let lastCanonKey: string | null = null;
+
+        for (const { cleanKey, fetched } of successes) {
+          const canonKey = fetched.inn_en.toLowerCase();
+          const idx = updatedPos.findIndex(
+            (p) => p.drug_inn_en.toLowerCase() === cleanKey || p.drug_inn_en.toLowerCase() === canonKey,
           );
-          onChangePlan({
+          if (idx >= 0) {
+            const cur = updatedPos[idx];
+            const firstTyp = fetched.typical_regimens?.[0] || null;
+            const nextFreq: PosologyFrequencyCode =
+              cur.frequency_code === "q24h_am" && fetched.default_frequency_code === "q24h_fasting"
+                ? "q24h_fasting"
+                : ((cur.frequency_code as PosologyFrequencyCode | undefined) ||
+                    (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
+                    (fetched.default_frequency_code as PosologyFrequencyCode) ||
+                    "q24h_am");
+            updatedPos = updatedPos.map((p, i) =>
+              i === idx
+                ? {
+                    ...p,
+                    drug_inn_en: canonKey,
+                    drug_display_es: fetched.inn_es.split(" (")[0].trim() || p.drug_display_es,
+                    dose_value: p.dose_value ?? firstTyp?.dose_value ?? null,
+                    dose_unit:
+                      p.dose_value != null
+                        ? p.dose_unit
+                        : ((firstTyp?.unit as PosologyUnit | undefined) ||
+                            (fetched.canonical_unit as PosologyUnit) ||
+                            p.dose_unit ||
+                            "mg"),
+                    frequency_code: nextFreq,
+                    weekly_day: nextFreq === "weekly" ? p.weekly_day || "L" : p.weekly_day,
+                  }
+                : p,
+            );
+            didUpdate = true;
+            lastCanonKey = canonKey;
+          }
+        }
+
+        if (didUpdate) {
+          const committed: AgreedActionPlan = {
             ...latest,
             posologies: updatedPos,
             created_date_iso: new Date().toISOString().slice(0, 10),
-          });
-          setAutoExpandInn(canonKey);
+          };
+          latestPlanRef.current = committed;
+          onChangePlan(committed);
+          if (lastCanonKey) setAutoExpandInn(lastCanonKey);
         }
-      })
-      .catch(() => {
-        /* Fallback cleanly to editable row even if drug is outside Cube */
       })
       .finally(() => {
         setLoadingRefInns((prev) => {
           const next = { ...prev };
-          delete next[cleanKey];
+          for (const [ck] of entries) delete next[ck];
           return next;
         });
       });
+  };
+
+  const fetchAndBackfillPosologyRef = (repKey: string, repDisplay: string) => {
+    fetchAndBackfillPosologyRefsBatch([{ key: repKey, disp: repDisplay }]);
   };
 
   const toggleOption = (opt: EnrichedPlanCandidate) => {
@@ -1278,27 +1322,48 @@ export function ActionPlanBuilder({
     reanalyze = false,
   ) => {
     const mappedAction: TherapeuticOption["action_type"] =
-      opt.action_type === "formulation_switch" ? "dose_adjust" : opt.action_type;
+      opt.action_type === "formulation_switch"
+        ? "dose_adjust"
+        : opt.action_type === "add_prophylaxis"
+          ? "switch_drug"
+          : opt.action_type;
+    const effectiveResumeDays =
+      mappedAction === "pause_temporary"
+        ? opt.suggested_resume_days !== undefined
+          ? opt.suggested_resume_days
+          : 14
+        : null;
     const basisTxt = `${opt.mbe_guideline_basis_es} · Mecanismo: ${opt.mechanism_basis_es}`.slice(0, 180);
     const nextDecision: AgreedPlanDecision = {
       option_id: opt.option_id,
       action_type: mappedAction,
       target_drug_es: opt.source_drug_es,
       label_es: opt.title_es,
-      resume_days: mappedAction === "pause_temporary" ? 7 : null,
+      resume_days: effectiveResumeDays,
       evidence_basis_es: basisTxt,
-      evidence_kind: isHospitalMode ? "hospital_4axis" : "mechanism_function",
+      evidence_kind:
+        opt.action_type === "monitor_keep"
+          ? "clinical_monitoring"
+          : isHospitalMode
+            ? "hospital_4axis"
+            : "mechanism_function",
       evidence_grade_es: opt.mbe_evidence_grade_es || `Simulado (−${opt.risk_reduction_pct} % riesgo)`,
     };
     const nextDecisions = [
       ...currentPlan.decisions.filter((d) => d.option_id !== opt.option_id),
       nextDecision,
     ];
+    let customNote = opt.suggested_timing_note_es || opt.mechanism_basis_es.slice(0, 140);
+    if (opt.action_type === "formulation_switch" && opt.source_drug_inn_en.toLowerCase() === "mycophenolate") {
+      customNote = /myfortic|ec-?mps/i.test(customNote)
+        ? customNote.slice(0, 140)
+        : `Micofenolato sódico entérico (Myfortic® / EC-MPS) — ${customNote}`.slice(0, 140);
+    }
     const syncRes = applySwitchConductaToPosologies({
       optionId: opt.option_id,
       isSelecting: true,
       actionType: mappedAction,
-      targetDrugEs: opt.source_drug_es,
+      targetDrugEs: opt.action_type === "add_prophylaxis" ? "" : opt.source_drug_es,
       labelEs: opt.title_es,
       replacementInnEn: opt.replacement_drug_inn_en,
       replacementDisplayEs: opt.replacement_drug_es,
@@ -1306,8 +1371,8 @@ export function ActionPlanBuilder({
       dataDrugs: data.drugs,
       posologyRefsByInn,
       linkedByOption,
-      customNoteEs: opt.suggested_timing_note_es || opt.mechanism_basis_es.slice(0, 96),
-      pauseResumeDays: mappedAction === "pause_temporary" ? 7 : null,
+      customNoteEs: customNote,
+      pauseResumeDays: effectiveResumeDays,
     });
 
     setLinkedByOption(syncRes.nextLinkedByOption);
@@ -1361,87 +1426,81 @@ export function ActionPlanBuilder({
     path: GraphOptimizationPath,
     reanalyze = false,
   ) => {
-    let workingPos = [...currentPosologies];
-    let workingLinked = { ...linkedByOption };
-    let nextDecisions = [...currentPlan.decisions];
-    const refsToFetch: Array<{ key: string; disp: string }> = [];
-    let firstSwapStep: { add: string; replace: string | null } | null = null;
-    let expandKey: string | null = null;
-
-    for (const step of path.steps) {
-      const mappedAction: TherapeuticOption["action_type"] =
-        step.action_type === "formulation_switch" ? "dose_adjust" : step.action_type;
-      nextDecisions = [
-        ...nextDecisions.filter((d) => d.option_id !== step.option_id),
-        {
-          option_id: step.option_id,
-          action_type: mappedAction,
-          target_drug_es: step.source_drug_es,
-          label_es: step.summary_es,
-          resume_days: mappedAction === "pause_temporary" ? 7 : null,
-          evidence_basis_es: `Grafo de Conflictos (${path.title_es}) · ${step.mbe_basis_es || step.mechanism_basis_es}`.slice(
-            0,
-            180,
-          ),
-          evidence_kind: isHospitalMode ? "hospital_4axis" : "mechanism_function",
-          evidence_grade_es: `Ruta óptima (−${path.risk_reduction_pct} % riesgo)`,
-        },
-      ];
-      const syncRes = applySwitchConductaToPosologies({
-        optionId: step.option_id,
-        isSelecting: true,
-        actionType: mappedAction,
-        targetDrugEs: step.source_drug_es,
-        labelEs: step.summary_es,
-        replacementInnEn: step.replacement_drug_inn_en,
-        replacementDisplayEs: step.replacement_drug_es,
-        currentPosologies: workingPos,
-        dataDrugs: data.drugs,
-        posologyRefsByInn,
-        linkedByOption: workingLinked,
-        customNoteEs: step.suggested_timing_note_es || step.mechanism_basis_es.slice(0, 96),
-        pauseResumeDays: mappedAction === "pause_temporary" ? 7 : null,
-      });
-      workingPos = syncRes.nextPosologies;
-      workingLinked = syncRes.nextLinkedByOption;
-      expandKey = expandKey || syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null;
-      if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
-        refsToFetch.push({
-          key: syncRes.addedReplacementKey,
-          disp: syncRes.addedReplacementDisplay || step.replacement_drug_es || syncRes.addedReplacementKey,
-        });
-      }
-      if (!firstSwapStep && step.action_type === "switch_drug" && step.replacement_drug_es) {
-        firstSwapStep = {
-          add: step.replacement_drug_es,
-          replace: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
-        };
-      }
-    }
-
-    setLinkedByOption(workingLinked);
-    if (expandKey) setAutoExpandInn(expandKey);
-
-    const nextPlan: AgreedActionPlan = {
-      ...currentPlan,
-      decisions: nextDecisions,
-      posologies: workingPos,
-      created_date_iso: new Date().toISOString().slice(0, 10),
+    const syntheticBundle: FullResolutionBundle = {
+      bundle_id: path.path_id,
+      is_custom_selection: false,
+      verification_status:
+        path.remaining_edge_ids.length === 0 ? "verified_100pct_clean" : "verified_with_anchor_monitoring",
+      status_badge_es: `Ruta óptima (−${path.risk_reduction_pct} % riesgo)`,
+      summary_es: path.rationale_es,
+      total_problems_count: path.resolved_edge_ids.length + path.remaining_edge_ids.length,
+      problems_actively_resolved_count: path.resolved_edge_ids.length,
+      problems_auto_resolved_cascade_count: 0,
+      problems_mitigated_count: path.mitigated_edge_ids?.length || 0,
+      problems_anchor_monitoring_count: path.monitored_anchor_edge_ids?.length || 0,
+      problems_unresolved_count: path.remaining_edge_ids.length,
+      minimal_steps_count: path.steps.length,
+      redundant_steps_pruned_count: path.pruned_redundant_steps_count || 0,
+      anchors_preserved: path.anchors_preserved,
+      organ_shift_status: "none",
+      organ_shifts: path.organ_shifts || [],
+      alerts_before: path.alerts_before,
+      alerts_after: path.alerts_after,
+      resolved_edge_ids: path.resolved_edge_ids,
+      mitigated_edge_ids: path.mitigated_edge_ids || [],
+      monitored_anchor_edge_ids: path.monitored_anchor_edge_ids || [],
+      remaining_edge_ids: path.remaining_edge_ids,
+      steps: path.steps,
+      problem_coverage: [],
+      anchor_monitoring_protocols_es: [],
+      cross_candidate_clashes: [],
+      redundant_selection_hints: [],
+      resulting_regimen_inns_en: [],
+      resulting_regimen_display_es: [],
     };
-    latestPlanRef.current = nextPlan;
+    handleApplyOptimizerBundle(
+      syntheticBundle,
+      reanalyze,
+      {},
+      `Ruta Óptima Grafo (${path.changes_count} cambio${path.changes_count === 1 ? "" : "s"})`,
+    );
+  };
+
+  /** v2.31.0: Apply a verified Integral FullResolutionBundle (all N/N problems) atomically to Plan, Posology & Live Re-analysis. */
+  const handleApplyOptimizerBundle = (
+    bundle: FullResolutionBundle,
+    reanalyze = false,
+    resumeDaysOverrides: Record<string, number | null> = {},
+    customSourceLabel?: string,
+  ) => {
+    const res = applyOptimizerBundleToPlan({
+      bundle,
+      currentPlan,
+      dataDrugs: data.drugs,
+      posologyRefsByInn,
+      linkedByOption,
+      isHospitalMode,
+      resumeDaysOverrides,
+    });
+
+    setLinkedByOption(res.nextLinkedByOption);
+    if (res.firstExpandKey) setAutoExpandInn(res.firstExpandKey);
+    latestPlanRef.current = res.nextPlan;
     setOptimizerOpen(false);
 
-    if (reanalyze && firstSwapStep && onApplyPlanSwapToAnalysis) {
+    if (reanalyze && res.batchMutations.length > 0 && onApplyPlanSwapToAnalysis) {
+      const label =
+        customSourceLabel ||
+        `Resolución Integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count} problemas · ${bundle.minimal_steps_count} ajuste${bundle.minimal_steps_count === 1 ? "" : "s"})`;
       onApplyPlanSwapToAnalysis({
-        addDrugName: firstSwapStep.add,
-        replaceDrugName: firstSwapStep.replace,
-        nextPlan,
-        sourceLabel: `Ruta Óptima Grafo (${path.changes_count} cambio${path.changes_count === 1 ? "" : "s"})`,
+        batchMutations: res.batchMutations,
+        nextPlan: res.nextPlan,
+        sourceLabel: label,
       });
     } else {
-      onChangePlan(nextPlan);
-      for (const rf of refsToFetch) {
-        fetchAndBackfillPosologyRef(rf.key, rf.disp);
+      onChangePlan(res.nextPlan);
+      if (res.refsToFetch.length > 0) {
+        fetchAndBackfillPosologyRefsBatch(res.refsToFetch);
       }
     }
   };
@@ -1452,9 +1511,27 @@ export function ActionPlanBuilder({
       toggleOption(existingOpt);
       return;
     }
+    // Also cleanly revert linked Step 2 posology row if this decision came from RegimenOptimizerModal!
+    let nextPos = currentPosologies;
+    if (linkedByOption[optionId]) {
+      const rev = applySwitchConductaToPosologies({
+        optionId,
+        isSelecting: false,
+        actionType: "switch_drug",
+        targetDrugEs: "",
+        labelEs: "",
+        currentPosologies,
+        dataDrugs: data.drugs,
+        posologyRefsByInn,
+        linkedByOption,
+      });
+      nextPos = rev.nextPosologies;
+      setLinkedByOption(rev.nextLinkedByOption);
+    }
     const nextPlan: AgreedActionPlan = {
       ...currentPlan,
       decisions: currentPlan.decisions.filter((d) => d.option_id !== optionId),
+      posologies: nextPos,
       created_date_iso: new Date().toISOString().slice(0, 10),
     };
     latestPlanRef.current = nextPlan;
@@ -1896,15 +1973,35 @@ export function ActionPlanBuilder({
                   : "Simulador de optimización"}
             </span>
             <span className="text-[10px] font-bold text-emerald-200">
-              Interacciones + MBE + Mecanismo + Enfermedad y Estado
+              Resolución integral 100 % · Interacciones + MBE + Órganos + Estado
             </span>
           </div>
           <p className="text-xs leading-snug text-indigo-100">
-            Evalúa en vivo cada reemplazo o ajuste contra el <strong>esquema completo</strong> (descartando alternativas que siguen chocando)
+            Explica cada problema y el grafo, verifica en vivo <strong>todas las alternativas en conjunto</strong> (detectando choques cruzados o traspasos orgánicos)
             {alertGeneratingDrugCount >= 2
-              ? " y construye un grafo interactivo para identificar la ruta óptima protegiendo fármacos ancla."
-              : " y clasifica la mejor opción según mecanismo, guía MBE y estado actual del paciente."}
+              ? " y traslada la solución completa al Plan Acordado y Posología."
+              : " y traslada el ajuste verificado al Plan Acordado y Posología."}
           </p>
+          {data.organ_load_profile && data.organ_load_profile.elevated_count > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[10px] font-semibold text-indigo-200">Convergencia orgánica:</span>
+              {data.organ_load_profile.organs
+                .filter((o) => o.band !== "habitual")
+                .slice(0, 3)
+                .map((org) => (
+                  <span
+                    key={org.organ_id}
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${
+                      org.band === "atencion"
+                        ? "bg-rose-500/25 text-rose-100 ring-rose-300/40"
+                        : "bg-amber-400/20 text-amber-100 ring-amber-300/40"
+                    }`}
+                  >
+                    {org.label_clinical_es.split(" y ")[0]}: {org.band_label_clinical_es}
+                  </span>
+                ))}
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -1913,7 +2010,7 @@ export function ActionPlanBuilder({
         >
           <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
           {alertGeneratingDrugCount >= 2
-            ? "Proponer reemplazo / ajuste + Grafo"
+            ? "Resolver interacciones + Grafo"
             : "Proponer reemplazo / ajuste seguro"}
         </button>
       </div>
@@ -1925,6 +2022,7 @@ export function ActionPlanBuilder({
         appliedOptionIds={currentPlan.decisions.map((d) => d.option_id)}
         onApplySingleOption={handleApplyOptimizerSingleOption}
         onApplyGraphPath={handleApplyOptimizerGraphPath}
+        onApplyBundle={handleApplyOptimizerBundle}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">

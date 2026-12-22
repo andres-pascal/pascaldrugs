@@ -11,10 +11,14 @@
  */
 
 import type {
+  AgreedActionPlan,
   AgreedDrugPosology,
+  AgreedPlanDecision,
   DrugPosologyReference,
   DrugVigilanceSummary,
   DuplicateIngredientAlert,
+  FullResolutionBundle,
+  PlanBatchRegimenMutation,
   PosologyFrequencyCode,
   PosologyUnit,
   TherapeuticOption,
@@ -256,7 +260,7 @@ export function applySwitchConductaToPosologies({
         conc_ml: null,
         weekly_day: null,
         resume_days: null,
-        timing_note_es: customNoteEs.slice(0, 72),
+        timing_note_es: customNoteEs.slice(0, 140),
       };
       if (existingIdx >= 0) {
         const prev = nextPosologies[existingIdx];
@@ -266,7 +270,7 @@ export function applySwitchConductaToPosologies({
           dose_value: prev.dose_value ?? seededRow.dose_value,
           dose_unit: prev.dose_unit || seededRow.dose_unit,
           frequency_code: prev.frequency_code || seededRow.frequency_code,
-          timing_note_es: customNoteEs.slice(0, 72),
+          timing_note_es: customNoteEs.slice(0, 140),
         };
       } else {
         nextPosologies.push(seededRow);
@@ -322,7 +326,12 @@ export function applySwitchConductaToPosologies({
       status: mappedStatus,
       dose_value: null,
       duration_days: null,
-      resume_days: mappedStatus === "pause" ? (pauseResumeDays ?? 14) : null,
+      resume_days:
+        mappedStatus === "pause"
+          ? pauseResumeDays !== undefined
+            ? pauseResumeDays
+            : 14
+          : null,
       timing_note_es: stopNote,
     };
     const existingTargetIdx = nextPosologies.findIndex(
@@ -532,4 +541,247 @@ export function applyDuplicationResolutionToPosologies(params: {
   }
 
   return next;
+}
+
+export interface ApplyOptimizerBundleParams {
+  bundle: FullResolutionBundle;
+  currentPlan: AgreedActionPlan;
+  dataDrugs: DrugVigilanceSummary[];
+  posologyRefsByInn: Record<string, DrugPosologyReference>;
+  linkedByOption: Record<string, SwitchLinkRecord>;
+  isHospitalMode?: boolean;
+  resumeDaysOverrides?: Record<string, number | null>;
+}
+
+export interface ApplyOptimizerBundleResult {
+  nextPlan: AgreedActionPlan;
+  nextLinkedByOption: Record<string, SwitchLinkRecord>;
+  refsToFetch: Array<{ key: string; disp: string }>;
+  batchMutations: PlanBatchRegimenMutation[];
+  firstExpandKey: string | null;
+}
+
+/**
+ * Pure deterministic atomic sync from a verified FullResolutionBundle (v2.31.0) into
+ * Step 1 Decisions + Step 2 Posologies + Follow-up Labs + Batch Regimen Mutations.
+ *
+ * Guarantees:
+ * - Same-source pre-cleanup (reverts any prior optimizer decision acting on the same source drug)
+ * - Canonical Myfortic® / EC-MPS prefix preservation within 140 chars (Gate 10D compatibility)
+ * - Exact resume_days sync (including explicit null)
+ * - Deduplicated follow_up_labs merge (steps + anchor_monitoring_protocols_es)
+ * - Complete batchMutations[] (swaps + pauses + prophylaxis additions — never drops changes 2..N!)
+ */
+export function applyOptimizerBundleToPlan({
+  bundle,
+  currentPlan,
+  dataDrugs,
+  posologyRefsByInn,
+  linkedByOption,
+  isHospitalMode = false,
+  resumeDaysOverrides = {},
+}: ApplyOptimizerBundleParams): ApplyOptimizerBundleResult {
+  let workingPos: AgreedDrugPosology[] = [...(currentPlan.posologies || [])];
+  let workingLinked: Record<string, SwitchLinkRecord> = { ...linkedByOption };
+  let nextDecisions: AgreedPlanDecision[] = [...(currentPlan.decisions || [])];
+  const nextLabs: string[] = [...(currentPlan.follow_up_labs || [])];
+  const seenLabs = new Set(nextLabs.map((l) => l.trim().toLowerCase()));
+  const refsToFetchMap = new Map<string, string>();
+  const batchMutations: PlanBatchRegimenMutation[] = [];
+  let firstExpandKey: string | null = null;
+
+  const pushLab = (raw: string | null | undefined) => {
+    const cl = (raw || "").trim();
+    if (!cl) return;
+    const k = cl.toLowerCase();
+    if (!seenLabs.has(k)) {
+      seenLabs.add(k);
+      nextLabs.push(cl);
+    }
+  };
+
+  for (const step of bundle.steps || []) {
+    const srcKey = (step.source_drug_inn_en || "").trim().toLowerCase();
+
+    // 1. Pre-cleanup: if an older optimizer decision already acted on the SAME source drug (different option_id),
+    // revert its linked posology row first so we never create ghost duplicate rows!
+    if (srcKey && step.action_type !== "add_prophylaxis" && step.action_type !== "monitor_keep") {
+      const priorOptionIds = Object.entries(workingLinked)
+        .filter(([oid, rec]) => {
+          if (oid === step.option_id) return false;
+          return (
+            rec.stoppedTargetInn?.toLowerCase() === srcKey ||
+            rec.adjustedTargetInn?.toLowerCase() === srcKey
+          );
+        })
+        .map(([oid]) => oid);
+
+      for (const oldOid of priorOptionIds) {
+        const rev = applySwitchConductaToPosologies({
+          optionId: oldOid,
+          isSelecting: false,
+          actionType: "switch_drug",
+          targetDrugEs: step.source_drug_es,
+          labelEs: "",
+          currentPosologies: workingPos,
+          dataDrugs,
+          posologyRefsByInn,
+          linkedByOption: workingLinked,
+        });
+        workingPos = rev.nextPosologies;
+        workingLinked = rev.nextLinkedByOption;
+        nextDecisions = nextDecisions.filter((d) => d.option_id !== oldOid);
+      }
+    }
+
+    // 2. Map optimizer action -> AgreedPlanDecision action_type
+    const mappedAction: TherapeuticOption["action_type"] =
+      step.action_type === "formulation_switch"
+        ? "dose_adjust"
+        : step.action_type === "add_prophylaxis"
+          ? "switch_drug"
+          : step.action_type;
+
+    const effectiveResumeDays: number | null =
+      mappedAction === "pause_temporary"
+        ? resumeDaysOverrides[step.option_id] !== undefined
+          ? resumeDaysOverrides[step.option_id]
+          : step.suggested_resume_days !== undefined
+            ? step.suggested_resume_days
+            : 14
+        : null;
+
+    const evidenceKind =
+      step.action_type === "monitor_keep"
+        ? "clinical_monitoring"
+        : isHospitalMode
+          ? "hospital_4axis"
+          : "mechanism_function";
+
+    const basisText = [
+      `Resolución integral (${bundle.status_badge_es})`,
+      step.mbe_basis_es || step.mechanism_basis_es,
+      step.pgx_basis_es ? `PGx: ${step.pgx_basis_es}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+      .slice(0, 185);
+
+    const nextDec: AgreedPlanDecision = {
+      option_id: step.option_id,
+      action_type: mappedAction,
+      target_drug_es:
+        step.action_type === "add_prophylaxis"
+          ? step.replacement_drug_es || step.source_drug_es
+          : step.source_drug_es,
+      label_es: step.summary_es,
+      resume_days: effectiveResumeDays,
+      evidence_basis_es: basisText,
+      evidence_kind: evidenceKind,
+      evidence_grade_es:
+        step.action_type === "monitor_keep"
+          ? "Peldaño 5 · Vigilancia ancla"
+          : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
+    };
+    nextDecisions = [...nextDecisions.filter((d) => d.option_id !== step.option_id), nextDec];
+
+    // 3. Synchronize Step 2 Posology with canonical Myfortic®/EC-MPS prefix & 140-char note safety
+    let customNote = step.suggested_timing_note_es || step.mechanism_basis_es || null;
+    if (step.action_type === "formulation_switch" && srcKey === "mycophenolate") {
+      const baseNote = customNote || "inmune al pH gástrico (sin choque con IBP/P-CAB)";
+      customNote = /myfortic|ec-?mps/i.test(baseNote)
+        ? baseNote.slice(0, 140)
+        : `Micofenolato sódico entérico (Myfortic® / EC-MPS) — ${baseNote}`.slice(0, 140);
+    } else if (customNote) {
+      customNote = customNote.slice(0, 140);
+    }
+
+    if (step.action_type === "monitor_keep") {
+      // Honest Peldaño 5 monitoring: never stops/pauses the protected anchor; attaches concise lab cue if missing note
+      const matched = findTargetDrugInRegimen(step.source_drug_es, dataDrugs);
+      if (matched) {
+        const mKey = matched.drug.inn_en.toLowerCase();
+        const idx = workingPos.findIndex((p) => p.drug_inn_en.toLowerCase() === mKey);
+        const monitorNote = customNote || "Mantener bajo vigilancia clínica y paraclínica dirigida";
+        if (idx >= 0 && !workingPos[idx].timing_note_es) {
+          workingPos[idx] = { ...workingPos[idx], timing_note_es: monitorNote.slice(0, 140) };
+        }
+      }
+    } else {
+      const syncRes = applySwitchConductaToPosologies({
+        optionId: step.option_id,
+        isSelecting: true,
+        actionType: mappedAction,
+        // For prophylaxis add-ons (e.g. Thiamine), NEVER stop any existing drug!
+        targetDrugEs: step.action_type === "add_prophylaxis" ? "" : step.source_drug_es,
+        labelEs: step.summary_es,
+        replacementInnEn: step.replacement_drug_inn_en,
+        replacementDisplayEs: step.replacement_drug_es,
+        currentPosologies: workingPos,
+        dataDrugs,
+        posologyRefsByInn,
+        linkedByOption: workingLinked,
+        customNoteEs: customNote,
+        pauseResumeDays: effectiveResumeDays,
+      });
+      workingPos = syncRes.nextPosologies;
+      workingLinked = syncRes.nextLinkedByOption;
+      firstExpandKey = firstExpandKey || syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null;
+
+      if (syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+        const rk = syncRes.addedReplacementKey.toLowerCase();
+        if (!refsToFetchMap.has(rk)) {
+          refsToFetchMap.set(
+            rk,
+            syncRes.addedReplacementDisplay || step.replacement_drug_es || syncRes.addedReplacementKey,
+          );
+        }
+      }
+
+      // 4. Record atomic regimen mutation for multi-change live re-analysis
+      if (step.action_type === "switch_drug" && step.replacement_drug_es) {
+        batchMutations.push({
+          kind: "swap",
+          replaceDrugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
+          addDrugName: step.replacement_drug_es,
+        });
+      } else if (step.action_type === "pause_temporary") {
+        batchMutations.push({
+          kind: "pause",
+          drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
+          resumeDays: effectiveResumeDays,
+        });
+      } else if (step.action_type === "add_prophylaxis" && step.replacement_drug_es) {
+        batchMutations.push({
+          kind: "add",
+          addDrugName: step.replacement_drug_es,
+        });
+      }
+    }
+
+    // 5. Merge monitoring labs from each step
+    for (const lab of step.monitoring_labs_es || []) {
+      pushLab(lab);
+    }
+  }
+
+  for (const proto of bundle.anchor_monitoring_protocols_es || []) {
+    pushLab(proto);
+  }
+
+  const nextPlan: AgreedActionPlan = {
+    ...currentPlan,
+    decisions: nextDecisions,
+    posologies: workingPos,
+    follow_up_labs: nextLabs,
+    created_date_iso: new Date().toISOString().slice(0, 10),
+  };
+
+  return {
+    nextPlan,
+    nextLinkedByOption: workingLinked,
+    refsToFetch: Array.from(refsToFetchMap.entries()).map(([key, disp]) => ({ key, disp })),
+    batchMutations,
+    firstExpandKey,
+  };
 }

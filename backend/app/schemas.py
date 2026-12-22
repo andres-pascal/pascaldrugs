@@ -486,6 +486,11 @@ class NormalizedDrug(BaseModel):
     washout_note_es: str | None = None
     narrow_therapeutic_index_note_es: str | None = None
     is_chronic: bool = False
+    clinical_domain_id: str | None = None
+    clinical_domain_label_es: str | None = None
+    clinical_domain_color: str | None = None
+    is_multi_indication: bool = False
+    multi_indication_hint_es: str | None = None
     resolution_source: Literal["local_catalog", "rxnorm_live", "hybrid", "unresolved"] = "local_catalog"
     resolved: bool = True
 
@@ -1782,6 +1787,7 @@ class HospitalSafetyFinding(BaseModel):
     drug_inn_en: str | None = None
     drug_inn_es: str | None = None
     involved_drugs_es: list[str] = Field(default_factory=list)
+    involved_drugs_en: list[str] = Field(default_factory=list)
     mechanism_code: str
     route_tube_status: RouteTubeCompatibility = "not_applicable"
     title_es: str
@@ -1880,6 +1886,7 @@ class AnalyzeResponse(BaseModel):
     data_confidence: DataConfidenceAssessment | None = None
     graph_insights: RegimenGraphInsights | None = None
     hospital_safety: HospitalSafetyAssessment | None = None
+    organ_load_profile: "OrganLoadProfile | None" = None
 
 
 class DrugSearchItem(BaseModel):
@@ -2024,7 +2031,78 @@ OptimizerActionKind = Literal[
     "schedule_space",
     "pause_temporary",
     "formulation_switch",
+    "monitor_keep",
+    "add_prophylaxis",
 ]
+
+OrganSystemId = Literal[
+    "renal",
+    "hepatic",
+    "cardiac_qtc",
+    "gi_bleeding",
+    "cns_acb",
+    "hematologic_immune",
+]
+OrganConvergenceBand = Literal["habitual", "vigilar", "atencion"]
+OrganDrugRoleKind = Literal["protective_routine_check", "clearance_pathway", "additive_caution"]
+OrganShiftStatus = Literal["none", "caution_monitor", "avoid_vulnerable_organ"]
+
+
+class OrganContributorDrug(BaseModel):
+    inn_en: str
+    inn_es: str
+    role_kind: OrganDrugRoleKind
+    role_label_es: str
+    is_never_stop: bool = False
+
+
+class OrganSystemConvergenceItem(BaseModel):
+    """Strictly categorical, bibliographic organ-convergence overview (No-SaMD · zero 0-100 scores)."""
+
+    organ_id: OrganSystemId
+    label_patient_es: str
+    label_clinical_es: str
+    band: OrganConvergenceBand = "habitual"
+    band_label_patient_es: str = "Trabajo habitual"
+    band_label_clinical_es: str = "Habitual"
+    profile_vulnerability_active: bool = False
+    vulnerability_label_es: str | None = None
+    protective_count: int = 0
+    clearance_count: int = 0
+    caution_count: int = 0
+    contributors: list[OrganContributorDrug] = Field(default_factory=list)
+    patient_care_habits_es: list[str] = Field(default_factory=list)
+    caregiver_watch_signs_es: list[str] = Field(default_factory=list)
+    clinical_note_es: str = ""
+    linked_lab_exam_id: str | None = None
+    has_never_stop_drug: bool = False
+
+
+class OrganLoadProfile(BaseModel):
+    organs: list[OrganSystemConvergenceItem] = Field(default_factory=list)
+    elevated_count: int = 0
+    patient_headline_es: str = ""
+    caregiver_headline_es: str = ""
+    clinical_headline_es: str = ""
+    no_samd_notice_es: str = (
+        "Referencia bibliográfica de vías de procesamiento y vigilancia por órgano según fichas técnicas oficiales "
+        "(No-SaMD · 0 % PHI). No evalúa daño orgánico ni sustituye exámenes ni criterio médico."
+    )
+
+
+class OrganConvergenceShift(BaseModel):
+    organ_id: OrganSystemId
+    label_es: str
+    band_before: OrganConvergenceBand
+    band_after: OrganConvergenceBand
+    direction: Literal["improved", "unchanged", "worsened", "tradeoff_caution"] = "unchanged"
+    clearance_count_before: int = 0
+    clearance_count_after: int = 0
+    caution_count_before: int = 0
+    caution_count_after: int = 0
+    added_drugs_es: list[str] = Field(default_factory=list)
+    removed_drugs_es: list[str] = Field(default_factory=list)
+    summary_es: str = ""
 
 
 class RegimenOptimizeRequest(AnalyzeRequest):
@@ -2032,6 +2110,7 @@ class RegimenOptimizeRequest(AnalyzeRequest):
 
     active_disease_codes: list[str] = Field(default_factory=list, max_length=8)
     excluded_candidate_inns: list[str] = Field(default_factory=list, max_length=25)
+    selected_problem_options: dict[str, str] = Field(default_factory=dict, max_length=40)
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2050,6 +2129,7 @@ class SimulatedAlertCounts(BaseModel):
     organ_contra: int = 0
     hospital_4axis_critical: int = 0
     hospital_4axis_major: int = 0
+    hospital_4axis_moderate: int = 0
     acb_total: int = 0
 
 
@@ -2065,6 +2145,12 @@ class SimulatedReplacementOption(BaseModel):
         "good_with_monitoring"
     )
     suitability_badge_es: str
+    resolution_rung: int = 1
+    resolution_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"] = "eliminated"
+    organ_shift_status: OrganShiftStatus = "none"
+    organ_shift_warnings_es: list[str] = Field(default_factory=list)
+    organ_shifts: list[OrganConvergenceShift] = Field(default_factory=list)
+    suggested_resume_days: int | None = None
     risk_reduction_pct: int = 0
     alerts_before: SimulatedAlertCounts
     alerts_after: SimulatedAlertCounts
@@ -2097,9 +2183,16 @@ class AlertDrugOptimizationGroup(BaseModel):
     options: list[SimulatedReplacementOption] = Field(default_factory=list)
 
 
+class TherapeuticDomainCluster(BaseModel):
+    domain_id: str
+    label_es: str
+    color_token: str = "slate"
+    drug_inns_en: list[str] = Field(default_factory=list)
+
+
 class ConflictGraphNode(BaseModel):
     node_id: str
-    node_kind: Literal["drug", "patient_state", "disease_context"]
+    node_kind: Literal["drug", "patient_state", "disease_context", "syndrome_hyperedge"]
     label_es: str
     sublabel_es: str = ""
     inn_en: str | None = None
@@ -2108,6 +2201,10 @@ class ConflictGraphNode(BaseModel):
     conflict_degree: int = 0
     anchor_protection_tier: AnchorProtectionTier | None = None
     is_conflict_hub: bool = False
+    domain_id: str | None = None
+    domain_label_es: str | None = None
+    domain_color: str | None = None
+    organ_roles: dict[str, str] = Field(default_factory=dict)
 
 
 class ConflictGraphEdge(BaseModel):
@@ -2118,6 +2215,7 @@ class ConflictGraphEdge(BaseModel):
     severity: Literal["critical", "major", "moderate"]
     label_es: str
     mechanism_es: str = ""
+    problem_id: str | None = None
 
 
 class GraphResolutionStep(BaseModel):
@@ -2133,6 +2231,12 @@ class GraphResolutionStep(BaseModel):
     pgx_basis_es: str | None = None
     support_pillar_tags: list[str] = Field(default_factory=list)
     suggested_timing_note_es: str | None = None
+    monitoring_labs_es: list[str] = Field(default_factory=list)
+    suggested_resume_days: int | None = None
+    resolution_rung: int = 1
+    resolution_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"] = "eliminated"
+    organ_shift_status: OrganShiftStatus = "none"
+    organ_shift_warnings_es: list[str] = Field(default_factory=list)
 
 
 class GraphOptimizationPath(BaseModel):
@@ -2146,9 +2250,13 @@ class GraphOptimizationPath(BaseModel):
     alerts_after: SimulatedAlertCounts
     risk_reduction_pct: int = 0
     resolved_edge_ids: list[str] = Field(default_factory=list)
+    mitigated_edge_ids: list[str] = Field(default_factory=list)
+    monitored_anchor_edge_ids: list[str] = Field(default_factory=list)
     remaining_edge_ids: list[str] = Field(default_factory=list)
     steps: list[GraphResolutionStep] = Field(default_factory=list)
     residual_notes_es: list[str] = Field(default_factory=list)
+    organ_shifts: list[OrganConvergenceShift] = Field(default_factory=list)
+    pruned_redundant_steps_count: int = 0
 
 
 class ConflictGraphPayload(BaseModel):
@@ -2157,7 +2265,179 @@ class ConflictGraphPayload(BaseModel):
     nodes: list[ConflictGraphNode] = Field(default_factory=list)
     edges: list[ConflictGraphEdge] = Field(default_factory=list)
     optimal_paths: list[GraphOptimizationPath] = Field(default_factory=list)
+    therapeutic_domains: list[TherapeuticDomainCluster] = Field(default_factory=list)
     graph_summary_es: str = ""
+
+
+class ProblemResolutionOption(BaseModel):
+    """Actionable or monitoring option evaluated for a single ConflictProblemItem (No-SaMD · 0% PHI)."""
+
+    option_id: str
+    action_type: OptimizerActionKind
+    resolution_rung: int = 1
+    resolution_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"] = "eliminated"
+    source_drug_inn_en: str = ""
+    source_drug_es: str = ""
+    replacement_drug_inn_en: str | None = None
+    replacement_drug_es: str | None = None
+    title_es: str
+    suitability_tier: Literal["optimal", "good_with_monitoring", "partial_improvement", "not_recommended"] = (
+        "good_with_monitoring"
+    )
+    suitability_badge_es: str
+    preserves_protected_anchors: bool = True
+    is_default_selected: bool = False
+    resolves_problem_ids: list[str] = Field(default_factory=list)
+    auto_resolves_sibling_problem_ids: list[str] = Field(default_factory=list)
+    persisting_or_new_conflict_titles_es: list[str] = Field(default_factory=list)
+    organ_shift_status: OrganShiftStatus = "none"
+    organ_shift_warnings_es: list[str] = Field(default_factory=list)
+    organ_shifts: list[OrganConvergenceShift] = Field(default_factory=list)
+    mechanism_basis_es: str
+    mbe_guideline_basis_es: str
+    mbe_evidence_grade_es: str | None = None
+    pgx_basis_es: str | None = None
+    support_pillar_tags: list[str] = Field(default_factory=list)
+    patient_state_fit_es: str = ""
+    suggested_timing_note_es: str | None = None
+    suggested_resume_days: int | None = None
+    monitoring_labs_es: list[str] = Field(default_factory=list)
+    official_sources_es: str = ""
+
+
+class ConflictProblemItem(BaseModel):
+    """Canonical representation of ONE active interaction/conflict problem with explanation & ranked resolutions."""
+
+    problem_id: str
+    problem_number: int
+    edge_kind: ConflictEdgeKind
+    severity: Literal["critical", "major", "moderate"]
+    affected_organ_axis: str = "general"
+    affected_axis_label_es: str = "Seguridad farmacológica"
+    is_hyperedge: bool = False
+    graph_edge_ids: list[str] = Field(default_factory=list)
+    involved_drug_inns_en: list[str] = Field(default_factory=list)
+    involved_drugs_es: list[str] = Field(default_factory=list)
+    patient_state_node_id: str | None = None
+    patient_state_label_es: str | None = None
+    title_es: str
+    mechanism_short_es: str
+    clinical_explanation_es: str
+    touches_protected_anchor: bool = False
+    protected_anchor_inns_en: list[str] = Field(default_factory=list)
+    resolvability: Literal[
+        "resolvable_modifiable",
+        "resolvable_non_swap_preferred",
+        "resolvable_specialist_caution",
+        "irreducible_anchor_monitoring",
+    ] = "resolvable_modifiable"
+    resolvability_note_es: str = ""
+    linked_hub_drug_inn_en: str | None = None
+    sibling_problem_ids: list[str] = Field(default_factory=list)
+    recommended_option_id: str | None = None
+    options: list[ProblemResolutionOption] = Field(default_factory=list)
+
+
+class GraphExplanationHighlight(BaseModel):
+    highlight_kind: Literal["hub_leverage", "protected_anchor", "patient_state_constraint", "syndrome_hyperedge"]
+    node_id: str
+    label_es: str
+    linked_problem_count: int = 0
+    explanation_es: str
+
+
+class GraphExplanationBlock(BaseModel):
+    headline_es: str
+    topology_summary_es: str
+    hub_leverage_explanation_es: str | None = None
+    anchor_protection_explanation_es: str | None = None
+    organ_vulnerability_guardrail_es: str | None = None
+    highlights: list[GraphExplanationHighlight] = Field(default_factory=list)
+    reading_guide_es: str = (
+        "Los nodos con borde punteado azul son hubs (concentran varios conflictos y suelen limpiar múltiples aristas con 1 ajuste); "
+        "los nodos con candado son fármacos ancla protegidos; las aristas verdes punteadas muestran lo que queda resuelto por tu selección."
+    )
+
+
+class ProblemCoverageEntry(BaseModel):
+    problem_id: str
+    problem_title_es: str
+    coverage_kind: Literal[
+        "resolved_by_direct_action",
+        "auto_resolved_by_sibling_action",
+        "mitigated_by_protocol",
+        "irreducible_anchor_monitoring",
+        "unassigned",
+    ]
+    resolved_by_option_id: str | None = None
+    resolved_by_problem_id: str | None = None
+    action_summary_es: str
+    monitoring_protocol_es: list[str] = Field(default_factory=list)
+
+
+class CrossCandidateClash(BaseModel):
+    clash_id: str
+    severity: Literal["critical", "major", "moderate"]
+    clash_kind: Literal[
+        "new_ddi_between_candidates",
+        "same_class_or_exact_duplication",
+        "same_source_drug_conflicting_actions",
+        "vulnerable_organ_stack_shift",
+    ]
+    source_problem_ids: list[str] = Field(default_factory=list)
+    clashing_option_ids: list[str] = Field(default_factory=list)
+    involved_drugs_es: list[str] = Field(default_factory=list)
+    title_es: str
+    explanation_es: str
+    suggested_repair_problem_id: str | None = None
+    suggested_repair_option_ids: list[str] = Field(default_factory=list)
+    suggested_repair_summary_es: str | None = None
+
+
+class RedundantSelectionHint(BaseModel):
+    redundant_option_id: str
+    problem_id: str
+    covered_by_option_id: str
+    message_es: str
+
+
+class FullResolutionBundle(BaseModel):
+    bundle_id: str
+    is_custom_selection: bool = False
+    verification_status: Literal[
+        "verified_100pct_clean",
+        "verified_with_anchor_monitoring",
+        "cross_candidate_conflict",
+        "incomplete_coverage",
+    ] = "verified_100pct_clean"
+    status_badge_es: str
+    summary_es: str
+    total_problems_count: int = 0
+    problems_actively_resolved_count: int = 0
+    problems_auto_resolved_cascade_count: int = 0
+    problems_mitigated_count: int = 0
+    problems_anchor_monitoring_count: int = 0
+    problems_unresolved_count: int = 0
+    minimal_steps_count: int = 0
+    redundant_steps_pruned_count: int = 0
+    anchors_preserved: bool = True
+    organ_shift_status: OrganShiftStatus = "none"
+    organ_shift_summary_es: str | None = None
+    organ_shifts: list[OrganConvergenceShift] = Field(default_factory=list)
+    organ_load_after: OrganLoadProfile | None = None
+    alerts_before: SimulatedAlertCounts
+    alerts_after: SimulatedAlertCounts
+    resolved_edge_ids: list[str] = Field(default_factory=list)
+    mitigated_edge_ids: list[str] = Field(default_factory=list)
+    monitored_anchor_edge_ids: list[str] = Field(default_factory=list)
+    remaining_edge_ids: list[str] = Field(default_factory=list)
+    steps: list[GraphResolutionStep] = Field(default_factory=list)
+    problem_coverage: list[ProblemCoverageEntry] = Field(default_factory=list)
+    anchor_monitoring_protocols_es: list[str] = Field(default_factory=list)
+    cross_candidate_clashes: list[CrossCandidateClash] = Field(default_factory=list)
+    redundant_selection_hints: list[RedundantSelectionHint] = Field(default_factory=list)
+    resulting_regimen_inns_en: list[str] = Field(default_factory=list)
+    resulting_regimen_display_es: list[str] = Field(default_factory=list)
 
 
 class RegimenOptimizeResponse(BaseModel):
@@ -2172,7 +2452,15 @@ class RegimenOptimizeResponse(BaseModel):
     headline_es: str
     drug_groups: list[AlertDrugOptimizationGroup] = Field(default_factory=list)
     conflict_graph: ConflictGraphPayload | None = None
+    organ_load_before: OrganLoadProfile | None = None
+    conflict_problems: list[ConflictProblemItem] = Field(default_factory=list)
+    graph_explanation: GraphExplanationBlock | None = None
+    default_full_bundle: FullResolutionBundle | None = None
+    custom_verified_bundle: FullResolutionBundle | None = None
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."
     )
+
+
+AnalyzeResponse.model_rebuild()

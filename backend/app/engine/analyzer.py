@@ -2615,6 +2615,22 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
     )
 
+    from app.engine.organ_load_engine import classify_drug_clinical_domain, evaluate_organ_load_profile
+
+    for nd in normalized_drugs:
+        if nd.resolved:
+            dom_meta, is_multi, multi_hint = classify_drug_clinical_domain(
+                nd.inn_en,
+                purpose_code=nd.purpose_code,
+                purpose_user_declared=nd.purpose_user_declared,
+            )
+            nd.clinical_domain_id = dom_meta.domain_id
+            nd.clinical_domain_label_es = dom_meta.label_es
+            nd.clinical_domain_color = dom_meta.color_token
+            nd.is_multi_indication = is_multi
+            nd.multi_indication_hint_es = multi_hint
+    organ_load_profile = evaluate_organ_load_profile(normalized_drugs, profile, lang=lang)
+
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
@@ -2664,6 +2680,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         data_confidence=data_confidence,
         graph_insights=graph_insights,
         hospital_safety=hospital_safety,
+        organ_load_profile=organ_load_profile,
     )
     return localize_analyze_response(response, lang)
 

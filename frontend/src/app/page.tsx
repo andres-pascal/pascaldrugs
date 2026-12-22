@@ -137,6 +137,7 @@ import type {
   MedicationCaseItem,
   ObservedSymptomOption,
   PatientProfileInput,
+  PlanBatchRegimenMutation,
   PrescriptionSource,
   PresetRegimen,
   PrintableScheduleConfig,
@@ -171,6 +172,7 @@ import { HomeSymptomTriage } from "@/components/HomeSymptomTriage";
 import { HospitalAccessModal } from "@/components/HospitalAccessModal";
 import { HospitalSafetyPanel } from "@/components/HospitalSafetyPanel";
 import { InteractionPanel } from "@/components/InteractionPanel";
+import { OrganCareMapCard } from "@/components/OrganCareMapCard";
 import {
   getPascalMoodMeta,
   PASCAL_MOOD_ORDER,
@@ -323,8 +325,11 @@ export default function HomePage() {
   const [lastExploratoryIntegration, setLastExploratoryIntegration] = useState<{
     added: string[];
     replaced: string | null;
+    batchSummary?: string | null;
     ranImmediately: boolean;
     sourceLabel?: string;
+    returnModule?: "summary" | "guidelines";
+    prevAgreedPlan?: AgreedActionPlan | null;
     prevMedications: string[];
     prevChronic: string[];
     prevStages: Record<string, TreatmentStage>;
@@ -368,6 +373,7 @@ export default function HomePage() {
   const [highlightedExamId, setHighlightedExamId] = useState<string | null>(null);
   const [examsSubTab, setExamsSubTab] = useState<"labs" | "vaccines">("labs");
   const [selectedDrugInnEn, setSelectedDrugInnEn] = useState<string | null>(null);
+  const [drugDirGroupMode, setDrugDirGroupMode] = useState<"domain" | "priority">("domain");
   const [countrySourceHint, setCountrySourceHint] = useState<string | null>(null);
   const [detectedTimezoneIso2, setDetectedTimezoneIso2] = useState<string | null>(null);
   const [hasTimezoneCountryMismatch, setHasTimezoneCountryMismatch] = useState(false);
@@ -1598,10 +1604,18 @@ export default function HomePage() {
 
   const handleIntegrateExploratoryDrugs = (
     drugsToAdd: string[],
-    options: { runImmediately: boolean; replaceMedication?: string | null; sourceLabel?: string },
+    options: {
+      runImmediately: boolean;
+      replaceMedication?: string | null;
+      batchMutations?: PlanBatchRegimenMutation[];
+      sourceLabel?: string;
+      prevAgreedPlanSnapshot?: AgreedActionPlan | null;
+      returnModule?: "summary" | "guidelines";
+    },
   ) => {
+    const batch = options.batchMutations || [];
     const cleanedList = drugsToAdd.map((d) => d.trim()).filter(Boolean);
-    if (cleanedList.length === 0) return;
+    if (cleanedList.length === 0 && batch.length === 0) return;
 
     const snapshot = {
       prevMedications: [...medications],
@@ -1611,10 +1625,10 @@ export default function HomePage() {
       prevPurposes: { ...purposes },
       prevDoses: { ...doses },
       prevPrescribers: { ...prescribers },
+      prevAgreedPlan:
+        options.prevAgreedPlanSnapshot !== undefined ? options.prevAgreedPlanSnapshot : agreedPlan,
+      returnModule: options.returnModule || (batch.length > 0 ? "summary" : "guidelines"),
     };
-
-    const replaceClean = options.replaceMedication?.trim() || null;
-    const replaceKey = replaceClean ? replaceClean.toLowerCase() : null;
 
     let nextMeds = [...medications];
     let nextChronic = [...chronicMedications];
@@ -1624,48 +1638,153 @@ export default function HomePage() {
     const nextDoses: Record<string, string> = { ...doses };
     const nextPrescribers: Record<string, string> = { ...prescribers };
 
-    if (replaceKey) {
-      // Match both direct input text (e.g. "Omeprazol 20 mg") AND canonical resolved drug names (e.g. "Omeprazol" / "omeprazole")
-      const resolvedQueriesToRemove = new Set<string>([replaceKey]);
+    const resolveMatchingKeys = (rawName: string): Set<string> => {
+      const k = rawName.trim().toLowerCase();
+      const keys = new Set<string>([k]);
       if (result) {
         for (const ds of result.drugs) {
           const nEs = ds.drug.inn_es.toLowerCase();
           const nEsBase = ds.drug.inn_es.split(" (")[0].trim().toLowerCase();
           const nEn = ds.drug.inn_en.toLowerCase();
           const nQ = (ds.drug.input_query || "").toLowerCase();
-          if (replaceKey === nEs || replaceKey === nEsBase || replaceKey === nEn || replaceKey === nQ) {
-            if (nQ) resolvedQueriesToRemove.add(nQ);
-            resolvedQueriesToRemove.add(nEs);
-            resolvedQueriesToRemove.add(nEsBase);
+          if (k === nEs || k === nEsBase || k === nEn || k === nQ) {
+            if (nQ) keys.add(nQ);
+            keys.add(nEs);
+            keys.add(nEsBase);
           }
         }
       }
-      nextMeds = nextMeds.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
-      nextChronic = nextChronic.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
-      for (const rk of resolvedQueriesToRemove) {
-        delete nextStages[rk];
-        delete nextSources[rk];
-        delete nextPurposes[rk];
-        delete nextDoses[rk];
-        delete nextPrescribers[rk];
-      }
-    }
+      return keys;
+    };
 
-    const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
     const actuallyAdded: string[] = [];
-    for (const drugName of cleanedList) {
-      if (nextMeds.length >= maxMedications) break;
-      const key = drugName.toLowerCase();
-      if (!existing.has(key)) {
-        existing.add(key);
-        nextMeds.push(drugName);
-        nextStages[key] = "to_start";
-        nextSources[key] = "prescribed_md";
-        actuallyAdded.push(drugName);
+    const batchParts: string[] = [];
+    let replaceClean: string | null = options.replaceMedication?.trim() || null;
+
+    if (batch.length > 0) {
+      // Phase 1: Process ALL swap removals first, capturing inherited purpose & prescriber metadata
+      const inheritedMeta = new Map<string, { purpose?: string; prescriber?: string; isChronic?: boolean }>();
+      const swapAdds: string[] = [];
+      for (const mut of batch) {
+        if (mut.kind !== "swap") continue;
+        const removeKeys = resolveMatchingKeys(mut.replaceDrugName);
+        let foundPurpose: string | undefined;
+        let foundPrescriber: string | undefined;
+        let foundChronic = false;
+        for (const rk of removeKeys) {
+          if (!foundPurpose && nextPurposes[rk]) foundPurpose = nextPurposes[rk];
+          if (!foundPrescriber && nextPrescribers[rk]) foundPrescriber = nextPrescribers[rk];
+          if (nextChronic.some((c) => c.toLowerCase() === rk)) foundChronic = true;
+        }
+        nextMeds = nextMeds.filter((m) => !removeKeys.has(m.toLowerCase()));
+        nextChronic = nextChronic.filter((m) => !removeKeys.has(m.toLowerCase()));
+        for (const rk of removeKeys) {
+          delete nextStages[rk];
+          delete nextSources[rk];
+          delete nextPurposes[rk];
+          delete nextDoses[rk];
+          delete nextPrescribers[rk];
+        }
+        const addClean = mut.addDrugName.trim();
+        if (addClean) {
+          swapAdds.push(addClean);
+          inheritedMeta.set(addClean.toLowerCase(), {
+            purpose: foundPurpose,
+            prescriber: foundPrescriber,
+            isChronic: foundChronic,
+          });
+          batchParts.push(`${mut.replaceDrugName} → ${addClean}`);
+        }
+      }
+
+      // Phase 2: Process ALL temporary pauses (mark as `paused_md` without erasing drug history!)
+      for (const mut of batch) {
+        if (mut.kind !== "pause") continue;
+        const pauseKeys = resolveMatchingKeys(mut.drugName);
+        let matchedAny = false;
+        for (const m of nextMeds) {
+          const mk = m.toLowerCase();
+          if (pauseKeys.has(mk)) {
+            nextStages[mk] = "paused_md";
+            matchedAny = true;
+          }
+        }
+        if (matchedAny) {
+          batchParts.push(
+            `Pausa ${mut.drugName}${mut.resumeDays ? ` (${mut.resumeDays} d)` : ""}`,
+          );
+        }
+      }
+
+      // Phase 3: Deduplicated swap replacements + prophylaxis additions
+      const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
+      const allAdds = [
+        ...swapAdds,
+        ...batch.filter((m): m is Extract<PlanBatchRegimenMutation, { kind: "add" }> => m.kind === "add").map((m) => m.addDrugName.trim()),
+      ].filter(Boolean);
+
+      for (const drugName of allAdds) {
+        if (nextMeds.length >= maxMedications) break;
+        const key = drugName.toLowerCase();
+        if (!existing.has(key)) {
+          existing.add(key);
+          nextMeds.push(drugName);
+          nextStages[key] = "to_start";
+          nextSources[key] = "prescribed_md";
+          const meta = inheritedMeta.get(key);
+          if (meta?.purpose) nextPurposes[key] = meta.purpose;
+          if (meta?.prescriber) nextPrescribers[key] = meta.prescriber;
+          if (meta?.isChronic && !nextChronic.some((c) => c.toLowerCase() === key)) {
+            nextChronic.push(drugName);
+          }
+          actuallyAdded.push(drugName);
+        }
+      }
+      for (const mut of batch) {
+        if (mut.kind === "add" && mut.addDrugName.trim()) {
+          batchParts.push(`+${mut.addDrugName.trim()}`);
+        }
+      }
+      replaceClean = null;
+    } else {
+      const replaceKey = replaceClean ? replaceClean.toLowerCase() : null;
+      let inheritedPurpose: string | undefined;
+      let inheritedPrescriber: string | undefined;
+
+      if (replaceKey) {
+        const resolvedQueriesToRemove = resolveMatchingKeys(replaceKey);
+        for (const rk of resolvedQueriesToRemove) {
+          if (!inheritedPurpose && nextPurposes[rk]) inheritedPurpose = nextPurposes[rk];
+          if (!inheritedPrescriber && nextPrescribers[rk]) inheritedPrescriber = nextPrescribers[rk];
+        }
+        nextMeds = nextMeds.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
+        nextChronic = nextChronic.filter((m) => !resolvedQueriesToRemove.has(m.toLowerCase()));
+        for (const rk of resolvedQueriesToRemove) {
+          delete nextStages[rk];
+          delete nextSources[rk];
+          delete nextPurposes[rk];
+          delete nextDoses[rk];
+          delete nextPrescribers[rk];
+        }
+      }
+
+      const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
+      for (const drugName of cleanedList) {
+        if (nextMeds.length >= maxMedications) break;
+        const key = drugName.toLowerCase();
+        if (!existing.has(key)) {
+          existing.add(key);
+          nextMeds.push(drugName);
+          nextStages[key] = "to_start";
+          nextSources[key] = "prescribed_md";
+          if (inheritedPurpose && !nextPurposes[key]) nextPurposes[key] = inheritedPurpose;
+          if (inheritedPrescriber && !nextPrescribers[key]) nextPrescribers[key] = inheritedPrescriber;
+          actuallyAdded.push(drugName);
+        }
       }
     }
 
-    if (actuallyAdded.length === 0 && !replaceClean) return;
+    if (actuallyAdded.length === 0 && !replaceClean && batchParts.length === 0) return;
 
     setQuickTestDrug(null);
     setSeoLandingNotice(null);
@@ -1679,6 +1798,7 @@ export default function HomePage() {
     setLastExploratoryIntegration({
       added: actuallyAdded.length > 0 ? actuallyAdded : cleanedList,
       replaced: replaceClean,
+      batchSummary: batchParts.length > 0 ? batchParts.join(" · ") : null,
       ranImmediately: options.runImmediately,
       sourceLabel: options.sourceLabel || "Modo Explorativo",
       ...snapshot,
@@ -1718,6 +1838,9 @@ export default function HomePage() {
     setPurposes(snap.prevPurposes);
     setDoses(snap.prevDoses);
     setPrescribers(snap.prevPrescribers);
+    if (snap.prevAgreedPlan !== undefined) {
+      setAgreedPlan(snap.prevAgreedPlan);
+    }
     setLastExploratoryIntegration(null);
     if (snap.ranImmediately && snap.prevMedications.length > 0) {
       void runQuery(
@@ -1733,7 +1856,7 @@ export default function HomePage() {
         false,
         null,
         null,
-        "guidelines",
+        snap.returnModule || "guidelines",
       );
     }
   };
@@ -3267,11 +3390,19 @@ export default function HomePage() {
                     <strong>
                       {lastExploratoryIntegration.sourceLabel || "Modo Explorativo"} integrado y re-analizado:
                     </strong>{" "}
-                    se{" "}
-                    {lastExploratoryIntegration.replaced
-                      ? `reemplazó ${lastExploratoryIntegration.replaced} por `
-                      : "integró "}
-                    <strong>{lastExploratoryIntegration.added.join(", ")}</strong> en tu búsqueda y en este informe.
+                    {lastExploratoryIntegration.batchSummary ? (
+                      <>
+                        se aplicaron en conjunto: <strong>{lastExploratoryIntegration.batchSummary}</strong>.
+                      </>
+                    ) : (
+                      <>
+                        se{" "}
+                        {lastExploratoryIntegration.replaced
+                          ? `reemplazó ${lastExploratoryIntegration.replaced} por `
+                          : "integró "}
+                        <strong>{lastExploratoryIntegration.added.join(", ")}</strong> en tu búsqueda y en este informe.
+                      </>
+                    )}
                   </span>
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -3661,15 +3792,23 @@ export default function HomePage() {
                               onApplyPlanSwapToAnalysis={({
                                 addDrugName,
                                 replaceDrugName,
+                                batchMutations,
                                 nextPlan,
                                 sourceLabel,
                               }) => {
+                                const prevPlanSnap = agreedPlan;
                                 setAgreedPlan(nextPlan);
-                                handleIntegrateExploratoryDrugs([addDrugName], {
-                                  runImmediately: true,
-                                  replaceMedication: replaceDrugName,
-                                  sourceLabel,
-                                });
+                                handleIntegrateExploratoryDrugs(
+                                  addDrugName ? [addDrugName] : [],
+                                  {
+                                    runImmediately: true,
+                                    replaceMedication: replaceDrugName,
+                                    batchMutations,
+                                    sourceLabel,
+                                    prevAgreedPlanSnapshot: prevPlanSnap,
+                                    returnModule: "summary",
+                                  },
+                                );
                               }}
                               scheduleConfig={effectiveScheduleConfig}
                               returnShareUrl={caregiverShareUrl}
@@ -3756,6 +3895,21 @@ export default function HomePage() {
                           />
                         )}
 
+                        {/* Calm 3-Lens Categorical Organ Care Map for Patient & Caregiver (Zero 0-100 scores · No-SaMD) */}
+                        {viewMode !== "professional" && result.organ_load_profile && (
+                          <OrganCareMapCard
+                            profile={result.organ_load_profile}
+                            viewMode={viewMode}
+                            hideElevatedCnsCard={promoteCaregiverAcb}
+                            onJumpToExam={(examId) => {
+                              setExamsSubTab("labs");
+                              setHighlightedExamId(examId);
+                              jumpToModule("exams");
+                            }}
+                            onSelectDrug={(inn) => jumpToDrug(inn)}
+                          />
+                        )}
+
                         {/* Patient & Caregiver Alarms and Reminders Module directly inside the Summary! */}
                         {viewMode !== "professional" && effectiveDailySchedule && (
                           <MedicationAlarmsCard
@@ -3774,41 +3928,165 @@ export default function HomePage() {
 
                         {/* Fast Visual Directory: Jump straight to ANY individual medication OR module in 1 tap */}
                         <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                          <div className="text-xs font-bold text-slate-900">
-                            ¿Qué quieres revisar ahora? (acceso directo por medicamento o módulo)
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-bold text-slate-900">
+                              ¿Qué quieres revisar ahora? (acceso directo por medicamento o módulo)
+                            </div>
+                            {result.drugs.length >= 5 && (
+                              <div
+                                className="inline-flex rounded-lg bg-slate-100 p-0.5 ring-1 ring-slate-200"
+                                role="tablist"
+                                aria-label="Agrupación de medicamentos"
+                              >
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={drugDirGroupMode === "domain"}
+                                  onClick={() => setDrugDirGroupMode("domain")}
+                                  className={`rounded-md px-2 py-0.5 text-[10.5px] font-bold transition ${
+                                    drugDirGroupMode === "domain"
+                                      ? "bg-teal-800 text-white shadow-2xs"
+                                      : "text-slate-700 hover:bg-white"
+                                  }`}
+                                >
+                                  Por función / cuidado
+                                </button>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={drugDirGroupMode === "priority"}
+                                  onClick={() => setDrugDirGroupMode("priority")}
+                                  className={`rounded-md px-2 py-0.5 text-[10.5px] font-bold transition ${
+                                    drugDirGroupMode === "priority"
+                                      ? "bg-teal-800 text-white shadow-2xs"
+                                      : "text-slate-700 hover:bg-white"
+                                  }`}
+                                >
+                                  Por prioridad
+                                </button>
+                              </div>
+                            )}
                           </div>
 
-                          {/* 1-tap per-medication pills */}
-                          <div className="space-y-1.5">
+                          {/* 1-tap per-medication pills (grouped by 12 non-stigmatizing domains when >=5 meds) */}
+                          <div className="space-y-2">
                             <span className="block text-[11px] font-semibold text-slate-500">
                               Ver ficha individual por medicamento:
                             </span>
-                            <div className="flex flex-wrap gap-1.5">
-                              {result.drugs.map((ds) => {
-                                const dot =
-                                  ds.vigilance_level === "priority"
-                                    ? "bg-rose-600"
-                                    : ds.vigilance_level === "moderate" || ds.vigilance_level === "incomplete"
-                                      ? "bg-amber-500"
-                                      : "bg-emerald-600";
-                                return (
-                                  <button
-                                    key={`quick-${ds.drug.inn_en}`}
-                                    type="button"
-                                    onClick={() => jumpToDrug(ds.drug.inn_en)}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:border-teal-500 hover:bg-teal-50/70"
-                                  >
-                                    <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
-                                    <span>{ds.drug.inn_es}</span>
-                                    {ds.drug.raw_dose_text && (
-                                      <span className="font-mono-code text-[10px] font-normal text-slate-500">
-                                        {ds.drug.raw_dose_text}
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
+                            {result.drugs.length >= 5 && drugDirGroupMode === "domain" ? (
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                {(() => {
+                                  const groups = new Map<
+                                    string,
+                                    { label: string; color: string; items: typeof result.drugs }
+                                  >();
+                                  for (const ds of result.drugs) {
+                                    const domId = ds.drug.clinical_domain_id || "general";
+                                    const domLabel =
+                                      ds.drug.clinical_domain_label_es || "Otros tratamientos";
+                                    const domColor = ds.drug.clinical_domain_color || "slate";
+                                    const bucket = groups.get(domId) || {
+                                      label: domLabel,
+                                      color: domColor,
+                                      items: [],
+                                    };
+                                    bucket.items.push(ds);
+                                    groups.set(domId, bucket);
+                                  }
+                                  const dotClassByColor: Record<string, string> = {
+                                    rose: "bg-rose-500",
+                                    teal: "bg-teal-600",
+                                    amber: "bg-amber-500",
+                                    sky: "bg-sky-500",
+                                    orange: "bg-orange-500",
+                                    indigo: "bg-indigo-600",
+                                    emerald: "bg-emerald-600",
+                                    violet: "bg-violet-600",
+                                    cyan: "bg-cyan-600",
+                                    pink: "bg-pink-500",
+                                    slate: "bg-slate-500",
+                                    blue: "bg-blue-600",
+                                  };
+                                  return Array.from(groups.entries()).map(([domId, g]) => (
+                                    <div
+                                      key={`dir-dom-${domId}`}
+                                      className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-2.5 space-y-1.5"
+                                    >
+                                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
+                                        <span
+                                          className={`h-2 w-2 rounded-full ${dotClassByColor[g.color] || "bg-slate-500"}`}
+                                          aria-hidden="true"
+                                        />
+                                        <span>{g.label}</span>
+                                        <span className="font-semibold text-slate-500">
+                                          ({g.items.length})
+                                        </span>
+                                      </div>
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {g.items.map((ds) => {
+                                          const dot =
+                                            ds.vigilance_level === "priority"
+                                              ? "bg-rose-600"
+                                              : ds.vigilance_level === "moderate" ||
+                                                  ds.vigilance_level === "incomplete"
+                                                ? "bg-amber-500"
+                                                : "bg-emerald-600";
+                                          return (
+                                            <button
+                                              key={`quick-${ds.drug.inn_en}`}
+                                              type="button"
+                                              title={ds.drug.multi_indication_hint_es || undefined}
+                                              onClick={() => jumpToDrug(ds.drug.inn_en)}
+                                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 transition hover:border-teal-500 hover:bg-teal-50/70"
+                                            >
+                                              <span
+                                                className={`h-2 w-2 rounded-full ${dot}`}
+                                                aria-hidden="true"
+                                              />
+                                              <span>{ds.drug.inn_es.split(" (")[0]}</span>
+                                              {ds.drug.raw_dose_text && (
+                                                <span className="font-mono-code text-[10px] font-normal text-slate-500">
+                                                  {ds.drug.raw_dose_text}
+                                                </span>
+                                              )}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  ));
+                                })()}
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap gap-1.5">
+                                {result.drugs.map((ds) => {
+                                  const dot =
+                                    ds.vigilance_level === "priority"
+                                      ? "bg-rose-600"
+                                      : ds.vigilance_level === "moderate" ||
+                                          ds.vigilance_level === "incomplete"
+                                        ? "bg-amber-500"
+                                        : "bg-emerald-600";
+                                  return (
+                                    <button
+                                      key={`quick-${ds.drug.inn_en}`}
+                                      type="button"
+                                      title={ds.drug.multi_indication_hint_es || undefined}
+                                      onClick={() => jumpToDrug(ds.drug.inn_en)}
+                                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:border-teal-500 hover:bg-teal-50/70"
+                                    >
+                                      <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+                                      <span>{ds.drug.inn_es}</span>
+                                      {ds.drug.raw_dose_text && (
+                                        <span className="font-mono-code text-[10px] font-normal text-slate-500">
+                                          {ds.drug.raw_dose_text}
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
 
                           {/* Quick Module Cards (Guidelines card ONLY in Professional lens!) */}

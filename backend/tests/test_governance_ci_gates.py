@@ -156,7 +156,7 @@ def _clinical_content_files() -> list[Path]:
         "hospital_stratum_adjustments.py",
     ):
         files.extend(sorted(DATA_DIR.glob(pattern)))
-    for eng_name in ("hospital_safety_engine.py", "regimen_optimizer.py"):
+    for eng_name in ("hospital_safety_engine.py", "regimen_optimizer.py", "organ_load_engine.py"):
         eng_path = BACKEND_DIR / "app" / "engine" / eng_name
         if eng_path.exists():
             files.append(eng_path)
@@ -260,6 +260,7 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "raw_vcf", "vcf_content", "vcf_text", "raw_dna", "rsids", "sample_id", "bam", "fastq",
         "diagnostic_probability", "confidence_score", "certainty_pct", "ppv_pct", "npv_pct",
         "read_depth_dp", "genotype_quality_gq", "vaf",
+        "organ_stress_score", "organ_damage_score", "load_score", "probable_diagnoses", "diagnosis_probability",
     }
     for model_name in (
         "PatientProfileInput",
@@ -267,6 +268,9 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "KnownGenotypeInput",
         "PgxConfidenceProfile",
         "DataConfidenceAssessment",
+        "OrganSystemConvergenceItem",
+        "OrganLoadProfile",
+        "FullResolutionBundle",
     ):
         props = set(schemas.get(model_name, {}).get("properties", {}).keys())
         leaked = props & forbidden_lab_fields

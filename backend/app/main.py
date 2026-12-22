@@ -753,6 +753,26 @@ def optimize_regimen_endpoint(request: Request, payload: RegimenOptimizeRequest)
     return run_regimen_optimization(payload)
 
 
+@app.post("/api/v1/optimize-regimen/verify-bundle")
+def verify_optimizer_bundle_endpoint(request: Request, payload: RegimenOptimizeRequest):
+    """Fast live verification of a clinician-customized problem-by-problem resolution bundle (<10 ms · No-SaMD · 0% PHI)."""
+    if payload.profile.is_hospital_setting and not _is_hospital_access_granted(request):
+        raise HTTPException(
+            status_code=403,
+            detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
+        )
+    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Has superado temporalmente el límite de consultas por minuto. Espera unos segundos.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    from app.engine.regimen_optimizer import verify_custom_resolution_bundle
+
+    return verify_custom_resolution_bundle(payload)
+
+
 @app.post("/api/v1/passive-adr-check", response_model=PassiveAdrAssessment)
 async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
     """Passive, opt-in free-text discomfort check (100% ephemeral in memory; never logs or persists user text)."""

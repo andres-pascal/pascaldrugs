@@ -29,6 +29,9 @@ async function proxyRequest(
         ...(request.headers.get("x-forwarded-for")
           ? { "X-Forwarded-For": request.headers.get("x-forwarded-for")! }
           : {}),
+        ...(request.headers.get("x-hospital-access-key")
+          ? { "X-Hospital-Access-Key": request.headers.get("x-hospital-access-key")! }
+          : {}),
       },
       body,
       cache: "no-store",

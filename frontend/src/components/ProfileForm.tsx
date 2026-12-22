@@ -57,6 +57,7 @@ interface ProfileFormProps {
   onConfirmCountry?: (iso2: string) => void;
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
   onOpenPgxTour?: () => void;
+  onLockHospitalMode?: () => void;
 }
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
@@ -181,6 +182,7 @@ export function ProfileForm({
   onConfirmCountry,
   onOpenPgxModal,
   onOpenPgxTour,
+  onLockHospitalMode,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
@@ -677,17 +679,30 @@ export function ProfileForm({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setShowLocalClassifier((s) => !s);
-                setLocalClassifierFeedback(null);
-              }}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 transition hover:bg-teal-50"
-            >
-              <Calculator className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-              {showLocalClassifier ? "Ocultar clasificador local" : "Clasificador rápido local (0 % PHI)"}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLocalClassifier((s) => !s);
+                  setLocalClassifierFeedback(null);
+                }}
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 transition hover:bg-teal-50"
+              >
+                <Calculator className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                {showLocalClassifier ? "Ocultar clasificador local" : "Clasificador rápido local (0 % PHI)"}
+              </button>
+              {onLockHospitalMode && (
+                <button
+                  type="button"
+                  onClick={onLockHospitalMode}
+                  title="Bloquear módulo Hospitalario y volver a vista Profesional ambulatoria"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"
+                >
+                  <Lock className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                  Bloquear
+                </button>
+              )}
+            </div>
           </div>
 
           {/* 100% Client-Side RAM-only Numeric-to-Categorical Helper */}

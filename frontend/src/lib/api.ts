@@ -1,3 +1,4 @@
+import { getHospitalAccessKeyInSession } from "./hospitalAccess";
 import type {
   AnalyzeRequest,
   AnalyzeResponse,
@@ -24,6 +25,9 @@ import type {
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
 
 function mapFriendlyError(status: number, fallbackDetail?: string): string {
+  if (status === 403) {
+    return fallbackDetail || "El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.";
+  }
   if (status === 422) {
     return "Revisa los nombres ingresados: usa entre 1 y 18 medicamentos válidos (o hasta 40 en entorno Hospitalario) sin símbolos extraños.";
   }
@@ -179,12 +183,31 @@ export async function matchMedicationBoxText(
   });
 }
 
+export async function verifyHospitalAccessCode(
+  code: string,
+  signal?: AbortSignal,
+): Promise<{ unlocked: boolean; detail_es: string }> {
+  return fetchJson("/hospital/unlock", {
+    method: "POST",
+    body: JSON.stringify({ code: code.trim() }),
+    signal,
+    timeoutMs: 12_000,
+  });
+}
+
+function buildHospitalHeaders(careSetting?: string): Record<string, string> {
+  if (careSetting !== "hospital_ward" && careSetting !== "icu") return {};
+  const key = getHospitalAccessKeyInSession();
+  return key ? { "X-Hospital-Access-Key": key } : {};
+}
+
 export async function analyzeMedications(
   payload: AnalyzeRequest,
   signal?: AbortSignal,
 ): Promise<AnalyzeResponse> {
   return fetchJson("/analyze", {
     method: "POST",
+    headers: buildHospitalHeaders(payload.profile?.care_setting),
     body: JSON.stringify(payload),
     signal,
     timeoutMs: 60_000,
@@ -197,6 +220,7 @@ export async function checkPassiveAdr(
 ): Promise<PassiveAdrAssessment> {
   return fetchJson("/passive-adr-check", {
     method: "POST",
+    headers: buildHospitalHeaders(payload.profile?.care_setting),
     body: JSON.stringify(payload),
     signal,
     timeoutMs: 15_000,

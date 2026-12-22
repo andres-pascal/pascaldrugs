@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, BookOpenCheck, Building2, Compass, FolderHeart, Globe, HeartHandshake, Languages, Network, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
+import { Award, BookOpenCheck, Building2, Compass, FolderHeart, Globe, HeartHandshake, Languages, Lock, Network, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
 import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
@@ -18,6 +18,7 @@ interface HeaderProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   isHospitalMode?: boolean;
+  hospitalUnlocked?: boolean;
   onSelectHospitalMode?: () => void;
   countryIso2?: string;
   countries?: CountryOption[];
@@ -37,6 +38,7 @@ export function Header({
   viewMode,
   onViewModeChange,
   isHospitalMode = false,
+  hospitalUnlocked = false,
   onSelectHospitalMode,
   countryIso2,
   countries = [],
@@ -314,14 +316,24 @@ export function Header({
                 type="button"
                 aria-pressed={viewMode === "professional" && isHospitalMode}
                 onClick={onSelectHospitalMode}
-                title={t.header.subtitleHospital}
+                title={
+                  hospitalUnlocked
+                    ? t.header.subtitleHospital
+                    : "Módulo Hospitalario bloqueado temporalmente (requiere contraseña)"
+                }
                 className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:text-xs ${
                   viewMode === "professional" && isHospitalMode
                     ? "bg-indigo-800 text-white shadow-sm"
-                    : "text-slate-700 hover:text-indigo-950"
+                    : hospitalUnlocked
+                      ? "text-slate-700 hover:text-indigo-950"
+                      : "text-slate-600 hover:text-indigo-950"
                 }`}
               >
-                <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {hospitalUnlocked ? (
+                  <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                )}
                 <span className="truncate">{t.header.lensHospital}</span>
               </button>
             )}

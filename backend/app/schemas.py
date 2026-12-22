@@ -1974,3 +1974,12 @@ class ProLicenseVerifyResponse(BaseModel):
     expires_at_iso: str | None = None
     days_remaining: int | None = None
     detail_es: str = ""
+
+
+class HospitalUnlockRequest(BaseModel):
+    code: str = Field(..., min_length=1, max_length=64)
+
+
+class HospitalUnlockResponse(BaseModel):
+    unlocked: bool
+    detail_es: str = ""

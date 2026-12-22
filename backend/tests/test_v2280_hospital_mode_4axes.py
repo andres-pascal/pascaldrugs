@@ -9,10 +9,47 @@ from fastapi.testclient import TestClient
 
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.engine.analyzer import run_analysis
-from app.main import app
+from app.main import app, rate_limiter
 from app.schemas import AnalyzeRequest, PatientProfileInput
 
 client = TestClient(app)
+HOSPITAL_HEADERS = {"X-Hospital-Access-Key": "GRECO"}
+
+
+def test_hospital_password_gate_enforced_on_api():
+    rate_limiter.reset()
+    # 1. Unlock endpoint rejects wrong password and accepts GRECO
+    r_bad = client.post("/api/v1/hospital/unlock", json={"code": "WRONG"})
+    assert r_bad.status_code == 403
+    r_lower = client.post("/api/v1/hospital/unlock", json={"code": "greco"})
+    assert r_lower.status_code == 403
+    r_ok = client.post("/api/v1/hospital/unlock", json={"code": "GRECO"})
+    assert r_ok.status_code == 200
+    assert r_ok.json()["unlocked"] is True
+
+    # 2. /api/v1/analyze blocks hospital_ward / icu without header or with wrong key
+    hosp_payload = {
+        "medications": ["Propofol", "Fentanilo"],
+        "profile": {"age_band": "65-79", "country_iso2": "CL", "care_setting": "icu"},
+        "use_live_apis": False,
+    }
+    assert client.post("/api/v1/analyze", json=hosp_payload).status_code == 403
+    assert (
+        client.post(
+            "/api/v1/analyze",
+            json=hosp_payload,
+            headers={"X-Hospital-Access-Key": "INVALID"},
+        ).status_code
+        == 403
+    )
+
+    # 3. Outpatient remains completely open without any hospital header
+    out_payload = {
+        "medications": ["Losartán", "Atorvastatina"],
+        "profile": {"age_band": "40-64", "country_iso2": "CL", "care_setting": "outpatient"},
+        "use_live_apis": False,
+    }
+    assert client.post("/api/v1/analyze", json=out_payload).status_code == 200
 
 
 def test_wave10d_propofol_in_catalog_and_icu_ddis():
@@ -23,6 +60,7 @@ def test_wave10d_propofol_in_catalog_and_icu_ddis():
 
     resp = client.post(
         "/api/v1/analyze",
+        headers=HOSPITAL_HEADERS,
         json={
             "medications": ["Propofol", "Fentanilo", "Amiodarona", "Ácido valproico"],
             "profile": {
@@ -61,9 +99,10 @@ def test_medication_cap_18_outpatient_vs_40_hospital():
     )
     assert r_out.status_code == 422
 
-    # Hospitalario (ward / ICU) accepts >20 up to 40 drugs!
+    # Hospitalario (ward / ICU) accepts >20 up to 40 drugs when unlocked with GRECO!
     r_hosp = client.post(
         "/api/v1/analyze",
+        headers=HOSPITAL_HEADERS,
         json={
             "medications": meds_22,
             "profile": {

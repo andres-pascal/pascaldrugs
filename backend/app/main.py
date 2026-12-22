@@ -3,6 +3,7 @@
 import asyncio
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+import hmac
 import logging
 import time
 import uuid
@@ -68,6 +69,8 @@ from app.schemas import (
     DrugSearchItem,
     GraphAtlasResponse,
     GuidelineCatalogResponse,
+    HospitalUnlockRequest,
+    HospitalUnlockResponse,
     LabReferenceCatalogResponse,
     PassiveAdrAssessment,
     PassiveAdrCheckRequest,
@@ -160,7 +163,7 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "If-None-Match"],
+    allow_headers=["Content-Type", "If-None-Match", "X-Hospital-Access-Key"],
     expose_headers=["ETag"],
 )
 
@@ -679,8 +682,46 @@ async def resolve_cima_barcode(
     return {"found": True, "status": status, **record}
 
 
+def _is_hospital_access_granted(request: Request) -> bool:
+    expected = (settings.hospital_access_code or "").strip()
+    if not expected:
+        return True
+    provided = (request.headers.get("x-hospital-access-key") or "").strip()
+    return bool(provided) and hmac.compare_digest(provided, expected)
+
+
+@app.post("/api/v1/hospital/unlock", response_model=HospitalUnlockResponse)
+def unlock_hospital_module(request: Request, payload: HospitalUnlockRequest):
+    """Temporary session password gate for the Hospitalario module (0% PHI)."""
+    ok, retry_after = rate_limiter.check(f"hospital_unlock:{_client_ip(request)}", 10)
+    if not ok:
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiados intentos de contraseña. Espera un minuto e inténtalo de nuevo.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    expected = (settings.hospital_access_code or "").strip()
+    if not expected:
+        return HospitalUnlockResponse(unlocked=True, detail_es="Módulo Hospitalario disponible.")
+    provided = payload.code.strip()
+    if not hmac.compare_digest(provided, expected):
+        raise HTTPException(
+            status_code=403,
+            detail="Contraseña incorrecta. Verifica la clave de acceso del módulo Hospitalario.",
+        )
+    return HospitalUnlockResponse(
+        unlocked=True,
+        detail_es="Módulo Hospitalario desbloqueado para esta sesión.",
+    )
+
+
 @app.post("/api/v1/analyze", response_model=AnalyzeResponse)
 async def analyze(request: Request, payload: AnalyzeRequest):
+    if payload.profile.is_hospital_setting and not _is_hospital_access_granted(request):
+        raise HTTPException(
+            status_code=403,
+            detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
+        )
     ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
     if not ok:
         raise HTTPException(
@@ -694,6 +735,11 @@ async def analyze(request: Request, payload: AnalyzeRequest):
 @app.post("/api/v1/passive-adr-check", response_model=PassiveAdrAssessment)
 async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
     """Passive, opt-in free-text discomfort check (100% ephemeral in memory; never logs or persists user text)."""
+    if payload.profile.is_hospital_setting and not _is_hospital_access_granted(request):
+        raise HTTPException(
+            status_code=403,
+            detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
+        )
     ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
     if not ok:
         raise HTTPException(

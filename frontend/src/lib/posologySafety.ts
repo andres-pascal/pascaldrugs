@@ -145,9 +145,25 @@ const PPI_PCAB_INNS = new Set([
   "lansoprazole",
   "rabeprazole",
   "dexlansoprazole",
+  "ilaprazole",
   "fexuprazan",
   "vonoprazan",
   "tegoprazan",
+]);
+
+const ACID_DEPENDENT_CRITICAL_INNS = new Set([
+  "dasatinib",
+  "erlotinib",
+  "gefitinib",
+  "ketoconazole",
+  "itraconazole",
+  "atazanavir",
+  "rilpivirine",
+  "pazopanib",
+  "posaconazole",
+  "bosutinib",
+  "neratinib",
+  "nilotinib",
 ]);
 
 const RAAS_INNS = new Set([
@@ -1512,6 +1528,66 @@ export function evaluatePosologyAlerts(
       suggested_check_es: "Marcar el anticoagulante anterior como «Suspender» o documentar puente.",
       source: "ESC · FDA SPL · AEMPS CIMA",
     });
+  }
+
+  // 10D. MANDATORY GASTRIC-pH CLASS SAFETY GATE (v2.30.2):
+  // Catches ANY active PPI or P-CAB (e.g. Fexuprazan, Vonoprazan, Tegoprazan, Omeprazole, Pantoprazole...)
+  // left active alongside Mycophenolate mofetil (unless EC-MPS / Myfortic® is explicitly documented)
+  // OR alongside critical acid-dependent oncology/antifungal/HIV drugs!
+  const activeMmfRow = activeItems.find((p) => p.drug_inn_en.toLowerCase() === "mycophenolate");
+  if (activeMmfRow) {
+    const mmfNoteCombined = `${activeMmfRow.drug_display_es} ${activeMmfRow.timing_note_es || ""}`.toLowerCase();
+    const isEcMpsDocumented = /myfortic|ec-?mps|s[oó]dico\s+ent|cubierta\s+ent[eé]rica/.test(mmfNoteCombined);
+    if (!isEcMpsDocumented) {
+      for (const acidRow of activeItems) {
+        const acidInn = acidRow.drug_inn_en.toLowerCase();
+        if (!PPI_PCAB_INNS.has(acidInn)) continue;
+        const isPcab = acidInn === "fexuprazan" || acidInn === "vonoprazan" || acidInn === "tegoprazan";
+        alerts.push({
+          alert_id: `mmf_acid_ph_clash_${acidInn}`,
+          rule_id: "DDI_DEPENDENT_MAX_DOSE",
+          severity: "critical",
+          drug_inn_en: acidInn,
+          drug_inn_es: acidRow.drug_display_es,
+          title_es: `¡ALTO! ${acidRow.drug_display_es} (${isPcab ? "P-CAB" : "IBP"}) reduce 30–50 % la absorción de Micofenolato mofetilo`,
+          detail_es: `${acidRow.drug_display_es} mantiene elevado el pH gástrico y reduce la disolución de Micofenolato mofetilo (MMF · riesgo de rechazo o brote). Separar horarios NO evita el choque. Solo es compatible si el paciente usa Micofenolato sódico entérico (Myfortic® / EC-MPS).`,
+          suggested_check_es:
+            "Pausar/sustituir este supresor ácido por Famotidina (ajustada a TFGe) o documentar «Myfortic® / EC-MPS» en la nota de Micofenolato.",
+          source: "FDA CellCept & Myfortic SPL §7 · EMA EPAR · Guías AST Trasplante",
+          quick_fix_label_es: `Pausar ${acidRow.drug_display_es.split(" (")[0]}`,
+          quick_fix_patch: {
+            status: "pause",
+            resume_days: 7,
+            timing_note_es: "Pausado por choque de pH con Micofenolato mofetilo (valorar Famotidina o Myfortic®/EC-MPS)",
+          },
+        });
+      }
+    }
+  }
+
+  for (const depRow of activeItems) {
+    const depInn = depRow.drug_inn_en.toLowerCase();
+    if (!ACID_DEPENDENT_CRITICAL_INNS.has(depInn)) continue;
+    for (const acidRow of activeItems) {
+      const acidInn = acidRow.drug_inn_en.toLowerCase();
+      if (!PPI_PCAB_INNS.has(acidInn) && acidInn !== "famotidine") continue;
+      alerts.push({
+        alert_id: `acid_dep_clash_${depInn}_${acidInn}`,
+        rule_id: "DDI_DEPENDENT_MAX_DOSE",
+        severity: "critical",
+        drug_inn_en: acidInn,
+        drug_inn_es: acidRow.drug_display_es,
+        title_es: `¡ALTO! ${acidRow.drug_display_es} bloquea la absorción ácida de ${depRow.drug_display_es}`,
+        detail_es: `La supresión ácida sostenida reduce drásticamente la absorción de ${depRow.drug_display_es} con riesgo de fracaso terapéutico. Valorar suspender/pausar ${acidRow.drug_display_es} y usar antiácido local separado ≥2 h si es necesario.`,
+        suggested_check_es: `Marcar ${acidRow.drug_display_es} como «Suspender» o «Pausar» antes de emitir el plan.`,
+        source: "FDA SPL §7 · EMA EPAR · AEMPS CIMA",
+        quick_fix_label_es: `Suspender ${acidRow.drug_display_es.split(" (")[0]}`,
+        quick_fix_patch: {
+          status: "stop",
+          timing_note_es: `Suspendido por choque crítico de pH gástrico con ${depRow.drug_display_es.split(" (")[0]}`,
+        },
+      });
+    }
   }
 
   // Sort: critical first, then major, then caution

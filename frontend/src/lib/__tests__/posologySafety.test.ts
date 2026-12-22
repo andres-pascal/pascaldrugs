@@ -638,4 +638,50 @@ describe("posologySafety — P0 prescribing-error guardrails", () => {
       ),
     ).toBe(false);
   });
+
+  it("v2.30.2 blocks active Fexuprazan (P-CAB) alongside active Mycophenolate mofetil until paused or Myfortic/EC-MPS is documented", () => {
+    const data = makeBaseAnalyzeResponse();
+    const clashingPlan: AgreedDrugPosology[] = [
+      {
+        drug_inn_en: "fexuprazan",
+        drug_display_es: "Fexuprazán",
+        status: "keep",
+        dose_value: 40,
+        dose_unit: "mg",
+        frequency_code: "q24h_am",
+      },
+      {
+        drug_inn_en: "mycophenolate",
+        drug_display_es: "Micofenolato (Mofetilo / Sódico)",
+        status: "keep",
+        dose_value: 1000,
+        dose_unit: "mg",
+        frequency_code: "q12h",
+      },
+    ];
+
+    const clashAlerts = evaluatePosologyAlerts(clashingPlan, data);
+    const fexuAlert = clashAlerts.find((a) => a.alert_id === "mmf_acid_ph_clash_fexuprazan");
+    expect(fexuAlert).toBeDefined();
+    expect(fexuAlert?.severity).toBe("critical");
+    expect(fexuAlert?.quick_fix_patch?.status).toBe("pause");
+
+    // 1. Documenting Myfortic / EC-MPS on Mycophenolate clears the pH clash
+    const withEcMps: AgreedDrugPosology[] = clashingPlan.map((p) =>
+      p.drug_inn_en === "mycophenolate"
+        ? { ...p, timing_note_es: "Confirmado Micofenolato sódico entérico (Myfortic® / EC-MPS)" }
+        : p,
+    );
+    expect(
+      evaluatePosologyAlerts(withEcMps, data).some((a) => a.alert_id === "mmf_acid_ph_clash_fexuprazan"),
+    ).toBe(false);
+
+    // 2. Pausing Fexuprazan also clears the pH clash
+    const withPausedFexu: AgreedDrugPosology[] = clashingPlan.map((p) =>
+      p.drug_inn_en === "fexuprazan" ? { ...p, status: "pause", resume_days: 7 } : p,
+    );
+    expect(
+      evaluatePosologyAlerts(withPausedFexu, data).some((a) => a.alert_id === "mmf_acid_ph_clash_fexuprazan"),
+    ).toBe(false);
+  });
 });

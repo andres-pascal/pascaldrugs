@@ -290,9 +290,31 @@ def evaluate_candidate_against_cube(
         if cand_is_2c19_inh and any(r.enzyme == "CYP2C19" and r.is_prodrug_activation for r in active_roles):
             avoid_reasons.append(f"Reduce activación CYP2C19 de {clean_disp}.")
 
-        # Acid-dependent oncology/antifungal/HIV drugs + acid suppression
+        # Acid-dependent oncology/antifungal/HIV drugs + acid suppression (all PPIs, P-CABs & Famotidine)
         if active_inn in _ACID_DEPENDENT_INNS and cand_is_acid_supp:
             avoid_reasons.append(f"Contraindicado con {clean_disp}: la supresión ácida reduce su absorción.")
+
+        # Mycophenolate mofetil (MMF) + ALL PPIs & P-CABs (ATC A02BC — Famotidine is compatible!)
+        cand_entry_for_atc = DRUG_BY_INN_EN.get(inn_clean)
+        cand_is_ppi_or_pcab = (
+            ("ppi" in cand_tags or (inn_clean in _ACID_SUPPRESSANT_INNS and inn_clean != "famotidine"))
+            or bool(cand_entry_for_atc and (cand_entry_for_atc.atc_code or "").upper().startswith("A02BC"))
+        )
+        if active_inn == "mycophenolate" and cand_is_ppi_or_pcab:
+            avoid_reasons.append(
+                f"Evitar con {clean_disp} (MMF): todos los IBP y P-CAB reducen su absorción por pH gástrico "
+                f"(solo compatible si usa Myfortic®/EC-MPS; con MMF preferir Famotidina)."
+            )
+        if inn_clean == "mycophenolate":
+            act_entry_for_atc = DRUG_BY_INN_EN.get(active_inn)
+            act_is_ppi_or_pcab = (
+                ("ppi" in active_tags or (active_inn in _ACID_SUPPRESSANT_INNS and active_inn != "famotidine"))
+                or bool(act_entry_for_atc and (act_entry_for_atc.atc_code or "").upper().startswith("A02BC"))
+            )
+            if act_is_ppi_or_pcab:
+                caution_reasons.append(
+                    f"Cruce pH gástrico con {clean_disp}: usar sal entérica EC-MPS (Myfortic®) o cambiar {clean_disp} por Famotidina."
+                )
 
         # Dual RAAS blockade
         if "raas_blocker" in cand_tags and "raas_blocker" in active_tags:

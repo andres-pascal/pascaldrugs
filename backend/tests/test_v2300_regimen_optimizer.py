@@ -255,3 +255,79 @@ def test_v2301_excluding_all_clean_swaps_still_guarantees_mbe_pgx_guideline_supp
             for o in grp["options"]
         ), f"{grp['drug_inn_en']} missing actionable MBE/PGx/Guideline fallback"
 
+
+@pytest.mark.asyncio
+async def test_v2302_core_ddi_engine_catches_fexuprazan_and_all_pcabs_ppis_with_mycophenolate():
+    """v2.30.2: Main analyzer (ddi_engine) MUST emit a major PK gastric-pH DDI for Fexuprazan + Mycophenolate (and Vonoprazan/Tegoprazan/Rabeprazole/Lansoprazole), while Famotidine stays clean."""
+    # Exact regimen from user PDF where Fexuprazan previously slipped past run_analysis
+    res = await run_analysis(
+        AnalyzeRequest(
+            medications=["Amitriptilina", "Azitromicina", "Clopidogrel", "Fexuprazán", "Loperamida", "Micofenolato"],
+            profile=PatientProfileInput(
+                age_band="40-64",
+                country_iso2="CO",
+                renal_status="moderate_ckd",
+                hepatic_status="impaired",
+            ),
+            use_live_apis=False,
+        )
+    )
+    fexu_mmf = [
+        it
+        for it in res.interactions
+        if {it.drug_a_en, it.drug_b_en} == {"mycophenolate", "fexuprazan"}
+    ]
+    assert len(fexu_mmf) == 1
+    assert fexu_mmf[0].severity == "major"
+    assert fexu_mmf[0].actionability_tier == "avoid_modify"
+    assert fexu_mmf[0].spacing_solvable is False
+    assert any("Myfortic" in alt.label_es for alt in fexu_mmf[0].structured_alternatives)
+    assert any("Famotidina" in alt.label_es for alt in fexu_mmf[0].structured_alternatives)
+
+    # All other P-CABs & uncovered PPIs must also fire major DDI with mycophenolate
+    for drug_es, inn_en in (
+        ("Vonoprazán", "vonoprazan"),
+        ("Tegoprazán", "tegoprazan"),
+        ("Rabeprazol", "rabeprazole"),
+        ("Lansoprazol", "lansoprazole"),
+    ):
+        r2 = await run_analysis(
+            AnalyzeRequest(
+                medications=["Micofenolato", drug_es],
+                profile=PatientProfileInput(age_band="40-64", country_iso2="CO"),
+                use_live_apis=False,
+            )
+        )
+        hits = [it for it in r2.interactions if {it.drug_a_en, it.drug_b_en} == {"mycophenolate", inn_en}]
+        assert len(hits) == 1 and hits[0].severity == "major", f"{inn_en} + mycophenolate must emit major DDI"
+
+    # Famotidine (H2RA) stays compatible with Mycophenolate (no major gastric-pH block)
+    r_famo = await run_analysis(
+        AnalyzeRequest(
+            medications=["Micofenolato", "Famotidina"],
+            profile=PatientProfileInput(age_band="40-64", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    assert not any(
+        {it.drug_a_en, it.drug_b_en} == {"mycophenolate", "famotidine"} and it.severity == "major"
+        for it in r_famo.interactions
+    )
+
+
+def test_v2302_ebm_candidate_evaluator_blocks_fexuprazan_and_ppis_with_mycophenolate():
+    """v2.30.2: EBM exploratory chip safety evaluator must flag Fexuprazan/Pantoprazole as 'avoid' when Mycophenolate is active (leaving Famotidine compatible)."""
+    from app.engine.lab_guideline_engine import evaluate_candidate_against_cube
+
+    active = {"mycophenolate": "Micofenolato (Mofetilo / Sódico)", "clopidogrel": "Clopidogrel"}
+    prof = PatientProfileInput(age_band="40-64", country_iso2="CO")
+
+    for bad_inn in ("fexuprazan", "vonoprazan", "tegoprazan", "pantoprazole", "rabeprazole"):
+        status, reasons, _ = evaluate_candidate_against_cube(bad_inn, active, prof)
+        assert status == "avoid", f"{bad_inn} should be 'avoid' alongside mycophenolate, got {status}"
+        assert any("Micofenolato" in r for r in reasons)
+
+    famo_status, _, _ = evaluate_candidate_against_cube("famotidine", active, prof)
+    assert famo_status == "compatible"
+
+

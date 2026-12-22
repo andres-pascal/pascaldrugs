@@ -33,6 +33,45 @@ from app.schemas import (
 )
 
 
+_PPI_AND_PCAB_CLASS_INNS: frozenset[str] = frozenset(
+    {
+        "omeprazole",
+        "esomeprazole",
+        "pantoprazole",
+        "rabeprazole",
+        "lansoprazole",
+        "dexlansoprazole",
+        "ilaprazole",
+        "fexuprazan",
+        "vonoprazan",
+        "tegoprazan",
+    }
+)
+_PCAB_CLASS_INNS: frozenset[str] = frozenset({"fexuprazan", "vonoprazan", "tegoprazan"})
+_ACID_DEPENDENT_CRITICAL_INNS: frozenset[str] = frozenset(
+    {
+        "dasatinib",
+        "erlotinib",
+        "gefitinib",
+        "ketoconazole",
+        "itraconazole",
+        "atazanavir",
+        "rilpivirine",
+        "pazopanib",
+        "posaconazole",
+        "bosutinib",
+        "neratinib",
+        "nilotinib",
+    }
+)
+
+
+def _is_ppi_or_pcab_drug(drug: NormalizedDrug) -> bool:
+    if drug.inn_en in _PPI_AND_PCAB_CLASS_INNS:
+        return True
+    return _drug_atc(drug).startswith("A02BC")
+
+
 def _drug_atc(drug: NormalizedDrug) -> str:
     code = (drug.atc_code or "").strip().upper()
     if not code and drug.inn_en:
@@ -2236,6 +2275,150 @@ def analyze_concomitant_interactions(
                     symptoms_to_watch_es=sym,
                     management_es="Consultar con el médico o farmacéutico si conviene vigilar síntomas, ajustar dosis o considerar una alternativa sin interacción en esta vía.",
                     source=top_ev.source,
+                )
+            )
+
+    # 1B. Class-level Gastric-pH PK Safety Net (v2.30.2):
+    # Catches ALL ATC A02BC (PPIs + P-CABs like Fexuprazan/Vonoprazan/Tegoprazan) with Mycophenolate mofetil (MMF)
+    # AND all acid suppressants (A02BC + Famotidine) with critical gastric-pH-dependent drugs (TKIs, azoles, HIV),
+    # guaranteeing zero blind spots even when an individual pairwise row isn't manually listed!
+    mmf_drug = drug_by_en.get("mycophenolate")
+    if mmf_drug is not None:
+        for acid_blocker in drugs:
+            if acid_blocker.inn_en == "mycophenolate" or not _is_ppi_or_pcab_drug(acid_blocker):
+                continue
+            pair_key = tuple(sorted(["mycophenolate", acid_blocker.inn_en]))
+            if pair_key in pk_covered_pairs:
+                continue
+            pk_covered_pairs.add(pair_key)
+            is_pcab = acid_blocker.inn_en in _PCAB_CLASS_INNS
+            class_lbl = "P-CAB (bloqueador ácido competitivo de potasio)" if is_pcab else "IBP"
+            short_acid = acid_blocker.inn_es.split(" (")[0].strip()
+            short_mmf = mmf_drug.inn_es.split(" (")[0].strip()
+            interactions.append(
+                InteractionFinding(
+                    drug_a_es=mmf_drug.inn_es,
+                    drug_b_es=acid_blocker.inn_es,
+                    drug_a_en=mmf_drug.inn_en,
+                    drug_b_en=acid_blocker.inn_en,
+                    involved_drugs_en=[mmf_drug.inn_en, acid_blocker.inn_en],
+                    severity="major",
+                    actionability_tier="avoid_modify",
+                    resolution_owner="prescriber",
+                    spacing_solvable=False,
+                    interaction_context=_compute_interaction_context([mmf_drug, acid_blocker], any_chronic),
+                    mechanism_type="PK",
+                    shared_pathways=["pH gástrico elevado (reducción de absorción de Micofenolato mofetilo)"],
+                    title_es=(
+                        f"{short_acid} ({'P-CAB' if is_pcab else 'IBP'}) reduce 30–50 % la absorción de Micofenolato mofetilo (riesgo de rechazo / brote)"
+                    ),
+                    patient_title_es=f"{short_acid} puede restar efecto protector a tu {short_mmf} (consultar con tu equipo tratante)",
+                    patient_summary_es=(
+                        f"Al bloquear con fuerza el ácido del estómago ({class_lbl}), {short_acid} dificulta que el micofenolato mofetilo (CellCept®) "
+                        f"se disuelva y absorba bien, lo que puede bajar sus niveles protectores. Separar los horarios NO evita el problema "
+                        f"(salvo que uses la presentación entérica Myfortic®). No suspendas tu inmunosupresor por cuenta propia."
+                    ),
+                    caregiver_summary_es=_caregiver_note_for_interaction(
+                        short_mmf,
+                        short_acid,
+                        False,
+                        "Confirmar con el médico o equipo de trasplante/reumatología si usa MMF (CellCept®) o sal entérica (Myfortic®) y valorar alternativa gástrica.",
+                    ),
+                    clinical_detail_es=(
+                        f"Efecto de clase de supresión ácida sostenida (ATC A02BC · {class_lbl}): "
+                        + (
+                            "los P-CAB elevan el pH intragástrico >4 de forma rápida y sostenida durante 24 h (incluso mayor que los IBP clásicos), "
+                            if is_pcab
+                            else "los IBP elevan de forma sostenida el pH intragástrico, "
+                        )
+                        + "impidiendo la disolución dependiente de ácido de micofenolato mofetilo (MMF, ↓AUC MPA 30–50 %). "
+                        "NO afecta al micofenolato sódico con cubierta entérica (EC-MPS / Myfortic®). Separar horarios no corrige la interacción."
+                    ),
+                    red_flag_symptoms_es=["fiebre o malestar inesperado", "dolor en zona del injerto o disminución de orina", "reactivación de síntomas autoinmunes"],
+                    symptoms_to_watch_es=["disminución de orina", "fiebre", "brote de la enfermedad de base"],
+                    management_es=(
+                        f"NO suspender {short_mmf}. Confirmar si la presentación actual es MMF (CellCept®) o micofenolato sódico entérico (Myfortic® / EC-MPS). "
+                        f"Si usa MMF, valorar cambiar a Myfortic®, sustituir {short_acid} por Famotidina (ajustada a función renal) o desescalar supresor ácido según guía AGA/ACG."
+                    ),
+                    alternative_discussion_es=(
+                        f"Opciones basadas en evidencia: (1) confirmar/cambiar a Micofenolato sódico entérico (Myfortic® / EC-MPS), inmune al pH gástrico; "
+                        f"(2) sustituir {short_acid} por Famotidina ajustada a TFGe (sin choque CYP2C19 con Clopidogrel); "
+                        f"(3) reevaluar indicación estricta de supresión ácida (Guía AGA/ACG Deprescripción)."
+                    ),
+                    structured_alternatives=[
+                        TherapeuticOption(
+                            option_id=f"mmf_{acid_blocker.inn_en}_myfortic",
+                            action_type="dose_adjust",
+                            target_drug_es=short_mmf,
+                            label_es="Confirmar o valorar Micofenolato sódico entérico (Myfortic® / EC-MPS) — inmune al pH gástrico",
+                            rationale_es="La cubierta entérica EC-MPS se disuelve en intestino delgado y no se ve afectada por IBP ni P-CAB.",
+                            public_formulary_friendly=True,
+                        ),
+                        TherapeuticOption(
+                            option_id=f"mmf_{acid_blocker.inn_en}_famotidine",
+                            action_type="switch_drug",
+                            target_drug_es=short_acid,
+                            label_es=f"Sustituir {short_acid} por Famotidina (ajustada a función renal) si la indicación gástrica lo permite",
+                            rationale_es="Menor impacto sobre la disolución de MMF que los IBP y P-CAB, y sin inhibición CYP2C19.",
+                            public_formulary_friendly=True,
+                        ),
+                    ],
+                    monitoring_labs_es=["Creatinina / función del injerto y vigilancia clínica de actividad inmunológica"],
+                    source="FDA CellCept & Myfortic SPL §7 · EMA EPAR · Guías AST Trasplante · Farmacología P-CAB/IBP",
+                )
+            )
+
+    for acid_dep in drugs:
+        if acid_dep.inn_en not in _ACID_DEPENDENT_CRITICAL_INNS:
+            continue
+        for acid_blocker in drugs:
+            if acid_blocker.inn_en == acid_dep.inn_en:
+                continue
+            if not (_is_ppi_or_pcab_drug(acid_blocker) or acid_blocker.inn_en == "famotidine"):
+                continue
+            pair_key = tuple(sorted([acid_dep.inn_en, acid_blocker.inn_en]))
+            if pair_key in pk_covered_pairs:
+                continue
+            pk_covered_pairs.add(pair_key)
+            short_dep = acid_dep.inn_es.split(" (")[0].strip()
+            short_blk = acid_blocker.inn_es.split(" (")[0].strip()
+            interactions.append(
+                InteractionFinding(
+                    drug_a_es=acid_dep.inn_es,
+                    drug_b_es=acid_blocker.inn_es,
+                    drug_a_en=acid_dep.inn_en,
+                    drug_b_en=acid_blocker.inn_en,
+                    involved_drugs_en=[acid_dep.inn_en, acid_blocker.inn_en],
+                    severity="major",
+                    actionability_tier="avoid_modify",
+                    resolution_owner="prescriber",
+                    spacing_solvable=False,
+                    interaction_context=_compute_interaction_context([acid_dep, acid_blocker], any_chronic),
+                    mechanism_type="PK",
+                    shared_pathways=["pH gástrico elevado (pérdida de absorción dependiente de ácido)"],
+                    title_es=f"EVITAR: {short_blk} reduce drásticamente la absorción de {short_dep} (pH gástrico)",
+                    patient_title_es=f"NO combinar así: {short_blk} puede impedir que {short_dep} se absorba bien",
+                    patient_summary_es=(
+                        f"{short_dep} necesita acidez normal en el estómago para pasar a la sangre. "
+                        f"{short_blk} mantiene el ácido bloqueado muchas horas y puede causar pérdida de eficacia del tratamiento."
+                    ),
+                    caregiver_summary_es=_caregiver_note_for_interaction(
+                        short_dep,
+                        short_blk,
+                        False,
+                        f"Consultar con el especialista antes de tomar {short_blk} junto a {short_dep}.",
+                    ),
+                    clinical_detail_es=(
+                        f"Interacción farmacocinética de clase por pH intragástrico elevado ({short_blk} + {short_dep}): "
+                        "la supresión ácida sostenida reduce de forma marcada la biodisponibilidad oral (↓AUC 40–75 %) con riesgo de fracaso terapéutico."
+                    ),
+                    red_flag_symptoms_es=["pérdida de control de la enfermedad tratada", "consultar con especialista antes de combinar"],
+                    symptoms_to_watch_es=["falta de respuesta clínica"],
+                    management_es=(
+                        f"Evitar coadministración de {short_blk} con {short_dep}; si requiere alivio puntual de acidez, "
+                        f"valorar antiácido local (Almagato / Al-Mg) separado ≥2 horas según ficha técnica."
+                    ),
+                    source="FDA SPL §7 · EMA EPAR · AEMPS CIMA",
                 )
             )
 

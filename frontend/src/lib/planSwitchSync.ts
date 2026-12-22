@@ -135,6 +135,7 @@ export interface ApplySwitchParams {
   posologyRefsByInn: Record<string, DrugPosologyReference>;
   linkedByOption: Record<string, SwitchLinkRecord>;
   customNoteEs?: string | null;
+  pauseResumeDays?: number | null;
 }
 
 export interface ApplySwitchResult {
@@ -164,6 +165,7 @@ export function applySwitchConductaToPosologies({
   posologyRefsByInn,
   linkedByOption,
   customNoteEs,
+  pauseResumeDays,
 }: ApplySwitchParams): ApplySwitchResult {
   let nextPosologies = [...currentPosologies];
   const nextLinked: Record<string, SwitchLinkRecord> = { ...linkedByOption };
@@ -307,12 +309,12 @@ export function applySwitchConductaToPosologies({
       mappedStatus === "stop"
         ? cleanRepDisp
           ? `Sustituido por ${cleanRepDisp}`
-          : labelEs.slice(0, 52)
+          : labelEs.slice(0, 90)
         : null;
     const stopNote = customNoteEs
       ? baseStopNote
-        ? `${customNoteEs} · ${baseStopNote}`.slice(0, 72)
-        : customNoteEs.slice(0, 72)
+        ? `${baseStopNote} · ${customNoteEs}`.slice(0, 140)
+        : customNoteEs.slice(0, 140)
       : baseStopNote;
     const syncedTarget: AgreedDrugPosology = {
       drug_inn_en: targetKey,
@@ -320,7 +322,7 @@ export function applySwitchConductaToPosologies({
       status: mappedStatus,
       dose_value: null,
       duration_days: null,
-      resume_days: mappedStatus === "pause" ? 14 : null,
+      resume_days: mappedStatus === "pause" ? (pauseResumeDays ?? 14) : null,
       timing_note_es: stopNote,
     };
     const existingTargetIdx = nextPosologies.findIndex(
@@ -386,8 +388,8 @@ export function applySwitchConductaToPosologies({
       resume_days: null,
       timing_note_es: customNoteEs
         ? matchedTarget
-          ? `${customNoteEs} · Reemplaza a ${targetCleanEs}`.slice(0, 72)
-          : customNoteEs.slice(0, 72)
+          ? `Reemplaza a ${targetCleanEs} · ${customNoteEs}`.slice(0, 140)
+          : customNoteEs.slice(0, 140)
         : matchedTarget
           ? `Reemplaza a ${targetCleanEs}`
           : null,

@@ -973,7 +973,7 @@ EXPLORATORY_ALTERNATIVES_BY_GUIDELINE: dict[str, tuple[ExploratoryOptionSpec, ..
                 "Verificar siempre la disponibilidad local/financiación frente a pantoprazol o rabeprazol (1.ª opción de amplio acceso).",
             ),
             cautions_and_monitoring_es=(
-                "Se metaboliza por CYP3A4: vigilar si coexisten inductores fuertes (rifampicina, carbamazepina) o fármacos dependientes de pH ácido gástrico (itraconazol, dasatinib).",
+                "Se metaboliza por CYP3A4: vigilar si coexisten inductores fuertes (rifampicina, carbamazepina) o fármacos dependientes de pH ácido gástrico (Micofenolato mofetilo MMF, itraconazol, dasatinib). Con MMF usar Myfortic® (EC-MPS) o Famotidina.",
             ),
             patient_plain_es="Fexuprazán pertenece a una familia moderna (P-CAB) que protege el estómago por un mecanismo distinto al omeprazol y sin frenar a clopidogrel; puede conversarse con el médico si se busca esta opción.",
             official_source_url="https://cpicpgx.org/guidelines/",

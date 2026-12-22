@@ -878,12 +878,32 @@ export function RegimenOptimizerModal({
                                 <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-900 ring-1 ring-emerald-200">
                                   {path.resolved_edge_ids.length} conflicto(s) resuelto(s)
                                 </span>
+                                {path.remaining_edge_ids.length > 0 && (
+                                  <span className="inline-flex items-center gap-0.5 rounded bg-rose-50 px-1.5 py-0.5 text-rose-900 ring-1 ring-rose-300">
+                                    <AlertTriangle className="h-3 w-3" /> {path.remaining_edge_ids.length} pendiente(s)
+                                  </span>
+                                )}
                                 {path.anchors_preserved && (
                                   <span className="inline-flex items-center gap-0.5 rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-900 ring-1 ring-indigo-200">
                                     <ShieldCheck className="h-3 w-3" /> Anclas protegidas
                                   </span>
                                 )}
                               </div>
+
+                              {/* Explicit Pending / Unresolved Conflicts Warning inside Path Card (v2.30.2) */}
+                              {path.remaining_edge_ids.length > 0 && path.residual_notes_es.length > 0 && (
+                                <div className="rounded-lg border border-rose-200 bg-rose-50/85 px-2.5 py-1.5 text-[10.5px] text-rose-950">
+                                  <div className="flex items-center gap-1 font-extrabold text-rose-900">
+                                    <AlertTriangle className="h-3 w-3 shrink-0 text-rose-700" />
+                                    Conflicto(s) aún activo(s) con esta ruta:
+                                  </div>
+                                  <ul className="mt-0.5 space-y-0.5 pl-4 list-disc text-[10px] leading-snug text-rose-900">
+                                    {path.residual_notes_es.slice(0, 2).map((rn) => (
+                                      <li key={rn}>{rn}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
                             </div>
 
                             <div className="flex flex-wrap gap-1.5 border-t border-slate-200/80 pt-2.5">

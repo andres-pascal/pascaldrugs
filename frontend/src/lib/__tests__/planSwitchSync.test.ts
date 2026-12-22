@@ -193,4 +193,42 @@ describe("planSwitchSync (Conductas acordadas -> Posología)", () => {
       "Ancla protegida",
     );
   });
+
+  it("v2.30.2 respects pauseResumeDays consistently and never clips replacement drug names in timing_note_es", () => {
+    const paused = applySwitchConductaToPosologies({
+      optionId: "opt_mbe_deprescribe_ppi:omeprazole",
+      isSelecting: true,
+      actionType: "pause_temporary",
+      targetDrugEs: "Omeprazol",
+      labelEs: "Reevaluar indicación estricta de Omeprazol / desescalar",
+      currentPosologies: [],
+      dataDrugs: MOCK_DRUGS,
+      posologyRefsByInn: {},
+      linkedByOption: {},
+      customNoteEs: "Desescalada gradual / reevaluación clínica de Omeprazol",
+      pauseResumeDays: 7,
+    });
+    expect(paused.nextPosologies.find((p) => p.drug_inn_en === "omeprazole")?.resume_days).toBe(7);
+
+    const swapped = applySwitchConductaToPosologies({
+      optionId: "opt_swap:omeprazole_to_famotidine",
+      isSelecting: true,
+      actionType: "switch_drug",
+      targetDrugEs: "Omeprazol",
+      labelEs: "Sustituir Omeprazol por Famotidina",
+      replacementInnEn: "famotidine",
+      replacementDisplayEs: "Famotidina",
+      currentPosologies: [],
+      dataDrugs: MOCK_DRUGS,
+      posologyRefsByInn: {},
+      linkedByOption: {},
+      customNoteEs: "Relevo simulado por Famotidina (menor carga de cruces en simulación)",
+    });
+    expect(swapped.nextPosologies.find((p) => p.drug_inn_en === "omeprazole")?.timing_note_es).toContain(
+      "Sustituido por Famotidina",
+    );
+    expect(swapped.nextPosologies.find((p) => p.drug_inn_en === "famotidine")?.timing_note_es).toContain(
+      "Reemplaza a Omeprazol",
+    );
+  });
 });

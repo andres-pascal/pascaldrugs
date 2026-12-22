@@ -1306,7 +1306,8 @@ export function ActionPlanBuilder({
       dataDrugs: data.drugs,
       posologyRefsByInn,
       linkedByOption,
-      customNoteEs: opt.suggested_timing_note_es || opt.mechanism_basis_es.slice(0, 68),
+      customNoteEs: opt.suggested_timing_note_es || opt.mechanism_basis_es.slice(0, 96),
+      pauseResumeDays: mappedAction === "pause_temporary" ? 7 : null,
     });
 
     setLinkedByOption(syncRes.nextLinkedByOption);
@@ -1398,7 +1399,8 @@ export function ActionPlanBuilder({
         dataDrugs: data.drugs,
         posologyRefsByInn,
         linkedByOption: workingLinked,
-        customNoteEs: step.suggested_timing_note_es || step.mechanism_basis_es.slice(0, 68),
+        customNoteEs: step.suggested_timing_note_es || step.mechanism_basis_es.slice(0, 96),
+        pauseResumeDays: mappedAction === "pause_temporary" ? 7 : null,
       });
       workingPos = syncRes.nextPosologies;
       workingLinked = syncRes.nextLinkedByOption;
@@ -1460,11 +1462,26 @@ export function ActionPlanBuilder({
   };
 
   const updateResumeDays = (optionId: string, days: number | null) => {
+    const linkedStoppedInn = linkedByOption[optionId]?.stoppedTargetInn?.toLowerCase() || null;
+    const dec = currentPlan.decisions.find((d) => d.option_id === optionId);
+    const targetNorm = dec?.target_drug_es?.trim().toLowerCase() || null;
     onChangePlan({
       ...currentPlan,
       decisions: currentPlan.decisions.map((d) =>
         d.option_id === optionId ? { ...d, resume_days: days } : d,
       ),
+      posologies: currentPosologies.map((p) => {
+        if (p.status !== "pause") return p;
+        const pInn = p.drug_inn_en.toLowerCase();
+        const pDisp = p.drug_display_es.split(" (")[0].trim().toLowerCase();
+        if (
+          (linkedStoppedInn && pInn === linkedStoppedInn) ||
+          (targetNorm && (pDisp === targetNorm || pInn === targetNorm))
+        ) {
+          return { ...p, resume_days: days };
+        }
+        return p;
+      }),
     });
   };
 

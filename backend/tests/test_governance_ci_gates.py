@@ -153,6 +153,7 @@ def _clinical_content_files() -> list[Path]:
         "country_health_systems.py",
         "national_portals.py",
         "hospital_safety_catalog.py",
+        "hospital_stratum_adjustments.py",
     ):
         files.extend(sorted(DATA_DIR.glob(pattern)))
     hosp_engine = BACKEND_DIR / "app" / "engine" / "hospital_safety_engine.py"
@@ -390,6 +391,12 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
 
     hosp_orphans = sorted(inn for inn in ALL_HOSPITAL_CATALOG_INNS if inn not in DRUG_BY_INN_EN)
     assert hosp_orphans == [], f"Gate 4 violation: orphan INNs in hospital_safety_catalog.py: {hosp_orphans}"
+    from app.data.hospital_stratum_adjustments import ALL_HOSPITAL_STRATUM_INNS
+
+    stratum_orphans = sorted(inn for inn in ALL_HOSPITAL_STRATUM_INNS if inn not in DRUG_BY_INN_EN)
+    assert stratum_orphans == [], (
+        f"Gate 4 violation: orphan INNs in hospital_stratum_adjustments.py: {stratum_orphans}"
+    )
     dnc_non_oral_overlap = sorted(ENTERAL_DO_NOT_CRUSH_INNS & NON_ORAL_DNC_EXCLUSIONS)
     assert dnc_non_oral_overlap == [], (
         f"Gate 4 violation: parenteral/non-oral drugs leaked into ENTERAL_DO_NOT_CRUSH_INNS: {dnc_non_oral_overlap}"

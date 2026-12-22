@@ -61,6 +61,7 @@ export interface HospitalSafetyFinding {
   linked_lab_exam_ids: string[];
   source_citation: string;
   official_reference_url?: string | null;
+  structured_options?: TherapeuticOption[];
 }
 
 export interface HospitalAxisSummaryCard {
@@ -591,6 +592,7 @@ export interface TherapeuticOption {
   replacement_drug_es?: string | null;
   applicable_phenotypes?: PhenotypeCode[];
   evidence_grade_label_es?: string | null;
+  suggested_timing_note_es?: string | null;
 }
 
 export interface MonitoringOrder {
@@ -1617,7 +1619,15 @@ export interface TypicalRegimenItem {
   unit: string;
   frequency_code: string;
   duration_days_hint?: number | null;
-  population: "adult" | "older_adult" | "pediatric" | "renal_ckd";
+  population:
+    | "adult"
+    | "older_adult"
+    | "pediatric"
+    | "renal_ckd"
+    | "renal_hd_crrt"
+    | "hepatic_child"
+    | "nutrition_route"
+    | "icu_arc";
   note_es?: string | null;
 }
 
@@ -1632,7 +1642,17 @@ export interface LiquidConcentrationItem {
 }
 
 export interface PosologyCapBreakdown {
-  source_kind: "adult_label" | "renal" | "hepatic" | "older_adult" | "pediatric" | "ddi" | "exposure" | "pgx";
+  source_kind:
+    | "adult_label"
+    | "renal"
+    | "hepatic"
+    | "older_adult"
+    | "pediatric"
+    | "ddi"
+    | "exposure"
+    | "pgx"
+    | "nutrition"
+    | "metabolic";
   max_daily_dose: number;
   unit: string;
   reason_es: string;
@@ -1694,6 +1714,7 @@ export interface PosologyAlert {
     | "ALLERGY_OR_CONTRAINDICATION"
     | "PGX_DOSE_OR_CONTRAINDICATION"
     | "PGX_EXPLORATORY_CONFIRM_REQUIRED"
+    | "HOSPITAL_4AXIS_SAFETY"
     | "ISMP_NOTATION_OR_HIGH_ALERT";
   severity: "critical" | "major" | "caution";
   drug_inn_en: string;
@@ -1897,6 +1918,7 @@ export interface PresetRegimen {
 
 export type PlanEvidenceBasisKind =
   | "duplication"
+  | "hospital_4axis"
   | "pgx_adjustment"
   | "ddi_pgx"
   | "mechanism_function"

@@ -546,6 +546,7 @@ class TherapeuticOption(BaseModel):
     replacement_drug_es: str | None = None
     applicable_phenotypes: list[PhenotypeCode] = Field(default_factory=list)
     evidence_grade_label_es: str | None = None
+    suggested_timing_note_es: str | None = None
 
 
 class MonitoringOrder(BaseModel):
@@ -1652,7 +1653,16 @@ class TypicalRegimenItem(BaseModel):
     unit: str
     frequency_code: str
     duration_days_hint: int | None = None
-    population: Literal["adult", "older_adult", "pediatric", "renal_ckd"] = "adult"
+    population: Literal[
+        "adult",
+        "older_adult",
+        "pediatric",
+        "renal_ckd",
+        "renal_hd_crrt",
+        "hepatic_child",
+        "nutrition_route",
+        "icu_arc",
+    ] = "adult"
     note_es: str | None = None
 
 
@@ -1667,7 +1677,18 @@ class LiquidConcentrationItem(BaseModel):
 
 
 class PosologyCapBreakdown(BaseModel):
-    source_kind: Literal["adult_label", "renal", "hepatic", "older_adult", "pediatric", "ddi", "exposure", "pgx"]
+    source_kind: Literal[
+        "adult_label",
+        "renal",
+        "hepatic",
+        "older_adult",
+        "pediatric",
+        "ddi",
+        "exposure",
+        "pgx",
+        "nutrition",
+        "metabolic",
+    ]
     max_daily_dose: float
     unit: str
     reason_es: str
@@ -1729,6 +1750,7 @@ class PosologyAlert(BaseModel):
         "ALLERGY_OR_CONTRAINDICATION",
         "ISMP_NOTATION_OR_HIGH_ALERT",
         "PGX_DOSE_OR_CONTRAINDICATION",
+        "HOSPITAL_4AXIS_SAFETY",
     ]
     severity: Literal["critical", "major", "caution"]
     drug_inn_en: str
@@ -1770,6 +1792,7 @@ class HospitalSafetyFinding(BaseModel):
     linked_lab_exam_ids: list[str] = Field(default_factory=list)
     source_citation: str
     official_reference_url: str | None = None
+    structured_options: list[TherapeuticOption] = Field(default_factory=list)
 
 
 class HospitalAxisSummaryCard(BaseModel):

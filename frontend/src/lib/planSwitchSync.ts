@@ -23,6 +23,7 @@ import type {
 export interface SwitchLinkRecord {
   stoppedTargetInn?: string | null;
   addedReplacementInn?: string | null;
+  adjustedTargetInn?: string | null;
 }
 
 export interface ParsedLabelDoseHint {
@@ -142,6 +143,7 @@ export interface ApplySwitchResult {
   matchedTarget: DrugVigilanceSummary | null;
   addedReplacementKey: string | null;
   addedReplacementDisplay: string | null;
+  adjustedTargetKey?: string | null;
   needsReferenceFetch: boolean;
 }
 
@@ -216,12 +218,75 @@ export function applySwitchConductaToPosologies({
   }
 
   if (actionType !== "pause_temporary" && actionType !== "switch_drug") {
+    // v2.29.0: Sync explicit `dose_adjust` / `schedule_space` hospital/clinical conducts into Step 2 Posology
+    if (
+      (actionType === "dose_adjust" || actionType === "schedule_space") &&
+      matchedTarget &&
+      customNoteEs
+    ) {
+      const targetKey = matchedTarget.drug.inn_en.toLowerCase();
+      const existingRef = posologyRefsByInn[targetKey];
+      const firstTyp = existingRef?.typical_regimens?.[0] || null;
+      const existingIdx = nextPosologies.findIndex(
+        (p) => p.drug_inn_en.toLowerCase() === targetKey,
+      );
+      const nextStatus: AgreedDrugPosology["status"] =
+        actionType === "dose_adjust"
+          ? "adjust"
+          : existingIdx >= 0
+            ? nextPosologies[existingIdx].status
+            : "keep";
+      const seededRow: AgreedDrugPosology = {
+        drug_inn_en: targetKey,
+        drug_display_es: matchedTarget.drug.inn_es,
+        status: nextStatus,
+        dose_value: firstTyp?.dose_value ?? null,
+        dose_unit:
+          (firstTyp?.unit as PosologyUnit | undefined) ??
+          (existingRef?.canonical_unit as PosologyUnit | undefined) ??
+          "mg",
+        frequency_code:
+          (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ??
+          (existingRef?.default_frequency_code as PosologyFrequencyCode | undefined) ??
+          "q24h_am",
+        duration_days: firstTyp?.duration_days_hint ?? null,
+        conc_mg: null,
+        conc_ml: null,
+        weekly_day: null,
+        resume_days: null,
+        timing_note_es: customNoteEs.slice(0, 72),
+      };
+      if (existingIdx >= 0) {
+        const prev = nextPosologies[existingIdx];
+        nextPosologies[existingIdx] = {
+          ...prev,
+          status: actionType === "dose_adjust" ? "adjust" : prev.status,
+          dose_value: prev.dose_value ?? seededRow.dose_value,
+          dose_unit: prev.dose_unit || seededRow.dose_unit,
+          frequency_code: prev.frequency_code || seededRow.frequency_code,
+          timing_note_es: customNoteEs.slice(0, 72),
+        };
+      } else {
+        nextPosologies.push(seededRow);
+      }
+      nextLinked[optionId] = { adjustedTargetInn: targetKey };
+      return {
+        nextPosologies,
+        nextLinkedByOption: nextLinked,
+        matchedTarget,
+        addedReplacementKey: null,
+        addedReplacementDisplay: null,
+        adjustedTargetKey: targetKey,
+        needsReferenceFetch: false,
+      };
+    }
     return {
       nextPosologies,
       nextLinkedByOption: nextLinked,
       matchedTarget,
       addedReplacementKey: null,
       addedReplacementDisplay: null,
+      adjustedTargetKey: null,
       needsReferenceFetch: false,
     };
   }

@@ -253,3 +253,149 @@ async def test_clean_outpatient_returns_none_and_multilingual_hospital_en_pt():
         res_lang = await run_analysis(req_lang)
         assert res_lang.hospital_safety is not None
         assert res_lang.hospital_safety.axis_cards[0].axis_label_es == expected_axis
+
+
+@pytest.mark.asyncio
+async def test_v2290_meropenem_stratum_regimens_across_renal_spectrum():
+    """Verify differentiated official stratum regimens & daily ceilings for Meropenem across CKD/HD/CRRT/ARC."""
+    cases = [
+        ({"renal_status": "moderate_ckd", "renal_context": "none"}, 2000.0, "ERC 30–59"),
+        ({"renal_status": "severe_ckd", "renal_context": "none"}, 1000.0, "ERC <30"),
+        ({"renal_status": "severe_ckd", "renal_context": "hemodialysis"}, 1000.0, "HD:"),
+        ({"renal_status": "severe_ckd", "renal_context": "crrt"}, 3000.0, "CRRT:"),
+        ({"renal_status": "normal", "renal_context": "arc_hyperfiltration"}, 6000.0, "ARC:"),
+    ]
+    for prof_patch, expected_cap, expected_chip_substr in cases:
+        req = AnalyzeRequest(
+            medications=["Meropenem"],
+            profile=PatientProfileInput(
+                age_band="65-79",
+                country_iso2="CL",
+                care_setting="icu",
+                **prof_patch,
+            ),
+            use_live_apis=False,
+        )
+        res = await run_analysis(req)
+        mero = next(r for r in res.posology_references if r.inn_en == "meropenem")
+        assert mero.effective_max_daily_dose == expected_cap
+        assert len(mero.typical_regimens) >= 1
+        assert expected_chip_substr in mero.typical_regimens[0].label_es
+        assert res.hospital_safety is not None
+        mero_findings = [f for f in res.hospital_safety.findings if f.drug_inn_en == "meropenem"]
+        assert len(mero_findings) >= 1
+        assert any(opt.action_type == "dose_adjust" for f in mero_findings for opt in f.structured_options)
+
+
+@pytest.mark.asyncio
+async def test_v2290_hepatic_malnutrition_and_structured_4axis_conducts():
+    """Verify Child-Pugh C / malnutrition caps, HD/AKI switches, and SNG/TPN/NPO/HyperK structured options."""
+    # 1. Child-Pugh C + Malnutrition + SNG + TPN + NPO + Hyperkalemia
+    req = AnalyzeRequest(
+        medications=[
+            "Ondansetrón",
+            "Paracetamol",
+            "Dabigatrán",
+            "Omeprazol",
+            "Fenitoína",
+            "Ceftriaxona",
+            "Empagliflozina",
+            "Espironolactona",
+            "Ibuprofeno",
+        ],
+        profile=PatientProfileInput(
+            age_band="65-79",
+            country_iso2="CL",
+            care_setting="icu",
+            hepatic_status="impaired",
+            hepatic_child_pugh="child_c",
+            metabolic_flags=["hyperkalemia"],
+            nutritional_flags=[
+                "hypoalbuminemia_malnutrition",
+                "enteral_tube_sng_peg",
+                "parenteral_nutrition_tpn",
+                "npo_fasting",
+            ],
+        ),
+        use_live_apis=False,
+    )
+    res = await run_analysis(req)
+    pos_by_inn = {r.inn_en: r for r in res.posology_references}
+
+    # Ondansetron Child-C strict 8 mg/day ceiling + stratum chip
+    assert pos_by_inn["ondansetron"].effective_max_daily_dose == 8.0
+    assert any("Child-C" in reg.label_es for reg in pos_by_inn["ondansetron"].typical_regimens)
+
+    # Acetaminophen Child-C + Malnutrition <= 2000 mg/day ceiling + stratum chips
+    assert pos_by_inn["acetaminophen"].effective_max_daily_dose == 2000.0
+    assert any(c.source_kind == "nutrition" for c in pos_by_inn["acetaminophen"].cap_breakdown)
+
+    # Ibuprofen contraindicated in Child-C & Spironolactone contraindicated in Hyperkalemia
+    assert pos_by_inn["ibuprofen"].is_contraindicated_in_profile is True
+    assert pos_by_inn["spironolactone"].is_contraindicated_in_profile is True
+
+    # Structured 4-axis options populated for 1-click Agreed Plan sync
+    assert res.hospital_safety is not None
+    all_opts = [opt for f in res.hospital_safety.findings for opt in f.structured_options]
+    opt_by_id = {opt.option_id: opt for opt in all_opts}
+
+    # SNG NO TRITURAR swaps
+    assert "hosp4:tube_alt:dabigatran" in opt_by_id
+    assert opt_by_id["hosp4:tube_alt:dabigatran"].replacement_drug_inn_en == "apixaban"
+    assert "hosp4:tube_alt:omeprazole" in opt_by_id
+    assert opt_by_id["hosp4:tube_alt:omeprazole"].replacement_drug_inn_en == "pantoprazole"
+
+    # SNG enteral nutrition pause (Phenytoin)
+    assert "hosp4:tube_en_pause:phenytoin" in opt_by_id
+    assert opt_by_id["hosp4:tube_en_pause:phenytoin"].action_type == "schedule_space"
+    assert "NE" in (opt_by_id["hosp4:tube_en_pause:phenytoin"].suggested_timing_note_es or "")
+
+    # TPN Ceftriaxone dedicated lumen
+    assert "hosp4:tpn_lumen:ceftriaxone" in opt_by_id
+    assert opt_by_id["hosp4:tpn_lumen:ceftriaxone"].action_type == "schedule_space"
+    assert "Lumen exclusivo" in (opt_by_id["hosp4:tpn_lumen:ceftriaxone"].suggested_timing_note_es or "")
+
+    # NPO Empagliflozin hold & Hyperkalemia Spironolactone pause
+    assert "hosp4:npo_hold:empagliflozin" in opt_by_id
+    assert opt_by_id["hosp4:npo_hold:empagliflozin"].action_type == "pause_temporary"
+    assert any(
+        opt.action_type == "pause_temporary" and "Espironolactona" in opt.target_drug_es
+        for opt in all_opts
+    )
+
+    # 2. Hemodialysis Enoxaparin -> Heparin & AKI Morphine -> Fentanyl + Metformin pause
+    req_hd = AnalyzeRequest(
+        medications=["Enoxaparina"],
+        profile=PatientProfileInput(
+            age_band="65-79",
+            country_iso2="ES",
+            care_setting="hospital_ward",
+            renal_context="hemodialysis",
+        ),
+        use_live_apis=False,
+    )
+    res_hd = await run_analysis(req_hd)
+    enox = next(r for r in res_hd.posology_references if r.inn_en == "enoxaparin")
+    assert enox.is_contraindicated_in_profile is True
+    assert res_hd.hospital_safety is not None
+    hd_opts = [opt for f in res_hd.hospital_safety.findings for opt in f.structured_options]
+    assert any(o.action_type == "switch_drug" and o.replacement_drug_inn_en == "heparin" for o in hd_opts)
+
+    req_aki = AnalyzeRequest(
+        medications=["Morfina", "Metformina"],
+        profile=PatientProfileInput(
+            age_band="65-79",
+            country_iso2="ES",
+            care_setting="hospital_ward",
+            renal_context="aki_unstable",
+        ),
+        use_live_apis=False,
+    )
+    res_aki = await run_analysis(req_aki)
+    aki_pos = {r.inn_en: r for r in res_aki.posology_references}
+    assert aki_pos["morphine"].is_contraindicated_in_profile is True
+    assert aki_pos["metformin"].is_contraindicated_in_profile is True
+    assert res_aki.hospital_safety is not None
+    aki_opts = [opt for f in res_aki.hospital_safety.findings for opt in f.structured_options]
+    assert any(o.action_type == "switch_drug" and o.replacement_drug_inn_en == "fentanyl" for o in aki_opts)
+    assert any(o.action_type == "pause_temporary" and "Metformina" in o.target_drug_es for o in aki_opts)

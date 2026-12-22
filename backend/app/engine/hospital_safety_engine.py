@@ -66,6 +66,11 @@ from app.data.hospital_safety_catalog import (
     TPN_YSITE_INCOMPATIBLE_INNS,
     VKAS,
 )
+from app.data.hospital_stratum_adjustments import (
+    ENTERAL_TUBE_ALTERNATIVES_MAP,
+    STRATUM_RULES_BY_INN,
+    StratumPosologyRule,
+)
 from app.data.pack_v280_posology_reference import POSOLOGY_CURATED_TIER1
 from app.data.transversal_meta import NARROW_THERAPEUTIC_INDEX_NOTES_ES, TRANSVERSAL_META_BY_INN
 from app.i18n.core import SupportedLang, normalize_lang
@@ -82,6 +87,7 @@ from app.schemas import (
     NormalizedDrug,
     PatientProfileInput,
     RouteTubeCompatibility,
+    TherapeuticOption,
 )
 
 
@@ -309,7 +315,11 @@ def _eval_renal_axis(
 
         # 2. Hemodialysis / Peritoneal Dialysis
         if profile.renal_context in ("hemodialysis", "peritoneal_dialysis"):
-            if inn in HD_AVOID_OR_CONTRA_INNS:
+            hd_stratum_rule = next(
+                (r for r in STRATUM_RULES_BY_INN.get(inn, []) if r.stratum_key == "hemodialysis"),
+                None,
+            )
+            if inn in HD_AVOID_OR_CONTRA_INNS or (hd_stratum_rule and hd_stratum_rule.is_contraindicated):
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -540,18 +550,31 @@ def _eval_renal_axis(
         # 5. Baseline CKD (moderate_ckd / severe_ckd) when renal_context is none
         if profile.renal_context == "none" and profile.has_known_ckd:
             spec = POSOLOGY_CURATED_TIER1.get(inn)
+            stratum_ckd_rule = next(
+                (r for r in STRATUM_RULES_BY_INN.get(inn, []) if r.stratum_key == profile.renal_status),
+                None,
+            )
             r_alert = RENAL_ALERTS_ES.get(inn, {}).get(profile.renal_status)
-            is_contra = bool(spec and spec.renal_contra_severe_ckd and profile.renal_status == "severe_ckd")
+            is_contra = bool(
+                (spec and spec.renal_contra_severe_ckd and profile.renal_status == "severe_ckd")
+                or (stratum_ckd_rule and stratum_ckd_rule.is_contraindicated)
+            )
             cap_val = (
                 spec.renal_max_daily_severe_ckd
                 if (spec and profile.renal_status == "severe_ckd")
                 else (spec.renal_max_daily_moderate_ckd if spec else None)
             )
-            if is_contra or r_alert or cap_val is not None:
-                detail = r_alert or (
-                    f"Tope renal de referencia en ficha técnica: ≤{cap_val:g} {spec.canonical_unit}/día."
-                    if (cap_val is not None and spec)
-                    else "Requiere verificación de ajuste renal según ficha técnica oficial."
+            if cap_val is None and stratum_ckd_rule and stratum_ckd_rule.max_daily_dose is not None:
+                cap_val = stratum_ckd_rule.max_daily_dose
+            if is_contra or r_alert or cap_val is not None or stratum_ckd_rule is not None:
+                detail = (
+                    (stratum_ckd_rule.contra_or_cap_reason_es if stratum_ckd_rule else None)
+                    or r_alert
+                    or (
+                        f"Tope renal de referencia en ficha técnica: ≤{cap_val:g} {spec.canonical_unit}/día."
+                        if (cap_val is not None and spec)
+                        else "Requiere verificación de ajuste renal según ficha técnica oficial."
+                    )
                 )
                 _add_finding(
                     findings,
@@ -1994,6 +2017,424 @@ def _eval_nutritional_route_axis(
     return flags, list(dict.fromkeys(do_not_crush_list)), list(dict.fromkeys(npo_bridge_list))
 
 
+def _pick_stratum_rule_for_finding(
+    inn: str | None,
+    trigger_flags: list[str],
+    profile: PatientProfileInput,
+) -> StratumPosologyRule | None:
+    if not inn:
+        return None
+    rules = STRATUM_RULES_BY_INN.get(inn)
+    if not rules:
+        return None
+    by_key = {r.stratum_key: r for r in rules}
+    # Prefer the exact trigger flag(s) of this finding first
+    for tf in trigger_flags:
+        if tf in by_key:
+            return by_key[tf]
+    # Fallback to hemodialysis -> severe_ckd when appropriate
+    if "hemodialysis" in trigger_flags and "severe_ckd" in by_key:
+        return by_key["severe_ckd"]
+    if profile.renal_status in by_key and any(tf in ("moderate_ckd", "severe_ckd") for tf in trigger_flags):
+        return by_key[profile.renal_status]
+    return None
+
+
+def _attach_structured_options_to_findings(
+    findings: list[HospitalSafetyFinding],
+    profile: PatientProfileInput,
+    lang: SupportedLang,
+) -> None:
+    """Attach clickable, No-SaMD structured conduct options onto actionable 4-axis findings for Agreed Plan sync (v2.29.0)."""
+    nsaid_inns = {
+        "ibuprofen", "naproxen", "diclofenac", "ketorolac", "meloxicam",
+        "celecoxib", "etoricoxib", "indomethacin", "piroxicam", "ketoprofen", "dexketoprofen",
+    }
+
+    for f in findings:
+        if f.structured_options:
+            continue
+        inn = f.drug_inn_en
+        nm = f.drug_inn_es or (f.involved_drugs_es[0] if f.involved_drugs_es else "Fármaco")
+        mc = f.mechanism_code
+        opts: list[TherapeuticOption] = []
+        rule = _pick_stratum_rule_for_finding(inn, f.trigger_flags, profile)
+
+        # 1. Enteral tube DO-NOT-CRUSH
+        if mc == "tube_do_not_crush" and inn:
+            alt = ENTERAL_TUBE_ALTERNATIVES_MAP.get(inn)
+            if alt:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:tube_alt:{inn}",
+                        action_type=alt.action_type,  # type: ignore[arg-type]
+                        target_drug_es=nm,
+                        label_es=alt.label_es,
+                        rationale_es=alt.rationale_es,
+                        monitoring_labs=["Confirmar presentación apta para SNG/PEG"],
+                        replacement_drug_inn_en=alt.replacement_inn_en,
+                        replacement_drug_es=alt.replacement_display_es if alt.replacement_inn_en else None,
+                        evidence_grade_label_es="ASPEN Enteral · FDA SPL · ISMP",
+                        suggested_timing_note_es=alt.timing_note_es,
+                    )
+                )
+            else:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:tube_form:{inn}",
+                        action_type="dose_adjust",
+                        target_drug_es=nm,
+                        label_es=_tr(
+                            lang,
+                            f"Cambiar {nm} a presentación líquida/dispersable o vía IV apta para sonda (NO triturar)",
+                            f"Switch {nm} to tube-safe liquid/dispersible or IV formulation (DO NOT crush)",
+                            f"Trocar {nm} para formulação líquida/dispersível ou IV apta para sonda (NÃO triturar)",
+                        ),
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=["Validar forma farmacéutica para SNG/PEG con farmacia"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Vía líquida / dispersable o IV apta para SNG (NO triturar)",
+                    )
+                )
+
+        # 2. Enteral tube nutrition pause required
+        elif mc == "enteral_feed_pause_required" and inn:
+            if inn in ("alendronate", "risedronate", "ibandronate"):
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:tube_pause_biphos:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar {nm} oral durante uso de sonda enteral (evitar ulceración / absorción <1 %)",
+                        rationale_es=f.clinical_detail_es,
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado durante uso de sonda enteral",
+                    )
+                )
+            else:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:tube_en_pause:{inn}",
+                        action_type="schedule_space",
+                        target_drug_es=nm,
+                        label_es=_tr(
+                            lang,
+                            f"Pausar nutrición enteral 1–2 h antes y después de {nm} + lavado 30 mL agua",
+                            f"Hold enteral feeds 1–2 h pre/post {nm} + 30 mL water flush",
+                            f"Pausar dieta enteral 1–2 h antes e após {nm} + lavagem 30 mL água",
+                        ),
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausar NE 1–2 h pre/post + lavado 30 mL agua",
+                    )
+                )
+
+        # 3. TPN Ceftriaxone calcium precipitation or Y-site incompatibility
+        elif mc in ("tpn_ceftriaxone_calcium_precipitation", "tpn_ysite_incompatibility") and inn:
+            is_ceft = mc == "tpn_ceftriaxone_calcium_precipitation"
+            opts.append(
+                TherapeuticOption(
+                    option_id=f"hosp4:tpn_lumen:{inn}",
+                    action_type="schedule_space",
+                    target_drug_es=nm,
+                    label_es=_tr(
+                        lang,
+                        f"Administrar {nm} por lumen exclusivo separado de NPT"
+                        + (" (nunca en Y con Ca²⁺ / lavado exhaustivo)" if is_ceft else " (vía dedicada)"),
+                        f"Administer {nm} via dedicated lumen separate from TPN"
+                        + (" (never Y-site with Ca2+)" if is_ceft else ""),
+                        f"Administrar {nm} em lúmen exclusivo separado da NPT"
+                        + (" (nunca em Y com Ca²⁺)" if is_ceft else ""),
+                    ),
+                    rationale_es=f.action_cue_es,
+                    monitoring_labs=["Confirmar lumen exclusivo separado de NPT"],
+                    evidence_grade_label_es=f.source_citation,
+                    suggested_timing_note_es="Lumen exclusivo separado de NPT/Ca²⁺ (nunca en Y)",
+                )
+            )
+
+        # 4. TPN Propofol / lipid overload
+        elif mc == "tpn_lipid_overload_htg" and inn:
+            opts.append(
+                TherapeuticOption(
+                    option_id=f"hosp4:tpn_lipid:{inn}",
+                    action_type="dose_adjust",
+                    target_drug_es=nm,
+                    label_es=f"Descontar aporte lipídico de {nm} en fórmula de NPT y vigilar triglicéridos c/48–72 h",
+                    rationale_es=f.clinical_detail_es,
+                    monitoring_labs=["Triglicéridos séricos c/48–72 h"],
+                    evidence_grade_label_es=f.source_citation,
+                    suggested_timing_note_es="Descontar lípidos en NPT + control TG c/48–72 h",
+                )
+            )
+
+        # 5. NPO critical bridge (never omit)
+        elif mc == "npo_never_stop_bridge" and inn:
+            opts.append(
+                TherapeuticOption(
+                    option_id=f"hosp4:npo_bridge:{inn}",
+                    action_type="dose_adjust",
+                    target_drug_es=nm,
+                    label_es=_tr(
+                        lang,
+                        f"Coordinar puente parenteral / transdérmico o SNG para {nm} durante ayuno NPO (no omitir)",
+                        f"Arrange IV / transdermal / NG bridge for {nm} during NPO (do not omit)",
+                        f"Coordenar ponte parenteral / transdérmica ou SNG para {nm} em NPO (não omitir)",
+                    ),
+                    rationale_es=f.action_cue_es,
+                    monitoring_labs=["Verificar vía de puente durante NPO"],
+                    evidence_grade_label_es=f.source_citation,
+                    suggested_timing_note_es="Puente IV/SC/parche o SNG obligatorio en NPO",
+                )
+            )
+
+        # 6. NPO antidiabetic hold / GLP-1 aspiration
+        elif mc in ("npo_antidiabetic_hold", "npo_glp1_aspiration") and inn:
+            if inn in INSULINS:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:npo_ins:{inn}",
+                        action_type="dose_adjust",
+                        target_drug_es=nm,
+                        label_es=f"Ajustar {nm} durante NPO (pausar bolos prandiales / valorar reducción basal según glucemia)",
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Glucemia capilar c/4–6 h"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Ajuste NPO + glucemia capilar c/4–6 h",
+                    )
+                )
+            else:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:npo_hold:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=_tr(
+                            lang,
+                            f"Pausar temporalmente {nm} durante ayuno NPO / perioperatorio y vigilar glucemia",
+                            f"Temporarily hold {nm} during NPO / perioperative fasting and monitor glucose",
+                            f"Pausar temporariamente {nm} durante jejum NPO / perioperatório e vigiar glicemia",
+                        ),
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Glucemia capilar c/4–6 h"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado durante ayuno NPO",
+                    )
+                )
+
+        # 7. Synergistic Vancomycin + Piperacillin/Tazobactam AKI
+        elif mc == "synergistic_aki_vanco_piptazo" and len(f.involved_drugs_es) >= 2:
+            p_nm = f.involved_drugs_es[1]
+            opts.append(
+                TherapeuticOption(
+                    option_id="hosp4:vanco_piptazo_switch_cefepime",
+                    action_type="switch_drug",
+                    target_drug_es=p_nm,
+                    label_es=f"Valorar reemplazo de {p_nm} por Cefepima (o Meropenem) junto a Vancomicina para reducir riesgo de LRA",
+                    rationale_es=f.clinical_detail_es,
+                    monitoring_labs=["Creatinina diaria", "Vancomicina AUC/MIC"],
+                    replacement_drug_inn_en="cefepime",
+                    replacement_drug_es="Cefepima",
+                    evidence_grade_label_es=f.source_citation,
+                    suggested_timing_note_es="Alternativa antipseudomónica con menor sinergia de LRA",
+                )
+            )
+            opts.append(
+                TherapeuticOption(
+                    option_id="hosp4:vanco_piptazo_monitor",
+                    action_type="monitor_keep",
+                    target_drug_es=f.involved_drugs_es[0],
+                    label_es="Mantener esquema si microbiología lo exige con creatinina diaria + Vancomicina AUC/MIC",
+                    rationale_es=f.action_cue_es,
+                    monitoring_labs=["Creatinina sérica diaria", "Vancomicina AUC/MIC"],
+                    evidence_grade_label_es=f.source_citation,
+                    suggested_timing_note_es="Creatinina diaria + AUC/MIC vancomicina",
+                )
+            )
+
+        # 8. Curated StratumPosologyRule-driven options (Renal / Hepatic / Nutritional / Metabolic)
+        elif rule is not None:
+            if rule.suggested_switch_inn_en and rule.suggested_switch_display_es:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:switch:{rule.stratum_key}:{inn}:{rule.suggested_switch_inn_en}",
+                        action_type="switch_drug",
+                        target_drug_es=nm,
+                        label_es=f"Sustituir {nm} por {rule.suggested_switch_display_es} (ajuste 4-Ejes: {rule.stratum_key.replace('_', ' ')})",
+                        rationale_es=rule.suggested_switch_rationale_es or rule.contra_or_cap_reason_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        replacement_drug_inn_en=rule.suggested_switch_inn_en,
+                        replacement_drug_es=rule.suggested_switch_display_es,
+                        evidence_grade_label_es=rule.official_source,
+                        suggested_timing_note_es=f"Relevo 4-Ejes por {rule.suggested_switch_display_es}",
+                    )
+                )
+            if rule.is_contraindicated:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:pause:{rule.stratum_key}:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar / suspender temporalmente {nm} mientras persista este estrato clínico",
+                        rationale_es=rule.contra_or_cap_reason_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=rule.official_source,
+                        suggested_timing_note_es="Pausado por seguridad 4-Ejes",
+                    )
+                )
+            elif rule.regimens:
+                reg0 = rule.regimens[0]
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:adjust:{rule.stratum_key}:{inn}",
+                        action_type="dose_adjust",
+                        target_drug_es=nm,
+                        label_es=f"Ajustar pauta de {nm} según estrato ({reg0.label_es})",
+                        rationale_es=rule.contra_or_cap_reason_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=rule.official_source,
+                        suggested_timing_note_es=reg0.note_es,
+                    )
+                )
+
+        # 9. High-yield generic fallbacks for critical/major 4-axis alerts without a dedicated rule
+        elif f.severity in ("critical", "major") and inn:
+            if mc == "hyperkalemia_trap" and (inn in K_SPARING_AGENTS or inn == "potassium chloride"):
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:hyperk_pause:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar {nm} durante hiperkalemia (K+ >5,0 mEq/L) y controlar potasio seriado",
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Potasio sérico seriado y ECG"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado por hiperkalemia hasta normalizar K+",
+                    )
+                )
+            elif mc == "euglycemic_dka_sglt2":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:eudka_pause:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar {nm} ante enfermedad aguda / hiperglucemia por riesgo de CAD euglucémica",
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Cetonemia / gases venosos y glucemia"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado por riesgo de CAD euglucémica",
+                    )
+                )
+            elif mc == "metabolic_lactic_acidosis" and inn == "metformin":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:acidosis_pause:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar {nm} durante acidosis metabólica / hiperlactatemia",
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Lactato sérico, pH y creatinina"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado por acidosis metabólica / lactato",
+                    )
+                )
+            elif mc == "aki_nephrotoxin" and inn in nsaid_inns:
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:aki_nsaid_pause:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Pausar {nm} durante LRA inestable (evitar vasoconstricción aferente glomerular)",
+                        rationale_es=f.clinical_detail_es,
+                        monitoring_labs=["Creatinina sérica diaria y diuresis"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausado durante LRA inestable",
+                    )
+                )
+            elif mc == "hd_dialyzable_post_dose":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:hd_post:{inn}",
+                        action_type="schedule_space",
+                        target_drug_es=nm,
+                        label_es=f"Programar administración de {nm} después de la sesión de hemodiálisis",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=["Confirmar horario pos-HD"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Administrar después de cada sesión de HD",
+                    )
+                )
+            elif mc == "albumin_free_fraction_toxicity":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:alb_free:{inn}",
+                        action_type="dose_adjust",
+                        target_drug_es=nm,
+                        label_es=f"Ajustar {nm} guiado por concentración libre o corrección por albúmina (TDM)",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Guiar dosis por fracción libre / albúmina corregida",
+                    )
+                )
+            elif mc == "refeeding_phosphate_depletion_trap":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:refeed_pause:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Valorar pausa temporal de {nm} hasta estabilizar fósforo sérico (PO4)",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=["Fósforo, K+ y Mg2+ diarios"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Pausar hasta estabilizar fósforo sérico",
+                    )
+                )
+            elif mc in ("child_pugh_bc_contraindicated", "dialysis_avoid_contraindicated"):
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:contra_pause:{mc}:{inn}",
+                        action_type="pause_temporary",
+                        target_drug_es=nm,
+                        label_es=f"Valorar suspensión o alternativa compatible para {nm} en este estrato",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Revisar suspensión o alternativa segura 4-Ejes",
+                    )
+                )
+            elif mc in ("crrt_clearance", "arc_underdosing_risk", "child_pugh_c_contra_or_b_ceiling", "ckd_label_adjustment"):
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:stratum_adj:{mc}:{inn}",
+                        action_type="dose_adjust",
+                        target_drug_es=nm,
+                        label_es=f"Corroborar ajuste posológico de {nm} para este estrato (ficha técnica / TDM)",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=list(f.monitoring_cues_es[:2]),
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Verificar ajuste posológico por estrato / TDM",
+                    )
+                )
+            elif mc == "qtc_torsades_electrolyte_stack":
+                opts.append(
+                    TherapeuticOption(
+                        option_id=f"hosp4:qtc_mon:{inn}",
+                        action_type="monitor_keep",
+                        target_drug_es=nm,
+                        label_es=f"Corregir K+ ≥4,0 y Mg2+ ≥2,0 mEq/L + ECG QTc seriado al mantener {nm}",
+                        rationale_es=f.action_cue_es,
+                        monitoring_labs=["ECG QTc seriado", "K+ ≥4,0 y Mg2+ ≥2,0 mEq/L"],
+                        evidence_grade_label_es=f.source_citation,
+                        suggested_timing_note_es="Vigilar ECG QTc + corregir K+/Mg2+",
+                    )
+                )
+
+        if opts:
+            f.structured_options = opts
+
+
 def _rollup_status(axis_findings: list[HospitalSafetyFinding], active_triggers: list[str], is_hospital: bool) -> HospitalAxisStatus:
     if any(f.severity == "critical" for f in axis_findings):
         return "critical"
@@ -2040,6 +2481,9 @@ def evaluate_hospital_safety(
         findings_map.values(),
         key=lambda f: (_SEV_RANK[f.severity], _AXIS_ORDER[f.axis], f.drug_inn_es or "", f.finding_id),
     )
+
+    # Attach No-SaMD structured conduct options for 1-click Agreed Plan & Posology sync (v2.29.0)
+    _attach_structured_options_to_findings(sorted_findings, profile, norm_lang)
 
     axis_defs: list[tuple[HospitalAxisId, str, list[str]]] = [
         ("renal", _tr(norm_lang, "Renal y Depuración", "Renal & Clearance", "Renal e Depuração"), renal_triggers),

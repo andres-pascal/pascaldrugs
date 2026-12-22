@@ -12,7 +12,10 @@ import {
   formatLocalLabsForClinicalRecord,
 } from "../hospitalLocalLabs";
 import { decodePascalDxOrdersHash } from "../pascalDxBridge";
+import { applySwitchConductaToPosologies } from "../planSwitchSync";
+import { evaluatePosologyAlerts } from "../posologySafety";
 import { parseBulkMedicationList } from "../proLicense";
+import type { AgreedDrugPosology, AnalyzeResponse, DrugPosologyReference } from "../types";
 
 describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & Pascal Clínico Bridge", () => {
   it("parseBulkMedicationList scrubs EHR PHI headers, strips IV/SNG routes, and scales to 40 meds", () => {
@@ -185,5 +188,242 @@ describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & 
     expect(hceLine).toContain("TFGe 26 mL/min");
     expect(hceLine).toContain("Albúmina 2.3 g/dL");
     expect(hceLine).toContain("K+ 3.1 mEq/L");
+  });
+
+  it("v2.29.0 evaluatePosologyAlerts enforces Tier-2 stratum caps and all 4-axis real-time hospital guardrails", () => {
+    const meroRef: DrugPosologyReference = {
+      inn_en: "meropenem",
+      inn_es: "Meropenem",
+      coverage_tier: "class_reference",
+      coverage_badge_es: "Referencia de clase",
+      canonical_unit: "mg",
+      allowed_units: ["mg", "g"],
+      confusable_units: [],
+      default_frequency_code: "q8h",
+      allowed_frequencies: ["q8h", "q12h", "q24h_am"],
+      forbidden_frequencies: [],
+      typical_regimens: [
+        {
+          regimen_id: "mero_ckd4",
+          label_es: "ERC <30: 500 mg c/12 h IV",
+          indication_es: "Ajuste en ERC grave",
+          dose_value: 500,
+          unit: "mg",
+          frequency_code: "q12h",
+          population: "renal_ckd",
+          note_es: "Ajuste renal ficha técnica",
+        },
+      ],
+      effective_max_daily_dose: 1000,
+      effective_cap_reason_es: "ERC grave (TFGe <30): tope 1000 mg/día.",
+      is_contraindicated_in_profile: false,
+      cap_breakdown: [
+        {
+          source_kind: "renal",
+          max_daily_dose: 1000,
+          unit: "mg",
+          reason_es: "ERC grave: ≤1000 mg/día",
+          source: "FDA SPL §2.2",
+        },
+      ],
+      requires_concentration_for_ml: false,
+      liquid_concentrations: [],
+      allow_tablet_split: true,
+      is_narrow_ti: false,
+      organ_and_age_cues_es: [],
+      official_source: "FDA SPL §2.2",
+      last_reviewed_iso: "2026-12-22",
+    };
+
+    const mockAnalyze = {
+      profile_echo: {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "male",
+        pregnant: false,
+        lactating: false,
+        renal_status: "severe_ckd",
+        hepatic_status: "impaired",
+        care_setting: "icu",
+        renal_context: "aki_unstable",
+        hepatic_child_pugh: "child_c",
+        metabolic_flags: ["hyperkalemia", "metabolic_acidosis"],
+        nutritional_flags: [
+          "enteral_tube_sng_peg",
+          "npo_fasting",
+          "parenteral_nutrition_tpn",
+          "hypoalbuminemia_malnutrition",
+        ],
+        treatment_duration: "short_course",
+        exposures: [],
+        known_genotypes: [],
+      },
+      drugs: [],
+      duplicate_alerts: [],
+      allergy_alerts: [],
+      interactions: [],
+      posology_references: [meroRef],
+      hospital_safety: {
+        care_setting: "icu",
+        overall_status: "critical",
+        total_findings: 1,
+        critical_count: 1,
+        major_count: 0,
+        moderate_count: 0,
+        summary_headline_clinical_es: "",
+        summary_headline_patient_es: "",
+        axis_cards: [],
+        findings: [
+          {
+            finding_id: "hosp:nutrition:tube_dnc:omeprazole",
+            axis: "nutritional_route",
+            severity: "major",
+            trigger_flags: ["enteral_tube_sng_peg"],
+            drug_inn_en: "omeprazole",
+            drug_inn_es: "Omeprazol",
+            involved_drugs_es: ["Omeprazol"],
+            mechanism_code: "tube_do_not_crush",
+            title_es: "Omeprazol: NO TRITURAR",
+            clinical_detail_es: "",
+            patient_summary_es: "",
+            action_cue_es: "",
+            monitoring_cues_es: [],
+            linked_lab_exam_ids: [],
+            source_citation: "ASPEN",
+          },
+        ],
+        priority_monitoring_cues_es: [],
+        npo_or_route_bridge_drugs_es: [],
+        do_not_crush_drugs_es: ["Omeprazol"],
+        no_samd_notice_es: "",
+        last_reviewed_iso: "2026-12-22",
+      },
+    } as unknown as AnalyzeResponse;
+
+    const posologies: AgreedDrugPosology[] = [
+      { drug_inn_en: "meropenem", drug_display_es: "Meropenem", status: "keep", dose_value: 1000, dose_unit: "mg", frequency_code: "q8h" },
+      { drug_inn_en: "omeprazole", drug_display_es: "Omeprazol", status: "keep", dose_value: 20, dose_unit: "mg", frequency_code: "q24h_fasting" },
+      { drug_inn_en: "empagliflozin", drug_display_es: "Empagliflozina", status: "keep", dose_value: 10, dose_unit: "mg", frequency_code: "q24h_am" },
+      { drug_inn_en: "metformin", drug_display_es: "Metformina", status: "keep", dose_value: 850, dose_unit: "mg", frequency_code: "q12h" },
+      { drug_inn_en: "spironolactone", drug_display_es: "Espironolactona", status: "keep", dose_value: 25, dose_unit: "mg", frequency_code: "q24h_am" },
+      { drug_inn_en: "ceftriaxone", drug_display_es: "Ceftriaxona", status: "keep", dose_value: 1000, dose_unit: "mg", frequency_code: "q12h" },
+    ];
+
+    const alerts = evaluatePosologyAlerts(posologies, mockAnalyze);
+    const ids = new Set(alerts.map((a) => a.alert_id));
+
+    expect(ids.has("daily_cap_meropenem")).toBe(true);
+    expect(ids.has("hosp4_sng_dnc_omeprazole")).toBe(true);
+    expect(ids.has("hosp4_npo_antidiab_empagliflozin")).toBe(true);
+    expect(ids.has("hosp4_aki_acid_metformin")).toBe(true);
+    expect(ids.has("hosp4_hyperk_spironolactone")).toBe(true);
+    expect(ids.has("hosp4_tpn_ceftriaxone")).toBe(true);
+
+    // Quick-fix timing note on Ceftriaxone & Omeprazol clears those route alerts immediately
+    const patched = posologies.map((p) =>
+      p.drug_inn_en === "ceftriaxone"
+        ? { ...p, timing_note_es: "Lumen exclusivo separado de NPT/Ca²⁺ (nunca en Y)" }
+        : p.drug_inn_en === "omeprazole"
+          ? { ...p, timing_note_es: "Vía IV o dispersable apta para SNG" }
+          : p,
+    );
+    const afterAlerts = new Set(evaluatePosologyAlerts(patched, mockAnalyze).map((a) => a.alert_id));
+    expect(afterAlerts.has("hosp4_tpn_ceftriaxone")).toBe(false);
+    expect(afterAlerts.has("hosp4_sng_dnc_omeprazole")).toBe(false);
+  });
+
+  it("v2.29.0 applySwitchConductaToPosologies syncs 4-axis dose_adjust/schedule_space and caseCodec preserves hospital_4axis", async () => {
+    const mockDrugs = [
+      {
+        drug: {
+          input_query: "Meropenem",
+          inn_en: "meropenem",
+          inn_es: "Meropenem",
+          resolved: true,
+        },
+      },
+    ] as unknown as AnalyzeResponse["drugs"];
+
+    const syncRes = applySwitchConductaToPosologies({
+      optionId: "hosp4:adjust:severe_ckd:meropenem",
+      isSelecting: true,
+      actionType: "dose_adjust",
+      targetDrugEs: "Meropenem",
+      labelEs: "Ajustar pauta de Meropenem según estrato (ERC <30: 500 mg c/12 h IV)",
+      currentPosologies: [],
+      dataDrugs: mockDrugs,
+      posologyRefsByInn: {
+        meropenem: {
+          inn_en: "meropenem",
+          inn_es: "Meropenem",
+          canonical_unit: "mg",
+          default_frequency_code: "q12h",
+          typical_regimens: [
+            {
+              regimen_id: "mero_ckd4",
+              label_es: "ERC <30: 500 mg c/12 h IV",
+              indication_es: "Ajuste en ERC grave",
+              dose_value: 500,
+              unit: "mg",
+              frequency_code: "q12h",
+              population: "renal_ckd",
+            },
+          ],
+        } as unknown as DrugPosologyReference,
+      },
+      linkedByOption: {},
+      customNoteEs: "Ajuste renal ficha técnica (TFGe 10–25 mL/min)",
+    });
+
+    expect(syncRes.adjustedTargetKey).toBe("meropenem");
+    expect(syncRes.nextPosologies[0]?.status).toBe("adjust");
+    expect(syncRes.nextPosologies[0]?.dose_value).toBe(500);
+    expect(syncRes.nextPosologies[0]?.frequency_code).toBe("q12h");
+    expect(syncRes.nextPosologies[0]?.timing_note_es).toContain("Ajuste renal");
+
+    // caseCodec round-trip for evidence_kind: "hospital_4axis"
+    const state: CaseSnapshotState = {
+      medications: ["Meropenem"],
+      chronicMedications: [],
+      purposes: {},
+      doses: {},
+      profile: {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "male",
+        pregnant: false,
+        lactating: false,
+        renal_status: "severe_ckd",
+        hepatic_status: "normal",
+        care_setting: "hospital_ward",
+        renal_context: "none",
+        hepatic_child_pugh: "none",
+        metabolic_flags: [],
+        nutritional_flags: [],
+        treatment_duration: "short_course",
+        exposures: [],
+        known_genotypes: [],
+      },
+      careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+      agreedPlan: {
+        decisions: [
+          {
+            option_id: "hosp4:adjust:severe_ckd:meropenem",
+            action_type: "dose_adjust",
+            target_drug_es: "Meropenem",
+            label_es: "Ajustar Meropenem (ERC <30)",
+            evidence_kind: "hospital_4axis",
+            evidence_basis_es: "Eje Renal · FDA SPL",
+          },
+        ],
+        posologies: syncRes.nextPosologies,
+        follow_up_labs: [],
+        clinician_note_es: "",
+        created_date_iso: "2026-12-22",
+      },
+    };
+    const token = encodeCaseHashSync(state);
+    const decoded = await decodeCaseHash(`#case=${token}`);
+    expect(decoded?.state.agreedPlan?.decisions[0]?.evidence_kind).toBe("hospital_4axis");
   });
 });

@@ -34,6 +34,10 @@ const BASIS_BADGE_STYLE: Record<PlanEvidenceBasisKind, { label: string; style: s
     label: "Duplicidad resuelta",
     style: "bg-rose-50 text-rose-950 ring-rose-300",
   },
+  hospital_4axis: {
+    label: "Ajuste 4-Ejes Hospitalario",
+    style: "bg-indigo-100 text-indigo-950 ring-indigo-300",
+  },
   pgx_adjustment: {
     label: "Ajuste Farmacogenético (PGx)",
     style: "bg-indigo-100 text-indigo-950 ring-indigo-300",

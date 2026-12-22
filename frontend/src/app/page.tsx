@@ -32,6 +32,7 @@ import {
   analyzeMedications,
   getCatalogContext,
   getCountries,
+  getDrugPosologyReference,
   getRegimens,
 } from "@/lib/api";
 import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
@@ -111,6 +112,7 @@ import {
   buildDefaultPrintableScheduleConfig,
   mergePrintableScheduleConfigs,
 } from "@/lib/schedulePrintUtils";
+import { applySwitchConductaToPosologies } from "@/lib/planSwitchSync";
 import {
   applyAgreedPlanToSchedule,
   applyAgreedPlanToScheduleConfig,
@@ -129,6 +131,7 @@ import type {
   CountryOption,
   CustomClinicalProtocol,
   DrugPosologyReference,
+  HospitalSafetyFinding,
   IndicationOption,
   LocalFamilyProfile,
   MedicationCaseItem,
@@ -143,6 +146,7 @@ import type {
   StoredProLicense,
   SupportedGeneOption,
   SymptomJournalEntry,
+  TherapeuticOption,
   TreatmentStage,
   ViewMode,
 } from "@/lib/types";
@@ -2377,6 +2381,119 @@ export default function HomePage() {
     });
   }, []);
 
+  const handleToggleHospitalStructuredOption = useCallback(
+    (finding: HospitalSafetyFinding, option: TherapeuticOption) => {
+      if (!result) return;
+      const axisLabelMap: Record<string, string> = {
+        renal: "Eje Renal",
+        hepatic: "Eje Hepático",
+        metabolic_electrolyte: "Eje Metabólico/Electrolitos",
+        nutritional_route: "Eje Nutrición/Sonda/Vía",
+      };
+      const posRefsByInn: Record<string, DrugPosologyReference> = {};
+      for (const r of result.posology_references || []) {
+        posRefsByInn[r.inn_en.toLowerCase()] = r;
+      }
+      for (const [k, v] of Object.entries(extraPosologyRefs)) {
+        posRefsByInn[k.toLowerCase()] = v;
+      }
+
+      let repToFetch: { key: string; disp: string } | null = null;
+      setAgreedPlan((prev) => {
+        const base: AgreedActionPlan = prev ?? {
+          decisions: [],
+          posologies: [],
+          follow_up_labs: [],
+          clinician_note_es: "",
+          created_date_iso: new Date().toISOString().slice(0, 10),
+        };
+        const exists = base.decisions.some((d) => d.option_id === option.option_id);
+        const axLabel = axisLabelMap[finding.axis] || "4-Ejes";
+        const nextDecisions = exists
+          ? base.decisions.filter((d) => d.option_id !== option.option_id)
+          : [
+              ...base.decisions,
+              {
+                option_id: option.option_id,
+                action_type: option.action_type,
+                target_drug_es: option.target_drug_es,
+                label_es: option.label_es,
+                resume_days: option.action_type === "pause_temporary" ? 7 : null,
+                evidence_basis_es: `${axLabel} · ${finding.source_citation}`,
+                evidence_kind: "hospital_4axis" as const,
+                evidence_grade_es:
+                  option.evidence_grade_label_es ||
+                  (finding.severity === "critical" ? "Prioridad crítica 4-Ejes" : "Ajuste 4-Ejes"),
+              },
+            ];
+
+        const syncRes = applySwitchConductaToPosologies({
+          optionId: option.option_id,
+          isSelecting: !exists,
+          actionType: option.action_type,
+          targetDrugEs: option.target_drug_es,
+          labelEs: option.label_es,
+          replacementInnEn: option.replacement_drug_inn_en,
+          replacementDisplayEs: option.replacement_drug_es,
+          currentPosologies: base.posologies || [],
+          dataDrugs: result.drugs,
+          posologyRefsByInn: posRefsByInn,
+          linkedByOption: {},
+          customNoteEs: option.suggested_timing_note_es || null,
+        });
+
+        if (!exists && syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
+          repToFetch = {
+            key: syncRes.addedReplacementKey,
+            disp: syncRes.addedReplacementDisplay || syncRes.addedReplacementKey,
+          };
+        }
+
+        let nextLabs = [...base.follow_up_labs];
+        if (!exists && option.monitoring_labs?.length) {
+          for (const lab of option.monitoring_labs.slice(0, 2)) {
+            const cl = lab.trim();
+            if (cl && !nextLabs.some((l) => l.trim().toLowerCase() === cl.toLowerCase())) {
+              nextLabs = [...nextLabs, cl];
+            }
+          }
+        }
+
+        return {
+          ...base,
+          decisions: nextDecisions,
+          posologies: syncRes.nextPosologies,
+          follow_up_labs: nextLabs,
+          created_date_iso: new Date().toISOString().slice(0, 10),
+        };
+      });
+
+      if (repToFetch) {
+        const fetchedTarget = repToFetch as { key: string; disp: string };
+        const activeInns = result.drugs
+          .filter((d) => d.drug.resolved && !d.drug.is_paused_by_md)
+          .map((d) => d.drug.inn_en);
+        void getDrugPosologyReference(fetchedTarget.disp, {
+          ageBand: result.profile_echo.age_band,
+          renalStatus: result.profile_echo.renal_status,
+          hepaticStatus: result.profile_echo.hepatic_status,
+          pregnant: result.profile_echo.pregnant,
+          lactating: result.profile_echo.lactating,
+          weightKg: result.profile_echo.weight_kg,
+          activeInns,
+        })
+          .then((fetched) => {
+            setExtraPosologyRefs((prev) => ({
+              ...prev,
+              [fetched.inn_en.toLowerCase()]: fetched,
+            }));
+          })
+          .catch(() => {});
+      }
+    },
+    [result, extraPosologyRefs],
+  );
+
   return (
     <>
       <div className="screen-app-shell flex min-h-screen flex-col">
@@ -3516,6 +3633,10 @@ export default function HomePage() {
                                 assessment={result.hospital_safety}
                                 localHospitalLabs={localHospitalLabs}
                                 existingPlanLabs={agreedPlan?.follow_up_labs || []}
+                                selectedDecisionIds={(agreedPlan?.decisions || []).map(
+                                  (d) => d.option_id,
+                                )}
+                                onToggleStructuredOption={handleToggleHospitalStructuredOption}
                                 onAddMonitoringCueToPlan={handleAddHospitalMonitoringCueToPlan}
                                 onJumpToExam={(examId) => {
                                   setExamsSubTab("labs");
@@ -3526,6 +3647,7 @@ export default function HomePage() {
                             )}
                             <ActionPlanBuilder
                               data={result}
+                              isHospitalMode={isHospitalMode}
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
                               onOpenPgxModal={handleOpenPgxModal}

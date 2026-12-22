@@ -30,13 +30,17 @@ import type {
   HospitalAxisStatus,
   HospitalFindingSeverity,
   HospitalSafetyAssessment,
+  HospitalSafetyFinding,
   RouteTubeCompatibility,
+  TherapeuticOption,
 } from "@/lib/types";
 
 interface HospitalSafetyPanelProps {
   assessment: HospitalSafetyAssessment;
   localHospitalLabs?: LocalHospitalLabsRecord;
   existingPlanLabs?: string[];
+  selectedDecisionIds?: string[];
+  onToggleStructuredOption?: (finding: HospitalSafetyFinding, option: TherapeuticOption) => void;
   onAddMonitoringCueToPlan?: (cueText: string) => void;
   onJumpToExam?: (examId: string) => void;
 }
@@ -130,6 +134,8 @@ export function HospitalSafetyPanel({
   assessment,
   localHospitalLabs,
   existingPlanLabs = [],
+  selectedDecisionIds = [],
+  onToggleStructuredOption,
   onAddMonitoringCueToPlan,
   onJumpToExam,
 }: HospitalSafetyPanelProps) {
@@ -533,6 +539,39 @@ export function HospitalSafetyPanel({
                     <div className="rounded-lg bg-white/85 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-950 ring-1 ring-indigo-200/80">
                       Conducta / verificación de referencia: {f.action_cue_es}
                     </div>
+                    {onToggleStructuredOption &&
+                      f.structured_options &&
+                      f.structured_options.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          {f.structured_options.map((opt) => {
+                            const isApplied = selectedDecisionIds.includes(opt.option_id);
+                            return (
+                              <button
+                                key={opt.option_id}
+                                type="button"
+                                aria-pressed={isApplied}
+                                onClick={() => onToggleStructuredOption(f, opt)}
+                                className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-extrabold transition ${
+                                  isApplied
+                                    ? "bg-emerald-700 text-white shadow-2xs"
+                                    : "bg-indigo-900 text-white hover:bg-indigo-800"
+                                }`}
+                              >
+                                {isApplied ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-200" aria-hidden="true" />
+                                ) : (
+                                  <PlusCircle className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                                )}
+                                <span>
+                                  {isApplied
+                                    ? `Aplicado en Plan: ${opt.label_es}`
+                                    : `Aplicar al Plan: ${opt.label_es}`}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[11px] text-slate-600">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {f.monitoring_cues_es.map((mc) => {

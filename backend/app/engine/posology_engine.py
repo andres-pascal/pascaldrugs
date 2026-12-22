@@ -31,6 +31,7 @@ from app.data.hospital_safety_catalog import (
     ENTERAL_DO_NOT_CRUSH_INNS,
     HD_DIALYZABLE_POST_DOSE_INNS,
 )
+from app.data.hospital_stratum_adjustments import STRATUM_RULES_BY_INN, StratumPosologyRule
 from app.data.pack_v260_youth_and_syrups import PEDIATRIC_LIQUID_TRAP_META
 from app.data.pack_v280_posology_reference import (
     AEMPS_CIMA_URL,
@@ -285,6 +286,145 @@ def _detect_fdc_apap_mg(drug: NormalizedDrug) -> float | None:
         if alias in q:
             return mg
     return None
+
+
+def _active_hospital_strata(profile: PatientProfileInput) -> list[str]:
+    """Return active categorical hospital strata in priority order (acute/organ-specific first)."""
+    strata: list[str] = []
+    rc = profile.renal_context
+    if rc == "crrt":
+        strata.append("crrt")
+    elif rc == "hemodialysis":
+        strata.append("hemodialysis")
+    elif rc == "aki_unstable":
+        strata.append("aki_unstable")
+    elif rc == "arc_hyperfiltration":
+        strata.append("arc_hyperfiltration")
+
+    if profile.renal_status == "severe_ckd" and rc not in ("crrt", "arc_hyperfiltration"):
+        strata.append("severe_ckd")
+    elif profile.renal_status == "moderate_ckd" and rc not in ("crrt", "hemodialysis", "arc_hyperfiltration"):
+        strata.append("moderate_ckd")
+
+    cp = profile.hepatic_child_pugh
+    if cp == "child_c":
+        strata.append("child_c")
+    elif cp == "child_b":
+        strata.append("child_b")
+    elif cp == "acute_cholestatic":
+        strata.append("acute_cholestatic")
+
+    mflags = set(profile.metabolic_flags or [])
+    if "metabolic_acidosis" in mflags:
+        strata.append("metabolic_acidosis")
+    if "hyperkalemia" in mflags:
+        strata.append("hyperkalemia")
+
+    nflags = set(profile.nutritional_flags or [])
+    if "hypoalbuminemia_malnutrition" in nflags:
+        strata.append("hypoalbuminemia_malnutrition")
+
+    return strata
+
+
+def _matching_stratum_rules(inn_en: str, profile: PatientProfileInput) -> list[StratumPosologyRule]:
+    """Return curated 4-axis stratum rules matching the current categorical profile (ordered by priority)."""
+    drug_rules = STRATUM_RULES_BY_INN.get(inn_en)
+    if not drug_rules:
+        return []
+    active_strata = _active_hospital_strata(profile)
+    if not active_strata:
+        return []
+    by_stratum = {r.stratum_key: r for r in drug_rules}
+    has_hd_specific = "hemodialysis" in active_strata and "hemodialysis" in by_stratum
+    matched: list[StratumPosologyRule] = []
+    seen_keys: set[str] = set()
+    for sk in active_strata:
+        if sk == "severe_ckd" and has_hd_specific:
+            continue
+        rule = by_stratum.get(sk)
+        if rule and sk not in seen_keys:
+            matched.append(rule)
+            seen_keys.add(sk)
+    # If hemodialysis is selected without explicit renal_status=severe_ckd, still apply ESRD/severe_ckd fallback when no HD-specific rule exists
+    if "hemodialysis" in active_strata and not has_hd_specific and "severe_ckd" not in seen_keys:
+        fallback_ckd = by_stratum.get("severe_ckd")
+        if fallback_ckd:
+            matched.append(fallback_ckd)
+    return matched
+
+
+def _apply_hospital_stratum_folding(
+    inn_en: str,
+    profile: PatientProfileInput,
+    canonical_unit: str,
+    caps: list[PosologyCapBreakdown],
+    regimens: list[TypicalRegimenItem],
+    allowed_units: list[str],
+    allowed_frequencies: list[str],
+    organ_cues: list[str],
+) -> tuple[bool, str | None, str | None]:
+    """Fold 4-axis hospital stratum rules (caps, contraindications, and stratum-labeled regimens) into posology reference."""
+    rules = _matching_stratum_rules(inn_en, profile)
+    if not rules:
+        return False, None, None
+
+    stratum_contra = False
+    stratum_contra_reason: str | None = None
+    stratum_source: str | None = None
+    prepended_regimens: list[TypicalRegimenItem] = []
+    existing_reg_ids = {r.regimen_id for r in regimens}
+
+    for rule in rules:
+        stratum_source = stratum_source or rule.official_source
+        if rule.contra_or_cap_reason_es and rule.contra_or_cap_reason_es not in organ_cues:
+            organ_cues.insert(0, rule.contra_or_cap_reason_es)
+
+        if rule.is_contraindicated:
+            stratum_contra = True
+            stratum_contra_reason = stratum_contra_reason or rule.contra_or_cap_reason_es
+        elif rule.max_daily_dose is not None and rule.canonical_unit == canonical_unit:
+            already_has_same = any(
+                c.source_kind == rule.source_kind and abs(c.max_daily_dose - rule.max_daily_dose) < 1e-6 and c.unit == rule.canonical_unit
+                for c in caps
+            )
+            if not already_has_same:
+                caps.append(
+                    PosologyCapBreakdown(
+                        source_kind=rule.source_kind,  # type: ignore[arg-type]
+                        max_daily_dose=rule.max_daily_dose,
+                        unit=rule.canonical_unit,
+                        reason_es=rule.contra_or_cap_reason_es,
+                        source=rule.official_source,
+                    )
+                )
+
+        for reg in rule.regimens:
+            if reg.regimen_id in existing_reg_ids:
+                continue
+            existing_reg_ids.add(reg.regimen_id)
+            if reg.unit not in allowed_units:
+                allowed_units.append(reg.unit)
+            if reg.frequency_code not in allowed_frequencies:
+                allowed_frequencies.append(reg.frequency_code)
+            prepended_regimens.append(
+                TypicalRegimenItem(
+                    regimen_id=reg.regimen_id,
+                    label_es=reg.label_es,
+                    indication_es=reg.indication_es,
+                    dose_value=reg.dose_value,
+                    unit=reg.unit,
+                    frequency_code=reg.frequency_code,
+                    duration_days_hint=reg.duration_days_hint,
+                    population=reg.population,  # type: ignore[arg-type]
+                    note_es=reg.note_es,
+                )
+            )
+
+    if prepended_regimens:
+        regimens[:0] = prepended_regimens
+
+    return stratum_contra, stratum_contra_reason, stratum_source
 
 
 def _apply_pgx_posology_folding(
@@ -627,13 +767,9 @@ def build_posology_reference_for_drug(
             is_contra = True
             contra_reason = contra_reason or pgx_contra_reason
 
-        # Pick tightest effective daily cap matching canonical unit (NEVER expose numeric cap on contraindicated drug!)
-        matching_caps = [c for c in caps if c.unit == spec.canonical_unit and c.max_daily_dose > 0]
-        effective_cap: PosologyCapBreakdown | None = (
-            min(matching_caps, key=lambda c: c.max_daily_dose) if (matching_caps and not is_contra) else None
-        )
-
-        # Build typical regimens (prioritize matching population first)
+        # Build typical regimens (prioritize matching population & active 4-axis strata first)
+        allowed_units_t1 = list(spec.allowed_units)
+        allowed_freqs_t1 = list(spec.allowed_frequencies)
         regimens = [
             TypicalRegimenItem(
                 regimen_id=r.regimen_id,
@@ -648,6 +784,27 @@ def build_posology_reference_for_drug(
             )
             for r in spec.typical_regimens
         ]
+
+        # 4-Axis hospital stratum folding (Renal CKD/AKI/HD/CRRT/ARC, Child-Pugh B/C, Malnutrition, Hyperkalemia/Acidosis)
+        stratum_contra, stratum_contra_reason, _ = _apply_hospital_stratum_folding(
+            inn_en=inn_en,
+            profile=profile,
+            canonical_unit=spec.canonical_unit,
+            caps=caps,
+            regimens=regimens,
+            allowed_units=allowed_units_t1,
+            allowed_frequencies=allowed_freqs_t1,
+            organ_cues=organ_cues,
+        )
+        if stratum_contra:
+            is_contra = True
+            contra_reason = contra_reason or stratum_contra_reason
+
+        # Pick tightest effective daily cap matching canonical unit (NEVER expose numeric cap on contraindicated drug!)
+        matching_caps = [c for c in caps if c.unit == spec.canonical_unit and c.max_daily_dose > 0]
+        effective_cap: PosologyCapBreakdown | None = (
+            min(matching_caps, key=lambda c: c.max_daily_dose) if (matching_caps and not is_contra) else None
+        )
 
         liquids = [
             LiquidConcentrationItem(
@@ -673,10 +830,10 @@ def build_posology_reference_for_drug(
                 f"Referência em bula oficial ({spec.official_source})",
             ),
             canonical_unit=spec.canonical_unit,
-            allowed_units=list(spec.allowed_units),
+            allowed_units=allowed_units_t1,
             confusable_units=list(spec.confusable_units),
             default_frequency_code=effective_default_freq,
-            allowed_frequencies=list(spec.allowed_frequencies),
+            allowed_frequencies=allowed_freqs_t1,
             forbidden_frequencies=list(spec.forbidden_frequencies),
             typical_regimens=regimens,
             min_plausible_single_dose=spec.min_plausible_single_dose,
@@ -759,6 +916,7 @@ def build_posology_reference_for_drug(
         organ_cues.insert(0, f"{_tr(norm_lang, 'Lactancia', 'Breastfeeding', 'Amamentação')}: {contra_t2_reason}")
 
     caps_t2: list[PosologyCapBreakdown] = []
+    regimens_t2: list[TypicalRegimenItem] = []
     pgx_contra_t2, pgx_contra_reason_t2 = _apply_pgx_posology_folding(
         inn_en=inn_en,
         profile=profile,
@@ -771,6 +929,26 @@ def build_posology_reference_for_drug(
     if pgx_contra_t2:
         is_contra_t2 = True
         contra_t2_reason = contra_t2_reason or pgx_contra_reason_t2
+
+    # 4-Axis hospital stratum folding for Tier-2 hospital drugs (meropenem, cefepime, ertapenem, ondansetron, etc.)
+    stratum_contra_t2, stratum_contra_reason_t2, stratum_source_t2 = _apply_hospital_stratum_folding(
+        inn_en=inn_en,
+        profile=profile,
+        canonical_unit=canonical_u,
+        caps=caps_t2,
+        regimens=regimens_t2,
+        allowed_units=allowed_u,
+        allowed_frequencies=allowed_f,
+        organ_cues=organ_cues,
+    )
+    if stratum_contra_t2:
+        is_contra_t2 = True
+        contra_t2_reason = contra_t2_reason or stratum_contra_reason_t2
+
+    matching_caps_t2 = [c for c in caps_t2 if c.unit == canonical_u and c.max_daily_dose > 0]
+    effective_cap_t2: PosologyCapBreakdown | None = (
+        min(matching_caps_t2, key=lambda c: c.max_daily_dose) if (matching_caps_t2 and not is_contra_t2) else None
+    )
 
     atc_upper = (entry.atc_code or "").upper() if entry else ""
     is_hospital_protocol_iv = atc_upper.startswith(
@@ -822,7 +1000,11 @@ def build_posology_reference_for_drug(
         default_frequency_code=default_f,
         allowed_frequencies=allowed_f,
         forbidden_frequencies=[],
-        typical_regimens=[],
+        typical_regimens=regimens_t2,
+        effective_max_daily_dose=effective_cap_t2.max_daily_dose if effective_cap_t2 else None,
+        effective_cap_reason_es=(
+            contra_t2_reason if is_contra_t2 else (effective_cap_t2.reason_es if effective_cap_t2 else None)
+        ),
         is_contraindicated_in_profile=is_contra_t2,
         contraindication_reason_es=contra_t2_reason,
         cap_breakdown=caps_t2,
@@ -833,7 +1015,8 @@ def build_posology_reference_for_drug(
         high_alert_note_es=t2_high_alert,
         organ_and_age_cues_es=organ_cues,
         fdc_known_acetaminophen_mg=fdc_apap_mg,
-        official_source=_tr(
+        official_source=stratum_source_t2
+        or _tr(
             norm_lang,
             "AEMPS CIMA / FDA DailyMed (verificar §4.2 / §2)",
             "FDA DailyMed / EMA / AEMPS CIMA (verify §2 / §4.2)",
@@ -1092,7 +1275,7 @@ def validate_initial_doses(
                     ref.cap_breakdown
                     and any(
                         c.max_daily_dose == ref.effective_max_daily_dose
-                        and c.source_kind in ("ddi", "renal", "hepatic", "older_adult", "pediatric", "exposure")
+                        and c.source_kind in ("ddi", "renal", "hepatic", "older_adult", "pediatric", "exposure", "nutrition", "metabolic")
                         for c in ref.cap_breakdown
                     )
                 )

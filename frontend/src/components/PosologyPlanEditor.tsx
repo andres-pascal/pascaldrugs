@@ -540,19 +540,21 @@ export function PosologyPlanEditor({
                     </span>
                   )}
 
-                  {entry.timing_note_es &&
-                    (entry.timing_note_es.startsWith("Reemplaza a ") ||
-                      entry.timing_note_es.startsWith("Sustituido por ")) && (
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
-                          entry.status === "stop"
-                            ? "bg-rose-100 text-rose-900 ring-rose-300"
-                            : "bg-teal-100 text-teal-950 ring-teal-300"
-                        }`}
-                      >
-                        {entry.timing_note_es}
-                      </span>
-                    )}
+                  {entry.timing_note_es && (
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
+                        entry.status === "stop"
+                          ? "bg-rose-100 text-rose-900 ring-rose-300"
+                          : entry.status === "pause"
+                            ? "bg-amber-100 text-amber-950 ring-amber-300"
+                            : entry.timing_note_es.startsWith("Reemplaza a ")
+                              ? "bg-teal-100 text-teal-950 ring-teal-300"
+                              : "bg-indigo-50 text-indigo-950 ring-indigo-200"
+                      }`}
+                    >
+                      {entry.timing_note_es}
+                    </span>
+                  )}
 
                   {loadingRefInns?.[key] && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-200">
@@ -606,9 +608,12 @@ export function PosologyPlanEditor({
               {!isStopped && !isPaused && ref && ref.typical_regimens.length > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <span className="text-[10px] font-bold text-slate-500">
-                    Ficha técnica:
+                    {ref.typical_regimens.some((r) => r.population !== "adult")
+                      ? "Ajuste por estrato / ficha:"
+                      : "Ficha técnica:"}
                   </span>
-                  {ref.typical_regimens.slice(0, 3).map((reg) => {
+                  {ref.typical_regimens.slice(0, 4).map((reg) => {
+                    const isStratumChip = reg.population !== "adult";
                     const isPicked =
                       isCommitted &&
                       entry.dose_value === reg.dose_value &&
@@ -618,7 +623,7 @@ export function PosologyPlanEditor({
                       <button
                         key={reg.regimen_id}
                         type="button"
-                        title={`${reg.indication_es} (${ref.official_source})`}
+                        title={`${isStratumChip ? "[Ajuste por estrato] " : ""}${reg.indication_es} (${ref.official_source})`}
                         onClick={() =>
                           upsertRow(key, entry, {
                             dose_value: reg.dose_value,
@@ -632,8 +637,12 @@ export function PosologyPlanEditor({
                         }
                         className={`inline-flex min-h-[28px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
                           isPicked
-                            ? "bg-indigo-800 text-white shadow-2xs"
-                            : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                            ? isStratumChip
+                              ? "bg-teal-800 text-white shadow-2xs"
+                              : "bg-indigo-800 text-white shadow-2xs"
+                            : isStratumChip
+                              ? "bg-teal-50 text-teal-950 ring-1 ring-teal-400 hover:bg-teal-100"
+                              : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-50"
                         }`}
                       >
                         <Sparkles className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />

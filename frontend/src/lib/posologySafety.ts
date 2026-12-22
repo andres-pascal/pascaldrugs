@@ -944,8 +944,10 @@ export function evaluatePosologyAlerts(
       });
     }
 
-    // Canonical single & daily dose evaluations (Tier 1 numeric ceilings)
-    if (hasDose && ref && ref.coverage_tier === "curated_v1") {
+    // Canonical single & daily dose evaluations (Tier 1 numeric ceilings + Tier 2 drugs with active 4-axis stratum caps!)
+    const hasActiveStratumCap =
+      ref?.effective_max_daily_dose != null && (ref.cap_breakdown?.length || 0) > 0;
+    if (hasDose && ref && (ref.coverage_tier === "curated_v1" || hasActiveStratumCap)) {
       const singleCanonical = convertSingleDoseToCanonical(p, ref);
       if (singleCanonical !== null) {
         const dailyCanonical = singleCanonical * dpd;
@@ -1001,7 +1003,9 @@ export function evaluatePosologyAlerts(
           const isDdi = tightestCap?.source_kind === "ddi";
           const isOrganOrAge =
             tightestCap &&
-            ["renal", "hepatic", "older_adult", "exposure"].includes(tightestCap.source_kind);
+            ["renal", "hepatic", "older_adult", "exposure", "nutrition", "metabolic"].includes(
+              tightestCap.source_kind,
+            );
           const isSevereBreach = dailyCanonical >= ref.effective_max_daily_dose * 1.5;
 
           alerts.push({
@@ -1181,6 +1185,155 @@ export function evaluatePosologyAlerts(
       });
     }
 
+    // 9B. Real-Time 4-Axis Hospital Posology Guardrails (v2.29.0 · <1 ms · 0% PHI · No-SaMD)
+    const prof = data.profile_echo;
+    const nutrFlags = new Set(prof.nutritional_flags || []);
+    const metFlags = new Set(prof.metabolic_flags || []);
+    const noteLow = (p.timing_note_es || "").toLowerCase();
+
+    // (a) Enteral tube (SNG/PEG) + DO-NOT-CRUSH drug lacking liquid/dispersible/IV route note
+    if (nutrFlags.has("enteral_tube_sng_peg")) {
+      const isFlaggedDnc =
+        (data.hospital_safety?.findings || []).some(
+          (f) => f.mechanism_code === "tube_do_not_crush" && f.drug_inn_en?.toLowerCase() === inn,
+        ) ||
+        (data.hospital_safety?.do_not_crush_drugs_es || []).some(
+          (nm) => nm.toLowerCase() === p.drug_display_es.toLowerCase(),
+        );
+      const hasTubeSafeUnit = unit === "mL" || unit === "gotas" || unit === "mcg/h" || unit === "parche";
+      const hasTubeSafeNote =
+        /l[ií]quid|soluc|jarab|susp|dispers|\biv\b|intraven|parche|transd|sonda|sng|alternat|lib\.?\s*inmed|\bli\b/.test(
+          noteLow,
+        );
+      if (isFlaggedDnc && !hasTubeSafeUnit && !hasTubeSafeNote) {
+        alerts.push({
+          alert_id: `hosp4_sng_dnc_${inn}`,
+          rule_id: "HOSPITAL_4AXIS_SAFETY",
+          severity: "major",
+          drug_inn_en: inn,
+          drug_inn_es: p.drug_display_es,
+          title_es: `Sonda enteral (SNG/PEG): ${p.drug_display_es} figura como NO TRITURAR`,
+          detail_es:
+            "Formulación de liberación modificada, cubierta entérica o alto riesgo por sonda; documentar presentación líquida/dispersable, vía IV o sustitución apta para SNG.",
+          suggested_check_es: "Confirmar presentación apta para sonda o aplicar sustitución sugerida en el Plan Acordado.",
+          source: "ASPEN Enteral · FDA SPL · ISMP",
+          quick_fix_label_es: "Anotar vía líquida/IV SNG",
+          quick_fix_patch: { timing_note_es: "Vía líquida / dispersable o IV apta para SNG (NO triturar)" },
+        });
+      }
+    }
+
+    // (b) NPO / Fasting + Sulfonylurea / SGLT2i / Metformin still active
+    const NPO_HOLD_ANTIDIABETIC_INNS = new Set([
+      "empagliflozin",
+      "dapagliflozin",
+      "canagliflozin",
+      "ertugliflozin",
+      "glibenclamide",
+      "glyburide",
+      "glimepiride",
+      "gliclazide",
+      "glipizide",
+      "metformin",
+      "repaglinide",
+    ]);
+    if (nutrFlags.has("npo_fasting") && NPO_HOLD_ANTIDIABETIC_INNS.has(inn)) {
+      alerts.push({
+        alert_id: `hosp4_npo_antidiab_${inn}`,
+        rule_id: "HOSPITAL_4AXIS_SAFETY",
+        severity: "critical",
+        drug_inn_en: inn,
+        drug_inn_es: p.drug_display_es,
+        title_es: `Ayuno / NPO activo con ${p.drug_display_es}: riesgo de hipoglucemia o CAD euglucémica`,
+        detail_es:
+          "En ayuno NPO o perioperatorio, las guías ADA/FDA describen pausar sulfonilureas, metformina e iSGLT2 y monitorizar glucemia capilar c/4–6 h.",
+        suggested_check_es: "Valorar marcar como «Pausar» durante el ayuno NPO.",
+        source: "ADA Standards · FDA SPL · EMA",
+        quick_fix_label_es: "Marcar como Pausar (NPO)",
+        quick_fix_patch: { status: "pause", resume_days: 3, timing_note_es: "Pausado durante ayuno NPO" },
+      });
+    }
+
+    // (c) Unstable AKI or Metabolic Acidosis + active Metformin, or Unstable AKI + active systemic NSAID
+    if (
+      (inn === "metformin" && (prof.renal_context === "aki_unstable" || metFlags.has("metabolic_acidosis"))) ||
+      (prof.renal_context === "aki_unstable" && SYSTEMIC_NSAID_INNS.has(inn))
+    ) {
+      alerts.push({
+        alert_id: `hosp4_aki_acid_${inn}`,
+        rule_id: "HOSPITAL_4AXIS_SAFETY",
+        severity: "critical",
+        drug_inn_en: inn,
+        drug_inn_es: p.drug_display_es,
+        title_es:
+          inn === "metformin"
+            ? `Metformina activa en LRA / acidosis metabólica: riesgo de acidosis láctica (MALA)`
+            : `${p.drug_display_es} (AINE sistémico) activo durante LRA inestable`,
+        detail_es:
+          inn === "metformin"
+            ? "FDA Boxed Warning / KDIGO: pausar metformina en lesión renal aguda o acidosis metabólica hasta estabilización de TFGe ≥30 mL/min."
+            : "KDIGO AKI: evitar AINEs sistémicos en lesión renal aguda por vasoconstricción arteriolar aferente.",
+        suggested_check_es: "Valorar marcar como «Pausar» mientras persista LRA o acidosis.",
+        source: "KDIGO AKI · FDA SPL · AEMPS CIMA",
+        quick_fix_label_es: "Marcar como Pausar",
+        quick_fix_patch: {
+          status: "pause",
+          resume_days: 7,
+          timing_note_es: inn === "metformin" ? "Pausado por LRA / acidosis" : "Pausado durante LRA inestable",
+        },
+      });
+    }
+
+    // (d) Hyperkalemia + K-sparing agent or KCl supplement active
+    const HYPERK_PAUSE_INNS = new Set([
+      "spironolactone",
+      "eplerenone",
+      "amiloride",
+      "triamterene",
+      "potassium chloride",
+    ]);
+    if (metFlags.has("hyperkalemia") && HYPERK_PAUSE_INNS.has(inn)) {
+      alerts.push({
+        alert_id: `hosp4_hyperk_${inn}`,
+        rule_id: "HOSPITAL_4AXIS_SAFETY",
+        severity: "critical",
+        drug_inn_en: inn,
+        drug_inn_es: p.drug_display_es,
+        title_es: `Hiperkalemia (K+ >5,0 mEq/L) con ${p.drug_display_es} activo`,
+        detail_es:
+          "Suplementos de potasio y ahorradores de K+ en hiperkalemia elevan el riesgo de arritmia grave; fichas técnicas indican pausar y monitorizar K+ / ECG.",
+        suggested_check_es: "Valorar marcar como «Pausar» hasta normalización de potasio sérico.",
+        source: "FDA SPL §4 · KDIGO",
+        quick_fix_label_es: "Marcar como Pausar (K+)",
+        quick_fix_patch: {
+          status: "pause",
+          resume_days: 5,
+          timing_note_es: "Pausado por hiperkalemia (K+ >5,0)",
+        },
+      });
+    }
+
+    // (e) Parenteral Nutrition (TPN) + active Ceftriaxone lacking dedicated lumen note
+    if (nutrFlags.has("parenteral_nutrition_tpn") && inn === "ceftriaxone") {
+      const hasLumenNote = /lumen|npt|tpn|separad|calcio|ca2|exclusiv/.test(noteLow);
+      if (!hasLumenNote) {
+        alerts.push({
+          alert_id: "hosp4_tpn_ceftriaxone",
+          rule_id: "HOSPITAL_4AXIS_SAFETY",
+          severity: "critical",
+          drug_inn_en: inn,
+          drug_inn_es: p.drug_display_es,
+          title_es: "Ceftriaxona + NPT con calcio: falta anotar lumen exclusivo separado (precipitación fatal en Y)",
+          detail_es:
+            "Advertencia mayor FDA/EMA: jamás infundir ceftriaxona en Y con soluciones cálcicas (NPT/Ringer). Documentar lumen exclusivo o lavado secuencial exhaustivo.",
+          suggested_check_es: "Confirmar acceso IV separado y anotarlo en la pauta.",
+          source: "FDA SPL Boxed/§4 · EMA EPAR · ASPEN TPN",
+          quick_fix_label_es: "Anotar lumen exclusivo (sin Ca²⁺)",
+          quick_fix_patch: { timing_note_es: "Lumen exclusivo separado de NPT/Ca²⁺ (nunca en Y)" },
+        });
+      }
+    }
+
     // Incomplete start/adjust row advisory
     if ((p.status === "start" || p.status === "adjust") && (!hasDose || !freq)) {
       alerts.push({
@@ -1221,7 +1374,12 @@ export function evaluatePosologyAlerts(
     }
   }
   const apapRef = refByInn["acetaminophen"];
-  const apapCap = apapRef?.effective_max_daily_dose ?? 4000;
+  const hasStrictApapStratum =
+    (data.profile_echo.nutritional_flags || []).includes("hypoalbuminemia_malnutrition") ||
+    data.profile_echo.hepatic_child_pugh === "child_b" ||
+    data.profile_echo.hepatic_child_pugh === "child_c";
+  const rawApapCap = apapRef?.effective_max_daily_dose ?? 4000;
+  const apapCap = hasStrictApapStratum ? Math.min(rawApapCap, 2000) : rawApapCap;
   if (apapSources.length >= 2 && totalApapDailyMg > apapCap * 1.001) {
     alerts.push({
       alert_id: "cumulative_apap_sum",

@@ -7,6 +7,7 @@ import {
   ArrowRightLeft,
   Award,
   BookOpenCheck,
+  Building2,
   CalendarPlus,
   CalendarRange,
   Check,
@@ -71,6 +72,7 @@ import { QrCodeSvg } from "./QrCodeSvg";
 
 interface ActionPlanBuilderProps {
   data: AnalyzeResponse;
+  isHospitalMode?: boolean;
   agreedPlan: AgreedActionPlan | null;
   onChangePlan: (plan: AgreedActionPlan | null) => void;
   extraPosologyRefs?: Record<string, DrugPosologyReference>;
@@ -90,7 +92,7 @@ interface ActionPlanBuilderProps {
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
 }
 
-type PlanCategoryTab = "all" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
+type PlanCategoryTab = "all" | "hospital_4axis" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
 
 interface EnrichedPlanCandidate extends TherapeuticOption {
   category: Exclude<PlanCategoryTab, "all">;
@@ -117,6 +119,10 @@ const KIND_BADGE: Record<PlanEvidenceBasisKind, { label: string; style: string }
   duplication: {
     label: "Duplicidad resuelta",
     style: "bg-rose-100 text-rose-950 ring-rose-300",
+  },
+  hospital_4axis: {
+    label: "Ajuste 4-Ejes Hospitalario",
+    style: "bg-indigo-100 text-indigo-950 ring-indigo-300",
   },
   pgx_adjustment: {
     label: "Ajuste Farmacogenético (PGx)",
@@ -156,6 +162,7 @@ function formatOrgWithYear(organization: string, year: number): string {
 
 export function ActionPlanBuilder({
   data,
+  isHospitalMode = false,
   agreedPlan,
   onChangePlan,
   extraPosologyRefs: externalExtraRefs,
@@ -223,7 +230,8 @@ export function ActionPlanBuilder({
     });
   }, [data.clinical_guidelines]);
 
-  const { pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions, allOptions, relevantPgxFindings } = useMemo(() => {
+  const { hosp4AxisOptions, pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions, allOptions, relevantPgxFindings } = useMemo(() => {
+    const hosp4List: EnrichedPlanCandidate[] = [];
     const pgxList: EnrichedPlanCandidate[] = [];
     const ddiList: EnrichedPlanCandidate[] = [];
     const mechList: EnrichedPlanCandidate[] = [];
@@ -231,6 +239,38 @@ export function ActionPlanBuilder({
     const mbeList: EnrichedPlanCandidate[] = [];
     const relevantPgx: PgxFinding[] = [];
     const seen = new Set<string>();
+
+    // -1. Hospitalario 4-Axis structured adjustments (strictly inside Hospitalario mode, v2.29.0)
+    if (isHospitalMode && data.hospital_safety?.findings?.length) {
+      const axisLabelMap: Record<string, string> = {
+        renal: "Eje Renal",
+        hepatic: "Eje Hepático",
+        metabolic_electrolyte: "Eje Metabólico/Electrolitos",
+        nutritional_route: "Eje Nutrición/Sonda/Vía",
+      };
+      for (const f of data.hospital_safety.findings) {
+        const axLabel = axisLabelMap[f.axis] || "4-Ejes";
+        const hBasis = `${axLabel} · ${f.source_citation}`;
+        const hGrade =
+          f.severity === "critical"
+            ? "Prioridad crítica 4-Ejes"
+            : f.severity === "major"
+              ? "Ajuste mayor 4-Ejes"
+              : "Vigilancia 4-Ejes";
+        for (const opt of f.structured_options || []) {
+          if (!seen.has(opt.option_id)) {
+            seen.add(opt.option_id);
+            hosp4List.push({
+              ...opt,
+              category: "hospital_4axis",
+              evidence_kind: "hospital_4axis",
+              evidence_basis_es: hBasis,
+              evidence_grade_es: opt.evidence_grade_label_es || hGrade,
+            });
+          }
+        }
+      }
+    }
 
     // 0. Pharmacogenetic (PGx) structured options — prioritized first when patient genotype is confirmed!
     for (const ds of data.drugs) {
@@ -484,7 +524,7 @@ export function ActionPlanBuilder({
     }
 
     const nonDupMech = mechList.filter((m) => !m.is_duplicate_of_ddi);
-    const combined: EnrichedPlanCandidate[] = [...pgxList, ...ddiList, ...nonDupMech, ...guideList, ...mbeList];
+    const combined: EnrichedPlanCandidate[] = [...hosp4List, ...pgxList, ...ddiList, ...nonDupMech, ...guideList, ...mbeList];
     if (combined.length === 0) {
       const fallback: EnrichedPlanCandidate = {
         option_id: "monitor_keep_current",
@@ -504,6 +544,7 @@ export function ActionPlanBuilder({
     }
 
     return {
+      hosp4AxisOptions: hosp4List,
       pgxOptions: pgxList,
       ddiOptions: ddiList,
       mechOptions: mechList,
@@ -512,16 +553,17 @@ export function ActionPlanBuilder({
       allOptions: combined,
       relevantPgxFindings: relevantPgx,
     };
-  }, [data]);
+  }, [data, isHospitalMode]);
 
   const displayedOptions = useMemo(() => {
+    if (categoryTab === "hospital_4axis") return hosp4AxisOptions;
     if (categoryTab === "pgx") return pgxOptions;
     if (categoryTab === "mechanism") return mechOptions;
     if (categoryTab === "guidelines") return guideOptions;
     if (categoryTab === "mbe") return mbeOptions;
     if (categoryTab === "ddi_pgx") return ddiOptions;
     if (showAllInAllTab || allOptions.length <= 8) return allOptions;
-    // Balanced preview across all pillars: PGx + DDI + Function/Mechanism + International/Local Guidelines + MBE!
+    // Balanced preview across all pillars: Hospitalario 4-Ejes + PGx + DDI + Function/Mechanism + Guidelines + MBE!
     const picked: EnrichedPlanCandidate[] = [];
     const seenIds = new Set<string>();
     const addSlice = (list: EnrichedPlanCandidate[], maxN: number) => {
@@ -533,20 +575,21 @@ export function ActionPlanBuilder({
       }
     };
     const novelMech = mechOptions.filter((m) => !m.is_duplicate_of_ddi);
+    addSlice(hosp4AxisOptions, 3);
     addSlice(pgxOptions, 2);
     addSlice(ddiOptions, 2);
     addSlice(novelMech.length > 0 ? novelMech : mechOptions, 2);
     addSlice(guideOptions, 2);
     addSlice(mbeOptions, 2);
     for (const item of allOptions) {
-      if (picked.length >= 8) break;
+      if (picked.length >= 9) break;
       if (!seenIds.has(item.option_id)) {
         seenIds.add(item.option_id);
         picked.push(item);
       }
     }
     return picked;
-  }, [categoryTab, showAllInAllTab, allOptions, pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions]);
+  }, [categoryTab, showAllInAllTab, allOptions, hosp4AxisOptions, pgxOptions, ddiOptions, mechOptions, guideOptions, mbeOptions]);
 
   // Combine DDI monitoring orders + Guideline-linked lab exam references (deduplicated!)
   const availableLabOptions = useMemo(() => {
@@ -1064,18 +1107,31 @@ export function ActionPlanBuilder({
       dataDrugs: data.drugs,
       posologyRefsByInn,
       linkedByOption,
-      customNoteEs: opt.evidence_kind === "pgx_adjustment" ? opt.evidence_basis_es.slice(0, 68) : null,
+      customNoteEs:
+        opt.suggested_timing_note_es ||
+        (opt.evidence_kind === "pgx_adjustment" ? opt.evidence_basis_es.slice(0, 68) : null),
     });
 
     setLinkedByOption(syncRes.nextLinkedByOption);
-    if (syncRes.addedReplacementKey) {
-      setAutoExpandInn(syncRes.addedReplacementKey);
+    if (syncRes.addedReplacementKey || syncRes.adjustedTargetKey) {
+      setAutoExpandInn(syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null);
+    }
+
+    let nextLabs = [...currentPlan.follow_up_labs];
+    if (!exists && opt.evidence_kind === "hospital_4axis" && opt.monitoring_labs?.length) {
+      for (const lab of opt.monitoring_labs.slice(0, 2)) {
+        const cleanLab = lab.trim();
+        if (cleanLab && !nextLabs.some((l) => l.trim().toLowerCase() === cleanLab.toLowerCase())) {
+          nextLabs = [...nextLabs, cleanLab];
+        }
+      }
     }
 
     const nextPlan: AgreedActionPlan = {
       ...currentPlan,
       decisions: nextDecisions,
       posologies: syncRes.nextPosologies,
+      follow_up_labs: nextLabs,
       guideline_references_es: nextRefs,
       created_date_iso: new Date().toISOString().slice(0, 10),
     };
@@ -1223,7 +1279,10 @@ export function ActionPlanBuilder({
   };
 
   return (
-    <section className="no-print space-y-4 rounded-2xl border border-indigo-300 bg-indigo-50/40 p-5 shadow-xs">
+    <section
+      id="pascal-action-plan-builder"
+      className="no-print space-y-4 rounded-2xl border border-indigo-300 bg-indigo-50/40 p-5 shadow-xs scroll-mt-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-indigo-950">
@@ -1610,6 +1669,9 @@ export function ActionPlanBuilder({
                 {(
                   [
                     { id: "all", label: `Todas (${allOptions.length})` },
+                    ...(hosp4AxisOptions.length > 0
+                      ? [{ id: "hospital_4axis" as const, label: `Hospitalario 4-Ejes (${hosp4AxisOptions.length})` }]
+                      : []),
                     ...(pgxOptions.length > 0
                       ? [{ id: "pgx" as const, label: `Farmacogenética (${pgxOptions.length})` }]
                       : []),
@@ -1678,7 +1740,9 @@ export function ActionPlanBuilder({
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${kindBadge.style}`}
                         >
-                          {opt.evidence_kind === "pgx_adjustment" ? (
+                          {opt.evidence_kind === "hospital_4axis" ? (
+                            <Building2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : opt.evidence_kind === "pgx_adjustment" ? (
                             <Dna className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                           ) : opt.evidence_kind === "ebm_exploratory" ? (
                             <Compass className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />

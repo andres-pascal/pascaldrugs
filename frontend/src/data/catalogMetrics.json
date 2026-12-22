@@ -1,9 +1,9 @@
 {
-  "inns": 1169,
-  "medications": 1091,
+  "inns": 1170,
+  "medications": 1092,
   "supplements": 78,
   "combos": 303,
-  "ddis": 1944,
+  "ddis": 1949,
   "cpicDrugs": 105,
   "cpicGenes": 24,
   "guidelines": 32,
@@ -12,5 +12,5 @@
   "labExams": 29,
   "posologyCurated": 963,
   "countries": 34,
-  "reviewedIso": "2026-12-21"
+  "reviewedIso": "2026-12-22"
 }

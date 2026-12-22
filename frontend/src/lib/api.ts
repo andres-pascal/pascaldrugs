@@ -25,7 +25,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
 
 function mapFriendlyError(status: number, fallbackDetail?: string): string {
   if (status === 422) {
-    return "Revisa los nombres ingresados: usa entre 1 y 18 medicamentos válidos (sin símbolos extraños).";
+    return "Revisa los nombres ingresados: usa entre 1 y 18 medicamentos válidos (o hasta 40 en entorno Hospitalario) sin símbolos extraños.";
   }
   if (status === 429) {
     return "Se realizaron demasiadas consultas seguidas. Espera unos segundos e intenta nuevamente.";

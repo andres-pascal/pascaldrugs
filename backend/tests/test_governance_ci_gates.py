@@ -152,8 +152,12 @@ def _clinical_content_files() -> list[Path]:
         "conditions_es.py",
         "country_health_systems.py",
         "national_portals.py",
+        "hospital_safety_catalog.py",
     ):
         files.extend(sorted(DATA_DIR.glob(pattern)))
+    hosp_engine = BACKEND_DIR / "app" / "engine" / "hospital_safety_engine.py"
+    if hosp_engine.exists():
+        files.append(hosp_engine)
     i18n_dir = BACKEND_DIR / "app" / "i18n"
     for name in ("guidelines_i18n.py", "labs_en_data.py", "labs_pt_data.py", "response_localizer.py"):
         p = i18n_dir / name
@@ -376,6 +380,20 @@ def test_gate4_zero_duplicates_atc_and_global_schema_integrity():
 
     assert bad_atc == [], f"Invalid WHO ATC codes: {bad_atc}"
     assert bad_disc == [], f"Invalid discontinuation_class values: {bad_disc}"
+
+    # Hospital 4-axis catalog structural integrity (0 orphans & 0 IV/SC overlap in enteral do-not-crush)
+    from app.data.hospital_safety_catalog import (
+        ALL_HOSPITAL_CATALOG_INNS,
+        ENTERAL_DO_NOT_CRUSH_INNS,
+        NON_ORAL_DNC_EXCLUSIONS,
+    )
+
+    hosp_orphans = sorted(inn for inn in ALL_HOSPITAL_CATALOG_INNS if inn not in DRUG_BY_INN_EN)
+    assert hosp_orphans == [], f"Gate 4 violation: orphan INNs in hospital_safety_catalog.py: {hosp_orphans}"
+    dnc_non_oral_overlap = sorted(ENTERAL_DO_NOT_CRUSH_INNS & NON_ORAL_DNC_EXCLUSIONS)
+    assert dnc_non_oral_overlap == [], (
+        f"Gate 4 violation: parenteral/non-oral drugs leaked into ENTERAL_DO_NOT_CRUSH_INNS: {dnc_non_oral_overlap}"
+    )
 
     # Zero duplicate ingredient-set FDCs & no new 1-ingredient legacy combos
     seen_combo_sets: dict[frozenset[str], str] = {}

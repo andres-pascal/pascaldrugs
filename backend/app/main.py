@@ -710,7 +710,7 @@ def list_clinical_guidelines(
     domain: str | None = Query(default=None, max_length=40),
     drugs: str | None = Query(
         default=None,
-        max_length=400,
+        max_length=1200,
         description="Optional comma-separated drug INNs, commercial brands, or FDC combos to filter guidelines (0% PHI).",
     ),
     include_local_delta: bool = Query(default=True),
@@ -730,7 +730,7 @@ def list_clinical_guidelines(
 def list_lab_references(
     drugs: str | None = Query(
         default=None,
-        max_length=400,
+        max_length=1200,
         description="Optional comma-separated drug INNs, brands, or FDC combos (e.g. enalapril,Janumet,levothyroxine). Zero patient numeric values.",
     ),
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
@@ -799,7 +799,7 @@ def get_posology_reference_by_inn(
     pregnant: bool = Query(default=False),
     lactating: bool = Query(default=False),
     weight_kg: float | None = Query(default=None, ge=1.0, le=300.0),
-    active_inns: str = Query(default="", max_length=400, description="Optional comma-separated active INNs for DDI cap folding."),
+    active_inns: str = Query(default="", max_length=1200, description="Optional comma-separated active INNs for DDI cap folding."),
     lang: str = Query(default="es", max_length=12),
 ):
     """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""

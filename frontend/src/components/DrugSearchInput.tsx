@@ -67,6 +67,8 @@ interface DrugSearchInputProps {
   indications: IndicationOption[];
   countryIso2: string;
   viewMode: ViewMode;
+  isHospitalMode?: boolean;
+  maxMedications?: number;
   loading: boolean;
   quickTestDrug: string | null;
   onAddMedication: (name: string) => void;
@@ -100,7 +102,7 @@ interface DrugSearchInputProps {
   onOpenProModal?: (tab?: "license" | "branding") => void;
 }
 
-const MAX_MEDS = 18;
+const DEFAULT_MAX_MEDS = 18;
 
 const STAGE_OPTIONS: { value: TreatmentStage; label: string; short: string; hint: string }[] = [
   { value: "to_start", label: "Por empezar / Receta nueva", short: "Por empezar", hint: "Recién recetado o antes de la primera toma" },
@@ -439,6 +441,8 @@ export function DrugSearchInput({
   indications,
   countryIso2,
   viewMode,
+  isHospitalMode = false,
+  maxMedications = DEFAULT_MAX_MEDS,
   loading,
   quickTestDrug,
   onAddMedication,
@@ -477,6 +481,7 @@ export function DrugSearchInput({
   const [activeSuppTab, setActiveSuppTab] = useState<"vitamin" | "mineral" | "herbal" | "nutraceutical">("vitamin");
   const [showBulkPaste, setShowBulkPaste] = useState(false);
   const [bulkPasteText, setBulkPasteText] = useState("");
+  const [kardexFilter, setKardexFilter] = useState("");
   const [showSaveProtocol, setShowSaveProtocol] = useState(false);
   const [protocolNameInput, setProtocolNameInput] = useState("");
   const [quickQuery, setQuickQuery] = useState("");
@@ -556,7 +561,7 @@ export function DrugSearchInput({
   const quickBoxRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
-  const atLimit = medications.length >= MAX_MEDS;
+  const atLimit = medications.length >= maxMedications;
 
   const extractTypedDose = (raw: string, selectedName: string): string | null => {
     const trimmed = raw.trim();
@@ -793,7 +798,9 @@ export function DrugSearchInput({
     viewMode === "caregiver"
       ? "1. ¿Qué medicamentos toma la persona que cuidas (y cuál es nuevo)?"
       : viewMode === "professional"
-        ? "1. Conciliación terapéutica: medicación crónica y prescripciones nuevas (opcional: dosis + indicación)"
+        ? isHospitalMode
+          ? "1. Kardex hospitalario / UCI: ingresa o pega el esquema completo (hasta 40 fármacos · 0 % PHI)"
+          : "1. Conciliación terapéutica: medicación crónica y prescripciones nuevas (opcional: dosis + indicación)"
         : "1. ¿Qué medicamento o medicamentos tomas (o vas a iniciar)?";
 
   const localizedPlaceholder =
@@ -825,8 +832,14 @@ export function DrugSearchInput({
           <label htmlFor="drug-search" className="text-sm font-semibold text-slate-900">
             {headingLabel}
           </label>
-          <span className="text-xs text-slate-600">
-            {medications.length}/{MAX_MEDS} activos
+          <span
+            className={`text-xs ${
+              isHospitalMode
+                ? "rounded-full bg-indigo-50 px-2.5 py-0.5 font-bold text-indigo-950 ring-1 ring-indigo-300"
+                : "text-slate-600"
+            }`}
+          >
+            {medications.length}/{maxMedications} activos{isHospitalMode ? " · Hospitalario" : ""}
           </span>
         </div>
 
@@ -914,7 +927,7 @@ export function DrugSearchInput({
                 onKeyDown={handleKeyDown}
                 placeholder={
                   atLimit
-                    ? `Max ${MAX_MEDS}`
+                    ? `Max ${maxMedications}`
                     : locale === "es"
                       ? localizedPlaceholder
                       : t.hero.searchPlaceholder
@@ -992,11 +1005,17 @@ export function DrugSearchInput({
             <div className="mt-2 space-y-2 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-indigo-950">
-                  {locale === "en"
-                    ? "Paste medication list or prescription (comma or new line · doses extracted automatically · Zero-PHI)"
-                    : locale === "pt"
-                      ? "Colar lista de medicamentos ou receita (vírgula ou linha · doses extraídas automaticamente · 0% PHI)"
-                      : "Pegar lista, receta o mensaje de WhatsApp (separados por coma o línea · se extraen dosis automáticamente)"}
+                  {isHospitalMode
+                    ? locale === "en"
+                      ? "Paste Kardex / inpatient orders (up to 40 drugs · strips patient/bed headers & IV/PO routes locally · Zero-PHI)"
+                      : locale === "pt"
+                        ? "Colar prescrição hospitalar / Kardex (até 40 fármacos · remove cabeçalhos e vias IV/VO localmente · 0% PHI)"
+                        : "Pegar Kardex, epicrisis o indicaciones médicas (hasta 40 fármacos · limpia encabezados/RUT/cama y vías IV/VO/SNG en tu equipo · 0 % PHI)"
+                    : locale === "en"
+                      ? "Paste medication list or prescription (comma or new line · doses extracted automatically · Zero-PHI)"
+                      : locale === "pt"
+                        ? "Colar lista de medicamentos ou receita (vírgula ou linha · doses extraídas automaticamente · 0% PHI)"
+                        : "Pegar lista, receta o mensaje de WhatsApp (separados por coma o línea · se extraen dosis automáticamente)"}
                 </span>
                 <button
                   type="button"
@@ -1008,26 +1027,30 @@ export function DrugSearchInput({
                 </button>
               </div>
               <textarea
-                rows={3}
+                rows={isHospitalMode ? 5 : 3}
                 value={bulkPasteText}
                 onChange={(e) => setBulkPasteText(e.target.value)}
-                placeholder={"Ej:\nLosartán 50 mg\nMetformina 850 mg\nAtorvastatina 40 mg\nClopidogrel 75 mg"}
+                placeholder={
+                  isHospitalMode
+                    ? "Ej. Kardex Sala/UCI (1 por línea o separados por coma):\nMeropenem 1 g IV c/8h\nVancomicina 1 g IV c/12h\nFurosemida 40 mg IV\nEnoxaparina 40 mg SC\nNoradrenalina BIC\nPropofol BIC"
+                    : "Ej:\nLosartán 50 mg\nMetformina 850 mg\nAtorvastatina 40 mg\nClopidogrel 75 mg"
+                }
                 className="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] text-indigo-900">
-                  {parseBulkMedicationList(bulkPasteText).length}{" "}
+                  {parseBulkMedicationList(bulkPasteText, maxMedications).length}{" "}
                   {locale === "en"
-                    ? "medication(s) detected · Zero-PHI"
+                    ? `medication(s) detected (max ${maxMedications}) · Zero-PHI`
                     : locale === "pt"
-                      ? "medicamento(s) detectado(s) · 0% PHI"
-                      : "fármaco(s) detectado(s) · 0 % PHI en servidor"}
+                      ? `medicamento(s) detectado(s) (máx. ${maxMedications}) · 0% PHI`
+                      : `fármaco(s) detectado(s) (máx. ${maxMedications}) · 0 % PHI en servidor`}
                 </span>
                 <button
                   type="button"
-                  disabled={parseBulkMedicationList(bulkPasteText).length === 0}
+                  disabled={parseBulkMedicationList(bulkPasteText, maxMedications).length === 0}
                   onClick={() => {
-                    const parsed = parseBulkMedicationList(bulkPasteText);
+                    const parsed = parseBulkMedicationList(bulkPasteText, maxMedications);
                     if (parsed.length > 0) {
                       onBulkAddMedications(parsed);
                       setBulkPasteText("");
@@ -1197,6 +1220,7 @@ export function DrugSearchInput({
             <BoxBarcodeScanner
               countryIso2={countryIso2}
               existingMedications={medications}
+              maxMedications={maxMedications}
               onResolvedIngredients={(ings, doseText) => {
                 ings.forEach((ing) => {
                   onAddMedication(ing);
@@ -1743,8 +1767,45 @@ export function DrugSearchInput({
                 Propia / tercero
               </span>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-2.5">
-              {medications.map((med) => {
+            {isHospitalMode && medications.length >= 8 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-2.5 py-1.5 text-xs">
+                <span className="font-bold text-indigo-950">
+                  Vista Kardex compacta ({medications.length}/{maxMedications} fármacos)
+                </span>
+                <div className="relative flex-1 sm:max-w-xs">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-indigo-500" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={kardexFilter}
+                    onChange={(e) => setKardexFilter(e.target.value)}
+                    placeholder="Filtrar fármaco en Kardex…"
+                    aria-label="Filtrar fármacos en el Kardex hospitalario"
+                    className="w-full rounded-lg border border-indigo-200 bg-white py-1 pl-7 pr-6 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  />
+                  {kardexFilter && (
+                    <button
+                      type="button"
+                      onClick={() => setKardexFilter("")}
+                      aria-label="Limpiar filtro"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+            <div
+              className={
+                isHospitalMode
+                  ? "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                  : "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-2.5"
+              }
+            >
+              {(isHospitalMode && kardexFilter.trim()
+                ? medications.filter((m) => m.toLowerCase().includes(kardexFilter.trim().toLowerCase()))
+                : medications
+              ).map((med) => {
                 const stage = getStage(med);
                 const key = med.toLowerCase();
                 const curSource: PrescriptionSource = prescriptionSources[key] || "prescribed_md";
@@ -1853,10 +1914,10 @@ export function DrugSearchInput({
                       </button>
                     </div>
 
-                    {/* Row 2: Visual Didactic Stage Pills (always shown on sm+, toggleable on mobile to avoid 1400px scroll!) */}
+                    {/* Row 2: Visual Didactic Stage Pills (collapsed in compact Hospital Kardex mode unless editing!) */}
                     <div
                       className={`${
-                        isEditing ? "flex" : "hidden sm:flex"
+                        isEditing ? "flex" : isHospitalMode ? "hidden" : "hidden sm:flex"
                       } flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5`}
                       role="group"
                       aria-label={`Etapa temporal de ${med}`}
@@ -1886,10 +1947,10 @@ export function DrugSearchInput({
                       })}
                     </div>
 
-                    {/* Row 3: Visual Didactic Source Pills (always shown on sm+, toggleable on mobile!) */}
+                    {/* Row 3: Visual Didactic Source Pills (collapsed in compact Hospital Kardex mode unless editing!) */}
                     <div
                       className={`${
-                        isEditing ? "flex" : "hidden sm:flex"
+                        isEditing ? "flex" : isHospitalMode ? "hidden" : "hidden sm:flex"
                       } flex-wrap items-center gap-1.5 border-t border-slate-100 pt-1.5`}
                       role="group"
                       aria-label={`Quién indicó ${med}`}

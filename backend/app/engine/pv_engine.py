@@ -72,21 +72,27 @@ async def analyze_drug_pharmacovigilance(
     drug: NormalizedDrug,
     profile: PatientProfileInput,
     use_live: bool = True,
+    prefetched_cube: tuple[dict | None, dict | None, dict | None] | None = None,
 ) -> tuple[DrugPharmacovigilance, FetchStatus, FetchStatus]:
     """Return (pv_model, faers_status, label_status). Offline-first: reads Curated Knowledge Cube before any live API."""
     is_pediatric = profile.age_band == "0-17"
     # 1. Instant offline lookup from Curated Knowledge Cube (0 network blocking, <5 ms!)
     # NEVER leak adult-only global_adult FAERS snapshots into pediatric (<18) patients!
-    cube_faers_task = (
-        asyncio.sleep(0, result=None)
-        if is_pediatric
-        else async_cube_get_faers(drug.inn_en, "global_adult")
-    )
-    cube_faers, cube_label, cube_cima = await asyncio.gather(
-        cube_faers_task,
-        async_cube_get_faers(drug.inn_en, "label"),
-        async_cube_get_cima(drug.inn_en),
-    )
+    if prefetched_cube is not None:
+        cube_faers, cube_label, cube_cima = prefetched_cube
+        if is_pediatric:
+            cube_faers = None
+    else:
+        cube_faers_task = (
+            asyncio.sleep(0, result=None)
+            if is_pediatric
+            else async_cube_get_faers(drug.inn_en, "global_adult")
+        )
+        cube_faers, cube_label, cube_cima = await asyncio.gather(
+            cube_faers_task,
+            async_cube_get_faers(drug.inn_en, "label"),
+            async_cube_get_cima(drug.inn_en),
+        )
 
     should_query_cima = use_live and not cube_cima and (
         profile.country_iso2.upper() == "ES" or drug.inn_en in _NON_FDA_HISPANIC_DRUGS

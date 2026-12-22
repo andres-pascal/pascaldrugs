@@ -805,6 +805,8 @@ async def analyze_drug_pgx(
     profile: PatientProfileInput,
     country: CountryInfo,
     use_live: bool = True,
+    prefetched_cpic: dict | None = None,
+    use_prefetched_cpic: bool = False,
 ) -> tuple[list[PgxFinding], str]:
     """Return (findings, cpic_source_status)."""
     biogeog_group = profile.biogeographical_group or country.primary_group
@@ -820,7 +822,7 @@ async def analyze_drug_pgx(
             known_meta_map[g_norm] = g
 
     is_pediatric = profile.age_band == "0-17"
-    cube_cpic = await async_cube_get_cpic(drug.inn_en)
+    cube_cpic = prefetched_cpic if use_prefetched_cpic else await async_cube_get_cpic(drug.inn_en)
     live_pairs: list[dict] = []
     recs_raw: list[dict] = []
     cpic_status: str = "offline"

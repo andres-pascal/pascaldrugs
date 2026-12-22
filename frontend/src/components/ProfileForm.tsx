@@ -1,20 +1,42 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Coffee, Dna, Globe2, HeartPulse, Lock, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import {
+  Activity,
+  Building2,
+  Calculator,
+  ChevronDown,
+  ChevronUp,
+  Coffee,
+  Dna,
+  Droplets,
+  Globe2,
+  HeartPulse,
+  Lock,
+  Plus,
+  ShieldAlert,
+  Trash2,
+  Upload,
+  Utensils,
+} from "lucide-react";
 import { formatPgxSourceLabel, getRelevantGenesForMedicationNames } from "@/lib/pgxDiplotypeClient";
 import type {
   AgeBand,
   AllergyTag,
   BiogeogGroupOption,
+  CareSetting,
   CountryOption,
   ExcipientTag,
   ExposureTag,
+  HepaticChildPugh,
   HepaticStatus,
   KnownGenotypeInput,
+  MetabolicFlag,
+  NutritionalFlag,
   PatientProfileInput,
   PediatricSubBand,
   PhenotypeCode,
+  RenalContext,
   RenalStatus,
   SexOption,
   SupportedGeneOption,
@@ -110,6 +132,42 @@ const EXCIPIENT_OPTIONS: { id: ExcipientTag; label: string }[] = [
   { id: "sulfites", label: "Alergia a sulfitos" },
 ];
 
+const HOSPITAL_RENAL_CONTEXT_OPTIONS: { id: RenalContext; label: string; hint: string }[] = [
+  { id: "aki_unstable", label: "LRA / TFG inestable", hint: "Injuria renal aguda o creatinina en ascenso" },
+  { id: "hemodialysis", label: "Hemodiálisis (HD)", hint: "Hemodiálisis intermitente (fracción dializable)" },
+  { id: "peritoneal_dialysis", label: "Diálisis peritoneal (DP)", hint: "CAPD / APD" },
+  { id: "crrt", label: "TRRC / CRRT (UCI)", hint: "Terapia de reemplazo renal continua" },
+  { id: "arc_hyperfiltration", label: "Hiperfiltración (ARC)", hint: "TFG >130 mL/min (UCI sepsis/trauma/quemado)" },
+];
+
+const HOSPITAL_HEPATIC_CHILD_OPTIONS: { id: HepaticChildPugh; label: string }[] = [
+  { id: "child_a", label: "Child-Pugh A" },
+  { id: "child_b", label: "Child-Pugh B" },
+  { id: "child_c", label: "Child-Pugh C" },
+  { id: "acute_cholestatic", label: "Colestasis / Falla aguda" },
+];
+
+const HOSPITAL_METABOLIC_OPTIONS: { id: MetabolicFlag; label: string }[] = [
+  { id: "hypokalemia", label: "K+ bajo (Hipokalemia)" },
+  { id: "hyperkalemia", label: "K+ alto (Hiperkalemia)" },
+  { id: "hyponatremia", label: "Na+ bajo / SIADH" },
+  { id: "hypomagnesemia", label: "Mg2+ bajo" },
+  { id: "hyperglycemia_dka", label: "Hiperglucemia / CAD" },
+  { id: "hypoglycemia_risk", label: "Riesgo hipoglucemia" },
+  { id: "metabolic_acidosis", label: "Acidosis metabólica / láctica" },
+  { id: "baseline_qtc_prolonged", label: "QTc basal prolongado" },
+  { id: "obesity_severe", label: "Obesidad severa (IMC ≥35–40)" },
+];
+
+const HOSPITAL_NUTRITIONAL_OPTIONS: { id: NutritionalFlag; label: string }[] = [
+  { id: "hypoalbuminemia_malnutrition", label: "Hipoalbuminemia / desnutrición" },
+  { id: "enteral_tube_sng_peg", label: "Sonda enteral (SNG / PEG)" },
+  { id: "parenteral_nutrition_tpn", label: "Nutrición parenteral (NPT)" },
+  { id: "npo_fasting", label: "Ayuno / NPO" },
+  { id: "refeeding_risk", label: "Riesgo realimentación" },
+  { id: "dysphagia", label: "Disfagia" },
+];
+
 export function ProfileForm({
   profile,
   viewMode,
@@ -126,6 +184,17 @@ export function ProfileForm({
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
+  const [showLocalClassifier, setShowLocalClassifier] = useState(false);
+  const [localClassifierFeedback, setLocalClassifierFeedback] = useState<string | null>(null);
+  // 100% ephemeral RAM-only numeric inputs (NEVER sent to API, NEVER stored, wiped right after mapping!)
+  const [ramEgfr, setRamEgfr] = useState("");
+  const [ramAlbumin, setRamAlbumin] = useState("");
+  const [ramPotassium, setRamPotassium] = useState("");
+  const [ramSodium, setRamSodium] = useState("");
+  const [ramMagnesium, setRamMagnesium] = useState("");
+  const [ramQtc, setRamQtc] = useState("");
+  const [ramBmi, setRamBmi] = useState("");
+  const [ramChildScore, setRamChildScore] = useState("");
   const relevantPgxGenes = useMemo(
     () => getRelevantGenesForMedicationNames(medications),
     [medications],
@@ -225,6 +294,141 @@ export function ProfileForm({
         : "2. Tu edad y país (anónimo)";
 
   const isPro = viewMode === "professional";
+  const isHospitalMode =
+    isPro && (profile.care_setting === "hospital_ward" || profile.care_setting === "icu");
+
+  const toggleMetabolicFlag = (flag: MetabolicFlag) => {
+    const cur = profile.metabolic_flags || [];
+    const next = cur.includes(flag) ? cur.filter((f) => f !== flag) : [...cur, flag];
+    onChange({ ...profile, metabolic_flags: next });
+  };
+
+  const toggleNutritionalFlag = (flag: NutritionalFlag) => {
+    const cur = profile.nutritional_flags || [];
+    const next = cur.includes(flag) ? cur.filter((f) => f !== flag) : [...cur, flag];
+    onChange({ ...profile, nutritional_flags: next });
+  };
+
+  const handleSetCareSetting = (nextSetting: CareSetting) => {
+    onChange({ ...profile, care_setting: nextSetting });
+  };
+
+  const handleApplyLocalRamClassifier = () => {
+    let nextRenalStatus = profile.renal_status;
+    let nextRenalContext: RenalContext = profile.renal_context || "none";
+    let nextHepaticStatus = profile.hepatic_status;
+    let nextChild: HepaticChildPugh = profile.hepatic_child_pugh || "none";
+    const metSet = new Set<MetabolicFlag>(profile.metabolic_flags || []);
+    const nutSet = new Set<NutritionalFlag>(profile.nutritional_flags || []);
+    const appliedLabels: string[] = [];
+
+    const parseNum = (raw: string): number | null => {
+      const clean = raw.trim().replace(",", ".");
+      if (!clean) return null;
+      const n = Number(clean);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const egfr = parseNum(ramEgfr);
+    if (egfr !== null && egfr > 0) {
+      if (egfr < 30) {
+        nextRenalStatus = "severe_ckd";
+        appliedLabels.push("ERC <30");
+      } else if (egfr < 60) {
+        nextRenalStatus = "moderate_ckd";
+        appliedLabels.push("ERC 30–59");
+      } else if (egfr > 130) {
+        nextRenalStatus = "normal";
+        nextRenalContext = "arc_hyperfiltration";
+        appliedLabels.push("ARC (>130)");
+      } else {
+        nextRenalStatus = "normal";
+      }
+    }
+
+    const alb = parseNum(ramAlbumin);
+    if (alb !== null && alb > 0 && alb < 3.0) {
+      nutSet.add("hypoalbuminemia_malnutrition");
+      appliedLabels.push("Hipoalbuminemia");
+    }
+
+    const kVal = parseNum(ramPotassium);
+    if (kVal !== null && kVal > 0) {
+      if (kVal < 3.5) {
+        metSet.add("hypokalemia");
+        metSet.delete("hyperkalemia");
+        appliedLabels.push("K+ bajo");
+      } else if (kVal > 5.0) {
+        metSet.add("hyperkalemia");
+        metSet.delete("hypokalemia");
+        appliedLabels.push("K+ alto");
+      }
+    }
+
+    const naVal = parseNum(ramSodium);
+    if (naVal !== null && naVal > 0 && naVal < 135) {
+      metSet.add("hyponatremia");
+      appliedLabels.push("Na+ bajo");
+    }
+
+    const mgVal = parseNum(ramMagnesium);
+    if (mgVal !== null && mgVal > 0 && mgVal < 1.7) {
+      metSet.add("hypomagnesemia");
+      appliedLabels.push("Mg2+ bajo");
+    }
+
+    const qtcVal = parseNum(ramQtc);
+    if (qtcVal !== null && qtcVal >= 470) {
+      metSet.add("baseline_qtc_prolonged");
+      appliedLabels.push("QTc prolongado");
+    }
+
+    const bmiVal = parseNum(ramBmi);
+    if (bmiVal !== null && bmiVal >= 35) {
+      metSet.add("obesity_severe");
+      appliedLabels.push("IMC ≥35");
+    }
+
+    const cpScore = parseNum(ramChildScore);
+    if (cpScore !== null && cpScore >= 5 && cpScore <= 15) {
+      nextHepaticStatus = "impaired";
+      if (cpScore <= 6) {
+        nextChild = "child_a";
+        appliedLabels.push("Child-Pugh A");
+      } else if (cpScore <= 9) {
+        nextChild = "child_b";
+        appliedLabels.push("Child-Pugh B");
+      } else {
+        nextChild = "child_c";
+        appliedLabels.push("Child-Pugh C");
+      }
+    }
+
+    onChange({
+      ...profile,
+      renal_status: nextRenalStatus,
+      renal_context: nextRenalContext,
+      hepatic_status: nextHepaticStatus,
+      hepatic_child_pugh: nextChild,
+      metabolic_flags: Array.from(metSet),
+      nutritional_flags: Array.from(nutSet),
+    });
+
+    // Immediately wipe all numeric inputs from RAM (0% PHI / Zero numeric labs!)
+    setRamEgfr("");
+    setRamAlbumin("");
+    setRamPotassium("");
+    setRamSodium("");
+    setRamMagnesium("");
+    setRamQtc("");
+    setRamBmi("");
+    setRamChildScore("");
+    setLocalClassifierFeedback(
+      appliedLabels.length > 0
+        ? `Categorías aplicadas (${appliedLabels.join(" · ")}) y números borrados de la memoria (0 % PHI).`
+        : "Sin rangos anormales mapeados · números borrados de la memoria (0 % PHI).",
+    );
+  };
   const isPediatric = profile.age_band === "0-17";
   const isChildUnder12 =
     isPediatric && (!profile.pediatric_sub_band || profile.pediatric_sub_band !== "12-17");
@@ -431,8 +635,383 @@ export function ProfileForm({
         </div>
       )}
 
-      {/* Professional Point-of-Care Quick Organ Function Chips (1-tap above fold!) */}
-      {isPro && (
+      {/* Hospitalario 4-Axis Categorical Safety Selector (STRICTLY visible ONLY in Hospitalario lens!) */}
+      {isHospitalMode ? (
+        <div className="space-y-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50/45 p-3.5 text-xs">
+          {/* Compact 1-line Ward vs ICU sub-toggle + Local RAM Classifier trigger */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/80 pb-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950">
+                <Building2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                Entorno Hospitalario (≤40 fármacos · 4 Ejes):
+              </span>
+              <div
+                className="inline-flex rounded-lg border border-indigo-300 bg-white p-0.5"
+                role="group"
+                aria-label="Nivel hospitalario"
+              >
+                <button
+                  type="button"
+                  aria-pressed={profile.care_setting === "hospital_ward"}
+                  onClick={() => handleSetCareSetting("hospital_ward")}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                    profile.care_setting === "hospital_ward"
+                      ? "bg-indigo-800 text-white shadow-2xs"
+                      : "text-indigo-950 hover:bg-indigo-50"
+                  }`}
+                >
+                  Sala / Piso
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={profile.care_setting === "icu"}
+                  onClick={() => handleSetCareSetting("icu")}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                    profile.care_setting === "icu"
+                      ? "bg-rose-800 text-white shadow-2xs"
+                      : "text-rose-950 hover:bg-rose-50"
+                  }`}
+                >
+                  UCI / Crítico
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowLocalClassifier((s) => !s);
+                setLocalClassifierFeedback(null);
+              }}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 transition hover:bg-teal-50"
+            >
+              <Calculator className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              {showLocalClassifier ? "Ocultar clasificador local" : "Clasificador rápido local (0 % PHI)"}
+            </button>
+          </div>
+
+          {/* 100% Client-Side RAM-only Numeric-to-Categorical Helper */}
+          {showLocalClassifier && (
+            <div className="space-y-2.5 rounded-xl border border-teal-300 bg-white p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-extrabold text-teal-950">
+                  <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  Clasificador 100 % local en RAM (los números jamás se envían al servidor ni se guardan)
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>TFGe (mL/min)</span>
+                  <input
+                    type="number"
+                    step="1"
+                    min="1"
+                    max="250"
+                    value={ramEgfr}
+                    onChange={(e) => setRamEgfr(e.target.value)}
+                    placeholder="Ej. 24 o 145"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>Albúmina (g/dL)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.5"
+                    max="6"
+                    value={ramAlbumin}
+                    onChange={(e) => setRamAlbumin(e.target.value)}
+                    placeholder="Ej. 2.1"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>Potasio K+ (mEq/L)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="1.5"
+                    max="9"
+                    value={ramPotassium}
+                    onChange={(e) => setRamPotassium(e.target.value)}
+                    placeholder="Ej. 3.1 o 5.7"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>Sodio Na+ (mEq/L)</span>
+                  <input
+                    type="number"
+                    step="1"
+                    min="100"
+                    max="180"
+                    value={ramSodium}
+                    onChange={(e) => setRamSodium(e.target.value)}
+                    placeholder="Ej. 128"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>Magnesio (mg/dL)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0.3"
+                    max="6"
+                    value={ramMagnesium}
+                    onChange={(e) => setRamMagnesium(e.target.value)}
+                    placeholder="Ej. 1.3"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>QTc basal (ms)</span>
+                  <input
+                    type="number"
+                    step="1"
+                    min="300"
+                    max="700"
+                    value={ramQtc}
+                    onChange={(e) => setRamQtc(e.target.value)}
+                    placeholder="Ej. 495"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>IMC (kg/m²)</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="10"
+                    max="80"
+                    value={ramBmi}
+                    onChange={(e) => setRamBmi(e.target.value)}
+                    placeholder="Ej. 41"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="space-y-0.5 text-[11px] font-semibold text-slate-700">
+                  <span>Child-Pugh (5–15 pts)</span>
+                  <input
+                    type="number"
+                    step="1"
+                    min="5"
+                    max="15"
+                    value={ramChildScore}
+                    onChange={(e) => setRamChildScore(e.target.value)}
+                    placeholder="Ej. 11"
+                    className="w-full rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-900"
+                  />
+                </label>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[10px] text-slate-600">
+                  Solo traduce valores locales a categorías (ej. K+ 3.1 → Hipokalemia) y limpia los campos al instante.
+                </span>
+                <button
+                  type="button"
+                  onClick={handleApplyLocalRamClassifier}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-teal-800 px-3 py-1 text-xs font-bold text-white hover:bg-teal-900"
+                >
+                  Aplicar categorías y borrar números
+                </button>
+              </div>
+            </div>
+          )}
+          {localClassifierFeedback && (
+            <p role="status" className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-950 ring-1 ring-emerald-300">
+              {localClassifierFeedback}
+            </p>
+          )}
+
+          {/* 4 Categorical Axes Grid */}
+          <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+            {/* Axis 1: Renal */}
+            <div className="space-y-1.5 rounded-xl bg-white p-2.5 ring-1 ring-indigo-200/80">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-950">
+                <Droplets className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                1. Eje Renal y Depuración
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={profile.renal_status === "moderate_ckd"}
+                  onClick={() =>
+                    onChange({
+                      ...profile,
+                      renal_status: profile.renal_status === "moderate_ckd" ? "normal" : "moderate_ckd",
+                    })
+                  }
+                  className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                    profile.renal_status === "moderate_ckd"
+                      ? "bg-indigo-800 text-white"
+                      : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-indigo-50"
+                  }`}
+                >
+                  ERC 30–59
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={profile.renal_status === "severe_ckd"}
+                  onClick={() =>
+                    onChange({
+                      ...profile,
+                      renal_status: profile.renal_status === "severe_ckd" ? "normal" : "severe_ckd",
+                    })
+                  }
+                  className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                    profile.renal_status === "severe_ckd"
+                      ? "bg-rose-800 text-white"
+                      : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-rose-50"
+                  }`}
+                >
+                  ERC &lt;30
+                </button>
+                {HOSPITAL_RENAL_CONTEXT_OPTIONS.map((opt) => {
+                  const active = (profile.renal_context || "none") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={opt.hint}
+                      aria-pressed={active}
+                      onClick={() =>
+                        onChange({
+                          ...profile,
+                          renal_context: active ? "none" : opt.id,
+                          renal_status:
+                            !active && (opt.id === "hemodialysis" || opt.id === "peritoneal_dialysis" || opt.id === "crrt")
+                              ? "severe_ckd"
+                              : profile.renal_status,
+                        })
+                      }
+                      className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                        active
+                          ? "bg-rose-800 text-white shadow-2xs"
+                          : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-indigo-50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Axis 2: Hepatic */}
+            <div className="space-y-1.5 rounded-xl bg-white p-2.5 ring-1 ring-indigo-200/80">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-950">
+                <HeartPulse className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                2. Eje Hepático y Biliar
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={profile.hepatic_status === "impaired" && (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none")}
+                  onClick={() =>
+                    onChange({
+                      ...profile,
+                      hepatic_status: profile.hepatic_status === "impaired" ? "normal" : "impaired",
+                      hepatic_child_pugh: "none",
+                    })
+                  }
+                  className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                    profile.hepatic_status === "impaired" && (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none")
+                      ? "bg-amber-800 text-white"
+                      : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-amber-50"
+                  }`}
+                >
+                  Alteración hepática
+                </button>
+                {HOSPITAL_HEPATIC_CHILD_OPTIONS.map((opt) => {
+                  const active = (profile.hepatic_child_pugh || "none") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        onChange({
+                          ...profile,
+                          hepatic_child_pugh: active ? "none" : opt.id,
+                          hepatic_status: active ? "normal" : "impaired",
+                        })
+                      }
+                      className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                        active
+                          ? opt.id === "child_c" || opt.id === "acute_cholestatic"
+                            ? "bg-rose-800 text-white"
+                            : "bg-amber-800 text-white"
+                          : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-amber-50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Axis 3: Metabolic / Electrolytes / QTc */}
+            <div className="space-y-1.5 rounded-xl bg-white p-2.5 ring-1 ring-indigo-200/80">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-violet-950">
+                <Activity className="h-3.5 w-3.5 text-violet-700" aria-hidden="true" />
+                3. Eje Metabólico, Electrolitos y QTc
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {HOSPITAL_METABOLIC_OPTIONS.map((opt) => {
+                  const active = (profile.metabolic_flags || []).includes(opt.id);
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleMetabolicFlag(opt.id)}
+                      className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                        active
+                          ? "bg-violet-800 text-white shadow-2xs"
+                          : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-violet-50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Axis 4: Nutritional & Administration Route */}
+            <div className="space-y-1.5 rounded-xl bg-white p-2.5 ring-1 ring-indigo-200/80">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-teal-950">
+                <Utensils className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                4. Eje Nutricional, Sonda y Vía
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {HOSPITAL_NUTRITIONAL_OPTIONS.map((opt) => {
+                  const active = (profile.nutritional_flags || []).includes(opt.id);
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleNutritionalFlag(opt.id)}
+                      className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                        active
+                          ? "bg-teal-800 text-white shadow-2xs"
+                          : "bg-slate-50 text-slate-800 ring-1 ring-slate-300 hover:bg-teal-50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : isPro ? (
+        /* Outpatient Professional Point-of-Care Quick Organ Function Chips (1-tap above fold, untouched!) */
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs">
           <span className="inline-flex items-center gap-1 font-bold text-indigo-950">
             <HeartPulse className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
@@ -490,7 +1069,7 @@ export function ProfileForm({
             Hepatopatía / Cirrosis
           </button>
         </div>
-      )}
+      ) : null}
 
       {/* Always-visible Critical Safety Checks: Allergies + Pregnancy/Lactation + Senior Frailty */}
       <div className="space-y-2.5 rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-700 ring-1 ring-slate-200/80">

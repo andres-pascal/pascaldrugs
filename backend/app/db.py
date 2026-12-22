@@ -352,6 +352,72 @@ async def async_cube_get_cpic(drug_inn_en: str, db_path: Path | None = None) -> 
     return await asyncio.to_thread(cube_get_cpic, drug_inn_en, db_path)
 
 
+def cube_get_all_batch(
+    drug_inns: list[str],
+    include_adult_faers: bool = True,
+    db_path: Path | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Single-connection SQLite batch fetch for up to 40+ drugs (eliminates N*4 connection fanout on VPS)."""
+    clean_inns = sorted({inn.strip().lower() for inn in drug_inns if inn and inn.strip()})
+    if not clean_inns:
+        return {}, {}, {}, {}
+    faers_adult: dict[str, dict[str, Any]] = {}
+    faers_label: dict[str, dict[str, Any]] = {}
+    cima_map: dict[str, dict[str, Any]] = {}
+    cpic_map: dict[str, dict[str, Any]] = {}
+    placeholders = ",".join("?" for _ in clean_inns)
+    try:
+        with closing(_connect(db_path)) as conn:
+            if include_adult_faers:
+                rows = conn.execute(
+                    f"SELECT drug_inn_en, scope_key, payload_json FROM cube_faers_profiles WHERE drug_inn_en IN ({placeholders}) AND scope_key IN ('global_adult', 'label')",
+                    clean_inns,
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    f"SELECT drug_inn_en, scope_key, payload_json FROM cube_faers_profiles WHERE drug_inn_en IN ({placeholders}) AND scope_key = 'label'",
+                    clean_inns,
+                ).fetchall()
+            for r in rows:
+                try:
+                    payload = json.loads(r["payload_json"])
+                except ValueError:
+                    continue
+                if r["scope_key"] == "global_adult":
+                    faers_adult[r["drug_inn_en"]] = payload
+                elif r["scope_key"] == "label":
+                    faers_label[r["drug_inn_en"]] = payload
+
+            for r in conn.execute(
+                f"SELECT drug_inn_en, payload_json FROM cube_cima_profiles WHERE drug_inn_en IN ({placeholders})",
+                clean_inns,
+            ).fetchall():
+                try:
+                    cima_map[r["drug_inn_en"]] = json.loads(r["payload_json"])
+                except ValueError:
+                    continue
+
+            for r in conn.execute(
+                f"SELECT drug_inn_en, payload_json FROM cube_cpic_snapshots WHERE drug_inn_en IN ({placeholders})",
+                clean_inns,
+            ).fetchall():
+                try:
+                    cpic_map[r["drug_inn_en"]] = json.loads(r["payload_json"])
+                except ValueError:
+                    continue
+    except sqlite3.Error:
+        pass
+    return faers_adult, faers_label, cima_map, cpic_map
+
+
+async def async_cube_get_all_batch(
+    drug_inns: list[str],
+    include_adult_faers: bool = True,
+    db_path: Path | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    return await asyncio.to_thread(cube_get_all_batch, drug_inns, include_adult_faers, db_path)
+
+
 _PHI_REJECT_RAW_RE = re.compile(r"(@|://|\bwww\.|\d{5,})", re.IGNORECASE)
 _DOSE_SUFFIX_RE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ml|ui|%)\b", re.IGNORECASE)
 

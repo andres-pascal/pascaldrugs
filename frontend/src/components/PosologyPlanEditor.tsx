@@ -99,6 +99,7 @@ export function PosologyPlanEditor({
   const [showAddBox, setShowAddBox] = useState(false);
   const [newDrugQuery, setNewDrugQuery] = useState("");
   const [addingDrug, setAddingDrug] = useState(false);
+  const [rowFilterMode, setRowFilterMode] = useState<"all" | "priority_modified">("all");
 
   useEffect(() => {
     if (autoExpandInn) {
@@ -386,9 +387,62 @@ export function PosologyPlanEditor({
         </div>
       ))}
 
+      {/* Compact filter strip for large hospital regimens (>12 drugs) */}
+      {displayRows.length > 12 && (() => {
+        const prioCount = displayRows.filter(
+          (r) =>
+            r.isCommitted ||
+            r.isAddedExtra ||
+            r.entry.status !== "keep" ||
+            (alertsByDrug[r.key]?.length || 0) > 0,
+        ).length;
+        return (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-1.5 text-[11px]">
+            <span className="font-bold text-indigo-950">
+              Esquema extenso ({displayRows.length} fármacos):
+            </span>
+            <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-indigo-200">
+              <button
+                type="button"
+                aria-pressed={rowFilterMode === "priority_modified"}
+                onClick={() => setRowFilterMode("priority_modified")}
+                className={`rounded-md px-2.5 py-0.5 font-bold transition ${
+                  rowFilterMode === "priority_modified"
+                    ? "bg-indigo-800 text-white"
+                    : "text-slate-700 hover:bg-indigo-50"
+                }`}
+              >
+                Prioritarios / modificados ({prioCount})
+              </button>
+              <button
+                type="button"
+                aria-pressed={rowFilterMode === "all"}
+                onClick={() => setRowFilterMode("all")}
+                className={`rounded-md px-2.5 py-0.5 font-bold transition ${
+                  rowFilterMode === "all"
+                    ? "bg-indigo-800 text-white"
+                    : "text-slate-700 hover:bg-indigo-50"
+                }`}
+              >
+                Todos ({displayRows.length})
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Compact 1-row-per-drug list */}
       <div className="space-y-2">
-        {displayRows.map(({ key, entry, isCommitted, isAddedExtra, previousRawDose }) => {
+        {(displayRows.length > 12 && rowFilterMode === "priority_modified"
+          ? displayRows.filter(
+              (r) =>
+                r.isCommitted ||
+                r.isAddedExtra ||
+                r.entry.status !== "keep" ||
+                (alertsByDrug[r.key]?.length || 0) > 0,
+            )
+          : displayRows
+        ).map(({ key, entry, isCommitted, isAddedExtra, previousRawDose }) => {
           const ref = refByInn[key];
           const rowAlerts = alertsByDrug[key] || [];
           const critCount = rowAlerts.filter((a) => a.severity === "critical").length;

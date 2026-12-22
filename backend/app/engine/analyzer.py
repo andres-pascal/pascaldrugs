@@ -18,7 +18,7 @@ from app.data.pgx_confirmation_matrix import (
     build_pgx_confidence_profile,
     get_gene_confirmation_spec,
 )
-from app.db import async_record_unresolved_terms
+from app.db import async_cube_get_all_batch, async_record_unresolved_terms
 from app.engine.burden_and_allergies import (
     ACB_SCORE_BY_INN,
     compute_anticholinergic_burden,
@@ -30,6 +30,7 @@ from app.engine.duplication_resolver import enrich_duplicate_alerts_head_to_head
 from app.engine.family_comparator import build_family_comparisons
 from app.engine.pharmacological_graph import build_regimen_graph_insights
 from app.engine.friendly_guide import build_patient_friendly_guide
+from app.engine.hospital_safety_engine import evaluate_hospital_safety
 from app.engine.lab_guideline_engine import (
     build_drug_guideline_matches,
     match_guidelines_for_regimen,
@@ -66,6 +67,7 @@ from app.schemas import (
     DuplicateIngredientAlert,
     ExposureAlert,
     FaersPairSignal,
+    HospitalSafetyAssessment,
     InteractionFinding,
     MonitoringOrder,
     NormalizedDrug,
@@ -920,6 +922,8 @@ def _build_monitoring_orders(
             "efficacy",
         )
 
+    if profile.is_hospital_setting:
+        return safety_orders[:12] + efficacy_orders[:4]
     return safety_orders[:7] + efficacy_orders[:3]
 
 
@@ -939,6 +943,7 @@ def _build_clinical_brief_30s(
     anticholinergic_burden: AnticholinergicBurdenSummary | None = None,
     drug_summaries: list[DrugVigilanceSummary] | None = None,
     passive_adr_assessment: PassiveAdrAssessment | None = None,
+    hospital_safety: HospitalSafetyAssessment | None = None,
 ) -> ClinicalBrief30s:
     tier1_ddis = [i for i in interactions if i.actionability_tier == "avoid_modify"]
     tier2_ddis = [i for i in interactions if i.actionability_tier == "adjust_monitor"]
@@ -1264,10 +1269,20 @@ def _build_clinical_brief_30s(
     if prm_eff:
         ehr_lines.append("- PRM Efectividad (Dáder): " + "; ".join(prm_eff[:3]))
     if tier1_ddis:
+        t1_shown = tier1_ddis[:12]
+        t1_extra = f" (+{len(tier1_ddis) - 12} adicionales en tabla DDI)" if len(tier1_ddis) > 12 else ""
         ehr_lines.append(
-            "- DDI Tier 1 (Evitar/Modificar): " + "; ".join(
-                f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in tier1_ddis
-            )
+            "- DDI Tier 1 (Evitar/Modificar): "
+            + "; ".join(f"{i.drug_a_es}+{i.drug_b_es} ({i.mechanism_type}: {i.title_es})" for i in t1_shown)
+            + t1_extra
+        )
+    if hospital_safety and (hospital_safety.critical_count > 0 or hospital_safety.major_count > 0):
+        h_shown = [f for f in hospital_safety.findings if f.severity in ("critical", "major")][:8]
+        h_extra = f" (+{hospital_safety.critical_count + hospital_safety.major_count - len(h_shown)} adicionales)" if (hospital_safety.critical_count + hospital_safety.major_count) > len(h_shown) else ""
+        ehr_lines.append(
+            f"- Seguridad 4-Ejes ({hospital_safety.care_setting}): "
+            + "; ".join(f"[{f.axis}] {f.title_es}" for f in h_shown)
+            + h_extra
         )
     if tier2_ddis:
         ehr_lines.append(
@@ -1528,9 +1543,35 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         graph_substitutes_generated=sum(1 for c in family_comparisons if c.is_graph_derived),
     )
 
-    # 3. Layer 1 (PGx) and Layer 3 (Pharmacovigilance) + Top-2 Major Pair FAERS co-reporting in parallel
-    pgx_tasks = [analyze_drug_pgx(d, profile, country, use_live=use_live) for d in normalized_drugs]
-    pv_tasks = [analyze_drug_pharmacovigilance(d, profile, use_live=use_live) for d in normalized_drugs]
+    # 3. Layer 1 (PGx) and Layer 3 (Pharmacovigilance) via single SQLite batch fetch (scales cleanly to 40 hospital meds!)
+    faers_adult_map, faers_label_map, cima_map, cpic_map = await async_cube_get_all_batch(
+        [d.inn_en for d in normalized_drugs],
+        include_adult_faers=(profile.age_band != "0-17"),
+    )
+    pgx_tasks = [
+        analyze_drug_pgx(
+            d,
+            profile,
+            country,
+            use_live=use_live,
+            prefetched_cpic=cpic_map.get(d.inn_en.strip().lower()),
+            use_prefetched_cpic=True,
+        )
+        for d in normalized_drugs
+    ]
+    pv_tasks = [
+        analyze_drug_pharmacovigilance(
+            d,
+            profile,
+            use_live=use_live,
+            prefetched_cube=(
+                faers_adult_map.get(d.inn_en.strip().lower()),
+                faers_label_map.get(d.inn_en.strip().lower()),
+                cima_map.get(d.inn_en.strip().lower()),
+            ),
+        )
+        for d in normalized_drugs
+    ]
 
     major_two_drug_pairs = [
         i for i in interactions if i.actionability_tier == "avoid_modify" and len(i.involved_drugs_en) == 2
@@ -1940,6 +1981,16 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         dedup_common = _dedup(common_effects)[:5]
         dedup_tips = _dedup(practical_tips)[:4]
 
+        dedup_pat_reasons = _dedup(reasons_patient)
+        dedup_cg_reasons = _dedup(reasons_caregiver)
+        dedup_clin_reasons = _dedup(reasons_clinical)
+        if len(dedup_pat_reasons) > 10:
+            dedup_pat_reasons = dedup_pat_reasons[:10] + [f"+{len(dedup_pat_reasons) - 10} alertas/interacciones adicionales en tabla DDI."]
+        if len(dedup_cg_reasons) > 10:
+            dedup_cg_reasons = dedup_cg_reasons[:10] + [f"+{len(dedup_cg_reasons) - 10} alertas/interacciones adicionales en tabla DDI."]
+        if len(dedup_clin_reasons) > 10:
+            dedup_clin_reasons = dedup_clin_reasons[:10] + [f"+{len(dedup_clin_reasons) - 10} alertas/interacciones adicionales en tabla DDI."]
+
         drug_summaries.append(
             DrugVigilanceSummary(
                 drug=drug,
@@ -1947,9 +1998,9 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                 actionability_tier=drug_tier,
                 data_coverage=data_coverage,  # type: ignore[arg-type]
                 score=score,
-                reasons_patient_es=_dedup(reasons_patient),
-                reasons_caregiver_es=_dedup(reasons_caregiver),
-                reasons_clinical_es=_dedup(reasons_clinical),
+                reasons_patient_es=dedup_pat_reasons,
+                reasons_caregiver_es=dedup_cg_reasons,
+                reasons_clinical_es=dedup_clin_reasons,
                 enzyme_roles=get_enzyme_roles_for_drug(drug.inn_en),
                 red_flag_symptoms_es=dedup_red,
                 common_effects_es=dedup_common,
@@ -2006,10 +2057,42 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             ds.pgx_findings = new_list
         all_pgx_findings = refreshed_all_pgx
 
-    # 5. Transversal care artifacts: compute coherence, symptoms, friendly_guide (for non-Rx hold set), safe schedule, before-first-dose & 30s brief
+    # 5. Transversal care artifacts: compute 4-axis hospital safety, coherence, symptoms, friendly_guide, safe schedule, before-first-dose & 30s brief
+    lang = normalize_lang(request.lang)
     active_inns = {d.inn_en for d in active_drugs}
     active_pgx_findings = [p for p in all_pgx_findings if p.drug_inn_en in active_inns]
+    hospital_safety = evaluate_hospital_safety(
+        active_drugs=active_drugs,
+        profile=profile,
+        interactions=interactions,
+        anticholinergic_burden=anticholinergic_burden,
+        lang=lang,
+    )
     monitoring_orders = _build_monitoring_orders(active_drugs, interactions, active_pgx_findings, profile)
+    if hospital_safety and hospital_safety.priority_monitoring_cues_es:
+        existing_mon_names = {m.test_name_es.lower() for m in monitoring_orders}
+        max_mon = 16 if profile.is_hospital_setting else 10
+        for h_cue in hospital_safety.priority_monitoring_cues_es:
+            if len(monitoring_orders) >= max_mon:
+                break
+            if h_cue.lower() not in existing_mon_names:
+                existing_mon_names.add(h_cue.lower())
+                monitoring_orders.append(
+                    MonitoringOrder(
+                        test_name_es=h_cue,
+                        timing_es="Según evolución clínica hospitalaria / protocolo institucional",
+                        rationale_es="Priorizado por evaluación de seguridad 4-Ejes (Renal · Hepático · Metabólico · Nutrición/Vía).",
+                        related_drugs_es=list(
+                            dict.fromkeys(
+                                d
+                                for f in hospital_safety.findings
+                                if f.severity in ("critical", "major") and h_cue in f.monitoring_cues_es
+                                for d in (f.involved_drugs_es or ([f.drug_inn_es] if f.drug_inn_es else []))
+                            )
+                        )[:4],
+                        order_purpose="safety",
+                    )
+                )
     regimen_coherence = build_regimen_coherence(
         normalized_drugs,
         profile,
@@ -2145,6 +2228,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         anticholinergic_burden=anticholinergic_burden,
         drug_summaries=drug_summaries,
         passive_adr_assessment=passive_adr_assessment,
+        hospital_safety=hospital_safety,
     )
     teach_back_points = _build_teach_back_points(
         active_drugs or normalized_drugs, duplicate_alerts, interactions, exposure_alerts
@@ -2175,6 +2259,13 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         (profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult)
         and anticholinergic_burden.total_acb_score >= 3
     )
+    has_advanced_hospital_ctx = bool(
+        profile.is_hospital_setting
+        or profile.renal_context != "none"
+        or profile.hepatic_child_pugh != "none"
+        or profile.metabolic_flags
+        or profile.nutritional_flags
+    )
     has_priority = (
         passive_adr_urgent
         or bool(duplicate_alerts)
@@ -2184,9 +2275,12 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or any(d.actionability_tier == "avoid_modify" or d.vigilance_level == "priority" for d in drug_summaries)
         or any(i.actionability_tier == "avoid_modify" for i in interactions)
         or any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts)
+        or bool(has_advanced_hospital_ctx and hospital_safety and hospital_safety.critical_count > 0)
     )
     if any(ds.pharmacovigilance and ds.pharmacovigilance.cima_prospecto_url for ds in drug_summaries):
         sources_used.add("AEMPS CIMA REST API (Prospectos y Suministro)")
+    if hospital_safety is not None:
+        sources_used.add("Motor Seguridad Hospitalaria 4-Ejes (KDIGO · EASL · ASPEN/ESPEN · FDA SPL · AEMPS CIMA)")
     has_non_rx_mod = bool(
         prelim_guide.non_prescription_guidance
         and prelim_guide.non_prescription_guidance.highest_risk_level == "moderate_caution"
@@ -2196,6 +2290,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or bool([i for i in interactions if i.actionability_tier != "reference_only"])
         or bool(exposure_alerts)
         or has_non_rx_mod
+        or bool(has_advanced_hospital_ctx and hospital_safety and hospital_safety.major_count > 0)
     )
 
     if len(drug_summaries) == 0:
@@ -2448,8 +2543,12 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         _aggregate_health("RxNav / RxNorm", rx_statuses, use_live),
     ]
 
-    lang = normalize_lang(request.lang)
-    lab_exam_guides = match_labs_for_regimen(active_drugs, profile, lang=lang)
+    lab_exam_guides = match_labs_for_regimen(
+        active_drugs,
+        profile,
+        max_items=12 if profile.is_hospital_setting else 8,
+        lang=lang,
+    )
     clinical_guidelines = match_guidelines_for_regimen(
         active_drugs,
         profile,
@@ -2564,6 +2663,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         knowledge_last_reviewed_iso=settings.knowledge_last_reviewed_iso,
         data_confidence=data_confidence,
         graph_insights=graph_insights,
+        hospital_safety=hospital_safety,
     )
     return localize_analyze_response(response, lang)
 

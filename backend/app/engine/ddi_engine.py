@@ -846,7 +846,12 @@ def _detect_pharmacodynamic_interactions(
         )
         # Standard KDIGO DM2+CKD nephron-protection (RAAS + Finerenone in mild/moderate CKD) is intentional with K+/Cr monitoring!
         has_kcl = "potassium chloride" in (a.inn_en, b.inn_en)
-        sev_k = "moderate" if is_finerenone_kdigo else ("major" if (dual_raas or profile.renal_status != "normal" or has_kcl) else "moderate")
+        has_renal_or_k_risk = (
+            profile.has_known_ckd
+            or profile.renal_context in ("aki_unstable", "hemodialysis", "peritoneal_dialysis", "crrt")
+            or "hyperkalemia" in profile.metabolic_flags
+        )
+        sev_k = "moderate" if is_finerenone_kdigo else ("major" if (dual_raas or has_renal_or_k_risk or has_kcl) else "moderate")
         _merge_or_append_pd(
             interactions,
             InteractionFinding(

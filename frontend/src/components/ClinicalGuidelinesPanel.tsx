@@ -62,6 +62,7 @@ interface ClinicalGuidelinesPanelProps {
   drugGuidelineMatches?: DrugGuidelineMatchItem[];
   activeDrugsSummary?: ActiveDrugSummaryItem[];
   currentMedications?: string[];
+  maxMedications?: number;
   viewMode?: ViewMode;
   defaultCountryIso2: string;
   defaultCountryNameEs: string;
@@ -163,6 +164,7 @@ export function ClinicalGuidelinesPanel({
   drugGuidelineMatches = [],
   activeDrugsSummary = [],
   currentMedications = [],
+  maxMedications = 18,
   viewMode = "professional",
   defaultCountryIso2,
   defaultCountryNameEs,
@@ -517,7 +519,7 @@ export function ClinicalGuidelinesPanel({
     [selectedExploratory],
   );
 
-  const maxAdditionalAllowed = Math.max(0, 18 - currentMedications.length + (replaceTarget ? 1 : 0));
+  const maxAdditionalAllowed = Math.max(0, maxMedications - currentMedications.length + (replaceTarget ? 1 : 0));
 
   const getSelectableChips = (alt: ExploratoryAlternativeItem): ExploratorySelectableDrug[] => {
     if (alt.selectable_drugs && alt.selectable_drugs.length > 0) {
@@ -554,7 +556,7 @@ export function ClinicalGuidelinesPanel({
       if (exists) {
         return prev.filter((item) => item.queryValue.toLowerCase() !== key);
       }
-      if (!defaultShowAll && currentMedications.length + prev.length >= 18 && !replaceTarget) {
+      if (!defaultShowAll && currentMedications.length + prev.length >= maxMedications && !replaceTarget) {
         return prev;
       }
       return [...prev, { queryValue: clean, labelEs, sourceGuideTitle }];
@@ -2092,7 +2094,7 @@ export function ClinicalGuidelinesPanel({
               </select>
               {maxAdditionalAllowed < selectedExploratory.length && (
                 <span className="font-bold text-amber-800">
-                  (Tope 18 medicamentos por consulta)
+                  (Tope {maxMedications} medicamentos por consulta)
                 </span>
               )}
             </div>

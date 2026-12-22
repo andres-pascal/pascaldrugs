@@ -6,10 +6,14 @@ import type {
   AgreedPlanDecision,
   AllergyTag,
   CareContextInput,
+  CareSetting,
   ExcipientTag,
   ExposureTag,
+  HepaticChildPugh,
   HepaticStatus,
   KnownGenotypeInput,
+  MetabolicFlag,
+  NutritionalFlag,
   ObservedSymptomInput,
   PatientProfileInput,
   PediatricSubBand,
@@ -24,6 +28,7 @@ import type {
   PrescriptionSource,
   PrintableScheduleConfig,
   PrintableScheduleRowOverride,
+  RenalContext,
   RenalStatus,
   ScheduleSlotId,
   SexOption,
@@ -89,6 +94,14 @@ interface CompactCaseV1 {
   la?: 1;
   rn?: "m" | "s" | "u";
   hp?: "i" | "u";
+  // Hospitalario v2.28.0 (strictly categorical enums, ZERO numeric labs / 0% PHI)
+  cs?: "w" | "i";
+  hc?: {
+    rc?: RenalContext;
+    cp?: HepaticChildPugh;
+    mf?: MetabolicFlag[];
+    nf?: NutritionalFlag[];
+  };
   bg?: string;
   ex?: ExposureTag[];
   al?: AllergyTag[];
@@ -335,9 +348,43 @@ export function sanitizeNoteNoPhi(raw: string): string {
     .slice(0, 140);
 }
 
+export interface QrCapacityAssessment {
+  status: "optimal" | "dense" | "too_large_for_qr";
+  charCount: number;
+  message_es: string;
+}
+
+export function assessQrPayloadCapacity(url: string, medCount = 0): QrCapacityAssessment {
+  const charCount = url.length;
+  if (charCount > 2200 || medCount > 24) {
+    return {
+      status: "too_large_for_qr",
+      charCount,
+      message_es:
+        "Esquema extenso (>2.200 caracteres): usa «Copiar enlace (#case=)» o imprimir/PDF en lugar de QR para evitar fallos de lectura con cámara.",
+    };
+  }
+  if (charCount > 1300 || medCount > 14) {
+    return {
+      status: "dense",
+      charCount,
+      message_es:
+        "QR denso por cantidad de medicamentos: toca el código para ampliarlo a pantalla completa o usa «Copiar enlace».",
+    };
+  }
+  return {
+    status: "optimal",
+    charCount,
+    message_es: "Tamaño óptimo para escaneo rápido.",
+  };
+}
+
 function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): CompactCaseV1 {
+  const isHospital =
+    state.profile.care_setting === "hospital_ward" || state.profile.care_setting === "icu";
+  const maxMedsCap = isHospital ? 40 : 18;
   const chronicSet = new Set(state.chronicMedications.map((c) => c.toLowerCase()));
-  const meds: CompactCaseV1["m"] = state.medications.slice(0, 18).map((name) => {
+  const meds: CompactCaseV1["m"] = state.medications.slice(0, maxMedsCap).map((name) => {
     const key = name.toLowerCase();
     const stage = state.stages?.[key];
     const isChr: 0 | 1 =
@@ -381,6 +428,25 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   else if (state.profile.renal_status === "unspecified") payload.rn = "u";
   if (state.profile.hepatic_status === "impaired") payload.hp = "i";
   else if (state.profile.hepatic_status === "unspecified") payload.hp = "u";
+  if (state.profile.care_setting === "hospital_ward") payload.cs = "w";
+  else if (state.profile.care_setting === "icu") payload.cs = "i";
+  const rc = state.profile.renal_context;
+  const cp = state.profile.hepatic_child_pugh;
+  const mf = state.profile.metabolic_flags;
+  const nf = state.profile.nutritional_flags;
+  if (
+    (rc && rc !== "none") ||
+    (cp && cp !== "none") ||
+    (mf && mf.length > 0) ||
+    (nf && nf.length > 0)
+  ) {
+    payload.hc = {
+      ...(rc && rc !== "none" ? { rc } : {}),
+      ...(cp && cp !== "none" ? { cp } : {}),
+      ...(mf && mf.length > 0 ? { mf: mf.slice(0, 9) } : {}),
+      ...(nf && nf.length > 0 ? { nf: nf.slice(0, 6) } : {}),
+    };
+  }
   if (state.profile.biogeographical_group) payload.bg = state.profile.biogeographical_group;
   if (state.profile.exposures.length > 0) payload.ex = state.profile.exposures;
   if (state.profile.allergies && state.profile.allergies.length > 0) payload.al = state.profile.allergies;
@@ -442,11 +508,11 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
           .filter(Boolean)
           .slice(0, 4)
       : [];
-    const medLowerList = state.medications.slice(0, 18).map((nm) => nm.toLowerCase());
+    const medLowerList = state.medications.slice(0, maxMedsCap).map((nm) => nm.toLowerCase());
     const compactPx: NonNullable<NonNullable<CompactCaseV1["pl"]>["px"]> = (
       state.agreedPlan.posologies || []
     )
-      .slice(0, 14)
+      .slice(0, isHospital ? 40 : 18)
       .map((px) => {
         const idx = medLowerList.findIndex(
           (nm) => nm === px.drug_display_es.toLowerCase() || nm === px.drug_inn_en.toLowerCase(),
@@ -913,7 +979,10 @@ export async function decodeCaseHash(
     const purposes: Record<string, string> = {};
     const doses: Record<string, string> = {};
 
-    for (const tuple of parsed.m.slice(0, 18)) {
+    const decodedCareSetting: CareSetting =
+      parsed.cs === "i" ? "icu" : parsed.cs === "w" ? "hospital_ward" : "outpatient";
+    const maxDecodeMeds = decodedCareSetting === "outpatient" && parsed.m.length <= 18 ? 18 : 40;
+    for (const tuple of parsed.m.slice(0, maxDecodeMeds)) {
       if (!Array.isArray(tuple) || typeof tuple[0] !== "string") continue;
       const name = tuple[0].trim();
       if (!name) continue;
@@ -1090,6 +1159,40 @@ export async function decodeCaseHash(
       };
     }
 
+    const effectiveCareSetting: CareSetting =
+      decodedCareSetting !== "outpatient"
+        ? decodedCareSetting
+        : medications.length > 18
+          ? "hospital_ward"
+          : "outpatient";
+    const validRenalContexts: RenalContext[] = [
+      "none",
+      "aki_unstable",
+      "hemodialysis",
+      "peritoneal_dialysis",
+      "crrt",
+      "arc_hyperfiltration",
+    ];
+    const validChildPugh: HepaticChildPugh[] = [
+      "none",
+      "child_a",
+      "child_b",
+      "child_c",
+      "acute_cholestatic",
+    ];
+    const renal_context: RenalContext =
+      parsed.hc?.rc && validRenalContexts.includes(parsed.hc.rc) ? parsed.hc.rc : "none";
+    const hepatic_child_pugh: HepaticChildPugh =
+      parsed.hc?.cp && validChildPugh.includes(parsed.hc.cp) ? parsed.hc.cp : "none";
+    const metabolic_flags: MetabolicFlag[] = Array.isArray(parsed.hc?.mf)
+      ? (parsed.hc.mf.slice(0, 9) as MetabolicFlag[])
+      : [];
+    const nutritional_flags: NutritionalFlag[] = Array.isArray(parsed.hc?.nf)
+      ? (parsed.hc.nf.slice(0, 6) as NutritionalFlag[])
+      : [];
+    const effectiveRole: ViewMode | null =
+      effectiveCareSetting !== "outpatient" ? "professional" : role;
+
     const profile: PatientProfileInput = {
       age_band,
       pediatric_sub_band:
@@ -1106,6 +1209,11 @@ export async function decodeCaseHash(
       pregnant_or_lactating: sex !== "male" && (parsed.pr === 1 || parsed.la === 1),
       renal_status,
       hepatic_status,
+      care_setting: effectiveCareSetting,
+      renal_context,
+      hepatic_child_pugh,
+      metabolic_flags,
+      nutritional_flags,
       treatment_duration: parsed.d === "c" ? "chronic" : "short_course",
       exposures: Array.isArray(parsed.ex) ? (parsed.ex as ExposureTag[]) : [],
       allergies: Array.isArray(parsed.al) ? (parsed.al as AllergyTag[]) : [],
@@ -1161,7 +1269,7 @@ export async function decodeCaseHash(
     }
 
     return {
-      role,
+      role: effectiveRole,
       targetTab,
       state: {
         medications,

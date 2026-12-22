@@ -28,6 +28,7 @@ import {
   shareNativeMobile,
 } from "@/lib/mobileUtils";
 import type { AnalyzeResponse, PrintableScheduleConfig, PrintTemplateMode, ViewMode } from "@/lib/types";
+import { assessQrPayloadCapacity } from "@/lib/caseCodec";
 import { QrCodeSvg } from "./QrCodeSvg";
 
 interface PrintableReportProps {
@@ -406,25 +407,44 @@ export function PrintableReport({
           </div>
         </div>
 
-        {/* Live QR on Screen for Showing at Pharmacy / Clinic (tap to enlarge full-screen!) */}
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-          <QrCodeSvg
-            value={proShareUrl}
-            size={112}
-            expandable
-            label="QR para abrir en consulta o farmacia"
-            fullscreenCaption="Muestra este código al médico o farmacéutico para abrir tu Resumen Clínico de 30 s sin dictar tus medicamentos."
-          />
-          <div className="space-y-1 text-xs">
-            <div className="inline-flex items-center gap-1 font-bold text-slate-900">
-              <QrCode className="h-4 w-4 text-teal-800" aria-hidden="true" />
-              Muestra este QR en consulta o farmacia
+        {/* Live QR on Screen for Showing at Pharmacy / Clinic (with Hospital >2200-char QR density guard!) */}
+        {(() => {
+          const qrCap = assessQrPayloadCapacity(proShareUrl, data.drugs.length);
+          return (
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+              {qrCap.status === "too_large_for_qr" ? (
+                <div className="space-y-1 text-xs">
+                  <div className="inline-flex items-center gap-1 font-bold text-indigo-950">
+                    <Link2 className="h-4 w-4 text-indigo-800" aria-hidden="true" />
+                    Esquema extenso ({data.drugs.length} fármacos · {qrCap.charCount} car.)
+                  </div>
+                  <p className="text-xs leading-snug text-slate-700">{qrCap.message_es}</p>
+                </div>
+              ) : (
+                <>
+                  <QrCodeSvg
+                    value={proShareUrl}
+                    size={112}
+                    expandable
+                    label="QR para abrir en consulta o farmacia"
+                    fullscreenCaption="Muestra este código al médico o farmacéutico para abrir tu Resumen Clínico de 30 s sin dictar tus medicamentos."
+                  />
+                  <div className="space-y-1 text-xs">
+                    <div className="inline-flex items-center gap-1 font-bold text-slate-900">
+                      <QrCode className="h-4 w-4 text-teal-800" aria-hidden="true" />
+                      Muestra este QR en consulta o farmacia
+                    </div>
+                    <p className="text-xs leading-snug text-slate-600">
+                      {qrCap.status === "dense"
+                        ? qrCap.message_es
+                        : "Toca el QR para ampliarlo a pantalla completa: el médico o farmacéutico lo escanea y abre al instante tu lista conciliada y dosis."}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
-            <p className="text-xs leading-snug text-slate-600">
-              Toca el QR para ampliarlo a pantalla completa: el médico o farmacéutico lo escanea y abre al instante tu lista conciliada y dosis.
-            </p>
-          </div>
-        </div>
+          );
+        })()}
       </div>
 
       {/* Collaborative Consultation Questions + Checklists */}

@@ -31,12 +31,15 @@ export interface UiDictionary {
   };
   header: {
     pillPro: string;
+    pillHospital: string;
     pillPatient: string;
     subtitlePro: string;
+    subtitleHospital: string;
     subtitlePatient: string;
     lensPatient: string;
     lensCaregiver: string;
     lensPro: string;
+    lensHospital: string;
     countryLabel: string;
     tourBtn: string;
     tourTitle: string;
@@ -68,9 +71,11 @@ export interface UiDictionary {
     titlePatient: string;
     titleCaregiver: string;
     titlePro: string;
+    titleHospital: string;
     subtitlePatient: string;
     subtitleCaregiver: string;
     subtitlePro: string;
+    subtitleHospital: string;
     moodGuideBtn: string;
     analyzeBtn: string;
     analyzingBtn: string;

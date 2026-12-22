@@ -916,7 +916,7 @@ def build_graph_substitute_comparisons(
                 cyp_note_es=note,
                 acb_score=acb,
                 qt_risk_es=qt_lbl,
-                renal_note_es="Ajustar según TFGe si ERC" if profile.renal_status in ("ckd_moderate", "ckd_severe") else "Habitual",
+                renal_note_es="Ajustar según TFGe si ERC" if profile.has_known_ckd else "Habitual",
                 public_formulary_es=f"Familia ATC {atc4} · verificar formulario local",
                 therapeutic_function_es=_ATC4_FAMILY_LABELS_ES.get(atc4, cand_entry.therapeutic_class_es),
                 mechanism_of_action_es=mech_short,

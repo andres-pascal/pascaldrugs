@@ -349,6 +349,9 @@ async def normalize_drugs(
             expanded_inputs.append(
                 (part, is_chr or (part_norm in chronic_norms), part_meta)
             )
+    # Defensive post-FDC expansion guard (prevents 40 multi-ingredient FDCs expanding beyond 60 ingredients)
+    if len(expanded_inputs) > 60:
+        expanded_inputs = expanded_inputs[:60]
 
     def _resolve_stage(is_chr: bool, meta: MedicationCaseItem | None) -> TreatmentStage | None:
         if meta and meta.treatment_stage:

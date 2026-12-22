@@ -51,6 +51,7 @@ interface RegimenMapCardProps {
   familyComparisons?: FamilyAlternativeComparison[];
   graphInsights?: RegimenGraphInsights | null;
   currentMedications?: string[];
+  maxMedications?: number;
   onIntegrateFamilyDrugs?: (
     drugsToAdd: string[],
     options: { runImmediately: boolean; replaceMedication?: string | null },
@@ -87,6 +88,7 @@ export function RegimenMapCard({
   familyComparisons = [],
   graphInsights = null,
   currentMedications = [],
+  maxMedications = 18,
   onIntegrateFamilyDrugs,
   ribefSubregionNote,
   viewMode,
@@ -137,7 +139,7 @@ export function RegimenMapCard({
       if (prev.some((p) => p.queryValue.toLowerCase() === key)) {
         return prev.filter((p) => p.queryValue.toLowerCase() !== key);
       }
-      if (currentMedications.length + prev.length >= 18 && !replaceTarget) {
+      if (currentMedications.length + prev.length >= maxMedications && !replaceTarget) {
         return prev;
       }
       return [...prev, { queryValue: clean, familyLabel, triggerDrugEs }];
@@ -155,7 +157,7 @@ export function RegimenMapCard({
     setReplaceTarget("");
   };
 
-  const maxAdditionalAllowed = Math.max(0, 18 - currentMedications.length + (replaceTarget ? 1 : 0));
+  const maxAdditionalAllowed = Math.max(0, maxMedications - currentMedications.length + (replaceTarget ? 1 : 0));
 
   const showAcb = Boolean(
     !hideAcb &&
@@ -870,7 +872,7 @@ export function RegimenMapCard({
                     })}
                   </select>
                   {maxAdditionalAllowed < selectedFamilyOpts.length && (
-                    <span className="font-bold text-amber-800">(Tope 18 medicamentos por consulta)</span>
+                    <span className="font-bold text-amber-800">(Tope {maxMedications} medicamentos por consulta)</span>
                   )}
                 </div>
               )}

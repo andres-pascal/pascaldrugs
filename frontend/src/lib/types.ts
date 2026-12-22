@@ -6,6 +6,94 @@ export type SeverityLevel = "major" | "moderate" | "minor";
 export type PhenotypeCode = "PM" | "IM" | "NM" | "RM" | "UM" | "POS" | "NEG" | "HIGH";
 export type RenalStatus = "normal" | "moderate_ckd" | "severe_ckd" | "unspecified";
 export type HepaticStatus = "normal" | "impaired" | "unspecified";
+export type CareSetting = "outpatient" | "hospital_ward" | "icu";
+export type RenalContext =
+  | "none"
+  | "aki_unstable"
+  | "hemodialysis"
+  | "peritoneal_dialysis"
+  | "crrt"
+  | "arc_hyperfiltration";
+export type HepaticChildPugh = "none" | "child_a" | "child_b" | "child_c" | "acute_cholestatic";
+export type MetabolicFlag =
+  | "hypokalemia"
+  | "hyperkalemia"
+  | "hyponatremia"
+  | "hypomagnesemia"
+  | "hyperglycemia_dka"
+  | "hypoglycemia_risk"
+  | "metabolic_acidosis"
+  | "baseline_qtc_prolonged"
+  | "obesity_severe";
+export type NutritionalFlag =
+  | "hypoalbuminemia_malnutrition"
+  | "enteral_tube_sng_peg"
+  | "parenteral_nutrition_tpn"
+  | "npo_fasting"
+  | "refeeding_risk"
+  | "dysphagia";
+export type HospitalAxisId = "renal" | "hepatic" | "metabolic_electrolyte" | "nutritional_route";
+export type HospitalAxisStatus = "critical" | "caution" | "monitor" | "clear" | "not_triggered";
+export type HospitalFindingSeverity = "critical" | "major" | "moderate" | "info";
+export type RouteTubeCompatibility =
+  | "not_applicable"
+  | "compatible_with_precaution"
+  | "hold_feed_or_separate"
+  | "do_not_crush_seek_alt"
+  | "avoid_enteral_needs_iv_bridge"
+  | "y_site_or_tpn_incompatibility";
+
+export interface HospitalSafetyFinding {
+  finding_id: string;
+  axis: HospitalAxisId;
+  severity: HospitalFindingSeverity;
+  trigger_flags: string[];
+  drug_inn_en?: string | null;
+  drug_inn_es?: string | null;
+  involved_drugs_es: string[];
+  mechanism_code: string;
+  route_tube_status?: RouteTubeCompatibility;
+  title_es: string;
+  clinical_detail_es: string;
+  patient_summary_es: string;
+  action_cue_es: string;
+  monitoring_cues_es: string[];
+  linked_lab_exam_ids: string[];
+  source_citation: string;
+  official_reference_url?: string | null;
+}
+
+export interface HospitalAxisSummaryCard {
+  axis: HospitalAxisId;
+  axis_label_es: string;
+  status: HospitalAxisStatus;
+  active_triggers: string[];
+  active_trigger_labels_es: string[];
+  critical_count: number;
+  major_count: number;
+  moderate_count: number;
+  headline_es: string;
+  key_monitoring_es: string[];
+  affected_drugs_es: string[];
+}
+
+export interface HospitalSafetyAssessment {
+  care_setting: CareSetting;
+  overall_status: HospitalAxisStatus;
+  total_findings: number;
+  critical_count: number;
+  major_count: number;
+  moderate_count: number;
+  summary_headline_clinical_es: string;
+  summary_headline_patient_es: string;
+  axis_cards: HospitalAxisSummaryCard[];
+  findings: HospitalSafetyFinding[];
+  priority_monitoring_cues_es: string[];
+  npo_or_route_bridge_drugs_es: string[];
+  do_not_crush_drugs_es: string[];
+  no_samd_notice_es: string;
+  last_reviewed_iso: string;
+}
 export type TreatmentDuration = "short_course" | "chronic";
 export type ExposureTag =
   | "alcohol"
@@ -385,6 +473,11 @@ export interface PatientProfileInput {
   pregnant_or_lactating?: boolean;
   renal_status: RenalStatus;
   hepatic_status: HepaticStatus;
+  care_setting?: CareSetting;
+  renal_context?: RenalContext;
+  hepatic_child_pugh?: HepaticChildPugh;
+  metabolic_flags?: MetabolicFlag[];
+  nutritional_flags?: NutritionalFlag[];
   treatment_duration: TreatmentDuration;
   exposures: ExposureTag[];
   allergies?: AllergyTag[];
@@ -1716,6 +1809,7 @@ export interface AnalyzeResponse {
   knowledge_last_reviewed_iso?: string;
   data_confidence?: DataConfidenceAssessment | null;
   graph_insights?: RegimenGraphInsights | null;
+  hospital_safety?: HospitalSafetyAssessment | null;
 }
 
 export interface DrugSearchItem {

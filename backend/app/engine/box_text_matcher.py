@@ -168,12 +168,12 @@ def match_box_ocr_text(
     raw_text: str,
     country_iso2: str = "CL",
     lang: SupportedLang = "es",
-    max_matches: int = 18,
+    max_matches: int = 40,
     document_kind: Literal["auto", "box", "prescription", "receipt"] = "auto",
 ) -> BoxTextMatchResponse:
-    """Match locally-OCR'd box, medical prescription, or pharmacy receipt text against our global catalog."""
+    """Match locally-OCR'd box, medical prescription, Kardex/MAR, or pharmacy receipt text against our global catalog."""
     iso = (country_iso2 or "CL").strip().upper()
-    raw_lines_raw = [ln.strip() for ln in re.split(r"[\r\n|;]+", raw_text) if ln.strip()][:120]
+    raw_lines_raw = [ln.strip() for ln in re.split(r"[\r\n|;]+", raw_text) if ln.strip()][:180]
     raw_lines = [_scrub_line_noise(ln) for ln in raw_lines_raw]
     raw_lines = [ln for ln in raw_lines if ln]
     scrubbed_all = "\n".join(raw_lines)

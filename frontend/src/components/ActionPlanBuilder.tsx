@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { getDrugPosologyReference } from "@/lib/api";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
+import { assessQrPayloadCapacity } from "@/lib/caseCodec";
 import { copyTextSafe } from "@/lib/mobileUtils";
 import { formatPgxSourceLabel } from "@/lib/pgxDiplotypeClient";
 import {
@@ -2012,16 +2013,31 @@ export function ActionPlanBuilder({
                 <span>Verifiqué esta dosis excepcional bajo criterio clínico</span>
               </label>
             </div>
-          ) : (
-            <>
-              <QrCodeSvg value={returnShareUrl} size={148} expandable label="Código QR con el Plan Acordado en Consulta" />
-              {criticalAlerts.length > 0 && (
-                <div className="w-full rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-950">
-                  Dosis excepcional verificada por profesional ({criticalAlerts.length} alerta{criticalAlerts.length > 1 ? "s" : ""} confirmada{criticalAlerts.length > 1 ? "s" : ""}).
-                </div>
-              )}
-            </>
-          )}
+          ) : (() => {
+            const qrCap = assessQrPayloadCapacity(returnShareUrl, data.drugs.length);
+            return (
+              <>
+                {qrCap.status === "too_large_for_qr" ? (
+                  <div className="w-full rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-left text-[11px] text-indigo-950">
+                    <div className="font-extrabold">Enlace extenso ({qrCap.charCount} car.) — usa Enlace o PDF</div>
+                    <p className="mt-1 leading-relaxed text-slate-700">{qrCap.message_es}</p>
+                  </div>
+                ) : (
+                  <>
+                    <QrCodeSvg value={returnShareUrl} size={148} expandable label="Código QR con el Plan Acordado en Consulta" />
+                    {qrCap.status === "dense" && (
+                      <p className="text-[10px] font-medium text-indigo-800">{qrCap.message_es}</p>
+                    )}
+                  </>
+                )}
+                {criticalAlerts.length > 0 && (
+                  <div className="w-full rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-950">
+                    Dosis excepcional verificada por profesional ({criticalAlerts.length} alerta{criticalAlerts.length > 1 ? "s" : ""} confirmada{criticalAlerts.length > 1 ? "s" : ""}).
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           <div className="flex w-full flex-col gap-2">
             <button

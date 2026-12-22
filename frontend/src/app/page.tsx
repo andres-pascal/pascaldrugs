@@ -159,6 +159,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HomeSymptomTriage } from "@/components/HomeSymptomTriage";
+import { HospitalSafetyPanel } from "@/components/HospitalSafetyPanel";
 import { InteractionPanel } from "@/components/InteractionPanel";
 import {
   getPascalMoodMeta,
@@ -251,6 +252,11 @@ const DEFAULT_PROFILE: PatientProfileInput = {
   pregnant_or_lactating: false,
   renal_status: "normal",
   hepatic_status: "normal",
+  care_setting: "outpatient",
+  renal_context: "none",
+  hepatic_child_pugh: "none",
+  metabolic_flags: [],
+  nutritional_flags: [],
   treatment_duration: "short_course",
   exposures: [],
   known_genotypes: [],
@@ -271,6 +277,7 @@ export default function HomePage() {
 
   const [viewMode, setViewMode] = useState<ViewMode>("patient");
   const [proGateOpen, setProGateOpen] = useState(false);
+  const [pendingHospitalAfterGate, setPendingHospitalAfterGate] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourInitialMode, setTourInitialMode] = useState<"welcome" | "tour">("welcome");
   const [tourInitialStepId, setTourInitialStepId] = useState<string | null>(null);
@@ -404,14 +411,48 @@ export default function HomePage() {
   const heroMoodMeta = getPascalMoodMeta(heroMood);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const handleRequestViewMode = useCallback((nextMode: ViewMode) => {
-    if (nextMode === "professional" && !isProfessionalAttestedInSession()) {
+  const isHospitalMode =
+    viewMode === "professional" &&
+    (profile.care_setting === "hospital_ward" || profile.care_setting === "icu");
+  const maxMedications = isHospitalMode ? 40 : 18;
+
+  const handleRequestViewMode = useCallback(
+    (nextMode: ViewMode, opts?: { preserveCareSetting?: boolean }) => {
+      if (nextMode === "professional" && !isProfessionalAttestedInSession()) {
+        setPendingHospitalAfterGate(false);
+        setProGateOpen(true);
+        return;
+      }
+      setViewMode(nextMode);
+      if (!opts?.preserveCareSetting) {
+        setProfile((prev) =>
+          prev.care_setting && prev.care_setting !== "outpatient"
+            ? { ...prev, care_setting: "outpatient" }
+            : prev,
+        );
+      }
+      try {
+        window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+      } catch {
+        // Ignore storage failures
+      }
+    },
+    [],
+  );
+
+  const handleSelectHospitalMode = useCallback(() => {
+    if (!isProfessionalAttestedInSession()) {
+      setPendingHospitalAfterGate(true);
       setProGateOpen(true);
       return;
     }
-    setViewMode(nextMode);
+    setViewMode("professional");
+    setProfile((prev) => ({
+      ...prev,
+      care_setting: prev.care_setting === "icu" ? "icu" : "hospital_ward",
+    }));
     try {
-      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, "professional");
     } catch {
       // Ignore storage failures
     }
@@ -1008,7 +1049,7 @@ export default function HomePage() {
           } catch {
             // ignore history API errors
           }
-          handleRequestViewMode("professional");
+          handleRequestViewMode("professional", { preserveCareSetting: true });
           setPascalDxBanner(dxDecoded.banner);
           setMedications(dxDecoded.medications);
           setChronicMedications(dxDecoded.chronicMedications);
@@ -1048,7 +1089,13 @@ export default function HomePage() {
           return;
         }
         if (decoded) {
-          if (decoded.role) handleRequestViewMode(decoded.role);
+          if (decoded.role) {
+            handleRequestViewMode(decoded.role, {
+              preserveCareSetting:
+                decoded.state.profile.care_setting === "hospital_ward" ||
+                decoded.state.profile.care_setting === "icu",
+            });
+          }
           const decStages = decoded.state.stages || {};
           const decSources = decoded.state.prescriptionSources || {};
           const decPrescribers = decoded.state.prescribers || {};
@@ -1094,11 +1141,16 @@ export default function HomePage() {
       const ageParam = params.get("age");
       const modeParam = params.get("mode");
 
-      if (modeParam === "professional" || modeParam === "patient" || modeParam === "caregiver") {
+      if (modeParam === "hospital") {
+        handleSelectHospitalMode();
+      } else if (modeParam === "professional" || modeParam === "patient" || modeParam === "caregiver") {
         handleRequestViewMode(modeParam);
       }
 
-      let hydratedProfile: PatientProfileInput = { ...DEFAULT_PROFILE };
+      let hydratedProfile: PatientProfileInput = {
+        ...DEFAULT_PROFILE,
+        ...(modeParam === "hospital" ? { care_setting: "hospital_ward" as const } : {}),
+      };
       let hydratedCare: CareContextInput = { ...DEFAULT_CARE_CONTEXT };
 
       if (countryParam || ageParam) {
@@ -1157,7 +1209,7 @@ export default function HomePage() {
           .split(",")
           .map((m) => m.trim())
           .filter(Boolean)
-          .slice(0, 18);
+          .slice(0, modeParam === "hospital" ? 40 : 18);
         if (parsedMeds.length > 0) {
           const initStages: Record<string, TreatmentStage> = {};
           parsedMeds.forEach((m) => {
@@ -1255,7 +1307,7 @@ export default function HomePage() {
       }
     };
     void hydrate();
-  }, [runQuery, handleRequestViewMode]);
+  }, [runQuery, handleRequestViewMode, handleSelectHospitalMode]);
 
   // Auto-align dinner_style default & persist device-local country preference when switching country
   const handleProfileChange = (next: PatientProfileInput) => {
@@ -1333,7 +1385,7 @@ export default function HomePage() {
 
   const handleAddMedication = (name: string) => {
     const clean = name.trim();
-    if (!clean || medications.length >= 18) return;
+    if (!clean || medications.length >= maxMedications) return;
     if (medications.some((m) => m.toLowerCase() === clean.toLowerCase())) return;
     setMedications((prev) => [...prev, clean]);
     setStages((prev) => ({ ...prev, [clean.toLowerCase()]: "to_start" }));
@@ -1516,7 +1568,7 @@ export default function HomePage() {
     const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
     const actuallyAdded: string[] = [];
     for (const drugName of cleanedList) {
-      if (nextMeds.length >= 18) break;
+      if (nextMeds.length >= maxMedications) break;
       const key = drugName.toLowerCase();
       if (!existing.has(key)) {
         existing.add(key);
@@ -1607,7 +1659,7 @@ export default function HomePage() {
     const nextStages = { ...stages };
     const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
     for (const it of items) {
-      if (nextMeds.length >= 18) break;
+      if (nextMeds.length >= maxMedications) break;
       const key = it.name.toLowerCase();
       if (!existing.has(key)) {
         existing.add(key);
@@ -1697,7 +1749,7 @@ export default function HomePage() {
     if (hashPart.includes("pascal_dx_orders=")) {
       const dxDecoded = decodePascalDxOrdersHash(hashPart, profile.country_iso2 || "CL");
       if (dxDecoded) {
-        handleRequestViewMode("professional");
+        handleRequestViewMode("professional", { preserveCareSetting: true });
         setPascalDxBanner(dxDecoded.banner);
         setMedications(dxDecoded.medications);
         setChronicMedications(dxDecoded.chronicMedications);
@@ -1735,7 +1787,13 @@ export default function HomePage() {
       return;
     }
     if (!decoded) return;
-    if (decoded.role) handleRequestViewMode(decoded.role);
+    if (decoded.role) {
+      handleRequestViewMode(decoded.role, {
+        preserveCareSetting:
+          decoded.state.profile.care_setting === "hospital_ward" ||
+          decoded.state.profile.care_setting === "icu",
+      });
+    }
     const decStages = decoded.state.stages || {};
     const decSources = decoded.state.prescriptionSources || {};
     const decPrescribers = decoded.state.prescribers || {};
@@ -2098,7 +2156,13 @@ export default function HomePage() {
     }
     setPendingEncryptedHash(null);
     setUnlockPinInput("");
-    if (decoded.role) handleRequestViewMode(decoded.role);
+    if (decoded.role) {
+      handleRequestViewMode(decoded.role, {
+        preserveCareSetting:
+          decoded.state.profile.care_setting === "hospital_ward" ||
+          decoded.state.profile.care_setting === "icu",
+      });
+    }
     const decStages = decoded.state.stages || {};
     const decSources = decoded.state.prescriptionSources || {};
     const decPrescribers = decoded.state.prescribers || {};
@@ -2150,15 +2214,41 @@ export default function HomePage() {
     viewMode === "caregiver"
       ? t.hero.titleCaregiver
       : viewMode === "professional"
-        ? t.hero.titlePro
+        ? isHospitalMode
+          ? t.hero.titleHospital
+          : t.hero.titlePro
         : t.hero.titlePatient;
 
   const heroSubtitle =
     viewMode === "caregiver"
       ? t.hero.subtitleCaregiver
       : viewMode === "professional"
-        ? t.hero.subtitlePro
+        ? isHospitalMode
+          ? t.hero.subtitleHospital
+          : t.hero.subtitlePro
         : t.hero.subtitlePatient;
+
+  const handleAddHospitalMonitoringCueToPlan = useCallback((cueText: string) => {
+    const clean = cueText.trim();
+    if (!clean) return;
+    setAgreedPlan((prev) => {
+      const base: AgreedActionPlan = prev ?? {
+        decisions: [],
+        posologies: [],
+        follow_up_labs: [],
+        clinician_note_es: "",
+        created_date_iso: new Date().toISOString().slice(0, 10),
+      };
+      if (base.follow_up_labs.some((l) => l.trim().toLowerCase() === clean.toLowerCase())) {
+        return base;
+      }
+      return {
+        ...base,
+        follow_up_labs: [...base.follow_up_labs, clean],
+        created_date_iso: new Date().toISOString().slice(0, 10),
+      };
+    });
+  }, []);
 
   return (
     <>
@@ -2166,6 +2256,8 @@ export default function HomePage() {
         <Header
           viewMode={viewMode}
           onViewModeChange={handleRequestViewMode}
+          isHospitalMode={isHospitalMode}
+          onSelectHospitalMode={handleSelectHospitalMode}
           countryIso2={profile.country_iso2}
           countries={countries}
           onCountryChange={handleHeaderCountryChange}
@@ -2231,8 +2323,18 @@ export default function HomePage() {
           onConfirm={() => {
             setProGateOpen(false);
             setViewMode("professional");
+            if (pendingHospitalAfterGate) {
+              setPendingHospitalAfterGate(false);
+              setProfile((prev) => ({
+                ...prev,
+                care_setting: prev.care_setting === "icu" ? "icu" : "hospital_ward",
+              }));
+            }
           }}
-          onCancel={() => setProGateOpen(false)}
+          onCancel={() => {
+            setProGateOpen(false);
+            setPendingHospitalAfterGate(false);
+          }}
         />
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-3 pt-4 pb-24 sm:space-y-6 sm:px-6 sm:pt-6 sm:pb-8">
@@ -2715,6 +2817,8 @@ export default function HomePage() {
                 indications={indications}
                 countryIso2={profile.country_iso2}
                 viewMode={viewMode}
+                isHospitalMode={isHospitalMode}
+                maxMedications={maxMedications}
                 loading={loading}
                 quickTestDrug={quickTestDrug}
                 onAddMedication={handleAddMedication}
@@ -2789,8 +2893,8 @@ export default function HomePage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <p className="text-xs text-slate-600">
-                  Puedes cambiar entre <strong>Para mí</strong>, <strong>Cuidador/a</strong> y{" "}
-                  <strong>Profesional</strong> arriba sin volver a ejecutar la consulta.
+                  Puedes cambiar entre <strong>Para mí</strong>, <strong>Cuidador/a</strong>,{" "}
+                  <strong>Profesional</strong> y <strong>Hospitalario</strong> arriba sin perder tu lista.
                 </p>
                 <button
                   type="button"
@@ -3247,6 +3351,18 @@ export default function HomePage() {
                               onPrintClinicalDossier={() => handlePrintTemplate("clinical_dossier")}
                               onOpenProModal={handleOpenProModal}
                             />
+                            {result.hospital_safety && (
+                              <HospitalSafetyPanel
+                                assessment={result.hospital_safety}
+                                existingPlanLabs={agreedPlan?.follow_up_labs || []}
+                                onAddMonitoringCueToPlan={handleAddHospitalMonitoringCueToPlan}
+                                onJumpToExam={(examId) => {
+                                  setExamsSubTab("labs");
+                                  setHighlightedExamId(examId);
+                                  jumpToModule("exams");
+                                }}
+                              />
+                            )}
                             <ActionPlanBuilder
                               data={result}
                               agreedPlan={agreedPlan}
@@ -3574,6 +3690,7 @@ export default function HomePage() {
                           familyComparisons={result.family_comparisons}
                           graphInsights={result.graph_insights}
                           currentMedications={medications}
+                          maxMedications={maxMedications}
                           onIntegrateFamilyDrugs={(drugsToAdd, opts) =>
                             handleIntegrateExploratoryDrugs(drugsToAdd, {
                               ...opts,
@@ -3604,6 +3721,7 @@ export default function HomePage() {
                             input_query: d.drug.input_query,
                           }))}
                         currentMedications={medications}
+                        maxMedications={maxMedications}
                         viewMode={viewMode}
                         defaultCountryIso2={result.country_context.iso2}
                         defaultCountryNameEs={result.country_context.country_name_es}

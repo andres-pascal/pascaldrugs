@@ -12,6 +12,41 @@ SeverityLevel = Literal["major", "moderate", "minor"]
 PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
 RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd", "unspecified"]
 HepaticStatus = Literal["normal", "impaired", "unspecified"]
+CareSetting = Literal["outpatient", "hospital_ward", "icu"]
+RenalContext = Literal[
+    "none",
+    "aki_unstable",
+    "hemodialysis",
+    "peritoneal_dialysis",
+    "crrt",
+    "arc_hyperfiltration",
+]
+HepaticChildPugh = Literal[
+    "none",
+    "child_a",
+    "child_b",
+    "child_c",
+    "acute_cholestatic",
+]
+MetabolicFlag = Literal[
+    "hypokalemia",
+    "hyperkalemia",
+    "hyponatremia",
+    "hypomagnesemia",
+    "hyperglycemia_dka",
+    "hypoglycemia_risk",
+    "metabolic_acidosis",
+    "baseline_qtc_prolonged",
+    "obesity_severe",
+]
+NutritionalFlag = Literal[
+    "hypoalbuminemia_malnutrition",
+    "enteral_tube_sng_peg",
+    "parenteral_nutrition_tpn",
+    "npo_fasting",
+    "refeeding_risk",
+    "dysphagia",
+]
 TreatmentDuration = Literal["short_course", "chronic"]
 ExposureTag = Literal[
     "alcohol",
@@ -326,6 +361,11 @@ class PatientProfileInput(BaseModel):
     pregnant_or_lactating: bool = False
     renal_status: RenalStatus = "normal"
     hepatic_status: HepaticStatus = "normal"
+    care_setting: CareSetting = "outpatient"
+    renal_context: RenalContext = "none"
+    hepatic_child_pugh: HepaticChildPugh = "none"
+    metabolic_flags: list[MetabolicFlag] = Field(default_factory=list, max_length=9)
+    nutritional_flags: list[NutritionalFlag] = Field(default_factory=list, max_length=6)
     treatment_duration: TreatmentDuration = "short_course"
     exposures: list[ExposureTag] = Field(default_factory=list, max_length=11)
     allergies: list[AllergyTag] = Field(default_factory=list, max_length=10)
@@ -341,9 +381,37 @@ class PatientProfileInput(BaseModel):
     def has_known_hepatic_impairment(self) -> bool:
         return self.hepatic_status == "impaired"
 
+    @property
+    def is_hospital_setting(self) -> bool:
+        return self.care_setting in ("hospital_ward", "icu")
+
+    @property
+    def is_dialysis_or_crrt(self) -> bool:
+        return self.renal_context in ("hemodialysis", "peritoneal_dialysis", "crrt")
+
+    @property
+    def has_hospital_safety_context(self) -> bool:
+        return (
+            self.is_hospital_setting
+            or self.has_known_ckd
+            or self.renal_context != "none"
+            or self.has_known_hepatic_impairment
+            or self.hepatic_child_pugh != "none"
+            or bool(self.metabolic_flags)
+            or bool(self.nutritional_flags)
+        )
+
     @model_validator(mode="after")
     def sync_pregnancy_and_sex(self) -> "PatientProfileInput":
         self.country_iso2 = self.country_iso2.upper()
+        self.metabolic_flags = list(dict.fromkeys(self.metabolic_flags))
+        self.nutritional_flags = list(dict.fromkeys(self.nutritional_flags))
+        # Unidirectional retrocompatible sync: dialysis/CRRT implies severe baseline renal dysfunction if unset;
+        # AKI unstable & ARC preserve caller renal_status (chronic eGFR formulas are unreliable in AKI; ARC has high GFR).
+        if self.renal_context in ("hemodialysis", "peritoneal_dialysis", "crrt") and self.renal_status in ("normal", "unspecified"):
+            self.renal_status = "severe_ckd"
+        if self.hepatic_child_pugh != "none":
+            self.hepatic_status = "impaired"
         if self.pregnant_or_lactating and not (self.pregnant or self.lactating):
             self.pregnant = True
             self.lactating = True
@@ -359,9 +427,9 @@ class PatientProfileInput(BaseModel):
 
 
 class AnalyzeRequest(BaseModel):
-    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=18)
-    chronic_medications: list[SafeMedicationStr] = Field(default_factory=list, max_length=18)
-    medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=18)
+    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=40)
+    chronic_medications: list[SafeMedicationStr] = Field(default_factory=list, max_length=40)
+    medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=40)
     care_context: CareContextInput = Field(default_factory=CareContextInput)
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
     lang: SupportedLang = "es"
@@ -369,6 +437,15 @@ class AnalyzeRequest(BaseModel):
         default=None,
         description="Optional client hint to disable live API calls (cannot enable if server disabled them)",
     )
+
+    @model_validator(mode="after")
+    def enforce_setting_medication_cap(self) -> "AnalyzeRequest":
+        cap = 40 if self.profile.is_hospital_setting else 18
+        if len(self.medications) > cap:
+            raise ValueError(
+                f"El entorno ambulatorio admite hasta {cap} medicamentos; activa el modo Hospitalario (Sala/UCI) para analizar hasta 40."
+            )
+        return self
 
 
 class NormalizedDrug(BaseModel):
@@ -1227,7 +1304,7 @@ class PassiveAdrAssessment(BaseModel):
 
 
 class PassiveAdrCheckRequest(BaseModel):
-    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=18)
+    medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=40)
     symptom_text: str = Field(..., min_length=2, max_length=320)
     timing: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
@@ -1240,7 +1317,7 @@ class SuggestTermRequest(BaseModel):
 
 class BoxTextMatchRequest(BaseModel):
     """Ephemeral on-device OCR text lines (NEVER images, NEVER persisted/logged, 0% PHI)."""
-    raw_text: str = Field(..., min_length=2, max_length=6000)
+    raw_text: str = Field(..., min_length=2, max_length=12000)
     country_iso2: str = Field(default="CL", min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$")
     lang: SupportedLang = "es"
     document_kind: Literal["auto", "box", "prescription", "receipt"] = "auto"
@@ -1662,6 +1739,73 @@ class PosologyAlert(BaseModel):
     source: str
 
 
+HospitalAxisId = Literal["renal", "hepatic", "metabolic_electrolyte", "nutritional_route"]
+HospitalAxisStatus = Literal["critical", "caution", "monitor", "clear", "not_triggered"]
+HospitalFindingSeverity = Literal["critical", "major", "moderate", "info"]
+RouteTubeCompatibility = Literal[
+    "not_applicable",
+    "compatible_with_precaution",
+    "hold_feed_or_separate",
+    "do_not_crush_seek_alt",
+    "avoid_enteral_needs_iv_bridge",
+    "y_site_or_tpn_incompatibility",
+]
+
+
+class HospitalSafetyFinding(BaseModel):
+    finding_id: str
+    axis: HospitalAxisId
+    severity: HospitalFindingSeverity
+    trigger_flags: list[str] = Field(default_factory=list)
+    drug_inn_en: str | None = None
+    drug_inn_es: str | None = None
+    involved_drugs_es: list[str] = Field(default_factory=list)
+    mechanism_code: str
+    route_tube_status: RouteTubeCompatibility = "not_applicable"
+    title_es: str
+    clinical_detail_es: str
+    patient_summary_es: str
+    action_cue_es: str
+    monitoring_cues_es: list[str] = Field(default_factory=list)
+    linked_lab_exam_ids: list[str] = Field(default_factory=list)
+    source_citation: str
+    official_reference_url: str | None = None
+
+
+class HospitalAxisSummaryCard(BaseModel):
+    axis: HospitalAxisId
+    axis_label_es: str
+    status: HospitalAxisStatus
+    active_triggers: list[str] = Field(default_factory=list)
+    active_trigger_labels_es: list[str] = Field(default_factory=list)
+    critical_count: int = 0
+    major_count: int = 0
+    moderate_count: int = 0
+    headline_es: str
+    key_monitoring_es: list[str] = Field(default_factory=list)
+    affected_drugs_es: list[str] = Field(default_factory=list)
+
+
+class HospitalSafetyAssessment(BaseModel):
+    """4-Axis Categorical Inpatient/Complex-Care Safety Reference (0% PHI · No-SaMD · Clean-Room)."""
+
+    care_setting: CareSetting = "outpatient"
+    overall_status: HospitalAxisStatus = "clear"
+    total_findings: int = 0
+    critical_count: int = 0
+    major_count: int = 0
+    moderate_count: int = 0
+    summary_headline_clinical_es: str
+    summary_headline_patient_es: str
+    axis_cards: list[HospitalAxisSummaryCard] = Field(default_factory=list)
+    findings: list[HospitalSafetyFinding] = Field(default_factory=list)
+    priority_monitoring_cues_es: list[str] = Field(default_factory=list)
+    npo_or_route_bridge_drugs_es: list[str] = Field(default_factory=list)
+    do_not_crush_drugs_es: list[str] = Field(default_factory=list)
+    no_samd_notice_es: str
+    last_reviewed_iso: str = "2026-12-22"
+
+
 class AnalyzeResponse(BaseModel):
     app_name: str = "Concomitant Pascal"
     lang: SupportedLang = "es"
@@ -1712,6 +1856,7 @@ class AnalyzeResponse(BaseModel):
     knowledge_last_reviewed_iso: str = "2026-12-03"
     data_confidence: DataConfidenceAssessment | None = None
     graph_insights: RegimenGraphInsights | None = None
+    hospital_safety: HospitalSafetyAssessment | None = None
 
 
 class DrugSearchItem(BaseModel):

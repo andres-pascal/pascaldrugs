@@ -637,7 +637,11 @@ def build_daily_schedule(
         blob = f"{inter.title_es} {inter.patient_title_es} {inter.clinical_detail_es}".lower()
         is_fatal_or_contra = any(tok in blob for tok in _FATAL_TOKENS)
         is_new_clash = inter.interaction_context in ("new_vs_chronic", "new_vs_new")
-        if not (is_fatal_or_contra or is_new_clash):
+        # In inpatient/ICU settings, restrict outpatient "hold_confirm" pillbox removals strictly to fatal/contraindicated pairs!
+        if profile.is_hospital_setting:
+            if not is_fatal_or_contra:
+                continue
+        elif not (is_fatal_or_contra or is_new_clash):
             continue
         pair_inns = list(inter.involved_drugs_en or [inter.drug_a_en, inter.drug_b_en])
         # Hold acute/new/non-Rx/non-essential culprits FIRST; never tell patients to drop chronic essential meds abruptly
@@ -1120,6 +1124,11 @@ def build_daily_schedule(
         )
         if line not in cannot_fix_by_spacing:
             cannot_fix_by_spacing.append(line)
+    if len(cannot_fix_by_spacing) > 12:
+        extra_cf = len(cannot_fix_by_spacing) - 12
+        cannot_fix_by_spacing = cannot_fix_by_spacing[:12] + [
+            f"(+{extra_cf} interacciones adicionales no resolubles por espaciamiento horario — revisar tabla DDI completa)."
+        ]
 
     # Preloaded Printable Interactions Summary (concise, plain Spanish, prioritized)
     preloaded_interactions: list[str] = []

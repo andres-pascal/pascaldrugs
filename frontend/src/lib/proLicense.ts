@@ -211,30 +211,45 @@ export function saveCustomProtocols(list: CustomClinicalProtocol[]): void {
   }
 }
 
-/** Parse quick pasted prescription / medication lists ("Losartán 50 mg, Metformina 850\nAtorvastatina 40") cleanly. */
-export function parseBulkMedicationList(rawText: string): Array<{ name: string; dose: string }> {
+/** Parse quick pasted prescription / hospital Kardex lists cleanly (100% local, scrubs EHR header lines · 0% PHI). */
+const EHR_HEADER_LINE_RE =
+  /^(?:paciente|nombre|apellidos?|rut|dni|cpf|curp|c[eé]dula|ficha|historia(?:\s+cl[ií]nica)?|cama|box|habitaci[oó]n|pabell[oó]n|servicio|unidad|diagn[oó]stico|dx|edad|sexo|fecha|ingreso|egreso|alergias?|indicaciones?\s+m[eé]dicas?|kardex|epicrisis|m[eé]dico|dr\.?|dra\.?)\s*[:#-]/i;
+
+export function parseBulkMedicationList(
+  rawText: string,
+  maxItems = 18,
+): Array<{ name: string; dose: string }> {
+  const safeMax = Math.max(1, Math.min(40, Math.floor(maxItems)));
   const tokens = rawText
     .replace(/\r/g, "\n")
     .split(/[\n,;•·]+/)
     .map((s) =>
       s
-        .replace(/^\s*(?:\d+[.)]\s*|[-*]\s*)/, "")
+        .replace(/^\s*(?:\d+[.)]\s*|[-*▪▸]\s*)/, "")
         .replace(/\s+/g, " ")
         .trim(),
     )
-    .filter((s) => s.length >= 2);
+    .filter((s) => s.length >= 2 && !EHR_HEADER_LINE_RE.test(s));
 
   const seen = new Set<string>();
   const out: Array<{ name: string; dose: string }> = [];
   const doseRe =
-    /\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui)\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|h)|\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g)?|\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ml|ui))\b/i;
+    /\b(\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ui|mEq|mmol)\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|m2|m²|kg|h|min|d[ií]a)|\d+(?:[.,]\d+)?\s*\/\s*\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g)?|\d+(?:[.,]\d+)?\s*(?:mg|mcg|ug|g|ml|ui|mEq|mmol))\b/i;
 
   for (const tok of tokens) {
-    if (out.length >= 18) break;
+    if (out.length >= safeMax) break;
+    // Skip pure date/numeric/vital-sign lines (e.g. "PA 120/80", "22/12/2026")
+    if (/^(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|pa\s+\d+|fc\s+\d+|sat\s+\d+|temp\s+\d+)/i.test(tok)) {
+      continue;
+    }
     const m = doseRe.exec(tok);
     const dose = m ? m[1].trim() : "";
     const cleanName = (m ? tok.replace(m[0], " ") : tok)
-      .replace(/\s+(?:c\/\d+\s*h|cada\s+\d+\s*h|vo|oral|diario|día|dia|noche|mañana|manana|ayunas)\b.*$/i, "")
+      .replace(
+        /\s+(?:c\/\d+\s*h|cada\s+\d+\s*h|q\d+h|vo|v\.?o\.?|iv|e\.?v\.?|sc|s\.?c\.?|im|sng|peg|bic|perfusi[oó]n|infusi[oó]n|en\s+\d+\s*ml.*|oral|diario|d[ií]a|dia|noche|ma[ñn]ana|ayunas|sos|prn|stat|bolo)\b.*$/i,
+        "",
+      )
+      .replace(/\s+\((?:iv|ev|vo|sc|im|sng|peg|bic|oral)\)\s*$/i, "")
       .replace(/\s+/g, " ")
       .trim();
     const finalName = cleanName.length >= 2 ? cleanName : tok;

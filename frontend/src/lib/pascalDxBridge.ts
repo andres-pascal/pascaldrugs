@@ -13,14 +13,20 @@ import type {
   AgeBand,
   AllergyTag,
   CareContextInput,
+  CareSetting,
+  HepaticChildPugh,
+  MetabolicFlag,
+  NutritionalFlag,
   PatientProfileInput,
   PediatricSubBand,
   PrescriptionSource,
+  RenalContext,
   TreatmentStage,
 } from "./types";
 
 const MAX_PASCAL_DX_TOKEN_CHARS = 32_768;
-const MAX_ANALYZE_MEDICATIONS = 18;
+const MAX_OUTPATIENT_MEDICATIONS = 18;
+const MAX_HOSPITAL_MEDICATIONS = 40;
 
 export interface PascalDxOrderInput {
   drug_id: string;
@@ -397,6 +403,48 @@ export function decodePascalDxOrdersHash(
   const hepatic_status: PatientProfileInput["hepatic_status"] =
     mods.hepatic_impairment || mods.cirrhosis ? "impaired" : "normal";
 
+  const rawSetting = (ps.setting ?? "outpatient").toLowerCase();
+  const totalIncomingOrders = (payload.orders?.length ?? 0) + (payload.unlinked_drugs?.length ?? 0);
+  const care_setting: CareSetting =
+    rawSetting === "icu"
+      ? "icu"
+      : rawSetting === "ward" || rawSetting === "hospital_ward" || totalIncomingOrders > MAX_OUTPATIENT_MEDICATIONS
+        ? "hospital_ward"
+        : "outpatient";
+  const maxAnalyzeMeds = care_setting === "outpatient" ? MAX_OUTPATIENT_MEDICATIONS : MAX_HOSPITAL_MEDICATIONS;
+
+  const renal_context: RenalContext = mods.crrt
+    ? "crrt"
+    : mods.hemodialysis || mods.dialysis
+      ? "hemodialysis"
+      : mods.aki || mods.aki_unstable
+        ? "aki_unstable"
+        : "none";
+  const hepatic_child_pugh: HepaticChildPugh = mods.child_pugh_c
+    ? "child_c"
+    : mods.child_pugh_b
+      ? "child_b"
+      : mods.cirrhosis
+        ? "child_a"
+        : "none";
+  const metabolic_flags: MetabolicFlag[] = [];
+  if (mods.hypokalemia) metabolic_flags.push("hypokalemia");
+  if (mods.hyperkalemia) metabolic_flags.push("hyperkalemia");
+  if (mods.hyponatremia) metabolic_flags.push("hyponatremia");
+  if (mods.hypomagnesemia) metabolic_flags.push("hypomagnesemia");
+  if (mods.baseline_qtc_prolonged || mods.qtc_prolonged) metabolic_flags.push("baseline_qtc_prolonged");
+  if (mods.obesity_severe || mods.obesity_bmi_ge_40) metabolic_flags.push("obesity_severe");
+
+  const nutritional_flags: NutritionalFlag[] = [];
+  const hasEnteralTubeOrder = (payload.orders ?? []).some((o) =>
+    /^(?:enteral_tube|sng|peg|ng_tube)$/i.test((o?.route || "").trim()),
+  );
+  if (hasEnteralTubeOrder || mods.enteral_tube) nutritional_flags.push("enteral_tube_sng_peg");
+  if (mods.parenteral_nutrition || mods.tpn) nutritional_flags.push("parenteral_nutrition_tpn");
+  if (mods.hypoalbuminemia || mods.malnutrition) nutritional_flags.push("hypoalbuminemia_malnutrition");
+  if (mods.npo || mods.npo_fasting) nutritional_flags.push("npo_fasting");
+  if (mods.dysphagia) nutritional_flags.push("dysphagia");
+
   if (mods.active_cancer || mods.metastatic_cancer) contextBadges.push("Cáncer activo");
   if (mods.atrial_fibrillation) contextBadges.push("Fibrilación auricular");
   if (mods.diabetes_mellitus) contextBadges.push("Diabetes mellitus");
@@ -468,7 +516,7 @@ export function decodePascalDxOrdersHash(
       }
       return;
     }
-    if (medications.length >= MAX_ANALYZE_MEDICATIONS) {
+    if (medications.length >= maxAnalyzeMeds) {
       overflowCount += 1;
       return;
     }
@@ -531,7 +579,7 @@ export function decodePascalDxOrdersHash(
   }
 
   if (overflowCount > 0) {
-    notices.push(`Se importaron los primeros ${MAX_ANALYZE_MEDICATIONS} medicamentos (${overflowCount} omitidos por el límite máximo por consulta).`);
+    notices.push(`Se importaron los primeros ${maxAnalyzeMeds} medicamentos (${overflowCount} omitidos por el límite máximo por consulta).`);
   }
   if (medications.length === 0) {
     notices.push("Se importó el perfil y contexto clínico desde Pascal Clínico sin fármacos vinculados aún — agrega medicamentos arriba para analizar.");
@@ -564,6 +612,11 @@ export function decodePascalDxOrdersHash(
     pregnant_or_lactating: pregnant || lactating,
     renal_status,
     hepatic_status,
+    care_setting,
+    renal_context,
+    hepatic_child_pugh,
+    metabolic_flags,
+    nutritional_flags,
     is_frail_older_adult: frailFlag && (age_band === "65-79" || age_band === "80+"),
     allergies: mappedAllergies,
     exposures: [],

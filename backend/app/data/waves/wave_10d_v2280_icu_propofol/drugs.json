@@ -1,0 +1,61 @@
+[
+  {
+    "inn_en": "propofol",
+    "inn_es": "Propofol (IV · UCI/Anestesia)",
+    "display_en": "Propofol",
+    "display_pt": "Propofol",
+    "rxcui": "8782",
+    "atc_code": "N01AX10",
+    "available_routes": ["iv"],
+    "therapeutic_class_es": "Anestésico general / sedante IV de uso hospitalario y UCI",
+    "aliases": ["propofol", "diprivan", "fresofol", "recofol"],
+    "red_flag_symptoms_es": [
+      "acidosis metabólica inexplicada, hiperkalemia, rabdomiólisis o arritmias refractarias (síndrome de infusión de propofol — PRIS)",
+      "hipotensión arterial marcada, bradicardia profunda o apnea",
+      "hipertrigliceridemia severa (>400–500 mg/dL) o pancreatitis aguda en infusiones prolongadas"
+    ],
+    "common_effects_es": [
+      "descenso transitorio de la presión arterial",
+      "dolor local en la vena de infusión",
+      "elevación progresiva de triglicéridos séricos en perfusión continua"
+    ],
+    "practical_tips_es": [
+      "Uso exclusivo intrahospitalario/UCI con monitorización cardiorrespiratoria continua. Aporta 1,1 kcal/mL en lípidos (descontar en cálculo de nutrición parenteral/enteral y controlar triglicéridos y CK/lactato en infusiones >48 h)."
+    ],
+    "enzyme_roles": [
+      {
+        "enzyme": "CYP2B6",
+        "role": "substrate",
+        "strength": "major",
+        "note_es": "Metabolismo hepático rápido vía UGT1A9 y CYP2B6; unión a albúmina >97 %."
+      },
+      {
+        "enzyme": "CYP3A4",
+        "role": "inhibitor",
+        "strength": "weak",
+        "note_es": "Inhibición débil en infusión sostenida."
+      }
+    ],
+    "pd_risk_tags": ["cns_depression", "metabolic_acidosis"],
+    "is_sedative": true,
+    "geriatric_alert_es": "Mayor sensibilidad hemodinámica y respiratoria en adultos mayores o frágiles; fichas técnicas describen titulación más lenta y dosis de inducción menores.",
+    "pediatric_alert_es": "Contraindicado para sedación prolongada en UCI pediátrica (≤16 años) por riesgo mortal de síndrome de infusión de propofol (PRIS) según FDA SPL y EMA.",
+    "hepatic_alert_es": "En hipoalbuminemia y cirrosis descompensada aumenta la fracción libre con mayor hipotensión y sedación profunda.",
+    "transversal_meta": {
+      "patient_role_es": "Sedante/anestésico intravenoso de uso exclusivo hospitalario y en cuidados intensivos",
+      "default_indications": ["Sedación en ventilación mecánica (UCI)", "Inducción y mantenimiento anestésico"],
+      "discontinuation_class": "md_guided_pause_possible",
+      "discontinuation_note_es": "Uso estrictamente monitorizado por anestesiología o medicina intensiva.",
+      "expected_harmless_es": ["orina transitoriamente verdosa (fenol metabolito inofensivo, descartar PRIS si acidosis)"],
+      "preferred_slot": "flexible",
+      "food_relation": "either",
+      "separate_cations_h": 0,
+      "do_not_crush": false,
+      "stay_upright_min": 0,
+      "avoid_bedtime_diuresis": false,
+      "swallowing_note_es": "",
+      "consistent_time_daily": false
+    },
+    "review_status": "approved"
+  }
+]

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Award, BookOpenCheck, Compass, FolderHeart, Globe, HeartHandshake, Languages, Network, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
+import { Award, BookOpenCheck, Building2, Compass, FolderHeart, Globe, HeartHandshake, Languages, Network, ShieldAlert, ShieldCheck, Stethoscope, Syringe, User } from "lucide-react";
 import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
@@ -17,6 +17,8 @@ export interface HeaderProfileOption {
 interface HeaderProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
+  isHospitalMode?: boolean;
+  onSelectHospitalMode?: () => void;
   countryIso2?: string;
   countries?: CountryOption[];
   onCountryChange?: (iso2: string) => void;
@@ -34,6 +36,8 @@ interface HeaderProps {
 export function Header({
   viewMode,
   onViewModeChange,
+  isHospitalMode = false,
+  onSelectHospitalMode,
   countryIso2,
   countries = [],
   onCountryChange,
@@ -77,12 +81,26 @@ export function Header({
                 <span className="hidden truncate text-lg font-bold tracking-tight text-slate-900 sm:inline">
                   Concomitant Pascal
                 </span>
-                <span className="hidden rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-900 ring-1 ring-teal-200 lg:inline-block">
-                  {viewMode === "professional" ? t.header.pillPro : t.header.pillPatient}
+                <span
+                  className={`hidden rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 lg:inline-block ${
+                    viewMode === "professional" && isHospitalMode
+                      ? "bg-indigo-50 text-indigo-950 ring-indigo-300"
+                      : "bg-teal-50 text-teal-900 ring-teal-200"
+                  }`}
+                >
+                  {viewMode === "professional"
+                    ? isHospitalMode
+                      ? t.header.pillHospital
+                      : t.header.pillPro
+                    : t.header.pillPatient}
                 </span>
               </div>
               <p className="hidden text-xs text-slate-600 sm:block">
-                {viewMode === "professional" ? t.header.subtitlePro : t.header.subtitlePatient}
+                {viewMode === "professional"
+                  ? isHospitalMode
+                    ? t.header.subtitleHospital
+                    : t.header.subtitlePro
+                  : t.header.subtitlePatient}
               </p>
             </div>
           </div>
@@ -248,7 +266,7 @@ export function Header({
           )}
 
           <div
-            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 sm:inline-flex sm:w-auto"
+            className={`grid w-full ${onSelectHospitalMode ? "grid-cols-4" : "grid-cols-3"} gap-1 rounded-xl border border-slate-300 bg-slate-100 p-1 sm:inline-flex sm:w-auto`}
             role="group"
             aria-label={t.header.lensesAriaLabel}
           >
@@ -256,7 +274,7 @@ export function Header({
               type="button"
               aria-pressed={viewMode === "patient"}
               onClick={() => onViewModeChange("patient")}
-              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 ${
+              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:text-xs ${
                 viewMode === "patient"
                   ? "bg-white text-teal-950 shadow-sm ring-1 ring-slate-300"
                   : "text-slate-700 hover:text-slate-950"
@@ -269,7 +287,7 @@ export function Header({
               type="button"
               aria-pressed={viewMode === "caregiver"}
               onClick={() => onViewModeChange("caregiver")}
-              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 ${
+              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:text-xs ${
                 viewMode === "caregiver"
                   ? "bg-amber-700 text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-950"
@@ -280,10 +298,10 @@ export function Header({
             </button>
             <button
               type="button"
-              aria-pressed={viewMode === "professional"}
+              aria-pressed={viewMode === "professional" && !isHospitalMode}
               onClick={() => onViewModeChange("professional")}
-              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 ${
-                viewMode === "professional"
+              className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:text-xs ${
+                viewMode === "professional" && !isHospitalMode
                   ? "bg-teal-800 text-white shadow-sm"
                   : "text-slate-700 hover:text-slate-950"
               }`}
@@ -291,6 +309,22 @@ export function Header({
               <Stethoscope className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{t.header.lensPro}</span>
             </button>
+            {onSelectHospitalMode && (
+              <button
+                type="button"
+                aria-pressed={viewMode === "professional" && isHospitalMode}
+                onClick={onSelectHospitalMode}
+                title={t.header.subtitleHospital}
+                className={`flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11px] font-semibold transition-all sm:min-h-[34px] sm:gap-1.5 sm:px-3 sm:text-xs ${
+                  viewMode === "professional" && isHospitalMode
+                    ? "bg-indigo-800 text-white shadow-sm"
+                    : "text-slate-700 hover:text-indigo-950"
+                }`}
+              >
+                <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{t.header.lensHospital}</span>
+              </button>
+            )}
           </div>
 
           {savedProfiles.length > 0 && onSelectProfile && (

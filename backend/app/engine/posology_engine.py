@@ -23,6 +23,14 @@ from app.data.cyp_phenoconversion import (
     RENAL_ALERTS_ES,
 )
 from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry
+from app.data.hospital_safety_catalog import (
+    AKI_DIRECT_NEPHROTOXINS,
+    ARC_UNDERDOSING_RISK_INNS,
+    CHILD_PUGH_SPECIFIC_CEILINGS_ES,
+    CRRT_HIGH_CLEARANCE_INNS,
+    ENTERAL_DO_NOT_CRUSH_INNS,
+    HD_DIALYZABLE_POST_DOSE_INNS,
+)
 from app.data.pack_v260_youth_and_syrups import PEDIATRIC_LIQUID_TRAP_META
 from app.data.pack_v280_posology_reference import (
     AEMPS_CIMA_URL,
@@ -199,9 +207,56 @@ def _collect_organ_and_age_cues(
         cues.append(f"{_tr(lang, 'Mayor ≥65 años', 'Older adult ≥65 y', 'Idoso ≥65 anos')}: {GERIATRIC_ALERTS_ES[inn_en]}")
     if profile.age_band == "0-17" and inn_en in PEDIATRIC_ALERTS_ES:
         cues.append(f"{_tr(lang, 'Pediatría', 'Pediatrics', 'Pediatria')}: {PEDIATRIC_ALERTS_ES[inn_en]}")
+    if profile.renal_context == "aki_unstable" and (inn_en in AKI_DIRECT_NEPHROTOXINS or inn_en in RENAL_ALERTS_ES):
+        cues.append(
+            _tr(
+                lang,
+                "LRA / TFG inestable: fórmulas crónicas (CKD-EPI) sobrestiman la función renal; valorar depuración diaria, TDM y nefrotoxicidad.",
+                "Unstable AKI: chronic eGFR equations overestimate function; reassess daily clearance, TDM, and nephrotoxicity.",
+                "LRA / TFG instável: fórmulas crônicas superestimam a função renal; reavaliar depuração diária e TDM.",
+            )
+        )
+    elif profile.renal_context == "crrt" and inn_en in CRRT_HIGH_CLEARANCE_INNS:
+        cues.append(
+            _tr(
+                lang,
+                "TRRC / CRRT (UCI): aclaramiento continuo relevante — evitar infradosificación por topes de ERC anúrica; verificar protocolo CRRT y TDM.",
+                "CRRT (ICU): meaningful continuous clearance — avoid underdosing from anuric CKD ceilings; verify CRRT protocol & TDM.",
+                "TSRC / CRRT (UTI): depuração contínua relevante — evitar subdose de limites de DRC anúrica; confirmar protocolo CRRT e TDM.",
+            )
+        )
+    elif profile.renal_context == "hemodialysis" and inn_en in HD_DIALYZABLE_POST_DOSE_INNS:
+        cues.append(
+            _tr(
+                lang,
+                "Hemodiálisis: fracción dializable — confirmar programación posdiálisis o dosis suplementaria en ficha técnica.",
+                "Hemodialysis: dialyzable fraction — verify post-dialysis timing or supplemental dosing in official labeling.",
+                "Hemodiálise: fração dialisável — confirmar programação pós-diálise ou dose suplementar em bula.",
+            )
+        )
+    elif profile.renal_context == "arc_hyperfiltration" and inn_en in ARC_UNDERDOSING_RISK_INNS:
+        cues.append(
+            _tr(
+                lang,
+                "Hiperfiltración renal (ARC en UCI): riesgo de infradosificación estándar; valorar perfusión extendida o TDM.",
+                "Augmented renal clearance (ICU ARC): risk of subtherapeutic exposure; consider extended infusion or TDM.",
+                "Hiperfiltração renal (ARC em UTI): risco de subexposição; considerar infusão estendida ou TDM.",
+            )
+        )
+    if profile.hepatic_child_pugh in ("child_b", "child_c") and inn_en in CHILD_PUGH_SPECIFIC_CEILINGS_ES:
+        cues.append(f"{_tr(lang, 'Child-Pugh B/C', 'Child-Pugh B/C', 'Child-Pugh B/C')}: {CHILD_PUGH_SPECIFIC_CEILINGS_ES[inn_en]}")
+    if "enteral_tube_sng_peg" in profile.nutritional_flags and inn_en in ENTERAL_DO_NOT_CRUSH_INNS:
+        cues.append(
+            _tr(
+                lang,
+                "Sonda enteral (SNG/PEG): NO triturar (liberación modificada/cubierta entérica o alto riesgo) — valorar alternativa líquida/IV.",
+                "Enteral tube (NG/PEG): DO NOT crush (modified-release/enteric or high-risk) — evaluate liquid/IV alternative.",
+                "Sonda enteral (SNG/PEG): NÃO triturar (liberação modificada/entérica) — avaliar alternativa líquida/IV.",
+            )
+        )
     tm = TRANSVERSAL_META_BY_INN.get(inn_en)
     if tm:
-        if tm.schedule.do_not_crush:
+        if tm.schedule.do_not_crush and "enteral_tube_sng_peg" not in profile.nutritional_flags:
             cues.append(
                 _tr(
                     lang,
@@ -219,7 +274,7 @@ def _collect_organ_and_age_cues(
                     f"Separar em ≥{tm.schedule.separate_cations_h} h de cálcio, ferro, magnésio ou antiácidos.",
                 )
             )
-    return cues[:4]
+    return cues[:5]
 
 
 def _detect_fdc_apap_mg(drug: NormalizedDrug) -> float | None:
@@ -368,8 +423,9 @@ def build_posology_reference_for_drug(
         is_contra = False
         contra_reason: str | None = None
 
-        # Renal folding
-        if profile.renal_status == "severe_ckd":
+        # Renal folding (skip anuric CKD fixed daily ceilings for CRRT high-clearance agents to prevent underdosing!)
+        skip_anuric_ckd_cap_in_crrt = profile.renal_context == "crrt" and inn_en in CRRT_HIGH_CLEARANCE_INNS
+        if profile.renal_status == "severe_ckd" and not skip_anuric_ckd_cap_in_crrt:
             if spec.renal_contra_severe_ckd:
                 is_contra = True
                 contra_reason = _tr(

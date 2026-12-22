@@ -70,6 +70,11 @@ import {
 import type { LocalHospitalLabsRecord } from "@/lib/hospitalLocalLabs";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
+  buildPrePrintAnalyzeRequest,
+  buildPrintSafetyAudit,
+  extractFinalRegimenForPrintAudit,
+} from "@/lib/printSafetyAudit";
+import {
   EMPTY_PRO_BRANDING,
   loadCustomProtocols,
   loadProBranding,
@@ -141,6 +146,7 @@ import type {
   PrescriptionSource,
   PresetRegimen,
   PrintableScheduleConfig,
+  PrintSafetyAudit,
   PrintTemplateMode,
   ProClinicBranding,
   QuickEverydayScenario,
@@ -185,6 +191,7 @@ import {
 } from "@/components/PascalOnboardingTour";
 import { PassiveAdrChecker } from "@/components/PassiveAdrChecker";
 import { PathwayDiagram } from "@/components/PathwayDiagram";
+import { PrePrintVerificationModal } from "@/components/PrePrintVerificationModal";
 import { PrintSheetRenderer } from "@/components/PrintSheetRenderer";
 import { PrintableReport } from "@/components/PrintableReport";
 import { PriorityBanner } from "@/components/PriorityBanner";
@@ -361,6 +368,12 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [printTemplate, setPrintTemplate] = useState<PrintTemplateMode>("consultation");
+  const [printSafetyAudit, setPrintSafetyAudit] = useState<PrintSafetyAudit | null>(null);
+  const [printAuditing, setPrintAuditing] = useState(false);
+  const [pendingPrintModal, setPendingPrintModal] = useState<{
+    template: PrintTemplateMode;
+    audit: PrintSafetyAudit;
+  } | null>(null);
   const [schedulePrintConfig, setSchedulePrintConfig] = useState<PrintableScheduleConfig | null>(null);
   const [activeModule, setActiveModule] = useState<
     "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms"
@@ -2453,13 +2466,76 @@ export default function HomePage() {
     );
   };
 
-  const handlePrintTemplate = (template: PrintTemplateMode) => {
-    if (isStale || !result) return;
+  const handlePrintTemplate = async (template: PrintTemplateMode) => {
+    if (isStale || !result || printAuditing) return;
     if ((template === "agreed_plan" || template === "fridge_pillbox") && hasUnackedCriticalPosology) return;
-    setPrintTemplate(template);
+
+    setPrintAuditing(true);
+    try {
+      const extraction = extractFinalRegimenForPrintAudit(result, agreedPlan);
+      let freshAnalysis: AnalyzeResponse = result;
+      let auditSource: "live_final_reanalysis" | "local_snapshot_fallback" = "live_final_reanalysis";
+
+      if (extraction.activeEntries.length > 0) {
+        try {
+          const req = buildPrePrintAnalyzeRequest(
+            extraction,
+            result.profile_echo,
+            careContext,
+            result.lang || locale,
+          );
+          freshAnalysis = await analyzeMedications(req);
+        } catch {
+          freshAnalysis = result;
+          auditSource = "local_snapshot_fallback";
+        }
+      }
+
+      const verifiedAtEs = new Date().toLocaleString("es-ES", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const audit = buildPrintSafetyAudit({
+        freshAnalysis,
+        extraction,
+        agreedPlan,
+        extraPosologyRefs,
+        templateMode: template,
+        auditSource,
+        verifiedAtEs,
+      });
+
+      setPrintTemplate(template);
+      setPrintSafetyAudit(audit);
+
+      if (audit.status === "passed_clean") {
+        setTimeout(() => {
+          window.print();
+        }, 120);
+      } else {
+        setPendingPrintModal({ template, audit });
+      }
+    } finally {
+      setPrintAuditing(false);
+    }
+  };
+
+  const handleConfirmPendingPrint = (clinicianAckNoteEs: string) => {
+    if (!pendingPrintModal) return;
+    const finalAudit: PrintSafetyAudit = {
+      ...pendingPrintModal.audit,
+      clinician_ack_note_es: clinicianAckNoteEs || undefined,
+    };
+    setPrintTemplate(pendingPrintModal.template);
+    setPrintSafetyAudit(finalAudit);
+    setPendingPrintModal(null);
     setTimeout(() => {
       window.print();
-    }, 90);
+    }, 120);
   };
 
   const hasAgreedPlan = hasAgreedPlanContent(agreedPlan);
@@ -4539,6 +4615,26 @@ export default function HomePage() {
         onClose={() => setProModalOpen(false)}
       />
 
+      {/* Floating status pill during live pre-print final safety verification */}
+      {printAuditing && (
+        <div
+          role="status"
+          aria-live="assertive"
+          className="no-print fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-2xl border border-indigo-300 bg-indigo-950 px-4 py-2.5 text-xs font-extrabold text-white shadow-xl"
+        >
+          <Loader2 className="h-4 w-4 animate-spin text-amber-300" aria-hidden="true" />
+          Ejecutando verificación final de interacciones antes de imprimir…
+        </div>
+      )}
+
+      <PrePrintVerificationModal
+        open={Boolean(pendingPrintModal)}
+        templateMode={pendingPrintModal?.template || printTemplate}
+        audit={pendingPrintModal?.audit || null}
+        onCancel={() => setPendingPrintModal(null)}
+        onConfirmPrint={handleConfirmPendingPrint}
+      />
+
       {/* Decoupled 1-Page Dedicated Print Sheet (ONLY visible in @media print!) */}
       {effectiveResultForSchedule && (
         <PrintSheetRenderer
@@ -4553,6 +4649,7 @@ export default function HomePage() {
           viewMode={viewMode}
           proBranding={proBranding}
           isProActive={isProActive}
+          printSafetyAudit={printSafetyAudit}
         />
       )}
     </>

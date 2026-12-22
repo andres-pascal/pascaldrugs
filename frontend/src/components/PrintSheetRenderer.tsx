@@ -28,6 +28,7 @@ import type {
   AgreedActionPlan,
   AnalyzeResponse,
   PrintableScheduleConfig,
+  PrintSafetyAudit,
   PrintTemplateMode,
   ProClinicBranding,
   SymptomJournalEntry,
@@ -47,6 +48,123 @@ interface PrintSheetRendererProps {
   viewMode?: ViewMode;
   proBranding?: ProClinicBranding | null;
   isProActive?: boolean;
+  printSafetyAudit?: PrintSafetyAudit | null;
+}
+
+/**
+ * High-Visibility Final Pre-Print Safety Verification Stamp rendered across ALL 4 print templates.
+ * Clearly communicates in writing (both color and B&W printers) whether the final printed regimen
+ * passed all interaction checks OR lists every persisting interaction/alert in a prominent bordered box.
+ */
+function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }) {
+  if (!audit) return null;
+
+  const isBlocking = audit.status === "persisting_alerts";
+  const isCaution = audit.status === "passed_with_cautions";
+  const wrapClass = isBlocking
+    ? "border-[2.5px] border-rose-800 bg-rose-50 text-rose-950"
+    : isCaution
+      ? "border-2 border-amber-700 bg-amber-50/85 text-amber-950"
+      : "border-2 border-emerald-800 bg-emerald-50/75 text-emerald-950";
+  const badgeClass = isBlocking
+    ? "bg-rose-800 text-white"
+    : isCaution
+      ? "bg-amber-700 text-white"
+      : "bg-emerald-800 text-white";
+  const statusGlyph = isBlocking ? "⛔" : isCaution ? "⚠" : "✓";
+
+  return (
+    <div className={`print-break-inside-avoid mt-2 rounded-lg p-2.5 text-[10.5px] leading-snug ${wrapClass}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/20 pb-1">
+        <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-tight">
+          <span className={`inline-block rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${badgeClass}`}>
+            {statusGlyph}{" "}
+            {isBlocking
+              ? "ALERTA PERSISTENTE"
+              : isCaution
+                ? "APROBADO CON PRECAUCIONES"
+                : "VERIFICACIÓN APROBADA"}
+          </span>
+          <span>{audit.headline_es}</span>
+        </div>
+        <span className="font-mono-code text-[9px] font-bold opacity-85">
+          Evaluado: {audit.verified_at_es}
+        </span>
+      </div>
+
+      <p className="mt-1 text-[10px] font-semibold">{audit.summary_es}</p>
+
+      <div className="mt-1 text-[9.5px]">
+        <strong>Esquema final verificado ({audit.evaluated_active_drugs_es.length} activos):</strong>{" "}
+        {audit.evaluated_active_drugs_es.join(", ") || "—"}
+        {audit.stopped_or_paused_drugs_es.length > 0 && (
+          <>
+            {" · "}
+            <strong>Retirados / pausados excluidos:</strong>{" "}
+            {audit.stopped_or_paused_drugs_es.join(", ")}
+          </>
+        )}
+      </div>
+
+      {/* Written list of persisting Major / Critical Interactions & Alerts */}
+      {audit.blocking_items.length > 0 && (
+        <div className="mt-1.5 rounded border border-rose-700 bg-white px-2 py-1.5 text-slate-950">
+          <div className="text-[10px] font-extrabold uppercase text-rose-900">
+            INTERACCIONES / ALERTAS QUE PERSISTEN POR ESCRITO ({audit.blocking_items.length}):
+          </div>
+          <ul className="mt-1 space-y-1 text-[10px]">
+            {audit.blocking_items.slice(0, 8).map((item) => (
+              <li key={item.id} className="border-b border-rose-100 pb-0.5 last:border-0">
+                <strong>
+                  [{item.severity === "critical" ? "CRÍTICA" : "MAYOR"} · {item.category_label_es}]{" "}
+                  {item.drugs_label_es}:
+                </strong>{" "}
+                {item.title_es}
+                {item.action_note_es ? ` — ${item.action_note_es}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Written list of persisting Moderate Interactions / Spacing Rules */}
+      {audit.caution_items.length > 0 && (
+        <div className="mt-1.5 rounded border border-amber-600 bg-white px-2 py-1 text-slate-950">
+          <div className="text-[9.5px] font-extrabold uppercase text-amber-900">
+            PRECAUCIONES DE VIGILANCIA / SEPARACIÓN HORARIA ({audit.caution_items.length}):
+          </div>
+          <ul className="mt-0.5 space-y-0.5 text-[9.5px]">
+            {audit.caution_items.slice(0, 6).map((item) => (
+              <li key={item.id}>
+                • <strong>[{item.category_label_es}] {item.drugs_label_es}:</strong> {item.title_es}
+                {item.action_note_es ? ` — ${item.action_note_es}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Visible Written Clinical Constancia Space whenever ANY alert/caution persists */}
+      {(isBlocking || isCaution) && (
+        <div className="mt-1.5 rounded border border-dashed border-current/50 bg-white/90 px-2 py-1.5 text-[10px] text-slate-950">
+          {audit.clinician_ack_note_es?.trim() ? (
+            <div>
+              <strong>Constancia / plan clínico asumido:</strong> {audit.clinician_ack_note_es.trim()}
+            </div>
+          ) : (
+            <div className="space-y-1">
+              <div className="font-bold">
+                Constancia clínica / plan de vigilancia (si se mantiene la combinación):
+              </div>
+              <div className="h-4 border-b border-slate-400" />
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="mt-1 text-[8.5px] opacity-80">{audit.no_samd_footer_es}</div>
+    </div>
+  );
 }
 
 function PrintProLetterhead({
@@ -108,6 +226,7 @@ export function PrintableScheduleSheetBody({
   viewMode = "patient",
   proBranding = null,
   isProActive = false,
+  printSafetyAudit = null,
 }: {
   data: AnalyzeResponse;
   analyzedAt: string;
@@ -117,6 +236,7 @@ export function PrintableScheduleSheetBody({
   viewMode?: ViewMode;
   proBranding?: ProClinicBranding | null;
   isProActive?: boolean;
+  printSafetyAudit?: PrintSafetyAudit | null;
 }) {
   const hasAgreedPosologies = Boolean(agreedPlan?.posologies && agreedPlan.posologies.length > 0);
   const drugMetaByEn = new Map(data.drugs.map((d) => [d.drug.inn_en, d.drug]));
@@ -215,6 +335,9 @@ export function PrintableScheduleSheetBody({
           </div>
         </div>
       </div>
+
+      {/* Final Pre-Print Safety Verification Stamp (Fridge Pillbox / Pastillero Ajustado) */}
+      <PrintFinalSafetyAuditBox audit={printSafetyAudit} />
 
       {/* Hold-Confirm Exclusion Box: NEVER put held/allergic/contraindicated/stopped meds into active schedule table! */}
       {holdSlot && (
@@ -581,6 +704,7 @@ export function PrintSheetRenderer({
   viewMode = "patient",
   proBranding = null,
   isProActive = false,
+  printSafetyAudit = null,
 }: PrintSheetRendererProps) {
   const markers = formatProfileClinicalMarkersEs(data.profile_echo);
   const profileLine = [
@@ -617,6 +741,9 @@ export function PrintSheetRenderer({
             </div>
           )}
         </div>
+
+        {/* Final Pre-Print Safety Verification Stamp (Clinical Dossier) */}
+        <PrintFinalSafetyAuditBox audit={printSafetyAudit} />
 
         {/* Critical Allergies & Duplicates */}
         {((data.allergy_alerts?.length || 0) > 0 || (data.duplicate_alerts?.length || 0) > 0) && (
@@ -865,6 +992,7 @@ export function PrintSheetRenderer({
           viewMode={viewMode}
           proBranding={proBranding}
           isProActive={isProActive}
+          printSafetyAudit={printSafetyAudit}
         />
       </div>
     );
@@ -904,6 +1032,9 @@ export function PrintSheetRenderer({
             <span className="mt-0.5 text-[9px] font-bold text-slate-700">Abrir en casa (Cuidador)</span>
           </div>
         </div>
+
+        {/* Final Pre-Print Safety Verification Stamp (1-Page Agreed Plan) */}
+        <PrintFinalSafetyAuditBox audit={printSafetyAudit} />
 
         {/* Section 1: High-legibility Agreed Posology Table (when clinician defined doses) */}
         {activePos.length > 0 && (
@@ -1254,6 +1385,9 @@ export function PrintSheetRenderer({
           </span>
         </div>
       </div>
+
+      {/* Final Pre-Print Safety Verification Stamp (Consultation / Pharmacy Sheet) */}
+      <PrintFinalSafetyAuditBox audit={printSafetyAudit} />
 
       {/* Duplicate + Active Observed Symptoms */}
       {data.duplicate_alerts.length > 0 && (

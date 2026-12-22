@@ -2487,3 +2487,32 @@ export type PlanBatchRegimenMutation =
   | { kind: "swap"; replaceDrugName: string; addDrugName: string }
   | { kind: "pause"; drugName: string; resumeDays?: number | null }
   | { kind: "add"; addDrugName: string };
+
+export type PrintSafetyAuditStatus =
+  | "passed_clean"
+  | "passed_with_cautions"
+  | "persisting_alerts";
+
+export interface PrintAuditAlertItem {
+  id: string;
+  severity: "critical" | "major" | "moderate";
+  category_label_es: string;
+  drugs_label_es: string;
+  title_es: string;
+  action_note_es: string;
+}
+
+export interface PrintSafetyAudit {
+  status: PrintSafetyAuditStatus;
+  audit_source: "live_final_reanalysis" | "local_snapshot_fallback";
+  verified_at_es: string;
+  template_mode: PrintTemplateMode;
+  evaluated_active_drugs_es: string[];
+  stopped_or_paused_drugs_es: string[];
+  headline_es: string;
+  summary_es: string;
+  blocking_items: PrintAuditAlertItem[];
+  caution_items: PrintAuditAlertItem[];
+  clinician_ack_note_es?: string;
+  no_samd_footer_es: string;
+}

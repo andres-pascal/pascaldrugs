@@ -143,6 +143,8 @@ import type {
   ObservedSymptomOption,
   PatientProfileInput,
   PlanBatchRegimenMutation,
+  PosologyFrequencyCode,
+  PosologyUnit,
   PrescriptionSource,
   PresetRegimen,
   PrintableScheduleConfig,
@@ -2672,7 +2674,7 @@ export default function HomePage() {
         const activeInns = result.drugs
           .filter((d) => d.drug.resolved && !d.drug.is_paused_by_md)
           .map((d) => d.drug.inn_en);
-        void getDrugPosologyReference(fetchedTarget.disp, {
+        void getDrugPosologyReference(fetchedTarget.key || fetchedTarget.disp, {
           ageBand: result.profile_echo.age_band,
           renalStatus: result.profile_echo.renal_status,
           hepaticStatus: result.profile_echo.hepatic_status,
@@ -2682,10 +2684,40 @@ export default function HomePage() {
           activeInns,
         })
           .then((fetched) => {
+            const canonKey = fetched.inn_en.toLowerCase();
             setExtraPosologyRefs((prev) => ({
               ...prev,
-              [fetched.inn_en.toLowerCase()]: fetched,
+              [canonKey]: fetched,
             }));
+            const firstTyp = fetched.typical_regimens?.[0] || null;
+            if (firstTyp) {
+              setAgreedPlan((prev) => {
+                if (!prev?.posologies) return prev;
+                let changed = false;
+                const nextPos = prev.posologies.map((p) => {
+                  const pk = p.drug_inn_en.toLowerCase();
+                  if ((pk === canonKey || pk === fetchedTarget.key.toLowerCase()) && p.dose_value == null) {
+                    changed = true;
+                    const nextFreq = (firstTyp.frequency_code ||
+                      fetched.default_frequency_code ||
+                      p.frequency_code ||
+                      "q24h_am") as PosologyFrequencyCode;
+                    return {
+                      ...p,
+                      drug_inn_en: canonKey,
+                      drug_display_es: fetched.inn_es.split(" (")[0].trim() || p.drug_display_es,
+                      dose_value: firstTyp.dose_value,
+                      dose_unit: (firstTyp.unit || fetched.canonical_unit || p.dose_unit || "mg") as PosologyUnit,
+                      frequency_code: nextFreq,
+                      duration_days: p.duration_days ?? firstTyp.duration_days_hint ?? null,
+                      weekly_day: nextFreq === "weekly" ? p.weekly_day || "L" : p.weekly_day,
+                    };
+                  }
+                  return p;
+                });
+                return changed ? { ...prev, posologies: nextPos } : prev;
+              });
+            }
           })
           .catch(() => {});
       }

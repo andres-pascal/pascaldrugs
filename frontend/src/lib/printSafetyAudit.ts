@@ -97,8 +97,16 @@ export function extractFinalRegimenForPrintAudit(
         ? `${p.dose_value} ${p.dose_unit || "mg"}`
         : baseDs?.drug.raw_dose_text || null;
 
+    const canonicalApiName =
+      baseDs &&
+      !baseDs.drug.source_combo_brand &&
+      baseDs.drug.dual_regulatory_status &&
+      baseDs.drug.input_query
+        ? baseDs.drug.input_query
+        : key;
+
     activeEntries.push({
-      name: cleanDisp || key,
+      name: canonicalApiName,
       status: baseDs?.drug.is_chronic ? "chronic" : "new_rx",
       treatment_stage:
         p.status === "start" ? "to_start" : baseDs?.drug.treatment_stage || "chronic_months",
@@ -122,8 +130,12 @@ export function extractFinalRegimenForPrintAudit(
     }
     if (stoppedOrPausedInns.has(key) || seenKeys.has(key)) continue;
     seenKeys.add(key);
+    const canonicalFallbackName =
+      !ds.drug.source_combo_brand && ds.drug.dual_regulatory_status && ds.drug.input_query
+        ? ds.drug.input_query
+        : key;
     activeEntries.push({
-      name: ds.drug.input_query || cleanDisp,
+      name: canonicalFallbackName,
       status: ds.drug.is_chronic ? "chronic" : "new_rx",
       treatment_stage: ds.drug.treatment_stage || (ds.drug.is_chronic ? "chronic_months" : "to_start"),
       prescription_source: ds.drug.prescription_source || "prescribed_md",
@@ -185,6 +197,7 @@ export function buildPrintSafetyAudit(params: {
   } = params;
 
   const blocking: PrintAuditAlertItem[] = [];
+  const documentedAnchors: PrintAuditAlertItem[] = [];
   const cautions: PrintAuditAlertItem[] = [];
   const seenKeys = new Set<string>();
 
@@ -193,6 +206,107 @@ export function buildPrintSafetyAudit(params: {
     if (seenKeys.has(k)) return;
     seenKeys.add(k);
     list.push(item);
+  };
+
+  // Strict non-downgradable safety blacklist for 4-Axis Hospital mechanisms
+  const NON_MONITORABLE_HOSP_MECHANISMS = new Set<string>([
+    "tpn_ceftriaxone_calcium_precipitation",
+    "tube_do_not_crush",
+    "refeeding_thiamine_prophylaxis",
+    "dialysis_avoid_contraindicated",
+    "child_pugh_bc_contraindicated",
+  ]);
+
+  const qualifiedMonitoringDecisions = (agreedPlan?.decisions || []).filter((dec) => {
+    if (!dec?.option_id) return false;
+    if (
+      dec.option_id === "monitor_keep_current" ||
+      dec.option_id.startsWith("guide_align_") ||
+      dec.option_id.startsWith("guide_caution_")
+    ) {
+      return false;
+    }
+    const isPeldano5OrHospMonitor =
+      dec.option_id.startsWith("opt_mbe_support:") ||
+      dec.option_id.startsWith("opt_pgx_support:") ||
+      dec.option_id.startsWith("hosp4:") ||
+      /peldaño\s*5|vigilancia\s+ancla/i.test(dec.evidence_grade_es || "");
+    if (dec.action_type === "monitor_keep" && isPeldano5OrHospMonitor) return true;
+    if (
+      dec.option_id.startsWith("hosp4:alb_free:") ||
+      dec.option_id.startsWith("hosp4:qtc_mon:") ||
+      dec.option_id === "hosp4:vanco_piptazo_monitor" ||
+      dec.option_id.startsWith("hosp4:stratum_adj:")
+    ) {
+      return true;
+    }
+    return false;
+  });
+
+  const normShortEs = (s?: string | null) =>
+    (s || "")
+      .split(" (")[0]
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  const decisionCuesFor = (dec: { monitoring_cues_es?: string[] }): string[] => {
+    if (dec.monitoring_cues_es && dec.monitoring_cues_es.length > 0) {
+      return dec.monitoring_cues_es.slice(0, 4);
+    }
+    return (agreedPlan?.follow_up_labs || []).slice(0, 3);
+  };
+
+  const hasPlanMonitoringEvidence = (drugInnEn?: string | null): boolean => {
+    if ((agreedPlan?.follow_up_labs?.length ?? 0) > 0) return true;
+    if (!drugInnEn) return false;
+    const low = drugInnEn.toLowerCase();
+    return Boolean(
+      (agreedPlan?.posologies || []).some(
+        (p) => p.drug_inn_en.toLowerCase() === low && Boolean(p.timing_note_es?.trim()),
+      ),
+    );
+  };
+
+  const findDocumentedDdiDecision = (aEn: string, bEn: string) => {
+    const exactKey = `ddi:${[aEn, bEn].sort().join(":")}`;
+    return qualifiedMonitoringDecisions.find((dec) =>
+      dec.acknowledged_finding_ids?.includes(exactKey),
+    );
+  };
+
+  const findDocumentedHospDecision = (hf: NonNullable<AnalyzeResponse["hospital_safety"]>["findings"][number]) => {
+    // Layer 1: Exact finding_id acknowledgment (works even for irreducible anchor contraindications!)
+    const exactMatch = qualifiedMonitoringDecisions.find((dec) =>
+      dec.acknowledged_finding_ids?.includes(hf.finding_id),
+    );
+    if (exactMatch) return exactMatch;
+
+    // Layer 2: QR-round-trip-safe canonical single-drug match (strictly blocked for hard non-monitorable mechanisms!)
+    if (NON_MONITORABLE_HOSP_MECHANISMS.has(hf.mechanism_code)) return undefined;
+    const hfInn = (hf.drug_inn_en || "").trim().toLowerCase();
+    const hfEsNorm = normShortEs(hf.drug_inn_es);
+    if (!hfInn) return undefined;
+
+    return qualifiedMonitoringDecisions.find((dec) => {
+      const optSuffix = dec.option_id.includes(":")
+        ? dec.option_id.split(":").slice(-1)[0].trim().toLowerCase()
+        : "";
+      const decTargetNorm = normShortEs(dec.target_drug_es);
+      const drugMatches =
+        (optSuffix !== "" && optSuffix === hfInn) ||
+        (hfEsNorm !== "" && decTargetNorm === hfEsNorm);
+      if (!drugMatches) return false;
+      if (hf.severity === "critical") {
+        const isExplicitAnchorProt =
+          dec.option_id.startsWith("opt_mbe_support:") ||
+          dec.option_id === "hosp4:vanco_piptazo_monitor" ||
+          /peldaño\s*5|vigilancia\s+ancla/i.test(dec.evidence_grade_es || "");
+        return isExplicitAnchorProt && hasPlanMonitoringEvidence(hfInn);
+      }
+      return true;
+    });
   };
 
   // 1. Drug Allergies / Cross-Reactivity (Always blocking)
@@ -251,7 +365,18 @@ export function buildPrintSafetyAudit(params: {
         : inter.management_es,
     };
     if (isMajorOrAvoid) {
-      pushUnique(blocking, item);
+      const ackDdi = findDocumentedDdiDecision(aEn, bEn);
+      if (ackDdi) {
+        pushUnique(documentedAnchors, {
+          ...item,
+          category_label_es: "Ancla protegida · DDI vigilada en Plan",
+          documented_decision_label_es: ackDdi.label_es,
+          documented_decision_grade_es: ackDdi.evidence_grade_es || "Peldaño 5 · Vigilancia ancla",
+          documented_monitoring_cues_es: decisionCuesFor(ackDdi),
+        });
+      } else {
+        pushUnique(blocking, item);
+      }
     } else if (inter.severity === "moderate" || inter.actionability_tier === "adjust_monitor") {
       pushUnique(cautions, item);
     }
@@ -281,14 +406,29 @@ export function buildPrintSafetyAudit(params: {
         ? hf.involved_drugs_es.join(" + ")
         : hf.drug_inn_es || "Esquema hospitalario";
     if (hf.severity === "critical" || hf.severity === "major") {
-      pushUnique(blocking, {
-        id: `hosp:${hf.finding_id}`,
-        severity: hf.severity,
-        category_label_es: "Seguridad 4-Ejes Hospitalario",
-        drugs_label_es: drugsTxt,
-        title_es: hf.title_es,
-        action_note_es: hf.action_cue_es,
-      });
+      const ackHosp = findDocumentedHospDecision(hf);
+      if (ackHosp) {
+        pushUnique(documentedAnchors, {
+          id: `hosp:${hf.finding_id}`,
+          severity: hf.severity,
+          category_label_es: "Vigilancia 4-Ejes documentada (Ancla)",
+          drugs_label_es: drugsTxt,
+          title_es: hf.title_es,
+          action_note_es: hf.action_cue_es,
+          documented_decision_label_es: ackHosp.label_es,
+          documented_decision_grade_es: ackHosp.evidence_grade_es || "Peldaño 5 · Vigilancia ancla",
+          documented_monitoring_cues_es: decisionCuesFor(ackHosp),
+        });
+      } else {
+        pushUnique(blocking, {
+          id: `hosp:${hf.finding_id}`,
+          severity: hf.severity,
+          category_label_es: "Seguridad 4-Ejes Hospitalario",
+          drugs_label_es: drugsTxt,
+          title_es: hf.title_es,
+          action_note_es: hf.action_cue_es,
+        });
+      }
     } else if (hf.severity === "moderate") {
       pushUnique(cautions, {
         id: `hosp:${hf.finding_id}`,
@@ -318,7 +458,33 @@ export function buildPrintSafetyAudit(params: {
         action_note_es: pgx.dose_guidance_summary_es || pgx.clinical_detail_es,
       };
       if (!isExploratory && pgx.actionability_tier === "avoid_modify") {
-        pushUnique(blocking, item);
+        const pgxInnLow = (pgx.drug_inn_en || "").toLowerCase();
+        const ackPgxDec = qualifiedMonitoringDecisions.find(
+          (dec) => dec.option_id === `opt_pgx_support:${pgxInnLow}`,
+        );
+        const ackPgxAdj = (agreedPlan?.pgx_adjustments || []).find(
+          (adj) =>
+            adj.gene.toUpperCase() === pgx.gene.toUpperCase() &&
+            adj.target_drug_en.toLowerCase() === pgxInnLow &&
+            (adj.action === "keep_confirmed" || adj.action === "dose_adjust"),
+        );
+        if (ackPgxDec || ackPgxAdj) {
+          pushUnique(documentedAnchors, {
+            ...item,
+            category_label_es: `PGx ${pgx.gene} documentado en Plan`,
+            documented_decision_label_es:
+              ackPgxDec?.label_es ||
+              ackPgxAdj?.summary_es ||
+              `Conducta farmacogenética ${pgx.gene} registrada en Plan`,
+            documented_decision_grade_es:
+              ackPgxDec?.evidence_grade_es || "Peldaño 5 · Vigilancia PGx documentada",
+            documented_monitoring_cues_es: ackPgxDec
+              ? decisionCuesFor(ackPgxDec)
+              : (agreedPlan?.follow_up_labs || []).slice(0, 3),
+          });
+        } else {
+          pushUnique(blocking, item);
+        }
       } else {
         pushUnique(cautions, item);
       }
@@ -381,13 +547,23 @@ export function buildPrintSafetyAudit(params: {
   if (blocking.length > 0) {
     status = "persisting_alerts";
     headline_es = `ALERTA DE VERIFICACIÓN FINAL: PERSISTE${blocking.length === 1 ? "" : "N"} ${blocking.length} INTERACCIÓN${blocking.length === 1 ? "" : "ES"} / ALERTA${blocking.length === 1 ? "" : "S"} MAYOR${blocking.length === 1 ? "" : "ES"} O CRÍTICA${blocking.length === 1 ? "" : "S"}`;
-    summary_es = `Última evaluación realizada sobre el esquema final a imprimir (${scopeNote}): persisten ${blocking.length} alerta(s) mayor(es)/crítica(s)${
+    summary_es = `Última evaluación realizada sobre el esquema final a imprimir (${scopeNote}): persisten ${blocking.length} alerta(s) mayor(es)/crítica(s) sin resolver${
+      documentedAnchors.length > 0 ? `, ${documentedAnchors.length} vigilancia(s) de ancla documentada(s)` : ""
+    }${
       cautions.length > 0 ? ` y ${cautions.length} precaución(es) moderada(s)` : ""
     }. Debe quedar constancia explícita y plan de vigilancia antes de entregar al paciente.`;
   } else if (cautions.length > 0) {
     status = "passed_with_cautions";
-    headline_es = `VERIFICACIÓN FINAL PREVIA A IMPRESIÓN: SIN INTERACCIONES MAYORES · ${cautions.length} PRECAUCIÓN${cautions.length === 1 ? "" : "ES"} DE VIGILANCIA / HORARIO`;
-    summary_es = `Última evaluación aprobada para alertas mayores/críticas sobre el esquema final (${scopeNote}); persisten ${cautions.length} precaución(es) moderada(s) o de separación horaria que quedan indicadas por escrito abajo.`;
+    headline_es = `VERIFICACIÓN FINAL PREVIA A IMPRESIÓN: SIN ALERTAS SIN RESOLVER · ${cautions.length} PRECAUCIÓN${cautions.length === 1 ? "" : "ES"} DE VIGILANCIA / HORARIO`;
+    summary_es = `Última evaluación aprobada para alertas mayores/críticas no resueltas sobre el esquema final (${scopeNote}); ${
+      documentedAnchors.length > 0
+        ? `quedan ${documentedAnchors.length} vigilancia(s) de ancla documentada(s) en el Plan y `
+        : "persisten "
+    }${cautions.length} precaución(es) moderada(s) o de separación horaria que quedan indicadas por escrito abajo.`;
+  } else if (documentedAnchors.length > 0) {
+    status = "passed_with_documented_monitoring";
+    headline_es = `VERIFICACIÓN FINAL PREVIA A IMPRESIÓN: SIN ALERTAS SIN RESOLVER · ${documentedAnchors.length} VIGILANCIA${documentedAnchors.length === 1 ? "" : "S"} DE ANCLA DOCUMENTADA${documentedAnchors.length === 1 ? "" : "S"} EN PLAN`;
+    summary_es = `Última evaluación aprobada sobre el esquema final (${scopeNote}): no quedan interacciones mayores ni contraindicaciones sin abordar; se mantiene por escrito el protocolo de vigilancia Peldaño 5 acordado para ${documentedAnchors.length} fármaco(s) ancla protegido(s).`;
   } else {
     status = "passed_clean";
     headline_es = "VERIFICACIÓN FINAL PREVIA A IMPRESIÓN: APROBADA — SIN INTERACCIONES NI ALERTAS PENDIENTES";
@@ -404,6 +580,7 @@ export function buildPrintSafetyAudit(params: {
     headline_es,
     summary_es,
     blocking_items: blocking,
+    documented_anchor_items: documentedAnchors,
     caution_items: cautions,
     no_samd_footer_es:
       auditSource === "live_final_reanalysis"

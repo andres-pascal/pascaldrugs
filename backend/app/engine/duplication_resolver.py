@@ -75,7 +75,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_label_es="Protectores gástricos IBP / P-CAB (A02BC)",
         members_en=frozenset({
             "omeprazole", "esomeprazole", "pantoprazole", "lansoprazole",
-            "rabeprazole", "dexlansoprazole", "fexuprazan", "vonoprazan",
+            "rabeprazole", "dexlansoprazole", "fexuprazan", "vonoprazan", "tegoprazan",
         }),
         atc_prefixes=("A02BC",),
         severity="major",
@@ -95,10 +95,11 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_id="anticoagulants",
         class_label_es="Anticoagulantes sistémicos (B01A)",
         members_en=frozenset({
-            "warfarin", "acenocoumarol", "apixaban", "rivaroxaban",
+            "warfarin", "acenocoumarol", "phenprocoumon", "apixaban", "rivaroxaban",
             "dabigatran", "edoxaban", "enoxaparin", "bemiparin", "nadroparin",
+            "dalteparin", "tinzaparin", "heparin", "fondaparinux", "argatroban",
         }),
-        atc_prefixes=("B01AA", "B01AE", "B01AF"),
+        atc_prefixes=("B01AA", "B01AB", "B01AE", "B01AF"),
         severity="major",
         patient_summary_template=(
             "¡ALERTA CRÍTICA! Aparecen dos anticoagulantes activos a la vez ({names}). Salvo un puente temporal explícito indicado por tu médico, tomarlos juntos dispara el riesgo de hemorragia grave."
@@ -140,7 +141,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_id="raas_blockers",
         class_label_es="Bloqueadores del sistema renina-angiotensina IECA / ARA-II / ARNI (C09)",
         members_en=frozenset({
-            "enalapril", "lisinopril", "ramipril", "captopril", "perindopril", "benazepril", "quinapril",
+            "enalapril", "lisinopril", "ramipril", "captopril", "perindopril", "benazepril", "quinapril", "trandolapril",
             "losartan", "valsartan", "candesartan", "irbesartan", "telmisartan", "olmesartan", "azilsartan",
             "sacubitril/valsartan", "aliskiren",
         }),
@@ -184,7 +185,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_id="ccb_dhp",
         class_label_es="Calcioantagonistas dihidropiridínicos (C08CA)",
         members_en=frozenset({
-            "amlodipine", "nifedipine", "felodipine", "lercanidipine", "nimodipine", "nitrendipine",
+            "amlodipine", "nifedipine", "felodipine", "lercanidipine", "nimodipine", "lacidipine", "nicardipine",
         }),
         atc_prefixes=("C08CA",),
         severity="major",
@@ -204,7 +205,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_label_es="Antidepresivos ISRS / IRSN (N06AB / N06AX)",
         members_en=frozenset({
             "sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "fluvoxamine",
-            "venlafaxine", "desvenlafaxine", "duloxetine", "vortioxetine",
+            "venlafaxine", "desvenlafaxine", "duloxetine", "milnacipran", "vortioxetine", "vilazodone",
         }),
         atc_prefixes=("N06AB",),
         severity="major",
@@ -221,13 +222,13 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     ),
     SameClassDuplicationRule(
         class_id="benzodiazepines_zdrugs",
-        class_label_es="Benzodiacepinas e hipnóticos Z (N05BA / N05CD / N05CF)",
+        class_label_es="Benzodiacepinas e hipnóticos Z (N05BA / N05CD / N05CF / N03AE)",
         members_en=frozenset({
             "alprazolam", "clonazepam", "lorazepam", "diazepam", "bromazepam",
             "oxazepam", "temazepam", "triazolam", "chlordiazepoxide", "lormetazepam",
-            "clorazepate", "clobazam", "midazolam", "zolpidem", "zopiclone", "eszopiclone",
+            "clorazepate", "clobazam", "midazolam", "zolpidem", "zopiclone", "clotiazepam",
         }),
-        atc_prefixes=("N05BA", "N05CD", "N05CF"),
+        atc_prefixes=("N05BA", "N05CD", "N05CF", "N03AE"),
         severity="major",
         patient_summary_template=(
             "Estás sumando dos sedantes de la familia de las benzodiacepinas/hipnóticos Z ({names}). "
@@ -279,7 +280,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     SameClassDuplicationRule(
         class_id="loop_diuretics",
         class_label_es="Diuréticos de asa (C03CA)",
-        members_en=frozenset({"furosemide", "torsemide", "bumetanide"}),
+        members_en=frozenset({"furosemide", "torasemide", "bumetanide"}),
         atc_prefixes=("C03CA",),
         severity="major",
         patient_summary_template=(
@@ -313,7 +314,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     SameClassDuplicationRule(
         class_id="incretin_sglt2_su",
         class_label_es="Sulfonilureas (A10BB)",
-        members_en=frozenset({"glibenclamide", "glyburide", "glimepiride", "gliclazide", "glipizide"}),
+        members_en=frozenset({"glibenclamide", "glimepiride", "gliclazide", "glipizide"}),
         atc_prefixes=("A10BB",),
         severity="major",
         patient_summary_template=(
@@ -330,7 +331,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     SameClassDuplicationRule(
         class_id="sglt2_inhibitors",
         class_label_es="Inhibidores SGLT2 (A10BK)",
-        members_en=frozenset({"empagliflozin", "dapagliflozin", "canagliflozin", "ertugliflozin"}),
+        members_en=frozenset({"empagliflozin", "dapagliflozin", "canagliflozin"}),
         atc_prefixes=("A10BK",),
         severity="major",
         patient_summary_template=(
@@ -347,7 +348,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     SameClassDuplicationRule(
         class_id="dpp4_inhibitors",
         class_label_es="Inhibidores DPP-4 (A10BH)",
-        members_en=frozenset({"sitagliptin", "linagliptin", "vildagliptin", "saxagliptin", "alogliptin"}),
+        members_en=frozenset({"sitagliptin", "linagliptin", "vildagliptin", "saxagliptin"}),
         atc_prefixes=("A10BH",),
         severity="major",
         patient_summary_template=(
@@ -364,7 +365,7 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
     SameClassDuplicationRule(
         class_id="glp1_agonists",
         class_label_es="Agonistas GLP-1 / GIP-GLP-1 (A10BJ)",
-        members_en=frozenset({"semaglutide", "liraglutide", "dulaglutide", "exenatide", "lixisenatide", "tirzepatide"}),
+        members_en=frozenset({"semaglutide", "liraglutide", "dulaglutide", "lixisenatide", "tirzepatide"}),
         atc_prefixes=("A10BJ",),
         severity="major",
         patient_summary_template=(
@@ -403,8 +404,10 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
         class_label_es="Antihistamínicos H1 orales (R06A)",
         members_en=frozenset({
             "cetirizine", "levocetirizine", "loratadine", "desloratadine",
-            "fexofenadine", "bilastine", "diphenhydramine", "chlorpheniramine",
-            "dexchlorpheniramine", "hydroxyzine", "doxylamine", "promethazine", "cyproheptadine",
+            "fexofenadine", "bilastine", "ebastine", "rupatadine", "ketotifen",
+            "diphenhydramine", "chlorpheniramine", "dexchlorpheniramine",
+            "hydroxyzine", "doxylamine", "promethazine", "cyproheptadine",
+            "dimenhydrinate", "meclizine",
         }),
         atc_prefixes=(),
         severity="moderate",
@@ -435,6 +438,144 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
             "Duplicidad contraindicada de inhibidores MAO-B ({names} desde {sources}): riesgo de pérdida de selectividad, crisis hipertensiva y toxicidad serotoninérgica."
         ),
         guideline_anchor_es="MDS / EAN Guías de Enfermedad de Parkinson · Contraindicado combinar dos IMAO-B",
+    ),
+    # v2.31.2 — Cross-ATC-4 & High-Risk Single-Mechanism Duplication Rules
+    SameClassDuplicationRule(
+        class_id="k_sparing_mras",
+        class_label_es="Antagonistas mineralocorticoides / ahorradores de potasio (C03DA / C03DB)",
+        members_en=frozenset({"spironolactone", "eplerenone", "finerenone", "amiloride", "triamterene"}),
+        atc_prefixes=("C03DA", "C03DB"),
+        severity="major",
+        patient_summary_template=(
+            "Estás combinando dos fármacos ahorradores de potasio ({names}). Juntarlos puede subir el potasio en sangre a niveles peligrosos para el corazón (hiperkalemia grave)."
+        ),
+        caregiver_action_template=(
+            "Confirmar hoy con el médico cuál único agente ahorrador de potasio mantener ({sources}) y realizar control de potasio y función renal."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de bloqueadores de aldosterona / canales ENaC ({names} desde {sources}): riesgo crítico de hiperkalemia grave y arritmias (KDIGO/ESC)."
+        ),
+        guideline_anchor_es="KDIGO 2024 · ESC IC · Nunca combinar dos antagonistas mineralocorticoides o ahorradores de K+",
+    ),
+    SameClassDuplicationRule(
+        class_id="non_dhp_ccbs",
+        class_label_es="Calcioantagonistas no dihidropiridínicos (C08DA / C08DB)",
+        members_en=frozenset({"verapamil", "diltiazem"}),
+        atc_prefixes=("C08DA", "C08DB"),
+        severity="major",
+        patient_summary_template=(
+            "Aparecen verapamilo y diltiazem a la vez ({names}). Combinarlos frena en exceso el ritmo cardíaco (bradicardia severa, bloqueo AV o bajada brusca de presión)."
+        ),
+        caregiver_action_template=(
+            "Contactar hoy con cardiología/médico para confirmar cuál único fármaco mantener ({sources})."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de calcioantagonistas no dihidropiridínicos ({names} desde {sources}): depresión nodal sinoauricular/AV e inotropismo negativo aditivo."
+        ),
+        guideline_anchor_es="ESC / AHA Cardiología · Usar un único bloqueador de canales de calcio no dihidropiridínico",
+        exclude_inns=frozenset({"diltiazem topical"}),
+    ),
+    SameClassDuplicationRule(
+        class_id="p2y12_antiplatelets",
+        class_label_es="Antiagregantes inhibidores P2Y12 (B01AC)",
+        members_en=frozenset({"clopidogrel", "prasugrel", "ticagrelor"}),
+        atc_prefixes=(),
+        severity="major",
+        patient_summary_template=(
+            "¡ALERTA! Aparecen dos antiagregantes de la familia P2Y12 al mismo tiempo ({names}). Nunca deben tomarse juntos por riesgo muy alto de hemorragia grave."
+        ),
+        caregiver_action_template=(
+            "Confirmar HOY mismo con cardiología cuál único inhibidor P2Y12 continuar ({sources}) (si hubo cambio de clopidogrel a ticagrelor/prasugrel, retirar el anterior)."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de inhibidores del receptor P2Y12 ({names} desde {sources}): riesgo crítico de hemorragia mayor sin beneficio antitrombótico adicional (ESC/AHA)."
+        ),
+        guideline_anchor_es="ESC SCA 2023 · AHA/ACC · En DAPT combinar aspirina + 1 único P2Y12 (jamás 2 P2Y12)",
+    ),
+    SameClassDuplicationRule(
+        class_id="alpha1_blockers",
+        class_label_es="Alfabloqueadores adrenérgicos α1 (G04CA / C02CA)",
+        members_en=frozenset({"tamsulosin", "alfuzosin", "silodosin", "terazosin", "doxazosin", "prazosin"}),
+        atc_prefixes=("G04CA", "C02CA"),
+        severity="major",
+        patient_summary_template=(
+            "Estás combinando dos alfabloqueadores ({names}). Tomarlos juntos multiplica los mareos al levantarte, desmayos (síncope) y caídas."
+        ),
+        caregiver_action_template=(
+            "Confirmar con el médico o urólogo cuál único alfabloqueador mantener ({sources}) y evitar levantarse bruscamente."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de antagonistas adrenérgicos α1 ({names} desde {sources}): vasodilatación redundante con hipotensión ortostática severa y síncope."
+        ),
+        guideline_anchor_es="EAU / AUA HPB · ESC HTA · Consolidar en un único bloqueador α1",
+    ),
+    SameClassDuplicationRule(
+        class_id="gabapentinoids",
+        class_label_es="Gabapentinoides (N02BF)",
+        members_en=frozenset({"gabapentin", "pregabalin"}),
+        atc_prefixes=("N02BF",),
+        severity="major",
+        patient_summary_template=(
+            "Estás tomando gabapentina y pregabalina a la vez ({names}). Son de la misma familia; combinarlos multiplica somnolencia, mareos, hinchazón y riesgo de depresión respiratoria."
+        ),
+        caregiver_action_template=(
+            "No suspender ambos de golpe; confirmar con el médico cuál único gabapentinoide dejar ({sources})."
+        ),
+        clinical_detail_template=(
+            "Duplicidad terapéutica de ligandos α2δ ({names} desde {sources}): sedación severa, ataxia, caídas y riesgo respiratorio sin beneficio clínico probado (FDA SPL / IASP)."
+        ),
+        guideline_anchor_es="IASP NeuPSIG 2025 · FDA Safety · Elegir un único gabapentinoide ajustado a TFGe",
+    ),
+    SameClassDuplicationRule(
+        class_id="anti_cd20_bcell",
+        class_label_es="Anticuerpos monoclonales depletores de células B anti-CD20/CD19",
+        members_en=frozenset({"ocrelizumab", "rituximab", "ofatumumab", "obinutuzumab", "inebilizumab"}),
+        atc_prefixes=("L01FA",),
+        severity="major",
+        patient_summary_template=(
+            "¡ALERTA! Aparecen dos terapias biológicas depletoras de linfocitos B a la vez ({names}). Confirmar de inmediato con tu especialista por riesgo de infecciones graves."
+        ),
+        caregiver_action_template=(
+            "Conciliar hoy mismo con neurología/hematología/reumatología cuál único biológico está vigente ({sources})."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de depleción de células B anti-CD20/CD19 ({names} desde {sources}): inmunosupresión profunda redundante con alto riesgo infeccioso y de hipogammaglobulinemia."
+        ),
+        guideline_anchor_es="EMA EPAR · FDA SPL · Nunca administrar dos terapias anti-CD20/CD19 de forma simultánea",
+    ),
+    SameClassDuplicationRule(
+        class_id="tca_antidepressants",
+        class_label_es="Antidepresivos tricíclicos (N06AA)",
+        members_en=frozenset({"amitriptyline", "nortriptyline", "clomipramine", "imipramine", "desipramine", "doxepin", "trimipramine"}),
+        atc_prefixes=("N06AA",),
+        severity="major",
+        patient_summary_template=(
+            "Aparecen dos antidepresivos tricíclicos juntos ({names}). Combinarlos suma toxicidad cardíaca (QTc), confusión, caídas y boca seca intensa."
+        ),
+        caregiver_action_template=(
+            "No suspender de golpe; confirmar con el médico cuál único fármaco mantener ({sources})."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de antidepresivos tricíclicos ({names} desde {sources}): cardiotoxicidad aditiva (QRS/QTc), carga anticolinérgica grave y toxicidad serotoninérgica."
+        ),
+        guideline_anchor_es="NICE / APA / IASP · Mantener un único tricíclico o valorar alternativa de menor carga anticolinérgica",
+    ),
+    SameClassDuplicationRule(
+        class_id="ics_inhalers",
+        class_label_es="Corticoides inhalados ICS (R03BA)",
+        members_en=frozenset({"beclometasone", "budesonide", "ciclesonide", "fluticasone"}),
+        atc_prefixes=("R03BA",),
+        severity="major",
+        patient_summary_template=(
+            "Estás combinando dos corticoides inhalados distintos ({names}), muchas veces por usar un inhalador combinado más otro simple. Duplicarlos eleva candidiasis bucal, disfonía y riesgo de neumonía."
+        ),
+        caregiver_action_template=(
+            "Revisar todos los inhaladores en casa ({sources}) y confirmar con el médico cuál único esquema controlador conservar."
+        ),
+        clinical_detail_template=(
+            "Duplicidad de corticoides inhalados ICS ({names} desde {sources}): toxicidad local y sistémica redundante (supresión adrenal/neumonía). Conciliar inhaladores (GINA/GOLD)."
+        ),
+        guideline_anchor_es="GINA 2025 · GOLD EPOC · Usar un único corticoide inhalado controlador",
     ),
 )
 
@@ -652,6 +793,116 @@ _DRUG_COMPARATIVE_PROFILES: dict[str, DrugComparativeProfile] = {
         public_formulary_tier="universal",
         extra_pros_es=("Indicación obligatoria en válvulas mecánicas y máxima disponibilidad pública",),
         extra_cons_es=("Múltiples interacciones CYP2C9/dieta y exigencia de controles periódicos de INR",),
+    ),
+    # --- v2.31.2 Comparative Profiles for Expanded Duplication Rules (Gate 7B Parity) ---
+    "spironolactone": DrugComparativeProfile(
+        mechanism_es="Antagonista mineralocorticoide esteroideo (C03DA)",
+        guideline_edge_es="1.ª línea en HFrEF, cirrosis con ascitis e HTA resistente (ESC/AHA); vigilar K+ y TFGe.",
+        public_formulary_tier="universal",
+        renal_caution_severe=True,
+        extra_pros_es=("Evidencia robusta de mortalidad en IC y amplia disponibilidad pública",),
+        extra_cons_es=("Riesgo de hiperkalemia y ginecomastia (preferir eplerenona si aparece intolerancia endocrina)",),
+    ),
+    "eplerenone": DrugComparativeProfile(
+        mechanism_es="Antagonista mineralocorticoide selectivo (sustrato CYP3A4)",
+        guideline_edge_es="Alternativa en IC post-IAM o intolerancia endocrina a espironolactona; evitar inhibidores potentes CYP3A4.",
+        public_formulary_tier="wide",
+        renal_caution_severe=True,
+        extra_pros_es=("Sin ginecomastia ni efectos antiandrogénicos",),
+        extra_cons_es=("Metabolismo CYP3A4 (interacciones con inhibidores fuertes) y riesgo de hiperkalemia",),
+    ),
+    "diltiazem": DrugComparativeProfile(
+        mechanism_es="Calcioantagonista no dihidropiridínico (inhibidor moderado CYP3A4/P-gp)",
+        guideline_edge_es="Control de frecuencia en FA y angina; evitar con betabloqueadores en riesgo de bloqueo AV o en HFrEF.",
+        public_formulary_tier="universal",
+        extra_cons_es=("Inhibe CYP3A4/P-gp (eleva estatinas, ACOD, tacrolimus) y puede causar bradicardia",),
+    ),
+    "verapamil": DrugComparativeProfile(
+        mechanism_es="Calcioantagonista no dihidropiridínico (inhibidor moderado CYP3A4 y potente P-gp)",
+        guideline_edge_es="Control de frecuencia en TSV/FA y profilaxis de cefalea en racimos; mayor efecto inotrópico negativo y estreñimiento.",
+        public_formulary_tier="universal",
+        extra_cons_es=("Inhibición fuerte de P-gp (eleva digoxina/dabigatrán) y estreñimiento frecuente",),
+    ),
+    "clopidogrel": DrugComparativeProfile(
+        mechanism_es="Inhibidor P2Y12 profármaco (requiere bioactivación CYP2C19)",
+        guideline_edge_es="Referencia en prevención secundaria crónica y pacientes de mayor riesgo hemorrágico; verificar fenotipo CYP2C19 y evitar omeprazol/esomeprazol.",
+        public_formulary_tier="universal",
+        extra_pros_es=("Menor tasa de sangrado mayor que prasugrel/ticagrelor y genérico universal",),
+        extra_cons_es=("Pérdida de eficacia en metabolizadores pobres CYP2C19 o junto a omeprazol/esomeprazol",),
+    ),
+    "ticagrelor": DrugComparativeProfile(
+        mechanism_es="Inhibidor P2Y12 directo reversible (independiente de CYP2C19 · sustrato CYP3A4)",
+        guideline_edge_es="1.ª línea en SCA (ESC 2023) y alternativa en pérdida de función CYP2C19 (CPIC); evitar inhibidores potentes CYP3A4.",
+        public_formulary_tier="wide",
+        no_cyp2c19=True,
+        extra_pros_es=("No depende de bioactivación CYP2C19",),
+        extra_cons_es=("Mayor riesgo de sangrado y disnea benigna; pauta cada 12 h",),
+    ),
+    "tamsulosin": DrugComparativeProfile(
+        mechanism_es="Alfabloqueador α1A uroselectivo (HPB)",
+        guideline_edge_es="1.ª línea en síntomas prostáticos (EAU/AUA) por menor hipotensión ortostática que doxazosina/terazosina.",
+        public_formulary_tier="universal",
+        extra_pros_es=("Menor riesgo de hipotensión ortostática y caídas en mayores",),
+    ),
+    "doxazosin": DrugComparativeProfile(
+        mechanism_es="Alfabloqueador α1 no uroselectivo (HTA resistente / HPB)",
+        guideline_edge_es="Útil cuando coexiste HTA resistente y HPB; mayor riesgo de síncope de primera dosis e hipotensión ortostática.",
+        public_formulary_tier="universal",
+        extra_cons_es=("Mayor riesgo de hipotensión ortostática y caídas (criterios Beers en ≥65 años)",),
+    ),
+    "gabapentin": DrugComparativeProfile(
+        mechanism_es="Ligando α2δ de canales de calcio (eliminación 100 % renal, sin CYP)",
+        guideline_edge_es="1.ª línea en dolor neuropático (IASP NeuPSIG); requiere ajuste renal según TFGe y titulación gradual.",
+        public_formulary_tier="universal",
+        no_cyp3a4=True,
+        no_cyp2c19=True,
+        extra_pros_es=("Sin interacciones metabólicas CYP450 y amplio acceso público",),
+        extra_cons_es=("Acumulación en ERC y riesgo de sedación/caídas (especialmente con opioides)",),
+    ),
+    "pregabalin": DrugComparativeProfile(
+        mechanism_es="Ligando α2δ de absorción lineal (eliminación renal, sin CYP)",
+        guideline_edge_es="1.ª línea en dolor neuropático y ansiedad generalizada; ajustar según TFGe.",
+        public_formulary_tier="universal",
+        no_cyp3a4=True,
+        no_cyp2c19=True,
+        extra_pros_es=("Farmacocinética lineal (pauta c/12 h) y cero interacciones CYP450",),
+        extra_cons_es=("Requiere ajuste renal estricto y precaución con opioides/benzodiacepinas",),
+    ),
+    "ocrelizumab": DrugComparativeProfile(
+        mechanism_es="Anticuerpo monoclonal humanizado anti-CD20 (infusión c/6 meses)",
+        guideline_edge_es="Terapia de alta eficacia en esclerosis múltiple (EMR/EMPP); no combinar con otro anti-CD20 ni inmunosupresores sistémicos redundantes.",
+        public_formulary_tier="restricted",
+        no_cyp3a4=True,
+        no_cyp2c19=True,
+    ),
+    "rituximab": DrugComparativeProfile(
+        mechanism_es="Anticuerpo monoclonal quimérico anti-CD20 (hematología / autoinmune)",
+        guideline_edge_es="Referencia en linfomas B, vasculitis ANCA y AR refractaria; confirmar ausencia de duplicidad anti-CD20.",
+        public_formulary_tier="wide",
+        no_cyp3a4=True,
+        no_cyp2c19=True,
+    ),
+    "nortriptyline": DrugComparativeProfile(
+        mechanism_es="Antidepresivo tricíclico amina secundaria (menor carga anticolinérgica que amitriptilina)",
+        guideline_edge_es="Preferible frente a amitriptilina si se requiere un tricíclico en dolor neuropático (menor sedación e hipotensión ortostática).",
+        public_formulary_tier="wide",
+    ),
+    "amitriptyline": DrugComparativeProfile(
+        mechanism_es="Antidepresivo tricíclico amina terciaria (alta carga anticolinérgica ACB=3 · CYP2C19/2D6)",
+        guideline_edge_es="Evitar en ≥65 años por criterios Beers/STOPP; considerar nortriptilina, duloxetina o gabapentinoide según indicación.",
+        public_formulary_tier="universal",
+        extra_cons_es=("Alta carga anticolinérgica (ACB=3), QTc y variabilidad PGx CYP2C19/CYP2D6",),
+    ),
+    "budesonide": DrugComparativeProfile(
+        mechanism_es="Corticoide inhalado (ICS · sustrato CYP3A4)",
+        guideline_edge_es="1.ª línea en asma (GINA 2025 terapia MART con formoterol); evitar duplicidad con otro ICS.",
+        public_formulary_tier="universal",
+    ),
+    "beclometasone": DrugComparativeProfile(
+        mechanism_es="Corticoide inhalado (ICS con menor dependencia CYP3A4)",
+        guideline_edge_es="1.ª línea en asma/EPOC y preferido frente a fluticasona/budesonida junto a inhibidores potentes CYP3A4 (ritonavir/cobicistat).",
+        public_formulary_tier="universal",
+        no_cyp3a4=True,
     ),
 }
 

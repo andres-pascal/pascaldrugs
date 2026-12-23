@@ -44,6 +44,7 @@ from app.engine.burden_and_allergies import (
     evaluate_allergies_and_excipients,
 )
 from app.engine.ddi_engine import analyze_concomitant_interactions
+from app.engine.duplication_resolver import SAME_CLASS_DUPLICATION_RULES
 from app.engine.family_comparator import _MECHANISM_BY_INN_ES
 from app.engine.hospital_safety_engine import evaluate_hospital_safety
 from app.engine.organ_load_engine import (
@@ -225,8 +226,8 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
         "Antiagregación plaquetaria",
         ("clopidogrel", "prasugrel", "ticagrelor", "aspirin"),
     ),
-    "hypertension_raas": (
-        "Control de presión arterial / nefroprotección",
+    "raas_blockers": (
+        "Bloqueadores SRAA (IECA / ARA-II — control PA y nefroprotección)",
         (
             "enalapril",
             "lisinopril",
@@ -235,11 +236,13 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
             "valsartan",
             "candesartan",
             "telmisartan",
-            "amlodipine",
-            "lercanidipine",
-            "hydrochlorothiazide",
-            "indapamide",
+            "irbesartan",
+            "olmesartan",
         ),
+    ),
+    "thiazide_diuretics": (
+        "Diuréticos tiazídicos y afines (HTA / sobrecarga)",
+        ("hydrochlorothiazide", "chlorthalidone", "indapamide"),
     ),
     "beta_blockers": (
         "Betabloqueadores (cardiovascular / control FC)",
@@ -316,7 +319,6 @@ _ALL_PPI_AND_PCAB_INNS: frozenset[str] = frozenset(
         "rabeprazole",
         "lansoprazole",
         "dexlansoprazole",
-        "ilaprazole",
         "fexuprazan",
         "vonoprazan",
         "tegoprazan",
@@ -333,14 +335,117 @@ _ACID_DEPENDENT_CRITICAL_INNS: frozenset[str] = frozenset(
     {"dasatinib", "erlotinib", "gefitinib", "ketoconazole", "itraconazole", "atazanavir", "rilpivirine", "pazopanib", "posaconazole"}
 )
 
-# Same-class therapeutic duplication groups for fast simulation checks
-_SAME_CLASS_DUP_GROUPS: dict[str, tuple[str, frozenset[str]]] = {
-    "statins": ("Estatinas", frozenset({"atorvastatin", "rosuvastatin", "simvastatin", "pravastatin", "pitavastatin", "fluvastatin", "lovastatin"})),
-    "acid_suppressants": ("Supresores ácidos IBP/P-CAB", _ALL_PPI_AND_PCAB_INNS),
-    "nsaids": ("AINEs sistémicos", frozenset({"ibuprofen", "naproxen", "diclofenac", "ketorolac", "meloxicam", "celecoxib", "etoricoxib", "dexketoprofen", "indomethacin", "piroxicam", "ketoprofen"})),
-    "raas_blockers": ("Bloqueadores SRAA (IECA/ARA-II)", frozenset({"enalapril", "lisinopril", "ramipril", "perindopril", "captopril", "losartan", "valsartan", "candesartan", "telmisartan", "olmesartan", "irbesartan"})),
-    "anticoagulants": ("Anticoagulantes", frozenset({"warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban", "enoxaparin", "heparin"})),
-}
+# Additional single-mechanism duplication groups beyond SAME_CLASS_DUPLICATION_RULES (v2.31.2 cube-wide parity)
+_EXTRA_SAME_CLASS_DUP_GROUPS: tuple[tuple[str, str, frozenset[str], tuple[str, ...], frozenset[str]], ...] = (
+    ("salicylate_antiplatelets", "Antiagregantes salicilatos", frozenset({"aspirin", "triflusal"}), (), frozenset()),
+    ("systemic_opioids", "Opioides sistémicos", frozenset({"morphine", "oxycodone", "hydromorphone", "fentanyl", "methadone", "tramadol", "tapentadol", "codeine", "buprenorphine", "meperidine", "nalbuphine"}), ("N02AA", "N02AB", "N02AE", "N02AF", "N02AX", "N07BC"), frozenset({"loperamide", "dextromethorphan"})),
+    ("h2_blockers", "Antagonistas H2 (A02BA)", frozenset({"famotidine"}), ("A02BA",), frozenset()),
+    ("antipsychotics", "Antipsicóticos sistémicos", frozenset(), ("N05AA", "N05AD", "N05AE", "N05AF", "N05AH", "N05AL", "N05AX"), frozenset({"lithium"})),
+    ("oral_decongestants", "Descongestionantes orales", frozenset({"phenylephrine", "pseudoephedrine"}), ("R01BA",), frozenset()),
+    ("fibrates", "Fibratos (C10AB)", frozenset({"fenofibrate", "gemfibrozil", "bezafibrate", "ciprofibrate"}), ("C10AB",), frozenset()),
+    ("pcsk9_inhibitors", "Inhibidores PCSK9", frozenset({"alirocumab", "evolocumab", "inclisiran"}), (), frozenset()),
+    ("oab_antimuscarinics", "Antimuscarínicos vesicales (G04BD)", frozenset({"oxybutynin", "solifenacin", "tolterodine", "fesoterodine", "trospium", "propiverine"}), (), frozenset({"mirabegron", "vibegron"})),
+    ("pde5_inhibitors", "Inhibidores PDE5 (G04BE)", frozenset({"sildenafil", "tadalafil", "vardenafil"}), ("G04BE",), frozenset()),
+    ("bisphosphonates", "Bifosfonatos (M05BA)", frozenset({"alendronate", "risedronate", "ibandronate", "zoledronic acid"}), ("M05BA",), frozenset()),
+    ("xanthine_oxidase_inhibitors", "Inhibidores xantina oxidasa (M04AA)", frozenset({"allopurinol", "febuxostat"}), ("M04AA",), frozenset()),
+    ("basal_insulins", "Insulinas basales (A10AE)", frozenset({"insulin glargine", "insulin degludec"}), ("A10AE",), frozenset()),
+    ("prandial_insulins", "Insulinas prandiales/rápidas (A10AB)", frozenset({"insulin aspart", "insulin lispro", "insulin regular"}), ("A10AB",), frozenset()),
+    ("five_ht3_antiemetics", "Antieméticos 5-HT3 (A04AA)", frozenset({"ondansetron", "granisetron", "palonosetron", "tropisetron"}), ("A04AA",), frozenset()),
+    ("gi_prokinetics", "Procinéticos GI (A03FA)", frozenset({"metoclopramide", "domperidone", "cinitapride", "mosapride"}), ("A03FA",), frozenset()),
+    ("dementia_achei", "Inhibidores colinesterasa demencia (N06DA)", frozenset({"donepezil", "rivastigmine", "galantamine"}), ("N06DA",), frozenset()),
+    ("five_alpha_reductase", "Inhibidores 5-alfa-reductasa (G04CB)", frozenset({"finasteride", "dutasteride"}), ("G04CB",), frozenset()),
+    ("phosphate_binders", "Quelantes de fósforo (V03AE)", frozenset({"sevelamer", "lanthanum carbonate", "calcium acetate", "sucroferric oxyhydroxide"}), (), frozenset()),
+    ("potassium_binders", "Quelantes de potasio (V03AE)", frozenset({"patiromer", "sodium zirconium cyclosilicate", "polystyrene sulfonate"}), (), frozenset()),
+)
+
+# Verified homogeneous single-mechanism ATC-4 allowlist (ZERO false positives on DAPT B01AC, N03AX dual AED,
+# R03AC SABA+LABA, G04BD OAB+beta3, C10AX ezetimibe+PCSK9i, V03AE phosphate+K+ binders, L01FD HER2 dual blockade!)
+_SAFE_HOMOGENEOUS_DUP_ATC4: frozenset[str] = frozenset(
+    {
+        "A02BA", "A02BC", "A03AA", "A03FA", "A04AA", "A06AB", "A06AH", "A07EC", "A08AA",
+        "A10AB", "A10AE", "A10BB", "A10BH", "A10BJ", "A10BK", "A11CC",
+        "B01AA", "B01AB", "B01AD", "B01AE", "B01AF", "B02AA", "B03AC",
+        "C01BA", "C01BC", "C01BD", "C02AC", "C02CA", "C03AA", "C03BA", "C03CA", "C03DA", "C03DB",
+        "C07AA", "C07AB", "C07AG", "C08CA", "C09AA", "C09CA", "C10AA", "C10AB", "C10AC",
+        "G02CB", "G03XC", "G04BE", "G04CA", "G04CB", "H01BA", "H01CB", "H03BB",
+        "J01AA", "J01CF", "J01DH", "J01FA", "J01GB", "J01MA", "J02AC",
+        "L01EA", "L01EB", "L01EC", "L01ED", "L01EE", "L01EF", "L01EH", "L01EJ", "L01EL",
+        "L01FA", "L01FF", "L01XA", "L01XK", "L02AE", "L02BA", "L02BB", "L02BG", "L03AA",
+        "L04AB", "L04AD", "L04AE", "L04AF", "L04AH", "L04AK",
+        "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M03BA", "M04AA", "M04AB", "M05BA",
+        "N02BF", "N02CC", "N03AA", "N03AB", "N04AA", "N04BD", "N04BX",
+        "N05AA", "N05AE", "N05AF", "N05AH", "N05AL", "N05BA", "N05CD", "N05CF", "N05CH", "N05CJ",
+        "N06AA", "N06AB", "N06AF", "N06DA", "N07AA",
+        "P01AB", "P02CA", "R01BA", "R03BA", "R03BB", "R03DA", "S01EE", "V03AC",
+    }
+)
+
+_TOPICAL_OR_OPHTHALMIC_TOKENS: tuple[str, ...] = ("tópico", "tópica", "oftálmic", "colirio", "ótico", "ótica")
+
+_RENAL_PROTECTIVE_RAAS_INNS: frozenset[str] = frozenset(
+    {
+        "enalapril", "lisinopril", "ramipril", "captopril", "perindopril", "benazepril", "quinapril", "trandolapril",
+        "losartan", "valsartan", "candesartan", "irbesartan", "telmisartan", "olmesartan", "azilsartan",
+        "sacubitril/valsartan",
+    }
+)
+
+_FIRST_LINE_CLEAN_SWAPS: frozenset[str] = frozenset(
+    {
+        "acetaminophen", "famotidine", "pantoprazole", "rabeprazole", "fexuprazan",
+        "rosuvastatin", "pravastatin", "duloxetine", "gabapentin", "pregabalin",
+        "apixaban", "fentanyl", "heparin", "doxycycline", "amoxicillin",
+    }
+)
+
+
+def _dup_groups_for_drug(
+    inn_en: str,
+    atc_code: str | None = None,
+    inn_es: str | None = None,
+) -> list[tuple[str, str]]:
+    """Return authoritative (class_id, class_label_es) duplication buckets for any INN across the 1,170-INN cube."""
+    low_inn = inn_en.strip().lower()
+    entry = DRUG_BY_INN_EN.get(low_inn)
+    atc = (atc_code or (entry.atc_code if entry else "") or "").strip().upper()
+    low_es = (inn_es or (entry.inn_es if entry else "") or "").lower()
+    if any(tok in low_es for tok in _TOPICAL_OR_OPHTHALMIC_TOKENS):
+        return []
+
+    groups: list[tuple[str, str]] = []
+    seen_ids: set[str] = set()
+    for rule in SAME_CLASS_DUPLICATION_RULES:
+        if low_inn in rule.exclude_inns:
+            continue
+        if low_inn in rule.members_en or (rule.atc_prefixes and any(atc.startswith(p) for p in rule.atc_prefixes)):
+            if rule.class_id not in seen_ids:
+                seen_ids.add(rule.class_id)
+                groups.append((rule.class_id, rule.class_label_es.split(" (")[0].strip()))
+
+    for cid, clbl, members, prefixes, excludes in _EXTRA_SAME_CLASS_DUP_GROUPS:
+        if low_inn in excludes or cid in seen_ids:
+            continue
+        if low_inn in members or (prefixes and any(atc.startswith(p) for p in prefixes)):
+            seen_ids.add(cid)
+            groups.append((cid, clbl))
+
+    # Guarded homogeneous ATC-4 fallback ONLY when no curated class matched (prevents blind N03AX/B01AC false clashes!)
+    if not groups and len(atc) >= 5 and atc[:5] in _SAFE_HOMOGENEOUS_DUP_ATC4:
+        atc5 = atc[:5]
+        groups.append((f"atc4:{atc5}", _ATC4_FAMILY_LABELS_ES.get(atc5, f"Clase {atc5}")))
+
+    return groups
+
+
+def _is_raas_contraindicated_by_state(profile: PatientProfileInput) -> bool:
+    if profile.pregnant:
+        return True
+    if (profile.renal_context or "") == "aki_unstable":
+        return True
+    if "hyperkalemia" in (profile.metabolic_flags or []):
+        return True
+    allergies_low = {str(a).lower() for a in (profile.allergies or [])}
+    return bool(allergies_low & {"ace_inhibitors", "ieca", "ara2", "angioedema"})
 
 # Disease / indication code -> guideline domain keywords for MBE boosting
 _DISEASE_TO_GUIDELINE_DOMAINS: dict[str, tuple[str, ...]] = {
@@ -419,6 +524,7 @@ class _RegimenSimResult:
     all_alert_keys: dict[str, str]  # alert_key -> human label
     organ_load: OrganLoadProfile | None = None
     spacing_solvable_pairs: dict[frozenset[str], str] | None = None
+    moderate_hosp_labels_by_drug: dict[str, list[str]] | None = None
 
 
 _SimCacheKey = tuple[frozenset[str], frozenset[frozenset[str]], frozenset[tuple[str, str]]]
@@ -511,7 +617,7 @@ def _classify_anchor_tier(drug: NormalizedDrug) -> tuple[AnchorProtectionTier, s
         )
     if (
         drug.discontinuation_class == "never_stop_abruptly"
-        or atc.startswith(("N03A", "N06A", "C07", "B01AF", "B01AE", "N05A"))
+        or atc.startswith(("N03A", "N06A", "C07", "C09AA", "C09CA", "C09DX", "B01AF", "B01AE", "N05A"))
     ):
         return (
             "caution_specialist",
@@ -856,10 +962,17 @@ def _evaluate_regimen_snapshot(
         all_alert_keys[ekey] = lbl
         _rec_drug_alert(al.drug_inn_en, lbl)
 
-    # Same-class duplications (handles 2 AND 3+ duplicates cleanly!)
+    # Same-class duplications (unified across all 28+ curated rules + safe homogeneous ATC-4 allowlist!)
     dup_count = 0
-    for class_id, (class_lbl, members) in _SAME_CLASS_DUP_GROUPS.items():
-        present_cls = sorted(inns_present & members)
+    dup_buckets: dict[str, tuple[str, list[str]]] = {}
+    for d in drugs:
+        for cid, clbl in _dup_groups_for_drug(d.inn_en, d.atc_code, d.inn_es):
+            lbl_cur, members_cur = dup_buckets.setdefault(cid, (clbl, []))
+            if d.inn_en not in members_cur:
+                members_cur.append(d.inn_en)
+
+    for class_id, (class_lbl, members_raw) in dup_buckets.items():
+        present_cls = sorted(members_raw)
         if len(present_cls) >= 2:
             dup_count += 1
             prob_id = f"dup:{class_id}:{'+'.join(present_cls)}"
@@ -1019,9 +1132,9 @@ def _evaluate_regimen_snapshot(
             "metabolic_electrolyte": ("state:hosp_metabolic", "Eje Metabólico / QTc", "Electrolitos / QTc", "cardiac_qtc"),
             "nutritional_route": ("state:hosp_nutrition", "Eje Nutrición / Vía", nutr_sub, "hepatic"),
         }
+        moderate_hosp_labels_by_drug: dict[str, list[str]] = collections.defaultdict(list)
         for hf in hosp_safety.findings:
-            is_mod_organ_cap = hf.severity == "moderate" and hf.mechanism_code in ("ckd_label_adjustment", "hepatic_impairment_label")
-            if hf.severity not in ("critical", "major") and not is_mod_organ_cap:
+            if hf.severity not in ("critical", "major", "moderate"):
                 continue
             inn_h = hf.drug_inn_en
             if inn_h and (inn_h, hf.mechanism_code) in override_resolved_mechanisms:
@@ -1037,11 +1150,18 @@ def _evaluate_regimen_snapshot(
             ekey = hf.finding_id
             mech_short = _HOSPITAL_MECHANISM_SHORT_ES.get(hf.mechanism_code, "Alerta 4-Ejes")
             st_id, st_lbl, st_sub, org_ax = axis_node_meta[hf.axis]
-            if is_mod_organ_cap:
-                # Track moderate renal/hepatic adjustment in counts/score without flooding graph edges on baseline,
-                # so swapping into renal/hepatic accumulators in moderate CKD / impaired liver is NEVER invisible!
+            if hf.severity == "moderate":
+                # Track ALL 11 moderate 4-axis mechanisms (CKD, hepatic, hypokalemia, hypomagnesemia, QTc,
+                # obesity, malnutrition, TPN lipids/IFALD, dysphagia, HD non-dialyzable) in counts & per-drug
+                # warnings without flooding baseline graph edges, so NO candidate with a moderate 4-axis trap
+                # is ever misrated "Óptima (0 cruces)"!
+                all_alert_keys[ekey] = hf.title_es
                 if inn_h:
-                    all_alert_keys[ekey] = hf.title_es
+                    if hf.title_es not in moderate_hosp_labels_by_drug[inn_h]:
+                        moderate_hosp_labels_by_drug[inn_h].append(hf.title_es)
+                for x_inn in (hf.involved_drugs_en or []):
+                    if x_inn in inns_present and hf.title_es not in moderate_hosp_labels_by_drug[x_inn]:
+                        moderate_hosp_labels_by_drug[x_inn].append(hf.title_es)
                 continue
             all_alert_keys[ekey] = hf.title_es
             if inn_h:
@@ -1195,6 +1315,7 @@ def _evaluate_regimen_snapshot(
         all_alert_keys=all_alert_keys,
         organ_load=organ_load,
         spacing_solvable_pairs=spacing_pairs,
+        moderate_hosp_labels_by_drug=dict(moderate_hosp_labels_by_drug) if "moderate_hosp_labels_by_drug" in locals() else {},
     )
     if sim_cache is not None and cache_key is not None:
         sim_cache[cache_key] = sim_res
@@ -1434,6 +1555,15 @@ def _gather_candidate_substitutes(
     candidates: list[str] = []
     seen: set[str] = set(active_inns) | {src_inn} | (excluded_inns or set())
 
+    # Pre-compute duplication classes already occupied by OTHER active drugs in the regimen so
+    # candidate generation NEVER proposes a same-class duplicate (e.g. indapamide w/ HCTZ, lercanidipine w/ amlodipine)!
+    occupied_dup_ids: set[str] = set()
+    for other_inn in active_inns:
+        if other_inn == src_inn:
+            continue
+        for cid, _clbl in _dup_groups_for_drug(other_inn):
+            occupied_dup_ids.add(cid)
+
     def _add(cand: str | None) -> None:
         if not cand or cand in seen or cand not in DRUG_BY_INN_EN:
             return
@@ -1444,6 +1574,9 @@ def _gather_candidate_substitutes(
             return
         atc = (entry.atc_code or "").upper()
         if any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES) and cand not in ("heparin", "enoxaparin"):
+            return
+        cand_dup_ids = {cid for cid, _clbl in _dup_groups_for_drug(cand, atc, entry.inn_es)}
+        if cand_dup_ids & occupied_dup_ids:
             return
         seen.add(cand)
         candidates.append(cand)
@@ -1466,6 +1599,13 @@ def _gather_candidate_substitutes(
         _, members = CROSS_MECHANISM_FUNCTION_GROUPS[gid]
         for m in members:
             _add(m)
+    # Cross-class antihypertensive fallback for RAAS blockers ONLY when RAAS itself is contraindicated by patient state
+    # (pregnancy, hyperkalemia, unstable AKI, RAAS allergy) — NEVER in Triple Whammy and NEVER into occupied classes!
+    if "raas_blockers" in group_ids and _is_raas_contraindicated_by_state(profile):
+        for fallback_gid in ("ccb_vasodilators", "thiazide_diuretics"):
+            _, fb_members = CROSS_MECHANISM_FUNCTION_GROUPS[fallback_gid]
+            for m in fb_members:
+                _add(m)
 
     # 3. Fast ATC-4 structural peers (covers all 1,170 INNs in Cube without Brandes cold-start lag!)
     src_entry = DRUG_BY_INN_EN.get(src_inn)
@@ -1959,18 +2099,20 @@ def _simulate_drug_options(
         # Compare alert keys specific to the swap
         src_alerts_before = set(baseline_sim.alert_labels_by_drug.get(src_inn, []))
         cand_alerts_after = sim_after.alert_labels_by_drug.get(cand_inn, [])
+        cand_mod_hosp = (sim_after.moderate_hosp_labels_by_drug or {}).get(cand_inn, [])
         eliminated = [
             lbl
             for k, lbl in baseline_sim.all_alert_keys.items()
             if k not in sim_after.all_alert_keys
         ]
-        remaining_new = list(dict.fromkeys([*cand_alerts_after, *sh_warns]))[:4]
+        remaining_new = list(dict.fromkeys([*cand_alerts_after, *cand_mod_hosp, *sh_warns]))[:4]
 
         score_diff = baseline_sim.counts.total_risk_score - sim_after.counts.total_risk_score
         red_pct = max(0, min(100, round(100 * score_diff / base_score))) if score_diff > 0 else 0
 
-        # Determine suitability tier transparently (organ-shifting swaps NEVER rated "optimal" in vulnerable organs!)
+        # Determine suitability tier transparently (organ-shifting swaps or moderate 4-axis/DDI increases NEVER rated "optimal"!)
         persists_mmf_ph_clash = "mycophenolate" in active_inns and _is_ppi_or_pcab(cand_inn)
+        is_older_sim = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
         cand_has_severe = (
             any(
                 e.severity == "critical" and cand_inn in e.involved_drug_inns
@@ -1978,6 +2120,12 @@ def _simulate_drug_options(
             )
             or persists_mmf_ph_clash
             or mbe_bonus < 0
+            or sim_after.counts.duplications > baseline_sim.counts.duplications
+            or sim_after.counts.major_ddi > baseline_sim.counts.major_ddi
+            or sim_after.counts.hospital_4axis_critical > baseline_sim.counts.hospital_4axis_critical
+            or sim_after.counts.hospital_4axis_major > baseline_sim.counts.hospital_4axis_major
+            or sim_after.counts.organ_contra > baseline_sim.counts.organ_contra
+            or sim_after.counts.pgx_actionable > baseline_sim.counts.pgx_actionable
         )
         cand_has_moderate = (
             any(
@@ -1985,6 +2133,19 @@ def _simulate_drug_options(
                 for e in sim_after.edges
             )
             or sh_status != "none"
+            or bool(cand_mod_hosp)
+            or sim_after.counts.hospital_4axis_moderate > baseline_sim.counts.hospital_4axis_moderate
+            or sim_after.counts.moderate_ddi > baseline_sim.counts.moderate_ddi
+            or sim_after.counts.phenoconversions > baseline_sim.counts.phenoconversions
+            or (is_older_sim and sim_after.counts.acb_total >= 3 and sim_after.counts.acb_total > baseline_sim.counts.acb_total)
+        )
+        no_severe_improvement = (
+            sim_after.counts.major_ddi >= baseline_sim.counts.major_ddi
+            and sim_after.counts.hospital_4axis_critical >= baseline_sim.counts.hospital_4axis_critical
+            and sim_after.counts.hospital_4axis_major >= baseline_sim.counts.hospital_4axis_major
+            and sim_after.counts.organ_contra >= baseline_sim.counts.organ_contra
+            and sim_after.counts.duplications >= baseline_sim.counts.duplications
+            and sim_after.counts.pgx_actionable >= baseline_sim.counts.pgx_actionable
         )
 
         if score_diff > 0 and not cand_has_severe and not cand_has_moderate and not (cand_inn == "almagate" and "mycophenolate" in active_inns):
@@ -1997,7 +2158,7 @@ def _simulate_drug_options(
                 if sh_status != "none"
                 else "Buena opción (con vigilancia / ajuste)"
             )
-        elif score_diff > 0:
+        elif score_diff > 0 and not no_severe_improvement:
             tier = "partial_improvement"
             badge = "Mejora parcial (persiste alerta)"
         else:
@@ -2086,7 +2247,7 @@ def _simulate_drug_options(
             0 if o.risk_reduction_pct > 0 else 1,
             o.alerts_after.total_risk_score + shift_pen_map.get(o.organ_shift_status, 0),
             -o.risk_reduction_pct,
-            0 if o.replacement_drug_inn_en in ("famotidine", "pantoprazole", "rabeprazole", "fexuprazan", "rosuvastatin", "pravastatin", "duloxetine", "gabapentin", "pregabalin", "apixaban", "fentanyl", "heparin", "doxycycline", "amoxicillin") else 1,
+            0 if o.replacement_drug_inn_en in _FIRST_LINE_CLEAN_SWAPS else 1,
             0 if o.action_type in ("switch_drug", "formulation_switch") else 1,
         )
     )
@@ -2191,7 +2352,7 @@ def _step_disruption_cost(
     opt: SimulatedReplacementOption,
     group_by_inn: dict[str, AlertDrugOptimizationGroup],
 ) -> int:
-    """Tiered Disruption Cost + Organ-Shift Penalty (v2.31.0 Pathway C solver)."""
+    """Tiered Disruption Cost + Organ-Shift Penalty (v2.31.2: PRN/NSAID offenders cost 4 < chronic modifiable 8 < caution_specialist 18 < protected_anchor 45)."""
     if opt.action_type == "monitor_keep":
         base = 1
     elif opt.action_type in ("formulation_switch", "schedule_space", "dose_adjust", "add_prophylaxis"):
@@ -2204,7 +2365,10 @@ def _step_disruption_cost(
         elif tier == "caution_specialist":
             base = 18
         else:
-            base = 8
+            src_entry = DRUG_BY_INN_EN.get(opt.source_drug_inn_en)
+            src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
+            # Symptom-driven PRN culprits (e.g. systemic NSAIDs) have the lowest clinical disruption cost
+            base = 4 if src_atc.startswith(("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH")) else 8
     return base + _ORGAN_SHIFT_PENALTY.get(opt.organ_shift_status, 0)
 
 
@@ -2505,8 +2669,9 @@ def _build_conflict_graph_and_paths(
             [opt], baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
         )
         anchor_pen = 0 if anchors_ok else 35
+        disrupt_pen = _step_disruption_cost(opt, group_by_inn)
         shift_pen = _ORGAN_SHIFT_PENALTY.get(shift_st, 0)
-        rank_val = sim_r.counts.total_risk_score + anchor_pen + (shift_pen // 2)
+        rank_val = sim_r.counts.total_risk_score + anchor_pen + disrupt_pen + (shift_pen // 2)
         if best_single is None or rank_val < best_single[0]:
             best_single = (rank_val, opt, sim_r, res_ids, mit_ids, mon_ids, rem_ids, anchors_ok, shifts)
 
@@ -3120,18 +3285,36 @@ def _build_conflict_problems(
                 monitoring_labs_es=list(opt.monitoring_labs_es),
                 official_sources_es=opt.official_sources_es,
             )
+            disrupt_c = _step_disruption_cost(opt, group_by_inn)
+            raas_loss_pen = (
+                16
+                if (
+                    opt.action_type in ("switch_drug", "pause_temporary")
+                    and opt.source_drug_inn_en in _RENAL_PROTECTIVE_RAAS_INNS
+                    and (opt.replacement_drug_inn_en or "") not in _RENAL_PROTECTIVE_RAAS_INNS
+                    and not _is_raas_contraindicated_by_state(profile)
+                    and (profile.renal_status != "normal" or "hypertension_hf" in (active_disease_codes or []))
+                )
+                else 0
+            )
             eff_score = (
                 opt.alerts_after.total_risk_score
                 + _ORGAN_SHIFT_PENALTY.get(final_shift_st, 0)
+                + disrupt_c
+                + raas_loss_pen
                 + len(new_titles) * 18
                 - len(auto_siblings) * 14
             )
+            clean_swap_rank = 0 if (opt.replacement_drug_inn_en in _FIRST_LINE_CLEAN_SWAPS) else 1
+            first_line_rank = 0 if ("1.ª" in (opt.mbe_evidence_grade_es or "") or "1ª" in (opt.mbe_evidence_grade_es or "")) else 1
             sort_k = (
                 0 if resolves_this else (1 if is_protocol_for_this else 2),
                 0 if preserves_anchors else 1,
                 eff_score,
                 opt.resolution_rung,
                 tier_rank.get(opt.suitability_tier, 3),
+                clean_swap_rank,
+                first_line_rank,
                 opt.title_es,
             )
             scored_prob_opts.append((sort_k, prob_opt))
@@ -3451,7 +3634,7 @@ def _verify_selection_bundle(
     oid_to_pids: dict[str, list[str]] = collections.defaultdict(list)
     source_actions: dict[str, list[tuple[str, SimulatedReplacementOption]]] = collections.defaultdict(list)
     rep_targets: dict[str, list[tuple[str, SimulatedReplacementOption]]] = collections.defaultdict(list)
-    rep_atc4: dict[str, list[tuple[str, SimulatedReplacementOption]]] = collections.defaultdict(list)
+    rep_dup_groups: dict[str, tuple[str, list[tuple[str, SimulatedReplacementOption]]]] = {}
 
     for pid, oid in selected_map.items():
         if not oid or pid not in problem_by_id or oid not in option_by_id:
@@ -3466,9 +3649,13 @@ def _verify_selection_bundle(
             if opt.action_type == "switch_drug" and opt.replacement_drug_inn_en:
                 rep_targets[opt.replacement_drug_inn_en].append((pid, opt))
                 entry = DRUG_BY_INN_EN.get(opt.replacement_drug_inn_en)
-                atc5 = (entry.atc_code or "")[:5].upper() if entry else ""
-                if len(atc5) == 5:
-                    rep_atc4[atc5].append((pid, opt))
+                for cid, clbl in _dup_groups_for_drug(
+                    opt.replacement_drug_inn_en,
+                    entry.atc_code if entry else None,
+                    entry.inn_es if entry else None,
+                ):
+                    _, bucket_items = rep_dup_groups.setdefault(cid, (clbl, []))
+                    bucket_items.append((pid, opt))
 
     # 1a. Same-source conflicting actions (e.g., swapping Drug X to Y in P1 and to Z or pausing X in P2)
     for src_inn, items in source_actions.items():
@@ -3524,10 +3711,9 @@ def _verify_selection_bundle(
                     suggested_repair_summary_es=f"Cambiar Problema {rep_prob.problem_number} a: {repair.title_es}" if repair else None,
                 )
             )
-    for atc5, items in rep_atc4.items():
+    for cid, (fam_lbl, items) in rep_dup_groups.items():
         distinct_reps = {o.replacement_drug_inn_en for _, o in items if o.replacement_drug_inn_en}
         if len(distinct_reps) >= 2:
-            fam_lbl = _ATC4_FAMILY_LABELS_ES.get(atc5, atc5)
             pids = [p for p, _ in items]
             oids = [o.option_id for _, o in items]
             rep_prob = problem_by_id[pids[-1]]
@@ -3536,7 +3722,7 @@ def _verify_selection_bundle(
             )
             clashes.append(
                 CrossCandidateClash(
-                    clash_id=f"clash:same_class:{atc5}",
+                    clash_id=f"clash:same_class:{cid}",
                     severity="major",
                     clash_kind="same_class_or_exact_duplication",
                     source_problem_ids=pids,
@@ -3545,7 +3731,7 @@ def _verify_selection_bundle(
                     title_es=f"Duplicidad de clase terapéutica entre sustitutos ({fam_lbl})",
                     explanation_es=(
                         f"Los sustitutos elegidos ({', '.join(o.replacement_drug_es or '' for _, o in items)}) "
-                        f"pertenecen a la misma subclase {fam_lbl} ({atc5})."
+                        f"pertenecen a la misma clase terapéutica ({fam_lbl})."
                     ),
                     suggested_repair_problem_id=rep_prob.problem_id if repair else None,
                     suggested_repair_option_ids=[repair.option_id] if repair else [],
@@ -4054,12 +4240,17 @@ def _run_optimization_core(
 
     baseline_sim = _evaluate_regimen_snapshot(drugs, req.profile, biogeog, lang, sim_cache=sim_cache)
 
-    # Compute conflict degree & score per active drug
+    # Compute conflict degree & score per active drug (deduplicating hyperedge spokes per problem_id!)
     deg_by_inn: dict[str, int] = collections.Counter()
     score_by_inn: dict[str, int] = collections.Counter()
     sev_w = {"critical": 40, "major": 25, "moderate": 12}
+    seen_prob_inn: set[tuple[str, str]] = set()
     for e in baseline_sim.edges:
+        pid_key = e.problem_id or e.edge_id
         for inn in e.involved_drug_inns:
+            if (pid_key, inn) in seen_prob_inn:
+                continue
+            seen_prob_inn.add((pid_key, inn))
             deg_by_inn[inn] += 1
             score_by_inn[inn] += sev_w.get(e.severity, 12)
 
@@ -4079,15 +4270,24 @@ def _run_optimization_core(
         )
         return resp, drugs, baseline_sim, [], {}, {}, biogeog, lang, sim_cache
 
+    strictly_modifiable_scores = [
+        score_by_inn[d.inn_en]
+        for d in alert_drugs
+        if _classify_anchor_tier(d)[0] == "modifiable"
+    ]
     modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
         if _classify_anchor_tier(d)[0] != "protected_anchor"
     ]
     hub_threshold = (
-        max(modifiable_scores)
-        if modifiable_scores
-        else (max(score_by_inn[d.inn_en] for d in alert_drugs) if alert_drugs else 0)
+        max(strictly_modifiable_scores)
+        if strictly_modifiable_scores
+        else (
+            max(modifiable_scores)
+            if modifiable_scores
+            else (max(score_by_inn[d.inn_en] for d in alert_drugs) if alert_drugs else 0)
+        )
     )
 
     drug_groups: list[AlertDrugOptimizationGroup] = []
@@ -4095,7 +4295,11 @@ def _run_optimization_core(
         tier, tier_note = _classify_anchor_tier(d)
         is_hub = (
             score_by_inn[d.inn_en] >= hub_threshold
-            and (tier != "protected_anchor" or not modifiable_scores)
+            and (
+                (tier == "modifiable")
+                if strictly_modifiable_scores
+                else (tier != "protected_anchor" or not modifiable_scores)
+            )
         )
         gids = _FUNC_GROUPS_BY_INN.get(d.inn_en, [])
         fn_lbl = (

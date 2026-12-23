@@ -165,7 +165,7 @@ async def normalize_single_input(
 
     # 1. Fixed-Dose Combination (FDC) catalog expansion (e.g. Pylera -> 3 drugs!)
     combo = find_local_combo(name_no_dose)
-    if not combo and "(" in name_no_dose:
+    if not combo and "(" in name_no_dose and normalize_text(name_no_dose) not in DRUG_BY_ALIAS:
         combo = find_local_combo(name_no_dose.split("(", 1)[0].strip())
     if combo:
         expanded: list[NormalizedDrug] = []

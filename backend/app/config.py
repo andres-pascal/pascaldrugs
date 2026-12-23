@@ -9,9 +9,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.31.1"
-    knowledge_last_reviewed_iso: str = "2026-12-22"
-    cube_version: str = "2026.12.22-v2311-preprint-final-safety-audit-stamp-1170-inns-1949-ddis"
+    app_version: str = "2.31.2"
+    knowledge_last_reviewed_iso: str = "2026-12-23"
+    cube_version: str = "2026.12.23-v2312-cube-systemic-hygiene-ddi-class-nets-4axis-precision-1170-inns"
     admin_status_token: str | None = None
     hospital_access_code: str = "GRECO"
     cube_refresh_cadence: str = "quincenal/mensual"

@@ -1963,6 +1963,10 @@ export interface AgreedPlanDecision {
   evidence_basis_es?: string;
   evidence_kind?: PlanEvidenceBasisKind;
   evidence_grade_es?: string;
+  /** Exact problem_id / finding_id strings acknowledged via Peldaño 5 anchor monitoring or protocol mitigation */
+  acknowledged_finding_ids?: string[];
+  /** Specific monitoring labs/cues attached to this decision */
+  monitoring_cues_es?: string[];
 }
 
 export interface AgreedActionPlan {
@@ -2490,6 +2494,7 @@ export type PlanBatchRegimenMutation =
 
 export type PrintSafetyAuditStatus =
   | "passed_clean"
+  | "passed_with_documented_monitoring"
   | "passed_with_cautions"
   | "persisting_alerts";
 
@@ -2500,6 +2505,9 @@ export interface PrintAuditAlertItem {
   drugs_label_es: string;
   title_es: string;
   action_note_es: string;
+  documented_decision_label_es?: string;
+  documented_decision_grade_es?: string;
+  documented_monitoring_cues_es?: string[];
 }
 
 export interface PrintSafetyAudit {
@@ -2512,6 +2520,7 @@ export interface PrintSafetyAudit {
   headline_es: string;
   summary_es: string;
   blocking_items: PrintAuditAlertItem[];
+  documented_anchor_items: PrintAuditAlertItem[];
   caution_items: PrintAuditAlertItem[];
   clinician_ack_note_es?: string;
   no_samd_footer_es: string;

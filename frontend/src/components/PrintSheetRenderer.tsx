@@ -61,17 +61,23 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
 
   const isBlocking = audit.status === "persisting_alerts";
   const isCaution = audit.status === "passed_with_cautions";
+  const isDocumentedAnchorOnly = audit.status === "passed_with_documented_monitoring";
+  const documentedAnchors = audit.documented_anchor_items || [];
   const wrapClass = isBlocking
     ? "border-[2.5px] border-rose-800 bg-rose-50 text-rose-950"
     : isCaution
       ? "border-2 border-amber-700 bg-amber-50/85 text-amber-950"
-      : "border-2 border-emerald-800 bg-emerald-50/75 text-emerald-950";
+      : isDocumentedAnchorOnly
+        ? "border-2 border-teal-800 bg-teal-50/75 text-teal-950"
+        : "border-2 border-emerald-800 bg-emerald-50/75 text-emerald-950";
   const badgeClass = isBlocking
     ? "bg-rose-800 text-white"
     : isCaution
       ? "bg-amber-700 text-white"
-      : "bg-emerald-800 text-white";
-  const statusGlyph = isBlocking ? "⛔" : isCaution ? "⚠" : "✓";
+      : isDocumentedAnchorOnly
+        ? "bg-teal-800 text-white"
+        : "bg-emerald-800 text-white";
+  const statusGlyph = isBlocking ? "⛔" : isCaution ? "⚠" : isDocumentedAnchorOnly ? "🛡️" : "✓";
 
   return (
     <div className={`print-break-inside-avoid mt-2 rounded-lg p-2.5 text-[10.5px] leading-snug ${wrapClass}`}>
@@ -83,7 +89,9 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
               ? "ALERTA PERSISTENTE"
               : isCaution
                 ? "APROBADO CON PRECAUCIONES"
-                : "VERIFICACIÓN APROBADA"}
+                : isDocumentedAnchorOnly
+                  ? "VIGILANCIA ANCLA DOCUMENTADA"
+                  : "VERIFICACIÓN APROBADA"}
           </span>
           <span>{audit.headline_es}</span>
         </div>
@@ -127,6 +135,28 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
         </div>
       )}
 
+      {/* Written list of Peldaño 5 Documented Anchor Monitoring Protocols */}
+      {documentedAnchors.length > 0 && (
+        <div className="mt-1.5 rounded border border-teal-700 bg-white px-2 py-1.5 text-slate-950">
+          <div className="text-[9.5px] font-extrabold uppercase text-teal-900">
+            VIGILANCIA DOCUMENTADA EN PLAN — ANCLA PROTEGIDA ({documentedAnchors.length}):
+          </div>
+          <ul className="mt-0.5 space-y-1 text-[9.5px]">
+            {documentedAnchors.slice(0, 6).map((item) => (
+              <li key={item.id} className="border-b border-teal-100 pb-0.5 last:border-0">
+                <strong>[ANCLA PROTEGIDA · {item.drugs_label_es}]</strong> {item.title_es}
+                {item.documented_decision_label_es
+                  ? ` — Plan acordado: ${item.documented_decision_label_es}`
+                  : ""}
+                {item.documented_monitoring_cues_es && item.documented_monitoring_cues_es.length > 0
+                  ? ` · Controles: ${item.documented_monitoring_cues_es.join(", ")}`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Written list of persisting Moderate Interactions / Spacing Rules */}
       {audit.caution_items.length > 0 && (
         <div className="mt-1.5 rounded border border-amber-600 bg-white px-2 py-1 text-slate-950">
@@ -144,12 +174,16 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
         </div>
       )}
 
-      {/* Visible Written Clinical Constancia Space whenever ANY alert/caution persists */}
-      {(isBlocking || isCaution) && (
+      {/* Visible Written Clinical Constancia Space */}
+      {(isBlocking || isCaution || isDocumentedAnchorOnly || Boolean(audit.clinician_ack_note_es?.trim())) && (
         <div className="mt-1.5 rounded border border-dashed border-current/50 bg-white/90 px-2 py-1.5 text-[10px] text-slate-950">
           {audit.clinician_ack_note_es?.trim() ? (
             <div>
               <strong>Constancia / plan clínico asumido:</strong> {audit.clinician_ack_note_es.trim()}
+            </div>
+          ) : isDocumentedAnchorOnly ? (
+            <div className="font-semibold text-teal-950">
+              Constancia de vigilancia registrada en el Plan Acordado (Peldaño 5 · ancla protegida).
             </div>
           ) : (
             <div className="space-y-1">

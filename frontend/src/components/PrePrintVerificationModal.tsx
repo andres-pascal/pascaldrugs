@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Printer,
   ShieldAlert,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import type { PrintSafetyAudit, PrintTemplateMode } from "@/lib/types";
@@ -51,6 +52,8 @@ export function PrePrintVerificationModal({
   if (!open || !audit) return null;
 
   const isBlocking = audit.status === "persisting_alerts";
+  const isDocumentedAnchorOnly = audit.status === "passed_with_documented_monitoring";
+  const documentedAnchors = audit.documented_anchor_items || [];
   const totalPersisting = audit.blocking_items.length + audit.caution_items.length;
 
   return (
@@ -66,7 +69,9 @@ export function PrePrintVerificationModal({
           className={`flex items-start justify-between gap-3 px-5 py-4 text-white ${
             isBlocking
               ? "bg-gradient-to-r from-rose-900 via-rose-800 to-amber-900"
-              : "bg-gradient-to-r from-amber-800 via-amber-700 to-teal-800"
+              : isDocumentedAnchorOnly
+                ? "bg-gradient-to-r from-teal-900 via-indigo-900 to-teal-800"
+                : "bg-gradient-to-r from-amber-800 via-amber-700 to-teal-800"
           }`}
         >
           <div className="space-y-1">
@@ -74,6 +79,8 @@ export function PrePrintVerificationModal({
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-extrabold text-amber-100 ring-1 ring-white/25">
                 {isBlocking ? (
                   <AlertOctagon className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : isDocumentedAnchorOnly ? (
+                  <ShieldCheck className="h-3.5 w-3.5 text-teal-200" aria-hidden="true" />
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -85,13 +92,17 @@ export function PrePrintVerificationModal({
             </div>
             <h2 className="text-sm font-extrabold sm:text-base">
               {isBlocking
-                ? `Persiste${audit.blocking_items.length === 1 ? "" : "n"} ${audit.blocking_items.length} interacción${audit.blocking_items.length === 1 ? "" : "es"} o alerta${audit.blocking_items.length === 1 ? "" : "s"} mayor${audit.blocking_items.length === 1 ? "" : "es"} en el esquema final`
-                : `Sin interacciones mayores · persisten ${audit.caution_items.length} precaución(es) de vigilancia u horario`}
+                ? `Persiste${audit.blocking_items.length === 1 ? "" : "n"} ${audit.blocking_items.length} interacción${audit.blocking_items.length === 1 ? "" : "es"} o alerta${audit.blocking_items.length === 1 ? "" : "s"} mayor${audit.blocking_items.length === 1 ? "" : "es"} sin resolver`
+                : isDocumentedAnchorOnly
+                  ? `Sin alertas sin resolver · ${documentedAnchors.length} vigilancia(s) de ancla documentada(s) en el Plan`
+                  : `Sin alertas sin resolver · persisten ${audit.caution_items.length} precaución(es) de vigilancia u horario`}
             </h2>
             <p className="text-[11.5px] text-white/90">
               {isBlocking
                 ? "Puedes volver ahora para corregir el esquema o continuar: si imprimes, estas alertas quedarán impresas por escrito en un recuadro visible."
-                : "El esquema final pasó la revisión de alertas mayores/críticas. Las precauciones abajo quedarán escritas de forma visible en la impresión."}
+                : isDocumentedAnchorOnly
+                  ? "Todos los conflictos modificables fueron resueltos y el monitoreo de fármaco(s) ancla protegido(s) ya está registrado en el Plan Acordado. Quedará visible por escrito al imprimir."
+                  : "El esquema final pasó la revisión de alertas mayores no resueltas. Las precauciones abajo quedarán escritas de forma visible en la impresión."}
             </p>
           </div>
           <button
@@ -155,6 +166,46 @@ export function PrePrintVerificationModal({
                     {item.action_note_es && (
                       <p className="mt-0.5 text-[11px] leading-snug text-slate-800">
                         {item.action_note_es}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Documented Peldaño 5 Anchor Monitoring Items */}
+          {documentedAnchors.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-teal-900">
+                <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                Vigilancia documentada en Plan (ancla protegida) ({documentedAnchors.length})
+              </div>
+              <div className="space-y-1.5">
+                {documentedAnchors.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-teal-300 bg-teal-50/75 p-2.5 text-xs text-teal-950"
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-teal-800 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                        Vigilancia documentada
+                      </span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-300">
+                        {item.documented_decision_grade_es || "Peldaño 5 · Ancla protegida"}
+                      </span>
+                      <span className="font-extrabold text-slate-950">{item.drugs_label_es}</span>
+                    </div>
+                    <div className="mt-1 font-bold text-teal-950">{item.title_es}</div>
+                    {item.documented_decision_label_es && (
+                      <p className="mt-0.5 text-[11px] font-semibold text-indigo-950">
+                        Plan acordado: {item.documented_decision_label_es}
+                      </p>
+                    )}
+                    {item.documented_monitoring_cues_es && item.documented_monitoring_cues_es.length > 0 && (
+                      <p className="mt-0.5 text-[10.5px] text-teal-900">
+                        <strong>Controles registrados:</strong>{" "}
+                        {item.documented_monitoring_cues_es.join(" · ")}
                       </p>
                     )}
                   </div>
@@ -244,7 +295,9 @@ export function PrePrintVerificationModal({
             )}
             {isBlocking
               ? `Imprimir con alerta escrita visible (${totalPersisting})`
-              : "Imprimir con precauciones visibles"}
+              : isDocumentedAnchorOnly
+                ? "Imprimir con vigilancia de ancla documentada"
+                : "Imprimir con precauciones visibles"}
           </button>
         </div>
       </div>

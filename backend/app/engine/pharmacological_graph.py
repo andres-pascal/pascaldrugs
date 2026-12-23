@@ -123,7 +123,7 @@ _CLEAN_PK_PREFERENCE_INNS: frozenset[str] = frozenset(
         "olanzapine",
         "paliperidone",
         "eplerenone",
-        "beclomethasone",
+        "beclometasone",
         "candesartan",
         "valsartan",
         "telmisartan",

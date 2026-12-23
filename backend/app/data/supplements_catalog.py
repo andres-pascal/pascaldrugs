@@ -775,7 +775,7 @@ def build_extra_supplements_v230(DrugEntry: type) -> list[Any]:
         ),
         DrugEntry(
             inn_en="glucosamine",
-            inn_es="Glucosamina / Condroitina (Suplemento)",
+            inn_es="Glucosamina (Suplemento)",
             rxcui="4845",
             atc_code="M01AX05",
             therapeutic_class_es="Suplemento articular (puede elevar INR con warfarina)",

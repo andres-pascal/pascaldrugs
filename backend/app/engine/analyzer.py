@@ -170,7 +170,8 @@ def _norm_switch_token(text: str) -> str:
 _SWITCH_TOKEN_TO_DRUG: dict[str, tuple[str, str]] = {}
 for _entry in sorted(DRUG_CATALOG, key=lambda e: -len(e.inn_es)):
     _disp_es = _entry.inn_es.split(" (")[0].strip()
-    for _raw_tok in (_disp_es, _entry.inn_en):
+    _primary_es = _disp_es.split("/")[0].strip()
+    for _raw_tok in (_disp_es, _primary_es, _entry.inn_en):
         _tok = _norm_switch_token(_raw_tok)
         if len(_tok) < 5 or _tok in _SWITCH_TOKEN_TO_DRUG:
             continue

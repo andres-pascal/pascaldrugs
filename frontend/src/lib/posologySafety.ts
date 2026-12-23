@@ -324,12 +324,16 @@ function convertSingleDoseToCanonical(
   return null;
 }
 
-/** Reconcile decoded #case= QR posologies against analyzed canonical INNs so Tier-1 rules never silently disable. */
+/** Reconcile decoded #case= QR posologies and backfill blank replacement rows against analyzed canonical INNs & posology_references. */
 export function reconcileAgreedPlanPosologies(
   plan: AgreedActionPlan | null,
   data: AnalyzeResponse | null,
 ): AgreedActionPlan | null {
   if (!plan || !data || !plan.posologies || plan.posologies.length === 0) return plan;
+  const refsByInn = new Map<string, DrugPosologyReference>();
+  for (const r of data.posology_references || []) {
+    if (r?.inn_en) refsByInn.set(r.inn_en.trim().toLowerCase(), r);
+  }
   let changed = false;
   const reconciled = plan.posologies.map((p) => {
     const k = p.drug_inn_en.trim().toLowerCase();
@@ -340,15 +344,37 @@ export function reconcileAgreedPlanPosologies(
       const q = ds.drug.input_query.trim().toLowerCase();
       return en === k || es === k || q === k || es === disp || q === disp;
     });
-    if (matched && matched.drug.inn_en.toLowerCase() !== k) {
+    const canonKey = matched ? matched.drug.inn_en.trim().toLowerCase() : k;
+    let nextP = p;
+    if (matched && canonKey !== k) {
       changed = true;
-      return {
-        ...p,
-        drug_inn_en: matched.drug.inn_en.toLowerCase(),
-        drug_display_es: matched.drug.inn_es,
+      nextP = {
+        ...nextP,
+        drug_inn_en: canonKey,
+        drug_display_es: matched.drug.inn_es.split(" (")[0].trim() || matched.drug.inn_es,
       };
     }
-    return p;
+    // Backfill newly started/adjusted rows whose dose was left blank during Re-analyze handoff
+    if ((nextP.status === "start" || nextP.status === "adjust") && nextP.dose_value == null) {
+      const ref = refsByInn.get(canonKey);
+      const firstTyp = ref?.typical_regimens?.[0] || null;
+      if (ref && firstTyp) {
+        const nextFreq = (firstTyp.frequency_code ||
+          ref.default_frequency_code ||
+          nextP.frequency_code ||
+          "q24h_am") as PosologyFrequencyCode;
+        changed = true;
+        nextP = {
+          ...nextP,
+          dose_value: firstTyp.dose_value,
+          dose_unit: (firstTyp.unit || ref.canonical_unit || nextP.dose_unit || "mg") as PosologyUnit,
+          frequency_code: nextFreq,
+          duration_days: nextP.duration_days ?? firstTyp.duration_days_hint ?? null,
+          weekly_day: nextFreq === "weekly" ? nextP.weekly_day || "L" : nextP.weekly_day,
+        };
+      }
+    }
+    return nextP;
   });
   return changed ? { ...plan, posologies: reconciled } : plan;
 }

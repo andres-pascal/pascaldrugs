@@ -224,7 +224,7 @@ class WaveDdiSpec(BaseModel):
     red_flag_symptoms_es: list[str]
     management_es: str
     source: str
-    resolution_owner: Literal["prescriber", "pharmacist", "patient_self", "shared"] = "prescriber"
+    resolution_owner: Literal["prescriber", "pharmacist", "shared"] = "prescriber"
     spacing_solvable: bool = False
     is_often_intentional: bool = False
     monitoring_labs_es: list[str] = Field(default_factory=list)

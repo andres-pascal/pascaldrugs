@@ -436,6 +436,7 @@ HYPOGLYCEMIA_AND_MASKING_INNS: frozenset[str] = (
 
 LACTIC_AND_METABOLIC_ACIDOSIS_INNS: frozenset[str] = (
     NRTIS
+    | SGLT2_INHIBITORS
     | frozenset({
         "metformin", "linezolid", "propofol", "epinephrine", "salbutamol",
         "terbutaline", "sodium nitroprusside", "isoniazid", "valproic acid",

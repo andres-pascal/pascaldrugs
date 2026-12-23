@@ -304,4 +304,134 @@ describe("printSafetyAudit (v2.31.1)", () => {
     expect(audit2.status).toBe("passed_clean");
     expect(audit2.blocking_items).toHaveLength(0);
   });
+
+  it("sends canonical inn_en for slash-display drugs and recognizes Peldaño 5 documented anchor monitoring without downgrading unaddressed DDIs (v2.31.2)", () => {
+    const base = makeMockAnalysis({
+      hospital_safety: {
+        is_hospital_mode: true,
+        active_triggers_es: ["Hipoalbuminemia"],
+        axis_summaries: [],
+        findings: [
+          {
+            finding_id: "hosp:nutrition:albumin_free:mycophenolate",
+            axis: "nutritional_route",
+            severity: "major",
+            trigger_flags: ["hypoalbuminemia_malnutrition"],
+            drug_inn_en: "mycophenolate",
+            drug_inn_es: "Micofenolato (Mofetilo / Sódico)",
+            involved_drugs_es: ["Micofenolato (Mofetilo / Sódico)"],
+            mechanism_code: "albumin_free_fraction_toxicity",
+            title_es: "Micofenolato: unión a albúmina >90 % — aumento de fracción libre activa",
+            clinical_detail_es: "MPA unido ~97 % a albúmina.",
+            patient_summary_es: "Requiere vigilancia estrecha.",
+            action_cue_es: "Vigilar hemograma completo (CBC/RAN), tolerancia digestiva y albúmina.",
+            monitoring_cues_es: ["Hemograma completo (CBC/RAN)", "Albúmina sérica"],
+            linked_lab_exam_ids: ["cbc_anc"],
+            source_citation: "FDA CellCept §12.3",
+            official_reference_url: "https://dailymed.nlm.nih.gov/dailymed/",
+            structured_options: [],
+          },
+        ],
+        do_not_crush_list_es: [],
+        npo_bridge_drugs_es: [],
+        no_samd_disclaimer_es: "No-SaMD",
+      } as unknown as AnalyzeResponse["hospital_safety"],
+    });
+
+    const planWithAnchor: AgreedActionPlan = {
+      decisions: [
+        {
+          option_id: "opt_mbe_support:mycophenolate",
+          action_type: "monitor_keep",
+          target_drug_es: "Micofenolato",
+          label_es: "Mantener Micofenolato con vigilancia de CBC/RAN, tolerancia GI y albúmina",
+          evidence_kind: "clinical_monitoring",
+          evidence_grade_es: "Peldaño 5 · Vigilancia ancla",
+          acknowledged_finding_ids: ["hosp:nutrition:albumin_free:mycophenolate"],
+          monitoring_cues_es: ["Hemograma (CBC/RAN)", "Albúmina sérica"],
+        },
+      ],
+      posologies: [
+        {
+          drug_inn_en: "almagate",
+          drug_display_es: "Almagato / Antiácido",
+          status: "start",
+          dose_value: 1000,
+          dose_unit: "mg",
+          frequency_code: "q8h",
+        },
+        {
+          drug_inn_en: "mycophenolate",
+          drug_display_es: "Micofenolato",
+          status: "keep",
+          dose_value: 1000,
+          dose_unit: "mg",
+          frequency_code: "q12h",
+        },
+        {
+          drug_inn_en: "omeprazole",
+          drug_display_es: "Omeprazol",
+          status: "stop",
+        },
+      ],
+      follow_up_labs: ["Hemograma completo (CBC/RAN)"],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-23",
+    };
+
+    const ext = extractFinalRegimenForPrintAudit(base, planWithAnchor);
+    // API payload uses canonical 'almagate' (NEVER raw slash display string that could split!)
+    expect(ext.activeEntries.find((e) => e.name === "almagate")).toBeDefined();
+    expect(ext.activeDisplayNames).toContain("Almagato / Antiácido");
+
+    const audit = buildPrintSafetyAudit({
+      freshAnalysis: base,
+      extraction: ext,
+      agreedPlan: planWithAnchor,
+      templateMode: "agreed_plan",
+      auditSource: "live_final_reanalysis",
+      verifiedAtEs: "23/12/2026 09:00",
+    });
+    expect(audit.status).toBe("passed_with_documented_monitoring");
+    expect(audit.blocking_items).toHaveLength(0);
+    expect(audit.documented_anchor_items).toHaveLength(1);
+    expect(audit.documented_anchor_items[0].documented_decision_grade_es).toContain("Peldaño 5");
+
+    // Safety guardrail: opt_mbe_support:mycophenolate MUST NEVER downgrade an unaddressed major DDI!
+    const baseWithUnaddressedDdi = makeMockAnalysis({
+      hospital_safety: base.hospital_safety,
+      interactions: [
+        {
+          finding_id: "ddi:mycophenolate:omeprazole",
+          drug_a_es: "Micofenolato",
+          drug_b_es: "Omeprazol",
+          drug_a_en: "mycophenolate",
+          drug_b_en: "omeprazole",
+          involved_drugs_en: ["mycophenolate", "omeprazole"],
+          severity: "major",
+          actionability_tier: "avoid_modify",
+          resolution_owner: "prescriber",
+          interaction_context: "chronic_plus_chronic",
+          mechanism_type: "PK",
+          shared_pathways: ["pH gástrico"],
+          title_es: "Omeprazol reduce absorción de Micofenolato mofetilo",
+          clinical_detail_es: "Evitar combinación con MMF.",
+          management_es: "Sustituir IBP.",
+          spacing_solvable: false,
+          source: "FDA SPL",
+        } as unknown as AnalyzeResponse["interactions"][number],
+      ],
+    });
+    const auditStrict = buildPrintSafetyAudit({
+      freshAnalysis: baseWithUnaddressedDdi,
+      extraction: ext,
+      agreedPlan: planWithAnchor,
+      templateMode: "agreed_plan",
+      auditSource: "live_final_reanalysis",
+      verifiedAtEs: "23/12/2026 09:01",
+    });
+    expect(auditStrict.status).toBe("persisting_alerts");
+    expect(auditStrict.blocking_items).toHaveLength(1);
+    expect(auditStrict.documented_anchor_items).toHaveLength(1);
+  });
 });

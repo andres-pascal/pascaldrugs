@@ -2087,7 +2087,7 @@
     ],
     "management_es": "Evaluar tolerancia individual y evitar conducir o manejar maquinaria si aparece sueño.",
     "source": "FDA SPL §7 · AEMPS CIMA §4.5",
-    "resolution_owner": "patient_self",
+    "resolution_owner": "pharmacist",
     "spacing_solvable": false,
     "is_often_intentional": false,
     "monitoring_labs_es": [],

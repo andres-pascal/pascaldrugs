@@ -65,6 +65,167 @@ _ACID_DEPENDENT_CRITICAL_INNS: frozenset[str] = frozenset(
     }
 )
 
+# ---------------------------------------------------------------------------
+# v2.31.2 Class-Level DDI Safety Nets (Clean-Room: FDA SPL / EMA EPAR / AEMPS)
+# ---------------------------------------------------------------------------
+# Domain 1: Myelosuppressive / Agranulocytosis Stacking
+_AGRANULOCYTOSIS_HIGH_RISK_INNS: frozenset[str] = frozenset(
+    {
+        "metamizole",       # N02BB02 — AEMPS MUH (FV) 15/2018 & EMA PRAC 2024
+        "clozapine",        # N05AH02 — FDA Boxed REMS / EMA SmPC §4.3
+        "deferiprone",      # V03AC02 — FDA Boxed / EMA SmPC §4.4–4.5
+        "carbimazole",      # H03BB01 — AEMPS CIMA §4.4–4.5
+        "methimazole",      # H03BB02 — FDA SPL / AEMPS CIMA §4.4
+        "propylthiouracil", # H03BA02 — FDA SPL §5
+        "chloramphenicol",  # J01BA01 — aplastic anemia / marrow suppression
+    }
+)
+
+_MYELOTOXIC_ANTIINFECTIVE_INNS: frozenset[str] = frozenset(
+    {
+        "linezolid",        # J01XX08 — reversible myelosuppression (>14 d)
+        "ganciclovir",      # J05AB06 — FDA Boxed severe neutropenia/pancytopenia
+        "valganciclovir",   # J05AB14 — FDA Boxed prodrug of ganciclovir
+        "sulfamethoxazole", # J01EE01 — folate antagonism / marrow suppression
+        "trimethoprim",     # J01EE01 — DHFR inhibition / pancytopenia
+        "flucytosine",      # J02AX01 — dose-dependent marrow suppression
+        "zidovudine",       # J05AF01 — anemia / neutropenia
+        "pyrimethamine",    # P01BD01 — DHFR inhibitor
+        "dapsone",          # J04BA02 — agranulocytosis / methemoglobinemia
+    }
+)
+
+_SYSTEMIC_MYELOTOXIC_IMMUNO_INNS: frozenset[str] = frozenset(
+    {
+        "mycophenolate", "azathioprine", "mercaptopurine", "thioguanine",
+        "methotrexate", "leflunomide", "teriflunomide", "cyclophosphamide",
+        "cladribine", "hydroxyurea", "sulfasalazine",
+        "ocrelizumab", "rituximab", "ofatumumab", "obinutuzumab", "inebilizumab",
+        "fingolimod", "siponimod", "ozanimod",
+        "capecitabine", "fluorouracil", "lenalidomide", "pomalidomide", "thalidomide",
+        "chlorambucil", "melphalan", "temozolomide", "palbociclib", "ribociclib",
+        "abemaciclib", "venetoclax", "olaparib", "niraparib", "rucaparib", "talazoparib",
+        "ruxolitinib", "fedratinib",
+    }
+)
+
+_MYELOTOXIC_CHEMO_ATC_PREFIXES: tuple[str, ...] = (
+    "L01AA", "L01AD", "L01AX", "L01BA", "L01BB", "L01BC", "L01CA",
+    "L01CB", "L01CD", "L01CE", "L01DB", "L01EF", "L01FA", "L01XA", "L01XK",
+)
+
+# Domain 2: Dual Systemic Immunosuppression & Targeted Biologic / S1P / JAKi Stacking
+_BCELL_DEPLETOR_INNS: frozenset[str] = frozenset(
+    {
+        "ocrelizumab", "rituximab", "ofatumumab", "obinutuzumab", "inebilizumab",
+        "natalizumab", "ublituximab", "alemtuzumab",
+    }
+)
+_S1P_MODULATOR_INNS: frozenset[str] = frozenset({"fingolimod", "siponimod", "ozanimod", "ponesimod"})
+_JAK_TYK2_INHIBITOR_INNS: frozenset[str] = frozenset(
+    {
+        "tofacitinib", "baricitinib", "upadacitinib", "filgotinib",
+        "abrocitinib", "deucravacitinib", "ruxolitinib", "fedratinib",
+    }
+)
+_TNF_INHIBITOR_INNS: frozenset[str] = frozenset(
+    {"adalimumab", "infliximab", "etanercept", "golimumab", "certolizumab pegol"}
+)
+_OTHER_BIOLOGIC_DMARD_INNS: frozenset[str] = frozenset(
+    {
+        "tocilizumab", "sarilumab", "siltuximab", "secukinumab", "ixekizumab",
+        "ustekinumab", "guselkumab", "risankizumab", "anakinra", "abatacept",
+        "vedolizumab", "belimumab",
+    }
+)
+_CLASSICAL_CNI_INNS: frozenset[str] = frozenset({"tacrolimus", "cyclosporine", "voclosporin"})
+_CLASSICAL_MTOR_INNS: frozenset[str] = frozenset({"sirolimus", "everolimus"})
+_CLASSICAL_IMMUNO_INNS: frozenset[str] = (
+    _CLASSICAL_CNI_INNS
+    | _CLASSICAL_MTOR_INNS
+    | frozenset(
+        {
+            "mycophenolate", "azathioprine", "mercaptopurine", "thioguanine",
+            "methotrexate", "leflunomide", "teriflunomide",
+            "cyclophosphamide", "cladribine", "dimethyl fumarate",
+        }
+    )
+)
+
+# Domain 3: Oral Polyvalent Cation / Antacid Chelation Safety Net (STRICTLY ORAL)
+_ORAL_AL_MG_ANTACID_INNS: frozenset[str] = frozenset({"almagate", "sucralfate", "magnesium"})
+_ORAL_IRON_INNS: frozenset[str] = frozenset({"ferrous sulfate", "sucroferric oxyhydroxide", "multivitamin"})
+_ORAL_POLYVALENT_CATION_INNS: frozenset[str] = (
+    _ORAL_AL_MG_ANTACID_INNS
+    | _ORAL_IRON_INNS
+    | frozenset(
+        {
+            "calcium carbonate", "calcium acetate",
+            "zinc", "zinc acetate",
+            "sevelamer", "lanthanum carbonate",
+            "bismuth subsalicylate", "bismuth subcitrate",
+            "sodium alginate",
+        }
+    )
+)
+_INSTI_SPACING_INNS: frozenset[str] = frozenset({"dolutegravir", "bictegravir", "elvitegravir"})
+_ORAL_FQ_INNS: frozenset[str] = frozenset({"ciprofloxacin", "levofloxacin", "moxifloxacin", "norfloxacin"})
+_ORAL_TETRACYCLINE_INNS: frozenset[str] = frozenset({"doxycycline", "minocycline", "tetracycline", "lymecycline"})
+_ORAL_BISPHOSPHONATE_INNS: frozenset[str] = frozenset({"alendronate", "risedronate", "ibandronate"})
+_THYROID_HORMONE_INNS: frozenset[str] = frozenset({"levothyroxine", "liothyronine"})
+_WILSON_CHELATOR_INNS: frozenset[str] = frozenset({"trientine", "penicillamine"})
+_DOPA_IRON_VICTIM_INNS: frozenset[str] = frozenset({"levodopa", "methyldopa"})
+
+
+def _is_myelotoxic_immuno_or_chemo(drug: NormalizedDrug) -> bool:
+    if drug.inn_en in _SYSTEMIC_MYELOTOXIC_IMMUNO_INNS:
+        return True
+    if "myelosuppression" in PD_RISK_TAGS.get(drug.inn_en, set()):
+        return True
+    atc = _drug_atc(drug)
+    if atc.startswith(_MYELOTOXIC_CHEMO_ATC_PREFIXES) and drug.inn_en != "chlormethine":
+        return True
+    return False
+
+
+def _is_bcell_depletor(drug: NormalizedDrug) -> bool:
+    return drug.inn_en in _BCELL_DEPLETOR_INNS or _drug_atc(drug).startswith(("L01FA", "L04AG03", "L04AG06", "L04AG14"))
+
+
+def _is_s1p_modulator(drug: NormalizedDrug) -> bool:
+    return drug.inn_en in _S1P_MODULATOR_INNS or _drug_atc(drug).startswith("L04AE")
+
+
+def _is_jak_tyk2(drug: NormalizedDrug) -> bool:
+    return drug.inn_en in _JAK_TYK2_INHIBITOR_INNS or _drug_atc(drug).startswith("L04AF")
+
+
+def _is_tnf_inhibitor(drug: NormalizedDrug) -> bool:
+    return drug.inn_en in _TNF_INHIBITOR_INNS or _drug_atc(drug).startswith("L04AB")
+
+
+def _is_targeted_immuno(drug: NormalizedDrug) -> bool:
+    return (
+        _is_bcell_depletor(drug)
+        or _is_s1p_modulator(drug)
+        or _is_jak_tyk2(drug)
+        or _is_tnf_inhibitor(drug)
+        or drug.inn_en in _OTHER_BIOLOGIC_DMARD_INNS
+    )
+
+
+def _pair_already_covers_topic(
+    interactions: list[InteractionFinding],
+    pair_key: tuple[str, str],
+    keywords: tuple[str, ...],
+) -> bool:
+    for ex in interactions:
+        if len(ex.involved_drugs_en) == 2 and tuple(sorted(ex.involved_drugs_en)) == pair_key:
+            blob = f"{ex.title_es} {' '.join(ex.shared_pathways)} {ex.clinical_detail_es}".lower()
+            if any(kw in blob for kw in keywords):
+                return True
+    return False
+
 
 def _is_ppi_or_pcab_drug(drug: NormalizedDrug) -> bool:
     if drug.inn_en in _PPI_AND_PCAB_CLASS_INNS:
@@ -1837,6 +1998,284 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
 
+    # 21. Class-level Myelosuppression / Agranulocytosis Stacking Safety Net (v2.31.2)
+    _MYELO_TOPIC_KWS = ("agranulocit", "mielosupres", "pancitopen", "neutropen", "leucopen", "médula ósea", "medula osea")
+    for a, b in combinations(drugs, 2):
+        if a.source_combo_brand and a.source_combo_brand == b.source_combo_brand:
+            continue
+        pair_set = {a.inn_en, b.inn_en}
+        if pair_set == {"sulfamethoxazole", "trimethoprim"}:
+            continue
+        a_trig = a.inn_en in _AGRANULOCYTOSIS_HIGH_RISK_INNS or a.inn_en in _MYELOTOXIC_ANTIINFECTIVE_INNS
+        b_trig = b.inn_en in _AGRANULOCYTOSIS_HIGH_RISK_INNS or b.inn_en in _MYELOTOXIC_ANTIINFECTIVE_INNS
+        if not (a_trig or b_trig):
+            continue
+        a_pool = a_trig or _is_myelotoxic_immuno_or_chemo(a) or (a.inn_en == "carbamazepine" and b.inn_en in ("clozapine", "deferiprone"))
+        b_pool = b_trig or _is_myelotoxic_immuno_or_chemo(b) or (b.inn_en == "carbamazepine" and a.inn_en in ("clozapine", "deferiprone"))
+        if not (a_pool and b_pool):
+            continue
+        pair_key = tuple(sorted([a.inn_en, b.inn_en]))
+        if _pair_already_covers_topic(interactions, pair_key, _MYELO_TOPIC_KWS):
+            continue
+
+        has_high_agran = bool(pair_set & _AGRANULOCYTOSIS_HIGH_RISK_INNS)
+        has_ganciclovir = bool(pair_set & {"ganciclovir", "valganciclovir"})
+        has_tmp_smx = bool(pair_set & {"sulfamethoxazole", "trimethoprim"})
+        has_linezolid = "linezolid" in pair_set
+        has_metamizole = "metamizole" in pair_set
+        severe_immuno_with_antiinf = bool(
+            pair_set
+            & {
+                "mycophenolate", "azathioprine", "mercaptopurine", "thioguanine",
+                "methotrexate", "cyclophosphamide", "hydroxyurea", "cladribine",
+                "pyrimethamine", "flucytosine", "zidovudine",
+            }
+        )
+        # Mild PJP prophylaxis nuance for cotrimoxazole + MMF/anti-CD20/S1P/leflunomide, or linezolid + anti-CD20/S1P
+        if has_high_agran or has_ganciclovir:
+            sev_m = "major"
+            often_int = False
+        elif has_tmp_smx and (pair_set & {"azathioprine", "mercaptopurine", "thioguanine", "methotrexate", "cyclophosphamide", "hydroxyurea", "cladribine", "pyrimethamine", "flucytosine", "zidovudine"}):
+            sev_m = "major"
+            often_int = False
+        elif has_linezolid and severe_immuno_with_antiinf:
+            sev_m = "major"
+            often_int = False
+        else:
+            sev_m = "moderate"
+            often_int = has_tmp_smx
+
+        short_a = a.inn_es.split(" (")[0].strip()
+        short_b = b.inn_es.split(" (")[0].strip()
+        if has_metamizole:
+            meta_drug = a if a.inn_en == "metamizole" else b
+            partner = b if a.inn_en == "metamizole" else a
+            short_p = partner.inn_es.split(" (")[0].strip()
+            title_m = f"RIESGO HEMATOLÓGICO (AGRANULOCITOSIS / MIELOSUPRESIÓN): Metamizol + {short_p}"
+            pat_title_m = f"Cuidado con las defensas: combinar Metamizol con {short_p} puede bajar bruscamente los glóbulos blancos"
+            pat_sum_m = (
+                f"Metamizol tiene un riesgo poco frecuente pero grave de bajar las defensas (agranulocitosis), que se suma al efecto "
+                f"inmunosupresor/mielotóxico de {short_p}. Consulta con tu médico si conviene usar otra opción analgésica (como paracetamol)."
+            )
+            clin_m = (
+                f"Riesgo aditivo de agranulocitosis idiosincrásica y mielosupresión al asociar metamizol con {short_p} "
+                "(EMA PRAC 2024 · AEMPS MUH (FV) 15/2018 · SmPC §4.3–§4.5)."
+            )
+            mgmt_m = (
+                f"Evitar metamizol cuando exista alternativa analgésica segura (p. ej. paracetamol si no hay contraindicación hepática) "
+                f"y vigilar signos precoces de agranulocitosis con hemograma urgente ante fiebre o odinofagia."
+            )
+            alts_m = [
+                TherapeuticOption(
+                    option_id=f"myelo_swap_metamizole_apap_{partner.inn_en}",
+                    action_type="switch_drug",
+                    target_drug_es=meta_drug.inn_es,
+                    label_es="Valorar Paracetamol en lugar de Metamizol (evita agranulocitosis idiosincrásica)",
+                    rationale_es="Paracetamol carece de riesgo de agranulocitosis o mielosupresión aditiva sobre inmunosupresores (verificar techo diario según función hepática/peso).",
+                    public_formulary_friendly=True,
+                )
+            ]
+            owner_m: ResolutionOwner = "shared"
+        elif has_tmp_smx and sev_m == "moderate":
+            title_m = f"Mielosupresión aditiva posible: {short_a} + {short_b} (confirmar si es profilaxis PJP)"
+            pat_title_m = f"Vigilar defensas (hemograma) al combinar {short_a} con {short_b}"
+            pat_sum_m = (
+                f"Si {short_a}/{short_b} fue indicado en dosis bajas como prevención de infecciones por tu especialista, suele mantenerse con análisis de sangre periódicos; "
+                "si es un antibiótico puntual para infección urinaria, pregunta si existe alternativa."
+            )
+            clin_m = (
+                f"Antagonismo de folatos / toxicidad medular aditiva potencial entre {short_a} y {short_b}. "
+                "Diferenciar profilaxis PJP a dosis bajas (intencional con hemograma periódico) de tratamiento empírico evitable."
+            )
+            mgmt_m = "Confirmar si corresponde a profilaxis PJP prescrita por especialista (mantener con hemograma periódico); si es tratamiento empírico de ITU, valorar alternativa sin cotrimoxazol."
+            alts_m = []
+            owner_m = "prescriber"
+        else:
+            title_m = f"RIESGO DE MIELOSUPRESIÓN / AGRANULOCITOSIS ADITIVA: {short_a} + {short_b}"
+            pat_title_m = f"Combinación que puede bajar demasiado las defensas: {short_a} + {short_b}"
+            pat_sum_m = (
+                f"Tanto {short_a} como {short_b} pueden disminuir los glóbulos blancos o las plaquetas. Requiere revisión médica antes de combinarlos "
+                "y análisis de sangre estrechos si el especialista decide mantenerlos."
+            )
+            clin_m = (
+                f"Toxicidad hematológica aditiva (neutropenia grave, agranulocitosis o pancitopenia) al combinar {short_a} y {short_b} "
+                "(FDA SPL §5/§7 · EMA EPAR SmPC §4.3–§4.5)."
+            )
+            mgmt_m = (
+                "Evitar la combinación si existe alternativa terapéutica no mielotóxica; si es clínicamente indispensable, "
+                "realizar hemograma completo con recuento absoluto de neutrófilos (RAN) seriado."
+            )
+            alts_m = []
+            owner_m = "prescriber"
+
+        _merge_or_append_pd(
+            interactions,
+            InteractionFinding(
+                drug_a_es=a.inn_es,
+                drug_b_es=b.inn_es,
+                drug_a_en=a.inn_en,
+                drug_b_en=b.inn_en,
+                involved_drugs_en=[a.inn_en, b.inn_en],
+                severity=sev_m,  # type: ignore[arg-type]
+                actionability_tier=_tier_from_severity(sev_m),
+                resolution_owner=owner_m,
+                spacing_solvable=False,
+                is_often_intentional=often_int,
+                mechanism_type="PD",
+                shared_pathways=["Mielosupresión / agranulocitosis aditiva (médula ósea y neutrófilos)"],
+                title_es=title_m,
+                patient_title_es=pat_title_m,
+                patient_summary_es=pat_sum_m,
+                clinical_detail_es=clin_m,
+                red_flag_symptoms_es=[
+                    "fiebre ≥38 °C o escalofríos",
+                    "dolor de garganta intenso o úlceras en la boca",
+                    "infecciones inusuales o moretones/sangrados espontáneos",
+                ],
+                symptoms_to_watch_es=["fiebre", "dolor de garganta o llagas bucales", "fatiga marcada o moretones"],
+                management_es=mgmt_m,
+                structured_alternatives=alts_m,
+                monitoring_labs_es=["Hemograma completo con fórmula leucocitaria (recuento absoluto de neutrófilos — RAN) y plaquetas"],
+                source="EMA PRAC 2024 · AEMPS CIMA SmPC §4.3–§4.5 · FDA SPL §5/§7",
+            ),
+        )
+
+    # 22. Class-level Dual Systemic Immunosuppression & Anti-CD20 / Biologic / S1P / JAKi Stacking (v2.31.2)
+    _DUAL_IMMUNO_KWS = ("inmunosupres", "biológico", "biologico", "depleción", "deplecion", "anti-cd20", "duplicidad de inmunosupresor")
+    for a, b in combinations(drugs, 2):
+        if a.source_combo_brand and a.source_combo_brand == b.source_combo_brand:
+            continue
+        a_targ = _is_targeted_immuno(a)
+        b_targ = _is_targeted_immuno(b)
+        a_class = a.inn_en in _CLASSICAL_IMMUNO_INNS
+        b_class = b.inn_en in _CLASSICAL_IMMUNO_INNS
+        if not ((a_targ or a_class) and (b_targ or b_class)):
+            continue
+        pair_set = {a.inn_en, b.inn_en}
+        pair_key = tuple(sorted([a.inn_en, b.inn_en]))
+        if _pair_already_covers_topic(interactions, pair_key, _DUAL_IMMUNO_KWS):
+            continue
+
+        # Tier C: Standard transplant & LN backbones — exempt from dual-immuno alarm (KDIGO/AURORA gold standard)
+        if (
+            (pair_set & _CLASSICAL_CNI_INNS and pair_set & {"mycophenolate", "azathioprine"})
+            or (pair_set & _CLASSICAL_MTOR_INNS and pair_set & ({"mycophenolate"} | _CLASSICAL_CNI_INNS))
+        ):
+            continue
+
+        sev_im: str | None = None
+        often_int_im = False
+        pathway_im = "Inmunosupresión sistémica dual aditiva (riesgo de infecciones graves/oportunistas)"
+
+        # Tier A1: Targeted × Targeted (biologic+biologic, anti-CD20+anti-CD20, anti-CD20+S1P, biologic+JAKi, etc.)
+        if a_targ and b_targ:
+            sev_im = "major"
+            pathway_im = "Doble inmunomodulación dirigida (biológico / anti-CD20 / S1P / iJAK)"
+        # Tier A2 / B: Targeted × Classical
+        elif (a_targ and b_class) or (b_targ and a_class):
+            targ = a if a_targ else b
+            clas = b if a_targ else a
+            # Tier B intentional guideline combos (ACR/EULAR RA/PsA, ECCO IBD SONIC, BLISS-LN)
+            is_mtx_anchor = clas.inn_en == "methotrexate" and (
+                _is_tnf_inhibitor(targ)
+                or targ.inn_en in (
+                    "tocilizumab", "sarilumab", "secukinumab", "ixekizumab", "ustekinumab",
+                    "guselkumab", "risankizumab", "abatacept", "anakinra", "rituximab",
+                    "belimumab", "tofacitinib", "baricitinib", "upadacitinib", "filgotinib",
+                )
+            )
+            is_lef_anchor = clas.inn_en == "leflunomide" and (
+                _is_tnf_inhibitor(targ) or targ.inn_en in ("tocilizumab", "abatacept", "rituximab")
+            )
+            is_ibd_sle_thio = clas.inn_en in ("azathioprine", "mercaptopurine") and (
+                _is_tnf_inhibitor(targ) or targ.inn_en in ("ustekinumab", "vedolizumab", "belimumab")
+            )
+            is_bliss_ln = clas.inn_en == "mycophenolate" and targ.inn_en == "belimumab"
+            if is_mtx_anchor or is_lef_anchor or is_ibd_sle_thio or is_bliss_ln:
+                sev_im = "moderate"
+                often_int_im = True
+            else:
+                sev_im = "major"
+                if _is_bcell_depletor(targ):
+                    pathway_im = "Depleción de linfocitos B (anti-CD20/CD19) + inmunosupresor sistémico (riesgo infeccioso/LMP)"
+        # Tier A3: Classical hazardous duplications & antimetabolite stacking
+        else:
+            if (
+                pair_set == {"leflunomide", "teriflunomide"}
+                or len(pair_set & {"azathioprine", "mercaptopurine", "thioguanine"}) == 2
+                or ("mycophenolate" in pair_set and bool(pair_set & {"azathioprine", "mercaptopurine", "thioguanine"}))
+                or pair_set == {"sirolimus", "everolimus"}
+                or len(pair_set & _CLASSICAL_CNI_INNS) == 2
+                or ("cyclophosphamide" in pair_set and bool(pair_set & {"mycophenolate", "azathioprine", "mercaptopurine", "methotrexate", "leflunomide", "cladribine"}))
+                or ("methotrexate" in pair_set and bool(pair_set & {"azathioprine", "mercaptopurine", "mycophenolate", "leflunomide", "cladribine"}))
+            ):
+                sev_im = "major"
+                pathway_im = "Duplicidad o apilamiento de inmunosupresores clásicos (toxicidad medular e infecciosa grave)"
+
+        if not sev_im:
+            continue
+
+        short_a = a.inn_es.split(" (")[0].strip()
+        short_b = b.inn_es.split(" (")[0].strip()
+        if often_int_im:
+            title_im = f"Inmunosupresión combinada habitual ({short_a} + {short_b}): vigilar infecciones y analítica"
+            pat_title_im = f"Combinación habitual de especialista ({short_a} + {short_b}): vigilar infecciones y controles de sangre"
+            pat_sum_m_im = (
+                f"{short_a} y {short_b} suelen indicarse juntos por reumatología, digestivo o nefrología para controlar mejor la enfermedad. "
+                "Nunca los suspendas por tu cuenta; acude a tus análisis periódicos y consulta ante fiebre persistente o herpes zóster."
+            )
+            clin_im = (
+                f"Combinación inmunomoduladora contemplada en guías ACR/EULAR/ECCO/KDIGO ({short_a} + {short_b}): "
+                "incremento moderado de riesgo infeccioso que requiere cribado basal (VHB/TB), vacunación inactivada y hemograma/perfil hepático periódicos."
+            )
+            mgmt_im = "Mantener según pauta del especialista; evitar vacunas de virus vivos atenuados y monitorizar hemograma, perfil hepático y signos precoces de infección."
+        else:
+            title_im = f"INMUNOSUPRESIÓN SISTÉMICA DUAL DE ALTO RIESGO: {short_a} + {short_b}"
+            pat_title_im = f"Dos tratamientos fuertes sobre las defensas a la vez ({short_a} + {short_b}): confirmar con tu especialista"
+            pat_sum_m_im = (
+                f"Combinar {short_a} con {short_b} suma dos potentes moduladores de las defensas y eleva el riesgo de infecciones graves u oportunistas. "
+                "No suspendas ninguno de golpe, pero confirma con el equipo especialista si ambos deben coexistir."
+            )
+            clin_im = (
+                f"Coadministración no recomendada de doble inmunosupresión sistémica ({short_a} + {short_b}): "
+                "riesgo elevado de infecciones graves/oportunistas, reactivación viral (VHB/VZ/LMP) y citopenias sin beneficio demostrado (FDA SPL §5/§7 · EMA EPAR §4.4–§4.5)."
+            )
+            mgmt_im = (
+                "Conciliar urgentemente con neurología/trasplante/reumatología para confirmar si existe solapamiento inadvertido o periodo de lavado pendiente; "
+                "si se mantiene por indicación excepcional, documentar vigilancia hematológica, serológica e infecciosa estrecha y evitar vacunas vivas."
+            )
+
+        _merge_or_append_pd(
+            interactions,
+            InteractionFinding(
+                drug_a_es=a.inn_es,
+                drug_b_es=b.inn_es,
+                drug_a_en=a.inn_en,
+                drug_b_en=b.inn_en,
+                involved_drugs_en=[a.inn_en, b.inn_en],
+                severity=sev_im,  # type: ignore[arg-type]
+                actionability_tier=_tier_from_severity(sev_im),
+                resolution_owner="prescriber",
+                spacing_solvable=False,
+                is_often_intentional=often_int_im,
+                mechanism_type="PD",
+                shared_pathways=[pathway_im],
+                title_es=title_im,
+                patient_title_es=pat_title_im,
+                patient_summary_es=pat_sum_m_im,
+                clinical_detail_es=clin_im,
+                red_flag_symptoms_es=[
+                    "fiebre persistente, escalofríos o tos con falta de aire",
+                    "herpes zóster (ampollas dolorosas en franja) o llagas bucales",
+                    "síntomas neurológicos nuevos progresivos (debilidad, visión borrosa o confusión)",
+                ],
+                symptoms_to_watch_es=["fiebre", "infecciones respiratorias o urinarias repetidas", "lesiones cutáneas dolorosas"],
+                management_es=mgmt_im,
+                monitoring_labs_es=["Hemograma con recuento de linfocitos/neutrófilos (CBC/RAN)", "Perfil hepático y vigilancia de infecciones / reactivación viral"],
+                source="FDA SPL §5/§7 · EMA EPAR SmPC §4.4–§4.5 · Guías ACR/EULAR/ECCO/KDIGO",
+            ),
+        )
+
 
 def evaluate_exposure_alerts(
     drugs: list[NormalizedDrug],
@@ -2193,6 +2632,11 @@ def analyze_concomitant_interactions(
                             f"Atención: la dosis ingresada ({dose_lbl}) supera el límite máximo FDA de 20 mg/día junto a {other.inn_es}."
                         )
 
+            safe_owner: ResolutionOwner = (
+                curated.resolution_owner  # type: ignore[assignment]
+                if curated.resolution_owner in ("prescriber", "pharmacist", "shared")
+                else "pharmacist"
+            )
             interactions.append(
                 InteractionFinding(
                     drug_a_es=a.inn_es,
@@ -2202,7 +2646,7 @@ def analyze_concomitant_interactions(
                     involved_drugs_en=[a.inn_en, b.inn_en],
                     severity=eff_sev,  # type: ignore[arg-type]
                     actionability_tier=eff_tier,
-                    resolution_owner=curated.resolution_owner,  # type: ignore[arg-type]
+                    resolution_owner=safe_owner,
                     spacing_solvable=curated.spacing_solvable,
                     is_often_intentional=curated.is_often_intentional,
                     dose_note_es=dose_note,
@@ -2422,6 +2866,199 @@ def analyze_concomitant_interactions(
                 )
             )
 
+    # 1C. Class-level Oral Polyvalent Cation / Antacid Chelation Safety Net (v2.31.2)
+    # Covers ALL oral Al/Mg/Ca/Fe/Zn/Bi/La/Sevelamer chelators against chelation-sensitive oral victims!
+    oral_chelators = [d for d in drugs if d.inn_en in _ORAL_POLYVALENT_CATION_INNS]
+    if oral_chelators:
+        for chel in oral_chelators:
+            for vic in drugs:
+                if vic.inn_en == chel.inn_en or vic.inn_en in _ORAL_POLYVALENT_CATION_INNS:
+                    continue
+                if chel.source_combo_brand and chel.source_combo_brand == vic.source_combo_brand:
+                    continue
+                pair_key = tuple(sorted([chel.inn_en, vic.inn_en]))
+                if pair_key in pk_covered_pairs:
+                    continue
+
+                sev_c: str | None = None
+                spacing_ok = True
+                owner_c: ResolutionOwner = "pharmacist"
+                window_es = "separar ≥2 horas"
+                detail_c = ""
+                title_c = ""
+                pat_title_c = ""
+                pat_sum_c = ""
+                mgmt_c = ""
+                labs_c: list[str] = []
+                short_ch = chel.inn_es.split(" (")[0].strip()
+                short_v = vic.inn_es.split(" (")[0].strip()
+
+                if vic.inn_en == "raltegravir":
+                    if chel.inn_en in _ORAL_AL_MG_ANTACID_INNS:
+                        sev_c = "major"
+                        spacing_ok = False
+                        owner_c = "prescriber"
+                        title_c = f"CONTRAINDICADO / NO RECOMENDADO: {short_ch} reduce Raltegravir incluso separando tomas"
+                        pat_title_c = f"Evitar {short_ch} junto a Raltegravir (bloquea el antiviral incluso en horarios distintos)"
+                        pat_sum_c = f"Los antiácidos o sales con aluminio/magnesio ({short_ch}) reducen drásticamente Raltegravir aunque se separen las horas, con riesgo de rebote viral."
+                        detail_c = "Quelación de integrasa con Al3+/Mg2+: ↓Cmin de raltegravir 41–75 % incluso espaciado (FDA Isentress §7 · EMA EPAR §4.5)."
+                        mgmt_c = f"Evitar {short_ch} (Al/Mg) en pacientes con Raltegravir; consultar al equipo de infectología por alternativa."
+                        labs_c = ["Carga viral VIH"]
+                    elif chel.inn_en == "calcium carbonate":
+                        sev_c = "moderate"
+                        spacing_ok = True
+                        owner_c = "prescriber"
+                        window_es = "confirmar pauta BID y separar tomas"
+                        title_c = f"Quelación parcial con Calcio: verificar pauta de Raltegravir con {short_ch}"
+                        pat_title_c = f"Confirmar horarios y pauta de Raltegravir junto a {short_ch}"
+                        pat_sum_c = f"{short_ch} puede bajar la absorción de Raltegravir (especialmente en pauta una vez al día)."
+                        detail_c = "Carbonato cálcico no se recomienda con raltegravir 1.200 mg QD; en 400 mg BID separar y confirmar con infectología (FDA SPL §7)."
+                        mgmt_c = "Confirmar esquema con infectología y separar la toma de calcio."
+                elif vic.inn_en in _INSTI_SPACING_INNS:
+                    sev_c = "major"
+                    window_es = "separar ≥2 h ANTES o ≥6 h DESPUÉS"
+                    title_c = f"QUELACIÓN ANTIRRETROVIRAL: {short_ch} bloquea absorción de {short_v} (separar ≥2 h antes / ≥6 h después)"
+                    pat_title_c = f"Separar {short_v} de {short_ch} para que el tratamiento VIH no pierda fuerza"
+                    pat_sum_c = f"{short_ch} se une a {short_v} en el intestino e impide su absorción, arriesgando rebote viral. Toma {short_v} al menos 2 h antes o 6 h después de {short_ch}."
+                    detail_c = f"Quelación directa por cationes polivalentes ({short_ch}) sobre inhibidor de integrasa ({short_v}): caída marcada de AUC/Cmin (FDA SPL §7 · DHHS/EACS)."
+                    mgmt_c = f"Administrar {short_v} al menos 2 horas ANTES o 6 horas DESPUÉS de {short_ch}."
+                    labs_c = ["Carga viral VIH"]
+                elif vic.inn_en in _ORAL_FQ_INNS:
+                    sev_c = "major"
+                    window_es = "separar ≥2 h ANTES o ≥4–6 h DESPUÉS"
+                    title_c = f"ABSORCIÓN BLOQUEADA (QUELACIÓN): {short_ch} reduce drásticamente {short_v}"
+                    pat_title_c = f"Separar el antibiótico {short_v} de {short_ch} para que haga efecto"
+                    pat_sum_c = f"{short_ch} atrapa a {short_v} en el estómago e impide que pase a la sangre (↓50–90 %), lo que puede hacer fallar la infección."
+                    detail_c = f"Complejos insolubles entre cationes polivalentes ({short_ch}) y fluoroquinolona oral ({short_v}): ↓AUC 50–90 % (FDA SPL §7 · AEMPS CIMA §4.5)."
+                    mgmt_c = f"Tomar {short_v} al menos 2 horas ANTES o 4–6 horas DESPUÉS de {short_ch}."
+                elif vic.inn_en in _ORAL_TETRACYCLINE_INNS:
+                    sev_c = "moderate"
+                    window_es = "separar ≥2–3 horas"
+                    title_c = f"Quelación gastrointestinal: {short_ch} reduce absorción de {short_v} (separar ≥2–3 h)"
+                    pat_title_c = f"Separar {short_v} al menos 2–3 horas de {short_ch}"
+                    pat_sum_c = f"{short_ch} se une a {short_v} en el estómago y resta eficacia al antibiótico; basta con tomarlos separados por 2 a 3 horas."
+                    detail_c = f"Quelación gastrointestinal por cationes polivalentes ({short_ch}) sobre tetraciclina ({short_v}): ↓absorción 40–85 % (FDA SPL §7 · AEMPS CIMA §4.5)."
+                    mgmt_c = f"Espaciar {short_v} y {short_ch} al menos 2–3 horas en el pastillero."
+                elif vic.inn_en in _ORAL_BISPHOSPHONATE_INNS:
+                    sev_c = "major"
+                    window_es = "tomar en ayunas solo con agua y separar ≥2 horas"
+                    title_c = f"ABSORCIÓN ANULADA: {short_ch} impide absorber {short_v} (separar ≥2 h)"
+                    pat_title_c = f"Tomar {short_v} solo con agua en ayunas y separar ≥2 h de {short_ch}"
+                    pat_sum_c = f"{short_v} ya se absorbe muy poco de por sí (<1 %); si se junta con {short_ch}, prácticamente no llega al hueso."
+                    detail_c = f"Quelación luminal por cationes polivalentes ({short_ch}) anula la absorción oral de {short_v} (FDA SPL §2/§7 · AEMPS CIMA §4.5)."
+                    mgmt_c = f"Administrar {short_v} al despertar solo con agua simple y esperar al menos 30–60 min para desayunar y ≥2 horas antes de tomar {short_ch}."
+                elif vic.inn_en in _THYROID_HORMONE_INNS:
+                    sev_c = "major" if chel.inn_en in ("sevelamer", "lanthanum carbonate", "sucroferric oxyhydroxide") else "moderate"
+                    window_es = "separar ≥4 horas"
+                    title_c = f"Menor absorción tiroidea: {short_ch} reduce absorción de {short_v} (separar ≥4 h)"
+                    pat_title_c = f"Separar {short_v} al menos 4 horas de {short_ch}"
+                    pat_sum_c = f"{short_ch} retiene {short_v} en el intestino y puede descontrolar la tiroides (TSH). Toma {short_v} al despertar y deja {short_ch} para 4 horas después."
+                    detail_c = f"Adsorción/quelación intestinal de {short_v} por {short_ch} (↓absorción tiroidea → elevación de TSH; FDA SPL §7 · ATA Guidelines)."
+                    mgmt_c = f"Separar {short_v} y {short_ch} al menos 4 horas y controlar TSH a las 6–8 semanas si se inicia uso crónico."
+                    labs_c = ["TSH y T4 libre (6–8 semanas si uso crónico)"]
+                elif vic.inn_en == "mycophenolate":
+                    sev_c = "moderate"
+                    window_es = "separar ≥2 horas"
+                    title_c = f"Quelación gastrointestinal: {short_ch} reduce absorción de Micofenolato (separar ≥2 h)"
+                    pat_title_c = f"Separar {short_ch} al menos 2 horas de Micofenolato"
+                    pat_sum_c = (
+                        f"Los antiácidos o sales minerales ({short_ch}) reducen la absorción de Micofenolato si se toman juntos. "
+                        f"Separar las tomas al menos 2 horas en el pastillero protege el efecto de tu inmunosupresor."
+                    )
+                    detail_c = (
+                        f"Quelación/adsorción digestiva de Micofenolato mofetilo (MMF) por {short_ch} (↓Cmax ~33 %, ↓AUC ~17–37 %; "
+                        "FDA CellCept §7 · EMA EPAR §4.5): mitigable mediante separación horaria ≥2 horas."
+                    )
+                    mgmt_c = f"Separar {short_ch} al menos 2 horas antes o después de Micofenolato (anotar explícitamente en pastillero)."
+                elif vic.inn_en == "eltrombopag":
+                    sev_c = "major"
+                    window_es = "separar ≥2 h ANTES o ≥4 h DESPUÉS"
+                    title_c = f"QUELACIÓN GRAVE: {short_ch} reduce ~70 % la absorción de Eltrombopag"
+                    pat_title_c = f"Separar Eltrombopag de {short_ch} para evitar caída de plaquetas"
+                    pat_sum_c = f"{short_ch} bloquea casi por completo la absorción de Eltrombopag (↓70 %), con riesgo de bajada brusca de plaquetas."
+                    detail_c = f"Quelación intensa de eltrombopag por cationes polivalentes ({short_ch}): ↓AUC ~70 % (FDA Promacta §2/§7)."
+                    mgmt_c = f"Tomar Eltrombopag al menos 2 horas ANTES o 4 horas DESPUÉS de {short_ch} y lácteos."
+                    labs_c = ["Recuento de plaquetas"]
+                elif vic.inn_en == "baloxavir marboxil":
+                    sev_c = "major"
+                    window_es = "omitir el día de la toma o separar ≥4 h"
+                    title_c = f"ABSORCIÓN BLOQUEADA: {short_ch} reduce eficacia de Baloxavir marboxil"
+                    pat_title_c = f"NO tomar {short_ch} junto a Baloxavir (antiviral de gripe)"
+                    pat_sum_c = f"{short_ch} reduce 35–48 % la absorción de la dosis única de Baloxavir; evita minerales y antiácidos alrededor de la toma."
+                    detail_c = f"Quelación por cationes polivalentes ({short_ch}) reduce Cmax/AUC de baloxavir 35–48 % (FDA Xofluza §7)."
+                    mgmt_c = f"Evitar coadministración de {short_ch} con Baloxavir marboxil (omitir ese día o separar ≥4 horas)."
+                elif vic.inn_en in _WILSON_CHELATOR_INNS:
+                    sev_c = "major"
+                    owner_c = "prescriber" if chel.inn_en in ("zinc", "zinc acetate") else "pharmacist"
+                    window_es = "separar ≥2–3 horas"
+                    title_c = f"Quelación recíproca: {short_ch} inactiva a {short_v} (separar ≥2–3 h)"
+                    pat_title_c = f"Separar {short_v} al menos 2–3 horas de {short_ch}"
+                    pat_sum_c = f"{short_ch} y {short_v} se neutralizan entre sí en el intestino si se toman juntos."
+                    detail_c = f"Quelación directa entre {short_v} y cationes ({short_ch}), perdiendo efecto quelante de cobre (FDA SPL §7)."
+                    mgmt_c = f"Separar {short_v} y {short_ch} al menos 2–3 horas y confirmar pauta con hepatología/neurología."
+                elif vic.inn_en in _DOPA_IRON_VICTIM_INNS and chel.inn_en in _ORAL_IRON_INNS:
+                    sev_c = "moderate"
+                    window_es = "separar ≥2 horas"
+                    title_c = f"Quelación por hierro oral: {short_ch} reduce absorción de {short_v} (separar ≥2 h)"
+                    pat_title_c = f"Separar {short_v} al menos 2 horas de {short_ch}"
+                    pat_sum_c = f"El hierro oral ({short_ch}) reduce 30–50 % la absorción de {short_v}, pudiendo empeorar los síntomas entre dosis."
+                    detail_c = f"Quelación catecólica directa por sales de hierro ({short_ch}) reduce AUC de {short_v} 30–51 % (FDA Sinemet §7)."
+                    mgmt_c = f"Tomar {short_ch} separado al menos 2 horas de {short_v}."
+                elif vic.inn_en == "deferasirox" and chel.inn_en in ("almagate", "sucralfate"):
+                    sev_c = "major"
+                    spacing_ok = False
+                    owner_c = "prescriber"
+                    title_c = f"NO RECOMENDADO: {short_ch} (aluminio) con Deferasirox"
+                    pat_title_c = f"Evitar antiácidos con aluminio ({short_ch}) mientras tomas Deferasirox"
+                    pat_sum_c = f"Deferasirox tiene afinidad por el aluminio contenido en {short_ch}; evita combinarlos y consulta por otra opción gástrica."
+                    detail_c = "FDA Exjade/Jadenu §7 / EMA EPAR §4.5: no coadministrar deferasirox con antiácidos que contengan aluminio."
+                    mgmt_c = "Evitar antiácidos con aluminio durante el tratamiento con deferasirox."
+                elif vic.inn_en in ("gabapentin", "sotalol") and chel.inn_en in ("almagate", "sucralfate"):
+                    sev_c = "moderate"
+                    window_es = "separar ≥2 horas"
+                    title_c = f"Menor absorción con antiácido Al/Mg: separar {short_v} ≥2 h de {short_ch}"
+                    pat_title_c = f"Separar {short_v} al menos 2 horas de {short_ch}"
+                    pat_sum_c = f"{short_ch} reduce ~20–25 % la absorción de {short_v} si se toman al mismo tiempo; basta con separarlos 2 horas."
+                    detail_c = f"Antiácidos Al/Mg ({short_ch}) reducen la biodisponibilidad oral de {short_v} ~20–25 % (FDA SPL §7)."
+                    mgmt_c = f"Administrar {short_v} al menos 2 horas después de {short_ch}."
+                elif vic.inn_en == "deferiprone":
+                    sev_c = "moderate"
+                    window_es = "separar ≥4 horas"
+                    title_c = f"Quelación de cationes: separar Deferiprona ≥4 h de {short_ch}"
+                    pat_title_c = f"Separar Deferiprona al menos 4 horas de {short_ch}"
+                    pat_sum_c = f"{short_ch} puede unirse a Deferiprona en el estómago y reducir su efecto."
+                    detail_c = f"FDA Ferriprox §7: separar deferiprona al menos 4 horas de suplementos o antiácidos con cationes polivalentes ({short_ch})."
+                    mgmt_c = f"Separar Deferiprona y {short_ch} al menos 4 horas."
+
+                if not sev_c:
+                    continue
+
+                pk_covered_pairs.add(pair_key)
+                interactions.append(
+                    InteractionFinding(
+                        drug_a_es=vic.inn_es,
+                        drug_b_es=chel.inn_es,
+                        drug_a_en=vic.inn_en,
+                        drug_b_en=chel.inn_en,
+                        involved_drugs_en=[vic.inn_en, chel.inn_en],
+                        severity=sev_c,  # type: ignore[arg-type]
+                        actionability_tier=_tier_from_severity(sev_c),
+                        resolution_owner=owner_c,
+                        spacing_solvable=spacing_ok,
+                        mechanism_type="PK",
+                        shared_pathways=[f"Quelación / adsorción GI por cationes polivalentes ({window_es})"],
+                        title_es=title_c,
+                        patient_title_es=pat_title_c,
+                        patient_summary_es=pat_sum_c,
+                        clinical_detail_es=detail_c,
+                        red_flag_symptoms_es=["pérdida de efecto del tratamiento si se toman a la misma hora"],
+                        symptoms_to_watch_es=["falta de control de síntomas si coinciden en horario"],
+                        management_es=mgmt_c,
+                        monitoring_labs_es=labs_c,
+                        source="FDA SPL §7 · EMA EPAR SmPC §4.5 · AEMPS CIMA",
+                    )
+                )
+
     # 2. Additive pharmacodynamic risks — MERGED with existing PK alerts (never suppressed!)
     _detect_pharmacodynamic_interactions(drugs, profile, interactions)
 
@@ -2455,8 +3092,8 @@ def analyze_concomitant_interactions(
             ),
         )
 
-    # 3. DDInter 2.0 SQLite batch fallback ONLY for pairs not yet covered by curated/phenoconversion/PD
-    # Suppress: (a) intra-combo same-tablet pairs, (b) known clinically safe/synergistic/obsolete DDInter pairs,
+    # 3. OpenFDA SPL batch fallback ONLY for pairs not yet covered by curated/phenoconversion/PD
+    # Suppress: (a) intra-combo same-tablet pairs, (b) known clinically safe/synergistic pairs,
     # and (c) pairs already subsumed by a 3-drug Triple Whammy interaction!
     _DDINTER_SUPPRESSED_SAFE_PAIRS: set[tuple[str, str]] = {
         ("clopidogrel", "rabeprazole"),

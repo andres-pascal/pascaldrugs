@@ -2069,7 +2069,7 @@ DRUG_CATALOG: list[DrugEntry] = [
     ),
     DrugEntry(
         inn_en="valerian",
-        inn_es="Valeriana / Pasiflora (Natural)",
+        inn_es="Valeriana (Natural)",
         rxcui="236391",
         atc_code="N05CM09",
         therapeutic_class_es="Planta medicinal relajante",
@@ -3020,7 +3020,8 @@ def normalize_text(value: str) -> str:
     cleaned = _DOSE_REGEX.sub(" ", cleaned)
     if not _PROTECTED_BRAND_NUMBER_RE.search(cleaned):
         cleaned = _BARE_DOSE_SUFFIX_REGEX.sub(" ", cleaned)
-    # Normalize hyphens, underscores & minor punctuation to spaces so "XL-3" == "XL 3", "Co-Diovan" == "Co Diovan" & Pascal Clínico snake_case IDs match seamlessly
+    # Normalize slash spacing ("/" == " / ") and hyphens/punctuation so display/query spacing never breaks matching
+    cleaned = re.sub(r"\s*/\s*", " / ", cleaned)
     cleaned = re.sub(r"[-–—.,_]+", " ", cleaned)
     return " ".join(cleaned.split())
 
@@ -3103,10 +3104,20 @@ _LASA_SILENT_DENYLIST: set[str] = {
 }
 
 
+def _strip_parentheticals(value: str) -> str:
+    """Iteratively strip balanced parentheticals (handles nested parens like 'Fab / F(ab')2')."""
+    cleaned = value
+    while True:
+        next_cleaned = re.sub(r"\s*\([^()]*\)", " ", cleaned)
+        if next_cleaned == cleaned:
+            break
+        cleaned = next_cleaned
+    return " ".join(cleaned.split()).strip()
+
+
 def _base_inn_es(inn_es: str) -> str:
     """Return normalized primary Spanish name before '(' or '/' (e.g. 'Paracetamol (Acetaminofén)' -> 'paracetamol')."""
-    base = re.sub(r"\s*\([^)]*\)", " ", inn_es)
-    base = base.split("/")[0].strip()
+    base = _strip_parentheticals(inn_es).split("/")[0].strip()
     return normalize_text(base)
 
 
@@ -3180,10 +3191,13 @@ def _rebuild_drug_indexes() -> None:
         keys = {
             inn_en_norm,
             inn_es_norm,
+            normalize_text(_strip_parentheticals(entry.inn_es)),
             base_es_norm,
             normalize_text(disp_en),
+            normalize_text(_strip_parentheticals(disp_en)),
             _base_inn_es(disp_en),
             normalize_text(disp_pt),
+            normalize_text(_strip_parentheticals(disp_pt)),
             _base_inn_es(disp_pt),
             *(an for _, an in alias_pairs),
         }
@@ -3199,6 +3213,9 @@ def _rebuild_drug_indexes() -> None:
 
     for combo in COMBO_CATALOG:
         COMBO_BY_ALIAS[normalize_text(combo.brand_display)] = combo
+        pre_combo = normalize_text(_strip_parentheticals(combo.brand_display))
+        if pre_combo and pre_combo not in DRUG_BY_ALIAS and pre_combo != "antigripal combinado":
+            COMBO_BY_ALIAS.setdefault(pre_combo, combo)
         all_alias_pairs = tuple((a, normalize_text(a)) for a in (combo.brand_display, *combo.aliases))
         fuzzy_combo_aliases = tuple((a, normalize_text(a)) for a in combo.aliases if len(normalize_text(a)) >= 4)
         _COMBO_SEARCH_INDEX.append(
@@ -3687,8 +3704,52 @@ def _match_combo_by_ingredient_parts(raw: str) -> ComboProduct | None:
     return None
 
 
+_ROUTE_ONLY_TOKENS: frozenset[str] = frozenset({
+    "iv", "im", "sc", "vo", "po", "it", "sl", "pr", "inh",
+    "inhalado", "topico", "topica", "oral", "intraarterial",
+})
+
+
+def _split_top_level_delimiters(text: str) -> list[str]:
+    """Split on '+', '/', ';', or word 'con' ONLY at parenthesis depth 0 so '(Carbidopa/Benserazida)' stays intact."""
+    parts: list[str] = []
+    depth = 0
+    buf: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "(":
+            depth += 1
+            buf.append(ch)
+            i += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+            i += 1
+        elif depth == 0 and ch in "+/;":
+            parts.append("".join(buf))
+            buf = []
+            i += 1
+        elif depth == 0 and text[i : i + 3].lower() == "con":
+            prev_ok = i == 0 or not text[i - 1].isalnum()
+            next_ok = (i + 3 == n) or not text[i + 3].isalnum()
+            if prev_ok and next_ok:
+                parts.append("".join(buf))
+                buf = []
+                i += 3
+            else:
+                buf.append(ch)
+                i += 1
+        else:
+            buf.append(ch)
+            i += 1
+    parts.append("".join(buf))
+    return parts
+
+
 def split_multi_drug_input(raw: str) -> list[str]:
-    """Split explicit user-entered combination strings like 'Omeprazol + Ibuprofeno' WITHOUT breaking known combos or numeric slash-doses like 'Augmentine 500/125'."""
+    """Split explicit user-entered combination strings like 'Omeprazol + Ibuprofeno' WITHOUT breaking known combos, synonym slashes, route slashes, or numeric slash-doses like 'Augmentine 500/125'."""
     norm = normalize_text(raw)
     stripped = _strip_safe_packaging_tokens(norm)
     if norm in COMBO_BY_ALIAS or norm in DRUG_BY_ALIAS or stripped in COMBO_BY_ALIAS or stripped in DRUG_BY_ALIAS:
@@ -3698,13 +3759,28 @@ def split_multi_drug_input(raw: str) -> list[str]:
     raw_no_ratio = _LIQUID_CONC_DOSE_REGEX.sub(" ", raw_no_ratio)
     raw_no_ratio = _INLINE_FREQ_PHRASE_RE.sub(" ", raw_no_ratio)
     norm_no_ratio = normalize_text(raw_no_ratio)
-    if norm_no_ratio in COMBO_BY_ALIAS or norm_no_ratio in DRUG_BY_ALIAS:
+    pre_norm = normalize_text(_strip_parentheticals(raw_no_ratio))
+    if (
+        norm_no_ratio in COMBO_BY_ALIAS
+        or norm_no_ratio in DRUG_BY_ALIAS
+        or (pre_norm and (pre_norm in COMBO_BY_ALIAS or pre_norm in DRUG_BY_ALIAS))
+    ):
         return [raw.strip()]
     if _match_combo_by_ingredient_parts(raw) is not None:
         return [raw.strip()]
-    parts = re.split(r"\s*(?:\+|/|;|\bcon\b)\s*", raw_no_ratio.strip(), flags=re.IGNORECASE)
+    parts = _split_top_level_delimiters(raw_no_ratio.strip())
     cleaned = [p.strip() for p in parts if p.strip() and not re.fullmatch(r"\d+(?:[.,]\d+)?", p.strip())]
-    return cleaned if len(cleaned) > 1 else [raw.strip()]
+    if len(cleaned) <= 1:
+        return [raw.strip()]
+    # Protect route-only trailing slashes like 'Inmunoglobulina IV / SC' or 'Cefotaxima IV / IM'
+    if all(normalize_text(p) in _ROUTE_ONLY_TOKENS for p in cleaned[1:]):
+        return [raw.strip()]
+    # Protect synonym slashes (only '/' with no '+' or ';') where every token maps to the SAME single DrugEntry
+    if "/" in raw_no_ratio and "+" not in raw_no_ratio and ";" not in raw_no_ratio:
+        resolved_entries = [DRUG_BY_ALIAS.get(normalize_text(p)) for p in cleaned]
+        if all(e is not None for e in resolved_entries) and len({e.inn_en for e in resolved_entries if e is not None}) == 1:
+            return [raw.strip()]
+    return cleaned
 
 
 def find_local_combo(query: str) -> ComboProduct | None:
@@ -3719,6 +3795,9 @@ def find_local_combo(query: str) -> ComboProduct | None:
         hit2 = COMBO_BY_ALIAS.get(stripped)
         if hit2:
             return hit2
+    # Never let ingredient-part combo heuristics hijack an exact single-INN catalog drug
+    if norm in DRUG_BY_ALIAS or (stripped and stripped in DRUG_BY_ALIAS):
+        return None
     return _match_combo_by_ingredient_parts(query)
 
 

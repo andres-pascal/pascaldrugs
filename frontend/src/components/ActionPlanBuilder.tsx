@@ -1056,7 +1056,7 @@ export function ActionPlanBuilder({
 
     void Promise.allSettled(
       entries.map(([ck, disp]) =>
-        getDrugPosologyReference(disp, {
+        getDrugPosologyReference(ck || disp, {
           ageBand: data.profile_echo.age_band,
           renalStatus: data.profile_echo.renal_status,
           hepaticStatus: data.profile_echo.hepatic_status,
@@ -1093,8 +1093,13 @@ export function ActionPlanBuilder({
           if (idx >= 0) {
             const cur = updatedPos[idx];
             const firstTyp = fetched.typical_regimens?.[0] || null;
-            const nextFreq: PosologyFrequencyCode =
-              cur.frequency_code === "q24h_am" && fetched.default_frequency_code === "q24h_fasting"
+            const isUnauthoredRow = cur.dose_value == null;
+            const nextFreq: PosologyFrequencyCode = isUnauthoredRow
+              ? ((firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
+                  (fetched.default_frequency_code as PosologyFrequencyCode) ||
+                  (cur.frequency_code as PosologyFrequencyCode | undefined) ||
+                  "q24h_am")
+              : cur.frequency_code === "q24h_am" && fetched.default_frequency_code === "q24h_fasting"
                 ? "q24h_fasting"
                 : ((cur.frequency_code as PosologyFrequencyCode | undefined) ||
                     (firstTyp?.frequency_code as PosologyFrequencyCode | undefined) ||
@@ -1115,6 +1120,7 @@ export function ActionPlanBuilder({
                             p.dose_unit ||
                             "mg"),
                     frequency_code: nextFreq,
+                    duration_days: p.duration_days ?? firstTyp?.duration_days_hint ?? null,
                     weekly_day: nextFreq === "weekly" ? p.weekly_day || "L" : p.weekly_day,
                   }
                 : p,

@@ -19,11 +19,15 @@ from app.data.hospital_safety_catalog import (
     AKI_RAPID_ACCUMULATORS,
     ARC_UNDERDOSING_RISK_INNS,
     ASPEN_URL,
+    BENZOS_AND_Z,
     CHILD_PUGH_BC_CONTRA_INNS,
     CHILD_PUGH_C_CONTRA_B_REDUCE_INNS,
     CHILD_PUGH_SPECIFIC_CEILINGS_ES,
     CHOLESTASIS_BILIARY_INNS,
+    CLASSIC_PPIS,
     CRRT_HIGH_CLEARANCE_INNS,
+    DOACS,
+    DPP4_INHIBITORS,
     DYSPHAGIA_ASPIRATION_AMPLIFIERS,
     DYSPHAGIA_ESOPHAGITIS_CAUSTIC_INNS,
     EASL_URL,
@@ -35,6 +39,7 @@ from app.data.hospital_safety_catalog import (
     HD_AVOID_OR_CONTRA_INNS,
     HD_DIALYZABLE_POST_DOSE_INNS,
     HD_NON_DIALYZABLE_INNS,
+    HEPARINS,
     HEPATIC_ENCEPHALOPATHY_PRECIPITANTS,
     HIGH_RISK_QTC_INNS,
     HYPERGLYCEMIA_DKA_INNS,
@@ -46,18 +51,25 @@ from app.data.hospital_safety_catalog import (
     HYPOMAGNESEMIA_INDUCERS,
     HYPONATREMIA_SIADH_TRIGGERS,
     INSULINS,
+    K_DEPLETING_DIURETICS,
     K_SPARING_AGENTS,
     KDIGO_URL,
     LACTIC_AND_METABOLIC_ACIDOSIS_INNS,
     MALNUTRITION_LOW_LEAN_MASS_INNS,
     NPO_ANTIDIABETIC_HOLD_REVIEW_INNS,
     NPO_CRITICAL_BRIDGE_INNS,
+    NRTIS,
     OBESITY_WEIGHT_DOSING_INNS,
+    RAAS_BLOCKERS,
     REFEEDING_ELECTROLYTE_SHIFT_AMPLIFIERS,
     REFEEDING_PHOSPHATE_DEPLETION_TRAPS,
     SGLT2_INHIBITORS,
     SULFONYLUREAS,
     SYSTEMIC_BETA_BLOCKERS,
+    SYSTEMIC_CORTICOSTEROIDS,
+    SYSTEMIC_FLUOROQUINOLONES,
+    SYSTEMIC_NSAIDS,
+    SYSTEMIC_OPIOIDS,
     TIER1_CRITICAL_DNC_INNS,
     TOPICAL_OR_OPHTHALMIC_LOCAL_EXCLUSIONS,
     TPN_CALCIUM_FATAL_PRECIP_INNS,
@@ -229,6 +241,95 @@ def _eval_renal_axis(
         if profile.renal_context == "aki_unstable":
             if inn in AKI_DIRECT_NEPHROTOXINS:
                 sev: HospitalFindingSeverity = "critical" if inn in ("gentamicin", "amikacin", "amphotericin b", "cisplatin", "foscarnet", "vancomycin", "lithium", "methotrexate", "ketorolac", "ibuprofen", "naproxen", "diclofenac") else "major"
+                if inn in SYSTEMIC_NSAIDS:
+                    aki_det = _tr(
+                        lang,
+                        "Los AINEs sistémicos bloquean las prostaglandinas vasodilatadoras de la arteriola aferente, reduciendo abruptamente la filtración glomerular en LRA.",
+                        "Systemic NSAIDs inhibit afferent arteriolar prostaglandins, acutely reducing glomerular filtration in unstable AKI.",
+                        "AINEs sistêmicos bloqueiam prostaglandinas aferentes, reduzindo agudamente a filtração glomerular na LRA instável.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Valorar pausa temporal de AINE sistémico durante LRA inestable y considerar analgesia sin impacto hemodinámico glomerular.",
+                        "Consider holding systemic NSAIDs during unstable AKI and evaluating non-nephrotoxic analgesia.",
+                        "Avaliar pausa temporária de AINE sistêmico na LRA instável e considerar analgesia alternativa.",
+                    )
+                    aki_labs = ["egfr_creatinine", "potassium"]
+                elif inn in RAAS_BLOCKERS:
+                    aki_det = _tr(
+                        lang,
+                        "IECA/ARA-II/aliskireno dilatan la arteriola eferente glomerular y retienen K+, pudiendo profundizar la caída de TFG y la hiperkalemia en LRA inestable.",
+                        "RAAS blockers dilate the efferent glomerular arteriole and retain K+, risking further GFR decline and hyperkalemia during unstable AKI.",
+                        "Bloqueadores do SRAA dilatam a arteríola eferente e retêm K+, podendo agravar a queda da TFG e hipercalemia na LRA.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Evaluar pausa temporal en LRA hemodinámica/depleción de volumen y reevaluar reintroducción al estabilizarse la creatinina.",
+                        "Evaluate temporary hold during volume-depleted/hemodynamic AKI and review re-initiation once stable.",
+                        "Avaliar pausa temporária na LRA hemodinâmica e reintrodução após estabilização.",
+                    )
+                    aki_labs = ["egfr_creatinine", "potassium"]
+                elif inn in SGLT2_INHIBITORS:
+                    aki_det = _tr(
+                        lang,
+                        "Los iSGLT2 inducen diuresis osmótica y retroalimentación tubuloglomerular, aumentando riesgo de depleción de volumen y CAD euglucémica en enfermedad aguda/LRA.",
+                        "SGLT2 inhibitors promote osmotic diuresis and tubuloglomerular constriction, increasing volume-depletion and euglycemic DKA risk in acute AKI.",
+                        "Inibidores SGLT2 induzem diurese osmótica e constrição aferente, elevando risco de hipovolemia e CAD euglicêmica na LRA.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Valorar pausa temporal por reglas de días de enfermedad aguda hasta recuperar volemia y función renal.",
+                        "Review temporary sick-day hold until volume status and kidney function stabilize.",
+                        "Avaliar pausa temporária durante doença aguda até estabilização renal.",
+                    )
+                    aki_labs = ["egfr_creatinine"]
+                elif inn in ("tacrolimus", "cyclosporine", "voclosporin"):
+                    aki_det = _tr(
+                        lang,
+                        "Los inhibidores de calcineurina causan vasoconstricción arteriolar aferente dependiente de concentración y nefrotoxicidad tubular.",
+                        "Calcineurin inhibitors cause concentration-dependent afferent arteriolar vasoconstriction and tubular injury.",
+                        "Inibidores de calcineurina causam vasoconstrição aferente dependente de nível e lesão tubular.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Verificar niveles valle (TDM), estado de volemia y creatinina diaria junto al equipo de trasplante/nefrología.",
+                        "Verify trough levels (TDM), volume status, and daily creatinine with transplant/nephrology.",
+                        "Verificar níveis de vale (TDM), volemia e creatinina diária com nefrologia/transplante.",
+                    )
+                    aki_labs = ["egfr_creatinine", "tacrolimus_trough", "potassium"] if inn == "tacrolimus" else ["egfr_creatinine", "potassium"]
+                elif inn in ("acyclovir", "valacyclovir", "ganciclovir", "valganciclovir", "methotrexate", "oral phosphate salts"):
+                    aki_det = _tr(
+                        lang,
+                        "Alto riesgo de nefropatía por cristales intratubulares o toxicidad tubular aguda si la diuresis o la TFG caen bruscamente.",
+                        "High risk of intratubular crystal nephropathy or acute tubular toxicity when urine output or GFR drops acutely.",
+                        "Alto risco de nefropatia por cristais intratubulares ou lesão tubular aguda com queda súbita de diurese/TFG.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Confirmar hidratación adecuada, velocidad de infusión, ajuste renal dinámico y controles de toxicidad con el equipo clínico.",
+                        "Review hydration, infusion rate, dynamic renal dosing, and toxicity labs with the clinical team.",
+                        "Confirmar hidratação adequada, ajuste renal dinâmico e vigilância laboratorial.",
+                    )
+                    aki_labs = ["egfr_creatinine", "cbc_anc"] if inn in ("methotrexate", "ganciclovir", "valganciclovir") else ["egfr_creatinine"]
+                else:
+                    aki_det = _tr(
+                        lang,
+                        "En LRA la creatinina sérica va rezagada respecto a la TFG real; este fármaco presenta riesgo directo de lesión tubular o nefritis intersticial aguda.",
+                        "In unstable AKI serum creatinine lags behind true GFR; this agent carries direct tubular or acute interstitial nephrotoxicity risk.",
+                        "Na LRA instável a creatinina acompanha com atraso a TFG real; este fármaco oferece risco direto de lesão tubular ou nefrite intersticial.",
+                    )
+                    aki_act = _tr(
+                        lang,
+                        "Revisar necesidad diaria, tendencia de creatinina/diuresis, TDM si aplica y alternativas menos nefrotóxicas con el equipo clínico.",
+                        "Review daily necessity, creatinine/urine output trends, TDM where applicable, and less nephrotoxic alternatives.",
+                        "Revisar necessidade diária, creatinina/diurese, TDM quando aplicável e alternativas menos nefrotóxicas.",
+                    )
+                    if inn == "lithium":
+                        aki_labs = ["egfr_creatinine", "lithium_trough"]
+                    elif inn in ("amphotericin b", "pentamidine", "foscarnet", "gentamicin", "amikacin", "tobramycin"):
+                        aki_labs = ["egfr_creatinine", "potassium"]
+                    else:
+                        aki_labs = ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -246,32 +347,67 @@ def _eval_renal_axis(
                             f"{nm}: nephrotoxin or glomerular hemodynamic modifier in unstable AKI",
                             f"{nm}: nefrotóxico ou modulador hemodinâmico glomerular na LRA instável",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "En lesión renal aguda la creatinina sérica va rezagada respecto a la TFG real; fármacos nefrotóxicos tubulares, cristalúricos o vasoconstrictores aferentes (AINEs/CNI/SRAA/iSGLT2) requieren reevaluación prioritaria.",
-                            "In unstable AKI, serum creatinine lags behind true GFR; tubular nephrotoxins, crystal-forming agents, and glomerular hemodynamic modifiers (NSAIDs/CNIs/RAASi/SGLT2i) warrant urgent clinical reassessment.",
-                            "Na LRA instável a creatinina acompanha com atraso a TFG real; nefrotóxicos tubulares e modificadores hemodinâmicos (AINEs/CNI/SRAA/iSGLT2) exigem reavaliação prioritária.",
-                        ),
+                        clinical_detail_es=aki_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} puede exigir ajuste o pausa temporal mientras el riñón se recupera.",
                             f"{nm} may require temporary adjustment or review while kidney function recovers.",
                             f"{nm} pode exigir ajuste ou revisão temporária enquanto o rim se recupera.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Revisar necesidad diaria, balance hídrico, tendencia de creatinina/diuresis y alternativas menos nefrotóxicas con el equipo clínico.",
-                            "Review daily necessity, volume status, creatinine/urine output trends, and less nephrotoxic alternatives with the clinical team.",
-                            "Revisar necessidade diária, balanço hídrico, tendência de creatinina/diurese e alternativas menos nefrotóxicas com a equipe clínica.",
-                        ),
+                        action_cue_es=aki_act,
                         monitoring_cues_es=["Creatinina sérica diaria", "Diuresis horaria y electrolitos"],
-                        linked_lab_exam_ids=["egfr_creatinine", "potassium"],
+                        linked_lab_exam_ids=aki_labs,
                         source_citation="KDIGO AKI · FDA SPL §5 · AEMPS CIMA §4.4",
                         official_reference_url=KDIGO_URL,
                     ),
                 )
             elif inn in AKI_RAPID_ACCUMULATORS:
                 sev_acc: HospitalFindingSeverity = "critical" if inn in ("metformin", "cefepime", "dabigatran", "fondaparinux", "baclofen", "meperidine", "digoxin", "lithium", "colchicine", "sotalol") else "major"
+                if inn == "metformin":
+                    acc_det = _tr(lang, "Eliminación 100 % renal: en LRA inestable el rápido acúmulo eleva críticamente el riesgo de acidosis láctica (MALA).", "100% renal elimination: rapid accumulation in unstable AKI sharply raises lactic acidosis (MALA) risk.", "Eliminação 100% renal: o acúmulo rápido na LRA eleva criticamente o risco de acidose láctica (MALA).")
+                    acc_act = _tr(lang, "Valorar pausa temporal de metformina en LRA hasta estabilizar TFGe ≥30 mL/min y vigilar lactato/glucemia.", "Review temporary hold until eGFR stabilizes ≥30 mL/min and monitor lactate/glucose.", "Avaliar pausa temporária até estabilizar TFGe ≥30 mL/min e monitorar lactato/glicemia.")
+                    acc_mon = ["Creatinina y TFG dinámica", "Lactato / bicarbonato y glucemia"]
+                    acc_labs = ["egfr_creatinine"]
+                elif inn in (HEPARINS | DOACS | {"fondaparinux"}):
+                    acc_det = _tr(lang, "Depuración renal relevante: las fórmulas crónicas de TFGe sobrestiman el aclaramiento en LRA, elevando el riesgo de hemorragia mayor.", "Significant renal clearance: chronic eGFR equations overestimate clearance in AKI, raising major bleeding risk.", "Depuração renal relevante: fórmulas crônicas superestimam a eliminação na LRA, elevando risco de hemorragia.")
+                    acc_act = _tr(lang, "Verificar ajuste renal, nivel anti-Xa si aplica o puente con alternativa de aclaramiento no renal (p. ej. heparina no fraccionada).", "Review renal dosing, anti-Xa monitoring where applicable, or non-renal bridge (e.g., UFH).", "Verificar ajuste renal, anti-Xa ou alternativa de eliminação não renal (ex.: HNF).")
+                    acc_mon = ["Creatinina y TFG dinámica", "Signos de sangrado / anti-Xa si aplica"]
+                    acc_labs = ["egfr_creatinine", "platelets"]
+                elif inn in ("digoxin", "sotalol", "dofetilide", "flecainide", "disopyramide", "atenolol", "nadolol", "lithium"):
+                    acc_det = _tr(lang, "Eliminación renal predominante de estrecho margen terapéutico: en LRA aumenta rápidamente el riesgo de bradicardia, arritmias/QTc o toxicidad.", "Narrow-TI predominantly renally cleared drug: AKI rapidly raises bradycardia, arrhythmia/QTc, or toxicity risk.", "Fármaco de índice terapêutico estreito e eliminação renal: na LRA eleva rapidamente risco arrítmico/QTc ou toxicidade.")
+                    acc_act = _tr(lang, "Verificar ajuste renal dinámico, ECG y niveles séricos TDM según fármaco.", "Verify dynamic renal dosing, ECG, and drug-specific TDM levels.", "Verificar ajuste renal dinâmico, ECG e níveis séricos TDM.")
+                    acc_mon = ["Creatinina y TFG dinámica", "ECG / niveles TDM según fármaco"]
+                    acc_labs = (
+                        ["egfr_creatinine", "digoxin_level", "potassium"] if inn == "digoxin"
+                        else (["egfr_creatinine", "lithium_trough"] if inn == "lithium"
+                        else (["egfr_creatinine", "qtc_ecg", "potassium"] if inn in ("sotalol", "dofetilide", "flecainide", "disopyramide")
+                        else ["egfr_creatinine"]))
+                    )
+                elif inn in (K_SPARING_AGENTS | {"potassium chloride", "potassium citrate", "potassium phosphate", "magnesium sulfate", "magnesium"}):
+                    acc_det = _tr(lang, "En LRA cae bruscamente la excreción tubular de K+ y Mg2+, con alto riesgo de hiperkalemia grave o hipermagnesemia.", "Acute GFR loss sharply impairs K+/Mg2+ excretion, raising severe hyperkalemia or hypermagnesemia risk.", "Na LRA cai abruptamente a excreção de K+ e Mg2+, com alto risco de hipercalemia ou hipermagnesemia.")
+                    acc_act = _tr(lang, "Evaluar pausa temporal durante LRA inestable y controlar electrolitos séricos seriados.", "Evaluate temporary hold during unstable AKI and monitor serial serum electrolytes.", "Avaliar pausa temporária na LRA instável e monitorar eletrólitos seriados.")
+                    acc_mon = ["Creatinina y TFG dinámica", "Potasio (K+) y magnesio séricos seriados"]
+                    acc_labs = ["egfr_creatinine", "potassium"]
+                elif inn in SULFONYLUREAS:
+                    acc_det = _tr(lang, "Metabolitos activos de eliminación renal: la acumulación en LRA desencadena hipoglucemia grave y prolongada.", "Active renally cleared metabolites accumulate in AKI, risking severe prolonged hypoglycemia.", "Metabólitos ativos de eliminação renal acumulam-se na LRA, causando hipoglicemia grave e prolongada.")
+                    acc_act = _tr(lang, "Valorar pausa temporal durante LRA y reforzar control de glucemia capilar.", "Review temporary hold during AKI and increase capillary glucose monitoring.", "Avaliar pausa temporária na LRA e intensificar glicemia capilar.")
+                    acc_mon = ["Creatinina y TFG dinámica", "Glucemia capilar seriada"]
+                    acc_labs = ["egfr_creatinine", "hba1c"]
+                elif inn in ("cefepime", "meropenem", "ertapenem", "ceftazidime", "ceftazidime/avibactam", "cefotaxime", "cefazolin", "piperacillin/tazobactam", "ampicillin", "benzylpenicillin", "ciprofloxacin", "levofloxacin", "norfloxacin", "acyclovir", "valacyclovir", "ganciclovir", "valganciclovir", "gabapentin", "pregabalin", "baclofen", "amantadine", "fampridine", "levetiracetam", "famotidine", "sucralfate", "tranexamic acid", "morphine", "meperidine", "hydromorphone", "codeine", "tramadol", "tapentadol"):
+                    acc_det = _tr(lang, "Bioacumulación rápida del fármaco o metabolitos activos renales en LRA, con riesgo de encefalopatía, mioclonías, sedación prolongada o convulsiones.", "Rapid accumulation of parent drug or active renal metabolites in AKI risks encephalopathy, myoclonus, prolonged sedation, or seizures.", "Bioacumulação rápida do fármaco ou metabólitos renais ativos na LRA, com risco de encefalopatia, sedação ou convulsões.")
+                    acc_act = _tr(lang, "Revisar pauta renal dinámica o alternativa de eliminación hepática/biliar y vigilar estado neurológico.", "Review dynamic renal dosing or hepatically cleared alternatives and monitor neurologic status.", "Revisar ajuste renal dinâmico ou alternativa hepática e monitorar estado neurológico.")
+                    acc_mon = ["Creatinina y TFG dinámica", "Estado neurológico / nivel de conciencia"]
+                    acc_labs = ["egfr_creatinine"]
+                else:
+                    acc_det = _tr(lang, "Eliminación renal predominante: en LRA el aclaramiento cae por debajo de lo estimado por fórmulas crónicas, elevando riesgo de toxicidad sistémica.", "Predominantly renally cleared agent: acute GFR decline outpaces chronic eGFR estimates, raising systemic toxicity risk.", "Eliminação renal predominante: na LRA a depuração cai mais rápido que fórmulas crônicas, elevando risco de toxicidade.")
+                    acc_act = _tr(lang, "Verificar ajuste renal dinámico, TDM cuando aplique y vigilancia de signos de toxicidad.", "Verify dynamic renal dosing, TDM where applicable, and organ-specific toxicity monitoring.", "Verificar ajuste renal dinâmico, TDM quando aplicável e vigilância de toxicidade.")
+                    acc_mon = ["Creatinina y TFG dinámica", "Vigilancia clínica y analítica de toxicidad"]
+                    acc_labs = (
+                        ["egfr_creatinine", "cpk"] if inn in ("colchicine", "daptomycin")
+                        else (["egfr_creatinine", "cbc_anc"] if inn in ("methotrexate", "flucytosine")
+                        else (["egfr_creatinine", "potassium"] if inn in ("trimethoprim", "sulfamethoxazole")
+                        else ["egfr_creatinine"]))
+                    )
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -289,26 +425,16 @@ def _eval_renal_axis(
                             f"{nm}: high risk of rapid bioaccumulation in unstable AKI",
                             f"{nm}: alto risco de bioacumulação rápida na LRA instável",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Fármaco de eliminación renal predominante o metabolitos activos renales; las fórmulas crónicas de TFGe sobrestiman la depuración durante la fase aguda, con riesgo de neurotoxicidad, acidosis, sangrado o arritmias.",
-                            "Predominantly renally cleared drug or active renal metabolites; chronic eGFR equations overestimate clearance during acute decline, raising toxicity risk (neurotoxicity, acidosis, bleeding, arrhythmias).",
-                            "Fármaco de eliminação renal predominante ou metabólitos ativos; fórmulas crônicas superestimam a depuração na fase aguda, elevando o risco de toxicidade.",
-                        ),
+                        clinical_detail_es=acc_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} puede acumularse rápidamente si el riñón filtra menos de lo habitual.",
                             f"{nm} can build up rapidly when kidney filtration temporarily drops.",
                             f"{nm} pode acumular-se rapidamente quando a filtração renal cai.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Verificar pauta renal dinámica, TDM si aplica o puente con alternativa no renal (p. ej. heparina no fraccionada en lugar de HBPM/fondaparinux).",
-                            "Verify dynamic renal dosing, TDM where applicable, or non-renally cleared alternatives (e.g., UFH instead of LMWH/fondaparinux).",
-                            "Verificar ajuste renal dinâmico, TDM quando aplicável ou alternativas de eliminação não renal.",
-                        ),
-                        monitoring_cues_es=["Creatinina y TFG dinámica", "Signos neurológicos / sangrado / TDM"],
-                        linked_lab_exam_ids=["egfr_creatinine"],
+                        action_cue_es=acc_act,
+                        monitoring_cues_es=acc_mon,
+                        linked_lab_exam_ids=acc_labs,
                         source_citation="KDIGO AKI · FDA SPL §2 · AEMPS CIMA §4.2",
                         official_reference_url=FDA_DAILYMED_URL,
                     ),
@@ -321,6 +447,27 @@ def _eval_renal_axis(
                 None,
             )
             if inn in HD_AVOID_OR_CONTRA_INNS or (hd_stratum_rule and hd_stratum_rule.is_contraindicated):
+                if inn == "metformin":
+                    hd_det = _tr(lang, "Contraindicado en diálisis/ERC terminal por acumulación sistémica y riesgo crítico de acidosis láctica (MALA).", "Contraindicated in dialysis/ESRD due to accumulation and critical lactic acidosis (MALA) risk.", "Contraindicado na diálise/DRC terminal por acúmulo e risco crítico de acidose láctica (MALA).")
+                    hd_labs = ["egfr_creatinine"]
+                elif inn in (DOACS | {"fondaparinux"}):
+                    hd_det = _tr(lang, "Acumulación marcada y alto riesgo de hemorragia mayor en diálisis/ERC terminal (revisar anticoagulación compatible con nefrología).", "Severe accumulation and major bleeding risk in dialysis/ESRD (review dialysis-compatible anticoagulation with nephrology).", "Acúmulo acentuado e alto risco de hemorragia maior na diálise/DRC terminal.")
+                    hd_labs = ["egfr_creatinine", "platelets"]
+                elif inn in ("baclofen", "meperidine", "sucralfate", "voriconazole", "remdesivir"):
+                    hd_det = _tr(lang, "Riesgo severo de neurotoxicidad/encefalopatía (baclofeno/meperidina), toxicidad por aluminio (sucralfato) o acumulación de vehículo ciclodextrina SBECD en formulaciones IV (voriconazol IV/remdesivir).", "Severe neurotoxicity/encephalopathy (baclofen/meperidine), aluminum toxicity (sucralfate), or IV SBECD cyclodextrin vehicle accumulation (IV voriconazole/remdesivir).", "Alto risco de neurotoxicidade, acúmulo de alumínio ou veículo ciclodextrina SBECD em diálise.")
+                    hd_labs = ["egfr_creatinine"]
+                elif inn in (K_SPARING_AGENTS | {"magnesium sulfate", "oral phosphate salts"}):
+                    hd_det = _tr(lang, "Riesgo grave de hiperkalemia, hipermagnesemia o hiperfosfatemia refractaria en diálisis/ERC terminal.", "Severe hyperkalemia, hypermagnesemia, or refractory hyperphosphatemia risk in dialysis/ESRD.", "Alto risco de hipercalemia, hipermagnesemia ou hiperfosfatemia grave em diálise.")
+                    hd_labs = ["egfr_creatinine", "potassium"]
+                elif inn in ("dofetilide", "sotalol"):
+                    hd_det = _tr(lang, "Eliminación renal predominante: acumulación extrema en diálisis con riesgo crítico de prolongación QTc y Torsades de Pointes.", "Predominantly renal clearance: severe accumulation in ESRD/dialysis with critical QTc prolongation and Torsades risk.", "Eliminação renal predominante: acúmulo extremo na diálise com risco crítico de QTc/Torsades.")
+                    hd_labs = ["egfr_creatinine", "qtc_ecg", "potassium"]
+                elif inn == "glibenclamide":
+                    hd_det = _tr(lang, "Metabolitos hipoglucemiantes activos de eliminación renal: riesgo de hipoglucemia grave y prolongada en diálisis.", "Active renally cleared metabolites risk severe prolonged hypoglycemia in dialysis/ESRD.", "Metabólitos ativos renais causam hipoglicemia grave e prolongada na diálise.")
+                    hd_labs = ["egfr_creatinine", "hba1c"]
+                else:
+                    hd_det = _tr(lang, f"Fichas técnicas oficiales desaconsejan o contraindican {nm} en diálisis/ERC terminal por toxicidad sistémica acumulativa o falta de eficacia renal.", f"Official labeling discourages or contraindicates {nm} in dialysis/ESRD due to systemic toxicity or negligible renal clearance.", f"Bulas oficiais desaconselham ou contraindicam {nm} em diálise/DRC terminal por toxicidade sistêmica acumulativa.")
+                    hd_labs = ["egfr_creatinine", "cbc_anc"] if inn == "methotrexate" else ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -338,12 +485,7 @@ def _eval_renal_axis(
                             f"{nm}: discouraged or contraindicated in dialysis / ESRD",
                             f"{nm}: desaconselhado ou contraindicado em diálise / DRC terminal",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Fichas técnicas regulatorias señalan contraindicación o toxicidad grave en diálisis (p. ej. encefalopatía por baclofeno/aluminio de sucralfato, acidosis láctica por metformina, acumulación de ciclodextrina SBECD en voriconazol IV o sangrado por dabigatrán/fondaparinux).",
-                            "Official labeling notes contraindication or severe ESRD toxicity (e.g., baclofen/sucralfate neurotoxicity, metformin lactic acidosis, IV voriconazole SBECD vehicle accumulation, or dabigatran/fondaparinux bleeding).",
-                            "Bulas oficiais indicam contraindicação ou toxicidade grave na diálise (encefalopatia, acidose láctica, acúmulo de veículo SBECD ou sangramento).",
-                        ),
+                        clinical_detail_es=hd_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} suele evitarse en personas en diálisis por riesgo de acumulación.",
@@ -357,12 +499,21 @@ def _eval_renal_axis(
                             "Avaliar alternativa compatível com diálise junto à nefrologia e farmácia hospitalar.",
                         ),
                         monitoring_cues_es=["Revisión nefrológica / farmacia hospitalaria"],
-                        linked_lab_exam_ids=["egfr_creatinine", "potassium"],
+                        linked_lab_exam_ids=hd_labs,
                         source_citation="FDA SPL §4/§5 · AEMPS CIMA §4.2 · EMA EPAR",
                         official_reference_url=FDA_DAILYMED_URL,
                     ),
                 )
             elif inn in HD_DIALYZABLE_POST_DOSE_INNS and profile.renal_context == "hemodialysis":
+                is_cv_hd = inn in (RAAS_BLOCKERS | SYSTEMIC_BETA_BLOCKERS | {"methyldopa"})
+                is_li_hd = inn == "lithium"
+                hd_post_mon = (
+                    ["Horario post-sesión de HD", "Presión arterial intradiálisis"]
+                    if is_cv_hd
+                    else (["Horario post-sesión de HD", "Litemia pre-diálisis / rebote post-HD"] if is_li_hd
+                    else ["Horario relativo a sesión de HD", "Confirmar dosis suplementaria post-HD"])
+                )
+                hd_post_labs = ["egfr_creatinine", "lithium_trough"] if is_li_hd else ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -398,13 +549,25 @@ def _eval_renal_axis(
                             "Coordinate post-dialysis administration timing on HD days and verify protocolized renal dosing.",
                             "Coordenar administração pós-diálise nos dias de sessão e validar esquema renal institucional.",
                         ),
-                        monitoring_cues_es=["Horario relativo a sesión de HD", "TDM si antimicrobiano/antiepiléptico"],
-                        linked_lab_exam_ids=["egfr_creatinine"],
+                        monitoring_cues_es=hd_post_mon,
+                        linked_lab_exam_ids=hd_post_labs,
                         source_citation="FDA SPL §2/§12.3 · AEMPS CIMA §4.2",
                         official_reference_url=AEMPS_CIMA_URL,
                     ),
                 )
             elif inn in HD_NON_DIALYZABLE_INNS and inn in NARROW_THERAPEUTIC_INDEX_NOTES_ES and profile.renal_context == "hemodialysis":
+                if inn in VKAS:
+                    nd_mon, nd_labs = ["INR seriado"], ["inr", "egfr_creatinine"]
+                elif inn == "digoxin":
+                    nd_mon, nd_labs = ["Digoxinemia valle, K+ y ECG"], ["digoxin_level", "potassium", "egfr_creatinine"]
+                elif inn == "tacrolimus":
+                    nd_mon, nd_labs = ["Tacrolimemia valle (TDM)"], ["tacrolimus_trough", "egfr_creatinine"]
+                elif inn == "amiodarone":
+                    nd_mon, nd_labs = ["ECG/QTc, TSH/T4L y perfil hepático"], ["qtc_ecg", "tsh_ft4", "liver_panel"]
+                elif inn == "colchicine":
+                    nd_mon, nd_labs = ["Signos neuromusculares/GI, CPK y hemograma"], ["cpk", "cbc_anc", "egfr_creatinine"]
+                else:
+                    nd_mon, nd_labs = ["Niveles séricos / vigilancia de toxicidad clínica"], ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -436,12 +599,12 @@ def _eval_renal_axis(
                         ),
                         action_cue_es=_tr(
                             lang,
-                            "Evitar suplementación post-HD y reforzar TDM o vigilancia de toxicidad según rango terapéutico.",
-                            "Avoid post-HD supplementation and maintain TDM/toxicity monitoring.",
-                            "Evitar suplementação pós-HD e manter TDM/vigilância de toxicidade.",
+                            "Evitar suplementación post-HD y reforzar controles de laboratorio o vigilancia de toxicidad específicos.",
+                            "Avoid post-HD supplementation and maintain drug-specific lab/toxicity monitoring.",
+                            "Evitar suplementação pós-HD e manter vigilância laboratorial e clínica específica.",
                         ),
-                        monitoring_cues_es=["Niveles séricos TDM según fármaco"],
-                        linked_lab_exam_ids=["egfr_creatinine"],
+                        monitoring_cues_es=nd_mon,
+                        linked_lab_exam_ids=nd_labs,
                         source_citation="FDA SPL §12.3 · EMA EPAR",
                         official_reference_url=EMA_EPAR_URL,
                     ),
@@ -449,6 +612,37 @@ def _eval_renal_axis(
 
         # 3. CRRT (UCI)
         if profile.renal_context == "crrt" and inn in CRRT_HIGH_CLEARANCE_INNS:
+            is_aed_crrt = inn in ("levetiracetam", "lacosamide", "gabapentin", "pregabalin")
+            crrt_det = (
+                _tr(
+                    lang,
+                    "Flujos de efluente estándar en TRRC/CRRT (20–35 mL/kg/h) depuran continuamente este antiepiléptico/gabapentinoide; usar dosis de anuria conlleva riesgo de crisis convulsivas o pérdida de control neurológico.",
+                    "Standard CRRT effluent rates (20–35 mL/kg/h) continuously clear this antiepileptic/gabapentinoid; applying anuric/IHD dosing risks breakthrough seizures or loss of neurologic control.",
+                    "Taxas padrão de efluente em CRRT (20–35 mL/kg/h) depuram continuamente este antiepiléptico/gabapentinoide, elevando o risco de crises convulsivas em doses anúricas.",
+                )
+                if is_aed_crrt
+                else _tr(
+                    lang,
+                    "Flujos de efluente estándar en TRRC/CRRT (20–35 mL/kg/h) depuran antimicrobianos hidrofílicos de baja unión proteica de forma equivalente a ClCr ~25–50 mL/min; aplicar dosis anúricas conlleva riesgo de fracaso terapéutico en sepsis.",
+                    "Standard CRRT effluent rates (20–35 mL/kg/h) clear hydrophilic low-protein-bound antimicrobials similarly to CrCl ~25–50 mL/min; applying anuric/IHD regimens risks antimicrobial failure in sepsis.",
+                    "Taxas padrão de efluente em CRRT (20–35 mL/kg/h) depuram antimicrobianos hidrofílicos de modo equivalente a ClCr ~25–50 mL/min; doses anúricas elevam risco de falha em sepse.",
+                )
+            )
+            crrt_act = (
+                _tr(
+                    lang,
+                    "Verificar dosis de mantenimiento ajustada a tasa de efluente CRRT y monitorizar control clínico/niveles séricos según disponibilidad con farmacia clínica UCI.",
+                    "Verify effluent-rate-adjusted maintenance dosing and monitor clinical response/serum levels with ICU clinical pharmacy.",
+                    "Verificar dose de manutenção ajustada à taxa de efluente CRRT e monitorar resposta clínica/níveis com equipe de UTI.",
+                )
+                if is_aed_crrt
+                else _tr(
+                    lang,
+                    "Verificar dosis de carga completa, ajuste según tasa de efluente/modalidad CRRT y monitorización farmacocinética (TDM si disponible) con farmacia clínica UCI.",
+                    "Verify full loading dose, effluent-rate-adjusted maintenance, and early TDM where available with ICU clinical pharmacy.",
+                    "Verificar dose de ataque completa, ajuste pela taxa de efluente e TDM precoce quando disponível com farmácia clínica de UTI.",
+                )
+            )
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -466,25 +660,15 @@ def _eval_renal_axis(
                         f"{nm}: substantial CRRT clearance — avoid anuric/IHD underdosing",
                         f"{nm}: depuração contínua relevante em CRRT — evitar subdosagem de esquema anúrico",
                     ),
-                    clinical_detail_es=_tr(
-                        lang,
-                        "Flujos de efluente estándar en TRRC/CRRT (20–35 mL/kg/h) depuran solutos hidrofílicos de baja unión proteica de forma equivalente a ClCr ~25–50 mL/min; aplicar dosis de hemodiálisis intermitente conlleva riesgo de fracaso antimicrobiano en shock séptico o crisis convulsivas.",
-                        "Standard CRRT effluent rates (20–35 mL/kg/h) clear hydrophilic low-protein-bound solutes similarly to CrCl ~25–50 mL/min; applying anuric/IHD regimens risks antimicrobial failure in septic shock or breakthrough seizures.",
-                        "Taxas padrão de efluente em CRRT (20–35 mL/kg/h) depuram solutos hidrofílicos de modo equivalente a ClCr ~25–50 mL/min; doses anúricas/HD elevam risco de falha terapêutica.",
-                    ),
+                    clinical_detail_es=crrt_det,
                     patient_summary_es=_tr(
                         lang,
                         f"La terapia renal continua en UCI requiere protocolo de dosis específico para {nm}.",
                         f"Continuous ICU kidney therapy requires dedicated CRRT dosing protocols for {nm}.",
                         f"A terapia renal contínua em UTI requer protocolo específico de dose para {nm}.",
                     ),
-                    action_cue_es=_tr(
-                        lang,
-                        "Verificar dosis de carga completa, ajuste según tasa de efluente/modalidad CRRT y TDM precoz (vancomicina/aminoglucósidos/betalactámicos) con farmacia clínica UCI.",
-                        "Verify full loading dose, effluent-rate-adjusted maintenance, and early TDM with ICU clinical pharmacy.",
-                        "Verificar dose de ataque completa, ajuste pela taxa de efluente e TDM precoce com farmácia clínica de UTI.",
-                    ),
-                    monitoring_cues_es=["Tasa de efluente CRRT (mL/kg/h)", "TDM precoz / función renal residual"],
+                    action_cue_es=crrt_act,
+                    monitoring_cues_es=["Tasa de efluente CRRT (mL/kg/h)", "Control clínico / niveles séricos si aplica"],
                     linked_lab_exam_ids=["egfr_creatinine"],
                     source_citation="KDIGO AKI · Surviving Sepsis · EMA EPAR",
                     official_reference_url=KDIGO_URL,
@@ -494,6 +678,28 @@ def _eval_renal_axis(
         # 4. Augmented Renal Clearance (ARC, ICU GFR >130 mL/min)
         if profile.renal_context == "arc_hyperfiltration" and inn in ARC_UNDERDOSING_RISK_INNS:
             is_edox = inn == "edoxaban"
+            is_arc_anticoag = inn in (HEPARINS | DOACS | {"fondaparinux"}) and not is_edox
+            is_arc_bl = inn in ("piperacillin/tazobactam", "meropenem", "cefepime", "ceftazidime", "ceftazidime/avibactam", "cefotaxime", "cefazolin", "ceftriaxone", "ampicillin", "amoxicillin", "clavulanic acid", "benzylpenicillin")
+            if is_edox:
+                arc_det = _tr(lang, "En edoxabán (FA no valvular), ficha técnica FDA incluye advertencia en recuadro por menor eficacia y mayor riesgo de ACV isquémico con ClCr >95 mL/min.", "Edoxaban carries an FDA Boxed Warning for reduced efficacy and increased ischemic stroke risk in NVAF patients with CrCl >95 mL/min.", "Edoxabana possui alerta em caixa da FDA por menor eficácia e maior risco de AVC isquêmico com ClCr >95 mL/min.")
+                arc_act = _tr(lang, "Valorar anticoagulante alternativo sin restricción en ClCr elevado.", "Consider an alternative anticoagulant without high-CrCl restriction.", "Avaliar anticoagulante alternativo sem restrição para ClCr elevado.")
+                arc_mon = ["Aclaramiento de creatinina medido", "Revisión de anticoagulante alternativo"]
+            elif is_arc_anticoag:
+                arc_det = _tr(lang, "La hiperfiltración renal (ClCr >130 mL/min) acelera la eliminación renal de este anticoagulante, pudiendo generar subexposición y riesgo tromboembólico.", "Augmented renal clearance (CrCl >130 mL/min) accelerates renal clearance of this anticoagulant, risking subtherapeutic exposure and VTE.", "A hiperfiltração renal acelera a depuração deste anticoagulante, elevando risco de subexposição tromboembólica.")
+                arc_act = _tr(lang, "Considerar monitorización anti-Xa (en HBPM) o pauta/alternativa anticoagulante adecuada al aclaramiento con equipo UCI.", "Consider anti-Xa monitoring (LMWH) or upper-range/alternative anticoagulation with ICU team.", "Considerar monitorização anti-Xa (HBPM) ou alternativa anticoagulante com equipe de UTI.")
+                arc_mon = ["Aclaramiento medido", "Nivel anti-Xa si HBPM / vigilancia trombótica"]
+            elif inn == "levetiracetam":
+                arc_det = _tr(lang, "La hiperfiltración renal (frecuente en neuro-UCI/TCE/HSA) acelera la depuración de levetiracetam y eleva el riesgo de crisis convulsivas intercurrentes.", "ARC (common in neuro-ICU/TBI/SAH) accelerates levetiracetam clearance and raises breakthrough seizure risk.", "A hiperfiltração renal acelera a eliminação de levetiracetam, elevando risco de crises convulsivas.")
+                arc_act = _tr(lang, "Revisar rango superior autorizado en ficha técnica y control clínico/niveles séricos si están disponibles.", "Review upper labeled dosing and clinical/serum level monitoring where available.", "Revisar limite superior em bula e vigilância clínica/níveis séricos se disponíveis.")
+                arc_mon = ["Aclaramiento de creatinina medido", "Control de crisis / niveles si aplica"]
+            elif is_arc_bl:
+                arc_det = _tr(lang, "La hiperfiltración renal (ClCr >130 mL/min en sepsis/trauma/UCI) acorta la semivida de betalactámicos y reduce %fT>MIC, exponiendo a fracaso antimicrobiano.", "Augmented renal clearance (CrCl >130 mL/min in sepsis/trauma/ICU) shortens beta-lactam half-life and reduces %fT>MIC, risking treatment failure.", "A hiperfiltração renal encurta a meia-vida de betalactâmicos e reduz %fT>MIC, com risco de falha antimicrobiana.")
+                arc_act = _tr(lang, "Considerar perfusión extendida/continua, rango superior autorizado o TDM de betalactámicos con equipo UCI.", "Consider extended/continuous infusion, upper-range labeled dosing, or beta-lactam TDM with ICU pharmacy.", "Considerar infusão estendida/contínua ou limite superior em bula com equipe de UTI.")
+                arc_mon = ["Aclaramiento medido", "Estrategia de perfusión extendida / TDM si aplica"]
+            else:
+                arc_det = _tr(lang, "La hiperfiltración renal (ClCr >130 mL/min) acelera la depuración y reduce el AUC/exposición antimicrobiana, elevando el riesgo de fracaso terapéutico.", "Augmented renal clearance (CrCl >130 mL/min) accelerates elimination and lowers antimicrobial AUC/exposure, raising treatment failure risk.", "A hiperfiltração renal acelera a eliminação e reduz AUC/exposição antimicrobiana.")
+                arc_act = _tr(lang, "Considerar rango superior autorizado y TDM precoz (vancomicina AUC o niveles de aminoglucósidos si aplica) con farmacia clínica UCI.", "Consider upper-range labeled dosing and early TDM (vancomycin AUC or aminoglycoside levels where applicable) with ICU pharmacy.", "Considerar limite superior em bula e TDM precoce quando aplicável com farmácia clínica de UTI.")
+                arc_mon = ["Aclaramiento medido", "TDM precoz / vigilancia de respuesta clínica"]
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -511,37 +717,15 @@ def _eval_renal_axis(
                         f"{nm}: subtherapeutic underdosing risk in Augmented Renal Clearance (ARC)" + (" — FDA Boxed Warning" if is_edox else ""),
                         f"{nm}: risco de subdosagem por hiperfiltração renal (ARC)" + (" — Alerta em Caixa FDA" if is_edox else ""),
                     ),
-                    clinical_detail_es=_tr(
-                        lang,
-                        "En edoxabán (FA no valvular), ficha técnica FDA incluye advertencia en recuadro por menor eficacia y mayor riesgo de ACV isquémico con ClCr >95 mL/min."
-                        if is_edox
-                        else "La hiperfiltración renal (ClCr >130 mL/min en sepsis, trauma, quemados o neuro-UCI) acorta la semivida y reduce %fT>MIC / AUC, exponiendo a fracaso terapéutico o crisis convulsivas.",
-                        "Edoxaban carries an FDA Boxed Warning for reduced efficacy and increased ischemic stroke risk in NVAF patients with CrCl >95 mL/min."
-                        if is_edox
-                        else "Augmented renal clearance (CrCl >130 mL/min in sepsis, trauma, burns, or neuro-ICU) accelerates elimination, reducing %fT>MIC or AUC and risking treatment failure.",
-                        "Edoxabana possui alerta em caixa da FDA por menor eficácia e maior risco de AVC isquêmico com ClCr >95 mL/min."
-                        if is_edox
-                        else "A hiperfiltração renal (ClCr >130 mL/min em sepse, trauma ou neuro-UTI) acelera a eliminação e reduz %fT>MIC ou AUC, com risco de falha terapêutica.",
-                    ),
+                    clinical_detail_es=arc_det,
                     patient_summary_es=_tr(
                         lang,
                         f"El riñón hiperactivo en hospitalización puede eliminar {nm} demasiado rápido.",
                         f"Hyperactive kidney filtration can clear {nm} faster than expected.",
                         f"A hiperfiltração renal pode eliminar {nm} rápido demais.",
                     ),
-                    action_cue_es=_tr(
-                        lang,
-                        "Valorar anticoagulante alternativo sin restricción en ClCr elevado."
-                        if is_edox
-                        else "Considerar perfusión extendida/continua en betalactámicos, rango superior autorizado o TDM precoz (vancomicina/anti-Xa/levetiracetam) con equipo UCI.",
-                        "Consider an alternative anticoagulant without high-CrCl restriction."
-                        if is_edox
-                        else "Consider extended/continuous beta-lactam infusions, upper-range labeled dosing, or early TDM (vancomycin/anti-Xa/levetiracetam) with ICU pharmacy.",
-                        "Avaliar anticoagulante alternativo sem restrição para ClCr elevado."
-                        if is_edox
-                        else "Considerar infusão estendida/contínua de betalactâmicos, limite superior em bula ou TDM precoce com equipe de UTI.",
-                    ),
-                    monitoring_cues_es=["Aclaramiento medido / TDM precoz (vancomicina, anti-Xa, betalactámicos)"],
+                    action_cue_es=arc_act,
+                    monitoring_cues_es=arc_mon,
                     linked_lab_exam_ids=["egfr_creatinine"],
                     source_citation="FDA SPL · Surviving Sepsis · EMA EPAR",
                     official_reference_url=FDA_DAILYMED_URL,
@@ -572,11 +756,24 @@ def _eval_renal_axis(
                     (stratum_ckd_rule.contra_or_cap_reason_es if stratum_ckd_rule else None)
                     or r_alert
                     or (
-                        f"Tope renal de referencia en ficha técnica: ≤{cap_val:g} {spec.canonical_unit}/día."
+                        _tr(
+                            lang,
+                            f"Tope renal de referencia en ficha técnica: ≤{cap_val:g} {spec.canonical_unit}/día.",
+                            f"Reference renal daily ceiling in official labeling: ≤{cap_val:g} {spec.canonical_unit}/day.",
+                            f"Limite renal diário de referência em bula: ≤{cap_val:g} {spec.canonical_unit}/dia.",
+                        )
                         if (cap_val is not None and spec)
-                        else "Requiere verificación de ajuste renal según ficha técnica oficial."
+                        else _tr(
+                            lang,
+                            "Requiere verificación de ajuste renal según ficha técnica oficial.",
+                            "Requires renal dose verification per official labeling.",
+                            "Requer verificação de ajuste renal conforme bula oficial.",
+                        )
                     )
                 )
+                ckd_affects_k = inn in (RAAS_BLOCKERS | K_SPARING_AGENTS | SYSTEMIC_NSAIDS | {"trimethoprim", "sulfamethoxazole"})
+                ckd_mon = ["Creatinina sérica y TFGe", "Potasio sérico (K+)"] if ckd_affects_k else ["Creatinina sérica y TFGe"]
+                ckd_labs = ["egfr_creatinine", "potassium"] if ckd_affects_k else ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -607,8 +804,8 @@ def _eval_renal_axis(
                             "Confirm renal daily ceiling or alternative in official labeling and Agreed Plan.",
                             "Confirmar limite diário renal ou alternativa na bula oficial e no Plano Acordado.",
                         ),
-                        monitoring_cues_es=["Creatinina sérica y TFGe", "Potasio si fármaco SRAA/ARM"],
-                        linked_lab_exam_ids=["egfr_creatinine"],
+                        monitoring_cues_es=ckd_mon,
+                        linked_lab_exam_ids=ckd_labs,
                         source_citation="FDA SPL §2 · AEMPS CIMA §4.2 · KDIGO",
                         official_reference_url=AEMPS_CIMA_URL,
                     ),
@@ -643,6 +840,24 @@ def _eval_hepatic_axis(
         # Child-Pugh B or C (decompensated cirrhosis)
         if cp in ("child_b", "child_c"):
             if inn in CHILD_PUGH_BC_CONTRA_INNS:
+                if inn in SYSTEMIC_NSAIDS:
+                    cpbc_det = _tr(lang, "En cirrosis descompensada (Child-Pugh B/C), los AINEs sistémicos precipitan síndrome hepatorrenal (SHR-LRA), retención hidrosalina resistente a diuréticos y hemorragia digestiva/variceal (EASL/AASLD).", "In decompensated cirrhosis (Child-Pugh B/C), systemic NSAIDs precipitate hepatorenal syndrome (HRS-AKI), diuretic-resistant ascites, and GI/variceal bleeding (EASL/AASLD).", "Na cirrose descompensada, AINEs sistêmicos precipitam síndrome hepatorrenal (SHR-LRA) e hemorragia varicosa (EASL/AASLD).")
+                    cpbc_labs = ["liver_panel", "egfr_creatinine"]
+                elif inn in (VKAS | DOACS):
+                    cpbc_det = _tr(lang, "Contraindicado o alto riesgo de hemorragia mayor/variceal por coagulopatía hepática y aclaramiento reducido en Child-Pugh B/C.", "Contraindicated or high major/variceal bleeding risk due to hepatic coagulopathy and reduced clearance in Child-Pugh B/C.", "Contraindicado ou alto risco de hemorragia maior/varicosa por coagulopatia hepática em Child-Pugh B/C.")
+                    cpbc_labs = ["liver_panel", "inr", "platelets"]
+                elif inn == "metformin":
+                    cpbc_det = _tr(lang, "En hepatopatía avanzada/Child-Pugh B-C se deteriora la depuración hepática de lactato, elevando el riesgo de acidosis láctica (MALA).", "Advanced liver disease/Child-Pugh B-C impairs hepatic lactate clearance, raising lactic acidosis (MALA) risk.", "Na hepatopatia avançada reduz-se a depuração hepática de lactato, elevando o risco de acidose láctica (MALA).")
+                    cpbc_labs = ["liver_panel", "egfr_creatinine"]
+                elif inn in ("simvastatin", "lovastatin", "atorvastatin", "gemfibrozil", "fenofibrate", "bezafibrate", "ciprofibrate"):
+                    cpbc_det = _tr(lang, "Contraindicado en hepatopatía activa/cirrosis descompensada por aumento marcado de exposición sistémica (>10× en estatinas) y riesgo de miopatía/hepatotoxicidad.", "Contraindicated in active liver disease/decompensated cirrhosis due to markedly elevated systemic exposure and myopathy/hepatotoxicity risk.", "Contraindicado na hepatopatia ativa/cirrose descompensada por aumento marcante de exposição e risco de miopatia/hepatotoxicidade.")
+                    cpbc_labs = ["liver_panel", "cpk"]
+                elif inn in ("acetazolamide", "methenamine"):
+                    cpbc_det = _tr(lang, "Favorece hiperamonemia y precipitación de encefalopatía hepática en cirrosis descompensada (EASL/AASLD).", "Promotes hyperammonemia and hepatic encephalopathy precipitation in decompensated cirrhosis (EASL/AASLD).", "Favorece hiperamonemia e precipitação de encefalopatia hepática na cirrose descompensada.")
+                    cpbc_labs = ["liver_panel", "potassium"]
+                else:
+                    cpbc_det = _tr(lang, "Contraindicado o desaconsejado en Child-Pugh B/C por alto riesgo de descompensación hepática, DILI grave o marcada acumulación sistémica (FDA SPL · EASL/AASLD).", "Contraindicated or discouraged in Child-Pugh B/C due to high risk of hepatic decompensation, severe DILI, or marked systemic accumulation (FDA SPL · EASL/AASLD).", "Contraindicado ou desaconselhado em Child-Pugh B/C por risco de descompensação hepática, DILI grave ou acúmulo sistêmico.")
+                    cpbc_labs = ["liver_panel", "cbc_anc", "platelets"] if inn in ("methotrexate", "valproic acid") else ["liver_panel", "inr"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -660,12 +875,7 @@ def _eval_hepatic_axis(
                             f"{nm}: contraindicated or high decompensation risk in Child-Pugh B/C cirrhosis",
                             f"{nm}: contraindicado ou alto risco de descompensação em cirrose Child-Pugh B/C",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "En cirrosis descompensada (Child-Pugh B/C), las guías EASL/AASLD y fichas técnicas advierten contraindicación o riesgo severo de síndrome hepatorrenal (AINEs), sangrado variceal/coagulopatía, DILI fulminante o acidosis láctica.",
-                            "In decompensated cirrhosis (Child-Pugh B/C), EASL/AASLD guidance and product labels warn of contraindication or severe risks (HRS-AKI with NSAIDs, variceal/coagulopathy bleeding, DILI decompensation, or lactic acidosis).",
-                            "Na cirrose descompensada (Child-Pugh B/C), diretrizes EASL/AASLD e bulas alertam para contraindicação ou risco grave de síndrome hepatorrenal, sangramento ou DILI.",
-                        ),
+                        clinical_detail_es=cpbc_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} suele evitarse cuando el hígado está debilitado o hay cirrosis avanzada.",
@@ -679,7 +889,7 @@ def _eval_hepatic_axis(
                             "Avaliar substituição por alternativa segura em hepatopatia avançada com hepatologia/clínica médica.",
                         ),
                         monitoring_cues_es=["Bilirrubina, INR, albúmina y creatinina (MELD/Child-Pugh)"],
-                        linked_lab_exam_ids=["liver_panel", "inr"],
+                        linked_lab_exam_ids=cpbc_labs,
                         source_citation="FDA SPL §4/§5 · EMA EPAR · EASL/AASLD",
                         official_reference_url=EASL_URL,
                     ),
@@ -687,6 +897,26 @@ def _eval_hepatic_axis(
             elif inn in CHILD_PUGH_C_CONTRA_B_REDUCE_INNS:
                 ceiling_note = CHILD_PUGH_SPECIFIC_CEILINGS_ES.get(inn)
                 sev_h: HospitalFindingSeverity = "critical" if cp == "child_c" else "major"
+                if inn in (BENZOS_AND_Z | SYSTEMIC_OPIOIDS | {"dexmedetomidine", "propofol", "phenobarbital", "lacosamide", "mirtazapine"}):
+                    cpc_act = _tr(lang, "Corroborar techo hepático específico en ficha técnica y vigilar signos de acumulación, sedación excesiva o encefalopatía.", "Verify hepatic label ceiling and monitor closely for accumulation, deep sedation, or encephalopathy.", "Confirmar limite hepático em bula e monitorar sinais de acúmulo, sedação ou encefalopatia.")
+                    cpc_mon, cpc_labs = ["Perfil hepático (AST/ALT/Bilirrubina)", "Estado mental y sedación"], ["liver_panel", "inr"]
+                elif inn in (SYSTEMIC_BETA_BLOCKERS | {"ivabradine", "sacubitril/valsartan", "telmisartan", "lercanidipine", "amlodipine", "finerenone", "mexiletine", "propafenone", "disopyramide"}):
+                    cpc_act = _tr(lang, "Corroborar techo hepático en ficha técnica y vigilar hipotensión, bradicardia o signos de acumulación cardiovascular.", "Verify hepatic label ceiling and monitor for hypotension, bradycardia, or cardiovascular accumulation.", "Confirmar limite hepático em bula e vigiar hipotensão, bradicardia ou acúmulo cardiovascular.")
+                    cpc_mon, cpc_labs = ["Perfil hepático (AST/ALT/Bilirrubina)", "Presión arterial y frecuencia cardíaca"], ["liver_panel"]
+                elif inn in (DOACS | {"ticagrelor"}):
+                    cpc_act = _tr(lang, "Verificar contraindicación en Child-Pugh C o coagulopatía asociada y vigilar signos de sangrado.", "Verify Child-Pugh C contraindication or coagulopathy and monitor closely for bleeding.", "Verificar contraindicação em Child-Pugh C ou coagulopatia e vigiar sinais de sangramento.")
+                    cpc_mon, cpc_labs = ["Perfil hepático y coagulación (INR/plaquetas)", "Vigilancia de sangrado"], ["liver_panel", "inr", "platelets"]
+                elif inn in ("tacrolimus", "cyclosporine", "sirolimus", "everolimus"):
+                    cpc_act = _tr(lang, "Verificar reducción de dosis hepática y controlar niveles valle (TDM) más frecuentes.", "Verify hepatic dose reduction and monitor trough concentrations (TDM) more frequently.", "Verificar redução de dose hepática e intensificar níveis de vale (TDM).")
+                    cpc_mon = ["Niveles valle (TDM)", "Perfil hepático y función renal"]
+                    cpc_labs = ["liver_panel", "tacrolimus_trough"] if inn == "tacrolimus" else ["liver_panel", "egfr_creatinine"]
+                elif inn in (SULFONYLUREAS | DPP4_INHIBITORS | {"repaglinide"}):
+                    cpc_act = _tr(lang, "Corroborar techo hepático y reforzar glucemia capilar (alto riesgo de hipoglucemia en cirrosis).", "Verify hepatic dosing and intensify capillary glucose checks (high hypoglycemia risk in cirrhosis).", "Confirmar limite hepático e intensificar glicemia capilar (alto risco de hipoglicemia).")
+                    cpc_mon, cpc_labs = ["Perfil hepático", "Glucemia capilar seriada"], ["liver_panel", "hba1c"]
+                else:
+                    cpc_act = _tr(lang, "Corroborar techo hepático específico en ficha técnica y vigilar signos clínicos y analíticos de toxicidad.", "Verify specific hepatic ceiling in official labeling and monitor for clinical/lab toxicity.", "Confirmar limite hepático específico em bula e monitorar sinais de toxicidade.")
+                    cpc_mon = ["Perfil hepático (AST/ALT/Bilirrubina)"]
+                    cpc_labs = ["liver_panel", "qtc_ecg"] if inn in ("ribociclib", "nilotinib", "ondansetron", "citalopram", "escitalopram") else ["liver_panel"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -717,14 +947,9 @@ def _eval_hepatic_axis(
                             f"{nm} requires lower doses or close liver-safety monitoring.",
                             f"{nm} requer doses menores ou vigilância estreita pela função hepática.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Corroborar techo hepático específico en ficha técnica y vigilar signos de acumulación/sedación.",
-                            "Verify specific hepatic ceiling in official labeling and monitor for accumulation/sedation.",
-                            "Confirmar limite hepático específico na bula oficial e monitorar sinais de acúmulo.",
-                        ),
-                        monitoring_cues_es=["Perfil hepático (AST/ALT/Bilirrubina)", "INR y estado mental"],
-                        linked_lab_exam_ids=["liver_panel", "inr"],
+                        action_cue_es=cpc_act,
+                        monitoring_cues_es=cpc_mon,
+                        linked_lab_exam_ids=cpc_labs,
                         source_citation="FDA SPL §2/§8.6 · AEMPS CIMA §4.2 · EASL",
                         official_reference_url=AEMPS_CIMA_URL,
                     ),
@@ -736,6 +961,17 @@ def _eval_hepatic_axis(
         # Cholestasis / Acute liver injury
         elif cp == "acute_cholestatic":
             if inn in CHOLESTASIS_BILIARY_INNS:
+                is_chemo_bil = inn in ("doxorubicin", "daunorubicin", "docetaxel", "paclitaxel", "vincristine", "irinotecan", "etoposide", "erlotinib", "sorafenib", "pazopanib", "nilotinib", "brentuximab vedotin", "imatinib")
+                is_dili_chol = inn in ("clavulanic acid", "flucloxacillin", "oxacillin", "dicloxacillin", "cloxacillin", "erythromycin", "clarithromycin", "azithromycin", "roxithromycin", "obeticholic acid", "chlorpromazine", "terbinafine", "azathioprine", "mercaptopurine", "danazol", "ethinyl estradiol", "oral contraceptive", "sulfamethoxazole", "diclofenac", "methimazole", "carbimazole", "fat emulsions")
+                if is_chemo_bil:
+                    chol_det = _tr(lang, f"{nm} requiere reducción escalonada o pausa según bilirrubina total/directa por riesgo de mielosupresión y toxicidad sistémica grave en colestasis.", f"{nm} requires bilirubin-stratified dose reduction or hold per SmPC to prevent severe cytopenia/toxicity in cholestasis.", f"{nm} requer ajuste ou pausa guiada por bilirrubina para evitar toxicidade grave na colestase.")
+                    chol_labs = ["liver_panel", "cbc_anc"]
+                elif is_dili_chol:
+                    chol_det = _tr(lang, f"{nm} posee un perfil documentado de hepatotoxicidad colestásica (DILI) y puede empeorar la ictericia obstructiva o lesión hepática aguda.", f"{nm} carries a documented cholestatic DILI profile and may worsen obstructive jaundice or acute liver injury.", f"{nm} tem perfil documentado de hepatotoxicidade colestásica (DILI) e pode agravar a colestase.")
+                    chol_labs = ["liver_panel"]
+                else:
+                    chol_det = _tr(lang, f"{nm} presenta excreción biliar predominante: en colestasis o ictericia obstructiva se reduce su aclaramiento y aumenta el riesgo de acumulación sistémica.", f"{nm} undergoes predominant biliary clearance: cholestasis or obstructive jaundice impairs elimination and raises accumulation risk.", f"{nm} tem excreção biliar predominante: na colestase reduz-se a depuração com risco de acúmulo sistêmico.")
+                    chol_labs = ["liver_panel"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -753,12 +989,7 @@ def _eval_hepatic_axis(
                             f"{nm}: predominant biliary excretion or cholestatic DILI risk",
                             f"{nm}: excreção biliar predominante ou risco de hepatotoxicidade colestática",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "En ictericia obstructiva, colestasis o lesión hepática aguda puede acumularse marcadamente (p. ej. telmisartán, quimioterapia ajustada por bilirrubina) o agravar colestasis/DILI.",
-                            "In obstructive jaundice, cholestasis, or acute liver injury, biliary-cleared drugs accumulate markedly or amplify cholestatic DILI.",
-                            "Na icterícia obstrutiva ou colestase, fármacos de excreção biliar acumulam-se marcadamente ou agravam colestase/DILI.",
-                        ),
+                        clinical_detail_es=chol_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} se elimina por la bilis o exige vigilancia cuando hay colestasis/ictericia.",
@@ -767,12 +998,12 @@ def _eval_hepatic_axis(
                         ),
                         action_cue_es=_tr(
                             lang,
-                            "Verificar bilirrubina/fosfatasa alcalina/GGT y valorar ajuste o alternativa no biliar según ficha técnica.",
-                            "Check bilirubin/ALP/GGT and evaluate non-biliary alternatives or SmPC bilirubin-stratified adjustments.",
+                            "Verificar bilirrubina/fosfatasa alcalina/GGT y valorar ajuste o alternativa no biliar/no colestásica según ficha técnica.",
+                            "Check bilirubin/ALP/GGT and evaluate non-biliary/non-cholestatic alternatives or SmPC adjustments.",
                             "Avaliar bilirrubina/FA/GGT e considerar ajustes ou alternativas não biliares conforme bula.",
                         ),
                         monitoring_cues_es=["Bilirrubina total/directa, FA, GGT, AST/ALT"],
-                        linked_lab_exam_ids=["liver_panel"],
+                        linked_lab_exam_ids=chol_labs,
                         source_citation="FDA SPL §5/§8.6 · EMA EPAR · EASL",
                         official_reference_url=EMA_EPAR_URL,
                     ),
@@ -836,6 +1067,21 @@ def _eval_hepatic_axis(
                 uniq_he_pairs.append((he_inn, he_nm))
         uniq_he = [nm for _inn, nm in uniq_he_pairs]
         uniq_he_inns = [inn for inn, _nm in uniq_he_pairs]
+        he_set = set(uniq_he_inns)
+        he_mechs_es: list[str] = []
+        if he_set & BENZOS_AND_Z:
+            he_mechs_es.append("sedantes GABAérgicos (benzodiacepinas/Z)")
+        if he_set & SYSTEMIC_OPIOIDS:
+            he_mechs_es.append("opioides (sedación y estreñimiento)")
+        if he_set & K_DEPLETING_DIURETICS:
+            he_mechs_es.append("diuréticos depletores de potasio (hipokalemia/alcalosis)")
+        if he_set & CLASSIC_PPIS:
+            he_mechs_es.append("IBP crónicos (riesgo de PBE y encefalopatía)")
+        if he_set & {"valproic acid", "topiramate", "acetazolamide", "methenamine"}:
+            he_mechs_es.append("agentes hiperamonemiantes")
+        if he_set - (BENZOS_AND_Z | SYSTEMIC_OPIOIDS | K_DEPLETING_DIURETICS | CLASSIC_PPIS | {"valproic acid", "topiramate", "acetazolamide", "methenamine"}):
+            he_mechs_es.append("fármacos sedantes/anticolinérgicos del SNC")
+        he_mech_str = ", ".join(he_mechs_es) if he_mechs_es else "fármacos precipitantes de encefalopatía"
         _add_finding(
             findings,
             HospitalSafetyFinding(
@@ -854,9 +1100,9 @@ def _eval_hepatic_axis(
                 ),
                 clinical_detail_es=_tr(
                     lang,
-                    "Sedantes GABAérgicos (benzodiacepinas/Z), opioides (sedación + estreñimiento), anticolinérgicos, diuréticos hipokalemiantes e IBP innecesarios son desencadenantes frecuentes de encefalopatía hepática y PBE en cirrosis descompensada (EASL/AASLD).",
-                    "GABAergic sedatives, opioids (sedation + constipation), anticholinergics, K+-depleting diuretics, and unnecessary chronic PPIs commonly precipitate hepatic encephalopathy and SBP in decompensated cirrhosis (EASL/AASLD).",
-                    "Sedativos GABAérgicos, opioides, anticolinérgicos, diuréticos depletores de K+ e IBPs desnecessários precipitam encefalopatia hepática na cirrose descompensada (EASL/AASLD).",
+                    f"Presencia activa de {he_mech_str}, desencadenantes reconocidos de encefalopatía hepática en cirrosis descompensada (EASL/AASLD).",
+                    f"Active precipitants detected ({', '.join(uniq_he[:4])}): recognized triggers of hepatic encephalopathy in decompensated cirrhosis (EASL/AASLD).",
+                    f"Presença ativa de precipitantes de encefalopatia hepática ({', '.join(uniq_he[:4])}) na cirrose descompensada (EASL/AASLD).",
                 ),
                 patient_summary_es=_tr(
                     lang,
@@ -866,9 +1112,9 @@ def _eval_hepatic_axis(
                 ),
                 action_cue_es=_tr(
                     lang,
-                    "Revisar deprescripción o reducción de sedantes/IBP no indicados, asegurar tránsito intestinal (lactulosa si indicado) y vigilar K+ y estado neurológico.",
-                    "Review deprescribing or reduction of unnecessary sedatives/PPIs, maintain bowel transit, and monitor K+ and mental status.",
-                    "Avaliar desprescrição de sedativos/IBPs sem indicação, manter trânsito intestinal e monitorar K+ e estado mental.",
+                    "Revisar deprescripción o reducción de los precipitantes activos presentes, asegurar tránsito intestinal y vigilar K+ y estado neurológico.",
+                    "Review deprescribing or reduction of active precipitants, maintain bowel transit, and monitor K+ and mental status.",
+                    "Avaliar desprescrição ou redução dos precipitantes ativos, manter trânsito intestinal e monitorar K+ e estado mental.",
                 ),
                 monitoring_cues_es=["Estado mental / asterixis (West Haven)", "Potasio (K+) y función renal"],
                 linked_lab_exam_ids=["liver_panel", "potassium"],
@@ -1049,23 +1295,49 @@ def _eval_metabolic_axis(
 
         # Hypokalemia inducers
         if "hypokalemia" in flags and inn in HYPOKALEMIA_INDUCERS:
+            is_k_binder = inn in ("polystyrene sulfonate", "patiromer", "sodium zirconium cyclosilicate")
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
                     finding_id=f"hosp:metabolic:hypok:{inn}",
                     axis="metabolic_electrolyte",
-                    severity="major" if inn in ("furosemide", "torasemide", "bumetanide", "amphotericin b", "insulin", "insulin regular") else "moderate",
+                    severity="major" if (is_k_binder or inn in ("furosemide", "torasemide", "bumetanide", "amphotericin b", "insulin", "insulin regular")) else "moderate",
                     trigger_flags=["hypokalemia"],
                     drug_inn_en=inn,
                     drug_inn_es=nm,
                     involved_drugs_es=[nm],
                     mechanism_code="hypokalemia_aggravation",
-                    title_es=_tr(lang, f"{nm}: favorece pérdida o desplazamiento intracelular de potasio", f"{nm}: promotes potassium loss or intracellular shift", f"{nm}: favorece perda ou deslocamento intracelular de potássio"),
-                    clinical_detail_es=_tr(lang, "Puede profundizar la hipokalemia existente y potenciar arritmias cardíacas o debilidad neuromuscular.", "May deepen existing hypokalemia and precipitate arrhythmias or neuromuscular weakness.", "Pode agravar a hipocalemia existente e precipitar arritmias."),
+                    title_es=_tr(
+                        lang,
+                        f"{nm}: quelante de potasio activo durante hipokalemia" if is_k_binder else f"{nm}: favorece pérdida o desplazamiento intracelular de potasio",
+                        f"{nm}: active potassium binder during hypokalemia" if is_k_binder else f"{nm}: promotes potassium loss or intracellular shift",
+                        f"{nm}: quelante de potássio ativo durante hipocalemia" if is_k_binder else f"{nm}: favorece perda ou deslocamento intracelular de potássio",
+                    ),
+                    clinical_detail_es=_tr(
+                        lang,
+                        "Los quelantes gastrointestinales de potasio profundizan activamente la hipokalemia existente, con alto riesgo de arritmias cardíacas.",
+                        "Gastrointestinal potassium binders actively worsen existing hypokalemia, sharply raising arrhythmia risk.",
+                        "Quelantes gastrointestinais de potássio agravam ativamente a hipocalemia, elevando risco arrítmico.",
+                    ) if is_k_binder else _tr(
+                        lang,
+                        "Puede profundizar la hipokalemia existente y potenciar arritmias cardíacas o debilidad neuromuscular.",
+                        "May deepen existing hypokalemia and precipitate arrhythmias or neuromuscular weakness.",
+                        "Pode agravar a hipocalemia existente e precipitar arritmias.",
+                    ),
                     patient_summary_es=_tr(lang, f"{nm} puede bajar aún más el potasio en sangre.", f"{nm} may lower blood potassium further.", f"{nm} pode reduzir ainda mais o potássio no sangue."),
-                    action_cue_es=_tr(lang, "Controlar K+ y Mg2+ seriados y coordinar reposición electrolítica.", "Monitor serial K+/Mg2+ and coordinate electrolyte repletion.", "Monitorar K+ e Mg2+ seriados e coordenar reposição eletrolítica."),
+                    action_cue_es=_tr(
+                        lang,
+                        "Valorar pausa inmediata del quelante de potasio hasta normalizar K+ sérico y monitorizar electrolitos/ECG.",
+                        "Evaluate immediate hold of potassium binder until serum K+ normalizes and monitor electrolytes/ECG.",
+                        "Avaliar pausa imediata do quelante de potássio até normalizar K+ sérico.",
+                    ) if is_k_binder else _tr(
+                        lang,
+                        "Controlar K+ y Mg2+ seriados y coordinar reposición electrolítica.",
+                        "Monitor serial K+/Mg2+ and coordinate electrolyte repletion.",
+                        "Monitorar K+ e Mg2+ seriados e coordenar reposição eletrolítica.",
+                    ),
                     monitoring_cues_es=["Potasio (K+) y Magnesio (Mg2+)"],
-                    linked_lab_exam_ids=["potassium"],
+                    linked_lab_exam_ids=["potassium", "qtc_ecg"] if is_k_binder else ["potassium"],
                     source_citation="FDA SPL §5 · AEMPS CIMA §4.4",
                     official_reference_url=FDA_DAILYMED_URL,
                 ),
@@ -1073,24 +1345,40 @@ def _eval_metabolic_axis(
 
         # Hypomagnesemia inducers
         if "hypomagnesemia" in flags and inn in HYPOMAGNESEMIA_INDUCERS:
+            if inn in CLASSIC_PPIS:
+                mg_det = _tr(lang, "El uso prolongado de IBP reduce la absorción intestinal de magnesio (alerta FDA), manteniendo hipokalemia refractaria y riesgo QTc.", "Long-term PPI use impairs intestinal magnesium absorption (FDA safety alert), sustaining refractory hypokalemia and QTc risk.", "O uso prolongado de IBP reduz a absorção intestinal de magnésio (alerta FDA), sustentando hipocalemia refratária e risco QTc.")
+                mg_act = _tr(lang, "Monitorizar Mg2+ sérico, reponer magnesio y reevaluar indicación de IBP si no es esencial.", "Monitor serum Mg2+, replete magnesium, and reassess non-essential PPI use.", "Monitorar Mg2+ sérico, repor magnésio e reavaliar indicação do IBP.")
+                mg_labs = ["potassium", "micronutrients_b12_mg_ferritin"]
+            elif inn == "digoxin":
+                mg_det = _tr(lang, "La hipomagnesemia potencia la toxicidad miocárdica y arrítmica de digoxina incluso con niveles séricos en rango normal.", "Hypomagnesemia potentiates myocardial and arrhythmic digoxin toxicity even at normal serum levels.", "A hipomagnesemia potencializa a toxicidade miocárdica e arrítmica da digoxina mesmo com níveis normais.")
+                mg_act = _tr(lang, "Reponer magnesio/potasio con prioridad y vigilar ECG y digoxinemia.", "Replete magnesium/potassium promptly and monitor ECG and digoxin levels.", "Repor magnésio/potássio prontamente e monitorar ECG e digoxinemia.")
+                mg_labs = ["digoxin_level", "potassium", "qtc_ecg"]
+            elif inn in INSULINS:
+                mg_det = _tr(lang, "La insulina desplaza Mg2+ y K+ al espacio intracelular, pudiendo profundizar la hipomagnesemia existente.", "Insulin drives intracellular shift of Mg2+ and K+, potentially deepening existing hypomagnesemia.", "A insulina desloca Mg2+ e K+ para o meio intracelular, podendo agravar a hipomagnesemia.")
+                mg_act = _tr(lang, "Monitorizar Mg2+ y K+ seriados y coordinar reposición de magnesio.", "Monitor serial Mg2+/K+ and coordinate magnesium repletion.", "Monitorar Mg2+ e K+ seriados e coordenar reposição de magnésio.")
+                mg_labs = ["potassium", "micronutrients_b12_mg_ferritin"]
+            else:
+                mg_det = _tr(lang, "Incrementa la pérdida tubular renal de magnesio, dificultando corregir hipokalemia y elevando riesgo de arritmias/QTc.", "Increases renal tubular Mg2+ wasting, impairing hypokalemia correction and raising arrhythmia/QTc risk.", "Aumenta a perda renal tubular de magnésio, dificultando correção de hipocalemia e elevando risco arrítmico.")
+                mg_act = _tr(lang, "Monitorizar Mg2+ y K+ seriados y coordinar reposición de magnesio.", "Monitor serial Mg2+ and K+ and coordinate magnesium repletion.", "Monitorar Mg2+ e K+ seriados e coordenar reposição de magnésio.")
+                mg_labs = ["potassium", "tacrolimus_trough", "micronutrients_b12_mg_ferritin"] if inn == "tacrolimus" else ["potassium", "micronutrients_b12_mg_ferritin"]
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
                     finding_id=f"hosp:metabolic:hypomg:{inn}",
                     axis="metabolic_electrolyte",
-                    severity="major" if inn in ("amphotericin b", "cisplatin", "tacrolimus", "cyclosporine", "gentamicin", "amikacin") else "moderate",
+                    severity="major" if inn in ("amphotericin b", "cisplatin", "tacrolimus", "cyclosporine", "gentamicin", "amikacin", "digoxin") else "moderate",
                     trigger_flags=["hypomagnesemia"],
                     drug_inn_en=inn,
                     drug_inn_es=nm,
                     involved_drugs_es=[nm],
                     mechanism_code="hypomagnesemia_aggravation",
-                    title_es=_tr(lang, f"{nm}: depletor de magnesio (riesgo de hipokalemia refractaria y QTc)", f"{nm}: magnesium-depleting agent (refractory hypokalemia & QTc risk)", f"{nm}: depletor de magnésio (risco de hipocalemia refratária e QTc)"),
-                    clinical_detail_es=_tr(lang, "Incrementa la pérdida renal o reduce la absorción intestinal de magnesio (incluyendo IBP en uso prolongado según alerta FDA); la hipomagnesemia impide corregir hipokalemia y facilita Torsades.", "Increases renal Mg2+ wasting or impairs absorption (including chronic PPIs per FDA safety communication); hypomagnesemia sustains refractory hypokalemia and Torsades risk.", "Aumenta a perda renal ou reduz absorção intestinal de magnésio, sustentando hipocalemia refratária e risco de Torsades."),
-                    patient_summary_es=_tr(lang, f"{nm} puede disminuir los niveles de magnesio en sangre.", f"{nm} can reduce blood magnesium levels.", f"{nm} pode diminuir os níveis de magnésio no sangue."),
-                    action_cue_es=_tr(lang, "Monitorizar Mg2+ sérico, reponer magnesio y revisar indicación de IBP si no es esencial.", "Monitor serum Mg2+, replete magnesium, and reassess non-essential PPI use.", "Monitorar Mg2+ sérico, repor magnésio e revisar indicação de IBP."),
+                    title_es=_tr(lang, f"{nm}: riesgo aumentado / pérdida de magnesio en hipomagnesemia", f"{nm}: magnesium depletion or heightened risk in hypomagnesemia", f"{nm}: depleção ou risco aumentado na hipomagnesemia"),
+                    clinical_detail_es=mg_det,
+                    patient_summary_es=_tr(lang, f"{nm} exige vigilancia estrecha cuando el magnesio en sangre está bajo.", f"{nm} requires close monitoring when blood magnesium is low.", f"{nm} exige vigilância estreita com magnésio baixo."),
+                    action_cue_es=mg_act,
                     monitoring_cues_es=["Magnesio (Mg2+) y Potasio (K+)"],
-                    linked_lab_exam_ids=["potassium", "micronutrients_b12_mg_ferritin"],
-                    source_citation="FDA Safety Communication · AEMPS CIMA §4.4",
+                    linked_lab_exam_ids=mg_labs,
+                    source_citation="FDA SPL §5 · AEMPS CIMA §4.4",
                     official_reference_url=FDA_DAILYMED_URL,
                 ),
             )
@@ -1102,6 +1390,30 @@ def _eval_metabolic_axis(
                 if inn in (K_SPARING_AGENTS | {"potassium chloride", "potassium citrate", "potassium phosphate", "trimethoprim", "pentamidine"})
                 else "major"
             )
+            if inn in RAAS_BLOCKERS:
+                hk_det = _tr(lang, "Reduce la excreción renal de potasio al disminuir aldosterona, pudiendo agravar la hiperkalemia con riesgo arrítmico.", "Reduces aldosterone-mediated renal K+ excretion, compounding hyperkalemia and arrhythmia risk.", "Reduz a excreção renal de potássio mediada por aldosterona, agravando a hipercalemia.")
+                hk_labs = ["potassium", "egfr_creatinine", "qtc_ecg"]
+            elif inn in K_SPARING_AGENTS:
+                hk_det = _tr(lang, "Retención directa de potasio en el túbulo colector (bloqueo mineralocorticoide o canal ENaC); alto riesgo de hiperkalemia grave.", "Direct collecting-duct K+ retention (MR or ENaC blockade); high risk of severe hyperkalemia.", "Retenção direta de potássio no túbulo coletor; alto risco de hipercalemia grave.")
+                hk_labs = ["potassium", "egfr_creatinine", "qtc_ecg"]
+            elif inn in ("potassium chloride", "potassium citrate", "potassium phosphate", "oral phosphate salts"):
+                hk_det = _tr(lang, "Aporte exógeno directo de sales de potasio durante hiperkalemia activa, con riesgo inmediato de arritmia cardíaca.", "Direct exogenous potassium load during active hyperkalemia, risking acute cardiac arrhythmia.", "Aporte exógeno direto de sais de potássio durante hipercalemia ativa, com risco arrítmico imediato.")
+                hk_labs = ["potassium", "qtc_ecg"]
+            elif inn in HEPARINS:
+                hk_det = _tr(lang, "Las heparinas suprimen de forma reversible la síntesis adrenal de aldosterona tras ≥3–5 días, elevando el potasio sérico.", "Heparins reversibly suppress adrenal aldosterone synthesis after ≥3–5 days, elevating serum K+.", "Heparinas suprimem reversivelmente a síntese de aldosterona após ≥3–5 dias, elevando o K+ sérico.")
+                hk_labs = ["potassium", "qtc_ecg"]
+            elif inn in ("trimethoprim", "sulfamethoxazole", "pentamidine"):
+                hk_det = _tr(lang, "Bloqueo tipo amilorida del canal epitelial de sodio (ENaC) en el túbulo colector, reduciendo la excreción urinaria de potasio.", "Amiloride-like ENaC blockade in the renal collecting duct impairs urinary K+ excretion.", "Bloqueio tipo amilorida do canal ENaC no túbulo coletor, reduzindo excreção de potássio.")
+                hk_labs = ["potassium", "egfr_creatinine", "qtc_ecg"]
+            elif inn in ("tacrolimus", "cyclosporine", "voclosporin"):
+                hk_det = _tr(lang, "Los inhibidores de calcineurina deterioran la secreción tubular renal de potasio y favorecen acidosis tubular tipo 4.", "Calcineurin inhibitors impair renal tubular K+ secretion and promote type-4 RTA hyperkalemia.", "Inibidores de calcineurina reduzem a secreção tubular de K+ e favorecem acidose tubular tipo 4.")
+                hk_labs = ["potassium", "tacrolimus_trough", "qtc_ecg"] if inn == "tacrolimus" else ["potassium", "egfr_creatinine", "qtc_ecg"]
+            elif inn in SYSTEMIC_NSAIDS:
+                hk_det = _tr(lang, "Los AINEs inducen hipoaldosteronismo hiporreninémico y reducen la TFG, potenciando hiperkalemia.", "Systemic NSAIDs induce hyporeninemic hypoaldosteronism and reduce GFR, worsening hyperkalemia.", "AINEs sistêmicos induzem hipoaldosteronismo hiporreninêmico e reduzem TFG, agravando hipercalemia.")
+                hk_labs = ["potassium", "egfr_creatinine", "qtc_ecg"]
+            else:
+                hk_det = _tr(lang, "Puede reducir la captación celular de potasio o favorecer desplazamiento extracelular, agravando la hiperkalemia.", "May reduce cellular K+ uptake or promote extracellular shift, compounding hyperkalemia.", "Pode reduzir a captação celular de K+ ou favorecer deslocamento extracelular.")
+                hk_labs = ["digoxin_level", "potassium", "qtc_ecg"] if inn == "digoxin" else ["potassium", "qtc_ecg"]
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1114,11 +1426,11 @@ def _eval_metabolic_axis(
                     involved_drugs_es=[nm],
                     mechanism_code="hyperkalemia_trap",
                     title_es=_tr(lang, f"{nm}: eleva potasio sérico en presencia de hiperkalemia", f"{nm}: elevates serum potassium in active hyperkalemia", f"{nm}: eleva potássio sérico na hipercalemia ativa"),
-                    clinical_detail_es=_tr(lang, "Fármacos bloqueadores SRAA, antagonistas mineralocorticoides, trimetoprima (bloqueo ENaC), heparinas (supresión aldosterona tras ≥3–5 d), CNI, AINEs y sales de K+ potencian hiperkalemia con riesgo de arritmia/paro cardíaco.", "RAAS blockers, MRAs, trimethoprim (ENaC block), heparins (aldosterone suppression), CNIs, NSAIDs, and K+ salts compound hyperkalemia and arrhythmia risk.", "Bloqueadores SRAA, ARM, trimetoprima, heparinas, CNI, AINEs e sais de K+ agravam hipercalemia com risco arrítmico."),
+                    clinical_detail_es=hk_det,
                     patient_summary_es=_tr(lang, f"{nm} puede subir peligrosamente el potasio en sangre.", f"{nm} can raise blood potassium to unsafe levels.", f"{nm} pode elevar perigosamente o potássio no sangue."),
                     action_cue_es=_tr(lang, "Evaluar pausa temporal o ajuste, realizar ECG si hiperkalemia significativa y controlar K+ sérico seriado.", "Evaluate temporary hold/adjustment, ECG if significant hyperkalemia, and serial serum K+.", "Avaliar pausa temporária ou ajuste, ECG e controle seriado de K+ sérico."),
-                    monitoring_cues_es=["Potasio (K+) sérico seriado", "ECG si sospecha hiperkalemia moderada-grave"],
-                    linked_lab_exam_ids=["potassium", "qtc_ecg"],
+                    monitoring_cues_es=["Potasio (K+) sérico seriado", "ECG si hiperkalemia moderada-grave"],
+                    linked_lab_exam_ids=hk_labs,
                     source_citation="FDA SPL §5 · KDIGO · AEMPS CIMA §4.4",
                     official_reference_url=KDIGO_URL,
                 ),
@@ -1127,6 +1439,14 @@ def _eval_metabolic_axis(
         # Hyponatremia / SIADH triggers
         if "hyponatremia" in flags and inn in HYPONATREMIA_SIADH_TRIGGERS:
             sev_na: HospitalFindingSeverity = "critical" if inn in ("desmopressin", "vasopressin", "terlipressin", "oxytocin", "hydrochlorothiazide", "chlorthalidone", "indapamide", "oxcarbazepine", "carbamazepine") else "major"
+            if inn in ("hydrochlorothiazide", "chlorthalidone", "indapamide", "metolazone"):
+                na_det = _tr(lang, "Los diuréticos tiazídicos deterioran la dilución renal de agua libre y son una de las causas más frecuentes de hiponatremia severa.", "Thiazide diuretics impair renal free-water dilution and are a leading trigger of severe hyponatremia.", "Diuréticos tiazídicos prejudicam a diluição renal de água livre e são causa frequente de hiponatremia grave.")
+            elif inn in ("desmopressin", "vasopressin", "terlipressin", "oxytocin"):
+                na_det = _tr(lang, "Efecto antidiurético V2 directo con retención marcada de agua libre y riesgo crítico de hiponatremia sintomática/convulsiones.", "Direct V2 antidiuretic free-water retention with critical risk of symptomatic hyponatremia and seizures.", "Efeito antidiurético V2 direto com retenção de água livre e risco crítico de hiponatremia grave.")
+            elif inn in ("oxcarbazepine", "eslicarbazepine", "carbamazepine", "valproic acid", "lamotrigine", "levetiracetam"):
+                na_det = _tr(lang, f"{nm} puede inducir SIADH o sensibilización tubular a ADH, reduciendo aún más el sodio sérico (riesgo de confusión o convulsiones).", f"{nm} can induce SIADH or renal ADH sensitivity, lowering serum sodium further (confusion/seizure risk).", f"{nm} pode induzir SIADH ou sensibilidade tubular ao ADH, reduzindo o sódio sérico.")
+            else:
+                na_det = _tr(lang, f"{nm} se asocia a síndrome de secreción inadecuada de ADH (SIADH) o pérdida renal de sodio, agravando hiponatremia con riesgo de confusión y caídas.", f"{nm} is associated with SIADH or renal sodium loss, worsening hyponatremia and raising confusion/fall risk.", f"{nm} associa-se a SIADH ou perda renal de sódio, agravando a hiponatremia.")
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1139,7 +1459,7 @@ def _eval_metabolic_axis(
                     involved_drugs_es=[nm],
                     mechanism_code="hyponatremia_siadh_trigger",
                     title_es=_tr(lang, f"{nm}: desencadenante de hiponatremia / SIADH", f"{nm}: hyponatremia / SIADH trigger", f"{nm}: desencadeante de hiponatremia / SIADH"),
-                    clinical_detail_es=_tr(lang, "Las tiazidas, análogos de ADH, oxcarbazepina/carbamazepina, ISRS/IRSN, antipsicóticos y ciertos antineoplásicos inducen retención de agua libre o SIADH con riesgo de confusión, caídas y convulsiones.", "Thiazides, ADH analogues, oxcarbazepine/carbamazepine, SSRIs/SNRIs, antipsychotics, and select antineoplastics cause free-water retention or SIADH risking confusion, falls, and seizures.", "Tiazídicos, análogos de ADH, oxcarbazepina/carbamazepina, ISRS/IRSN e antipsicóticos induzem SIADH com risco de confusão e convulsões."),
+                    clinical_detail_es=na_det,
                     patient_summary_es=_tr(lang, f"{nm} puede bajar aún más el sodio en sangre.", f"{nm} may further lower blood sodium levels.", f"{nm} pode reduzir ainda mais o sódio no sangue."),
                     action_cue_es=_tr(lang, "Revisar alternativa sin SIADH, vigilar osmolaridad y controlar Na+ sérico evitando sobrecorrección rápida.", "Review non-SIADH alternatives, monitor serum Na+ and osmolality, and avoid overly rapid Na+ overcorrection.", "Avaliar alternativa sem SIADH e monitorar Na+ sérico evitando sobrecorreção rápida."),
                     monitoring_cues_es=["Sodio sérico (Na+) y osmolaridad plasmática/urinaria"],
@@ -1153,6 +1473,31 @@ def _eval_metabolic_axis(
         if "hyperglycemia_dka" in flags and (inn in HYPERGLYCEMIA_DKA_INNS or inn == "metformin"):
             is_sglt2 = inn in SGLT2_INHIBITORS
             sev_glu: HospitalFindingSeverity = "critical" if (is_sglt2 or inn in ("metformin", "alpelisib")) else "major"
+            if is_sglt2:
+                glu_det = _tr(lang, "Los inhibidores SGLT2 pueden precipitar cetoacidosis diabética incluso con glucemias <250 mg/dL en sepsis, cirugía, ayuno o deshidratación (FDA SPL §5 · ADA/EASD).", "SGLT2 inhibitors can trigger life-threatening diabetic ketoacidosis even at glucose <250 mg/dL during acute illness, sepsis, fasting, or surgery (FDA SPL §5 · ADA/EASD).", "Inibidores SGLT2 podem desencadear CAD mesmo com glicemia <250 mg/dL durante doença aguda, sepse, jejum ou cirurgia.")
+                glu_act = _tr(lang, "Evaluar pausa hospitalaria de iSGLT2 según protocolo ADA/EASD y monitorizar cetonemia/pH + glucemia capilar.", "Evaluate inpatient SGLT2i hold per ADA/EASD guidance and monitor ketones/pH + capillary glucose.", "Avaliar pausa hospitalar de iSGLT2 conforme ADA/EASD e monitorar cetonas/pH + glicemia capilar.")
+                glu_mon, glu_labs = ["Glucemia capilar seriada", "Cetonemia / pH / bicarbonato"], ["hba1c"]
+            elif inn == "metformin":
+                glu_det = _tr(lang, "En hiperglucemia inestable, CAD o deshidratación aguda, metformina conlleva riesgo elevado de acidosis láctica (MALA).", "In unstable hyperglycemia, DKA, or acute dehydration, metformin carries high lactic acidosis (MALA) risk.", "Na hiperglicemia instável, CAD ou desidratação aguda, a metformina eleva risco de acidose láctica.")
+                glu_act = _tr(lang, "Valorar pausa temporal intrahospitalaria de metformina hasta estabilizar pH, volemia y función renal.", "Review temporary inpatient metformin hold until pH, volume status, and renal function stabilize.", "Avaliar pausa hospitalar temporária da metformina até estabilizar pH, volemia e função renal.")
+                glu_mon, glu_labs = ["Glucemia capilar seriada", "Lactato / pH y creatinina"], ["hba1c", "egfr_creatinine"]
+            elif inn in SYSTEMIC_CORTICOSTEROIDS:
+                glu_det = _tr(lang, "Los corticoides sistémicos inducen marcada resistencia a la insulina e hiperglucemia posprandial/vespertina.", "Systemic corticosteroids induce marked insulin resistance and postprandial/afternoon hyperglycemia.", "Corticoides sistêmicos induzem resistência à insulina e hiperglicemia pós-prandial/vespertina.")
+                glu_act = _tr(lang, "Intensificar glucemia capilar (especialmente posalmuerzo/tarde) y ajustar esquema glucémico intrahospitalario con el equipo clínico.", "Intensify capillary glucose monitoring (especially afternoon/postprandial) and adjust inpatient glycemic plan.", "Intensificar glicemia capilar (sobretudo à tarde) e ajustar esquema glicêmico hospitalar.")
+                glu_mon, glu_labs = ["Glucemia capilar seriada (énfasis vespertino)"], ["hba1c"]
+            elif inn in ("nivolumab", "pembrolizumab", "atezolizumab", "durvalumab", "ipilimumab", "cemiplimab"):
+                glu_det = _tr(lang, "Riesgo poco frecuente pero fulminante de diabetes tipo 1 autoinmune y cetoacidosis diabética asociada a inmunoterapia.", "Uncommon but fulminant risk of immune-checkpoint-induced autoimmune type-1 diabetes and DKA.", "Risco incomum mas fulminante de diabetes tipo 1 autoimune e CAD associada a imunoterapia.")
+                glu_act = _tr(lang, "Controlar glucemia capilar y cetonemia/pH de forma precoz ante hiperglucemia aguda o síntomas de CAD.", "Monitor capillary glucose and blood ketones/pH promptly if acute hyperglycemia develops.", "Monitorar glicemia capilar e cetonemia/pH precocemente diante de hiperglicemia aguda.")
+                glu_mon, glu_labs = ["Glucemia capilar seriada", "Cetonemia / pH ante hiperglucemia aguda"], ["hba1c"]
+            elif inn in ("tacrolimus", "cyclosporine", "sirolimus", "everolimus", "alpelisib"):
+                glu_det = _tr(lang, f"{nm} deteriora la secreción o señalización de insulina y puede descompensar agudamente la glucemia intrahospitalaria.", f"{nm} impairs insulin secretion or signaling and can acutely destabilize inpatient glycemia.", f"{nm} prejudica a secreção ou sinalização de insulina, descompensando a glicemia hospitalar.")
+                glu_act = _tr(lang, "Monitorizar glucemia capilar seriada y ajustar esquema antidiabético según protocolo clínico.", "Monitor serial capillary glucose and adjust glycemic regimen per clinical protocol.", "Monitorar glicemia capilar seriada e ajustar esquema antidiabético conforme protocolo.")
+                glu_mon = ["Glucemia capilar seriada"]
+                glu_labs = ["hba1c", "tacrolimus_trough"] if inn == "tacrolimus" else ["hba1c"]
+            else:
+                glu_det = _tr(lang, f"{nm} puede elevar la glucemia y desestabilizar el control metabólico durante enfermedad aguda u hospitalización.", f"{nm} may elevate blood glucose and destabilize glycemic control during acute illness or hospitalization.", f"{nm} pode elevar a glicemia e desestabilizar o controle metabólico durante internação.")
+                glu_act = _tr(lang, "Intensificar control de glucemia capilar y revisar pauta glucémica intrahospitalaria.", "Intensify capillary glucose monitoring and review inpatient glycemic regimen.", "Intensificar controle de glicemia capilar e revisar esquema glicêmico hospitalar.")
+                glu_mon, glu_labs = ["Glucemia capilar seriada"], ["hba1c"]
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1176,33 +1521,16 @@ def _eval_metabolic_axis(
                         if is_sglt2
                         else f"{nm}: risco de hiperglicemia ou instabilidade na CAD",
                     ),
-                    clinical_detail_es=_tr(
-                        lang,
-                        "Los inhibidores SGLT2 pueden precipitar cetoacidosis diabética incluso con glucemias <250 mg/dL en sepsis, cirugía, ayuno o deshidratación (FDA SPL §5 · ADA/EASD).",
-                        "SGLT2 inhibitors can trigger life-threatening diabetic ketoacidosis even at glucose <250 mg/dL during acute illness, sepsis, fasting, or surgery (FDA SPL §5 · ADA/EASD).",
-                        "Inibidores SGLT2 podem desencadear CAD mesmo com glicemia <250 mg/dL durante doença aguda, sepse, jejum ou cirurgia.",
-                    )
-                    if is_sglt2
-                    else _tr(
-                        lang,
-                        "Corticoides sistémicos, antipsicóticos atípicos, CNI, inhibidores checkpoint (DM1 autoinmune fulminante) y alpelisib elevan la glucemia o precipitan CAD; metformina se pausa ante inestabilidad/CAD.",
-                        "Systemic corticosteroids, atypical antipsychotics, CNIs, checkpoint inhibitors (autoimmune T1DM), and alpelisib destabilize glycemia; metformin is held in unstable DKA.",
-                        "Corticoides sistêmicos, antipsicóticos atípicos, CNI e inibidores de checkpoint elevam a glicemia ou precipitam CAD; metformina é pausada na CAD instável.",
-                    ),
+                    clinical_detail_es=glu_det,
                     patient_summary_es=_tr(
                         lang,
-                        f"{nm} exige vigilancia estrecha del azúcar y cetonas durante la hospitalización.",
-                        f"{nm} requires close blood sugar and ketone monitoring during hospitalization.",
-                        f"{nm} exige vigilância estreita de glicemia e cetonas na hospitalização.",
+                        f"{nm} exige vigilancia estrecha del azúcar durante la hospitalización.",
+                        f"{nm} requires close blood sugar monitoring during hospitalization.",
+                        f"{nm} exige vigilância estreita da glicemia na hospitalização.",
                     ),
-                    action_cue_es=_tr(
-                        lang,
-                        "Evaluar pausa hospitalaria de iSGLT2/metformina según protocolo ADA/EASD y monitorizar cetonemia/pH + glucemia capilar.",
-                        "Evaluate inpatient SGLT2i/metformin hold per ADA/EASD guidance and monitor ketones/pH + capillary glucose.",
-                        "Avaliar pausa hospitalar de iSGLT2/metformina conforme ADA/EASD e monitorar cetonas/pH + glicemia capilar.",
-                    ),
-                    monitoring_cues_es=["Glucemia capilar seriada", "Cetonemia / pH / bicarbonato si iSGLT2 o síntomas"],
-                    linked_lab_exam_ids=["hba1c"],
+                    action_cue_es=glu_act,
+                    monitoring_cues_es=glu_mon,
+                    linked_lab_exam_ids=glu_labs,
                     source_citation="FDA SPL §5 · ADA/EASD Inpatient Glycemia",
                     official_reference_url=FDA_DAILYMED_URL,
                 ),
@@ -1210,8 +1538,23 @@ def _eval_metabolic_axis(
 
         # Hypoglycemia risk & adrenergic masking
         if "hypoglycemia_risk" in flags and inn in HYPOGLYCEMIA_AND_MASKING_INNS:
-            is_bb = inn in SYSTEMIC_BETA_BLOCKERS
+            is_bb = inn in (SYSTEMIC_BETA_BLOCKERS | {"timolol", "betaxolol", "clonidine"})
             sev_hypo: HospitalFindingSeverity = "critical" if inn in (INSULINS | SULFONYLUREAS) else "major"
+            if is_bb:
+                hypo_det = _tr(lang, "Atenúa síntomas adrenérgicos de alarma (taquicardia y temblor) y puede retrasar la recuperación glucémica (suele persistir sudoración fría).", "Blunts adrenergic warning symptoms (tachycardia/tremor) and may delay glucose recovery (diaphoresis usually persists).", "Atenua sinais adrenérgicos de alerta (taquicardia/tremor) e pode atrasar recuperação glicêmica.")
+                hypo_act = _tr(lang, "Intensificar glucemia capilar programada sin confiar únicamente en síntomas adrenérgicos de alarma.", "Intensify scheduled capillary glucose monitoring rather than relying on adrenergic warning symptoms.", "Intensificar glicemia capilar programada sem depender apenas de sintomas adrenérgicos.")
+            elif inn in INSULINS:
+                hypo_det = _tr(lang, "Alto riesgo directo de hipoglucemia severa intrahospitalaria, especialmente ante ingesta irregular, ayuno o deterioro renal.", "Direct high risk of severe inpatient hypoglycemia, particularly with erratic intake, fasting, or renal decline.", "Alto risco direto de hipoglicemia grave hospitalar, sobretudo com jejum ou queda renal.")
+                hypo_act = _tr(lang, "Revisar ajuste de bolos prandiales y dosis basal, intensificar glucemia capilar y mantener protocolo de rescate glucémico.", "Review prandial/basal insulin adjustments, intensify capillary glucose checks, and maintain rescue protocol.", "Revisar ajuste de insulina basal/prandial, intensificar glicemia capilar e manter protocolo de resgate.")
+            elif inn in (SULFONYLUREAS | {"repaglinide"}):
+                hypo_det = _tr(lang, "Secretagogo de insulina con alto riesgo de hipoglucemia grave y prolongada en hospitalización, ayuno o enfermedad renal.", "Insulin secretagogue carrying high risk of severe prolonged hypoglycemia during hospitalization, fasting, or CKD.", "Secretagogo de insulina com alto risco de hipoglicemia grave e prolongada na internação ou jejum.")
+                hypo_act = _tr(lang, "Valorar pausa temporal de secretagogo durante hospitalización/inestabilidad y reforzar glucemia capilar.", "Evaluate holding secretagogue temporarily during hospitalization/instability and reinforce capillary glucose checks.", "Avaliar pausa temporária do secretagogo na internação e reforçar glicemia capilar.")
+            elif inn in SYSTEMIC_FLUOROQUINOLONES:
+                hypo_det = _tr(lang, "Alerta de seguridad FDA por disglucemia e hipoglucemia severa (incluyendo coma hipoglucémico) asociada a fluoroquinolonas sistémicas.", "FDA safety communication warns of severe dysglycemia and hypoglycemia with systemic fluoroquinolones.", "Alerta de segurança FDA para disglicemia e hipoglicemia grave associada a fluoroquinolonas sistêmicas.")
+                hypo_act = _tr(lang, "Intensificar glucemia capilar y valorar alternativa antibiótica si se presentan hipoglucemias recurrentes.", "Intensify capillary glucose monitoring and consider an alternative antibiotic if hypoglycemia recurs.", "Intensificar glicemia capilar e avaliar antibiótico alternativo se houver hipoglicemias.")
+            else:
+                hypo_det = _tr(lang, f"{nm} se asocia a hipoglucemia clínica por estimulación insulínica o deterioro de la gluconeogénesis.", f"{nm} is associated with clinical hypoglycemia via insulin release or impaired gluconeogenesis.", f"{nm} associa-se a hipoglicemia por liberação insulínica ou redução da gliconeogênese.")
+                hypo_act = _tr(lang, "Intensificar control de glucemia capilar y verificar protocolo de rescate glucémico.", "Intensify capillary glucose monitoring and verify hypoglycemia rescue protocol.", "Intensificar glicemia capilar e verificar protocolo de resgate glicêmico.")
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1235,31 +1578,14 @@ def _eval_metabolic_axis(
                         if is_bb
                         else f"{nm}: alto risco de hipoglicemia grave hospitalar",
                     ),
-                    clinical_detail_es=_tr(
-                        lang,
-                        "Los betabloqueantes (en especial no selectivos) atenúan palpitaciones/temblor y bloquean la glucogenólisis hepática beta-2 (suele persistir sudoración fría).",
-                        "Beta-blockers (especially non-selective agents) blunt tachycardia/tremor and impair hepatic beta-2 glycogenolysis (diaphoresis usually persists).",
-                        "Betabloqueadores atenuam taquicardia/tremor e reduzem a glicogenólise hepática beta-2 (sudorese fria costuma persistir).",
-                    )
-                    if is_bb
-                    else _tr(
-                        lang,
-                        "Insulinas, sulfonilureas (sobre todo glibenclamida/glimepirida en ERC/ayuno), repaglinida y fluoroquinolonas (alerta FDA) pueden producir hipoglucemia grave y prolongada.",
-                        "Insulins, sulfonylureas (notably glibenclamide/glimepiride in CKD/fasting), repaglinide, and fluoroquinolones (FDA safety alert) can trigger severe prolonged hypoglycemia.",
-                        "Insulinas, sulfonilureias, repaglinida e fluoroquinolonas podem provocar hipoglicemia grave e prolongada.",
-                    ),
+                    clinical_detail_es=hypo_det,
                     patient_summary_es=_tr(
                         lang,
                         f"{nm} requiere vigilancia frecuente del azúcar en sangre para evitar bajadas bruscas.",
                         f"{nm} requires frequent blood sugar checks to avoid sudden drops.",
                         f"{nm} requer controles frequentes de glicemia para evitar quedas bruscas.",
                     ),
-                    action_cue_es=_tr(
-                        lang,
-                        "Intensificar control de glucemia capilar, revisar pausa de sulfonilureas en hospitalización y verificar protocolo de rescate glucémico.",
-                        "Increase capillary glucose checks, review holding sulfonylureas during hospitalization, and keep hypoglycemia rescue ready.",
-                        "Intensificar glicemia capilar, revisar pausa de sulfonilureias na internação e manter protocolo de resgate.",
-                    ),
+                    action_cue_es=hypo_act,
                     monitoring_cues_es=["Glucemia capilar antes de comidas / cada 4–6 h si NPO"],
                     linked_lab_exam_ids=["hba1c"],
                     source_citation="FDA SPL §5 · ADA Inpatient Care",
@@ -1270,6 +1596,42 @@ def _eval_metabolic_axis(
         # Metabolic / Lactic acidosis
         if "metabolic_acidosis" in flags and inn in LACTIC_AND_METABOLIC_ACIDOSIS_INNS:
             is_crit_ac = inn in ({"metformin", "linezolid", "propofol"} | SGLT2_INHIBITORS)
+            if inn == "metformin":
+                ac_tit = _tr(lang, f"{nm}: riesgo crítico de acidosis láctica (MALA)", f"{nm}: critical lactic acidosis (MALA) risk", f"{nm}: risco crítico de acidose láctica (MALA)")
+                ac_det = _tr(lang, "Metformina está contraindicada en acidosis metabólica, hipoperfusión o hipoxemia por riesgo de acidosis láctica grave (MALA).", "Metformin is contraindicated in metabolic acidosis, hypoperfusion, or hypoxemia due to severe lactic acidosis (MALA) risk.", "Metformina é contraindicada na acidose metabólica ou hipoperfusão por risco de acidose láctica grave.")
+                ac_act = _tr(lang, "Valorar pausa inmediata de metformina y monitorizar lactato, pH, bicarbonato y creatinina.", "Evaluate immediate metformin hold and monitor lactate, pH, bicarbonate, and creatinine.", "Avaliar pausa imediata da metformina e monitorar lactato, pH, bicarbonato e creatinina.")
+                ac_mon, ac_labs = ["Lactato arterial y gasometría (pH / HCO3-)", "Creatinina sérica"], ["egfr_creatinine", "potassium"]
+            elif inn == "propofol":
+                ac_tit = _tr(lang, f"{nm}: riesgo de síndrome de infusión de propofol (PRIS)", f"{nm}: propofol infusion syndrome (PRIS) risk", f"{nm}: risco de síndrome de infusão de propofol (PRIS)")
+                ac_det = _tr(lang, "La infusión prolongada o a dosis altas de propofol puede precipitar PRIS (acidosis láctica refractaria, rabdomiólisis/CK elevada, hiperkalemia y arritmias).", "Prolonged or high-dose propofol infusion risks PRIS (refractory lactic acidosis, rhabdomyolysis/elevated CK, hyperkalemia, arrhythmias).", "Infusão prolongada ou em alta dose de propofol pode precipitar PRIS (acidose láctica, rabdomiólise/CK, hipercalemia e arritmias).")
+                ac_act = _tr(lang, "Evaluar relevo de sedación si se sospecha PRIS y monitorizar lactato, pH, CK, triglicéridos, K+ y ECG.", "Evaluate alternative sedation if PRIS is suspected and monitor lactate, pH, CK, triglycerides, K+, and ECG.", "Avaliar troca da sedação se suspeita de PRIS e monitorar lactato, pH, CK, triglicerídeos, K+ e ECG.")
+                ac_mon, ac_labs = ["Lactato arterial y gasometría (pH / HCO3-)", "CPK, potasio (K+) y ECG"], ["cpk", "potassium", "qtc_ecg"]
+            elif inn in SGLT2_INHIBITORS:
+                ac_tit = _tr(lang, f"{nm}: riesgo crítico de cetoacidosis euglucémica en acidosis metabólica", f"{nm}: critical euglycemic DKA risk in metabolic acidosis", f"{nm}: risco crítico de CAD euglicêmica na acidose metabólica")
+                ac_det = _tr(lang, "Los iSGLT2 pueden causar o agravar acidosis metabólica con anión gap elevado por cetoacidosis euglucémica incluso con glucemia casi normal.", "SGLT2 inhibitors can cause or worsen high-anion-gap metabolic acidosis via euglycemic DKA even with near-normal glucose.", "Inibidores SGLT2 podem causar ou agravar acidose metabólica por cetoacidose euglicêmica.")
+                ac_act = _tr(lang, "Evaluar pausa inmediata del iSGLT2 y monitorizar cetonemia, pH, bicarbonato y glucemia.", "Evaluate immediate SGLT2i hold and monitor blood ketones, pH, bicarbonate, and glucose.", "Avaliar pausa imediata do iSGLT2 e monitorar cetonemia, pH, bicarbonato e glicemia.")
+                ac_mon, ac_labs = ["Cetonemia, pH y bicarbonato", "Glucemia capilar"], ["potassium", "hba1c"]
+            elif inn == "linezolid" or inn in NRTIS:
+                ac_tit = _tr(lang, f"{nm}: riesgo de acidosis láctica por toxicidad mitocondrial", f"{nm}: mitochondrial lactic acidosis risk", f"{nm}: risco de acidose láctica por toxicidade mitocondrial")
+                ac_det = _tr(lang, "La exposición prolongada inhibe la fosforilación oxidativa mitocondrial, induciendo acidosis láctica tipo B.", "Prolonged exposure impairs mitochondrial oxidative phosphorylation, risking type-B lactic acidosis.", "A exposição prolongada prejudica a fosforilação oxidativa mitocondrial, causando acidose láctica tipo B.")
+                ac_act = _tr(lang, "Monitorizar lactato, bicarbonato y pH; valorar alternativa terapéutica si acidosis en curso.", "Monitor lactate, bicarbonate, and pH; evaluate an alternative agent if acidosis persists.", "Monitorar lactato, bicarbonato e pH; avaliar alternativa se acidose ativa.")
+                ac_mon = ["Lactato arterial y gasometría (pH / HCO3-)"]
+                ac_labs = ["cbc_anc", "liver_panel"] if inn == "linezolid" else ["liver_panel", "egfr_creatinine"]
+            elif inn in ("acetaminophen", "flucloxacillin"):
+                ac_tit = _tr(lang, f"{nm}: riesgo de acidosis metabólica por 5-oxoprolina (anión gap elevado)", f"{nm}: 5-oxoproline (pyroglutamic) high-anion-gap acidosis risk", f"{nm}: risco de acidose metabólica por 5-oxoprolina")
+                ac_det = _tr(lang, "En sepsis, desnutrición o ERC la depleción de glutatión favorece acidosis piroglutámica (especialmente al combinar paracetamol + flucloxacilina).", "Glutathione depletion in sepsis, malnutrition, or CKD risks pyroglutamic acidosis (especially if acetaminophen + flucloxacillin co-occur).", "A depleção de glutationa na sepse, desnutrição ou DRC favorece acidose piroglutâmica.")
+                ac_act = _tr(lang, "Monitorizar bicarbonato, anión gap y perfil hepático; revisar techo diario o alternativa.", "Monitor bicarbonate, anion gap, and liver panel; review daily ceiling or alternative.", "Monitorar bicarbonato, ânion gap e perfil hepático; revisar dose máxima.")
+                ac_mon, ac_labs = ["Gasometría (pH / HCO3- / anión gap)", "Perfil hepático"], ["liver_panel", "egfr_creatinine"]
+            elif inn in ("acetazolamide", "topiramate", "zonisamide", "amphotericin b", "ifosfamide", "spironolactone"):
+                ac_tit = _tr(lang, f"{nm}: riesgo de acidosis metabólica hiperclorémica / tubular renal", f"{nm}: hyperchloremic / renal tubular metabolic acidosis risk", f"{nm}: risco de acidose metabólica hiperclorêmica / tubular renal")
+                ac_det = _tr(lang, "Favorece pérdida tubular de bicarbonato (inhibición de anhidrasa carbónica o acidosis tubular renal) profundizando la acidosis metabólica.", "Promotes renal tubular bicarbonate wasting (carbonic anhydrase inhibition or RTA), worsening metabolic acidosis.", "Favorece perda tubular de bicarbonato ou acidose tubular renal, agravando a acidose metabólica.")
+                ac_act = _tr(lang, "Controlar bicarbonato, cloro, pH y potasio sérico; evaluar ajuste o alternativa.", "Monitor bicarbonate, chloride, pH, and serum potassium; review adjustment or alternative.", "Monitorar bicarbonato, cloro, pH e potássio sérico; avaliar ajuste ou alternativa.")
+                ac_mon, ac_labs = ["Gasometría (pH / HCO3- / cloro)", "Potasio (K+)"], ["potassium", "egfr_creatinine"]
+            else:
+                ac_tit = _tr(lang, f"{nm}: asociado a hiperlactatemia o acidosis metabólica", f"{nm}: associated with hyperlactatemia or metabolic acidosis", f"{nm}: associado a hiperlactatemia ou acidose metabólica")
+                ac_det = _tr(lang, f"{nm} puede inducir hiperlactatemia (glucólisis aeróbica o toxicidad metabólica) o agravar una acidosis con anión gap elevado.", f"{nm} may induce hyperlactatemia or compound high-anion-gap metabolic acidosis.", f"{nm} pode induzir hiperlactatemia ou agravar acidose metabólica.")
+                ac_act = _tr(lang, "Correlacionar lactato, pH y anión gap con el cuadro clínico y revisar dosis o alternativa.", "Correlate lactate, pH, and anion gap clinically and review dosing or alternatives.", "Correlacionar lactato, pH e ânion gap com o quadro clínico e revisar dose.")
+                ac_mon, ac_labs = ["Lactato arterial y gasometría (pH / HCO3-)"], ["egfr_creatinine", "potassium"]
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1281,32 +1643,17 @@ def _eval_metabolic_axis(
                     drug_inn_es=nm,
                     involved_drugs_es=[nm],
                     mechanism_code="metabolic_lactic_acidosis",
-                    title_es=_tr(
-                        lang,
-                        f"{nm}: riesgo crítico de acidosis láctica / PRIS / acidosis metabólica",
-                        f"{nm}: critical risk of lactic acidosis / PRIS / metabolic acidosis",
-                        f"{nm}: risco crítico de acidose láctica / PRIS / acidose metabólica",
-                    ),
-                    clinical_detail_es=_tr(
-                        lang,
-                        "Metformina está contraindicada en acidosis metabólica/hipoperfusión; propofol en infusión prolongada/altas dosis puede causar PRIS (acidosis láctica + CK + hiperkalemia); linezolid y NRTIs inducen toxicidad mitocondrial; iSGLT2 riesgo de CAD euglucémica; acetazolamida/topiramato generan acidosis hiperclorémica.",
-                        "Metformin is contraindicated in metabolic acidosis/hypoperfusion; prolonged high-dose propofol risks PRIS; linezolid and NRTIs cause mitochondrial lactic acidosis; SGLT2i risk euglycemic DKA; acetazolamide/topiramate cause NAGMA.",
-                        "Metformina é contraindicada na acidose metabólica; propofol traz risco de PRIS; linezolida e ITRN causam toxicidade mitocondrial; iSGLT2 risco de CAD euglicêmica.",
-                    ),
+                    title_es=ac_tit,
+                    clinical_detail_es=ac_det,
                     patient_summary_es=_tr(
                         lang,
                         f"{nm} exige revisión urgente cuando existe acidosis o lactato elevado.",
                         f"{nm} requires urgent review when metabolic acidosis or high lactate is present.",
                         f"{nm} exige revisão urgente na presença de acidose metabólica ou lactato elevado.",
                     ),
-                    action_cue_es=_tr(
-                        lang,
-                        "Evaluar suspensión/relevo inmediato de metformina/iSGLT2/propofol sospechoso y monitorizar lactato, pH, bicarbonato y CK.",
-                        "Evaluate immediate hold/replacement of metformin/SGLT2i/suspect propofol and monitor lactate, pH, bicarbonate, and CK.",
-                        "Avaliar suspensão/substituição imediata de metformina/iSGLT2/propofol suspeito e monitorar lactato, pH, bicarbonato e CK.",
-                    ),
-                    monitoring_cues_es=["Lactato arterial y gasometría (pH / HCO3-)", "CK y potasio si propofol"],
-                    linked_lab_exam_ids=["cpk", "potassium"],
+                    action_cue_es=ac_act,
+                    monitoring_cues_es=ac_mon,
+                    linked_lab_exam_ids=ac_labs,
                     source_citation="FDA SPL Boxed/§5 · AEMPS CIMA §4.3/§4.4",
                     official_reference_url=FDA_DAILYMED_URL,
                 ),
@@ -1314,6 +1661,28 @@ def _eval_metabolic_axis(
 
         # Severe Obesity weight-dosing cautions
         if "obesity_severe" in flags and inn in OBESITY_WEIGHT_DOSING_INNS:
+            if inn in (HEPARINS | {"fondaparinux"}):
+                ob_det = _tr(lang, "En obesidad severa (IMC ≥35–40 kg/m² o >120 kg), las dosis fijas pueden subdosificar y las dosis terapéuticas por peso real requieren validar topes/anti-Xa.", "In severe obesity (BMI ≥35–40 kg/m² or >120 kg), fixed prophylactic doses may underdose while full TBW therapeutic dosing merits anti-Xa review.", "Na obesidade grave, doses fixas podem subdosar e doses terapêuticas por peso real exigem validação/anti-Xa.")
+                ob_act = _tr(lang, "Verificar pauta ajustada al peso y valorar control anti-Xa con hematología/farmacia hospitalaria.", "Verify weight-based dosing and consider anti-Xa monitoring with hospital pharmacy.", "Verificar dose ajustada ao peso e considerar controle anti-Xa.")
+                ob_mon, ob_labs = ["Peso real / IMC y anti-Xa si dosis terapéutica"], ["egfr_creatinine", "platelets"]
+            elif inn in DOACS:
+                ob_det = _tr(lang, "Guías ISTH recomiendan cautela en IMC >40 kg/m² o >120 kg (apixabán/rivaroxabán disponen de mayor respaldo frente a dabigatrán/edoxabán).", "ISTH guidance recommends caution at BMI >40 kg/m² or >120 kg (apixaban/rivaroxaban generally preferred over dabigatran/edoxaban).", "Diretrizes ISTH recomendam cautela em IMC >40 ou >120 kg (preferência relativa por apixabana/rivaroxabana).")
+                ob_act = _tr(lang, "Corroborar selección de anticoagulante compatible con IMC extremo según guías ISTH.", "Verify ISTH-aligned anticoagulant selection for severe obesity.", "Confirmar seleção de anticoagulante compatível com obesidade extrema (ISTH).")
+                ob_mon, ob_labs = ["Peso/IMC y vigilancia clínica tromboembólica/hemorrágica"], ["egfr_creatinine"]
+            elif inn in ("gentamicin", "amikacin", "tobramycin", "streptomycin", "acyclovir", "daptomycin", "ciprofloxacin", "levofloxacin", "voriconazole"):
+                ob_det = _tr(lang, f"{nm} es un antimicrobiano hidrofílico o de distribución restringida: dosificar por peso real total en obesidad severa eleva el riesgo de toxicidad.", f"{nm} has restricted tissue distribution: dosing by total body weight in severe obesity increases toxicity risk.", f"{nm} apresenta risco elevado de toxicidade se dosado pelo peso corporal total na obesidade grave.")
+                ob_act = _tr(lang, "Verificar cálculo por peso ideal/ajustado (IBW/AdjBW) y TDM cuando aplique con farmacia hospitalaria.", "Verify IBW/AdjBW dosing scalar and TDM where applicable with hospital pharmacy.", "Verificar cálculo por peso ideal/ajustado (IBW/AdjBW) e TDM quando aplicável.")
+                ob_mon, ob_labs = ["Escalar de peso (IBW/AdjBW) y función renal"], ["egfr_creatinine"]
+            elif inn in ("vancomycin", "cefazolin", "piperacillin/tazobactam", "meropenem", "cefepime", "ceftazidime", "ertapenem", "ceftriaxone", "linezolid", "fluconazole", "amphotericin b", "caspofungin", "micafungin"):
+                ob_det = _tr(lang, f"En obesidad severa aumenta el volumen de distribución y aclaramiento de {nm}, exponiendo a subdosificación con pautas estándar.", f"Severe obesity increases Vd and clearance of {nm}, risking subtherapeutic exposure on standard adult doses.", f"Na obesidade grave aumentam o Vd e a depuração de {nm}, com risco de subdosagem.")
+                ob_act = _tr(lang, "Verificar dosis de carga y rango superior autorizado (y AUC/MIC si vancomicina) con farmacia hospitalaria.", "Verify loading/upper-range labeled dosing (and AUC/MIC TDM if vancomycin) with hospital pharmacy.", "Verificar dose de ataque e limite superior em bula com farmácia hospitalar.")
+                ob_mon = ["Escalar de peso y TDM AUC/MIC"] if inn == "vancomycin" else ["Peso/IMC y respuesta clínica antimicrobiana"]
+                ob_labs = ["egfr_creatinine"]
+            else:
+                ob_det = _tr(lang, f"La obesidad severa modifica el volumen de distribución y vida media de {nm}; verificar el escalar de peso apropiado (IBW/AdjBW vs TBW).", f"Severe obesity alters the volume of distribution and half-life of {nm}; verify the appropriate weight scalar (IBW/AdjBW vs TBW).", f"A obesidade grave altera o volume de distribuição e meia-vida de {nm}; verificar o escalar de peso adequado.")
+                ob_act = _tr(lang, "Confirmar escalar de peso en ficha técnica o protocolo hospitalario y vigilar respuesta/toxicidad.", "Confirm weight scalar per official labeling/protocol and monitor clinical response.", "Confirmar escalar de peso conforme bula/protocolo e monitorar resposta clínica.")
+                ob_mon = ["Digoxinemia valle"] if inn == "digoxin" else (["TSH y T4 libre"] if inn == "levothyroxine" else ["Peso corporal / escalar de dosificación"])
+                ob_labs = ["digoxin_level"] if inn == "digoxin" else (["tsh_ft4"] if inn == "levothyroxine" else ["egfr_creatinine"])
             _add_finding(
                 findings,
                 HospitalSafetyFinding(
@@ -1326,11 +1695,11 @@ def _eval_metabolic_axis(
                     involved_drugs_es=[nm],
                     mechanism_code="obesity_weight_scalar",
                     title_es=_tr(lang, f"{nm}: precaución de escalar de peso (TBW vs IBW/AdjBW) en obesidad severa", f"{nm}: weight-scalar dosing caution (TBW vs IBW/AdjBW) in severe obesity", f"{nm}: cautela de peso (peso real vs ideal/ajustado) na obesidade grave"),
-                    clinical_detail_es=_tr(lang, "En IMC ≥35–40 kg/m² o >120 kg, dosificar hidrofílicos por peso total eleva toxicidad (aciclovir, aminoglucósidos, digoxina), mientras pautas fijas arriesgan subdosificación (cefazolina 3 g, enoxaparina/anti-Xa, dabigatrán/edoxabán según guías ISTH).", "At BMI ≥35–40 kg/m² or >120 kg, TBW dosing of hydrophilic agents risks toxicity (acyclovir, aminoglycosides, digoxin), while fixed caps risk underdosing (cefazolin, LMWH/anti-Xa, dabigatran/edoxaban per ISTH).", "Em IMC ≥35–40 ou >120 kg, peso real em hidrofílicos eleva toxicidade, enquanto doses fixas arriscam subdosagem (cefazolina, HBPM/anti-Xa, DOACs segundo ISTH)."),
+                    clinical_detail_es=ob_det,
                     patient_summary_es=_tr(lang, f"La dosis hospitalaria de {nm} requiere verificar el cálculo ajustado al peso.", f"Inpatient dosing of {nm} requires weight-adjusted verification.", f"A dose hospitalar de {nm} requer verificação ajustada ao peso."),
-                    action_cue_es=_tr(lang, "Verificar escalar de peso (peso ideal/ajustado vs real) y considerar TDM (vancomicina AUC, anti-Xa) con farmacia hospitalaria.", "Verify weight scalar (IBW/AdjBW vs TBW) and consider TDM (vancomycin AUC, anti-Xa) with hospital pharmacy.", "Verificar peso ideal/ajustado vs real e considerar TDM (vancomicina AUC, anti-Xa) com farmácia hospitalar."),
-                    monitoring_cues_es=["TDM (vancomicina AUC, anti-Xa, aminoglucósidos) si aplica"],
-                    linked_lab_exam_ids=["egfr_creatinine"],
+                    action_cue_es=ob_act,
+                    monitoring_cues_es=ob_mon,
+                    linked_lab_exam_ids=ob_labs,
                     source_citation="FDA SPL §2 · ISTH Obesity DOAC · EMA EPAR",
                     official_reference_url=FDA_DAILYMED_URL,
                 ),
@@ -1404,6 +1773,96 @@ def _eval_nutritional_route_axis(
         if "hypoalbuminemia_malnutrition" in flags:
             if inn in HYPOALBUMINEMIA_FREE_FRACTION_INNS:
                 is_free_tdm = inn in ("phenytoin", "fosphenytoin", "valproic acid")
+                if is_free_tdm:
+                    alb_det = _tr(
+                        lang,
+                        "En hipoalbuminemia, los niveles séricos TOTALES de fenitoína/valproato pueden parecer normales o bajos mientras la fracción libre neurotóxica está elevada; solicitar niveles libres o corregir con cautela (FDA SPL · ESPEN).",
+                        "In hypoalbuminemia, TOTAL serum phenytoin/valproate concentrations can appear falsely normal/low while active unbound drug is toxic; reference free drug levels (FDA SPL · ESPEN).",
+                        "Na hipoalbuminemia, níveis TOTAIS de fenitoína/valproato podem parecer normais enquanto a fração livre está tóxica; referenciar níveis livres.",
+                    )
+                    alb_act = _tr(
+                        lang,
+                        "Solicitar concentración libre (TDM) o aplicar corrección por albúmina con cautela y vigilar signos de neurotoxicidad.",
+                        "Obtain free drug concentration (TDM) or apply albumin correction cautiously and monitor for neurotoxicity.",
+                        "Solicitar concentração livre (TDM) ou corrigir pela albumina com cautela e vigiar neurotoxicidade.",
+                    )
+                    alb_mon = ["Concentración libre (TDM) y albúmina sérica", "Signos de neurotoxicidad (ataxia/nistagmo/sedación)"]
+                    alb_labs = ["liver_panel"] if inn == "valproic acid" else []
+                elif inn in VKAS:
+                    alb_det = _tr(
+                        lang,
+                        "Unión >97–99 % a albúmina: en hipoalbuminemia o desnutrición aumenta la fracción libre activa y la sensibilidad anticoagulante (riesgo de elevación brusca de INR y hemorragia).",
+                        ">97–99% albumin binding: hypoalbuminemia or malnutrition raises active unbound drug and anticoagulant sensitivity, increasing steep INR spikes and bleeding risk.",
+                        "Ligação >97–99% à albumina: hipoalbuminemia ou desnutrição elevam a fração livre e a sensibilidade anticoagulante (risco de elevação do INR e sangramento).",
+                    )
+                    alb_act = _tr(
+                        lang,
+                        "Intensificar controles de INR, revisar ingesta de vitamina K y valorar titulación conservadora.",
+                        "Increase INR monitoring frequency, review vitamin K intake, and use conservative titration.",
+                        "Intensificar controles de INR, revisar aporte de vitamina K e titular conservadoramente.",
+                    )
+                    alb_mon, alb_labs = ["INR más frecuente", "Albúmina sérica y signos de sangrado"], ["inr"]
+                elif inn == "mycophenolate":
+                    alb_det = _tr(
+                        lang,
+                        "El ácido micofenólico (MPA) se une ~97 % a la albúmina: en hipoalbuminemia (<3,0 g/dL) o ERC aumenta la fracción libre farmacológicamente activa, elevando el riesgo de leucopenia/neutropenia e intolerancia gastrointestinal (FDA CellCept §12.3).",
+                        "Mycophenolic acid (MPA) is ~97% albumin-bound: hypoalbuminemia (<3.0 g/dL) or CKD increases active unbound fraction, elevating neutropenia/leukopenia and GI toxicity risk (FDA CellCept §12.3).",
+                        "O ácido micofenólico liga-se ~97% à albumina: hipoalbuminemia (<3,0 g/dL) ou DRC aumentam a fração livre ativa, elevando risco de neutropenia e intolerância GI.",
+                    )
+                    alb_act = _tr(
+                        lang,
+                        "Vigilar hemograma completo (neutrófilos/leucocitos), tolerancia digestiva y albúmina junto al equipo de trasplante o autoinmunidad; evitar cambios bruscos sin conciliación especializada.",
+                        "Monitor CBC/ANC, GI tolerance, and serum albumin with the transplant/autoimmune team; avoid abrupt changes without specialist review.",
+                        "Monitorar hemograma completo (RAN), tolerância GI e albumina com a equipe especialista; evitar alterações abruptas.",
+                    )
+                    alb_mon, alb_labs = ["Hemograma completo (CBC/RAN)", "Albúmina sérica y tolerancia GI"], ["cbc_anc", "liver_panel"]
+                elif inn in ("tacrolimus", "cyclosporine"):
+                    alb_det = _tr(
+                        lang,
+                        "Alta unión a proteínas plasmáticas y eritrocitos: la hipoalbuminemia o anemia elevan la fracción libre activa incluso con niveles valle totales aparentemente en rango, aumentando nefro y neurotoxicidad.",
+                        "Highly bound to plasma proteins and erythrocytes: hypoalbuminemia or anemia elevates unbound active drug despite seemingly therapeutic whole-blood troughs, raising nephro/neurotoxicity risk.",
+                        "Alta ligação a proteínas e eritrócitos: hipoalbuminemia ou anemia elevam a fração livre mesmo com níveis totais aparentes em faixa, aumentando nefro/neurotoxicidade.",
+                    )
+                    alb_act = _tr(
+                        lang,
+                        "Interpretar niveles valle (TDM) considerando albúmina y hematocrito, y vigilar creatinina, temblor y presión arterial.",
+                        "Interpret trough TDM alongside albumin/hematocrit and monitor renal function, tremor, and blood pressure.",
+                        "Interpretar níveis de vale (TDM) junto à albumina/hematócrito e vigiar função renal e neurotoxicidade.",
+                    )
+                    alb_mon = ["Niveles valle (TDM) con albúmina/hematocrito", "Creatinina y signos neurotóxicos"]
+                    alb_labs = ["tacrolimus_trough", "egfr_creatinine"] if inn == "tacrolimus" else ["egfr_creatinine"]
+                elif inn in ("midazolam", "diazepam", "lorazepam", "dexmedetomidine", "propofol"):
+                    alb_det = _tr(
+                        lang,
+                        "Unión >90–98 % a albúmina: en hipoalbuminemia aumenta la fracción libre cerebral/cardiovascular, potenciando sedación profunda, depresión respiratoria o hipotensión.",
+                        ">90–98% albumin binding: hypoalbuminemia raises unbound CNS/cardiovascular exposure, amplifying deep sedation, respiratory depression, or hypotension.",
+                        "Ligação >90–98% à albumina: a hipoalbuminemia eleva a fração livre, potencializando sedação profunda, depressão respiratória ou hipotensão.",
+                    )
+                    alb_act = _tr(
+                        lang,
+                        "Iniciar con dosis conservadoras y titular gradualmente según escala de sedación (RASS) y hemodinamia.",
+                        "Use conservative starting doses and titrate cautiously to sedation score (RASS) and hemodynamics.",
+                        "Iniciar com doses conservadoras e titular conforme escala de sedação (RASS) e hemodinâmica.",
+                    )
+                    alb_mon, alb_labs = ["Escala de sedación (RASS) y hemodinamia", "Albúmina sérica"], []
+                elif inn == "amiodarone":
+                    alb_det = _tr(
+                        lang,
+                        "Unión >96 % a proteínas plasmáticas: la hipoalbuminemia puede alterar la fracción libre; vigilar bradicardia, QTc y toxicidad hepática.",
+                        ">96% plasma protein binding: hypoalbuminemia may alter free fraction; monitor bradycardia, QTc, and liver enzymes.",
+                        "Ligação >96% a proteínas plasmáticas: a hipoalbuminemia pode alterar a fração livre; vigiar bradicardia, QTc e perfil hepático.",
+                    )
+                    alb_act = _tr(lang, "Monitorizar ECG/QTc, frecuencia cardíaca y perfil hepático.", "Monitor ECG/QTc, heart rate, and liver panel.", "Monitorar ECG/QTc, frequência cardíaca e perfil hepático.")
+                    alb_mon, alb_labs = ["ECG/QTc y frecuencia cardíaca", "Perfil hepático y albúmina"], ["qtc_ecg", "liver_panel"]
+                else:
+                    alb_det = _tr(
+                        lang,
+                        "Unión >97–99 % a albúmina: la hipoalbuminemia modifica la distribución y fracción libre; vigilar respuesta clínica y transaminasas.",
+                        ">97–99% albumin binding: hypoalbuminemia alters distribution and free fraction; monitor clinical response and liver enzymes.",
+                        "Ligação >97–99% à albumina: a hipoalbuminemia altera a distribuição e fração livre; vigiar resposta clínica e transaminases.",
+                    )
+                    alb_act = _tr(lang, "Monitorizar respuesta clínica y perfil hepático.", "Monitor clinical response and liver panel.", "Monitorar resposta clínica e perfil hepático.")
+                    alb_mon, alb_labs = ["Respuesta clínica", "Perfil hepático y albúmina"], ["liver_panel"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1421,38 +1880,32 @@ def _eval_nutritional_route_axis(
                             f"{nm}: >90% albumin binding — elevated active free fraction in hypoalbuminemia",
                             f"{nm}: ligação à albumina >90% — aumento da fração livre ativa na hipoalbuminemia",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "En hipoalbuminemia, los niveles séricos TOTALES de fenitoína/valproato pueden parecer normales o bajos mientras la fracción libre neurotóxica está elevada; solicitar niveles libres o corregir con cautela (FDA SPL · ESPEN)."
-                            if is_free_tdm
-                            else "Alta unión a albúmina (>90 %): la hipoalbuminemia eleva la fracción libre farmacológicamente activa, potenciando sangrado (AVK), sedación/hipotensión profunda (midazolam/propofol/dexmedetomidina) o nefro/neurotoxicidad (CNI/micofenolato).",
-                            "In hypoalbuminemia, TOTAL serum phenytoin/valproate concentrations can appear falsely normal/low while active unbound drug is toxic; reference free drug levels (FDA SPL · ESPEN)."
-                            if is_free_tdm
-                            else "High albumin binding (>90%): hypoalbuminemia elevates active unbound fraction, amplifying bleeding (VKAs), deep ICU sedation/hypotension, or CNI/MPA toxicity.",
-                            "Na hipoalbuminemia, níveis TOTAIS de fenitoína/valproato podem parecer normais enquanto a fração livre está tóxica; referenciar níveis livres."
-                            if is_free_tdm
-                            else "Alta ligação à albumina (>90%): a hipoalbuminemia eleva a fração livre ativa, potencializando sangramento, sedação ou toxicidade.",
-                        ),
+                        clinical_detail_es=alb_det,
                         patient_summary_es=_tr(
                             lang,
                             f"Con albúmina baja o desnutrición, {nm} circula en mayor proporción activa y exige vigilancia estrecha.",
                             f"With low albumin or malnutrition, more active {nm} circulates freely, requiring closer monitoring.",
                             f"Com albumina baixa ou desnutrição, há maior fração ativa de {nm}, exigindo vigilância estreita.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Referenciar concentración libre (fenitoína/valproato), INR más frecuente (AVK) o titulación conservadora.",
-                            "Reference free drug concentrations (phenytoin/valproate), closer INR checks (VKAs), or conservative titration.",
-                            "Referenciar concentração livre (fenitoína/valproato), INR frequente (AVK) ou titulação conservadora.",
-                        ),
-                        monitoring_cues_es=["Nivel libre TDM (fenitoína/valproato)" if is_free_tdm else "Albúmina y vigilancia de toxicidad / INR"],
-                        linked_lab_exam_ids=["asm_levels_tdm"] if is_free_tdm else (["inr"] if inn in VKAS else ["liver_panel"]),
+                        action_cue_es=alb_act,
+                        monitoring_cues_es=alb_mon,
+                        linked_lab_exam_ids=alb_labs,
                         source_citation="FDA SPL §12.3 · AEMPS CIMA · ASPEN/ESPEN",
                         official_reference_url=FDA_DAILYMED_URL,
                     ),
                 )
             elif inn in HYPOALBUMINEMIA_CLEARANCE_OR_DIURETIC_LOSS_INNS:
                 is_loop = inn in ("furosemide", "bumetanide", "torasemide")
+                is_dapto = inn == "daptomycin"
+                if is_loop:
+                    al_det = _tr(lang, "Los diuréticos de asa dependen de la unión a albúmina para ser secretados en el túbulo proximal vía OAT1/OAT3; en hipoalbuminemia severa disminuye su llegada al asa de Henle.", "Loop diuretics rely on albumin binding for proximal tubular OAT1/OAT3 secretion; severe hypoalbuminemia impairs delivery to the loop of Henle.", "Diuréticos de alça dependem da albumina para secreção tubular proximal; hipoalbuminemia grave reduz resposta diurética.")
+                    al_labs = ["egfr_creatinine", "potassium"]
+                elif is_dapto:
+                    al_det = _tr(lang, f"{nm} presenta unión ~90–93 % a albúmina: en hipoalbuminemia aumenta el Vd y la depuración de fracción libre, reduciendo la exposición AUC/MIC en infección crítica.", f"{nm} is ~90–93% albumin-bound: hypoalbuminemia increases Vd and unbound clearance, lowering AUC/MIC exposure in critical sepsis.", f"{nm} tem ligação ~90–93% à albumina: hipoalbuminemia eleva Vd e depuração, reduzindo exposição AUC/MIC.")
+                    al_labs = ["egfr_creatinine", "cpk"]
+                else:
+                    al_det = _tr(lang, f"{nm} presenta alta unión a albúmina: en hipoalbuminemia aumenta la fracción libre, el volumen de distribución y la depuración renal/CRRT, acortando %fT>MIC.", f"{nm} is highly albumin-bound: hypoalbuminemia raises unbound fraction, Vd, and renal/CRRT clearance, shortening %fT>MIC.", f"{nm} tem alta ligação à albumina: na hipoalbuminemia aumenta a depuração da fração livre, reduzindo %fT>MIC.")
+                    al_labs = ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1476,19 +1929,7 @@ def _eval_nutritional_route_axis(
                             if is_loop
                             else f"{nm}: aumento de depuração da fração livre (risco de subexposição)",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Los diuréticos de asa dependen de la unión a albúmina para ser secretados en el túbulo proximal vía OAT1/OAT3; en hipoalbuminemia severa disminuye su llegada al asa de Henle.",
-                            "Loop diuretics rely on albumin binding for proximal tubular OAT1/OAT3 secretion; severe hypoalbuminemia impairs delivery to the loop of Henle.",
-                            "Diuréticos de alça dependem da albumina para secreção tubular proximal; hipoalbuminemia grave reduz resposta diurética.",
-                        )
-                        if is_loop
-                        else _tr(
-                            lang,
-                            "Antimicrobianos con alta unión a albúmina (ceftriaxona, ertapenem, daptomicina) aumentan su fracción libre en hipoalbuminemia, elevando Vd y aclaramiento renal/CRRT con menor %fT>MIC.",
-                            "Highly albumin-bound antimicrobials (ceftriaxone, ertapenem, daptomycin) exhibit higher unbound fraction in hypoalbuminemia, raising Vd/clearance and shortening %fT>MIC.",
-                            "Antimicrobianos de alta ligação à albumina têm maior depuração da fração livre na hipoalbuminemia, reduzindo %fT>MIC.",
-                        ),
+                        clinical_detail_es=al_det,
                         patient_summary_es=_tr(
                             lang,
                             f"La albúmina baja puede reducir la eficacia esperada de {nm}.",
@@ -1508,12 +1949,33 @@ def _eval_nutritional_route_axis(
                             else "Considerar fracionamento ou alternativa de menor ligação proteica em infecção crítica.",
                         ),
                         monitoring_cues_es=["Balance hídrico / respuesta clínica", "Albúmina sérica"],
-                        linked_lab_exam_ids=["egfr_creatinine"],
+                        linked_lab_exam_ids=al_labs,
                         source_citation="FDA SPL §12.3 · Surviving Sepsis · ESPEN",
                         official_reference_url=FDA_DAILYMED_URL,
                     ),
                 )
             elif inn in MALNUTRITION_LOW_LEAN_MASS_INNS:
+                if inn == "acetaminophen":
+                    mal_det = _tr(lang, "En desnutrición o bajo peso disminuyen las reservas hepáticas de glutatión, elevando el riesgo de hepatotoxicidad por metabolito NAPQI a dosis estándar.", "Malnutrition and low body weight deplete hepatic glutathione stores, increasing NAPQI hepatotoxicity risk at standard adult doses.", "Desnutrição e baixo peso reduzem as reservas hepáticas de glutationa, aumentando risco de hepatotoxicidade por NAPQI.")
+                    mal_act = _tr(lang, "Verificar techo diario reducido en desnutrición/bajo peso (≤2.000 mg/día según ficha técnica y ESPEN) y evitar duplicidad en combinaciones.", "Verify reduced daily ceiling in malnutrition/low body weight (≤2,000 mg/day per labeling/ESPEN) and avoid hidden combo duplication.", "Verificar limite diário reduzido na desnutrição (≤2.000 mg/dia conforme bula/ESPEN) e evitar duplicidades.")
+                    mal_mon, mal_labs = ["Dosis acumulada ≤2 g/día", "Perfil hepático (AST/ALT)"], ["liver_panel"]
+                elif inn == "methotrexate":
+                    mal_det = _tr(lang, "La desnutrición, hipoalbuminemia y deficiencia de folato elevan la fracción libre y potencian mielosupresión severa y mucositis por metotrexato.", "Malnutrition, hypoalbuminemia, and folate deficiency elevate free fraction and amplify severe methotrexate myelosuppression and mucositis.", "Desnutrição, hipoalbuminemia e déficit de folato elevam a fração livre e potencializam mielossupressão grave e mucosite.")
+                    mal_act = _tr(lang, "Confirmar suplementación de ácido fólico/folínico, pauta estrictamente semanal (si uso no oncológico) y control de hemograma/función renal.", "Verify folic/folinic acid supplementation, strict weekly dosing where applicable, and CBC/renal/hepatic monitoring.", "Confirmar suplementação de ácido fólico, posologia semanal estrita quando aplicável e controle de hemograma.")
+                    mal_mon, mal_labs = ["Hemograma (CBC/RAN) y plaquetas", "Perfil hepático y creatinina"], ["cbc_anc", "liver_panel"]
+                elif inn == "digoxin":
+                    mal_det = _tr(lang, "En sarcopenia/baja masa magra disminuye el volumen muscular de distribución de digoxina y la creatinina baja puede sobrestimar la TFG real, aumentando el riesgo de intoxicación digitálica.", "Sarcopenia/low lean mass shrinks skeletal-muscle volume of distribution for digoxin while low serum creatinine overestimates true GFR, raising toxicity risk.", "Na sarcopenia reduz-se o volume muscular de distribuição da digoxina e a creatinina baixa superestima a TFG real, elevando risco de toxicidade.")
+                    mal_act = _tr(lang, "Valorar dosis de mantenimiento conservadora, controlar digoxinemia valle, potasio y ECG.", "Consider conservative maintenance dosing and monitor trough digoxin level, potassium, and ECG.", "Avaliar dose de manutenção conservadora e monitorar digoxinemia de vale, K+ e ECG.")
+                    mal_mon, mal_labs = ["Digoxinemia valle", "Creatinina, K+ y ECG"], ["digoxin_level", "egfr_creatinine", "potassium"]
+                elif inn == "fentanyl":
+                    mal_det = _tr(lang, "En caquexia, desnutrición y baja grasa subcutánea se altera la farmacocinética de fentanilo (especialmente parches transdérmicos), elevando el riesgo de sedación profunda y depresión respiratoria.", "Cachexia and depleted subcutaneous/lean tissue alter fentanyl pharmacokinetics (notably transdermal patches), increasing deep sedation and respiratory depression risk.", "Caquexia e baixo tecido subcutâneo/magro alteram a farmacocinética do fentanil (especialmente adesivos transdérmicos), elevando risco de depressão respiratória.")
+                    mal_act = _tr(lang, "Evaluar titulación conservadora, vigilancia respiratoria estrecha y verificar integridad/adherencia en caso de parche transdérmico.", "Use conservative titration, close respiratory monitoring, and review patch absorption/adherence if transdermal.", "Utilizar titulação conservadora e vigilância respiratória estreita.")
+                    mal_mon, mal_labs = ["Nivel de sedación y frecuencia respiratoria", "Peso corporal / caquexia"], []
+                else:
+                    # Systemic NSAIDs (diclofenac, ibuprofen, naproxen, ketorolac, indomethacin, meloxicam, celecoxib, piroxicam)
+                    mal_det = _tr(lang, "Los AINEs tienen >99 % de unión a albúmina (mayor fracción libre activa en hipoalbuminemia); además, la sarcopenia enmascara una TFG real reducida y eleva el riesgo de sangrado digestivo y lesión renal aguda.", "Systemic NSAIDs are >99% albumin-bound (higher active free fraction in hypoalbuminemia), while sarcopenia masks reduced true GFR and heightens GI bleeding and AKI risk.", "AINEs sistêmicos têm >99% de ligação à albumina (maior fração livre na hipoalbuminemia) e a sarcopenia mascara queda real da TFG, elevando risco de sangramento GI e LRA.")
+                    mal_act = _tr(lang, "Valorar dosis mínima eficaz durante el menor tiempo posible o alternativa analgésica no-AINE; vigilar creatinina y signos de sangrado digestivo.", "Consider lowest effective dose for shortest duration or a non-NSAID analgesic alternative; monitor kidney function and GI bleeding signs.", "Avaliar menor dose eficaz pelo menor tempo ou alternativa não-AINE; monitorar creatinina e sinais de sangramento GI.")
+                    mal_mon, mal_labs = ["Creatinina sérica / función renal", "Signos de sangrado GI y peso corporal"], ["egfr_creatinine"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1531,26 +1993,16 @@ def _eval_nutritional_route_axis(
                             f"{nm}: heightened sensitivity in malnutrition / low lean body mass",
                             f"{nm}: sensibilidade aumentada na desnutrição / baixa massa magra",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "En desnutrición/sarcopenia disminuyen las reservas hepáticas de glutatión (paracetamol: techo ≤2 g/día), folato (metotrexato) y volumen muscular de distribución (digoxina: mayor riesgo de toxicidad).",
-                            "Malnutrition and sarcopenia deplete hepatic glutathione (acetaminophen ceiling ≤2 g/day), folate (methotrexate), and skeletal-muscle Vd (digoxin toxicity risk).",
-                            "Desnutrição e sarcopenia reduzem reservas de glutationa (paracetamol ≤2 g/dia), folato e massa muscular (digoxina).",
-                        ),
+                        clinical_detail_es=mal_det,
                         patient_summary_es=_tr(
                             lang,
                             f"El bajo peso o desnutrición requiere vigilar la dosis máxima de {nm}.",
                             f"Low weight or malnutrition calls for careful dose review of {nm}.",
                             f"Baixo peso ou desnutrição exige atenção à dose máxima de {nm}.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Verificar techo reducido en desnutrición (paracetamol ≤2 g/día) y soporte nutricional/folato según caso.",
-                            "Verify reduced ceiling in malnutrition (acetaminophen ≤2 g/day) and monitor closely.",
-                            "Verificar limite reduzido na desnutrição (paracetamol ≤2 g/dia) e monitorar de perto.",
-                        ),
-                        monitoring_cues_es=["Peso corporal / perfil hepático / digoxinemia si aplica"],
-                        linked_lab_exam_ids=["digoxin_level"] if inn == "digoxin" else ["liver_panel"],
+                        action_cue_es=mal_act,
+                        monitoring_cues_es=mal_mon,
+                        linked_lab_exam_ids=mal_labs,
                         source_citation="FDA SPL §2/§5 · AEMPS CIMA · ESPEN",
                         official_reference_url=AEMPS_CIMA_URL,
                     ),
@@ -1561,6 +2013,16 @@ def _eval_nutritional_route_axis(
             if inn in ENTERAL_DO_NOT_CRUSH_INNS:
                 do_not_crush_list.append(nm)
                 is_t1_dnc = inn in TIER1_CRITICAL_DNC_INNS
+                if inn == "dabigatran":
+                    dnc_det = _tr(lang, "Abrir o triturar cápsulas de dabigatrán destruye su matriz de ácido tartárico y dispara +75 % la biodisponibilidad, con riesgo crítico de hemorragia mayor (FDA SPL §2).", "Opening or crushing dabigatran capsules increases bioavailability by +75%, risking major hemorrhage (FDA SPL §2).", "Abrir cápsulas de dabigatrana aumenta a biodisponibilidade em +75%, com risco crítico de hemorragia maior.")
+                elif inn in (CLASSIC_PPIS | {"duloxetine", "mesalazine", "sulfasalazine", "bisacodyl", "pancreatin", "aspirin", "dimethyl fumarate", "posaconazole"}):
+                    dnc_det = _tr(lang, "Formulación con cubierta entérica o gránulos gastrorresistentes: triturar destruye la protección frente al ácido gástrico, inactiva el principio activo y puede obstruir la sonda.", "Enteric-coated or gastro-resistant pellet dosage form: crushing destroys acid protection, degrades active drug, and risks feeding-tube clogging.", "Formulação com revestimento entérico: triturar destrói a proteção gástrica, inativa o fármaco e pode obstruir a sonda.")
+                elif inn in ("mycophenolate", "methotrexate", "capecitabine", "temozolomide", "hydroxyurea", "chlorambucil", "lomustine", "cyclophosphamide", "mercaptopurine", "thioguanine", "leflunomide", "teriflunomide", "isotretinoin", "acitretin", "thalidomide", "lenalidomide", "pomalidomide", "finasteride", "dutasteride", "valganciclovir", "cyclosporine", "tacrolimus", "sirolimus", "everolimus"):
+                    dnc_det = _tr(lang, "Fármaco citotóxico, teratógeno o inmunosupresor de alto riesgo: triturar genera aerosoles tóxicos para el personal/cuidador y dosificación inexacta (NIOSH/ISMP).", "Hazardous cytotoxic, teratogenic, or immunosuppressant drug: crushing generates occupational aerosol/contact hazard and inaccurate dosing (NIOSH/ISMP).", "Fármaco citotóxico, teratogênico ou imunossupressor: triturar gera risco ocupacional por aerossóis e dose imprecisa.")
+                elif inn in ("asenapine", "nitroglycerin", "benzonatate", "alendronate", "risedronate", "ibandronate", "pinaverium", "potassium chloride", "potassium citrate"):
+                    dnc_det = _tr(lang, "Formulación sublingual, cáustica esofágica o anestésica local: triturar causa lesión mucosa grave, anestesia orofaríngea o pérdida de absorción sublingual.", "Sublingual, mucosal-caustic, or local anesthetic dosage form: crushing causes severe mucosal injury, oropharyngeal numbness, or loss of sublingual absorption.", "Formulação sublingual, cáustica ou anestésica: triturar causa lesão mucosa grave ou perda de absorção sublingual.")
+                else:
+                    dnc_det = _tr(lang, "Formulación de liberación prolongada o modificada (LP/XR/SR): triturar provoca liberación masiva inmediata (dose-dumping) con riesgo de toxicidad o pérdida de efecto sostenido.", "Modified- or extended-release (ER/XR/SR) dosage form: crushing causes immediate dose-dumping toxicity or loss of sustained therapeutic effect.", "Formulação de liberação prolongada/modificada: triturar causa liberação imediata maciça (dose-dumping) ou perda de efeito sustentado.")
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1579,12 +2041,7 @@ def _eval_nutritional_route_axis(
                             f"{nm}: DO NOT CRUSH for enteral feeding tube (NG/PEG)",
                             f"{nm}: NÃO TRITURAR para sonda enteral (SNG/PEG)",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Formulación de liberación modificada, cubierta entérica, cáustica, sublingual o citotóxica/teratógena (p. ej. abrir cápsulas de dabigatrán aumenta +75 % la biodisponibilidad con riesgo de hemorragia grave; triturar LP causa liberación masiva).",
-                            "Modified-release, enteric-coated, caustic, sublingual, or hazardous cytotoxic/teratogenic dosage form (e.g., opening dabigatran capsules increases bioavailability +75% risking major hemorrhage; crushing ER causes dose dumping).",
-                            "Formulação de liberação modificada, revestimento entérico ou citotóxica/teratogênica (abrir dabigatrana eleva biodisponibilidade em +75%; triturar LP gera liberação imediata tóxica).",
-                        ),
+                        clinical_detail_es=dnc_det,
                         patient_summary_es=_tr(
                             lang,
                             f"{nm} no debe triturarse para pasar por sonda; consultar presentación líquida o alternativa.",
@@ -1605,6 +2062,46 @@ def _eval_nutritional_route_axis(
                 )
             if inn in ENTERAL_EN_PAUSE_REQUIRED_INNS:
                 is_biphos = inn in ("alendronate", "risedronate", "ibandronate")
+                if is_biphos:
+                    en_det = _tr(lang, "Los bifosfonatos orales presentan <1 % de biodisponibilidad y alto riesgo de ulceración mucosa grave si se administran por sonda enteral.", "Oral bisphosphonates have <1% bioavailability and high risk of severe mucosal ulceration via feeding tubes.", "Bisfosfonatos orais têm <1% de biodisponibilidade e alto risco de ulceração mucosa grave por sonda.")
+                    en_pat = _tr(lang, f"{nm} no debe administrarse por sonda enteral; el equipo médico valora pausarlo temporalmente.", f"{nm} should not be given via feeding tube; clinicians review a temporary hold.", f"{nm} não deve ser administrado por sonda; a equipe avalia pausa temporária.")
+                    en_act = _tr(lang, "Valorar pausa temporal del bifosfonato oral durante el uso de sonda enteral (o alternativa IV diferida).", "Consider temporarily holding oral bisphosphonate during feeding-tube use (or deferred IV alternative).", "Avaliar pausa temporária do bisfosfonato oral durante uso de sonda (ou alternativa IV posterior).")
+                    en_mon, en_labs = ["Confirmar pausa durante uso de SNG/PEG"], []
+                elif inn == "sucralfate":
+                    en_det = _tr(lang, "Sucralfato forma complejos insolubles (bezoares de aluminio-proteína) con la nutrición enteral que obstruyen la sonda y el tracto GI.", "Sucralfate forms insoluble aluminum-protein bezoars with enteral formulas, obstructing feeding tubes and the GI tract.", "Sucralfato forma bezoares insolúveis de alumínio-proteína com a dieta enteral, obstruindo a sonda.")
+                    en_pat = _tr(lang, "Sucralfato puede obstruir la sonda al mezclarse con la nutrición enteral.", "Sucralfate can clog the feeding tube when mixed with enteral formula.", "Sucralfato pode obstruir a sonda ao misturar-se com a dieta enteral.")
+                    en_act = _tr(lang, "Evitar sucralfato por sonda enteral y valorar alternativa gastroprotectora compatible con farmacia.", "Avoid sucralfate via feeding tube and evaluate a tube-compatible gastroprotectant with pharmacy.", "Evitar sucralfato via sonda enteral e avaliar gastroprotetor alternativo compatível.")
+                    en_mon, en_labs = ["Permeabilidad de sonda / alternativa gastroprotectora"], []
+                elif inn in ("phenytoin", "carbamazepine"):
+                    en_det = _tr(lang, f"{nm} se adsorbe a la pared de PVC de la sonda y a las proteínas de la fórmula enteral (pérdida de hasta 70–80 % de absorción), con riesgo de crisis convulsivas.", f"{nm} binds to PVC tubing and enteral formula proteins (up to 70–80% absorption loss), risking breakthrough seizures.", f"{nm} adere à sonda PVC e proteínas da dieta enteral (perda de até 70–80%), com risco de crises convulsivas.")
+                    en_pat = _tr(lang, f"El alimento por sonda bloquea la absorción de {nm}; requiere pausar la nutrición y lavar la sonda con agua.", f"Tube feeding blocks absorption of {nm}; feedings are paused with water flushes around dosing.", f"A dieta por sonda bloqueia a absorção de {nm}; requer pausa da dieta e lavagem da sonda.")
+                    en_act = _tr(lang, "Coordinar pausa de nutrición enteral 1–2 h pre y post toma + lavado 15–30 mL agua (diluir carbamazepina suspensión 1:1) y monitorizar niveles antiepilépticos.", "Hold enteral feeds 1–2 h pre/post dose + 15–30 mL water flush (dilute carbamazepine suspension 1:1) and monitor ASM serum levels.", "Pausar dieta enteral 1–2 h pré e pós + lavagem 15–30 mL água e monitorar níveis antiepilépticos.")
+                    en_mon, en_labs = ["Pausa NE 1–2 h + lavado 15–30 mL", "Niveles séricos de antiepiléptico (TDM)"], []
+                elif inn in VKAS:
+                    en_det = _tr(lang, "La vitamina K y las proteínas de la fórmula enteral antagonizan los antagonistas de vitamina K, reduciendo el INR y aumentando riesgo trombótico.", "Enteral formula vitamin K and protein binding antagonize VKAs, lowering INR and raising thromboembolic risk.", "A vitamina K e proteínas da dieta enteral antagonizam AVKs, reduzindo o INR.")
+                    en_pat = _tr(lang, f"La nutrición por sonda puede reducir el efecto anticoagulante de {nm}; requiere pausa y control de INR.", f"Tube feeding can reduce the blood-thinning effect of {nm}; requires feed hold and INR checks.", f"A dieta por sonda pode reduzir o efeito de {nm}; requer pausa e controle de INR.")
+                    en_act = _tr(lang, "Coordinar pausa de nutrición enteral 1 h pre/post toma con lavado de agua y monitorizar INR seriado.", "Hold enteral feeds 1 h pre/post dose with water flush and monitor serial INR.", "Pausar dieta enteral 1 h pré/pós com lavagem e monitorar INR seriado.")
+                    en_mon, en_labs = ["Pausa NE 1 h + lavado 15–30 mL", "INR seriado"], ["inr"]
+                elif inn in ("levothyroxine", "liothyronine"):
+                    en_det = _tr(lang, "La fibra, soya y cationes de la fórmula enteral bloquean la absorción de hormona tiroidea por sonda.", "Enteral fiber, soy, and divalent cations impair thyroid hormone absorption via feeding tube.", "Fibras, soja e cátions da dieta enteral bloqueiam a absorção do hormônio tireoidiano pela sonda.")
+                    en_pat = _tr(lang, f"La nutrición por sonda impide absorber bien {nm}; requiere pausa constante y lavado.", f"Tube feeding blocks absorption of {nm}; requires consistent feed hold and water flush.", f"A dieta por sonda impede a absorção de {nm}; requer pausa constante e lavagem.")
+                    en_act = _tr(lang, "Mantener pausa constante de nutrición enteral ≥1 h pre/post toma con lavado de agua y vigilar TSH/T4 libre.", "Maintain consistent enteral feed hold ≥1 h pre/post dose with water flush and monitor TSH/free T4.", "Manter pausa constante de dieta enteral ≥1 h pré/pós com lavagem e vigiar TSH/T4 livre.")
+                    en_mon, en_labs = ["Pausa NE ≥1 h + lavado 15–30 mL", "TSH y T4 libre"], ["tsh_ft4"]
+                elif inn in (SYSTEMIC_FLUOROQUINOLONES | {"doxycycline", "tetracycline", "minocycline", "lymecycline", "dolutegravir", "bictegravir", "raltegravir", "elvitegravir", "ferrous sulfate", "eltrombopag", "penicillamine", "trientine"}):
+                    en_det = _tr(lang, f"Quelación directa de {nm} con cationes divalentes (Ca2+/Mg2+/Fe2+/Zn2+) de la fórmula enteral, reduciendo drásticamente su biodisponibilidad.", f"Direct chelation of {nm} with divalent cations (Ca2+/Mg2+/Fe2+/Zn2+) in enteral formula markedly reduces bioavailability.", f"Quelação direta de {nm} com cátions divalentes da fórmula enteral reduz drasticamente sua absorção.")
+                    en_pat = _tr(lang, f"Los minerales de la nutrición por sonda bloquean la absorción de {nm}; requiere pausa y lavado.", f"Minerals in tube feeding block absorption of {nm}; requires feed hold and water flush.", f"Minerais da dieta por sonda bloqueiam a absorção de {nm}; requer pausa e lavagem.")
+                    en_act = _tr(lang, "Pausar nutrición enteral 1–2 h antes y después de la toma con lavado de 15–30 mL de agua y vigilar respuesta clínica.", "Hold enteral nutrition 1–2 h pre/post dose with 15–30 mL water flush and monitor clinical efficacy.", "Pausar dieta enteral 1–2 h pré e pós com lavagem de 15–30 mL de água e vigiar resposta clínica.")
+                    en_mon, en_labs = ["Pausa NE 1–2 h + lavado 15–30 mL", "Vigilancia de eficacia clínica"], []
+                else:
+                    en_det = _tr(lang, f"Las proteínas y componentes de la fórmula enteral reducen la absorción gastrointestinal de {nm} (o compiten por transporte en el caso de levodopa).", f"Enteral formula proteins and matrix reduce GI absorption of {nm} (or compete for LNAA transport with levodopa).", f"Proteínas e componentes da dieta enteral reduzem a absorção gastrointestinal de {nm}.")
+                    en_pat = _tr(lang, f"El alimento por sonda puede reducir la absorción de {nm}; requiere pausar la nutrición y lavar la sonda.", f"Tube feeding can lower absorption of {nm}; requires pausing feeds and flushing the tube.", f"A dieta por sonda pode reduzir a absorção de {nm}; requer pausa e lavagem da sonda.")
+                    en_act = _tr(lang, "Coordinar pausa de nutrición enteral 1–2 h pre/post toma con lavado de 15–30 mL de agua y vigilar respuesta clínica/niveles según fármaco.", "Coordinate enteral nutrition hold 1–2 h pre/post dose with 15–30 mL water flush and monitor clinical response/drug levels.", "Coordenar pausa da nutrição enteral 1–2 h pré/pós com lavagem de 15–30 mL de água e vigiar resposta clínica.")
+                    en_mon = (
+                        ["Pausa NE 1–2 h + lavado 15–30 mL", "Tacrolimemia valle (TDM)"] if inn == "tacrolimus"
+                        else (["Pausa NE 1–2 h + lavado 15–30 mL", "Digoxinemia valle"] if inn == "digoxin"
+                        else ["Pausa NE 1–2 h + lavado 15–30 mL", "Vigilancia clínica de respuesta"])
+                    )
+                    en_labs = ["tacrolimus_trough"] if inn == "tacrolimus" else (["digoxin_level"] if inn == "digoxin" else [])
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1616,39 +2113,27 @@ def _eval_nutritional_route_axis(
                         drug_inn_es=nm,
                         involved_drugs_es=[nm],
                         mechanism_code="enteral_feed_pause_required",
-                        route_tube_status="avoid_enteral_needs_iv_bridge" if is_biphos else "hold_feed_or_separate",
+                        route_tube_status="avoid_enteral_needs_iv_bridge" if (is_biphos or inn == "sucralfate") else "hold_feed_or_separate",
                         title_es=_tr(
                             lang,
                             f"{nm}: EVITAR vía sonda (ulceración esofágica/gástrica y absorción <1 %)"
                             if is_biphos
-                            else f"{nm}: requiere PAUSA de nutrición enteral (1–2 h antes y después) + lavado",
+                            else (f"{nm}: EVITAR vía sonda (riesgo de bezoar obstructivo)" if inn == "sucralfate"
+                            else f"{nm}: requiere PAUSA de nutrición enteral (1–2 h antes y después) + lavado"),
                             f"{nm}: AVOID via feeding tube (ulceration & <1% absorption)"
                             if is_biphos
-                            else f"{nm}: requires enteral feed HOLD (1–2 h before & after) + water flush",
+                            else (f"{nm}: AVOID via feeding tube (obstructive bezoar risk)" if inn == "sucralfate"
+                            else f"{nm}: requires enteral feed HOLD (1–2 h before & after) + water flush"),
                             f"{nm}: EVITAR por sonda (ulceração e absorção <1%)"
                             if is_biphos
-                            else f"{nm}: requer PAUSA da nutrição enteral (1–2 h antes e após) + lavagem",
+                            else (f"{nm}: EVITAR por sonda (risco de bezoar obstrutivo)" if inn == "sucralfate"
+                            else f"{nm}: requer PAUSA da nutrição enteral (1–2 h antes e após) + lavagem"),
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Interacción física/quelación con proteínas, cationes divalentes (Ca2+/Mg2+/Fe) o pared de sonda PVC (fenitoína pierde hasta 70–80 % de absorción; warfarina sufre antagonismo por vitamina K; sucralfato puede formar bezoares obstructivos).",
-                            "Direct adsorption/chelation with enteral formula proteins, divalent cations, or PVC tubing (phenytoin loses up to 70–80% absorption; warfarin is antagonized by formula vitamin K; sucralfate risks obstructive bezoars).",
-                            "Interação por quelação/adsorção com proteínas, cátions divalentes ou sonda PVC (fenitoína perde até 70–80%; varfarina antagonizada por vitamina K; sucralfato risco de bezoar).",
-                        ),
-                        patient_summary_es=_tr(
-                            lang,
-                            f"El alimento por sonda bloquea la absorción de {nm}; requiere pausar la nutrición y lavar la sonda con agua.",
-                            f"Tube feeding blocks absorption of {nm}; feedings are typically paused with water flushes around dosing.",
-                            f"A dieta por sonda bloqueia a absorção de {nm}; requer pausa da dieta e lavagem da sonda.",
-                        ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Coordinar pausa de nutrición enteral (1–2 h pre y post toma con lavado 15–30 mL agua) y recalcular tasa horaria de nutrición; vigilar niveles TDM/INR/TSH.",
-                            "Coordinate enteral nutrition hold (1–2 h pre/post dose with 15–30 mL water flush), recalculate hourly rate, and monitor TDM/INR/TSH.",
-                            "Coordenar pausa da nutrição enteral (1–2 h pré e pós com 15–30 mL de água) e monitorar TDM/INR/TSH.",
-                        ),
-                        monitoring_cues_es=["Pausa NE 1–2 h + lavado 15–30 mL", "TDM / INR / TSH según fármaco"],
-                        linked_lab_exam_ids=["asm_levels_tdm"] if inn in ("phenytoin", "carbamazepine") else (["inr"] if inn in VKAS else []),
+                        clinical_detail_es=en_det,
+                        patient_summary_es=en_pat,
+                        action_cue_es=en_act,
+                        monitoring_cues_es=en_mon,
+                        linked_lab_exam_ids=en_labs,
                         source_citation="ASPEN Enteral Nutrition Practice · FDA SPL §7",
                         official_reference_url=ASPEN_URL,
                     ),
@@ -1699,7 +2184,7 @@ def _eval_nutritional_route_axis(
                         official_reference_url=FDA_DAILYMED_URL,
                     ),
                 )
-            elif inn in TPN_LIPID_HYPERTRIGLYCERIDEMIA_INNS:
+            if inn in TPN_LIPID_HYPERTRIGLYCERIDEMIA_INNS:
                 is_prop = inn in ("propofol", "fat emulsions")
                 _add_finding(
                     findings,
@@ -1728,25 +2213,31 @@ def _eval_nutritional_route_axis(
                             lang,
                             "Propofol 1 % aporta 0,1 g/mL de lípidos (1,1 kcal/mL); sumado a lípidos de NPT sin ajuste favorece triglicéridos >400 mg/dL, pancreatitis e hígado graso/colestasis (IFALD)."
                             if inn == "propofol"
-                            else "Fármaco asociado a elevación de triglicéridos séricos; vigilar perfil lipídico durante NPT para evitar pancreatitis o inestabilidad de emulsión.",
+                            else f"{nm} se asocia a elevación de triglicéridos séricos; durante NPT aumenta el riesgo de hipertrigliceridemia (>400 mg/dL) y pancreatitis.",
                             "Propofol 1% delivers 0.1 g/mL lipid (1.1 kcal/mL); failing to deduct from TPN lipids risks triglycerides >400 mg/dL, pancreatitis, and IFALD."
                             if inn == "propofol"
-                            else "Associated with hypertriglyceridemia during TPN; monitor triglycerides to reduce pancreatitis/lipid-overload risk.",
+                            else f"{nm} is associated with elevated serum triglycerides during TPN, increasing hypertriglyceridemia (>400 mg/dL) and pancreatitis risk.",
                             "Propofol 1% fornece 1,1 kcal/mL de lipídios; sem desconto na NPT aumenta risco de triglicerídeos >400 mg/dL e pancreatite."
                             if inn == "propofol"
-                            else "Associado a hipertrigliceridemia durante NPT; monitorar triglicerídeos.",
+                            else f"{nm} associa-se a elevação de triglicerídeos durante NPT, elevando risco de hipertrigliceridemia e pancreatite.",
                         ),
                         patient_summary_es=_tr(
                             lang,
-                            f"El equipo de nutrición debe considerar {nm} al calcular las grasas de la nutrición intravenosa.",
-                            f"The nutrition team accounts for {nm} when balancing IV nutrition fats.",
-                            f"A equipe de nutrição considera {nm} ao balancear lipídios da nutrição parenteral.",
+                            f"El equipo de nutrición debe considerar {nm} al vigilar las grasas/triglicéridos de la nutrición intravenosa.",
+                            f"The nutrition team accounts for {nm} when monitoring triglycerides during IV nutrition.",
+                            f"A equipe de nutrição considera {nm} ao monitorar lipídios na nutrição parenteral.",
                         ),
                         action_cue_es=_tr(
                             lang,
-                            "Descontar calorías lipídicas de propofol en la fórmula de NPT y controlar triglicéridos cada 48–72 h.",
-                            "Deduct propofol lipid calories from TPN formulation and check triglycerides every 48–72 h.",
-                            "Descontar calorias lipídicas do propofol na NPT e controlar triglicerídeos a cada 48–72 h.",
+                            "Descontar calorías lipídicas exógenas (propofol/emulsión) en la fórmula de NPT y controlar triglicéridos cada 48–72 h."
+                            if is_prop
+                            else "Controlar triglicéridos séricos cada 48–72 h y valorar reducción del aporte lipídico de NPT si TG >400 mg/dL.",
+                            "Deduct exogenous lipid calories (propofol/fat emulsion) from TPN formula and check triglycerides every 48–72 h."
+                            if is_prop
+                            else "Check serum triglycerides every 48–72 h and consider reducing TPN lipid load if TG >400 mg/dL.",
+                            "Descontar calorias lipídicas exógenas na fórmula da NPT e controlar triglicerídeos a cada 48–72 h."
+                            if is_prop
+                            else "Controlar triglicerídeos séricos a cada 48–72 h e avaliar redução de lipídios da NPT se TG >400 mg/dL.",
                         ),
                         monitoring_cues_es=["Triglicéridos séricos c/48–72 h", "Perfil hepático (IFALD)"],
                         linked_lab_exam_ids=["liver_panel"],
@@ -1754,7 +2245,13 @@ def _eval_nutritional_route_axis(
                         official_reference_url=ASPEN_URL,
                     ),
                 )
-            elif inn in TPN_YSITE_INCOMPATIBLE_INNS:
+            if inn in TPN_YSITE_INCOMPATIBLE_INNS:
+                is_emulsion_cracker = inn in ("heparin", "iron sucrose", "ferric carboxymaltose", "calcium gluconate", "potassium phosphate", "cyclosporine")
+                ys_det = (
+                    _tr(lang, f"{nm} puede desestabilizar o romper la emulsión lipídica 3-en-1 de la NPT (creaming/cracking) con riesgo de embolia grasa; reservar lumen exclusivo.", f"{nm} can destabilize or crack 3-in-1 TPN lipid emulsions risking fat embolism; maintain a dedicated TPN lumen.", f"{nm} pode desestabilizar ou quebrar a emulsão lipídica 3-em-1 da NPT; manter lúmen exclusivo.")
+                    if is_emulsion_cracker
+                    else _tr(lang, f"{nm} presenta alta incompatibilidad fisicoquímica/pH en Y con la NPT, con riesgo de precipitación o pérdida de estabilidad; reservar lumen exclusivo.", f"{nm} has high physicochemical/pH Y-site incompatibility with TPN, risking precipitation or instability; maintain a dedicated TPN lumen.", f"{nm} tem alta incompatibilidade físico-química em Y com NPT, com risco de precipitação; manter lúmen exclusivo.")
+                )
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1768,7 +2265,7 @@ def _eval_nutritional_route_axis(
                         mechanism_code="tpn_ysite_incompatibility",
                         route_tube_status="y_site_or_tpn_incompatibility",
                         title_es=_tr(lang, f"{nm}: alta incompatibilidad fisicoquímica en Y con NPT", f"{nm}: high Y-site physical incompatibility with TPN", f"{nm}: alta incompatibilidade físico-química em Y com NPT"),
-                        clinical_detail_es=_tr(lang, "Riesgo de precipitación (fenitoína, anfotericina B, aciclovir, furosemida) o ruptura de emulsión lipídica 3-en-1 (heparina, hierro IV, pH extremo); reservar lumen exclusivo para NPT.", "High risk of precipitation (phenytoin, amphotericin B, acyclovir, furosemide) or 3-in-1 lipid-emulsion cracking (heparin, IV iron, extreme pH); maintain dedicated TPN lumen.", "Alto risco de precipitação ou quebra da emulsão 3-em-1; manter lúmen exclusivo para NPT."),
+                        clinical_detail_es=ys_det,
                         patient_summary_es=_tr(lang, f"{nm} requiere vía intravenosa separada de la nutrición parenteral.", f"{nm} requires a separate IV access from parenteral nutrition.", f"{nm} requer acesso IV separado da nutrição parenteral."),
                         action_cue_es=_tr(lang, "Confirmar lumen dedicado para NPT y compatibilidad fisicoquímica con farmacia hospitalaria.", "Maintain a dedicated TPN lumen and confirm Y-site compatibility with hospital pharmacy.", "Manter lúmen exclusivo para NPT e confirmar compatibilidade em Y com farmácia hospitalar."),
                         monitoring_cues_es=["Acceso IV / lumen dedicado para NPT"],
@@ -1777,7 +2274,7 @@ def _eval_nutritional_route_axis(
                         official_reference_url=ASPEN_URL,
                     ),
                 )
-            elif inn in VKAS:
+            if inn in VKAS:
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1790,7 +2287,7 @@ def _eval_nutritional_route_axis(
                         involved_drugs_es=[nm],
                         mechanism_code="tpn_vitamin_k_vka",
                         title_es=_tr(lang, f"{nm} + NPT: volatilidad del INR por contenido variable de vitamina K", f"{nm} + TPN: INR volatility from variable vitamin K content", f"{nm} + NPT: volatilidade do INR pelo teor variável de vitamina K"),
-                        clinical_detail_es=_tr(lang, "Las emulsiones lipídicas de soya y multivitamínicos de NPT aportan vitamina K1 (antagonismo), mientras NPT sin vitamina K dispara el INR.", "Soy lipid emulsions and TPN multivitamins supply vitamin K1 (warfarin resistance), whereas vitamin-K-free TPN drives steep INR spikes.", "Emulsões lipídicas e polivitamínicos da NPT fornecem vitamina K1 (resistência), enquanto NPT sem vitamina K eleva rapidamente o INR."),
+                        clinical_detail_es=_tr(lang, "Las emulsiones lipídicas de soya y multivitamínicos de NPT aportan vitamina K1 (antagonismo), mientras NPT sin vitamina K dispara el INR.", "Soy lipid emulsions and TPN multivitamins supply vitamin K1 (VKA antagonism), whereas vitamin-K-free TPN drives steep INR spikes.", "Emulsões lipídicas e polivitamínicos da NPT fornecem vitamina K1 (antagonismo AVK), enquanto NPT sem vitamina K eleva rapidamente o INR."),
                         patient_summary_es=_tr(lang, f"La nutrición intravenosa puede modificar el efecto anticoagulante de {nm}.", f"IV nutrition can alter the blood-thinning effect of {nm}.", f"A nutrição parenteral pode alterar o efeito anticoagulante de {nm}."),
                         action_cue_es=_tr(lang, "Verificar contenido de vitamina K en la mezcla de NPT y monitorizar INR frecuentemente.", "Check vitamin K content in TPN formula and monitor INR closely.", "Verificar conteúdo de vitamina K na NPT e monitorar INR de perto."),
                         monitoring_cues_es=["INR seriado"],
@@ -1827,6 +2324,30 @@ def _eval_nutritional_route_axis(
             if inn in NPO_CRITICAL_BRIDGE_INNS:
                 npo_bridge_list.append(nm)
                 is_ultra_crit = inn in ("levodopa", "clonidine", "pyridostigmine", "baclofen", "carbamazepine", "valproic acid", "phenytoin", "levetiracetam", "tacrolimus", "cyclosporine", "prednisone", "hydrocortisone", "metoprolol", "propranolol")
+                if inn in ("levodopa", "pramipexole", "ropinirole", "rotigotine", "amantadine", "selegiline", "rasagiline"):
+                    npo_det = _tr(lang, "La omisión brusca de terapia antiparkinsoniana en ayuno NPO puede desencadenar síndrome de parkinsonismo-hiperpirexia potencialmente mortal o rigidez severa.", "Abrupt NPO omission of antiparkinsonian therapy risks life-threatening parkinsonism-hyperpyrexia syndrome or severe rigidity.", "A omissão abrupta de antiparkinsonianos em NPO traz risco de síndrome parkinsonismo-hiperpirexia grave.")
+                    npo_act = _tr(lang, "Coordinar puente transdérmico (p. ej. rotigotina parche) o administración por SNG/sorbo mínimo autorizado con neurología.", "Coordinate transdermal bridge (e.g., rotigotine patch) or NG/authorized small-sip protocol with neurology.", "Coordenar ponte transdérmica (ex.: rotigotina) ou SNG conforme protocolo neurológico.")
+                elif inn in ("carbamazepine", "valproic acid", "phenytoin", "levetiracetam", "lacosamide", "lamotrigine", "phenobarbital", "topiramate", "oxcarbazepine", "clobazam", "brivaracetam", "zonisamide"):
+                    npo_det = _tr(lang, "La omisión de antiepilépticos durante ayuno NPO eleva bruscamente el riesgo de crisis convulsivas intercurrentes o estatus epiléptico.", "Skipping antiseizure drugs during NPO sharply elevates breakthrough seizure or status epilepticus risk.", "A omissão de antiepilépticos em NPO eleva rapidamente o risco de crises ou estado de mal epiléptico.")
+                    npo_act = _tr(lang, "Planificar equivalente parenteral (IV) o administración con sorbo mínimo autorizado según protocolo de anestesia/neurología.", "Plan IV equivalent or authorized small-sip intake per anesthesia/neurology protocol.", "Planejar equivalente IV ou administração autorizada conforme protocolo de anestesia/neurologia.")
+                elif inn in SYSTEMIC_CORTICOSTEROIDS:
+                    npo_det = _tr(lang, "En usuarios crónicos de corticoides sistémicos, la omisión durante ayuno/estrés quirúrgico puede precipitar insuficiencia suprarrenal aguda (crisis adrenal).", "In chronic systemic corticosteroid users, NPO/perioperative omission can precipitate acute adrenal crisis.", "Em usuários crônicos de corticoides sistêmicos, a omissão em NPO/estresse pode precipitar crise suprarrenal.")
+                    npo_act = _tr(lang, "Coordinar puente parenteral (hidrocortisona o metilprednisolona IV a dosis de estrés según protocolo perioperatorio).", "Arrange parenteral stress-dose corticosteroid bridge (IV hydrocortisone/methylprednisolone per protocol).", "Coordenar ponte parenteral (hidrocortisona/metilprednisolona IV conforme protocolo).")
+                elif inn in (SYSTEMIC_BETA_BLOCKERS | {"clonidine", "guanfacine", "moxonidine", "methyldopa"}):
+                    npo_det = _tr(lang, "La interrupción abrupta durante NPO puede provocar hipertensión de rebote severa, taquicardia refleja o isquemia miocárdica.", "Abrupt NPO discontinuation can provoke severe rebound hypertension, reflex tachycardia, or myocardial ischemia.", "A interrupção abrupta em NPO pode causar hipertensão de rebote, taquicardia ou isquemia miocárdica.")
+                    npo_act = _tr(lang, "Mantener con sorbo mínimo autorizado o coordinar puente IV/transdérmico (betabloqueador IV o parche de clonidina) según anestesia.", "Continue with authorized small sip or coordinate IV/transdermal bridge (IV beta-blocker or clonidine patch).", "Manter com mínimo gole autorizado ou coordenar ponte IV/transdérmica.")
+                elif inn in ("tacrolimus", "cyclosporine", "sirolimus", "everolimus", "mycophenolate", "azathioprine"):
+                    npo_det = _tr(lang, "La omisión de inmunosupresores de trasplante/autoinmunidad durante NPO arriesga rechazo agudo del injerto o reactivación grave.", "Omitting transplant/specialty immunosuppressants during NPO risks acute graft rejection or severe flare.", "A omissão de imunossupressores em NPO eleva risco de rejeição aguda do enxerto ou reativação.")
+                    npo_act = _tr(lang, "Coordinar administración por sorbo mínimo autorizado, SNG o conversión IV equivalente junto al equipo de trasplante/especialista.", "Coordinate authorized small-sip, NG, or IV equivalent bridge with the transplant/specialist team.", "Coordenar administração por SNG, mínimo gole autorizado ou conversão IV com equipe especialista.")
+                elif inn in ("pyridostigmine", "baclofen"):
+                    npo_det = _tr(lang, "La omisión súbita puede desencadenar crisis miasténica (piridostigmina) o síndrome de abstinencia grave con hipertermia/rigidez (baclofeno).", "Sudden omission risks myasthenic crisis (pyridostigmine) or severe life-threatening withdrawal (baclofen).", "A omissão súbita traz risco de crise miastênica (piridostigmina) ou abstinência grave (baclofeno).")
+                    npo_act = _tr(lang, "Definir puente parenteral o SNG inmediato con neurología antes de iniciar ayuno NPO.", "Establish immediate parenteral or NG bridge with neurology prior to NPO.", "Definir ponte parenteral ou SNG imediata com neurologia antes do NPO.")
+                elif inn in (VKAS | DOACS | {"clopidogrel", "prasugrel", "ticagrelor"}):
+                    npo_det = _tr(lang, "Los antitrombóticos en NPO/perioperatorio exigen balance explícito entre riesgo tromboembólico/trombosis de stent y riesgo hemorrágico.", "Antithrombotics during NPO/procedures require an explicit thromboembolic/stent vs bleeding bridge plan.", "Antitrombóticos em NPO/procedimentos exigem plano explícito entre risco trombótico e hemorrágico.")
+                    npo_act = _tr(lang, "Documentar ventana exacta de pausa/puente o continuidad según riesgo del procedimiento con cardiología/hematología.", "Document explicit hold/bridge or continuation window per procedure bleeding risk.", "Documentar janela exata de pausa/ponte ou continuidade conforme risco do procedimento.")
+                else:
+                    npo_det = _tr(lang, f"La omisión brusca de {nm} durante ayuno NPO puede desencadenar rebote clínico, descompensación o abstinencia.", f"Abrupt omission of {nm} during NPO fasting can trigger clinical rebound, decompensation, or withdrawal.", f"A omissão abrupta de {nm} em jejum NPO pode desencadear rebote clínico ou abstinência.")
+                    npo_act = _tr(lang, "Definir conversión parenteral/transdérmica o administración con sorbo mínimo autorizado según protocolo hospitalario.", "Plan parenteral/transdermal conversion or authorized small-sip administration per hospital protocol.", "Planejar conversão parenteral/transdérmica ou administração autorizada conforme protocolo.")
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1840,9 +2361,9 @@ def _eval_nutritional_route_axis(
                         mechanism_code="npo_never_stop_bridge",
                         route_tube_status="avoid_enteral_needs_iv_bridge",
                         title_es=_tr(lang, f"{nm}: medicación crítica en ayuno NPO — valorar puente IV/transdérmico o SNG", f"{nm}: critical maintenance drug during NPO — review IV/patch/NG bridge", f"{nm}: medicação crítica em jejum NPO — avaliar ponte IV/transdérmica ou SNG"),
-                        clinical_detail_es=_tr(lang, "La omisión brusca por ayuno NPO puede desencadenar síndromes graves de retirada o rebote (parkinsonismo-hiperpirexia con levodopa, estatus epiléptico, crisis suprarrenal, hipertensión de rebote por clonidina, crisis miasténica, isquemia de rebote o rechazo de injerto).", "Abrupt NPO omission risks severe withdrawal/rebound syndromes (parkinsonism-hyperpyrexia with levodopa, status epilepticus, adrenal crisis, rebound hypertension with clonidine, myasthenic crisis, or graft rejection).", "A omissão abrupta em jejum NPO traz risco grave de rebote/abstinência (parkinsonismo-hiperpirexia, estado de mal epiléptico, crise adrenal, hipertensão de rebote ou rejeição)."),
+                        clinical_detail_es=npo_det,
                         patient_summary_es=_tr(lang, f"{nm} no debe suspenderse bruscamente por estar en ayuno; el equipo médico coordina una vía alternativa.", f"{nm} should not be abruptly skipped during fasting; clinicians coordinate an alternate route.", f"{nm} não deve ser suspenso bruscamente pelo jejum; a equipe coordena uma via alternativa."),
-                        action_cue_es=_tr(lang, "Definir conversión parenteral/transdérmica (p. ej. rotigotina en Parkinson, hidrocortisona IV, esmolol/metoprolol IV, levetiracetam IV) o administración con sorbo mínimo autorizado.", "Plan parenteral/transdermal conversion (e.g., rotigotine patch, IV hydrocortisone, IV beta-blocker, IV AED) or authorized small-sip intake.", "Planejar conversão parenteral/transdérmica ou administração autorizada conforme protocolo."),
+                        action_cue_es=npo_act,
                         monitoring_cues_es=["Plan explícito de puente de vía durante NPO"],
                         linked_lab_exam_ids=[],
                         source_citation="FDA SPL §5 · AEMPS CIMA · Perioperative Med Reconciliation",
@@ -1852,6 +2373,26 @@ def _eval_nutritional_route_axis(
             if inn in NPO_ANTIDIABETIC_HOLD_REVIEW_INNS:
                 is_glp1 = inn in GLP1_GIP_AGONISTS
                 is_sglt2_or_su = inn in (SGLT2_INHIBITORS | SULFONYLUREAS)
+                if is_glp1:
+                    ad_det = _tr(lang, "Actualizaciones FDA/EMA/ASA 2024–2025: agonistas GLP-1/GIP retrasan el vaciamiento gástrico y pueden mantener contenido gástrico residual pese al ayuno NPO estándar, elevando riesgo de aspiración bajo anestesia/sedación.", "FDA/EMA/ASA 2024–2025 label updates: GLP-1/GIP agonists delay gastric emptying and may leave residual gastric contents despite standard NPO fasting, raising aspiration risk under anesthesia/sedation.", "Atualizações FDA/EMA/ASA: agonistas GLP-1/GIP retardam o esvaziamento gástrico e podem manter conteúdo residual apesar do jejum NPO padrão.")
+                    ad_act = _tr(lang, "Revisar protocolo perioperatorio/anestesia (evaluación de vaciamiento gástrico/pausa) y pauta de glucemia capilar.", "Follow perioperative/anesthesia GLP-1 guidance (gastric assessment/hold) and capillary glucose monitoring.", "Seguir protocolo perioperatório/anestesia para GLP-1/GIP e monitorar glicemia capilar.")
+                    ad_mon = ["Evaluación perioperatoria de vaciamiento gástrico (ASA)", "Glucemia capilar c/4–6 h en NPO"]
+                elif inn in SGLT2_INHIBITORS:
+                    ad_det = _tr(lang, "Los inhibidores SGLT2 elevan el riesgo de cetoacidosis diabética euglucémica en ayuno prolongado o cirugía (FDA/ADA recomiendan pausa ≥3–4 días preprocedimiento).", "SGLT2 inhibitors elevate euglycemic DKA risk during prolonged NPO or surgery (FDA/ADA recommend holding ≥3–4 days pre-procedure).", "Inibidores SGLT2 elevam risco de CAD euglicêmica em jejum ou cirurgia (pausa recomendada ≥3–4 dias pré-procedimento).")
+                    ad_act = _tr(lang, "Valorar pausa preprocedimiento/NPO de iSGLT2 y monitorizar cetonemia/pH y glucemia capilar.", "Review pre-procedure/NPO SGLT2i hold and monitor ketones/pH and capillary glucose.", "Avaliar pausa pré-procedimento/NPO de iSGLT2 e monitorar cetonas/pH e glicemia.")
+                    ad_mon = ["Glucemia capilar c/4–6 h en NPO", "Cetonemia / pH si ayuno prolongado"]
+                elif inn in (SULFONYLUREAS | {"repaglinide"}):
+                    ad_det = _tr(lang, "Secretagogo de insulina con alto riesgo de hipoglucemia grave durante el ayuno NPO.", "Insulin secretagogue carrying high risk of severe fasting hypoglycemia during NPO.", "Secretagogo de insulina com alto risco de hipoglicemia grave durante jejum NPO.")
+                    ad_act = _tr(lang, "Valorar pausa temporal durante ayuno NPO y monitorizar glucemia capilar cada 4–6 h.", "Evaluate holding temporarily during NPO fasting and monitor capillary glucose every 4–6 h.", "Avaliar pausa temporária durante NPO e monitorar glicemia capilar a cada 4–6 h.")
+                    ad_mon = ["Glucemia capilar c/4–6 h en NPO"]
+                elif inn in INSULINS:
+                    ad_det = _tr(lang, "Durante NPO deben pausarse los bolos prandiales por riesgo de hipoglucemia, mientras que la insulina basal (especialmente en DM1) suele reducirse en lugar de omitirse totalmente para prevenir CAD.", "During NPO, prandial boluses are held for hypoglycemia risk, whereas basal insulin (especially in T1DM) is typically reduced rather than fully omitted to prevent DKA.", "Em NPO, bolos prandiais são pausados, enquanto insulina basal (sobretudo no DM1) costuma ser reduzida e não omitida totalmente.")
+                    ad_act = _tr(lang, "Ajustar pauta basal/prandial según protocolo hospitalario NPO y vigilar glucemia capilar cada 4–6 h.", "Adjust basal/prandial insulin per inpatient NPO protocol and check capillary glucose every 4–6 h.", "Ajustar esquema basal/prandial conforme protocolo hospitalar NPO e monitorar glicemia.")
+                    ad_mon = ["Glucemia capilar c/4–6 h en NPO"]
+                else:
+                    ad_det = _tr(lang, f"Durante ayuno NPO o procedimientos con contraste/inestabilidad, revisar pausa temporal de {nm} para evitar acidosis o hipoglucemia.", f"During NPO fasting or acute procedures, review holding {nm} temporarily to avoid acidosis or dysglycemia.", f"Durante jejum NPO ou procedimentos, avaliar pausa temporária de {nm}.")
+                    ad_act = _tr(lang, "Valorar pausa temporal durante NPO y monitorizar glucemia capilar cada 4–6 h.", "Review temporary NPO hold and monitor capillary glucose every 4–6 h.", "Avaliar pausa temporária em NPO e monitorar glicemia capilar a cada 4–6 h.")
+                    ad_mon = ["Glucemia capilar c/4–6 h en NPO"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1875,32 +2416,15 @@ def _eval_nutritional_route_axis(
                             if is_glp1
                             else f"{nm}: antidiabético em jejum NPO — revisar pausa/ajuste (hipoglicemia / euCAD)",
                         ),
-                        clinical_detail_es=_tr(
-                            lang,
-                            "Actualizaciones FDA/EMA/ASA 2024–2025: agonistas GLP-1/GIP retrasan el vaciamiento gástrico y pueden mantener contenido gástrico residual pese al ayuno NPO estándar, elevando riesgo de aspiración bajo anestesia/sedación.",
-                            "FDA/EMA/ASA 2024–2025 label updates: GLP-1/GIP agonists delay gastric emptying and may leave residual gastric contents despite standard NPO fasting, raising aspiration risk under anesthesia/sedation.",
-                            "Atualizações FDA/EMA/ASA: agonistas GLP-1/GIP retardam o esvaziamento gástrico e podem manter conteúdo residual apesar do jejum NPO padrão.",
-                        )
-                        if is_glp1
-                        else _tr(
-                            lang,
-                            "Durante NPO se suele pausar sulfonilureas/repaglinida/insulina prandial (hipoglucemia) e iSGLT2 (CAD euglucémica ≥3–4 días preprocedimiento); en DM1 no omitir completamente la insulina basal (riesgo de CAD).",
-                            "During NPO, secretagogues/prandial insulin (hypoglycemia) and SGLT2i (euglycemic DKA) are typically reviewed for hold; basal insulin in T1DM is typically reduced rather than omitted.",
-                            "Em NPO, secretagogos/insulina prandial e iSGLT2 costumam ser revistos para pausa; insulina basal no DM1 costuma ser reduzida e não omitida totalmente.",
-                        ),
+                        clinical_detail_es=ad_det,
                         patient_summary_es=_tr(
                             lang,
                             f"Avisar siempre al anestesiólogo o médico que usas {nm} antes de ayunos o procedimientos.",
                             f"Always inform your anesthesiologist/clinician about {nm} before fasting or procedures.",
                             f"Sempre informar ao anestesiologista/médico sobre {nm} antes de jejuns ou procedimentos.",
                         ),
-                        action_cue_es=_tr(
-                            lang,
-                            "Revisar protocolo perioperatorio/anestesia (evaluación gástrica/pausa) y pauta de glucemia capilar.",
-                            "Follow perioperative/anesthesia guidance and capillary glucose monitoring.",
-                            "Seguir protocolo perioperatório/anestesia e monitoramento de glicemia capilar.",
-                        ),
-                        monitoring_cues_es=["Glucemia capilar c/4–6 h en NPO", "Evaluación perioperatoria si GLP-1/GIP"],
+                        action_cue_es=ad_act,
+                        monitoring_cues_es=ad_mon,
                         linked_lab_exam_ids=["hba1c"],
                         source_citation="FDA / EMA 2024–2025 · ADA Standards",
                         official_reference_url=FDA_DAILYMED_URL,
@@ -1910,6 +2434,7 @@ def _eval_nutritional_route_axis(
         # 5. Refeeding Syndrome traps
         if "refeeding_risk" in flags:
             if inn in REFEEDING_PHOSPHATE_DEPLETION_TRAPS:
+                is_fcm = inn == "ferric carboxymaltose"
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1929,9 +2454,14 @@ def _eval_nutritional_route_axis(
                         ),
                         clinical_detail_es=_tr(
                             lang,
-                            "Quelantes de fósforo (sevelámero, sucralfato, sales de calcio/aluminio) y carboximaltosa férrica (vía FGF23) agravan críticamente la caída intracelular de fosfato propia de la realimentación, con riesgo de paro respiratorio/cardíaco.",
-                            "Phosphate binders (sevelamer, sucralfate, calcium/aluminum salts) and ferric carboxymaltose (FGF23-mediated) severely amplify refeeding hypophosphatemia, risking respiratory/cardiac arrest.",
-                            "Quelantes de fósforo e carboximaltose férrica agravam criticamente a hipofosfatemia da realimentação.",
+                            "Carboximaltosa férrica eleva FGF23 y provoca pérdida renal prolongada de fosfato, agravando críticamente la hipofosfatemia de la realimentación.",
+                            "Ferric carboxymaltose raises FGF23 and induces prolonged renal phosphate wasting, critically worsening refeeding hypophosphatemia.",
+                            "Carboximaltose férrica eleva FGF23 e causa perda renal prolongada de fosfato, agravando a hipofosfatemia na realimentação.",
+                        ) if is_fcm else _tr(
+                            lang,
+                            f"{nm} bloquea la absorción gastrointestinal de fosfato y agrava críticamente la caída de PO4 durante la realimentación, con riesgo cardiopulmonar.",
+                            f"{nm} binds intestinal phosphate and critically compounds refeeding hypophosphatemia, risking respiratory/cardiac complications.",
+                            f"{nm} bloqueia a absorção intestinal de fosfato e agrava criticamente a hipofosfatemia da realimentação.",
                         ),
                         patient_summary_es=_tr(
                             lang,
@@ -1941,9 +2471,14 @@ def _eval_nutritional_route_axis(
                         ),
                         action_cue_es=_tr(
                             lang,
-                            "Valorar pausa temporal de quelantes de fósforo o evitar carboximaltosa férrica hasta estabilizar PO4 sérico.",
-                            "Evaluate holding phosphate binders or avoiding ferric carboxymaltose until serum phosphate stabilizes.",
-                            "Avaliar pausa de quelantes de fósforo ou evitar carboximaltose férrica até estabilizar o fósforo.",
+                            "Evitar carboximaltosa férrica durante realimentación activa o considerar otra formulación de hierro IV con menor riesgo de hipofosfatemia.",
+                            "Avoid ferric carboxymaltose during active refeeding or consider an alternative IV iron formulation with lower hypophosphatemia risk.",
+                            "Evitar carboximaltose férrica durante realimentação ativa ou considerar outra formulação de ferro IV.",
+                        ) if is_fcm else _tr(
+                            lang,
+                            "Valorar pausa temporal de quelantes orales de fósforo hasta estabilizar PO4 sérico.",
+                            "Evaluate holding oral phosphate binders temporarily until serum phosphate stabilizes.",
+                            "Avaliar pausa temporária de quelantes orais de fósforo até estabilizar o PO4 sérico.",
                         ),
                         monitoring_cues_es=["Fósforo sérico (PO4) diario", "K+ y Mg2+ diarios"],
                         linked_lab_exam_ids=["potassium"],
@@ -1952,6 +2487,15 @@ def _eval_nutritional_route_axis(
                     ),
                 )
             elif inn in REFEEDING_ELECTROLYTE_SHIFT_AMPLIFIERS:
+                if inn == "digoxin":
+                    rf_det = _tr(lang, "La caída aguda de K+ y Mg2+ durante la realimentación potencia críticamente la toxicidad miocárdica y arrítmica de digoxina.", "Acute K+ and Mg2+ drops during refeeding critically amplify myocardial and arrhythmic digoxin toxicity.", "A queda aguda de K+ e Mg2+ na realimentação potencializa criticamente a toxicidade arrítmica da digoxina.")
+                    rf_mon, rf_labs = ["PO4, K+, Mg2+ diarios", "Digoxinemia valle y ECG"], ["digoxin_level", "potassium", "qtc_ecg"]
+                elif inn in (INSULINS | {"salbutamol", "terbutaline"}):
+                    rf_det = _tr(lang, f"{nm} potencia el desplazamiento intracelular agudo de K+, Mg2+ y PO4 durante la realimentación.", f"{nm} amplifies acute intracellular shifting of K+, Mg2+, and PO4 during refeeding.", f"{nm} potencializa o deslocamento intracelular agudo de K+, Mg2+ e PO4 na realimentação.")
+                    rf_mon, rf_labs = ["PO4, K+, Mg2+ diarios"], ["potassium", "qtc_ecg"]
+                else:
+                    rf_det = _tr(lang, f"{nm} aumenta la pérdida tubular renal de K+ y Mg2+, agravando las caídas electrolíticas de la realimentación.", f"{nm} increases renal tubular K+ and Mg2+ wasting, compounding refeeding electrolyte drops.", f"{nm} aumenta a perda renal de K+ e Mg2+, agravando quedas eletrolíticas na realimentação.")
+                    rf_mon, rf_labs = ["PO4, K+, Mg2+ diarios"], ["potassium", "qtc_ecg"]
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1964,11 +2508,11 @@ def _eval_nutritional_route_axis(
                         involved_drugs_es=[nm],
                         mechanism_code="refeeding_electrolyte_shift",
                         title_es=_tr(lang, f"{nm}: amplifica desplazamiento de K+/Mg2+/PO4 en realimentación", f"{nm}: amplifies K+/Mg2+/PO4 shift in refeeding syndrome", f"{nm}: amplifica queda de K+/Mg2+/PO4 na realimentação"),
-                        clinical_detail_es=_tr(lang, "Insulina, diuréticos depletores de potasio, beta-2 agonistas y digoxina incrementan el riesgo arrítmico y neuromuscular durante la caída aguda de electrolitos en realimentación.", "Insulin, K+-depleting diuretics, beta-2 agonists, and digoxin heighten arrhythmia/neuromuscular risk during acute refeeding electrolyte shifts.", "Insulina, diuréticos, beta-2 agonistas e digoxina aumentam o risco arrítmico durante a realimentação."),
+                        clinical_detail_es=rf_det,
                         patient_summary_es=_tr(lang, f"{nm} requiere vigilancia estricta de sales minerales durante la realimentación.", f"{nm} requires close electrolyte checks during refeeding.", f"{nm} exige vigilância estreita de eletrólitos na realimentação."),
                         action_cue_es=_tr(lang, "Controlar K+, Mg2+ y PO4 diarios con avance calórico progresivo según protocolo ASPEN/ESPEN.", "Monitor daily K+, Mg2+, and PO4 with gradual caloric advancement per ASPEN/ESPEN.", "Controlar K+, Mg2+ e PO4 diários com progressão calórica gradual."),
-                        monitoring_cues_es=["PO4, K+, Mg2+ diarios", "ECG si digoxina o QTc"],
-                        linked_lab_exam_ids=["potassium", "qtc_ecg"],
+                        monitoring_cues_es=rf_mon,
+                        linked_lab_exam_ids=rf_labs,
                         source_citation="ASPEN 2020 Refeeding · ESPEN",
                         official_reference_url=ASPEN_URL,
                     ),
@@ -1980,6 +2524,16 @@ def _eval_nutritional_route_axis(
                 is_dnc = inn in ENTERAL_DO_NOT_CRUSH_INNS
                 if is_dnc and nm not in do_not_crush_list:
                     do_not_crush_list.append(nm)
+                if inn in ("alendronate", "risedronate", "ibandronate"):
+                    dys_det = _tr(lang, "Los bifosfonatos orales conllevan alto riesgo de esofagitis erosiva, estenosis o ulceración grave si hay trastorno de deglución o imposibilidad de permanecer erguido.", "Oral bisphosphonates carry high risk of severe erosive esophagitis, stricture, or ulceration in dysphagia.", "Bisfosfonatos orais trazem alto risco de esofagite erosiva ou ulceração grave na disfagia.")
+                elif inn in ("psyllium", "sevelamer"):
+                    dys_det = _tr(lang, f"{nm} se expande al contacto con líquido y puede provocar obstrucción esofágica o asfixia si existe disfagia.", f"{nm} swells on contact with fluid and can cause esophageal obstruction or choking in dysphagia.", f"{nm} expande-se com líquido e pode causar obstrução esofágica ou engasgo na disfagia.")
+                elif inn == "benzonatate":
+                    dys_det = _tr(lang, "Masticar o disolver benzonatato en la boca produce anestesia orofaríngea inmediata con alto riesgo de broncoaspiración o laringoespasmo.", "Chewing or dissolving benzonatate causes rapid oropharyngeal anesthesia, risking aspiration or laryngospasm.", "Mastigar ou dissolver benzonatato causa anestesia orofaríngea com risco de broncoaspiração.")
+                elif inn in (SYSTEMIC_NSAIDS | {"aspirin"}):
+                    dys_det = _tr(lang, f"{nm} puede producir erosión esofágica y hemorragia digestiva si el comprimido queda retenido por disfagia.", f"{nm} can cause esophageal mucosal erosion and GI bleeding if tablets lodge due to dysphagia.", f"{nm} pode causar erosão esofágica e sangramento se o comprimido ficar retido na disfagia.")
+                else:
+                    dys_det = _tr(lang, f"{nm} es un irritante directo de la mucosa esofágica con riesgo de úlcera o esofagitis por comprimido si se retrasa el tránsito en disfagia.", f"{nm} is a direct esophageal mucosal irritant risking pill esophagitis or ulceration when transit is delayed in dysphagia.", f"{nm} irrita diretamente a mucosa esofágica com risco de úlcera por comprimido na disfagia.")
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -1993,7 +2547,7 @@ def _eval_nutritional_route_axis(
                         mechanism_code="dysphagia_pill_esophagitis",
                         route_tube_status="do_not_crush_seek_alt" if is_dnc else "compatible_with_precaution",
                         title_es=_tr(lang, f"{nm}: riesgo de esofagitis cáustica u obstrucción en disfagia", f"{nm}: erosive esophagitis or obstruction risk in dysphagia", f"{nm}: risco de esofagite erosiva ou obstrução na disfagia"),
-                        clinical_detail_es=_tr(lang, "Bisfosfonatos, tetraciclinas, KCl en matriz cérea, AINEs, dabigatrán, psyllium/sevelámero (expansión) y benzonatato (anestesia orofaríngea) conllevan riesgo alto de úlcera esofágica o atragantamiento si hay disfagia.", "Bisphosphonates, tetracyclines, wax-matrix KCl, NSAIDs, dabigatran, psyllium/sevelamer (swelling), and benzonatate (oropharyngeal anesthesia) pose high esophagitis/choking risks in dysphagia.", "Bisfosfonatos, tetraciclinas, KCl, AINEs, dabigatrana e fibras expansíveis trazem alto risco de esofagite ou engasgo na disfagia."),
+                        clinical_detail_es=dys_det,
                         patient_summary_es=_tr(lang, f"{nm} puede irritar el esófago o atascarse si hay dificultad para tragar.", f"{nm} can irritate the esophagus or lodge if swallowing is difficult.", f"{nm} pode irritar o esôfago ou engasgar em caso de disfagia."),
                         action_cue_es=_tr(lang, "Evaluar presentación líquida/efervescente/IV o alternativa segura con fonoaudiología y farmacia.", "Evaluate liquid/IV formulations or safe alternatives with speech-language therapy and pharmacy.", "Avaliar apresentação líquida/IV ou alternativa segura com fonoaudiologia e farmácia."),
                         monitoring_cues_es=["Evaluación de deglución / forma farmacéutica segura"],
@@ -2003,6 +2557,14 @@ def _eval_nutritional_route_axis(
                     ),
                 )
             elif inn in DYSPHAGIA_ASPIRATION_AMPLIFIERS:
+                if inn in BENZOS_AND_Z:
+                    asp_det = _tr(lang, "Sedación central y retraso del reflejo deglutorio que incrementan el riesgo de broncoaspiración en disfagia.", "Central sedation and delayed swallow reflex increase aspiration pneumonia risk in dysphagia.", "Sedação central e atraso do reflexo de deglutição elevam o risco de aspiração na disfagia.")
+                elif inn in SYSTEMIC_OPIOIDS:
+                    asp_det = _tr(lang, "Deprime el reflejo tusígeno y el nivel de alerta, elevando el riesgo de neumonía aspirativa en disfagia.", "Blunts cough reflex and alertness, raising aspiration pneumonia risk in dysphagia.", "Deprime o reflexo da tosse e o nível de alerta, elevando o risco de pneumonia aspirativa.")
+                elif inn in ("haloperidol", "risperidone", "olanzapine", "quetiapine", "clozapine", "chlorpromazine", "levomepromazine", "zuclopenthixol", "aripiprazole", "paliperidone", "metoclopramide", "sulpiride"):
+                    asp_det = _tr(lang, "Puede inducir síntomas extrapiramidales faríngeos, discinesia deglutoria o sialorrea, empeorando la disfagia y el riesgo de aspiración.", "May induce pharyngeal extrapyramidal symptoms, swallow dyskinesia, or sialorrhea, worsening dysphagia and aspiration risk.", "Pode induzir sintomas extrapiramidais faríngeos ou discinesia de deglutição, agravando o risco de aspiração.")
+                else:
+                    asp_det = _tr(lang, "Efecto anticolinérgico (xerostomía/boca seca) o sedación que dificulta la formación y propulsión del bolo en disfagia.", "Anticholinergic xerostomia or sedation impairs bolus formation and propulsion in dysphagia.", "Efeito anticolinérgico (boca seca) ou sedação dificulta a deglutição do bolo na disfagia.")
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
@@ -2015,7 +2577,7 @@ def _eval_nutritional_route_axis(
                         involved_drugs_es=[nm],
                         mechanism_code="dysphagia_aspiration_amplifier",
                         title_es=_tr(lang, f"{nm}: sedación, xerostomía o discinesia faríngea (mayor riesgo de aspiración)", f"{nm}: sedation, xerostomia, or pharyngeal dyskinesia (aspiration risk)", f"{nm}: sedação, xerostomia ou discinesia faríngea (risco de aspiração)"),
-                        clinical_detail_es=_tr(lang, "Antipsicóticos/metoclopramida (síntomas extrapiramidales faríngeos), benzodiacepinas/opioides (reflejo tusígeno disminuido) y anticolinérgicos (sequedad bucal) empeoran la disfagia orofaríngea y el riesgo de neumonía aspirativa.", "Antipsychotics/metoclopramide (pharyngeal EPS), benzos/opioids (blunted cough/alertness), and anticholinergics (xerostomia) worsen oropharyngeal dysphagia and aspiration pneumonia risk.", "Antipsicóticos, benzodiacepínicos, opioides e anticolinérgicos agravam a disfagia orofaríngea e o risco de pneumonia aspirativa."),
+                        clinical_detail_es=asp_det,
                         patient_summary_es=_tr(lang, f"{nm} puede dificultar la deglución o causar sequedad bucal y somnolencia.", f"{nm} may worsen swallowing difficulty through drowsiness or dry mouth.", f"{nm} pode dificultar a deglutição por sonolência ou boca seca."),
                         action_cue_es=_tr(lang, "Revisar reducción de carga sedante/anticolinérgica y medidas antiaspiración.", "Review sedative/anticholinergic burden reduction and aspiration precautions.", "Avaliar redução de carga sedativa/anticolinérgica e medidas antiaspiração."),
                         monitoring_cues_es=["Evaluación de deglución y vigilancia respiratoria"],
@@ -2056,11 +2618,8 @@ def _attach_structured_options_to_findings(
     profile: PatientProfileInput,
     lang: SupportedLang,
 ) -> None:
-    """Attach clickable, No-SaMD structured conduct options onto actionable 4-axis findings for Agreed Plan sync (v2.29.0)."""
-    nsaid_inns = {
-        "ibuprofen", "naproxen", "diclofenac", "ketorolac", "meloxicam",
-        "celecoxib", "etoricoxib", "indomethacin", "piroxicam", "ketoprofen", "dexketoprofen",
-    }
+    """Attach clickable, No-SaMD structured conduct options onto actionable 4-axis findings for Agreed Plan sync (v2.31.2)."""
+    nsaid_inns = SYSTEMIC_NSAIDS
 
     for f in findings:
         if f.structured_options:
@@ -2167,16 +2726,25 @@ def _attach_structured_options_to_findings(
 
         # 4. TPN Propofol / lipid overload
         elif mc == "tpn_lipid_overload_htg" and inn:
+            is_lipid_carrier = inn in ("propofol", "fat emulsions")
             opts.append(
                 TherapeuticOption(
                     option_id=f"hosp4:tpn_lipid:{inn}",
-                    action_type="dose_adjust",
+                    action_type="dose_adjust" if is_lipid_carrier else "monitor_keep",
                     target_drug_es=nm,
-                    label_es=f"Descontar aporte lipídico de {nm} en fórmula de NPT y vigilar triglicéridos c/48–72 h",
+                    label_es=(
+                        f"Descontar aporte lipídico de {nm} en fórmula de NPT y vigilar triglicéridos c/48–72 h"
+                        if is_lipid_carrier
+                        else f"Monitorizar triglicéridos c/48–72 h y reducir lípidos de NPT si TG >400 mg/dL ({nm})"
+                    ),
                     rationale_es=f.clinical_detail_es,
                     monitoring_labs=["Triglicéridos séricos c/48–72 h"],
                     evidence_grade_label_es=f.source_citation,
-                    suggested_timing_note_es="Descontar lípidos en NPT + control TG c/48–72 h",
+                    suggested_timing_note_es=(
+                        "Descontar lípidos en NPT + control TG c/48–72 h"
+                        if is_lipid_carrier
+                        else "Control triglicéridos c/48–72 h durante NPT"
+                    ),
                 )
             )
 
@@ -2377,16 +2945,52 @@ def _attach_structured_options_to_findings(
                     )
                 )
             elif mc == "albumin_free_fraction_toxicity":
+                if inn in ("phenytoin", "fosphenytoin", "valproic acid"):
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "dose_adjust",
+                        f"Ajustar {nm} guiado por concentración libre o corrección por albúmina (TDM)",
+                        "Guiar dosis por fracción libre / albúmina corregida",
+                    )
+                elif inn in VKAS:
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "monitor_keep",
+                        f"Intensificar control de INR y vigilar sangrado con {nm} en hipoalbuminemia",
+                        "Control de INR más frecuente por hipoalbuminemia",
+                    )
+                elif inn == "mycophenolate":
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "monitor_keep",
+                        f"Vigilar hemograma (CBC/RAN), tolerancia GI y albúmina con {nm} (ancla protegida)",
+                        "Vigilar CBC/RAN, tolerancia GI y albúmina (fracción libre MPA)",
+                    )
+                elif inn in ("tacrolimus", "cyclosporine"):
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "monitor_keep",
+                        f"Interpretar TDM valle de {nm} junto a albúmina/hematocrito y vigilar función renal",
+                        "Interpretar TDM valle junto a albúmina/hematocrito",
+                    )
+                elif inn in ("midazolam", "diazepam", "lorazepam", "dexmedetomidine", "propofol"):
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "dose_adjust",
+                        f"Titular {nm} de forma conservadora guiada por escala RASS y hemodinamia",
+                        "Titulación conservadora según RASS y hemodinamia",
+                    )
+                else:
+                    alb_opt_act, alb_opt_lbl, alb_opt_note = (
+                        "monitor_keep",
+                        f"Vigilar toxicidad clínica y analítica de {nm} durante hipoalbuminemia",
+                        "Vigilancia clínica y de laboratorio en hipoalbuminemia",
+                    )
                 opts.append(
                     TherapeuticOption(
                         option_id=f"hosp4:alb_free:{inn}",
-                        action_type="dose_adjust",
+                        action_type=alb_opt_act,  # type: ignore[arg-type]
                         target_drug_es=nm,
-                        label_es=f"Ajustar {nm} guiado por concentración libre o corrección por albúmina (TDM)",
+                        label_es=alb_opt_lbl,
                         rationale_es=f.action_cue_es,
                         monitoring_labs=list(f.monitoring_cues_es[:2]),
                         evidence_grade_label_es=f.source_citation,
-                        suggested_timing_note_es="Guiar dosis por fracción libre / albúmina corregida",
+                        suggested_timing_note_es=alb_opt_note,
                     )
                 )
             elif mc == "refeeding_phosphate_depletion_trap":

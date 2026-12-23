@@ -1773,4 +1773,31 @@ def _normalize_pd_risk_tags_v2310() -> None:
         PD_RISK_TAGS[inn] = cleaned
 
 
+def _backfill_hemato_immuno_pd_tags_v2312() -> None:
+    """Backfill canonical agranulocytosis, myelosuppression, and systemic immunosuppression tags across core INNs."""
+    for inn in ("metamizole", "clozapine", "deferiprone", "carbimazole", "methimazole", "propylthiouracil", "chloramphenicol"):
+        PD_RISK_TAGS.setdefault(inn, set()).add("agranulocytosis_risk")
+    for inn in (
+        "mycophenolate", "azathioprine", "mercaptopurine", "thioguanine", "methotrexate",
+        "leflunomide", "teriflunomide", "cyclophosphamide", "cladribine", "hydroxyurea",
+        "linezolid", "ganciclovir", "valganciclovir", "sulfamethoxazole", "trimethoprim",
+        "flucytosine", "zidovudine", "pyrimethamine", "dapsone", "ofatumumab",
+        "ocrelizumab", "rituximab", "obinutuzumab", "inebilizumab",
+    ):
+        PD_RISK_TAGS.setdefault(inn, set()).add("myelosuppression")
+    for inn in (
+        "ocrelizumab", "rituximab", "ofatumumab", "obinutuzumab", "inebilizumab",
+        "fingolimod", "siponimod", "ozanimod",
+        "tofacitinib", "baricitinib", "upadacitinib", "filgotinib", "abrocitinib", "deucravacitinib",
+        "adalimumab", "infliximab", "etanercept", "golimumab", "certolizumab pegol",
+        "tocilizumab", "sarilumab", "siltuximab", "secukinumab", "ixekizumab",
+        "ustekinumab", "guselkumab", "risankizumab", "anakinra", "abatacept", "vedolizumab", "belimumab",
+        "mycophenolate", "azathioprine", "mercaptopurine", "methotrexate", "leflunomide", "teriflunomide",
+        "tacrolimus", "cyclosporine", "voclosporin", "sirolimus", "everolimus",
+        "cyclophosphamide", "cladribine", "dimethyl fumarate",
+    ):
+        PD_RISK_TAGS.setdefault(inn, set()).add("immunosuppressive")
+
+
 _normalize_pd_risk_tags_v2310()
+_backfill_hemato_immuno_pd_tags_v2312()

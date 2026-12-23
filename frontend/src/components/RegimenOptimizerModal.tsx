@@ -130,7 +130,7 @@ function buildOptimizeRequest(
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
     .map((ds) => ({
-      name: ds.drug.input_query || ds.drug.inn_es,
+      name: ds.drug.inn_en,
       status: (ds.drug.is_chronic ? "chronic" : "new_rx") as "chronic" | "new_rx",
       treatment_stage: ds.drug.treatment_stage,
       prescription_source: ds.drug.prescription_source,
@@ -186,10 +186,10 @@ function ConflictGraphSvg({
     const map: Record<string, { x: number; y: number }> = {};
     const nDrugs = drugNodes.length;
     const hasAux = auxNodes.length > 0;
-    const cx = hasAux ? 290 : 420;
-    const cy = 205;
-    const rx = hasAux ? Math.min(205, 132 + nDrugs * 13) : Math.min(265, 145 + nDrugs * 15);
-    const ry = Math.min(150, 96 + nDrugs * 9);
+    const cx = hasAux ? 272 : 430;
+    const cy = 215;
+    const rx = hasAux ? Math.min(188, 126 + nDrugs * 11) : Math.min(265, 145 + nDrugs * 15);
+    const ry = Math.min(152, 96 + nDrugs * 9);
 
     drugNodes.forEach((n, idx) => {
       if (nDrugs === 1) {
@@ -205,26 +205,89 @@ function ConflictGraphSvg({
 
     const nAux = auxNodes.length;
     auxNodes.forEach((n, idx) => {
-      const span = Math.min(295, Math.max(92, (nAux - 1) * 84));
+      const span = Math.min(310, Math.max(96, (nAux - 1) * 88));
       const startY = cy - span / 2;
       map[n.node_id] = {
-        x: 705,
+        x: 740,
         y: nAux === 1 ? cy : Math.round(startY + (span * idx) / Math.max(1, nAux - 1)),
       };
     });
-    return { map, cx, cy };
+    return { map, cx, cy, rx, ry, hasAux };
   }, [drugNodes, auxNodes]);
 
   const edgeGeometry = useMemo(() => {
-    const { map, cx, cy } = layout;
-    return edges
+    const { map, cx, cy, rx } = layout;
+    const VB_W = 860;
+    const VB_H = 430;
+    const PILL_H = 20;
+
+    type Box = { x1: number; y1: number; x2: number; y2: number; nodeId?: string };
+    const nodeObstacles: Box[] = [];
+    for (const n of drugNodes) {
+      const p = map[n.node_id];
+      if (!p) continue;
+      const hw = n.is_conflict_hub ? 72 : 66;
+      const hh = n.is_conflict_hub ? 30 : 24;
+      nodeObstacles.push({ x1: p.x - hw, y1: p.y - hh, x2: p.x + hw, y2: p.y + hh, nodeId: n.node_id });
+    }
+    for (const n of auxNodes) {
+      const p = map[n.node_id];
+      if (!p) continue;
+      nodeObstacles.push({ x1: p.x - 104, y1: p.y - 24, x2: p.x + 104, y2: p.y + 24, nodeId: n.node_id });
+    }
+
+    const overlapArea = (a: Box, b: Box, pad: number): number => {
+      const ox = Math.min(a.x2 + pad, b.x2) - Math.max(a.x1 - pad, b.x1);
+      const oy = Math.min(a.y2 + pad, b.y2) - Math.max(a.y1 - pad, b.y1);
+      return ox > 0 && oy > 0 ? ox * oy : 0;
+    };
+
+    const pointInBox = (px: number, py: number, b: Box, pad: number): boolean =>
+      px >= b.x1 - pad && px <= b.x2 + pad && py >= b.y1 - pad && py <= b.y2 + pad;
+
+    const quadPt = (
+      p1: { x: number; y: number },
+      q: { x: number; y: number },
+      p2: { x: number; y: number },
+      t: number,
+    ) => {
+      const mt = 1 - t;
+      return {
+        x: mt * mt * p1.x + 2 * mt * t * q.x + t * t * p2.x,
+        y: mt * mt * p1.y + 2 * mt * t * q.y + t * t * p2.y,
+      };
+    };
+
+    const quadNormal = (
+      p1: { x: number; y: number },
+      q: { x: number; y: number },
+      p2: { x: number; y: number },
+      t: number,
+    ) => {
+      const tx = 2 * (1 - t) * (q.x - p1.x) + 2 * t * (p2.x - q.x);
+      const ty = 2 * (1 - t) * (q.y - p1.y) + 2 * t * (p2.y - q.y);
+      const mag = Math.hypot(tx, ty) || 1;
+      return { nx: -ty / mag, ny: tx / mag };
+    };
+
+    // Group parallel edges between identical endpoint pairs
+    const pairGroups: Record<string, string[]> = {};
+    for (const e of edges) {
+      const pk = [e.source_id, e.target_id].sort().join("|");
+      (pairGroups[pk] ||= []).push(e.edge_id);
+    }
+
+    // Step 1: Obstacle-aware curve routing for every edge
+    const rawCurves = edges
       .map((edge, idx) => {
         const p1 = map[edge.source_id];
         const p2 = map[edge.target_id];
         if (!p1 || !p2) return null;
         const isResolved = resolvedEdgeIds.has(edge.edge_id);
         const isMonitored = !isResolved && monitoredEdgeIds.has(edge.edge_id);
-        const isFocused = Boolean(focusedProblemId && (edge.problem_id === focusedProblemId || edge.edge_id === focusedProblemId));
+        const isFocused = Boolean(
+          focusedProblemId && (edge.problem_id === focusedProblemId || edge.edge_id === focusedProblemId),
+        );
         const mx = (p1.x + p2.x) / 2;
         const my = (p1.y + p2.y) / 2;
         const dx = p2.x - p1.x;
@@ -233,22 +296,65 @@ function ConflictGraphSvg({
         let nx = -dy / len;
         let ny = dx / len;
         const isDrugToDrug = edge.source_id.startsWith("drug:") && edge.target_id.startsWith("drug:");
-        let bendMag = len < 165 ? 40 : 26;
-        if (isDrugToDrug && len < 190) {
-          const outDot = (mx - cx) * nx + (my - cy) * ny;
-          if (outDot < 0) {
+        const isDrugToAux = !isDrugToDrug;
+        const pk = [edge.source_id, edge.target_id].sort().join("|");
+        const groupList = pairGroups[pk] || [edge.edge_id];
+        const multiIdx = groupList.indexOf(edge.edge_id);
+
+        let qx = mx;
+        let qy = my;
+        if (groupList.length > 1) {
+          const offsets = [0, 36, -36, 70, -70];
+          const off = offsets[multiIdx % offsets.length] ?? 0;
+          qx = mx + nx * off;
+          qy = my + ny * off;
+        } else {
+          // Bias normal outward so ring-crossing curves arc cleanly around intermediate nodes
+          if (isDrugToAux) {
+            if ((p1.y <= cy && ny > 0) || (p1.y > cy && ny < 0)) {
+              nx = -nx;
+              ny = -ny;
+            }
+          } else if (len < 190) {
+            const outDot = (mx - cx) * nx + (my - cy) * ny;
+            if (outDot < 0) {
+              nx = -nx;
+              ny = -ny;
+            }
+          } else if (idx % 2 === 1) {
             nx = -nx;
             ny = -ny;
           }
-          bendMag = 46;
-        } else if (idx % 2 === 1) {
-          nx = -nx;
-          ny = -ny;
+
+          const bendCandidates = isDrugToAux && p1.x < cx + rx * 0.45
+            ? [0, 40, -40, 76, -76, 112, -112]
+            : isDrugToDrug && len < 190
+              ? [44, 24, -24, 68, -48]
+              : [26, -26, 56, -56, 0, 88, -88];
+          const nonEndpointObs = nodeObstacles.filter(
+            (b) => b.nodeId !== edge.source_id && b.nodeId !== edge.target_id,
+          );
+          let bestScore = Infinity;
+          for (const bend of bendCandidates) {
+            const candQ = { x: mx + nx * bend, y: my + ny * bend };
+            let hits = 0;
+            let oob = 0;
+            for (const t of [0.22, 0.36, 0.5, 0.64, 0.78]) {
+              const pt = quadPt(p1, candQ, p2, t);
+              if (pt.x < 14 || pt.x > VB_W - 14 || pt.y < 14 || pt.y > VB_H - 14) oob += 1;
+              for (const obs of nonEndpointObs) {
+                if (pointInBox(pt.x, pt.y, obs, 4)) hits += 1;
+              }
+            }
+            const sc = hits * 1000 + oob * 500 + 0.25 * Math.abs(bend);
+            if (sc < bestScore) {
+              bestScore = sc;
+              qx = candQ.x;
+              qy = candQ.y;
+            }
+          }
         }
-        const qx = mx + nx * bendMag;
-        const qy = my + ny * bendMag;
-        const lx = Math.round(0.25 * p1.x + 0.5 * qx + 0.25 * p2.x);
-        const ly = Math.round(0.25 * p1.y + 0.5 * qy + 0.25 * p2.y);
+
         const stroke = isResolved
           ? "#059669"
           : isMonitored
@@ -264,18 +370,160 @@ function ConflictGraphSvg({
             : edge.mechanism_es;
         const pillText = isResolved ? "✓ Resuelto" : isMonitored ? "◎ Vigilado" : shortMech || "Conflicto";
         const pillW = Math.max(82, Math.min(134, pillText.length * 5.6 + 18));
-        return { edge, p1, p2, qx, qy, lx, ly, isResolved, isMonitored, isFocused, stroke, pillText, pillW };
+        return {
+          edge,
+          p1,
+          p2,
+          qx,
+          qy,
+          len,
+          isDrugToAux,
+          isResolved,
+          isMonitored,
+          isFocused,
+          stroke,
+          pillText,
+          pillW,
+        };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
-  }, [edges, layout, resolvedEdgeIds, monitoredEdgeIds, focusedProblemId]);
+
+    // Step 2: Deterministic priority-sorted 2-stage AABB pill placement (NEVER obscures nodes or other pills!)
+    const sevRank = (s: string) => (s === "critical" ? 0 : s === "major" ? 1 : 2);
+    const ordered = [...rawCurves].sort(
+      (a, b) =>
+        (a.isFocused ? 0 : 1) - (b.isFocused ? 0 : 1) ||
+        a.len - b.len ||
+        sevRank(a.edge.severity) - sevRank(b.edge.severity) ||
+        a.edge.edge_id.localeCompare(b.edge.edge_id),
+    );
+
+    const placedPillBoxes: Box[] = [];
+    const placedById: Record<string, { lx: number; ly: number; ax: number; ay: number }> = {};
+
+    for (const item of ordered) {
+      const q = { x: item.qx, y: item.qy };
+      const ideal = quadPt(item.p1, q, item.p2, item.isDrugToAux ? 0.66 : 0.5);
+      const tSamples = item.isDrugToAux
+        ? [0.66, 0.72, 0.6, 0.52, 0.78, 0.42, 0.34, 0.84, 0.26]
+        : [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.2, 0.8];
+      const perpOffsets = [0, 16, -16, 30, -30];
+
+      const evalCand = (rawX: number, rawY: number, perpMag: number) => {
+        const halfW = item.pillW / 2;
+        const halfH = PILL_H / 2;
+        const cxClamped = Math.max(halfW + 6, Math.min(VB_W - halfW - 6, rawX));
+        const cyClamped = Math.max(halfH + 6, Math.min(VB_H - halfH - 6, rawY));
+        const clampDisp = Math.hypot(cxClamped - rawX, cyClamped - rawY);
+        const box: Box = {
+          x1: cxClamped - halfW,
+          y1: cyClamped - halfH,
+          x2: cxClamped + halfW,
+          y2: cyClamped + halfH,
+        };
+        let nodeOv = 0;
+        for (const obs of nodeObstacles) nodeOv += overlapArea(box, obs, 6);
+        let pillOv = 0;
+        for (const pb of placedPillBoxes) pillOv += overlapArea(box, pb, 4);
+        const cost =
+          10_000 * nodeOv +
+          4_000 * pillOv +
+          50 * clampDisp +
+          0.18 * Math.hypot(cxClamped - ideal.x, cyClamped - ideal.y) +
+          0.35 * perpMag;
+        return { cx: cxClamped, cy: cyClamped, box, nodeOv, pillOv, cost };
+      };
+
+      let best = {
+        lx: Math.round(ideal.x),
+        ly: Math.round(ideal.y),
+        ax: Math.round(ideal.x),
+        ay: Math.round(ideal.y),
+        box: {
+          x1: ideal.x - item.pillW / 2,
+          y1: ideal.y - PILL_H / 2,
+          x2: ideal.x + item.pillW / 2,
+          y2: ideal.y + PILL_H / 2,
+        } as Box,
+        nodeOv: Infinity,
+        pillOv: Infinity,
+        cost: Infinity,
+      };
+
+      // Stage A: Curve-tracking candidates
+      outer: for (let ti = 0; ti < tSamples.length; ti++) {
+        const t = tSamples[ti];
+        const anchor = quadPt(item.p1, q, item.p2, t);
+        const { nx, ny } = quadNormal(item.p1, q, item.p2, t);
+        for (const perp of perpOffsets) {
+          const ev = evalCand(anchor.x + nx * perp, anchor.y + ny * perp, Math.abs(perp));
+          if (ev.cost < best.cost) {
+            best = {
+              lx: Math.round(ev.cx),
+              ly: Math.round(ev.cy),
+              ax: Math.round(anchor.x),
+              ay: Math.round(anchor.y),
+              box: ev.box,
+              nodeOv: ev.nodeOv,
+              pillOv: ev.pillOv,
+              cost: ev.cost,
+            };
+          }
+          if (ti === 0 && perp === 0 && ev.nodeOv === 0 && ev.pillOv === 0) {
+            break outer;
+          }
+        }
+      }
+
+      // Stage B: Concentric spiral fallback only if Stage A still had an overlap
+      if (best.nodeOv > 0 || best.pillOv > 0) {
+        const anchorX = best.ax;
+        const anchorY = best.ay;
+        for (const r of [26, 44, 62, 82, 102]) {
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = (deg * Math.PI) / 180;
+            const ev = evalCand(anchorX + r * Math.cos(rad), anchorY + r * Math.sin(rad), r);
+            if (ev.cost < best.cost) {
+              best = {
+                lx: Math.round(ev.cx),
+                ly: Math.round(ev.cy),
+                ax: anchorX,
+                ay: anchorY,
+                box: ev.box,
+                nodeOv: ev.nodeOv,
+                pillOv: ev.pillOv,
+                cost: ev.cost,
+              };
+            }
+          }
+        }
+      }
+
+      placedPillBoxes.push(best.box);
+      placedById[item.edge.edge_id] = { lx: best.lx, ly: best.ly, ax: best.ax, ay: best.ay };
+    }
+
+    return rawCurves.map((item) => {
+      const pos = placedById[item.edge.edge_id];
+      const dist = Math.hypot(pos.lx - pos.ax, pos.ly - pos.ay);
+      return {
+        ...item,
+        lx: pos.lx,
+        ly: pos.ly,
+        ax: pos.ax,
+        ay: pos.ay,
+        needsLeader: dist > 14,
+      };
+    });
+  }, [edges, layout, drugNodes, auxNodes, resolvedEdgeIds, monitoredEdgeIds, focusedProblemId]);
 
   const positions = layout.map;
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 p-2">
       <svg
-        viewBox="0 0 840 410"
-        className="mx-auto h-auto w-full min-w-[600px] max-w-[840px]"
+        viewBox="0 0 860 430"
+        className="mx-auto h-auto w-full min-w-[620px] max-w-[860px]"
         role="img"
         aria-label="Grafo interactivo de conflictos farmacológicos, dominios terapéuticos y estado del paciente"
       >
@@ -293,6 +541,25 @@ function ConflictGraphSvg({
             onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
           />
         ))}
+
+        {/* Layer 1b: Subtle Micro-Leader Tethers for Displaced Pills */}
+        {edgeGeometry
+          .filter((item) => item.needsLeader)
+          .map(({ edge, ax, ay, lx, ly, stroke }) => (
+            <g key={`leader:${edge.edge_id}`} pointerEvents="none">
+              <line
+                x1={ax}
+                y1={ay}
+                x2={lx}
+                y2={ly}
+                stroke={stroke}
+                strokeWidth={1.1}
+                strokeDasharray="2 2"
+                opacity={0.62}
+              />
+              <circle cx={ax} cy={ay} r={2.2} fill={stroke} opacity={0.78} />
+            </g>
+          ))}
 
         {/* Layer 2: Drug Nodes with 4px therapeutic-domain stripe */}
         {drugNodes.map((n) => {
@@ -383,9 +650,9 @@ function ConflictGraphSvg({
           return (
             <g key={n.node_id} transform={`translate(${pos.x}, ${pos.y})`}>
               <rect
-                x={-106}
+                x={-102}
                 y={-22}
-                width={212}
+                width={204}
                 height={44}
                 rx={isHyper ? 18 : 10}
                 fill={isHyper ? "#fef3c7" : "#eef2ff"}

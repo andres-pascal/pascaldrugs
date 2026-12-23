@@ -667,6 +667,15 @@ export function applyOptimizerBundleToPlan({
       .join(" · ")
       .slice(0, 185);
 
+    const coveredFindingIds = (bundle.problem_coverage || [])
+      .filter(
+        (cov) =>
+          cov.resolved_by_option_id === step.option_id &&
+          (cov.coverage_kind === "irreducible_anchor_monitoring" ||
+            cov.coverage_kind === "mitigated_by_protocol"),
+      )
+      .map((cov) => cov.problem_id);
+
     const nextDec: AgreedPlanDecision = {
       option_id: step.option_id,
       action_type: mappedAction,
@@ -682,6 +691,10 @@ export function applyOptimizerBundleToPlan({
         step.action_type === "monitor_keep"
           ? "Peldaño 5 · Vigilancia ancla"
           : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
+      ...(coveredFindingIds.length > 0 ? { acknowledged_finding_ids: coveredFindingIds } : {}),
+      ...(step.monitoring_labs_es && step.monitoring_labs_es.length > 0
+        ? { monitoring_cues_es: step.monitoring_labs_es.slice(0, 4) }
+        : {}),
     };
     nextDecisions = [...nextDecisions.filter((d) => d.option_id !== step.option_id), nextDec];
 

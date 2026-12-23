@@ -16,7 +16,7 @@
     ],
     "management_es": "Espaciar ambos colirios al menos 15 minutos (aplicar emulsiones/geles al final).",
     "source": "FDA SPL §2 · EMA EPAR",
-    "resolution_owner": "patient_self",
+    "resolution_owner": "pharmacist",
     "spacing_solvable": true,
     "is_often_intentional": true,
     "monitoring_labs_es": [],

@@ -2241,6 +2241,8 @@ export interface RegimenOptimizeRequest extends AnalyzeRequest {
   active_disease_codes?: string[];
   excluded_candidate_inns?: string[];
   selected_problem_options?: Record<string, string>;
+  local_formulary_overlay?: LocalFormularyOverlayInput | null;
+  cima_shortage_inns?: string[];
 }
 
 export interface ExcludedCandidateItem {
@@ -2405,6 +2407,82 @@ export interface ConflictGraphPayload {
   graph_summary_es: string;
 }
 
+export type ConfidenceTierLevel =
+  | "level_1_guideline_mbe"
+  | "level_2_family_local"
+  | "level_3_irreducible_mus";
+
+export type LocalAvailabilityLevelCode =
+  | "public_formulary_universal"
+  | "public_formulary_prior_auth"
+  | "hospital_restricted"
+  | "market_retail_private"
+  | "high_cost_special_program"
+  | "supply_shortage_active"
+  | "not_available";
+
+export interface LocalFormularyOverlayInput {
+  unavailable_inns: string[];
+  preferred_inns: string[];
+}
+
+export interface MusConstraintItem {
+  constraint_id: string;
+  category_code: "H1" | "H2" | "H3" | "H4" | "H5" | "H6" | "H7";
+  label_es: string;
+  explanation_es: string;
+  involved_drugs_es: string[];
+}
+
+export interface McsRepairLever {
+  lever_id: string;
+  relaxes_constraint_id: string;
+  action_label_es: string;
+  unlocks_hint_es: string;
+  requires_specialist: boolean;
+}
+
+export interface QuickXplainMusCertificate {
+  problem_id: string;
+  is_unsatisfiable: boolean;
+  mus_constraints: MusConstraintItem[];
+  mcs_levers: McsRepairLever[];
+  headline_es: string;
+  solver_runtime_ms: number;
+}
+
+export interface Level2FamilyLocalCandidate {
+  inn_en: string;
+  display_es: string;
+  family_id: string;
+  family_label_es: string;
+  is_cross_family_bridge: boolean;
+  bridge_rationale_es?: string | null;
+  conservation_band_es: string;
+  availability_level: LocalAvailabilityLevelCode;
+  availability_badge_es: string;
+  route_class_es: string;
+  setting_compatible: boolean;
+  formulation_note_es?: string | null;
+  is_cima_shortage: boolean;
+  alerts_after: SimulatedAlertCounts;
+  risk_reduction_pct: number;
+  resolves_alerts_es: string[];
+  remaining_or_new_alerts_es: string[];
+  non_guideline_notice_es: string;
+  smpc_verification_note_es: string;
+  epistemic_layer: "E2_MECHANISTIC";
+}
+
+export interface ThreeCornerParetoResolution {
+  corner_a_ideal_guideline_es: string;
+  corner_a_management_path_es: string;
+  corner_b_local_family_candidate?: Level2FamilyLocalCandidate | null;
+  corner_b_summary_es: string;
+  corner_c_irreducible_protocol_es: string;
+  corner_c_specialist_referral_es: string;
+}
+
 export interface ProblemResolutionOption {
   option_id: string;
   action_type: OptimizerActionKind;
@@ -2444,6 +2522,8 @@ export interface ProblemResolutionOption {
   confirmed_formulation_code?: ConfirmedFormulationCode | null;
   preserves_pathology_coverage?: boolean;
   pathology_coverage_warning_es?: string | null;
+  confidence_level?: ConfidenceTierLevel;
+  local_availability_level?: LocalAvailabilityLevelCode | null;
 }
 
 export interface ConflictProblemItem {
@@ -2479,6 +2559,10 @@ export interface ConflictProblemItem {
   linked_hub_drug_inn_en?: string | null;
   sibling_problem_ids: string[];
   recommended_option_id?: string | null;
+  confidence_level?: ConfidenceTierLevel;
+  mus_certificate?: QuickXplainMusCertificate | null;
+  level2_family_fallback?: Level2FamilyLocalCandidate[];
+  three_corner_pareto?: ThreeCornerParetoResolution | null;
   options: ProblemResolutionOption[];
 }
 
@@ -2673,6 +2757,9 @@ export interface RegimenOptimizeResponse {
   custom_verified_bundle?: FullResolutionBundle | null;
   disambiguation_prompts?: DisambiguationPromptItem[];
   portfolio_optimization?: PortfolioOptimizationSummary | null;
+  cima_shortage_warnings_es?: string[];
+  local_formulary_overlay_active?: boolean;
+  mus_dead_end_count?: number;
   no_samd_notice_es: string;
 }
 

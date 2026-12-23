@@ -46,6 +46,11 @@ from app.data.hospital_stratum_adjustments import (
     ENTERAL_TUBE_ALTERNATIVES_MAP,
     STRATUM_RULES_BY_INN,
 )
+from app.data.local_availability import (
+    classify_route_delivery_class,
+    is_route_compatible_with_setting,
+    resolve_multilevel_availability,
+)
 from app.data.mechanistic_tensor import SAFE_HOMOGENEOUS_ATC4, infer_mechanistic_tensor, shares_therapeutic_pillar
 from app.data.pgx_diplotype_tables import (
     get_pgx_action_guidance,
@@ -94,6 +99,12 @@ from app.engine.organ_load_engine import (
     classify_drug_clinical_domain,
     compute_organ_convergence_diff,
     evaluate_organ_load_profile,
+)
+from app.engine.dead_end_mus_fallback import (
+    build_three_corner_pareto,
+    classify_problem_confidence_level,
+    compute_level2_family_local_fallback,
+    compute_quickxplain_mus_certificate,
 )
 from app.engine.latent_pathology_voi import compute_voi_disambiguation_prompts
 from app.engine.portfolio_line_solver import run_portfolio_line_optimization
@@ -2097,6 +2108,12 @@ def _gather_candidate_substitutes(
         # First-class Tensor clinical safety & entity-role restrictions (v2.33.0 + Ola 1 v2.34.0):
         if t_cand.therapeutic_entity_role != "standalone_active" or t_cand.substitute_policy == "never_suggest_auto":
             return
+        # Route x Care-Setting guard (Ola 3): block strictly hospital IV/IM substitutes in standard outpatient!
+        if profile.care_setting == "outpatient":
+            c_route = classify_route_delivery_class(cand)
+            route_ok, _ = is_route_compatible_with_setting(c_route, profile.care_setting, profile.nutritional_flags)
+            if not route_ok:
+                return
         if cond_ids:
             is_hd_blocked, _ = check_hard_disease_contraindication(
                 candidate_inn=cand,
@@ -5780,27 +5797,56 @@ def _run_optimization_core(
     state_tags = _patient_state_tags(req.profile)
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] = {}
 
-    # Resolve excluded candidate INNs (accepts canonical inn_en OR Spanish display name)
+    # Resolve excluded candidate INNs + browser-persisted LocalFormularyOverlay (0% PHI) + Spain CIMA psum shortages
     excluded_inns: set[str] = set()
     excluded_items: list[ExcludedCandidateItem] = []
-    for raw_excl in req.excluded_candidate_inns or []:
-        cleaned = (raw_excl or "").strip()
+    preferred_local_inns: set[str] = set()
+    cima_shortage_inns: set[str] = set()
+    overlay_unavailable = list((req.local_formulary_overlay.unavailable_inns if req.local_formulary_overlay else []) or [])
+    overlay_preferred = list((req.local_formulary_overlay.preferred_inns if req.local_formulary_overlay else []) or [])
+    overlay_active = bool(overlay_unavailable or overlay_preferred)
+
+    def _resolve_canon_inn(raw_val: str) -> tuple[str, DrugEntry | None] | None:
+        cleaned = (raw_val or "").strip()
         if not cleaned:
-            continue
+            return None
         entry = DRUG_BY_INN_EN.get(cleaned.lower())
         if entry is None:
             found = find_local_drug(cleaned)
             entry = found[0] if found else None
-        canon = entry.inn_en if entry else cleaned.lower()
+        return (entry.inn_en if entry else cleaned.lower()), entry
+
+    for raw_excl in [*(req.excluded_candidate_inns or []), *overlay_unavailable]:
+        res = _resolve_canon_inn(raw_excl)
+        if res is None:
+            continue
+        canon, entry = res
         if canon in excluded_inns:
             continue
         excluded_inns.add(canon)
         disp = (
             get_drug_display_name(entry.inn_en, entry.inn_es, lang).split(" (")[0].strip()
             if entry
-            else cleaned
+            else raw_excl.strip()
         )
         excluded_items.append(ExcludedCandidateItem(inn_en=canon, display_es=disp))
+
+    for raw_pref in overlay_preferred:
+        res = _resolve_canon_inn(raw_pref)
+        if res is not None and res[0] not in excluded_inns:
+            preferred_local_inns.add(res[0])
+
+    if req.profile.country_iso2.upper() == "ES":
+        for raw_sh in req.cima_shortage_inns or []:
+            res = _resolve_canon_inn(raw_sh)
+            if res is not None:
+                cima_shortage_inns.add(res[0])
+    cima_shortage_warnings_es: list[str] = [
+        f"Desabastecimiento activo CIMA AEMPS (psum): "
+        f"{(DRUG_BY_INN_EN[i].inn_es.split(' (')[0].strip() if i in DRUG_BY_INN_EN else i)} — "
+        f"penalizado en el ranking de disponibilidad para España."
+        for i in sorted(cima_shortage_inns)
+    ]
 
     if not drugs:
         resp = RegimenOptimizeResponse(
@@ -6035,7 +6081,93 @@ def _run_optimization_core(
         eval_regimen_inns_fn=_eval_portfolio_inns,
         minimax_safe_note_es=minimax_safe_note,
         max_portfolios=3,
+        preferred_local_inns=preferred_local_inns,
+        cima_shortage_inns=cima_shortage_inns,
     )
+
+    # Pieza C (Ola 3 · v2.35.0): 3-Level Confidence Tagging + QuickXplain MUS/MCS + Level-2 Validated Family x Local Availability + 3-Corner Pareto
+    mus_dead_end_count = 0
+    for p in conflict_problems:
+        # 1. Enrich every ProblemResolutionOption with multilevel local availability & explicit confidence_level
+        for opt in p.options:
+            cand_inn = opt.replacement_drug_inn_en or opt.source_drug_inn_en
+            if cand_inn and not cand_inn.startswith("__syndrome__:"):
+                av = resolve_multilevel_availability(
+                    cand_inn,
+                    req.profile.country_iso2,
+                    req.profile.care_setting,
+                    excluded_inns=excluded_inns if opt.replacement_drug_inn_en else set(),
+                    preferred_local_inns=preferred_local_inns,
+                    cima_shortage_inns=cima_shortage_inns,
+                    nutritional_flags=req.profile.nutritional_flags,
+                )
+                opt.local_availability_level = av.level
+                if av.is_cima_shortage or av.is_user_formulary_preferred or av.source_kind == "matrix_7_countries":
+                    opt.local_access_badge_es = av.badge_es
+            if opt.action_type == "monitor_keep":
+                opt.confidence_level = "level_3_irreducible_mus"
+            elif opt.epistemic_layer == "E1_DIRECT":
+                opt.confidence_level = "level_1_guideline_mbe"
+            else:
+                opt.confidence_level = "level_2_family_local"
+
+        # 2. Trigger QuickXplain MUS/MCS + Level-2 Family Fallback + 3-Corner Pareto on dead-ends / scarcity / anchor-locked / non-L1 problems
+        has_active_l1_switch = any(
+            o.action_type in ("switch_drug", "formulation_switch", "add_enabler", "add_prophylaxis", "dose_adjust", "schedule_space", "deprescribe", "pause_temporary")
+            and o.epistemic_layer == "E1_DIRECT"
+            and o.preserves_pathology_coverage
+            and (o.local_availability_level not in ("not_available", "supply_shortage_active"))
+            for o in p.options
+        )
+        needs_mus_and_l2 = bool(
+            p.dead_end_reason_code
+            or p.resolvability in ("irreducible_anchor_monitoring", "monitoring_alternatives_exhausted")
+            or not has_active_l1_switch
+        )
+        if needs_mus_and_l2 and p.involved_drug_inns_en:
+            primary_src = p.involved_drug_inns_en[0]
+            mus_cert = compute_quickxplain_mus_certificate(
+                problem=p,
+                source_inn=primary_src,
+                baseline_drugs=drugs,
+                active_condition_ids=portfolio_conds,
+                profile=req.profile,
+                excluded_inns=excluded_inns,
+                preferred_local_inns=preferred_local_inns,
+                cima_shortage_inns=cima_shortage_inns,
+            )
+            l2_cands = compute_level2_family_local_fallback(
+                problem=p,
+                source_inn=primary_src,
+                baseline_drugs=drugs,
+                baseline_sim_counts=baseline_sim.counts,
+                baseline_alert_keys=baseline_sim.all_alert_keys,
+                active_condition_ids=portfolio_conds,
+                profile=req.profile,
+                biogeog_group=biogeog,
+                lang=lang,
+                excluded_inns=excluded_inns,
+                preferred_local_inns=preferred_local_inns,
+                cima_shortage_inns=cima_shortage_inns,
+                evaluate_snapshot_fn=_evaluate_regimen_snapshot,
+                sim_cache=sim_cache,
+                max_candidates=3,
+            )
+            p.mus_certificate = mus_cert
+            p.level2_family_fallback = l2_cands
+            p.three_corner_pareto = build_three_corner_pareto(
+                problem=p,
+                source_inn=primary_src,
+                mus_cert=mus_cert,
+                level2_candidates=l2_cands,
+                profile=req.profile,
+                excluded_inns=excluded_inns,
+            )
+            p.confidence_level = classify_problem_confidence_level(p, l2_cands)
+            if p.confidence_level == "level_3_irreducible_mus" or mus_cert.is_unsatisfiable:
+                mus_dead_end_count += 1
+        else:
+            p.confidence_level = classify_problem_confidence_level(p, [])
 
     show_graph = len(drug_groups) >= 2
     conflict_graph = (
@@ -6099,6 +6231,9 @@ def _run_optimization_core(
         custom_verified_bundle=custom_verified_bundle,
         disambiguation_prompts=voi_prompts,
         portfolio_optimization=portfolio_opt,
+        cima_shortage_warnings_es=cima_shortage_warnings_es,
+        local_formulary_overlay_active=overlay_active,
+        mus_dead_end_count=mus_dead_end_count,
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 

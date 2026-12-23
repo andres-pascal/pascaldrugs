@@ -21,15 +21,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.data.country_health_systems import (
-    ACCESS_TIER_TAG_ES,
-    REGIONAL_CLASS_ACCESS_DEFAULTS,
     AccessTier,
-    get_country_formulary_short,
-    get_country_health_system,
 )
 from app.data.ddi_curated import CURATED_DDI_MAP
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.guideline_exploratory_ebm import EXPLORATORY_ALTERNATIVES_BY_GUIDELINE
+from app.data.local_availability import resolve_multilevel_availability
 from app.data.mechanistic_tensor import infer_mechanistic_tensor
 from app.schemas import CareSetting, ClinicalConditionCode
 
@@ -131,55 +128,24 @@ def resolve_country_drug_availability(
     country_iso2: str,
     care_setting: CareSetting = "outpatient",
     excluded_inns: set[str] | None = None,
+    *,
+    preferred_local_inns: set[str] | None = None,
+    cima_shortage_inns: set[str] | None = None,
+    nutritional_flags: list[str] | None = None,
 ) -> tuple[float, str, AccessTier | Literal["excluded"]]:
-    """Resolve real 34-country availability score a(m, gamma) in [0.0, 1.0] + localized badge."""
-    inn = (inn_en or "").strip().lower()
-    if excluded_inns and inn in excluded_inns:
-        return 0.0, "Excluido / sin disponibilidad local", "excluded"
-
-    iso = (country_iso2 or "CL").strip().upper()
-    hs = get_country_health_system(iso)
-    f_short = get_country_formulary_short(iso, hs.country_name_es if hs else iso)
-    class_key = map_inn_to_formulary_class_key(inn)
-
-    tier: AccessTier
-    if hs is not None and class_key is not None:
-        if hs.formulary_access_overrides and class_key in hs.formulary_access_overrides:
-            tier = hs.formulary_access_overrides[class_key]
-        else:
-            block_defaults = REGIONAL_CLASS_ACCESS_DEFAULTS.get(hs.regional_block, {})
-            tier = block_defaults.get(class_key, "criteria_prior_auth")
-    else:
-        t_mech = infer_mechanistic_tensor(inn)
-        if inn in _SPECIALIST_PROGRAM_INNS or t_mech.formulary_maturity_tier == "restricted":
-            tier = "specialist_program" if care_setting in ("hospital_ward", "icu", "emergency_ed") else "private_variable"
-        elif t_mech.formulary_maturity_tier == "universal":
-            tier = "universal_public"
-        else:
-            tier = "criteria_prior_auth"
-
-    score = _ACCESS_TIER_SCORE[tier]
-    # Active national HIV/TB & hospital IV programs boost access inside specialist/hospital care
-    if class_key == "hiv_tb_program" and tier == "universal_public":
-        score = 0.96 if inn == "bictegravir" and hs and hs.regional_block == "LATAM_HEARTS" else 1.00
-    if inn == "bictegravir" and hs and hs.regional_block == "LATAM_HEARTS":
-        # In many LATAM public HIV programs TLD (DTG+TDF+3TC/FTC) is universal while BIC/FTC/TAF requires prior auth
-        tier = "criteria_prior_auth"
-        score = 0.72
-    if inn == "remdesivir" and care_setting not in ("hospital_ward", "icu", "emergency_ed"):
-        # Remdesivir IV requires hospital / infusion-center access
-        tier = "specialist_program"
-        score = 0.62
-    if inn in ("patiromer", "sodium zirconium cyclosilicate"):
-        if hs and hs.regional_block in ("EU_EMA", "UK_NICE", "US_FDA"):
-            tier = "criteria_prior_auth"
-            score = 0.72
-        else:
-            tier = "specialist_program"
-            score = 0.48
-
-    label = f"{ACCESS_TIER_TAG_ES[tier]} · {f_short}"
-    return round(score, 3), label, tier
+    """Resolve real 34-country availability score a(m, gamma) in [0.0, 1.0] via unified multilevel engine."""
+    class_key = map_inn_to_formulary_class_key(inn_en)
+    res = resolve_multilevel_availability(
+        inn_en=inn_en,
+        country_iso2=country_iso2,
+        care_setting=care_setting,
+        excluded_inns=excluded_inns,
+        preferred_local_inns=preferred_local_inns,
+        cima_shortage_inns=cima_shortage_inns,
+        nutritional_flags=nutritional_flags,
+        formulary_class_key=class_key,
+    )
+    return res.score, res.badge_es, res.legacy_access_tier
 
 
 def compute_line_availability(
@@ -187,6 +153,10 @@ def compute_line_availability(
     country_iso2: str,
     care_setting: CareSetting = "outpatient",
     excluded_inns: set[str] | None = None,
+    *,
+    preferred_local_inns: set[str] | None = None,
+    cima_shortage_inns: set[str] | None = None,
+    nutritional_flags: list[str] | None = None,
 ) -> tuple[float, str]:
     """Bottleneck-weighted multi-drug line availability: 0.7 * min(a_i) + 0.3 * mean(a_i)."""
     if not inns:
@@ -195,7 +165,15 @@ def compute_line_availability(
     worst_label = ""
     worst_score = 2.0
     for inn in sorted(inns):
-        sc, lbl, _tier = resolve_country_drug_availability(inn, country_iso2, care_setting, excluded_inns)
+        sc, lbl, _tier = resolve_country_drug_availability(
+            inn,
+            country_iso2,
+            care_setting,
+            excluded_inns,
+            preferred_local_inns=preferred_local_inns,
+            cima_shortage_inns=cima_shortage_inns,
+            nutritional_flags=nutritional_flags,
+        )
         scores.append(sc)
         if sc < worst_score:
             worst_score = sc

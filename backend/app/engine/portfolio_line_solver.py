@@ -225,6 +225,8 @@ def _build_problem_slots(
     profile: PatientProfileInput,
     excluded_inns: set[str],
     confirmed_pgx: set[tuple[str, str]],
+    preferred_local_inns: set[str] | None = None,
+    cima_shortage_inns: set[str] | None = None,
 ) -> tuple[list[_ProblemSlot], frozenset[str]]:
     """Cluster active baseline drugs into atomic clinical problem slots + background untouched drugs."""
     active_inns = frozenset(d.inn_en for d in baseline_drugs if d.resolved and not d.is_paused_by_md)
@@ -270,7 +272,13 @@ def _build_problem_slots(
         # Build keep-baseline option (inheriting true guideline evidence weight if baseline already IS a catalog line!)
         matching_keep_line = next((ln for ln in pk_lines if ln.required_inns == present_in_pool), None)
         keep_acc, keep_acc_lbl = compute_line_availability(
-            present_in_pool, profile.country_iso2, profile.care_setting, set()
+            present_in_pool,
+            profile.country_iso2,
+            profile.care_setting,
+            set(),
+            preferred_local_inns=preferred_local_inns,
+            cima_shortage_inns=cima_shortage_inns,
+            nutritional_flags=profile.nutritional_flags,
         )
         keep_ep = compute_epistemic_min([infer_mechanistic_tensor(i).epistemic_layer for i in present_in_pool])
         ref_line = matching_keep_line or viable_lines[0]
@@ -303,7 +311,13 @@ def _build_problem_slots(
         for ln in viable_lines:
             target_inns = (present_in_pool | ln.required_inns) if ln.is_enabler_addon else ln.required_inns
             acc_sc, acc_lbl = compute_line_availability(
-                target_inns, profile.country_iso2, profile.care_setting, excluded_inns
+                target_inns,
+                profile.country_iso2,
+                profile.care_setting,
+                excluded_inns,
+                preferred_local_inns=preferred_local_inns,
+                cima_shortage_inns=cima_shortage_inns,
+                nutritional_flags=profile.nutritional_flags,
             )
             if acc_sc <= 0.0:
                 continue  # H7: unavailable / excluded locally!
@@ -518,6 +532,8 @@ def run_portfolio_line_optimization(
     eval_regimen_inns_fn: Callable[[list[str]], SimulatedAlertCounts],
     minimax_safe_note_es: str | None = None,
     max_portfolios: int = 3,
+    preferred_local_inns: set[str] | None = None,
+    cima_shortage_inns: set[str] | None = None,
 ) -> PortfolioOptimizationSummary | None:
     """Execute Pieza B Joint Disease-Line Portfolio Optimizer and return Top-3 Pareto-verified portfolios."""
     t0 = time.perf_counter()
@@ -532,6 +548,8 @@ def run_portfolio_line_optimization(
         profile=profile,
         excluded_inns=excluded_inns,
         confirmed_pgx=confirmed_pgx,
+        preferred_local_inns=preferred_local_inns,
+        cima_shortage_inns=cima_shortage_inns,
     )
     if not slots:
         return None

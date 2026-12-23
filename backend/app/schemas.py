@@ -2207,12 +2207,38 @@ class OrganConvergenceShift(BaseModel):
     summary_es: str = ""
 
 
+ConfidenceTierLevel = Literal[
+    "level_1_guideline_mbe",
+    "level_2_family_local",
+    "level_3_irreducible_mus",
+]
+
+LocalAvailabilityLevelCode = Literal[
+    "public_formulary_universal",
+    "public_formulary_prior_auth",
+    "hospital_restricted",
+    "market_retail_private",
+    "high_cost_special_program",
+    "supply_shortage_active",
+    "not_available",
+]
+
+
+class LocalFormularyOverlayInput(BaseModel):
+    """Browser-persisted local center formulary overlay (0% PHI · No-SaMD)."""
+
+    unavailable_inns: list[str] = Field(default_factory=list, max_length=40)
+    preferred_inns: list[str] = Field(default_factory=list, max_length=40)
+
+
 class RegimenOptimizeRequest(AnalyzeRequest):
     """On-demand deterministic regimen replacement & conflict-graph simulation request (0% PHI · No-SaMD)."""
 
     active_disease_codes: list[str] = Field(default_factory=list, max_length=16)
     excluded_candidate_inns: list[str] = Field(default_factory=list, max_length=30)
     selected_problem_options: dict[str, str] = Field(default_factory=dict, max_length=250)
+    local_formulary_overlay: LocalFormularyOverlayInput | None = None
+    cima_shortage_inns: list[str] = Field(default_factory=list, max_length=40)
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2422,6 +2448,80 @@ class ProblemResolutionOption(BaseModel):
     confirmed_formulation_code: ConfirmedFormulationCode | None = None
     preserves_pathology_coverage: bool = True
     pathology_coverage_warning_es: str | None = None
+    confidence_level: ConfidenceTierLevel = "level_1_guideline_mbe"
+    local_availability_level: LocalAvailabilityLevelCode | None = None
+
+
+class MusConstraintItem(BaseModel):
+    """Single minimal conflicting constraint inside a QuickXplain MUS certificate (No-SaMD · 0% PHI)."""
+
+    constraint_id: str
+    category_code: Literal["H1", "H2", "H3", "H4", "H5", "H6", "H7"]
+    label_es: str
+    explanation_es: str
+    involved_drugs_es: list[str] = Field(default_factory=list)
+
+
+class McsRepairLever(BaseModel):
+    """Single Minimal Correction Subset (MCS) lever explaining what would restore feasibility."""
+
+    lever_id: str
+    relaxes_constraint_id: str
+    action_label_es: str
+    unlocks_hint_es: str
+    requires_specialist: bool = False
+
+
+class QuickXplainMusCertificate(BaseModel):
+    """Deterministic QuickXplain Minimal Unsatisfiable Subset (MUS) + MCS repair levers (3-8 ms)."""
+
+    problem_id: str
+    is_unsatisfiable: bool = True
+    mus_constraints: list[MusConstraintItem] = Field(default_factory=list)
+    mcs_levers: list[McsRepairLever] = Field(default_factory=list)
+    headline_es: str
+    solver_runtime_ms: float = 0.0
+
+
+class Level2FamilyLocalCandidate(BaseModel):
+    """Level-2 Validated Functional Family x Local Availability candidate (strictly <= E2_MECHANISTIC · No-SaMD)."""
+
+    inn_en: str
+    display_es: str
+    family_id: str
+    family_label_es: str
+    is_cross_family_bridge: bool = False
+    bridge_rationale_es: str | None = None
+    conservation_band_es: str
+    availability_level: LocalAvailabilityLevelCode
+    availability_badge_es: str
+    route_class_es: str
+    setting_compatible: bool = True
+    formulation_note_es: str | None = None
+    is_cima_shortage: bool = False
+    alerts_after: SimulatedAlertCounts
+    risk_reduction_pct: int = 0
+    resolves_alerts_es: list[str] = Field(default_factory=list)
+    remaining_or_new_alerts_es: list[str] = Field(default_factory=list)
+    non_guideline_notice_es: str = (
+        "Aproximación farmacológica Nivel 2 (Familia Funcional Validada × Disponibilidad Local): "
+        "no equivale a una línea de guía clínica MBE curada."
+    )
+    smpc_verification_note_es: str = (
+        "Verificar indicación aprobada, titulación y ficha técnica oficial (AEMPS/FDA/INVIMA/ISP) antes de conciliar."
+    )
+    epistemic_layer: Literal["E2_MECHANISTIC"] = "E2_MECHANISTIC"
+
+
+class ThreeCornerParetoResolution(BaseModel):
+    """3-Corner Dead-End Pareto Frontier: (A) Ideal MBE + access path, (B) Best local Level-2, (C) Level-3 MUS + monitoring."""
+
+    corner_a_ideal_guideline_es: str
+    corner_a_management_path_es: str
+    corner_b_local_family_candidate: Level2FamilyLocalCandidate | None = None
+    corner_b_summary_es: str
+    corner_c_irreducible_protocol_es: str
+    corner_c_specialist_referral_es: str
 
 
 class ConflictProblemItem(BaseModel):
@@ -2460,6 +2560,10 @@ class ConflictProblemItem(BaseModel):
     linked_hub_drug_inn_en: str | None = None
     sibling_problem_ids: list[str] = Field(default_factory=list)
     recommended_option_id: str | None = None
+    confidence_level: ConfidenceTierLevel = "level_1_guideline_mbe"
+    mus_certificate: QuickXplainMusCertificate | None = None
+    level2_family_fallback: list[Level2FamilyLocalCandidate] = Field(default_factory=list)
+    three_corner_pareto: ThreeCornerParetoResolution | None = None
     options: list[ProblemResolutionOption] = Field(default_factory=list)
 
 
@@ -2667,6 +2771,9 @@ class RegimenOptimizeResponse(BaseModel):
     custom_verified_bundle: FullResolutionBundle | None = None
     disambiguation_prompts: list[DisambiguationPromptItem] = Field(default_factory=list)
     portfolio_optimization: PortfolioOptimizationSummary | None = None
+    cima_shortage_warnings_es: list[str] = Field(default_factory=list)
+    local_formulary_overlay_active: bool = False
+    mus_dead_end_count: int = 0
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

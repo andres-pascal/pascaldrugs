@@ -505,4 +505,119 @@ describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.
     expect(html).toContain("Apixabán + Clopidogrel (terapia antitrombótica dual)");
     expect(html).toContain("E1 · Guía Directa");
   });
+
+  it("renders Ola 3 CIMA psum shortage banner, 3-Level Confidence badges, Level-2 Family Fallback (strictly E2), QuickXplain MUS/MCS & 3-Corner Pareto", () => {
+    const baseResult = makeOptimizerFixture();
+    const enrichedProblems = baseResult.conflict_problems ? [...baseResult.conflict_problems] : [];
+    enrichedProblems[0] = {
+      ...enrichedProblems[0],
+      confidence_level: "level_3_irreducible_mus",
+      mus_certificate: {
+        problem_id: enrichedProblems[0].problem_id,
+        is_unsatisfiable: true,
+        solver_runtime_ms: 1.8,
+        headline_es:
+          "Núcleo mínimo inviable (2 restricción(es) en choque): Válvula mecánica + Capecitabina-Warfarina",
+        mus_constraints: [
+          {
+            constraint_id: "H3:condition:mechanical_heart_valve",
+            category_code: "H3",
+            label_es: "Restricción dura de escenario: Válvula protésica mecánica",
+            explanation_es: "Contraindica anticoagulantes directos (ACOD).",
+            involved_drugs_es: ["Warfarina", "Apixabán"],
+          },
+          {
+            constraint_id: "H7:local_availability:CO",
+            category_code: "H7",
+            label_es: "Disponibilidad local / acceso (exclusiones de petitorio local)",
+            explanation_es: "Limita alternativas locales en CO.",
+            involved_drugs_es: ["Patirómero"],
+          },
+        ],
+        mcs_levers: [
+          {
+            lever_id: "mcs:H7",
+            relaxes_constraint_id: "H7:local_availability:CO",
+            action_label_es: "Iniciar gestión MIPRES / comité técnico-científico (PBS)",
+            unlocks_hint_es: "Desbloquea alternativas de guía.",
+            requires_specialist: false,
+          },
+        ],
+      },
+      level2_family_fallback: [
+        {
+          inn_en: "amlodipine",
+          display_es: "Amlodipino",
+          family_id: "fam:ccb_dhp",
+          family_label_es: "Calcioantagonistas dihidropiridínicos (neutros en K+)",
+          is_cross_family_bridge: true,
+          bridge_rationale_es: "Control de presión arterial neutro en potasio sérico.",
+          conservation_band_es: "Conservación moderada (puente funcional validado)",
+          availability_level: "public_formulary_universal",
+          availability_badge_es: "Acceso público amplio · PBS / MIPRES",
+          route_class_es: "Vía oral ambulatoria",
+          setting_compatible: true,
+          formulation_note_es: null,
+          is_cima_shortage: false,
+          alerts_after: { ...baseResult.baseline_alerts, total_risk_score: 10, major_ddi: 0 },
+          risk_reduction_pct: 75,
+          resolves_alerts_es: ["Hiperkalemia (K+)"],
+          remaining_or_new_alerts_es: [],
+          non_guideline_notice_es:
+            "Aproximación farmacológica Nivel 2 (Familia Funcional Validada × Disponibilidad Local): no equivale a una línea de guía clínica MBE curada.",
+          smpc_verification_note_es: "Verificar ficha técnica oficial antes de conciliar.",
+          epistemic_layer: "E2_MECHANISTIC",
+        },
+      ],
+      three_corner_pareto: {
+        corner_a_ideal_guideline_es: "Línea MBE de referencia (Patirómero, SZC) — requiere gestión MIPRES.",
+        corner_a_management_path_es: "gestión MIPRES / comité técnico-científico (PBS)",
+        corner_b_local_family_candidate: null,
+        corner_b_summary_es: "Aproximación Nivel 2 disponible localmente: Amlodipino (−75 % riesgo).",
+        corner_c_irreducible_protocol_es: "Núcleo inviable MUS: Válvula mecánica + escasez local.",
+        corner_c_specialist_referral_es: "Interconsulta con especialidad tratante para conciliar esquema.",
+      },
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("hospital_ward"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: {
+          ...baseResult,
+          conflict_problems: enrichedProblems,
+          cima_shortage_warnings_es: [
+            "Desabastecimiento activo CIMA AEMPS (psum): Pantoprazol — penalizado en el ranking de disponibilidad para España.",
+          ],
+          local_formulary_overlay_active: true,
+          mus_dead_end_count: 1,
+        },
+      }),
+    );
+
+    // 1. Spain CIMA psum shortage banner
+    expect(html).toContain("Desabastecimiento activo detectado en CIMA AEMPS (psum)");
+    expect(html).toContain("Pantoprazol");
+
+    // 2. Explicit 3-Level Confidence badge on problem header
+    expect(html).toContain("Nivel 3 · Callejón Irreducible (MUS)");
+
+    // 3. Level-2 Validated Family x Local Availability band (strictly E2, never Level-1 MBE!)
+    expect(html).toContain("Nivel 2 · Respaldo por Familia Funcional Validada × Disponibilidad Local");
+    expect(html).toContain("E2 · Mecanística (No equivale a guía MBE)");
+    expect(html).toContain("Amlodipino");
+    expect(html).toContain("No disponible aquí");
+
+    // 4. QuickXplain MUS/MCS certificate + 3-Corner Dead-End Pareto Frontier
+    expect(html).toContain("Nivel 3 · Certificado de Callejón Sin Salida (QuickXplain MUS)");
+    expect(html).toContain("Palancas de desbloqueo (Cortes Mínimos MCS)");
+    expect(html).toContain("Esquina A · Ideal MBE (gestión de acceso)");
+    expect(html).toContain("Esquina B · Mejor respaldo local (Nivel 2)");
+    expect(html).toContain("Esquina C · Protocolo + Especialista (Nivel 3)");
+  });
 });

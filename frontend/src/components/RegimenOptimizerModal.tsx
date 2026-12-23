@@ -24,10 +24,18 @@ import {
   X,
 } from "lucide-react";
 import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
+import {
+  clearLocalFormularyOverlay,
+  markDrugUnavailableLocally,
+  readLocalFormularyOverlay,
+  removeDrugFromLocalOverlay,
+  type LocalFormularyOverlayState,
+} from "@/lib/localFormularyOverlay";
 import type {
   AlertDrugOptimizationGroup,
   AnalyzeResponse,
   ClinicalConditionCode,
+  ConfidenceTierLevel,
   ConflictGraphNode,
   ConflictProblemItem,
   DeclaredConditionContext,
@@ -153,12 +161,34 @@ const ROLE_STROKE: Record<OrganDrugRoleKind, string> = {
   additive_caution: "#e11d48",
 };
 
+const CONFIDENCE_LEVEL_BADGE: Record<
+  ConfidenceTierLevel,
+  { label: string; cls: string; hint: string }
+> = {
+  level_1_guideline_mbe: {
+    label: "Nivel 1 · Guía MBE",
+    cls: "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-400",
+    hint: "Respaldado por línea terapéutica directa de guía clínica MBE (Capa E1).",
+  },
+  level_2_family_local: {
+    label: "Nivel 2 · Familia + Disponibilidad Local",
+    cls: "bg-sky-100 text-sky-950 ring-1 ring-sky-400",
+    hint: "Aproximación por familia funcional validada (τ ≥ 0,60) y acceso local — no equivale a guía clínica (Capa E2).",
+  },
+  level_3_irreducible_mus: {
+    label: "Nivel 3 · Callejón Irreducible (MUS)",
+    cls: "bg-rose-100 text-rose-950 ring-1 ring-rose-400",
+    hint: "Núcleo mínimo inviable certificado (QuickXplain MUS): requiere protocolo de monitoreo y conciliación especializada.",
+  },
+};
+
 function buildOptimizeRequest(
   data: AnalyzeResponse,
   diseaseCodes: string[],
   excludedCandidateInns: string[],
   selectedProblemOptions?: Record<string, string>,
   declaredConditions?: DeclaredConditionContext[],
+  localFormulary?: LocalFormularyOverlayState,
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -176,6 +206,12 @@ function buildOptimizeRequest(
     declaredConditions && declaredConditions.length > 0
       ? declaredConditions
       : data.declared_conditions_echo || [];
+  const cimaShortageInns = (data.drugs || [])
+    .filter((ds) => Boolean(ds.pharmacovigilance?.cima_supply_shortage) && ds.drug.resolved)
+    .map((ds) => ds.drug.inn_en);
+  const hasOverlay = Boolean(
+    localFormulary && (localFormulary.unavailableInns.length > 0 || localFormulary.preferredInns.length > 0),
+  );
   return {
     medications: medEntries.map((m) => m.name),
     medication_entries: medEntries,
@@ -185,6 +221,15 @@ function buildOptimizeRequest(
     use_live_apis: false,
     active_disease_codes: diseaseCodes,
     excluded_candidate_inns: excludedCandidateInns,
+    ...(hasOverlay && localFormulary
+      ? {
+          local_formulary_overlay: {
+            unavailable_inns: localFormulary.unavailableInns,
+            preferred_inns: localFormulary.preferredInns,
+          },
+        }
+      : {}),
+    ...(cimaShortageInns.length > 0 ? { cima_shortage_inns: cimaShortageInns } : {}),
     ...(selectedProblemOptions ? { selected_problem_options: selectedProblemOptions } : {}),
   };
 }
@@ -1250,6 +1295,9 @@ export function RegimenOptimizerModal({
   );
   const [excludedCandidateInns, setExcludedCandidateInns] = useState<string[]>([]);
   const [excludedDisplayMap, setExcludedDisplayMap] = useState<Record<string, string>>({});
+  const [localFormulary, setLocalFormulary] = useState<LocalFormularyOverlayState>(() =>
+    readLocalFormularyOverlay(),
+  );
   const [result, setResult] = useState<RegimenOptimizeResponse | null>(initialResult);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1338,7 +1386,15 @@ export function RegimenOptimizerModal({
     const sameInitialConds =
       selectedConditionCodes.length === echoedCondIds.length &&
       selectedConditionCodes.every((c, idx) => c === echoedCondIds[idx]);
-    if (initialResult && selectedDiseaseCodes.length === 0 && excludedCandidateInns.length === 0 && sameInitialConds) {
+    const hasLocalOverlay =
+      localFormulary.unavailableInns.length > 0 || localFormulary.preferredInns.length > 0;
+    if (
+      initialResult &&
+      selectedDiseaseCodes.length === 0 &&
+      excludedCandidateInns.length === 0 &&
+      sameInitialConds &&
+      !hasLocalOverlay
+    ) {
       return;
     }
     const ctrl = new AbortController();
@@ -1353,7 +1409,14 @@ export function RegimenOptimizerModal({
     }));
 
     void optimizeRegimen(
-      buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, undefined, declaredPayload),
+      buildOptimizeRequest(
+        data,
+        selectedDiseaseCodes,
+        excludedCandidateInns,
+        undefined,
+        declaredPayload,
+        localFormulary,
+      ),
       ctrl.signal,
     )
       .then((res) => {
@@ -1384,7 +1447,16 @@ export function RegimenOptimizerModal({
       .finally(() => setLoading(false));
 
     return () => ctrl.abort();
-  }, [open, data, selectedDiseaseCodes, selectedConditionCodes, excludedCandidateInns, buildDefaultSelectionMap, initialResult]);
+  }, [
+    open,
+    data,
+    selectedDiseaseCodes,
+    selectedConditionCodes,
+    excludedCandidateInns,
+    localFormulary,
+    buildDefaultSelectionMap,
+    initialResult,
+  ]);
 
   // Live debounced bundle verification whenever clinician customizes draftSelections (ZERO silent .catch!)
   useEffect(() => {
@@ -1399,7 +1471,14 @@ export function RegimenOptimizerModal({
         time_phase: "unspecified",
       }));
       void verifyOptimizerBundle(
-        buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, draftSelections, declaredPayload),
+        buildOptimizeRequest(
+          data,
+          selectedDiseaseCodes,
+          excludedCandidateInns,
+          draftSelections,
+          declaredPayload,
+          localFormulary,
+        ),
         ctrl.signal,
       )
         .then((bundle) => {
@@ -1422,7 +1501,17 @@ export function RegimenOptimizerModal({
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [open, data, result, selectedDiseaseCodes, selectedConditionCodes, excludedCandidateInns, draftSelections, verifyRetryTick]);
+  }, [
+    open,
+    data,
+    result,
+    selectedDiseaseCodes,
+    selectedConditionCodes,
+    excludedCandidateInns,
+    localFormulary,
+    draftSelections,
+    verifyRetryTick,
+  ]);
 
   const handleSelectProblemOption = (problemId: string, optionId: string) => {
     isCustomDraftRef.current = true;
@@ -1901,8 +1990,10 @@ export function RegimenOptimizerModal({
 
         {/* Scrollable Modal Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          {/* Collapsible Context & Exclusions Drawer (also auto-shows active exclusions bar if any) */}
-          {(contextDrawerOpen || excludedCandidateInns.length > 0) && (
+          {/* Collapsible Context & Exclusions Drawer (also auto-shows active exclusions or persistent local formulary overlay) */}
+          {(contextDrawerOpen ||
+            excludedCandidateInns.length > 0 ||
+            localFormulary.unavailableInns.length > 0) && (
             <div className="space-y-2.5 rounded-xl border border-teal-200 bg-teal-50/45 p-3">
               {contextDrawerOpen && (
                 <div>
@@ -2029,6 +2120,39 @@ export function RegimenOptimizerModal({
                   </button>
                 </div>
               )}
+
+              {/* Browser-persisted LocalFormularyOverlay ("Mi petitorio local · 0 % PHI") */}
+              {localFormulary.unavailableInns.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-300 bg-sky-50/90 px-3 py-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-sky-950">
+                      🏥 Mi petitorio local — no disponibles en este centro ({localFormulary.unavailableInns.length}):
+                    </span>
+                    {localFormulary.unavailableInns.map((inn) => (
+                      <button
+                        key={`ov:${inn}`}
+                        type="button"
+                        onClick={() => setLocalFormulary((prev) => removeDrugFromLocalOverlay(prev, inn))}
+                        title={`Quitar ${inn} de no disponibles en mi centro`}
+                        className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-sky-950 ring-1 ring-sky-400 hover:bg-sky-100"
+                      >
+                        <span className="line-through decoration-sky-700/70">
+                          {excludedDisplayMap[inn] || inn}
+                        </span>
+                        <X className="h-3 w-3 text-sky-800" />
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLocalFormulary(clearLocalFormularyOverlay())}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Limpiar petitorio local
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -2053,6 +2177,24 @@ export function RegimenOptimizerModal({
             </div>
           ) : viewSurface === "guided" ? (
             <>
+              {/* CIMA AEMPS Live Supply Shortage Banner (Spain psum · Ola 3) */}
+              {(result.cima_shortage_warnings_es?.length ?? 0) > 0 && (
+                <section
+                  aria-label="Alertas activas de desabastecimiento CIMA"
+                  className="rounded-2xl border border-amber-400 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950"
+                >
+                  <div className="flex items-center gap-1.5 font-extrabold text-amber-950">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                    Desabastecimiento activo detectado en CIMA AEMPS (psum)
+                  </div>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[11px] font-semibold">
+                    {(result.cima_shortage_warnings_es || []).map((w, idx) => (
+                      <li key={`cima-sh:${idx}`}>{w}</li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               {/* PIEZA A (Ola 2): Active Value-of-Information (VoI) Non-Blocking Clarification Band (max 2 prompts, 0% PHI) */}
               {!voiDismissed && (result.disambiguation_prompts?.length ?? 0) > 0 && (
                 <section
@@ -2709,6 +2851,14 @@ export function RegimenOptimizerModal({
                                 <Lock className="h-3 w-3" /> Ancla protegida
                               </span>
                             )}
+                            {prob.confidence_level && CONFIDENCE_LEVEL_BADGE[prob.confidence_level] && (
+                              <span
+                                title={CONFIDENCE_LEVEL_BADGE[prob.confidence_level].hint}
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${CONFIDENCE_LEVEL_BADGE[prob.confidence_level].cls}`}
+                              >
+                                {CONFIDENCE_LEVEL_BADGE[prob.confidence_level].label}
+                              </span>
+                            )}
                           </div>
                           <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ring-1 ${covBadge.cls}`}>
                             {covBadge.txt}
@@ -3033,6 +3183,151 @@ export function RegimenOptimizerModal({
                               </div>
                             );
                           })}
+
+                          {/* PIEZA C (Ola 3 · v2.35.0): Level-2 Validated Functional Family x Local Availability Fallback (Strictly E2 · Never confused with Level-1 MBE!) */}
+                          {(prob.level2_family_fallback?.length ?? 0) > 0 && (
+                            <div
+                              data-testid="level2-family-local-band"
+                              className="space-y-2 rounded-xl border-2 border-sky-300 bg-sky-50/65 p-3 text-[11px] text-sky-950"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span className="font-extrabold text-sky-950">
+                                  🧭 Nivel 2 · Respaldo por Familia Funcional Validada × Disponibilidad Local
+                                </span>
+                                <span className="rounded-full bg-sky-200 px-2 py-0.5 text-[9.5px] font-extrabold text-sky-950">
+                                  E2 · Mecanística (No equivale a guía MBE)
+                                </span>
+                              </div>
+                              <p className="text-[10.5px] font-semibold text-sky-900">
+                                Aproximación farmacológica filtrada por conservación de diana (τ ≥ 0,60), vía compatible con el entorno y acceso local. Verificar indicación aprobada y ficha técnica antes de conciliar.
+                              </p>
+                              <div className="space-y-1.5">
+                                {(prob.level2_family_fallback || []).map((cand) => (
+                                  <div
+                                    key={`l2:${prob.problem_id}:${cand.inn_en}`}
+                                    className="rounded-lg border border-sky-200 bg-white p-2.5 shadow-2xs"
+                                  >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                      <div className="space-y-0.5">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                          <span className="text-xs font-extrabold text-slate-950">
+                                            {cand.display_es}
+                                          </span>
+                                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950">
+                                            −{cand.risk_reduction_pct} % riesgo en simulación
+                                          </span>
+                                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900">
+                                            {cand.conservation_band_es}
+                                          </span>
+                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                                            {cand.route_class_es}
+                                          </span>
+                                        </div>
+                                        <div className="text-[10.5px] text-slate-700">
+                                          <strong>Familia validada:</strong> {cand.family_label_es}
+                                          {cand.bridge_rationale_es ? ` · Puente: ${cand.bridge_rationale_es}` : ""}
+                                        </div>
+                                        <div className="text-[10.5px] font-semibold text-teal-900">
+                                          🏥 {cand.availability_badge_es}
+                                          {cand.formulation_note_es ? ` — ${cand.formulation_note_es}` : ""}
+                                        </div>
+                                        <div className="text-[10px] text-amber-900">
+                                          ⚠️ {cand.non_guideline_notice_es} {cand.smpc_verification_note_es}
+                                        </div>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setExcludedDisplayMap((prev) => ({ ...prev, [cand.inn_en]: cand.display_es }));
+                                          setLocalFormulary((prev) => markDrugUnavailableLocally(prev, cand.inn_en));
+                                        }}
+                                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-2 py-1 text-[10px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                                      >
+                                        <Ban className="h-3 w-3" />
+                                        No disponible aquí
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* PIEZA C (Ola 3 · v2.35.0): Level-3 QuickXplain MUS Certificate + MCS Repair Levers + 3-Corner Dead-End Pareto Frontier */}
+                          {prob.mus_certificate && (
+                            <div
+                              data-testid="level3-mus-certificate"
+                              className="space-y-2 rounded-xl border-2 border-rose-300 bg-rose-50/60 p-3 text-[11px] text-rose-950"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span className="font-extrabold text-rose-950">
+                                  🔒 Nivel 3 · Certificado de Callejón Sin Salida (QuickXplain MUS)
+                                </span>
+                                <span className="rounded-full bg-rose-200 px-2 py-0.5 text-[9.5px] font-extrabold text-rose-950">
+                                  {prob.mus_certificate.mus_constraints.length} restricción(es) en choque · {prob.mus_certificate.solver_runtime_ms.toFixed(1)} ms
+                                </span>
+                              </div>
+                              <p className="font-semibold text-rose-900">{prob.mus_certificate.headline_es}</p>
+                              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                {prob.mus_certificate.mus_constraints.map((mc) => (
+                                  <div
+                                    key={mc.constraint_id}
+                                    className="rounded-lg border border-rose-200 bg-white/95 px-2.5 py-1.5 text-[10.5px]"
+                                  >
+                                    <div className="flex items-center gap-1.5 font-extrabold text-rose-950">
+                                      <span className="rounded bg-rose-700 px-1.5 py-0.5 text-[9.5px] text-white">
+                                        {mc.category_code}
+                                      </span>
+                                      <span>{mc.label_es}</span>
+                                    </div>
+                                    <p className="mt-0.5 text-[10px] text-slate-700">{mc.explanation_es}</p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {prob.mus_certificate.mcs_levers.length > 0 && (
+                                <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-2 text-[10.5px] text-amber-950">
+                                  <div className="font-extrabold text-amber-950">
+                                    Palancas de desbloqueo (Cortes Mínimos MCS):
+                                  </div>
+                                  <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                                    {prob.mus_certificate.mcs_levers.map((lv) => (
+                                      <li key={lv.lever_id}>
+                                        <strong>{lv.action_label_es}</strong> — {lv.unlocks_hint_es}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {/* 3-Corner Dead-End Pareto Frontier */}
+                              {prob.three_corner_pareto && (
+                                <div className="grid grid-cols-1 gap-2 pt-1 md:grid-cols-3">
+                                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-2 text-[10.5px] text-emerald-950">
+                                    <div className="font-extrabold text-emerald-900">
+                                      Esquina A · Ideal MBE (gestión de acceso)
+                                    </div>
+                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_a_ideal_guideline_es}</p>
+                                  </div>
+                                  <div className="rounded-lg border border-sky-200 bg-sky-50/80 p-2 text-[10.5px] text-sky-950">
+                                    <div className="font-extrabold text-sky-900">
+                                      Esquina B · Mejor respaldo local (Nivel 2)
+                                    </div>
+                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_b_summary_es}</p>
+                                  </div>
+                                  <div className="rounded-lg border border-rose-200 bg-white/95 p-2 text-[10.5px] text-rose-950">
+                                    <div className="font-extrabold text-rose-900">
+                                      Esquina C · Protocolo + Especialista (Nivel 3)
+                                    </div>
+                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_c_irreducible_protocol_es}</p>
+                                    <p className="mt-1 font-semibold text-indigo-900">
+                                      {prob.three_corner_pareto.corner_c_specialist_referral_es}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
 
                           {/* E3 Target Mechanistic Profile Card when scarcity or multi-organ constraints exhaust direct options */}
                           {prob.target_mechanistic_profile && (

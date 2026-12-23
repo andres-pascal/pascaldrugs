@@ -1,0 +1,3301 @@
+{
+  "schema_version": "1.0.0",
+  "wave": "v2.35.0-ola3",
+  "governance": "100% Clean-Room · No-SaMD · 0% PHI · Declarative Country x Setting x Formulation Matrix",
+  "supported_countries": [
+    "CO",
+    "CL",
+    "MX",
+    "PE",
+    "AR",
+    "ES",
+    "BR"
+  ],
+  "ordered_levels": [
+    "public_formulary_universal",
+    "public_formulary_prior_auth",
+    "hospital_restricted",
+    "market_retail_private",
+    "high_cost_special_program",
+    "supply_shortage_active",
+    "not_available"
+  ],
+  "drugs": {
+    "abacavir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "acenocoumarol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "not_available",
+        "CL": "public_formulary_universal",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "not_available"
+      },
+      "formulation_note_es": "Antivitamina K estándar en España (Sintrom®), Chile y Argentina; en CO/BR/PE/MX predomina Warfarina."
+    },
+    "acetaminophen": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "acyclovir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "alendronate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "allopurinol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "almagate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_universal",
+        "BR": "not_available"
+      },
+      "formulation_note_es": "Antiácido de referencia muy extendido en España (Almax®); en LATAM suelen emplearse hidróxido de aluminio/magnesio o alginato."
+    },
+    "alprazolam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "amikacin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "amiodarone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "amitriptyline": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "amlodipine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "amoxicillin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "amphotericin b": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "ampicillin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "apixaban": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "En España requiere visado SNS en FA; en Colombia PBS cubre FA no valvular/TEV; en BR/PE acceso público suele ser restringido."
+    },
+    "aripiprazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "aspirin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "atazanavir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "atenolol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "atorvastatin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "azathioprine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "azithromycin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "beclometasone": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "bictegravir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "high_cost_special_program",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      },
+      "formulation_note_es": "En programas públicos LATAM suele priorizarse TLD (DTG+TDF+3TC/FTC) y reservar BIC/TAF para criterios renales/óseos o fallo."
+    },
+    "bilastine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "bismuth subcitrate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "public_formulary_universal",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "bisoprolol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "brivaracetam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "budesonide": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "bumetanide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "buprenorphine": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "bupropion": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "buspirone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "calcium folinate": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Administración parenteral en unidad oncológica/hospitalaria."
+    },
+    "candesartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "capecitabine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "captopril": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "carbamazepine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "carvedilol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "caspofungin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "cefazolin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "cefepime": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "ceftazidime": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "ceftazidime/avibactam": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "high_cost_special_program",
+        "MX": "high_cost_special_program",
+        "PE": "high_cost_special_program",
+        "AR": "high_cost_special_program",
+        "ES": "hospital_restricted",
+        "BR": "high_cost_special_program"
+      },
+      "formulation_note_es": "Carbapenémico/inhibidor de reserva hospitalaria para CRE/MDR."
+    },
+    "ceftriaxone": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "celecoxib": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "cephalexin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "cetirizine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "chlorthalidone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ciprofloxacin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "citalopram": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clarithromycin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clindamycin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clonazepam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clonidine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clopidogrel": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "clozapine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "codeine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "colchicine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "cyclosporine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "dabigatran": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "En España requiere visado SNS en FA; en Colombia PBS cubre FA no valvular/TEV; en BR/PE acceso público suele ser restringido."
+    },
+    "dapagliflozin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_universal",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      }
+    },
+    "daptomycin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "darunavir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "denosumab": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "high_cost_special_program",
+        "MX": "high_cost_special_program",
+        "PE": "high_cost_special_program",
+        "AR": "high_cost_special_program",
+        "ES": "public_formulary_prior_auth",
+        "BR": "high_cost_special_program"
+      }
+    },
+    "desloratadine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "desvenlafaxine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "dexamethasone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "dexlansoprazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "diazepam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "diclofenac": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "digoxin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "diltiazem": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "dolutegravir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "domperidone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "donepezil": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "doravirine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "high_cost_special_program",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      },
+      "formulation_note_es": "En programas públicos LATAM suele priorizarse TLD (DTG+TDF+3TC/FTC) y reservar BIC/TAF para criterios renales/óseos o fallo."
+    },
+    "doxazosin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "doxycycline": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "dulaglutide": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      }
+    },
+    "duloxetine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "edoxaban": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "not_available",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "Disponible con visado en España y mercado privado selectivo en LATAM; no comercializado universalmente en toda la región."
+    },
+    "efavirenz": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "empagliflozin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_universal",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      }
+    },
+    "emtricitabine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "enalapril": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "enoxaparin": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "hospital_restricted",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "entecavir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "epinephrine": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Uso estrictamente hospitalario / monitorización hemodinámica."
+    },
+    "eplerenone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "ertapenem": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "escitalopram": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "esmolol": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Uso estrictamente hospitalario / monitorización hemodinámica."
+    },
+    "esomeprazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ethambutol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "etoricoxib": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "everolimus": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ezetimibe": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "famotidine": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "febuxostat": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "felodipine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "fentanyl": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "fexofenadine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "fexuprazan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "not_available",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "P-CAB comercializado en mercado privado selectivo LATAM (no financiado de rutina en SNS España)."
+    },
+    "finerenone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      }
+    },
+    "fluconazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "fluorouracil": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Administración parenteral en unidad oncológica/hospitalaria."
+    },
+    "fluoxetine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "fluticasone": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "fondaparinux": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "hospital_restricted",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "formoterol": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "fosfomycin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "furosemide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "gabapentin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "gentamicin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "glibenclamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "gliclazide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "glimepiride": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "glycopyrronium": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "haloperidol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "heparin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Uso estrictamente hospitalario / monitorización hemodinámica."
+    },
+    "hydralazine": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "hospital_restricted",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "En España y algunos centros LATAM la presentación IV es hospitalaria y la oral tiene disponibilidad variable.",
+      "formulation_variants": {
+        "oral": "market_retail_private",
+        "iv": "hospital_restricted"
+      }
+    },
+    "hydrochlorothiazide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "hydrocortisone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "hydromorphone": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "hydroxyzine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ibuprofen": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "indapamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "insulin aspart": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "insulin glargine": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "insulin isophane": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "insulin lispro": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "insulin regular": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ipratropium": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "irbesartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "isavuconazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "high_cost_special_program",
+        "MX": "high_cost_special_program",
+        "PE": "high_cost_special_program",
+        "AR": "high_cost_special_program",
+        "ES": "hospital_restricted",
+        "BR": "high_cost_special_program"
+      }
+    },
+    "isoniazid": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "isosorbide dinitrate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "isosorbide mononitrate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ivabradine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "ketorolac": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "labetalol": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Presentación IV disponible en maternidad/urgencias; la presentación oral tiene cobertura variable en algunos países LATAM."
+    },
+    "lacosamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "lactulose": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "lamivudine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "lamotrigine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "lansoprazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "lercanidipine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "levetiracetam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "levocetirizine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "levodopa": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "levofloxacin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "levothyroxine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "linagliptin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_universal",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      }
+    },
+    "linezolid": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antibiótico anti-SARM con vigilancia hematológica y riesgo serotoninérgico."
+    },
+    "liraglutide": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      }
+    },
+    "lisinopril": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "lithium": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "loratadine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "lorazepam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "losartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "meloxicam": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "memantine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "meropenem": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "metformin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "methotrexate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "methyldopa": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "methylprednisolone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "metoclopramide": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "metoprolol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "metronidazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "micafungin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "midazolam": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "mirtazapine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "mometasone": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "montelukast": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "morphine": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "moxonidine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "mycophenolate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "MMF (CellCept®/genérico) es universal; Micofenolato sódico entérico (Myfortic®/EC-MPS, inmune al pH gástrico) puede requerir autorización o programa de trasplante.",
+      "formulation_variants": {
+        "mmf": "public_formulary_universal",
+        "ec_mps": "public_formulary_prior_auth"
+      }
+    },
+    "naproxen": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "nebivolol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "nifedipine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "nirmatrelvir/ritonavir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "high_cost_special_program",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_prior_auth",
+        "BR": "public_formulary_prior_auth"
+      }
+    },
+    "nitrofurantoin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "nitroglycerin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Uso estrictamente hospitalario / monitorización hemodinámica."
+    },
+    "norepinephrine": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Uso estrictamente hospitalario / monitorización hemodinámica."
+    },
+    "nortriptyline": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "olanzapine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "olmesartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "omeprazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "ondansetron": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "oseltamivir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "oxcarbazepine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "oxycodone": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "public_formulary_prior_auth",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Estupefaciente / analgésico controlado con receta especial o uso hospitalario."
+    },
+    "pantoprazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "paroxetine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "patiromer": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "not_available",
+        "MX": "not_available",
+        "PE": "not_available",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "Disponibilidad limitada en LATAM (visado en España; verificar disponibilidad local frente a SZC)."
+    },
+    "perampanel": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "perindopril": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "phenytoin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "piperacillin/tazobactam": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antimicrobiano parenteral hospitalario; no sustituible en receta ambulatoria estándar."
+    },
+    "pitavastatin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "posaconazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "high_cost_special_program",
+        "MX": "high_cost_special_program",
+        "PE": "high_cost_special_program",
+        "AR": "high_cost_special_program",
+        "ES": "hospital_restricted",
+        "BR": "high_cost_special_program"
+      }
+    },
+    "pramipexole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "prasugrel": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "high_cost_special_program",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "pravastatin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "prazosin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "prednisolone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "prednisone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "pregabalin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "propranolol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "pyrazinamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "quetiapine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "rabeprazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "ramipril": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "rasagiline": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "remdesivir": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "high_cost_special_program",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Antiviral IV de 3 días; requiere hospital de día, urgencias o internación."
+    },
+    "rifampin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "rilpivirine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "risperidone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "rivaroxaban": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "En España requiere visado SNS en FA; en Colombia PBS cubre FA no valvular/TEV; en BR/PE acceso público suele ser restringido."
+    },
+    "ropinirole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "rosuvastatin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "sacubitril/valsartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "high_cost_special_program",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "high_cost_special_program"
+      }
+    },
+    "salbutamol": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "salmeterol": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "semaglutide": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      }
+    },
+    "sertraline": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "simvastatin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "sirolimus": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "sitagliptin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_universal",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      }
+    },
+    "sodium zirconium cyclosilicate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "high_cost_special_program",
+        "ES": "public_formulary_prior_auth",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "En España con visado/hospital; en LATAM requiere MIPRES / programa especial o compra privada."
+    },
+    "spironolactone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "sucralfate": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "sulfamethoxazole": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "sumatriptan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "tacrolimus": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "tamsulosin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "tapentadol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "tegoprazan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "not_available",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "P-CAB comercializado en mercado privado selectivo LATAM (no financiado de rutina en SNS España)."
+    },
+    "telmisartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "tenofovir alafenamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "high_cost_special_program",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_prior_auth"
+      },
+      "formulation_note_es": "En programas públicos LATAM suele priorizarse TLD (DTG+TDF+3TC/FTC) y reservar BIC/TAF para criterios renales/óseos o fallo."
+    },
+    "tenofovir disoproxil": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      },
+      "formulation_note_es": "Cubierto en programas nacionales públicos de VIH/VHB."
+    },
+    "ticagrelor": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "public_formulary_prior_auth",
+        "MX": "public_formulary_prior_auth",
+        "PE": "high_cost_special_program",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "tiotropium": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "tirzepatide": {
+      "route_delivery_class": "subcutaneous_self",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "not_available",
+        "AR": "not_available",
+        "ES": "market_retail_private",
+        "BR": "market_retail_private"
+      }
+    },
+    "topiramate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "torasemide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "tramadol": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "trazodone": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "trimethoprim": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "umeclidinium": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "valacyclovir": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "valproic acid": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "valsartan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "vancomycin": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Vancomicina IV es de uso estrictamente hospitalario; la vía oral se restringe a C. difficile.",
+      "formulation_variants": {
+        "iv": "hospital_restricted",
+        "oral_cdiff": "hospital_restricted"
+      }
+    },
+    "venlafaxine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "verapamil": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "vilanterol": {
+      "route_delivery_class": "inhaled_respiratory",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_prior_auth",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "vonoprazan": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "not_available",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "P-CAB comercializado en mercado privado selectivo LATAM (no financiado de rutina en SNS España)."
+    },
+    "voriconazole": {
+      "route_delivery_class": "oral_or_iv",
+      "countries": {
+        "CO": "high_cost_special_program",
+        "CL": "high_cost_special_program",
+        "MX": "high_cost_special_program",
+        "PE": "high_cost_special_program",
+        "AR": "high_cost_special_program",
+        "ES": "hospital_restricted",
+        "BR": "high_cost_special_program"
+      }
+    },
+    "vortioxetine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    },
+    "warfarin": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "zoledronic acid": {
+      "route_delivery_class": "iv_im_hospital",
+      "countries": {
+        "CO": "hospital_restricted",
+        "CL": "hospital_restricted",
+        "MX": "hospital_restricted",
+        "PE": "hospital_restricted",
+        "AR": "hospital_restricted",
+        "ES": "hospital_restricted",
+        "BR": "hospital_restricted"
+      },
+      "formulation_note_es": "Administración parenteral en unidad oncológica/hospitalaria."
+    },
+    "zolpidem": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_universal",
+        "CL": "public_formulary_universal",
+        "MX": "public_formulary_universal",
+        "PE": "public_formulary_universal",
+        "AR": "public_formulary_universal",
+        "ES": "public_formulary_universal",
+        "BR": "public_formulary_universal"
+      }
+    },
+    "zonisamide": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "public_formulary_prior_auth",
+        "CL": "market_retail_private",
+        "MX": "public_formulary_prior_auth",
+        "PE": "market_retail_private",
+        "AR": "public_formulary_prior_auth",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      }
+    }
+  }
+}

@@ -323,6 +323,7 @@ class KnownGenotypeInput(BaseModel):
 ConfirmedFormulationCode = Literal["mycophenolate_ec_mps"]
 EpistemicLayerCode = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
 ClinicalConditionCode = Literal[
+    # 20 P0 Core Clinical Conditions (Ola 1 · v2.34.0)
     "mechanical_heart_valve",
     "af_nonvalvular",
     "af_recent_pci",
@@ -343,6 +344,27 @@ ClinicalConditionCode = Literal[
     "autoimmune_dmard_mtx",
     "obstetric_vte_pregnancy",
     "dka_euglycemic_sglt2i",
+    # 20 P1 Declarative JSON Pack Clinical Conditions (Ola 4 · v2.36.0 — 40 total!)
+    "acs_recent_dapt_lt12m",
+    "vte_active_acute_lt3m",
+    "vte_cancer_associated",
+    "chronic_kidney_disease_g4_g5",
+    "epilepsy_status_or_refractory",
+    "parkinson_motor_fluctuations",
+    "myasthenia_gravis",
+    "long_qt_congenital_or_tdp",
+    "asthma_persistent_controller",
+    "copd_exacerbation_or_severe",
+    "h_pylori_active_eradication",
+    "tuberculosis_active_rize",
+    "fungal_invasive_mold_azole",
+    "mrsa_bacteremia_endocarditis",
+    "c_difficile_colitis",
+    "gout_chronic_tophaceous_ckd",
+    "thyroid_hypo_replacement",
+    "psychosis_clozapine_anchor",
+    "severe_osteoporosis_antiresorptive",
+    "breast_cancer_tamoxifen_cyp2d6",
 ]
 ConditionTimePhase = Literal["acute_le_30d", "subacute_1_12m", "chronic_gt_12m", "unspecified"]
 ConditionContextSource = Literal["clinician_selected", "pascal_clinico", "patient_selected"]
@@ -2231,6 +2253,20 @@ class LocalFormularyOverlayInput(BaseModel):
     preferred_inns: list[str] = Field(default_factory=list, max_length=40)
 
 
+class ExternalConditionAlternativeLineInput(BaseModel):
+    """Bidirectional v2.3 Pascal Clínico therapeutic line handoff (0% PHI · closed INN names & bibliographic citations only)."""
+
+    line_id: str = Field(..., min_length=2, max_length=64)
+    line_tier: Literal["1L", "1L_alt", "2L", "enabler", "3L", "bridge_monitor"] = "2L"
+    line_label_es: str = Field(..., min_length=2, max_length=160)
+    required_inns_en: list[str] = Field(..., min_length=1, max_length=6)
+    replaces_inns_en: list[str] = Field(default_factory=list, max_length=8)
+    guideline_citation_es: str = Field(default="Pascal Clínico · Guía clínica de referencia", max_length=160)
+    evidence_grade_es: str = Field(default="Línea externa Pascal Clínico v2.3", max_length=80)
+    is_enabler_addon: bool = False
+    monitoring_thresholds_es: list[str] = Field(default_factory=list, max_length=4)
+
+
 class RegimenOptimizeRequest(AnalyzeRequest):
     """On-demand deterministic regimen replacement & conflict-graph simulation request (0% PHI · No-SaMD)."""
 
@@ -2239,6 +2275,7 @@ class RegimenOptimizeRequest(AnalyzeRequest):
     selected_problem_options: dict[str, str] = Field(default_factory=dict, max_length=250)
     local_formulary_overlay: LocalFormularyOverlayInput | None = None
     cima_shortage_inns: list[str] = Field(default_factory=list, max_length=40)
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] = Field(default_factory=list, max_length=12)
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2747,6 +2784,7 @@ class PortfolioOptimizationSummary(BaseModel):
     country_iso2: str = "CL"
     country_formulary_short: str = ""
     minimax_safe_note_es: str | None = None
+    external_lines_evaluated_count: int = 0
     portfolios: list[PortfolioLineCandidate] = Field(default_factory=list)
 
 
@@ -2774,6 +2812,7 @@ class RegimenOptimizeResponse(BaseModel):
     cima_shortage_warnings_es: list[str] = Field(default_factory=list)
     local_formulary_overlay_active: bool = False
     mus_dead_end_count: int = 0
+    external_condition_lines_count: int = 0
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

@@ -42,11 +42,12 @@ from app.data.condition_catalog import (
 )
 from app.data.country_health_systems import get_country_formulary_short
 from app.data.ddi_curated import CURATED_DDI_MAP
-from app.data.drugs_es import DRUG_BY_INN_EN
+from app.data.drugs_es import DRUG_BY_INN_EN, find_local_drug
 from app.data.mechanistic_tensor import compute_epistemic_min, infer_mechanistic_tensor
 from app.data.pgx_diplotype_tables import normalize_pgx_gene, normalize_pgx_phenotype
 from app.schemas import (
     ClinicalConditionCode,
+    ExternalConditionAlternativeLineInput,
     NormalizedDrug,
     PatientProfileInput,
     PortfolioLineCandidate,
@@ -217,6 +218,59 @@ def _cross_line_penalty(
     return hard_any, total
 
 
+def _convert_external_condition_lines(
+    external_lines: list[ExternalConditionAlternativeLineInput] | None,
+    active_inns: frozenset[str],
+    conflict_inns: set[str],
+) -> tuple[AtomicTherapeuticLine, ...]:
+    """Convert stateless Pascal Clínico v2.3 `condition_alternative_lines[]` into ephemeral AtomicTherapeuticLines.
+
+    Strictly validates every INN against `DRUG_BY_INN_EN` (zero orphans, zero PHI) so ANY of Pascal Clínico's
+    1,213 diseases can participate natively in Level-1 Pareto 5D optimization without duplicating its catalog!
+    """
+    if not external_lines:
+        return ()
+
+    def _canon(raw: str) -> str | None:
+        clean = (raw or "").strip().lower()
+        if not clean:
+            return None
+        if clean in DRUG_BY_INN_EN:
+            return clean
+        hit, _ = find_local_drug(raw)
+        return hit.inn_en if hit is not None else None
+
+    converted: list[AtomicTherapeuticLine] = []
+    for idx, ext in enumerate(external_lines[:12]):
+        req_set = frozenset(c for r in (ext.required_inns_en or []) if (c := _canon(r)) is not None)
+        if not req_set:
+            continue
+        rep_set = frozenset(c for r in (ext.replaces_inns_en or []) if (c := _canon(r)) is not None)
+        if not rep_set:
+            # Default replaces pool to baseline drugs currently in conflict (excluding the line's own target drugs)
+            rep_set = frozenset((active_inns & conflict_inns) - req_set) or frozenset(active_inns & conflict_inns)
+        if not rep_set:
+            continue
+        pool_sig = "+".join(sorted(rep_set))[:48]
+        converted.append(
+            AtomicTherapeuticLine(
+                line_id=f"ext_pc:{ext.line_id[:48]}:{idx}",
+                problem_key=f"prob:pascal_clinico_ext:{pool_sig}",
+                condition_id="pascal_clinico_external",
+                condition_label_es="Línea alternativa recibida de Pascal Clínico (v2.3)",
+                line_tier=ext.line_tier,
+                line_label_es=ext.line_label_es,
+                required_inns=req_set,
+                replaces_pool_inns=rep_set,
+                guideline_citation_es=ext.guideline_citation_es,
+                evidence_grade_es=ext.evidence_grade_es,
+                is_enabler_addon=ext.is_enabler_addon,
+                monitoring_thresholds_es=tuple(ext.monitoring_thresholds_es[:4]),
+            )
+        )
+    return tuple(converted)
+
+
 def _build_problem_slots(
     *,
     baseline_drugs: list[NormalizedDrug],
@@ -227,15 +281,17 @@ def _build_problem_slots(
     confirmed_pgx: set[tuple[str, str]],
     preferred_local_inns: set[str] | None = None,
     cima_shortage_inns: set[str] | None = None,
-) -> tuple[list[_ProblemSlot], frozenset[str]]:
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
+) -> tuple[list[_ProblemSlot], frozenset[str], int]:
     """Cluster active baseline drugs into atomic clinical problem slots + background untouched drugs."""
     active_inns = frozenset(d.inn_en for d in baseline_drugs if d.resolved and not d.is_paused_by_md)
     cond_set = set(active_condition_ids)
     allergy_blob = " ".join(str(a).lower() for a in (profile.allergies or []))
 
-    # Group atomic catalog lines by problem_key
+    # Group atomic catalog lines + ephemeral v2.3 Pascal Clínico external lines by problem_key
+    ext_atomic = _convert_external_condition_lines(external_condition_lines, active_inns, conflict_inns)
     lines_by_pk: dict[str, list[AtomicTherapeuticLine]] = collections.defaultdict(list)
-    for ln in ATOMIC_THERAPEUTIC_LINES:
+    for ln in (*ATOMIC_THERAPEUTIC_LINES, *ext_atomic):
         lines_by_pk[ln.problem_key].append(ln)
 
     claimed_inns: set[str] = set()
@@ -366,7 +422,7 @@ def _build_problem_slots(
         claimed_inns.update(present_in_pool)
 
     background_inns = active_inns - claimed_inns
-    return slots, background_inns
+    return slots, background_inns, len(ext_atomic)
 
 
 def _find_connected_components(
@@ -534,6 +590,7 @@ def run_portfolio_line_optimization(
     max_portfolios: int = 3,
     preferred_local_inns: set[str] | None = None,
     cima_shortage_inns: set[str] | None = None,
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> PortfolioOptimizationSummary | None:
     """Execute Pieza B Joint Disease-Line Portfolio Optimizer and return Top-3 Pareto-verified portfolios."""
     t0 = time.perf_counter()
@@ -541,7 +598,7 @@ def run_portfolio_line_optimization(
         return None
 
     confirmed_pgx = _confirmed_pgx_pairs(profile)
-    slots, background_inns = _build_problem_slots(
+    slots, background_inns, ext_lines_count = _build_problem_slots(
         baseline_drugs=baseline_drugs,
         conflict_inns=conflict_inns,
         active_condition_ids=active_condition_ids,
@@ -550,6 +607,7 @@ def run_portfolio_line_optimization(
         confirmed_pgx=confirmed_pgx,
         preferred_local_inns=preferred_local_inns,
         cima_shortage_inns=cima_shortage_inns,
+        external_condition_lines=external_condition_lines,
     )
     if not slots:
         return None
@@ -725,5 +783,6 @@ def run_portfolio_line_optimization(
         country_iso2=profile.country_iso2.upper(),
         country_formulary_short=f_short,
         minimax_safe_note_es=minimax_safe_note_es,
+        external_lines_evaluated_count=ext_lines_count,
         portfolios=top_portfolios,
     )

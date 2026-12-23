@@ -462,6 +462,7 @@ export interface KnownGenotypeInput {
 }
 
 export type ClinicalConditionCode =
+  // 20 P0 Core Clinical Conditions (Ola 1 · v2.34.0)
   | "mechanical_heart_valve"
   | "af_nonvalvular"
   | "af_recent_pci"
@@ -481,7 +482,28 @@ export type ClinicalConditionCode =
   | "bipolar_lithium"
   | "autoimmune_dmard_mtx"
   | "obstetric_vte_pregnancy"
-  | "dka_euglycemic_sglt2i";
+  | "dka_euglycemic_sglt2i"
+  // 20 P1 Declarative JSON Pack Clinical Conditions (Ola 4 · v2.36.0 — 40 total!)
+  | "acs_recent_dapt_lt12m"
+  | "vte_active_acute_lt3m"
+  | "vte_cancer_associated"
+  | "chronic_kidney_disease_g4_g5"
+  | "epilepsy_status_or_refractory"
+  | "parkinson_motor_fluctuations"
+  | "myasthenia_gravis"
+  | "long_qt_congenital_or_tdp"
+  | "asthma_persistent_controller"
+  | "copd_exacerbation_or_severe"
+  | "h_pylori_active_eradication"
+  | "tuberculosis_active_rize"
+  | "fungal_invasive_mold_azole"
+  | "mrsa_bacteremia_endocarditis"
+  | "c_difficile_colitis"
+  | "gout_chronic_tophaceous_ckd"
+  | "thyroid_hypo_replacement"
+  | "psychosis_clozapine_anchor"
+  | "severe_osteoporosis_antiresorptive"
+  | "breast_cancer_tamoxifen_cyp2d6";
 
 export type ConditionTimePhase = "acute_le_30d" | "subacute_1_12m" | "chronic_gt_12m" | "unspecified";
 export type ConditionContextSource = "clinician_selected" | "pascal_clinico" | "patient_selected";
@@ -2237,12 +2259,25 @@ export interface OrganConvergenceShift {
   summary_es: string;
 }
 
+export interface ExternalConditionAlternativeLineInput {
+  line_id: string;
+  line_tier: "1L" | "1L_alt" | "2L" | "enabler" | "3L" | "bridge_monitor";
+  line_label_es: string;
+  required_inns_en: string[];
+  replaces_inns_en?: string[];
+  guideline_citation_es?: string;
+  evidence_grade_es?: string;
+  is_enabler_addon?: boolean;
+  monitoring_thresholds_es?: string[];
+}
+
 export interface RegimenOptimizeRequest extends AnalyzeRequest {
   active_disease_codes?: string[];
   excluded_candidate_inns?: string[];
   selected_problem_options?: Record<string, string>;
   local_formulary_overlay?: LocalFormularyOverlayInput | null;
   cima_shortage_inns?: string[];
+  external_condition_lines?: ExternalConditionAlternativeLineInput[];
 }
 
 export interface ExcludedCandidateItem {
@@ -2733,6 +2768,7 @@ export interface PortfolioOptimizationSummary {
   country_iso2: string;
   country_formulary_short: string;
   minimax_safe_note_es?: string | null;
+  external_lines_evaluated_count?: number;
   portfolios: PortfolioLineCandidate[];
 }
 
@@ -2760,6 +2796,7 @@ export interface RegimenOptimizeResponse {
   cima_shortage_warnings_es?: string[];
   local_formulary_overlay_active?: boolean;
   mus_dead_end_count?: number;
+  external_condition_lines_count?: number;
   no_samd_notice_es: string;
 }
 

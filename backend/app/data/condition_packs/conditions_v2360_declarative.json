@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "conditions_v2360_p1_declarative",
+  "wave": "v2.36.0-ola4",
+  "governance": "100% Clean-Room · No-SaMD · 0% PHI · Closed Categorical Clinical Condition Specs",
+  "conditions": [
+    {
+      "condition_id": "acs_recent_dapt_lt12m",
+      "label_es": "Síndrome coronario agudo / Stent coronario reciente (<12 meses · DAPT)",
+      "short_chip_es": "SCA / Stent <12 m (DAPT)",
+      "parent_indication_code": "antiplatelet_cv",
+      "icd11_prefixes": ["BA41", "BA42", "BA51"],
+      "pascal_dx_keywords": ["sindrome coronario agudo", "síndrome coronario agudo", "iam", "stent reciente", "dapt", "doble antiagregacion"],
+      "guideline_ids": ["coronary_syndromes_antiplatelet_esc_2024", "dyslipidemia_esc_eas_2025"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "clopidogrel": "protected_anchor",
+        "ticagrelor": "protected_anchor",
+        "prasugrel": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "acs_dapt_no_omeprazole_with_clopidogrel",
+          "blocked_inns": ["omeprazole", "esomeprazole"],
+          "blocked_actions": [],
+          "applies_when_source_inns": ["omeprazole", "esomeprazole", "pantoprazole", "rabeprazole"],
+          "reason_es": "En DAPT con clopidogrel tras SCA/stent coronario, las guías ESC/AHA desaconsejan omeprazol y esomeprazol por inhibición CYP2C19 que reduce el metabolito activo de clopidogrel; se describe pantoprazol o rabeprazol como gastroprotección preferente.",
+          "source_citation_es": "ESC ACS 2023/2024 · FDA Clopidogrel SPL · CPIC CYP2C19"
+        },
+        {
+          "rule_id": "acs_dapt_forbid_early_p2y12_stop",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["clopidogrel", "ticagrelor", "prasugrel"],
+          "reason_es": "La interrupción prematura del inhibidor P2Y12 en los primeros meses tras stent coronario conlleva alto riesgo de trombosis del stent; cualquier modificación requiere conciliación con cardiología intervencionista.",
+          "source_citation_es": "ESC ACS 2023/2024 · ACC/AHA DAPT"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ESC SCA 2024: mantener inhibidor P2Y12 durante la ventana crítica post-stent y preferir pantoprazol/rabeprazol cuando se requiere gastroprotección con clopidogrel."
+    },
+    {
+      "condition_id": "vte_active_acute_lt3m",
+      "label_es": "Tromboembolismo venoso agudo (TVP / TEP <3 meses)",
+      "short_chip_es": "TEV agudo (<3 m)",
+      "parent_indication_code": "anticoagulation",
+      "icd11_prefixes": ["BB00", "BD71"],
+      "pascal_dx_keywords": ["tep", "tvp", "tromboembolismo pulmonar", "trombosis venosa profunda", "vte", "dvt"],
+      "guideline_ids": ["vte_anticoagulation_ash_chest"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "apixaban": "protected_anchor",
+        "rivaroxaban": "protected_anchor",
+        "enoxaparin": "protected_anchor",
+        "warfarin": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "vte_acute_no_unbridged_pause",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "acenocoumarol", "enoxaparin"],
+          "reason_es": "Durante los primeros 3 meses tras TVP/TEP agudo, la suspensión sin anticoagulación alternativa eleva drásticamente el riesgo de recurrencia tromboembólica grave.",
+          "source_citation_es": "ASH VTE Guidelines · CHEST Antithrombotic Therapy · ESC PE"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ASH/CHEST/ESC: la fase aguda (<3 meses) de TVP/TEP requiere anticoagulación ininterrumpida o transición coordinada a HBPM cuando existe interacción mayor con ACOD/AVK."
+    },
+    {
+      "condition_id": "vte_cancer_associated",
+      "label_es": "Trombosis asociada a cáncer activo (CAT)",
+      "short_chip_es": "TEV asociado a cáncer",
+      "parent_indication_code": "anticoagulation",
+      "icd11_prefixes": ["BB00", "BD71", "2B"],
+      "pascal_dx_keywords": ["trombosis asociada a cancer", "trombosis asociada a cáncer", "cancer associated thrombosis", "cat"],
+      "guideline_ids": ["vte_anticoagulation_ash_chest", "oral_oncology_targeted_esmo_asco_fda"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "apixaban": "protected_anchor",
+        "enoxaparin": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "cat_no_unbridged_pause",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["apixaban", "rivaroxaban", "enoxaparin"],
+          "reason_es": "En trombosis asociada a cáncer activo, las guías ASCO/ESMO/ITAC priorizan anticoagulación continua con apixabán, rivaroxabán o HBPM (preferir HBPM si existe tumor GI luminal no resecado o interacción fuerte CYP3A4/P-gp).",
+          "source_citation_es": "ASCO VTE in Cancer · ESMO · ITAC · CARAVAGGIO"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ASCO/ESMO/CARAVAGGIO: ante interacciones CYP3A4/P-gp relevantes con antineoplásicos orales, HBPM (enoxaparina) ofrece transición libre de cruces metabólicos."
+    },
+    {
+      "condition_id": "chronic_kidney_disease_g4_g5",
+      "label_es": "Enfermedad renal crónica avanzada (G4–G5 / TFGe <30 / Diálisis)",
+      "short_chip_es": "ERC G4–G5 / Diálisis",
+      "parent_indication_code": "hypertension_hf",
+      "icd11_prefixes": ["GB61.4", "GB61.5"],
+      "pascal_dx_keywords": ["erc g4", "erc g5", "erc grave", "hemodialisis", "hemodiálisis", "dialisis peritoneal", "tfge <30"],
+      "guideline_ids": ["ckd_kdigo_2024"],
+      "abandonment_policy": "require_bridge",
+      "hard_contraindications": [
+        {
+          "rule_id": "ckd_g4_g5_forbid_renal_accumulators",
+          "blocked_inns": ["metformin", "dabigatran", "nitrofurantoin", "glibenclamide", "ibuprofen", "naproxen", "diclofenac", "ketorolac"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En ERC G4–G5 (TFGe <30 mL/min) o diálisis, las guías KDIGO y fichas técnicas contraindican metformina (acidosis láctica), dabigatrán, nitrofurantoína, glibenclamida y AINEs sistémicos por acumulación renal y nefrotoxicidad.",
+          "source_citation_es": "KDIGO 2024 CKD Guideline · FDA SPL · AEMPS CIMA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia KDIGO 2024: priorizar fármacos de eliminación hepática/biliar (p. ej. linagliptina, insulina, apixabán según criterio local, fentanilo/buprenorfina en dolor) y ajustar todo fármaco con depuración renal >45 %."
+    },
+    {
+      "condition_id": "epilepsy_status_or_refractory",
+      "label_es": "Epilepsia activa / Antecedente de estatus epiléptico",
+      "short_chip_es": "Epilepsia activa (ancla)",
+      "parent_indication_code": "epilepsy_neuralgia",
+      "icd11_prefixes": ["8A60", "8A61", "8A62"],
+      "pascal_dx_keywords": ["epilepsia", "estatus epileptico", "estatus epiléptico", "crisis convulsiva", "seizure"],
+      "guideline_ids": ["epilepsy_seizures_nice_ilae"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "levetiracetam": "protected_anchor",
+        "valproic acid": "caution_specialist",
+        "lamotrigine": "protected_anchor",
+        "carbamazepine": "caution_specialist",
+        "phenytoin": "caution_specialist"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "epilepsy_no_abrupt_withdrawal",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["valproic acid", "levetiracetam", "lamotrigine", "carbamazepine", "phenytoin"],
+          "reason_es": "La suspensión abrupta de fármacos antiepilépticos en epilepsia activa conlleva riesgo de estatus epiléptico; todo cambio exige traslape gradual o puente IV con neurología.",
+          "source_citation_es": "ILAE · NICE NG217 Epilepsies"
+        }
+      ],
+      "bibliographic_note_es": "Referencia NICE NG217 / ILAE: evitar retirada súbita; ante interacciones mayores con carbapenémicos o inductores CYP, valorar puente con levetiracetam o lacosamida con neurología."
+    },
+    {
+      "condition_id": "parkinson_motor_fluctuations",
+      "label_es": "Enfermedad de Parkinson en tratamiento dopaminérgico",
+      "short_chip_es": "Parkinson (sin anti-D2)",
+      "parent_indication_code": "psychosis_mood",
+      "icd11_prefixes": ["8A00"],
+      "pascal_dx_keywords": ["parkinson", "levodopa", "fluctuaciones motoras", "discinesia"],
+      "guideline_ids": ["parkinson_dementia_mds_nice"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "levodopa": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "parkinson_no_central_d2_antagonists",
+          "blocked_inns": ["haloperidol", "metoclopramide", "risperidone"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En enfermedad de Parkinson, los antagonistas dopaminérgicos D2 centrales (haloperidol, metoclopramida, risperidona) bloquean el efecto de levodopa y precipitan acinesia grave o síndrome neuroléptico maligno.",
+          "source_citation_es": "NICE NG71 Parkinson · MDS Evidence-Based Review · Beers AGS"
+        }
+      ],
+      "bibliographic_note_es": "Referencia NICE NG71 / MDS: conservar horarios estrictos de levodopa (nunca omitir en NPO sin puente) y evitar bloqueadores D2 centrales; en náusea considerar ondansetrón o domperidona según perfil QTc."
+    },
+    {
+      "condition_id": "myasthenia_gravis",
+      "label_es": "Miastenia gravis (evitar bloqueadores de placa neuromuscular)",
+      "short_chip_es": "Miastenia gravis",
+      "parent_indication_code": "autoimmune_rheum",
+      "icd11_prefixes": ["8C60"],
+      "pascal_dx_keywords": ["miastenia gravis", "myasthenia gravis", "crisis miastenica", "crisis miasténica"],
+      "guideline_ids": ["autoimmune_rheum_ms_eular_ectrims"],
+      "abandonment_policy": "never_abandon",
+      "hard_contraindications": [
+        {
+          "rule_id": "myasthenia_forbid_nmj_blockers",
+          "blocked_inns": ["gentamicin", "amikacin", "ciprofloxacin", "levofloxacin", "azithromycin", "clarithromycin", "magnesium sulfate"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En miastenia gravis, aminoglucósidos, fluoroquinolonas, macrólidos sistémicos y sulfato de magnesio IV pueden precipitar empeoramiento severo o crisis miasténica respiratoria.",
+          "source_citation_es": "International Consensus Guidance for Management of Myasthenia Gravis · FDA Boxed Warning"
+        }
+      ],
+      "bibliographic_note_es": "Referencia Consenso Internacional de Miastenia Gravis: evitar fluoroquinolonas, aminoglucósidos, macrólidos y sales de magnesio IV salvo rescate bajo soporte ventilatorio y neurología."
+    },
+    {
+      "condition_id": "long_qt_congenital_or_tdp",
+      "label_es": "Síndrome de QT largo / Antecedente de Torsades de Pointes",
+      "short_chip_es": "QT largo / Torsades",
+      "parent_indication_code": "arrhythmia",
+      "icd11_prefixes": ["BC65.0", "BC71"],
+      "pascal_dx_keywords": ["qt largo", "long qt", "torsades", "qtc prolongado", "arritmia ventricular"],
+      "guideline_ids": ["heart_failure_af_esc"],
+      "abandonment_policy": "require_bridge",
+      "hard_contraindications": [
+        {
+          "rule_id": "long_qt_forbid_known_tdp_drugs",
+          "blocked_inns": ["haloperidol", "clarithromycin", "citalopram", "escitalopram", "ondansetron"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En síndrome de QT largo o antecedente de Torsades de Pointes, fármacos con riesgo conocido de prolongación QTc (haloperidol, claritromicina, citalopram/escitalopram, ondansetrón en dosis altas) elevan el riesgo de arritmia ventricular maligna.",
+          "source_citation_es": "ESC Ventricular Arrhythmias · CredibleMeds Reference Principles · FDA SPL"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ESC Arritmias Ventriculares: corregir K+ (>4,0 mEq/L) y Mg2+ (>2,0 mg/dL), evitar fármacos prolongadores de QT y preferir alternativas neutras en QTc (p. ej. sertralina, doxiciclina, aripiprazol)."
+    },
+    {
+      "condition_id": "asthma_persistent_controller",
+      "label_es": "Asma persistente (evitar betabloqueadores no selectivos)",
+      "short_chip_es": "Asma persistente",
+      "parent_indication_code": "allergy_asthma",
+      "icd11_prefixes": ["CA23"],
+      "pascal_dx_keywords": ["asma", "asthma", "broncoespasmo", "corticoide inhalado"],
+      "guideline_ids": ["asthma_gina_2025"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "budesonide": "protected_anchor",
+        "fluticasone": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "asthma_no_nonselective_bb",
+          "blocked_inns": ["propranolol", "nadolol", "carvedilol"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En asma persistente, los betabloqueadores no selectivos (propranolol, nadolol, carvedilol) bloquean receptores β2 bronquiales y pueden desencadenar broncoespasmo grave refractario a SABA.",
+          "source_citation_es": "GINA 2025 · ESC Hypertension 2024 · AEMPS CIMA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia GINA 2025: conservar terapia controladora con corticoide inhalado y evitar betabloqueadores no selectivos; si el betabloqueo es imprescindible, valorar β1-selectivo (bisoprolol) bajo supervisión."
+    },
+    {
+      "condition_id": "copd_exacerbation_or_severe",
+      "label_es": "EPOC moderada-grave / Exacerbador frecuente",
+      "short_chip_es": "EPOC grave",
+      "parent_indication_code": "allergy_asthma",
+      "icd11_prefixes": ["CA22"],
+      "pascal_dx_keywords": ["epoc", "copd", "enfisema", "bronquitis cronica", "bronquitis crónica"],
+      "guideline_ids": ["copd_gold_2025"],
+      "abandonment_policy": "require_bridge",
+      "anchor_role_overrides": {
+        "tiotropium": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "copd_prefer_cardioselective_over_nonselective_bb",
+          "blocked_inns": ["propranolol", "nadolol"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En EPOC moderada-grave, GOLD 2025 desaconseja betabloqueadores no selectivos β1/β2 (propranolol/nadolol); cuando existe indicación cardiovascular de betabloqueo se priorizan β1-selectivos (bisoprolol/metoprolol).",
+          "source_citation_es": "GOLD 2025 Report · ESC Heart Failure"
+        }
+      ],
+      "bibliographic_note_es": "Referencia GOLD 2025: mantener broncodilatación de base (LAMA/LABA) y preferir betabloqueadores cardioselectivos si coexiste cardiopatía."
+    },
+    {
+      "condition_id": "h_pylori_active_eradication",
+      "label_es": "Erradicación activa de Helicobacter pylori (ciclo 10–14 días)",
+      "short_chip_es": "Erradicación H. pylori",
+      "parent_indication_code": "h_pylori",
+      "icd11_prefixes": ["DA42.1"],
+      "pascal_dx_keywords": ["h. pylori", "helicobacter", "pylera", "cuadruple bismuto", "cuádruple bismuto"],
+      "guideline_ids": ["h_pylori_maastricht_vi"],
+      "abandonment_policy": "require_bridge",
+      "hard_contraindications": [
+        {
+          "rule_id": "hpylori_no_h2ra_downgrade",
+          "blocked_inns": ["famotidine", "almagate", "sucralfate"],
+          "blocked_actions": ["deprescribe"],
+          "applies_when_source_inns": ["omeprazole", "esomeprazole", "pantoprazole", "rabeprazole", "lansoprazole"],
+          "reason_es": "Durante el ciclo de erradicación de H. pylori (Maastricht VI / ACG), mantener supresión ácida potente (IBP o P-CAB) es indispensable para la eficacia antibiótica; no se sustituye por anti-H2 ni antiácidos.",
+          "source_citation_es": "Consenso Maastricht VI / Florence · ACG H. pylori 2024"
+        }
+      ],
+      "bibliographic_note_es": "Referencia Maastricht VI / ACG 2024: cuando claritromicina genera cruces CYP3A4/QTc severos, la terapia cuádruple con bismuto (IBP + bismuto + metronidazol + tetraciclina/doxiciclina) es 1.ª línea preferente."
+    },
+    {
+      "condition_id": "tuberculosis_active_rize",
+      "label_es": "Tuberculosis activa (esquema de 1.ª línea con Rifampicina)",
+      "short_chip_es": "Tuberculosis (Rifampicina)",
+      "parent_indication_code": "infection_acute",
+      "icd11_prefixes": ["1B10", "1B11", "1B12"],
+      "pascal_dx_keywords": ["tuberculosis", "tb activa", "rifampicina", "isoniazida", "pirazinamida", "etambutol"],
+      "guideline_ids": ["hiv_tb_who_consolidated", "tb_mdr_malaria_tropical_who"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "rifampin": "protected_anchor",
+        "isoniazid": "protected_anchor",
+        "pyrazinamide": "protected_anchor",
+        "ethambutol": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "tb_forbid_rifampin_deprescribe",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["rifampin", "isoniazid"],
+          "reason_es": "La rifampicina y la isoniazida constituyen el núcleo curativo de la tuberculosis sensible (OMS): suspenderlas sin esquema alternativo completo genera fracaso terapéutico y resistencia MDR-TB.",
+          "source_citation_es": "OMS Consolidated Guidelines on Tuberculosis · ATS/CDC/IDSA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia OMS TB: rifampicina es un inductor potente pan-CYP/P-gp/UGT; priorizar ajuste o relevo de los fármacos acompañantes (p. ej. HBPM en vez de ACOD, dolutegravir doble dosis) antes de tocar el esquema anti-TB."
+    },
+    {
+      "condition_id": "fungal_invasive_mold_azole",
+      "label_es": "Infección fúngica invasiva en triazol sistémico (aspergilosis / mucormicosis)",
+      "short_chip_es": "Micosis invasiva (Triazol)",
+      "parent_indication_code": "infection_acute",
+      "icd11_prefixes": ["1F20", "1F2C"],
+      "pascal_dx_keywords": ["aspergilosis", "mucormicosis", "micosis invasiva", "voriconazol", "posaconazol", "isavuconazol"],
+      "guideline_ids": ["common_infections_who_aware_idsa"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "voriconazole": "protected_anchor",
+        "posaconazole": "protected_anchor",
+        "isavuconazole": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "invasive_mold_no_azole_stop",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["voriconazole", "posaconazole", "isavuconazole"],
+          "reason_es": "En infección fúngica invasiva por hongos filamentosos, suspender el triazol sistémico conlleva alta mortalidad; valorar ajuste de acompañantes o rotación a isavuconazol/equinocandina con infectología.",
+          "source_citation_es": "IDSA Aspergillosis · ECIL / ECMM"
+        }
+      ],
+      "bibliographic_note_es": "Referencia IDSA / ECMM: isavuconazol presenta menor inhibición CYP3A4 y acorta (no prolonga) el QTc frente a voriconazol/posaconazol cuando existe interacción crítica."
+    },
+    {
+      "condition_id": "mrsa_bacteremia_endocarditis",
+      "label_es": "Bacteriemia / Endocarditis por SARM (uso hospitalario IV)",
+      "short_chip_es": "Bacteriemia SARM",
+      "parent_indication_code": "infection_acute",
+      "icd11_prefixes": ["1G40", "BB40"],
+      "pascal_dx_keywords": ["sarm", "mrsa", "bacteriemia sarm", "endocarditis", "staphylococcus aureus resistente"],
+      "guideline_ids": ["common_infections_who_aware_idsa"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "vancomycin": "caution_specialist",
+        "daptomycin": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "mrsa_bacteremia_avoid_bacteriostatic_linezolid_mono",
+          "blocked_inns": ["linezolid"],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["vancomycin", "daptomycin"],
+          "reason_es": "En bacteriemia o endocarditis por SARM, las guías IDSA priorizan agentes bactericidas IV (vancomicina con AUC/MIC o daptomicina en dosis altas); linezolid no es 1.ª línea en endocarditis/bacteriemia persistente.",
+          "source_citation_es": "IDSA MRSA Clinical Practice Guidelines · ESC Infective Endocarditis"
+        }
+      ],
+      "bibliographic_note_es": "Referencia IDSA SARM: ante nefrotoxicidad sinérgica vancomicina + piperacilina/tazobactam, las guías describen rotar el betalactámico a cefepima/meropenem o valorar daptomicina (evitar daptomicina en neumonía por inactivación por surfactante)."
+    },
+    {
+      "condition_id": "c_difficile_colitis",
+      "label_es": "Infección / Colitis por Clostridioides difficile",
+      "short_chip_es": "Colitis C. difficile",
+      "parent_indication_code": "infection_acute",
+      "icd11_prefixes": ["1A04"],
+      "pascal_dx_keywords": ["clostridioides", "clostridium difficile", "c. diff", "colitis pseudomembranosa"],
+      "guideline_ids": ["common_infections_who_aware_idsa", "gi_gerd_ibd_mash_acg_ecco_easl"],
+      "abandonment_policy": "require_bridge",
+      "hard_contraindications": [
+        {
+          "rule_id": "cdiff_no_loperamide",
+          "blocked_inns": ["loperamide"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En colitis por C. difficile, los agentes antimotilidad (loperamida) aumentan el riesgo de megacolon tóxico y perforación intestinal.",
+          "source_citation_es": "IDSA/SHEA Clostridioides difficile · ESCMID"
+        }
+      ],
+      "bibliographic_note_es": "Referencia IDSA/SHEA: reevaluar y suspender antibióticos desencadenantes e IBP no indispensables para reducir recurrencias de C. difficile."
+    },
+    {
+      "condition_id": "gout_chronic_tophaceous_ckd",
+      "label_es": "Gota crónica / Hiperuricemia en tratamiento hipouricemiante",
+      "short_chip_es": "Gota (Inhib. XO)",
+      "parent_indication_code": "gout",
+      "icd11_prefixes": ["FA25"],
+      "pascal_dx_keywords": ["gota", "hiperuricemia", "tofos", "alopurinol", "febuxostat"],
+      "guideline_ids": ["ambulatory_thyroid_gout_geriatrics"],
+      "abandonment_policy": "require_bridge",
+      "hard_contraindications": [
+        {
+          "rule_id": "gout_xo_no_unadjusted_thiopurine",
+          "blocked_inns": ["azathioprine", "mercaptopurine"],
+          "blocked_actions": [],
+          "applies_when_source_inns": ["allopurinol", "febuxostat"],
+          "reason_es": "La coadministración de inhibidores de xantina oxidasa (alopurinol/febuxostat) con azatioprina o 6-mercaptopurina bloquea su catabolismo y provoca pancitopenia severa potencialmente mortal (febuxostat está formalmente contraindicado).",
+          "source_citation_es": "ACR Gout Guideline · FDA SPL · AEMPS CIMA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ACR Gota / CPIC: considerar tamizaje HLA-B*58:01 en poblaciones de riesgo antes de alopurinol y vigilar interacción colchicina + inhibidores potentes CYP3A4/P-gp."
+    },
+    {
+      "condition_id": "thyroid_hypo_replacement",
+      "label_es": "Hipotiroidismo en terapia sustitutiva con Levotiroxina (ITN)",
+      "short_chip_es": "Hipotiroidismo (Levotiroxina)",
+      "parent_indication_code": "hypothyroidism",
+      "icd11_prefixes": ["5A00"],
+      "pascal_dx_keywords": ["hipotiroidismo", "levotiroxina", "tiroidectomia", "tiroidectomía", "hypothyroidism"],
+      "guideline_ids": ["ambulatory_thyroid_gout_geriatrics"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "levothyroxine": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "hypothyroid_no_levothyroxine_stop",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["levothyroxine"],
+          "reason_es": "Levotiroxina es una hormona sustitutiva esencial de margen terapéutico estrecho; ante cruces de absorción con hierro, calcio, sucralfato o quelantes de K+, se resuelve mediante separación horaria (≥3–4 horas).",
+          "source_citation_es": "ATA Hypothyroidism Guidelines · ETA · AEMPS CIMA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia ATA/ETA: priorizar separación horaria estricta (ayunas 30–60 min antes de desayuno y ≥4 h de cationes/quelantes) y controlar TSH a las 6–8 semanas tras cambios de coadministración."
+    },
+    {
+      "condition_id": "psychosis_clozapine_anchor",
+      "label_es": "Esquizofrenia resistente en tratamiento con Clozapina",
+      "short_chip_es": "Clozapina (ancla psiquiátrica)",
+      "parent_indication_code": "psychosis_mood",
+      "icd11_prefixes": ["6A20"],
+      "pascal_dx_keywords": ["clozapina", "esquizofrenia resistente", "treatment resistant schizophrenia"],
+      "guideline_ids": ["bipolar_schizophrenia_canmat_apa"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "clozapine": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "clozapine_no_myelotoxic_or_abrupt_stop",
+          "blocked_inns": ["carbamazepine", "metamizole"],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["clozapine"],
+          "reason_es": "En terapia con clozapina están contraindicados fármacos con riesgo aditivo de agranulocitosis (carbamazepina, metamizol) y la suspensión abrupta desencadena psicosis de rebote y obliga a retitulación completa.",
+          "source_citation_es": "APA Schizophrenia · FDA Clozapine Boxed Warning · AEMPS CIMA"
+        }
+      ],
+      "bibliographic_note_es": "Referencia APA / FDA Boxed Warning: vigilar CYP1A2 (tabaquismo, fluvoxamina, ciprofloxacino elevan gravemente niveles de clozapina) y mantener controles hematológicos periódicos."
+    },
+    {
+      "condition_id": "severe_osteoporosis_antiresorptive",
+      "label_es": "Osteoporosis grave en terapia antirresortiva (Denosumab / Bisfosfonatos)",
+      "short_chip_es": "Osteoporosis (Denosumab)",
+      "parent_indication_code": "osteoporosis",
+      "icd11_prefixes": ["FB83.1"],
+      "pascal_dx_keywords": ["osteoporosis grave", "denosumab", "fractura vertebral", "bisfosfonato"],
+      "guideline_ids": ["osteoporosis_bone_health_nogg_es"],
+      "abandonment_policy": "require_bridge",
+      "anchor_role_overrides": {
+        "denosumab": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "osteoporosis_no_unbridged_denosumab_stop",
+          "blocked_inns": [],
+          "blocked_actions": ["deprescribe", "pause_temporary"],
+          "applies_when_source_inns": ["denosumab"],
+          "reason_es": "Interrumpir denosumab sin transición programada a un bisfosfonato conlleva riesgo elevado de fracturas vertebrales múltiples de rebote.",
+          "source_citation_es": "NOGG 2024 · SEIOMM · Endocrine Society Osteoporosis"
+        }
+      ],
+      "bibliographic_note_es": "Referencia NOGG / SEIOMM: asegurar calcio/vitamina D previos y vigilar hipocalcemia grave en ERC avanzada antes de administrar antirresortivos potentes."
+    },
+    {
+      "condition_id": "breast_cancer_tamoxifen_cyp2d6",
+      "label_es": "Cáncer de mama RE+ en terapia hormonal con Tamoxifeno (CYP2D6)",
+      "short_chip_es": "Tamoxifeno (sin inhib. CYP2D6)",
+      "parent_indication_code": "oncology_transplant",
+      "icd11_prefixes": ["2C60", "2C61"],
+      "pascal_dx_keywords": ["cancer de mama", "cáncer de mama", "tamoxifeno", "tamoxifen", "endoxifeno"],
+      "guideline_ids": ["oral_oncology_targeted_esmo_asco_fda", "pgx_cpic_fda_aemps"],
+      "abandonment_policy": "never_abandon",
+      "anchor_role_overrides": {
+        "tamoxifen": "protected_anchor"
+      },
+      "hard_contraindications": [
+        {
+          "rule_id": "tamoxifen_no_strong_cyp2d6_inhibitors",
+          "blocked_inns": ["fluoxetine", "paroxetine", "bupropion", "duloxetine"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "Tamoxifeno requiere bioactivación por CYP2D6 hacia endoxifeno: las guías CPIC/ESMO/ASCO contraindican inhibidores potentes o moderados de CYP2D6 (paroxetina, fluoxetina, bupropión, duloxetina) por riesgo de fallo oncológico; venlafaxina o escitalopram/sertralina presentan mínima inhibición CYP2D6.",
+          "source_citation_es": "CPIC Tamoxifen-CYP2D6 · ESMO Breast Cancer · ASCO · AEMPS MUH 16/2024"
+        }
+      ],
+      "bibliographic_note_es": "Referencia CPIC / ESMO / ASCO: conservar tamoxifeno como ancla oncológica y reemplazar antidepresivos inhibidores CYP2D6 por venlafaxina (también útil para sofocos) o escitalopram/citalopram según QTc."
+    }
+  ]
+}

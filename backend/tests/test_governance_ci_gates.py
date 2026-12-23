@@ -261,6 +261,7 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "diagnostic_probability", "confidence_score", "certainty_pct", "ppv_pct", "npv_pct",
         "read_depth_dp", "genotype_quality_gq", "vaf",
         "organ_stress_score", "organ_damage_score", "load_score", "probable_diagnoses", "diagnosis_probability",
+        "posterior_probability", "disease_probability", "patient_diagnosis_free_text", "raw_disease_name", "clinical_score_0_100",
     }
     for model_name in (
         "PatientProfileInput",
@@ -271,6 +272,14 @@ def test_gate2_nosamd_imperative_linter_and_zero_numeric_labs():
         "OrganSystemConvergenceItem",
         "OrganLoadProfile",
         "FullResolutionBundle",
+        "DeclaredConditionContext",
+        "ExternalConditionAlternativeLineInput",
+        "RegimenOptimizeRequest",
+        "RegimenOptimizeResponse",
+        "DisambiguationPromptItem",
+        "PortfolioOptimizationSummary",
+        "QuickXplainMusCertificate",
+        "Level2FamilyLocalCandidate",
     ):
         props = set(schemas.get(model_name, {}).get("properties", {}).keys())
         leaked = props & forbidden_lab_fields

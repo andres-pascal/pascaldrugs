@@ -138,6 +138,7 @@ import type {
   CountryOption,
   CustomClinicalProtocol,
   DrugPosologyReference,
+  ExternalConditionAlternativeLineInput,
   HospitalSafetyFinding,
   IndicationOption,
   LocalFamilyProfile,
@@ -420,6 +421,7 @@ export default function HomePage() {
   const [capTruncationNotice, setCapTruncationNotice] = useState<string | null>(null);
   const [pascalDxBanner, setPascalDxBanner] = useState<PascalDxOriginBanner | null>(null);
   const [declaredConditions, setDeclaredConditions] = useState<DeclaredConditionContext[]>([]);
+  const [externalConditionLines, setExternalConditionLines] = useState<ExternalConditionAlternativeLineInput[]>([]);
   const declaredConditionsRef = useRef<DeclaredConditionContext[]>([]);
   const drugConditionsRef = useRef<Record<string, ClinicalConditionCode>>({});
   const purposeFreeNotesRef = useRef<Record<string, string>>({});
@@ -1231,6 +1233,7 @@ export default function HomePage() {
             drugConditionsRef.current = dxDecoded.drugConditions;
             purposeFreeNotesRef.current = dxDecoded.purposeFreeNotes;
             setDeclaredConditions(dxDecoded.declaredConditions);
+            setExternalConditionLines(dxDecoded.externalConditionLines || []);
             setMedications(safeMeds);
             setChronicMedications(safeChronic);
             setStages(dxDecoded.stages);
@@ -2179,6 +2182,7 @@ export default function HomePage() {
         drugConditionsRef.current = dxDecoded.drugConditions;
         purposeFreeNotesRef.current = dxDecoded.purposeFreeNotes;
         setDeclaredConditions(dxDecoded.declaredConditions);
+        setExternalConditionLines(dxDecoded.externalConditionLines || []);
         setMedications(safeMeds);
         setChronicMedications(safeChronic);
         setStages(dxDecoded.stages);
@@ -4157,6 +4161,7 @@ export default function HomePage() {
                               isHospitalMode={isHospitalMode}
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
+                              externalConditionLines={externalConditionLines}
                               onOpenPgxModal={handleOpenPgxModal}
                               extraPosologyRefs={extraPosologyRefs}
                               onAddExtraPosologyRef={(ref) =>

@@ -16,6 +16,7 @@ import type {
   CareSetting,
   ClinicalConditionCode,
   DeclaredConditionContext,
+  ExternalConditionAlternativeLineInput,
   HepaticChildPugh,
   MetabolicFlag,
   NutritionalFlag,
@@ -60,6 +61,18 @@ export interface PascalDxUnlinkedDrugInput {
   reason?: string;
 }
 
+export interface PascalDxAlternativeLineInput {
+  line_id: string;
+  line_tier?: "1L" | "1L_alt" | "2L" | "enabler" | "3L" | "bridge_monitor";
+  line_label_es?: string;
+  required_inns_en?: string[];
+  replaces_inns_en?: string[];
+  guideline_citation_es?: string;
+  evidence_grade_es?: string;
+  is_enabler_addon?: boolean;
+  monitoring_thresholds_es?: string[];
+}
+
 export interface PascalDxPayload {
   contract_version?: string;
   source?: string;
@@ -80,6 +93,8 @@ export interface PascalDxPayload {
   };
   orders?: PascalDxOrderInput[];
   unlinked_drugs?: PascalDxUnlinkedDrugInput[];
+  /** Contract v2.3 (Ola 4): alternative therapeutic lines for ANY of Pascal Clínico's 1,213 diseases (0% PHI). */
+  condition_alternative_lines?: PascalDxAlternativeLineInput[];
 }
 
 export interface PascalDxSupportiveChip {
@@ -98,6 +113,7 @@ export interface PascalDxOriginBanner {
   contractVersion: string;
   baselineCount: number;
   proposedCount: number;
+  externalAlternativeLinesCount: number;
   supportiveCareItems: PascalDxSupportiveChip[];
   supportiveCrossAlerts: string[];
   unmappedAllergies: string[];
@@ -114,6 +130,7 @@ export interface DecodedPascalDxHandoff {
   purposeFreeNotes: Record<string, string>;
   drugConditions: Record<string, ClinicalConditionCode>;
   declaredConditions: DeclaredConditionContext[];
+  externalConditionLines: ExternalConditionAlternativeLineInput[];
   doses: Record<string, string>;
   prescribers: Record<string, string>;
   profile: PatientProfileInput;
@@ -245,6 +262,49 @@ function mapTextAndIcdToConditionCodes(
   }
   if (/cetoacidosis|euglucem|perioperatorio|\bnpo\b|\bdka\b/.test(low) || icd.startsWith("5A22")) {
     add("dka_euglycemic_sglt2i");
+  }
+  // P1 Declarative Condition Pack mappings (Ola 4 · v2.36.0)
+  if (/sindrome coronario agudo|síndrome coronario agudo|\bdapt\b|doble antiagregaci/.test(low) || /^(BA41|BA42)/.test(icd)) {
+    add("acs_recent_dapt_lt12m");
+  }
+  if (/tromboembolismo pulmonar|\btep\b|\btvp\b|trombosis venosa profunda/.test(low) || /^(BB00|BD71)/.test(icd)) {
+    add("vte_active_acute_lt3m");
+  }
+  if (/parkinson|levodopa/.test(low) || icd.startsWith("8A00")) {
+    add("parkinson_motor_fluctuations");
+  }
+  if (/miastenia gravis|myasthenia gravis/.test(low) || icd.startsWith("8C60")) {
+    add("myasthenia_gravis");
+  }
+  if (/qt largo|long qt|torsades/.test(low) || /^(BC65\.0|BC71)/.test(icd)) {
+    add("long_qt_congenital_or_tdp");
+  }
+  if (/\basma\b|\basthma\b/.test(low) || icd.startsWith("CA23")) {
+    add("asthma_persistent_controller");
+  }
+  if (/\bepoc\b|\bcopd\b/.test(low) || icd.startsWith("CA22")) {
+    add("copd_exacerbation_or_severe");
+  }
+  if (/h\.?\s*pylori|helicobacter/.test(low) || icd.startsWith("DA42.1")) {
+    add("h_pylori_active_eradication");
+  }
+  if (/tuberculosis|\btb activa\b|rifampicina/.test(low) || /^(1B10|1B11|1B12)/.test(icd)) {
+    add("tuberculosis_active_rize");
+  }
+  if (/aspergilosis|mucormicosis|micosis invasiva/.test(low) || /^(1F20|1F2C)/.test(icd)) {
+    add("fungal_invasive_mold_azole");
+  }
+  if (/\bsarm\b|\bmrsa\b|endocarditis/.test(low) || icd.startsWith("BB40")) {
+    add("mrsa_bacteremia_endocarditis");
+  }
+  if (/clostridioides|clostridium difficile|c\.?\s*diff/.test(low) || icd.startsWith("1A04")) {
+    add("c_difficile_colitis");
+  }
+  if (/clozapina|esquizofrenia resistente/.test(low) || icd.startsWith("6A20")) {
+    add("psychosis_clozapine_anchor");
+  }
+  if (/tamoxifeno|tamoxifen|cancer de mama|cáncer de mama/.test(low) || /^(2C60|2C61)/.test(icd)) {
+    add("breast_cancer_tamoxifen_cyp2d6");
   }
   return out;
 }
@@ -786,6 +846,48 @@ export function decodePascalDxOrdersHash(
     dinner_style: iso2 === "ES" ? "spain" : "latam",
   };
 
+  // Forward-compatible support for contract v2.3 `condition_alternative_lines[]` (1,213 diseases without duplication, 0% PHI!)
+  const VALID_TIERS = new Set(["1L", "1L_alt", "2L", "enabler", "3L", "bridge_monitor"]);
+  const externalConditionLines: ExternalConditionAlternativeLineInput[] = [];
+  for (const rawLine of (payload.condition_alternative_lines ?? []).slice(0, 12)) {
+    if (!rawLine || typeof rawLine !== "object") continue;
+    const reqInns = Array.isArray(rawLine.required_inns_en)
+      ? rawLine.required_inns_en
+          .map((x) => (typeof x === "string" ? x.trim().toLowerCase().replace(/_/g, " ") : ""))
+          .filter((x) => x.length >= 2 && x.length <= 64)
+          .slice(0, 6)
+      : [];
+    if (reqInns.length === 0) continue;
+    const repInns = Array.isArray(rawLine.replaces_inns_en)
+      ? rawLine.replaces_inns_en
+          .map((x) => (typeof x === "string" ? x.trim().toLowerCase().replace(/_/g, " ") : ""))
+          .filter((x) => x.length >= 2 && x.length <= 64)
+          .slice(0, 8)
+      : [];
+    const tier = rawLine.line_tier && VALID_TIERS.has(rawLine.line_tier) ? rawLine.line_tier : "2L";
+    externalConditionLines.push({
+      line_id: sanitizeNoteNoPhi(rawLine.line_id || `pc_line_${externalConditionLines.length + 1}`).slice(0, 64),
+      line_tier: tier,
+      line_label_es: sanitizeNoteNoPhi(rawLine.line_label_es || reqInns.join(" + ")).slice(0, 160),
+      required_inns_en: reqInns,
+      replaces_inns_en: repInns,
+      guideline_citation_es: sanitizeNoteNoPhi(
+        rawLine.guideline_citation_es || "Pascal Clínico · Guía de referencia",
+      ).slice(0, 160),
+      evidence_grade_es: sanitizeNoteNoPhi(rawLine.evidence_grade_es || "Línea Pascal Clínico v2.3").slice(0, 80),
+      is_enabler_addon: Boolean(rawLine.is_enabler_addon),
+      monitoring_thresholds_es: Array.isArray(rawLine.monitoring_thresholds_es)
+        ? rawLine.monitoring_thresholds_es
+            .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+            .map((t) => sanitizeNoteNoPhi(t).slice(0, 140))
+            .slice(0, 4)
+        : [],
+    });
+  }
+  if (externalConditionLines.length > 0) {
+    contextBadges.push(`${externalConditionLines.length} línea(s) terapéutica(s) alternativas heredadas (v2.3)`);
+  }
+
   const settingKey = (ps.setting ?? "outpatient").toLowerCase();
   const banner: PascalDxOriginBanner = {
     diseaseId: sanitizeNoteNoPhi(payload.disease_id || ""),
@@ -797,6 +899,7 @@ export function decodePascalDxOrdersHash(
     contractVersion: sanitizeNoteNoPhi(payload.contract_version || "2.1.0"),
     baselineCount,
     proposedCount,
+    externalAlternativeLinesCount: externalConditionLines.length,
     supportiveCareItems: Array.from(supportiveMap.values()),
     supportiveCrossAlerts,
     unmappedAllergies,
@@ -819,10 +922,51 @@ export function decodePascalDxOrdersHash(
     purposeFreeNotes,
     drugConditions,
     declaredConditions,
+    externalConditionLines,
     doses,
     prescribers,
     profile,
     careContext,
     banner,
+  };
+}
+
+export interface PascalClinicoReturnHandoffV23 {
+  contract_version: "2.3";
+  source: "concomitant_pascal";
+  disease_id: string;
+  reconciled_inns_en: string[];
+  selected_line_ids: string[];
+  unresolved_mus_count: number;
+  zero_phi: true;
+}
+
+/**
+ * Bidirectional v2.3 Return Payload back to Pascal Clínico (stateless, closed INN enums only, 0% PHI).
+ */
+export function buildPascalClinicoReturnPayload(params: {
+  diseaseId: string;
+  reconciledInnsEn: string[];
+  selectedLineIds?: string[];
+  unresolvedMusCount?: number;
+}): PascalClinicoReturnHandoffV23 {
+  const cleanInns = Array.from(
+    new Set(
+      (params.reconciledInnsEn || [])
+        .map((x) => x.trim().toLowerCase())
+        .filter((x) => x.length >= 2 && x.length <= 64),
+    ),
+  ).slice(0, 40);
+  const cleanLines = Array.from(
+    new Set((params.selectedLineIds || []).map((x) => sanitizeNoteNoPhi(x).slice(0, 64)).filter(Boolean)),
+  ).slice(0, 12);
+  return {
+    contract_version: "2.3",
+    source: "concomitant_pascal",
+    disease_id: sanitizeNoteNoPhi(params.diseaseId || "").slice(0, 64),
+    reconciled_inns_en: cleanInns,
+    selected_line_ids: cleanLines,
+    unresolved_mus_count: Math.max(0, Math.floor(params.unresolvedMusCount ?? 0)),
+    zero_phi: true,
   };
 }

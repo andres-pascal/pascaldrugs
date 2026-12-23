@@ -39,6 +39,7 @@ import type {
   ConflictGraphNode,
   ConflictProblemItem,
   DeclaredConditionContext,
+  ExternalConditionAlternativeLineInput,
   FullResolutionBundle,
   GraphOptimizationPath,
   OrganConvergenceBand,
@@ -66,6 +67,8 @@ interface RegimenOptimizerModalProps {
   initialResult?: RegimenOptimizeResponse | null;
   /** Optional initial verification error state for UI safety gate verification. */
   initialVerifyError?: string | null;
+  /** Optional v2.3 alternative therapeutic lines transmitted statelessly by Pascal Clínico (0% PHI). */
+  externalConditionLines?: ExternalConditionAlternativeLineInput[];
 }
 
 function buildDefaultSelectionMapFromResult(res: RegimenOptimizeResponse): Record<string, string> {
@@ -189,6 +192,7 @@ function buildOptimizeRequest(
   selectedProblemOptions?: Record<string, string>,
   declaredConditions?: DeclaredConditionContext[],
   localFormulary?: LocalFormularyOverlayState,
+  externalConditionLines?: ExternalConditionAlternativeLineInput[],
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -230,6 +234,9 @@ function buildOptimizeRequest(
         }
       : {}),
     ...(cimaShortageInns.length > 0 ? { cima_shortage_inns: cimaShortageInns } : {}),
+    ...(externalConditionLines && externalConditionLines.length > 0
+      ? { external_condition_lines: externalConditionLines }
+      : {}),
     ...(selectedProblemOptions ? { selected_problem_options: selectedProblemOptions } : {}),
   };
 }
@@ -1288,6 +1295,7 @@ export function RegimenOptimizerModal({
   onApplyBundle,
   initialResult = null,
   initialVerifyError = null,
+  externalConditionLines = [],
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
   const [selectedConditionCodes, setSelectedConditionCodes] = useState<ClinicalConditionCode[]>(() =>
@@ -1416,6 +1424,7 @@ export function RegimenOptimizerModal({
         undefined,
         declaredPayload,
         localFormulary,
+        externalConditionLines,
       ),
       ctrl.signal,
     )
@@ -1454,6 +1463,7 @@ export function RegimenOptimizerModal({
     selectedConditionCodes,
     excludedCandidateInns,
     localFormulary,
+    externalConditionLines,
     buildDefaultSelectionMap,
     initialResult,
   ]);
@@ -1478,6 +1488,7 @@ export function RegimenOptimizerModal({
           draftSelections,
           declaredPayload,
           localFormulary,
+          externalConditionLines,
         ),
         ctrl.signal,
       )
@@ -1509,6 +1520,7 @@ export function RegimenOptimizerModal({
     selectedConditionCodes,
     excludedCandidateInns,
     localFormulary,
+    externalConditionLines,
     draftSelections,
     verifyRetryTick,
   ]);
@@ -2294,6 +2306,11 @@ export function RegimenOptimizerModal({
                           <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-200">
                             {result.portfolio_optimization.solver_runtime_ms.toFixed(0)} ms
                           </span>
+                          {(result.portfolio_optimization.external_lines_evaluated_count ?? 0) > 0 && (
+                            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold text-indigo-950 ring-1 ring-indigo-300">
+                              +{result.portfolio_optimization.external_lines_evaluated_count} línea(s) Pascal Clínico v2.3
+                            </span>
+                          )}
                         </div>
                         <p className="text-[11px] font-medium text-teal-900">
                           Optimiza esquemas completos por enfermedad (incl. transiciones multi-fármaco y acceso en {result.portfolio_optimization.country_formulary_short}) · Referencia bibliográfica No-SaMD.

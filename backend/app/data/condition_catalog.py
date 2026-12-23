@@ -21,7 +21,9 @@ GOVERNANCE:
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 from app.schemas import AnchorProtectionTier, ClinicalConditionCode, NormalizedDrug, PatientProfileInput
@@ -144,7 +146,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="antiplatelet_cv",
         icd11_prefixes=("BA41", "BA51", "BC81.3"),
         pascal_dx_keywords=("stent", "icp", "angioplastia", "sindrome coronario", "síndrome coronario", "triple terapia", "augustus"),
-        guideline_ids=("heart_failure_af_esc", "dyslipidemia_coronary_esc_aha"),
+        guideline_ids=("heart_failure_af_esc", "coronary_syndromes_antiplatelet_esc_2024"),
         abandonment_policy="require_bridge",
         bibliographic_note_es="Referencia ESC 2024 / AUGUSTUS: tras un período inicial acotado de triple terapia (habitualmente 1–4 semanas según riesgo isquémico/hemorrágico), las guías describen desescalar a terapia doble (ACOD + inhibidor P2Y12 como clopidogrel, retirando AAS) con gastroprotección IBP no inhibidor CYP2C19 (pantoprazol).",
     ),
@@ -332,7 +334,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="oncology_transplant",
         icd11_prefixes=("QB63",),
         pascal_dx_keywords=("trasplante", "transplant", "injerto", "tacrolimus", "ciclosporina", "sirolimus", "everolimus"),
-        guideline_ids=("rheum_ms_eular_ectrims",),
+        guideline_ids=("autoimmune_rheum_ms_eular_ectrims",),
         abandonment_policy="never_abandon",
         anchor_role_overrides={
             "tacrolimus": "protected_anchor",
@@ -358,7 +360,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="oncology_transplant",
         icd11_prefixes=("QB63", "4A40"),
         pascal_dx_keywords=("micofenolato", "mycophenolate", "myfortic", "cellcept", "nefritis lupica"),
-        guideline_ids=("rheum_ms_eular_ectrims",),
+        guideline_ids=("autoimmune_rheum_ms_eular_ectrims",),
         abandonment_policy="never_abandon",
         anchor_role_overrides={"mycophenolate": "protected_anchor"},
         bibliographic_note_es="Referencia AST / FDA Myfortic SPL: todos los IBP y P-CAB reducen 30–50 % el AUC de micofenolato mofetilo (MMF), pero NO afectan al micofenolato sódico entérico (Myfortic® / EC-MPS).",
@@ -370,7 +372,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="oncology_transplant",
         icd11_prefixes=("2B9", "2C6", "2B7"),
         pascal_dx_keywords=("cancer", "cáncer", "carcinoma", "capecitabina", "fluorouracilo", "folfox", "capox", "dpyd"),
-        guideline_ids=("oncology_supportive_esmo_asco", "pgx_cpic_fda_aemps"),
+        guideline_ids=("oral_oncology_targeted_esmo_asco_fda", "pgx_cpic_fda_aemps"),
         abandonment_policy="never_abandon",
         anchor_role_overrides={"capecitabine": "protected_anchor", "fluorouracil": "protected_anchor", "oxaliplatin": "protected_anchor"},
         bibliographic_note_es="Referencia CPIC Nivel A / EMA / AEMPS (DPYD): en metabolizador intermedio DPYD (actividad 1,0–1,5) las guías describen reducir la dosis inicial de fluoropirimidina ~50 % con titulación guiada por toxicidad; en metabolizador pobre (actividad 0–0,5) se evita fluoropirimidina. Con warfarina (Boxed Warning), el efecto coagulante persiste hasta 4 semanas tras finalizar capecitabina.",
@@ -382,7 +384,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="psychosis_mood",
         icd11_prefixes=("6A60", "6A61"),
         pascal_dx_keywords=("bipolar", "litio", "lithium", "litemia"),
-        guideline_ids=("bipolar_psychosis_canmat_nice",),
+        guideline_ids=("bipolar_schizophrenia_canmat_apa",),
         abandonment_policy="require_bridge",
         anchor_role_overrides={"lithium": "caution_specialist"},
         bibliographic_note_es="Referencia CANMAT / EXTRIP: tiazidas (reabsorción proximal de Na+/Li+) y AINEs/IECA/ARA-II precipitan intoxicación por litio; en LRA o signos neurológicos (ataxia, confusión, mioclonías), la decisión de terapia extracorpórea según EXTRIP prioriza la gravedad neurológica sobre la litemia aislada y contempla rebote post-hemodiálisis.",
@@ -394,7 +396,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         parent_indication_code="autoimmune_rheum",
         icd11_prefixes=("FA20", "EA90"),
         pascal_dx_keywords=("artritis reumatoide", "psoriasis", "metotrexato", "methotrexate"),
-        guideline_ids=("rheum_ms_eular_ectrims",),
+        guideline_ids=("autoimmune_rheum_ms_eular_ectrims",),
         abandonment_policy="require_bridge",
         hard_contraindications=(
             HardDiseaseContraindication(
@@ -588,6 +590,29 @@ def infer_contextual_conditions(
     ):
         _add("dka_euglycemic_sglt2i")
 
+    # 3m. High-specificity P1 anchors from declarative JSON pack (Ola 4 · v2.36.0)
+    if "tamoxifen" in inns:
+        _add("breast_cancer_tamoxifen_cyp2d6")
+        bindings.append(IndicationDrugBinding("tamoxifen", "breast_cancer_tamoxifen_cyp2d6", "inferred_from_regimen"))
+    if "clozapine" in inns:
+        _add("psychosis_clozapine_anchor")
+        bindings.append(IndicationDrugBinding("clozapine", "psychosis_clozapine_anchor", "inferred_from_regimen"))
+    if "levodopa" in inns:
+        _add("parkinson_motor_fluctuations")
+        bindings.append(IndicationDrugBinding("levodopa", "parkinson_motor_fluctuations", "inferred_from_regimen"))
+    if "rifampin" in inns and bool(inns & {"isoniazid", "pyrazinamide", "ethambutol"}):
+        _add("tuberculosis_active_rize")
+        for inn in sorted(inns & {"rifampin", "isoniazid", "pyrazinamide", "ethambutol"}):
+            bindings.append(IndicationDrugBinding(inn, "tuberculosis_active_rize", "inferred_from_regimen"))
+    if bool(inns & {"voriconazole", "posaconazole", "isavuconazole"}):
+        _add("fungal_invasive_mold_azole")
+    if "levothyroxine" in inns:
+        _add("thyroid_hypo_replacement")
+    if "denosumab" in inns:
+        _add("severe_osteoporosis_antiresorptive")
+    if profile.renal_status == "severe_ckd" or profile.renal_context in ("hemodialysis", "peritoneal_dialysis"):
+        _add("chronic_kidney_disease_g4_g5")
+
     return resolved, declared_set, bindings
 
 
@@ -681,3 +706,56 @@ def resolve_dynamic_anchor_tier(
             )
 
     return None
+
+
+def _load_declarative_condition_packs() -> int:
+    """Load CI-validated declarative JSON condition packs (Ola 4 · v2.36.0) into `CLINICAL_CONDITION_SPECS`."""
+    packs_dir = Path(__file__).resolve().parent / "condition_packs"
+    if not packs_dir.exists():
+        return 0
+    loaded = 0
+    for jf in sorted(packs_dir.glob("*.json")):
+        payload = json.loads(jf.read_text(encoding="utf-8"))
+        for raw in payload.get("conditions", []):
+            cid: ClinicalConditionCode = raw["condition_id"]
+            if cid in CLINICAL_CONDITION_SPECS:
+                continue
+            hard_rules = tuple(
+                HardDiseaseContraindication(
+                    rule_id=hr["rule_id"],
+                    condition_id=cid,
+                    blocked_inns=frozenset(i.strip().lower() for i in hr.get("blocked_inns", []) if i),
+                    blocked_actions=frozenset(hr.get("blocked_actions", [])),
+                    applies_when_source_inns=frozenset(
+                        i.strip().lower() for i in hr.get("applies_when_source_inns", []) if i
+                    ),
+                    reason_es=hr.get("reason_es", ""),
+                    source_citation_es=hr.get("source_citation_es", ""),
+                )
+                for hr in raw.get("hard_contraindications", [])
+            )
+            anchor_ovr = raw.get("anchor_role_overrides")
+            CLINICAL_CONDITION_SPECS[cid] = ClinicalConditionSpec(
+                condition_id=cid,
+                label_es=raw["label_es"],
+                short_chip_es=raw["short_chip_es"],
+                parent_indication_code=raw["parent_indication_code"],
+                icd11_prefixes=tuple(raw.get("icd11_prefixes", [])),
+                pascal_dx_keywords=tuple(raw.get("pascal_dx_keywords", [])),
+                guideline_ids=tuple(raw.get("guideline_ids", [])),
+                abandonment_policy=raw.get("abandonment_policy", "require_bridge"),
+                mandatory_co_coverage_inns=frozenset(
+                    i.strip().lower() for i in raw.get("mandatory_co_coverage_inns", []) if i
+                ),
+                anchor_role_overrides=(
+                    {k.strip().lower(): v for k, v in anchor_ovr.items()} if isinstance(anchor_ovr, dict) else None
+                ),
+                hard_contraindications=hard_rules,
+                bibliographic_note_es=raw.get("bibliographic_note_es", ""),
+            )
+            loaded += 1
+    return loaded
+
+
+DECLARATIVE_CONDITION_PACK_LOADED_COUNT: int = _load_declarative_condition_packs()
+

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { decodePascalDxOrdersHash, extractPascalDxTokenFromUrlOrHash } from "../pascalDxBridge";
+import {
+  buildPascalClinicoReturnPayload,
+  decodePascalDxOrdersHash,
+  extractPascalDxTokenFromUrlOrHash,
+} from "../pascalDxBridge";
 
 function encodeBase64UrlJson(obj: unknown): string {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
@@ -145,6 +149,48 @@ describe("pascalDxBridge (#pascal_dx_orders=)", () => {
     for (const val of Object.values(decoded!.purposes)) {
       expect(val).toMatch(/^[a-z0-9_]+$/);
     }
+  });
+
+  it("decodes bidirectional contract v2.3 condition_alternative_lines[] & P1 conditions and builds 0%-PHI return payload", () => {
+    const payload = {
+      contract_version: "2.3.0",
+      source: "pascal-dx",
+      disease_id: "breast_cancer_hr_pos",
+      disease_name_es: "Cáncer de mama RE+ en terapia con Tamoxifeno",
+      icd11_code: "2C60",
+      patient_state: { setting: "outpatient", age_years: 58 },
+      orders: [
+        { drug_id: "tamoxifen", therapy_status: "chronic" },
+        { drug_id: "paroxetine", therapy_status: "chronic" },
+      ],
+      condition_alternative_lines: [
+        {
+          line_id: "pc_ssri_venlafaxine",
+          line_tier: "1L_alt",
+          line_label_es: "Venlafaxina (sin inhibición CYP2D6 sobre Tamoxifeno)",
+          required_inns_en: ["venlafaxine"],
+          replaces_inns_en: ["paroxetine"],
+          guideline_citation_es: "CPIC Tamoxifen-CYP2D6 · ESMO",
+          evidence_grade_es: "1A · CPIC / ESMO",
+        },
+      ],
+    };
+    const decoded = decodePascalDxOrdersHash(`#pascal_dx_orders=${encodeBase64UrlJson(payload)}`, "CO");
+    expect(decoded).not.toBeNull();
+    expect(decoded!.declaredConditions.map((c) => c.condition_id)).toContain("breast_cancer_tamoxifen_cyp2d6");
+    expect(decoded!.externalConditionLines).toHaveLength(1);
+    expect(decoded!.externalConditionLines[0].required_inns_en).toEqual(["venlafaxine"]);
+    expect(decoded!.banner.externalAlternativeLinesCount).toBe(1);
+
+    const ret = buildPascalClinicoReturnPayload({
+      diseaseId: "breast_cancer_hr_pos",
+      reconciledInnsEn: ["tamoxifen", "venlafaxine"],
+      selectedLineIds: ["pc_ssri_venlafaxine"],
+      unresolvedMusCount: 0,
+    });
+    expect(ret.contract_version).toBe("2.3");
+    expect(ret.zero_phi).toBe(true);
+    expect(ret.reconciled_inns_en).toEqual(["tamoxifen", "venlafaxine"]);
   });
 
   it("rejects malformed or oversized tokens cleanly", () => {

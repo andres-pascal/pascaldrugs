@@ -58,6 +58,7 @@ import type {
   DuplicateIngredientAlert,
   DuplicateResolutionCandidate,
   ExploratorySelectableDrug,
+  ExternalConditionAlternativeLineInput,
   FullResolutionBundle,
   GraphOptimizationPath,
   PgxConstancyAction,
@@ -98,6 +99,7 @@ interface ActionPlanBuilderProps {
   onJumpToGuidelines?: () => void;
   onJumpToSchedule?: () => void;
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
+  externalConditionLines?: ExternalConditionAlternativeLineInput[];
 }
 
 type PlanCategoryTab = "all" | "hospital_4axis" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
@@ -183,6 +185,7 @@ export function ActionPlanBuilder({
   onJumpToGuidelines,
   onJumpToSchedule,
   onOpenPgxModal,
+  externalConditionLines = [],
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
@@ -2073,6 +2076,7 @@ export function ActionPlanBuilder({
         onApplySingleOption={handleApplyOptimizerSingleOption}
         onApplyGraphPath={handleApplyOptimizerGraphPath}
         onApplyBundle={handleApplyOptimizerBundle}
+        externalConditionLines={externalConditionLines}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">

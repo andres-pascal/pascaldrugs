@@ -6083,6 +6083,7 @@ def _run_optimization_core(
         max_portfolios=3,
         preferred_local_inns=preferred_local_inns,
         cima_shortage_inns=cima_shortage_inns,
+        external_condition_lines=req.external_condition_lines,
     )
 
     # Pieza C (Ola 3 · v2.35.0): 3-Level Confidence Tagging + QuickXplain MUS/MCS + Level-2 Validated Family x Local Availability + 3-Corner Pareto
@@ -6234,6 +6235,7 @@ def _run_optimization_core(
         cima_shortage_warnings_es=cima_shortage_warnings_es,
         local_formulary_overlay_active=overlay_active,
         mus_dead_end_count=mus_dead_end_count,
+        external_condition_lines_count=len(req.external_condition_lines or []),
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 

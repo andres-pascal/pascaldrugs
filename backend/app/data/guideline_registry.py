@@ -401,6 +401,23 @@ def apply_packs_to_guidelines_catalog(
                         guidelines_list[idx] = updated
                         break
 
+        # 2b. Propagate pack drug_roles INNs automatically into guideline trigger_drug_inns (0 drift across packs)
+        role_inns_by_gid: dict[str, list[str]] = {}
+        for r in pack.drug_roles:
+            role_inns_by_gid.setdefault(r.guideline_id, []).extend(r.inns)
+        for gid, r_inns in role_inns_by_gid.items():
+            existing = guideline_by_id.get(gid)
+            if existing is None:
+                continue
+            merged_triggers = _dedup_tuple(existing.trigger_drug_inns, [x.strip().lower() for x in r_inns])
+            if len(merged_triggers) > len(existing.trigger_drug_inns):
+                updated = _dc_replace(existing, trigger_drug_inns=merged_triggers)
+                guideline_by_id[gid] = updated
+                for idx, item in enumerate(guidelines_list):
+                    if item.guideline_id == gid:
+                        guidelines_list[idx] = updated
+                        break
+
         # 3. Curated Local Country Deltas
         for d in pack.local_deltas:
             iso = d.country_iso2.upper()
@@ -503,6 +520,26 @@ def apply_packs_to_treatment_lines(
                         bucket.append(spec)
                 if r.primary_override or key not in roles_primary:
                     roles_primary[key] = spec
+
+            # 3b. Auto-sync every pack drug_role INN into GUIDELINE_ENRICHMENT treatment_lines (eliminates 113 pack_03 drift pairs!)
+            enr_target = enrichment_map.get(r.guideline_id)
+            if enr_target is not None and enr_target.treatment_lines:
+                target_lcode = "first_line" if r.treatment_line_code == "first_line_comorbidity" else r.treatment_line_code
+                inns_lower = [x.strip().lower() for x in r.inns]
+                already_in_any = {m for tl in enr_target.treatment_lines for m in tl.member_inns}
+                missing_inns = [x for x in inns_lower if x not in already_in_any]
+                if missing_inns:
+                    new_lines = list(enr_target.treatment_lines)
+                    matched_idx = next(
+                        (i for i, tl in enumerate(new_lines) if tl.line_code == target_lcode),
+                        None,
+                    )
+                    if matched_idx is None:
+                        # Fallback to closest existing treatment line bucket
+                        matched_idx = len(new_lines) - 1
+                    tl = new_lines[matched_idx]
+                    new_lines[matched_idx] = _dc_replace(tl, member_inns=_dedup_tuple(tl.member_inns, missing_inns))
+                    enrichment_map[r.guideline_id] = _dc_replace(enr_target, treatment_lines=tuple(new_lines))
 
 
 def apply_packs_to_exploratory_ebm(

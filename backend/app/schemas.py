@@ -320,6 +320,23 @@ class KnownGenotypeInput(BaseModel):
         return self
 
 
+ConfirmedFormulationCode = Literal["mycophenolate_ec_mps"]
+EpistemicLayerCode = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
+RescueKindCode = Literal[
+    "deprescribe",
+    "formulation_switch",
+    "add_enabler",
+    "guideline_escalation",
+    "monitoring_protocol",
+]
+DeadEndReasonCode = Literal[
+    "D1_SAME_CLASS_EXHAUSTED",
+    "D2_PATIENT_STATE_CONTRA",
+    "D3_PROTECTED_ANCHOR",
+    "D4_LOCAL_SCARCITY",
+]
+
+
 class MedicationCaseItem(BaseModel):
     name: SafeMedicationStr
     status: Literal["chronic", "new_rx", "otc_supplement"] = "new_rx"
@@ -329,6 +346,7 @@ class MedicationCaseItem(BaseModel):
     purpose_free_es: str | None = Field(default=None, max_length=70)
     dose_text: str | None = Field(default=None, max_length=32)
     prescriber_tag: str | None = Field(default=None, max_length=40)
+    confirmed_formulation: ConfirmedFormulationCode | None = None
 
 
 class ObservedSymptomInput(BaseModel):
@@ -432,6 +450,7 @@ class AnalyzeRequest(BaseModel):
     medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=40)
     care_context: CareContextInput = Field(default_factory=CareContextInput)
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    confirmed_protocol_ids: list[str] = Field(default_factory=list, max_length=25)
     lang: SupportedLang = "es"
     use_live_apis: bool | None = Field(
         default=None,
@@ -491,6 +510,8 @@ class NormalizedDrug(BaseModel):
     clinical_domain_color: str | None = None
     is_multi_indication: bool = False
     multi_indication_hint_es: str | None = None
+    confirmed_formulation: ConfirmedFormulationCode | None = None
+    confirmed_formulation_label_es: str | None = None
     resolution_source: Literal["local_catalog", "rxnorm_live", "hybrid", "unresolved"] = "local_catalog"
     resolved: bool = True
 
@@ -672,6 +693,7 @@ class MissingContextCue(BaseModel):
         "dose_text",
         "pgx_confirmation",
         "unresolved_drugs",
+        "epistemic_coverage",
     ]
     impact_level: Literal["priority", "moderate", "info"] = "moderate"
     label_pro_es: str
@@ -687,6 +709,10 @@ class DataConfidenceAssessment(BaseModel):
     cube_curated_count: int = 0
     cube_partial_live_count: int = 0
     cube_unresolved_count: int = 0
+    evidence_e1_count: int = 0
+    evidence_e2_mechanistic_count: int = 0
+    evidence_e3_exploratory_count: int = 0
+    exploratory_extrapolation_active: bool = False
     posology_tier1_count: int = 0
     posology_class_ref_count: int = 0
     pgx_profile_status: GlobalPgxProfileStatus = "population_only"
@@ -1314,6 +1340,7 @@ class PassiveAdrCheckRequest(BaseModel):
     symptom_text: str = Field(..., min_length=2, max_length=320)
     timing: Literal["new_after_med", "ongoing", "unclear"] = "new_after_med"
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    confirmed_protocol_ids: list[str] = Field(default_factory=list, max_length=25)
     lang: SupportedLang = "es"
 
 
@@ -2033,7 +2060,35 @@ OptimizerActionKind = Literal[
     "formulation_switch",
     "monitor_keep",
     "add_prophylaxis",
+    "add_enabler",
+    "deprescribe",
 ]
+
+
+class OptionAuditProof(BaseModel):
+    """FDA Criterion 4 / EU MDR transparent 4-pillar audit strip (strictly qualitative, zero opaque scores)."""
+
+    epistemic_layer: EpistemicLayerCode = "E1_DIRECT"
+    epistemic_label_es: str = "E1 · Evidencia directa"
+    mechanism_summary_es: str = ""
+    guideline_line_es: str = ""
+    organ_state_summary_es: str = ""
+    local_access_summary_es: str = ""
+    evidence_caveat_es: str | None = None
+
+
+class TargetMechanisticProfile(BaseModel):
+    """Mechanistic target specification emitted under local scarcity or multi-organ dead-end (E3 · No-SaMD)."""
+
+    therapeutic_goal_es: str
+    required_mechanisms_es: list[str] = Field(default_factory=list)
+    excluded_pathways_es: list[str] = Field(default_factory=list)
+    example_reference_inns_es: list[str] = Field(default_factory=list)
+    guideline_basis_es: str = ""
+    epistemic_layer: EpistemicLayerCode = "E3_EXPLORATORY"
+    no_samd_disclaimer_es: str = (
+        "Perfil mecanístico orientativo de referencia profesional (Capa E3 · No-SaMD) ante restricciones múltiples o escasez local."
+    )
 
 OrganSystemId = Literal[
     "renal",
@@ -2147,6 +2202,10 @@ class SimulatedReplacementOption(BaseModel):
     suitability_badge_es: str
     resolution_rung: int = 1
     resolution_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"] = "eliminated"
+    rescue_kind: RescueKindCode | None = None
+    epistemic_layer: EpistemicLayerCode = "E1_DIRECT"
+    confirmed_formulation_code: ConfirmedFormulationCode | None = None
+    monitoring_thresholds_es: list[str] = Field(default_factory=list)
     organ_shift_status: OrganShiftStatus = "none"
     organ_shift_warnings_es: list[str] = Field(default_factory=list)
     organ_shifts: list[OrganConvergenceShift] = Field(default_factory=list)
@@ -2235,6 +2294,10 @@ class GraphResolutionStep(BaseModel):
     suggested_resume_days: int | None = None
     resolution_rung: int = 1
     resolution_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"] = "eliminated"
+    rescue_kind: RescueKindCode | None = None
+    epistemic_layer: EpistemicLayerCode = "E1_DIRECT"
+    confirmed_formulation_code: ConfirmedFormulationCode | None = None
+    monitoring_thresholds_es: list[str] = Field(default_factory=list)
     organ_shift_status: OrganShiftStatus = "none"
     organ_shift_warnings_es: list[str] = Field(default_factory=list)
 
@@ -2303,6 +2366,15 @@ class ProblemResolutionOption(BaseModel):
     suggested_resume_days: int | None = None
     monitoring_labs_es: list[str] = Field(default_factory=list)
     official_sources_es: str = ""
+    rescue_kind: RescueKindCode | None = None
+    epistemic_layer: EpistemicLayerCode = "E1_DIRECT"
+    audit_proof: OptionAuditProof | None = None
+    local_access_badge_es: str | None = None
+    monitoring_role: Literal["primary_plan", "bridge_monitoring", "anchor_surveillance"] | None = None
+    monitoring_thresholds_es: list[str] = Field(default_factory=list)
+    confirmed_formulation_code: ConfirmedFormulationCode | None = None
+    preserves_pathology_coverage: bool = True
+    pathology_coverage_warning_es: str | None = None
 
 
 class ConflictProblemItem(BaseModel):
@@ -2330,8 +2402,14 @@ class ConflictProblemItem(BaseModel):
         "resolvable_non_swap_preferred",
         "resolvable_specialist_caution",
         "irreducible_anchor_monitoring",
+        "guideline_rescue_recommended",
+        "monitoring_alternatives_exhausted",
     ] = "resolvable_modifiable"
     resolvability_note_es: str = ""
+    is_dead_end_rescued: bool = False
+    dead_end_reason_code: DeadEndReasonCode | None = None
+    dead_end_banner_es: str | None = None
+    target_mechanistic_profile: TargetMechanisticProfile | None = None
     linked_hub_drug_inn_en: str | None = None
     sibling_problem_ids: list[str] = Field(default_factory=list)
     recommended_option_id: str | None = None
@@ -2438,6 +2516,8 @@ class FullResolutionBundle(BaseModel):
     redundant_selection_hints: list[RedundantSelectionHint] = Field(default_factory=list)
     resulting_regimen_inns_en: list[str] = Field(default_factory=list)
     resulting_regimen_display_es: list[str] = Field(default_factory=list)
+    pathology_coverage_preserved: bool = True
+    abandoned_pathology_warnings_es: list[str] = Field(default_factory=list)
 
 
 class RegimenOptimizeResponse(BaseModel):

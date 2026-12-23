@@ -393,12 +393,27 @@ export interface MissingContextCue {
     | "treatment_stage"
     | "dose_text"
     | "pgx_confirmation"
-    | "unresolved_drugs";
+    | "unresolved_drugs"
+    | "epistemic_coverage";
   impact_level: "priority" | "moderate" | "info";
   label_pro_es: string;
   label_lay_es: string;
   why_it_matters_es: string;
 }
+
+export type ConfirmedFormulationCode = "mycophenolate_ec_mps";
+export type EpistemicLayerCode = "E1_DIRECT" | "E2_MECHANISTIC" | "E3_EXPLORATORY";
+export type RescueKindCode =
+  | "deprescribe"
+  | "formulation_switch"
+  | "add_enabler"
+  | "guideline_escalation"
+  | "monitoring_protocol";
+export type DeadEndReasonCode =
+  | "D1_SAME_CLASS_EXHAUSTED"
+  | "D2_PATIENT_STATE_CONTRA"
+  | "D3_PROTECTED_ANCHOR"
+  | "D4_LOCAL_SCARCITY";
 
 export interface DataConfidenceAssessment {
   overall_band: GlobalConfidenceBand;
@@ -407,6 +422,10 @@ export interface DataConfidenceAssessment {
   cube_curated_count: number;
   cube_partial_live_count: number;
   cube_unresolved_count: number;
+  evidence_e1_count?: number;
+  evidence_e2_mechanistic_count?: number;
+  evidence_e3_exploratory_count?: number;
+  exploratory_extrapolation_active?: boolean;
   posology_tier1_count: number;
   posology_class_ref_count: number;
   pgx_profile_status: GlobalPgxProfileStatus;
@@ -446,6 +465,7 @@ export interface MedicationCaseItem {
   purpose_free_es?: string | null;
   dose_text?: string | null;
   prescriber_tag?: string | null;
+  confirmed_formulation?: ConfirmedFormulationCode | null;
 }
 
 export interface ObservedSymptomInput {
@@ -493,6 +513,7 @@ export interface AnalyzeRequest {
   medication_entries?: MedicationCaseItem[];
   care_context?: CareContextInput;
   profile: PatientProfileInput;
+  confirmed_protocol_ids?: string[];
   lang?: "es" | "en" | "pt";
   use_live_apis?: boolean;
 }
@@ -540,6 +561,8 @@ export interface NormalizedDrug {
   clinical_domain_color?: string | null;
   is_multi_indication?: boolean;
   multi_indication_hint_es?: string | null;
+  confirmed_formulation?: ConfirmedFormulationCode | null;
+  confirmed_formulation_label_es?: string | null;
   resolution_source: "local_catalog" | "rxnorm_live" | "hybrid" | "unresolved";
   resolved: boolean;
 }
@@ -1335,6 +1358,7 @@ export interface PassiveAdrCheckRequest {
   symptom_text: string;
   timing: "new_after_med" | "ongoing" | "unclear";
   profile: PatientProfileInput;
+  confirmed_protocol_ids?: string[];
   lang?: "es" | "en" | "pt";
 }
 
@@ -2077,7 +2101,29 @@ export type OptimizerActionKind =
   | "pause_temporary"
   | "formulation_switch"
   | "monitor_keep"
-  | "add_prophylaxis";
+  | "add_prophylaxis"
+  | "add_enabler"
+  | "deprescribe";
+
+export interface OptionAuditProof {
+  epistemic_layer: EpistemicLayerCode;
+  epistemic_label_es: string;
+  mechanism_summary_es: string;
+  guideline_line_es: string;
+  organ_state_summary_es: string;
+  local_access_summary_es: string;
+  evidence_caveat_es?: string | null;
+}
+
+export interface TargetMechanisticProfile {
+  therapeutic_goal_es: string;
+  required_mechanisms_es: string[];
+  excluded_pathways_es: string[];
+  example_reference_inns_es: string[];
+  guideline_basis_es: string;
+  epistemic_layer: EpistemicLayerCode;
+  no_samd_disclaimer_es: string;
+}
 
 export type OrganSystemId =
   | "renal"
@@ -2183,6 +2229,10 @@ export interface SimulatedReplacementOption {
   suitability_badge_es: string;
   resolution_rung?: number;
   resolution_status?: "eliminated" | "mitigated_by_protocol" | "monitored_anchor";
+  rescue_kind?: RescueKindCode | null;
+  epistemic_layer?: EpistemicLayerCode;
+  confirmed_formulation_code?: ConfirmedFormulationCode | null;
+  monitoring_thresholds_es?: string[];
   organ_shift_status?: OrganShiftStatus;
   organ_shift_warnings_es?: string[];
   organ_shifts?: OrganConvergenceShift[];
@@ -2271,6 +2321,10 @@ export interface GraphResolutionStep {
   suggested_resume_days?: number | null;
   resolution_rung?: number;
   resolution_status?: "eliminated" | "mitigated_by_protocol" | "monitored_anchor";
+  rescue_kind?: RescueKindCode | null;
+  epistemic_layer?: EpistemicLayerCode;
+  confirmed_formulation_code?: ConfirmedFormulationCode | null;
+  monitoring_thresholds_es?: string[];
   organ_shift_status?: OrganShiftStatus;
   organ_shift_warnings_es?: string[];
 }
@@ -2335,6 +2389,15 @@ export interface ProblemResolutionOption {
   suggested_resume_days?: number | null;
   monitoring_labs_es: string[];
   official_sources_es: string;
+  rescue_kind?: RescueKindCode | null;
+  epistemic_layer?: EpistemicLayerCode;
+  audit_proof?: OptionAuditProof | null;
+  local_access_badge_es?: string | null;
+  monitoring_role?: "primary_plan" | "bridge_monitoring" | "anchor_surveillance" | null;
+  monitoring_thresholds_es?: string[];
+  confirmed_formulation_code?: ConfirmedFormulationCode | null;
+  preserves_pathology_coverage?: boolean;
+  pathology_coverage_warning_es?: string | null;
 }
 
 export interface ConflictProblemItem {
@@ -2359,8 +2422,14 @@ export interface ConflictProblemItem {
     | "resolvable_modifiable"
     | "resolvable_non_swap_preferred"
     | "resolvable_specialist_caution"
-    | "irreducible_anchor_monitoring";
+    | "irreducible_anchor_monitoring"
+    | "guideline_rescue_recommended"
+    | "monitoring_alternatives_exhausted";
   resolvability_note_es: string;
+  is_dead_end_rescued?: boolean;
+  dead_end_reason_code?: DeadEndReasonCode | null;
+  dead_end_banner_es?: string | null;
+  target_mechanistic_profile?: TargetMechanisticProfile | null;
   linked_hub_drug_inn_en?: string | null;
   sibling_problem_ids: string[];
   recommended_option_id?: string | null;
@@ -2465,6 +2534,8 @@ export interface FullResolutionBundle {
   redundant_selection_hints: RedundantSelectionHint[];
   resulting_regimen_inns_en: string[];
   resulting_regimen_display_es: string[];
+  pathology_coverage_preserved?: boolean;
+  abandoned_pathology_warnings_es?: string[];
 }
 
 export interface RegimenOptimizeResponse {
@@ -2490,7 +2561,9 @@ export interface RegimenOptimizeResponse {
 export type PlanBatchRegimenMutation =
   | { kind: "swap"; replaceDrugName: string; addDrugName: string }
   | { kind: "pause"; drugName: string; resumeDays?: number | null }
-  | { kind: "add"; addDrugName: string };
+  | { kind: "deprescribe"; drugName: string }
+  | { kind: "add"; addDrugName: string }
+  | { kind: "confirm_formulation"; drugName: string; formulation: ConfirmedFormulationCode };
 
 export type PrintSafetyAuditStatus =
   | "passed_clean"

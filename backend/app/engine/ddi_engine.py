@@ -691,40 +691,81 @@ def _detect_pharmacodynamic_interactions(
         )
 
     # 2. Potassium-depleting diuretic + QT-prolonging drug
+    # Contextualized for active baseline hyperkalemia (v2.32.0): when K+ >5.0 mEq/L is active and neither
+    # QTc prolongation nor hypomagnesemia is present, reframe PD hypokalemia-QT as longitudinal K+/Mg2+
+    # monitoring (reference_only) while preserving the PK renal-secretion alert (e.g. Amantadine + HCTZ) intact!
+    m_flags = set(profile.metabolic_flags or [])
+    active_hyperk_only = (
+        "hyperkalemia" in m_flags
+        and "baseline_qtc_prolonged" not in m_flags
+        and "hypomagnesemia" not in m_flags
+        and "hypokalemia" not in m_flags
+    )
     k_dep = [d for d in drugs if "k_depleting_diuretic" in PD_RISK_TAGS.get(d.inn_en, set())]
     for diur in k_dep:
         for qtd in qt_drugs:
             if diur.inn_en == qtd.inn_en:
                 continue
-            _merge_or_append_pd(
-                interactions,
-                InteractionFinding(
-                    drug_a_es=diur.inn_es,
-                    drug_b_es=qtd.inn_es,
-                    drug_a_en=diur.inn_en,
-                    drug_b_en=qtd.inn_en,
-                    involved_drugs_en=[diur.inn_en, qtd.inn_en],
-                    severity="moderate",
-                    mechanism_type="PD",
-                    shared_pathways=["Electrolitos (K+/Mg2+) → intervalo QT"],
-                    title_es="Potasio bajo por diurético aumenta riesgo de prolongación QT",
-                    patient_title_es="Potasio bajo puede alterar el ritmo eléctrico del corazón",
-                    patient_summary_es=(
-                        f"{diur.inn_es} puede bajar el potasio y magnesio en sangre, lo cual potencia el riesgo de "
-                        f"alteraciones del ritmo cardíaco al tomar {qtd.inn_es}."
+            if active_hyperk_only:
+                _merge_or_append_pd(
+                    interactions,
+                    InteractionFinding(
+                        drug_a_es=diur.inn_es,
+                        drug_b_es=qtd.inn_es,
+                        drug_a_en=diur.inn_en,
+                        drug_b_en=qtd.inn_en,
+                        involved_drugs_en=[diur.inn_en, qtd.inn_en],
+                        severity="minor",
+                        actionability_tier="reference_only",
+                        mechanism_type="PD",
+                        shared_pathways=["Vigilancia longitudinal de electrolitos (K+/Mg2+) → intervalo QT"],
+                        title_es="Vigilancia longitudinal de K+/Mg2+ al corregir hiperkalemia con fármaco QT",
+                        patient_title_es="Control de potasio y magnesio para proteger el ritmo del corazón",
+                        patient_summary_es=(
+                            f"Aunque actualmente existe potasio elevado, {diur.inn_es} puede hacerlo bajar progresivamente "
+                            f"junto con el magnesio; conviene controlar electrolitos si se mantiene con {qtd.inn_es}."
+                        ),
+                        clinical_detail_es=(
+                            f"Con hiperkalemia basal activa, {diur.inn_es} no induce hipokalemia aguda inmediata, "
+                            f"pero vigilar sobrecorrección de K+ e hipomagnesemia longitudinal como cofactores QT con {qtd.inn_es}."
+                        ),
+                        red_flag_symptoms_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
+                        symptoms_to_watch_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
+                        management_es="Controlar K+ y Mg2+ séricos de forma seriada al ajustar la hiperkalemia (ECG si desciende K+ o Mg2+).",
+                        source="FDA Drug Labels / Farmacología Clínica (Riesgo QT contextualizado)",
                     ),
-                    clinical_detail_es=f"Hipokalemia/hipomagnesemia por {diur.inn_es} actúa como cofactor mayor de Torsades de Pointes con {qtd.inn_es}.",
-                    red_flag_symptoms_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
-                    symptoms_to_watch_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
-                    management_es="Vigilar electrolitos (K+, Mg2+) especialmente ante diarrea o deshidratación.",
-                    source="FDA Drug Labels / Farmacología Clínica (Riesgo QT)",
-                ),
-            )
+                )
+            else:
+                _merge_or_append_pd(
+                    interactions,
+                    InteractionFinding(
+                        drug_a_es=diur.inn_es,
+                        drug_b_es=qtd.inn_es,
+                        drug_a_en=diur.inn_en,
+                        drug_b_en=qtd.inn_en,
+                        involved_drugs_en=[diur.inn_en, qtd.inn_en],
+                        severity="moderate",
+                        mechanism_type="PD",
+                        shared_pathways=["Electrolitos (K+/Mg2+) → intervalo QT"],
+                        title_es="Potasio bajo por diurético aumenta riesgo de prolongación QT",
+                        patient_title_es="Potasio bajo puede alterar el ritmo eléctrico del corazón",
+                        patient_summary_es=(
+                            f"{diur.inn_es} puede bajar el potasio y magnesio en sangre, lo cual potencia el riesgo de "
+                            f"alteraciones del ritmo cardíaco al tomar {qtd.inn_es}."
+                        ),
+                        clinical_detail_es=f"Hipokalemia/hipomagnesemia por {diur.inn_es} actúa como cofactor mayor de Torsades de Pointes con {qtd.inn_es}.",
+                        red_flag_symptoms_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
+                        symptoms_to_watch_es=["palpitaciones o mareo súbito", "calambres musculares intensos"],
+                        management_es="Vigilar electrolitos (K+, Mg2+) especialmente ante diarrea o deshidratación.",
+                        source="FDA Drug Labels / Farmacología Clínica (Riesgo QT)",
+                    ),
+                )
 
-    # 3. Serotonergic additive risk
+    # 3. Serotonergic additive risk (v2.32.0: ANY MAOI + serotonergic pair is major!)
     sero_drugs = [d for d in drugs if "serotonergic" in PD_RISK_TAGS.get(d.inn_en, set())]
     for a, b in combinations(sero_drugs, 2):
-        sev = "major" if ("tramadol" in (a.inn_en, b.inn_en)) else "moderate"
+        has_maoi = "maoi" in PD_RISK_TAGS.get(a.inn_en, set()) or "maoi" in PD_RISK_TAGS.get(b.inn_en, set())
+        sev = "major" if ("tramadol" in (a.inn_en, b.inn_en) or has_maoi) else "moderate"
         _merge_or_append_pd(
             interactions,
             InteractionFinding(
@@ -2635,6 +2676,48 @@ def analyze_concomitant_interactions(
             )
             continue
 
+        # Persistent confirmed formulation guard (v2.32.0):
+        # When Mycophenolate is confirmed as enteric-coated sodium (Myfortic® / EC-MPS), gastric-pH elevation
+        # by PPIs or P-CABs does NOT reduce MPA AUC (d_ph = 0.05). Suppress red MMF+PPI/P-CAB alert and emit
+        # a single informational reference_only confirmation so re-analysis closes the loop cleanly!
+        if "mycophenolate" in pair_key:
+            mmf_obj = a if a.inn_en == "mycophenolate" else b
+            other_obj = b if mmf_obj is a else a
+            if mmf_obj.confirmed_formulation == "mycophenolate_ec_mps" and _is_ppi_or_pcab_drug(other_obj):
+                pk_covered_pairs.add(pair_key)
+                short_acid = other_obj.inn_es.split(" (")[0].strip()
+                interactions.append(
+                    InteractionFinding(
+                        drug_a_es=mmf_obj.inn_es,
+                        drug_b_es=other_obj.inn_es,
+                        drug_a_en=mmf_obj.inn_en,
+                        drug_b_en=other_obj.inn_en,
+                        involved_drugs_en=[mmf_obj.inn_en, other_obj.inn_en],
+                        severity="minor",
+                        actionability_tier="reference_only",
+                        resolution_owner="shared",
+                        spacing_solvable=False,
+                        is_often_intentional=True,
+                        mechanism_type="PK",
+                        shared_pathways=["Formulación confirmada EC-MPS (inmune al pH gástrico)"],
+                        title_es=f"Formulación confirmada: Micofenolato sódico entérico (Myfortic® / EC-MPS) compatible con {short_acid}",
+                        patient_title_es=f"Presentación entérica confirmada (Myfortic®): compatible con {short_acid}",
+                        patient_summary_es=(
+                            f"Al haberse confirmado la sal entérica Myfortic® (micofenolato sódico / EC-MPS), el medicamento "
+                            f"se libera en el intestino y NO pierde absorción con {short_acid}. Mantener la presentación exacta sin intercambiar por MMF sin aviso."
+                        ),
+                        clinical_detail_es=(
+                            f"Formulación confirmada `mycophenolate_ec_mps` (d_pH ≈ 0.05): la cubierta entérica de micofenolato sódico "
+                            f"(EC-MPS) evita la dependencia de disolución ácida observada con micofenolato mofetilo (MMF) frente a {short_acid}."
+                        ),
+                        red_flag_symptoms_es=[],
+                        symptoms_to_watch_es=[],
+                        management_es="Confirmar continuidad de la misma sal entérica (EC-MPS / Myfortic®) en cada dispensación; no intercambiar por MMF sin revisar el supresor ácido.",
+                        source="FDA Myfortic SPL §7 · AEMPS SmPC · Guías AST Trasplante",
+                    )
+                )
+                continue
+
         curated = find_curated_ddi(a.inn_en, b.inn_en)
         if curated:
             pk_covered_pairs.add(pair_key)
@@ -2757,12 +2840,50 @@ def analyze_concomitant_interactions(
                 )
             )
 
-    # 1B. Class-level Gastric-pH PK Safety Net (v2.30.2):
-    # Catches ALL ATC A02BC (PPIs + P-CABs like Fexuprazan/Vonoprazan/Tegoprazan) with Mycophenolate mofetil (MMF)
-    # AND all acid suppressants (A02BC + Famotidine) with critical gastric-pH-dependent drugs (TKIs, azoles, HIV),
-    # guaranteeing zero blind spots even when an individual pairwise row isn't manually listed!
+    # 1B. Class-level Gastric-pH PK Safety Net (v2.30.2) & Renal Tubular Secretion Safety Net (v2.32.0):
+    aman_drug = drug_by_en.get("amantadine")
+    if aman_drug is not None:
+        for thz in drugs:
+            if thz.inn_en not in ("hydrochlorothiazide", "chlorthalidone", "indapamide", "metolazone"):
+                continue
+            pair_key = tuple(sorted(["amantadine", thz.inn_en]))
+            if pair_key in pk_covered_pairs:
+                continue
+            pk_covered_pairs.add(pair_key)
+            short_thz = thz.inn_es.split(" (")[0].strip()
+            interactions.append(
+                InteractionFinding(
+                    drug_a_es=aman_drug.inn_es,
+                    drug_b_es=thz.inn_es,
+                    drug_a_en=aman_drug.inn_en,
+                    drug_b_en=thz.inn_en,
+                    involved_drugs_en=[aman_drug.inn_en, thz.inn_en],
+                    severity="moderate",
+                    actionability_tier="adjust_monitor",
+                    resolution_owner="prescriber",
+                    spacing_solvable=False,
+                    interaction_context=_compute_interaction_context([aman_drug, thz], any_chronic),
+                    mechanism_type="PK",
+                    shared_pathways=["Secreción tubular renal (reducción del aclaramiento de Amantadina)"],
+                    title_es=f"Amantadina + {short_thz}: reducción de eliminación renal de amantadina (toxicidad SNC)",
+                    patient_title_es=f"{short_thz} puede hacer que Amantadina se acumule más en tu cuerpo",
+                    patient_summary_es=(
+                        f"Los diuréticos tiazídicos y afines como {short_thz} reducen la salida renal de amantadina, "
+                        "elevando el riesgo de mareo, confusión, alucinaciones o sacudidas musculares."
+                    ),
+                    clinical_detail_es=(
+                        f"Efecto de clase tiazida/tiazida-like ({short_thz}): disminuye la secreción tubular renal de amantadina "
+                        "(f_e ≈ 90%), elevando niveles plasmáticos y riesgo de toxicidad neuropsiquiátrica especialmente en ERC."
+                    ),
+                    red_flag_symptoms_es=["confusión aguda o alucinaciones", "sacudidas musculares (mioclonías)", "mareo intenso"],
+                    symptoms_to_watch_es=["confusión", "alucinaciones", "mioclonías"],
+                    management_es="Ajustar estrictamente la dosis de amantadina según TFGe o valorar diurético/alternativa neurológica sin competencia tubular.",
+                    source="FDA Amantadine SPL §7 · AEMPS SmPC (Efecto de clase tiazidas)",
+                )
+            )
+
     mmf_drug = drug_by_en.get("mycophenolate")
-    if mmf_drug is not None:
+    if mmf_drug is not None and mmf_drug.confirmed_formulation != "mycophenolate_ec_mps":
         for acid_blocker in drugs:
             if acid_blocker.inn_en == "mycophenolate" or not _is_ppi_or_pcab_drug(acid_blocker):
                 continue

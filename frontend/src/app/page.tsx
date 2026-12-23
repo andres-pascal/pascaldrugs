@@ -330,6 +330,9 @@ export default function HomePage() {
   const [purposes, setPurposes] = useState<Record<string, string>>({});
   const [doses, setDoses] = useState<Record<string, string>>({});
   const [prescribers, setPrescribers] = useState<Record<string, string>>({});
+  const [confirmedFormulations, setConfirmedFormulations] = useState<Record<string, "mycophenolate_ec_mps">>({});
+  const confirmedFormulationsRef = useRef<Record<string, "mycophenolate_ec_mps">>({});
+  confirmedFormulationsRef.current = confirmedFormulations;
   const [quickTestDrug, setQuickTestDrug] = useState<string | null>(null);
   const [lastExploratoryIntegration, setLastExploratoryIntegration] = useState<{
     added: string[];
@@ -346,6 +349,7 @@ export default function HomePage() {
     prevPurposes: Record<string, string>;
     prevDoses: Record<string, string>;
     prevPrescribers: Record<string, string>;
+    prevConfirmedFormulations?: Record<string, "mycophenolate_ec_mps">;
   } | null>(null);
   const [profile, setProfile] = useState<PatientProfileInput>(DEFAULT_PROFILE);
   const [careContext, setCareContext] = useState<CareContextInput>(DEFAULT_CARE_CONTEXT);
@@ -814,7 +818,9 @@ export default function HomePage() {
       quickDrug: string | null = null,
       overrideScheduleConfig: PrintableScheduleConfig | null = null,
       targetModuleAfter: "summary" | "by_drug" | "schedule" | "interactions" | "guidelines" | "exams" | "symptoms" = "summary",
+      confirmedFormulationsOverride?: Record<string, "mycophenolate_ec_mps">,
     ) => {
+      const formToUse = confirmedFormulationsOverride ?? confirmedFormulationsRef.current;
       const effectiveMeds =
         quickDrug && !medsToAnalyze.some((m) => m.toLowerCase() === quickDrug.toLowerCase())
           ? [...medsToAnalyze, quickDrug]
@@ -832,6 +838,7 @@ export default function HomePage() {
         purposes: purposesToUse,
         doses: dosesToUse,
         prescribers: prescribersToUse,
+        confirmedFormulations: formToUse,
         quickTestDrug: quickDrug,
         profile: profileToUse,
         careContext: careContextToUse,
@@ -863,6 +870,7 @@ export default function HomePage() {
           purpose_code: purposesToUse[key] || null,
           dose_text: dosesToUse[key]?.trim() || null,
           prescriber_tag: prescribersToUse[key]?.trim() || null,
+          confirmed_formulation: formToUse[key] || null,
         };
       });
 
@@ -1640,6 +1648,7 @@ export default function HomePage() {
       prevPurposes: { ...purposes },
       prevDoses: { ...doses },
       prevPrescribers: { ...prescribers },
+      prevConfirmedFormulations: { ...confirmedFormulations },
       prevAgreedPlan:
         options.prevAgreedPlanSnapshot !== undefined ? options.prevAgreedPlanSnapshot : agreedPlan,
       returnModule: options.returnModule || (batch.length > 0 ? "summary" : "guidelines"),
@@ -1652,6 +1661,7 @@ export default function HomePage() {
     const nextPurposes: Record<string, string> = { ...purposes };
     const nextDoses: Record<string, string> = { ...doses };
     const nextPrescribers: Record<string, string> = { ...prescribers };
+    const nextFormulations: Record<string, "mycophenolate_ec_mps"> = { ...confirmedFormulations };
 
     const resolveMatchingKeys = (rawName: string): Set<string> => {
       const k = rawName.trim().toLowerCase();
@@ -1712,6 +1722,26 @@ export default function HomePage() {
         }
       }
 
+      // Phase 1B: Process explicit MBE deprescribing removals (e.g. AGA/ACG redundant PPI) cleanly (1-click Undo restores!)
+      for (const mut of batch) {
+        if (mut.kind !== "deprescribe") continue;
+        const depKeys = resolveMatchingKeys(mut.drugName);
+        const beforeLen = nextMeds.length;
+        nextMeds = nextMeds.filter((m) => !depKeys.has(m.toLowerCase()));
+        nextChronic = nextChronic.filter((m) => !depKeys.has(m.toLowerCase()));
+        for (const dk of depKeys) {
+          delete nextStages[dk];
+          delete nextSources[dk];
+          delete nextPurposes[dk];
+          delete nextDoses[dk];
+          delete nextPrescribers[dk];
+          delete nextFormulations[dk];
+        }
+        if (nextMeds.length < beforeLen) {
+          batchParts.push(`Retirar ${mut.drugName}`);
+        }
+      }
+
       // Phase 2: Process ALL temporary pauses (mark as `paused_md` without erasing drug history!)
       for (const mut of batch) {
         if (mut.kind !== "pause") continue;
@@ -1728,6 +1758,23 @@ export default function HomePage() {
           batchParts.push(
             `Pausa ${mut.drugName}${mut.resumeDays ? ` (${mut.resumeDays} d)` : ""}`,
           );
+        }
+      }
+
+      // Phase 2B: Process persistent formulation confirmations (e.g. Myfortic® / EC-MPS -> closes the loop on re-analyze!)
+      for (const mut of batch) {
+        if (mut.kind !== "confirm_formulation") continue;
+        const formKeys = resolveMatchingKeys(mut.drugName);
+        let matchedForm = false;
+        for (const m of nextMeds) {
+          const mk = m.toLowerCase();
+          if (formKeys.has(mk)) {
+            nextFormulations[mk] = mut.formulation;
+            matchedForm = true;
+          }
+        }
+        if (matchedForm) {
+          batchParts.push(`Formulación EC-MPS (${mut.drugName})`);
         }
       }
 
@@ -1810,6 +1857,7 @@ export default function HomePage() {
     setPurposes(nextPurposes);
     setDoses(nextDoses);
     setPrescribers(nextPrescribers);
+    setConfirmedFormulations(nextFormulations);
     setLastExploratoryIntegration({
       added: actuallyAdded.length > 0 ? actuallyAdded : cleanedList,
       replaced: replaceClean,
@@ -1834,6 +1882,7 @@ export default function HomePage() {
         null,
         null,
         "summary",
+        nextFormulations,
       );
     } else if (typeof window !== "undefined") {
       window.setTimeout(() => {
@@ -1853,6 +1902,8 @@ export default function HomePage() {
     setPurposes(snap.prevPurposes);
     setDoses(snap.prevDoses);
     setPrescribers(snap.prevPrescribers);
+    const restoredFormulations = snap.prevConfirmedFormulations || {};
+    setConfirmedFormulations(restoredFormulations);
     if (snap.prevAgreedPlan !== undefined) {
       setAgreedPlan(snap.prevAgreedPlan);
     }
@@ -1872,6 +1923,7 @@ export default function HomePage() {
         null,
         null,
         snap.returnModule || "guidelines",
+        restoredFormulations,
       );
     }
   };

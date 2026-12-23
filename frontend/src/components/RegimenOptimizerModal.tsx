@@ -136,6 +136,7 @@ function buildOptimizeRequest(
       prescription_source: ds.drug.prescription_source,
       purpose_code: ds.drug.purpose_code,
       dose_text: ds.drug.raw_dose_text,
+      confirmed_formulation: ds.drug.confirmed_formulation || null,
     }));
   return {
     medications: medEntries.map((m) => m.name),
@@ -1428,7 +1429,9 @@ export function RegimenOptimizerModal({
       (s) =>
         (s.action_type === "switch_drug" && Boolean(s.replacement_drug_es)) ||
         s.action_type === "pause_temporary" ||
-        (s.action_type === "add_prophylaxis" && Boolean(s.replacement_drug_es)),
+        s.action_type === "deprescribe" ||
+        ((s.action_type === "add_prophylaxis" || s.action_type === "add_enabler") && Boolean(s.replacement_drug_es)) ||
+        (s.action_type === "formulation_switch" && Boolean(s.confirmed_formulation_code)),
     ),
   );
   const coveredCount = verifiedBundle
@@ -2104,7 +2107,9 @@ export function RegimenOptimizerModal({
                         : covKind === "mitigated_by_protocol"
                           ? { txt: "◎ Mitigado por protocolo", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
                           : covKind === "irreducible_anchor_monitoring"
-                            ? { txt: "🛡️ Vigilancia ancla", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
+                            ? prob.touches_protected_anchor
+                              ? { txt: "🛡️ Vigilancia ancla", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
+                              : { txt: "📋 Vigilancia con umbrales", cls: "bg-slate-100 text-slate-900 ring-slate-300" }
                             : { txt: "○ Pendiente", cls: "bg-rose-100 text-rose-950 ring-rose-300" };
 
                   return (
@@ -2154,6 +2159,27 @@ export function RegimenOptimizerModal({
                             {prob.resolvability_note_es}
                           </div>
                         </div>
+
+                        {/* Dead-End Rescue Diagnostic Banner (v2.32.0 · FDA Criterion 4 transparent escalation) */}
+                        {prob.is_dead_end_rescued && prob.dead_end_banner_es && (
+                          <div className="rounded-xl border border-violet-300 bg-violet-50/80 px-3 py-2 text-[11px] leading-relaxed text-violet-950">
+                            <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-violet-900">
+                              <span>🧭 Rescate por Guías Clínicas activado</span>
+                              {prob.dead_end_reason_code && (
+                                <span className="rounded-full bg-violet-200/80 px-2 py-0.5 text-[9.5px] font-extrabold text-violet-950">
+                                  {prob.dead_end_reason_code === "D4_LOCAL_SCARCITY"
+                                    ? "Escasez / exclusión local"
+                                    : prob.dead_end_reason_code === "D3_PROTECTED_ANCHOR"
+                                      ? "Fármaco ancla protegido"
+                                      : prob.dead_end_reason_code === "D2_PATIENT_STATE_CONTRA"
+                                        ? "Restricción orgánico-metabólica"
+                                        : "Misma clase agotada"}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5">{prob.dead_end_banner_es}</p>
+                          </div>
+                        )}
                       </div>
 
                       {/* Auto-Resolved Sibling Banner OR Option Radio List */}
@@ -2219,6 +2245,35 @@ export function RegimenOptimizerModal({
                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
                                           {opt.suitability_badge_es}
                                         </span>
+                                        {opt.rescue_kind && opt.rescue_kind !== "monitoring_protocol" && (
+                                          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-950 ring-1 ring-violet-300">
+                                            {opt.rescue_kind === "add_enabler"
+                                              ? "➕ Habilitador MBE"
+                                              : opt.rescue_kind === "deprescribe"
+                                                ? "✂️ Deprescripción MBE"
+                                                : opt.rescue_kind === "formulation_switch"
+                                                  ? "🧪 Cambio de sal / EC-MPS"
+                                                  : "🧭 Escalada por Guía"}
+                                          </span>
+                                        )}
+                                        {opt.epistemic_layer && (
+                                          <span
+                                            className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ${
+                                              opt.epistemic_layer === "E1_DIRECT"
+                                                ? "bg-teal-50 text-teal-900 ring-teal-300"
+                                                : opt.epistemic_layer === "E2_MECHANISTIC"
+                                                  ? "bg-sky-50 text-sky-900 ring-sky-300"
+                                                  : "bg-amber-50 text-amber-950 ring-amber-300"
+                                            }`}
+                                            title={opt.audit_proof?.epistemic_label_es || opt.epistemic_layer}
+                                          >
+                                            {opt.epistemic_layer === "E1_DIRECT"
+                                              ? "E1 · Directa"
+                                              : opt.epistemic_layer === "E2_MECHANISTIC"
+                                                ? "E2 · Mecanística"
+                                                : "E3 · Orientativa"}
+                                          </span>
+                                        )}
                                         {opt.auto_resolves_sibling_problem_ids.length > 0 && (
                                           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
                                             ⚡ Limpia +{opt.auto_resolves_sibling_problem_ids.length} problema(s) más
@@ -2271,6 +2326,27 @@ export function RegimenOptimizerModal({
                                         <div className="flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-900">
                                           <FlaskConical className="h-3 w-3 shrink-0" />
                                           <span>Monitoreo sugerido: {opt.monitoring_labs_es.join(" · ")}</span>
+                                        </div>
+                                      )}
+
+                                      {/* 34-Country Local Formulary Access & Explicit Clinical Thresholds (Criterion 4) */}
+                                      {opt.local_access_badge_es && (
+                                        <div className="text-[10px] font-semibold text-slate-600">
+                                          🏥 Acceso local: <span className="text-slate-800">{opt.local_access_badge_es}</span>
+                                        </div>
+                                      )}
+
+                                      {opt.monitoring_thresholds_es && opt.monitoring_thresholds_es.length > 0 && (
+                                        <div className="rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-[10px] text-teal-950">
+                                          <strong className="font-extrabold">Umbrales clínicos de vigilancia:</strong>{" "}
+                                          {opt.monitoring_thresholds_es.join(" · ")}
+                                        </div>
+                                      )}
+
+                                      {opt.preserves_pathology_coverage === false && opt.pathology_coverage_warning_es && (
+                                        <div className="flex items-start gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[10.5px] font-bold text-rose-950 ring-1 ring-rose-300">
+                                          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                                          <span>{opt.pathology_coverage_warning_es}</span>
                                         </div>
                                       )}
 
@@ -2338,6 +2414,44 @@ export function RegimenOptimizerModal({
                               </div>
                             );
                           })}
+
+                          {/* E3 Target Mechanistic Profile Card when scarcity or multi-organ constraints exhaust direct options */}
+                          {prob.target_mechanistic_profile && (
+                            <div className="rounded-xl border border-amber-300 bg-amber-50/75 p-3 text-[11px] text-amber-950 space-y-1">
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span className="font-extrabold text-amber-950">
+                                  🎯 Perfil mecanístico objetivo (sin alternativa directa disponible)
+                                </span>
+                                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[9.5px] font-extrabold text-amber-950">
+                                  E3 · Orientación mecanística
+                                </span>
+                              </div>
+                              <div>
+                                <strong>Objetivo terapéutico:</strong> {prob.target_mechanistic_profile.therapeutic_goal_es}
+                              </div>
+                              {prob.target_mechanistic_profile.required_mechanisms_es.length > 0 && (
+                                <div>
+                                  <strong>Mecanismo buscado:</strong>{" "}
+                                  {prob.target_mechanistic_profile.required_mechanisms_es.join(" · ")}
+                                </div>
+                              )}
+                              {prob.target_mechanistic_profile.excluded_pathways_es.length > 0 && (
+                                <div>
+                                  <strong>Vías a evitar:</strong>{" "}
+                                  {prob.target_mechanistic_profile.excluded_pathways_es.join(" · ")}
+                                </div>
+                              )}
+                              {prob.target_mechanistic_profile.example_reference_inns_es.length > 0 && (
+                                <div>
+                                  <strong>Moléculas de referencia en guías:</strong>{" "}
+                                  {prob.target_mechanistic_profile.example_reference_inns_es.join(", ")}
+                                </div>
+                              )}
+                              <div className="text-[10px] text-amber-900/90">
+                                {prob.target_mechanistic_profile.no_samd_disclaimer_es}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
                     </article>

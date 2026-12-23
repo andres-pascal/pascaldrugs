@@ -376,7 +376,22 @@
   },
   {
     "inns": [
-      "terbinafine",
+      "terbinafine"
+    ],
+    "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
+    "condition_label_es": "Onicomicosis y Dermatofitosis (Antifúngico Sistémico / Tópico)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en onicomicosis (vía oral: inhibidor fuerte CYP2D6 y control hepático)",
+    "guideline_short_es": "AAD / Guías Dermatológicas",
+    "recommendation_grade_es": "Uso Dirigido (CYP2D6 en vía oral)",
+    "grade_note_key": "AAD_EDF_STRONG",
+    "clinical_rationale_es": "Antifúngico alilamínico de primera línea en onicomicosis; por vía oral actúa como inhibidor potente de CYP2D6 y requiere revisar perfil hepático e interacciones (betabloqueantes, tricíclicos, tamoxifeno).",
+    "patient_plain_es": "Trata infecciones por hongos en uñas o piel; si lo tomas en pastillas, revisa siempre si cruza con otros remedios y realiza tus controles hepáticos.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "griseofulvin",
       "ciclopirox",
       "amorolfine",
@@ -394,14 +409,14 @@
       "hydroquinone"
     ],
     "guideline_id": "dermatology_ad_psoriasis_acne_aad_edf",
-    "condition_label_es": "Micosis Cutáneas/Ungueales, Infecciones Locales y Alopecia",
+    "condition_label_es": "Dermatología · Micosis Locales, Infecciones Cutáneas y Alopecia",
     "treatment_line_code": "rescue_symptomatic",
-    "treatment_line_label_es": "Terapia dermatológica dirigida (alerta CYP2D6 en terbinafina oral)",
+    "treatment_line_label_es": "Terapia dermatológica dirigida (AAD / Guías Dermatológicas)",
     "guideline_short_es": "AAD / Guías Dermatológicas",
     "recommendation_grade_es": "Uso Dirigido",
     "grade_note_key": "AAD_EDF_STRONG",
-    "clinical_rationale_es": "Terbinafina oral es 1.ª línea en onicomicosis (inhibidor potente CYP2D6 + vigilar perfil hepático); tópicos antifúngicos/antibacterianos y minoxidil/imiquimod/hidroquinona con perfil seguro bajo uso acotado.",
-    "patient_plain_es": "Trata hongos, infecciones locales de la piel o caída del cabello; si tomas terbinafina en pastillas, revisa siempre si cruza con otros remedios.",
+    "clinical_rationale_es": "Antifúngicos tópicos/específicos, antibacterianos cutáneos y agentes dermatológicos dirigidos (minoxidil, imiquimod, hidroquinona) con perfil seguro bajo uso acotado y revisión de vía de administración.",
+    "patient_plain_es": "Trata infecciones cutáneas locales, hongos superficiales o condiciones específicas de la piel y el cabello según indicación dermatológica.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -541,37 +556,97 @@
   {
     "inns": [
       "glatiramer acetate",
-      "interferon beta-1a",
+      "interferon beta-1a"
+    ],
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "condition_label_es": "Esclerosis Múltiple (DMT Inyectable Clásica)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "DMT inyectable clásica en esclerosis múltiple (ECTRIMS / EAN)",
+    "guideline_short_es": "ECTRIMS / EAN Esclerosis Múltiple",
+    "recommendation_grade_es": "Recomendación Consolidada (perfil favorable en embarazo)",
+    "grade_note_key": "EULAR_1A",
+    "clinical_rationale_es": "Terapia modificadora inyectable de larga trayectoria en esclerosis múltiple recurrente-remitente con bajo riesgo de interacciones farmacológicas y perfil compatible en embarazo según ECTRIMS/EAN.",
+    "patient_plain_es": "Regula la respuesta inmune para reducir brotes de esclerosis múltiple con un perfil de seguridad ampliamente conocido.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "cyclosporine",
       "sirolimus"
     ],
     "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
-    "condition_label_es": "Esclerosis Múltiple (Inyectables) e Inmunosupresión de Trasplante/Autoinmune",
+    "condition_label_es": "Inmunosupresión de Trasplante / Autoinmune (CNI / mTOR · Nivel Valle)",
     "treatment_line_code": "second_line",
-    "treatment_line_label_es": "DMT clásica de EM (glatirámero/interferón) / Inmunosupresión CNI-mTOR (EULAR / KDIGO)",
-    "guideline_short_es": "ECTRIMS / EAN · KDIGO Trasplante",
-    "recommendation_grade_es": "Recomendación Consolidada (TDM / CYP3A4)",
+    "treatment_line_label_es": "Inmunosupresor ancla CNI/mTOR (KDIGO · TDM niveles valle y alerta CYP3A4)",
+    "guideline_short_es": "KDIGO Trasplante · EULAR",
+    "recommendation_grade_es": "Recomendación Consolidada (TDM estricto)",
     "grade_note_key": "EULAR_1A",
-    "clinical_rationale_es": "Glatirámero e interferón beta-1a (perfil seguro incluso en embarazo en EM); ciclosporina y sirolimus requieren monitoreo de niveles valle (TDM), vigilancia estricta CYP3A4/P-gp y evitar vacunas vivas.",
-    "patient_plain_es": "Regula las defensas en esclerosis múltiple o trasplante; con ciclosporina o sirolimus evita pomelo/toronja y controla niveles en sangre.",
+    "clinical_rationale_es": "Inmunosupresor de margen terapéutico estrecho que exige monitoreo de niveles valle (TDM), vigilancia estricta de inhibidores/inductores CYP3A4/P-gp, control renal/PA y evitar vacunas vivas.",
+    "patient_plain_es": "Protege el órgano trasplantado; evita pomelo/toronja, cumple exactamente tus horarios y controles de nivel en sangre y consulta antes de añadir cualquier medicamento.",
     "secondary_matches_es": [],
     "primary_override": true
   },
   {
     "inns": [
       "nirmatrelvir/ritonavir",
+      "itraconazole",
+      "ketoconazole",
+      "posaconazole",
+      "isavuconazole"
+    ],
+    "guideline_id": "common_infections_who_aware_idsa",
+    "condition_label_es": "Antiviral / Antifúngico Azólico (Inhibidor Fuerte CYP3A4 · Alerta Máxima)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Terapia dirigida OMS/IDSA (inhibidor fuerte CYP3A4 · revisar toda la lista)",
+    "guideline_short_es": "OMS / IDSA · Seguridad CYP3A4",
+    "recommendation_grade_es": "Recomendación Fuerte (conciliación DDI obligatoria)",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Inhibidor potente de CYP3A4 y P-gp con alto potencial de interacciones críticas (estatinas, DOAC, inmunosupresores, calcioantagonistas, antiarrítmicos); conciliar cada medicación concomitante antes de iniciar.",
+    "patient_plain_es": "Antiviral o antifúngico muy eficaz que interactúa intensamente con muchos otros fármacos; revisa toda tu lista de medicamentos con tu médico o farmacéutico antes de empezar.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "brivudine"
+    ],
+    "guideline_id": "common_infections_who_aware_idsa",
+    "condition_label_es": "Herpes Zóster (Antiviral · CONTRAINDICACIÓN MORTAL con 5-FU/Capecitabina)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Antiviral dirigido en herpes zóster (PROHIBIDO con fluoropirimidinas ≥4 semanas)",
+    "guideline_short_es": "EMA / AEMPS Alerta Seguridad Brivudina",
+    "recommendation_grade_es": "Alerta Máxima de Seguridad (DPD)",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Inhibe irreversiblemente la enzima DPD: contraindicación mortal con 5-fluorouracilo, capecitabina, tegafur o flucitosina durante el tratamiento y hasta 4 semanas después de finalizarlo.",
+    "patient_plain_es": "Antiviral para culebrilla (herpes zóster); NUNCA debe usarse si recibes o has recibido recientemente quimioterapia con 5-FU o capecitabina.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "oseltamivir",
       "baloxavir marboxil",
       "valganciclovir",
       "famciclovir",
-      "brivudine",
       "letermovir",
       "maribavir",
-      "itraconazole",
-      "ketoconazole",
-      "posaconazole",
-      "isavuconazole",
-      "flucytosine",
+      "flucytosine"
+    ],
+    "guideline_id": "common_infections_who_aware_idsa",
+    "condition_label_es": "Infecciones Virales (Influenza / CMV / Herpes) y Micosis Especializadas",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "Terapia antiviral / antifúngica dirigida (IDSA · ajustar en función renal)",
+    "guideline_short_es": "IDSA · Guías Infectología",
+    "recommendation_grade_es": "Recomendación Fuerte (revisar TFGe y hemograma)",
+    "grade_note_key": "GRADE_STRONG_HIGH",
+    "clinical_rationale_es": "Antivirales y antimicóticos de especialidad dirigidos a patógeno confirmado; verificar ajuste por función renal, interacciones por transportadores/CYP y toxicidad hematológica según agente.",
+    "patient_plain_es": "Tratamiento dirigido contra virus u hongos específicos; completa exactamente los días indicados y avisa si tienes alteración renal.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "meropenem",
       "ertapenem",
       "ceftriaxone",
@@ -598,14 +673,14 @@
       "chloramphenicol"
     ],
     "guideline_id": "common_infections_who_aware_idsa",
-    "condition_label_es": "Infecciones Bacterianas, Virales (COVID/Influenza/CMV/Herpes) y Micosis Sistémicas",
+    "condition_label_es": "Infecciones Bacterianas (Optimización Antimicrobiana OMS AWaRe / IDSA)",
     "treatment_line_code": "first_line",
-    "treatment_line_label_es": "Uso racional OMS AWaRe / IDSA (alta alerta CYP3A4 en Paxlovid y azoles)",
+    "treatment_line_label_es": "Antibiótico bajo uso racional OMS AWaRe / IDSA (verificar alergia y ajuste renal)",
     "guideline_short_es": "OMS AWaRe · IDSA",
     "recommendation_grade_es": "Recomendación Fuerte (Optimización antimicrobiana)",
     "grade_note_key": "GRADE_STRONG_HIGH",
-    "clinical_rationale_es": "Antimicrobianos y antivirales esenciales según clasificación OMS AWaRe (Access/Watch/Reserve); alerta crítica CYP3A4 en nirmatrelvir/ritonavir y azoles sistémicos, y alerta mortal brivudina + 5-FU/capecitabina.",
-    "patient_plain_es": "Antibiótico, antiviral o antifúngico dirigido; completa el ciclo exacto y revisa siempre interacciones críticas (especialmente con Paxlovid, azoles o brivudina).",
+    "clinical_rationale_es": "Antimicrobiano clasificado bajo el marco OMS AWaRe (Access/Watch/Reserve); verificar alergia a betalactámicos/sulfas, ajuste por función renal/hemodiálisis y duración óptima para evitar resistencias.",
+    "patient_plain_es": "Antibiótico dirigido para infecciones bacterianas; respeta los horarios y completa el ciclo exacto indicado por tu médico.",
     "secondary_matches_es": [],
     "primary_override": true
   },

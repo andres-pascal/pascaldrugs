@@ -47,7 +47,22 @@
   },
   {
     "inns": [
-      "metamizole",
+      "metamizole"
+    ],
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "condition_label_es": "Dolor Agudo / Fiebre (Analgésico Pirazolónico)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Analgésico/antipirético de uso acotado (vigilar signos de agranulocitosis)",
+    "guideline_short_es": "AEMPS / EMA Seguridad Analgésicos",
+    "recommendation_grade_es": "Uso breve · Monitorizar síntomas hematológicos",
+    "grade_note_key": "OARSI_STRONG",
+    "clinical_rationale_es": "Analgésico y antipirético no AINE de uso breve; según alerta EMA/AEMPS vigilar fiebre persistente, escalofríos o úlceras orofaríngeas (agranulocitosis).",
+    "patient_plain_es": "Alivia el dolor agudo o la fiebre alta; avisa de inmediato a un médico si aparece fiebre inexplicable o dolor fuerte de garganta.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "nefopam",
       "diacerein",
       "chondroitin",
@@ -62,12 +77,12 @@
     "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
     "condition_label_es": "Dolor Agudo / Artrosis (Analgésico / AINE Alternativo)",
     "treatment_line_code": "second_line",
-    "treatment_line_label_es": "2.ª línea o alternativa regional (vigilar agranulocitosis en metamizol)",
-    "guideline_short_es": "OARSI / AEMPS Seguridad Analgésicos",
-    "recommendation_grade_es": "Uso acotado · Monitorizar seguridad",
+    "treatment_line_label_es": "2.ª línea o alternativa regional en dolor/artrosis (OARSI · mínima dosis eficaz)",
+    "guideline_short_es": "OARSI / Seguridad Analgésicos y AINE",
+    "recommendation_grade_es": "Uso acotado · Vigilar perfil GI, renal y CV",
     "grade_note_key": "OARSI_STRONG",
-    "clinical_rationale_es": "Alternativas analgésicas y AINE de uso acotado; en metamizol (dipirona) vigilar signos precoces de agranulocitosis (fiebre, escalofríos, llagas en boca/garganta) según alerta AEMPS/EMA.",
-    "patient_plain_es": "Ayuda a aliviar dolor moderado; con metamizol/dipirona avisa de inmediato si presentas fiebre inexplicable o dolor fuerte de garganta.",
+    "clinical_rationale_es": "Alternativas analgésicas, condroprotectores o AINE de uso acotado por el menor tiempo posible; en AINE vigilar mucosa gástrica, función renal y presión arterial.",
+    "patient_plain_es": "Ayuda a aliviar dolor o inflamación articular; úsalo a la menor dosis efectiva y evita combinar varios antiinflamatorios al mismo tiempo.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -119,11 +134,56 @@
   },
   {
     "inns": [
-      "ketorolac",
+      "ketorolac"
+    ],
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "condition_label_es": "Dolor Agudo Moderado-Severo (AINE Potente · Máximo ≤5 días)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Uso estrictamente breve ≤5 días (alto riesgo GI/renal · evitar en ≥65 años)",
+    "guideline_short_es": "FDA / EMA / AEMPS Seguridad AINE",
+    "recommendation_grade_es": "Precaución reforzada · Límite ≤5 días",
+    "grade_note_key": "OARSI_STRONG",
+    "clinical_rationale_es": "AINE de alto riesgo de hemorragia digestiva y lesión renal aguda; la ficha técnica limita la duración total a ≤5 días y desaconseja su uso en adultos mayores o ERC.",
+    "patient_plain_es": "Analgésico fuerte reservado solo para pocos días; no prolongues su uso ni lo combines con otros antiinflamatorios.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "meperidine"
+    ],
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "condition_label_es": "Dolor Agudo (Opioide Desaconsejado · Neurotoxicidad por Normeperidina)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Evitar como analgésico rutinario (riesgo neurotóxico y serotoninérgico)",
+    "guideline_short_es": "CDC Opioids · Seguridad Geriátrica / Renal",
+    "recommendation_grade_es": "Evitar / Preferir alternativa más segura",
+    "grade_note_key": "OARSI_STRONG",
+    "clinical_rationale_es": "El metabolito normeperidina se acumula en ERC y adultos mayores provocando delirio y convulsiones; contraindicada con IMAO y alto riesgo serotoninérgico.",
+    "patient_plain_es": "Analgésico potente hoy en desuso rutinario por sus efectos en el sistema nervioso; consulta alternativas más seguras.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "indomethacin",
       "piroxicam",
-      "nimesulide",
-      "meperidine",
+      "nimesulide"
+    ],
+    "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
+    "condition_label_es": "Dolor / Inflamación (AINE de Alto Riesgo GI, Hepático o SNC)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "AINE de alto riesgo GI/renal/hepático · Preferir alternativa más segura",
+    "guideline_short_es": "EMA / AEMPS Seguridad AINE",
+    "recommendation_grade_es": "Precaución reforzada / Uso breve",
+    "grade_note_key": "OARSI_STRONG",
+    "clinical_rationale_es": "AINE con mayor tasa de toxicidad digestiva, renal, SNC o hepatotoxicidad; limitar a cursos cortos cuando no haya una alternativa mejor tolerada.",
+    "patient_plain_es": "Antiinflamatorio con mayor riesgo de irritar estómago, riñón o hígado; úsalo solo si fue indicado por pocos días y evita duplicarlo.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "cyclobenzaprine",
       "orphenadrine",
       "carisoprodol",
@@ -131,14 +191,14 @@
       "chlorzoxazone"
     ],
     "guideline_id": "pain_oa_neuropathic_oarsi_neupsig_cdc",
-    "condition_label_es": "Dolor / Espasmo (Alto Riesgo GI, Renal, Hepático o Geriátrico)",
+    "condition_label_es": "Contractura Muscular (Relajante Sedante / Anticolinérgico)",
     "treatment_line_code": "avoid_caution",
-    "treatment_line_label_es": "Uso muy acotado o evitar en ≥65 años (ketorolaco ≤5 d; meperidina evitar)",
-    "guideline_short_es": "FDA / EMA / AEMPS Seguridad · Criterios Geriátricos",
-    "recommendation_grade_es": "Precaución reforzada / Preferir alternativa más segura",
+    "treatment_line_label_es": "Relajante muscular de uso breve · Evitar en ≥65 años por sedación/caídas",
+    "guideline_short_es": "Seguridad Geriátrica · Guías Dolor Lumbar",
+    "recommendation_grade_es": "Uso acotado · Revisar carga sedante/anticolinérgica",
     "grade_note_key": "OARSI_STRONG",
-    "clinical_rationale_es": "Fármacos con mayor perfil de toxicidad (ketorolaco hemorragia/IRA ≤5 d; nimesulida hepatotoxicidad; indometacina/piroxicam GI/SNC; meperidina neurotoxicidad; relajantes anticolinérgicos caídas/delirium en mayores).",
-    "patient_plain_es": "Puede dar más efectos secundarios en estómago, riñón o causar sueño y mareos; úsalo solo si fue indicado por pocos días y consulta opciones más suaves.",
+    "clinical_rationale_es": "Relajantes musculares de acción central con marcada sedación o carga anticolinérgica y riesgo de caídas/delirium en adultos mayores; limitar a ciclos muy cortos.",
+    "patient_plain_es": "Puede causar sueño intenso, mareo o boca seca; evita conducir si notas somnolencia y no lo mezcles con otros sedantes.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -219,12 +279,57 @@
   },
   {
     "inns": [
-      "methotrexate",
+      "methotrexate"
+    ],
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "condition_label_es": "Artritis Reumatoide / Autoinmune (DMARD Ancla · Pauta SEMANAL)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea ancla en AR (EULAR · toma estrictamente SEMANAL + ácido fólico)",
+    "guideline_short_es": "EULAR AR 2025 · Alerta ISMP Semanal",
+    "recommendation_grade_es": "EULAR Nivel 1A (Fuerte)",
+    "grade_note_key": "EULAR_1A",
+    "clinical_rationale_es": "Fármaco ancla de primera línea en artritis reumatoide y psoriasis; pauta estrictamente SEMANAL acompañada de ácido fólico, control hematológico/hepático/renal y anticoncepción estricta.",
+    "patient_plain_es": "Protege tus articulaciones frenando la inflamación; recuerda que se toma SOLO 1 día fijo por semana (nunca a diario) acompañado de ácido fólico.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "mycophenolate",
+      "azathioprine"
+    ],
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "condition_label_es": "Inmunosupresión de Trasplante / Nefritis Lúpica / Autoinmune",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea inmunosupresor ancla (EULAR LES/NL · KDIGO Trasplante)",
+    "guideline_short_es": "EULAR LES/NL 2025 · KDIGO Trasplante",
+    "recommendation_grade_es": "EULAR Nivel 1A / KDIGO 1B",
+    "grade_note_key": "EULAR_1A",
+    "clinical_rationale_es": "Antiproliferativo inmunosupresor de primera línea en nefritis lúpica y profilaxis de rechazo de trasplante; requiere hemograma periódico, evitar vacunas vivas y confirmar compatibilidad con protectores gástricos o alopurinol según molécula.",
+    "patient_plain_es": "Protege el órgano trasplantado o controla la inflamación autoinmune; nunca lo suspendas por tu cuenta y cumple los controles de sangre y medidas de anticoncepción si aplica.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "leflunomide",
       "sulfasalazine",
-      "hydroxychloroquine",
-      "azathioprine",
-      "mycophenolate",
+      "hydroxychloroquine"
+    ],
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "condition_label_es": "Reumatología / LES / AR (DMARD Convencional Sintético)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea DMARD convencional (EULAR AR/LES 2025)",
+    "guideline_short_es": "EULAR AR / LES 2025",
+    "recommendation_grade_es": "EULAR Nivel 1A (Fuerte)",
+    "grade_note_key": "EULAR_1A",
+    "clinical_rationale_es": "Inmunomodulador convencional modificador de enfermedad en artritis reumatoide o lupus eritematoso sistémico; mantener vigilancia de perfil hepático, hemograma o revisión oftalmológica según fármaco.",
+    "patient_plain_es": "Controla de fondo la inflamación autoinmune para proteger tus articulaciones y órganos; asiste a tus controles periódicos de laboratorio.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "prednisone",
       "prednisolone",
       "methylprednisolone",
@@ -234,14 +339,14 @@
       "triamcinolone"
     ],
     "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
-    "condition_label_es": "Enfermedades Autoinmunes / Reumatología (DMARD Convencional / Corticoide Puente)",
+    "condition_label_es": "Corticoide Sistémico (Terapia Puente o Antiinflamatoria)",
     "treatment_line_code": "first_line",
-    "treatment_line_label_es": "1.ª línea ancla (EULAR AR/LES · Metotrexato SEMANAL + Ácido Fólico)",
-    "guideline_short_es": "EULAR AR 2025 · EULAR LES 2025",
-    "recommendation_grade_es": "EULAR Nivel 1A (Fuerte)",
+    "treatment_line_label_es": "Terapia puente / antiinflamatoria (EULAR · mínima dosis y descenso gradual)",
+    "guideline_short_es": "EULAR AR / LES 2025",
+    "recommendation_grade_es": "EULAR Nivel 1A (limitar duración)",
     "grade_note_key": "EULAR_1A",
-    "clinical_rationale_es": "Pilares inmunomoduladores de primera línea: metotrexato estrictamente SEMANAL (alerta ISMP); hidroxicloroquina base en LES; corticoides solo como puente breve a mínima dosis; anticoncepción estricta en MTX/leflunomida/micofenolato.",
-    "patient_plain_es": "Controla la inflamación autoinmune protegiendo tus articulaciones y órganos; respeta el esquema exacto (metotrexato solo 1 día por semana) y tus análisis periódicos.",
+    "clinical_rationale_es": "Glucocorticoide eficaz como puente breve o control de brotes inflamatorios; reducir a la mínima dosis efectiva lo antes posible y evitar retirada brusca tras uso prolongado.",
+    "patient_plain_es": "Reduce rápidamente la inflamación; si lo usas por más de dos semanas, nunca lo suspendas de golpe sin la pauta de bajada de tu médico.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -282,18 +387,33 @@
       "tofacitinib",
       "baricitinib",
       "upadacitinib",
-      "filgotinib",
-      "voclosporin"
+      "filgotinib"
     ],
     "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
-    "condition_label_es": "Reumatología / Nefritis Lúpica (Inhibidor JAK / Anticalcineurínico Moderno)",
+    "condition_label_es": "Reumatología / Autoinmune (Inhibidor JAK Oral Dirigido)",
     "treatment_line_code": "third_line_special",
-    "treatment_line_label_es": "Terapia oral dirigida (iJAK: evaluar riesgo CV/edad ≥65 EMA-FDA · Voclosporina en NL)",
+    "treatment_line_label_es": "Terapia oral dirigida iJAK (evaluar riesgo CV/TEV y edad ≥65 · EMA-FDA)",
     "guideline_short_es": "EULAR 2025 · EMA PRAC / FDA",
     "recommendation_grade_es": "EULAR Nivel 1A (con filtro de seguridad CV/edad)",
     "grade_note_key": "EULAR_1A",
-    "clinical_rationale_es": "Inhibidores JAK orales eficaces pero sujetos a evaluación estricta de riesgo cardiovascular, tromboembólico, neoplásico y edad ≥65 años (EMA/FDA); voclosporina exige control renal/PA y evitar CYP3A4 potentes.",
-    "patient_plain_es": "Tratamiento oral avanzado para enfermedades autoinmunes que requiere controles periódicos de sangre, lípidos y presión arterial.",
+    "clinical_rationale_es": "Inhibidor JAK oral de alta eficacia sujeto a evaluación previa de riesgo cardiovascular, tromboembólico, neoplásico y edad ≥65 años según restricciones EMA PRAC / FDA.",
+    "patient_plain_es": "Tratamiento oral avanzado para enfermedades autoinmunes que requiere controles periódicos de sangre, lípidos y riesgo cardiovascular.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "voclosporin"
+    ],
+    "guideline_id": "autoimmune_rheum_ms_eular_ectrims",
+    "condition_label_es": "Nefritis Lúpica Activa (Anticalcineurínico Oral Moderno)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Terapia dirigida en nefritis lúpica (EULAR LES/NL · vigilar TFGe y CYP3A4)",
+    "guideline_short_es": "EULAR LES/NL 2025 · KDIGO",
+    "recommendation_grade_es": "EULAR Nivel 1B (control renal/PA)",
+    "grade_note_key": "EULAR_1A",
+    "clinical_rationale_es": "Inhibidor de calcineurina aprobado en nefritis lúpica activa junto con micofenolato; exige control estrecho de TFGe, presión arterial y evitar inhibidores/inductores fuertes CYP3A4.",
+    "patient_plain_es": "Protege el riñón en nefritis lúpica; controla periódicamente tu presión arterial, creatinina y evita pomelo o interacciones sin revisión.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -324,44 +444,134 @@
     "inns": [
       "vonoprazan",
       "fexuprazan",
-      "tegoprazan",
-      "dexlansoprazole",
-      "famotidine",
+      "tegoprazan"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Reflujo Gastroesofágico (ERGE) / Úlcera (Bloqueador Ácido P-CAB)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en ERGE / supresión ácida (P-CAB sin choque CYP2C19 · vigilar pH)",
+    "guideline_short_es": "ACG GERD · Gastroenterología",
+    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Bloqueador ácido competitivo de potasio (P-CAB) de acción rápida independiente de ayuno y sin inhibición relevante de CYP2C19; eleva de forma potente el pH gástrico (vigilar fármacos ácido-dependientes como micofenolato mofetilo o atazanavir).",
+    "patient_plain_es": "Controla de forma potente la acidez y protege el esófago; avisa siempre si tomas medicamentos de trasplante o VIH cuya absorción depende del ácido del estómago.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "dexlansoprazole"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Reflujo Gastroesofágico (ERGE) / Úlcera (IBP de Liberación Dual)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en ERGE / supresión ácida (IBP · ACG)",
+    "guideline_short_es": "ACG GERD · Gastroenterología",
+    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Inhibidor de bomba de protones de liberación dual eficaz en ERGE erosiva y no erosiva; reevaluar indicación en uso prolongado y vigilar absorción de fármacos ácido-dependientes.",
+    "patient_plain_es": "Controla el reflujo y la acidez del estómago; en tratamientos largos, revisa periódicamente con tu médico si sigue siendo necesario.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "famotidine"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Reflujo Leve / Dispepsia / Protección Gástrica (Antagonista H2)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Antagonista H2 de supresión ácida (sin choque CYP2C19 · ajustar en ERC)",
+    "guideline_short_es": "ACG GERD · Seguridad Renal",
+    "recommendation_grade_es": "Alternativa / Desescalada desde IBP",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Antagonista selectivo de receptores H2 sin inhibición relevante de CYP2C19; útil para desescalar IBP o aliviar reflujo leve/nocturno, ajustando dosis si TFGe <50–60 mL/min.",
+    "patient_plain_es": "Reduce la acidez del estómago de forma más suave que un omeprazol y tiene menos cruces hepáticos; requiere ajuste si existe función renal disminuida.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "sodium alginate",
       "sucralfate",
       "almagate",
       "simethicone"
     ],
     "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
-    "condition_label_es": "Reflujo Gastroesofágico (ERGE) / Úlcera / Dispepsia",
-    "treatment_line_code": "first_line",
-    "treatment_line_label_es": "1.ª línea en ERGE / supresión ácida (ACG · P-CAB sin choque CYP2C19)",
+    "condition_label_es": "Barrera Antirreflujo / Mucoprotector / Antiflatulento Local",
+    "treatment_line_code": "rescue_symptomatic",
+    "treatment_line_label_es": "Protección de barrera o rescate sintomático local (ACG · separar si contiene cationes)",
     "guideline_short_es": "ACG GERD · Gastroenterología",
-    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "recommendation_grade_es": "Rescate sintomático / barrera física",
     "grade_note_key": "ECCO_STRONG",
-    "clinical_rationale_es": "Supresores ácidos (P-CAB modernos de acción rápida sin dependencia de ayuno ni inhibición CYP2C19; anti-H2 famotidina; protectores de barrera como alginato/sucralfato que requieren separación de otros fármacos).",
-    "patient_plain_es": "Controla el ardor y protege el esófago y el estómago; recuerda separar sucralfato y antiácidos al menos 2 horas de tus otros medicamentos.",
+    "clinical_rationale_es": "Agentes de acción física local sobre mucosa o contenido gástrico sin inhibición CYP450 ni bloqueo sistémico del pH; separar ≥2 h de levotiroxina, quinolonas o inmunosupresores cuando contengan sales de aluminio/magnesio.",
+    "patient_plain_es": "Alivia el ardor o gases de forma local sin pasar a la sangre; sepáralo al menos 2 horas de tus otros medicamentos si contiene antiácidos minerales.",
     "secondary_matches_es": [],
     "primary_override": true
   },
   {
     "inns": [
       "mesalazine",
-      "vedolizumab",
-      "fidaxomicin",
+      "vedolizumab"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Enfermedad Inflamatoria Intestinal (Colitis Ulcerosa / Crohn)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en enfermedad inflamatoria intestinal (ECCO 2024)",
+    "guideline_short_es": "ECCO EII 2024",
+    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Terapia antiinflamatoria o biológica selectiva intestinal de primera línea en colitis ulcerosa/EII; vigilar función renal periódica en mesalazina.",
+    "patient_plain_es": "Actúa directamente reduciendo la inflamación del intestino para mantener la remisión y prevenir brotes.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "rifaximin",
-      "lactulose",
+      "lactulose"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Encefalopatía Hepática / Profilaxis en Cirrosis",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea en prevención y manejo de encefalopatía hepática (EASL)",
+    "guideline_short_es": "EASL Encefalopatía Hepática",
+    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Pilar no absorbible de acción intraluminal en encefalopatía hepática y prevención de recurrencias en cirrosis con excelente tolerabilidad sistémica.",
+    "patient_plain_es": "Actúa dentro del intestino reduciendo sustancias que pueden causar confusión en enfermedades del hígado.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "fidaxomicin"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Infección por Clostridioides difficile",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea dirigida en infección por C. difficile (IDSA / ESCMID)",
+    "guideline_short_es": "IDSA / ESCMID C. difficile",
+    "recommendation_grade_es": "Recomendación Fuerte · Menor recurrencia",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Antibiótico macrocíclico de mínima absorción sistémica preferido por su menor tasa de recurrencia y preservación de microbiota.",
+    "patient_plain_es": "Antibiótico dirigido que actúa dentro del intestino para tratar la infección por C. difficile cuidando la flora intestinal.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "macrogol"
     ],
     "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
-    "condition_label_es": "Enfermedad Inflamatoria Intestinal (EII) / Encefalopatía / Motilidad",
+    "condition_label_es": "Estreñimiento Crónico (Laxante Osmótico)",
     "treatment_line_code": "first_line",
-    "treatment_line_label_es": "1.ª línea en CU (mesalazina/vedolizumab), encefalopatía (lactulosa/rifaximina) o C. difficile (fidaxomicina)",
-    "guideline_short_es": "ECCO EII 2024 · EASL · IDSA",
-    "recommendation_grade_es": "Recomendación Fuerte · Evidencia Alta",
+    "treatment_line_label_es": "1.ª línea laxante osmótico en estreñimiento crónico (ACG)",
+    "guideline_short_es": "ACG Estreñimiento Crónico",
+    "recommendation_grade_es": "Recomendación Fuerte · Alta tolerabilidad",
     "grade_note_key": "ECCO_STRONG",
-    "clinical_rationale_es": "Pilares gastrointestinales específicos con excelente perfil de seguridad sistémica (mesalazina vigilar creatinina anual; vedolizumab selectivo intestinal; macrogol osmótico de 1.ª línea en estreñimiento).",
-    "patient_plain_es": "Actúa directamente sobre el intestino o la microbiota con alta eficacia y muy buena tolerabilidad.",
+    "clinical_rationale_es": "Laxante osmótico inerte sin absorción sistémica ni interacciones metabólicas relevantes; seguro en adultos mayores y polifarmacia.",
+    "patient_plain_es": "Retiene agua de forma suave en el intestino para facilitar evacuaciones regulares sin irritar el colon.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -417,23 +627,68 @@
   },
   {
     "inns": [
-      "domperidone",
-      "metoclopramide",
+      "domperidone"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Náuseas y Vómitos (Antiemético · Alerta QTc EMA)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Uso estrictamente breve a mínima dosis (alerta QTc / CYP3A4 EMA PRAC)",
+    "guideline_short_es": "EMA PRAC / AEMPS Seguridad Digestiva",
+    "recommendation_grade_es": "Uso acotado · Contraindicada con fármacos QT/CYP3A4",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Antiemético periférico contraindicado con prolongadores de QTc, inhibidores potentes CYP3A4 o hepatopatía moderada-grave; limitar a ≤7 días.",
+    "patient_plain_es": "Se usa pocos días para aliviar náuseas; nunca lo combines con otros fármacos que afecten el ritmo cardíaco sin revisión médica.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "metoclopramide"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Náuseas / Gastroparesia (Antiemético · Máximo ≤5 días)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Uso estrictamente breve ≤5 días (riesgo extrapiramidal · evitar en Parkinson)",
+    "guideline_short_es": "EMA PRAC / AEMPS Seguridad Digestiva",
+    "recommendation_grade_es": "Límite ≤5 días · Contraindicada en Parkinson",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Antagonista dopaminérgico central limitado a ≤5 días por riesgo de discinesia tardía y síntomas extrapiramidales; contraindicado en enfermedad de Parkinson.",
+    "patient_plain_es": "Alivia náuseas durante pocos días; no prolongues su uso más de 5 días ni lo tomes si tienes enfermedad de Parkinson.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "mosapride",
-      "cinitapride",
+      "cinitapride"
+    ],
+    "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
+    "condition_label_es": "Dispepsia / Motilidad Gástrica (Procinético Serotoninérgico)",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Procinético de uso acotado · Revisar interacciones CYP3A4 y QTc",
+    "guideline_short_es": "AEMPS / Seguridad Digestiva",
+    "recommendation_grade_es": "Uso acotado · Revisar interacciones",
+    "grade_note_key": "ECCO_STRONG",
+    "clinical_rationale_es": "Procinéticos digestivos de uso temporal en dispepsia funcional; vigilar interacciones CYP3A4 y evitar uso indefinido sin reevaluación.",
+    "patient_plain_es": "Ayuda al vaciamiento del estómago en ciclos cortos; revisa con tu médico si persisten las molestias.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "scopolamine butylbromide",
       "dicycloverine",
       "pargeverine"
     ],
     "guideline_id": "gi_gerd_ibd_mash_acg_ecco_easl",
-    "condition_label_es": "Náuseas / Cólico Digestivo (Uso Breve · Alerta QTc / SNC)",
+    "condition_label_es": "Cólico Visceral / Espasmo Digestivo (Antiespasmódico Anticolinérgico)",
     "treatment_line_code": "avoid_caution",
-    "treatment_line_label_es": "Uso estrictamente breve (metoclopramida ≤5 d; domperidona alerta QTc EMA)",
-    "guideline_short_es": "EMA PRAC / AEMPS Seguridad Digestiva",
-    "recommendation_grade_es": "Uso acotado · Revisar interacciones QTc/Parkinson",
+    "treatment_line_label_es": "Rescate breve en cólico · Precaución por carga anticolinérgica en ≥65 años",
+    "guideline_short_es": "Seguridad Digestiva y Geriátrica",
+    "recommendation_grade_es": "Uso breve PRN · Vigilar carga ACB/retención",
     "grade_note_key": "ECCO_STRONG",
-    "clinical_rationale_es": "Domperidona contraindicada con fármacos QT/CYP3A4 potentes; metoclopramida contraindicada en Parkinson y limitada a ≤5 días (discinesia tardía); anticolinérgicos digestivos evitar en mayores ≥65 años.",
-    "patient_plain_es": "Se usa por pocos días para náuseas o espasmos; nunca prolongues su uso sin revisión médica y revisa siempre si choca con otros remedios.",
+    "clinical_rationale_es": "Antiespasmódicos con acción antimuscarínica reservados a alivio puntual de cólicos; evitar en glaucoma de ángulo estrecho, retención urinaria o uso crónico en adultos mayores.",
+    "patient_plain_es": "Alivia espasmos o cólicos abdominales puntuales; puede causar boca seca o estreñimiento, úsalo solo durante el episodio indicado.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -611,7 +866,22 @@
   {
     "inns": [
       "mirabegron",
-      "vibegron",
+      "vibegron"
+    ],
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "condition_label_es": "Vejiga Hiperactiva (Agonista Beta-3 Adrenérgico)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea farmacológica (Agonista Beta-3 sin carga anticolinérgica · AUA/SUFU 2024)",
+    "guideline_short_es": "AUA / SUFU OAB 2024 · EAU",
+    "recommendation_grade_es": "Recomendación Fuerte (preferido en ≥65 años)",
+    "grade_note_key": "EAU_STRONG",
+    "clinical_rationale_es": "Agonista beta-3 selectivo que evita la carga anticolinérgica cerebral y la sequedad oral; controlar presión arterial en mirabegrón (y su inhibición moderada CYP2D6).",
+    "patient_plain_es": "Reduce las ganas urgentes y frecuentes de orinar evitando la boca seca y los despistes cognitivos propios de los medicamentos clásicos.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "trospium",
       "solifenacin",
       "fesoterodine",
@@ -619,14 +889,14 @@
       "propiverine"
     ],
     "guideline_id": "urology_bph_oab_eau_aua",
-    "condition_label_es": "Vejiga Hiperactiva (Agonista Beta-3 / Antimuscarínico Selectivo)",
-    "treatment_line_code": "first_line",
-    "treatment_line_label_es": "1.ª línea farmacológica (Beta-3 sin carga anticolinérgica · AUA/SUFU 2024)",
+    "condition_label_es": "Vejiga Hiperactiva (Antimuscarínico Urinario · Vigilar Carga Anticolinérgica)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Antimuscarínico en vejiga hiperactiva (AUA/SUFU 2024 · vigilar carga ACB en ≥65)",
     "guideline_short_es": "AUA / SUFU OAB 2024 · EAU",
-    "recommendation_grade_es": "Recomendación Fuerte (preferir beta-3 en ≥65)",
+    "recommendation_grade_es": "Opción antimuscarínica · Evaluar beta-3 en mayores",
     "grade_note_key": "EAU_STRONG",
-    "clinical_rationale_es": "Mirabegrón (vigilar PA e inhibición CYP2D6) y vibegrón evitan la carga anticolinérgica cerebral; entre antimuscarínicos, trospio tiene mínimo paso al SNC (vigilar glaucoma ángulo estrecho y retención urinaria).",
-    "patient_plain_es": "Reduce las ganas urgentes y frecuentes de orinar; los medicamentos más modernos (mirabegrón/vibegrón) evitan sequedad de boca y somnolencia.",
+    "clinical_rationale_es": "Antimuscarínico eficaz en urgencia urinaria con carga anticolinérgica relevante (trospio presenta menor paso hematoencefálico); vigilar retención urinaria, estreñimiento, glaucoma de ángulo estrecho y cognición en mayores.",
+    "patient_plain_es": "Ayuda a controlar la urgencia urinaria; puede causar boca seca o estreñimiento, por lo que conviene revisarlo en mayores de 65 años.",
     "secondary_matches_es": [],
     "primary_override": true
   },
@@ -634,18 +904,33 @@
     "inns": [
       "sildenafil",
       "tadalafil",
-      "vardenafil",
-      "dapoxetine"
+      "vardenafil"
     ],
     "guideline_id": "urology_bph_oab_eau_aua",
-    "condition_label_es": "Disfunción Eréctil / STUI / Eyaculación Precoz (iPDE5 / ISRS corto)",
+    "condition_label_es": "Disfunción Eréctil / STUI (Inhibidor de PDE5)",
     "treatment_line_code": "first_line",
-    "treatment_line_label_es": "1.ª línea en DE (y tadalafilo 5 mg/día en HPB+DE · PROHIBIDO con nitratos)",
+    "treatment_line_label_es": "1.ª línea en disfunción eréctil (iPDE5 · CONTRAINDICADO con nitratos)",
     "guideline_short_es": "EAU Sexual & Reproductive Health 2024",
     "recommendation_grade_es": "EAU Recomendación Fuerte (Alerta Nitratos)",
     "grade_note_key": "EAU_STRONG",
-    "clinical_rationale_es": "Inhibidores de PDE5 de primera línea (CONTRAINDICACIÓN ABSOLUTA con nitratos o nicorandil/riociguat; vigilar CYP3A4 e hipotensión con alfa-bloqueadores); dapoxetina en eyaculación precoz (vigilar síncope/serotonina).",
-    "patient_plain_es": "Mejora la circulación para la función eréctil (y tadalafilo diario también alivia síntomas prostáticos); NUNCA lo combines con nitratos para el corazón.",
+    "clinical_rationale_es": "Inhibidor de PDE5 de primera línea (tadalafilo 5 mg/día también indicado en HPB+DE); CONTRAINDICACIÓN ABSOLUTA con nitratos orgánicos, nicorandil o riociguat; vigilar CYP3A4 e hipotensión con alfa-bloqueadores.",
+    "patient_plain_es": "Mejora la circulación para la función eréctil; NUNCA lo combines con nitratos ni parches para el dolor de pecho por riesgo grave de bajada de presión.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
+      "dapoxetine"
+    ],
+    "guideline_id": "urology_bph_oab_eau_aua",
+    "condition_label_es": "Eyaculación Precoz (ISRS de Acción Corta)",
+    "treatment_line_code": "first_line",
+    "treatment_line_label_es": "1.ª línea farmacológica a demanda en eyaculación precoz (EAU 2024 · ISRS corto)",
+    "guideline_short_es": "EAU Sexual & Reproductive Health 2024",
+    "recommendation_grade_es": "EAU Recomendación Fuerte (vigilar serotonina/síncope)",
+    "grade_note_key": "EAU_STRONG",
+    "clinical_rationale_es": "Inhibidor selectivo de recaptación de serotonina de acción ultracorta; evitar con IMAO, linezolid u otros serotoninérgicos intensos y vigilar hipotensión ortostática o síncope vasovagal.",
+    "patient_plain_es": "Medicamento tomado a demanda para la eyaculación precoz; tómalo con un vaso lleno de agua y avisa si tomas antidepresivos o sientes mareo al ponerte de pie.",
     "secondary_matches_es": [],
     "primary_override": true
   },

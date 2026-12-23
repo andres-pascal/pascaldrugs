@@ -63,26 +63,41 @@
     "inns": [
       "trazodone",
       "buspirone",
+      "mianserin",
+      "reboxetine",
+      "tianeptine"
+    ],
+    "guideline_id": "depression_anxiety_insomnia_canmat_nice",
+    "condition_label_es": "Depresión / Ansiedad / Insomnio (2.ª Línea No Tricíclica)",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "2.ª línea / Coadyuvante no tricíclico (CANMAT / NICE NG222)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
+    "recommendation_grade_es": "CANMAT Nivel 1–2",
+    "grade_note_key": "CANMAT_L2",
+    "clinical_rationale_es": "Opciones de segunda línea o coadyuvantes fuera de tricíclicos clásicos (con menor carga anticolinérgica); vigilar sedación/ortostatismo y posibles interacciones CYP3A4 o serotoninérgicas.",
+    "patient_plain_es": "Opción de apoyo o segunda línea para ánimo, ansiedad o descanso; puede causar algo de sueño o mareo al inicio.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
       "nortriptyline",
       "amitriptyline",
       "clomipramine",
       "imipramine",
       "desipramine",
       "doxepin",
-      "trimipramine",
-      "mianserin",
-      "reboxetine",
-      "tianeptine"
+      "trimipramine"
     ],
     "guideline_id": "depression_anxiety_insomnia_canmat_nice",
-    "condition_label_es": "Depresión / Ansiedad / Insomnio (2.ª línea o Tricíclico)",
+    "condition_label_es": "Depresión / Dolor Neuropático (Antidepresivo Tricíclico · ATC)",
     "treatment_line_code": "second_line",
-    "treatment_line_label_es": "2.ª línea / Coadyuvante (vigilar carga anticolinérgica y QTc en ATC)",
-    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222",
-    "recommendation_grade_es": "CANMAT Nivel 1–2",
+    "treatment_line_label_es": "2.ª línea tricíclico (ATC · vigilar carga anticolinérgica, QTc y CYP2D6/2C19)",
+    "guideline_short_es": "CANMAT 2023/2024 · NICE NG222 · CPIC",
+    "recommendation_grade_es": "CANMAT Nivel 1–2 (Cautela en ≥65 años)",
     "grade_note_key": "CANMAT_L2",
-    "clinical_rationale_es": "Alternativas de segunda línea (trazodona, buspirona en TAG) o antidepresivos tricíclicos (vigilar ACB, hipotensión ortostática, QTc y CYP2D6/CPIC; preferir nortriptilina sobre amitriptilina si se requiere ATC).",
-    "patient_plain_es": "Opción de segunda línea o apoyo específico para ánimo, ansiedad o sueño; puede causar somnolencia o boca seca al inicio.",
+    "clinical_rationale_es": "Antidepresivo tricíclico con eficacia consolidada pero carga anticolinérgica, ortostatismo, riesgo QTc y dependencia farmacogenética CYP2D6/CYP2C19; preferir nortriptilina sobre amitriptilina si se requiere ATC.",
+    "patient_plain_es": "Antidepresivo clásico usado en depresión, migraña o dolor nervioso; puede producir boca seca, sueño o estreñimiento y requiere ajuste gradual.",
     "secondary_matches_es": [],
     "primary_override": false
   },
@@ -469,19 +484,34 @@
   },
   {
     "inns": [
-      "cilostazol",
+      "cilostazol"
+    ],
+    "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
+    "condition_label_es": "Enfermedad Arterial Periférica (Claudicación Intermitente)",
+    "treatment_line_code": "third_line_special",
+    "treatment_line_label_es": "Vasodilatador/antiagregante en claudicación (contraindicado en IC)",
+    "guideline_short_es": "ESC Enfermedad Arterial Periférica",
+    "recommendation_grade_es": "ESC Clase I (claudicación) · Contraindicado en IC",
+    "grade_note_key": "ESC_IIaB",
+    "clinical_rationale_es": "Mejora la distancia de marcha en claudicación intermitente; contraindicado en cualquier grado de insuficiencia cardíaca y exige ajustar dosis con inhibidores CYP3A4/CYP2C19.",
+    "patient_plain_es": "Mejora la circulación en las piernas para caminar sin dolor; avisa a tu médico si tienes insuficiencia cardíaca o palpitaciones.",
+    "secondary_matches_es": [],
+    "primary_override": true
+  },
+  {
+    "inns": [
       "triflusal",
       "dipyridamole"
     ],
     "guideline_id": "coronary_syndromes_antiplatelet_esc_2024",
-    "condition_label_es": "Enfermedad Arterial Periférica / Antiagregación Vascular",
+    "condition_label_es": "Antiagregación Vascular Alternativa",
     "treatment_line_code": "third_line_special",
-    "treatment_line_label_es": "Antiagregante vascular específico (cilostazol contraindicado en IC)",
-    "guideline_short_es": "ESC Enfermedad Arterial Periférica / Vascular",
-    "recommendation_grade_es": "ESC Clase I (claudicación) · Revisar IC",
+    "treatment_line_label_es": "Antiagregante vascular alternativo en escenarios específicos (ESC)",
+    "guideline_short_es": "ESC Prevención Vascular",
+    "recommendation_grade_es": "Alternativa específica · Vigilar sangrado",
     "grade_note_key": "ESC_IIaB",
-    "clinical_rationale_es": "Cilostazol mejora la distancia de marcha en claudicación intermitente (contraindicado en cualquier grado de insuficiencia cardíaca; inhibidores CYP3A4/2C19 exigen reducir dosis); triflusal y dipiridamol en indicaciones específicas.",
-    "patient_plain_es": "Mejora la circulación arterial evitando coágulos; avisa a tu médico si tienes insuficiencia cardíaca o aparecen hematomas inusuales.",
+    "clinical_rationale_es": "Antiagregantes vasculares empleados en escenarios específicos de prevención secundaria cuando los esquemas estándar no se toleran; vigilar riesgo hemorrágico.",
+    "patient_plain_es": "Ayuda a prevenir coágulos en los vasos sanguíneos; avisa a tu médico si aparecen sangrados o moretones inusuales.",
     "secondary_matches_es": [],
     "primary_override": true
   },

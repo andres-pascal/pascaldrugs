@@ -634,16 +634,18 @@ export function applyOptimizerBundleToPlan({
       }
     }
 
-    // 2. Map optimizer action -> AgreedPlanDecision action_type
+    // 2. Map optimizer action -> AgreedPlanDecision action_type (v2.32.0: supports add_enabler & deprescribe!)
     const mappedAction: TherapeuticOption["action_type"] =
       step.action_type === "formulation_switch"
         ? "dose_adjust"
-        : step.action_type === "add_prophylaxis"
+        : step.action_type === "add_prophylaxis" || step.action_type === "add_enabler"
           ? "switch_drug"
-          : step.action_type;
+          : step.action_type === "deprescribe"
+            ? "pause_temporary"
+            : step.action_type;
 
     const effectiveResumeDays: number | null =
-      mappedAction === "pause_temporary"
+      step.action_type === "pause_temporary"
         ? resumeDaysOverrides[step.option_id] !== undefined
           ? resumeDaysOverrides[step.option_id]
           : step.suggested_resume_days !== undefined
@@ -680,7 +682,7 @@ export function applyOptimizerBundleToPlan({
       option_id: step.option_id,
       action_type: mappedAction,
       target_drug_es:
-        step.action_type === "add_prophylaxis"
+        step.action_type === "add_prophylaxis" || step.action_type === "add_enabler"
           ? step.replacement_drug_es || step.source_drug_es
           : step.source_drug_es,
       label_es: step.summary_es,
@@ -689,8 +691,12 @@ export function applyOptimizerBundleToPlan({
       evidence_kind: evidenceKind,
       evidence_grade_es:
         step.action_type === "monitor_keep"
-          ? "Peldaño 5 · Vigilancia ancla"
-          : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
+          ? "Peldaño 5 · Vigilancia"
+          : step.action_type === "add_enabler"
+            ? "Rescate Guía · Habilitador MBE"
+            : step.action_type === "deprescribe"
+              ? "Deprescripción MBE (AGA/ACG)"
+              : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
       ...(coveredFindingIds.length > 0 ? { acknowledged_finding_ids: coveredFindingIds } : {}),
       ...(step.monitoring_labs_es && step.monitoring_labs_es.length > 0
         ? { monitoring_cues_es: step.monitoring_labs_es.slice(0, 4) }
@@ -725,8 +731,11 @@ export function applyOptimizerBundleToPlan({
         optionId: step.option_id,
         isSelecting: true,
         actionType: mappedAction,
-        // For prophylaxis add-ons (e.g. Thiamine), NEVER stop any existing drug!
-        targetDrugEs: step.action_type === "add_prophylaxis" ? "" : step.source_drug_es,
+        // For prophylaxis & enabler add-ons (e.g. Thiamine, Patiromer, SZC), NEVER stop any existing drug!
+        targetDrugEs:
+          step.action_type === "add_prophylaxis" || step.action_type === "add_enabler"
+            ? ""
+            : step.source_drug_es,
         labelEs: step.summary_es,
         replacementInnEn: step.replacement_drug_inn_en,
         replacementDisplayEs: step.replacement_drug_es,
@@ -738,6 +747,19 @@ export function applyOptimizerBundleToPlan({
         pauseResumeDays: effectiveResumeDays,
       });
       workingPos = syncRes.nextPosologies;
+      if (step.action_type === "deprescribe" && syncRes.matchedTarget) {
+        const stopKey = syncRes.matchedTarget.drug.inn_en.toLowerCase();
+        workingPos = workingPos.map((p) =>
+          p.drug_inn_en.toLowerCase() === stopKey
+            ? {
+                ...p,
+                status: "stop",
+                resume_days: null,
+                timing_note_es: (customNote || "Suspender / deprescribir según guía AGA/ACG").slice(0, 140),
+              }
+            : p,
+        );
+      }
       workingLinked = syncRes.nextLinkedByOption;
       firstExpandKey = firstExpandKey || syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null;
 
@@ -751,12 +773,17 @@ export function applyOptimizerBundleToPlan({
         }
       }
 
-      // 4. Record atomic regimen mutation for multi-change live re-analysis
+      // 4. Record atomic regimen mutation for multi-change live re-analysis (close-the-loop!)
       if (step.action_type === "switch_drug" && step.replacement_drug_es) {
         batchMutations.push({
           kind: "swap",
           replaceDrugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
           addDrugName: step.replacement_drug_es,
+        });
+      } else if (step.action_type === "deprescribe") {
+        batchMutations.push({
+          kind: "deprescribe",
+          drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
         });
       } else if (step.action_type === "pause_temporary") {
         batchMutations.push({
@@ -764,10 +791,19 @@ export function applyOptimizerBundleToPlan({
           drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
           resumeDays: effectiveResumeDays,
         });
-      } else if (step.action_type === "add_prophylaxis" && step.replacement_drug_es) {
+      } else if (
+        (step.action_type === "add_prophylaxis" || step.action_type === "add_enabler") &&
+        step.replacement_drug_es
+      ) {
         batchMutations.push({
           kind: "add",
           addDrugName: step.replacement_drug_es,
+        });
+      } else if (step.action_type === "formulation_switch" && step.confirmed_formulation_code) {
+        batchMutations.push({
+          kind: "confirm_formulation",
+          drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
+          formulation: step.confirmed_formulation_code,
         });
       }
     }

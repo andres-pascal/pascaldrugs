@@ -150,6 +150,7 @@ AKI_RAPID_ACCUMULATORS: frozenset[str] = frozenset({
     "fondaparinux", "dabigatran", "rivaroxaban", "edoxaban", "apixaban",
     "morphine", "meperidine", "hydromorphone", "codeine", "tramadol", "tapentadol",
     "cefepime", "meropenem", "ertapenem", "ceftazidime", "ceftazidime/avibactam",
+    "venlafaxine", "desvenlafaxine", "gliclazide", "amantadine", "sulpiride", "pyridostigmine",
     "cefotaxime", "cefazolin", "piperacillin/tazobactam", "ampicillin",
     "benzylpenicillin", "ciprofloxacin", "levofloxacin", "norfloxacin",
     "vancomycin", "daptomycin", "trimethoprim", "sulfamethoxazole",
@@ -201,7 +202,7 @@ HD_AVOID_OR_CONTRA_INNS: frozenset[str] = frozenset({
     "metformin", "dabigatran", "fondaparinux", "edoxaban", "rivaroxaban",
     "meperidine", "nitrofurantoin", "methenamine", "baclofen", "alendronate",
     "risedronate", "ibandronate", "zoledronic acid", "deferasirox", "sucralfate",
-    "methotrexate", "glibenclamide", "dofetilide", "sotalol", "spironolactone",
+    "methotrexate", "glibenclamide", "gliclazide", "dofetilide", "sotalol", "spironolactone",
     "eplerenone", "finerenone", "amiloride", "triamterene", "magnesium sulfate",
     "oral phosphate salts", "tenofovir disoproxil", "voriconazole", "remdesivir",
 })

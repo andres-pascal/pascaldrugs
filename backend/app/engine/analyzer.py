@@ -14,9 +14,12 @@ from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, find_local_drug
 from app.i18n.drug_names import get_drug_display_name
 from app.data.national_portals import get_national_portals
 from app.data.pgx_confirmation_matrix import (
-    build_data_confidence_assessment,
     build_pgx_confidence_profile,
     get_gene_confirmation_spec,
+)
+from app.engine.data_confidence_engine import (
+    build_data_confidence_assessment,
+    classify_drug_data_coverage,
 )
 from app.db import async_cube_get_all_batch, async_record_unresolved_terms
 from app.engine.burden_and_allergies import (
@@ -1678,8 +1681,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             else:
                 sources_used.add("Guías CPIC (CC0) & Referencias Regulatorias PGx")
 
-        is_curated = drug.inn_en in DRUG_BY_INN_EN or drug.inn_en in ENZYME_ROLES_BY_DRUG
-        data_coverage = "full_curated" if is_curated else "partial_live_only"
+        data_coverage = classify_drug_data_coverage(drug)
 
         score = 0
         tiers_for_drug: list[ActionabilityTier] = []

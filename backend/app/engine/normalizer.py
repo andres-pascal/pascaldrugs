@@ -26,6 +26,7 @@ from app.data.transversal_meta import (
 )
 from app.engine.duplication_resolver import detect_same_class_duplications
 from app.schemas import (
+    ConfirmedFormulationCode,
     DuplicateIngredientAlert,
     MedicationCaseItem,
     NormalizedDrug,
@@ -44,6 +45,7 @@ def _enrich_drug(
     treatment_stage: TreatmentStage | None = None,
     prescription_source: PrescriptionSource = "prescribed_md",
     age_band: str = "40-64",
+    confirmed_formulation: ConfirmedFormulationCode | None = None,
 ) -> NormalizedDrug:
     meta = get_transversal_meta(drug.inn_en, drug.therapeutic_class_es)
     drug.patient_role_es = meta.patient_role_es
@@ -137,6 +139,16 @@ def _enrich_drug(
     drug.reassessment_note_es = reassess_es
     drug.washout_note_es = washout_es
     drug.narrow_therapeutic_index_note_es = narrow_ti_es
+
+    # Persistent formulation confirmation (v2.32.0): explicit API field OR auto-detect Myfortic / EC-MPS query!
+    eff_form = confirmed_formulation
+    if eff_form is None and drug.inn_en == "mycophenolate":
+        q_low = normalize_text(drug.input_query or "")
+        if any(tok in q_low for tok in ("myfortic", "ec-mps", "ec mps", "micofenolato sodic", "mycophenolate sodium")):
+            eff_form = "mycophenolate_ec_mps"
+    if eff_form == "mycophenolate_ec_mps" and drug.inn_en == "mycophenolate":
+        drug.confirmed_formulation = "mycophenolate_ec_mps"
+        drug.confirmed_formulation_label_es = "Micofenolato sódico entérico (Myfortic® / EC-MPS · inmune al pH gástrico)"
     return drug
 
 
@@ -151,6 +163,7 @@ async def normalize_single_input(
     explicit_dose_text: str | None = None,
     prescriber_tag: str | None = None,
     age_band: str = "40-64",
+    confirmed_formulation: ConfirmedFormulationCode | None = None,
     use_live: bool = True,
 ) -> tuple[list[NormalizedDrug], list[str], FetchStatus]:
     cleaned_raw = query.strip()
@@ -201,6 +214,7 @@ async def normalize_single_input(
                         treatment_stage,
                         prescription_source,
                         age_band,
+                        confirmed_formulation,
                     )
                 )
         return expanded, [combo.note_es], "not_found"
@@ -232,6 +246,7 @@ async def normalize_single_input(
                     treatment_stage,
                     prescription_source,
                     age_band,
+                    confirmed_formulation,
                 )
             ],
             [],
@@ -288,6 +303,7 @@ async def normalize_single_input(
                     treatment_stage,
                     prescription_source,
                     age_band,
+                    confirmed_formulation,
                 )
             )
         if is_rx_combo and out:
@@ -376,6 +392,7 @@ async def normalize_drugs(
                 explicit_dose_text=meta.dose_text if meta else None,
                 prescriber_tag=meta.prescriber_tag if meta else None,
                 age_band=age_band,
+                confirmed_formulation=meta.confirmed_formulation if meta else None,
                 use_live=use_live,
             )
             for q, is_chr, meta in expanded_inputs

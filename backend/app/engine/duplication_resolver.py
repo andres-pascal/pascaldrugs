@@ -580,6 +580,74 @@ SAME_CLASS_DUPLICATION_RULES: tuple[SameClassDuplicationRule, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class FunctionalRedundancyRule:
+    """Cross-class functional redundancy rule (v2.32.0: e.g. PPI/P-CAB + H2RA or GLP-1 + DPP-4i)."""
+
+    class_id: str
+    class_label_es: str
+    group_a_inns: frozenset[str]
+    group_b_inns: frozenset[str]
+    severity: str
+    patient_summary_template: str
+    caregiver_action_template: str
+    clinical_detail_template: str
+    guideline_anchor_es: str
+
+
+FUNCTIONAL_REDUNDANCY_RULES: tuple[FunctionalRedundancyRule, ...] = (
+    FunctionalRedundancyRule(
+        class_id="acid_suppression_dual",
+        class_label_es="Supresión ácida dual redundante (IBP/P-CAB + Antagonista H2)",
+        group_a_inns=frozenset(
+            {
+                "omeprazole", "esomeprazole", "pantoprazole", "rabeprazole",
+                "lansoprazole", "dexlansoprazole", "ilaprazole",
+                "vonoprazan", "fexuprazan", "tegoprazan",
+            }
+        ),
+        group_b_inns=frozenset({"famotidine", "cimetidine", "nizatidine", "ranitidine"}),
+        severity="moderate",
+        patient_summary_template=(
+            "Tomas dos protectores gástricos con efecto superpuesto ({names}). Salvo indicación puntual nocturna "
+            "por reflujo refractario, mantener ambos suele ser redundante y añade interacciones o carga renal innecesarias."
+        ),
+        caregiver_action_template=(
+            "Revisar en consulta si basta con conservar un único protector gástrico ({sources}) y confirmar cuál es más compatible con el resto de la receta."
+        ),
+        clinical_detail_template=(
+            "Redundancia funcional de supresión ácida ({names} desde {sources}, A02BC + A02BA): "
+            "salvo pauta documentada de escape ácido nocturno refractario, la coadministración crónica duplica el eje "
+            "antisecretor y suma riesgo de fenoconversión CYP2C19/pH (IBP) o acumulación renal (H2). Guía AGA/ACG Deprescripción."
+        ),
+        guideline_anchor_es="Guía AGA 2022 / ACG ERGE · Evitar supresión ácida dual rutinaria; conservar el agente más compatible",
+    ),
+    FunctionalRedundancyRule(
+        class_id="incretin_axis_dual",
+        class_label_es="Eje incretina dual redundante (Agonista GLP-1/GIP + iDPP-4)",
+        group_a_inns=frozenset(
+            {"semaglutide", "liraglutide", "dulaglutide", "exenatide", "lixisenatide", "tirzepatide"}
+        ),
+        group_b_inns=frozenset(
+            {"sitagliptin", "linagliptin", "vildagliptin", "saxagliptin", "alogliptin", "teneligliptin"}
+        ),
+        severity="major",
+        patient_summary_template=(
+            "Aparecen juntos dos medicamentos para la diabetes del mismo eje hormonal incretina ({names}). "
+            "Las guías ADA desaconsejan combinarlos porque no añaden beneficio glucémico y suman efectos adversos."
+        ),
+        caregiver_action_template=(
+            "Consultar con el médico para suspender el inhibidor DPP-4 al mantener el agonista GLP-1/GIP ({sources})."
+        ),
+        clinical_detail_template=(
+            "Redundancia funcional de eje incretina ({names} desde {sources}, GLP-1/GIP-RA + iDPP-4): "
+            "sin beneficio glucémico adicional y con mayor riesgo digestivo/pancreático. ADA Standards of Care 2026 contraindica su combinación."
+        ),
+        guideline_anchor_es="ADA Standards of Care 2026 · Nunca combinar agonista GLP-1/GIP con inhibidor DPP-4",
+    ),
+)
+
+
 from app.data.country_health_systems import get_country_formulary_short
 
 # Line-code score weights (structured — replaces fragile ES substring match)
@@ -611,6 +679,23 @@ class DrugComparativeProfile:
 
 # High-resolution clinical differentiation facts (Clean-Room FDA SPL / EMA EPAR / ESC / AHA / KDIGO / ADA / ARIA)
 _DRUG_COMPARATIVE_PROFILES: dict[str, DrugComparativeProfile] = {
+    # --- ACID SUPPRESSION COMPARATIVE PROFILES (v2.32.0: Famotidine & Lansoprazole for dual-acid reconciliation) ---
+    "famotidine": DrugComparativeProfile(
+        mechanism_es="Antagonista selectivo de receptores H2 (A02BA · sin inhibición CYP2C19)",
+        guideline_edge_es="Alternativa preferida para desescalar IBP o evitar choques CYP2C19/pH extremo (requiere ajuste renal si TFGe <50 mL/min).",
+        public_formulary_tier="universal",
+        renal_caution_severe=True,
+        no_cyp3a4=True,
+        no_cyp2c19=True,
+        extra_pros_es=("Cero inhibición CYP2C19 (seguro con clopidogrel/amitriptilina)", "Menor impacto sostenido en pH gástrico que IBP/P-CAB"),
+        extra_cons_es=("Ajustar dosis en ERC moderada-grave (TFGe <50 mL/min)",),
+    ),
+    "lansoprazole": DrugComparativeProfile(
+        mechanism_es="Inhibidor de bomba de protones clásico (A02BC · CYP2C19/CYP3A4)",
+        guideline_edge_es="IBP de amplia disponibilidad; reevaluar necesidad crónica (AGA/ACG) y evitar con MMF o clopidogrel sin alternativa.",
+        public_formulary_tier="universal",
+        renal_advantage=True,
+    ),
     # --- STATINS ---
     "atorvastatin": DrugComparativeProfile(
         mechanism_es="Estatina lipofílica de alta intensidad (vía CYP3A4)",
@@ -959,6 +1044,38 @@ def detect_same_class_duplications(resolved: list[NormalizedDrug]) -> list[Dupli
                     clinical_detail_es=rule.clinical_detail_template.format(names=names_joined, sources=sources_joined),
                 )
             )
+
+    # Cross-class functional redundancy detection (v2.32.0: e.g. Omeprazole + Famotidine, GLP-1 + DPP-4i)
+    for frule in FUNCTIONAL_REDUNDANCY_RULES:
+        hits_a = [d for d in active if d.inn_en in frule.group_a_inns]
+        hits_b = [d for d in active if d.inn_en in frule.group_b_inns]
+        if hits_a and hits_b:
+            combined_hits: list[NormalizedDrug] = []
+            seen_f: set[str] = set()
+            for d in hits_a + hits_b:
+                if d.inn_en not in seen_f:
+                    seen_f.add(d.inn_en)
+                    combined_hits.append(d)
+            sources = list(dict.fromkeys(d.source_combo_brand or d.input_query for d in combined_hits))
+            names_joined = " + ".join(d.inn_es.split(" (")[0].strip() for d in combined_hits)
+            sources_joined = " + ".join(sources)
+            alerts.append(
+                DuplicateIngredientAlert(
+                    inn_en=combined_hits[0].inn_en,
+                    inn_es=f"{frule.class_label_es.split(' (')[0]} ({names_joined})",
+                    source_inputs=sources,
+                    severity=frule.severity,  # type: ignore[arg-type]
+                    duplication_kind="same_class",
+                    class_id=frule.class_id,
+                    class_label_es=frule.class_label_es,
+                    involved_inns_en=[d.inn_en for d in combined_hits],
+                    involved_inns_es=[d.inn_es.split(" (")[0].strip() for d in combined_hits],
+                    title_es=f"Redundancia funcional ({frule.class_label_es.split(' (')[0]}): {names_joined}",
+                    patient_summary_es=frule.patient_summary_template.format(names=names_joined, sources=sources_joined),
+                    caregiver_action_es=frule.caregiver_action_template.format(names=names_joined, sources=sources_joined),
+                    clinical_detail_es=frule.clinical_detail_template.format(names=names_joined, sources=sources_joined),
+                )
+            )
     return alerts
 
 
@@ -999,7 +1116,11 @@ def enrich_duplicate_alerts_head_to_head(
     summary_by_en = {ds.drug.inn_en: ds for ds in drug_summaries}
     pos_by_en = {r.inn_en.lower(): r for r in posology_references}
     allergy_by_en = {a.drug_inn_en.lower(): a for a in allergy_alerts}
-    rule_by_id = {r.class_id: r for r in SAME_CLASS_DUPLICATION_RULES}
+    rule_by_id: dict[str, SameClassDuplicationRule | FunctionalRedundancyRule] = {
+        r.class_id: r for r in SAME_CLASS_DUPLICATION_RULES
+    }
+    for fr in FUNCTIONAL_REDUNDANCY_RULES:
+        rule_by_id[fr.class_id] = fr
 
     # Index guideline matches per drug
     gmatch_by_en: dict[str, list[DrugGuidelineMatchItem]] = {}

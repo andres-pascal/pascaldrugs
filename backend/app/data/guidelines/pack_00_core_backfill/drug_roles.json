@@ -624,18 +624,33 @@
   },
   {
     "inns": [
-      "romosozumab",
+      "romosozumab"
+    ],
+    "guideline_id": "ambulatory_thyroid_gout_geriatrics",
+    "condition_label_es": "Osteoporosis de Muy Alto Riesgo de Fractura",
+    "treatment_line_code": "second_line",
+    "treatment_line_label_es": "Terapia osteoformadora especializada en muy alto riesgo (Endocrine Society)",
+    "guideline_short_es": "Endocrine Society · NOGG",
+    "recommendation_grade_es": "Especialista · Revisar riesgo CV",
+    "grade_note_key": "GRADE_CONDITIONAL",
+    "clinical_rationale_es": "Anabólico óseo durante 12 meses en muy alto riesgo de fractura (evitar tras infarto o ACV reciente) seguido de terapia antirresortiva.",
+    "patient_plain_es": "Tratamiento especializado para fortalecer huesos con riesgo muy alto de fractura tras valoración cardiovascular.",
+    "secondary_matches_es": [],
+    "primary_override": false
+  },
+  {
+    "inns": [
       "strontium ranelate"
     ],
     "guideline_id": "ambulatory_thyroid_gout_geriatrics",
-    "condition_label_es": "Osteoporosis Grave / Alto Riesgo de Fractura",
-    "treatment_line_code": "second_line",
-    "treatment_line_label_es": "Terapia osteoformadora especializada (romosozumab) / uso restringido (estroncio)",
-    "guideline_short_es": "Endocrine Society · EMA / AEMPS",
-    "recommendation_grade_es": "Especialista · Revisar riesgo CV",
+    "condition_label_es": "Osteoporosis Grave Sin Alternativa",
+    "treatment_line_code": "avoid_caution",
+    "treatment_line_label_es": "Uso restringido por riesgo cardiovascular y tromboembólico (EMA)",
+    "guideline_short_es": "EMA PRAC · AEMPS",
+    "recommendation_grade_es": "Restringido (solo sin otra opción viable)",
     "grade_note_key": "GRADE_CONDITIONAL",
-    "clinical_rationale_es": "Romosozumab (12 meses, evitar tras infarto/ACV reciente) en muy alto riesgo de fractura; ranelato de estroncio restringido por EMA por riesgo cardiovascular y tromboembólico.",
-    "patient_plain_es": "Tratamiento especializado para huesos frágiles que requiere evaluación cardiovascular previa por tu médico.",
+    "clinical_rationale_es": "Restringido por EMA a osteoporosis severa en pacientes sin enfermedad cardiovascular ni trombótica cuando otras opciones están contraindicadas.",
+    "patient_plain_es": "Tratamiento de reserva para osteoporosis severa que exige descartar riesgo cardiovascular previo.",
     "secondary_matches_es": [],
     "primary_override": false
   },

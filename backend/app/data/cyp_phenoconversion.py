@@ -1799,5 +1799,107 @@ def _backfill_hemato_immuno_pd_tags_v2312() -> None:
         PD_RISK_TAGS.setdefault(inn, set()).add("immunosuppressive")
 
 
+def _apply_v2320_renal_parity_expansion() -> None:
+    """Backfill Priority-1 renal elimination alerts (FDA SPL §2/§12.3 · EMA EPAR · AEMPS CIMA · KDIGO 2024)."""
+    priority1_renal: dict[str, dict[str, str]] = {
+        "venlafaxine": {
+            "moderate_ckd": "Venlafaxina y su metabolito activo O-desmetilvenlafaxina se excretan ~87% por vía renal: en ERC moderada reducir dosis diaria 25–50% y vigilar presión arterial y sodio.",
+            "severe_ckd": "Alerta renal prioritaria: reducir dosis total diaria de venlafaxina ~50% en TFGe <30 mL/min o hemodiálisis (administrar tras HD) por acumulación de metabolito activo.",
+        },
+        "desvenlafaxine": {
+            "moderate_ckd": "Desvenlafaxina tiene excreción renal predominante: limitar a 50 mg/día en ERC moderada (TFGe 30–50 mL/min).",
+            "severe_ckd": "Alerta renal prioritaria: limitar desvenlafaxina a 50 mg cada 48 horas (o 25 mg/día) en ERC grave (<30 mL/min) o hemodiálisis.",
+        },
+        "bupropion": {
+            "moderate_ckd": "Los metabolitos activos de bupropión (hidroxibupropión) se acumulan en ERC reduciendo el umbral convulsivo: valorar reducción de dosis/frecuencia.",
+            "severe_ckd": "Alerta renal prioritaria: reducir dosis/frecuencia de bupropión (p. ej. 150 mg cada 24–48 h) por acumulación de metabolitos proconvulsivantes.",
+        },
+        "mirtazapine": {
+            "moderate_ckd": "El aclaramiento de mirtazapina cae ~30% en ERC moderada: titular con precaución y vigilar sedación y ortostatismo.",
+            "severe_ckd": "El aclaramiento de mirtazapina cae ~50% en ERC grave (<30 mL/min): iniciar con dosis mínimas y vigilar somnolencia intensa.",
+        },
+        "bisoprolol": {
+            "moderate_ckd": "Bisoprolol presenta eliminación dual (50% renal / 50% hepática): vigilar bradicardia y potasio al titular dosis.",
+            "severe_ckd": "En ERC grave (TFGe <20 mL/min) no superar 10 mg/día de bisoprolol y monitorizar frecuencia cardíaca y electrolitos.",
+        },
+        "atenolol": {
+            "moderate_ckd": "Atenolol se elimina >85% inalterado por riñón: reducir dosis ~50% si TFGe 15–35 mL/min y vigilar bradicardia.",
+            "severe_ckd": "Alerta renal prioritaria: en TFGe <15–30 mL/min reducir atenolol a 25–50 mg cada 48 h o valorar betabloqueante hepático.",
+        },
+        "oxycodone": {
+            "moderate_ckd": "Oxicodona y sus metabolitos activos se acumulan en ERC moderada: iniciar con dosis reducidas y vigilar sedación.",
+            "severe_ckd": "Alerta renal prioritaria: reducir dosis inicial de oxicodona ~50% en ERC grave por alto riesgo de sedación profunda y depresión respiratoria.",
+        },
+        "hydroxyzine": {
+            "moderate_ckd": "El metabolito activo cetirizina de hidroxicina es renal: reducir dosis al 50% en ERC moderada y vigilar sedación y QTc.",
+            "severe_ckd": "Alerta renal prioritaria: reducir dosis al 50% o evitar hidroxicina en ERC grave (riesgo de sedación marcada y prolongación QTc).",
+        },
+        "desloratadine": {
+            "moderate_ckd": "Vigilar somnolencia en ERC moderada por mayor exposición al metabolito activo 3-hidroxidesloratadina.",
+            "severe_ckd": "En ERC grave (TFGe <30 mL/min) espaciar desloratadina a 5 mg en días alternos.",
+        },
+        "bilastine": {
+            "moderate_ckd": "En ERC moderada evitar coadministración de bilastina con inhibidores de P-gp (ketoconazol, eritromicina, diltiazem, ciclosporina).",
+            "severe_ckd": "En ERC grave evitar estrictamente inhibidores de P-gp con bilastina por elevación de exposición sistémica.",
+        },
+        "fosfomycin": {
+            "moderate_ckd": "Fosfomicina se elimina casi íntegramente por riñón: dosis única oral suele tolerarse, pero vigilar en pautas repetidas o vía IV.",
+            "severe_ckd": "En ERC grave (TFGe <10–20 mL/min) evitar esquemas repetidos orales y ajustar estrictamente la pauta IV.",
+        },
+        "terbinafine": {
+            "moderate_ckd": "Terbinafina oral requiere precaución (no recomendada si TFGe <50 mL/min) por acumulación de metabolitos y datos limitados.",
+            "severe_ckd": "Alerta renal: evitar terbinafina oral en ERC grave (<30 mL/min); valorar manejo tópico o alternativa.",
+        },
+        "sildenafil": {
+            "moderate_ckd": "En ERC moderada vigilar hipotensión al iniciar sildenafilo.",
+            "severe_ckd": "En ERC grave (TFGe <30 mL/min) el aclaramiento de sildenafilo cae ~50%: iniciar con 25 mg.",
+        },
+        "gliclazide": {
+            "moderate_ckd": "Vigilar glucemia en ERC moderada: las sulfonilureas elevan el riesgo de hipoglucemia si desciende el filtrado.",
+            "severe_ckd": "Alerta renal prioritaria: evitar gliclazida en ERC grave (<30 mL/min), LRA o diálisis por alto riesgo de hipoglucemia prolongada grave.",
+        },
+        "sulpiride": {
+            "moderate_ckd": "Sulpirida se elimina >90% inalterada por riñón: reducir dosis 35–50% en ERC moderada y vigilar síntomas extrapiramidales y QTc.",
+            "severe_ckd": "Alerta renal prioritaria: reducir dosis 50–70% o evitar sulpirida en ERC grave por alto riesgo extrapiramidal y QTc.",
+        },
+        "zonisamide": {
+            "moderate_ckd": "Zonisamida presenta eliminación renal relevante (~35%) y riesgo de acidosis/cálculos: titular lento y vigilar bicarbonato.",
+            "severe_ckd": "En ERC grave o deterioro renal progresivo valorar ajuste/retirada supervisada de zonisamida por acidosis metabólica.",
+        },
+        "pyridostigmine": {
+            "moderate_ckd": "Piridostigmina depende de filtración y secreción tubular renal (~75%): ajustar dosis a la baja y vigilar signos colinérgicos.",
+            "severe_ckd": "Alerta renal prioritaria: en ERC grave reducir significativamente la dosis de piridostigmina por riesgo de crisis colinérgica.",
+        },
+        "bismuth subsalicylate": {
+            "moderate_ckd": "Evitar cursos repetidos de subsalicilato de bismuto en ERC moderada por riesgo de acumulación de bismuto y salicilatos.",
+            "severe_ckd": "Alerta renal prioritaria: evitar subsalicilato de bismuto en ERC grave por riesgo de encefalopatía por bismuto.",
+        },
+        "amifampridine": {
+            "moderate_ckd": "Amifampridina y su metabolito 3-N-acetilado se eliminan por vía renal: iniciar a dosis mínima y vigilar umbral convulsivo.",
+            "severe_ckd": "En ERC grave iniciar amifampridina a la dosis mínima eficaz bajo vigilancia neurológica estrecha.",
+        },
+        "levetiracetam": {
+            "moderate_ckd": "Levetiracetam se excreta ~66% inalterado por riñón: reducir dosis en ERC moderada (500–1000 mg c/12 h).",
+            "severe_ckd": "Alerta renal prioritaria: reducir levetiracetam a 250–500 mg c/12 h en ERC grave y suplementar tras hemodiálisis.",
+        },
+        "topiramate": {
+            "moderate_ckd": "Topiramato se elimina ~70% por riñón y favorece acidosis metabólica: reducir dosis al 50% si TFGe <70 mL/min.",
+            "severe_ckd": "Alerta renal prioritaria: reducir topiramato al 50% en ERC grave y vigilar acidosis metabólica y nefrolitiasis.",
+        },
+        "memantine": {
+            "moderate_ckd": "Memantina depende de secreción tubular renal: vigilar tolerabilidad en ERC moderada y reducir si TFGe desciende.",
+            "severe_ckd": "Alerta renal prioritaria: limitar dosis máxima de memantina a 10 mg/día en ERC grave (TFGe 5–29 mL/min).",
+        },
+        "amantadine": {
+            "moderate_ckd": "Amantadina se elimina ~90% inalterada por filtración y secreción tubular renal: en ERC moderada (TFGe 30–50) reducir a 100 mg/día tras dosis inicial y vigilar delirio, alucinaciones o mioclonías.",
+            "severe_ckd": "Alerta renal prioritaria: en ERC grave (<30 mL/min) espaciar amantadina cada 48–72 h/semanal o valorar alternativa por altísimo riesgo de neurotoxicidad.",
+        },
+    }
+    for inn, payload in priority1_renal.items():
+        if inn not in RENAL_ALERTS_ES:
+            RENAL_ALERTS_ES[inn] = payload
+
+
 _normalize_pd_risk_tags_v2310()
 _backfill_hemato_immuno_pd_tags_v2312()
+_apply_v2320_renal_parity_expansion()

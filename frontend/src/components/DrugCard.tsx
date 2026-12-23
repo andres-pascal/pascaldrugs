@@ -166,6 +166,14 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnt
                 Ficha: Renal · Hepático · Emb/Lact
               </button>
             )}
+            {item.drug.confirmed_formulation_label_es && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-950 ring-1 ring-emerald-300"
+                title={item.drug.confirmed_formulation_label_es}
+              >
+                🧪 Formulación confirmada: Myfortic® (EC-MPS)
+              </span>
+            )}
             {item.drug.is_paused_by_md ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-950 ring-1 ring-rose-300">
                 <PauseCircle className="h-3 w-3" aria-hidden="true" />

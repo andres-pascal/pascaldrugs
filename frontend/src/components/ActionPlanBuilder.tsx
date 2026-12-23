@@ -1330,11 +1330,13 @@ export function ActionPlanBuilder({
     const mappedAction: TherapeuticOption["action_type"] =
       opt.action_type === "formulation_switch"
         ? "dose_adjust"
-        : opt.action_type === "add_prophylaxis"
+        : opt.action_type === "add_prophylaxis" || opt.action_type === "add_enabler"
           ? "switch_drug"
-          : opt.action_type;
+          : opt.action_type === "deprescribe"
+            ? "pause_temporary"
+            : opt.action_type;
     const effectiveResumeDays =
-      mappedAction === "pause_temporary"
+      opt.action_type === "pause_temporary"
         ? opt.suggested_resume_days !== undefined
           ? opt.suggested_resume_days
           : 14
@@ -1369,7 +1371,10 @@ export function ActionPlanBuilder({
       optionId: opt.option_id,
       isSelecting: true,
       actionType: mappedAction,
-      targetDrugEs: opt.action_type === "add_prophylaxis" ? "" : opt.source_drug_es,
+      targetDrugEs:
+        opt.action_type === "add_prophylaxis" || opt.action_type === "add_enabler"
+          ? ""
+          : opt.source_drug_es,
       labelEs: opt.title_es,
       replacementInnEn: opt.replacement_drug_inn_en,
       replacementDisplayEs: opt.replacement_drug_es,

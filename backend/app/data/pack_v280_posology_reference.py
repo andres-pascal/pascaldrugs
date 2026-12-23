@@ -2853,7 +2853,112 @@ def _apply_registered_waves_posology() -> None:
     )
 
 
+def _apply_v2320_tier1_posology_backfill() -> None:
+    """Backfill Tier-1 SmPC posology specs for Venlafaxine (renal), Patiromer (enabler) & Thiamine (refeeding)."""
+    specs: tuple[DrugPosologySpec, ...] = (
+        DrugPosologySpec(
+            inn_en="venlafaxine",
+            canonical_unit="mg",
+            allowed_units=("mg",),
+            default_frequency_code="q24h_am",
+            allowed_frequencies=("q24h_am", "q12h"),
+            typical_regimens=(
+                TypicalRegimenSpec(
+                    "venla_std",
+                    "Depresión/ansiedad (XR): 75 mg/día",
+                    "Trastorno depresivo / ansiedad",
+                    75.0,
+                    "mg",
+                    "q24h_am",
+                    note_es="Liberación prolongada (XR) con alimentos; titular según respuesta y controlar PA.",
+                ),
+                TypicalRegimenSpec(
+                    "venla_ckd",
+                    "ERC moderada-grave: 37,5–75 mg/día (↓25–50%)",
+                    "Ajuste renal FDA SPL §2.6",
+                    37.5,
+                    "mg",
+                    "q24h_am",
+                    population="renal_ckd",
+                    note_es="87% eliminación renal (metabolito activo O-desmetilvenlafaxina): reducir 25–50% en ERC y hasta 50% en TFGe <30 o HD.",
+                ),
+            ),
+            min_plausible_single_dose=37.5,
+            max_single_dose=225.0,
+            max_daily_dose=225.0,
+            renal_max_daily_moderate_ckd=150.0,
+            renal_max_daily_severe_ckd=112.5,
+            hepatic_max_daily_dose=112.5,
+            official_source="FDA Effexor XR SPL §2.6/§12.3 · EMA/AEMPS CIMA §4.2",
+            official_reference_url=FDA_DAILYMED_URL,
+            last_reviewed_iso="2026-12-23",
+        ),
+        DrugPosologySpec(
+            inn_en="patiromer",
+            canonical_unit="g",
+            allowed_units=("g", "sobre"),
+            default_frequency_code="q24h_am",
+            allowed_frequencies=("q24h_am", "q24h_pm"),
+            typical_regimens=(
+                TypicalRegimenSpec(
+                    "patiro_init",
+                    "Hiperkalemia crónica: 8,4 g/día VO",
+                    "Manejo de hiperkalemia para sostener SRAA (KDIGO 2024)",
+                    8.4,
+                    "g",
+                    "q24h_am",
+                    note_es="Suspensión oral; separar ≥3 horas de otros medicamentos orales (levotiroxina, metformina, ciprofloxacino).",
+                ),
+                TypicalRegimenSpec(
+                    "patiro_tit",
+                    "Titulación: 16,8 g/día VO",
+                    "Ajuste según K+ sérico (máx 25,2 g/día)",
+                    16.8,
+                    "g",
+                    "q24h_am",
+                    note_es="Vigilar K+ y Mg2+ séricos a las 1–2 semanas.",
+                ),
+            ),
+            min_plausible_single_dose=8.4,
+            max_single_dose=25.2,
+            max_daily_dose=25.2,
+            official_source="FDA Veltassa SPL §2 · EMA EPAR Veltassa · KDIGO 2024",
+            official_reference_url=EMA_EPAR_URL,
+            last_reviewed_iso="2026-12-23",
+        ),
+        DrugPosologySpec(
+            inn_en="thiamine",
+            canonical_unit="mg",
+            allowed_units=("mg",),
+            default_frequency_code="q24h_am",
+            allowed_frequencies=("q24h_am", "q12h", "q8h"),
+            typical_regimens=(
+                TypicalRegimenSpec(
+                    "thiam_refeed",
+                    "Profilaxis realimentación: 100–300 mg/día × 3–5 d",
+                    "Prevención de síndrome de realimentación / Wernicke (ASPEN/ESPEN)",
+                    100.0,
+                    "mg",
+                    "q24h_am",
+                    duration_days_hint=5,
+                    note_es="Administrar ANTES o simultáneamente al inicio de aporte de glucosa/nutrición.",
+                ),
+            ),
+            min_plausible_single_dose=10.0,
+            max_single_dose=500.0,
+            max_daily_dose=1500.0,
+            official_source="ASPEN Consensus Refeeding Syndrome · WHO EML · AEMPS CIMA",
+            official_reference_url=WHO_EML_URL,
+            last_reviewed_iso="2026-12-23",
+        ),
+    )
+    for spec in specs:
+        if spec.inn_en not in POSOLOGY_CURATED_TIER1:
+            POSOLOGY_CURATED_TIER1[spec.inn_en] = spec
+
+
 _apply_v290_posology_expansion()
 _apply_v2100_posology_expansion()
 _apply_v2110_posology_expansion()
 _apply_registered_waves_posology()
+_apply_v2320_tier1_posology_backfill()

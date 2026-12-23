@@ -32,6 +32,7 @@ from app.data.hospital_safety_catalog import (
     CHOLESTASIS_BILIARY_INNS,
     DOACS,
     HD_AVOID_OR_CONTRA_INNS,
+    HD_DIALYZABLE_POST_DOSE_INNS,
     HEPARINS,
     HEPATIC_ENCEPHALOPATHY_PRECIPITANTS,
     HIGH_RISK_QTC_INNS,
@@ -414,9 +415,14 @@ _SYSTEMIC_NSAID_INNS: frozenset[str] = frozenset(
 _ANTIPLATELET_INNS: frozenset[str] = frozenset({"clopidogrel", "prasugrel", "ticagrelor", "aspirin", "dipyridamole", "cilostazol"})
 _ANTICOAG_ALL_INNS: frozenset[str] = frozenset(VKAS) | frozenset(DOACS) | frozenset(HEPARINS) | frozenset({"fondaparinux"})
 _RENAL_DIRECT_NEPHROTOX_ONLY: frozenset[str] = (frozenset(AKI_DIRECT_NEPHROTOXINS) - _RENAL_PROTECTIVE_INNS) | _SYSTEMIC_NSAID_INNS
+from app.data.mechanistic_tensor import get_unified_renal_clearance_inns
+
 _RENAL_CLEARANCE_CURATED: frozenset[str] = (
     frozenset(AKI_RAPID_ACCUMULATORS)
+    | frozenset(HD_AVOID_OR_CONTRA_INNS)
+    | frozenset(HD_DIALYZABLE_POST_DOSE_INNS)
     | frozenset(RENAL_ALERTS_ES.keys())
+    | get_unified_renal_clearance_inns()
     | frozenset(
         inn for inn, spec in POSOLOGY_CURATED_TIER1.items()
         if spec.renal_max_daily_moderate_ckd is not None

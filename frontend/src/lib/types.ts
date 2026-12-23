@@ -2585,6 +2585,73 @@ export interface FullResolutionBundle {
   abandoned_pathology_warnings_es?: string[];
 }
 
+export interface DisambiguationChoiceChip {
+  choice_id: string;
+  label_es: string;
+  impact_hint_es: string;
+  condition_id: ClinicalConditionCode;
+  time_phase?: ConditionTimePhase;
+}
+
+export interface DisambiguationPromptItem {
+  prompt_id: string;
+  pivot_drug_inn_en: string;
+  pivot_drug_es: string;
+  question_es: string;
+  has_hard_constraint_divergence: boolean;
+  minimax_default_note_es: string;
+  choices: DisambiguationChoiceChip[];
+}
+
+export interface PortfolioLineTransitionItem {
+  condition_id: string;
+  condition_label_es: string;
+  line_id: string;
+  line_tier: "1L" | "1L_alt" | "2L" | "enabler" | "3L" | "bridge_monitor";
+  line_label_es: string;
+  transition_kind:
+    | "keep_line"
+    | "atomic_multi_drug_switch"
+    | "single_drug_switch"
+    | "deescalate_regimen"
+    | "add_enabler";
+  from_inns_en: string[];
+  to_inns_en: string[];
+  from_display_es: string[];
+  to_display_es: string[];
+  guideline_citation_es: string;
+  evidence_grade_es: string;
+  local_access_tier_es: string;
+  monitoring_thresholds_es: string[];
+}
+
+export interface PortfolioLineCandidate {
+  portfolio_id: string;
+  rank_label_es: string;
+  pareto_frontier_rank: number;
+  evidence_tier_summary_es: string;
+  local_access_summary_es: string;
+  pleiotropic_shared_inns_en: string[];
+  transitions: PortfolioLineTransitionItem[];
+  resulting_regimen_inns_en: string[];
+  resulting_regimen_display_es: string[];
+  alerts_before: SimulatedAlertCounts;
+  alerts_after: SimulatedAlertCounts;
+  risk_reduction_pct: number;
+  epistemic_layer: EpistemicLayerCode;
+}
+
+export interface PortfolioOptimizationSummary {
+  evaluated_problems_count: number;
+  connected_components_count: number;
+  solver_strategy: "branch_and_bound_exact" | "beam_search_deterministic";
+  solver_runtime_ms: number;
+  country_iso2: string;
+  country_formulary_short: string;
+  minimax_safe_note_es?: string | null;
+  portfolios: PortfolioLineCandidate[];
+}
+
 export interface RegimenOptimizeResponse {
   lang: "es" | "en" | "pt";
   alert_drug_count: number;
@@ -2604,6 +2671,8 @@ export interface RegimenOptimizeResponse {
   graph_explanation?: GraphExplanationBlock | null;
   default_full_bundle?: FullResolutionBundle | null;
   custom_verified_bundle?: FullResolutionBundle | null;
+  disambiguation_prompts?: DisambiguationPromptItem[];
+  portfolio_optimization?: PortfolioOptimizationSummary | null;
   no_samd_notice_es: string;
 }
 

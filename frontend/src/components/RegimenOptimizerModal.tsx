@@ -1280,6 +1280,8 @@ export function RegimenOptimizerModal({
   const [abandonmentAcknowledged, setAbandonmentAcknowledged] = useState(false);
   const [step3PreviewOpen, setStep3PreviewOpen] = useState(true);
   const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
+  const [voiDismissed, setVoiDismissed] = useState(false);
+  const [portfolioOpen, setPortfolioOpen] = useState(true);
 
   // Live problem-by-problem selection draft & verified bundle
   const [draftSelections, setDraftSelections] = useState<Record<string, string>>(() =>
@@ -1312,6 +1314,7 @@ export function RegimenOptimizerModal({
     setExcludedCandidateInns([]);
     setExcludedDisplayMap({});
     setSelectedConditionCodes((data.declared_conditions_echo || []).map((c) => c.condition_id));
+    setVoiDismissed(false);
     setDraftSelections({});
     setResumeDaysByOption({});
     setVerifiedBundle(null);
@@ -2050,6 +2053,197 @@ export function RegimenOptimizerModal({
             </div>
           ) : viewSurface === "guided" ? (
             <>
+              {/* PIEZA A (Ola 2): Active Value-of-Information (VoI) Non-Blocking Clarification Band (max 2 prompts, 0% PHI) */}
+              {!voiDismissed && (result.disambiguation_prompts?.length ?? 0) > 0 && (
+                <section
+                  aria-label="Aclaración rápida de indicación clínica"
+                  className="rounded-2xl border border-amber-300 bg-amber-50/90 p-3.5 shadow-2xs"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                      <div>
+                        <h3 className="text-xs font-extrabold text-amber-950">
+                          Aclaración rápida de contexto clínico (opcional · cambia restricciones de guía)
+                        </h3>
+                        <p className="text-[11px] font-medium text-amber-900">
+                          Selecciona 1 chip si conoces la indicación para recalcular al instante; si prefieres continuar sin especificar, se mantiene la postura conservadora de seguridad.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setVoiDismissed(true)}
+                      className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                    >
+                      Continuar sin especificar
+                    </button>
+                  </div>
+                  <div className="mt-2.5 space-y-2">
+                    {(result.disambiguation_prompts || []).map((pr) => (
+                      <div
+                        key={pr.prompt_id}
+                        className="rounded-xl border border-amber-200/90 bg-white/95 p-2.5"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
+                          <span>{pr.question_es}</span>
+                          {pr.has_hard_constraint_divergence && (
+                            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-extrabold text-rose-900">
+                              Cambia contraindicación dura
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {pr.choices.map((ch) => (
+                            <button
+                              key={ch.choice_id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedConditionCodes((prev) =>
+                                  prev.includes(ch.condition_id) ? prev : [...prev, ch.condition_id].slice(0, 12),
+                                );
+                              }}
+                              title={ch.impact_hint_es}
+                              className="inline-flex flex-col items-start rounded-lg border border-indigo-200 bg-indigo-50/60 px-2.5 py-1.5 text-left transition hover:border-indigo-400 hover:bg-indigo-100"
+                            >
+                              <span className="text-[11px] font-extrabold text-indigo-950">
+                                {ch.label_es}
+                              </span>
+                              <span className="text-[10px] font-medium text-slate-600">
+                                {ch.impact_hint_es}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                        <p className="mt-1.5 text-[10.5px] font-medium text-slate-600">
+                          {pr.minimax_default_note_es}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* PIEZA B (Ola 2): Level-1 Joint Disease-Line Portfolio Panel (AND/OR Multi-Drug + 34-Country Access + 5D Pareto) */}
+              {result.portfolio_optimization && result.portfolio_optimization.portfolios.length > 0 && (
+                <section
+                  aria-label="Portafolio conjunto de líneas terapéuticas MBE"
+                  className="rounded-2xl border border-teal-300 bg-teal-50/45 shadow-2xs"
+                >
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setPortfolioOpen((v) => !v)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") setPortfolioOpen((v) => !v);
+                    }}
+                    className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-t-2xl bg-teal-900/5 px-4 py-2.5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-teal-800" aria-hidden="true" />
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="text-xs font-extrabold text-teal-950">
+                            Nivel 1 · Portafolio Conjunto de Líneas Terapéuticas MBE (Pareto 5D)
+                          </h3>
+                          <span className="rounded-full bg-teal-800 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                            {result.portfolio_optimization.portfolios.length} opción(es) · {result.portfolio_optimization.country_iso2}
+                          </span>
+                          <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-200">
+                            {result.portfolio_optimization.solver_runtime_ms.toFixed(0)} ms
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-medium text-teal-900">
+                          Optimiza esquemas completos por enfermedad (incl. transiciones multi-fármaco y acceso en {result.portfolio_optimization.country_formulary_short}) · Referencia bibliográfica No-SaMD.
+                        </p>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 ring-1 ring-teal-200">
+                      {portfolioOpen ? (
+                        <>
+                          Ocultar <ChevronUp className="h-3.5 w-3.5" />
+                        </>
+                      ) : (
+                        <>
+                          Ver portafolios <ChevronDown className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {portfolioOpen && (
+                    <div className="space-y-2.5 p-3.5">
+                      {result.portfolio_optimization.minimax_safe_note_es && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
+                          🛡️ {result.portfolio_optimization.minimax_safe_note_es}
+                        </div>
+                      )}
+                      {result.portfolio_optimization.portfolios.map((pf) => (
+                        <div
+                          key={pf.portfolio_id}
+                          className="rounded-xl border border-teal-200 bg-white p-3 shadow-2xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-md bg-emerald-800 px-2 py-0.5 text-[10.5px] font-extrabold text-white">
+                                {pf.rank_label_es}
+                              </span>
+                              <span className="rounded-md bg-teal-100 px-2 py-0.5 text-[10.5px] font-extrabold text-teal-950">
+                                −{pf.risk_reduction_pct} % carga de riesgo ({pf.alerts_before.major_ddi}→{pf.alerts_after.major_ddi} DDI mayor)
+                              </span>
+                              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                                {pf.epistemic_layer === "E1_DIRECT" ? "E1 · Guía Directa" : "E2 · Mecanística"}
+                              </span>
+                            </div>
+                            <span className="text-[10.5px] font-bold text-teal-900">
+                              🏥 {pf.local_access_summary_es}
+                            </span>
+                          </div>
+                          <div className="mt-2 space-y-1.5">
+                            {pf.transitions.map((tr) => (
+                              <div
+                                key={`${pf.portfolio_id}:${tr.line_id}`}
+                                className="rounded-lg bg-slate-50/90 px-2.5 py-1.5 text-[11px]"
+                              >
+                                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-slate-900">
+                                  <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] text-indigo-950">
+                                    {tr.line_tier}
+                                  </span>
+                                  <span>{tr.condition_label_es}:</span>
+                                  <span className="text-teal-900">{tr.line_label_es}</span>
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
+                                  <span className="font-semibold">
+                                    {tr.from_display_es.join(" + ")} → {tr.to_display_es.join(" + ")}
+                                  </span>
+                                  <span className="text-slate-400">·</span>
+                                  <span className="font-medium text-slate-600">{tr.guideline_citation_es}</span>
+                                </div>
+                                {tr.monitoring_thresholds_es.length > 0 && (
+                                  <div className="mt-0.5 text-[10px] font-medium text-teal-950">
+                                    🧪 {tr.monitoring_thresholds_es[0]}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-[10.5px] text-slate-600">
+                            <span>
+                              <strong className="text-slate-800">Esquema resultante:</strong>{" "}
+                              {pf.resulting_regimen_display_es.join(" + ")}
+                            </span>
+                            {pf.pleiotropic_shared_inns_en.length > 0 && (
+                              <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-900">
+                                Cobertura pleiotrópica: {pf.pleiotropic_shared_inns_en.join(", ")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
               {/* STEP 1 (Collapsible): EXPLAIN WHAT COLLIDES & HOW TO READ THE 2-LENS GRAPH */}
               <section className="rounded-2xl border border-indigo-200 bg-white shadow-2xs">
                 <div

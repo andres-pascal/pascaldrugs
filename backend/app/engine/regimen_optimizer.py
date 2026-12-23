@@ -22,6 +22,10 @@ from functools import lru_cache
 from itertools import combinations
 from typing import Any, Literal
 
+from app.data.clinical_line_catalog import (
+    gather_ebm_and_ddi_structured_candidates,
+    resolve_country_drug_availability,
+)
 from app.data.condition_catalog import (
     CLINICAL_CONDITION_SPECS,
     check_hard_disease_contraindication,
@@ -91,6 +95,8 @@ from app.engine.organ_load_engine import (
     compute_organ_convergence_diff,
     evaluate_organ_load_profile,
 )
+from app.engine.latent_pathology_voi import compute_voi_disambiguation_prompts
+from app.engine.portfolio_line_solver import run_portfolio_line_optimization
 from app.engine.pharmacological_graph import (
     _ATC4_FAMILY_LABELS_ES,
     _CLEAN_PK_PREFERENCE_INNS,
@@ -2154,6 +2160,18 @@ def _gather_candidate_substitutes(
             for m in fb_members:
                 _add(m)
 
+    # 2b. Harvest previously disconnected curated DDI structured alternatives & MBE exploratory alternatives (Ola 2!)
+    matching_gids = [
+        gid
+        for dc in active_disease_codes
+        for gid in _DISEASE_TO_GUIDELINE_IDS.get(dc, ())
+    ]
+    for ebm_inn, _ebm_lbl, _ebm_grade in gather_ebm_and_ddi_structured_candidates(
+        src_inn, active_inns, matching_gids[:4]
+    ):
+        if shares_therapeutic_pillar(src_inn, ebm_inn):
+            _add(ebm_inn)
+
     # 3. Fast ATC-4 structural peers (covers homogeneous single-mechanism ATC-4 classes across 1,170 INNs!)
     # Guardrail (v2.31.3): restrict blind ATC-4 expansion to _SAFE_HOMOGENEOUS_DUP_ATC4 (blocks ALL WHO
     # "Other/Miscellaneous" junk-drawer buckets like C01EB Ivabradine->Adenosine IV, C01CA vasopressors, B01AC Iloprost!)
@@ -2170,8 +2188,15 @@ def _gather_candidate_substitutes(
         for peer in atc4_map.get(src_atc[:5], ()):
             _add(peer)
 
-    # Prioritize universal formulary & clean-PK candidates (Pantoprazole before Fexuprazan!) & cap at 12 per drug
-    candidates.sort(key=lambda c: (_formulary_maturity_rank(c), 0 if c in _CLEAN_PK_PREFERENCE_INNS else 1, c))
+    # Prioritize real 34-country availability (`country_health_systems.py`) + clean-PK candidates (Ola 2!) & cap at 12 per drug
+    candidates.sort(
+        key=lambda c: (
+            -round(resolve_country_drug_availability(c, profile.country_iso2, profile.care_setting, excluded_inns)[0], 2),
+            _formulary_maturity_rank(c),
+            0 if c in _CLEAN_PK_PREFERENCE_INNS else 1,
+            c,
+        )
+    )
     return candidates[:12]
 
 
@@ -5740,7 +5765,7 @@ def _run_optimization_core(
     biogeog = req.profile.biogeographical_group or (country.primary_group if country else "Latino")
     drugs = _normalize_request_drugs(req, lang)
     declared_cids = [c.condition_id for c in (req.declared_conditions or [])]
-    active_condition_ids, _declared_cset, _cond_bindings = infer_contextual_conditions(
+    active_condition_ids, declared_cset, _cond_bindings = infer_contextual_conditions(
         drugs, req.profile, declared_cids
     )
     active_condition_labels = [
@@ -5967,6 +5992,51 @@ def _run_optimization_core(
             baseline_exposures=baseline_exposures,
         )
 
+    # Pieza A (Ola 2 · v2.34.0): Active Value-of-Information (VoI) Disambiguation (max 2 neutral non-blocking prompts)
+    voi_prompts, minimax_safe_note = compute_voi_disambiguation_prompts(
+        drugs=drugs,
+        conflict_inns=set(deg_by_inn.keys()),
+        profile=req.profile,
+        declared_condition_ids=declared_cset,
+        inferred_condition_ids=active_condition_ids,
+        max_prompts=2,
+    )
+
+    # Minimax-safe condition set for Level-1 Portfolio Solver when critical VoI prompts remain unanswered:
+    # - Unresolved VKA prompt -> protect mechanical_heart_valve (do not auto-swap warfarin->DOAC)
+    # - Unresolved HIV/HBV prompt -> protect hbv_chronic_coinfection (do not auto-propose DTG/3TC without TDF/TAF)
+    portfolio_conds: list[ClinicalConditionCode] = list(active_condition_ids)
+    unresolved_prompt_ids = {p.prompt_id for p in voi_prompts}
+    if "voi:vka_indication" in unresolved_prompt_ids and "mechanical_heart_valve" not in portfolio_conds:
+        portfolio_conds.append("mechanical_heart_valve")
+    if "voi:hiv_hbv_status" in unresolved_prompt_ids and "hbv_chronic_coinfection" not in portfolio_conds:
+        portfolio_conds.append("hbv_chronic_coinfection")
+
+    # Pieza B (Ola 2 · v2.34.0): Joint Disease-Line Portfolio Optimizer (AND/OR multi-drug lines + 34-country availability + 5D Pareto)
+    base_drug_by_inn = {d.inn_en: d for d in drugs}
+
+    def _eval_portfolio_inns(inns_list: list[str]) -> SimulatedAlertCounts:
+        sim_drugs = [
+            (base_drug_by_inn[inn] if inn in base_drug_by_inn else _make_normalized_drug(inn, lang))
+            for inn in inns_list
+            if inn in base_drug_by_inn or inn in DRUG_BY_INN_EN
+        ]
+        if not sim_drugs:
+            return SimulatedAlertCounts()
+        return _evaluate_regimen_snapshot(sim_drugs, req.profile, biogeog, lang, sim_cache=sim_cache).counts
+
+    portfolio_opt = run_portfolio_line_optimization(
+        baseline_drugs=drugs,
+        baseline_counts=baseline_sim.counts,
+        conflict_inns=set(deg_by_inn.keys()),
+        active_condition_ids=portfolio_conds,
+        profile=req.profile,
+        excluded_inns=excluded_inns,
+        eval_regimen_inns_fn=_eval_portfolio_inns,
+        minimax_safe_note_es=minimax_safe_note,
+        max_portfolios=3,
+    )
+
     show_graph = len(drug_groups) >= 2
     conflict_graph = (
         _build_conflict_graph_and_paths(
@@ -6027,6 +6097,8 @@ def _run_optimization_core(
         graph_explanation=graph_explanation,
         default_full_bundle=default_full_bundle,
         custom_verified_bundle=custom_verified_bundle,
+        disambiguation_prompts=voi_prompts,
+        portfolio_optimization=portfolio_opt,
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 

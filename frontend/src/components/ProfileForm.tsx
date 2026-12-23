@@ -33,7 +33,9 @@ import type {
   AllergyTag,
   BiogeogGroupOption,
   CareSetting,
+  ClinicalConditionCode,
   CountryOption,
+  DeclaredConditionContext,
   ExcipientTag,
   ExposureTag,
   HepaticChildPugh,
@@ -68,7 +70,27 @@ interface ProfileFormProps {
   onLockHospitalMode?: () => void;
   localHospitalLabs?: LocalHospitalLabsRecord;
   onChangeLocalHospitalLabs?: (next: LocalHospitalLabsRecord) => void;
+  declaredConditions?: DeclaredConditionContext[];
+  onToggleDeclaredCondition?: (code: ClinicalConditionCode) => void;
 }
+
+const CONTEXTUAL_CONDITION_SUGGESTIONS: Array<{
+  code: ClinicalConditionCode;
+  label: string;
+  medPatterns: RegExp;
+  hepaticAlso?: boolean;
+}> = [
+  { code: "mechanical_heart_valve", label: "Válvula mecánica / SAF", medPatterns: /warfarin|acenocumar|sintrom|coumadin/i },
+  { code: "af_nonvalvular", label: "FA no valvular", medPatterns: /warfarin|acenocumar|apixab|rivaroxab|dabigatr|edoxab/i },
+  { code: "af_recent_pci", label: "FA + Stent / ICP", medPatterns: /clopidogrel|ticagrelor|prasugrel/i },
+  { code: "cirrhosis_ascites", label: "Cirrosis / Ascitis", medPatterns: /espironolact|spironolact|furosemid|lactulos|rifaximin|carvedilol|propranolol/i, hepaticAlso: true },
+  { code: "portal_htn_variceal_prophylaxis", label: "HTA portal / Várices", medPatterns: /carvedilol|propranolol|nadolol/i, hepaticAlso: true },
+  { code: "hfref_four_pillars", label: "IC-FEr (4 pilares)", medPatterns: /espironolact|spironolact|eplerenon|sacubitril|carvedilol|bisoprolol|empaglifloz|dapaglifloz/i },
+  { code: "esophagitis_la_cd_barrett_ugib", label: "Esofagitis C/D · Barrett · HDA", medPatterns: /omeprazol|pantoprazol|esomeprazol|lansoprazol|rabeprazol|vonoprazan|fexuprazan/i },
+  { code: "septic_shock_esbl", label: "Shock séptico / BLEE", medPatterns: /meropenem|ertapenem|imipenem/i },
+  { code: "hbv_chronic_coinfection", label: "VHB / HBsAg+", medPatterns: /rilpivirin|dolutegrav|bictegrav|tenofovir|emtricitab|lamivudin|entecavir/i },
+  { code: "oncology_fluoropyrimidine", label: "Oncología 5-FU / Capecitabina", medPatterns: /capecitab|fluorouracil|oxaliplat/i },
+];
 
 const AGE_OPTIONS: { value: AgeBand; label: string }[] = [
   { value: "0-17", label: "Menor de 18 años (0–17)" },
@@ -223,6 +245,8 @@ export function ProfileForm({
   onLockHospitalMode,
   localHospitalLabs,
   onChangeLocalHospitalLabs,
+  declaredConditions = [],
+  onToggleDeclaredCondition,
 }: ProfileFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [showMoreAllergies, setShowMoreAllergies] = useState(false);
@@ -1417,6 +1441,47 @@ export function ProfileForm({
           </div>
         )}
       </div>
+
+      {isPro && onToggleDeclaredCondition && (() => {
+        const medJoined = medications.join(" ");
+        const activeIds = new Set(declaredConditions.map((c) => c.condition_id));
+        const hasHepatic = profile.hepatic_status === "impaired" || profile.hepatic_child_pugh !== "none";
+        const relevant = CONTEXTUAL_CONDITION_SUGGESTIONS.filter(
+          (item) =>
+            activeIds.has(item.code) ||
+            (medJoined.length > 0 && item.medPatterns.test(medJoined)) ||
+            (item.hepaticAlso && hasHepatic),
+        ).slice(0, 6);
+        if (relevant.length === 0) return null;
+        return (
+          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-extrabold text-indigo-950">
+                Escenarios que cambian conducta (opcional · 0 % PHI):
+              </span>
+              {relevant.map((item) => {
+                const on = activeIds.has(item.code);
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onToggleDeclaredCondition(item.code)}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                      on
+                        ? "bg-indigo-800 text-white shadow-2xs"
+                        : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                    }`}
+                  >
+                    {on ? "✓ " : "+ "}
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {isPro && selectedCountry && (
         <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">

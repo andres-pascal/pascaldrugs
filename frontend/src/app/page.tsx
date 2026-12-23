@@ -443,6 +443,19 @@ export default function HomePage() {
     return subscribeProStateChanges(syncPro);
   }, []);
 
+  const handleToggleDeclaredCondition = useCallback((code: ClinicalConditionCode) => {
+    const prev = declaredConditionsRef.current;
+    const exists = prev.some((c) => c.condition_id === code);
+    const next: DeclaredConditionContext[] = exists
+      ? prev.filter((c) => c.condition_id !== code)
+      : [
+          ...prev,
+          { condition_id: code, source: "clinician_selected" as const, time_phase: "unspecified" as const },
+        ].slice(0, 12);
+    declaredConditionsRef.current = next;
+    setDeclaredConditions(next);
+  }, []);
+
   const handleOpenProModal = useCallback((tab: "license" | "branding" = "license") => {
     setProModalTab(tab);
     setProModalOpen(true);
@@ -3628,6 +3641,8 @@ export default function HomePage() {
                   onLockHospitalMode={handleLockHospitalMode}
                   localHospitalLabs={isHospitalMode ? localHospitalLabs : undefined}
                   onChangeLocalHospitalLabs={setLocalHospitalLabs}
+                  declaredConditions={declaredConditions}
+                  onToggleDeclaredCondition={handleToggleDeclaredCondition}
                   onOpenPgxTour={() => {
                     setTourInitialStepId("pharmacogenetics_pgx");
                     setTourInitialMode("tour");

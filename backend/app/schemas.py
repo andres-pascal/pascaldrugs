@@ -2568,6 +2568,84 @@ class FullResolutionBundle(BaseModel):
     abandoned_pathology_warnings_es: list[str] = Field(default_factory=list)
 
 
+class DisambiguationChoiceChip(BaseModel):
+    """Single neutral clinician-confirmation choice chip for high-VoI ambiguous drugs (0% PHI · No-SaMD)."""
+
+    choice_id: str
+    label_es: str
+    impact_hint_es: str
+    condition_id: ClinicalConditionCode
+    time_phase: ConditionTimePhase = "unspecified"
+
+
+class DisambiguationPromptItem(BaseModel):
+    """Active VoI clarification prompt emitted ONLY when an undeclared drug in conflict changes hard constraints."""
+
+    prompt_id: str
+    pivot_drug_inn_en: str
+    pivot_drug_es: str
+    question_es: str
+    has_hard_constraint_divergence: bool = False
+    minimax_default_note_es: str
+    choices: list[DisambiguationChoiceChip] = Field(default_factory=list)
+
+
+class PortfolioLineTransitionItem(BaseModel):
+    """Single condition-scoped mono or atomic multi-drug therapeutic line transition."""
+
+    condition_id: str
+    condition_label_es: str
+    line_id: str
+    line_tier: Literal["1L", "1L_alt", "2L", "enabler", "3L", "bridge_monitor"]
+    line_label_es: str
+    transition_kind: Literal[
+        "keep_line",
+        "atomic_multi_drug_switch",
+        "single_drug_switch",
+        "deescalate_regimen",
+        "add_enabler",
+    ]
+    from_inns_en: list[str] = Field(default_factory=list)
+    to_inns_en: list[str] = Field(default_factory=list)
+    from_display_es: list[str] = Field(default_factory=list)
+    to_display_es: list[str] = Field(default_factory=list)
+    guideline_citation_es: str
+    evidence_grade_es: str
+    local_access_tier_es: str
+    monitoring_thresholds_es: list[str] = Field(default_factory=list)
+
+
+class PortfolioLineCandidate(BaseModel):
+    """Pareto-verified joint therapeutic-line portfolio across all coupled clinical problems."""
+
+    portfolio_id: str
+    rank_label_es: str
+    pareto_frontier_rank: int = 1
+    evidence_tier_summary_es: str
+    local_access_summary_es: str
+    pleiotropic_shared_inns_en: list[str] = Field(default_factory=list)
+    transitions: list[PortfolioLineTransitionItem] = Field(default_factory=list)
+    resulting_regimen_inns_en: list[str] = Field(default_factory=list)
+    resulting_regimen_display_es: list[str] = Field(default_factory=list)
+    alerts_before: SimulatedAlertCounts
+    alerts_after: SimulatedAlertCounts
+    risk_reduction_pct: int = 0
+    epistemic_layer: EpistemicLayerCode = "E1_DIRECT"
+
+
+class PortfolioOptimizationSummary(BaseModel):
+    """Level-1 Joint Disease-Line Portfolio Solver summary (34-country availability + 5D Pareto · No-SaMD)."""
+
+    evaluated_problems_count: int = 0
+    connected_components_count: int = 0
+    solver_strategy: Literal["branch_and_bound_exact", "beam_search_deterministic"] = "branch_and_bound_exact"
+    solver_runtime_ms: float = 0.0
+    country_iso2: str = "CL"
+    country_formulary_short: str = ""
+    minimax_safe_note_es: str | None = None
+    portfolios: list[PortfolioLineCandidate] = Field(default_factory=list)
+
+
 class RegimenOptimizeResponse(BaseModel):
     lang: SupportedLang = "es"
     alert_drug_count: int = 0
@@ -2587,6 +2665,8 @@ class RegimenOptimizeResponse(BaseModel):
     graph_explanation: GraphExplanationBlock | None = None
     default_full_bundle: FullResolutionBundle | None = None
     custom_verified_bundle: FullResolutionBundle | None = None
+    disambiguation_prompts: list[DisambiguationPromptItem] = Field(default_factory=list)
+    portfolio_optimization: PortfolioOptimizationSummary | None = None
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

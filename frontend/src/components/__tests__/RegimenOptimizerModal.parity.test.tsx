@@ -398,4 +398,111 @@ describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.
     expect(html).toContain("🚨 Triaje Urgencias");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*Aplicar solución/);
   });
+
+  it("renders Ola 2 VoI non-blocking clarification band and Level-1 Pareto 5D portfolio transitions with 34-country access", () => {
+    const baseResult = makeOptimizerFixture();
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("hospital_ward"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: {
+          ...baseResult,
+          disambiguation_prompts: [
+            {
+              prompt_id: "voi:vka_indication",
+              pivot_drug_inn_en: "warfarin",
+              pivot_drug_es: "Warfarina",
+              question_es:
+                "¿La indicación de Warfarina corresponde a válvula protésica mecánica o fibrilación auricular no valvular?",
+              has_hard_constraint_divergence: true,
+              choices: [
+                {
+                  choice_id: "mechanical_heart_valve",
+                  label_es: "Válvula protésica mecánica",
+                  condition_id: "mechanical_heart_valve",
+                  impact_hint_es: "Contraindica DOACs (Apixabán/Rivaroxabán/Dabigatrán).",
+                },
+                {
+                  choice_id: "afib_non_valvular",
+                  label_es: "FA no valvular / TEV",
+                  condition_id: "afib_non_valvular",
+                  impact_hint_es: "Habilita DOACs como alternativa de 1.ª línea.",
+                },
+              ],
+              minimax_default_note_es:
+                "Sin confirmación, Pascal asume postura conservadora minimax y evita sustituir Warfarina por DOACs.",
+            },
+          ],
+          portfolio_optimization: {
+            evaluated_problems_count: 2,
+            connected_components_count: 1,
+            solver_strategy: "branch_and_bound_exact",
+            solver_runtime_ms: 4.2,
+            country_iso2: "CO",
+            country_formulary_short: "PBS / MIPRES",
+            minimax_safe_note_es:
+              "Postura conservadora activa: se bloquean DOACs mientras no se descarte válvula mecánica.",
+            portfolios: [
+              {
+                portfolio_id: "pf_1",
+                rank_label_es: "Óptimo Pareto #1 · Mínimo riesgo + PBS",
+                pareto_frontier_rank: 1,
+                evidence_tier_summary_es: "100 % 1.ª línea MBE",
+                local_access_summary_es: "PBS / MIPRES: Acceso público amplio",
+                pleiotropic_shared_inns_en: ["apixaban"],
+                resulting_regimen_inns_en: ["apixaban", "clopidogrel", "pantoprazole"],
+                resulting_regimen_display_es: ["Apixabán", "Clopidogrel", "Pantoprazol"],
+                transitions: [
+                  {
+                    condition_id: "afib_non_valvular",
+                    condition_label_es: "FA no valvular + ICP reciente",
+                    line_id: "afib_pci_apix_clopi",
+                    line_tier: "1L",
+                    line_label_es: "Apixabán + Clopidogrel (terapia antitrombótica dual)",
+                    transition_kind: "atomic_multi_drug_switch",
+                    from_inns_en: ["warfarin", "aspirin"],
+                    to_inns_en: ["apixaban", "clopidogrel"],
+                    from_display_es: ["Warfarina", "Ácido acetilsalicílico"],
+                    to_display_es: ["Apixabán", "Clopidogrel"],
+                    guideline_citation_es: "ESC AF 2024 · AUGUSTUS",
+                    evidence_grade_es: "1A · ECA + Guía",
+                    local_access_tier_es: "Acceso público amplio (PBS)",
+                    monitoring_thresholds_es: ["Hemoglobina / función renal anual"],
+                  },
+                ],
+                alerts_before: baseResult.baseline_alerts,
+                alerts_after: {
+                  ...baseResult.baseline_alerts,
+                  total_risk_score: 4,
+                  major_ddi: 0,
+                  moderate_ddi: 0,
+                },
+                risk_reduction_pct: 92,
+                epistemic_layer: "E1_DIRECT",
+              },
+            ],
+          },
+        },
+      }),
+    );
+
+    // 1. Active VoI Non-Blocking Clarification Band
+    expect(html).toContain("Aclaración rápida de contexto clínico");
+    expect(html).toContain("Cambia contraindicación dura");
+    expect(html).toContain("Válvula protésica mecánica");
+    expect(html).toContain("Continuar sin especificar");
+
+    // 2. Nivel 1 Joint Disease-Line Portfolio Panel (Pareto 5D + 34-country access)
+    expect(html).toContain("Nivel 1 · Portafolio Conjunto de Líneas Terapéuticas MBE (Pareto 5D)");
+    expect(html).toContain("PBS / MIPRES");
+    expect(html).toContain("Óptimo Pareto #1 · Mínimo riesgo + PBS");
+    expect(html).toContain("−92 % carga de riesgo");
+    expect(html).toContain("Apixabán + Clopidogrel (terapia antitrombótica dual)");
+    expect(html).toContain("E1 · Guía Directa");
+  });
 });

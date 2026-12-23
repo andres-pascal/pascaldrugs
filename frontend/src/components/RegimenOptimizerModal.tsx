@@ -170,8 +170,10 @@ function ConflictGraphSvg({
   onSelectDrug: (innEn: string) => void;
   onSelectProblem: (problemId: string) => void;
 }) {
-  // Angularly sort drug nodes by therapeutic domain so same-function families cluster visually!
-  const drugNodes = useMemo(
+  const [densityMode, setDensityMode] = useState<"critical_hubs" | "full">("critical_hubs");
+  const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
+
+  const allDrugNodes = useMemo(
     () =>
       [...nodes.filter((n) => n.node_kind === "drug")].sort((a, b) =>
         (a.domain_id || "zzz").localeCompare(b.domain_id || "zzz") ||
@@ -180,12 +182,129 @@ function ConflictGraphSvg({
       ),
     [nodes],
   );
-  const auxNodes = useMemo(() => nodes.filter((n) => n.node_kind !== "drug"), [nodes]);
+  const allAuxNodes = useMemo(() => nodes.filter((n) => n.node_kind !== "drug"), [nodes]);
+
+  const isHighDensity = allDrugNodes.length > 12 || edges.length > 25;
+  const effectiveMode: "critical_hubs" | "full" = isHighDensity ? densityMode : "full";
+
+  // In high-density regimens (>=13 drugs or >25 edges), default to a clean Critical Subgraph (Top-12 hubs + <=20 key edges)
+  const { drugNodes, auxNodes, visibleEdges } = useMemo(() => {
+    if (effectiveMode === "full") {
+      return { drugNodes: allDrugNodes, auxNodes: allAuxNodes, visibleEdges: edges };
+    }
+    const sevWeight = (s: string) => (s === "critical" ? 0 : s === "major" ? 1 : 2);
+    const focusedNodeIds = new Set<string>();
+    if (focusedProblemId) {
+      for (const e of edges) {
+        if (e.problem_id === focusedProblemId || e.edge_id === focusedProblemId) {
+          focusedNodeIds.add(e.source_id);
+          focusedNodeIds.add(e.target_id);
+        }
+      }
+    }
+    const rankedDrugs = [...allDrugNodes].sort(
+      (a, b) =>
+        (a.inn_en && a.inn_en === selectedDrugInn ? 0 : 1) -
+          (b.inn_en && b.inn_en === selectedDrugInn ? 0 : 1) ||
+        (focusedNodeIds.has(a.node_id) ? 0 : 1) - (focusedNodeIds.has(b.node_id) ? 0 : 1) ||
+        (activeDomainFilter ? (a.domain_id === activeDomainFilter ? 0 : 1) - (b.domain_id === activeDomainFilter ? 0 : 1) : 0) ||
+        (a.is_conflict_hub ? 0 : 1) - (b.is_conflict_hub ? 0 : 1) ||
+        sevWeight(a.severity) - sevWeight(b.severity) ||
+        b.conflict_score - a.conflict_score ||
+        b.conflict_degree - a.conflict_degree ||
+        a.label_es.localeCompare(b.label_es),
+    );
+    const topDrugs = rankedDrugs.slice(0, 12).sort(
+      (a, b) =>
+        (a.domain_id || "zzz").localeCompare(b.domain_id || "zzz") ||
+        b.conflict_score - a.conflict_score ||
+        a.label_es.localeCompare(b.label_es),
+    );
+    const topDrugIdSet = new Set(topDrugs.map((n) => n.node_id));
+    const auxIdSet = new Set(allAuxNodes.map((n) => n.node_id));
+    const candidateEdges = edges.filter(
+      (e) =>
+        (topDrugIdSet.has(e.source_id) && (topDrugIdSet.has(e.target_id) || auxIdSet.has(e.target_id))) ||
+        (topDrugIdSet.has(e.target_id) && (topDrugIdSet.has(e.source_id) || auxIdSet.has(e.source_id))),
+    );
+    const rankedEdges = [...candidateEdges].sort(
+      (a, b) =>
+        ((focusedProblemId && (a.problem_id === focusedProblemId || a.edge_id === focusedProblemId)) ? 0 : 1) -
+          ((focusedProblemId && (b.problem_id === focusedProblemId || b.edge_id === focusedProblemId)) ? 0 : 1) ||
+        sevWeight(a.severity) - sevWeight(b.severity) ||
+        (resolvedEdgeIds.has(a.edge_id) ? 1 : 0) - (resolvedEdgeIds.has(b.edge_id) ? 1 : 0) ||
+        a.edge_id.localeCompare(b.edge_id),
+    );
+    const cappedEdges = rankedEdges.slice(0, 20);
+    const usedAuxIds = new Set<string>();
+    for (const e of cappedEdges) {
+      if (auxIdSet.has(e.source_id)) usedAuxIds.add(e.source_id);
+      if (auxIdSet.has(e.target_id)) usedAuxIds.add(e.target_id);
+    }
+    const filteredAux = allAuxNodes.filter((n) => usedAuxIds.has(n.node_id)).slice(0, 6);
+    const finalNodeSet = new Set([...topDrugIdSet, ...filteredAux.map((n) => n.node_id)]);
+    const finalEdges = cappedEdges.filter((e) => finalNodeSet.has(e.source_id) && finalNodeSet.has(e.target_id));
+    return { drugNodes: topDrugs, auxNodes: filteredAux, visibleEdges: finalEdges };
+  }, [allDrugNodes, allAuxNodes, edges, effectiveMode, focusedProblemId, selectedDrugInn, activeDomainFilter, resolvedEdgeIds]);
+
+  const isCompactMultiRing = effectiveMode === "full" && drugNodes.length > 12;
+  const vbW = isCompactMultiRing ? 960 : 860;
+  const vbH = isCompactMultiRing ? 620 : 430;
+  const nodeW = isCompactMultiRing ? 104 : 128;
+  const nodeH = isCompactMultiRing ? 34 : 44;
 
   const layout = useMemo(() => {
     const map: Record<string, { x: number; y: number }> = {};
     const nDrugs = drugNodes.length;
     const hasAux = auxNodes.length > 0;
+
+    if (isCompactMultiRing) {
+      // Concentric 2-ring scalable layout for 13-40 drug full network view (zero box overlap!)
+      const cx = hasAux ? 375 : 480;
+      const cy = vbH / 2;
+      const byPriority = [...drugNodes].sort(
+        (a, b) =>
+          (a.is_conflict_hub ? 0 : 1) - (b.is_conflict_hub ? 0 : 1) ||
+          b.conflict_score - a.conflict_score ||
+          a.label_es.localeCompare(b.label_es),
+      );
+      const innerCount = Math.min(9, Math.max(5, Math.floor(nDrugs * 0.32)));
+      const innerIds = new Set(byPriority.slice(0, innerCount).map((n) => n.node_id));
+      const innerNodes = drugNodes.filter((n) => innerIds.has(n.node_id));
+      const outerNodes = drugNodes.filter((n) => !innerIds.has(n.node_id));
+
+      const rxIn = hasAux ? 148 : 175;
+      const ryIn = 122;
+      innerNodes.forEach((n, idx) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * idx) / Math.max(1, innerNodes.length);
+        map[n.node_id] = {
+          x: Math.round(cx + rxIn * Math.cos(angle)),
+          y: Math.round(cy + ryIn * Math.sin(angle)),
+        };
+      });
+
+      const rxOut = hasAux ? 305 : 395;
+      const ryOut = 262;
+      outerNodes.forEach((n, idx) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * idx) / Math.max(1, outerNodes.length);
+        map[n.node_id] = {
+          x: Math.round(cx + rxOut * Math.cos(angle)),
+          y: Math.round(cy + ryOut * Math.sin(angle)),
+        };
+      });
+
+      const nAux = auxNodes.length;
+      auxNodes.forEach((n, idx) => {
+        const span = Math.min(480, Math.max(110, (nAux - 1) * 76));
+        const startY = cy - span / 2;
+        map[n.node_id] = {
+          x: 842,
+          y: nAux === 1 ? cy : Math.round(startY + (span * idx) / Math.max(1, nAux - 1)),
+        };
+      });
+      return { map, cx, cy, rx: rxOut, ry: ryOut, hasAux };
+    }
+
     const cx = hasAux ? 272 : 430;
     const cy = 215;
     const rx = hasAux ? Math.min(188, 126 + nDrugs * 11) : Math.min(265, 145 + nDrugs * 15);
@@ -213,27 +332,29 @@ function ConflictGraphSvg({
       };
     });
     return { map, cx, cy, rx, ry, hasAux };
-  }, [drugNodes, auxNodes]);
+  }, [drugNodes, auxNodes, isCompactMultiRing, vbH]);
 
   const edgeGeometry = useMemo(() => {
     const { map, cx, cy, rx } = layout;
-    const VB_W = 860;
-    const VB_H = 430;
+    const VB_W = vbW;
+    const VB_H = vbH;
     const PILL_H = 20;
+    const sparsePillMode = visibleEdges.length > 24;
 
     type Box = { x1: number; y1: number; x2: number; y2: number; nodeId?: string };
     const nodeObstacles: Box[] = [];
     for (const n of drugNodes) {
       const p = map[n.node_id];
       if (!p) continue;
-      const hw = n.is_conflict_hub ? 72 : 66;
-      const hh = n.is_conflict_hub ? 30 : 24;
+      const hw = (n.is_conflict_hub ? nodeW / 2 + 6 : nodeW / 2 + 2);
+      const hh = (n.is_conflict_hub ? nodeH / 2 + 5 : nodeH / 2 + 2);
       nodeObstacles.push({ x1: p.x - hw, y1: p.y - hh, x2: p.x + hw, y2: p.y + hh, nodeId: n.node_id });
     }
     for (const n of auxNodes) {
       const p = map[n.node_id];
       if (!p) continue;
-      nodeObstacles.push({ x1: p.x - 104, y1: p.y - 24, x2: p.x + 104, y2: p.y + 24, nodeId: n.node_id });
+      const auxHw = isCompactMultiRing ? 94 : 104;
+      nodeObstacles.push({ x1: p.x - auxHw, y1: p.y - 22, x2: p.x + auxHw, y2: p.y + 22, nodeId: n.node_id });
     }
 
     const overlapArea = (a: Box, b: Box, pad: number): number => {
@@ -272,13 +393,13 @@ function ConflictGraphSvg({
 
     // Group parallel edges between identical endpoint pairs
     const pairGroups: Record<string, string[]> = {};
-    for (const e of edges) {
+    for (const e of visibleEdges) {
       const pk = [e.source_id, e.target_id].sort().join("|");
       (pairGroups[pk] ||= []).push(e.edge_id);
     }
 
-    // Step 1: Obstacle-aware curve routing for every edge
-    const rawCurves = edges
+    // Step 1: Obstacle-aware curve routing for every visible edge
+    const rawCurves = visibleEdges
       .map((edge, idx) => {
         const p1 = map[edge.source_id];
         const p2 = map[edge.target_id];
@@ -308,6 +429,11 @@ function ConflictGraphSvg({
           const off = offsets[multiIdx % offsets.length] ?? 0;
           qx = mx + nx * off;
           qy = my + ny * off;
+        } else if (sparsePillMode) {
+          // Fast deterministic arc routing for full dense graphs (avoids O(E*N) inner obstacle scan!)
+          const bend = (idx % 2 === 0 ? 1 : -1) * (isDrugToAux ? 28 : 22);
+          qx = mx + nx * bend;
+          qy = my + ny * bend;
         } else {
           // Bias normal outward so ring-crossing curves arc cleanly around intermediate nodes
           if (isDrugToAux) {
@@ -388,22 +514,38 @@ function ConflictGraphSvg({
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
 
-    // Step 2: Deterministic priority-sorted 2-stage AABB pill placement (NEVER obscures nodes or other pills!)
+    // Step 2: Deterministic priority-sorted AABB pill placement (caps pills in >24-edge dense mode to avoid 2M AABB stalls!)
     const sevRank = (s: string) => (s === "critical" ? 0 : s === "major" ? 1 : 2);
     const ordered = [...rawCurves].sort(
       (a, b) =>
         (a.isFocused ? 0 : 1) - (b.isFocused ? 0 : 1) ||
-        a.len - b.len ||
         sevRank(a.edge.severity) - sevRank(b.edge.severity) ||
+        (a.isResolved ? 1 : 0) - (b.isResolved ? 1 : 0) ||
+        a.len - b.len ||
         a.edge.edge_id.localeCompare(b.edge.edge_id),
     );
 
+    const pillEligibleIds = new Set<string>(
+      (sparsePillMode ? ordered.slice(0, 12) : ordered).map((it) => it.edge.edge_id),
+    );
+
     const placedPillBoxes: Box[] = [];
-    const placedById: Record<string, { lx: number; ly: number; ax: number; ay: number }> = {};
+    const placedById: Record<string, { lx: number; ly: number; ax: number; ay: number; showPill: boolean }> = {};
 
     for (const item of ordered) {
       const q = { x: item.qx, y: item.qy };
       const ideal = quadPt(item.p1, q, item.p2, item.isDrugToAux ? 0.66 : 0.5);
+      if (!pillEligibleIds.has(item.edge.edge_id)) {
+        placedById[item.edge.edge_id] = {
+          lx: Math.round(ideal.x),
+          ly: Math.round(ideal.y),
+          ax: Math.round(ideal.x),
+          ay: Math.round(ideal.y),
+          showPill: false,
+        };
+        continue;
+      }
+
       const tSamples = item.isDrugToAux
         ? [0.66, 0.72, 0.6, 0.52, 0.78, 0.42, 0.34, 0.84, 0.26]
         : [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.2, 0.8];
@@ -475,8 +617,8 @@ function ConflictGraphSvg({
         }
       }
 
-      // Stage B: Concentric spiral fallback only if Stage A still had an overlap
-      if (best.nodeOv > 0 || best.pillOv > 0) {
+      // Stage B: Concentric spiral fallback only in non-dense mode when Stage A still overlapped
+      if (!sparsePillMode && (best.nodeOv > 0 || best.pillOv > 0)) {
         const anchorX = best.ax;
         const anchorY = best.ay;
         for (const r of [26, 44, 62, 82, 102]) {
@@ -500,7 +642,7 @@ function ConflictGraphSvg({
       }
 
       placedPillBoxes.push(best.box);
-      placedById[item.edge.edge_id] = { lx: best.lx, ly: best.ly, ax: best.ax, ay: best.ay };
+      placedById[item.edge.edge_id] = { lx: best.lx, ly: best.ly, ax: best.ax, ay: best.ay, showPill: true };
     }
 
     return rawCurves.map((item) => {
@@ -512,35 +654,109 @@ function ConflictGraphSvg({
         ly: pos.ly,
         ax: pos.ax,
         ay: pos.ay,
-        needsLeader: dist > 14,
+        showPill: pos.showPill,
+        needsLeader: pos.showPill && dist > 14,
       };
     });
-  }, [edges, layout, drugNodes, auxNodes, resolvedEdgeIds, monitoredEdgeIds, focusedProblemId]);
+  }, [visibleEdges, layout, drugNodes, auxNodes, resolvedEdgeIds, monitoredEdgeIds, focusedProblemId, vbW, vbH, nodeW, nodeH, isCompactMultiRing]);
 
   const positions = layout.map;
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-indigo-200 bg-gradient-to-br from-slate-50 via-white to-indigo-50/40 p-2">
+      {/* High-density >=13-drug adaptive switcher: Subgrafo Crítico Top-12 vs Red Completa 2-anillos */}
+      {isHighDensity && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-white/90 px-3 py-1.5 text-[11px]">
+          <div className="font-semibold text-indigo-950">
+            {effectiveMode === "critical_hubs" ? (
+              <>
+                <strong>Vista Subgrafo Crítico:</strong> mostrando los{" "}
+                <strong>{drugNodes.length} hubs prioritarios</strong> y{" "}
+                <strong>{visibleEdges.length} de {edges.length} aristas</strong> de mayor impacto (0 % solapamiento).
+              </>
+            ) : (
+              <>
+                <strong>Red completa ({drugNodes.length} fármacos · {visibleEdges.length} aristas):</strong>{" "}
+                doble anillo concéntrico — pasa el cursor o toca cualquier arista para inspeccionar su conflicto.
+              </>
+            )}
+          </div>
+          <div className="inline-flex rounded-lg bg-slate-100 p-0.5 ring-1 ring-slate-200">
+            <button
+              type="button"
+              onClick={() => setDensityMode("critical_hubs")}
+              className={`rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                effectiveMode === "critical_hubs"
+                  ? "bg-indigo-900 text-white"
+                  : "text-slate-700 hover:bg-white"
+              }`}
+            >
+              Subgrafo Crítico (Top 12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setDensityMode("full")}
+              className={`rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                effectiveMode === "full"
+                  ? "bg-indigo-900 text-white"
+                  : "text-slate-700 hover:bg-white"
+              }`}
+            >
+              Red completa ({allDrugNodes.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       <svg
-        viewBox="0 0 860 430"
-        className="mx-auto h-auto w-full min-w-[620px] max-w-[860px]"
+        viewBox={`0 0 ${vbW} ${vbH}`}
+        className={`mx-auto h-auto w-full min-w-[620px] ${isCompactMultiRing ? "max-w-[960px]" : "max-w-[860px]"}`}
         role="img"
         aria-label="Grafo interactivo de conflictos farmacológicos, dominios terapéuticos y estado del paciente"
       >
         {/* Layer 1: Conflict Edge Curves */}
-        {edgeGeometry.map(({ edge, p1, p2, qx, qy, isResolved, isMonitored, isFocused, stroke }) => (
-          <path
-            key={`line:${edge.edge_id}`}
-            d={`M ${p1.x} ${p1.y} Q ${Math.round(qx)} ${Math.round(qy)} ${p2.x} ${p2.y}`}
-            fill="none"
-            stroke={stroke}
-            strokeWidth={isFocused ? 3.8 : isResolved ? 2.4 : edge.severity === "critical" ? 3 : 2.2}
-            strokeDasharray={isResolved ? "6 4" : isMonitored ? "3 3" : undefined}
-            opacity={isFocused ? 1 : isResolved ? 0.85 : 0.9}
-            style={{ cursor: "pointer" }}
-            onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
-          />
-        ))}
+        {edgeGeometry.map(({ edge, p1, p2, qx, qy, isResolved, isMonitored, isFocused, stroke }) => {
+          const isHovered = hoveredEdgeId === edge.edge_id;
+          return (
+            <path
+              key={`line:${edge.edge_id}`}
+              d={`M ${p1.x} ${p1.y} Q ${Math.round(qx)} ${Math.round(qy)} ${p2.x} ${p2.y}`}
+              fill="none"
+              stroke={stroke}
+              strokeWidth={
+                isFocused || isHovered
+                  ? 3.8
+                  : isResolved
+                    ? 2.1
+                    : edge.severity === "critical"
+                      ? isCompactMultiRing
+                        ? 2.4
+                        : 3
+                      : isCompactMultiRing
+                        ? 1.5
+                        : 2.2
+              }
+              strokeDasharray={isResolved ? "6 4" : isMonitored ? "3 3" : undefined}
+              opacity={
+                isFocused || isHovered
+                  ? 1
+                  : isCompactMultiRing && !isFocused
+                    ? edge.severity === "critical"
+                      ? 0.72
+                      : 0.35
+                    : isResolved
+                      ? 0.85
+                      : 0.9
+              }
+              style={{ cursor: "pointer" }}
+              onMouseEnter={() => setHoveredEdgeId(edge.edge_id)}
+              onMouseLeave={() => setHoveredEdgeId((prev) => (prev === edge.edge_id ? null : prev))}
+              onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
+            >
+              <title>{edge.label_es}</title>
+            </path>
+          );
+        })}
 
         {/* Layer 1b: Subtle Micro-Leader Tethers for Displaced Pills */}
         {edgeGeometry
@@ -587,7 +803,10 @@ function ConflictGraphSvg({
                 : n.severity === "moderate"
                   ? "#0284c7"
                   : "#10b981";
-          const shortName = n.label_es.length > 15 ? `${n.label_es.slice(0, 14)}…` : n.label_es;
+          const maxChars = isCompactMultiRing ? 12 : 15;
+          const shortName = n.label_es.length > maxChars ? `${n.label_es.slice(0, maxChars - 1)}…` : n.label_es;
+          const hw = nodeW / 2;
+          const hh = nodeH / 2;
 
           return (
             <g
@@ -599,13 +818,14 @@ function ConflictGraphSvg({
               }}
               style={{ cursor: isAlert ? "pointer" : "default" }}
             >
+              <title>{`${n.label_es} · ${n.sublabel_es || ""}`}</title>
               {n.is_conflict_hub && (
                 <rect
-                  x={-70}
-                  y={-28}
-                  width={140}
-                  height={56}
-                  rx={16}
+                  x={-(hw + 6)}
+                  y={-(hh + 5)}
+                  width={nodeW + 12}
+                  height={nodeH + 10}
+                  rx={14}
                   fill="none"
                   stroke="#4338ca"
                   strokeWidth={2}
@@ -614,21 +834,35 @@ function ConflictGraphSvg({
                 />
               )}
               <rect
-                x={-64}
-                y={-22}
-                width={128}
-                height={44}
-                rx={11}
+                x={-hw}
+                y={-hh}
+                width={nodeW}
+                height={nodeH}
+                rx={isCompactMultiRing ? 9 : 11}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={isSelected ? 3 : 2}
+                strokeWidth={isSelected ? 3 : 1.9}
               />
               {/* 4px left therapeutic-domain color stripe */}
-              <rect x={-64} y={-20} width={5} height={40} rx={2.5} fill={domHex} />
-              <text textAnchor="middle" x={2} y={-3} fontSize="10.8" fontWeight="800" fill="#0f172a">
+              <rect x={-hw} y={-(hh - 2)} width={4.5} height={nodeH - 4} rx={2.2} fill={domHex} />
+              <text
+                textAnchor="middle"
+                x={2}
+                y={isCompactMultiRing ? -2 : -3}
+                fontSize={isCompactMultiRing ? "9.5" : "10.8"}
+                fontWeight="800"
+                fill="#0f172a"
+              >
                 {shortName}
               </text>
-              <text textAnchor="middle" x={2} y={12} fontSize="8.3" fontWeight="700" fill={stroke}>
+              <text
+                textAnchor="middle"
+                x={2}
+                y={isCompactMultiRing ? 10 : 12}
+                fontSize={isCompactMultiRing ? "7.4" : "8.3"}
+                fontWeight="700"
+                fill={stroke}
+              >
                 {n.is_conflict_hub
                   ? `HUB · ${n.conflict_degree} alerta(s)`
                   : isAnchor
@@ -646,59 +880,62 @@ function ConflictGraphSvg({
           const pos = positions[n.node_id];
           if (!pos) return null;
           const isHyper = n.node_kind === "syndrome_hyperedge";
-          const shortLbl = n.label_es.length > 24 ? `${n.label_es.slice(0, 22)}…` : n.label_es;
+          const auxW = isCompactMultiRing ? 184 : 204;
+          const shortLbl = n.label_es.length > 22 ? `${n.label_es.slice(0, 20)}…` : n.label_es;
           return (
             <g key={n.node_id} transform={`translate(${pos.x}, ${pos.y})`}>
               <rect
-                x={-102}
-                y={-22}
-                width={204}
-                height={44}
+                x={-auxW / 2}
+                y={-21}
+                width={auxW}
+                height={42}
                 rx={isHyper ? 18 : 10}
                 fill={isHyper ? "#fef3c7" : "#eef2ff"}
                 stroke={isHyper ? "#b45309" : "#4f46e5"}
                 strokeWidth={1.9}
                 strokeDasharray={isHyper ? "5 2" : undefined}
               />
-              <text textAnchor="middle" y={-3} fontSize="9.8" fontWeight="800" fill={isHyper ? "#78350f" : "#1e1b4b"}>
+              <text textAnchor="middle" y={-3} fontSize="9.4" fontWeight="800" fill={isHyper ? "#78350f" : "#1e1b4b"}>
                 {isHyper ? `⚡ ${shortLbl}` : shortLbl}
               </text>
-              <text textAnchor="middle" y={11} fontSize="8.3" fontWeight="600" fill={isHyper ? "#92400e" : "#4338ca"}>
+              <text textAnchor="middle" y={11} fontSize="8.1" fontWeight="600" fill={isHyper ? "#92400e" : "#4338ca"}>
                 {n.sublabel_es || (isHyper ? "Síndrome multifactorial" : "Estado del paciente")}
               </text>
             </g>
           );
         })}
 
-        {/* Layer 3: Interactive Edge Label Pills rendered LAST so never occluded */}
-        {edgeGeometry.map(({ edge, lx, ly, isResolved, isMonitored, isFocused, stroke, pillText, pillW }) => (
-          <g
-            key={`pill:${edge.edge_id}`}
-            transform={`translate(${lx}, ${ly})`}
-            style={{ cursor: "pointer" }}
-            onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
-          >
-            <rect
-              x={-pillW / 2}
-              y={-10}
-              width={pillW}
-              height={20}
-              rx={10}
-              fill={isResolved ? "#ecfdf5" : isMonitored ? "#f0fdfa" : "#ffffff"}
-              stroke={stroke}
-              strokeWidth={isFocused ? 2.2 : 1.15}
-            />
-            <text
-              textAnchor="middle"
-              y={3.5}
-              fontSize="8.4"
-              fontWeight="700"
-              fill={isResolved ? "#065f46" : isMonitored ? "#115e59" : stroke}
+        {/* Layer 3: Interactive Edge Label Pills rendered LAST so never occluded (hover-reveal in dense full mode!) */}
+        {edgeGeometry
+          .filter((item) => item.showPill || item.isFocused || hoveredEdgeId === item.edge.edge_id)
+          .map(({ edge, lx, ly, isResolved, isMonitored, isFocused, stroke, pillText, pillW }) => (
+            <g
+              key={`pill:${edge.edge_id}`}
+              transform={`translate(${lx}, ${ly})`}
+              style={{ cursor: "pointer" }}
+              onClick={() => onSelectProblem(edge.problem_id || edge.edge_id)}
             >
-              {pillText}
-            </text>
-          </g>
-        ))}
+              <rect
+                x={-pillW / 2}
+                y={-10}
+                width={pillW}
+                height={20}
+                rx={10}
+                fill={isResolved ? "#ecfdf5" : isMonitored ? "#f0fdfa" : "#ffffff"}
+                stroke={stroke}
+                strokeWidth={isFocused || hoveredEdgeId === edge.edge_id ? 2.2 : 1.15}
+              />
+              <text
+                textAnchor="middle"
+                y={3.5}
+                fontSize="8.4"
+                fontWeight="700"
+                fill={isResolved ? "#065f46" : isMonitored ? "#115e59" : stroke}
+              >
+                {pillText}
+              </text>
+            </g>
+          ))}
       </svg>
 
       {/* Legend */}
@@ -950,6 +1187,8 @@ export function RegimenOptimizerModal({
   const [focusedProblemId, setFocusedProblemId] = useState<string | null>(null);
   const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(null);
   const [expandedSiblingOverrideIds, setExpandedSiblingOverrideIds] = useState<Record<string, boolean>>({});
+  const [problemFilter, setProblemFilter] = useState<"direct_action" | "critical" | "auto_cascade" | "monitored" | "all">("direct_action");
+  const [cascadeDrawerOpen, setCascadeDrawerOpen] = useState(false);
 
   // Live problem-by-problem selection draft & verified bundle
   const [draftSelections, setDraftSelections] = useState<Record<string, string>>({});
@@ -1128,13 +1367,47 @@ export function RegimenOptimizerModal({
     [verifiedBundle?.monitored_anchor_edge_ids, verifiedBundle?.mitigated_edge_ids],
   );
 
+  const problemBuckets = useMemo(() => {
+    const directAction: ConflictProblemItem[] = [];
+    const criticalOnly: ConflictProblemItem[] = [];
+    const autoCascade: ConflictProblemItem[] = [];
+    const monitoredOnly: ConflictProblemItem[] = [];
+    for (const p of problems) {
+      const cov = coverageByProblemId[p.problem_id];
+      const kind = cov?.coverage_kind || "unassigned";
+      const hasExplicitPick = Boolean(draftSelections[p.problem_id]);
+      if (p.severity === "critical") criticalOnly.push(p);
+      if (kind === "auto_resolved_by_sibling_action" && !hasExplicitPick) {
+        autoCascade.push(p);
+      } else if (kind === "irreducible_anchor_monitoring") {
+        monitoredOnly.push(p);
+      } else {
+        directAction.push(p);
+      }
+    }
+    return { directAction, criticalOnly, autoCascade, monitoredOnly };
+  }, [problems, coverageByProblemId, draftSelections]);
+
+  const isDenseProblems = problems.length > 12;
+  const visibleProblems = useMemo(() => {
+    if (!isDenseProblems || problemFilter === "all") return problems;
+    if (problemFilter === "critical") return problemBuckets.criticalOnly;
+    if (problemFilter === "auto_cascade") return problemBuckets.autoCascade;
+    if (problemFilter === "monitored") return problemBuckets.monitoredOnly;
+    // "direct_action": show actionable/pending problems first; fall back to all if empty
+    return problemBuckets.directAction.length > 0 ? problemBuckets.directAction : problems;
+  }, [isDenseProblems, problemFilter, problems, problemBuckets]);
+
   const jumpToProblem = (pid: string) => {
     setViewSurface("guided");
+    if (isDenseProblems && !visibleProblems.some((p) => p.problem_id === pid)) {
+      setProblemFilter("all");
+    }
     setFocusedProblemId(pid);
     window.setTimeout(() => {
       const el = document.getElementById(`opt-problem-${pid}`);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 40);
+    }, 60);
   };
 
   const focusedGroup: AlertDrugOptimizationGroup | null = useMemo(() => {
@@ -1239,41 +1512,71 @@ export function RegimenOptimizerModal({
                 Resueltos {coveredCount}/{totalCount}
               </span>
 
-              {/* 1-click problem jump pills */}
-              <div className="flex flex-wrap items-center gap-1">
-                {problems.map((p) => {
-                  const cov = coverageByProblemId[p.problem_id];
-                  const kind = cov?.coverage_kind || "unassigned";
-                  const pillCls =
-                    kind === "resolved_by_direct_action" || kind === "auto_resolved_by_sibling_action"
-                      ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
-                      : kind === "mitigated_by_protocol" || kind === "irreducible_anchor_monitoring"
-                        ? "bg-teal-100 text-teal-950 ring-teal-300"
-                        : "bg-rose-100 text-rose-950 ring-rose-300";
-                  return (
+              {/* 1-click problem jump pills (<=16 problems) OR compact priority filter bar (>16 problems) */}
+              {problems.length <= 16 ? (
+                <div className="flex flex-wrap items-center gap-1">
+                  {problems.map((p) => {
+                    const cov = coverageByProblemId[p.problem_id];
+                    const kind = cov?.coverage_kind || "unassigned";
+                    const pillCls =
+                      kind === "resolved_by_direct_action" || kind === "auto_resolved_by_sibling_action"
+                        ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
+                        : kind === "mitigated_by_protocol" || kind === "irreducible_anchor_monitoring"
+                          ? "bg-teal-100 text-teal-950 ring-teal-300"
+                          : "bg-rose-100 text-rose-950 ring-rose-300";
+                    return (
+                      <button
+                        key={`jump:${p.problem_id}`}
+                        type="button"
+                        onClick={() => jumpToProblem(p.problem_id)}
+                        title={`Problema ${p.problem_number}: ${p.title_es}`}
+                        className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ring-1 transition hover:opacity-85 ${pillCls} ${
+                          focusedProblemId === p.problem_id ? "ring-2 ring-indigo-700" : ""
+                        }`}
+                      >
+                        P{p.problem_number}
+                        {kind === "resolved_by_direct_action"
+                          ? " ✓"
+                          : kind === "auto_resolved_by_sibling_action"
+                            ? " ⚡"
+                            : kind === "irreducible_anchor_monitoring"
+                              ? " 🛡️"
+                              : kind === "mitigated_by_protocol"
+                                ? " ◎"
+                                : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      { id: "direct_action", label: `Acción directa (${problemBuckets.directAction.length})` },
+                      { id: "critical", label: `Críticos (${problemBuckets.criticalOnly.length})` },
+                      { id: "auto_cascade", label: `Auto-resueltos ⚡ (${problemBuckets.autoCascade.length})` },
+                      { id: "monitored", label: `Vigilancia 🛡️ (${problemBuckets.monitoredOnly.length})` },
+                      { id: "all", label: `Todos (${problems.length})` },
+                    ] as const
+                  ).map((tab) => (
                     <button
-                      key={`jump:${p.problem_id}`}
+                      key={`pfilter:${tab.id}`}
                       type="button"
-                      onClick={() => jumpToProblem(p.problem_id)}
-                      title={`Problema ${p.problem_number}: ${p.title_es}`}
-                      className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ring-1 transition hover:opacity-85 ${pillCls} ${
-                        focusedProblemId === p.problem_id ? "ring-2 ring-indigo-700" : ""
+                      onClick={() => {
+                        setViewSurface("guided");
+                        setProblemFilter(tab.id);
+                      }}
+                      className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold ring-1 transition ${
+                        problemFilter === tab.id
+                          ? "bg-indigo-900 text-white ring-indigo-900"
+                          : "bg-white text-slate-700 ring-slate-300 hover:bg-indigo-50"
                       }`}
                     >
-                      P{p.problem_number}
-                      {kind === "resolved_by_direct_action"
-                        ? " ✓"
-                        : kind === "auto_resolved_by_sibling_action"
-                          ? " ⚡"
-                          : kind === "irreducible_anchor_monitoring"
-                            ? " 🛡️"
-                            : kind === "mitigated_by_protocol"
-                              ? " ◎"
-                              : ""}
+                      {tab.label}
                     </button>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1764,7 +2067,11 @@ export function RegimenOptimizerModal({
                       2
                     </span>
                     <h3 className="text-xs font-extrabold text-indigo-950 sm:text-sm">
-                      Resolución problema por problema ({problems.length} conflicto{problems.length === 1 ? "" : "s"} activo{problems.length === 1 ? "" : "s"})
+                      Resolución problema por problema (
+                      {isDenseProblems && visibleProblems.length !== problems.length
+                        ? `mostrando ${visibleProblems.length} de ${problems.length}`
+                        : `${problems.length} conflicto${problems.length === 1 ? "" : "s"} activo${problems.length === 1 ? "" : "s"}`}
+                      )
                     </h3>
                   </div>
                   <span className="text-[11px] font-semibold text-slate-600">
@@ -1772,7 +2079,7 @@ export function RegimenOptimizerModal({
                   </span>
                 </div>
 
-                {problems.map((prob) => {
+                {visibleProblems.map((prob) => {
                   const cov = coverageByProblemId[prob.problem_id];
                   const covKind = cov?.coverage_kind || "unassigned";
                   const selectedOid = draftSelections[prob.problem_id] || null;
@@ -2036,6 +2343,59 @@ export function RegimenOptimizerModal({
                     </article>
                   );
                 })}
+
+                {/* Compact collapsible drawer for auto-resolved / monitored siblings in >=13-problem regimens */}
+                {isDenseProblems &&
+                  problemFilter === "direct_action" &&
+                  (problemBuckets.autoCascade.length > 0 || problemBuckets.monitoredOnly.length > 0) && (
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs font-bold text-emerald-950">
+                          ⚡ {problemBuckets.autoCascade.length} problema(s) auto-resuelto(s) en cascada · 🛡️{" "}
+                          {problemBuckets.monitoredOnly.length} con protocolo de vigilancia ancla (ocultos para reducir fatiga de lectura)
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCascadeDrawerOpen((v) => !v)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-emerald-900 ring-1 ring-emerald-300 hover:bg-emerald-100"
+                          >
+                            {cascadeDrawerOpen ? "Ocultar resumen" : "Ver listado resumido"}
+                            {cascadeDrawerOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProblemFilter("all")}
+                            className="rounded-lg bg-indigo-900 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-indigo-800"
+                          >
+                            Expandir todos ({problems.length})
+                          </button>
+                        </div>
+                      </div>
+                      {cascadeDrawerOpen && (
+                        <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                          {[...problemBuckets.autoCascade, ...problemBuckets.monitoredOnly].map((cp) => {
+                            const cov = coverageByProblemId[cp.problem_id];
+                            return (
+                              <button
+                                key={`collapsed:${cp.problem_id}`}
+                                type="button"
+                                onClick={() => jumpToProblem(cp.problem_id)}
+                                className="flex items-start justify-between gap-2 rounded-xl border border-emerald-200/80 bg-white px-2.5 py-1.5 text-left text-[11px] hover:border-indigo-400"
+                              >
+                                <span className="font-bold text-slate-900">
+                                  P{cp.problem_number} · {cp.title_es}
+                                </span>
+                                <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9.5px] font-extrabold text-emerald-900">
+                                  {cov?.coverage_kind === "irreducible_anchor_monitoring" ? "🛡️ Vigilado" : "⚡ Cascada"}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
               </section>
             </>
           ) : (

@@ -11,6 +11,7 @@ from app.data.supplements_catalog import (
     resolve_effective_product_category,
 )
 from app.data.drugs_es import (
+    DRUG_BY_ALIAS,
     DRUG_BY_INN_EN,
     extract_dose_info,
     find_local_combo,

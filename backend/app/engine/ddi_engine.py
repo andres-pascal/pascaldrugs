@@ -1369,6 +1369,7 @@ def _detect_pharmacodynamic_interactions(
                 ),
             )
         for ac in anticoags:
+            is_vka = ac.inn_en in ("warfarin", "acenocoumarol")
             _merge_or_append_pd(
                 interactions,
                 InteractionFinding(
@@ -1380,16 +1381,44 @@ def _detect_pharmacodynamic_interactions(
                     severity="major",
                     actionability_tier="avoid_modify",
                     resolution_owner="prescriber",
-                    mechanism_type="PK+PD",
-                    shared_pathways=["Hemostasia / Mucosa GI / Variabilidad de INR"],
-                    title_es="Mayor riesgo de sangrado digestivo y alteración del INR (corticoide + anticoagulante)",
-                    patient_title_es="El corticoide puede desajustar el anticoagulante y facilitar sangrados",
-                    patient_summary_es=f"{cort.inn_es} puede irritar el estómago y elevar el efecto de {ac.inn_es}, aumentando el riesgo de sangrados.",
-                    clinical_detail_es=f"Corticoides sistémicos potencian riesgo hemorrágico GI y pueden elevar el INR con cumarínicos ({ac.inn_es}).",
+                    mechanism_type="PK+PD" if is_vka else "PD",
+                    shared_pathways=(
+                        ["Hemostasia / Mucosa GI / Variabilidad de INR"]
+                        if is_vka
+                        else ["Hemostasia / Mucosa gástrica (riesgo hemorrágico GI)"]
+                    ),
+                    title_es=(
+                        "Mayor riesgo de sangrado digestivo y alteración del INR (corticoide + anticoagulante)"
+                        if is_vka
+                        else "Mayor riesgo de sangrado digestivo (corticoide sistémico + anticoagulante)"
+                    ),
+                    patient_title_es=(
+                        "El corticoide puede desajustar el anticoagulante y facilitar sangrados"
+                        if is_vka
+                        else "El corticoide y el anticoagulante juntos aumentan el riesgo de sangrado gástrico"
+                    ),
+                    patient_summary_es=(
+                        f"{cort.inn_es} puede irritar el estómago y elevar el efecto de {ac.inn_es}, aumentando el riesgo de sangrados."
+                        if is_vka
+                        else f"{cort.inn_es} puede irritar la mucosa gástrica y facilitar sangrados mientras tomas {ac.inn_es}."
+                    ),
+                    clinical_detail_es=(
+                        f"Corticoides sistémicos potencian riesgo hemorrágico GI y pueden elevar el INR con cumarínicos ({ac.inn_es})."
+                        if is_vka
+                        else f"Corticoides sistémicos aumentan el riesgo de ulceración y sangrado gastrointestinal al combinarse con {ac.inn_es}."
+                    ),
                     red_flag_symptoms_es=["heces negras o con sangre", "moretones grandes sin golpe", "sangrado de encías/nariz"],
                     symptoms_to_watch_es=["heces negras", "moretones espontáneos"],
-                    management_es="Avisar al médico/unidad de anticoagulación para vigilar INR (en 3–5 días) y valorar protección gástrica.",
-                    monitoring_labs_es=["INR a los 3–5 días si toma warfarina o Sintrom"],
+                    management_es=(
+                        "Avisar al médico/unidad de anticoagulación para vigilar INR (en 3–5 días) y valorar protección gástrica."
+                        if is_vka
+                        else "Valorar protección gástrica, usar la menor dosis/duración eficaz del corticoide y vigilar signos de sangrado digestivo."
+                    ),
+                    monitoring_labs_es=(
+                        ["INR a los 3–5 días si toma warfarina o Sintrom"]
+                        if is_vka
+                        else ["Hemoglobina / vigilancia clínica de sangrado digestivo"]
+                    ),
                     source="FDA Drug Labels / Farmacovigilancia Clínica",
                 ),
             )
@@ -2141,12 +2170,15 @@ def _detect_pharmacodynamic_interactions(
         )
 
     # 22. Class-level Dual Systemic Immunosuppression & Anti-CD20 / Biologic / S1P / JAKi Stacking (v2.31.2)
+    # O(N) pre-filter eliminates ~900 redundant _is_targeted_immuno calls per 30-drug snapshot!
     _DUAL_IMMUNO_KWS = ("inmunosupres", "biológico", "biologico", "depleción", "deplecion", "anti-cd20", "duplicidad de inmunosupresor")
-    for a, b in combinations(drugs, 2):
+    targ_inns_present = {d.inn_en for d in drugs if _is_targeted_immuno(d)}
+    immuno_drugs = [d for d in drugs if d.inn_en in targ_inns_present or d.inn_en in _CLASSICAL_IMMUNO_INNS]
+    for a, b in combinations(immuno_drugs, 2):
         if a.source_combo_brand and a.source_combo_brand == b.source_combo_brand:
             continue
-        a_targ = _is_targeted_immuno(a)
-        b_targ = _is_targeted_immuno(b)
+        a_targ = a.inn_en in targ_inns_present
+        b_targ = b.inn_en in targ_inns_present
         a_class = a.inn_en in _CLASSICAL_IMMUNO_INNS
         b_class = b.inn_en in _CLASSICAL_IMMUNO_INNS
         if not ((a_targ or a_class) and (b_targ or b_class)):
@@ -2474,6 +2506,9 @@ def analyze_concomitant_interactions(
     drugs: list[NormalizedDrug],
     profile: PatientProfileInput,
     biogeog_group: str = "Latino",
+    *,
+    fast_optimizer_mode: bool = False,
+    spl_pair_cache: dict[tuple[str, str], dict | None] | None = None,
 ) -> tuple[list[InteractionFinding], list[PhenoconversionEvent], list[PathwayNode], list[ExposureAlert]]:
     interactions: list[InteractionFinding] = []
     phenoconversions: list[PhenoconversionEvent] = []
@@ -3133,7 +3168,20 @@ def analyze_concomitant_interactions(
     ]
     if uncovered_pairs:
         # Commercial-clean fallback: OpenFDA Drug Label (SPL section 7 drug_interactions, US Public Domain)
-        spl_hits = lookup_openfda_spl_interaction_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
+        # Memoize pair hits/misses per optimization request when spl_pair_cache is supplied (avoids 400+ SQLite hits!)
+        if spl_pair_cache is not None:
+            missing_keys = [
+                tuple(sorted([a.inn_en, b.inn_en]))
+                for a, b in uncovered_pairs
+                if tuple(sorted([a.inn_en, b.inn_en])) not in spl_pair_cache
+            ]
+            if missing_keys:
+                fresh_hits = lookup_openfda_spl_interaction_pairs_batch(missing_keys)
+                for mk in missing_keys:
+                    spl_pair_cache[mk] = fresh_hits.get(mk)
+            spl_hits = spl_pair_cache
+        else:
+            spl_hits = lookup_openfda_spl_interaction_pairs_batch([(a.inn_en, b.inn_en) for a, b in uncovered_pairs])
         for a, b in uncovered_pairs:
             hit = spl_hits.get(tuple(sorted([a.inn_en, b.inn_en])))
             if hit:
@@ -3191,7 +3239,7 @@ def analyze_concomitant_interactions(
                 if inter.spacing_solvable
                 else "Separar los horarios de toma NO evita esta interacción."
             )
-        if not inter.alternative_discussion_es and inter.actionability_tier != "reference_only":
+        if not fast_optimizer_mode and not inter.alternative_discussion_es and inter.actionability_tier != "reference_only":
             from app.engine.family_comparator import suggest_alternatives_for_interaction
 
             inter.alternative_discussion_es = suggest_alternatives_for_interaction(inter, drugs, profile)
@@ -3242,6 +3290,9 @@ def analyze_concomitant_interactions(
         )
     )
     phenoconversions.sort(key=lambda x: (sev_rank.get(x.severity, 9), x.enzyme))
+
+    if fast_optimizer_mode:
+        return interactions, phenoconversions, [], []
 
     pathway_map = build_pathway_map(drugs)
     exposure_alerts = evaluate_exposure_alerts(drugs, profile)

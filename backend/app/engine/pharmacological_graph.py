@@ -79,7 +79,7 @@ _SPECIALIST_LOCKED_ATC_PREFIXES: tuple[str, ...] = (
     "V06",   # Nutritional supplements
 )
 
-# High-alert / REMS / narrow-TI / last-line drugs that MUST NEVER be offered as routine class substitutes
+# High-alert / REMS / narrow-TI / orphan / last-line drugs that MUST NEVER be offered as routine class substitutes
 _NEVER_SUGGEST_AS_SUBSTITUTE_INNS: frozenset[str] = frozenset(
     {
         "clozapine",
@@ -101,6 +101,26 @@ _NEVER_SUGGEST_AS_SUBSTITUTE_INNS: frozenset[str] = frozenset(
         "carbamazepine",
         "phenobarbital",
         "clorazepate",
+        # v2.31.3 P0 safety guards: NEVER suggest prostacyclins/vasodilators for oral antiplatelets,
+        # orphan/REMS AEDs, luminal amoebicides, topical/dermatophyte antifungals, or IV electrolytes
+        "iloprost",
+        "selexipag",
+        "treprostinil",
+        "epoprostenol",
+        "dipyridamole",
+        "cilostazol",
+        "vigabatrin",
+        "rufinamide",
+        "felbamate",
+        "terbinafine",
+        "paromomycin",
+        "calcium gluconate",
+        "adenosine",
+        "mavacamten",
+        "epinephrine",
+        "norepinephrine",
+        "dobutamine",
+        "isoproterenol",
     }
 )
 

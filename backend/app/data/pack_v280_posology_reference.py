@@ -2598,8 +2598,8 @@ _TIER1_LIST: tuple[DrugPosologySpec, ...] = (
         max_single_dose=6.0,
         max_daily_dose=12.0,
         older_adult_max_daily_dose=4.0,
-        high_alert_note_es="Antihistamínico H1 de 1.ª generación con fuerte carga anticolinérgica (ACB=3) y sedación: evitar en ≥65 años (Criterios Beers/STOPP) y preferir cetirizina/loratadina/bilastina.",
-        official_source="AEMPS CIMA §4.2 · AGS Beers 2023",
+        high_alert_note_es="Antihistamínico H1 de 1.ª generación con fuerte carga anticolinérgica (ACB=3) y sedación: evitar en ≥65 años (criterios geriátricos STOPP / AEMPS) y preferir cetirizina/loratadina/bilastina.",
+        official_source="AEMPS CIMA §4.2 · Criterios geriátricos STOPP",
         official_reference_url=AEMPS_CIMA_URL,
     ),
     DrugPosologySpec(

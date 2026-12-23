@@ -16,10 +16,11 @@ Strictly No-SaMD (Non-Device CDS · FDA Jan 2026 · EU MDR MDCG 2019-11 Rev. 1),
 from __future__ import annotations
 
 import collections
-from dataclasses import dataclass
+import contextvars
+from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
-from typing import Literal
+from typing import Any, Literal
 
 from app.data.conditions_es import INDICATION_CATALOG
 from app.data.countries import COUNTRIES
@@ -46,7 +47,20 @@ from app.engine.burden_and_allergies import (
 from app.engine.ddi_engine import analyze_concomitant_interactions
 from app.engine.duplication_resolver import SAME_CLASS_DUPLICATION_RULES
 from app.engine.family_comparator import _MECHANISM_BY_INN_ES
-from app.engine.hospital_safety_engine import evaluate_hospital_safety
+from app.engine.hospital_safety_engine import (
+    AKI_DIRECT_NEPHROTOXINS,
+    AKI_RAPID_ACCUMULATORS,
+    CHILD_PUGH_BC_CONTRA_INNS,
+    CHILD_PUGH_C_CONTRA_B_REDUCE_INNS,
+    HD_AVOID_OR_CONTRA_INNS,
+    HD_DIALYZABLE_POST_DOSE_INNS,
+    HEPATIC_ENCEPHALOPATHY_PRECIPITANTS,
+    HIGH_RISK_QTC_INNS,
+    HYPOGLYCEMIA_AND_MASKING_INNS,
+    HYPONATREMIA_SIADH_TRIGGERS,
+    NPO_CRITICAL_BRIDGE_INNS,
+    evaluate_hospital_safety,
+)
 from app.engine.organ_load_engine import (
     classify_drug_clinical_domain,
     compute_organ_convergence_diff,
@@ -58,7 +72,7 @@ from app.engine.pharmacological_graph import (
     _NEVER_SUGGEST_AS_SUBSTITUTE_INNS,
     _SPECIALIST_LOCKED_ATC_PREFIXES,
 )
-from app.engine.posology_engine import build_posology_references
+from app.engine.posology_engine import build_posology_reference_for_drug, build_posology_references
 from app.i18n.core import SupportedLang, normalize_lang
 from app.i18n.drug_names import get_drug_display_name
 from app.schemas import (
@@ -287,7 +301,7 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "antifungals_systemic": (
         "Terapia antifúngica",
-        ("ketoconazole", "itraconazole", "voriconazole", "fluconazole", "terbinafine", "micafungin"),
+        ("ketoconazole", "itraconazole", "voriconazole", "fluconazole", "micafungin"),
     ),
     "sedatives_hypnotics": (
         "Ansiolíticos / hipnóticos (perfil metabólico y sedación)",
@@ -530,6 +544,53 @@ class _RegimenSimResult:
 _SimCacheKey = tuple[frozenset[str], frozenset[frozenset[str]], frozenset[tuple[str, str]]]
 
 
+@dataclass
+class _OptimizerRuntimeCaches:
+    """Request-scoped memoization caches (thread/async-safe via ContextVar) eliminating redundant SQLite/posology work."""
+
+    spl_pair_cache: dict[tuple[str, str], dict[str, Any] | None] = field(default_factory=dict)
+    posology_contra_cache: dict[str, tuple[bool, str | None, str]] = field(default_factory=dict)
+
+
+_OPT_RT_CACHES: contextvars.ContextVar[_OptimizerRuntimeCaches | None] = contextvars.ContextVar(
+    "_opt_rt_caches", default=None
+)
+
+_PORTAL_HTN_NSBB_INNS: frozenset[str] = frozenset({"propranolol", "nadolol", "carvedilol"})
+_CARDIOSELECTIVE_BB_INNS: frozenset[str] = frozenset(
+    {"bisoprolol", "metoprolol", "atenolol", "nebivolol", "celiprolol", "esmolol"}
+)
+# Dose-ceiling 4-axis warnings that require a reduced daily cap (good_with_monitoring), NOT rejection or blocking clash!
+_DOSE_CEILING_MANAGEABLE_EDGE_IDS: frozenset[str] = frozenset(
+    {"hosp:nutrition:malnutrition_lean:acetaminophen"}
+)
+
+
+def _get_posology_contra(
+    drug: NormalizedDrug,
+    profile: PatientProfileInput,
+    lang: SupportedLang,
+) -> tuple[bool, str | None, str]:
+    """Cached (is_contraindicated_in_profile, contraindication_reason_es, inn_es) per inn_en for current profile."""
+    rt = _OPT_RT_CACHES.get()
+    key = drug.inn_en.strip().lower()
+    if rt is not None and key in rt.posology_contra_cache:
+        return rt.posology_contra_cache[key]
+    ref = build_posology_reference_for_drug(drug, profile, set(), lang=lang)
+    val = (bool(ref.is_contraindicated_in_profile), ref.contraindication_reason_es, ref.inn_es)
+    if rt is not None:
+        rt.posology_contra_cache[key] = val
+    return val
+
+
+def _trim_word_boundary(text: str, max_len: int = 96) -> str:
+    clean = (text or "").strip()
+    if len(clean) <= max_len:
+        return clean
+    cut = clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:(/-")
+    return f"{cut}…" if cut else f"{clean[: max_len - 1]}…"
+
+
 def _make_normalized_drug(
     inn_en: str,
     lang: SupportedLang,
@@ -606,10 +667,25 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
     return out
 
 
-def _classify_anchor_tier(drug: NormalizedDrug) -> tuple[AnchorProtectionTier, str]:
+def _classify_anchor_tier(
+    drug: NormalizedDrug,
+    profile: PatientProfileInput | None = None,
+) -> tuple[AnchorProtectionTier, str]:
     inn = drug.inn_en
     entry = DRUG_BY_INN_EN.get(inn)
     atc = (entry.atc_code or "").upper() if entry else ""
+    if (
+        profile is not None
+        and inn in _PORTAL_HTN_NSBB_INNS
+        and (
+            profile.hepatic_child_pugh in ("child_a", "child_b", "child_c")
+            or profile.hepatic_status == "impaired"
+        )
+    ):
+        return (
+            "protected_anchor",
+            "Betabloqueador no selectivo (BBNS) clave en hipertensión portal / profilaxis variceal (Baveno VII / EASL): no sustituir por betabloqueador β1-selectivo (bisoprolol/metoprolol).",
+        )
     if inn in _PROTECTED_ANCHOR_INNS or atc.startswith(("L01", "L02", "L03", "L04", "J05", "A10A", "C01B", "B01AA")):
         return (
             "protected_anchor",
@@ -755,12 +831,16 @@ def _evaluate_regimen_snapshot(
         if hit is not None:
             return hit
 
+    rt = _OPT_RT_CACHES.get()
     interactions, phenoconversions, _pathway_map, _exp = analyze_concomitant_interactions(
-        drugs, profile, biogeog_group=biogeog_group
+        drugs,
+        profile,
+        biogeog_group=biogeog_group,
+        fast_optimizer_mode=True,
+        spl_pair_cache=rt.spl_pair_cache if rt is not None else None,
     )
     allergy_alerts = evaluate_allergies_and_excipients(drugs, profile)
     acb_summary = compute_anticholinergic_burden(drugs, profile)
-    posology_refs = build_posology_references(drugs, profile, lang=lang)
     hosp_safety = evaluate_hospital_safety(drugs, profile, interactions=interactions, anticholinergic_burden=acb_summary, lang=lang)
     organ_load = evaluate_organ_load_profile(drugs, profile, lang=lang)
 
@@ -1059,61 +1139,66 @@ def _evaluate_regimen_snapshot(
             all_alert_keys[ekey] = lbl
             _rec_drug_alert(d.inn_en, lbl)
 
-    # Organ / Age / Pregnancy / Stratum contraindications from posology_references
+    # Organ / Age / Pregnancy / Stratum contraindications from cached per-INN posology checks
     organ_contra = 0
     organ_contra_inns: set[str] = set()
-    for ref in posology_refs:
-        if not ref.is_contraindicated_in_profile:
+    seen_contra_inns: set[str] = set()
+    for d_item in drugs:
+        if not d_item.resolved or d_item.inn_en in seen_contra_inns:
             continue
-        reason = ref.contraindication_reason_es or "Contraindicado en el perfil actual"
-        if "farmacogen" in reason.lower():
+        seen_contra_inns.add(d_item.inn_en)
+        is_contra, raw_reason, ref_inn_es = _get_posology_contra(d_item, profile, lang)
+        if not is_contra:
+            continue
+        reason = raw_reason or "Contraindicado en el perfil actual"
+        reason_low = reason.lower()
+        if "farmacogen" in reason_low:
             continue  # already tracked under PGx
         organ_contra += 1
-        organ_contra_inns.add(ref.inn_en)
-        ekey = f"organ_contra:{ref.inn_en}"
-        state_id = (
-            "state:pregnant"
-            if profile.pregnant and "embaraz" in reason.lower()
-            else (
-                "state:hepatic"
-                if profile.hepatic_child_pugh in ("child_b", "child_c") or profile.hepatic_status == "impaired"
-                else "state:renal"
-            )
-        )
-        state_lbl = (
-            "Embarazo"
-            if state_id == "state:pregnant"
-            else (
+        organ_contra_inns.add(d_item.inn_en)
+        ekey = f"organ_contra:{d_item.inn_en}"
+        # Classify state node by the ACTUAL contraindication text FIRST (prevents renal traps mislabeled hepatic!)
+        is_preg_reason = profile.pregnant and ("embaraz" in reason_low or "gestac" in reason_low)
+        is_renal_reason = any(tok in reason_low for tok in ("renal", "erc", "tfge", "tfg", "diálisis", "dialisis", "hemodiálisis", "lra", "clcr", "crcl"))
+        is_hepatic_reason = any(tok in reason_low for tok in ("hepát", "hepat", "cirros", "child", "biliar", "colestas"))
+        if is_preg_reason:
+            state_id = "state:pregnant"
+            state_lbl = "Embarazo"
+            org_ax_c = "general"
+        elif is_renal_reason and not is_hepatic_reason:
+            state_id = "state:renal"
+            state_lbl = "LRA / Hemodiálisis" if profile.renal_context in ("aki_unstable", "hemodialysis", "crrt", "peritoneal_dialysis") else "ERC severa (<30)"
+            org_ax_c = "renal"
+        elif is_hepatic_reason or (not is_renal_reason and (profile.hepatic_child_pugh in ("child_b", "child_c") or profile.hepatic_status == "impaired")):
+            state_id = "state:hepatic"
+            state_lbl = (
                 f"Hepático ({profile.hepatic_child_pugh.replace('_', ' ').title()})"
-                if state_id == "state:hepatic" and profile.hepatic_child_pugh != "none"
-                else (
-                    "Alteración hepática"
-                    if state_id == "state:hepatic"
-                    else (
-                        "LRA / Hemodiálisis"
-                        if profile.renal_context in ("aki_unstable", "hemodialysis")
-                        else "ERC severa (<30)"
-                    )
-                )
+                if profile.hepatic_child_pugh != "none"
+                else "Alteración hepática"
             )
-        )
-        lbl = f"Contraindicado en perfil: {ref.inn_es.split(' (')[0]} ({reason[:72]})"
+            org_ax_c = "hepatic"
+        else:
+            state_id = "state:renal"
+            state_lbl = "LRA / Hemodiálisis" if profile.renal_context in ("aki_unstable", "hemodialysis") else "ERC severa (<30)"
+            org_ax_c = "renal"
+        lbl = f"Contraindicado en perfil: {ref_inn_es.split(' (')[0]} ({_trim_word_boundary(reason, 96)})"
         edges.append(
             _SimConflictEdge(
                 edge_id=ekey,
-                source_id=f"drug:{ref.inn_en}",
+                source_id=f"drug:{d_item.inn_en}",
                 target_id=state_id,
                 edge_kind="organ_4axis",
                 severity="critical",
                 label_es=lbl,
                 mechanism_es=state_lbl,
-                involved_drug_inns=(ref.inn_en,),
+                involved_drug_inns=(d_item.inn_en,),
                 state_node_label_es=state_lbl,
                 state_node_sublabel_es="Estado del paciente",
+                organ_axis=org_ax_c,
             )
         )
         all_alert_keys[ekey] = lbl
-        _rec_drug_alert(ref.inn_en, lbl)
+        _rec_drug_alert(d_item.inn_en, lbl)
 
     # 4-Axis Hospital Safety findings (critical, major, AND moderate renal/hepatic adjustments + all multi-drug hyperedges!)
     hosp_crit = 0
@@ -1139,7 +1224,10 @@ def _evaluate_regimen_snapshot(
             inn_h = hf.drug_inn_en
             if inn_h and (inn_h, hf.mechanism_code) in override_resolved_mechanisms:
                 continue
-            if not inn_h and (hf.finding_id, hf.mechanism_code) in override_resolved_mechanisms:
+            if not inn_h and (
+                (hf.finding_id, hf.mechanism_code) in override_resolved_mechanisms
+                or ("*", hf.mechanism_code) in override_resolved_mechanisms
+            ):
                 continue
             if hf.severity == "critical":
                 hosp_crit += 1
@@ -1564,19 +1652,55 @@ def _gather_candidate_substitutes(
         for cid, _clbl in _dup_groups_for_drug(other_inn):
             occupied_dup_ids.add(cid)
 
+    # Pre-compute 4-axis active risk sets so contraindicating candidates (Vibegron in hepatic, Zoledronic in CKD,
+    # Famotidine in AKI/HD, Bisoprolol in NPO/hypoglycemia, beta1-selective for cirrhotic NSBB) are rejected BEFORE simulation!
+    metab_flags = set(profile.metabolic_flags or [])
+    nutr_flags = set(profile.nutritional_flags or [])
+    is_hepatic_patient = profile.hepatic_child_pugh in ("child_a", "child_b", "child_c") or profile.hepatic_status == "impaired"
+    is_cirrhosis_bc = profile.hepatic_child_pugh in ("child_b", "child_c")
+    blocked_by_state: set[str] = set()
+    if is_cirrhosis_bc:
+        blocked_by_state.update(CHILD_PUGH_BC_CONTRA_INNS)
+        blocked_by_state.update(HEPATIC_ENCEPHALOPATHY_PRECIPITANTS)
+    if profile.hepatic_child_pugh == "child_c":
+        blocked_by_state.update(CHILD_PUGH_C_CONTRA_B_REDUCE_INNS)
+    if profile.renal_context in ("hemodialysis", "peritoneal_dialysis", "crrt"):
+        blocked_by_state.update(HD_AVOID_OR_CONTRA_INNS)
+    if profile.renal_context == "hemodialysis":
+        blocked_by_state.update(HD_DIALYZABLE_POST_DOSE_INNS)
+    if profile.renal_context == "aki_unstable":
+        blocked_by_state.update(AKI_DIRECT_NEPHROTOXINS)
+        blocked_by_state.update(AKI_RAPID_ACCUMULATORS)
+    if "npo_fasting" in nutr_flags:
+        blocked_by_state.update(NPO_CRITICAL_BRIDGE_INNS)
+    if "baseline_qtc_prolonged" in metab_flags:
+        blocked_by_state.update(HIGH_RISK_QTC_INNS)
+    if "hypoglycemia_risk" in metab_flags:
+        blocked_by_state.update(HYPOGLYCEMIA_AND_MASKING_INNS)
+    if "hyponatremia" in metab_flags:
+        blocked_by_state.update(HYPONATREMIA_SIADH_TRIGGERS)
+    if src_inn in _PORTAL_HTN_NSBB_INNS and is_hepatic_patient:
+        # Portal hypertension / variceal prophylaxis requires non-selective beta-blockade (Baveno VII)
+        blocked_by_state.update(_CARDIOSELECTIVE_BB_INNS)
+
     def _add(cand: str | None) -> None:
         if not cand or cand in seen or cand not in DRUG_BY_INN_EN:
             return
         entry = DRUG_BY_INN_EN[cand]
         if entry.product_category != "medication":
             return
-        if cand in _NEVER_SUGGEST_AS_SUBSTITUTE_INNS:
+        if cand in _NEVER_SUGGEST_AS_SUBSTITUTE_INNS or cand in blocked_by_state:
             return
         atc = (entry.atc_code or "").upper()
         if any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES) and cand not in ("heparin", "enoxaparin"):
             return
         cand_dup_ids = {cid for cid, _clbl in _dup_groups_for_drug(cand, atc, entry.inn_es)}
         if cand_dup_ids & occupied_dup_ids:
+            return
+        # Pre-check cached posology contraindication against active profile (blocks Vibegron/Zoledronic/etc. in O(1)!)
+        cand_nd = _make_normalized_drug(cand, "es", base_drug=source_drug)
+        is_c_contra, raw_c_reason, _ = _get_posology_contra(cand_nd, profile, "es")
+        if is_c_contra and "farmacogen" not in (raw_c_reason or "").lower():
             return
         seen.add(cand)
         candidates.append(cand)
@@ -1607,10 +1731,18 @@ def _gather_candidate_substitutes(
             for m in fb_members:
                 _add(m)
 
-    # 3. Fast ATC-4 structural peers (covers all 1,170 INNs in Cube without Brandes cold-start lag!)
+    # 3. Fast ATC-4 structural peers (covers homogeneous single-mechanism ATC-4 classes across 1,170 INNs!)
+    # Guardrail (v2.31.3): restrict blind ATC-4 expansion to _SAFE_HOMOGENEOUS_DUP_ATC4 (blocks ALL WHO
+    # "Other/Miscellaneous" junk-drawer buckets like C01EB Ivabradine->Adenosine IV, C01CA vasopressors, B01AC Iloprost!)
     src_entry = DRUG_BY_INN_EN.get(src_inn)
     src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
-    if len(src_atc) >= 5 and not any(src_atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES):
+    if (
+        len(src_atc) >= 5
+        and src_atc[:5] in _SAFE_HOMOGENEOUS_DUP_ATC4
+        and src_inn not in _PROTECTED_ANCHOR_INNS
+        and not src_atc.startswith("B01AC")
+        and not any(src_atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES)
+    ):
         atc4_map = _get_atc4_members()
         for peer in atc4_map.get(src_atc[:5], ()):
             _add(peer)
@@ -2069,15 +2201,34 @@ def _simulate_drug_options(
     country = COUNTRIES.get(profile.country_iso2.upper())
     country_lbl = country.name_es if country else profile.country_iso2.upper()
 
+    base_edge_ids = {e.edge_id for e in baseline_sim.edges}
     for cand_inn in candidate_inns:
         cand_drug = _make_normalized_drug(cand_inn, lang, base_drug=source_drug)
         cand_es = cand_drug.inn_es.split(" (")[0].strip()
         sim_drugs = [*other_drugs, cand_drug]
         sim_after = _evaluate_regimen_snapshot(sim_drugs, profile, biogeog_group, lang, sim_cache=sim_cache)
 
-        # Skip candidates that trigger a declared allergy!
+        # Hard-reject candidates that trigger a declared allergy, profile organ contraindication, or ANY fresh critical clash!
         if sim_after.counts.allergies > baseline_sim.counts.allergies:
             continue
+        cand_emergent_crit = any(
+            e.edge_id not in base_edge_ids
+            and (e.edge_id == f"organ_contra:{cand_inn}" or (e.severity == "critical" and cand_inn in e.involved_drug_inns))
+            for e in sim_after.edges
+        )
+        if cand_emergent_crit:
+            continue
+        cand_emergent_maj = any(
+            e.edge_id not in base_edge_ids
+            and e.edge_id not in _DOSE_CEILING_MANAGEABLE_EDGE_IDS
+            and e.severity == "major"
+            and cand_inn in e.involved_drug_inns
+            for e in sim_after.edges
+        )
+        cand_has_manageable_cap = any(
+            e.edge_id in _DOSE_CEILING_MANAGEABLE_EDGE_IDS and cand_inn in e.involved_drug_inns
+            for e in sim_after.edges
+        )
 
         mbe_txt, mbe_grade, mbe_bonus = _describe_mbe_and_disease_fit(
             cand_inn, active_disease_codes, profile.country_iso2
@@ -2114,7 +2265,8 @@ def _simulate_drug_options(
         persists_mmf_ph_clash = "mycophenolate" in active_inns and _is_ppi_or_pcab(cand_inn)
         is_older_sim = profile.age_band in ("65-79", "80+") or profile.is_frail_older_adult
         cand_has_severe = (
-            any(
+            cand_emergent_maj
+            or any(
                 e.severity == "critical" and cand_inn in e.involved_drug_inns
                 for e in sim_after.edges
             )
@@ -2123,7 +2275,10 @@ def _simulate_drug_options(
             or sim_after.counts.duplications > baseline_sim.counts.duplications
             or sim_after.counts.major_ddi > baseline_sim.counts.major_ddi
             or sim_after.counts.hospital_4axis_critical > baseline_sim.counts.hospital_4axis_critical
-            or sim_after.counts.hospital_4axis_major > baseline_sim.counts.hospital_4axis_major
+            or (
+                sim_after.counts.hospital_4axis_major > baseline_sim.counts.hospital_4axis_major
+                and not cand_has_manageable_cap
+            )
             or sim_after.counts.organ_contra > baseline_sim.counts.organ_contra
             or sim_after.counts.pgx_actionable > baseline_sim.counts.pgx_actionable
         )
@@ -2148,8 +2303,11 @@ def _simulate_drug_options(
             and sim_after.counts.pgx_actionable >= baseline_sim.counts.pgx_actionable
         )
 
-        if score_diff > 0 and not cand_has_severe and not cand_has_moderate and not (cand_inn == "almagate" and "mycophenolate" in active_inns):
-            tier: str = "optimal"
+        if cand_emergent_maj:
+            tier = "not_recommended"
+            badge = "No recomendada (introduce nueva alerta mayor)"
+        elif score_diff > 0 and not cand_has_severe and not cand_has_moderate and not (cand_inn == "almagate" and "mycophenolate" in active_inns):
+            tier = "optimal"
             badge = "Óptima (0 cruces en simulación)"
         elif score_diff > 0 and not cand_has_severe:
             tier = "good_with_monitoring"
@@ -2215,7 +2373,7 @@ def _simulate_drug_options(
 
     combined = [*options, *good_swaps[:5]]
     strong_count = sum(1 for o in combined if o.suitability_tier in ("optimal", "good_with_monitoring"))
-    tier_anchor, _ = _classify_anchor_tier(source_drug)
+    tier_anchor, _ = _classify_anchor_tier(source_drug, profile)
     if strong_count < 2 or excl_set or tier_anchor == "protected_anchor":
         existing_ids = {o.option_id for o in combined}
         fallbacks = _build_mbe_pgx_guideline_fallback_options(
@@ -2289,7 +2447,8 @@ def _apply_step_to_regimen(
         for mc in ("ckd_label_adjustment", "hd_dialyzable_post_dose", "crrt_clearance", "arc_underdosing_risk", "child_pugh_c_contra_or_b_ceiling", "malnutrition_sarcopenia_glutathione"):
             resolved_mechs.add((src, mc))
     if step_opt.action_type == "add_prophylaxis":
-        resolved_mechs.add(("hosp:nutrition:refeeding_no_thiamine", "refeeding_thiamine_prophylaxis"))
+        resolved_mechs.add(("hosp:nutrition:refeeding:thiamine_missing", "refeeding_thiamine_prophylaxis"))
+        resolved_mechs.add(("*", "refeeding_thiamine_prophylaxis"))
     return list(drugs)
 
 
@@ -2402,15 +2561,32 @@ def _evaluate_option_combo(
     monitored_inns: set[str] = set()
     protocol_inns: set[str] = set()
 
+    paused_protected_anchors: list[str] = []
     for opt in steps_opts:
         grp = group_by_inn.get(opt.source_drug_inn_en)
-        if grp and grp.anchor_protection_tier == "protected_anchor" and opt.action_type in ("switch_drug", "pause_temporary"):
-            anchors_ok = False
+        if grp and grp.anchor_protection_tier == "protected_anchor":
+            if opt.action_type == "switch_drug":
+                anchors_ok = False
+            elif opt.action_type == "pause_temporary":
+                paused_protected_anchors.append(opt.source_drug_inn_en)
         if opt.action_type == "monitor_keep":
             monitored_inns.add(opt.source_drug_inn_en)
         elif opt.action_type in ("dose_adjust", "schedule_space", "add_prophylaxis"):
             protocol_inns.add(opt.source_drug_inn_en)
         sim_drugs = _apply_step_to_regimen(sim_drugs, opt, lang, res_pairs, res_mechs)
+
+    # Pausing ONE redundant member of a same-class duplication (e.g. Warfarin + Apixaban -> keep Apixaban)
+    # is life-saving de-duplication, NOT an anchor violation!
+    if paused_protected_anchors:
+        remaining_dup_classes: set[str] = set()
+        for rd in sim_drugs:
+            for cid, _clbl in _dup_groups_for_drug(rd.inn_en, rd.atc_code, rd.inn_es):
+                remaining_dup_classes.add(cid)
+        for p_inn in paused_protected_anchors:
+            p_classes = {cid for cid, _clbl in _dup_groups_for_drug(p_inn)}
+            if not (p_classes & remaining_dup_classes):
+                anchors_ok = False
+                break
 
     sim_res = _evaluate_regimen_snapshot(
         sim_drugs,
@@ -2465,44 +2641,50 @@ def _prune_redundant_steps(
     lang: SupportedLang,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
 ) -> tuple[list[SimulatedReplacementOption], int]:
-    """1-Minimal Redundant-Step Pruning: drop any step whose removal leaves coverage & risk equal or better."""
+    """1-Minimal Redundant-Step Pruning (O(k) single pass): drop any step whose removal leaves coverage & risk equal or better."""
     if len(steps_opts) <= 1:
         return list(steps_opts), 0
 
     current = list(steps_opts)
     pruned = 0
-    changed = True
-    while changed and len(current) > 1:
-        changed = False
-        _, full_sim, full_res, full_mit, full_mon, full_rem, _, _, full_shift_st, _ = _evaluate_option_combo(
-            current, baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
+    _, full_sim, full_res, full_mit, full_mon, full_rem, _, _, full_shift_st, _ = _evaluate_option_combo(
+        current, baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
+    )
+    full_covered = set(full_res) | set(full_mit) | set(full_mon)
+    full_rem_set = set(full_rem)
+
+    # Test highest-disruption / non-hub steps ONCE in deterministic order (O(k) instead of quadratic restart!)
+    ordered_oids = [
+        o.option_id
+        for o in sorted(
+            current,
+            key=lambda opt: (-_step_disruption_cost(opt, group_by_inn), opt.option_id),
         )
-        full_covered = set(full_res) | set(full_mit) | set(full_mon)
-        full_rem_set = set(full_rem)
-        # Try dropping highest-disruption / non-hub steps first
-        order = sorted(
-            range(len(current)),
-            key=lambda idx: (-_step_disruption_cost(current[idx], group_by_inn), idx),
+        if o.action_type != "monitor_keep"
+    ]
+    for target_oid in ordered_oids:
+        if len(current) <= 1:
+            break
+        candidate = [o for o in current if o.option_id != target_oid]
+        if len(candidate) == len(current):
+            continue
+        _, c_sim, c_res, c_mit, c_mon, c_rem, _, _, c_shift_st, _ = _evaluate_option_combo(
+            candidate, baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
         )
-        for idx in order:
-            if current[idx].action_type == "monitor_keep":
-                continue
-            candidate = [o for j, o in enumerate(current) if j != idx]
-            _, c_sim, c_res, c_mit, c_mon, c_rem, _, _, c_shift_st, _ = _evaluate_option_combo(
-                candidate, baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
-            )
-            c_covered = set(c_res) | set(c_mit) | set(c_mon)
-            c_rem_set = set(c_rem)
-            if (
-                c_rem_set.issubset(full_rem_set)
-                and full_covered.issubset(c_covered)
-                and c_sim.counts.total_risk_score <= full_sim.counts.total_risk_score
-                and _ORGAN_SHIFT_PENALTY.get(c_shift_st, 0) <= _ORGAN_SHIFT_PENALTY.get(full_shift_st, 0)
-            ):
-                current = candidate
-                pruned += 1
-                changed = True
-                break
+        c_covered = set(c_res) | set(c_mit) | set(c_mon)
+        c_rem_set = set(c_rem)
+        if (
+            c_rem_set.issubset(full_rem_set)
+            and full_covered.issubset(c_covered)
+            and c_sim.counts.total_risk_score <= full_sim.counts.total_risk_score
+            and _ORGAN_SHIFT_PENALTY.get(c_shift_st, 0) <= _ORGAN_SHIFT_PENALTY.get(full_shift_st, 0)
+        ):
+            current = candidate
+            full_sim = c_sim
+            full_covered = c_covered
+            full_rem_set = c_rem_set
+            full_shift_st = c_shift_st
+            pruned += 1
     return current, pruned
 
 
@@ -2515,6 +2697,7 @@ def _build_conflict_graph_and_paths(
     lang: SupportedLang,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     edge_to_problem_id: dict[str, str] | None = None,
+    default_full_bundle: FullResolutionBundle | None = None,
 ) -> ConflictGraphPayload:
     """Build Drug + Patient-State + Syndrome-Hyperedge Conflict Graph and solve minimum-disruption paths."""
     group_by_inn = {g.drug_inn_en: g for g in drug_groups}
@@ -2532,7 +2715,7 @@ def _build_conflict_graph_and_paths(
     domain_buckets: dict[str, tuple[str, str, list[str]]] = {}
     for d in baseline_drugs:
         grp = group_by_inn.get(d.inn_en)
-        tier, _ = _classify_anchor_tier(d)
+        tier, _ = _classify_anchor_tier(d, profile)
         dom_meta, _is_multi, _hint = classify_drug_clinical_domain(
             d.inn_en,
             purpose_code=d.purpose_code,
@@ -2703,8 +2886,57 @@ def _build_conflict_graph_and_paths(
             )
         )
 
-    # Strategy 2: Connected-Component + Multi-Drug Joint Optimal Combination (uncapped components + 1-minimal pruning!)
-    if len(actionable_by_drug) >= 2 and best_single is not None and best_single[2].counts.total_risk_score > 0:
+    # Strategy 2: Connected-Component + Multi-Drug Joint Optimal Combination
+    # Fast path (v2.31.3): for high-complexity regimens (>8 alert drugs), project the ALREADY-verified & pruned
+    # default_full_bundle directly — 0 extra snapshots AND 100% consistent with Guided Flow!
+    if (
+        len(actionable_by_drug) > 8
+        and default_full_bundle is not None
+        and len(default_full_bundle.steps) >= 2
+        and best_single is not None
+        and default_full_bundle.alerts_after.total_risk_score < best_single[2].counts.total_risk_score
+    ):
+        m_red = max(
+            0,
+            min(
+                100,
+                round(
+                    100
+                    * (baseline_sim.counts.total_risk_score - default_full_bundle.alerts_after.total_risk_score)
+                    / base_score
+                ),
+            ),
+        )
+        prune_note = (
+            f" ({default_full_bundle.redundant_steps_pruned_count} paso redundante podado)"
+            if default_full_bundle.redundant_steps_pruned_count
+            else ""
+        )
+        optimal_paths.append(
+            GraphOptimizationPath(
+                path_id="graph_path:combined_optimal",
+                strategy_kind="combined_optimal",
+                title_es=f"Ruta óptima combinada ({len(default_full_bundle.steps)} ajustes conjuntos)",
+                rationale_es=(
+                    f"Simulación conjunta verificada: resuelve {len(default_full_bundle.resolved_edge_ids)} de "
+                    f"{len(all_base_edge_ids)} aristas de conflicto (−{m_red} % carga de riesgo){prune_note}."
+                ),
+                changes_count=len(default_full_bundle.steps),
+                anchors_preserved=default_full_bundle.anchors_preserved,
+                alerts_before=baseline_sim.counts,
+                alerts_after=default_full_bundle.alerts_after,
+                risk_reduction_pct=m_red,
+                resolved_edge_ids=list(default_full_bundle.resolved_edge_ids),
+                mitigated_edge_ids=list(default_full_bundle.mitigated_edge_ids),
+                monitored_anchor_edge_ids=list(default_full_bundle.monitored_anchor_edge_ids),
+                remaining_edge_ids=list(default_full_bundle.remaining_edge_ids),
+                steps=list(default_full_bundle.steps),
+                residual_notes_es=[],
+                organ_shifts=list(default_full_bundle.organ_shifts),
+                pruned_redundant_steps_count=default_full_bundle.redundant_steps_pruned_count,
+            )
+        )
+    elif len(actionable_by_drug) >= 2 and best_single is not None and best_single[2].counts.total_risk_score > 0:
         # 2a. Exact 2/3-step search on top 6 drugs (guarantees optimal interaction-coupled clusters)
         pool = actionable_by_drug[:6]
         best_multi_opts: list[SimulatedReplacementOption] | None = None
@@ -2924,7 +3156,10 @@ def _synthesize_prophylaxis_option(
     anchor_drug = baseline_drugs[0] if baseline_drugs else None
     src_inn = anchor_drug.inn_en if anchor_drug else "thiamine"
     src_es = anchor_drug.inn_es.split(" (")[0].strip() if anchor_drug else "Esquema nutricional"
-    res_mechs = {("hosp:nutrition:refeeding_no_thiamine", "refeeding_thiamine_prophylaxis")}
+    res_mechs = {
+        ("hosp:nutrition:refeeding:thiamine_missing", "refeeding_thiamine_prophylaxis"),
+        ("*", "refeeding_thiamine_prophylaxis"),
+    }
     sim_after = _evaluate_regimen_snapshot(
         baseline_drugs,
         profile,
@@ -2975,7 +3210,7 @@ def _synthesize_modifiable_state_pause_option(
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
 ) -> SimulatedReplacementOption | None:
     """For modifiable drugs causing a patient-state conflict with no clean swap, offer honest temporary pause + review."""
-    tier, _ = _classify_anchor_tier(drug)
+    tier, _ = _classify_anchor_tier(drug, profile)
     if tier != "modifiable":
         return None
     src_inn = drug.inn_en
@@ -3202,7 +3437,10 @@ def _build_conflict_problems(
                 resolving_any = True
                 break
 
-        if not resolving_any and len(inns) == 1 and state_label_es and inns[0] in drug_by_inn:
+        # Always offer temporary sick-day pause for modifiable single-drug critical/unresolvable state conflicts
+        # (so even if swaps are blocked by same-class duplication elsewhere in the regimen, e.g. Empagliflozin in DKA/AKI,
+        # the solver has a guideline-concordant pause option!).
+        if (not resolving_any or rep_edge.severity == "critical") and len(inns) == 1 and state_label_es and inns[0] in drug_by_inn:
             pause_opt = _synthesize_modifiable_state_pause_option(
                 drug_by_inn[inns[0]],
                 rep_edge.label_es,
@@ -3232,7 +3470,7 @@ def _build_conflict_problems(
                 and org_axis in ("renal", "hepatic", "nutritional_route")
                 and opt.source_drug_inn_en in inns
             )
-            if not (resolves_this or is_monitor or is_protocol_for_this):
+            if not (resolves_this or is_monitor or is_protocol_for_this or opt.action_type == "add_prophylaxis"):
                 continue
 
             src_grp = group_by_inn.get(opt.source_drug_inn_en)
@@ -3332,8 +3570,9 @@ def _build_conflict_problems(
                 final_opts.append(po)
         if monitor_fallback is not None:
             final_opts.append(monitor_fallback)
-        elif not final_opts and inns:
-            # Ultimate guaranteed safety net so NO problem ever renders with 0 options
+        elif inns:
+            # Ultimate guaranteed Peldaño 5 fallback so EVERY problem always retains a non-swap monitoring path
+            # even if all candidate swaps are blocked by cross-problem class-duplication guards!
             fb_inn = inns[0]
             fb_es = drugs_es[0] if drugs_es else fb_inn.title()
             fb_oid = f"opt_mbe_support:{fb_inn}"
@@ -3358,6 +3597,29 @@ def _build_conflict_problems(
                     monitoring_labs_es=["Control clínico y paraclínico dirigido"],
                 )
                 option_by_id[fb_oid] = fb_sim_opt
+            final_opts.append(
+                ProblemResolutionOption(
+                    option_id=fb_sim_opt.option_id,
+                    action_type=fb_sim_opt.action_type,
+                    resolution_rung=5,
+                    resolution_status="monitored_anchor",
+                    source_drug_inn_en=fb_sim_opt.source_drug_inn_en,
+                    source_drug_es=fb_sim_opt.source_drug_es,
+                    title_es=fb_sim_opt.title_es,
+                    suitability_tier=fb_sim_opt.suitability_tier,
+                    suitability_badge_es=fb_sim_opt.suitability_badge_es,
+                    preserves_protected_anchors=True,
+                    resolves_problem_ids=[],
+                    auto_resolves_sibling_problem_ids=[],
+                    persisting_or_new_conflict_titles_es=[],
+                    mechanism_basis_es=fb_sim_opt.mechanism_basis_es,
+                    mbe_guideline_basis_es=fb_sim_opt.mbe_guideline_basis_es,
+                    support_pillar_tags=list(fb_sim_opt.support_pillar_tags),
+                    patient_state_fit_es=fb_sim_opt.patient_state_fit_es,
+                    monitoring_labs_es=list(fb_sim_opt.monitoring_labs_es),
+                    official_sources_es=fb_sim_opt.official_sources_es,
+                )
+            )
             final_opts.append(
                 ProblemResolutionOption(
                     option_id=fb_oid,
@@ -3587,15 +3849,40 @@ def _find_clash_repair_option(
             other_opts.append(option_by_id[oid])
 
     other_reps = {o.replacement_drug_inn_en for o in other_opts if o.replacement_drug_inn_en}
+    other_rep_dup_classes: set[str] = set()
+    for r_inn in other_reps:
+        for cid, _clbl in _dup_groups_for_drug(r_inn):
+            other_rep_dup_classes.add(cid)
     other_srcs = {o.source_drug_inn_en for o in other_opts if o.action_type in ("switch_drug", "pause_temporary")}
+    other_kept_srcs = {o.source_drug_inn_en for o in other_opts if o.action_type in ("monitor_keep", "dose_adjust")}
 
+    # Baseline emergent clash count for current selection so multi-clash repairs succeed incrementally!
+    cur_opts = [*other_opts, option_by_id[cur_oid]] if (cur_oid and cur_oid in option_by_id) else list(other_opts)
+    _, cur_sim, _, _, _, _, _, _, cur_shift_st, _ = _evaluate_option_combo(
+        cur_opts, baseline_drugs, baseline_sim, group_by_inn, profile, biogeog_group, lang, sim_cache=sim_cache
+    )
+    cur_emergent_count = sum(
+        1 for e in cur_sim.edges if e.edge_id not in base_eids and e.severity in ("critical", "major")
+    )
+
+    best_partial: tuple[int, ProblemResolutionOption] | None = None
     for alt in target_problem.options:
         if alt.option_id == cur_oid or alt.option_id not in option_by_id:
             continue
         alt_sim = option_by_id[alt.option_id]
-        if alt_sim.replacement_drug_inn_en and alt_sim.replacement_drug_inn_en in other_reps:
+        if alt_sim.suitability_tier == "not_recommended":
             continue
-        if alt_sim.action_type in ("switch_drug", "pause_temporary") and alt_sim.source_drug_inn_en in other_srcs:
+        if alt_sim.replacement_drug_inn_en:
+            if alt_sim.replacement_drug_inn_en in other_reps:
+                continue
+            alt_dup_cids = {cid for cid, _clbl in _dup_groups_for_drug(alt_sim.replacement_drug_inn_en)}
+            if alt_dup_cids & other_rep_dup_classes:
+                continue
+        if alt_sim.action_type in ("switch_drug", "pause_temporary") and (
+            alt_sim.source_drug_inn_en in other_srcs or alt_sim.source_drug_inn_en in other_kept_srcs
+        ):
+            continue
+        if alt_sim.action_type == "monitor_keep" and alt_sim.source_drug_inn_en in other_srcs:
             continue
         trial_opts = [*other_opts, alt_sim]
         _, t_sim, _, _, _, _, _, _, t_shift_st, _ = _evaluate_option_combo(
@@ -3604,9 +3891,25 @@ def _find_clash_repair_option(
         emergent_crit_maj = [
             e for e in t_sim.edges if e.edge_id not in base_eids and e.severity in ("critical", "major")
         ]
+        alt_rep = alt_sim.replacement_drug_inn_en
+        alt_self_clashes = bool(
+            alt_rep and any(alt_rep in e.involved_drug_inns or e.edge_id == f"organ_contra:{alt_rep}" for e in emergent_crit_maj)
+        )
         if not emergent_crit_maj and t_shift_st != "avoid_vulnerable_organ":
             return alt
-    return None
+        # Multi-clash incremental repair: accept any clean alternative that strictly reduces emergent clashes
+        # (or resolves organ-stack shift) WITHOUT introducing a clash on itself!
+        if (
+            not alt_self_clashes
+            and (
+                len(emergent_crit_maj) < cur_emergent_count
+                or (cur_shift_st == "avoid_vulnerable_organ" and t_shift_st != "avoid_vulnerable_organ" and len(emergent_crit_maj) <= cur_emergent_count)
+            )
+        ):
+            rank_score = len(emergent_crit_maj) * 100 + _ORGAN_SHIFT_PENALTY.get(t_shift_st, 0) + alt.resolution_rung
+            if best_partial is None or rank_score < best_partial[0]:
+                best_partial = (rank_score, alt)
+    return best_partial[1] if best_partial is not None else None
 
 
 def _verify_selection_bundle(
@@ -3739,7 +4042,19 @@ def _verify_selection_bundle(
                 )
             )
 
-    # 2. 1-Minimal Pruning (auto-prune for default bundle; emit RedundantSelectionHint for custom clinician selection!)
+    # 2. Drop superseded monitor_keep/dose_adjust on drugs already switched or paused (eliminates intra-bundle contradictions!)
+    if not is_custom:
+        active_replaced_or_paused = {
+            o.source_drug_inn_en for o in chosen_opts if o.action_type in ("switch_drug", "pause_temporary")
+        }
+        if active_replaced_or_paused:
+            chosen_opts = [
+                o
+                for o in chosen_opts
+                if not (o.action_type in ("monitor_keep", "dose_adjust") and o.source_drug_inn_en in active_replaced_or_paused)
+            ]
+
+    # 2b. 1-Minimal Pruning (auto-prune for default bundle; emit RedundantSelectionHint for custom clinician selection!)
     pruned_count = 0
     redundant_hints: list[RedundantSelectionHint] = []
     if not is_custom and len(chosen_opts) > 1:
@@ -3789,7 +4104,7 @@ def _verify_selection_bundle(
         o.replacement_drug_inn_en: o for o in chosen_opts if o.replacement_drug_inn_en
     }
     for e in after_sim.edges:
-        if e.edge_id in base_eids:
+        if e.edge_id in base_eids or e.edge_id in _DOSE_CEILING_MANAGEABLE_EDGE_IDS:
             continue
         if e.severity not in ("critical", "major"):
             continue
@@ -3959,15 +4274,60 @@ def _verify_selection_bundle(
                 )
             )
         else:
-            n_unresolved += 1
-            coverage.append(
-                ProblemCoverageEntry(
-                    problem_id=p.problem_id,
-                    problem_title_es=p.title_es,
-                    coverage_kind="unassigned",
-                    action_summary_es="Pendiente de seleccionar conducta o vigilancia.",
-                )
+            # Check if an already-active Peldaño 5 / protocol step in chosen_opts covers one of p's drugs (e.g., after hub downgrade!)
+            fallback_opt = next(
+                (
+                    o
+                    for o in chosen_opts
+                    if (
+                        (o.action_type == "add_prophylaxis" and not p.involved_drug_inns_en)
+                        or (
+                            o.action_type in ("monitor_keep", "dose_adjust", "formulation_switch", "schedule_space")
+                            and o.source_drug_inn_en in p.involved_drug_inns_en
+                        )
+                    )
+                ),
+                None,
             )
+            if fallback_opt is not None and fallback_opt.action_type in ("dose_adjust", "formulation_switch", "schedule_space", "add_prophylaxis"):
+                n_mitigated += 1
+                coverage.append(
+                    ProblemCoverageEntry(
+                        problem_id=p.problem_id,
+                        problem_title_es=p.title_es,
+                        coverage_kind="mitigated_by_protocol",
+                        resolved_by_option_id=fallback_opt.option_id,
+                        resolved_by_problem_id=oid_to_pids[fallback_opt.option_id][0] if oid_to_pids.get(fallback_opt.option_id) else p.problem_id,
+                        action_summary_es=fallback_opt.title_es,
+                        monitoring_protocol_es=list(fallback_opt.monitoring_labs_es),
+                    )
+                )
+            elif fallback_opt is not None and fallback_opt.action_type == "monitor_keep":
+                n_monitored += 1
+                proto_txt = f"{fallback_opt.source_drug_es}: {'; '.join(fallback_opt.monitoring_labs_es[:2]) or fallback_opt.title_es}"
+                if proto_txt not in anchor_protocols:
+                    anchor_protocols.append(proto_txt)
+                coverage.append(
+                    ProblemCoverageEntry(
+                        problem_id=p.problem_id,
+                        problem_title_es=p.title_es,
+                        coverage_kind="irreducible_anchor_monitoring",
+                        resolved_by_option_id=fallback_opt.option_id,
+                        resolved_by_problem_id=oid_to_pids[fallback_opt.option_id][0] if oid_to_pids.get(fallback_opt.option_id) else p.problem_id,
+                        action_summary_es=fallback_opt.title_es,
+                        monitoring_protocol_es=list(fallback_opt.monitoring_labs_es),
+                    )
+                )
+            else:
+                n_unresolved += 1
+                coverage.append(
+                    ProblemCoverageEntry(
+                        problem_id=p.problem_id,
+                        problem_title_es=p.title_es,
+                        coverage_kind="unassigned",
+                        action_summary_es="Pendiente de seleccionar conducta o vigilancia.",
+                    )
+                )
 
     # 7. Verification status & summary
     has_blocking_clash = any(c.severity in ("critical", "major") for c in clashes)
@@ -4055,7 +4415,9 @@ def _solve_default_full_bundle(
     selected_map: dict[str, str] = {}
     chosen_opts: list[SimulatedReplacementOption] = []
     chosen_srcs: set[str] = set()
+    chosen_kept_srcs: set[str] = set()
     chosen_reps: set[str] = set()
+    chosen_rep_dup_classes: set[str] = set()
     covered_pids: set[str] = set()
 
     # Order problems: hub-linked & most severe first so cascade resolutions happen early!
@@ -4080,12 +4442,20 @@ def _solve_default_full_bundle(
             sim_opt = option_by_id.get(cand.option_id)
             if sim_opt is None or sim_opt.suitability_tier == "not_recommended":
                 continue
-            # Avoid contradicting an already-chosen switch/pause on the same source drug
-            if sim_opt.action_type in ("switch_drug", "pause_temporary") and sim_opt.source_drug_inn_en in chosen_srcs:
+            # Avoid contradicting an already-chosen switch/pause/keep on the same source drug
+            if sim_opt.action_type in ("switch_drug", "pause_temporary") and (
+                sim_opt.source_drug_inn_en in chosen_srcs or sim_opt.source_drug_inn_en in chosen_kept_srcs
+            ):
                 continue
-            # Avoid exact replacement collision
-            if sim_opt.replacement_drug_inn_en and sim_opt.replacement_drug_inn_en in chosen_reps:
+            if sim_opt.action_type in ("monitor_keep", "dose_adjust") and sim_opt.source_drug_inn_en in chosen_srcs:
                 continue
+            # Avoid exact AND same-class therapeutic replacement collision (blocks Linagliptina + Sitagliptina!)
+            if sim_opt.replacement_drug_inn_en:
+                if sim_opt.replacement_drug_inn_en in chosen_reps:
+                    continue
+                rep_cids = {cid for cid, _clbl in _dup_groups_for_drug(sim_opt.replacement_drug_inn_en)}
+                if rep_cids & chosen_rep_dup_classes:
+                    continue
 
             trial_opts = [*chosen_opts, sim_opt]
             _, t_sim, _, _, _, _, t_anch, _, t_shift_st, _ = _evaluate_option_combo(
@@ -4094,15 +4464,19 @@ def _solve_default_full_bundle(
             after_eids = {e.edge_id for e in t_sim.edges}
             resolves_p = bool(p.graph_edge_ids) and set(p.graph_edge_ids).isdisjoint(after_eids)
             emergent_bad = sum(
-                1 for e in t_sim.edges if e.edge_id not in base_eids and e.severity in ("critical", "major")
+                1
+                for e in t_sim.edges
+                if e.edge_id not in base_eids
+                and e.edge_id not in _DOSE_CEILING_MANAGEABLE_EDGE_IDS
+                and e.severity in ("critical", "major")
             )
             cascade_bonus = len([sp for sp in cand.auto_resolves_sibling_problem_ids if sp not in covered_pids]) * 18
             disrupt = _step_disruption_cost(sim_opt, group_by_inn)
             status_pen = 0 if resolves_p else (25 if cand.resolution_status == "mitigated_by_protocol" else 55)
-            anchor_pen = 0 if (t_anch and cand.preserves_protected_anchors) else 90
-            shift_pen = _ORGAN_SHIFT_PENALTY.get(t_shift_st, 0)
+            anchor_pen = 0 if (t_anch and cand.preserves_protected_anchors) else 250
+            shift_pen = 600 if t_shift_st == "avoid_vulnerable_organ" else _ORGAN_SHIFT_PENALTY.get(t_shift_st, 0)
             score = (
-                emergent_bad * 120
+                emergent_bad * 1500
                 + anchor_pen
                 + status_pen
                 + shift_pen
@@ -4119,8 +4493,12 @@ def _solve_default_full_bundle(
             chosen_opts.append(picked_so)
             if picked_so.action_type in ("switch_drug", "pause_temporary"):
                 chosen_srcs.add(picked_so.source_drug_inn_en)
+            elif picked_so.action_type in ("monitor_keep", "dose_adjust"):
+                chosen_kept_srcs.add(picked_so.source_drug_inn_en)
             if picked_so.replacement_drug_inn_en:
                 chosen_reps.add(picked_so.replacement_drug_inn_en)
+                for cid, _clbl in _dup_groups_for_drug(picked_so.replacement_drug_inn_en):
+                    chosen_rep_dup_classes.add(cid)
             covered_pids.add(p.problem_id)
             covered_pids.update(picked_po.resolves_problem_ids)
 
@@ -4139,32 +4517,79 @@ def _solve_default_full_bundle(
         sim_cache=sim_cache,
     )
 
-    # One automatic repair pass if any cross-candidate clash has a verified repair suggestion!
-    if bundle.cross_candidate_clashes:
+    # Multi-pass automatic clash repair (up to 4 passes) + post-repair orphan sweep for 100% coverage!
+    problem_by_id = {p.problem_id: p for p in problems}
+    for _repair_pass in range(4):
+        if not bundle.cross_candidate_clashes and bundle.problems_unresolved_count == 0:
+            break
         repaired_map = dict(selected_map)
-        did_repair = False
+        did_change = False
         for cl in bundle.cross_candidate_clashes:
             if cl.suggested_repair_problem_id and cl.suggested_repair_option_ids:
                 repaired_map[cl.suggested_repair_problem_id] = cl.suggested_repair_option_ids[0]
-                did_repair = True
-        if did_repair:
-            repaired_bundle = _verify_selection_bundle(
-                bundle_id="bundle:default_integral",
-                selected_map=repaired_map,
-                problems=problems,
-                option_by_id=option_by_id,
-                baseline_drugs=baseline_drugs,
-                baseline_sim=baseline_sim,
-                group_by_inn=group_by_inn,
-                profile=profile,
-                biogeog_group=biogeog_group,
-                lang=lang,
-                is_custom=False,
-                sim_cache=sim_cache,
-            )
-            if len(repaired_bundle.cross_candidate_clashes) < len(bundle.cross_candidate_clashes):
-                bundle = repaired_bundle
-                selected_map = repaired_map
+                did_change = True
+            elif cl.source_problem_ids:
+                # Fallback downgrade of clashing swap to Peldaño 5 monitor_keep when no cleaner swap exists
+                for spid in reversed(cl.source_problem_ids):
+                    sp = problem_by_id.get(spid)
+                    if not sp:
+                        continue
+                    mon_opt = next((o for o in sp.options if o.action_type == "monitor_keep"), None)
+                    if mon_opt and repaired_map.get(spid) != mon_opt.option_id:
+                        repaired_map[spid] = mon_opt.option_id
+                        did_change = True
+                        break
+        # Sweep any unassigned problems (e.g. siblings orphaned after a hub swap was downgraded)
+        if bundle.problems_unresolved_count > 0:
+            cur_used_srcs = {
+                option_by_id[oid].source_drug_inn_en
+                for oid in repaired_map.values()
+                if oid in option_by_id and option_by_id[oid].action_type in ("switch_drug", "pause_temporary")
+            }
+            for cov_entry in bundle.problem_coverage:
+                if cov_entry.coverage_kind != "unassigned":
+                    continue
+                up = problem_by_id.get(cov_entry.problem_id)
+                if not up or not up.options:
+                    continue
+                pick = next(
+                    (
+                        o
+                        for o in up.options
+                        if o.action_type in ("add_prophylaxis", "dose_adjust", "schedule_space", "formulation_switch", "monitor_keep")
+                        and o.source_drug_inn_en not in cur_used_srcs
+                    ),
+                    up.options[-1],
+                )
+                if repaired_map.get(up.problem_id) != pick.option_id:
+                    repaired_map[up.problem_id] = pick.option_id
+                    did_change = True
+        if not did_change:
+            break
+        repaired_bundle = _verify_selection_bundle(
+            bundle_id="bundle:default_integral",
+            selected_map=repaired_map,
+            problems=problems,
+            option_by_id=option_by_id,
+            baseline_drugs=baseline_drugs,
+            baseline_sim=baseline_sim,
+            group_by_inn=group_by_inn,
+            profile=profile,
+            biogeog_group=biogeog_group,
+            lang=lang,
+            is_custom=False,
+            sim_cache=sim_cache,
+        )
+        better_clashes = len(repaired_bundle.cross_candidate_clashes) < len(bundle.cross_candidate_clashes)
+        same_clashes_better_cov = (
+            len(repaired_bundle.cross_candidate_clashes) <= len(bundle.cross_candidate_clashes)
+            and repaired_bundle.problems_unresolved_count < bundle.problems_unresolved_count
+        )
+        if better_clashes or same_clashes_better_cov:
+            bundle = repaired_bundle
+            selected_map = repaired_map
+        else:
+            break
 
     # Mark is_default_selected on the canonical ProblemResolutionOptions so the frontend pre-fills cleanly
     final_step_oids = {s.option_id for s in bundle.steps}
@@ -4273,12 +4698,12 @@ def _run_optimization_core(
     strictly_modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d)[0] == "modifiable"
+        if _classify_anchor_tier(d, req.profile)[0] == "modifiable"
     ]
     modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d)[0] != "protected_anchor"
+        if _classify_anchor_tier(d, req.profile)[0] != "protected_anchor"
     ]
     hub_threshold = (
         max(strictly_modifiable_scores)
@@ -4292,7 +4717,7 @@ def _run_optimization_core(
 
     drug_groups: list[AlertDrugOptimizationGroup] = []
     for d in alert_drugs:
-        tier, tier_note = _classify_anchor_tier(d)
+        tier, tier_note = _classify_anchor_tier(d, req.profile)
         is_hub = (
             score_by_inn[d.inn_en] >= hub_threshold
             and (
@@ -4409,6 +4834,7 @@ def _run_optimization_core(
             lang=lang,
             sim_cache=sim_cache,
             edge_to_problem_id=edge_to_problem_id,
+            default_full_bundle=default_full_bundle,
         )
         if (include_graph and show_graph)
         else None
@@ -4461,38 +4887,46 @@ def _run_optimization_core(
 
 def run_regimen_optimization(req: RegimenOptimizeRequest) -> RegimenOptimizeResponse:
     """Run deterministic regimen simulation, per-problem integral resolution, and conflict-graph solver."""
-    resp, *_ = _run_optimization_core(req, include_graph=True)
-    return resp
+    rt_token = _OPT_RT_CACHES.set(_OptimizerRuntimeCaches())
+    try:
+        resp, *_ = _run_optimization_core(req, include_graph=True)
+        return resp
+    finally:
+        _OPT_RT_CACHES.reset(rt_token)
 
 
 def verify_custom_resolution_bundle(req: RegimenOptimizeRequest) -> FullResolutionBundle:
     """Live verification endpoint for POST /api/v1/optimize-regimen/verify-bundle (cross-clash + auto-repair)."""
-    resp, drugs, baseline_sim, problems, option_by_id, group_by_inn, biogeog, lang, sim_cache = _run_optimization_core(
-        req, include_graph=False
-    )
-    if resp.custom_verified_bundle is not None:
-        return resp.custom_verified_bundle
-    if baseline_sim is None:
-        return FullResolutionBundle(
-            bundle_id="bundle:empty",
-            is_custom_selection=True,
-            verification_status="verified_100pct_clean",
-            status_badge_es="Sin conflictos activos",
-            summary_es="No se detectaron conflictos activos en el esquema actual.",
-            alerts_before=SimulatedAlertCounts(),
-            alerts_after=SimulatedAlertCounts(),
+    rt_token = _OPT_RT_CACHES.set(_OptimizerRuntimeCaches())
+    try:
+        resp, drugs, baseline_sim, problems, option_by_id, group_by_inn, biogeog, lang, sim_cache = _run_optimization_core(
+            req, include_graph=False
         )
-    return _verify_selection_bundle(
-        bundle_id="bundle:custom_clinician",
-        selected_map=dict(req.selected_problem_options or {}),
-        problems=problems,
-        option_by_id=option_by_id,
-        baseline_drugs=drugs,
-        baseline_sim=baseline_sim,
-        group_by_inn=group_by_inn,
-        profile=req.profile,
-        biogeog_group=biogeog,
-        lang=lang,
-        is_custom=True,
-        sim_cache=sim_cache,
-    )
+        if resp.custom_verified_bundle is not None:
+            return resp.custom_verified_bundle
+        if baseline_sim is None:
+            return FullResolutionBundle(
+                bundle_id="bundle:empty",
+                is_custom_selection=True,
+                verification_status="verified_100pct_clean",
+                status_badge_es="Sin conflictos activos",
+                summary_es="No se detectaron conflictos activos en el esquema actual.",
+                alerts_before=SimulatedAlertCounts(),
+                alerts_after=SimulatedAlertCounts(),
+            )
+        return _verify_selection_bundle(
+            bundle_id="bundle:custom_clinician",
+            selected_map=dict(req.selected_problem_options or {}),
+            problems=problems,
+            option_by_id=option_by_id,
+            baseline_drugs=drugs,
+            baseline_sim=baseline_sim,
+            group_by_inn=group_by_inn,
+            profile=req.profile,
+            biogeog_group=biogeog,
+            lang=lang,
+            is_custom=True,
+            sim_cache=sim_cache,
+        )
+    finally:
+        _OPT_RT_CACHES.reset(rt_token)

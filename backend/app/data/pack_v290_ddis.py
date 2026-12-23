@@ -165,11 +165,11 @@ def build_extra_curated_ddis_v290(CuratedDdi: type) -> list:
             "CONTRAINDICADO: Meropenem desploma Ácido valproico (>60–80 %) → riesgo de estatus epiléptico",
             "ALERTA CRÍTICA: Meropenem anula el efecto del Ácido valproico y puede desencadenar convulsiones graves",
             "Los antibióticos carbapenémicos como meropenem eliminan muy rápido el ácido valproico de la sangre en 24–48 horas, provocando recaída de crisis epilépticas que NO se corrige simplemente subiendo la dosis de valproato.",
-            "FDA SPL & EMA/AEMPS SmPC: contraindicación práctica; descenso de concentraciones séricas de ácido valproico de 60–100 % en 1–2 días. Cambiar de antibiótico no carbapenémico o añadir antiepiléptico puente (ej. levetiracetam).",
+            "FDA SPL & EMA/AEMPS SmPC · IDSA AMR / ensayo MERINO: contraindicación práctica; descenso de concentraciones séricas de ácido valproico de 60–100 % en 1–2 días cuyo efecto depletor persiste 7–14 días tras suspender el carbapenémico. En bacteriemia o shock séptico por BLEE no se sustituye meropenem por cefepima ni piperacilina/tazobactam (ensayo MERINO): priorizar antiepiléptico puente/alternativo (levetiracetam o lacosamida IV).",
             ("aparición o aumento de crisis convulsivas", "empeoramiento brusco del ánimo/manía en trastorno bipolar"),
-            "Avisar de inmediato al equipo médico: preferir antibiótico alternativo no carbapenémico (ej. cefalosporina/piperacilina según cultivo) o planificar antiepiléptico alternativo (ej. levetiracetam).",
-            "FDA SPL Merrem §5·§7 · AEMPS CIMA Meronem §4.5", "prescriber", False,
-            "Si el antibiograma lo permite, sustituir meropenem por un antibiótico no carbapenémico; si meropenem es insustituible, neurología suele cubrir con antiepiléptico alternativo (p. ej. levetiracetam).",
+            "Avisar de inmediato al equipo médico: en shock séptico o BLEE meropenem suele ser insustituible (no rotar a cefepima/pip-tazo), por lo que neurología cubre con antiepiléptico alternativo (levetiracetam o lacosamida) vigilando la persistencia de niveles bajos de valproato durante 7–14 días tras finalizar el carbapenémico.",
+            "FDA SPL Merrem §5·§7 · AEMPS CIMA Meronem §4.5 · IDSA AMR / MERINO", "prescriber", False,
+            "Si es infección invasiva BLEE/shock séptico, conservar meropenem y coordinar relevo/puente antiepiléptico (levetiracetam o lacosamida IV); recordar que la caída de valproato persiste 7–14 días tras suspender meropenem. Solo rotar el antibiótico si el antibiograma confirma sensibilidad segura no-BLEE.",
             (
                 {
                     "option_id": "mero_valp_switch_abx",

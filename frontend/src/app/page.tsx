@@ -128,6 +128,8 @@ import {
 } from "@/lib/posologySafety";
 import type {
   AgeBand,
+  ClinicalConditionCode,
+  DeclaredConditionContext,
   AgreedActionPlan,
   AnalyzeResponse,
   BiogeogGroupOption,
@@ -417,6 +419,10 @@ export default function HomePage() {
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
   const [capTruncationNotice, setCapTruncationNotice] = useState<string | null>(null);
   const [pascalDxBanner, setPascalDxBanner] = useState<PascalDxOriginBanner | null>(null);
+  const [declaredConditions, setDeclaredConditions] = useState<DeclaredConditionContext[]>([]);
+  const declaredConditionsRef = useRef<DeclaredConditionContext[]>([]);
+  const drugConditionsRef = useRef<Record<string, ClinicalConditionCode>>({});
+  const purposeFreeNotesRef = useRef<Record<string, string>>({});
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
 
   // Pascal Pro Clínico (Zero-PHI Ed25519 local license, local clinic branding & clinical protocols)
@@ -932,12 +938,17 @@ export default function HomePage() {
             : stage === "chronic_months"
               ? "chronic"
               : "new_rx";
+        const rawPurpose = purposesToUse[key] || null;
+        const isCanonPurpose = Boolean(rawPurpose && /^[a-z0-9_]{2,40}$/.test(rawPurpose));
+        const freeNote = purposeFreeNotesRef.current[key] || (!isCanonPurpose && rawPurpose ? rawPurpose.slice(0, 70) : null);
         return {
           name,
           status,
           treatment_stage: stage,
           prescription_source,
-          purpose_code: purposesToUse[key] || null,
+          purpose_code: isCanonPurpose ? rawPurpose : null,
+          purpose_free_es: freeNote,
+          condition_id: drugConditionsRef.current[key] || null,
           dose_text: dosesToUse[key]?.trim() || null,
           prescriber_tag: prescribersToUse[key]?.trim() || null,
           confirmed_formulation: formToUse[key] || null,
@@ -958,6 +969,7 @@ export default function HomePage() {
               passive_symptom_timing: passiveSymptomRef.current.timing,
             },
             profile: profileToUse,
+            declared_conditions: declaredConditionsRef.current,
             lang: localeRef.current,
           },
           controller.signal,
@@ -1202,6 +1214,10 @@ export default function HomePage() {
               preserveCareSetting: allowHospital || safeProf.care_setting === "outpatient_complex",
             });
             setPascalDxBanner(dxDecoded.banner);
+            declaredConditionsRef.current = dxDecoded.declaredConditions;
+            drugConditionsRef.current = dxDecoded.drugConditions;
+            purposeFreeNotesRef.current = dxDecoded.purposeFreeNotes;
+            setDeclaredConditions(dxDecoded.declaredConditions);
             setMedications(safeMeds);
             setChronicMedications(safeChronic);
             setStages(dxDecoded.stages);
@@ -2146,6 +2162,10 @@ export default function HomePage() {
           preserveCareSetting: allowHosp || safeProf.care_setting === "outpatient_complex",
         });
         setPascalDxBanner(dxDecoded.banner);
+        declaredConditionsRef.current = dxDecoded.declaredConditions;
+        drugConditionsRef.current = dxDecoded.drugConditions;
+        purposeFreeNotesRef.current = dxDecoded.purposeFreeNotes;
+        setDeclaredConditions(dxDecoded.declaredConditions);
         setMedications(safeMeds);
         setChronicMedications(safeChronic);
         setStages(dxDecoded.stages);
@@ -3115,7 +3135,13 @@ export default function HomePage() {
                   </a>
                   <button
                     type="button"
-                    onClick={() => setPascalDxBanner(null)}
+                    onClick={() => {
+                    setPascalDxBanner(null);
+                    declaredConditionsRef.current = [];
+                    drugConditionsRef.current = {};
+                    purposeFreeNotesRef.current = {};
+                    setDeclaredConditions([]);
+                  }}
                     className="text-xs font-bold text-indigo-700 underline hover:text-indigo-950"
                   >
                     Ocultar
@@ -3132,6 +3158,27 @@ export default function HomePage() {
                     >
                       {badge}
                     </span>
+                  ))}
+                </div>
+              )}
+
+              {declaredConditions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-bold text-indigo-950">Escenarios clínicos heredados (0 % PHI):</span>
+                  {declaredConditions.map((dc) => (
+                    <button
+                      key={dc.condition_id}
+                      type="button"
+                      onClick={() => {
+                        const next = declaredConditions.filter((c) => c.condition_id !== dc.condition_id);
+                        declaredConditionsRef.current = next;
+                        setDeclaredConditions(next);
+                      }}
+                      title="Quitar escenario heredado"
+                      className="inline-flex items-center gap-1 rounded-full bg-indigo-900/90 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-800"
+                    >
+                      {dc.condition_id.replace(/_/g, " ")} ×
+                    </button>
                   ))}
                 </div>
               )}

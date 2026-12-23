@@ -14,6 +14,8 @@ import type {
   AllergyTag,
   CareContextInput,
   CareSetting,
+  ClinicalConditionCode,
+  DeclaredConditionContext,
   HepaticChildPugh,
   MetabolicFlag,
   NutritionalFlag,
@@ -109,11 +111,142 @@ export interface DecodedPascalDxHandoff {
   stages: Record<string, TreatmentStage>;
   prescriptionSources: Record<string, PrescriptionSource>;
   purposes: Record<string, string>;
+  purposeFreeNotes: Record<string, string>;
+  drugConditions: Record<string, ClinicalConditionCode>;
+  declaredConditions: DeclaredConditionContext[];
   doses: Record<string, string>;
   prescribers: Record<string, string>;
   profile: PatientProfileInput;
   careContext: CareContextInput;
   banner: PascalDxOriginBanner;
+}
+
+const VALID_INDICATION_CODES = new Set<string>([
+  "h_pylori",
+  "gerd_ulcer",
+  "gastroprotection",
+  "infection_acute",
+  "dyslipidemia_cv",
+  "antiplatelet_cv",
+  "anticoagulation",
+  "hypertension_hf",
+  "arrhythmia",
+  "depression_anxiety",
+  "neuropathic_pain",
+  "sleep_anxiety",
+  "psychosis_mood",
+  "epilepsy_neuralgia",
+  "pain_inflammation",
+  "gout",
+  "diabetes",
+  "hypothyroidism",
+  "osteoporosis",
+  "oncology_transplant",
+  "nausea",
+  "mineral_supplement",
+  "prostate",
+  "allergy_asthma",
+  "contraception",
+  "autoimmune_rheum",
+]);
+
+function mapIndicationTextToCanonicalCode(raw?: string): string | null {
+  if (!raw || !raw.trim()) return null;
+  const low = raw.trim().toLowerCase();
+  if (VALID_INDICATION_CODES.has(low)) return low;
+  if (/h\.?\s*pylori/.test(low)) return "h_pylori";
+  if (/esofagitis|barrett|ulcera|úlcera|reflujo|erge|gastritis/.test(low)) return "gerd_ulcer";
+  if (/gastroprote/.test(low)) return "gastroprotection";
+  if (/valvula|válvula|fibrilaci|anticoagul|tromboembol|tev|tvp|tep/.test(low)) return "anticoagulation";
+  if (/stent|icp|antiagreg|coronar|infarto|sca/.test(low)) return "antiplatelet_cv";
+  if (/colesterol|dislipid|estatin/.test(low)) return "dyslipidemia_cv";
+  if (/hipertensi|insuficiencia card|ascitis|cirrosis|ic-fer|hfref/.test(low)) return "hypertension_hf";
+  if (/arritmia/.test(low)) return "arrhythmia";
+  if (/epilep|convulsi|trigem|trigém/.test(low)) return "epilepsy_neuralgia";
+  if (/neuropat|neuropát|migraña|migrana/.test(low)) return "neuropathic_pain";
+  if (/bipolar|psicos|esquizof|litio/.test(low)) return "psychosis_mood";
+  if (/depres|ansiedad/.test(low)) return "depression_anxiety";
+  if (/insomnio|sueño|sueno/.test(low)) return "sleep_anxiety";
+  if (/diabet|cetoacid|glucem/.test(low)) return "diabetes";
+  if (/tiroid|hipotiroid/.test(low)) return "hypothyroidism";
+  if (/gota|urico|úrico/.test(low)) return "gout";
+  if (/osteopor/.test(low)) return "osteoporosis";
+  if (/trasplante|transplant|cancer|cáncer|oncolog|quimiot|carcinoma/.test(low)) return "oncology_transplant";
+  if (/artritis|lupus|psoriasis|autoinmun|reumat/.test(low)) return "autoimmune_rheum";
+  if (/sepsis|shock|blee|esbl|vih|hiv|vhb|hbv|covid|infecci|neumon|itu|bacteriem/.test(low)) return "infection_acute";
+  if (/asma|epoc|alergia|rinitis/.test(low)) return "allergy_asthma";
+  if (/nause|náuse|vomit|vómit/.test(low)) return "nausea";
+  if (/prostat|próstat|hpb/.test(low)) return "prostate";
+  if (/dolor|inflamaci|fiebre/.test(low)) return "pain_inflammation";
+  return null;
+}
+
+function mapTextAndIcdToConditionCodes(
+  textBlob: string,
+  icd11?: string,
+  mods?: Record<string, unknown>,
+): ClinicalConditionCode[] {
+  const out: ClinicalConditionCode[] = [];
+  const add = (c: ClinicalConditionCode) => {
+    if (!out.includes(c)) out.push(c);
+  };
+  const low = textBlob.toLowerCase();
+  const icd = (icd11 || "").trim().toUpperCase();
+
+  if (/valvula mecanica|válvula mecánica|protesis valvular|prótesis valvular|mechanical valve|estenosis mitral|antifosfolip/.test(low) || /^(BB7|BB8|QB50|4A45)/.test(icd)) {
+    add("mechanical_heart_valve");
+  }
+  if (/stent|icp|angioplastia|triple terapia|augustus/.test(low) && (/fibrilaci|atrial fibrillation|\bfa\b/.test(low) || Boolean(mods?.atrial_fibrillation))) {
+    add("af_recent_pci");
+  } else if (/fibrilacion auricular|fibrilación auricular|atrial fibrillation/.test(low) || Boolean(mods?.atrial_fibrillation) || icd.startsWith("BC81.3")) {
+    add("af_nonvalvular");
+  }
+  if (/cirrosis|ascitis|pbe|peritonitis bacteriana|child.?pugh|child c|cirrhosis|ascites/.test(low) || Boolean(mods?.cirrhosis) || /^(DB93|DB94|ME04)/.test(icd)) {
+    add("cirrhosis_ascites");
+  }
+  if (/hipertension portal|hipertensión portal|varices|várices|baveno|portal hypertension/.test(low) || /^(DB98\.7|DA26\.0)/.test(icd)) {
+    add("portal_htn_variceal_prophylaxis");
+  }
+  if (/insuficiencia cardiaca|insuficiencia cardíaca|heart failure|ic-fer|hfref/.test(low) || /^(BD10|BD11)/.test(icd)) {
+    add("hfref_four_pillars");
+  }
+  if (/esofagitis.*(grado\s*[cd]|los angeles|erosiva grave)|barrett|hemorragia digestiva|ulcera peptica|úlcera péptica|\bhda\b/.test(low) || /^(DA23|DA24|DA60|DA63)/.test(icd)) {
+    add("esophagitis_la_cd_barrett_ugib");
+  }
+  if (/blee|esbl|shock septico|shock séptico|septic shock|bacteriemia/.test(low) || /^(1G40|1G41)/.test(icd)) {
+    add("septic_shock_esbl");
+  }
+  if (/\bvih\b|\bhiv\b|antirretroviral|rilpivirina/.test(low) || /^(1C60|1C61|1C62)/.test(icd)) {
+    add("hiv_art_chronic");
+  }
+  if (/\bvhb\b|\bhbv\b|hbsag|hepatitis b/.test(low) || /^(1E51\.0|1E50\.1)/.test(icd)) {
+    add("hbv_chronic_coinfection");
+  }
+  if (/covid|sars-cov-2|paxlovid/.test(low) || icd.startsWith("RA01")) {
+    add("covid19_high_risk_outpatient");
+  }
+  if (/trasplante|transplant|injerto|tacrolimus|ciclosporina/.test(low) || icd.startsWith("QB63")) {
+    add("solid_organ_transplant_cni");
+  }
+  if (/micofenolato|mycophenolate|myfortic|cellcept|nefritis lupica/.test(low)) {
+    add("solid_organ_transplant_mmf");
+  }
+  if (/capecitabina|fluorouracilo|folfox|capox|dpyd|cancer colorrectal|cáncer colorrectal/.test(low) || Boolean(mods?.active_cancer || mods?.metastatic_cancer)) {
+    add("oncology_fluoropyrimidine");
+  }
+  if (/bipolar|litio|lithium/.test(low) || /^(6A60|6A61)/.test(icd)) {
+    add("bipolar_lithium");
+  }
+  if (/artritis reumatoide|psoriasis|metotrexato|methotrexate/.test(low) || /^(FA20|EA90)/.test(icd)) {
+    add("autoimmune_dmard_mtx");
+  }
+  if (/embarazo|gestacional|preeclampsia|puerperio|lactancia|epidural|neuroaxial/.test(low) || /^(JA2|JA4|JA6)/.test(icd)) {
+    add("obstetric_vte_pregnancy");
+  }
+  if (/cetoacidosis|euglucem|perioperatorio|\bnpo\b|\bdka\b/.test(low) || icd.startsWith("5A22")) {
+    add("dka_euglycemic_sglt2i");
+  }
+  return out;
 }
 
 const SETTING_LABELS_ES: Record<string, string> = {
@@ -467,8 +600,21 @@ export function decodePascalDxOrdersHash(
   const stages: Record<string, TreatmentStage> = {};
   const prescriptionSources: Record<string, PrescriptionSource> = {};
   const purposes: Record<string, string> = {};
+  const purposeFreeNotes: Record<string, string> = {};
+  const drugConditions: Record<string, ClinicalConditionCode> = {};
   const doses: Record<string, string> = {};
   const prescribers: Record<string, string> = {};
+  const declaredCondSet = new Set<ClinicalConditionCode>();
+  const globalDxText = [
+    payload.disease_id || "",
+    payload.disease_name_es || "",
+    payload.scenario_id || "",
+    payload.line_id || "",
+    ...contextBadges,
+  ].join(" ");
+  for (const cid of mapTextAndIcdToConditionCodes(globalDxText, payload.icd11_code, mods)) {
+    declaredCondSet.add(cid);
+  }
   let baselineCount = 0;
   let proposedCount = 0;
   let overflowCount = 0;
@@ -539,7 +685,17 @@ export function decodePascalDxOrdersHash(
     prescriptionSources[key] = "prescribed_md";
     prescribers[key] = opts.isBaseline ? "Basal" : "Pascal Clínico";
     if (opts.indication && opts.indication.trim()) {
-      purposes[key] = sanitizeNoteNoPhi(opts.indication).slice(0, 64);
+      const cleanInd = sanitizeNoteNoPhi(opts.indication).slice(0, 64);
+      const canonPurpose = mapIndicationTextToCanonicalCode(cleanInd);
+      if (canonPurpose) {
+        purposes[key] = canonPurpose;
+      }
+      purposeFreeNotes[key] = cleanInd;
+      const indConds = mapTextAndIcdToConditionCodes(cleanInd);
+      if (indConds.length > 0) {
+        drugConditions[key] = indConds[0];
+        for (const ic of indConds) declaredCondSet.add(ic);
+      }
     }
     const doseStr = formatDailyDoseForBridge(opts.dailyDoseMg, opts.route);
     if (doseStr) {
@@ -648,12 +804,21 @@ export function decodePascalDxOrdersHash(
     notices,
   };
 
+  const declaredConditions: DeclaredConditionContext[] = Array.from(declaredCondSet).map((condition_id) => ({
+    condition_id,
+    source: "pascal_clinico",
+    time_phase: "unspecified",
+  }));
+
   return {
     medications,
     chronicMedications,
     stages,
     prescriptionSources,
     purposes,
+    purposeFreeNotes,
+    drugConditions,
+    declaredConditions,
     doses,
     prescribers,
     profile,

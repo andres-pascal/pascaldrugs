@@ -22,12 +22,19 @@ from functools import lru_cache
 from itertools import combinations
 from typing import Any, Literal
 
+from app.data.condition_catalog import (
+    CLINICAL_CONDITION_SPECS,
+    check_hard_disease_contraindication,
+    infer_contextual_conditions,
+    map_conditions_to_parent_indications,
+    resolve_dynamic_anchor_tier,
+)
 from app.data.conditions_es import INDICATION_CATALOG
 from app.data.countries import COUNTRIES
 from app.data.country_health_systems import get_country_formulary_short
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
 from app.data.cyp_phenoconversion import ENZYME_ROLES_BY_DRUG, GERIATRIC_ALERTS_ES, PD_RISK_TAGS
-from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry, find_local_drug
+from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry, find_local_combo, find_local_drug
 from app.data.guideline_rescue_ladder import RescueLadderStepSpec
 from app.data.guideline_treatment_lines import DRUG_GUIDELINE_ROLES_MULTI
 from app.data.guidelines_catalog import GUIDELINE_BY_ID
@@ -35,7 +42,7 @@ from app.data.hospital_stratum_adjustments import (
     ENTERAL_TUBE_ALTERNATIVES_MAP,
     STRATUM_RULES_BY_INN,
 )
-from app.data.mechanistic_tensor import infer_mechanistic_tensor, shares_therapeutic_pillar
+from app.data.mechanistic_tensor import SAFE_HOMOGENEOUS_ATC4, infer_mechanistic_tensor, shares_therapeutic_pillar
 from app.data.pgx_diplotype_tables import (
     get_pgx_action_guidance,
     normalize_pgx_gene,
@@ -96,6 +103,7 @@ from app.i18n.drug_names import get_drug_display_name
 from app.schemas import (
     AlertDrugOptimizationGroup,
     AnchorProtectionTier,
+    ClinicalConditionCode,
     ConflictEdgeKind,
     ConflictGraphEdge,
     ConflictGraphNode,
@@ -332,6 +340,10 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
     "gout_urate": (
         "Hipouricemiantes (control de gota)",
         ("allopurinol", "febuxostat"),
+    ),
+    "antivirals_covid19": (
+        "Antivirales precoces frente a COVID-19 (alto riesgo)",
+        ("nirmatrelvir/ritonavir", "remdesivir"),
     ),
 }
 
@@ -657,7 +669,15 @@ def _default_monitoring_thresholds_for_axis(organ_axis: str, src_es: str) -> lis
         ],
         "hepatic": [
             "Controlar AST/ALT, bilirrubina total/directa e INR en 7–14 días (o 48–72 h en hospitalización)",
-            "Vigilar signos de encefalopatía hepática, ascitis o hemorragia digestiva",
+            "Vigilar signos de descompensación hepática, ictericia o toxicidad hepática",
+        ],
+        "pk_cyp_metabolism": [
+            f"Vigilar eficacia terapéutica y signos de toxicidad de {src_es} por interacción metabólica CYP / fenoconversión",
+            "Revalorar necesidad de ajuste o alternativa sin interferencia CYP con el médico tratante",
+        ],
+        "nutritional_route": [
+            f"Confirmar vía de administración (oral / SNG / parenteral / NPO) y ajuste de {src_es} mientras dure el ayuno o soporte nutricional",
+            "Monitorizar glucemia capilar, electrolitos y tolerancia clínica durante el episodio",
         ],
         "gi_bleeding": [
             "Vigilar hemoglobina, signos de sangrado digestivo (melena/hematemesis) e INR si anticoagulado",
@@ -855,6 +875,7 @@ def _make_normalized_drug(
         patient_role_es=(getattr(entry, "patient_role_es", None) or entry.therapeutic_class_es) if entry else "Medicamento",
         purpose_code=base_drug.purpose_code if base_drug else None,
         purpose_user_declared=base_drug.purpose_user_declared if base_drug else False,
+        condition_id=base_drug.condition_id if base_drug else None,
         default_indications=list(getattr(entry, "default_indications", ()) or ()) if entry else [],
         discontinuation_class=tm.discontinuation_class if tm else "md_guided_pause_possible",
         is_chronic=base_drug.is_chronic if base_drug else False,
@@ -866,66 +887,116 @@ def _make_normalized_drug(
 
 
 def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -> list[NormalizedDrug]:
-    """Fast deterministic local normalization of request medications for simulation (zero external HTTP)."""
+    """Fast deterministic local normalization of request medications for simulation (zero external HTTP).
+
+    Expands fixed-dose combinations (`find_local_combo`, e.g. Trimetoprima/Sulfametoxazol, BIC/FTC/TAF)
+    with `source_combo_brand` just like `normalizer.py` so raw API calls never silently drop FDCs (P0-3 fix!).
+    """
     out: list[NormalizedDrug] = []
-    seen_entries: list[tuple[str, str | None, bool, bool]] = []
+    seen_inns: set[str] = set()
+    seen_entries: list[tuple[str, str | None, ClinicalConditionCode | None, bool, bool, str | None]] = []
     if req.medication_entries:
         for item in req.medication_entries:
             seen_entries.append(
                 (
                     item.name.strip(),
                     item.purpose_code,
+                    item.condition_id,
                     item.status == "chronic",
                     item.treatment_stage == "paused_md",
+                    item.treatment_stage,
                 )
             )
     else:
         chronic_low = {c.strip().lower() for c in req.chronic_medications}
         for raw in req.medications:
-            seen_entries.append((raw.strip(), None, raw.strip().lower() in chronic_low, False))
+            seen_entries.append((raw.strip(), None, None, raw.strip().lower() in chronic_low, False, None))
 
-    for raw_name, purpose_code, is_chronic, is_paused in seen_entries:
+    def _append_nd(
+        inn_en: str,
+        raw_name: str,
+        purpose_code: str | None,
+        condition_id: ClinicalConditionCode | None,
+        is_chronic: bool,
+        treatment_stage: str | None,
+        source_combo_brand: str | None = None,
+    ) -> None:
+        if inn_en in seen_inns:
+            return
+        seen_inns.add(inn_en)
+        nd = _make_normalized_drug(inn_en, lang)
+        nd.input_query = raw_name
+        nd.purpose_code = purpose_code
+        nd.purpose_user_declared = bool(purpose_code)
+        nd.condition_id = condition_id
+        nd.is_chronic = is_chronic
+        if treatment_stage:
+            nd.treatment_stage = treatment_stage  # type: ignore[assignment]
+        elif is_chronic:
+            nd.treatment_stage = "chronic_months"
+        if source_combo_brand:
+            nd.source_combo_brand = source_combo_brand
+        out.append(nd)
+
+    for raw_name, purpose_code, condition_id, is_chronic, is_paused, treatment_stage in seen_entries:
         if not raw_name or is_paused:
+            continue
+        combo = find_local_combo(raw_name)
+        if not combo and "(" in raw_name:
+            combo = find_local_combo(raw_name.split("(", 1)[0].strip())
+        if combo:
+            for c_inn in combo.ingredients_en:
+                if c_inn in DRUG_BY_INN_EN:
+                    _append_nd(
+                        c_inn,
+                        raw_name,
+                        purpose_code,
+                        condition_id,
+                        is_chronic,
+                        treatment_stage,
+                        source_combo_brand=combo.brand_display,
+                    )
             continue
         hit, _ = find_local_drug(raw_name)
         if hit is not None:
-            nd = _make_normalized_drug(hit.inn_en, lang)
-            nd.input_query = raw_name
-            nd.purpose_code = purpose_code
-            nd.purpose_user_declared = bool(purpose_code)
-            nd.is_chronic = is_chronic
-            out.append(nd)
+            _append_nd(hit.inn_en, raw_name, purpose_code, condition_id, is_chronic, treatment_stage)
             continue
-        # Fallback: direct inn_en lookup
         low = raw_name.lower()
         if low in DRUG_BY_INN_EN:
-            nd = _make_normalized_drug(low, lang)
-            nd.input_query = raw_name
-            nd.purpose_code = purpose_code
-            nd.purpose_user_declared = bool(purpose_code)
-            nd.is_chronic = is_chronic
-            out.append(nd)
+            _append_nd(low, raw_name, purpose_code, condition_id, is_chronic, treatment_stage)
     return out
 
 
 def _classify_anchor_tier(
     drug: NormalizedDrug,
     profile: PatientProfileInput | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> tuple[AnchorProtectionTier, str]:
+    # Dynamic disease-and-stage anchor resolution FIRST (Ola 1 · v2.34.0: fixes static J05 / J01DH blindness!)
+    if active_condition_ids:
+        dyn = resolve_dynamic_anchor_tier(drug, profile, active_condition_ids)
+        if dyn is not None:
+            return dyn
     inn = drug.inn_en
     entry = DRUG_BY_INN_EN.get(inn)
     atc = (entry.atc_code or "").upper() if entry else ""
     if (
         profile is not None
         and inn in _PORTAL_HTN_NSBB_INNS
+        and profile.hepatic_child_pugh != "child_c"
         and (
-            profile.hepatic_child_pugh in ("child_a", "child_b", "child_c")
+            profile.hepatic_child_pugh in ("child_a", "child_b")
             or profile.hepatic_status == "impaired"
         )
     ):
         return (
             "protected_anchor",
             "Betabloqueador no selectivo (BBNS) clave en hipertensión portal / profilaxis variceal (Baveno VII / EASL): no sustituir por betabloqueador β1-selectivo (bisoprolol/metoprolol).",
+        )
+    if inn == "nirmatrelvir/ritonavir" and drug.treatment_stage in ("to_start", "starting_weeks"):
+        return (
+            "modifiable",
+            "Antiviral agudo de 5 días por iniciar: modificable hacia Remdesivir IV u otra opción sin inhibición CYP3A4 para proteger terapias ancla.",
         )
     if inn in _PROTECTED_ANCHOR_INNS or atc.startswith(("L01", "L02", "L03", "L04", "J05", "A10A", "C01B", "B01AA")):
         return (
@@ -1132,14 +1203,16 @@ def _evaluate_regimen_snapshot(
             moderate_ddi += 1
         mech = ", ".join(inter.shared_pathways[:2]) if inter.shared_pathways else inter.mechanism_type
         expl = inter.clinical_detail_es or inter.patient_summary_es or inter.title_es
-        # Infer clean organ axis tag for problem explanation
+        # Infer clean organ axis tag for problem explanation (P0-1 fix: CYP/fenoconversion != hepatic encephalopathy!)
         mech_low = f"{mech} {inter.title_es}".lower()
         ax = (
             "cardiac_qtc" if any(k in mech_low for k in ("qt", "torsad", "arritm", "bradicard"))
-            else ("renal" if any(k in mech_low for k in ("renal", "whammy", "riñón", "nefro", "lra"))
-            else ("gi_bleeding" if any(k in mech_low for k in ("sangrad", "hemorrag", "digestiv", "gástric", "ph "))
-            else ("cns_acb" if any(k in mech_low for k in ("sedac", "seroton", "anticolin", "snc", "caída"))
-            else ("hepatic" if any(k in mech_low for k in ("cyp", "hepát", "fenoconv")) else "general"))))
+            else ("renal" if any(k in mech_low for k in ("renal", "whammy", "riñón", "nefro", "lra", "litio"))
+            else ("gi_bleeding" if any(k in mech_low for k in ("sangrad", "hemorrag", "digestiv", "gástric", "ph ", "inr"))
+            else ("hematologic_immune" if any(k in mech_low for k in ("pancitopen", "mielosupres", "agranulocit", "folat", "médula"))
+            else ("cns_acb" if any(k in mech_low for k in ("sedac", "seroton", "anticolin", "snc", "caída", "convuls", "epilépt"))
+            else ("hepatic" if any(k in mech_low for k in ("hepatotox", "hepátic", "cirros", "bilirrubin", "transaminas", "biliar"))
+            else ("pk_cyp_metabolism" if any(k in mech_low for k in ("cyp", "fenoconv", "p-gp", "ugt", "inducc", "inhibic")) else "general"))))))
         )
         if len(inv_sorted) >= 3:
             # Reified multi-drug hyperedge (e.g., Triple Whammy: RAAS + Diuretic + NSAID) — zero dropped drugs!
@@ -1500,8 +1573,8 @@ def _evaluate_regimen_snapshot(
         axis_node_meta = {
             "renal": ("state:hosp_renal", "Eje Renal (4-Ejes)", "Depuración / TFGe", "renal"),
             "hepatic": ("state:hosp_hepatic", "Eje Hepático (4-Ejes)", "Child-Pugh / Biliar", "hepatic"),
-            "metabolic_electrolyte": ("state:hosp_metabolic", "Eje Metabólico / QTc", "Electrolitos / QTc", "cardiac_qtc"),
-            "nutritional_route": ("state:hosp_nutrition", "Eje Nutrición / Vía", nutr_sub, "hepatic"),
+            "metabolic_electrolyte": ("state:hosp_metabolic", "Eje Metabólico / Electrolitos", "Electrolitos / Glucemia / QTc", "metabolic_electrolyte"),
+            "nutritional_route": ("state:hosp_nutrition", "Eje Nutrición / Vía", nutr_sub, "nutritional_route"),
         }
         moderate_hosp_labels_by_drug: dict[str, list[str]] = collections.defaultdict(list)
         for hf in hosp_safety.findings:
@@ -1524,6 +1597,8 @@ def _evaluate_regimen_snapshot(
             ekey = hf.finding_id
             mech_short = _HOSPITAL_MECHANISM_SHORT_ES.get(hf.mechanism_code, "Alerta 4-Ejes")
             st_id, st_lbl, st_sub, org_ax = axis_node_meta[hf.axis]
+            if hf.axis == "metabolic_electrolyte" and ("qtc" in (hf.mechanism_code or "").lower() or "torsad" in (hf.title_es or "").lower()):
+                org_ax = "cardiac_qtc"
             if hf.severity == "moderate":
                 # Track ALL 11 moderate 4-axis mechanisms (CKD, hepatic, hypokalemia, hypomagnesemia, QTc,
                 # obesity, malnutrition, TPN lipids/IFALD, dysphagia, HD non-dialyzable) in counts & per-drug
@@ -1950,11 +2025,13 @@ def _gather_candidate_substitutes(
     active_disease_codes: list[str],
     profile: PatientProfileInput,
     excluded_inns: set[str] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> list[str]:
     """Gather clean candidate INNs across cross-mechanism function groups, ATC-4 graph peers, and 4-axis/SNG rules."""
     src_inn = source_drug.inn_en
     candidates: list[str] = []
     seen: set[str] = set(active_inns) | {src_inn} | (excluded_inns or set())
+    cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
 
     # Pre-compute duplication classes already occupied by OTHER active drugs in the regimen so
     # candidate generation NEVER proposes a same-class duplicate (e.g. indapamide w/ HCTZ, lercanidipine w/ amlodipine)!
@@ -2011,9 +2088,18 @@ def _gather_candidate_substitutes(
         if cand in _NEVER_SUGGEST_AS_SUBSTITUTE_INNS or cand in blocked_by_state:
             return
         t_cand = infer_mechanistic_tensor(cand)
-        # First-class Tensor clinical safety restrictions (v2.33.0):
-        if t_cand.substitute_policy == "never_suggest_auto":
+        # First-class Tensor clinical safety & entity-role restrictions (v2.33.0 + Ola 1 v2.34.0):
+        if t_cand.therapeutic_entity_role != "standalone_active" or t_cand.substitute_policy == "never_suggest_auto":
             return
+        if cond_ids:
+            is_hd_blocked, _ = check_hard_disease_contraindication(
+                candidate_inn=cand,
+                action_type="switch_drug",
+                active_condition_ids=cond_ids,
+                source_inn=src_inn,
+            )
+            if is_hd_blocked:
+                return
         if t_cand.onset_titration_profile == "slow_titration_weeks" and (
             profile.is_hospital_setting
             or "enteral_tube_sng_peg" in nutr_flags
@@ -2029,7 +2115,7 @@ def _gather_candidate_substitutes(
         if is_older_frail and cand in GERIATRIC_ALERTS_ES and t_cand.substitute_policy == "caution_only" and cand in ("glibenclamide", "glimepiride", "metoclopramide", "domperidone", "doxazosin", "zolpidem"):
             return
         atc = (entry.atc_code or "").upper()
-        if any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES) and cand not in ("heparin", "enoxaparin"):
+        if any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES) and cand not in ("heparin", "enoxaparin", "remdesivir", "dolutegravir", "bictegravir", "doravirine"):
             return
         cand_dup_ids = {cid for cid, _clbl in _dup_groups_for_drug(cand, atc, entry.inn_es)}
         if cand_dup_ids & occupied_dup_ids:
@@ -2097,13 +2183,15 @@ def _build_non_swap_options(
     biogeog_group: str,
     lang: SupportedLang,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> list[SimulatedReplacementOption]:
-    """Generate simulated non-swap options: formulation switch (e.g. MMF -> EC-MPS), stratum dose adjust, spacing, or acute pause."""
+    """Generate simulated non-swap options: formulation switch (e.g. MMF -> EC-MPS), stratum/PGx dose adjust, spacing, or acute pause."""
     src_inn = source_drug.inn_en
     src_es = source_drug.inn_es.split(" (")[0].strip()
     inns_present = {d.inn_en for d in baseline_drugs}
     out: list[SimulatedReplacementOption] = []
     base_score = max(1, baseline_sim.counts.total_risk_score)
+    cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
 
     # A. Formulation switch: Mycophenolate mofetil (MMF) -> Mycophenolate sodium (Myfortic / EC-MPS) when clashing with PPI/P-CAB!
     clashing_ppis = sorted(inns_present & _ALL_PPI_AND_PCAB_INNS)
@@ -2225,13 +2313,29 @@ def _build_non_swap_options(
             )
         )
 
-    # C. Acute-stratum temporary pause (Metformin in LRA/acidosis, SGLT2/SU in NPO, K-sparing in HyperK, Duplication)
+    # C. Acute-stratum temporary pause (Metformin in LRA/acidosis, SGLT2/SU in NPO, K-sparing in HyperK, Lithium/HCTZ in AKI, NSBB in Child-C, Duplication)
     is_npo_pause = src_inn in ("metformin", "empagliflozin", "dapagliflozin", "glibenclamide", "glimepiride", "gliclazide") and "npo_fasting" in (profile.nutritional_flags or [])
     is_hyperk_pause = src_inn in ("spironolactone", "eplerenone", "potassium chloride") and "hyperkalemia" in (profile.metabolic_flags or [])
-    is_acute_pause_candidate = (
+    is_lithium_aki_pause = (
+        profile.renal_context == "aki_unstable"
+        and (
+            src_inn == "lithium"
+            or (src_inn in ("hydrochlorothiazide", "chlorthalidone", "indapamide") and "lithium" in inns_present)
+        )
+    )
+    is_childc_nsbb_pause = src_inn in _PORTAL_HTN_NSBB_INNS and profile.hepatic_child_pugh == "child_c"
+    is_pause_hard_blocked, _ = check_hard_disease_contraindication(
+        candidate_inn=None,
+        action_type="pause_temporary",
+        active_condition_ids=cond_ids,
+        source_inn=src_inn,
+    )
+    is_acute_pause_candidate = (not is_pause_hard_blocked) and (
         (src_inn == "metformin" and (profile.renal_context == "aki_unstable" or "metabolic_acidosis" in (profile.metabolic_flags or []) or "npo_fasting" in (profile.nutritional_flags or [])))
         or is_npo_pause
         or is_hyperk_pause
+        or is_lithium_aki_pause
+        or is_childc_nsbb_pause
         or any(e.edge_kind == "duplication" and src_inn in e.involved_drug_inns for e in baseline_sim.edges)
         or (src_inn in ("ibuprofen", "naproxen", "diclofenac", "ketorolac") and (profile.renal_context == "aki_unstable" or profile.renal_status == "severe_ckd" or profile.hepatic_child_pugh in ("child_b", "child_c")))
     )
@@ -2319,6 +2423,68 @@ def _build_non_swap_options(
             )
         )
 
+    # E. Confirmed Lane-1 CPIC Pharmacogenetic dose_adjust option (e.g. Capecitabine + DPYD IM -> -50% initial dose!)
+    for g in profile.known_genotypes or []:
+        if g.evidence_status != "clinical_confirmed":
+            continue
+        gkey = normalize_pgx_gene(g.gene)
+        kp = normalize_pgx_phenotype(gkey, g.phenotype) if g.phenotype else None
+        if not kp:
+            continue
+        guidance = get_pgx_action_guidance(src_inn, gkey, kp)
+        if not guidance or guidance.recommended_action_code not in ("reduce_dose", "dose_adjust", "increase_dose", "titrate_low"):
+            continue
+        sim_after_pgx = _evaluate_regimen_snapshot(
+            baseline_drugs,
+            profile,
+            biogeog_group,
+            lang,
+            override_resolved_mechanisms={(src_inn, f"pgx:{gkey}")},
+            sim_cache=sim_cache,
+        )
+        red_pgx = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - sim_after_pgx.counts.total_risk_score) / base_score)))
+        is_dpyd_im = gkey == "DPYD" and kp == "IM" and src_inn in ("capecitabine", "fluorouracil")
+        pgx_dose_title = (
+            f"Reducir dosis inicial de {src_es} ~50 % por fenotipo DPYD IM confirmado (CPIC Nivel A · EMA · AEMPS)"
+            if is_dpyd_im
+            else f"Ajustar dosis de {src_es} según genotipo confirmado {gkey} ({kp}) (CPIC Nivel A)"
+        )
+        pgx_dose_note = (
+            "Reducir dosis inicial ~50 % y titular según tolerabilidad/toxicidad (hemograma, mucositis, diarrea, eritrodisestesia palmoplantar)."
+            if is_dpyd_im
+            else (guidance.dose_guidance_es or f"Ajuste posológico guiado por genotipo {gkey} ({kp}).")
+        )
+        out.append(
+            SimulatedReplacementOption(
+                option_id=f"opt_pgx_dose:{src_inn}:{gkey}",
+                action_type="dose_adjust",
+                resolution_rung=2,
+                resolution_status="mitigated_by_protocol",
+                source_drug_inn_en=src_inn,
+                source_drug_es=src_es,
+                title_es=pgx_dose_title,
+                suitability_tier="optimal" if red_pgx > 0 else "good_with_monitoring",
+                suitability_badge_es=f"Peldaño 2 · Ajuste Posológico PGx ({gkey} {kp})",
+                risk_reduction_pct=red_pgx,
+                alerts_before=baseline_sim.counts,
+                alerts_after=sim_after_pgx.counts,
+                resolves_alerts_es=[f"PGx {gkey} ({kp}): {src_es}"],
+                remaining_or_new_alerts_es=[],
+                mechanism_basis_es=guidance.dose_guidance_es or f"Ajuste de dosis inicial por metabolización alterada en {gkey} ({kp}).",
+                mbe_guideline_basis_es=f"Guía CPIC Nivel A ({gkey} · {kp}) · EMA · AEMPS Biomarcadores Farmacogenéticos.",
+                mbe_evidence_grade_es="CPIC Nivel A (confirmado clínico)",
+                support_pillar_tags=["PGx (CPIC)", "MBE", "Guías"],
+                patient_state_fit_es=pgx_dose_note,
+                suggested_timing_note_es=pgx_dose_note,
+                monitoring_labs_es=["Hemograma completo (neutrófilos/plaquetas), toxicidad digestiva/mucocutánea y control oncológico/clínico"],
+                monitoring_thresholds_es=[
+                    pgx_dose_note,
+                    "Revalorar interrupción/reducción adicional si aparece toxicidad grado ≥2 o neutropenia febril",
+                ],
+                official_sources_es="CPIC (CC0) · FDA PGx Table · EMA · AEMPS MUH 16/2024",
+            )
+        )
+
     # Enrich all non-swap options with PGx context & support pillars
     for opt in out:
         pgx_txt = _describe_pgx_context(src_inn, None, profile)
@@ -2356,6 +2522,7 @@ def _build_mbe_pgx_guideline_fallback_options(
     existing_option_ids: set[str],
     excluded_inns: set[str],
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> list[SimulatedReplacementOption]:
     """Guarantee explicit MBE, Pharmacogenetic (CPIC/FDA/AEMPS) & Clinical Guideline support even when substitutes are excluded."""
     src_inn = source_drug.inn_en
@@ -2364,12 +2531,21 @@ def _build_mbe_pgx_guideline_fallback_options(
     country = COUNTRIES.get(profile.country_iso2.upper())
     country_lbl = country.name_es if country else profile.country_iso2.upper()
     out: list[SimulatedReplacementOption] = []
+    cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
 
     # 1. AGA / ACG PPI Deprescribing / Reassessment when source is PPI/P-CAB (Peldaño 3 — supersedes generic pause!)
+    # HardDiseaseContraindication guard: NEVER deprescribe PPI in LA Grade C/D esophagitis, Barrett or active UGIB!
     deprescribe_id = f"opt_mbe_deprescribe_ppi:{src_inn}"
+    is_dep_blocked, _ = check_hard_disease_contraindication(
+        candidate_inn=None,
+        action_type="deprescribe",
+        active_condition_ids=cond_ids,
+        source_inn=src_inn,
+    )
     if (
         _is_ppi_or_pcab(src_inn)
         and "h_pylori" not in active_disease_codes
+        and not is_dep_blocked
         and deprescribe_id not in existing_option_ids
     ):
         without_src = [d for d in baseline_drugs if d.inn_en != src_inn]
@@ -2534,6 +2710,7 @@ def _simulate_drug_options(
     lang: SupportedLang,
     excluded_inns: set[str] | None = None,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> list[SimulatedReplacementOption]:
     """Simulate all candidate replacements + non-swap adjustments for a single alert-generating drug."""
     src_inn = source_drug.inn_en
@@ -2544,11 +2721,23 @@ def _simulate_drug_options(
     excl_set = excluded_inns or set()
 
     options: list[SimulatedReplacementOption] = _build_non_swap_options(
-        source_drug, baseline_drugs, baseline_sim, profile, biogeog_group, lang, sim_cache=sim_cache
+        source_drug,
+        baseline_drugs,
+        baseline_sim,
+        profile,
+        biogeog_group,
+        lang,
+        sim_cache=sim_cache,
+        active_condition_ids=active_condition_ids,
     )
 
     candidate_inns = _gather_candidate_substitutes(
-        source_drug, active_inns, active_disease_codes, profile, excluded_inns=excl_set
+        source_drug,
+        active_inns,
+        active_disease_codes,
+        profile,
+        excluded_inns=excl_set,
+        active_condition_ids=active_condition_ids,
     )
     scored_swaps: list[tuple[int, int, SimulatedReplacementOption]] = []
     country = COUNTRIES.get(profile.country_iso2.upper())
@@ -2743,7 +2932,7 @@ def _simulate_drug_options(
 
     combined = [*options, *good_swaps[:5]]
     strong_count = sum(1 for o in combined if o.suitability_tier in ("optimal", "good_with_monitoring"))
-    tier_anchor, _ = _classify_anchor_tier(source_drug, profile)
+    tier_anchor, _ = _classify_anchor_tier(source_drug, profile, active_condition_ids)
     if strong_count < 2 or excl_set or tier_anchor == "protected_anchor" or _is_ppi_or_pcab(src_inn):
         existing_ids = {o.option_id for o in combined}
         fallbacks = _build_mbe_pgx_guideline_fallback_options(
@@ -2757,6 +2946,7 @@ def _simulate_drug_options(
             existing_option_ids=existing_ids,
             excluded_inns=excl_set,
             sim_cache=sim_cache,
+            active_condition_ids=active_condition_ids,
         )
         if any(f.option_id == f"opt_mbe_deprescribe_ppi:{src_inn}" for f in fallbacks):
             combined = [o for o in combined if o.option_id != f"opt_pause:{src_inn}"]
@@ -2844,6 +3034,10 @@ def _apply_step_to_regimen(
     if step_opt.action_type == "dose_adjust" and step_opt.option_id.startswith("opt_adj:"):
         for mc in ("ckd_label_adjustment", "hd_dialyzable_post_dose", "crrt_clearance", "arc_underdosing_risk", "child_pugh_c_contra_or_b_ceiling", "malnutrition_sarcopenia_glutathione"):
             resolved_mechs.add((src, mc))
+    if step_opt.action_type == "dose_adjust" and step_opt.option_id.startswith("opt_pgx_dose:"):
+        parts_pgx = step_opt.option_id.split(":")
+        if len(parts_pgx) >= 3:
+            resolved_mechs.add((src, f"pgx:{parts_pgx[2]}"))
     if step_opt.action_type == "add_prophylaxis":
         resolved_mechs.add(("hosp:nutrition:refeeding:thiamine_missing", "refeeding_thiamine_prophylaxis"))
         resolved_mechs.add(("*", "refeeding_thiamine_prophylaxis"))
@@ -2899,8 +3093,9 @@ _AXIS_LABELS_ES: dict[str, str] = {
     "gi_bleeding": "Mucosa gástrica y sangrado",
     "cns_acb": "Sistema nervioso y carga anticolinérgica",
     "hematologic_immune": "Inmunosupresión / hematología",
-    "metabolic_electrolyte": "Eje metabólico, electrolitos y QTc",
+    "metabolic_electrolyte": "Eje metabólico y electrolitos",
     "nutritional_route": "Eje nutricional, albúmina y vía",
+    "pk_cyp_metabolism": "Metabolismo CYP / Fenoconversión PK",
     "pgx": "Farmacogenética clínica (CPIC)",
     "allergy": "Alergia o reactividad cruzada",
     "duplication": "Duplicidad terapéutica",
@@ -3682,12 +3877,14 @@ def _build_conflict_problems(
     excluded_inns: set[str] | None = None,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
 ) -> tuple[list[ConflictProblemItem], dict[str, SimulatedReplacementOption], dict[str, str]]:
     """Build canonical Problem 1..N ledger with explanations, Guideline Dead-End Rescue, Layer-4 Pareto & Criterion-4 Audit Proofs."""
     drug_by_inn = {d.inn_en: d for d in baseline_drugs}
     group_by_inn = {g.drug_inn_en: g for g in drug_groups}
     sev_order = {"critical": 0, "major": 1, "moderate": 2}
     active_dc = list(active_disease_codes or [])
+    active_conds: list[ClinicalConditionCode] = list(active_condition_ids or [])
     excl_set = set(excluded_inns or set())
     country_obj = COUNTRIES.get(profile.country_iso2.upper())
     country_lbl = country_obj.name_es if country_obj else profile.country_iso2.upper()
@@ -3871,16 +4068,26 @@ def _build_conflict_problems(
         # (so even if swaps are blocked by same-class duplication elsewhere in the regimen, e.g. Empagliflozin in DKA/AKI,
         # the solver has a guideline-concordant pause option!).
         if (not resolving_any or rep_edge.severity == "critical") and len(inns) == 1 and state_label_es and inns[0] in drug_by_inn:
-            pause_opt = _synthesize_modifiable_state_pause_option(
-                drug_by_inn[inns[0]],
-                rep_edge.label_es,
-                state_label_es,
-                baseline_drugs,
-                baseline_sim,
-                profile,
-                biogeog_group,
-                lang,
-                sim_cache=sim_cache,
+            is_pause_blocked_c, _ = check_hard_disease_contraindication(
+                candidate_inn=None,
+                action_type="pause_temporary",
+                active_condition_ids=active_conds,
+                source_inn=inns[0],
+            )
+            pause_opt = (
+                None
+                if is_pause_blocked_c
+                else _synthesize_modifiable_state_pause_option(
+                    drug_by_inn[inns[0]],
+                    rep_edge.label_es,
+                    state_label_es,
+                    baseline_drugs,
+                    baseline_sim,
+                    profile,
+                    biogeog_group,
+                    lang,
+                    sim_cache=sim_cache,
+                )
             )
             if pause_opt and pause_opt.option_id not in seen_oids:
                 seen_oids.add(pause_opt.option_id)
@@ -3896,8 +4103,10 @@ def _build_conflict_problems(
             is_monitor = opt.action_type == "monitor_keep"
             is_protocol_for_this = (
                 opt.action_type == "dose_adjust"
-                and opt.option_id.startswith("opt_adj:")
-                and org_axis in ("renal", "hepatic", "nutritional_route")
+                and (
+                    (opt.option_id.startswith("opt_adj:") and org_axis in ("renal", "hepatic", "nutritional_route"))
+                    or (opt.option_id.startswith("opt_pgx_dose:") and pid.startswith("pgx:"))
+                )
                 and opt.source_drug_inn_en in inns
             )
             if not (resolves_this or is_monitor or is_protocol_for_this or opt.action_type == "add_prophylaxis"):
@@ -4123,7 +4332,7 @@ def _build_conflict_problems(
         # - Do NOT let `pause_temporary` suppress curated RAAS/MRA enabler ladders (`Patiromer`/`SZC`) or anchor rescues!
         # - Lane-1 curated O(1) operators (add_enabler, formulation_switch, deprescribe, TMP E3, thresholds) NEVER starve even if rescue_budget_left == 0!
         is_raas_or_anchor_conflict = touches_anchor or bool(
-            set(inns) & (_RENAL_PROTECTIVE_RAAS_INNS | {"spironolactone", "eplerenone", "finerenone", "carvedilol"})
+            set(inns) & (_RENAL_PROTECTIVE_RAAS_INNS | {"spironolactone", "eplerenone", "finerenone"})
         )
         has_clean_non_monitor = any(
             o.action_type != "monitor_keep"
@@ -4149,7 +4358,15 @@ def _build_conflict_problems(
                     return None
                 t_cand_r = infer_mechanistic_tensor(cand_inn)
                 t_src_r = infer_mechanistic_tensor(src_d.inn_en)
-                if t_cand_r.substitute_policy == "never_suggest_auto":
+                if t_cand_r.therapeutic_entity_role != "standalone_active" or t_cand_r.substitute_policy == "never_suggest_auto":
+                    return None
+                is_hd_r_blocked, _ = check_hard_disease_contraindication(
+                    candidate_inn=cand_inn,
+                    action_type="switch_drug",
+                    active_condition_ids=active_conds,
+                    source_inn=src_d.inn_en,
+                )
+                if is_hd_r_blocked:
                     return None
                 if t_cand_r.onset_titration_profile == "slow_titration_weeks" and (
                     profile.is_hospital_setting or "enteral_tube_sng_peg" in nutr_flags_r or t_src_r.onset_titration_profile == "immediate_loadable"
@@ -4358,6 +4575,8 @@ def _build_conflict_problems(
                 baseline_exposures=exp_base,
                 cached_rescue_oids=cached_rescue_oids,
                 local_access_badge_fn=lambda i_inn: _format_34country_access_badge(i_inn, profile.country_iso2, country_lbl),
+                active_condition_ids=active_conds,
+                organ_axis=rep_edge.organ_axis,
             )
             rescue_budget_left = max(0, rescue_budget_left - rescue_out.evaluations_used)
             rescue_thresholds = list(rescue_out.monitoring_thresholds_es)
@@ -5520,7 +5739,19 @@ def _run_optimization_core(
     country = COUNTRIES.get(req.profile.country_iso2.upper())
     biogeog = req.profile.biogeographical_group or (country.primary_group if country else "Latino")
     drugs = _normalize_request_drugs(req, lang)
-    active_disease_codes, active_disease_labels = _infer_active_disease_codes(drugs, req.active_disease_codes)
+    declared_cids = [c.condition_id for c in (req.declared_conditions or [])]
+    active_condition_ids, _declared_cset, _cond_bindings = infer_contextual_conditions(
+        drugs, req.profile, declared_cids
+    )
+    active_condition_labels = [
+        CLINICAL_CONDITION_SPECS[cid].short_chip_es
+        for cid in active_condition_ids
+        if cid in CLINICAL_CONDITION_SPECS
+    ]
+    merged_explicit_dc = list(
+        dict.fromkeys([*(req.active_disease_codes or []), *map_conditions_to_parent_indications(active_condition_ids)])
+    )
+    active_disease_codes, active_disease_labels = _infer_active_disease_codes(drugs, merged_explicit_dc)
     state_tags = _patient_state_tags(req.profile)
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] = {}
 
@@ -5553,6 +5784,8 @@ def _run_optimization_core(
             show_conflict_graph=False,
             inferred_disease_codes=active_disease_codes,
             active_disease_labels_es=active_disease_labels,
+            resolved_condition_codes=active_condition_ids,
+            active_condition_labels_es=active_condition_labels,
             excluded_candidates=excluded_items,
             patient_state_tags_es=state_tags,
             baseline_alerts=SimulatedAlertCounts(),
@@ -5584,6 +5817,8 @@ def _run_optimization_core(
             show_conflict_graph=False,
             inferred_disease_codes=active_disease_codes,
             active_disease_labels_es=active_disease_labels,
+            resolved_condition_codes=active_condition_ids,
+            active_condition_labels_es=active_condition_labels,
             excluded_candidates=excluded_items,
             patient_state_tags_es=state_tags,
             baseline_alerts=baseline_sim.counts,
@@ -5595,12 +5830,12 @@ def _run_optimization_core(
     strictly_modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d, req.profile)[0] == "modifiable"
+        if _classify_anchor_tier(d, req.profile, active_condition_ids)[0] == "modifiable"
     ]
     modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d, req.profile)[0] != "protected_anchor"
+        if _classify_anchor_tier(d, req.profile, active_condition_ids)[0] != "protected_anchor"
     ]
     hub_threshold = (
         max(strictly_modifiable_scores)
@@ -5614,7 +5849,7 @@ def _run_optimization_core(
 
     drug_groups: list[AlertDrugOptimizationGroup] = []
     for d in alert_drugs:
-        tier, tier_note = _classify_anchor_tier(d, req.profile)
+        tier, tier_note = _classify_anchor_tier(d, req.profile, active_condition_ids)
         is_hub = (
             score_by_inn[d.inn_en] >= hub_threshold
             and (
@@ -5643,6 +5878,7 @@ def _run_optimization_core(
             lang=lang,
             excluded_inns=excluded_inns,
             sim_cache=sim_cache,
+            active_condition_ids=active_condition_ids,
         )
         drug_groups.append(
             AlertDrugOptimizationGroup(
@@ -5687,6 +5923,7 @@ def _run_optimization_core(
         excluded_inns=excluded_inns,
         sim_cache=sim_cache,
         baseline_exposures=baseline_exposures,
+        active_condition_ids=active_condition_ids,
     )
     graph_explanation = _build_graph_explanation(
         problems=conflict_problems,
@@ -5777,6 +6014,8 @@ def _run_optimization_core(
         show_conflict_graph=show_graph,
         inferred_disease_codes=active_disease_codes,
         active_disease_labels_es=active_disease_labels,
+        resolved_condition_codes=active_condition_ids,
+        active_condition_labels_es=active_condition_labels,
         excluded_candidates=excluded_items,
         patient_state_tags_es=state_tags,
         baseline_alerts=baseline_sim.counts,

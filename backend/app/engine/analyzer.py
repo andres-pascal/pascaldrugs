@@ -1901,11 +1901,62 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_patient.append(f"Embarazo: {pv.pregnancy_alert_es}")
             reasons_caregiver.append(f"Embarazo: {pv.pregnancy_alert_es}")
         if pv.lactation_alert_es:
-            score += 48
-            tiers_for_drug.append("avoid_modify")
-            reasons_patient.append(f"Lactancia materna: {pv.lactation_alert_es}")
-            reasons_caregiver.append(f"Lactancia materna: {pv.lactation_alert_es}")
-            reasons_clinical.append(f"Alerta lactancia: {pv.lactation_alert_es}")
+            lact_low = pv.lactation_alert_es.lower()
+            is_lact_compatible = any(
+                tok in lact_low
+                for tok in (
+                    "compatible con la lactancia",
+                    "compatible en lactancia",
+                    "compatible",
+                    "bajo riesgo en lactancia",
+                    "primera línea en lactancia",
+                    "1.ª línea en lactancia",
+                )
+            ) and not any(
+                neg in lact_low
+                for neg in (
+                    "contraindic",
+                    "evitar",
+                    "suspender",
+                    "riesgo alto",
+                    "tóxic",
+                    "toxic",
+                    "no se recomienda",
+                    "incompatib",
+                )
+            )
+            if is_lact_compatible:
+                reasons_patient.append(f"Lactancia materna (compatible): {pv.lactation_alert_es}")
+                reasons_caregiver.append(f"Lactancia materna (compatible): {pv.lactation_alert_es}")
+                reasons_clinical.append(f"Lactancia (referencia compatible): {pv.lactation_alert_es}")
+            else:
+                score += 48
+                tiers_for_drug.append("avoid_modify")
+                reasons_patient.append(f"Lactancia materna: {pv.lactation_alert_es}")
+                reasons_caregiver.append(f"Lactancia materna: {pv.lactation_alert_es}")
+                reasons_clinical.append(f"Alerta lactancia: {pv.lactation_alert_es}")
+        # Deterministic Apixaban ABC dose-reduction awareness cue (ESC FA 2024 / FDA Eliquis SPL — 100% No-SaMD)
+        if drug.inn_en == "apixaban" and profile.age_band == "80+" and profile.weight_kg is not None and profile.weight_kg <= 60.0:
+            abc_cue = (
+                "Criterios ABC de Apixabán en FA (edad ≥80 años y peso ≤60 kg): en ficha técnica/ESC 2024 "
+                "se describe dosis reducida de referencia (2,5 mg cada 12 h = 5 mg/día) al reunir ≥2 criterios "
+                "(edad ≥80, peso ≤60 kg o creatinina ≥1,5 mg/dL); confirmar pauta con el médico tratante."
+            )
+            if abc_cue not in reasons_clinical:
+                score += 22
+                tiers_for_drug.append("adjust_monitor")
+                reasons_clinical.append(abc_cue)
+                reasons_patient.append("Por edad (≥80 años) y peso (≤60 kg), confirmar con el médico si corresponde dosis reducida de apixabán.")
+                reasons_caregiver.append("Confirmar con el médico si corresponde dosis reducida de apixabán por edad ≥80 años y peso ≤60 kg.")
+        # ASRA/SOAP/SEDAR neuraxial anesthesia interval reference cue for LMWH/UFH in pregnancy
+        if profile.pregnant and drug.inn_en in ("enoxaparin", "dalteparin", "tinzaparin", "heparin"):
+            asra_cue = (
+                "Referencia anestesia neuroaxial (ASRA/SOAP/SEDAR): en dosis terapéutica de HBPM se describe "
+                "intervalo ≥24 h previo a punción/catéter epidural (o puente supervisado a HNF IV suspendida 4–6 h "
+                "con TTPa normal); en lactancia, HBPM y warfarina son compatibles (evitar ACOD)."
+            )
+            if asra_cue not in reasons_clinical:
+                reasons_clinical.append(asra_cue)
         if pv.organ_function_alerts_es:
             if profile.renal_status == "severe_ckd":
                 score += 50
@@ -2643,6 +2694,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         incomplete_coverage_warning_es=incomplete_warning,
         friendly_guide=friendly_guide,
         profile_echo=profile,
+        declared_conditions_echo=list(request.declared_conditions or []),
         country_context=country_ctx,
         drugs=drug_summaries,
         duplicate_alerts=duplicate_alerts,

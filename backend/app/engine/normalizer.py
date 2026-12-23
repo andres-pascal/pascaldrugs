@@ -164,6 +164,7 @@ async def normalize_single_input(
     prescriber_tag: str | None = None,
     age_band: str = "40-64",
     confirmed_formulation: ConfirmedFormulationCode | None = None,
+    condition_id: str | None = None,
     use_live: bool = True,
 ) -> tuple[list[NormalizedDrug], list[str], FetchStatus]:
     cleaned_raw = query.strip()
@@ -199,6 +200,7 @@ async def normalize_single_input(
                     matched_brand_or_synonym=cleaned_raw,
                     source_combo_brand=combo_display,
                     is_chronic=is_chronic,
+                    condition_id=condition_id,  # type: ignore[arg-type]
                     resolution_source="local_catalog",
                     resolved=True,
                 )
@@ -393,6 +395,7 @@ async def normalize_drugs(
                 prescriber_tag=meta.prescriber_tag if meta else None,
                 age_band=age_band,
                 confirmed_formulation=meta.confirmed_formulation if meta else None,
+                condition_id=meta.condition_id if meta else None,
                 use_live=use_live,
             )
             for q, is_chr, meta in expanded_inputs

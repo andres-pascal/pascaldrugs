@@ -322,6 +322,40 @@ class KnownGenotypeInput(BaseModel):
 
 ConfirmedFormulationCode = Literal["mycophenolate_ec_mps"]
 EpistemicLayerCode = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
+ClinicalConditionCode = Literal[
+    "mechanical_heart_valve",
+    "af_nonvalvular",
+    "af_recent_pci",
+    "hfref_four_pillars",
+    "hta_resistant_ckd",
+    "cirrhosis_ascites",
+    "portal_htn_variceal_prophylaxis",
+    "esophagitis_la_cd_barrett_ugib",
+    "gerd_mild_functional",
+    "septic_shock_esbl",
+    "hiv_art_chronic",
+    "hbv_chronic_coinfection",
+    "covid19_high_risk_outpatient",
+    "solid_organ_transplant_cni",
+    "solid_organ_transplant_mmf",
+    "oncology_fluoropyrimidine",
+    "bipolar_lithium",
+    "autoimmune_dmard_mtx",
+    "obstetric_vte_pregnancy",
+    "dka_euglycemic_sglt2i",
+]
+ConditionTimePhase = Literal["acute_le_30d", "subacute_1_12m", "chronic_gt_12m", "unspecified"]
+ConditionContextSource = Literal["clinician_selected", "pascal_clinico", "patient_selected"]
+
+
+class DeclaredConditionContext(BaseModel):
+    """Closed categorical clinical condition context (0% PHI · No-SaMD)."""
+
+    condition_id: ClinicalConditionCode
+    source: ConditionContextSource = "clinician_selected"
+    time_phase: ConditionTimePhase = "unspecified"
+
+
 RescueKindCode = Literal[
     "deprescribe",
     "formulation_switch",
@@ -344,6 +378,7 @@ class MedicationCaseItem(BaseModel):
     prescription_source: PrescriptionSource = "prescribed_md"
     purpose_code: str | None = Field(default=None, max_length=40)
     purpose_free_es: str | None = Field(default=None, max_length=70)
+    condition_id: ClinicalConditionCode | None = None
     dose_text: str | None = Field(default=None, max_length=32)
     prescriber_tag: str | None = Field(default=None, max_length=40)
     confirmed_formulation: ConfirmedFormulationCode | None = None
@@ -454,6 +489,7 @@ class AnalyzeRequest(BaseModel):
     medication_entries: list[MedicationCaseItem] = Field(default_factory=list, max_length=40)
     care_context: CareContextInput = Field(default_factory=CareContextInput)
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
+    declared_conditions: list[DeclaredConditionContext] = Field(default_factory=list, max_length=12)
     confirmed_protocol_ids: list[str] = Field(default_factory=list, max_length=25)
     lang: SupportedLang = "es"
     use_live_apis: bool | None = Field(
@@ -494,6 +530,7 @@ class NormalizedDrug(BaseModel):
     raw_dose_text: str | None = None
     purpose_code: str | None = None
     purpose_user_declared: bool = False
+    condition_id: ClinicalConditionCode | None = None
     purpose_plain_es: str | None = None
     purpose_clinical_es: str | None = None
     prescriber_tag: str | None = None
@@ -1882,6 +1919,7 @@ class AnalyzeResponse(BaseModel):
     incomplete_coverage_warning_es: str | None = None
     friendly_guide: PatientFriendlyGuide | None = None
     profile_echo: PatientProfileInput
+    declared_conditions_echo: list[DeclaredConditionContext] = Field(default_factory=list)
     country_context: CountryContext
     drugs: list[DrugVigilanceSummary]
     duplicate_alerts: list[DuplicateIngredientAlert] = Field(default_factory=list)
@@ -2536,6 +2574,8 @@ class RegimenOptimizeResponse(BaseModel):
     show_conflict_graph: bool = False
     inferred_disease_codes: list[str] = Field(default_factory=list)
     active_disease_labels_es: list[str] = Field(default_factory=list)
+    resolved_condition_codes: list[ClinicalConditionCode] = Field(default_factory=list)
+    active_condition_labels_es: list[str] = Field(default_factory=list)
     excluded_candidates: list[ExcludedCandidateItem] = Field(default_factory=list)
     patient_state_tags_es: list[str] = Field(default_factory=list)
     baseline_alerts: SimulatedAlertCounts

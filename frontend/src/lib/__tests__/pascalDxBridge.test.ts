@@ -113,6 +113,40 @@ describe("pascalDxBridge (#pascal_dx_orders=)", () => {
     expect(decoded!.banner.notices.some((n) => n.includes("AINE genérico"))).toBe(true);
   });
 
+  it("hydrates canonical declaredConditions, drugConditions & safe purpose codes from Pascal Clínico (Ola 1)", () => {
+    const payload = {
+      contract_version: "2.2.0",
+      source: "pascal-dx",
+      disease_id: "cirrhosis_pbe_ascites",
+      disease_name_es: "Cirrosis Child-Pugh C con ascitis y várices",
+      icd11_code: "DB93",
+      scenario_id: "decompensated_ascites",
+      line_id: "line_1_hospital",
+      patient_state: {
+        setting: "hospital_ward",
+        age_years: 66,
+        sex: "male",
+        allergies: [],
+        modifiers: { cirrhosis: true, atrial_fibrillation: true },
+      },
+      orders: [
+        { drug_id: "spironolactone", daily_dose_mg: 100, route: "oral", therapy_status: "chronic", indication: "Ascitis cirrótica" },
+        { drug_id: "carvedilol", daily_dose_mg: 12.5, route: "oral", therapy_status: "chronic", indication: "Profilaxis variceal hipertensión portal" },
+      ],
+    };
+
+    const decoded = decodePascalDxOrdersHash(`#pascal_dx_orders=${encodeBase64UrlJson(payload)}`, "CO");
+    expect(decoded).not.toBeNull();
+    const condIds = decoded!.declaredConditions.map((c) => c.condition_id);
+    expect(condIds).toContain("cirrhosis_ascites");
+    expect(condIds).toContain("portal_htn_variceal_prophylaxis");
+    expect(decoded!.drugConditions["espironolactona"] ?? decoded!.drugConditions["spironolactone"]).toBe("cirrhosis_ascites");
+    // Canonical purpose_code must only contain snake_case INDICATION_CATALOG keys (never raw free prose!)
+    for (const val of Object.values(decoded!.purposes)) {
+      expect(val).toMatch(/^[a-z0-9_]+$/);
+    }
+  });
+
   it("rejects malformed or oversized tokens cleanly", () => {
     expect(extractPascalDxTokenFromUrlOrHash("#case=abc")).toBeNull();
     expect(decodePascalDxOrdersHash("#pascal_dx_orders=not-valid-base64!!!")).toBeNull();

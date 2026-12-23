@@ -1706,6 +1706,34 @@ def _detect_pharmacodynamic_interactions_impl(
         li = lithium_drugs[0]
         li_perps = nsaid_drugs + diuretics + raas
         for perp in li_perps:
+            is_nsaid_perp = perp in nsaid_drugs
+            is_thiazide_perp = perp.inn_en in ("hydrochlorothiazide", "chlorthalidone", "indapamide")
+            is_raas_perp = perp in raas
+            if is_thiazide_perp:
+                detail_li = (
+                    f"{perp.inn_es} (diurético tiazídico) aumenta la reabsorción tubular proximal de sodio y litio "
+                    f"(↑litemia 25–60 %, toxicidad frecuente); valorar relevo antihipertensivo sin retención de litio "
+                    f"(p. ej. calcioantagonista como amlodipino) o pausa temporal en LRA. Referencia EXTRIP: ante "
+                    f"neurotoxicidad grave, la terapia extracorpórea prioriza la clínica neurológica sobre la litemia "
+                    f"aislada y contempla rebote post-hemodiálisis."
+                )
+                mgmt_li = (
+                    f"Valorar con el médico relevo de {perp.inn_es} por alternativa neutra sobre litio (ej. amlodipino) "
+                    f"o pausa temporal si hay LRA/deshidratación; monitorizar litemia, creatinina y signos neurológicos."
+                )
+            elif is_raas_perp:
+                detail_li = (
+                    f"{perp.inn_es} reduce la excreción renal de litio por descenso de perfusión glomerular y "
+                    f"reabsorción proximal (↑litemia 25–50 %), especialmente en deshidratación o LRA (referencia EXTRIP "
+                    f"si aparecen signos neurológicos graves)."
+                )
+                mgmt_li = "Coordinar con el médico control temprano de litemia y función renal o alternativa antihipertensiva (ej. amlodipino)."
+            else:
+                detail_li = (
+                    f"{perp.inn_es} inhibe prostaglandinas renales y disminuye el aclaramiento de litio "
+                    f"(↑litemia 25–60 %); evitar AINEs sistémicos y vigilar función renal y litemia estrechamente."
+                )
+                mgmt_li = "Evitar automedicarse con AINEs y avisar al médico para valorar alternativa analgésica (p. ej. paracetamol) y medir litemia."
             _merge_or_append_pd(
                 interactions,
                 InteractionFinding(
@@ -1725,12 +1753,12 @@ def _detect_pharmacodynamic_interactions_impl(
                         f"{perp.inn_es} reduce la eliminación renal de litio, elevando sus niveles en sangre hasta rangos tóxicos "
                         f"(temblor intenso, vómitos, diarrea o confusión)."
                     ),
-                    clinical_detail_es=f"{perp.inn_es} disminuye el aclaramiento renal de litio (↑litemia 25–60%); evitar AINEs o monitorizar litemia estrechamente.",
-                    red_flag_symptoms_es=["temblor grueso de manos", "diarrea o vómitos persistentes", "confusión o visión borrosa"],
+                    clinical_detail_es=detail_li,
+                    red_flag_symptoms_es=["temblor grueso de manos", "diarrea o vómitos persistentes", "confusión, ataxia o visión borrosa"],
                     symptoms_to_watch_es=["temblor marcado", "náuseas o mareo"],
-                    management_es="Evitar automedicarse con AINEs y avisar al médico para medir litemia y ajustar dosis si es indispensable.",
-                    monitoring_labs_es=["Litemia sérica y creatinina en 5–7 días"],
-                    source="FDA Drug Label / Farmacología Clínica",
+                    management_es=mgmt_li,
+                    monitoring_labs_es=["Litemia sérica, creatinina/TFGe y electrolitos en 5–7 días (o inmediato si LRA/síntomas)"],
+                    source="FDA Drug Label / Guías CANMAT · EXTRIP",
                 ),
             )
 
@@ -1764,12 +1792,15 @@ def _detect_pharmacodynamic_interactions_impl(
                         f"Combinar metotrexato con {perp.inn_es} puede hacer caer peligrosamente las defensas (glóbulos blancos) y dañar el riñón o la boca."
                     ),
                     clinical_detail_es=(
-                        f"{'Bloqueo dual de folatos + desplazamiento/reducción renal (riesgo de pancitopenia fatal)' if is_tmp else 'Reducción de secreción tubular renal de metotrexato por AINE'}."
+                        "Bloqueo dual de folatos + desplazamiento/reducción tubular renal de metotrexato (riesgo de pancitopenia fatal). "
+                        "En toxicidad establecida o mucositis/citopenia por MTX semanal, la literatura de toxicología clínica destaca iniciar rescate inmediato con ácido folínico (Leucovorina IV) sin esperar nivel sérico de MTX (un nivel <0,05 µmol/L no descarta toxicidad por poliglutamatos intracelulares)."
+                        if is_tmp
+                        else f"Reducción de secreción tubular renal de metotrexato por AINE ({perp.inn_es}), aumentando toxicidad hematológica, mucocutánea y renal."
                     ),
                     red_flag_symptoms_es=["llagas en la boca", "fiebre o dolor de garganta", "moretones o sangrados espontáneos"],
                     symptoms_to_watch_es=["llagas bucales", "fiebre", "fatiga extrema"],
                     management_es=(
-                        "Contactar hoy al médico/reumatólogo ANTES de combinarlos (en infección urinaria no complicada existen alternativas seguras sin cotrimoxazol como fosfomicina o cefalexina)."
+                        "Contactar hoy al médico/reumatólogo ANTES de combinarlos (en ITU no complicada existen alternativas sin cotrimoxazol como fosfomicina o cefalexina; ante signos de toxicidad medular/mucositis, urgencias valora rescate inmediato con Leucovorina IV)."
                         if is_tmp
                         else f"Evitar AINE sistémicos ({perp.inn_es}) junto a Metotrexato; consultar al médico/reumatólogo por analgesia alternativa (p. ej. paracetamol) y control de hemograma y función renal."
                     ),
@@ -3319,11 +3350,27 @@ def analyze_concomitant_interactions(
         | _DDINTER_SUPPRESSED_SAFE_PAIRS
         | tw_subsumed_pairs
     )
+    # Co-formulated synergistic pairs whose own FDA SPL drug_interactions text mentions both halves (P0-3 fix!)
+    _COFORMULATED_SYNERGISTIC_PAIRS: frozenset[frozenset[str]] = frozenset(
+        {
+            frozenset({"trimethoprim", "sulfamethoxazole"}),
+            frozenset({"amoxicillin", "clavulanic acid"}),
+            frozenset({"piperacillin", "tazobactam"}),
+            frozenset({"ampicillin", "sulbactam"}),
+            frozenset({"ceftazidime", "avibactam"}),
+            frozenset({"imipenem", "cilastatin"}),
+            frozenset({"nirmatrelvir", "ritonavir"}),
+            frozenset({"sacubitril", "valsartan"}),
+            frozenset({"levodopa", "carbidopa"}),
+            frozenset({"levodopa", "benserazide"}),
+        }
+    )
     uncovered_pairs = [
         (a, b)
         for a, b in drug_pairs
         if tuple(sorted([a.inn_en, b.inn_en])) not in all_covered
         and not (a.source_combo_brand and a.source_combo_brand == b.source_combo_brand)
+        and frozenset({a.inn_en, b.inn_en}) not in _COFORMULATED_SYNERGISTIC_PAIRS
     ]
     if uncovered_pairs:
         # Commercial-clean fallback: OpenFDA Drug Label (SPL section 7 drug_interactions, US Public Domain)

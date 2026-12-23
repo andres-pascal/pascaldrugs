@@ -534,7 +534,7 @@ GUIDELINE_ENRICHMENT: dict[str, GuidelineEnrichmentSpec] = {
                 summary_es="Antibióticos con menor impacto en resistencia: amoxicilina (± ácido clavulánico según foco), cefalexina/cefadroxilo, nitrofurantoína o fosfomicina (cistitis no complicada) y doxiciclina en infecciones específicas.",
                 example_agents_es=("Amoxicilina / Amoxicilina-clavulánico", "Nitrofurantoína / Fosfomicina (ITU baja)", "Cefalexina / Doxiciclina"),
                 evidence_grade_es="OMS AWaRe Grupo Access · GRADE Fuerte",
-                member_inns=("amoxicillin", "clavulanic acid", "nitrofurantoin", "fosfomycin", "cephalexin", "cefadroxil", "doxycycline", "metronidazole", "sulfamethoxazole", "trimethoprim", "clindamycin", "valacyclovir", "acyclovir", "fluconazole"),
+                member_inns=("amoxicillin", "nitrofurantoin", "fosfomycin", "cephalexin", "cefadroxil", "doxycycline", "metronidazole", "sulfamethoxazole", "trimethoprim", "clindamycin", "valacyclovir", "acyclovir", "fluconazole"),
             ),
             TreatmentLineSpec(
                 line_code="second_line",
@@ -1180,7 +1180,7 @@ def _build_drug_guideline_roles() -> dict[str, DrugGuidelineRoleSpec]:
 
     # 9. Common Outpatient Infections (WHO AWaRe / IDSA)
     add_group(
-        ("amoxicillin", "clavulanic acid", "nitrofurantoin", "fosfomycin", "cephalexin", "cefadroxil", "doxycycline", "metronidazole", "sulfamethoxazole", "trimethoprim", "clindamycin"),
+        ("amoxicillin", "nitrofurantoin", "fosfomycin", "cephalexin", "cefadroxil", "doxycycline", "metronidazole", "sulfamethoxazole", "trimethoprim", "clindamycin"),
         guideline_id="common_infections_who_aware_idsa",
         condition_label_es="Infecciones Ambulatorias Frecuentes",
         treatment_line_code="first_line",

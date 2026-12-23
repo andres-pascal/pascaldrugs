@@ -20,6 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable
 
+from app.data.condition_catalog import check_hard_disease_contraindication
 from app.data.country_health_systems import get_country_formulary_short
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.guideline_rescue_ladder import (
@@ -37,6 +38,7 @@ from app.engine.pharmacological_equation import (
 )
 from app.schemas import (
     DeadEndReasonCode,
+    ClinicalConditionCode,
     NormalizedDrug,
     PatientProfileInput,
     ProblemResolutionOption,
@@ -119,6 +121,8 @@ def run_dead_end_rescue(
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
     cached_rescue_oids: set[str] | None = None,
     local_access_badge_fn: Callable[[str], str] | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
+    organ_axis: str = "general",
 ) -> DeadEndRescueOutcome:
     """Execute bounded multi-operator Guideline Rescue Ladder for a dead-end problem."""
     reason_code, banner_es = classify_dead_end_reason(
@@ -140,7 +144,9 @@ def run_dead_end_rescue(
         involved_inns=involved_inns,
         problem_text_lower=problem_title_es.lower(),
         profile_flags=profile_flags,
+        organ_axis=organ_axis,
     )
+    cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
 
     formulary_short = get_country_formulary_short(country_iso2, country_name_es)
     rescued_prob_opts: list[ProblemResolutionOption] = []
@@ -310,6 +316,9 @@ def run_dead_end_rescue(
             continue
         guide_basis_for_profile = guide_basis_for_profile or ladder.goal_label_es
         for th in ladder.monitoring_thresholds_fallback_es:
+            # Never leak drug-specific threshold (e.g. "Pausar metformina") onto unrelated drugs!
+            if "metformina" in th.lower() and "metformin" not in involved_inns:
+                continue
             if th not in monitoring_thresholds:
                 monitoring_thresholds.append(th)
 
@@ -334,6 +343,17 @@ def run_dead_end_rescue(
                     continue
 
             if step.action_type == "add_enabler" and step.candidate_inn_en and enabler_target_inn:
+                is_hard_blocked, _ = check_hard_disease_contraindication(
+                    candidate_inn=step.candidate_inn_en,
+                    action_type="add_enabler",
+                    active_condition_ids=cond_ids,
+                    source_inn=enabler_target_inn,
+                )
+                if is_hard_blocked:
+                    continue
+                # Extra hepatic safety guard: never add Na+-rich SZC in Child B/C cirrhosis!
+                if step.candidate_inn_en == "sodium zirconium cyclosilicate" and profile.hepatic_child_pugh in ("child_b", "child_c"):
+                    continue
                 sim_o = make_enabler_opt_fn(enabler_target_inn, step, ladder.guideline_id)
                 if sim_o:
                     _register_candidate(
@@ -356,16 +376,24 @@ def run_dead_end_rescue(
                         charge_budget=False,
                     )
             elif step.action_type == "deprescribe":
-                ppi_in_prob = next(
+                dep_target = next(
                     (
                         i
                         for i in ladder_trigger_matches
-                        if i in ("omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "vonoprazan", "fexuprazan", "tegoprazan")
+                        if i in ("omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "vonoprazan", "fexuprazan", "tegoprazan", "aspirin")
                     ),
                     None,
                 )
-                if ppi_in_prob and ppi_in_prob in drug_by_inn:
-                    sim_o = make_deprescribe_opt_fn(drug_by_inn[ppi_in_prob], step, ladder.guideline_id)
+                if dep_target and dep_target in drug_by_inn:
+                    is_hard_blocked, _ = check_hard_disease_contraindication(
+                        candidate_inn=None,
+                        action_type="deprescribe",
+                        active_condition_ids=cond_ids,
+                        source_inn=dep_target,
+                    )
+                    if is_hard_blocked:
+                        continue
+                    sim_o = make_deprescribe_opt_fn(drug_by_inn[dep_target], step, ladder.guideline_id)
                     if sim_o:
                         _register_candidate(
                             sim_o,
@@ -375,8 +403,19 @@ def run_dead_end_rescue(
                             charge_budget=False,
                         )
             elif step.action_type == "switch_drug" and step.candidate_inn_en and swap_target_drug is not None:
-                # Hard Invariant I2: verify therapeutic-pillar compatibility between THIS ladder's target and candidate!
+                # Hard Invariant I2 + EntityRole + HardDiseaseContraindication!
+                t_c = infer_mechanistic_tensor(step.candidate_inn_en)
+                if t_c.therapeutic_entity_role != "standalone_active":
+                    continue
                 if not shares_therapeutic_pillar(swap_target_drug.inn_en, step.candidate_inn_en):
+                    continue
+                is_hard_blocked, _ = check_hard_disease_contraindication(
+                    candidate_inn=step.candidate_inn_en,
+                    action_type="switch_drug",
+                    active_condition_ids=cond_ids,
+                    source_inn=swap_target_drug.inn_en,
+                )
+                if is_hard_blocked:
                     continue
                 sim_o = make_swap_opt_fn(swap_target_drug, step.candidate_inn_en, step.guideline_citation_es, step.title_es)
                 if sim_o:
@@ -399,6 +438,17 @@ def run_dead_end_rescue(
             for cand_inn, _gid, line_ctx in fallback_cands:
                 if evals_used >= budget_remaining or len(rescued_prob_opts) >= 3:
                     break
+                t_fc = infer_mechanistic_tensor(cand_inn)
+                if t_fc.therapeutic_entity_role != "standalone_active":
+                    continue
+                is_hard_blocked, _ = check_hard_disease_contraindication(
+                    candidate_inn=cand_inn,
+                    action_type="switch_drug",
+                    active_condition_ids=cond_ids,
+                    source_inn=primary_profile_drug.inn_en,
+                )
+                if is_hard_blocked:
+                    continue
                 reference_inns_for_profile.append(cand_inn)
                 if cand_inn in excluded_candidate_inns or cand_inn in active_inns:
                     continue

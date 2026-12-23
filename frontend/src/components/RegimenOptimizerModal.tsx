@@ -27,8 +27,10 @@ import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
 import type {
   AlertDrugOptimizationGroup,
   AnalyzeResponse,
+  ClinicalConditionCode,
   ConflictGraphNode,
   ConflictProblemItem,
+  DeclaredConditionContext,
   FullResolutionBundle,
   GraphOptimizationPath,
   OrganConvergenceBand,
@@ -87,6 +89,21 @@ const DISEASE_QUICK_CHIPS: Array<{ code: string; label: string }> = [
   { code: "infection_acute", label: "Infección aguda / Hospitalaria" },
 ];
 
+const CONDITION_QUICK_CHIPS: Array<{ code: ClinicalConditionCode; label: string }> = [
+  { code: "mechanical_heart_valve", label: "Válvula mecánica / SAF (sin ACOD)" },
+  { code: "af_recent_pci", label: "FA + Stent / ICP reciente" },
+  { code: "cirrhosis_ascites", label: "Cirrosis / Ascitis / PBE" },
+  { code: "portal_htn_variceal_prophylaxis", label: "HTA portal / Várices (BBNS)" },
+  { code: "hfref_four_pillars", label: "IC-FEr (4 pilares)" },
+  { code: "esophagitis_la_cd_barrett_ugib", label: "Esofagitis C/D · Barrett · HDA" },
+  { code: "septic_shock_esbl", label: "Shock séptico / BLEE (MERINO)" },
+  { code: "hiv_art_chronic", label: "VIH (TAR)" },
+  { code: "hbv_chronic_coinfection", label: "VHB / HBsAg+ (conservar TDF/TAF)" },
+  { code: "covid19_high_risk_outpatient", label: "COVID-19 alto riesgo" },
+  { code: "solid_organ_transplant_cni", label: "Trasplante (CNI / mTOR)" },
+  { code: "oncology_fluoropyrimidine", label: "Oncología (5-FU / Capecitabina)" },
+];
+
 const DOMAIN_HEX: Record<string, string> = {
   rose: "#e11d48",
   teal: "#0d9488",
@@ -141,6 +158,7 @@ function buildOptimizeRequest(
   diseaseCodes: string[],
   excludedCandidateInns: string[],
   selectedProblemOptions?: Record<string, string>,
+  declaredConditions?: DeclaredConditionContext[],
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -150,13 +168,19 @@ function buildOptimizeRequest(
       treatment_stage: ds.drug.treatment_stage,
       prescription_source: ds.drug.prescription_source,
       purpose_code: ds.drug.purpose_code,
+      condition_id: ds.drug.condition_id || null,
       dose_text: ds.drug.raw_dose_text,
       confirmed_formulation: ds.drug.confirmed_formulation || null,
     }));
+  const effConditions =
+    declaredConditions && declaredConditions.length > 0
+      ? declaredConditions
+      : data.declared_conditions_echo || [];
   return {
     medications: medEntries.map((m) => m.name),
     medication_entries: medEntries,
     profile: data.profile_echo,
+    declared_conditions: effConditions,
     lang: data.lang || "es",
     use_live_apis: false,
     active_disease_codes: diseaseCodes,
@@ -1221,6 +1245,9 @@ export function RegimenOptimizerModal({
   initialVerifyError = null,
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
+  const [selectedConditionCodes, setSelectedConditionCodes] = useState<ClinicalConditionCode[]>(() =>
+    (data.declared_conditions_echo || []).map((c) => c.condition_id),
+  );
   const [excludedCandidateInns, setExcludedCandidateInns] = useState<string[]>([]);
   const [excludedDisplayMap, setExcludedDisplayMap] = useState<Record<string, string>>({});
   const [result, setResult] = useState<RegimenOptimizeResponse | null>(initialResult);
@@ -1284,6 +1311,7 @@ export function RegimenOptimizerModal({
     }
     setExcludedCandidateInns([]);
     setExcludedDisplayMap({});
+    setSelectedConditionCodes((data.declared_conditions_echo || []).map((c) => c.condition_id));
     setDraftSelections({});
     setResumeDaysByOption({});
     setVerifiedBundle(null);
@@ -1303,7 +1331,11 @@ export function RegimenOptimizerModal({
   // Main optimization call on modal open / disease context change / candidate exclusion
   useEffect(() => {
     if (!open) return;
-    if (initialResult && selectedDiseaseCodes.length === 0 && excludedCandidateInns.length === 0) {
+    const echoedCondIds = (data.declared_conditions_echo || []).map((c) => c.condition_id);
+    const sameInitialConds =
+      selectedConditionCodes.length === echoedCondIds.length &&
+      selectedConditionCodes.every((c, idx) => c === echoedCondIds[idx]);
+    if (initialResult && selectedDiseaseCodes.length === 0 && excludedCandidateInns.length === 0 && sameInitialConds) {
       return;
     }
     const ctrl = new AbortController();
@@ -1311,8 +1343,14 @@ export function RegimenOptimizerModal({
     setErrorMsg(null);
     setVerifyErrorMsg(null);
 
+    const declaredPayload: DeclaredConditionContext[] = selectedConditionCodes.map((condition_id) => ({
+      condition_id,
+      source: echoedCondIds.includes(condition_id) ? "pascal_clinico" : "clinician_selected",
+      time_phase: "unspecified",
+    }));
+
     void optimizeRegimen(
-      buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns),
+      buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, undefined, declaredPayload),
       ctrl.signal,
     )
       .then((res) => {
@@ -1343,7 +1381,7 @@ export function RegimenOptimizerModal({
       .finally(() => setLoading(false));
 
     return () => ctrl.abort();
-  }, [open, data, selectedDiseaseCodes, excludedCandidateInns, buildDefaultSelectionMap, initialResult]);
+  }, [open, data, selectedDiseaseCodes, selectedConditionCodes, excludedCandidateInns, buildDefaultSelectionMap, initialResult]);
 
   // Live debounced bundle verification whenever clinician customizes draftSelections (ZERO silent .catch!)
   useEffect(() => {
@@ -1352,8 +1390,13 @@ export function RegimenOptimizerModal({
     const timer = window.setTimeout(() => {
       setVerifying(true);
       setVerifyErrorMsg(null);
+      const declaredPayload: DeclaredConditionContext[] = selectedConditionCodes.map((condition_id) => ({
+        condition_id,
+        source: "clinician_selected",
+        time_phase: "unspecified",
+      }));
       void verifyOptimizerBundle(
-        buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, draftSelections),
+        buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, draftSelections, declaredPayload),
         ctrl.signal,
       )
         .then((bundle) => {
@@ -1376,7 +1419,7 @@ export function RegimenOptimizerModal({
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [open, data, result, selectedDiseaseCodes, excludedCandidateInns, draftSelections, verifyRetryTick]);
+  }, [open, data, result, selectedDiseaseCodes, selectedConditionCodes, excludedCandidateInns, draftSelections, verifyRetryTick]);
 
   const handleSelectProblemOption = (problemId: string, optionId: string) => {
     isCustomDraftRef.current = true;
@@ -1428,6 +1471,20 @@ export function RegimenOptimizerModal({
       const base = prev.length > 0 ? prev : result?.inferred_disease_codes || [];
       return base.includes(code) ? base.filter((c) => c !== code) : [...base, code].slice(0, 16);
     });
+  };
+
+  const effectiveConditionCodes = useMemo(
+    () =>
+      selectedConditionCodes.length > 0
+        ? selectedConditionCodes
+        : result?.resolved_condition_codes || [],
+    [selectedConditionCodes, result?.resolved_condition_codes],
+  );
+
+  const toggleConditionCode = (code: ClinicalConditionCode) => {
+    setSelectedConditionCodes((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code].slice(0, 12),
+    );
   };
 
   const problems: ConflictProblemItem[] = useMemo(
@@ -1881,6 +1938,43 @@ export function RegimenOptimizerModal({
                         </button>
                       );
                     })}
+                  </div>
+                  <div className="mt-2.5 border-t border-teal-200/70 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="font-extrabold text-indigo-950">
+                        Escenarios clínicos de alto impacto (restricciones duras MBE · 0 % PHI):
+                      </span>
+                      {selectedConditionCodes.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedConditionCodes([])}
+                          className="text-[11px] font-bold text-indigo-800 underline hover:text-indigo-950"
+                        >
+                          Limpiar escenarios
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {CONDITION_QUICK_CHIPS.map((cc) => {
+                        const active = effectiveConditionCodes.includes(cc.code);
+                        return (
+                          <button
+                            key={cc.code}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => toggleConditionCode(cc.code)}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                              active
+                                ? "bg-indigo-800 text-white shadow-2xs"
+                                : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                            }`}
+                          >
+                            {active ? "✓ " : "+ "}
+                            {cc.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   {result && result.patient_state_tags_es.length > 0 && (
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-teal-200/70 pt-2 text-[11px]">

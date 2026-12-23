@@ -79,7 +79,7 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
             {
                 "losartan", "valsartan", "candesartan", "irbesartan", "telmisartan", "olmesartan", "azilsartan",
                 "enalapril", "lisinopril", "ramipril", "perindopril", "captopril", "benazepril",
-                "spironolactone", "eplerenone", "finerenone", "sacubitril/valsartan", "carvedilol",
+                "spironolactone", "eplerenone", "finerenone", "sacubitril/valsartan",
             }
         ),
         trigger_edge_tokens=("hiperkalemia", "potasio", "hyperkalemia", "k+"),
@@ -420,7 +420,8 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
         ),
         monitoring_thresholds_fallback_es=(
             "Pausar metformina si TFGe < 30 mL/min, LRA activa, sepsis, hipoxia o lactato elevado",
-            "Monitorizar glucemia capilar estrecha al ajustar esquema en ERC grave",
+            "En iSGLT2, pausar ≥3–4 días antes de cirugía programada (FDA/ADA) o de inmediato ante ayuno/NPO/acidosis y medir cetonemia + pH",
+            "Monitorizar glucemia capilar, potasio (K+ ≥3,3–3,5 mEq/L antes de insulina IV) y añadir dextrosa si glucemia <200–250 mg/dL en CAD euglucémica",
         ),
     ),
     # ------------------------------------------------------------------
@@ -462,7 +463,167 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
         ),
         monitoring_thresholds_fallback_es=(
             "Controlar hemoglobina, TFGe/creatinina e INR (si AVK) ante cualquier cambio de fármaco o función renal",
+            "En prótesis valvular mecánica los ACOD están contraindicados: mantener AVK/INR (o puente HBPM/HNF supervisado)",
             "Reevaluar balance trombótico vs hemorrágico con hematología/cardiología antes de suspender anticoagulación",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 7. COVID-19 alto riesgo con inhibidor CYP3A4 (Paxlovid + Trasplante/Ancla)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="covid19_antiviral_cyp3a4_rescue",
+        guideline_id="common_infections_who_aware_idsa",
+        therapeutic_goal_code="covid19_antiviral_cyp3a4_rescue",
+        goal_label_es="Tratamiento antiviral precoz de COVID-19 sin inhibición irreversible CYP3A4/P-gp",
+        trigger_inns=frozenset({"nirmatrelvir/ritonavir"}),
+        trigger_edge_tokens=("paxlovid", "nirmatrelvir", "ritonavir", "cyp3a4", "tacrolimus", "ciclosporina", "sirolimus", "everolimus", "fenoconv"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_switch_remdesivir_covid",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="remdesivir",
+                title_es="Sustituir Nirmatrelvir/ritonavir (Paxlovid) por Remdesivir IV (3 días · IDSA / NIH / AST)",
+                mechanism_rationale_es="Análogo de nucleósido IV sin inhibición potente de CYP3A4/P-gp; preserva íntegra la inmunosupresión con tacrolimus/ciclosporina o terapias ancla sensibles.",
+                guideline_citation_es="IDSA / NIH COVID-19 Guidelines · AST Transplant · EMA EPAR Veklury",
+                evidence_grade_es="IDSA / NIH 1.ª línea alternativa en contraindicación por DDI (3 días IV)",
+                monitoring_labs_es=("Transaminasas (ALT/AST) y creatinina/TFGe basales y durante el curso de 3 días",),
+                monitoring_thresholds_es=(
+                    "Confirmar acceso a administración IV ambulatoria u hospitalaria durante 3 días consecutivos",
+                    "Vigilar ALT/AST (revalorar si ALT >10× LSN) y bradicardia sintomática",
+                ),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "No iniciar Nirmatrelvir/ritonavir sobre Tacrolimus/Ciclosporina sin protocolo estricto de trasplante (riesgo de toxicidad vital por CYP3A4)",
+            "Si Remdesivir IV no está disponible localmente, valorar con infectología/trasplante alternativas aprobadas en el país",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 8. VIH con Rilpivirina + IBP obligatorio (Rotación TAR pH-independiente + guardia VHB)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="hiv_rilpivirine_ppi_rescue",
+        guideline_id="hiv_tb_who_consolidated",
+        therapeutic_goal_code="hiv_rilpivirine_ppi_rescue",
+        goal_label_es="Rotación de TAR independiente de pH gástrico preservando IBP y cobertura VHB",
+        trigger_inns=frozenset({"rilpivirine"}),
+        trigger_edge_tokens=("rilpivirina", "ph gástrico", "omeprazol", "pantoprazol", "esomeprazol", "ibp", "absorción"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_switch_dolutegravir_hiv",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="dolutegravir",
+                title_es="Rotar Rilpivirina → Dolutegravir (mantiene backbone TDF/TAF + FTC/3TC para VHB · DHHS/EACS)",
+                mechanism_rationale_es="Inhibidor de integrasa (INSTI) independiente de pH gástrico: compatible con IBP obligatorio en esofagitis C/D y conserva tenofovir + FTC/3TC activos frente a VHB (HBsAg+).",
+                guideline_citation_es="DHHS / EACS / GESIDA / OMS HIV Guidelines",
+                evidence_grade_es="DHHS / EACS 1.ª línea (verificar HBsAg antes de simplificar a DTG/3TC)",
+                monitoring_labs_es=("Carga viral VIH a 4–8 semanas del cambio", "HBsAg / DNA VHB y función renal/hepática"),
+                monitoring_thresholds_es=(
+                    "CRÍTICO en coinfección VHB (HBsAg+): conservar tenofovir (TDF o TAF) + FTC/3TC; evitar biterapia DTG/3TC por riesgo de resistencia YMDD y rebrote hepático grave",
+                    "Separar dolutegravir ≥2 h antes o ≥6 h después de cationes polivalentes (Ca2+, Mg2+, Fe2+, Al3+)",
+                ),
+            ),
+            RescueLadderStepSpec(
+                step_id="rescue_switch_bictegravir_hiv",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="bictegravir",
+                title_es="Rotar Rilpivirina → Bictegravir (esquema BIC/FTC/TAF independiente de pH · DHHS/EACS)",
+                mechanism_rationale_es="Inhibidor de integrasa coformulado con FTC/TAF sin dependencia de pH gástrico y con doble cobertura activa frente a VIH y VHB.",
+                guideline_citation_es="DHHS / EACS / GESIDA HIV Guidelines",
+                evidence_grade_es="DHHS / EACS 1.ª línea (compatible con IBP y coinfección VHB)",
+                monitoring_labs_es=("Carga viral VIH a 4–8 semanas", "Creatinina/TFGe y transaminasas"),
+                monitoring_thresholds_es=(
+                    "Verificar ausencia de inductores potentes CYP3A4/UGT1A1 (rifampicina, carbamazepina)",
+                    "Separar de cationes polivalentes según ficha técnica",
+                ),
+            ),
+            RescueLadderStepSpec(
+                step_id="rescue_switch_doravirine_hiv",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="doravirine",
+                title_es="Rotar Rilpivirina → Doravirina (NNRTI independiente de pH gástrico · EACS/DHHS)",
+                mechanism_rationale_es="Inhibidor no nucleósido de transcriptasa inversa cuya absorción NO depende del pH gástrico, permitiendo mantener IBP y backbone TDF/3TC.",
+                guideline_citation_es="DHHS / EACS HIV Guidelines · EMA EPAR Pifeltro",
+                evidence_grade_es="DHHS / EACS Alternativa recomendada (compatible con IBP)",
+                monitoring_labs_es=("Carga viral VIH a 4–8 semanas y revisión de CYP3A4",),
+                monitoring_thresholds_es=("Confirmar sensibilidad previa (sin mutaciones NNRTI mayores) y ausencia de inductores CYP3A4",),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Con esofagitis LA C/D o Barrett el IBP no debe suspenderse: coordinar con infectología cambio a TAR pH-independiente (BIC/FTC/TAF o DTG + TDF/TAF + FTC)",
+            "Confirmar estado HBsAg antes de cualquier cambio de TAR (no retirar tenofovir si VHB activo)",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 9. FA + ICP / Stent reciente: Desescalada Triple → Doble Terapia (ESC / AUGUSTUS)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="af_pci_triple_antithrombotic_deescalation",
+        guideline_id="heart_failure_af_esc",
+        therapeutic_goal_code="af_pci_triple_antithrombotic_deescalation",
+        goal_label_es="Desescalada de triple a doble terapia antitrombótica (ACOD + P2Y12 · ESC 2024 / AUGUSTUS)",
+        trigger_inns=frozenset({"aspirin"}),
+        trigger_edge_tokens=("sangrado", "triple", "apixabán", "rivaroxabán", "dabigatrán", "edoxabán", "warfarina", "clopidogrel", "antiagreg", "anticoag"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_deprescribe_aspirin_augustus",
+                rescue_kind="deprescribe",
+                action_type="deprescribe",
+                candidate_inn_en=None,
+                title_es="Desescalar triple terapia → terapia doble (ACOD + Clopidogrel, retirar AAS tras fase inicial · ESC/AUGUSTUS)",
+                mechanism_rationale_es="Retirar el ácido acetilsalicílico tras el período periprocedimiento/inicial (1–4 semanas según riesgo isquémico/hemorrágico) reduce significativamente el sangrado mayor manteniendo protección frente a trombosis de stent y ACV en FA.",
+                guideline_citation_es="ESC FA 2024 / SCA 2023 · Ensayo AUGUSTUS (NEJM)",
+                evidence_grade_es="ESC Clase I · Nivel A (desescalada programada)",
+                monitoring_labs_es=("Hemoglobina, signos de sangrado digestivo y control cardiológico de ventana post-ICP",),
+                monitoring_thresholds_es=(
+                    "Confirmar con cardiología la fecha del stent/ICP (triple terapia habitual ≤1 semana, hasta 1 mes si muy alto riesgo isquémico) antes de retirar AAS",
+                    "Mantener IBP sin inhibición CYP2C19 (pantoprazol) mientras persista combinación anticoagulante + antiagregante",
+                ),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Vigilar signos de sangrado (melena, hematuria, caída de hemoglobina) y revisar criterios ABC de dosis de ACOD",
+            "Confirmar ventana de desescalada a terapia doble (ACOD + Clopidogrel) con cardiología según ESC 2024 / AUGUSTUS",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 10. Litio + Tiazida / LRA (Relevo antihipertensivo neutro + EXTRIP)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="lithium_thiazide_aki_rescue",
+        guideline_id="bipolar_psychosis_canmat_nice",
+        therapeutic_goal_code="lithium_thiazide_aki_rescue",
+        goal_label_es="Evitar toxicidad por litio inducida por tiazidas/LRA y priorizar antihipertensivo neutro",
+        trigger_inns=frozenset({"hydrochlorothiazide", "chlorthalidone", "indapamide", "lithium"}),
+        trigger_edge_tokens=("litio", "litemia", "lithium"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_switch_amlodipine_lithium",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="amlodipine",
+                title_es="Sustituir tiazida por Amlodipino (antihipertensivo sin retención tubular de litio)",
+                mechanism_rationale_es="Los calcioantagonistas dihidropiridínicos controlan la PA sin aumentar la reabsorción proximal tubular de sodio/litio.",
+                guideline_citation_es="ESC Hipertensión 2024 · CANMAT Bipolar · FDA Lithium SPL",
+                evidence_grade_es="ESC Clase I (HTA) · Sin interacción PK sobre litio",
+                monitoring_labs_es=("Litemia sérica, creatinina/TFGe y electrolitos en 5–7 días",),
+                monitoring_thresholds_es=(
+                    "En LRA o clínica neurológica (ataxia, confusión, mioclonías), pausar litio/tiazida y valorar hidratación IV",
+                    "Referencia EXTRIP: la indicación de hemodiálisis prioriza la gravedad neurológica sobre la litemia aislada y vigila rebote post-HD a las 6–12 h",
+                ),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Medir litemia sérica, creatinina/TFGe y sodio de inmediato ante temblor grueso, ataxia, vómitos o LRA",
+            "Referencia EXTRIP: valorar terapia extracorpórea según clínica neurológica y función renal; controlar rebote post-diálisis",
         ),
     ),
 )
@@ -473,8 +634,9 @@ def find_matching_rescue_ladders(
     involved_inns: list[str],
     problem_text_lower: str,
     profile_flags: set[str],
+    organ_axis: str = "general",
 ) -> list[GuidelineRescueLadder]:
-    """Match applicable curated GuidelineRescueLadders for a dead-end problem."""
+    """Match applicable curated GuidelineRescueLadders with strict domain coherence (P0-2 fix!)."""
     inv_set = {i.strip().lower() for i in involved_inns}
     matched: list[GuidelineRescueLadder] = []
     for ladder in GUIDELINE_RESCUE_LADDERS:
@@ -482,6 +644,13 @@ def find_matching_rescue_ladders(
             continue
         token_hit = any(tok in problem_text_lower for tok in ladder.trigger_edge_tokens)
         flag_hit = bool(ladder.trigger_profile_flags and (profile_flags & set(ladder.trigger_profile_flags)))
+        # Domain-coherence guard (P0-2): never fire a hyperkalemia ladder on a hepatic/bleeding/CNS problem!
+        if ladder.ladder_id == "htn_hyperkalemia_rescue" and not token_hit:
+            if organ_axis in ("hepatic", "gi_bleeding", "cns_acb", "nutritional_route", "pk_cyp_metabolism"):
+                continue
+        if ladder.ladder_id == "dm2_severe_ckd_dka_rescue" and not token_hit:
+            if organ_axis in ("hepatic", "gi_bleeding", "cns_acb", "cardiac_qtc"):
+                continue
         if token_hit or flag_hit:
             matched.append(ladder)
     return matched

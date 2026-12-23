@@ -26,6 +26,7 @@ from app.data.ddi_curated import CURATED_DDI_MAP, CURATED_DDIS, find_curated_ddi
 from app.data.drugs_es import COMBO_CATALOG, DRUG_BY_INN_EN, DRUG_CATALOG, DrugEntry
 from app.data.guideline_treatment_lines import DRUG_GUIDELINE_ROLES_MULTI
 from app.data.guidelines_catalog import GUIDELINE_BY_ID, INTERNATIONAL_GUIDELINES
+from app.data.mechanistic_tensor import SAFE_HOMOGENEOUS_ATC4, infer_mechanistic_tensor
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN
 from app.schemas import (
     FamilyAlternativeComparison,
@@ -857,7 +858,12 @@ def build_graph_substitute_comparisons(
             break
         trig_entry = DRUG_BY_INN_EN[trig_inn]
         atc4 = (trig_entry.atc_code or "").strip().upper()[:5]
-        if len(atc4) < 5 or atc4 in used_atc4:
+        # Hard ontological guard (Ola 1 · v2.34.0): ONLY homogeneous single-mechanism ATC-4 families!
+        # Closes all 97 heterogeneous ATC-4 buckets (e.g. N07XX, G04BX, J01XX, J01CR, R03AC, A10BX, B05XA, S01EC).
+        if len(atc4) < 5 or atc4 in used_atc4 or atc4 not in SAFE_HOMOGENEOUS_ATC4:
+            continue
+        trig_tensor = infer_mechanistic_tensor(trig_inn)
+        if trig_tensor.therapeutic_entity_role != "standalone_active":
             continue
 
         peers = [
@@ -866,6 +872,14 @@ def build_graph_substitute_comparisons(
             if inn in DRUG_BY_INN_EN
             and DRUG_BY_INN_EN[inn].product_category == "medication"
             and not _is_specialist_locked(DRUG_BY_INN_EN[inn])
+            and (
+                inn == trig_inn
+                or (
+                    infer_mechanistic_tensor(inn).therapeutic_entity_role == "standalone_active"
+                    and infer_mechanistic_tensor(inn).substitute_policy != "never_suggest_auto"
+                    and infer_mechanistic_tensor(inn).is_local_non_systemic == trig_tensor.is_local_non_systemic
+                )
+            )
         ]
         if len(peers) < 2:
             continue

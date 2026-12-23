@@ -126,9 +126,9 @@ PRESET_REGIMENS: list[PresetRegimen] = [
         medications=["Amlodipino", "Furosemida", "Enalapril", "Ibuprofeno", "Omeprazol", "Metformina"],
         chronic_medications=["Amlodipino", "Furosemida", "Enalapril", "Omeprazol", "Metformina"],
         default_purposes={
-            "Amlodipino": "hypertension",
-            "Furosemida": "hypertension",
-            "Enalapril": "hypertension",
+            "Amlodipino": "hypertension_hf",
+            "Furosemida": "hypertension_hf",
+            "Enalapril": "hypertension_hf",
             "Ibuprofeno": "pain_inflammation",
             "Omeprazol": "gerd_ulcer",
             "Metformina": "diabetes",
@@ -152,7 +152,7 @@ PRESET_REGIMENS: list[PresetRegimen] = [
         medications=["Enalapril", "Metformina", "Ibuprofeno", "Amoxicilina"],
         chronic_medications=["Enalapril", "Metformina"],
         default_purposes={
-            "Enalapril": "hypertension",
+            "Enalapril": "hypertension_hf",
             "Metformina": "diabetes",
             "Ibuprofeno": "pain_inflammation",
             "Amoxicilina": "infection_acute",

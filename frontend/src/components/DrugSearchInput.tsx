@@ -291,15 +291,52 @@ const MULTIPURPOSE_QUICK_CHIPS: { match: string[]; chips: { code: string; label:
   {
     match: ["clonazepam", "lorazepam", "alprazolam", "diazepam"],
     chips: [
-      { code: "insomnia", label: "Dormir" },
+      { code: "sleep_anxiety", label: "Dormir / insomnio" },
       { code: "depression_anxiety", label: "Ansiedad" },
+      { code: "epilepsy_neuralgia", label: "Convulsiones" },
     ],
   },
   {
     match: ["quetiapina"],
     chips: [
-      { code: "insomnia", label: "Dormir" },
-      { code: "depression_anxiety", label: "Salud mental" },
+      { code: "psychosis_mood", label: "Psicosis / bipolar" },
+      { code: "depression_anxiety", label: "Ánimo / ansiedad" },
+      { code: "sleep_anxiety", label: "Dormir" },
+    ],
+  },
+  {
+    match: ["warfarina", "acenocumarol", "sintrom"],
+    chips: [
+      { code: "anticoagulation", label: "Válvula mecánica / FA / TEV" },
+    ],
+  },
+  {
+    match: ["espironolactona", "eplerenona"],
+    chips: [
+      { code: "hypertension_hf", label: "IC / HTA / Ascitis" },
+    ],
+  },
+  {
+    match: ["carvedilol", "propranolol", "nadolol"],
+    chips: [
+      { code: "hypertension_hf", label: "Corazón / HTA portal" },
+      { code: "arrhythmia", label: "Ritmo / FA" },
+      { code: "neuropathic_pain", label: "Migraña / temblor" },
+    ],
+  },
+  {
+    match: ["metotrexato", "micofenolato"],
+    chips: [
+      { code: "autoimmune_rheum", label: "Autoinmune / AR / LES" },
+      { code: "oncology_transplant", label: "Trasplante / Oncología" },
+    ],
+  },
+  {
+    match: ["gabapentina", "pregabalina", "carbamazepina", "valproato", "acido valproico", "ácido valproico"],
+    chips: [
+      { code: "epilepsy_neuralgia", label: "Epilepsia / neuralgia" },
+      { code: "neuropathic_pain", label: "Dolor neuropático" },
+      { code: "psychosis_mood", label: "Estabilizador ánimo" },
     ],
   },
 ];

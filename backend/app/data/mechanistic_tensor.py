@@ -68,6 +68,68 @@ OnsetTitrationProfile = Literal["immediate_loadable", "days", "slow_titration_we
 ActiveRenalMetaboliteRisk = Literal["none", "caution_ckd3", "avoid_ckd3_plus", "avoid_ckd4_hd"]
 SubstitutePolicy = Literal["preferred", "standard", "caution_only", "never_suggest_auto"]
 FormularyMaturityTier = Literal["universal", "wide", "restricted"]
+TherapeuticEntityRole = Literal[
+    "standalone_active",
+    "adjuvant_beta_lactamase_inhibitor",
+    "pk_booster",
+    "coformulated_half",
+    "reversal_antidote",
+    "electrolyte_or_vehicle",
+    "enabler_adjunct",
+]
+
+# Single-source-of-truth homogeneous ATC-4 allowlist (shared by optimizer + pharmacological_graph!)
+# Eliminates 97 heterogeneous ATC-4 buckets (e.g. N07XX, G04BX, J01XX, J01CR, R03AC, A10BX, B05XA, S01EC).
+SAFE_HOMOGENEOUS_ATC4: frozenset[str] = frozenset(
+    {
+        "A02BA", "A02BC", "A03AA", "A03FA", "A04AA", "A06AB", "A06AH", "A07EC", "A08AA",
+        "A10AB", "A10AE", "A10BB", "A10BH", "A10BJ", "A10BK", "A11CC",
+        "B01AA", "B01AB", "B01AD", "B01AE", "B01AF", "B02AA", "B03AC",
+        "C01BA", "C01BC", "C01BD", "C02AC", "C02CA", "C03AA", "C03BA", "C03CA", "C03DA", "C03DB",
+        "C07AA", "C07AB", "C07AG", "C08CA", "C09AA", "C09CA", "C10AA", "C10AB", "C10AC",
+        "G02CB", "G03XC", "G04BE", "G04CA", "G04CB", "H01BA", "H01CB", "H03BB",
+        "J01AA", "J01CF", "J01DH", "J01FA", "J01GB", "J01MA", "J02AC",
+        "L01EA", "L01EB", "L01EC", "L01ED", "L01EE", "L01EF", "L01EH", "L01EJ", "L01EL",
+        "L01FA", "L01FF", "L01XA", "L01XK", "L02AE", "L02BA", "L02BB", "L02BG", "L03AA",
+        "L04AB", "L04AD", "L04AE", "L04AF", "L04AH", "L04AK",
+        "M01AB", "M01AC", "M01AE", "M01AG", "M01AH", "M03BA", "M04AA", "M04AB", "M05BA",
+        "N02BF", "N02CC", "N03AA", "N03AB", "N04AA", "N04BD", "N04BX",
+        "N05AA", "N05AE", "N05AF", "N05AH", "N05AL", "N05BA", "N05CD", "N05CF", "N05CH", "N05CJ",
+        "N06AA", "N06AB", "N06AF", "N06DA", "N07AA",
+        "P01AB", "P02CA", "R01BA", "R03BA", "R03BB", "R03DA", "S01EE", "V03AC",
+    }
+)
+
+# Non-standalone pharmacological roles: NEVER eligible as standalone `switch_drug` substitutes!
+_ADJUVANT_BLI_INNS: frozenset[str] = frozenset(
+    {"clavulanic acid", "sulbactam", "tazobactam", "avibactam", "vaborbactam", "relebactam", "cilastatin"}
+)
+_PK_BOOSTER_INNS: frozenset[str] = frozenset({"ritonavir", "cobicistat", "tipiracil"})
+_COFORMULATED_HALF_INNS: frozenset[str] = frozenset({"sulfamethoxazole", "carbidopa", "benserazide"})
+_ENABLER_ADJUNCT_INNS: frozenset[str] = frozenset({"patiromer", "sodium zirconium cyclosilicate", "thiamine"})
+_ELECTROLYTE_VEHICLE_INNS: frozenset[str] = frozenset(
+    {
+        "magnesium sulfate", "sodium bicarbonate", "potassium chloride", "potassium phosphate",
+        "calcium gluconate", "calcium chloride", "oral rehydration salts",
+    }
+)
+
+
+def classify_therapeutic_entity_role(inn_en: str) -> TherapeuticEntityRole:
+    inn = (inn_en or "").strip().lower()
+    if inn in _ADJUVANT_BLI_INNS:
+        return "adjuvant_beta_lactamase_inhibitor"
+    if inn in _PK_BOOSTER_INNS:
+        return "pk_booster"
+    if inn in _COFORMULATED_HALF_INNS:
+        return "coformulated_half"
+    if inn in _ANTIDOTE_REVERSAL_INNS:
+        return "reversal_antidote"
+    if inn in _ENABLER_ADJUNCT_INNS:
+        return "enabler_adjunct"
+    if inn in _ELECTROLYTE_VEHICLE_INNS:
+        return "electrolyte_or_vehicle"
+    return "standalone_active"
 
 # First-class clinical restriction sets hydrated cleanly into the Unified Tensor (v2.33.0)
 _SLOW_TITRATION_WEEKS_INNS: frozenset[str] = frozenset({
@@ -105,7 +167,7 @@ _UNIVERSAL_FORMULARY_INNS: frozenset[str] = frozenset({
     "dapagliflozin", "acetaminophen", "ibuprofen", "naproxen", "sertraline", "escitalopram",
     "citalopram", "venlafaxine", "duloxetine", "mirtazapine", "gabapentin", "pregabalin",
     "levetiracetam", "valproic acid", "carbamazepine", "levothyroxine", "allopurinol",
-    "amoxicillin", "clavulanic acid", "ceftriaxone", "cefepime", "meropenem", "vancomycin",
+    "amoxicillin", "ceftriaxone", "cefepime", "meropenem", "vancomycin",
     "azithromycin", "doxycycline", "ciprofloxacin", "levofloxacin", "metronidazole",
     "fluconazole", "salbutamol", "budesonide", "tiotropium", "cetirizine", "loratadine",
     "prednisone", "prednisolone", "dexamethasone", "hydrocortisone", "ondansetron",
@@ -150,6 +212,8 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
         return ["anticoagulant_reversal_antidote"]
     if inn in _HERBAL_NON_RX_DIABETES_EXCLUSIONS:
         return ["herbal_supplement_adjunct"]
+    if inn in ("nirmatrelvir/ritonavir", "remdesivir"):
+        return ["antiviral_covid19"]
     if inn in _MRSA_GRAM_POS_INNS:
         return ["antibacterial_mrsa", "antibacterial_systemic"]
     if inn in _SABA_RESCUE_INNS:
@@ -216,7 +280,10 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
     elif atc4 in ("H03BA", "H03BB"):
         out.append("antithyroid")
     elif atc4.startswith("J01"):
-        out.append("antibacterial_systemic")
+        if inn in _ADJUVANT_BLI_INNS:
+            out.append("beta_lactamase_inhibitor_adjuvant")
+        else:
+            out.append("antibacterial_systemic")
     elif atc4.startswith("J02"):
         out.append("antifungal_systemic")
     elif atc4.startswith("J04"):
@@ -404,6 +471,7 @@ class DrugMechanisticTensor:
     onset_titration_profile: OnsetTitrationProfile = "days"
     active_renal_metabolite_risk: ActiveRenalMetaboliteRisk = "none"
     substitute_policy: SubstitutePolicy = "standard"
+    therapeutic_entity_role: TherapeuticEntityRole = "standalone_active"
     formulary_maturity_tier: FormularyMaturityTier = "wide"
     # Block D — Epistemic Provenance & Uncertainty
     epistemic_layer: EpistemicLayer = "E2_MECHANISTIC"
@@ -694,7 +762,8 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
                 else ("caution_ckd3" if inn in _CAUTION_CKD3_METABOLITE_INNS else "none")
             )
         )
-        if inn in _NEVER_SUGGEST_AUTO_INNS or (has_avoid_caution_role and not has_first_line_role):
+        entity_role = classify_therapeutic_entity_role(inn)
+        if entity_role != "standalone_active" or inn in _NEVER_SUGGEST_AUTO_INNS or (has_avoid_caution_role and not has_first_line_role):
             sub_policy: SubstitutePolicy = "never_suggest_auto"
         elif inn in GERIATRIC_ALERTS_ES or has_avoid_caution_role:
             sub_policy = "caution_only"
@@ -772,6 +841,7 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
             onset_titration_profile=onset_prof,
             active_renal_metabolite_risk=renal_metab_risk,
             substitute_policy=sub_policy,
+            therapeutic_entity_role=entity_role,
             formulary_maturity_tier=form_tier,
             epistemic_layer=ep_layer,
             provenance=prov,
@@ -943,6 +1013,10 @@ def shares_therapeutic_pillar(inn_a: str, inn_b: str) -> bool:
         return True
     ta = infer_mechanistic_tensor(a)
     tb = infer_mechanistic_tensor(b)
+    # Non-standalone entities (adjuvant beta-lactamase inhibitors, PK boosters, antidotes, electrolytes,
+    # co-formulated halves, enablers) NEVER qualify as standalone therapeutic pillar equivalents!
+    if ta.therapeutic_entity_role != "standalone_active" or tb.therapeutic_entity_role != "standalone_active":
+        return False
     pa = set(ta.therapeutic_pillars or ta.physiological_goals)
     pb = set(tb.therapeutic_pillars or tb.physiological_goals)
     if pa and pb:

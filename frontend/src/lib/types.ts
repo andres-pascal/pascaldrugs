@@ -461,6 +461,37 @@ export interface KnownGenotypeInput {
   rare_or_indel_dtc?: boolean;
 }
 
+export type ClinicalConditionCode =
+  | "mechanical_heart_valve"
+  | "af_nonvalvular"
+  | "af_recent_pci"
+  | "hfref_four_pillars"
+  | "hta_resistant_ckd"
+  | "cirrhosis_ascites"
+  | "portal_htn_variceal_prophylaxis"
+  | "esophagitis_la_cd_barrett_ugib"
+  | "gerd_mild_functional"
+  | "septic_shock_esbl"
+  | "hiv_art_chronic"
+  | "hbv_chronic_coinfection"
+  | "covid19_high_risk_outpatient"
+  | "solid_organ_transplant_cni"
+  | "solid_organ_transplant_mmf"
+  | "oncology_fluoropyrimidine"
+  | "bipolar_lithium"
+  | "autoimmune_dmard_mtx"
+  | "obstetric_vte_pregnancy"
+  | "dka_euglycemic_sglt2i";
+
+export type ConditionTimePhase = "acute_le_30d" | "subacute_1_12m" | "chronic_gt_12m" | "unspecified";
+export type ConditionContextSource = "clinician_selected" | "pascal_clinico" | "patient_selected";
+
+export interface DeclaredConditionContext {
+  condition_id: ClinicalConditionCode;
+  source?: ConditionContextSource;
+  time_phase?: ConditionTimePhase;
+}
+
 export interface MedicationCaseItem {
   name: string;
   status: "chronic" | "new_rx" | "otc_supplement";
@@ -468,6 +499,7 @@ export interface MedicationCaseItem {
   prescription_source?: PrescriptionSource;
   purpose_code?: string | null;
   purpose_free_es?: string | null;
+  condition_id?: ClinicalConditionCode | null;
   dose_text?: string | null;
   prescriber_tag?: string | null;
   confirmed_formulation?: ConfirmedFormulationCode | null;
@@ -518,6 +550,7 @@ export interface AnalyzeRequest {
   medication_entries?: MedicationCaseItem[];
   care_context?: CareContextInput;
   profile: PatientProfileInput;
+  declared_conditions?: DeclaredConditionContext[];
   confirmed_protocol_ids?: string[];
   lang?: "es" | "en" | "pt";
   use_live_apis?: boolean;
@@ -540,6 +573,7 @@ export interface NormalizedDrug {
   parsed_dose_mg: number | null;
   raw_dose_text: string | null;
   purpose_code: string | null;
+  condition_id?: ClinicalConditionCode | null;
   purpose_plain_es: string | null;
   purpose_clinical_es: string | null;
   prescriber_tag: string | null;
@@ -1827,6 +1861,7 @@ export interface AnalyzeResponse {
   incomplete_coverage_warning_es: string | null;
   friendly_guide?: PatientFriendlyGuide | null;
   profile_echo: PatientProfileInput;
+  declared_conditions_echo?: DeclaredConditionContext[];
   country_context: CountryContext;
   drugs: DrugVigilanceSummary[];
   duplicate_alerts: DuplicateIngredientAlert[];
@@ -2556,6 +2591,8 @@ export interface RegimenOptimizeResponse {
   show_conflict_graph: boolean;
   inferred_disease_codes: string[];
   active_disease_labels_es: string[];
+  resolved_condition_codes?: ClinicalConditionCode[];
+  active_condition_labels_es?: string[];
   excluded_candidates?: ExcludedCandidateItem[];
   patient_state_tags_es: string[];
   baseline_alerts: SimulatedAlertCounts;

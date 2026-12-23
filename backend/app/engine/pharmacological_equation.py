@@ -153,7 +153,7 @@ def compute_coupled_exposures(
 
     pgx_as = _confirmed_pgx_as_map(profile)
     nutr_flags = set(profile.nutritional_flags or [])
-    has_hypoalb = "hypoalbuminemia" in nutr_flags
+    has_hypoalb = bool({"hypoalbuminemia", "hypoalbuminemia_malnutrition"} & nutr_flags)
     results: dict[str, DrugExposureResult] = {}
 
     for d in active:
@@ -424,96 +424,147 @@ def project_physiological_state(
 # Layer 3: Submodular Noisy-OR Pathology Coverage U_control(R, d)
 # ---------------------------------------------------------------------------
 
-# Disease code -> (guideline IDs, matching physiological_goals, minimum threshold theta_d, allow_deprescribe_zero)
-_DISEASE_COVERAGE_SPEC: dict[str, tuple[tuple[str, ...], tuple[str, ...], float, bool]] = {
+# Disease code -> (atomic therapeutic_pillars, minimum threshold theta_d, allow_deprescribe_zero)
+# Strictly pillar-based (v2.33.0): ZERO adverse-effect phi_pd leaks, ZERO multi-pillar umbrella guideline_id leaks!
+_DISEASE_COVERAGE_SPEC: dict[str, tuple[tuple[str, ...], float, bool]] = {
     "hypertension_hf": (
-        ("hypertension_esc_2024", "heart_failure_af_esc", "ckd_kdigo_2024"),
-        ("bp_control", "hf_prognosis", "rate_control", "nephroprotection"),
+        ("hta_bp_control", "raas_blockade", "hfref_mortality_pillar", "hta_resistant", "decongestion_loop", "diuretic_natriuresis", "hf_afterload", "cardiorenal_protection"),
         0.45,
         False,
     ),
     "diabetes": (
-        ("diabetes_t2_ada_2026",),
-        ("glycemic_control",),
+        ("glycemic_control_dm2", "glycemic_control_basal", "glycemic_control_prandial"),
         0.45,
         False,
     ),
     "anticoagulation": (
-        ("heart_failure_af_esc", "vte_anticoagulation_ash_chest"),
-        ("anticoagulation", "stroke_prevention"),
+        ("anticoagulation_systemic",),
         0.55,
         False,
     ),
     "antiplatelet_cv": (
-        ("coronary_syndromes_antiplatelet_esc_2024",),
-        ("antiplatelet",),
+        ("antiplatelet_cv",),
         0.50,
         False,
     ),
     "dyslipidemia_cv": (
-        ("dyslipidemia_esc_eas_2025",),
-        ("lipid_lowering",),
+        ("lipid_lowering_cv", "triglyceride_lowering"),
         0.45,
         False,
     ),
     "oncology_transplant": (
-        ("autoimmune_rheum_ms_eular_ectrims", "oral_oncology_targeted_esmo_asco_fda"),
-        ("transplant_immunosuppression",),
+        ("immunosuppression_transplant", "oncology_antineoplastic"),
         0.55,
         False,
     ),
     "autoimmune_rheum": (
-        ("autoimmune_rheum_ms_eular_ectrims",),
-        ("transplant_immunosuppression", "autoimmune_control"),
+        ("immunosuppression_transplant", "immunosuppression_systemic", "immunosuppression_targeted", "autoimmune_dmard", "ms_dmt"),
         0.45,
         False,
     ),
     "neuropathic_pain": (
-        ("pain_oa_neuropathic_oarsi_neupsig_cdc", "migraine_headache_ihs_ahs"),
-        ("neuropathic_pain",),
+        ("neuropathic_pain", "neuropathic_pain_focal"),
         0.40,
         False,
     ),
     "depression_anxiety": (
-        ("depression_anxiety_insomnia_canmat_nice",),
         ("depression_anxiety",),
         0.40,
         False,
     ),
     "epilepsy_neuralgia": (
-        ("epilepsy_seizures_nice_ilae",),
-        ("seizure_control",),
+        ("antiepileptic",),
         0.55,
         False,
     ),
     "arrhythmia": (
-        ("heart_failure_af_esc",),
-        ("rate_control", "rhythm_control"),
+        ("rate_control_af", "rhythm_control_af"),
         0.45,
         False,
     ),
     "gastroprotection": (
-        ("gi_gerd_ibd_mash_acg_ecco_easl",),
-        ("acid_suppression", "mucosal_barrier"),
+        ("gastric_acid_suppression", "gerd_barrier"),
         0.35,
-        True,  # AGA/ACG allows deprescribing PPI if no high-risk GI bleed indication!
+        True,  # AGA/ACG allows deprescribing redundant PPI if no mandatory GI bleed indication!
     ),
     "gerd_ulcer": (
-        ("gi_gerd_ibd_mash_acg_ecco_easl",),
-        ("acid_suppression", "mucosal_barrier"),
+        ("gastric_acid_suppression", "gerd_barrier"),
         0.35,
         True,
     ),
+    "h_pylori": (
+        ("gastric_acid_suppression", "h_pylori_acid_block", "h_pylori_bismuth", "antibacterial_systemic", "antibacterial_betalactam", "antibacterial_atypical"),
+        0.45,
+        False,
+    ),
     "pain_inflammation": (
-        ("pain_oa_neuropathic_oarsi_neupsig_cdc",),
-        ("analgesia", "antiinflammatory"),
+        ("analgesia_antiinflammatory", "analgesia_non_nsaid", "analgesia_opioid"),
         0.35,
         True,
     ),
     "infection_acute": (
-        ("common_infections_who_aware_idsa", "hiv_tb_who_consolidated"),
-        ("antimicrobial",),
+        ("antibacterial_systemic", "antibacterial_betalactam", "antibacterial_antipseudomonal", "antibacterial_atypical", "antibacterial_broad", "antibacterial_gram_neg", "antibacterial_mrsa", "antibacterial_uti", "antifungal_systemic"),
         0.50,
+        False,
+    ),
+    "gout": (
+        ("urate_lowering_gout", "gout_flare_acute"),
+        0.40,
+        False,
+    ),
+    "hypothyroidism": (
+        ("thyroid_replacement",),
+        0.55,
+        False,
+    ),
+    "osteoporosis": (
+        ("bone_antiresorptive",),
+        0.40,
+        False,
+    ),
+    "nausea": (
+        ("antiemetic_gi", "antiemetic_5ht3", "gi_motility_antiemetic"),
+        0.35,
+        True,
+    ),
+    "mineral_supplement": (
+        ("mineral_vitamin_supplement",),
+        0.35,
+        True,
+    ),
+    "prostate": (
+        ("bph_luts",),
+        0.40,
+        False,
+    ),
+    "allergy_asthma": (
+        ("bronchodilation_rescue_saba", "bronchodilation_beta2", "asthma_controller_ics", "bronchodilation_lama", "asthma_copd_controller", "antihistamine_allergy"),
+        0.40,
+        False,
+    ),
+    "contraception": (
+        ("hormonal_contraception",),
+        0.50,
+        False,
+    ),
+    "psychosis_mood": (
+        ("antipsychotic_mood", "bipolar_mood"),
+        0.50,
+        False,
+    ),
+    "sleep_anxiety": (
+        ("sleep_anxiety_sedative", "anxiolytic_sedative", "insomnia_hypnotic"),
+        0.35,
+        True,
+    ),
+    "parkinson_motor": (
+        ("parkinson_motor", "ms_fatigue"),
+        0.50,
+        False,
+    ),
+    "dementia": (
+        ("dementia_cognitive",),
+        0.45,
         False,
     ),
 }
@@ -532,8 +583,21 @@ _DISEASE_HUMAN_LABEL_ES: dict[str, str] = {
     "arrhythmia": "Control de frecuencia / arritmia",
     "gastroprotection": "Gastroprotección",
     "gerd_ulcer": "ERGE / enfermedad ácido-péptica",
+    "h_pylori": "Erradicación de H. pylori",
     "pain_inflammation": "Analgesia",
     "infection_acute": "Terapia antimicrobiana",
+    "gout": "Gota / hiperuricemia",
+    "hypothyroidism": "Hipotiroidismo",
+    "osteoporosis": "Osteoporosis",
+    "nausea": "Antiemético",
+    "mineral_supplement": "Suplementación mineral / vitamínica",
+    "prostate": "Hiperplasia prostática benigna",
+    "allergy_asthma": "Alergia / Asma / EPOC",
+    "contraception": "Anticoncepción hormonal",
+    "psychosis_mood": "Trastorno psicótico / bipolar",
+    "sleep_anxiety": "Insomnio / ansiedad",
+    "parkinson_motor": "Parkinson / fatiga neurológica",
+    "dementia": "Deterioro cognitivo / demencia",
 }
 
 
@@ -553,29 +617,13 @@ def _drug_coverage_contribution(
     spec = _DISEASE_COVERAGE_SPEC.get(disease_code)
     if not spec:
         return 0.0
-    gids, goals, _, _ = spec
-    best_c = 0.0
-    for gid in gids:
-        if gid in tensor.guideline_lines:
-            lscore = tensor.guideline_lines[gid][0]
-            if lscore > 0:
-                best_c = max(best_c, min(0.88, 0.78 * lscore + 0.12))
-    if any(g in tensor.physiological_goals for g in goals):
-        best_c = max(best_c, 0.72)
-    # Direct mechanistic PD fallback when drug isn't tagged with guideline yet (e.g., zero-shot Sotagliflozina!)
-    if best_c == 0.0:
-        if disease_code == "hypertension_hf" and tensor.phi_pd.get("bp", 0.0) <= -0.35:
-            best_c = 0.68
-        elif disease_code == "diabetes" and (tensor.atc4.startswith("A10") or tensor.phi_pd.get("glycemic", 0.0) <= -0.20):
-            best_c = 0.72
-        elif disease_code == "anticoagulation" and tensor.atc4 in ("B01AA", "B01AB", "B01AE", "B01AF"):
-            best_c = 0.85
-        elif disease_code == "gastroprotection" and tensor.phi_pd.get("gastric_ph", 0.0) >= 0.40:
-            best_c = 0.70
-        elif disease_code == "neuropathic_pain" and tensor.inn_en in ("lidocaine", "capsaicin", "duloxetine", "venlafaxine", "desvenlafaxine", "gabapentin", "pregabalin", "amitriptyline", "nortriptyline"):
-            best_c = 0.70
-    if best_c <= 0.0:
+    pillars_req, _, _ = spec
+    drug_pillars = tensor.therapeutic_pillars or tensor.physiological_goals
+    if not any(p in drug_pillars for p in pillars_req):
         return 0.0
+    # Boost contribution slightly when the drug also has a positive MBE guideline rank (never let avoid_caution inflate!)
+    best_line = max((ls for ls, _ in tensor.guideline_lines.values() if ls > 0), default=0.75)
+    best_c = min(0.88, max(0.70, 0.72 * best_line + 0.14))
     # Subtherapeutic exposure dampens clinical coverage smoothly
     eff_mult = 1.0 if exposure_ratio >= 0.75 else max(0.35, exposure_ratio / 0.75)
     return min(0.95, best_c * eff_mult)
@@ -587,9 +635,10 @@ def evaluate_pathology_coverage(
     active_disease_codes: list[str],
     profile: PatientProfileInput,
     exposures_after: dict[str, DrugExposureResult] | None = None,
+    exposures_before: dict[str, DrugExposureResult] | None = None,
 ) -> PathologyCoverageReport:
     """Evaluate Submodular Noisy-OR pathology coverage before vs after to block silent therapeutic abandonment."""
-    exp_before = compute_coupled_exposures(drugs_before, profile)
+    exp_before = exposures_before if exposures_before is not None else compute_coupled_exposures(drugs_before, profile)
     exp_after = exposures_after if exposures_after is not None else compute_coupled_exposures(drugs_after, profile)
     tensors = get_mechanistic_tensor_index()
 
@@ -612,7 +661,7 @@ def evaluate_pathology_coverage(
         spec = _DISEASE_COVERAGE_SPEC.get(dc)
         if not spec:
             continue
-        _, _, theta_d, allow_deprescribe = spec
+        _, theta_d, allow_deprescribe = spec
         u0 = _u_for_set(drugs_before, exp_before, dc)
         u1 = _u_for_set(drugs_after, exp_after, dc)
         cov_after[dc] = u1
@@ -735,19 +784,33 @@ def build_target_mechanistic_profile(
     )
 
     required_mechs: list[str] = []
-    if t_src.physiological_goals:
+    src_pillars = t_src.therapeutic_pillars or t_src.physiological_goals
+    if src_pillars:
         goal_map = {
-            "bp_control": "Control antihipertensivo / vasodilatación periférica sin elevación de K+",
-            "hf_prognosis": "Soporte hemodinámico/cardioprotector compatible con el estado electrolítico",
-            "rate_control": "Control de frecuencia cardíaca selectivo sin toxicidad aditiva",
+            "hta_bp_control": "Control antihipertensivo / vasodilatación periférica sin elevación de K+",
+            "raas_blockade": "Nefroprotección / bloqueo neurohormonal compatible con potasio y TFGe",
+            "hfref_mortality_pillar": "Soporte hemodinámico/cardioprotector en IC compatible con estado electrolítico",
+            "rate_control_af": "Control de frecuencia cardíaca selectivo sin toxicidad aditiva",
+            "rhythm_control_af": "Control de ritmo antiarrítmico evitando prolongación QTc aditiva",
             "neuropathic_pain": "Modulación analgésica neuropática de baja carga anticolinérgica y mínima acumulación renal",
-            "acid_suppression": "Control sintomático del reflujo sin elevar sostenidamente el pH gástrico ni inhibir CYP2C19",
-            "mucosal_barrier": "Protección física de mucosa gástrica sin absorción sistémica",
-            "glycemic_control": "Control glucémico sin riesgo de acidosis láctica ni hipoglucemia prolongada en ERC",
-            "anticoagulation": "Anticoagulación con vía de eliminación compatible con la función renal actual",
-            "parkinson_motor": "Soporte dopaminérgico o manejo de fatiga sin acumulación tubular renal",
+            "neuropathic_pain_focal": "Analgesia neuropática localizada tópica sin absorción sistémica relevante",
+            "gastric_acid_suppression": "Control sintomático del reflujo sin elevar sostenidamente el pH gástrico ni inhibir CYP2C19",
+            "gerd_barrier": "Protección física de mucosa gástrica sin absorción sistémica",
+            "glycemic_control_dm2": "Control glucémico sin riesgo de acidosis láctica ni hipoglucemia prolongada en ERC",
+            "glycemic_control_basal": "Control glucémico basal titulable seguro en ERC avanzada/hospitalización",
+            "anticoagulation_systemic": "Anticoagulación con vía de eliminación compatible con la función renal y hepática actual",
+            "antiplatelet_cv": "Antiagregación arterial sin pérdida de bioactivación CYP2C19 ni sangrado excesivo",
+            "lipid_lowering_cv": "Control lipídico de prevención CV evitando inhibición CYP3A4 o hepatotoxicidad",
+            "parkinson_motor": "Soporte dopaminérgico sin acumulación tubular renal ni choque serotoninérgico",
+            "ms_fatigue": "Manejo de fatiga neurológica sin acumulación renal ni prolongación QTc",
+            "immunosuppression_transplant": "Inmunosupresión de mantenimiento preservando exposición estable del injerto",
+            "antiepileptic": "Control anticonvulsivante sin inducción enzimática intensa ni titulación lenta incompatible con agudo",
+            "depression_anxiety": "Control afectivo/ansiolítico con baja carga ACB y menor variabilidad CYP2D6/2C19",
+            "antibacterial_mrsa": "Cobertura Gram-positivo / MRSA evitando síndrome serotoninérgico o nefrotoxicidad sinérgica",
+            "antibacterial_systemic": "Cobertura antimicrobiana dirigida ajustada a función renal y sin cruces CYP/QTc",
+            "bronchodilation_rescue_saba": "Broncodilatación de rescate rápida con mínimo impacto en K+ y frecuencia cardíaca",
         }
-        for g in t_src.physiological_goals[:3]:
+        for g in src_pillars[:3]:
             if g in goal_map:
                 required_mechs.append(goal_map[g])
     if not required_mechs:

@@ -3014,6 +3014,12 @@ def _strip_diacritics(value: str) -> str:
     return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
 
 
+_SLASH_SPACE_RE = re.compile(r"\s*/\s*")
+_PUNCT_DASH_RE = re.compile(r"[-–—.,_]+")
+_REPEAT_CHAR_RE = re.compile(r"([a-z])\1+")
+_PAREN_RE = re.compile(r"\s*\([^()]*\)")
+
+
 def normalize_text(value: str) -> str:
     cleaned = _strip_diacritics(value.strip().lower())
     cleaned = _COMBO_SLASH_DOSE_REGEX.sub(" ", cleaned)
@@ -3021,8 +3027,8 @@ def normalize_text(value: str) -> str:
     if not _PROTECTED_BRAND_NUMBER_RE.search(cleaned):
         cleaned = _BARE_DOSE_SUFFIX_REGEX.sub(" ", cleaned)
     # Normalize slash spacing ("/" == " / ") and hyphens/punctuation so display/query spacing never breaks matching
-    cleaned = re.sub(r"\s*/\s*", " / ", cleaned)
-    cleaned = re.sub(r"[-–—.,_]+", " ", cleaned)
+    cleaned = _SLASH_SPACE_RE.sub(" / ", cleaned)
+    cleaned = _PUNCT_DASH_RE.sub(" ", cleaned)
     return " ".join(cleaned.split())
 
 
@@ -3074,7 +3080,7 @@ def _phonetic_es(token: str) -> str:
     """Conservative Spanish/LATAM phonetic key for common spelling slips (omeprasol, atorbastatina, klonazepam)."""
     t = token.lower()
     # Collapse repeated letters (ibuproffeno -> ibuprofeno, warfarinna -> warfarina)
-    t = re.sub(r"([a-z])\1+", r"\1", t)
+    t = _REPEAT_CHAR_RE.sub(r"\1", t)
     t = t.replace("qu", "k").replace("ck", "k").replace("cs", "x").replace("ks", "x").replace("xc", "x")
     t = t.replace("z", "s").replace("ce", "se").replace("ci", "si")
     t = t.replace("v", "b").replace("k", "c").replace("ph", "f").replace("h", "")
@@ -3108,7 +3114,7 @@ def _strip_parentheticals(value: str) -> str:
     """Iteratively strip balanced parentheticals (handles nested parens like 'Fab / F(ab')2')."""
     cleaned = value
     while True:
-        next_cleaned = re.sub(r"\s*\([^()]*\)", " ", cleaned)
+        next_cleaned = _PAREN_RE.sub(" ", cleaned)
         if next_cleaned == cleaned:
             break
         cleaned = next_cleaned

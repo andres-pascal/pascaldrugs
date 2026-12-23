@@ -434,4 +434,27 @@ describe("printSafetyAudit (v2.31.1)", () => {
     expect(auditStrict.blocking_items).toHaveLength(1);
     expect(auditStrict.documented_anchor_items).toHaveLength(1);
   });
+
+  it("Gate 15 (v2.33.0): extractFinalRegimenForPrintAudit propagates explicit confirmed_formulation even without regex note text", () => {
+    const base = makeMockAnalysis();
+    const planWithExplicitFormulation: AgreedActionPlan = {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "mycophenolate",
+          drug_display_es: "Micofenolato",
+          status: "adjust",
+          confirmed_formulation: "mycophenolate_ec_mps",
+          timing_note_es: "Tomar c/12h",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-23",
+    };
+    const ext = extractFinalRegimenForPrintAudit(base, planWithExplicitFormulation);
+    expect(ext.hasExplicitMyforticNote).toBe(true);
+    const mmfEntry = ext.activeEntries.find((e) => e.name === "mycophenolate");
+    expect(mmfEntry?.confirmed_formulation).toBe("mycophenolate_ec_mps");
+  });
 });

@@ -678,6 +678,30 @@ export function applyOptimizerBundleToPlan({
       )
       .map((cov) => cov.problem_id);
 
+    // v2.33.0: Merge 100% of monitoring_labs_es + monitoring_thresholds_es (deduplicated, zero silent drops!)
+    const mergedStepThresholds: string[] = [];
+    const seenStepThr = new Set<string>();
+    for (const rawT of step.monitoring_thresholds_es || []) {
+      const cl = (rawT || "").trim();
+      if (!cl) continue;
+      const kl = cl.toLowerCase();
+      if (!seenStepThr.has(kl)) {
+        seenStepThr.add(kl);
+        mergedStepThresholds.push(cl);
+      }
+    }
+    const mergedStepCues: string[] = [];
+    const seenStepCue = new Set<string>();
+    for (const rawC of [...(step.monitoring_labs_es || []), ...mergedStepThresholds]) {
+      const cl = (rawC || "").trim();
+      if (!cl) continue;
+      const kl = cl.toLowerCase();
+      if (!seenStepCue.has(kl)) {
+        seenStepCue.add(kl);
+        mergedStepCues.push(cl);
+      }
+    }
+
     const nextDec: AgreedPlanDecision = {
       option_id: step.option_id,
       action_type: mappedAction,
@@ -698,9 +722,9 @@ export function applyOptimizerBundleToPlan({
               ? "Deprescripción MBE (AGA/ACG)"
               : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
       ...(coveredFindingIds.length > 0 ? { acknowledged_finding_ids: coveredFindingIds } : {}),
-      ...(step.monitoring_labs_es && step.monitoring_labs_es.length > 0
-        ? { monitoring_cues_es: step.monitoring_labs_es.slice(0, 4) }
-        : {}),
+      ...(mergedStepCues.length > 0 ? { monitoring_cues_es: mergedStepCues } : {}),
+      ...(mergedStepThresholds.length > 0 ? { monitoring_thresholds_es: mergedStepThresholds } : {}),
+      ...(step.epistemic_layer ? { epistemic_layer: step.epistemic_layer } : {}),
     };
     nextDecisions = [...nextDecisions.filter((d) => d.option_id !== step.option_id), nextDec];
 
@@ -760,6 +784,14 @@ export function applyOptimizerBundleToPlan({
             : p,
         );
       }
+      if (step.action_type === "formulation_switch" && step.confirmed_formulation_code && syncRes.matchedTarget) {
+        const formKey = syncRes.matchedTarget.drug.inn_en.toLowerCase();
+        workingPos = workingPos.map((p) =>
+          p.drug_inn_en.toLowerCase() === formKey
+            ? { ...p, confirmed_formulation: step.confirmed_formulation_code }
+            : p,
+        );
+      }
       workingLinked = syncRes.nextLinkedByOption;
       firstExpandKey = firstExpandKey || syncRes.addedReplacementKey || syncRes.adjustedTargetKey || null;
 
@@ -808,9 +840,12 @@ export function applyOptimizerBundleToPlan({
       }
     }
 
-    // 5. Merge monitoring labs from each step
+    // 5. Merge monitoring labs AND 100% of monitoring_thresholds_es from each step (zero silent loss!)
     for (const lab of step.monitoring_labs_es || []) {
       pushLab(lab);
+    }
+    for (const thr of step.monitoring_thresholds_es || []) {
+      pushLab(thr);
     }
   }
 
@@ -818,12 +853,22 @@ export function applyOptimizerBundleToPlan({
     pushLab(proto);
   }
 
+  const abandonmentWarnings =
+    bundle.pathology_coverage_preserved === false ||
+    bundle.verification_status === "pathology_abandonment_risk" ||
+    (bundle.abandoned_pathology_warnings_es && bundle.abandoned_pathology_warnings_es.length > 0)
+      ? Array.from(new Set((bundle.abandoned_pathology_warnings_es || []).map((w) => w.trim()).filter(Boolean)))
+      : [];
+
   const nextPlan: AgreedActionPlan = {
     ...currentPlan,
     decisions: nextDecisions,
     posologies: workingPos,
     follow_up_labs: nextLabs,
     created_date_iso: new Date().toISOString().slice(0, 10),
+    ...(abandonmentWarnings.length > 0
+      ? { pathology_abandonment_warnings_es: abandonmentWarnings }
+      : { pathology_abandonment_warnings_es: undefined }),
   };
 
   return {

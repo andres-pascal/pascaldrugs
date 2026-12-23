@@ -52,6 +52,21 @@ interface RegimenOptimizerModalProps {
     reanalyze?: boolean,
     resumeDaysOverrides?: Record<string, number | null>,
   ) => void;
+  /** Optional pre-hydrated optimizer payload (enables deterministic SSR/unit UI parity tests without network fetch). */
+  initialResult?: RegimenOptimizeResponse | null;
+  /** Optional initial verification error state for UI safety gate verification. */
+  initialVerifyError?: string | null;
+}
+
+function buildDefaultSelectionMapFromResult(res: RegimenOptimizeResponse): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const p of res.conflict_problems || []) {
+    const defOpt = p.options.find((o) => o.is_default_selected);
+    if (defOpt) {
+      map[p.problem_id] = defOpt.option_id;
+    }
+  }
+  return map;
 }
 
 const DISEASE_QUICK_CHIPS: Array<{ code: string; label: string }> = [
@@ -994,23 +1009,38 @@ function OrganConvergenceBipartiteSvg({
     return m;
   }, [drugNodes]);
 
-  const leftDrugs = useMemo(() => {
-    const seen = new Map<string, { inn: string; label: string; color: string; isNew: boolean }>();
+  const [showAllDrugs, setShowAllDrugs] = useState(false);
+
+  const allLeftDrugs = useMemo(() => {
+    const seen = new Map<
+      string,
+      { inn: string; label: string; color: string; isNew: boolean; priority: number }
+    >();
     for (const org of activeProfileForRibbons.organs) {
       for (const c of org.contributors) {
-        if (!seen.has(c.inn_en)) {
+        const w = c.role_kind === "additive_caution" ? 3 : c.role_kind === "clearance_pathway" ? 2 : 1;
+        const prev = seen.get(c.inn_en);
+        if (!prev) {
           const base = nodeByInn[c.inn_en];
           seen.set(c.inn_en, {
             inn: c.inn_en,
             label: c.inn_es,
             color: DOMAIN_HEX[base?.domain_color || "teal"] || "#0d9488",
             isNew: !base,
+            priority: w,
           });
+        } else {
+          prev.priority += w;
         }
       }
     }
-    return Array.from(seen.values()).slice(0, 12);
+    return Array.from(seen.values()).sort((a, b) => b.priority - a.priority || a.label.localeCompare(b.label));
   }, [activeProfileForRibbons, nodeByInn]);
+
+  const leftDrugs = useMemo(
+    () => (showAllDrugs ? allLeftDrugs : allLeftDrugs.slice(0, 12)),
+    [allLeftDrugs, showAllDrugs],
+  );
 
   const svgHeight = Math.max(330, Math.max(leftDrugs.length * 36 + 32, displayOrgans.length * 56 + 32));
   const drugY = useMemo(() => {
@@ -1145,6 +1175,24 @@ function OrganConvergenceBipartiteSvg({
         })}
       </svg>
 
+      {/* Explicit overflow disclosure (zero silent truncation on 13..40 drug regimens!) */}
+      {allLeftDrugs.length > 12 && (
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-teal-200 bg-teal-50/75 px-2.5 py-1 text-[10.5px] font-bold text-teal-950">
+          <span>
+            {showAllDrugs
+              ? `Mostrando los ${allLeftDrugs.length} fármacos con convergencia orgánica.`
+              : `Mostrando los 12 fármacos de mayor convergencia de ${allLeftDrugs.length} totales (${allLeftDrugs.length - 12} adicionales ocultos).`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowAllDrugs((v) => !v)}
+            className="rounded-md bg-white px-2 py-0.5 text-[10px] font-extrabold text-teal-900 ring-1 ring-teal-300 hover:bg-teal-100"
+          >
+            {showAllDrugs ? "Compactar a top 12" : `Ver todos (${allLeftDrugs.length})`}
+          </button>
+        </div>
+      )}
+
       {/* Role legend */}
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3 text-[10.5px] font-semibold text-slate-600">
         <span className="inline-flex items-center gap-1">
@@ -1169,34 +1217,54 @@ export function RegimenOptimizerModal({
   onApplySingleOption,
   onApplyGraphPath,
   onApplyBundle,
+  initialResult = null,
+  initialVerifyError = null,
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
   const [excludedCandidateInns, setExcludedCandidateInns] = useState<string[]>([]);
   const [excludedDisplayMap, setExcludedDisplayMap] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<RegimenOptimizeResponse | null>(null);
+  const [result, setResult] = useState<RegimenOptimizeResponse | null>(initialResult);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [verifyErrorMsg, setVerifyErrorMsg] = useState<string | null>(initialVerifyError);
+  const [verifyRetryTick, setVerifyRetryTick] = useState(0);
 
-  // Guided 3-step UX Option 2 states
+  // Guided 3-step UX Option 2 states + Guardia/UCI 90s Cognition Lens (v2.33.0)
+  const defaultAcuteLens =
+    data.profile_echo?.care_setting === "emergency_ed" ||
+    ((initialResult?.conflict_problems?.length ?? 0) >= 20 && data.profile_echo?.care_setting === "icu");
   const [viewSurface, setViewSurface] = useState<"guided" | "per_drug">("guided");
+  const [clinicalLens, setClinicalLens] = useState<"triage_acute" | "full_reconciliation">(
+    defaultAcuteLens ? "triage_acute" : "full_reconciliation",
+  );
   const [graphLens, setGraphLens] = useState<"conflicts" | "organs">("conflicts");
-  const [step1Expanded, setStep1Expanded] = useState(true);
+  const [step1Expanded, setStep1Expanded] = useState(!defaultAcuteLens);
   const [contextDrawerOpen, setContextDrawerOpen] = useState(false);
   const [quickPathsOpen, setQuickPathsOpen] = useState(false);
   const [activeDomainFilter, setActiveDomainFilter] = useState<string | null>(null);
   const [activeOrganId, setActiveOrganId] = useState<string | null>(null);
   const [focusedProblemId, setFocusedProblemId] = useState<string | null>(null);
-  const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(null);
+  const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(
+    initialResult?.drug_groups?.[0]?.drug_inn_en || null,
+  );
   const [expandedSiblingOverrideIds, setExpandedSiblingOverrideIds] = useState<Record<string, boolean>>({});
   const [problemFilter, setProblemFilter] = useState<"direct_action" | "critical" | "auto_cascade" | "monitored" | "all">("direct_action");
   const [cascadeDrawerOpen, setCascadeDrawerOpen] = useState(false);
+  const [abandonmentAcknowledged, setAbandonmentAcknowledged] = useState(false);
+  const [step3PreviewOpen, setStep3PreviewOpen] = useState(true);
+  const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
 
   // Live problem-by-problem selection draft & verified bundle
-  const [draftSelections, setDraftSelections] = useState<Record<string, string>>({});
+  const [draftSelections, setDraftSelections] = useState<Record<string, string>>(() =>
+    initialResult ? buildDefaultSelectionMapFromResult(initialResult) : {},
+  );
   const [resumeDaysByOption, setResumeDaysByOption] = useState<Record<string, number | null>>({});
-  const [verifiedBundle, setVerifiedBundle] = useState<FullResolutionBundle | null>(null);
+  const [verifiedBundle, setVerifiedBundle] = useState<FullResolutionBundle | null>(
+    initialResult?.custom_verified_bundle || initialResult?.default_full_bundle || null,
+  );
   const [verifying, setVerifying] = useState(false);
   const isCustomDraftRef = useRef(false);
+  const hydratedInitialRef = useRef(Boolean(initialResult));
 
   // Close cleanly on Escape key
   useEffect(() => {
@@ -1210,34 +1278,38 @@ export function RegimenOptimizerModal({
 
   // Reset exclusions & draft when analyzing a brand-new regimen snapshot
   useEffect(() => {
+    if (hydratedInitialRef.current) {
+      hydratedInitialRef.current = false;
+      return;
+    }
     setExcludedCandidateInns([]);
     setExcludedDisplayMap({});
     setDraftSelections({});
     setResumeDaysByOption({});
     setVerifiedBundle(null);
+    setVerifyErrorMsg(null);
+    setAbandonmentAcknowledged(false);
     setActiveDomainFilter(null);
     setActiveOrganId(null);
     setFocusedProblemId(null);
     isCustomDraftRef.current = false;
   }, [data]);
 
-  const buildDefaultSelectionMap = useCallback((res: RegimenOptimizeResponse): Record<string, string> => {
-    const map: Record<string, string> = {};
-    for (const p of res.conflict_problems || []) {
-      const defOpt = p.options.find((o) => o.is_default_selected);
-      if (defOpt) {
-        map[p.problem_id] = defOpt.option_id;
-      }
-    }
-    return map;
-  }, []);
+  const buildDefaultSelectionMap = useCallback(
+    (res: RegimenOptimizeResponse): Record<string, string> => buildDefaultSelectionMapFromResult(res),
+    [],
+  );
 
   // Main optimization call on modal open / disease context change / candidate exclusion
   useEffect(() => {
     if (!open) return;
+    if (initialResult && selectedDiseaseCodes.length === 0 && excludedCandidateInns.length === 0) {
+      return;
+    }
     const ctrl = new AbortController();
     setLoading(true);
     setErrorMsg(null);
+    setVerifyErrorMsg(null);
 
     void optimizeRegimen(
       buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns),
@@ -1248,8 +1320,16 @@ export function RegimenOptimizerModal({
         const defMap = buildDefaultSelectionMap(res);
         setDraftSelections(defMap);
         setVerifiedBundle(res.default_full_bundle || null);
+        setAbandonmentAcknowledged(false);
         isCustomDraftRef.current = false;
         setExpandedSiblingOverrideIds({});
+        const preferAcute =
+          data.profile_echo?.care_setting === "emergency_ed" ||
+          ((res.conflict_problems?.length ?? 0) >= 20 && data.profile_echo?.care_setting === "icu");
+        setClinicalLens(preferAcute ? "triage_acute" : "full_reconciliation");
+        if (preferAcute || (res.conflict_problems?.length ?? 0) >= 16) {
+          setStep1Expanded(false);
+        }
         setSelectedDrugInn((prev) =>
           prev && res.drug_groups.some((g) => g.drug_inn_en === prev)
             ? prev
@@ -1263,23 +1343,31 @@ export function RegimenOptimizerModal({
       .finally(() => setLoading(false));
 
     return () => ctrl.abort();
-  }, [open, data, selectedDiseaseCodes, excludedCandidateInns, buildDefaultSelectionMap]);
+  }, [open, data, selectedDiseaseCodes, excludedCandidateInns, buildDefaultSelectionMap, initialResult]);
 
-  // Live debounced bundle verification whenever clinician customizes draftSelections
+  // Live debounced bundle verification whenever clinician customizes draftSelections (ZERO silent .catch!)
   useEffect(() => {
     if (!open || !result || !isCustomDraftRef.current) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
       setVerifying(true);
+      setVerifyErrorMsg(null);
       void verifyOptimizerBundle(
         buildOptimizeRequest(data, selectedDiseaseCodes, excludedCandidateInns, draftSelections),
         ctrl.signal,
       )
         .then((bundle) => {
+          setVerifyErrorMsg(null);
           setVerifiedBundle(bundle);
+          setAbandonmentAcknowledged(false);
         })
         .catch((err: unknown) => {
           if (err instanceof DOMException && err.name === "AbortError") return;
+          setVerifyErrorMsg(
+            err instanceof Error
+              ? `Error al verificar la combinación seleccionada: ${err.message}`
+              : "No se pudo verificar la combinación seleccionada en el servidor. Reintenta o restablece la solución óptima.",
+          );
         })
         .finally(() => setVerifying(false));
     }, 140);
@@ -1288,7 +1376,7 @@ export function RegimenOptimizerModal({
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [open, data, result, selectedDiseaseCodes, excludedCandidateInns, draftSelections]);
+  }, [open, data, result, selectedDiseaseCodes, excludedCandidateInns, draftSelections, verifyRetryTick]);
 
   const handleSelectProblemOption = (problemId: string, optionId: string) => {
     isCustomDraftRef.current = true;
@@ -1309,6 +1397,8 @@ export function RegimenOptimizerModal({
     const defMap = buildDefaultSelectionMap(result);
     isCustomDraftRef.current = false;
     setDraftSelections(defMap);
+    setVerifyErrorMsg(null);
+    setAbandonmentAcknowledged(false);
     setVerifiedBundle(result.default_full_bundle || null);
     setExpandedSiblingOverrideIds({});
   };
@@ -1336,7 +1426,7 @@ export function RegimenOptimizerModal({
   const toggleDiseaseCode = (code: string) => {
     setSelectedDiseaseCodes((prev) => {
       const base = prev.length > 0 ? prev : result?.inferred_disease_codes || [];
-      return base.includes(code) ? base.filter((c) => c !== code) : [...base, code].slice(0, 6);
+      return base.includes(code) ? base.filter((c) => c !== code) : [...base, code].slice(0, 16);
     });
   };
 
@@ -1390,17 +1480,33 @@ export function RegimenOptimizerModal({
   }, [problems, coverageByProblemId, draftSelections]);
 
   const isDenseProblems = problems.length > 12;
+  const acuteTriageProblems = useMemo(() => {
+    const picked = problems.filter((p) => {
+      const cov = coverageByProblemId[p.problem_id];
+      const kind = cov?.coverage_kind || "unassigned";
+      if (kind === "unassigned") return true;
+      if (p.severity === "critical") return kind !== "auto_resolved_by_sibling_action";
+      if (p.severity === "major" && kind === "resolved_by_direct_action") return true;
+      return false;
+    });
+    return picked.length > 0 ? picked : problems.slice(0, 8);
+  }, [problems, coverageByProblemId]);
+
   const visibleProblems = useMemo(() => {
+    if (clinicalLens === "triage_acute") return acuteTriageProblems;
     if (!isDenseProblems || problemFilter === "all") return problems;
     if (problemFilter === "critical") return problemBuckets.criticalOnly;
     if (problemFilter === "auto_cascade") return problemBuckets.autoCascade;
     if (problemFilter === "monitored") return problemBuckets.monitoredOnly;
     // "direct_action": show actionable/pending problems first; fall back to all if empty
     return problemBuckets.directAction.length > 0 ? problemBuckets.directAction : problems;
-  }, [isDenseProblems, problemFilter, problems, problemBuckets]);
+  }, [clinicalLens, acuteTriageProblems, isDenseProblems, problemFilter, problems, problemBuckets]);
 
   const jumpToProblem = (pid: string) => {
     setViewSurface("guided");
+    if (clinicalLens === "triage_acute" && !acuteTriageProblems.some((p) => p.problem_id === pid)) {
+      setClinicalLens("full_reconciliation");
+    }
     if (isDenseProblems && !visibleProblems.some((p) => p.problem_id === pid)) {
       setProblemFilter("all");
     }
@@ -1424,6 +1530,28 @@ export function RegimenOptimizerModal({
       (c) => c.severity === "critical" || c.severity === "major",
     ),
   );
+  const hasPathologyAbandonment = Boolean(
+    verifiedBundle &&
+      (verifiedBundle.pathology_coverage_preserved === false ||
+        verifiedBundle.verification_status === "pathology_abandonment_risk" ||
+        (verifiedBundle.abandoned_pathology_warnings_es &&
+          verifiedBundle.abandoned_pathology_warnings_es.length > 0)),
+  );
+  const applyBlockedBySafety =
+    verifying ||
+    hasBlockingClash ||
+    Boolean(verifyErrorMsg) ||
+    (hasPathologyAbandonment && !abandonmentAcknowledged);
+
+  const activeBundleSteps = useMemo(
+    () => (verifiedBundle?.steps || []).filter((s) => s.action_type !== "monitor_keep"),
+    [verifiedBundle?.steps],
+  );
+  const passiveMonitorSteps = useMemo(
+    () => (verifiedBundle?.steps || []).filter((s) => s.action_type === "monitor_keep"),
+    [verifiedBundle?.steps],
+  );
+
   const hasReanalyzableMutations = Boolean(
     verifiedBundle?.steps?.some(
       (s) =>
@@ -1444,6 +1572,7 @@ export function RegimenOptimizerModal({
     const set = new Set<string>();
     for (const s of verifiedBundle.steps || []) {
       for (const l of s.monitoring_labs_es || []) set.add(l.trim().toLowerCase());
+      for (const t of s.monitoring_thresholds_es || []) set.add(t.trim().toLowerCase());
     }
     for (const a of verifiedBundle.anchor_monitoring_protocols_es || []) {
       set.add(a.trim().toLowerCase());
@@ -1490,33 +1619,157 @@ export function RegimenOptimizerModal({
           </button>
         </div>
 
-        {/* Sticky Progress Header (Always visible when results loaded!) */}
+        {/* Sticky Progress Header (Anti-automation-bias explicit breakdown + Guardia/UCI 90s triage lens) */}
         {!loading && result && problems.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/75 px-4 py-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                  hasBlockingClash
-                    ? "bg-rose-700 text-white"
-                    : coveredCount === totalCount && totalCount > 0
-                      ? verifiedBundle?.verification_status === "verified_100pct_clean"
-                        ? "bg-emerald-700 text-white"
-                        : "bg-teal-800 text-white"
-                      : "bg-amber-600 text-white"
-                }`}
-              >
-                {verifying ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : hasBlockingClash ? (
-                  <AlertOctagon className="h-3.5 w-3.5" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )}
-                Resueltos {coveredCount}/{totalCount}
-              </span>
+          <div className="space-y-2 border-b border-indigo-100 bg-indigo-50/75 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+                    hasBlockingClash || hasPathologyAbandonment || Boolean(verifyErrorMsg)
+                      ? "bg-rose-700 text-white"
+                      : coveredCount === totalCount && totalCount > 0
+                        ? verifiedBundle?.verification_status === "verified_100pct_clean" &&
+                          (verifiedBundle?.problems_anchor_monitoring_count ?? 0) === 0
+                          ? "bg-emerald-700 text-white"
+                          : "bg-amber-700 text-white"
+                        : "bg-amber-600 text-white"
+                  }`}
+                >
+                  {verifying ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : hasBlockingClash || hasPathologyAbandonment || Boolean(verifyErrorMsg) ? (
+                    <AlertOctagon className="h-3.5 w-3.5" />
+                  ) : (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  )}
+                  {hasPathologyAbandonment
+                    ? "⚠️ Riesgo de abandono terapéutico"
+                    : hasBlockingClash
+                      ? "Choque cruzado activo"
+                      : verifiedBundle?.verification_status === "verified_100pct_clean" &&
+                          (verifiedBundle?.problems_anchor_monitoring_count ?? 0) === 0
+                        ? `Resueltos limpios ${coveredCount}/${totalCount}`
+                        : `Cubiertos ${coveredCount}/${totalCount} (ver desglose)`}
+                </span>
 
-              {/* 1-click problem jump pills (<=16 problems) OR compact priority filter bar (>16 problems) */}
-              {problems.length <= 16 ? (
+                {/* Explicit Anti-Automation-Bias Breakdown Pills (never hides residual monitoring!) */}
+                {verifiedBundle && (
+                  <div
+                    className="flex flex-wrap items-center gap-1 text-[10.5px] font-extrabold"
+                    aria-label="Desglose real de resolución frente a vigilancia residual"
+                  >
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-950 ring-1 ring-emerald-300">
+                      ✓ {verifiedBundle.problems_actively_resolved_count} activos
+                    </span>
+                    {verifiedBundle.problems_auto_resolved_cascade_count > 0 && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900 ring-1 ring-emerald-200">
+                        ⚡ {verifiedBundle.problems_auto_resolved_cascade_count} cascada
+                      </span>
+                    )}
+                    {verifiedBundle.problems_mitigated_count > 0 && (
+                      <span className="rounded-full bg-teal-100 px-2 py-0.5 text-teal-950 ring-1 ring-teal-300">
+                        ◎ {verifiedBundle.problems_mitigated_count} mitigados
+                      </span>
+                    )}
+                    {verifiedBundle.problems_anchor_monitoring_count > 0 && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-950 ring-1 ring-amber-400">
+                        🛡️ {verifiedBundle.problems_anchor_monitoring_count} vigilancia residual
+                      </span>
+                    )}
+                    {verifiedBundle.problems_unresolved_count > 0 && (
+                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-rose-950 ring-1 ring-rose-300">
+                        ○ {verifiedBundle.problems_unresolved_count} pendientes
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {/* Guardia / UCI 90-Second Triage Lens Toggle */}
+                <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-amber-300" role="group" aria-label="Modo de lectura clínica">
+                  <button
+                    type="button"
+                    aria-pressed={clinicalLens === "triage_acute"}
+                    onClick={() => {
+                      setViewSurface("guided");
+                      setClinicalLens("triage_acute");
+                      setStep1Expanded(false);
+                    }}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                      clinicalLens === "triage_acute"
+                        ? "bg-amber-700 text-white"
+                        : "text-amber-950 hover:bg-amber-50"
+                    }`}
+                  >
+                    🚨 Triaje Urgencias ({acuteTriageProblems.length})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={clinicalLens === "full_reconciliation"}
+                    onClick={() => setClinicalLens("full_reconciliation")}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                      clinicalLens === "full_reconciliation"
+                        ? "bg-indigo-900 text-white"
+                        : "text-slate-700 hover:bg-indigo-50"
+                    }`}
+                  >
+                    📋 Conciliación completa ({problems.length})
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handlePrefillOptimal}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-indigo-950 ring-1 ring-indigo-300 transition hover:bg-indigo-100"
+                >
+                  <Sparkles className="h-3 w-3 text-amber-600" />
+                  Pre-llenar óptima
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setContextDrawerOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ring-1 transition ${
+                    contextDrawerOpen || excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0
+                      ? "bg-teal-800 text-white ring-teal-700"
+                      : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  <Stethoscope className="h-3 w-3" />
+                  Contexto / Excluir
+                  {(excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0) && (
+                    <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-extrabold text-indigo-950">
+                      {excludedCandidateInns.length + selectedDiseaseCodes.length}
+                    </span>
+                  )}
+                </button>
+                <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-indigo-200">
+                  <button
+                    type="button"
+                    onClick={() => setViewSurface("guided")}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                      viewSurface === "guided" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
+                    }`}
+                  >
+                    Flujo Guiado ({problems.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewSurface("per_drug")}
+                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                      viewSurface === "per_drug" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
+                    }`}
+                  >
+                    Por Fármaco ({result.drug_groups.length})
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 1-click problem jump pills (<=16 problems) OR compact priority filter bar (>16 problems) */}
+            {clinicalLens === "full_reconciliation" && (
+              problems.length <= 16 ? (
                 <div className="flex flex-wrap items-center gap-1">
                   {problems.map((p) => {
                     const cov = coverageByProblemId[p.problem_id];
@@ -1524,9 +1777,11 @@ export function RegimenOptimizerModal({
                     const pillCls =
                       kind === "resolved_by_direct_action" || kind === "auto_resolved_by_sibling_action"
                         ? "bg-emerald-100 text-emerald-950 ring-emerald-300"
-                        : kind === "mitigated_by_protocol" || kind === "irreducible_anchor_monitoring"
+                        : kind === "mitigated_by_protocol"
                           ? "bg-teal-100 text-teal-950 ring-teal-300"
-                          : "bg-rose-100 text-rose-950 ring-rose-300";
+                          : kind === "irreducible_anchor_monitoring"
+                            ? "bg-amber-100 text-amber-950 ring-amber-300"
+                            : "bg-rose-100 text-rose-950 ring-rose-300";
                     return (
                       <button
                         key={`jump:${p.problem_id}`}
@@ -1579,56 +1834,8 @@ export function RegimenOptimizerModal({
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handlePrefillOptimal}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-indigo-950 ring-1 ring-indigo-300 transition hover:bg-indigo-100"
-              >
-                <Sparkles className="h-3 w-3 text-amber-600" />
-                Pre-llenar solución óptima ({totalCount}/{totalCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setContextDrawerOpen((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ring-1 transition ${
-                  contextDrawerOpen || excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0
-                    ? "bg-teal-800 text-white ring-teal-700"
-                    : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50"
-                }`}
-              >
-                <Stethoscope className="h-3 w-3" />
-                Contexto / Excluir
-                {(excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0) && (
-                  <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-extrabold text-indigo-950">
-                    {excludedCandidateInns.length + selectedDiseaseCodes.length}
-                  </span>
-                )}
-              </button>
-              <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-indigo-200">
-                <button
-                  type="button"
-                  onClick={() => setViewSurface("guided")}
-                  className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
-                    viewSurface === "guided" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
-                  }`}
-                >
-                  Flujo Guiado ({problems.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewSurface("per_drug")}
-                  className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
-                    viewSurface === "per_drug" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
-                  }`}
-                >
-                  Por Fármaco ({result.drug_groups.length})
-                </button>
-              </div>
-            </div>
+              )
+            )}
           </div>
         )}
 
@@ -2005,6 +2212,73 @@ export function RegimenOptimizerModal({
                 )}
               </section>
 
+              {/* LIVE VERIFICATION ERROR BANNER (Zero silent HTTP 422 / network failures!) */}
+              {verifyErrorMsg && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-rose-500 bg-rose-50 p-3.5 text-xs text-rose-950"
+                >
+                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                    <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                    <div className="space-y-0.5">
+                      <div className="font-extrabold text-rose-950">
+                        No se pudo verificar tu combinación personalizada en vivo
+                      </div>
+                      <p className="text-[11px]">{verifyErrorMsg}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setVerifyRetryTick((t) => t + 1)}
+                      className="rounded-lg bg-rose-800 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-rose-900"
+                    >
+                      Reintentar verificación
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handlePrefillOptimal}
+                      className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-rose-950 ring-1 ring-rose-300 hover:bg-rose-100"
+                    >
+                      Restablecer óptima
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* PATHOLOGY ABANDONMENT SAFETY GUARDRAIL + MANDATORY EXPLICIT CONFIRMATION */}
+              {hasPathologyAbandonment && verifiedBundle && (
+                <div
+                  role="alert"
+                  className="space-y-2 rounded-2xl border-2 border-rose-600 bg-rose-50 p-3.5 text-xs text-rose-950"
+                >
+                  <div className="flex items-center gap-2 font-extrabold text-rose-950">
+                    <AlertOctagon className="h-4 w-4 shrink-0 text-rose-700" />
+                    Alerta crítica de cobertura terapéutica — posible abandono de patología activa
+                  </div>
+                  <ul className="list-disc space-y-1 pl-5 text-[11px] font-semibold">
+                    {(verifiedBundle.abandoned_pathology_warnings_es &&
+                    verifiedBundle.abandoned_pathology_warnings_es.length > 0
+                      ? verifiedBundle.abandoned_pathology_warnings_es
+                      : ["La combinación elegida deja al menos una patología esencial sin cobertura terapéutica activa."]
+                    ).map((w, idx) => (
+                      <li key={`aband:${idx}`}>{w}</li>
+                    ))}
+                  </ul>
+                  <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-rose-300 bg-white px-3 py-2 text-[11px] font-extrabold text-rose-950">
+                    <input
+                      type="checkbox"
+                      checked={abandonmentAcknowledged}
+                      onChange={(e) => setAbandonmentAcknowledged(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-rose-700"
+                    />
+                    <span>
+                      He verificado el riesgo de abandono terapéutico y confirmaré la cobertura alternativa con el médico tratante antes de suspender o pausar.
+                    </span>
+                  </label>
+                </div>
+              )}
+
               {/* LIVE CROSS-CANDIDATE CLASH WARNING BANNER + 1-CLICK AUTO-REPAIR */}
               {verifiedBundle && verifiedBundle.cross_candidate_clashes.length > 0 && (
                 <div
@@ -2023,6 +2297,11 @@ export function RegimenOptimizerModal({
                       <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="font-extrabold text-rose-950">{clash.title_es}</div>
                         <p className="text-[11px] text-slate-700">{clash.explanation_es}</p>
+                        {clash.suggested_repair_summary_es && (
+                          <p className="text-[10.5px] font-bold text-indigo-900">
+                            Reparación sugerida: {clash.suggested_repair_summary_es}
+                          </p>
+                        )}
                       </div>
                       {clash.suggested_repair_problem_id && clash.suggested_repair_option_ids.length > 0 && (
                         <button
@@ -2245,15 +2524,32 @@ export function RegimenOptimizerModal({
                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
                                           {opt.suitability_badge_es}
                                         </span>
-                                        {opt.rescue_kind && opt.rescue_kind !== "monitoring_protocol" && (
-                                          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-extrabold text-violet-950 ring-1 ring-violet-300">
-                                            {opt.rescue_kind === "add_enabler"
-                                              ? "➕ Habilitador MBE"
-                                              : opt.rescue_kind === "deprescribe"
-                                                ? "✂️ Deprescripción MBE"
-                                                : opt.rescue_kind === "formulation_switch"
-                                                  ? "🧪 Cambio de sal / EC-MPS"
-                                                  : "🧭 Escalada por Guía"}
+                                        {opt.rescue_kind && (
+                                          <span
+                                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
+                                              opt.rescue_kind === "monitoring_protocol"
+                                                ? "bg-amber-100 text-amber-950 ring-amber-400"
+                                                : "bg-violet-100 text-violet-950 ring-violet-300"
+                                            }`}
+                                          >
+                                            {opt.rescue_kind === "monitoring_protocol"
+                                              ? "⚠️ Riesgo residual bajo vigilancia"
+                                              : opt.rescue_kind === "add_enabler"
+                                                ? "➕ Habilitador MBE"
+                                                : opt.rescue_kind === "deprescribe"
+                                                  ? "✂️ Deprescripción MBE"
+                                                  : opt.rescue_kind === "formulation_switch"
+                                                    ? "🧪 Cambio de sal / EC-MPS"
+                                                    : "🧭 Escalada por Guía"}
+                                          </span>
+                                        )}
+                                        {opt.monitoring_role && (
+                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-extrabold text-slate-800 ring-1 ring-slate-300">
+                                            {opt.monitoring_role === "anchor_surveillance"
+                                              ? "Vigilancia de ancla"
+                                              : opt.monitoring_role === "bridge_monitoring"
+                                                ? "Puente temporal"
+                                                : "Plan primario"}
                                           </span>
                                         )}
                                         {opt.epistemic_layer && (
@@ -2311,16 +2607,28 @@ export function RegimenOptimizerModal({
 
                                       {opt.organ_shift_status !== "none" && opt.organ_shift_warnings_es.length > 0 && (
                                         <div
-                                          className={`flex items-start gap-1 rounded-lg px-2 py-1 text-[10.5px] font-bold ring-1 ${
+                                          className={`space-y-1 rounded-lg px-2 py-1 text-[10.5px] font-bold ring-1 ${
                                             opt.organ_shift_status === "avoid_vulnerable_organ"
                                               ? "bg-rose-50 text-rose-950 ring-rose-300"
                                               : "bg-amber-50 text-amber-950 ring-amber-300"
                                           }`}
                                         >
-                                          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                                          <span>{opt.organ_shift_warnings_es[0]}</span>
+                                          {opt.organ_shift_warnings_es.map((ow, owIdx) => (
+                                            <div key={`ow:${owIdx}`} className="flex items-start gap-1">
+                                              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                                              <span>{ow}</span>
+                                            </div>
+                                          ))}
                                         </div>
                                       )}
+
+                                      {opt.persisting_or_new_conflict_titles_es &&
+                                        opt.persisting_or_new_conflict_titles_es.length > 0 && (
+                                          <div className="rounded-lg border border-amber-300 bg-amber-50/75 px-2.5 py-1 text-[10px] font-semibold text-amber-950">
+                                            <strong>Conflictos persistentes o nuevos en simulación:</strong>{" "}
+                                            {opt.persisting_or_new_conflict_titles_es.join(" · ")}
+                                          </div>
+                                        )}
 
                                       {opt.monitoring_labs_es.length > 0 && (
                                         <div className="flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-900">
@@ -2340,6 +2648,28 @@ export function RegimenOptimizerModal({
                                         <div className="rounded-lg border border-teal-200 bg-teal-50/70 px-2.5 py-1.5 text-[10px] text-teal-950">
                                           <strong className="font-extrabold">Umbrales clínicos de vigilancia:</strong>{" "}
                                           {opt.monitoring_thresholds_es.join(" · ")}
+                                        </div>
+                                      )}
+
+                                      {/* Always-Visible Compact FDA Criterion-4 Audit Proof Strip (Zero hover required!) */}
+                                      {opt.audit_proof && (
+                                        <div
+                                          data-testid="audit-proof-strip"
+                                          className="space-y-0.5 rounded-lg border border-slate-200 bg-slate-50/85 px-2.5 py-1.5 text-[10px] text-slate-700"
+                                        >
+                                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                            <span className="font-extrabold text-indigo-950">
+                                              Base verificable ({opt.audit_proof.epistemic_label_es}):
+                                            </span>
+                                            <span>{opt.audit_proof.guideline_line_es}</span>
+                                            <span>· {opt.audit_proof.organ_state_summary_es}</span>
+                                            <span>· {opt.audit_proof.local_access_summary_es}</span>
+                                          </div>
+                                          {opt.audit_proof.evidence_caveat_es && (
+                                            <div className="font-bold text-amber-900">
+                                              ⚠️ Límite de evidencia: {opt.audit_proof.evidence_caveat_es}
+                                            </div>
+                                          )}
                                         </div>
                                       )}
 
@@ -2381,24 +2711,25 @@ export function RegimenOptimizerModal({
                                     </div>
                                   </div>
 
-                                  {/* Right-side Pillar tags & 1-click Exclude Candidate */}
+                                  {/* Right-side Pillar tags & 1-click Exclude Candidate (supports both switch_drug AND add_enabler!) */}
                                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                                    {opt.action_type === "switch_drug" && opt.replacement_drug_inn_en && (
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          excludeCandidate(
-                                            opt.replacement_drug_inn_en!,
-                                            opt.replacement_drug_es || opt.replacement_drug_inn_en!,
-                                          );
-                                        }}
-                                        className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 transition hover:bg-amber-100"
-                                      >
-                                        <Ban className="h-3 w-3" />
-                                        Excluir {opt.replacement_drug_es?.split(" (")[0]}
-                                      </button>
-                                    )}
+                                    {(opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
+                                      opt.replacement_drug_inn_en && (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            excludeCandidate(
+                                              opt.replacement_drug_inn_en!,
+                                              opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                                            );
+                                          }}
+                                          className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 transition hover:bg-amber-100"
+                                        >
+                                          <Ban className="h-3 w-3" />
+                                          Excluir {opt.replacement_drug_es?.split(" (")[0]}
+                                        </button>
+                                      )}
                                     <div className="flex flex-wrap justify-end gap-1">
                                       {(opt.support_pillar_tags || []).map((tag) => (
                                         <span
@@ -2447,6 +2778,12 @@ export function RegimenOptimizerModal({
                                   {prob.target_mechanistic_profile.example_reference_inns_es.join(", ")}
                                 </div>
                               )}
+                              {prob.target_mechanistic_profile.guideline_basis_es && (
+                                <div>
+                                  <strong>Respaldo de guías:</strong>{" "}
+                                  {prob.target_mechanistic_profile.guideline_basis_es}
+                                </div>
+                              )}
                               <div className="text-[10px] text-amber-900/90">
                                 {prob.target_mechanistic_profile.no_samd_disclaimer_es}
                               </div>
@@ -2457,6 +2794,21 @@ export function RegimenOptimizerModal({
                     </article>
                   );
                 })}
+
+                {clinicalLens === "triage_acute" && visibleProblems.length < problems.length && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50/75 px-3.5 py-2.5 text-xs text-amber-950">
+                    <span className="font-bold">
+                      🚨 Modo Triaje Urgencias: mostrando los {visibleProblems.length} conflictos prioritarios de {problems.length} totales (cambia a Conciliación completa para revisar los {problems.length - visibleProblems.length} restantes).
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setClinicalLens("full_reconciliation")}
+                      className="rounded-lg bg-indigo-900 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-indigo-800"
+                    >
+                      Ver conciliación completa ({problems.length})
+                    </button>
+                  </div>
+                )}
 
                 {/* Compact collapsible drawer for auto-resolved / monitored siblings in >=13-problem regimens */}
                 {isDenseProblems &&
@@ -2570,6 +2922,15 @@ export function RegimenOptimizerModal({
                                     −{opt.risk_reduction_pct} % riesgo
                                   </span>
                                 )}
+                                {opt.epistemic_layer && (
+                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-extrabold text-slate-800 ring-1 ring-slate-300">
+                                    {opt.epistemic_layer === "E1_DIRECT"
+                                      ? "E1 · Directa"
+                                      : opt.epistemic_layer === "E2_MECHANISTIC"
+                                        ? "E2 · Mecanística"
+                                        : "E3 · Orientativa"}
+                                  </span>
+                                )}
                               </div>
                               <div className="text-xs font-extrabold text-slate-950">{opt.title_es}</div>
                               <p className="text-[11px] text-slate-700">
@@ -2583,6 +2944,18 @@ export function RegimenOptimizerModal({
                                   <strong>PGx:</strong> {opt.pgx_basis_es}
                                 </p>
                               )}
+                              {opt.organ_shift_warnings_es && opt.organ_shift_warnings_es.length > 0 && (
+                                <div className="space-y-0.5 rounded-lg bg-amber-50 px-2 py-1 text-[10.5px] font-bold text-amber-950 ring-1 ring-amber-300">
+                                  {opt.organ_shift_warnings_es.map((w, wi) => (
+                                    <div key={`pdow:${wi}`}>⚠️ {w}</div>
+                                  ))}
+                                </div>
+                              )}
+                              {opt.monitoring_thresholds_es && opt.monitoring_thresholds_es.length > 0 && (
+                                <div className="rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-[10px] text-teal-950">
+                                  <strong>Umbrales de vigilancia:</strong> {opt.monitoring_thresholds_es.join(" · ")}
+                                </div>
+                              )}
                             </div>
                             <div className="flex flex-col items-end gap-1.5 shrink-0">
                               <button
@@ -2592,7 +2965,10 @@ export function RegimenOptimizerModal({
                               >
                                 {isApplied ? "✓ Aplicado" : "Aplicar al Plan"}
                               </button>
-                              {opt.action_type === "switch_drug" && opt.replacement_drug_es && (
+                              {((opt.action_type === "switch_drug" && opt.replacement_drug_es) ||
+                                (opt.action_type === "add_enabler" && opt.replacement_drug_es) ||
+                                opt.action_type === "deprescribe" ||
+                                (opt.action_type === "formulation_switch" && opt.confirmed_formulation_code)) && (
                                 <button
                                   type="button"
                                   onClick={() => onApplySingleOption(opt, true)}
@@ -2602,21 +2978,22 @@ export function RegimenOptimizerModal({
                                   Aplicar y Re-analizar
                                 </button>
                               )}
-                              {opt.action_type === "switch_drug" && opt.replacement_drug_inn_en && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    excludeCandidate(
-                                      opt.replacement_drug_inn_en!,
-                                      opt.replacement_drug_es || opt.replacement_drug_inn_en!,
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
-                                >
-                                  <Ban className="h-3 w-3" />
-                                  Excluir
-                                </button>
-                              )}
+                              {(opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
+                                opt.replacement_drug_inn_en && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      excludeCandidate(
+                                        opt.replacement_drug_inn_en!,
+                                        opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                                  >
+                                    <Ban className="h-3 w-3" />
+                                    Excluir
+                                  </button>
+                                )}
                             </div>
                           </div>
                         </div>
@@ -2629,8 +3006,83 @@ export function RegimenOptimizerModal({
           )}
         </div>
 
-        {/* Sticky Step 3 Action Footer */}
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+        {/* Sticky Step 3 Action Footer + Consolidated Steps Preview (Active Priority vs Passive Surveillance) */}
+        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 space-y-2.5">
+          {verifiedBundle && verifiedBundle.steps.length > 0 && (
+            <div className="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-[11px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStep3PreviewOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950"
+                >
+                  {step3PreviewOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  Vista previa consolidada a aplicar ({activeBundleSteps.length} cambio(s) activo(s) · {passiveMonitorSteps.length} vigilancia(s))
+                </button>
+                {passiveMonitorSteps.length > 0 && step3PreviewOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setStep3PassiveExpanded((v) => !v)}
+                    className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                  >
+                    {step3PassiveExpanded
+                      ? "Ocultar vigilancia pasiva"
+                      : `Ver vigilancia pasiva y umbrales (${passiveMonitorSteps.length})`}
+                  </button>
+                )}
+              </div>
+
+              {step3PreviewOpen && (
+                <div className="mt-2 max-h-36 space-y-1.5 overflow-y-auto pr-1">
+                  {activeBundleSteps.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-900">
+                        Cambios activos prioritarios ({activeBundleSteps.length})
+                      </div>
+                      {activeBundleSteps.map((st) => (
+                        <div
+                          key={`s3a:${st.option_id}`}
+                          className="rounded-lg border border-indigo-100 bg-indigo-50/45 px-2.5 py-1 text-[10.5px] text-slate-900"
+                        >
+                          <span className="font-extrabold">{st.summary_es}</span>
+                          {st.suggested_timing_note_es && (
+                            <span className="text-slate-600"> — {st.suggested_timing_note_es}</span>
+                          )}
+                          {st.monitoring_thresholds_es && st.monitoring_thresholds_es.length > 0 && (
+                            <div className="mt-0.5 text-[10px] font-semibold text-teal-900">
+                              Umbrales: {st.monitoring_thresholds_es.join(" · ")}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {passiveMonitorSteps.length > 0 && step3PassiveExpanded && (
+                    <div className="space-y-1 border-t border-slate-100 pt-1.5">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+                        Vigilancia pasiva con umbrales ({passiveMonitorSteps.length})
+                      </div>
+                      {passiveMonitorSteps.map((st) => (
+                        <div
+                          key={`s3p:${st.option_id}`}
+                          className="rounded-lg border border-amber-200 bg-amber-50/45 px-2.5 py-1 text-[10.5px] text-slate-900"
+                        >
+                          <span className="font-bold">{st.summary_es}</span>
+                          {st.monitoring_thresholds_es && st.monitoring_thresholds_es.length > 0 && (
+                            <div className="mt-0.5 text-[10px] font-semibold text-amber-950">
+                              Umbrales: {st.monitoring_thresholds_es.join(" · ")}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-0.5">
               {verifiedBundle && problems.length > 0 ? (
@@ -2642,7 +3094,7 @@ export function RegimenOptimizerModal({
                     <span>{verifiedBundle.status_badge_es}</span>
                     <span className="font-semibold text-slate-600">
                       · {verifiedBundle.minimal_steps_count} paso(s) mínimo(s)
-                      {totalMonitoringLabsCount > 0 ? ` · ${totalMonitoringLabsCount} lab(s) de seguimiento` : ""}
+                      {totalMonitoringLabsCount > 0 ? ` · ${totalMonitoringLabsCount} criterio(s)/lab(s) de seguimiento` : ""}
                     </span>
                   </div>
                   <p className="text-[10.5px] text-slate-600">
@@ -2670,7 +3122,7 @@ export function RegimenOptimizerModal({
                 <>
                   <button
                     type="button"
-                    disabled={verifying || hasBlockingClash}
+                    disabled={applyBlockedBySafety}
                     onClick={() => onApplyBundle(verifiedBundle, false, resumeDaysByOption)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-950 disabled:cursor-not-allowed disabled:opacity-45"
                   >
@@ -2680,7 +3132,7 @@ export function RegimenOptimizerModal({
                   {hasReanalyzableMutations && (
                     <button
                       type="button"
-                      disabled={verifying || hasBlockingClash}
+                      disabled={applyBlockedBySafety}
                       onClick={() => onApplyBundle(verifiedBundle, true, resumeDaysByOption)}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-45"
                     >

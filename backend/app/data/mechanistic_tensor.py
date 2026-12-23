@@ -22,6 +22,7 @@ from app.data.atc4_mechanistic_priors import (
 )
 from app.data.cyp_phenoconversion import (
     ENZYME_ROLES_BY_DRUG,
+    GERIATRIC_ALERTS_ES,
     HEPATIC_ALERTS_ES,
     PD_RISK_TAGS,
     RENAL_ALERTS_ES,
@@ -50,6 +51,7 @@ from app.data.hospital_safety_catalog import (
     HYPONATREMIA_SIADH_TRIGGERS,
     K_DEPLETING_DIURETICS,
     K_SPARING_AGENTS,
+    PCAB_INNS,
     RAAS_BLOCKERS,
     SGLT2_INHIBITORS,
     SYSTEMIC_NSAIDS,
@@ -62,6 +64,217 @@ from app.data.transversal_meta import TRANSVERSAL_META_BY_INN
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS
 
 EpistemicLayer = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
+OnsetTitrationProfile = Literal["immediate_loadable", "days", "slow_titration_weeks"]
+ActiveRenalMetaboliteRisk = Literal["none", "caution_ckd3", "avoid_ckd3_plus", "avoid_ckd4_hd"]
+SubstitutePolicy = Literal["preferred", "standard", "caution_only", "never_suggest_auto"]
+FormularyMaturityTier = Literal["universal", "wide", "restricted"]
+
+# First-class clinical restriction sets hydrated cleanly into the Unified Tensor (v2.33.0)
+_SLOW_TITRATION_WEEKS_INNS: frozenset[str] = frozenset({
+    "lamotrigine", "cenobamate", "clozapine", "tiagabine", "topiramate",
+})
+_IMMEDIATE_LOADABLE_INNS: frozenset[str] = frozenset({
+    "phenytoin", "fosphenytoin", "levetiracetam", "lacosamide", "valproic acid", "phenobarbital",
+    "midazolam", "lorazepam", "diazepam", "fentanyl", "morphine", "hydromorphone", "ketorolac",
+    "salbutamol", "terbutaline", "fenoterol", "ipratropium", "epinephrine", "norepinephrine",
+    "insulin regular", "insulin aspart", "insulin lispro", "heparin", "enoxaparin", "amiodarone",
+    "adenosine", "esmolol", "labetalol", "nicardipine",
+})
+_AVOID_CKD3_PLUS_METABOLITE_INNS: frozenset[str] = frozenset({"glibenclamide", "meperidine"})
+_AVOID_CKD4_HD_METABOLITE_INNS: frozenset[str] = frozenset({
+    "codeine", "tramadol", "morphine", "gliclazide", "glimepiride", "metformin",
+    "dabigatran", "nitrofurantoin", "baclofen", "allopurinol", "alendronate",
+    "risedronate", "ibandronate", "zoledronic acid", "fondaparinux", "rivaroxaban", "edoxaban",
+})
+_CAUTION_CKD3_METABOLITE_INNS: frozenset[str] = frozenset({
+    "oxycodone", "hydromorphone", "tapentadol", "bupropion", "venlafaxine",
+    "desvenlafaxine", "duloxetine", "hydroxyzine", "gabapentin", "pregabalin",
+    "amantadine", "famotidine", "sulpiride", "atenolol", "nadolol",
+})
+_ANTIDOTE_REVERSAL_INNS: frozenset[str] = frozenset({
+    "vitamin k", "phytomenadione", "protamine", "idarucizumab", "andexanet alfa",
+    "naloxone", "flumazenil", "sugammadex", "acetylcysteine", "calcium folinate", "mesna",
+    "deferasirox", "deferiprone", "deferoxamine",
+})
+_UNIVERSAL_FORMULARY_INNS: frozenset[str] = frozenset({
+    "pantoprazole", "omeprazole", "famotidine", "losartan", "enalapril", "amlodipine",
+    "hydrochlorothiazide", "furosemide", "spironolactone", "bisoprolol", "metoprolol",
+    "carvedilol", "atorvastatin", "rosuvastatin", "pravastatin", "simvastatin", "ezetimibe",
+    "aspirin", "clopidogrel", "warfarin", "enoxaparin", "heparin", "metformin", "insulin glargine",
+    "insulin isophane", "insulin regular", "sitagliptin", "linagliptin", "empagliflozin",
+    "dapagliflozin", "acetaminophen", "ibuprofen", "naproxen", "sertraline", "escitalopram",
+    "citalopram", "venlafaxine", "duloxetine", "mirtazapine", "gabapentin", "pregabalin",
+    "levetiracetam", "valproic acid", "carbamazepine", "levothyroxine", "allopurinol",
+    "amoxicillin", "clavulanic acid", "ceftriaxone", "cefepime", "meropenem", "vancomycin",
+    "azithromycin", "doxycycline", "ciprofloxacin", "levofloxacin", "metronidazole",
+    "fluconazole", "salbutamol", "budesonide", "tiotropium", "cetirizine", "loratadine",
+    "prednisone", "prednisolone", "dexamethasone", "hydrocortisone", "ondansetron",
+    "lactulose", "tamsulosin", "alendronate", "fentanyl", "hydromorphone", "buprenorphine",
+})
+_RESTRICTED_FORMULARY_INNS: frozenset[str] = frozenset({
+    "fexuprazan", "vonoprazan", "tegoprazan", "patiromer", "sodium zirconium cyclosilicate",
+    "isavuconazole", "posaconazole", "fidaxomicin", "ceftazidime/avibactam", "daptomycin",
+    "dalbavancin", "tedizolid", "finerenone", "sacubitril/valsartan", "semaglutide",
+    "tirzepatide", "dulaglutide", "mirabegron", "vibegron", "daridorexant", "suvorexant",
+    "lemborexant", "safinamide", "opicapone", "rotigotine", "pimavanserin", "valbenazine",
+    "tofacitinib", "baricitinib", "upadacitinib", "adalimumab", "ocrelizumab", "rituximab",
+    "fingolimod", "siponimod", "ozanimod", "resmetirom", "obeticholic acid", "mavacamten",
+    "iloprost", "selexipag", "bosentan", "ambrisentan", "macitentan", "riociguat",
+    "lacosamide", "brivaracetam", "cenobamate", "perampanel", "rufinamide", "vigabatrin",
+    "stiripentol", "fenfluramine", "dexlansoprazole", "rabeprazole", "desvenlafaxine",
+    "vortioxetine", "vilazodone", "agomelatine", "bilastine", "rupatadine", "edoxaban",
+})
+_NEVER_SUGGEST_AUTO_INNS: frozenset[str] = frozenset({
+    "codeine", "meperidine", "glibenclamide", "metoclopramide", "domperidone", "cinitapride",
+    "hydroxyzine", "chlorpheniramine", "diphenhydramine", "promethazine", "oxybutynin",
+    "cyclobenzaprine", "carisoprodol", "orphenadrine", "indomethacin", "ketorolac", "piroxicam",
+    "iloprost", "selexipag", "adenosine", "mavacamten", "vigabatrin", "rufinamide",
+    "fenfluramine", "stiripentol", "terbinafine", "paromomycin", "calcium gluconate",
+    "midodrine", "ergotamine", "methysergide",
+})
+_SABA_RESCUE_INNS: frozenset[str] = frozenset({"salbutamol", "terbutaline", "fenoterol"})
+_ICS_CONTROLLER_INNS: frozenset[str] = frozenset({
+    "budesonide", "beclometasone", "fluticasone", "mometasone", "ciclesonide",
+})
+_MRSA_GRAM_POS_INNS: frozenset[str] = frozenset({
+    "linezolid", "vancomycin", "daptomycin", "teicoplanin", "tedizolid", "dalbavancin", "ceftaroline",
+})
+_HERBAL_NON_RX_DIABETES_EXCLUSIONS: frozenset[str] = frozenset({
+    "berberine", "alpha lipoic acid", "horse chestnut", "cinnamon", "bitter melon", "fenugreek",
+})
+
+
+def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
+    """Deterministic atomic TherapeuticPillarId hydration from WHO ATC & curated clinical taxonomy (0 adverse-PD leaks!)."""
+    if inn in _ANTIDOTE_REVERSAL_INNS or atc4 in ("V03AB", "B02BA"):
+        return ["anticoagulant_reversal_antidote"]
+    if inn in _HERBAL_NON_RX_DIABETES_EXCLUSIONS:
+        return ["herbal_supplement_adjunct"]
+    if inn in _MRSA_GRAM_POS_INNS:
+        return ["antibacterial_mrsa", "antibacterial_systemic"]
+    if inn in _SABA_RESCUE_INNS:
+        return ["bronchodilation_rescue_saba"]
+    if inn in _ICS_CONTROLLER_INNS:
+        return ["asthma_controller_ics"]
+
+    out: list[str] = []
+    if atc4 in ("A02BC", "A02BA", "A02AD"):
+        out.append("gastric_acid_suppression")
+    elif atc4 == "A02BX":
+        if inn in ("sodium alginate", "sucralfate", "bismuth subcitrate", "bismuth subsalicylate", "misoprostol", "rebamipide"):
+            out.extend(["gastric_acid_suppression", "gerd_barrier"])
+    elif atc4 in ("A04AA", "A04AD", "A03FA"):
+        out.append("antiemetic_gi")
+    elif atc4 in ("A06AA", "A06AB", "A06AD", "A06AG", "A06AX"):
+        out.append("gi_laxative")
+    elif atc4 in ("A07DA", "A07XA", "A07BC"):
+        out.append("antidiarrheal")
+    elif atc4 == "A07EC":
+        out.append("ibd_aminosalicylate")
+    elif atc4 in ("A10AA", "A10AB", "A10AC", "A10AD"):
+        out.append("glycemic_control_prandial")
+    elif atc4 == "A10AE":
+        out.append("glycemic_control_basal")
+    elif atc4.startswith("A10B") and inn not in _HERBAL_NON_RX_DIABETES_EXCLUSIONS:
+        out.append("glycemic_control_dm2")
+    elif atc4 in ("A11CC", "A11DA", "A11EA", "A11GA", "A12AA", "A12BA", "A12CC", "B03AA", "B03AB", "B03BA", "B03BB"):
+        out.append("mineral_vitamin_supplement")
+    elif atc4 in ("B01AA", "B01AB", "B01AE", "B01AF") or inn in ("fondaparinux", "bivalirudin", "argatroban"):
+        out.append("anticoagulation_systemic")
+    elif atc4 == "B01AC":
+        out.append("antiplatelet_cv")
+    elif atc4 in ("C01AA", "C08DA", "C08DB"):
+        out.append("rate_control_af")
+    elif atc4 in ("C01BA", "C01BB", "C01BC", "C01BD"):
+        out.append("rhythm_control_af")
+    elif atc4 in ("C01DA", "C01EB"):
+        if inn != "ivabradine":
+            out.append("antianginal_vasodilator")
+        else:
+            out.extend(["rate_control_af", "hfref_mortality_pillar"])
+    elif atc4 in ("C02AB", "C02AC", "C02CA", "C02DB", "C03AA", "C03BA", "C03CA", "C03DA", "C03DB", "C07AA", "C07AB", "C07AG", "C08CA", "C09AA", "C09CA", "C09DX", "C09XA"):
+        out.append("hta_bp_control")
+        if atc4 in ("C07AA", "C07AB", "C07AG"):
+            out.append("rate_control_af")
+        if atc4 in ("C09AA", "C09CA", "C09DX"):
+            out.extend(["raas_blockade", "cardiorenal_protection"])
+    elif atc4 in ("C10AA", "C10AX"):
+        if inn in ("ezetimibe", "evolocumab", "alirocumab", "inclisiran", "bempedoic acid", "icosapent ethyl") or atc4 == "C10AA":
+            out.append("lipid_lowering_cv")
+    elif atc4 in ("C10AB", "C10AC"):
+        out.append("lipid_lowering_cv")
+    elif atc4 in ("G03AA", "G03AB", "G03AC", "G03AD"):
+        out.append("hormonal_contraception")
+    elif atc4 in ("G04CA", "G04CB"):
+        out.append("bph_luts")
+    elif atc4 == "G04BD":
+        out.append("oab_bladder_control")
+    elif atc4 == "H02AB":
+        out.extend(["antiinflammatory_steroid", "immunosuppression_systemic"])
+    elif atc4 == "H03AA":
+        out.append("thyroid_replacement")
+    elif atc4 in ("H03BA", "H03BB"):
+        out.append("antithyroid")
+    elif atc4.startswith("J01"):
+        out.append("antibacterial_systemic")
+    elif atc4.startswith("J02"):
+        out.append("antifungal_systemic")
+    elif atc4.startswith("J04"):
+        out.append("antitubercular")
+    elif atc4 in ("J05AE", "J05AF", "J05AG", "J05AJ", "J05AR"):
+        out.append("antiviral_hiv_chronic")
+    elif atc4.startswith("J05"):
+        out.append("antiviral_acute")
+    elif atc4.startswith("L01"):
+        out.append("oncology_antineoplastic")
+    elif atc4 == "L04AD" or inn in ("mycophenolate", "sirolimus", "everolimus", "belatacept"):
+        out.extend(["immunosuppression_transplant", "immunosuppression_systemic"])
+    elif atc4 in ("L04AB", "L04AC", "L04AF", "L04AX") or inn in ("methotrexate", "leflunomide", "hydroxychloroquine", "sulfasalazine", "azathioprine"):
+        out.extend(["autoimmune_dmard", "immunosuppression_systemic"])
+    elif atc4 == "L04AE" or inn in ("ocrelizumab", "ofatumumab", "glatiramer", "interferon beta-1a", "dimethyl fumarate", "natalizumab", "cladribine"):
+        out.append("ms_dmt")
+    elif atc4.startswith("M01A"):
+        out.extend(["analgesia_antiinflammatory", "analgesia_acute"])
+    elif atc4 == "M04AA" or inn in ("probenecid", "benzbromarone", "lesinurad"):
+        out.append("urate_lowering_gout")
+    elif atc4 == "M04AC" or inn == "colchicine":
+        out.append("gout_flare_acute")
+    elif atc4 in ("M05BA", "M05BB", "M05BX"):
+        out.append("bone_antiresorptive")
+    elif atc4 in ("N02AA", "N02AB", "N02AE", "N02AJ", "N02AX"):
+        out.append("analgesia_opioid")
+    elif atc4 in ("N02BE", "N02BB"):
+        out.extend(["analgesia_non_nsaid", "analgesia_acute"])
+    elif atc4 == "N02BF":
+        out.extend(["neuropathic_pain", "antiepileptic"])
+    elif atc4 == "N02CC":
+        out.append("migraine_acute")
+    elif atc4.startswith("N03A"):
+        out.append("antiepileptic")
+    elif atc4.startswith("N04"):
+        out.append("parkinson_motor")
+    elif atc4.startswith("N05A"):
+        out.append("antipsychotic_mood")
+    elif atc4 in ("N05BA", "N05CD", "N05CF", "N05CH", "N05CM"):
+        out.append("sleep_anxiety_sedative")
+    elif atc4 in ("N06AA", "N06AB", "N06AF", "N06AG", "N06AX"):
+        if atc4 != "N06AX" or inn in ("mirtazapine", "trazodone", "bupropion", "venlafaxine", "desvenlafaxine", "duloxetine", "vortioxetine", "vilazodone", "agomelatine", "milnacipran", "reboxetine"):
+            out.append("depression_anxiety")
+        if inn == "trazodone":
+            out.append("sleep_anxiety_sedative")
+    elif atc4 in ("N06DA", "N06DX"):
+        out.append("dementia_cognitive")
+    elif atc4 == "R03AC":
+        out.append("bronchodilation_beta2")
+    elif atc4 == "R03BA":
+        out.append("asthma_controller_ics")
+    elif atc4 == "R03BB":
+        out.append("bronchodilation_lama")
+    elif atc4 in ("R03DC", "R03DA"):
+        out.append("asthma_copd_controller")
+    elif atc4.startswith("R06A"):
+        out.append("antihistamine_allergy")
+    return out
 
 # Canonical 16 signed physiological PD axes (all values in [-1.0, +1.0])
 PD_AXES: tuple[str, ...] = (
@@ -182,11 +395,16 @@ class DrugMechanisticTensor:
     route_f_sys: dict[str, float] = field(default_factory=dict)
     # Block B — Signed 16-axis physiological PD vector [-1, +1]
     phi_pd: dict[str, float] = field(default_factory=dict)
-    # Block C — Targets, physiological goals & MBE guideline lines
+    # Block C — Targets, atomic therapeutic pillars & MBE guideline lines
     targets: dict[str, float] = field(default_factory=dict)
     physiological_goals: tuple[str, ...] = ()
+    therapeutic_pillars: tuple[str, ...] = ()
     guideline_lines: dict[str, tuple[float, str]] = field(default_factory=dict)
     discontinuation_criticality: float = 0.35
+    onset_titration_profile: OnsetTitrationProfile = "days"
+    active_renal_metabolite_risk: ActiveRenalMetaboliteRisk = "none"
+    substitute_policy: SubstitutePolicy = "standard"
+    formulary_maturity_tier: FormularyMaturityTier = "wide"
     # Block D — Epistemic Provenance & Uncertainty
     epistemic_layer: EpistemicLayer = "E2_MECHANISTIC"
     provenance: str = "hydrated_kb"
@@ -399,7 +617,9 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
         acb_val = ACB_SCORE_BY_INN.get(inn, 0)
         if acb_val > 0 or "anticholinergic" in pd_tags:
             phi["acb"] = _merge_signed(phi["acb"], {1: 0.30, 2: 0.65, 3: 1.00}.get(acb_val, 0.55))
-        if inn in SEDATIVE_BURDEN_INNS or inn in HEPATIC_ENCEPHALOPATHY_PRECIPITANTS or "cns_depression" in pd_tags:
+        # Separate true CNS depressants from indirect HE precipitants (PPIs/P-CABs/diuretics are NOT CNS sedatives!)
+        he_cns_direct = HEPATIC_ENCEPHALOPATHY_PRECIPITANTS - CLASSIC_PPIS - PCAB_INNS - K_DEPLETING_DIURETICS
+        if inn in SEDATIVE_BURDEN_INNS or inn in he_cns_direct or "cns_depression" in pd_tags:
             phi["cns_sed"] = _merge_signed(phi["cns_sed"], 0.65)
         if "seizure_threshold" in pd_tags and phi["cns_sed"] == 0.0:
             phi["cns_sed"] = -0.35
@@ -424,7 +644,7 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
                 if k in phi:
                     phi[k] = _clamp(v)
 
-        # --- Block C: Molecular Targets, Goals & Guideline Lines ---
+        # --- Block C: Molecular Targets, Atomic Therapeutic Pillars & Guideline Lines ---
         targets: dict[str, float] = dict(prior.targets) if prior else {}
         if cur and cur.targets:
             targets.update(cur.targets)
@@ -433,15 +653,61 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
             for g in cur.physiological_goals:
                 if g not in goals_set:
                     goals_set.append(g)
+        for p_id in _infer_atc_therapeutic_pillars(inn, atc, atc4):
+            if p_id not in goals_set:
+                goals_set.append(p_id)
+        if inn in _SABA_RESCUE_INNS and "bronchodilation_beta2" in goals_set:
+            goals_set = [g for g in goals_set if g != "bronchodilation_beta2"]
+            if "bronchodilation_rescue_saba" not in goals_set:
+                goals_set.insert(0, "bronchodilation_rescue_saba")
+        if inn in _ANTIDOTE_REVERSAL_INNS:
+            goals_set = ["anticoagulant_reversal_antidote"]
+        if inn in _HERBAL_NON_RX_DIABETES_EXCLUSIONS:
+            goals_set = ["herbal_supplement_adjunct"]
 
         g_lines: dict[str, tuple[float, str]] = {}
+        has_avoid_caution_role = False
+        has_first_line_role = False
         for role in DRUG_GUIDELINE_ROLES_MULTI.get(inn, ()):
             gid = getattr(role, "guideline_id", "")
             lcode = getattr(role, "treatment_line_code", "")
             grade = getattr(role, "recommendation_grade_es", None) or "Guía MBE"
             lscore = _LINE_SCORE_MAP.get(lcode, 0.50)
+            if lcode == "avoid_caution":
+                has_avoid_caution_role = True
+            elif lcode in ("first_line", "first_line_comorbidity"):
+                has_first_line_role = True
             if gid and (gid not in g_lines or lscore > g_lines[gid][0]):
                 g_lines[gid] = (lscore, grade)
+
+        onset_prof: OnsetTitrationProfile = (
+            "slow_titration_weeks"
+            if inn in _SLOW_TITRATION_WEEKS_INNS
+            else ("immediate_loadable" if inn in _IMMEDIATE_LOADABLE_INNS else "days")
+        )
+        renal_metab_risk: ActiveRenalMetaboliteRisk = (
+            "avoid_ckd3_plus"
+            if inn in _AVOID_CKD3_PLUS_METABOLITE_INNS
+            else (
+                "avoid_ckd4_hd"
+                if inn in _AVOID_CKD4_HD_METABOLITE_INNS
+                else ("caution_ckd3" if inn in _CAUTION_CKD3_METABOLITE_INNS else "none")
+            )
+        )
+        if inn in _NEVER_SUGGEST_AUTO_INNS or (has_avoid_caution_role and not has_first_line_role):
+            sub_policy: SubstitutePolicy = "never_suggest_auto"
+        elif inn in GERIATRIC_ALERTS_ES or has_avoid_caution_role:
+            sub_policy = "caution_only"
+        elif has_first_line_role and inn in _UNIVERSAL_FORMULARY_INNS:
+            sub_policy = "preferred"
+        else:
+            sub_policy = "standard"
+
+        form_tier: FormularyMaturityTier = (
+            "universal"
+            if inn in _UNIVERSAL_FORMULARY_INNS
+            else ("restricted" if inn in _RESTRICTED_FORMULARY_INNS else "wide")
+        )
 
         disc_cls = getattr(tm, "discontinuation_class", "md_guided_pause_possible") if tm else "md_guided_pause_possible"
         disc_crit = {"never_stop_abruptly": 0.90, "taper_required": 0.70, "md_guided_pause_possible": 0.35}.get(disc_cls, 0.35)
@@ -500,8 +766,13 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
             phi_pd=phi,
             targets=targets,
             physiological_goals=tuple(goals_set),
+            therapeutic_pillars=tuple(goals_set),
             guideline_lines=g_lines,
             discontinuation_criticality=disc_crit,
+            onset_titration_profile=onset_prof,
+            active_renal_metabolite_risk=renal_metab_risk,
+            substitute_policy=sub_policy,
+            formulary_maturity_tier=form_tier,
             epistemic_layer=ep_layer,
             provenance=prov,
             sigma_pk=round(sig_pk, 3),
@@ -565,6 +836,7 @@ def infer_mechanistic_tensor(
             phi_pd=phi,
             targets=dict(prior.targets) if prior else {},
             physiological_goals=prior.physiological_goals if prior else (),
+            therapeutic_pillars=prior.physiological_goals if prior else (),
             guideline_lines={},
             discontinuation_criticality=0.45,
             epistemic_layer="E2_MECHANISTIC",
@@ -603,6 +875,7 @@ def infer_mechanistic_tensor(
         phi_pd={ax: 0.0 for ax in PD_AXES},
         targets={},
         physiological_goals=(),
+        therapeutic_pillars=(),
         guideline_lines={},
         discontinuation_criticality=0.50,
         epistemic_layer="E3_EXPLORATORY",
@@ -657,3 +930,23 @@ def compute_epistemic_min(layers: list[EpistemicLayer]) -> EpistemicLayer:
     rank = {"E1_DIRECT": 2, "E2_MECHANISTIC": 1, "E3_EXPLORATORY": 0}
     inv = {2: "E1_DIRECT", 1: "E2_MECHANISTIC", 0: "E3_EXPLORATORY"}
     return inv[min(rank.get(l, 0) for l in layers)]  # type: ignore[return-value]
+
+
+@lru_cache(maxsize=4096)
+def shares_therapeutic_pillar(inn_a: str, inn_b: str) -> bool:
+    """Strict therapeutic-pillar equivalence contract (v2.33.0): blocks cross-indication swaps by construction."""
+    a = (inn_a or "").strip().lower()
+    b = (inn_b or "").strip().lower()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    ta = infer_mechanistic_tensor(a)
+    tb = infer_mechanistic_tensor(b)
+    pa = set(ta.therapeutic_pillars or ta.physiological_goals)
+    pb = set(tb.therapeutic_pillars or tb.physiological_goals)
+    if pa and pb:
+        return bool(pa & pb)
+    if ta.atc4 and ta.atc4 == tb.atc4 and not ta.is_heterogeneous_x_bucket:
+        return True
+    return False

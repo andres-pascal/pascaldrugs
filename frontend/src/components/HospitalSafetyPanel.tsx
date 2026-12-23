@@ -223,9 +223,13 @@ export function HospitalSafetyPanel({
   const settingBadge =
     assessment.care_setting === "icu"
       ? "UCI / Crítico"
-      : assessment.care_setting === "hospital_ward"
-        ? "Hospitalario · Sala / Piso"
-        : "4 Ejes Clínicos";
+      : assessment.care_setting === "emergency_ed"
+        ? "Hospitalario · Guardia / Urgencias"
+        : assessment.care_setting === "hospital_ward"
+          ? "Hospitalario · Sala / Piso"
+          : assessment.care_setting === "outpatient_complex"
+            ? "Ambulatorio · Polifarmacia compleja"
+            : "4 Ejes Clínicos";
 
   return (
     <section

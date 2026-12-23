@@ -98,6 +98,10 @@ _SYSTEMIC_EXCEPTIONS_NEVER_EXCLUDED: frozenset[str] = frozenset(
 _OPHTHALMIC_SYSTEMIC_BB_INNS: frozenset[str] = frozenset({"timolol", "betaxolol", "carteolol"})
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=2048)
 def is_local_non_systemic_drug(inn_en: str) -> bool:
     """Return True when a medication is strictly local/topical/inhaled and should not load systemic organs."""
     clean = (inn_en or "").strip().lower()
@@ -999,7 +1003,7 @@ def compute_organ_convergence_diff(
         if rank_a > rank_b:
             direction = "worsened"
             if vuln and band_a == "atencion":
-                worst_status = "avoid_vulnerable_organ" if (oid in ("renal", "hepatic") and (clr_a - clr_b >= 2 or cau_a > cau_b)) else (
+                worst_status = "avoid_vulnerable_organ" if (oid in ("renal", "hepatic", "cns_acb") and (clr_a - clr_b >= 2 or cau_a > cau_b)) else (
                     "avoid_vulnerable_organ" if worst_status == "avoid_vulnerable_organ" else "caution_monitor"
                 )
             elif worst_status == "none":
@@ -1010,7 +1014,7 @@ def compute_organ_convergence_diff(
             warnings.append(summary)
         elif vuln and (cau_a > cau_b or (cau_a == cau_b and clr_a > clr_b)):
             direction = "tradeoff_caution"
-            if oid in ("renal", "hepatic") and (clr_a - clr_b >= 2 or cau_a - cau_b >= 2):
+            if oid in ("renal", "hepatic", "cns_acb") and (clr_a - clr_b >= 2 or cau_a - cau_b >= 2):
                 worst_status = "avoid_vulnerable_organ"
             elif worst_status == "none":
                 worst_status = "caution_monitor"

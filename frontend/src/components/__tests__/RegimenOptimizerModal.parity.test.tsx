@@ -1,0 +1,401 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { RegimenOptimizerModal } from "../RegimenOptimizerModal";
+import type { AnalyzeResponse, FullResolutionBundle, RegimenOptimizeResponse } from "@/lib/types";
+
+function makeAnalyzeFixture(careSetting: AnalyzeResponse["profile_echo"]["care_setting"] = "hospital_ward"): AnalyzeResponse {
+  return {
+    app_name: "Concomitant Pascal",
+    lang: "es",
+    disclaimer_es: "No-SaMD",
+    overall_vigilance_level: "priority",
+    overall_headline_patient_es: "",
+    overall_headline_caregiver_es: "",
+    overall_headline_clinical_es: "",
+    incomplete_coverage_warning_es: null,
+    profile_echo: {
+      age_band: "65-79",
+      sex: "unspecified",
+      treatment_duration: "chronic",
+      country_iso2: "CO",
+      renal_status: "moderate_ckd",
+      hepatic_status: "normal",
+      pregnant: false,
+      lactating: false,
+      allergies: [],
+      exposures: [],
+      known_genotypes: [],
+      care_setting: careSetting,
+    },
+    country_context: {
+      iso2: "CO",
+      country_name_es: "Colombia",
+      locale: "es-CO",
+      region: "LATAM",
+      emergency_number_es: "123",
+      primary_biogeographical_group: "Latino",
+      primary_biogeographical_group_es: "Latino",
+      secondary_groups: [],
+      admixture_note_es: "",
+    },
+    drugs: [],
+    duplicate_alerts: [],
+    before_first_dose: null,
+    interactions: [],
+    phenoconversions: [],
+    exposure_alerts: [],
+    faers_co_reported_pairs: [],
+    pathway_map: [],
+    daily_schedule: null,
+    symptom_correlations: [],
+    symptom_triage: [],
+    monitoring_orders: [],
+    teach_back_points_es: [],
+    combo_expansions_es: [],
+    red_flag_checklist_es: [],
+    symptoms_checklist_es: [],
+    practical_tips_summary_es: [],
+    consultation_questions: [],
+    data_sources_used: [],
+    source_health: [],
+    unresolved_inputs: [],
+    clinical_brief_30s: null,
+  };
+}
+
+function makeOptimizerFixture(bundleOverrides: Partial<FullResolutionBundle> = {}): RegimenOptimizeResponse {
+  const counts = {
+    total_risk_score: 40,
+    major_ddi: 2,
+    moderate_ddi: 1,
+    phenoconversions: 0,
+    pgx_actionable: 0,
+    allergies: 0,
+    duplications: 0,
+    organ_contra: 1,
+    hospital_4axis_critical: 1,
+    hospital_4axis_major: 1,
+    acb_total: 2,
+  };
+
+  const defaultBundle: FullResolutionBundle = {
+    bundle_id: "bundle:test_v2330",
+    is_custom_selection: false,
+    verification_status: "verified_with_anchor_monitoring",
+    status_badge_es: "Cobertura con vigilancia documentada",
+    summary_es: "1 ajuste activo y 1 vigilancia residual.",
+    total_problems_count: 2,
+    problems_actively_resolved_count: 1,
+    problems_auto_resolved_cascade_count: 0,
+    problems_mitigated_count: 0,
+    problems_anchor_monitoring_count: 1,
+    problems_unresolved_count: 0,
+    minimal_steps_count: 2,
+    redundant_steps_pruned_count: 0,
+    anchors_preserved: true,
+    organ_shift_status: "caution_monitor",
+    organ_shifts: [],
+    alerts_before: counts,
+    alerts_after: { ...counts, total_risk_score: 12, major_ddi: 0 },
+    resolved_edge_ids: ["p1"],
+    mitigated_edge_ids: [],
+    monitored_anchor_edge_ids: ["p2"],
+    remaining_edge_ids: [],
+    steps: [
+      {
+        option_id: "opt_enabler:patiromer",
+        action_type: "add_enabler",
+        source_drug_inn_en: "losartan",
+        source_drug_es: "Losartán",
+        replacement_drug_inn_en: "patiromer",
+        replacement_drug_es: "Patirómero",
+        summary_es: "Añadir Patirómero (separar ≥3 h de Levotiroxina)",
+        mechanism_basis_es: "Quelante selectivo de K+ colónico",
+        mbe_basis_es: "KDIGO 2024 / ESC IC",
+        suggested_timing_note_es: "Separar ≥3 h de Levotiroxina y fármacos orales",
+        monitoring_labs_es: ["Potasio sérico (K+)"],
+        monitoring_thresholds_es: ["Mantener K+ entre 4,0 y 5,0 mEq/L", "Suspender si K+ < 3,5 mEq/L"],
+        epistemic_layer: "E1_DIRECT",
+      },
+      {
+        option_id: "opt_mon:amiodarone",
+        action_type: "monitor_keep",
+        source_drug_inn_en: "amiodarone",
+        source_drug_es: "Amiodarona",
+        summary_es: "Mantener Amiodarona con monitoreo ECG/QTc",
+        mechanism_basis_es: "Ancla antiarrítmica",
+        mbe_basis_es: "ESC FA 2024",
+        monitoring_labs_es: ["ECG basal y seriado (QTc)"],
+        monitoring_thresholds_es: ["Interrumpir si QTc > 500 ms o ΔQTc > 60 ms"],
+        epistemic_layer: "E1_DIRECT",
+      },
+    ],
+    problem_coverage: [
+      {
+        problem_id: "p1",
+        problem_title_es: "Hiperkalemia con SRAA",
+        coverage_kind: "resolved_by_direct_action",
+        resolved_by_option_id: "opt_enabler:patiromer",
+        action_summary_es: "Añadir Patirómero",
+        monitoring_protocol_es: [],
+      },
+      {
+        problem_id: "p2",
+        problem_title_es: "Riesgo QTc con Amiodarona",
+        coverage_kind: "irreducible_anchor_monitoring",
+        resolved_by_option_id: "opt_mon:amiodarone",
+        action_summary_es: "Vigilancia ECG",
+        monitoring_protocol_es: ["Interrumpir si QTc > 500 ms"],
+      },
+    ],
+    anchor_monitoring_protocols_es: ["Amiodarona: ECG QTc"],
+    cross_candidate_clashes: [
+      {
+        clash_id: "clash:demo",
+        severity: "moderate",
+        clash_kind: "vulnerable_organ_stack_shift",
+        source_problem_ids: ["p1", "p2"],
+        clashing_option_ids: ["opt_enabler:patiromer"],
+        involved_drugs_es: ["Patirómero"],
+        title_es: "Aviso demostrativo de choque moderado",
+        explanation_es: "Explicación de prueba.",
+        suggested_repair_problem_id: "p1",
+        suggested_repair_option_ids: ["opt_mon:amiodarone"],
+        suggested_repair_summary_es: "Cambiar a SZC o protocolo de monitoreo seriado",
+      },
+    ],
+    redundant_selection_hints: [],
+    resulting_regimen_inns_en: ["losartan", "patiromer", "amiodarone"],
+    resulting_regimen_display_es: ["Losartán", "Patirómero", "Amiodarona"],
+    pathology_coverage_preserved: true,
+    abandoned_pathology_warnings_es: [],
+    ...bundleOverrides,
+  };
+
+  return {
+    lang: "es",
+    alert_drug_count: 2,
+    show_conflict_graph: true,
+    inferred_disease_codes: ["hypertension_hf", "anticoagulation"],
+    active_disease_labels_es: ["HTA / IC", "Anticoagulación"],
+    patient_state_tags_es: ["ERC moderada", "Hiperkalemia"],
+    baseline_alerts: counts,
+    headline_es: "2 conflictos activos.",
+    drug_groups: [],
+    conflict_problems: [
+      {
+        problem_id: "p1",
+        problem_number: 1,
+        edge_kind: "organ_4axis",
+        severity: "critical",
+        affected_organ_axis: "metabolic_electrolyte",
+        affected_axis_label_es: "Electrolitos (K+)",
+        is_hyperedge: false,
+        graph_edge_ids: ["p1"],
+        involved_drug_inns_en: ["losartan"],
+        involved_drugs_es: ["Losartán"],
+        title_es: "Hiperkalemia con SRAA",
+        mechanism_short_es: "Retención renal de potasio",
+        clinical_explanation_es: "SRAA eleva potasio sérico.",
+        touches_protected_anchor: true,
+        protected_anchor_inns_en: ["losartan"],
+        resolvability: "guideline_rescue_recommended",
+        resolvability_note_es: "Rescate con habilitador.",
+        is_dead_end_rescued: true,
+        dead_end_reason_code: "D3_PROTECTED_ANCHOR",
+        dead_end_banner_es: "Fármaco ancla SRAA rescatado con quelante de K+.",
+        target_mechanistic_profile: {
+          therapeutic_goal_es: "Control de hiperkalemia manteniendo SRAA",
+          required_mechanisms_es: ["Quelante selectivo colónico de K+"],
+          excluded_pathways_es: ["Suspensión abrupta de SRAA sin alternativa"],
+          example_reference_inns_es: ["Patirómero", "Ciclosilicato de zirconio sódico"],
+          guideline_basis_es: "KDIGO 2024 & ESC Heart Failure 2023",
+          epistemic_layer: "E3_EXPLORATORY",
+          no_samd_disclaimer_es: "Orientación bibliográfica No-SaMD.",
+        },
+        sibling_problem_ids: [],
+        recommended_option_id: "opt_enabler:patiromer",
+        options: [
+          {
+            option_id: "opt_enabler:patiromer",
+            action_type: "add_enabler",
+            resolution_rung: 2,
+            resolution_status: "mitigated_by_protocol",
+            source_drug_inn_en: "losartan",
+            source_drug_es: "Losartán",
+            replacement_drug_inn_en: "patiromer",
+            replacement_drug_es: "Patirómero",
+            title_es: "Añadir Patirómero (habilitador SRAA)",
+            suitability_tier: "optimal",
+            suitability_badge_es: "Óptima",
+            preserves_protected_anchors: true,
+            is_default_selected: true,
+            resolves_problem_ids: ["p1"],
+            auto_resolves_sibling_problem_ids: [],
+            persisting_or_new_conflict_titles_es: ["Requiere separación ≥3 h de Levotiroxina"],
+            organ_shift_status: "caution_monitor",
+            organ_shift_warnings_es: ["Advertencia orgánica 1: vigilar Mg2+", "Advertencia orgánica 2: separar levotiroxina"],
+            organ_shifts: [],
+            mechanism_basis_es: "Intercambio catiónico colónico K+/Ca2+",
+            mbe_guideline_basis_es: "KDIGO 2024",
+            support_pillar_tags: ["MBE", "Guías"],
+            patient_state_fit_es: "Compatible con ERC",
+            monitoring_labs_es: ["Potasio sérico", "Magnesio sérico"],
+            official_sources_es: "FDA SPL / KDIGO 2024",
+            rescue_kind: "add_enabler",
+            epistemic_layer: "E1_DIRECT",
+            monitoring_role: "primary_plan",
+            monitoring_thresholds_es: ["Mantener K+ 4,0–5,0 mEq/L"],
+            local_access_badge_es: "Autorización previa en Colombia (MIPRES)",
+            audit_proof: {
+              epistemic_layer: "E1_DIRECT",
+              epistemic_label_es: "E1 · Evidencia directa en guía",
+              mechanism_summary_es: "Quelante selectivo colónico de K+",
+              guideline_line_es: "KDIGO 2024 · Rescate SRAA",
+              organ_state_summary_es: "Sin sobrecarga renal adicional",
+              local_access_summary_es: "Disponibilidad regulada CO",
+              evidence_caveat_es: "Confirmar cobertura local y separación horaria ≥3 h",
+            },
+          },
+          {
+            option_id: "opt_mon:losartan",
+            action_type: "monitor_keep",
+            resolution_rung: 5,
+            resolution_status: "monitored_anchor",
+            source_drug_inn_en: "losartan",
+            source_drug_es: "Losartán",
+            title_es: "Mantener Losartán bajo vigilancia estrecha",
+            suitability_tier: "good_with_monitoring",
+            suitability_badge_es: "Peldaño 5 · Protocolo MBE y Monitoreo",
+            preserves_protected_anchors: true,
+            is_default_selected: false,
+            resolves_problem_ids: ["p1"],
+            auto_resolves_sibling_problem_ids: [],
+            persisting_or_new_conflict_titles_es: [],
+            organ_shift_status: "none",
+            organ_shift_warnings_es: [],
+            organ_shifts: [],
+            mechanism_basis_es: "ARA-II",
+            mbe_guideline_basis_es: "ESC 2024",
+            support_pillar_tags: ["MBE"],
+            patient_state_fit_es: "Vigilar K+",
+            monitoring_labs_es: ["K+ en 48–72 h"],
+            official_sources_es: "ESC 2024",
+            rescue_kind: "monitoring_protocol",
+            epistemic_layer: "E1_DIRECT",
+            monitoring_role: "anchor_surveillance",
+            monitoring_thresholds_es: ["Suspender si K+ > 5,5 mEq/L"],
+            local_access_badge_es: "Acceso universal",
+            audit_proof: {
+              epistemic_layer: "E1_DIRECT",
+              epistemic_label_es: "E1 · Protocolo de vigilancia",
+              mechanism_summary_es: "ARA-II ancla",
+              guideline_line_es: "ESC 2024",
+              organ_state_summary_es: "Riesgo residual de hiperkalemia",
+              local_access_summary_es: "Acceso universal",
+            },
+          },
+        ],
+      },
+    ],
+    default_full_bundle: defaultBundle,
+    no_samd_notice_es: "No-SaMD · 0 % PHI",
+  };
+}
+
+describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.0)", () => {
+  it("renders anti-automation-bias breakdown, visible OptionAuditProof+caveat without hover, monitoring_protocol badge, ALL organ_shift_warnings, add_enabler Exclude, clash repair summary, E3 guideline basis, and Step 3 preview", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("hospital_ward"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: makeOptimizerFixture(),
+      }),
+    );
+
+    // 1. Anti-automation-bias explicit active vs residual surveillance counts
+    expect(html).toContain("✓ 1 activos");
+    expect(html).toContain("🛡️ 1 vigilancia residual");
+    expect(html).not.toContain("Resueltos limpios 2/2");
+
+    // 2. Always-visible FDA Criterion-4 Audit Proof strip + evidence_caveat_es (NO hover needed!)
+    expect(html).toContain('data-testid="audit-proof-strip"');
+    expect(html).toContain("E1 · Evidencia directa en guía");
+    expect(html).toContain("Confirmar cobertura local y separación horaria ≥3 h");
+
+    // 3. monitoring_protocol badge is NEVER suppressed + monitoring_role visible
+    expect(html).toContain("⚠️ Riesgo residual bajo vigilancia");
+    expect(html).toContain("Vigilancia de ancla");
+
+    // 4. ALL organ_shift_warnings_es rendered (not only index [0]!) + persisting_or_new_conflict_titles_es
+    expect(html).toContain("Advertencia orgánica 1: vigilar Mg2+");
+    expect(html).toContain("Advertencia orgánica 2: separar levotiroxina");
+    expect(html).toContain("Requiere separación ≥3 h de Levotiroxina");
+
+    // 5. Exclude button enabled on add_enabler (Patirómero)
+    expect(html).toContain("Excluir Patirómero");
+
+    // 6. CrossCandidateClash suggested_repair_summary_es + TargetMechanisticProfile guideline_basis_es
+    expect(html).toContain("Cambiar a SZC o protocolo de monitoreo seriado");
+    expect(html).toContain("KDIGO 2024 &amp; ESC Heart Failure 2023");
+
+    // 7. Step 3 consolidated preview (Active Priority vs Passive Surveillance)
+    expect(html).toContain("Cambios activos prioritarios (1)");
+    expect(html).toContain("Ver vigilancia pasiva y umbrales (1)");
+  });
+
+  it("renders mandatory red pathology abandonment alert + checkbox and disables Apply buttons when pathology_coverage_preserved is false", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("hospital_ward"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: makeOptimizerFixture({
+          verification_status: "pathology_abandonment_risk",
+          pathology_coverage_preserved: false,
+          abandoned_pathology_warnings_es: [
+            "Anticoagulación (FA / TEV) queda sin cobertura terapéutica tras pausar Apixabán.",
+          ],
+        }),
+      }),
+    );
+
+    expect(html).toContain("⚠️ Riesgo de abandono terapéutico");
+    expect(html).toContain("Anticoagulación (FA / TEV) queda sin cobertura terapéutica tras pausar Apixabán.");
+    expect(html).toContain('type="checkbox"');
+    // Apply button must be disabled until clinician explicitly checks the abandonment confirmation box
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*Aplicar solución/);
+  });
+
+  it("renders visible verification error alert (never silent) and defaults to Guardia Triage lens on emergency_ed", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("emergency_ed"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: makeOptimizerFixture(),
+        initialVerifyError: "HTTP 422: límite excedido",
+      }),
+    );
+
+    expect(html).toContain("No se pudo verificar tu combinación personalizada en vivo");
+    expect(html).toContain("HTTP 422: límite excedido");
+    expect(html).toContain("Reintentar verificación");
+    expect(html).toContain("🚨 Triaje Urgencias");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[\s\S]*Aplicar solución/);
+  });
+});

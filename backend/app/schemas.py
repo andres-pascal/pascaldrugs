@@ -12,7 +12,7 @@ SeverityLevel = Literal["major", "moderate", "minor"]
 PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
 RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd", "unspecified"]
 HepaticStatus = Literal["normal", "impaired", "unspecified"]
-CareSetting = Literal["outpatient", "hospital_ward", "icu"]
+CareSetting = Literal["outpatient", "outpatient_complex", "emergency_ed", "hospital_ward", "icu"]
 RenalContext = Literal[
     "none",
     "aki_unstable",
@@ -401,7 +401,11 @@ class PatientProfileInput(BaseModel):
 
     @property
     def is_hospital_setting(self) -> bool:
-        return self.care_setting in ("hospital_ward", "icu")
+        return self.care_setting in ("emergency_ed", "hospital_ward", "icu")
+
+    @property
+    def is_complex_polypharmacy_setting(self) -> bool:
+        return self.care_setting in ("outpatient_complex", "emergency_ed", "hospital_ward", "icu")
 
     @property
     def is_dialysis_or_crrt(self) -> bool:
@@ -459,10 +463,15 @@ class AnalyzeRequest(BaseModel):
 
     @model_validator(mode="after")
     def enforce_setting_medication_cap(self) -> "AnalyzeRequest":
-        cap = 40 if self.profile.is_hospital_setting else 18
+        if self.profile.is_hospital_setting:
+            cap = 40
+        elif self.profile.care_setting == "outpatient_complex":
+            cap = 28
+        else:
+            cap = 18
         if len(self.medications) > cap:
             raise ValueError(
-                f"El entorno ambulatorio admite hasta {cap} medicamentos; activa el modo Hospitalario (Sala/UCI) para analizar hasta 40."
+                f"El entorno ambulatorio admite hasta {cap} medicamentos; activa el modo Polifarmacia Compleja (hasta 28) o Hospitalario (Sala/UCI/Guardia, hasta 40)."
             )
         return self
 
@@ -2163,9 +2172,9 @@ class OrganConvergenceShift(BaseModel):
 class RegimenOptimizeRequest(AnalyzeRequest):
     """On-demand deterministic regimen replacement & conflict-graph simulation request (0% PHI · No-SaMD)."""
 
-    active_disease_codes: list[str] = Field(default_factory=list, max_length=8)
-    excluded_candidate_inns: list[str] = Field(default_factory=list, max_length=25)
-    selected_problem_options: dict[str, str] = Field(default_factory=dict, max_length=40)
+    active_disease_codes: list[str] = Field(default_factory=list, max_length=16)
+    excluded_candidate_inns: list[str] = Field(default_factory=list, max_length=30)
+    selected_problem_options: dict[str, str] = Field(default_factory=dict, max_length=250)
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2485,6 +2494,7 @@ class FullResolutionBundle(BaseModel):
     verification_status: Literal[
         "verified_100pct_clean",
         "verified_with_anchor_monitoring",
+        "pathology_abandonment_risk",
         "cross_candidate_conflict",
         "incomplete_coverage",
     ] = "verified_100pct_clean"

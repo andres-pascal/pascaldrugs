@@ -6,7 +6,12 @@ export type SeverityLevel = "major" | "moderate" | "minor";
 export type PhenotypeCode = "PM" | "IM" | "NM" | "RM" | "UM" | "POS" | "NEG" | "HIGH";
 export type RenalStatus = "normal" | "moderate_ckd" | "severe_ckd" | "unspecified";
 export type HepaticStatus = "normal" | "impaired" | "unspecified";
-export type CareSetting = "outpatient" | "hospital_ward" | "icu";
+export type CareSetting =
+  | "outpatient"
+  | "outpatient_complex"
+  | "emergency_ed"
+  | "hospital_ward"
+  | "icu";
 export type RenalContext =
   | "none"
   | "aki_unstable"
@@ -1808,6 +1813,7 @@ export interface AgreedDrugPosology {
   resume_days?: number | null;
   timing_note_es?: string | null;
   raw_dose_input_str?: string | null;
+  confirmed_formulation?: ConfirmedFormulationCode | null;
 }
 
 export interface AnalyzeResponse {
@@ -1991,6 +1997,10 @@ export interface AgreedPlanDecision {
   acknowledged_finding_ids?: string[];
   /** Specific monitoring labs/cues attached to this decision */
   monitoring_cues_es?: string[];
+  /** Explicit quantitative/qualitative stop/action thresholds propagated 100% from optimizer steps */
+  monitoring_thresholds_es?: string[];
+  /** Epistemic layer tag (E1_DIRECT / E2_MECHANISTIC / E3_EXPLORATORY) preserved in Agreed Plan */
+  epistemic_layer?: EpistemicLayerCode;
 }
 
 export interface AgreedActionPlan {
@@ -2004,6 +2014,7 @@ export interface AgreedActionPlan {
   created_date_iso: string;
   guideline_references_es?: string[];
   critical_override_fingerprint?: string | null;
+  pathology_abandonment_warnings_es?: string[];
 }
 
 export interface LocalFamilyProfile {
@@ -2504,6 +2515,7 @@ export interface FullResolutionBundle {
   verification_status:
     | "verified_100pct_clean"
     | "verified_with_anchor_monitoring"
+    | "pathology_abandonment_risk"
     | "cross_candidate_conflict"
     | "incomplete_coverage";
   status_badge_es: string;

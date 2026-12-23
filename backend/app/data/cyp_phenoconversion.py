@@ -1894,6 +1894,22 @@ def _apply_v2320_renal_parity_expansion() -> None:
             "moderate_ckd": "Amantadina se elimina ~90% inalterada por filtración y secreción tubular renal: en ERC moderada (TFGe 30–50) reducir a 100 mg/día tras dosis inicial y vigilar delirio, alucinaciones o mioclonías.",
             "severe_ckd": "Alerta renal prioritaria: en ERC grave (<30 mL/min) espaciar amantadina cada 48–72 h/semanal o valorar alternativa por altísimo riesgo de neurotoxicidad.",
         },
+        "codeine": {
+            "moderate_ckd": "Codeína se bioactiva a morfina y acumula metabolitos activos renales (M6G/C6G): reducir dosis y vigilar sedación o preferir alternativa con menor acumulación renal.",
+            "severe_ckd": "Alerta renal prioritaria: evitar codeína en ERC grave (TFGe <30 mL/min) y hemodiálisis por acumulación de metabolitos neurotóxicos/depresores respiratorios y variabilidad CYP2D6.",
+        },
+        "glibenclamide": {
+            "moderate_ckd": "Evitar glibenclamida en ERC moderada (TFGe <60 mL/min): sus metabolitos activos renales causan hipoglucemia grave y prolongada (ADA 2026 / KDIGO 2024 / Beers).",
+            "severe_ckd": "Alerta renal prioritaria: contraindicada en ERC grave y hemodiálisis por altísimo riesgo de hipoglucemia refractaria potencialmente mortal.",
+        },
+        "tramadol": {
+            "moderate_ckd": "Tramadol y su metabolito activo O-desmetiltramadol se acumulan en ERC: espaciar intervalos y limitar dosis máxima diaria.",
+            "severe_ckd": "Alerta renal prioritaria: evitar o reducir drásticamente tramadol en ERC grave (<30 mL/min) y diálisis por riesgo de convulsiones y depresión respiratoria.",
+        },
+        "morphine": {
+            "moderate_ckd": "Morfina acumula metabolitos activos renales (M3G/M6G): titular con cautela y vigilar somnolencia y mioclonías.",
+            "severe_ckd": "Alerta renal prioritaria: evitar morfina en ERC grave (<30 mL/min) y hemodiálisis por acumulación neurotóxica de M3G/M6G (valorar fentanilo o buprenorfina supervisados).",
+        },
     }
     for inn, payload in priority1_renal.items():
         if inn not in RENAL_ALERTS_ES:

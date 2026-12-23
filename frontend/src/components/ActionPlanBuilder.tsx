@@ -1356,6 +1356,17 @@ export function ActionPlanBuilder({
             ? "hospital_4axis"
             : "mechanism_function",
       evidence_grade_es: opt.mbe_evidence_grade_es || `Simulado (−${opt.risk_reduction_pct} % riesgo)`,
+      ...(opt.monitoring_thresholds_es && opt.monitoring_thresholds_es.length > 0
+        ? {
+            monitoring_thresholds_es: opt.monitoring_thresholds_es,
+            monitoring_cues_es: Array.from(
+              new Set([...(opt.monitoring_labs_es || []), ...opt.monitoring_thresholds_es]),
+            ),
+          }
+        : opt.monitoring_labs_es && opt.monitoring_labs_es.length > 0
+          ? { monitoring_cues_es: opt.monitoring_labs_es }
+          : {}),
+      ...(opt.epistemic_layer ? { epistemic_layer: opt.epistemic_layer } : {}),
     };
     const nextDecisions = [
       ...currentPlan.decisions.filter((d) => d.option_id !== opt.option_id),
@@ -1392,17 +1403,26 @@ export function ActionPlanBuilder({
     }
 
     let nextLabs = [...currentPlan.follow_up_labs];
-    for (const lab of opt.monitoring_labs_es || []) {
+    for (const lab of [...(opt.monitoring_labs_es || []), ...(opt.monitoring_thresholds_es || [])]) {
       const cl = lab.trim();
       if (cl && !nextLabs.some((l) => l.trim().toLowerCase() === cl.toLowerCase())) {
         nextLabs = [...nextLabs, cl];
       }
     }
 
+    const nextPosologiesWithFormulation =
+      opt.action_type === "formulation_switch" && opt.confirmed_formulation_code && syncRes.matchedTarget
+        ? syncRes.nextPosologies.map((p) =>
+            p.drug_inn_en.toLowerCase() === syncRes.matchedTarget!.drug.inn_en.toLowerCase()
+              ? { ...p, confirmed_formulation: opt.confirmed_formulation_code }
+              : p,
+          )
+        : syncRes.nextPosologies;
+
     const nextPlan: AgreedActionPlan = {
       ...currentPlan,
       decisions: nextDecisions,
-      posologies: syncRes.nextPosologies,
+      posologies: nextPosologiesWithFormulation,
       follow_up_labs: nextLabs,
       created_date_iso: new Date().toISOString().slice(0, 10),
     };
@@ -1432,28 +1452,45 @@ export function ActionPlanBuilder({
     }
   };
 
-  /** Apply an entire multi-step Optimal Graph Path into Step 1 Decisions + Step 2 Posologies atomically. */
+  /** Apply an entire multi-step Optimal Graph Path into Step 1 Decisions + Step 2 Posologies atomically (honest status, zero fake clean flags). */
   const handleApplyOptimizerGraphPath = (
     path: GraphOptimizationPath,
     reanalyze = false,
   ) => {
-    const syntheticBundle: FullResolutionBundle = {
+    const mitigatedCount = path.mitigated_edge_ids?.length || 0;
+    const monitoredCount = path.monitored_anchor_edge_ids?.length || 0;
+    const unresolvedCount = path.remaining_edge_ids.length;
+    const honestStatus: FullResolutionBundle["verification_status"] =
+      unresolvedCount > 0
+        ? "incomplete_coverage"
+        : monitoredCount > 0 || mitigatedCount > 0
+          ? "verified_with_anchor_monitoring"
+          : "verified_100pct_clean";
+    const honestOrganStatus: FullResolutionBundle["organ_shift_status"] = (path.organ_shifts || []).some(
+      (s) => s.direction === "worsened",
+    )
+      ? "avoid_vulnerable_organ"
+      : (path.organ_shifts || []).some((s) => s.direction === "tradeoff_caution")
+        ? "caution_monitor"
+        : "none";
+
+    const pathBundle: FullResolutionBundle = {
       bundle_id: path.path_id,
       is_custom_selection: false,
-      verification_status:
-        path.remaining_edge_ids.length === 0 ? "verified_100pct_clean" : "verified_with_anchor_monitoring",
-      status_badge_es: `Ruta óptima (−${path.risk_reduction_pct} % riesgo)`,
+      verification_status: honestStatus,
+      status_badge_es: `Ruta grafo (−${path.risk_reduction_pct} % riesgo)`,
       summary_es: path.rationale_es,
-      total_problems_count: path.resolved_edge_ids.length + path.remaining_edge_ids.length,
+      total_problems_count:
+        path.resolved_edge_ids.length + mitigatedCount + monitoredCount + unresolvedCount,
       problems_actively_resolved_count: path.resolved_edge_ids.length,
       problems_auto_resolved_cascade_count: 0,
-      problems_mitigated_count: path.mitigated_edge_ids?.length || 0,
-      problems_anchor_monitoring_count: path.monitored_anchor_edge_ids?.length || 0,
-      problems_unresolved_count: path.remaining_edge_ids.length,
+      problems_mitigated_count: mitigatedCount,
+      problems_anchor_monitoring_count: monitoredCount,
+      problems_unresolved_count: unresolvedCount,
       minimal_steps_count: path.steps.length,
       redundant_steps_pruned_count: path.pruned_redundant_steps_count || 0,
       anchors_preserved: path.anchors_preserved,
-      organ_shift_status: "none",
+      organ_shift_status: honestOrganStatus,
       organ_shifts: path.organ_shifts || [],
       alerts_before: path.alerts_before,
       alerts_after: path.alerts_after,
@@ -1463,14 +1500,16 @@ export function ActionPlanBuilder({
       remaining_edge_ids: path.remaining_edge_ids,
       steps: path.steps,
       problem_coverage: [],
-      anchor_monitoring_protocols_es: [],
+      anchor_monitoring_protocols_es: path.residual_notes_es || [],
       cross_candidate_clashes: [],
       redundant_selection_hints: [],
       resulting_regimen_inns_en: [],
       resulting_regimen_display_es: [],
+      pathology_coverage_preserved: true,
+      abandoned_pathology_warnings_es: [],
     };
     handleApplyOptimizerBundle(
-      syntheticBundle,
+      pathBundle,
       reanalyze,
       {},
       `Ruta Óptima Grafo (${path.changes_count} cambio${path.changes_count === 1 ? "" : "s"})`,

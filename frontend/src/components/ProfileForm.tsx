@@ -336,7 +336,10 @@ export function ProfileForm({
 
   const isPro = viewMode === "professional";
   const isHospitalMode =
-    isPro && (profile.care_setting === "hospital_ward" || profile.care_setting === "icu");
+    isPro &&
+    (profile.care_setting === "hospital_ward" ||
+      profile.care_setting === "icu" ||
+      profile.care_setting === "emergency_ed");
 
   const toggleMetabolicFlag = (flag: MetabolicFlag) => {
     const cur = profile.metabolic_flags || [];
@@ -606,6 +609,18 @@ export function ProfileForm({
                 role="group"
                 aria-label="Nivel hospitalario"
               >
+                <button
+                  type="button"
+                  aria-pressed={profile.care_setting === "emergency_ed"}
+                  onClick={() => handleSetCareSetting("emergency_ed")}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                    profile.care_setting === "emergency_ed"
+                      ? "bg-amber-700 text-white shadow-2xs"
+                      : "text-amber-950 hover:bg-amber-50"
+                  }`}
+                >
+                  Guardia / Urgencias
+                </button>
                 <button
                   type="button"
                   aria-pressed={profile.care_setting === "hospital_ward"}
@@ -1011,63 +1026,98 @@ export function ProfileForm({
           </div>
         </div>
       ) : isPro ? (
-        /* Outpatient Professional Point-of-Care Quick Organ Function Chips (1-tap above fold, untouched!) */
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs">
-          <span className="inline-flex items-center gap-1 font-bold text-indigo-950">
-            <HeartPulse className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-            Función orgánica rápida:
-          </span>
-          <button
-            type="button"
-            aria-pressed={profile.renal_status === "moderate_ckd"}
-            onClick={() =>
-              onChange({
-                ...profile,
-                renal_status: profile.renal_status === "moderate_ckd" ? "normal" : "moderate_ckd",
-              })
-            }
-            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              profile.renal_status === "moderate_ckd"
-                ? "bg-indigo-800 text-white shadow-2xs"
-                : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
-            }`}
-          >
-            ERC moderada (TFG 30–59)
-          </button>
-          <button
-            type="button"
-            aria-pressed={profile.renal_status === "severe_ckd"}
-            onClick={() =>
-              onChange({
-                ...profile,
-                renal_status: profile.renal_status === "severe_ckd" ? "normal" : "severe_ckd",
-              })
-            }
-            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              profile.renal_status === "severe_ckd"
-                ? "bg-rose-800 text-white shadow-2xs"
-                : "bg-white text-rose-950 ring-1 ring-rose-300 hover:bg-rose-50"
-            }`}
-          >
-            ERC grave (TFG &lt;30)
-          </button>
-          <button
-            type="button"
-            aria-pressed={profile.hepatic_status === "impaired"}
-            onClick={() =>
-              onChange({
-                ...profile,
-                hepatic_status: profile.hepatic_status === "impaired" ? "normal" : "impaired",
-              })
-            }
-            className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-              profile.hepatic_status === "impaired"
-                ? "bg-amber-800 text-white shadow-2xs"
-                : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
-            }`}
-          >
-            Hepatopatía / Cirrosis
-          </button>
+        /* Outpatient Professional Point-of-Care Quick Organ Function Chips + Complex Polypharmacy (<=28 meds, zero GRECO lock!) */
+        <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/70 pb-2">
+            <span className="inline-flex items-center gap-1.5 font-bold text-indigo-950">
+              <Building2 className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+              Capacidad ambulatoria (APS / Consulta):
+            </span>
+            <div className="inline-flex rounded-lg border border-indigo-300 bg-white p-0.5" role="group" aria-label="Capacidad ambulatoria">
+              <button
+                type="button"
+                aria-pressed={profile.care_setting !== "outpatient_complex"}
+                onClick={() => handleSetCareSetting("outpatient")}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  profile.care_setting !== "outpatient_complex"
+                    ? "bg-indigo-800 text-white shadow-2xs"
+                    : "text-indigo-950 hover:bg-indigo-50"
+                }`}
+              >
+                Estándar (≤18)
+              </button>
+              <button
+                type="button"
+                aria-pressed={profile.care_setting === "outpatient_complex"}
+                onClick={() => handleSetCareSetting("outpatient_complex")}
+                title="Permite conciliar hasta 28 fármacos en APS, Geriatría o control post-alta sin contraseña hospitalaria"
+                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  profile.care_setting === "outpatient_complex"
+                    ? "bg-teal-800 text-white shadow-2xs"
+                    : "text-teal-950 hover:bg-teal-50"
+                }`}
+              >
+                Polifarmacia compleja / Post-alta (≤28)
+              </button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 font-bold text-indigo-950">
+              <HeartPulse className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+              Función orgánica rápida:
+            </span>
+            <button
+              type="button"
+              aria-pressed={profile.renal_status === "moderate_ckd"}
+              onClick={() =>
+                onChange({
+                  ...profile,
+                  renal_status: profile.renal_status === "moderate_ckd" ? "normal" : "moderate_ckd",
+                })
+              }
+              className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                profile.renal_status === "moderate_ckd"
+                  ? "bg-indigo-800 text-white shadow-2xs"
+                  : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+              }`}
+            >
+              ERC moderada (TFG 30–59)
+            </button>
+            <button
+              type="button"
+              aria-pressed={profile.renal_status === "severe_ckd"}
+              onClick={() =>
+                onChange({
+                  ...profile,
+                  renal_status: profile.renal_status === "severe_ckd" ? "normal" : "severe_ckd",
+                })
+              }
+              className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                profile.renal_status === "severe_ckd"
+                  ? "bg-rose-800 text-white shadow-2xs"
+                  : "bg-white text-rose-950 ring-1 ring-rose-300 hover:bg-rose-50"
+              }`}
+            >
+              ERC grave (TFG &lt;30)
+            </button>
+            <button
+              type="button"
+              aria-pressed={profile.hepatic_status === "impaired"}
+              onClick={() =>
+                onChange({
+                  ...profile,
+                  hepatic_status: profile.hepatic_status === "impaired" ? "normal" : "impaired",
+                })
+              }
+              className={`min-h-[38px] rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                profile.hepatic_status === "impaired"
+                  ? "bg-amber-800 text-white shadow-2xs"
+                  : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-50"
+              }`}
+            >
+              Hepatopatía / Cirrosis
+            </button>
+          </div>
         </div>
       ) : null}
 

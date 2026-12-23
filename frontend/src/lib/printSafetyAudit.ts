@@ -84,14 +84,25 @@ export function extractFinalRegimenForPrintAudit(
       continue;
     }
 
-    if (key === "mycophenolate" && p.timing_note_es && MYFORTIC_EC_MPS_RE.test(p.timing_note_es)) {
+    const baseDs = baseByInn.get(key);
+    const resolvedFormulation =
+      p.confirmed_formulation ||
+      baseDs?.drug.confirmed_formulation ||
+      (key === "mycophenolate" && p.timing_note_es && MYFORTIC_EC_MPS_RE.test(p.timing_note_es)
+        ? ("mycophenolate_ec_mps" as const)
+        : null);
+
+    if (
+      key === "mycophenolate" &&
+      (resolvedFormulation === "mycophenolate_ec_mps" ||
+        (p.timing_note_es && MYFORTIC_EC_MPS_RE.test(p.timing_note_es)))
+    ) {
       hasExplicitMyforticNote = true;
     }
 
     if (seenKeys.has(key)) continue;
     seenKeys.add(key);
 
-    const baseDs = baseByInn.get(key);
     const doseText =
       typeof p.dose_value === "number" && p.dose_value > 0
         ? `${p.dose_value} ${p.dose_unit || "mg"}`
@@ -113,6 +124,7 @@ export function extractFinalRegimenForPrintAudit(
       prescription_source: baseDs?.drug.prescription_source || "prescribed_md",
       purpose_code: baseDs?.drug.purpose_code || null,
       dose_text: doseText,
+      confirmed_formulation: resolvedFormulation,
     });
     activeDisplayNames.push(cleanDisp);
   }
@@ -134,6 +146,10 @@ export function extractFinalRegimenForPrintAudit(
       !ds.drug.source_combo_brand && ds.drug.dual_regulatory_status && ds.drug.input_query
         ? ds.drug.input_query
         : key;
+    const fallbackFormulation = ds.drug.confirmed_formulation || null;
+    if (key === "mycophenolate" && fallbackFormulation === "mycophenolate_ec_mps") {
+      hasExplicitMyforticNote = true;
+    }
     activeEntries.push({
       name: canonicalFallbackName,
       status: ds.drug.is_chronic ? "chronic" : "new_rx",
@@ -141,6 +157,7 @@ export function extractFinalRegimenForPrintAudit(
       prescription_source: ds.drug.prescription_source || "prescribed_md",
       purpose_code: ds.drug.purpose_code || null,
       dose_text: ds.drug.raw_dose_text || null,
+      confirmed_formulation: fallbackFormulation,
     });
     activeDisplayNames.push(cleanDisp);
   }
@@ -251,11 +268,23 @@ export function buildPrintSafetyAudit(params: {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
 
-  const decisionCuesFor = (dec: { monitoring_cues_es?: string[] }): string[] => {
-    if (dec.monitoring_cues_es && dec.monitoring_cues_es.length > 0) {
-      return dec.monitoring_cues_es.slice(0, 4);
+  const decisionCuesFor = (dec: {
+    monitoring_cues_es?: string[];
+    monitoring_thresholds_es?: string[];
+  }): string[] => {
+    const merged: string[] = [];
+    const seen = new Set<string>();
+    for (const raw of [...(dec.monitoring_cues_es || []), ...(dec.monitoring_thresholds_es || [])]) {
+      const cl = (raw || "").trim();
+      if (!cl) continue;
+      const k = cl.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        merged.push(cl);
+      }
     }
-    return (agreedPlan?.follow_up_labs || []).slice(0, 3);
+    if (merged.length > 0) return merged;
+    return (agreedPlan?.follow_up_labs || []).slice(0, 6);
   };
 
   const hasPlanMonitoringEvidence = (drugInnEn?: string | null): boolean => {

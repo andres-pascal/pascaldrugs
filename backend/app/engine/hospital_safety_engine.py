@@ -732,21 +732,32 @@ def _eval_renal_axis(
                 ),
             )
 
-        # 5. Baseline CKD (moderate_ckd / severe_ckd) when renal_context is none
-        if profile.renal_context == "none" and profile.has_known_ckd:
+        # 5. Baseline CKD (moderate_ckd / severe_ckd) — also preserve severe-CKD contraindications in HD/PD
+        # so active-metabolite traps (e.g., codeine, glibenclamide, tramadol) NEVER silently drop to score=0 in dialysis!
+        if (profile.renal_context == "none" and profile.has_known_ckd) or (
+            profile.renal_context in ("hemodialysis", "peritoneal_dialysis")
+            and f"hosp:renal:hd_contra:{inn}" not in findings
+        ):
             spec = POSOLOGY_CURATED_TIER1.get(inn)
+            eff_renal_status = "severe_ckd" if profile.renal_context in ("hemodialysis", "peritoneal_dialysis") else profile.renal_status
             stratum_ckd_rule = next(
-                (r for r in STRATUM_RULES_BY_INN.get(inn, []) if r.stratum_key == profile.renal_status),
+                (r for r in STRATUM_RULES_BY_INN.get(inn, []) if r.stratum_key == eff_renal_status),
                 None,
             )
-            r_alert = RENAL_ALERTS_ES.get(inn, {}).get(profile.renal_status)
+            r_alert = RENAL_ALERTS_ES.get(inn, {}).get(eff_renal_status)
             is_contra = bool(
-                (spec and spec.renal_contra_severe_ckd and profile.renal_status == "severe_ckd")
+                (spec and spec.renal_contra_severe_ckd and eff_renal_status == "severe_ckd")
                 or (stratum_ckd_rule and stratum_ckd_rule.is_contraindicated)
+                or (inn in ("codeine", "glibenclamide", "meperidine") and eff_renal_status == "severe_ckd")
             )
+            # In HD/PD, only emit severe-CKD fallback when drug is contraindicated or carries severe active-metabolite alert
+            if profile.renal_context in ("hemodialysis", "peritoneal_dialysis") and not (
+                is_contra or inn in ("codeine", "tramadol", "morphine", "oxycodone", "glibenclamide")
+            ):
+                continue
             cap_val = (
                 spec.renal_max_daily_severe_ckd
-                if (spec and profile.renal_status == "severe_ckd")
+                if (spec and eff_renal_status == "severe_ckd")
                 else (spec.renal_max_daily_moderate_ckd if spec else None)
             )
             if cap_val is None and stratum_ckd_rule and stratum_ckd_rule.max_daily_dose is not None:
@@ -779,8 +790,8 @@ def _eval_renal_axis(
                     HospitalSafetyFinding(
                         finding_id=f"hosp:renal:ckd:{inn}",
                         axis="renal",
-                        severity="critical" if is_contra else ("major" if profile.renal_status == "severe_ckd" else "moderate"),
-                        trigger_flags=[profile.renal_status],
+                        severity="critical" if is_contra else ("major" if eff_renal_status == "severe_ckd" else "moderate"),
+                        trigger_flags=[eff_renal_status],
                         drug_inn_en=inn,
                         drug_inn_es=nm,
                         involved_drugs_es=[nm],
@@ -1161,8 +1172,8 @@ def _eval_metabolic_axis(
                 axis="metabolic_electrolyte",
                 severity=sev_qt,
                 trigger_flags=t_flags,
-                involved_drugs_es=qtc_names[:8],
-                involved_drugs_en=[d.inn_en for d in qtc_drugs[:8]],
+                involved_drugs_es=qtc_names[:12],
+                involved_drugs_en=[d.inn_en for d in qtc_drugs],
                 mechanism_code="qtc_torsades_electrolyte_stack",
                 title_es=_tr(
                     lang,

@@ -415,6 +415,7 @@ export default function HomePage() {
   const [pgxModalGene, setPgxModalGene] = useState<string | null>(null);
   const [showMobileHeroLevels, setShowMobileHeroLevels] = useState<boolean>(false);
   const [seoLandingNotice, setSeoLandingNotice] = useState<string | null>(null);
+  const [capTruncationNotice, setCapTruncationNotice] = useState<string | null>(null);
   const [pascalDxBanner, setPascalDxBanner] = useState<PascalDxOriginBanner | null>(null);
   const [isOfflineFallback, setIsOfflineFallback] = useState<boolean>(false);
 
@@ -451,11 +452,63 @@ export default function HomePage() {
   const heroMoodMeta = getPascalMoodMeta(heroMood);
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  const isHospitalCareSetting = (cs?: PatientProfileInput["care_setting"]) =>
+    cs === "hospital_ward" || cs === "icu" || cs === "emergency_ed";
+
   const isHospitalMode =
     hospitalUnlocked &&
     viewMode === "professional" &&
-    (profile.care_setting === "hospital_ward" || profile.care_setting === "icu");
-  const maxMedications = isHospitalMode ? 40 : 18;
+    isHospitalCareSetting(profile.care_setting);
+  const maxMedications = isHospitalMode
+    ? 40
+    : profile.care_setting === "outpatient_complex"
+      ? 28
+      : 18;
+
+  const resolveSafeHydratedRegimen = useCallback(
+    (
+      rawProf: PatientProfileInput,
+      rawMeds: string[],
+      rawChronic: string[],
+      allowHospital: boolean,
+    ): {
+      safeProfile: PatientProfileInput;
+      safeMeds: string[];
+      safeChronic: string[];
+      truncationNotice: string | null;
+    } => {
+      if (allowHospital) {
+        const cap = 40;
+        const trimmed = rawMeds.slice(0, cap);
+        const omitted = Math.max(0, rawMeds.length - trimmed.length);
+        return {
+          safeProfile: rawProf,
+          safeMeds: trimmed,
+          safeChronic: rawChronic.filter((c) => trimmed.includes(c)),
+          truncationNotice:
+            omitted > 0
+              ? `El esquema importado tenía ${rawMeds.length} fármacos; se cargaron los primeros ${cap} (${omitted} omitidos por tope hospitalario).`
+              : null,
+        };
+      }
+      const needsComplexOutpatient =
+        rawMeds.length > 18 || rawProf.care_setting === "outpatient_complex";
+      const safeSetting = needsComplexOutpatient ? "outpatient_complex" : "outpatient";
+      const cap = needsComplexOutpatient ? 28 : 18;
+      const trimmed = rawMeds.slice(0, cap);
+      const omitted = Math.max(0, rawMeds.length - trimmed.length);
+      return {
+        safeProfile: { ...rawProf, care_setting: safeSetting },
+        safeMeds: trimmed,
+        safeChronic: rawChronic.filter((c) => trimmed.includes(c)),
+        truncationNotice:
+          omitted > 0
+            ? `El esquema tenía ${rawMeds.length} fármacos y superó el tope ambulatorio complejo (${cap}): quedaron ${omitted} fuera (${rawMeds.slice(cap).join(", ")}). Activa el entorno Hospitalario (≤40) para analizar la lista completa.`
+            : null,
+      };
+    },
+    [],
+  );
 
   const activateHospitalModeAfterUnlock = useCallback(() => {
     if (!isProfessionalAttestedInSession()) {
@@ -466,7 +519,12 @@ export default function HomePage() {
     setViewMode("professional");
     setProfile((prev) => ({
       ...prev,
-      care_setting: prev.care_setting === "icu" ? "icu" : "hospital_ward",
+      care_setting:
+        prev.care_setting === "icu"
+          ? "icu"
+          : prev.care_setting === "emergency_ed"
+            ? "emergency_ed"
+            : "hospital_ward",
     }));
     try {
       window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, "professional");
@@ -484,11 +542,20 @@ export default function HomePage() {
       }
       setViewMode(nextMode);
       if (!opts?.preserveCareSetting) {
-        setProfile((prev) =>
-          prev.care_setting && prev.care_setting !== "outpatient"
+        setProfile((prev) => {
+          if (nextMode === "professional") {
+            if (isHospitalCareSetting(prev.care_setting)) {
+              return {
+                ...prev,
+                care_setting: medications.length > 18 ? "outpatient_complex" : "outpatient",
+              };
+            }
+            return prev;
+          }
+          return prev.care_setting && prev.care_setting !== "outpatient"
             ? { ...prev, care_setting: "outpatient" }
-            : prev,
-        );
+            : prev;
+        });
       }
       try {
         window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, nextMode);
@@ -496,7 +563,7 @@ export default function HomePage() {
         // Ignore storage failures
       }
     },
-    [],
+    [medications.length],
   );
 
   const handleSelectHospitalMode = useCallback(() => {
@@ -516,11 +583,14 @@ export default function HomePage() {
     setPendingHospitalAfterGate(false);
     setLocalHospitalLabs({});
     setProfile((prev) =>
-      prev.care_setting && prev.care_setting !== "outpatient"
-        ? { ...prev, care_setting: "outpatient" }
+      isHospitalCareSetting(prev.care_setting)
+        ? {
+            ...prev,
+            care_setting: medications.length > 18 ? "outpatient_complex" : "outpatient",
+          }
         : prev,
     );
-  }, []);
+  }, [medications.length]);
 
   const handleToggleLargeText = useCallback(() => {
     setLargeText((prev) => {
@@ -1118,18 +1188,19 @@ export default function HomePage() {
           } catch {
             // ignore history API errors
           }
-          const dxNeedsHospital =
-            dxDecoded.profile.care_setting === "hospital_ward" ||
-            dxDecoded.profile.care_setting === "icu";
+          const dxNeedsHospital = isHospitalCareSetting(dxDecoded.profile.care_setting);
           const applyDxDecoded = (allowHospital: boolean) => {
-            const safeProf: PatientProfileInput = allowHospital
-              ? dxDecoded.profile
-              : { ...dxDecoded.profile, care_setting: "outpatient" };
-            const safeMeds = allowHospital ? dxDecoded.medications : dxDecoded.medications.slice(0, 18);
-            const safeChronic = allowHospital
-              ? dxDecoded.chronicMedications
-              : dxDecoded.chronicMedications.filter((c) => safeMeds.includes(c));
-            handleRequestViewMode("professional", { preserveCareSetting: allowHospital });
+            const { safeProfile: safeProf, safeMeds, safeChronic, truncationNotice } =
+              resolveSafeHydratedRegimen(
+                dxDecoded.profile,
+                dxDecoded.medications,
+                dxDecoded.chronicMedications,
+                allowHospital,
+              );
+            setCapTruncationNotice(truncationNotice);
+            handleRequestViewMode("professional", {
+              preserveCareSetting: allowHospital || safeProf.care_setting === "outpatient_complex",
+            });
             setPascalDxBanner(dxDecoded.banner);
             setMedications(safeMeds);
             setChronicMedications(safeChronic);
@@ -1177,21 +1248,20 @@ export default function HomePage() {
           return;
         }
         if (decoded) {
-          const caseNeedsHospital =
-            decoded.state.profile.care_setting === "hospital_ward" ||
-            decoded.state.profile.care_setting === "icu";
+          const caseNeedsHospital = isHospitalCareSetting(decoded.state.profile.care_setting);
           const applyCaseDecoded = (allowHospital: boolean) => {
-            const safeProf: PatientProfileInput = allowHospital
-              ? decoded.state.profile
-              : { ...decoded.state.profile, care_setting: "outpatient" };
-            const safeMeds = allowHospital
-              ? decoded.state.medications
-              : decoded.state.medications.slice(0, 18);
-            const safeChronic = allowHospital
-              ? decoded.state.chronicMedications
-              : decoded.state.chronicMedications.filter((c) => safeMeds.includes(c));
+            const { safeProfile: safeProf, safeMeds, safeChronic, truncationNotice } =
+              resolveSafeHydratedRegimen(
+                decoded.state.profile,
+                decoded.state.medications,
+                decoded.state.chronicMedications,
+                allowHospital,
+              );
+            setCapTruncationNotice(truncationNotice);
             if (decoded.role) {
-              handleRequestViewMode(decoded.role, { preserveCareSetting: allowHospital });
+              handleRequestViewMode(decoded.role, {
+                preserveCareSetting: allowHospital || safeProf.care_setting === "outpatient_complex",
+              });
             }
             const decStages = decoded.state.stages || {};
             const decSources = decoded.state.prescriptionSources || {};
@@ -1311,11 +1381,14 @@ export default function HomePage() {
       }
 
       if (medsParam) {
-        const parsedMeds = medsParam
+        const rawUrlMeds = medsParam
           .split(",")
           .map((m) => m.trim())
-          .filter(Boolean)
-          .slice(0, modeParam === "hospital" && hospitalUnlockedNow ? 40 : 18);
+          .filter(Boolean);
+        const allowUrlHospital = modeParam === "hospital" && hospitalUnlockedNow;
+        const { safeProfile: urlSafeProf, safeMeds: parsedMeds, truncationNotice: urlTrunc } =
+          resolveSafeHydratedRegimen(hydratedProfile, rawUrlMeds, [], allowUrlHospital);
+        setCapTruncationNotice(urlTrunc);
         if (parsedMeds.length > 0) {
           const initStages: Record<string, TreatmentStage> = {};
           parsedMeds.forEach((m) => {
@@ -1328,6 +1401,9 @@ export default function HomePage() {
           setPurposes({});
           setDoses({});
           setPrescribers({});
+          if (urlSafeProf.care_setting !== hydratedProfile.care_setting) {
+            setProfile(urlSafeProf);
+          }
           setSeoLandingNotice(
             `Analizando automáticamente ${parsedMeds.join(" + ")} desde el enlace. Puedes ajustar edad, país o sumar otros remedios arriba.`,
           );
@@ -1339,7 +1415,7 @@ export default function HomePage() {
             {},
             {},
             {},
-            hydratedProfile,
+            urlSafeProf,
             hydratedCare,
             true,
             null,
@@ -1372,10 +1448,12 @@ export default function HomePage() {
           setPrescribers(targetProf.prescribers || {});
           if (targetProf.profile) {
             const safeRestoredProf: PatientProfileInput =
-              !isHospitalUnlockedInSession() &&
-              (targetProf.profile.care_setting === "hospital_ward" ||
-                targetProf.profile.care_setting === "icu")
-                ? { ...targetProf.profile, care_setting: "outpatient" }
+              !isHospitalUnlockedInSession() && isHospitalCareSetting(targetProf.profile.care_setting)
+                ? {
+                    ...targetProf.profile,
+                    care_setting:
+                      (targetProf.medications || []).length > 18 ? "outpatient_complex" : "outpatient",
+                  }
                 : targetProf.profile;
             setProfile(safeRestoredProf);
           }
@@ -1421,7 +1499,7 @@ export default function HomePage() {
       }
     };
     void hydrate();
-  }, [runQuery, handleRequestViewMode, handleSelectHospitalMode]);
+  }, [runQuery, handleRequestViewMode, handleSelectHospitalMode, resolveSafeHydratedRegimen]);
 
   // Auto-align dinner_style default & persist device-local country preference when switching country
   const handleProfileChange = (next: PatientProfileInput) => {
@@ -1685,6 +1763,7 @@ export default function HomePage() {
     const actuallyAdded: string[] = [];
     const batchParts: string[] = [];
     let replaceClean: string | null = options.replaceMedication?.trim() || null;
+    let effectiveProfileForRun: PatientProfileInput = profile;
 
     if (batch.length > 0) {
       // Phase 1: Process ALL swap removals first, capturing inherited purpose & prescriber metadata
@@ -1778,34 +1857,62 @@ export default function HomePage() {
         }
       }
 
-      // Phase 3: Deduplicated swap replacements + prophylaxis additions
+      // Phase 3: Deduplicated swap replacements + prophylaxis/enabler additions (ZERO silent cap drops or false banners!)
       const existing = new Set(nextMeds.map((m) => m.toLowerCase()));
       const allAdds = [
         ...swapAdds,
         ...batch.filter((m): m is Extract<PlanBatchRegimenMutation, { kind: "add" }> => m.kind === "add").map((m) => m.addDrugName.trim()),
       ].filter(Boolean);
 
+      const projectedAddsNeeded = allAdds.filter((dn) => !existing.has(dn.toLowerCase())).length;
+      let effectiveCap = maxMedications;
+      if (
+        !isHospitalMode &&
+        effectiveCap < 28 &&
+        nextMeds.length + projectedAddsNeeded > effectiveCap &&
+        nextMeds.length + projectedAddsNeeded <= 28
+      ) {
+        effectiveCap = 28;
+        effectiveProfileForRun = { ...profile, care_setting: "outpatient_complex" };
+        setProfile(effectiveProfileForRun);
+      }
+
+      const addedLowerSet = new Set<string>();
+      const skippedCapAdds: string[] = [];
       for (const drugName of allAdds) {
-        if (nextMeds.length >= maxMedications) break;
         const key = drugName.toLowerCase();
-        if (!existing.has(key)) {
-          existing.add(key);
-          nextMeds.push(drugName);
-          nextStages[key] = "to_start";
-          nextSources[key] = "prescribed_md";
-          const meta = inheritedMeta.get(key);
-          if (meta?.purpose) nextPurposes[key] = meta.purpose;
-          if (meta?.prescriber) nextPrescribers[key] = meta.prescriber;
-          if (meta?.isChronic && !nextChronic.some((c) => c.toLowerCase() === key)) {
-            nextChronic.push(drugName);
-          }
-          actuallyAdded.push(drugName);
+        if (existing.has(key)) continue;
+        if (nextMeds.length >= effectiveCap) {
+          skippedCapAdds.push(drugName);
+          continue;
         }
+        existing.add(key);
+        addedLowerSet.add(key);
+        nextMeds.push(drugName);
+        nextStages[key] = "to_start";
+        nextSources[key] = "prescribed_md";
+        const meta = inheritedMeta.get(key);
+        if (meta?.purpose) nextPurposes[key] = meta.purpose;
+        if (meta?.prescriber) nextPrescribers[key] = meta.prescriber;
+        if (meta?.isChronic && !nextChronic.some((c) => c.toLowerCase() === key)) {
+          nextChronic.push(drugName);
+        }
+        actuallyAdded.push(drugName);
       }
       for (const mut of batch) {
         if (mut.kind === "add" && mut.addDrugName.trim()) {
-          batchParts.push(`+${mut.addDrugName.trim()}`);
+          const cleanAdd = mut.addDrugName.trim();
+          if (addedLowerSet.has(cleanAdd.toLowerCase())) {
+            batchParts.push(`+${cleanAdd}`);
+          }
         }
+      }
+      if (skippedCapAdds.length > 0) {
+        setCapTruncationNotice(
+          `No se pudieron añadir ${skippedCapAdds.join(", ")} porque la lista alcanzó el tope actual (${effectiveCap} fármacos). Activa el entorno Hospitalario (≤40) o retira fármacos no indispensables antes de re-analizar.`,
+        );
+      } else {
+        setCapTruncationNotice(null);
       }
       replaceClean = null;
     } else {
@@ -1876,7 +1983,7 @@ export default function HomePage() {
         nextPurposes,
         nextDoses,
         nextPrescribers,
-        profile,
+        effectiveProfileForRun,
         careContext,
         true,
         null,
@@ -2025,18 +2132,19 @@ export default function HomePage() {
     if (hashPart.includes("pascal_dx_orders=")) {
       const dxDecoded = decodePascalDxOrdersHash(hashPart, profile.country_iso2 || "CL");
       if (dxDecoded) {
-        const dxNeedsHospital =
-          dxDecoded.profile.care_setting === "hospital_ward" ||
-          dxDecoded.profile.care_setting === "icu";
+        const dxNeedsHospital = isHospitalCareSetting(dxDecoded.profile.care_setting);
         const allowHosp = dxNeedsHospital && isHospitalUnlockedInSession();
-        const safeProf: PatientProfileInput = allowHosp
-          ? dxDecoded.profile
-          : { ...dxDecoded.profile, care_setting: "outpatient" };
-        const safeMeds = allowHosp ? dxDecoded.medications : dxDecoded.medications.slice(0, 18);
-        const safeChronic = allowHosp
-          ? dxDecoded.chronicMedications
-          : dxDecoded.chronicMedications.filter((c) => safeMeds.includes(c));
-        handleRequestViewMode("professional", { preserveCareSetting: allowHosp });
+        const { safeProfile: safeProf, safeMeds, safeChronic, truncationNotice } =
+          resolveSafeHydratedRegimen(
+            dxDecoded.profile,
+            dxDecoded.medications,
+            dxDecoded.chronicMedications,
+            allowHosp,
+          );
+        setCapTruncationNotice(truncationNotice);
+        handleRequestViewMode("professional", {
+          preserveCareSetting: allowHosp || safeProf.care_setting === "outpatient_complex",
+        });
         setPascalDxBanner(dxDecoded.banner);
         setMedications(safeMeds);
         setChronicMedications(safeChronic);
@@ -2075,21 +2183,23 @@ export default function HomePage() {
     }
     if (!decoded) return;
     const allowImportedHospital =
-      isHospitalUnlockedInSession() &&
-      (decoded.state.profile.care_setting === "hospital_ward" ||
-        decoded.state.profile.care_setting === "icu");
-    const safeDecodedProfile: PatientProfileInput = allowImportedHospital
-      ? decoded.state.profile
-      : { ...decoded.state.profile, care_setting: "outpatient" };
-    const safeDecodedMeds = allowImportedHospital
-      ? decoded.state.medications
-      : decoded.state.medications.slice(0, 18);
-    const safeDecodedChronic = allowImportedHospital
-      ? decoded.state.chronicMedications
-      : decoded.state.chronicMedications.filter((c) => safeDecodedMeds.includes(c));
+      isHospitalUnlockedInSession() && isHospitalCareSetting(decoded.state.profile.care_setting);
+    const {
+      safeProfile: safeDecodedProfile,
+      safeMeds: safeDecodedMeds,
+      safeChronic: safeDecodedChronic,
+      truncationNotice: importTrunc,
+    } = resolveSafeHydratedRegimen(
+      decoded.state.profile,
+      decoded.state.medications,
+      decoded.state.chronicMedications,
+      allowImportedHospital,
+    );
+    setCapTruncationNotice(importTrunc);
     if (decoded.role) {
       handleRequestViewMode(decoded.role, {
-        preserveCareSetting: allowImportedHospital,
+        preserveCareSetting:
+          allowImportedHospital || safeDecodedProfile.care_setting === "outpatient_complex",
       });
     }
     const decStages = decoded.state.stages || {};
@@ -2255,15 +2365,19 @@ export default function HomePage() {
     setAgreedPlan(null);
     handleChangePassiveSymptom("", "new_after_med");
     const allowSavedHospital =
-      isHospitalUnlockedInSession() &&
-      (found.profile.care_setting === "hospital_ward" || found.profile.care_setting === "icu");
-    const safeLoadedProfile: PatientProfileInput = allowSavedHospital
-      ? found.profile
-      : { ...found.profile, care_setting: "outpatient" };
-    const safeLoadedMeds = allowSavedHospital ? found.medications : found.medications.slice(0, 18);
-    const safeLoadedChronic = allowSavedHospital
-      ? found.chronic_medications
-      : found.chronic_medications.filter((c) => safeLoadedMeds.includes(c));
+      isHospitalUnlockedInSession() && isHospitalCareSetting(found.profile.care_setting);
+    const {
+      safeProfile: safeLoadedProfile,
+      safeMeds: safeLoadedMeds,
+      safeChronic: safeLoadedChronic,
+      truncationNotice: loadTrunc,
+    } = resolveSafeHydratedRegimen(
+      found.profile,
+      found.medications,
+      found.chronic_medications,
+      allowSavedHospital,
+    );
+    setCapTruncationNotice(loadTrunc);
     setMedications(safeLoadedMeds);
     setChronicMedications(safeLoadedChronic);
     setProfile(safeLoadedProfile);
@@ -2467,21 +2581,23 @@ export default function HomePage() {
     setPendingEncryptedHash(null);
     setUnlockPinInput("");
     const allowImportedHospital =
-      isHospitalUnlockedInSession() &&
-      (decoded.state.profile.care_setting === "hospital_ward" ||
-        decoded.state.profile.care_setting === "icu");
-    const safeDecodedProfile: PatientProfileInput = allowImportedHospital
-      ? decoded.state.profile
-      : { ...decoded.state.profile, care_setting: "outpatient" };
-    const safeDecodedMeds = allowImportedHospital
-      ? decoded.state.medications
-      : decoded.state.medications.slice(0, 18);
-    const safeDecodedChronic = allowImportedHospital
-      ? decoded.state.chronicMedications
-      : decoded.state.chronicMedications.filter((c) => safeDecodedMeds.includes(c));
+      isHospitalUnlockedInSession() && isHospitalCareSetting(decoded.state.profile.care_setting);
+    const {
+      safeProfile: safeDecodedProfile,
+      safeMeds: safeDecodedMeds,
+      safeChronic: safeDecodedChronic,
+      truncationNotice: importTrunc,
+    } = resolveSafeHydratedRegimen(
+      decoded.state.profile,
+      decoded.state.medications,
+      decoded.state.chronicMedications,
+      allowImportedHospital,
+    );
+    setCapTruncationNotice(importTrunc);
     if (decoded.role) {
       handleRequestViewMode(decoded.role, {
-        preserveCareSetting: allowImportedHospital,
+        preserveCareSetting:
+          allowImportedHospital || safeDecodedProfile.care_setting === "outpatient_complex",
       });
     }
     const decStages = decoded.state.stages || {};
@@ -2881,7 +2997,12 @@ export default function HomePage() {
               setHospitalUnlocked(true);
               setProfile((prev) => ({
                 ...prev,
-                care_setting: prev.care_setting === "icu" ? "icu" : "hospital_ward",
+                care_setting:
+                  prev.care_setting === "icu"
+                    ? "icu"
+                    : prev.care_setting === "emergency_ed"
+                      ? "emergency_ed"
+                      : "hospital_ward",
               }));
             } else {
               setPendingHospitalAfterGate(false);
@@ -3325,6 +3446,39 @@ export default function HomePage() {
                 </div>
               );
             })()}
+            {capTruncationNotice && (
+              <div
+                role="alert"
+                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber-400 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+              >
+                <span className="flex items-start gap-2 font-bold">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                  <span>{capTruncationNotice}</span>
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {!isHospitalMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCapTruncationNotice(null);
+                        handleSelectHospitalMode();
+                      }}
+                      className="rounded-lg bg-indigo-900 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-indigo-950"
+                    >
+                      Activar Hospitalario (≤40)
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Cerrar aviso de tope"
+                    onClick={() => setCapTruncationNotice(null)}
+                    className="rounded-lg p-1 text-amber-800 hover:bg-amber-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
             {lastExploratoryIntegration && !lastExploratoryIntegration.ranImmediately && (
               <div
                 role="status"

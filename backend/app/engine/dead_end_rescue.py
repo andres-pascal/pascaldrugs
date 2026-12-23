@@ -28,8 +28,9 @@ from app.data.guideline_rescue_ladder import (
     find_matching_rescue_ladders,
     lookup_generic_guideline_escalation_inns,
 )
-from app.data.mechanistic_tensor import infer_mechanistic_tensor
+from app.data.mechanistic_tensor import infer_mechanistic_tensor, shares_therapeutic_pillar
 from app.engine.pharmacological_equation import (
+    DrugExposureResult,
     build_option_audit_proof,
     build_target_mechanistic_profile,
     evaluate_pathology_coverage,
@@ -45,12 +46,12 @@ from app.schemas import (
 
 
 def compute_rescue_budget(n_drugs: int) -> int:
-    """Deterministic rescue evaluation budget B_rescue(n) preserving <1.5 s p95 on polypharmacy."""
+    """Two-lane rescue swap budget B_rescue(n) (curated O(1) enablers/formulation/deprescribe never starve!)."""
     if n_drugs <= 12:
         return 24
     if n_drugs <= 18:
-        return 14
-    return 6
+        return 16
+    return 14
 
 
 def classify_dead_end_reason(
@@ -115,6 +116,9 @@ def run_dead_end_rescue(
     make_deprescribe_opt_fn: Callable[[NormalizedDrug, RescueLadderStepSpec, str], SimulatedReplacementOption | None],
     make_formulation_opt_fn: Callable[[NormalizedDrug, RescueLadderStepSpec, str], SimulatedReplacementOption | None],
     existing_option_ids: set[str],
+    baseline_exposures: dict[str, DrugExposureResult] | None = None,
+    cached_rescue_oids: set[str] | None = None,
+    local_access_badge_fn: Callable[[str], str] | None = None,
 ) -> DeadEndRescueOutcome:
     """Execute bounded multi-operator Guideline Rescue Ladder for a dead-end problem."""
     reason_code, banner_es = classify_dead_end_reason(
@@ -147,12 +151,15 @@ def run_dead_end_rescue(
     reference_inns_for_profile: list[str] = []
     guide_basis_for_profile = ""
 
-    # Identify primary source drug (prefer non-anchor modifiable/specialist drug if present)
-    primary_src_inn = next(
+    # Identify fallback display drug ONLY for TargetMechanisticProfile E3 (NEVER for cross-ladder swaps!)
+    primary_profile_inn = next(
         (i for i in involved_inns if i in drug_by_inn and (i not in group_by_inn or group_by_inn[i].anchor_protection_tier != "protected_anchor")),
         involved_inns[0] if involved_inns else None,
     )
-    primary_src_drug = drug_by_inn.get(primary_src_inn) if primary_src_inn else None
+    primary_profile_drug = drug_by_inn.get(primary_profile_inn) if primary_profile_inn else None
+
+    def _is_anchor(inn: str) -> bool:
+        return bool(inn in group_by_inn and group_by_inn[inn].anchor_protection_tier == "protected_anchor")
 
     def _register_candidate(
         sim_opt: SimulatedReplacementOption,
@@ -161,12 +168,18 @@ def run_dead_end_rescue(
         confirmed_form_code: str | None = None,
         is_enabler: bool = False,
         override_resolves: bool = False,
+        charge_budget: bool = True,
     ) -> None:
         nonlocal evals_used
         if sim_opt.option_id in seen_oids:
             return
         seen_oids.add(sim_opt.option_id)
-        evals_used += 1
+        # Only charge swap-simulation budget on real cache misses for Lane-2 swaps (Lane-1 curated O(1) never starves!)
+        already_cached = bool(cached_rescue_oids is not None and sim_opt.option_id in cached_rescue_oids)
+        if charge_budget and not already_cached:
+            evals_used += 1
+        if cached_rescue_oids is not None:
+            cached_rescue_oids.add(sim_opt.option_id)
         r_pids, new_titles, shifts, shift_st, shift_warns = eval_opt_fn(sim_opt)
         resolves_this = (problem_id in r_pids) or override_resolves
         # Skip switches that introduce new critical/major clashes without resolving this problem!
@@ -175,7 +188,7 @@ def run_dead_end_rescue(
         if sim_opt.action_type == "switch_drug" and sim_opt.suitability_tier == "not_recommended":
             return
 
-        # Evaluate pathology coverage guard (never let rescue deprescribe an essential uncovered pathology!)
+        # Evaluate pathology coverage guard (NEVER let rescue deprescribe OR switch into pathology abandonment!)
         drugs_after = list(baseline_drugs)
         if sim_opt.action_type in ("deprescribe", "pause_temporary"):
             drugs_after = [d for d in baseline_drugs if d.inn_en != sim_opt.source_drug_inn_en]
@@ -196,8 +209,14 @@ def run_dead_end_rescue(
                     )
                     for d in baseline_drugs
                 ]
-        cov_rep = evaluate_pathology_coverage(baseline_drugs, drugs_after, active_disease_codes, profile)
-        if not cov_rep.all_essential_covered and sim_opt.action_type in ("deprescribe", "pause_temporary"):
+        cov_rep = evaluate_pathology_coverage(
+            baseline_drugs,
+            drugs_after,
+            active_disease_codes,
+            profile,
+            exposures_before=baseline_exposures,
+        )
+        if not cov_rep.all_essential_covered and sim_opt.action_type in ("deprescribe", "pause_temporary", "switch_drug"):
             return
 
         cand_tensor_inn = sim_opt.replacement_drug_inn_en or sim_opt.source_drug_inn_en
@@ -212,6 +231,11 @@ def run_dead_end_rescue(
         if override_resolves and problem_id not in effective_r_pids:
             effective_r_pids.insert(0, problem_id)
         auto_sibs = [sp for sp in effective_r_pids if sp != problem_id]
+        access_badge = (
+            (local_access_badge_fn(cand_tensor_inn) if local_access_badge_fn else None)
+            or sim_opt.local_formulary_note_es
+            or f"Formulario {formulary_short}"
+        )
 
         audit = build_option_audit_proof(
             epistemic_layer=eff_ep_layer,
@@ -220,7 +244,7 @@ def run_dead_end_rescue(
             organ_state_fit_es=sim_opt.patient_state_fit_es,
             country_iso2=country_iso2,
             country_name_es=country_name_es,
-            local_access_note_es=sim_opt.local_formulary_note_es,
+            local_access_note_es=access_badge,
             evidence_caveat_es=(
                 cov_rep.abandoned_warnings_es[0]
                 if not cov_rep.all_essential_covered
@@ -249,7 +273,7 @@ def run_dead_end_rescue(
                 preserves_protected_anchors=(
                     True
                     if sim_opt.action_type in ("add_enabler", "formulation_switch", "monitor_keep")
-                    else not touches_anchor
+                    else not _is_anchor(sim_opt.source_drug_inn_en)
                 ),
                 resolves_problem_ids=effective_r_pids,
                 auto_resolves_sibling_problem_ids=auto_sibs,
@@ -270,7 +294,7 @@ def run_dead_end_rescue(
                 rescue_kind=rescue_kind,  # type: ignore[arg-type]
                 epistemic_layer=eff_ep_layer,
                 audit_proof=audit,
-                local_access_badge_es=sim_opt.local_formulary_note_es or f"Formulario {formulary_short}",
+                local_access_badge_es=access_badge,
                 monitoring_role="bridge_monitoring" if is_enabler else None,
                 monitoring_thresholds_es=list(thresholds),
                 confirmed_formulation_code=confirmed_form_code,  # type: ignore[arg-type]
@@ -279,16 +303,29 @@ def run_dead_end_rescue(
             )
         )
 
-    # 1. Execute Curated Guideline Rescue Ladders (within deterministic budget)
+    # 1. Execute Curated Guideline Rescue Ladders with STRICT `(target_inn in ladder.trigger_inns, pillar)` binding!
     for ladder in ladders:
+        ladder_trigger_matches = [i for i in involved_inns if i in ladder.trigger_inns and i in drug_by_inn]
+        if not ladder_trigger_matches:
+            continue
         guide_basis_for_profile = guide_basis_for_profile or ladder.goal_label_es
         for th in ladder.monitoring_thresholds_fallback_es:
             if th not in monitoring_thresholds:
                 monitoring_thresholds.append(th)
 
+        # Anchor-preserving target (enablers can bind to anchors like Losartan/Spironolactone!)
+        enabler_target_inn = ladder_trigger_matches[0]
+        # Modifiable target strictly inside THIS ladder's trigger_inns (blocks Amantadine->Capsaicin & Heparin->Clonidine!)
+        swap_target_inn = next((i for i in ladder_trigger_matches if not _is_anchor(i)), None)
+        swap_target_drug = drug_by_inn.get(swap_target_inn) if swap_target_inn else None
+
         for step in ladder.steps:
-            if evals_used >= budget_remaining or len(rescued_prob_opts) >= 4:
-                break
+            is_lane1_curated = step.action_type in ("add_enabler", "formulation_switch", "deprescribe")
+            if (not is_lane1_curated and evals_used >= budget_remaining) or len(rescued_prob_opts) >= 5:
+                if not is_lane1_curated:
+                    continue
+                if len(rescued_prob_opts) >= 6:
+                    break
             if step.avoid_when_inns_present and (active_inns & set(step.avoid_when_inns_present)):
                 continue
             if step.candidate_inn_en:
@@ -296,8 +333,8 @@ def run_dead_end_rescue(
                 if step.candidate_inn_en in excluded_candidate_inns or step.candidate_inn_en in active_inns:
                     continue
 
-            if step.action_type == "add_enabler" and step.candidate_inn_en and primary_src_inn:
-                sim_o = make_enabler_opt_fn(primary_src_inn, step, ladder.guideline_id)
+            if step.action_type == "add_enabler" and step.candidate_inn_en and enabler_target_inn:
+                sim_o = make_enabler_opt_fn(enabler_target_inn, step, ladder.guideline_id)
                 if sim_o:
                     _register_candidate(
                         sim_o,
@@ -305,8 +342,9 @@ def run_dead_end_rescue(
                         step.monitoring_thresholds_es,
                         is_enabler=True,
                         override_resolves=False,
+                        charge_budget=False,
                     )
-            elif step.action_type == "formulation_switch" and "mycophenolate" in drug_by_inn:
+            elif step.action_type == "formulation_switch" and "mycophenolate" in ladder_trigger_matches:
                 sim_o = make_formulation_opt_fn(drug_by_inn["mycophenolate"], step, ladder.guideline_id)
                 if sim_o:
                     _register_candidate(
@@ -315,10 +353,17 @@ def run_dead_end_rescue(
                         step.monitoring_thresholds_es,
                         confirmed_form_code=step.confirmed_formulation_code,
                         override_resolves=True,
+                        charge_budget=False,
                     )
-            elif step.action_type == "deprescribe" and primary_src_drug is not None:
-                # Only offer redundant PPI deprescribe when dual acid suppression or non-anchor PPI exists
-                ppi_in_prob = next((i for i in involved_inns if i in ("omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "vonoprazan", "fexuprazan", "tegoprazan")), None)
+            elif step.action_type == "deprescribe":
+                ppi_in_prob = next(
+                    (
+                        i
+                        for i in ladder_trigger_matches
+                        if i in ("omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "vonoprazan", "fexuprazan", "tegoprazan")
+                    ),
+                    None,
+                )
                 if ppi_in_prob and ppi_in_prob in drug_by_inn:
                     sim_o = make_deprescribe_opt_fn(drug_by_inn[ppi_in_prob], step, ladder.guideline_id)
                     if sim_o:
@@ -327,28 +372,26 @@ def run_dead_end_rescue(
                             "deprescribe",
                             step.monitoring_thresholds_es,
                             override_resolves=True,
+                            charge_budget=False,
                         )
-            elif step.action_type == "switch_drug" and step.candidate_inn_en and primary_src_drug is not None:
-                if primary_src_drug.inn_en in group_by_inn and group_by_inn[primary_src_drug.inn_en].anchor_protection_tier == "protected_anchor":
+            elif step.action_type == "switch_drug" and step.candidate_inn_en and swap_target_drug is not None:
+                # Hard Invariant I2: verify therapeutic-pillar compatibility between THIS ladder's target and candidate!
+                if not shares_therapeutic_pillar(swap_target_drug.inn_en, step.candidate_inn_en):
                     continue
-                sim_o = make_swap_opt_fn(primary_src_drug, step.candidate_inn_en, step.guideline_citation_es, step.title_es)
+                sim_o = make_swap_opt_fn(swap_target_drug, step.candidate_inn_en, step.guideline_citation_es, step.title_es)
                 if sim_o:
                     _register_candidate(
                         sim_o,
                         "guideline_escalation",
                         step.monitoring_thresholds_es,
+                        charge_budget=True,
                     )
 
-    # 2. Mono-objective fallback across all 32 guidelines if curated ladders yielded <2 viable rescues
-    # (bounded to <=18-drug regimens so >=20-drug ICU polypharmacy stays well under 1.8 s p95)
-    if len(rescued_prob_opts) < 2 and len(baseline_drugs) <= 18 and primary_src_drug is not None and evals_used < budget_remaining:
-        src_is_anchor = (
-            primary_src_drug.inn_en in group_by_inn
-            and group_by_inn[primary_src_drug.inn_en].anchor_protection_tier == "protected_anchor"
-        )
-        if not src_is_anchor:
+    # 2. Pillar-strict fallback across non-cross-cutting guidelines if curated ladders yielded <2 viable rescues
+    if len(rescued_prob_opts) < 2 and len(baseline_drugs) <= 18 and primary_profile_drug is not None and evals_used < budget_remaining:
+        if not _is_anchor(primary_profile_drug.inn_en):
             fallback_cands = lookup_generic_guideline_escalation_inns(
-                source_inn_en=primary_src_drug.inn_en,
+                source_inn_en=primary_profile_drug.inn_en,
                 active_disease_codes=active_disease_codes,
                 disease_to_gids=disease_to_gids,
                 max_candidates=min(5, max(1, budget_remaining - evals_used)),
@@ -360,9 +403,9 @@ def run_dead_end_rescue(
                 if cand_inn in excluded_candidate_inns or cand_inn in active_inns:
                     continue
                 cand_es = DRUG_BY_INN_EN[cand_inn].inn_es.split(" (")[0] if cand_inn in DRUG_BY_INN_EN else cand_inn
-                src_es = primary_src_drug.inn_es.split(" (")[0]
+                src_es = primary_profile_drug.inn_es.split(" (")[0]
                 sim_o = make_swap_opt_fn(
-                    primary_src_drug,
+                    primary_profile_drug,
                     cand_inn,
                     line_ctx,
                     f"Rescate por guía ({line_ctx.split(' — ')[0]}): sustituir {src_es} por {cand_es}",
@@ -372,13 +415,14 @@ def run_dead_end_rescue(
                         sim_o,
                         "guideline_escalation",
                         ("Confirmar transición terapéutica y monitoreo clínico-paraclínico en consulta",),
+                        charge_budget=True,
                     )
 
     # 3. Synthesize E3 TargetMechanisticProfile whenever scarcity or multi-organ constraints exhaust direct options!
     target_profile: TargetMechanisticProfile | None = None
-    if primary_src_inn and (len(rescued_prob_opts) == 0 or reason_code == "D4_LOCAL_SCARCITY"):
+    if primary_profile_inn and (len(rescued_prob_opts) == 0 or reason_code == "D4_LOCAL_SCARCITY"):
         target_profile = build_target_mechanistic_profile(
-            source_inn_en=primary_src_inn,
+            source_inn_en=primary_profile_inn,
             profile=profile,
             excluded_candidate_inns=excluded_candidate_inns,
             active_disease_codes=active_disease_codes,

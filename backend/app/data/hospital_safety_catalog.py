@@ -71,6 +71,10 @@ CLASSIC_PPIS: frozenset[str] = frozenset({
     "pantoprazole", "rabeprazole",
 })
 
+PCAB_INNS: frozenset[str] = frozenset({
+    "fexuprazan", "tegoprazan", "vonoprazan",
+})
+
 K_DEPLETING_DIURETICS: frozenset[str] = frozenset({
     "bumetanide", "chlorthalidone", "furosemide", "hydrochlorothiazide",
     "indapamide", "metolazone", "torasemide",
@@ -200,7 +204,7 @@ HD_NON_DIALYZABLE_INNS: frozenset[str] = frozenset({
 
 HD_AVOID_OR_CONTRA_INNS: frozenset[str] = frozenset({
     "metformin", "dabigatran", "fondaparinux", "edoxaban", "rivaroxaban",
-    "meperidine", "nitrofurantoin", "methenamine", "baclofen", "alendronate",
+    "meperidine", "codeine", "tramadol", "nitrofurantoin", "methenamine", "baclofen", "alendronate",
     "risedronate", "ibandronate", "zoledronic acid", "deferasirox", "sucralfate",
     "methotrexate", "glibenclamide", "gliclazide", "dofetilide", "sotalol", "spironolactone",
     "eplerenone", "finerenone", "amiloride", "triamterene", "magnesium sulfate",
@@ -293,6 +297,7 @@ HEPATIC_ENCEPHALOPATHY_PRECIPITANTS: frozenset[str] = (
     | SYSTEMIC_OPIOIDS
     | K_DEPLETING_DIURETICS
     | CLASSIC_PPIS
+    | PCAB_INNS
     | frozenset({
         "phenobarbital", "primidone", "sodium oxybate", "loperamide", "kratom",
         "diphenhydramine", "hydroxyzine", "doxylamine", "dimenhydrinate",
@@ -346,6 +351,7 @@ HYPOKALEMIA_INDUCERS: frozenset[str] = (
 HYPOMAGNESEMIA_INDUCERS: frozenset[str] = (
     K_DEPLETING_DIURETICS
     | CLASSIC_PPIS
+    | PCAB_INNS
     | frozenset({
         "amphotericin b", "cisplatin", "carboplatin", "tacrolimus", "cyclosporine",
         "gentamicin", "amikacin", "tobramycin", "streptomycin", "foscarnet",

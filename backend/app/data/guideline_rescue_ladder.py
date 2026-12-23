@@ -16,7 +16,17 @@ from typing import Literal
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.guideline_treatment_lines import DRUG_GUIDELINE_ROLES_MULTI, GUIDELINE_ENRICHMENT
 from app.data.guidelines_catalog import GUIDELINE_BY_ID
+from app.data.mechanistic_tensor import infer_mechanistic_tensor, shares_therapeutic_pillar
 from app.schemas import ConfirmedFormulationCode, RescueKindCode
+
+# Cross-cutting / multi-disease safety guidelines that MUST NEVER be used for generic drug-swap escalation!
+_CROSS_CUTTING_NON_SUBSTITUTION_GIDS: frozenset[str] = frozenset({
+    "pgx_cpic_fda_aemps",
+    "ckd_kdigo_2024",
+    "ambulatory_thyroid_gout_geriatrics",
+    "pediatrics_acute_stewardship_who_aap",
+    "hiv_tb_who_consolidated",
+})
 
 
 @dataclass(frozen=True)
@@ -181,8 +191,8 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
         therapeutic_goal_code="amantadine_renal_rescue",
         goal_label_es="Control de fluctuaciones motoras en Parkinson o fatiga en EM sin acumulación tubular renal",
         trigger_inns=frozenset({"amantadine"}),
-        trigger_edge_tokens=("amantadina", "renal", "tubular", "tiazid", "qt"),
-        trigger_profile_flags=(),
+        trigger_edge_tokens=("amantadina", "renal", "tubular", "tiazid", "qt", "erc", "lra", "hemodiálisis", "anticolin"),
+        trigger_profile_flags=("moderate_ckd", "severe_ckd", "aki_unstable", "hemodialysis"),
         steps=(
             RescueLadderStepSpec(
                 step_id="rescue_switch_rasagiline",
@@ -472,7 +482,7 @@ def find_matching_rescue_ladders(
             continue
         token_hit = any(tok in problem_text_lower for tok in ladder.trigger_edge_tokens)
         flag_hit = bool(ladder.trigger_profile_flags and (profile_flags & set(ladder.trigger_profile_flags)))
-        if token_hit or flag_hit or ladder.ladder_id in ("amantadine_renal_rescue",):
+        if token_hit or flag_hit:
             matched.append(ladder)
     return matched
 
@@ -484,23 +494,21 @@ def lookup_generic_guideline_escalation_inns(
     disease_to_gids: dict[str, tuple[str, ...]],
     max_candidates: int = 8,
 ) -> list[tuple[str, str, str]]:
-    """Mono-objective fallback across all 32 guidelines when a problem has no specialized rescue ladder.
+    """Strict therapeutic-pillar fallback across non-cross-cutting guidelines (v2.33.0).
 
-    Returns list of `(candidate_inn_en, guideline_id, line_label_es)` ordered from first_line -> second_line -> third_line_special.
+    - NEVER scans cross-cutting/multi-disease guidelines (`pgx_cpic_fda_aemps`, `hiv_tb_who_consolidated`, etc.)
+    - NEVER sweeps unrelated `active_disease_codes` from other drugs in the regimen
+    - REQUIRES `shares_therapeutic_pillar(source_inn_en, candidate)` AND excludes `avoid_caution`/`never_suggest_auto`!
     """
+    src_low = (source_inn_en or "").strip().lower()
     gids_to_scan: list[str] = []
-    # Prefer the source drug's own guideline roles first, then active disease guidelines
-    for role in DRUG_GUIDELINE_ROLES_MULTI.get(source_inn_en, ()):
+    for role in DRUG_GUIDELINE_ROLES_MULTI.get(src_low, ()):
         gid = getattr(role, "guideline_id", "")
-        if gid and gid not in gids_to_scan:
+        if gid and gid not in _CROSS_CUTTING_NON_SUBSTITUTION_GIDS and gid not in gids_to_scan:
             gids_to_scan.append(gid)
-    for dc in active_disease_codes:
-        for gid in disease_to_gids.get(dc, ()):
-            if gid not in gids_to_scan:
-                gids_to_scan.append(gid)
 
     out: list[tuple[str, str, str]] = []
-    seen: set[str] = {source_inn_en}
+    seen: set[str] = {src_low}
     preferred_order = ("first_line", "second_line", "third_line_special", "rescue_symptomatic")
     for gid in gids_to_scan[:3]:
         enr = GUIDELINE_ENRICHMENT.get(gid)
@@ -517,6 +525,12 @@ def lookup_generic_guideline_escalation_inns(
                     if m_low in seen or m_low not in DRUG_BY_INN_EN:
                         continue
                     seen.add(m_low)
+                    # Hard ontological invariant I2: candidate MUST share an atomic therapeutic pillar with source!
+                    if not shares_therapeutic_pillar(src_low, m_low):
+                        continue
+                    t_cand = infer_mechanistic_tensor(m_low)
+                    if t_cand.substitute_policy == "never_suggest_auto":
+                        continue
                     out.append((m_low, gid, f"{tl.line_label_es} — {g_short}"))
                     if len(out) >= max_candidates:
                         return out

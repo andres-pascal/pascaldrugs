@@ -590,49 +590,87 @@ def _evaluate_phenoconversion_pair(
     )
 
 
+import contextvars
+
+_PD_PAIR_INDEX: contextvars.ContextVar[dict[tuple[str, str], InteractionFinding] | None] = contextvars.ContextVar(
+    "_PD_PAIR_INDEX", default=None
+)
+
+
 def _merge_or_append_pd(
     interactions: list[InteractionFinding],
     finding: InteractionFinding,
 ) -> None:
-    """Merge PD risks into an existing PK interaction on the same drug pair (turning it into PK+PD) instead of dropping PD!"""
+    """Merge PD risks into an existing PK interaction on the same drug pair (O(1) via pair_index, turning O(N^4)->O(N^2)!)."""
     sev_order = {"major": 0, "moderate": 1, "minor": 2}
-    pair_key = tuple(sorted([finding.drug_a_en, finding.drug_b_en]))
-    for existing in interactions:
-        if len(existing.involved_drugs_en) == 2 and tuple(sorted(existing.involved_drugs_en)) == pair_key:
-            # Skip only if the exact same pathway is already documented
-            if any(p in existing.shared_pathways for p in finding.shared_pathways):
-                return
-            existing.mechanism_type = "PK+PD" if existing.mechanism_type == "PK" else existing.mechanism_type
-            if sev_order[finding.severity] < sev_order[existing.severity]:
-                existing.severity = finding.severity
-                existing.actionability_tier = _tier_from_severity(finding.severity)
-            for pw in finding.shared_pathways:
-                if pw not in existing.shared_pathways:
-                    existing.shared_pathways.append(pw)
-            for lab in finding.monitoring_labs_es:
-                if lab not in existing.monitoring_labs_es:
-                    existing.monitoring_labs_es.append(lab)
-            existing.title_es = f"{existing.title_es} + {finding.title_es}"
-            if finding.patient_title_es:
-                if not existing.patient_title_es:
-                    existing.patient_title_es = finding.patient_title_es
-                elif finding.patient_title_es.lower() not in existing.patient_title_es.lower():
-                    # Surface high-risk PD warning (e.g. cardiac QT rhythm, bronchospasm, bleeding) alongside PK!
-                    if sev_order[finding.severity] <= sev_order[existing.severity] or "corazón" in finding.patient_title_es.lower():
-                        existing.patient_title_es = f"{existing.patient_title_es} · {finding.patient_title_es}"
-            existing.patient_summary_es = f"{existing.patient_summary_es} Además: {finding.patient_summary_es}"
-            existing.clinical_detail_es = f"{existing.clinical_detail_es} | PD adicional: {finding.clinical_detail_es}"
-            for s in finding.red_flag_symptoms_es:
-                if s not in existing.red_flag_symptoms_es:
-                    existing.red_flag_symptoms_es.append(s)
-            for s in finding.symptoms_to_watch_es:
-                if s not in existing.symptoms_to_watch_es:
-                    existing.symptoms_to_watch_es.append(s)
+    pair_key = (
+        (finding.drug_a_en, finding.drug_b_en)
+        if finding.drug_a_en <= finding.drug_b_en
+        else (finding.drug_b_en, finding.drug_a_en)
+    )
+    pair_idx = _PD_PAIR_INDEX.get()
+    existing: InteractionFinding | None = None
+    if pair_idx is not None:
+        existing = pair_idx.get(pair_key)
+    else:
+        for cand in interactions:
+            if len(cand.involved_drugs_en) == 2 and tuple(sorted(cand.involved_drugs_en)) == pair_key:
+                existing = cand
+                break
+    if existing is not None:
+        # Skip only if the exact same pathway is already documented
+        if any(p in existing.shared_pathways for p in finding.shared_pathways):
             return
+        existing.mechanism_type = "PK+PD" if existing.mechanism_type == "PK" else existing.mechanism_type
+        if sev_order[finding.severity] < sev_order[existing.severity]:
+            existing.severity = finding.severity
+            existing.actionability_tier = _tier_from_severity(finding.severity)
+        for pw in finding.shared_pathways:
+            if pw not in existing.shared_pathways:
+                existing.shared_pathways.append(pw)
+        for lab in finding.monitoring_labs_es:
+            if lab not in existing.monitoring_labs_es:
+                existing.monitoring_labs_es.append(lab)
+        existing.title_es = f"{existing.title_es} + {finding.title_es}"
+        if finding.patient_title_es:
+            if not existing.patient_title_es:
+                existing.patient_title_es = finding.patient_title_es
+            elif finding.patient_title_es.lower() not in existing.patient_title_es.lower():
+                if sev_order[finding.severity] <= sev_order[existing.severity] or "corazón" in finding.patient_title_es.lower():
+                    existing.patient_title_es = f"{existing.patient_title_es} · {finding.patient_title_es}"
+        existing.patient_summary_es = f"{existing.patient_summary_es} Además: {finding.patient_summary_es}"
+        existing.clinical_detail_es = f"{existing.clinical_detail_es} | PD adicional: {finding.clinical_detail_es}"
+        for s in finding.red_flag_symptoms_es:
+            if s not in existing.red_flag_symptoms_es:
+                existing.red_flag_symptoms_es.append(s)
+        for s in finding.symptoms_to_watch_es:
+            if s not in existing.symptoms_to_watch_es:
+                existing.symptoms_to_watch_es.append(s)
+        return
     interactions.append(finding)
+    if pair_idx is not None and len(finding.involved_drugs_en) == 2:
+        pair_idx[pair_key] = finding
 
 
 def _detect_pharmacodynamic_interactions(
+    drugs: list[NormalizedDrug],
+    profile: PatientProfileInput,
+    interactions: list[InteractionFinding],
+) -> None:
+    pair_idx: dict[tuple[str, str], InteractionFinding] = {}
+    for ex in interactions:
+        if len(ex.involved_drugs_en) == 2:
+            a_e, b_e = ex.involved_drugs_en[0], ex.involved_drugs_en[1]
+            pk = (a_e, b_e) if a_e <= b_e else (b_e, a_e)
+            pair_idx.setdefault(pk, ex)
+    tok = _PD_PAIR_INDEX.set(pair_idx)
+    try:
+        _detect_pharmacodynamic_interactions_impl(drugs, profile, interactions)
+    finally:
+        _PD_PAIR_INDEX.reset(tok)
+
+
+def _detect_pharmacodynamic_interactions_impl(
     drugs: list[NormalizedDrug],
     profile: PatientProfileInput,
     interactions: list[InteractionFinding],

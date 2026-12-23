@@ -409,4 +409,112 @@ describe("planSwitchSync (Conductas acordadas -> Posología)", () => {
       resumeDays: null,
     });
   });
+
+  it("Gate 15 (v2.33.0): conserves 100% of monitoring_thresholds_es, epistemic_layer, confirmed_formulation, and abandonment warnings into AgreedActionPlan", () => {
+    const mkDrug = (inn_en: string, inn_es: string): DrugVigilanceSummary =>
+      ({
+        drug: {
+          input_query: inn_es,
+          inn_en,
+          inn_es,
+          resolved: true,
+          is_chronic: true,
+          is_paused_by_md: false,
+          treatment_stage: "chronic_months",
+          prescription_source: "prescribed_md",
+          therapeutic_class_es: "Demo",
+          patient_role_es: "Demo",
+          resolution_source: "local_catalog",
+        },
+        vigilance_level: "priority",
+        data_coverage: "full_curated",
+        pgx_findings: [],
+        common_effects_es: [],
+        red_flag_symptoms_es: [],
+        practical_tips_es: [],
+      }) as unknown as DrugVigilanceSummary;
+
+    const bundle: FullResolutionBundle = {
+      bundle_id: "bundle:gate15",
+      is_custom_selection: false,
+      verification_status: "pathology_abandonment_risk",
+      status_badge_es: "Riesgo de abandono",
+      summary_es: "Prueba Gate 15",
+      total_problems_count: 2,
+      problems_actively_resolved_count: 1,
+      problems_auto_resolved_cascade_count: 0,
+      problems_mitigated_count: 1,
+      problems_anchor_monitoring_count: 0,
+      problems_unresolved_count: 0,
+      minimal_steps_count: 2,
+      redundant_steps_pruned_count: 0,
+      anchors_preserved: true,
+      organ_shift_status: "none",
+      organ_shifts: [],
+      alerts_before: {
+        total_risk_score: 20, major_ddi: 1, moderate_ddi: 0, phenoconversions: 0,
+        pgx_actionable: 0, allergies: 0, duplications: 0, organ_contra: 0,
+        hospital_4axis_critical: 1, hospital_4axis_major: 0, acb_total: 0,
+      },
+      alerts_after: {
+        total_risk_score: 5, major_ddi: 0, moderate_ddi: 0, phenoconversions: 0,
+        pgx_actionable: 0, allergies: 0, duplications: 0, organ_contra: 0,
+        hospital_4axis_critical: 0, hospital_4axis_major: 0, acb_total: 0,
+      },
+      resolved_edge_ids: ["e1"],
+      mitigated_edge_ids: ["e2"],
+      monitored_anchor_edge_ids: [],
+      remaining_edge_ids: [],
+      steps: [
+        {
+          option_id: "opt_form:mycophenolate_ec_mps",
+          action_type: "formulation_switch",
+          source_drug_inn_en: "mycophenolate",
+          source_drug_es: "Micofenolato",
+          summary_es: "Confirmar Myfortic® (EC-MPS)",
+          mechanism_basis_es: "Inmune al pH gástrico",
+          mbe_basis_es: "Guías AST",
+          confirmed_formulation_code: "mycophenolate_ec_mps",
+          epistemic_layer: "E1_DIRECT",
+          monitoring_labs_es: ["Hemograma completo"],
+          monitoring_thresholds_es: [
+            "Umbral 1: RAN < 1.500/µL → ajustar",
+            "Umbral 2: K+ > 5,5 mEq/L → escalar",
+            "Umbral 3: QTc > 500 ms → suspender",
+            "Umbral 4: Cr ↑ > 30 % → reevaluar",
+            "Umbral 5: Albúmina < 2,5 g/dL → vigilar fracción libre",
+          ],
+        },
+      ],
+      problem_coverage: [],
+      anchor_monitoring_protocols_es: [],
+      cross_candidate_clashes: [],
+      redundant_selection_hints: [],
+      resulting_regimen_inns_en: ["mycophenolate"],
+      resulting_regimen_display_es: ["Micofenolato"],
+      pathology_coverage_preserved: false,
+      abandoned_pathology_warnings_es: ["Anticoagulación sin cobertura activa"],
+    };
+
+    const res = applyOptimizerBundleToPlan({
+      bundle,
+      currentPlan: { decisions: [], posologies: [], follow_up_labs: [], clinician_note_es: "", created_date_iso: "2026-12-23" },
+      dataDrugs: [mkDrug("mycophenolate", "Micofenolato")],
+      posologyRefsByInn: {},
+      linkedByOption: {},
+    });
+
+    // 100% of ALL 5 monitoring_thresholds_es conserved (never truncated at 4 or dropped!)
+    expect(res.nextPlan.decisions[0].monitoring_thresholds_es).toHaveLength(5);
+    expect(res.nextPlan.decisions[0].monitoring_cues_es).toHaveLength(6);
+    expect(res.nextPlan.decisions[0].epistemic_layer).toBe("E1_DIRECT");
+    for (let i = 1; i <= 5; i++) {
+      expect(res.nextPlan.follow_up_labs.some((l) => l.includes(`Umbral ${i}:`))).toBe(true);
+    }
+    // Explicit confirmed_formulation propagated onto Step 2 posology
+    const mmf = res.nextPlan.posologies?.find((p) => p.drug_inn_en === "mycophenolate");
+    expect(mmf?.confirmed_formulation).toBe("mycophenolate_ec_mps");
+    // Abandonment warnings propagated onto AgreedActionPlan
+    expect(res.nextPlan.pathology_abandonment_warnings_es).toEqual(["Anticoagulación sin cobertura activa"]);
+  });
 });

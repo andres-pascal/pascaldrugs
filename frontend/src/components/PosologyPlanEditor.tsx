@@ -25,6 +25,8 @@ import {
   getDosesPerDay,
   POSOLOGY_STATUS_META,
   POSOLOGY_UNITS,
+  sortWeekdays,
+  TIME_OF_DAY_OPTIONS,
   WEEKDAY_FULL_ES,
 } from "@/lib/posologySafety";
 import type {
@@ -34,7 +36,9 @@ import type {
   PosologyAlert,
   PosologyFrequencyCode,
   PosologyStatus,
+  PosologyTimeOfDay,
   PosologyUnit,
+  PosologyWeekdayCode,
 } from "@/lib/types";
 
 interface PosologyPlanEditorProps {
@@ -48,12 +52,32 @@ interface PosologyPlanEditorProps {
   loadingRefInns?: Record<string, boolean>;
 }
 
-const WEEKDAYS: Array<"L" | "M" | "X" | "J" | "V" | "S" | "D"> = ["L", "M", "X", "J", "V", "S", "D"];
+const WEEKDAYS: PosologyWeekdayCode[] = ["L", "M", "X", "J", "V", "S", "D"];
+const WEEKDAY_PRESETS: Array<{ label: string; days: PosologyWeekdayCode[] }> = [
+  { label: "L · X · V", days: ["L", "X", "V"] },
+  { label: "M · J · S", days: ["M", "J", "S"] },
+  { label: "M · J", days: ["M", "J"] },
+  { label: "L – V", days: ["L", "M", "X", "J", "V"] },
+];
+const FLEXIBLE_TIME_OF_DAY_FREQS = new Set<string>([
+  "q48h",
+  "q72h",
+  "specific_weekdays",
+  "weekly",
+  "q14d",
+  "monthly",
+  "q6m",
+  "non_mtx_days",
+  "single_dose",
+  "prn",
+]);
 const QUICK_DURATIONS = [3, 5, 7, 10, 14, 30];
 const QUICK_TIMING_CHIPS = [
+  "Con comida (AM)",
+  "Con almuerzo (grasas)",
+  "Con cena",
   "En ayunas",
   "30 min antes",
-  "Con comida",
   "Separar ≥2 h lácteos/Fe",
   "No triturar",
   "Agitar bien",
@@ -457,7 +481,7 @@ export function PosologyPlanEditor({
             Boolean(showLiquidFor[key]) ||
             (data.profile_echo.age_band === "0-17" && (ref?.liquid_concentrations?.length || 0) > 0);
           const liqEq = computeLiquidEquivalence(entry);
-          const dpd = getDosesPerDay(entry.frequency_code);
+          const dpd = getDosesPerDay(entry.frequency_code, entry.weekdays);
 
           // Transparent pediatric mg/kg/day arithmetic calculation (No-SaMD verification only)
           const computedDailyMg =
@@ -844,6 +868,15 @@ export function PosologyPlanEditor({
                               upsertRow(key, entry, {
                                 frequency_code: nextFreq,
                                 weekly_day: nextFreq === "weekly" ? entry.weekly_day || "L" : null,
+                                weekdays:
+                                  nextFreq === "specific_weekdays"
+                                    ? entry.weekdays && entry.weekdays.length > 0
+                                      ? entry.weekdays
+                                      : ["L", "X", "V"]
+                                    : null,
+                                time_of_day: FLEXIBLE_TIME_OF_DAY_FREQS.has(nextFreq)
+                                  ? entry.time_of_day || "am"
+                                  : null,
                               });
                             }}
                             className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-base font-semibold text-slate-900 sm:text-xs"
@@ -890,6 +923,56 @@ export function PosologyPlanEditor({
                         </div>
                       </div>
 
+                      {/* Multi-day weekday picker for specific_weekdays (e.g. L · X · V) */}
+                      {entry.frequency_code === "specific_weekdays" && (
+                        <div className="space-y-1.5 rounded-xl bg-indigo-50/80 p-2.5 text-xs text-indigo-950 ring-1 ring-indigo-200">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="font-extrabold">Días de la semana que debe tomarlo:</span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {WEEKDAY_PRESETS.map((pre) => (
+                                <button
+                                  key={pre.label}
+                                  type="button"
+                                  onClick={() => upsertRow(key, entry, { weekdays: pre.days })}
+                                  className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                                >
+                                  {pre.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {WEEKDAYS.map((wd) => {
+                              const selectedDays = sortWeekdays(entry.weekdays);
+                              const isSel = selectedDays.includes(wd);
+                              return (
+                                <button
+                                  key={wd}
+                                  type="button"
+                                  aria-pressed={isSel}
+                                  title={WEEKDAY_FULL_ES[wd]}
+                                  onClick={() => {
+                                    const nextDays = isSel
+                                      ? selectedDays.length > 1
+                                        ? selectedDays.filter((d) => d !== wd)
+                                        : selectedDays
+                                      : sortWeekdays([...selectedDays, wd]);
+                                    upsertRow(key, entry, { weekdays: nextDays });
+                                  }}
+                                  className={`h-8 w-8 rounded-lg text-xs font-extrabold transition ${
+                                    isSel
+                                      ? "bg-indigo-800 text-white shadow-2xs"
+                                      : "bg-white text-indigo-950 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                                  }`}
+                                >
+                                  {wd}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Weekly fixed weekday picker */}
                       {entry.frequency_code === "weekly" && (
                         <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-amber-50/80 p-2 text-xs text-amber-950 ring-1 ring-amber-200">
@@ -909,6 +992,35 @@ export function PosologyPlanEditor({
                               {wd}
                             </button>
                           ))}
+                        </div>
+                      )}
+
+                      {/* Jornada / Momento del día selector for non-daily or flexible frequencies */}
+                      {FLEXIBLE_TIME_OF_DAY_FREQS.has(entry.frequency_code || "") && (
+                        <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-teal-50/70 p-2 text-xs text-teal-950 ring-1 ring-teal-200">
+                          <span className="font-extrabold">Jornada / horario de la toma:</span>
+                          {TIME_OF_DAY_OPTIONS.map((tod) => {
+                            const active = entry.time_of_day === tod.code;
+                            return (
+                              <button
+                                key={tod.code}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                  upsertRow(key, entry, {
+                                    time_of_day: active ? null : (tod.code as PosologyTimeOfDay),
+                                  })
+                                }
+                                className={`min-h-[30px] rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                  active
+                                    ? "bg-teal-800 text-white shadow-2xs"
+                                    : "bg-white text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
+                                }`}
+                              >
+                                {tod.label_es}
+                              </button>
+                            );
+                          })}
                         </div>
                       )}
 
@@ -1040,26 +1152,45 @@ export function PosologyPlanEditor({
                         </div>
                       )}
 
-                      {/* Row 4: Short timing/administration cue */}
+                      {/* Row 4: Short timing/administration cue (chips toggle/append cleanly instead of wiping text!) */}
                       <div className="space-y-1">
                         <div className="flex flex-wrap gap-1">
-                          {QUICK_TIMING_CHIPS.map((chip) => (
-                            <button
-                              key={chip}
-                              type="button"
-                              onClick={() => upsertRow(key, entry, { timing_note_es: chip })}
-                              className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-900"
-                            >
-                              + {chip}
-                            </button>
-                          ))}
+                          {QUICK_TIMING_CHIPS.map((chip) => {
+                            const curNote = (entry.timing_note_es || "").trim();
+                            const curParts = curNote
+                              ? curNote.split(" · ").map((s) => s.trim()).filter(Boolean)
+                              : [];
+                            const isPresent = curParts.some((p) => p.toLowerCase() === chip.toLowerCase());
+                            return (
+                              <button
+                                key={chip}
+                                type="button"
+                                aria-pressed={isPresent}
+                                onClick={() => {
+                                  const nextParts = isPresent
+                                    ? curParts.filter((p) => p.toLowerCase() !== chip.toLowerCase())
+                                    : [...curParts, chip];
+                                  upsertRow(key, entry, {
+                                    timing_note_es: nextParts.join(" · ").slice(0, 80) || null,
+                                  });
+                                }}
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition ${
+                                  isPresent
+                                    ? "bg-indigo-800 text-white"
+                                    : "bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-900"
+                                }`}
+                              >
+                                {isPresent ? `✓ ${chip}` : `+ ${chip}`}
+                              </button>
+                            );
+                          })}
                         </div>
                         <input
                           type="text"
-                          maxLength={56}
+                          maxLength={80}
                           value={entry.timing_note_es || ""}
                           onChange={(e) => upsertRow(key, entry, { timing_note_es: e.target.value })}
-                          placeholder="Indicación corta opcional (ej. 30 min antes del desayuno)"
+                          placeholder="Indicación adicional opcional (ej. Con comida AM · 30 min antes del desayuno)"
                           className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:text-xs"
                         />
                       </div>

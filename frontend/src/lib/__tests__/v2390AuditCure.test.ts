@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parseBulkMedicationList } from "@/lib/proLicense";
-import { applyAgreedPlanToScheduleConfig, evaluatePosologyAlerts } from "@/lib/posologySafety";
+import {
+  applyAgreedPlanToScheduleConfig,
+  evaluatePosologyAlerts,
+  formatPosologySummary,
+  getDosesPerDay,
+} from "@/lib/posologySafety";
 import { buildPlanIcsString, buildPillboxAlarmsIcsString } from "@/lib/calendarIcs";
 import { decodeCaseHash, encodeCaseHashSync } from "@/lib/caseCodec";
 import { applyLocalLabsToProfile } from "@/lib/hospitalLocalLabs";
@@ -295,5 +300,187 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(swSrc).toContain('url.search === ""');
     expect(swSrc).toContain('startsWith("wgs.")');
     expect(regSrc).not.toContain("window.location.reload()");
+  });
+
+  it("v2.40.0: supports q72h, specific_weekdays (L·X·V), time_of_day (AM/Almuerzo/PM/Ayunas), ICS & QR round-trip, and catches Methotrexate multi-day trap", async () => {
+    // 1. Daily dose factors
+    expect(getDosesPerDay("q72h")).toBeCloseTo(1 / 3, 4);
+    expect(getDosesPerDay("specific_weekdays", ["L", "X", "V"])).toBeCloseTo(3 / 7, 4);
+
+    // 2. Summary formatting for Isotretinoin 5 mg every 72h AM with food & L·X·V midday
+    const iso72 = formatPosologySummary({
+      drug_inn_en: "isotretinoin",
+      drug_display_es: "Isotretinoína",
+      status: "keep",
+      dose_value: 5,
+      dose_unit: "mg",
+      frequency_code: "q72h",
+      time_of_day: "am",
+      timing_note_es: "Con comida (AM)",
+    });
+    expect(iso72).toContain("Cada 72 horas");
+    expect(iso72).toContain("(AM)");
+    expect(iso72).toContain("Con comida (AM)");
+
+    const isoLxv = formatPosologySummary({
+      drug_inn_en: "isotretinoin",
+      drug_display_es: "Isotretinoína",
+      status: "keep",
+      dose_value: 5,
+      dose_unit: "mg",
+      frequency_code: "specific_weekdays",
+      weekdays: ["V", "L", "X"],
+      time_of_day: "midday",
+      timing_note_es: "Con almuerzo (grasas)",
+    });
+    expect(isoLxv).toContain("L · X · V (Almuerzo)");
+    expect(isoLxv).toContain("Con almuerzo (grasas)");
+
+    // 3. ICS export generates INTERVAL=3 for q72h and aligned BYDAY=MO,WE,FR at 13:00 for midday
+    const ics72 = buildPlanIcsString({
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "isotretinoin",
+          drug_display_es: "Isotretinoína",
+          status: "keep",
+          dose_value: 5,
+          dose_unit: "mg",
+          frequency_code: "q72h",
+          time_of_day: "am",
+          timing_note_es: "Con comida (AM)",
+        },
+        {
+          drug_inn_en: "azithromycin",
+          drug_display_es: "Azitromicina",
+          status: "keep",
+          dose_value: 250,
+          dose_unit: "mg",
+          frequency_code: "specific_weekdays",
+          weekdays: ["L", "X", "V"],
+          time_of_day: "midday",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-22", // Tuesday -> next MO/WE/FR is Wednesday 2026-12-23
+    });
+    expect(ics72).toContain("RRULE:FREQ=DAILY;INTERVAL=3");
+    expect(ics72).toContain("DTSTART:20261222T083000");
+    expect(ics72).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR");
+    expect(ics72).toContain("DTSTART:20261223T130000");
+
+    // 4. QR `#case=` round-trip preserves q72h, specific_weekdays, weekdays & time_of_day
+    const token = encodeCaseHashSync({
+      medications: ["Isotretinoína", "Azitromicina"],
+      chronicMedications: ["Isotretinoína"],
+      purposes: {},
+      doses: {},
+      prescribers: {},
+      profile: {
+        age_band: "18-39",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+      careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+      agreedPlan: {
+        decisions: [],
+        posologies: [
+          {
+            drug_inn_en: "isotretinoin",
+            drug_display_es: "Isotretinoína",
+            status: "keep",
+            dose_value: 5,
+            dose_unit: "mg",
+            frequency_code: "q72h",
+            time_of_day: "am",
+            timing_note_es: "Con comida (AM)",
+          },
+          {
+            drug_inn_en: "azithromycin",
+            drug_display_es: "Azitromicina",
+            status: "keep",
+            dose_value: 250,
+            dose_unit: "mg",
+            frequency_code: "specific_weekdays",
+            weekdays: ["L", "X", "V"],
+            time_of_day: "midday",
+          },
+        ],
+        follow_up_labs: [],
+        clinician_note_es: "",
+        created_date_iso: "2026-12-24",
+      },
+    });
+    const decoded = await decodeCaseHash(`#case=${token}`);
+    const decPos = decoded?.state.agreedPlan?.posologies || [];
+    expect(decPos[0]?.frequency_code).toBe("q72h");
+    expect(decPos[0]?.time_of_day).toBe("am");
+    expect(decPos[1]?.frequency_code).toBe("specific_weekdays");
+    expect(decPos[1]?.weekdays).toEqual(["L", "X", "V"]);
+    expect(decPos[1]?.time_of_day).toBe("midday");
+
+    // 5. Clinical safety guard: Methotrexate on multiple weekdays (L·X·V) triggers CRITICAL WEEKLY_AS_DAILY_TRAP!
+    const mtxRes = {
+      drugs: [],
+      interactions: [],
+      exposure_alerts: [],
+      duplicate_alerts: [],
+      allergy_alerts: [],
+      posology_references: [
+        {
+          inn_en: "methotrexate",
+          inn_es: "Metotrexato",
+          coverage_tier: "curated_v1",
+          coverage_badge_es: "Ficha curada",
+          canonical_unit: "mg",
+          allowed_units: ["mg"],
+          confusable_units: [],
+          default_frequency_code: "weekly",
+          allowed_frequencies: ["weekly"],
+          forbidden_frequencies: ["q24h_am", "q24h_pm", "q12h"],
+          typical_regimens: [],
+          requires_concentration_for_ml: false,
+          liquid_concentrations: [],
+          allow_tablet_split: true,
+          organ_and_age_cues_es: [],
+          official_source: "FDA SPL",
+        },
+      ],
+      profile_echo: {
+        age_band: "40-64",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+    } as unknown as AnalyzeResponse;
+    const mtxAlerts = evaluatePosologyAlerts(
+      [
+        {
+          drug_inn_en: "methotrexate",
+          drug_display_es: "Metotrexato",
+          status: "keep",
+          dose_value: 15,
+          dose_unit: "mg",
+          frequency_code: "specific_weekdays",
+          weekdays: ["L", "X", "V"],
+        },
+      ],
+      mtxRes,
+    );
+    expect(mtxAlerts.some((a) => a.rule_id === "WEEKLY_AS_DAILY_TRAP" && a.severity === "critical")).toBe(true);
   });
 });

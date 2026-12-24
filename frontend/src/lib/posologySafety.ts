@@ -16,7 +16,9 @@ import type {
   PosologyAlert,
   PosologyFrequencyCode,
   PosologyStatus,
+  PosologyTimeOfDay,
   PosologyUnit,
+  PosologyWeekdayCode,
   ScheduleSlotId,
 } from "./types";
 
@@ -81,7 +83,9 @@ export const FREQUENCY_OPTIONS: Array<{
   { code: "q12h", label_es: "Cada 12 horas", short_es: "c/12 h", dosesPerDay: 2 },
   { code: "q8h", label_es: "Cada 8 horas", short_es: "c/8 h", dosesPerDay: 3 },
   { code: "q6h", label_es: "Cada 6 horas", short_es: "c/6 h", dosesPerDay: 4 },
-  { code: "q48h", label_es: "Cada 48 horas", short_es: "c/48 h", dosesPerDay: 0.5 },
+  { code: "q48h", label_es: "Cada 48 horas (día por medio)", short_es: "c/48 h", dosesPerDay: 0.5 },
+  { code: "q72h", label_es: "Cada 72 horas (cada 3 días)", short_es: "c/72 h", dosesPerDay: 1 / 3 },
+  { code: "specific_weekdays", label_es: "Días específicos de la semana (ej. L · X · V)", short_es: "días fijos", dosesPerDay: 3 / 7 },
   { code: "weekly", label_es: "1 vez/semana (día fijo)", short_es: "1×/semana", dosesPerDay: 1 / 7 },
   { code: "q14d", label_es: "Cada 14 días (quincenal)", short_es: "c/14 días", dosesPerDay: 1 / 14 },
   { code: "monthly", label_es: "1 vez/mes (día fijo)", short_es: "1×/mes", dosesPerDay: 1 / 30 },
@@ -102,6 +106,39 @@ export const WEEKDAY_FULL_ES: Record<string, string> = {
   S: "Sábado",
   D: "Domingo",
 };
+
+export const TIME_OF_DAY_OPTIONS: Array<{
+  code: PosologyTimeOfDay;
+  label_es: string;
+  short_es: string;
+  time_es: string;
+  slotId: ScheduleSlotId;
+}> = [
+  { code: "fasting", label_es: "En ayunas", short_es: "Ayunas", time_es: "07:00", slotId: "fasting_early" },
+  { code: "am", label_es: "Mañana (AM)", short_es: "AM", time_es: "08:30", slotId: "with_breakfast" },
+  { code: "midday", label_es: "Almuerzo / Mediodía", short_es: "Almuerzo", time_es: "13:00", slotId: "midday" },
+  { code: "pm", label_es: "Noche (PM)", short_es: "PM", time_es: "21:30", slotId: "bedtime" },
+];
+
+const TIME_OF_DAY_BY_CODE = Object.fromEntries(TIME_OF_DAY_OPTIONS.map((t) => [t.code, t]));
+
+export function getTimeOfDayMeta(code?: PosologyTimeOfDay | null) {
+  if (!code) return null;
+  return TIME_OF_DAY_BY_CODE[code] ?? null;
+}
+
+const WEEKDAY_ORDER: PosologyWeekdayCode[] = ["L", "M", "X", "J", "V", "S", "D"];
+
+export function sortWeekdays(days?: PosologyWeekdayCode[] | null): PosologyWeekdayCode[] {
+  if (!days || days.length === 0) return [];
+  const uniq = new Set(days.filter((d) => WEEKDAY_ORDER.includes(d)));
+  return WEEKDAY_ORDER.filter((d) => uniq.has(d));
+}
+
+export function formatWeekdaysShort(days?: PosologyWeekdayCode[] | null): string {
+  const sorted = sortWeekdays(days);
+  return sorted.join(" · ");
+}
 
 const FREQ_BY_CODE = Object.fromEntries(FREQUENCY_OPTIONS.map((f) => [f.code, f]));
 
@@ -206,8 +243,15 @@ export function getFrequencyLabel(code?: string | null, short = false): string {
   return short ? found.short_es : found.label_es;
 }
 
-export function getDosesPerDay(code?: string | null): number {
+export function getDosesPerDay(
+  code?: string | null,
+  weekdays?: PosologyWeekdayCode[] | null,
+): number {
   if (!code) return 1;
+  if (code === "specific_weekdays") {
+    const count = sortWeekdays(weekdays).length;
+    return (count > 0 ? count : 3) / 7;
+  }
   return FREQ_BY_CODE[code]?.dosesPerDay ?? 1;
 }
 
@@ -246,12 +290,19 @@ export function formatPosologySummary(p: AgreedDrugPosology): string {
     parts.push(`(frasco ${formatNumberClean(p.conc_mg)} mg/${formatNumberClean(p.conc_ml)} mL)`);
   }
   if (p.frequency_code) {
-    const freqTxt = getFrequencyLabel(p.frequency_code);
-    if (p.frequency_code === "weekly" && p.weekly_day) {
-      parts.push(`${freqTxt} — ${WEEKDAY_FULL_ES[p.weekly_day] || p.weekly_day}`);
+    const todMeta = getTimeOfDayMeta(p.time_of_day);
+    const todSuffix = todMeta ? ` (${todMeta.short_es})` : "";
+    if (p.frequency_code === "specific_weekdays") {
+      const daysTxt = formatWeekdaysShort(p.weekdays);
+      parts.push(daysTxt ? `${daysTxt}${todSuffix}` : `Días específicos${todSuffix}`);
+    } else if (p.frequency_code === "weekly" && p.weekly_day) {
+      parts.push(`${getFrequencyLabel(p.frequency_code)} — ${WEEKDAY_FULL_ES[p.weekly_day] || p.weekly_day}${todSuffix}`);
     } else {
-      parts.push(freqTxt);
+      parts.push(`${getFrequencyLabel(p.frequency_code)}${todSuffix}`);
     }
+  }
+  if (p.timing_note_es && p.timing_note_es.trim()) {
+    parts.push(p.timing_note_es.trim());
   }
   if (p.duration_days && p.duration_days > 0) {
     parts.push(`${p.duration_days} días`);
@@ -279,7 +330,7 @@ export function computeLiquidEquivalence(p: AgreedDrugPosology): {
     return { mgPerDose: null, mlPerDose: null, mgPerDay: null, mgPerMl: null };
   }
   const mgPerMl = p.conc_mg / p.conc_ml;
-  const dpd = getDosesPerDay(p.frequency_code);
+  const dpd = getDosesPerDay(p.frequency_code, p.weekdays);
   if (p.dose_unit === "mL") {
     const mgPerDose = Math.round(p.dose_value * mgPerMl * 100) / 100;
     return {
@@ -379,28 +430,41 @@ export function reconcileAgreedPlanPosologies(
   return changed ? { ...plan, posologies: reconciled } : plan;
 }
 
-function mapFrequencyToSlotId(freq?: string | null): ScheduleSlotId {
+function mapFrequencyToSlotId(
+  freq?: string | null,
+  timeOfDay?: PosologyTimeOfDay | null,
+): ScheduleSlotId {
+  const todMeta = getTimeOfDayMeta(timeOfDay);
   switch (freq) {
     case "q24h_fasting":
       return "fasting_early";
     case "q24h_pm":
       return "bedtime";
+    case "q48h":
+    case "q72h":
+    case "specific_weekdays":
+      return todMeta?.slotId || "with_breakfast";
     case "weekly":
     case "q14d":
     case "monthly":
     case "q6m":
     case "patch_q7d":
-      return "weekly_fixed";
+      return todMeta?.slotId || "weekly_fixed";
     case "single_dose":
       return "single_dose";
     case "prn":
       return "prn_as_needed";
     default:
-      return "with_breakfast";
+      return todMeta?.slotId || "with_breakfast";
   }
 }
 
-function mapFrequencyToTimesEs(freq?: string | null): string[] {
+function mapFrequencyToTimesEs(
+  freq?: string | null,
+  timeOfDay?: PosologyTimeOfDay | null,
+): string[] {
+  const todMeta = getTimeOfDayMeta(timeOfDay);
+  const baseTime = todMeta?.time_es || "08:30";
   switch (freq) {
     case "q24h_fasting":
       return ["07:00"];
@@ -415,19 +479,23 @@ function mapFrequencyToTimesEs(freq?: string | null): string[] {
     case "q6h":
       return ["06:00", "12:00", "18:00", "00:00"];
     case "q48h":
-      return ["08:30 (día por medio)"];
+      return [`${baseTime} (día por medio)`];
+    case "q72h":
+      return [`${baseTime} (cada 72 h)`];
+    case "specific_weekdays":
+      return [baseTime];
     case "weekly":
-      return ["1 día fijo/sem"];
+      return [todMeta ? `${todMeta.time_es} (1×/sem)` : "1 día fijo/sem"];
     case "q14d":
-      return ["Cada 14 días"];
+      return [todMeta ? `${todMeta.time_es} (c/14 d)` : "Cada 14 días"];
     case "monthly":
-      return ["1 vez/mes"];
+      return [todMeta ? `${todMeta.time_es} (1×/mes)` : "1 vez/mes"];
     case "patch_q72h":
       return ["Cada 72 h"];
     case "patch_q7d":
       return ["1 parche/sem"];
     case "non_mtx_days":
-      return ["08:30"];
+      return [baseTime];
     case "single_dose":
       return ["Toma única"];
     case "prn":
@@ -435,7 +503,7 @@ function mapFrequencyToTimesEs(freq?: string | null): string[] {
     case "q6m":
       return ["Cada 6 meses"];
     default:
-      return ["08:30"];
+      return [baseTime];
   }
 }
 
@@ -456,8 +524,22 @@ function buildFoodInstructionForAgreedPos(
     if (!note || note.toLowerCase().includes("ayuna")) return note || base;
     return `${base} · ${note}`;
   }
+  if (pos.frequency_code === "specific_weekdays") {
+    const daysFull = sortWeekdays(pos.weekdays).map((d) => WEEKDAY_FULL_ES[d] || d).join(", ");
+    const todMeta = getTimeOfDayMeta(pos.time_of_day);
+    const base = `Días fijos: ${daysFull || "según indicación"}${todMeta ? ` (${todMeta.label_es})` : ""}`;
+    return note ? `${base} · ${note}` : base;
+  }
+  if (pos.frequency_code === "q72h") {
+    const todMeta = getTimeOfDayMeta(pos.time_of_day);
+    const base = `Cada 72 horas (cada 3 días)${todMeta ? ` · ${todMeta.label_es}` : ""}`;
+    return note ? `${base} · ${note}` : base;
+  }
   if (pos.frequency_code === "weekly") {
-    const dayTxt = pos.weekly_day ? `Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]} (SOLO 1×/semana — nunca diario)` : "1 vez por semana (mismo día fijo — nunca diario)";
+    const todMeta = getTimeOfDayMeta(pos.time_of_day);
+    const dayTxt = pos.weekly_day
+      ? `Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]}${todMeta ? ` (${todMeta.label_es})` : ""} (SOLO 1×/semana — nunca diario)`
+      : "1 vez por semana (mismo día fijo — nunca diario)";
     return note ? `${dayTxt} · ${note}` : dayTxt;
   }
   if (fallbackFood && fallbackFood !== "Según indicación del Plan Acordado") {
@@ -468,10 +550,20 @@ function buildFoodInstructionForAgreedPos(
 }
 
 function buildTimesForAgreedPos(pos: AgreedDrugPosology): string[] {
-  if (pos.frequency_code === "weekly" && pos.weekly_day) {
-    return [`Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]} (1×/sem)`];
+  const todMeta = getTimeOfDayMeta(pos.time_of_day);
+  if (pos.frequency_code === "specific_weekdays") {
+    const daysTxt = formatWeekdaysShort(pos.weekdays);
+    const tm = todMeta?.time_es || "08:30";
+    return [daysTxt ? `${tm} (${daysTxt})` : tm];
   }
-  return mapFrequencyToTimesEs(pos.frequency_code);
+  if (pos.frequency_code === "weekly" && pos.weekly_day) {
+    return [
+      todMeta
+        ? `${todMeta.time_es} · ${WEEKDAY_FULL_ES[pos.weekly_day]} (1×/sem)`
+        : `Todos los ${WEEKDAY_FULL_ES[pos.weekly_day]} (1×/sem)`,
+    ];
+  }
+  return mapFrequencyToTimesEs(pos.frequency_code, pos.time_of_day);
 }
 
 function buildLiquidStampForAgreedPos(
@@ -580,7 +672,7 @@ export function applyAgreedPlanToSchedule(
         badges_es: [statusBadge, ...item.badges_es.filter((b) => !b.includes("(Plan)"))],
       };
 
-      const desiredSlotId = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code) : slot.slot_id;
+      const desiredSlotId = pos.frequency_code ? mapFrequencyToSlotId(pos.frequency_code, pos.time_of_day) : slot.slot_id;
       const mustRelocate =
         (slot.slot_id === "hold_confirm" && (pos.status === "start" || pos.status === "adjust")) ||
         (Boolean(pos.frequency_code) &&
@@ -659,7 +751,7 @@ export function applyAgreedPlanToSchedule(
       continue;
     }
 
-    const targetSlotId = mapFrequencyToSlotId(pos.frequency_code);
+    const targetSlotId = mapFrequencyToSlotId(pos.frequency_code, pos.time_of_day);
     const agreedTimes = buildTimesForAgreedPos(pos);
     appendToSlot(targetSlotId, {
       drug_inn_en: k,
@@ -720,23 +812,34 @@ export function applyAgreedPlanToScheduleConfig(
       preserveCustomTimes && existing.slot_override
         ? existing.slot_override
         : pos.frequency_code
-          ? mapFrequencyToSlotId(pos.frequency_code)
+          ? mapFrequencyToSlotId(pos.frequency_code, pos.time_of_day)
           : existing.slot_override;
     const agreedWeekly = pos.weekly_day ? WEEKDAY_FULL_ES[pos.weekly_day] : existing.weekly_day_es;
     const agreedFood = buildFoodInstructionForAgreedPos(pos, existing.food_instruction_es);
+    const agreedWeekdays =
+      pos.frequency_code === "specific_weekdays" && pos.weekdays?.length
+        ? sortWeekdays(pos.weekdays)
+        : existing.weekdays;
     const agreedCadence =
-      pos.frequency_code === "q48h"
+      pos.frequency_code === "q48h" || pos.frequency_code === "q72h"
         ? ("alternate_days" as const)
-        : pos.frequency_code === "weekly" || pos.frequency_code === "patch_q7d" || pos.frequency_code === "non_mtx_days"
+        : pos.frequency_code === "specific_weekdays" ||
+            pos.frequency_code === "weekly" ||
+            pos.frequency_code === "patch_q7d" ||
+            pos.frequency_code === "non_mtx_days"
           ? ("specific_weekdays" as const)
           : existing.cadence_mode;
     nextRows[matchedKey] = {
       ...existing,
       dose_text: agreedDose ?? existing.dose_text,
-      frequency_label_es: agreedFreq,
+      frequency_label_es:
+        pos.frequency_code === "specific_weekdays" && pos.weekdays?.length
+          ? `Días fijos (${formatWeekdaysShort(pos.weekdays)})`
+          : agreedFreq,
       times_text: agreedTimes,
       slot_override: agreedSlot,
       weekly_day_es: agreedWeekly,
+      weekdays: agreedWeekdays,
       cadence_mode: agreedCadence,
       food_instruction_es: agreedFood,
       duration_days: pos.duration_days ?? existing.duration_days,
@@ -810,7 +913,7 @@ export function evaluatePosologyAlerts(
     const hasDose = typeof p.dose_value === "number" && p.dose_value > 0;
     const unit = (p.dose_unit || "").trim();
     const freq = (p.frequency_code || "").trim();
-    const dpd = getDosesPerDay(freq);
+    const dpd = getDosesPerDay(freq, p.weekdays);
 
     if (SYSTEMIC_NSAID_INNS.has(inn)) activeNsaids.push(p.drug_display_es);
     if (ANTICOAG_INNS.has(inn)) activeAnticoags.push(p.drug_display_es);
@@ -880,8 +983,15 @@ export function evaluatePosologyAlerts(
       });
     }
 
-    // 1. Weekly / Non-Daily Fatal-Error Trap
-    if (ref && freq && ref.forbidden_frequencies.includes(freq)) {
+    // 1. Weekly / Non-Daily Fatal-Error Trap (also catches multi-day specific_weekdays on strictly weekly drugs like Methotrexate!)
+    const isWeeklyOnlyForbiddenMultiDay =
+      Boolean(
+        ref &&
+          freq === "specific_weekdays" &&
+          ref.forbidden_frequencies.includes("q24h_am") &&
+          sortWeekdays(p.weekdays).length > 1,
+      );
+    if (ref && freq && (ref.forbidden_frequencies.includes(freq) || isWeeklyOnlyForbiddenMultiDay)) {
       const fixFreq = (ref.default_frequency_code || "weekly") as PosologyFrequencyCode;
       alerts.push({
         alert_id: `weekly_trap_${inn}`,
@@ -889,14 +999,20 @@ export function evaluatePosologyAlerts(
         severity: "critical",
         drug_inn_en: inn,
         drug_inn_es: p.drug_display_es,
-        title_es: `¡ALTO! ${p.drug_display_es} con frecuencia prohibida (${getFrequencyLabel(freq)})`,
+        title_es: isWeeklyOnlyForbiddenMultiDay
+          ? `¡ALTO! ${p.drug_display_es} con múltiples días/semana (${formatWeekdaysShort(p.weekdays)})`
+          : `¡ALTO! ${p.drug_display_es} con frecuencia prohibida (${getFrequencyLabel(freq)})`,
         detail_es:
           ref.high_alert_note_es ||
-          `${p.drug_display_es} no se administra en pauta diaria habitual; la administración diaria puede causar toxicidad grave.`,
-        suggested_check_es: `Cambiar a ${getFrequencyLabel(fixFreq)} y fijar el día exacto.`,
+          `${p.drug_display_es} no se administra varios días por semana; la administración repetida puede causar toxicidad grave.`,
+        suggested_check_es: `Cambiar a ${getFrequencyLabel(fixFreq)} y fijar 1 solo día exacto.`,
         source: ref.official_source,
         quick_fix_label_es: `Cambiar a ${getFrequencyLabel(fixFreq, true)}`,
-        quick_fix_patch: { frequency_code: fixFreq, weekly_day: fixFreq === "weekly" ? "L" : undefined },
+        quick_fix_patch: {
+          frequency_code: fixFreq,
+          weekly_day: fixFreq === "weekly" ? "L" : undefined,
+          weekdays: null,
+        },
       });
     }
 

@@ -1890,6 +1890,9 @@ export type PosologyUnit =
   | "parche"
   | "aplicación";
 
+export type PosologyWeekdayCode = "L" | "M" | "X" | "J" | "V" | "S" | "D";
+export type PosologyTimeOfDay = "am" | "midday" | "pm" | "fasting";
+
 export type PosologyFrequencyCode =
   | "q24h_am"
   | "q24h_pm"
@@ -1898,6 +1901,8 @@ export type PosologyFrequencyCode =
   | "q8h"
   | "q6h"
   | "q48h"
+  | "q72h"
+  | "specific_weekdays"
   | "weekly"
   | "q14d"
   | "monthly"
@@ -1918,7 +1923,9 @@ export interface AgreedDrugPosology {
   duration_days?: number | null;
   conc_mg?: number | null;
   conc_ml?: number | null;
-  weekly_day?: "L" | "M" | "X" | "J" | "V" | "S" | "D" | null;
+  weekly_day?: PosologyWeekdayCode | null;
+  weekdays?: PosologyWeekdayCode[] | null;
+  time_of_day?: PosologyTimeOfDay | null;
   resume_days?: number | null;
   timing_note_es?: string | null;
   raw_dose_input_str?: string | null;

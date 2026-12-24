@@ -131,8 +131,8 @@ interface CompactCaseV1 {
     // Compact PGx constancia tuples (v2.21.0 + v2.22.0 modality tag at index 8, NEVER dropped):
     // [gene, phenoOrEmpty, diplotypeOrEmpty, targetDrugEs, action1c, summary90?, repDrugEs?, basis60?, meta3c?]
     pg?: [string, string, string, string, string, string?, string?, string?, string?][];
-    // Compact posology tuples (v2.8.0, 100% backward-compatible):
-    // [medIdxOrName, status1c, doseVal?, unit1c?, freq1c?, durDays?, concStr?, note60?, dayOrResume?]
+    // Compact posology tuples (v2.8.0 + v2.40.0 weekdays & time_of_day, 100% backward-compatible):
+    // [medIdxOrName, status1c, doseVal?, unit1c?, freq1c?, durDays?, concStr?, note80?, dayOrDaysOrResume?, tod1c?]
     px?: [
       number | string,
       string,
@@ -143,6 +143,7 @@ interface CompactCaseV1 {
       string?,
       string?,
       (string | number)?,
+      string?,
     ][];
   };
   prb?: Record<string, string>;
@@ -305,6 +306,8 @@ const POS_FREQ_TO_SHORT: Record<string, string> = {
   q8h: "3",
   q6h: "4",
   q48h: "e",
+  q72h: "t",
+  specific_weekdays: "d",
   weekly: "w",
   q14d: "b",
   monthly: "m",
@@ -318,6 +321,19 @@ const POS_FREQ_TO_SHORT: Record<string, string> = {
 const SHORT_TO_POS_FREQ: Record<string, PosologyFrequencyCode> = Object.fromEntries(
   Object.entries(POS_FREQ_TO_SHORT).map(([k, v]) => [v, k as PosologyFrequencyCode]),
 );
+
+const POS_TOD_TO_SHORT: Record<string, string> = {
+  fasting: "f",
+  am: "a",
+  midday: "d",
+  pm: "p",
+};
+const SHORT_TO_POS_TOD: Record<string, NonNullable<AgreedDrugPosology["time_of_day"]>> = {
+  f: "fasting",
+  a: "am",
+  d: "midday",
+  p: "pm",
+};
 
 const VALID_AGES: AgeBand[] = ["0-17", "18-39", "40-64", "65-79", "80+"];
 const VALID_PED_BANDS: PediatricSubBand[] = ["0-2", "3-5", "6-11", "12-17"];
@@ -561,9 +577,13 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
             : "";
         const note =
           includePlanNote && px.timing_note_es?.trim()
-            ? sanitizeNoteNoPhi(px.timing_note_es).slice(0, 56)
+            ? sanitizeNoteNoPhi(px.timing_note_es).slice(0, 80)
             : "";
-        const dayOrRes = px.weekly_day || "";
+        const dayOrRes =
+          px.frequency_code === "specific_weekdays" && px.weekdays?.length
+            ? px.weekdays.join("")
+            : px.weekly_day || "";
+        const todShort = px.time_of_day ? POS_TOD_TO_SHORT[px.time_of_day] || "" : "";
         const tuple: [
           number | string,
           string,
@@ -574,7 +594,8 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
           string?,
           string?,
           (string | number)?,
-        ] = [refId, st, val, uCode, fCode, dur, conc, note, dayOrRes];
+          string?,
+        ] = [refId, st, val, uCode, fCode, dur, conc, note, dayOrRes, todShort];
         while (
           tuple.length > 2 &&
           (tuple[tuple.length - 1] === "" || tuple[tuple.length - 1] === 0 || tuple[tuple.length - 1] === undefined)
@@ -1164,10 +1185,23 @@ export async function decodeCaseHash(
                 }
                 const note = typeof row[7] === "string" && row[7].trim() ? row[7].trim() : null;
                 const dayOrRes = row[8];
+                const VALID_WDS = ["L", "M", "X", "J", "V", "S", "D"] as const;
                 const weeklyDay =
-                  typeof dayOrRes === "string" && ["L", "M", "X", "J", "V", "S", "D"].includes(dayOrRes)
+                  freqCode !== "specific_weekdays" &&
+                  typeof dayOrRes === "string" &&
+                  VALID_WDS.includes(dayOrRes as (typeof VALID_WDS)[number])
                     ? (dayOrRes as AgreedDrugPosology["weekly_day"])
                     : null;
+                const weekdays =
+                  freqCode === "specific_weekdays" && typeof dayOrRes === "string" && dayOrRes.length >= 1
+                    ? (dayOrRes
+                        .split("")
+                        .filter((c) => VALID_WDS.includes(c as (typeof VALID_WDS)[number])) as NonNullable<
+                        AgreedDrugPosology["weekdays"]
+                      >)
+                    : null;
+                const rawTod = typeof row[9] === "string" ? row[9] : "";
+                const timeOfDay = rawTod && SHORT_TO_POS_TOD[rawTod] ? SHORT_TO_POS_TOD[rawTod] : null;
                 const resumeDays =
                   status === "pause" && typeof dayOrRes === "number" && dayOrRes > 0 ? dayOrRes : null;
                 return {
@@ -1181,6 +1215,8 @@ export async function decodeCaseHash(
                   conc_mg: concMg,
                   conc_ml: concMl,
                   weekly_day: weeklyDay,
+                  weekdays: weekdays && weekdays.length > 0 ? weekdays : null,
+                  time_of_day: timeOfDay,
                   resume_days: resumeDays,
                   timing_note_es: note,
                 };

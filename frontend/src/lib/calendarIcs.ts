@@ -120,6 +120,8 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
       { hour: 23, minute: 55 },
     ],
     q48h: [{ hour: 8, minute: 30 }],
+    q72h: [{ hour: 8, minute: 30 }],
+    specific_weekdays: [{ hour: 8, minute: 30 }],
     weekly: [{ hour: 9, minute: 0 }],
     q14d: [{ hour: 9, minute: 0 }],
     monthly: [{ hour: 9, minute: 0 }],
@@ -172,8 +174,18 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
     }
 
     if (p.status === "stop" || !p.frequency_code || p.frequency_code === "prn") return;
-    const times = FREQ_TIMES[p.frequency_code];
-    if (!times || times.length === 0) return;
+    const TOD_TIMES: Record<string, { hour: number; minute: number }> = {
+      fasting: { hour: 7, minute: 0 },
+      am: { hour: 8, minute: 30 },
+      midday: { hour: 13, minute: 0 },
+      pm: { hour: 21, minute: 30 },
+    };
+    const baseTimes = FREQ_TIMES[p.frequency_code];
+    if (!baseTimes || baseTimes.length === 0) return;
+    const times =
+      baseTimes.length === 1 && p.time_of_day && TOD_TIMES[p.time_of_day]
+        ? [TOD_TIMES[p.time_of_day]]
+        : baseTimes;
 
     const doseStr =
       typeof p.dose_value === "number" && p.dose_value > 0
@@ -211,7 +223,17 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
       const allowedDays = allowedList.join(",");
       const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.round((p.duration_days * 6) / 7))}` : "";
       rrule = `RRULE:FREQ=WEEKLY;BYDAY=${allowedDays}${cnt}`;
-    } else if (p.frequency_code === "patch_q72h") {
+    } else if (p.frequency_code === "specific_weekdays") {
+      const targetDays = (p.weekdays || [])
+        .map((d) => WD_TO_ICS[d])
+        .filter((d): d is string => Boolean(d));
+      const daysList = targetDays.length > 0 ? targetDays : ["MO", "WE", "FR"];
+      eventStartDate = alignStartDateToByDays(startDate, daysList);
+      const cnt = p.duration_days
+        ? `;COUNT=${Math.max(1, Math.round((p.duration_days * daysList.length) / 7))}`
+        : "";
+      rrule = `RRULE:FREQ=WEEKLY;BYDAY=${daysList.join(",")}${cnt}`;
+    } else if (p.frequency_code === "q72h" || p.frequency_code === "patch_q72h") {
       const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 3))}` : "";
       rrule = `RRULE:FREQ=DAILY;INTERVAL=3${cnt}`;
     } else if (p.frequency_code === "q14d") {

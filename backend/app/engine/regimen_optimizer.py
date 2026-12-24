@@ -239,6 +239,8 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
             "rabeprazole",
             "lansoprazole",
             "fexuprazan",
+            "tegoprazan",
+            "vonoprazan",
             "famotidine",
             "almagate",
         ),
@@ -3003,17 +3005,48 @@ def _simulate_drug_options(
 
         # Hard-reject candidates that trigger a declared allergy, profile organ contraindication, or ANY genuine fresh non-spacing critical clash!
         if sim_after.counts.allergies > baseline_sim.counts.allergies:
+            if trace_ledger is not None:
+                trace_ledger.record_simulation_veto(
+                    source_inn_en=src_inn,
+                    candidate_inn_en=cand_inn,
+                    veto_code="S1_ALLERGY_SIM",
+                    reason_es=f"Descartado en simulación: {cand_es} activa una alerta de alergia o reactividad cruzada declarada.",
+                )
             continue
-        cand_emergent_crit = any(
-            (e.edge_id == f"organ_contra:{cand_inn}" and e.edge_id not in base_edge_ids)
+        emergent_crit_edges = [
+            e
+            for e in sim_after.edges
+            if (e.edge_id == f"organ_contra:{cand_inn}" and e.edge_id not in base_edge_ids)
             or (
                 _is_truly_emergent_blocking_edge(e, base_edge_ids, base_hyper_members, profile)
                 and e.severity == "critical"
                 and cand_inn in e.involved_drug_inns
             )
-            for e in sim_after.edges
-        )
-        if cand_emergent_crit:
+        ]
+        if emergent_crit_edges:
+            if trace_ledger is not None:
+                cand_entry_meta = DRUG_BY_INN_EN.get(cand_inn)
+                class_short = (
+                    cand_entry_meta.therapeutic_class_es.split(" — ")[-1].split(" (")[0].strip()
+                    if cand_entry_meta and cand_entry_meta.therapeutic_class_es
+                    else ""
+                )
+                class_tag = f" ({class_short})" if class_short else ""
+                clash_parts: list[str] = []
+                for ce in emergent_crit_edges[:2]:
+                    partners = [
+                        (DRUG_BY_INN_EN[p_inn].inn_es.split(" (")[0].strip() if p_inn in DRUG_BY_INN_EN else p_inn)
+                        for p_inn in ce.involved_drug_inns
+                        if p_inn != cand_inn
+                    ]
+                    partner_txt = f" con {' + '.join(partners)}" if partners else ""
+                    clash_parts.append(f"{ce.label_es}{partner_txt}")
+                trace_ledger.record_simulation_veto(
+                    source_inn_en=src_inn,
+                    candidate_inn_en=cand_inn,
+                    veto_code="S1_EMERGENT_CRITICAL_DDI",
+                    reason_es=f"Descartado en simulación: {cand_es}{class_tag} genera nuevo choque crítico ({'; '.join(clash_parts)}).",
+                )
             continue
         cand_emergent_maj = any(
             _is_truly_emergent_blocking_edge(e, base_edge_ids, base_hyper_members, profile)
@@ -3208,6 +3241,28 @@ def _simulate_drug_options(
 
     if bad_swaps and len(combined) < 5:
         combined.append(bad_swaps[0])
+
+    if trace_ledger is not None and bad_swaps:
+        kept_inns = {o.replacement_drug_inn_en for o in combined if o.replacement_drug_inn_en}
+        for bopt in bad_swaps:
+            b_inn = bopt.replacement_drug_inn_en
+            if not b_inn or b_inn in kept_inns:
+                continue
+            b_es = bopt.replacement_drug_es or b_inn
+            b_entry = DRUG_BY_INN_EN.get(b_inn)
+            b_cls = (
+                b_entry.therapeutic_class_es.split(" — ")[-1].split(" (")[0].strip()
+                if b_entry and b_entry.therapeutic_class_es
+                else ""
+            )
+            cls_tag = f" ({b_cls})" if b_cls else ""
+            clashes = "; ".join(bopt.remaining_or_new_alerts_es[:2]) if bopt.remaining_or_new_alerts_es else bopt.suitability_badge_es
+            trace_ledger.record_simulation_veto(
+                source_inn_en=src_inn,
+                candidate_inn_en=b_inn,
+                veto_code="S2_SIMULATION_CLASH_OR_NO_BENEFIT",
+                reason_es=f"Evaluado y no priorizado: {b_es}{cls_tag} — {clashes}.",
+            )
 
     tier_order = {"optimal": 0, "good_with_monitoring": 1, "partial_improvement": 2, "not_recommended": 3}
     shift_pen_map = {"none": 0, "caution_monitor": 10, "avoid_vulnerable_organ": 28}
@@ -6200,7 +6255,7 @@ def _run_optimization_core(
         effective_conds.append("mechanical_heart_valve")
     if "voi:hiv_hbv_status" in unresolved_prompt_ids and "hbv_chronic_coinfection" not in effective_conds:
         effective_conds.append("hbv_chronic_coinfection")
-    trace_ledger = SuppressedCandidateLedger(max_entries=25)
+    trace_ledger = SuppressedCandidateLedger(max_entries=45)
 
     strictly_modifiable_scores = [
         score_by_inn[d.inn_en]

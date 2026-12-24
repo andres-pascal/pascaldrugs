@@ -3396,6 +3396,87 @@ export function RegimenOptimizerModal({
                               </div>
                             </div>
                           )}
+
+                          {/* Criterion-4 Transparency: Families evaluated & candidates ruled out in live simulation (e.g. P-CABs vs Erythromycin CYP3A4) */}
+                          {(() => {
+                            const traceAll = result?.suppressed_candidates_trace || [];
+                            if (traceAll.length === 0) return null;
+                            const probInns = new Set((prob.involved_drug_inns_en || []).map((x) => x.toLowerCase()));
+                            const probNamesLow = prob.involved_drugs_es.map((x) => x.split(" (")[0].trim().toLowerCase());
+                            const directVetos = traceAll.filter((t) => probInns.has(t.source_inn_en.toLowerCase()));
+                            const crossVetos = traceAll.filter(
+                              (t) =>
+                                !probInns.has(t.source_inn_en.toLowerCase()) &&
+                                probNamesLow.some((nm) => nm.length >= 4 && t.reason_es.toLowerCase().includes(nm)),
+                            );
+                            if (directVetos.length === 0 && crossVetos.length === 0) return null;
+                            const reviewedFams = Array.from(
+                              new Set(
+                                (result?.drug_groups || [])
+                                  .filter((g) => probInns.has(g.drug_inn_en.toLowerCase()))
+                                  .map((g) => g.therapeutic_function_es)
+                                  .filter(Boolean),
+                              ),
+                            );
+                            const previewNames = Array.from(
+                              new Set([...directVetos, ...crossVetos].map((t) => t.candidate_display_es)),
+                            ).slice(0, 4);
+                            return (
+                              <details className="rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2 text-[11px] text-slate-800">
+                                <summary className="cursor-pointer list-none font-bold text-slate-800 hover:text-indigo-900">
+                                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                                    <span>
+                                      🔍 Transparencia del análisis: {directVetos.length + crossVetos.length} alternativa(s) evaluada(s) y descartada(s) en simulación
+                                    </span>
+                                    {previewNames.length > 0 && (
+                                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200">
+                                        {previewNames.join(", ")}
+                                        {directVetos.length + crossVetos.length > previewNames.length ? "…" : ""}
+                                      </span>
+                                    )}
+                                  </span>
+                                </summary>
+                                <div className="mt-2 space-y-1.5 border-t border-slate-200 pt-2">
+                                  {reviewedFams.length > 0 && (
+                                    <p className="text-[10.5px] text-slate-700">
+                                      <strong>Familias terapéuticas evaluadas:</strong> {reviewedFams.join(" · ")}
+                                    </p>
+                                  )}
+                                  {directVetos.length > 0 && (
+                                    <ul className="space-y-1">
+                                      {directVetos.map((tr) => (
+                                        <li
+                                          key={`pv-dir:${tr.source_inn_en}:${tr.candidate_inn_en}:${tr.veto_gate_codes.join(",")}`}
+                                          className="rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] ring-1 ring-slate-200"
+                                        >
+                                          <strong className="text-rose-900">{tr.candidate_display_es}:</strong>{" "}
+                                          <span>{tr.reason_es}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                  {crossVetos.length > 0 && (
+                                    <div className="space-y-1">
+                                      <p className="text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+                                        Impacto cruzado sobre alternativas de otros fármacos del esquema:
+                                      </p>
+                                      <ul className="space-y-1">
+                                        {crossVetos.map((tr) => (
+                                          <li
+                                            key={`pv-x:${tr.source_inn_en}:${tr.candidate_inn_en}:${tr.veto_gate_codes.join(",")}`}
+                                            className="rounded-lg bg-amber-50/70 px-2.5 py-1.5 text-[10.5px] text-amber-950 ring-1 ring-amber-200"
+                                          >
+                                            <strong>{tr.candidate_display_es}</strong> (evaluado para{" "}
+                                            <span className="capitalize">{tr.source_inn_en}</span>): {tr.reason_es}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                </div>
+                              </details>
+                            );
+                          })()}
                         </div>
                       )}
                     </article>
@@ -3607,6 +3688,61 @@ export function RegimenOptimizerModal({
                       );
                     })}
                   </div>
+
+                  {/* Per-Drug Criterion-4 Transparency: Families reviewed & candidates discarded in live simulation */}
+                  {(() => {
+                    const traceAll = result?.suppressed_candidates_trace || [];
+                    if (traceAll.length === 0) return null;
+                    const srcInn = focusedGroup.drug_inn_en.toLowerCase();
+                    const srcNameLow = focusedGroup.drug_inn_es.split(" (")[0].trim().toLowerCase();
+                    const directVetos = traceAll.filter((t) => t.source_inn_en.toLowerCase() === srcInn);
+                    const crossVetos = traceAll.filter(
+                      (t) =>
+                        t.source_inn_en.toLowerCase() !== srcInn &&
+                        srcNameLow.length >= 4 &&
+                        t.reason_es.toLowerCase().includes(srcNameLow),
+                    );
+                    if (directVetos.length === 0 && crossVetos.length === 0) return null;
+                    return (
+                      <details className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-800">
+                        <summary className="cursor-pointer list-none font-bold text-slate-800 hover:text-indigo-900">
+                          🔍 Familias evaluadas y {directVetos.length + crossVetos.length} alternativa(s) descartada(s) en simulación (
+                          {Array.from(new Set([...directVetos, ...crossVetos].map((t) => t.candidate_display_es)))
+                            .slice(0, 4)
+                            .join(", ")}
+                          )
+                        </summary>
+                        <div className="mt-2 space-y-1.5 border-t border-slate-200 pt-2">
+                          <p className="text-[10.5px] text-slate-700">
+                            <strong>Familia terapéutica revisada:</strong> {focusedGroup.therapeutic_function_es}
+                          </p>
+                          {directVetos.map((tr) => (
+                            <div
+                              key={`dg-dir:${tr.source_inn_en}:${tr.candidate_inn_en}:${tr.veto_gate_codes.join(",")}`}
+                              className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[10.5px] ring-1 ring-slate-200"
+                            >
+                              <strong className="text-rose-900">{tr.candidate_display_es}:</strong> {tr.reason_es}
+                            </div>
+                          ))}
+                          {crossVetos.length > 0 && (
+                            <div className="space-y-1 pt-1">
+                              <p className="text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+                                Alternativas de otros fármacos bloqueadas por la presencia de {focusedGroup.drug_inn_es}:
+                              </p>
+                              {crossVetos.map((tr) => (
+                                <div
+                                  key={`dg-x:${tr.source_inn_en}:${tr.candidate_inn_en}:${tr.veto_gate_codes.join(",")}`}
+                                  className="rounded-lg bg-amber-50/75 px-2.5 py-1.5 text-[10.5px] text-amber-950 ring-1 ring-amber-200"
+                                >
+                                  <strong>{tr.candidate_display_es}</strong>: {tr.reason_es}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })()}
                 </div>
               )}
             </div>

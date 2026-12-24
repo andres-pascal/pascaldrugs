@@ -403,3 +403,32 @@ def test_gate27_all_api_routes_registered_and_never_500() -> None:
         r = client.get(url)
         assert r.status_code < 500, f"GET {url} returned {r.status_code}: {r.text[:200]}"
     assert re.match(r"^\d+\.\d+\.\d+$", settings.app_version)
+
+
+def test_gate27_pcab_simulation_veto_transparency_with_erythromycin() -> None:
+    """v2.40.1: P-CABs vetoed by companion CYP3A4 inhibitor (Erythromycin) stay hidden as swaps AND appear in trace."""
+    prof = PatientProfileInput(age_band="40-64", country_iso2="CO", care_setting="hospital_ward")
+    opt = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Clopidogrel", "Amantadina", "Brexpiprazol", "Metformina", "Eritromicina", "Omeprazol"],
+            profile=prof,
+        )
+    )
+    omep_grp = next((g for g in opt.drug_groups if g.drug_inn_en == "omeprazole"), None)
+    assert omep_grp is not None
+    offered_inns = {o.replacement_drug_inn_en for o in omep_grp.options if o.replacement_drug_inn_en}
+    assert not (offered_inns & {"fexuprazan", "tegoprazan", "vonoprazan"}), (
+        f"P-CABs must NOT be offered as swaps while Erythromycin CYP3A4 inhibitor is active: {offered_inns}"
+    )
+
+    omep_traces = {
+        tr.candidate_inn_en: tr
+        for tr in opt.suppressed_candidates_trace
+        if tr.source_inn_en == "omeprazole"
+    }
+    for pcab in ("fexuprazan", "tegoprazan", "vonoprazan"):
+        assert pcab in omep_traces, f"Expected {pcab} in suppressed_candidates_trace for omeprazole"
+        assert "eritromicina" in omep_traces[pcab].reason_es.lower() or "cyp3a4" in omep_traces[pcab].reason_es.lower(), (
+            f"Expected Erythromycin/CYP3A4 explanation for {pcab}, got: {omep_traces[pcab].reason_es}"
+        )
+

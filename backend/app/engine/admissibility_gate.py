@@ -165,6 +165,45 @@ class SuppressedCandidateLedger:
             )
         )
 
+    def record_simulation_veto(
+        self,
+        *,
+        source_inn_en: str,
+        candidate_inn_en: str,
+        veto_code: str,
+        reason_es: str,
+        origin_lane: Literal[
+            "level_0_direct",
+            "pgx_cpic_switch",
+            "level_1_rescue",
+            "level_1_portfolio",
+            "level_2_family_local",
+        ] = "level_0_direct",
+        source_citation_es: str = "Simulación PK/PD en vivo · FDA SPL · EMA EPAR",
+    ) -> None:
+        if len(self.items) >= self.max_entries:
+            return
+        src = (source_inn_en or "").strip().lower()
+        cand = (candidate_inn_en or "").strip().lower()
+        key = (src, cand, veto_code)
+        if key in self._seen:
+            return
+        self._seen.add(key)
+        entry = DRUG_BY_INN_EN.get(cand)
+        disp_es = entry.inn_es.split(" (")[0].strip() if entry else cand
+        self.items.append(
+            SuppressedCandidateTraceItem(
+                source_inn_en=src,
+                candidate_inn_en=cand,
+                candidate_display_es=disp_es,
+                origin_lane=origin_lane,
+                veto_gate_codes=[veto_code],
+                rule_id=veto_code.lower(),
+                reason_es=reason_es,
+                source_citation_es=source_citation_es,
+            )
+        )
+
 
 def compute_blocked_by_state(
     profile: PatientProfileInput,

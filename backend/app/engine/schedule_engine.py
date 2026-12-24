@@ -166,12 +166,15 @@ _PREGNANCY_TERATOGEN_INNS = {
     "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "siponimod",
     "denosumab", "piroxicam", "enzalutamide", "apalutamide", "abiraterone",
     "imatinib", "dasatinib", "ribociclib", "venetoclax",
+    "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
+    "ciprofloxacin", "levofloxacin", "moxifloxacin", "doxycycline",
 }
 
 # Lactation contraindications (EMA/AEMPS/e-lactancia high risk -> hold_confirm!)
 _LACTATION_CONTRA_INNS = {
     "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "denosumab",
     "hydrocodone", "codeine", "methotrexate", "isotretinoin", "amiodarone", "lithium",
+    "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
 }
 
 # Severe CKD (TFG <30 mL/min) contraindicated / hold-until-confirmed drugs

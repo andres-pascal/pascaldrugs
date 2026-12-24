@@ -139,6 +139,12 @@ def run_dead_end_rescue(
         profile_flags.add(profile.renal_context)
     if profile.hepatic_child_pugh != "none":
         profile_flags.add(profile.hepatic_child_pugh)
+    for cid in active_condition_ids or ():
+        profile_flags.add(cid)
+    if active_inns & {"clopidogrel", "ticagrelor", "prasugrel"}:
+        profile_flags.add("has_p2y12")
+    if "mycophenolate" in active_inns:
+        profile_flags.add("has_mycophenolate")
 
     ladders = find_matching_rescue_ladders(
         involved_inns=involved_inns,

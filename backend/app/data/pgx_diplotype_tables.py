@@ -1135,7 +1135,7 @@ PGX_ACTION_GUIDANCE: dict[tuple[str, str, str], PgxPairActionGuidance] = {
         "CPIC Nivel A (TPMT PM): en enfermedad no maligna evitar azatioprina; en uso imprescindible reducir ~90% (3 veces/semana) con hemograma estricto.",
         ("cbc_anc", "liver_panel"), 0.1,
         (
-            _opt("pgx_aza_alt_pm", "switch_drug", "Azatioprina", "Evitar Azatioprina y valorar inmunomodulador no tiopurínico (TPMT PM)", "CPIC Nivel A Fuerte: riesgo extremo de pancitopenia grave.", labs=["Hemograma con RAN"], phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
+            _opt("pgx_aza_alt_pm", "switch_drug", "Azatioprina", "Evitar Azatioprina y valorar inmunomodulador no tiopurínico como Micofenolato (TPMT PM)", "CPIC Nivel A Fuerte: riesgo extremo de pancitopenia grave.", labs=["Hemograma con RAN"], rep_en="mycophenolate", rep_es="Micofenolato", phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
         ),
     ),
     ("azathioprine", "TPMT", "IM"): PgxPairActionGuidance(
@@ -1151,7 +1151,7 @@ PGX_ACTION_GUIDANCE: dict[tuple[str, str, str], PgxPairActionGuidance] = {
         "CPIC Nivel A (NUDT15 PM — crítico en LATAM/Asia): evitar azatioprina por riesgo severo de leucopenia temprana y alopecia.",
         ("cbc_anc",), 0.1,
         (
-            _opt("pgx_aza_nudt15_pm", "switch_drug", "Azatioprina", "Evitar Azatioprina y valorar alternativa no tiopurínica (NUDT15 PM)", "CPIC Nivel A Fuerte: alta incidencia de mielosupresión profunda en NUDT15 PM.", labs=["Hemograma con RAN"], phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
+            _opt("pgx_aza_nudt15_pm", "switch_drug", "Azatioprina", "Evitar Azatioprina y valorar alternativa no tiopurínica como Micofenolato (NUDT15 PM)", "CPIC Nivel A Fuerte: alta incidencia de mielosupresión profunda en NUDT15 PM.", labs=["Hemograma con RAN"], rep_en="mycophenolate", rep_es="Micofenolato", phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
         ),
     ),
     ("azathioprine", "NUDT15", "IM"): PgxPairActionGuidance(
@@ -1388,6 +1388,70 @@ PGX_ACTION_GUIDANCE: dict[tuple[str, str, str], PgxPairActionGuidance] = {
         ("micronutrients_b12_mg_ferritin",), None,
         (
             _opt("pgx_omep_pm_red", "dose_adjust", "Omeprazol", "Valorar reducción del 50% de Omeprazol en mantenimiento crónico >12 sem (CYP2C19 PM)", "CPIC 2021 Nivel A: reduce exposición crónica innecesaria.", labs=["Vitamina B12 / Magnesio"], phenos=["PM", "IM"], grade="CPIC Nivel A · Moderada"),
+        ),
+    ),
+    ("pantoprazole", "CYP2C19", "PM"): PgxPairActionGuidance(
+        "reduce_dose", "moderate",
+        "CPIC 2021 Nivel A (CYP2C19 PM): exposición ~5× mayor en CYP2C19 PM; en uso crónico >12 semanas valorar reducción del 50 % de dosis de mantenimiento (sin degradar a antiácido si existe indicación erosiva).",
+        ("micronutrients_b12_mg_ferritin",), 0.5,
+        (
+            _opt("pgx_panto_pm_red", "dose_adjust", "Pantoprazol", "Valorar reducción del 50 % de Pantoprazol en mantenimiento crónico >12 sem (CYP2C19 PM)", "CPIC 2021 Nivel A: optimiza exposición sin perder supresión ácida.", labs=["Vitamina B12 / Magnesio"], phenos=["PM", "IM"], grade="CPIC Nivel A · Moderada"),
+        ),
+    ),
+    ("pantoprazole", "CYP2C19", "UM"): PgxPairActionGuidance(
+        "increase_dose", "strong",
+        "CPIC 2021 Nivel A (CYP2C19 UM): considerar aumentar dosis inicial ~100 % o sustituir por rabeprazol / P-CAB.",
+        (), None,
+        (
+            _opt("pgx_panto_um_rab", "switch_drug", "Pantoprazol", "Cambiar Pantoprazol por Rabeprazol o ajustar dosis (CYP2C19 UM)", "CPIC 2021 Nivel A: evita fracaso de supresión ácida.", rep_en="rabeprazole", rep_es="Rabeprazol", phenos=["UM"], grade="CPIC Nivel A · Fuerte"),
+        ),
+    ),
+    ("sertraline", "CYP2C19", "PM"): PgxPairActionGuidance(
+        "reduce_dose", "moderate",
+        "CPIC 2023 Nivel A (CYP2C19 PM): considerar dosis inicial más baja y reducción del 50 % de dosis de mantenimiento o valorar antidepresivo no dependiente de CYP2C19.",
+        (), 0.5,
+        (
+            _opt("pgx_sert_pm_red", "dose_adjust", "Sertralina", "Reducir dosis de mantenimiento de Sertralina ~50 % o iniciar a dosis baja (CYP2C19 PM · CPIC 2023)", "CPIC 2023 Nivel A: reduce riesgo de efectos adversos por mayor AUC en CYP2C19 PM.", phenos=["PM"], grade="CPIC Nivel A · Moderada"),
+        ),
+    ),
+    ("irinotecan", "UGT1A1", "PM"): PgxPairActionGuidance(
+        "reduce_dose", "strong",
+        "FDA / EMA / AEMPS (UGT1A1 *28/*28 PM): iniciar con reducción de dosis del ~30 % (70 % de dosis estándar) en esquemas ≥180 mg/m² por alto riesgo de neutropenia febril y diarrea severa.",
+        ("cbc_anc", "liver_panel"), 0.7,
+        (
+            _opt("pgx_irino_ugt1a1_pm", "dose_adjust", "Irinotecán", "Reducir dosis inicial de Irinotecán ~30 % por fenotipo UGT1A1 *28/*28 PM (FDA / EMA / AEMPS)", "Reduce neutropenia grado 3–4 y diarrea grave mediada por acumulación de SN-38.", labs=["Hemograma con RAN", "Bilirrubina"], phenos=["PM"], grade="FDA / EMA / AEMPS · Fuerte"),
+        ),
+    ),
+    ("mercaptopurine", "TPMT", "PM"): PgxPairActionGuidance(
+        "avoid_drug", "strong",
+        "CPIC Nivel A (TPMT PM): en patología no maligna evitar mercaptopurina; en oncología/LLA reducir dosis ~90 % (10 mg/m²/día o 3 veces/semana) con hemograma semanal estricto.",
+        ("cbc_anc", "liver_panel"), 0.1,
+        (
+            _opt("pgx_6mp_tpmt_pm", "pause_temporary", "Mercaptopurina", "Evitar Mercaptopurina o reducir dosis ~90 % (3×/sem) en oncología bajo protocolo CPIC (TPMT PM)", "CPIC Nivel A Fuerte: evita mielosupresión profunda y sepsis neutropénica.", labs=["Hemograma con RAN", "Perfil hepático"], phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
+        ),
+    ),
+    ("mercaptopurine", "TPMT", "IM"): PgxPairActionGuidance(
+        "reduce_dose", "strong",
+        "CPIC Nivel A (TPMT IM): iniciar al 30–80 % de la dosis estándar de mercaptopurina y titular según mielosupresión y hemograma.",
+        ("cbc_anc", "liver_panel"), 0.5,
+        (
+            _opt("pgx_6mp_tpmt_im", "dose_adjust", "Mercaptopurina", "Reducir dosis inicial de Mercaptopurina (30–80 % estándar) con hemograma seriado (TPMT IM)", "CPIC Nivel A Fuerte.", labs=["Hemograma con RAN"], phenos=["IM"], grade="CPIC Nivel A · Fuerte"),
+        ),
+    ),
+    ("mercaptopurine", "NUDT15", "PM"): PgxPairActionGuidance(
+        "avoid_drug", "strong",
+        "CPIC Nivel A (NUDT15 PM): evitar mercaptopurina en indicación no maligna; en oncología iniciar a 10 mg/m²/día con hemograma estrecho por mielotoxicidad temprana extrema.",
+        ("cbc_anc", "liver_panel"), 0.1,
+        (
+            _opt("pgx_6mp_nudt15_pm", "pause_temporary", "Mercaptopurina", "Evitar Mercaptopurina o reducir a 10 mg/m²/d en oncología bajo protocolo CPIC (NUDT15 PM)", "CPIC Nivel A Fuerte: alto riesgo de aplasia temprana en NUDT15 PM.", labs=["Hemograma con RAN"], phenos=["PM"], grade="CPIC Nivel A · Fuerte"),
+        ),
+    ),
+    ("mercaptopurine", "NUDT15", "IM"): PgxPairActionGuidance(
+        "reduce_dose", "strong",
+        "CPIC Nivel A (NUDT15 IM): iniciar al 30–80 % de la dosis estándar de mercaptopurina (máx. 50 mg/m²/día en LLA) y ajustar según hemograma.",
+        ("cbc_anc", "liver_panel"), 0.5,
+        (
+            _opt("pgx_6mp_nudt15_im", "dose_adjust", "Mercaptopurina", "Reducir dosis inicial de Mercaptopurina (30–80 % estándar) con hemograma (NUDT15 IM)", "CPIC Nivel A Fuerte: previene neutropenia temprana.", labs=["Hemograma con RAN"], phenos=["IM"], grade="CPIC Nivel A · Fuerte"),
         ),
     ),
 }

@@ -2041,11 +2041,222 @@ def _apply_v2250_graph_gap_ddis() -> None:
     )
 
 
+def _apply_v2361_pascal200_ddis() -> None:
+    """High-impact clinical DDIs uncovered by the Pascal-200 adversarial benchmark (v2.36.1 · 100% Clean-Room)."""
+    CURATED_DDIS.extend(
+        [
+            CuratedDdi(
+                drug_a="imipenem",
+                drug_b="valproic acid",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("Acylpeptide hydrolase (APEH) inhibition", "Valproate glucuronide hydrolysis"),
+                title_es="Imipenem/Cilastatina desploma niveles de Ácido valproico (>60–80 %) con alto riesgo de estatus epiléptico",
+                patient_title_es="Imipenem puede anular el efecto del ácido valproico y provocar convulsiones graves",
+                patient_summary_es="El antibiótico imipenem hace caer rápidamente los niveles de ácido valproico en sangre; el equipo médico debe coordinar un anticonvulsivante alternativo.",
+                clinical_detail_es=(
+                    "Los carbapenémicos (imipenem, meropenem, ertapenem) inhiben la acilpéptido hidrolasa hepática y reducen >60–80 % la concentración sérica de valproato "
+                    "en 24–48 h; el efecto persiste 7–14 días tras suspender el carbapenémico. En bacteriemia BLEE/choque séptico (ensayo MERINO), conservar el carbapenémico "
+                    "y realizar puente antiepiléptico a levetiracetam o lacosamida."
+                ),
+                red_flag_symptoms_es=("convulsiones", "estatus epiléptico", "confusión aguda"),
+                management_es=(
+                    "Evitar coadministración. En infección grave/BLEE (MERINO) mantener el carbapenémico y cambiar/añadir puente con Levetiracetam o Lacosamida; "
+                    "no intentar compensar subiendo valproato (la caída persiste 7–14 días post-carbapenémico)."
+                ),
+                source="FDA Valproate & Primaxin SPL · AEMPS CIMA · Ensayo MERINO (JAMA)",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Valproemia seriada si se mantiene", "Control clínico/EEG de crisis"),
+            ),
+            CuratedDdi(
+                drug_a="carvedilol",
+                drug_b="verapamil",
+                severity="major",
+                mechanism_type="PD",
+                shared_pathways=("AV node conduction (sinus/AV block)", "Negative cardiac inotropy (HFrEF Class III harm)", "CYP3A4 / P-gp"),
+                title_es="Carvedilol + Verapamilo: alto riesgo de bloqueo AV severo, bradicardia y descompensación de IC-FEr",
+                patient_title_es="Combinar carvedilol con verapamilo puede frenar demasiado el corazón o empeorar la insuficiencia cardíaca",
+                patient_summary_es="Ambos medicamentos enlentecen el ritmo cardíaco y reducen la fuerza de bombeo; juntos pueden causar mareo extremo, síncope o falta de aire.",
+                clinical_detail_es=(
+                    "La asociación betabloqueador + calcioantagonista no dihidropiridínico (verapamilo/diltiazem) suma efecto cronotrópico, dromotrópico e inotrópico negativo "
+                    "(riesgo de bloqueo AV completo, bradicardia grave e hipotensión). En IC-FEr, verapamilo es recomendación Clase III (daño) en guías ESC/AHA."
+                ),
+                red_flag_symptoms_es=("mareo intenso o desmayo", "pulso muy lento (<50 lpm)", "falta de aire o hinchazón de piernas"),
+                management_es=(
+                    "Evitar verapamilo junto a carvedilol (especialmente en IC-FEr). Valorar sustitución de verapamilo por calcioantagonista dihidropiridínico seguro "
+                    "(amlodipino) o estrategia de control de frecuencia compatible (digoxina/amiodarona según indicación)."
+                ),
+                source="ESC Heart Failure 2023 · AHA/ACC HF · FDA Coreg & Verapamil SPL",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("ECG (PR, FC)", "Presión arterial y signos de congestión"),
+            ),
+            CuratedDdi(
+                drug_a="methotrexate",
+                drug_b="amoxicillin",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("Renal OAT3 tubular secretion competition",),
+                title_es="Amoxicilina reduce la eliminación renal de Metotrexato (riesgo de mielosupresión y mucositis)",
+                patient_title_es="La amoxicilina puede hacer que el metotrexato se acumule y cause toxicidad",
+                patient_summary_es="Las penicilinas como amoxicilina pueden frenar la salida de metotrexato por el riñón; conviene consultar si requiere pausa breve, controles o antibiótico alternativo.",
+                clinical_detail_es=(
+                    "Las penicilinas (amoxicilina, ampicilina, piperacilina) compiten por la secreción tubular renal vía OAT1/OAT3, elevando el AUC de metotrexato "
+                    "con riesgo de pancitopenia, mucositis y nefrotoxicidad (mayor en ERC o dosis altas). Valorar antibiótico sin choque OAT3 (azitromicina, clindamicina, doxiciclina) "
+                    "o vigilancia estrecha con hemograma y creatinina."
+                ),
+                red_flag_symptoms_es=("llagas en la boca", "fiebre o escalofríos", "moretones o sangrado inusual", "cansancio extremo"),
+                management_es=(
+                    "Valorar antibiótico alternativo sin inhibición tubular de metotrexato (azitromicina, clindamicina o doxiciclina según foco); "
+                    "si es imprescindible usar amoxicilina, vigilar hemograma, creatinina y signos de toxicidad mucosa (valorar pausa temporal semanal de MTX según criterio reumatológico)."
+                ),
+                source="FDA Methotrexate SPL §7 · AEMPS CIMA · ACR / EULAR",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Hemograma completo (CBC/RAN)", "Creatinina sérica / TFGe"),
+            ),
+            CuratedDdi(
+                drug_a="levodopa",
+                drug_b="haloperidol",
+                severity="major",
+                mechanism_type="PD",
+                shared_pathways=("Central D2 dopaminergic receptor antagonism",),
+                title_es="Haloperidol antagoniza directamente a Levodopa (empeoramiento grave de Parkinson / acinesia)",
+                patient_title_es="Haloperidol bloquea el efecto de levodopa y puede empeorar gravemente la rigidez o el temblor",
+                patient_summary_es="En enfermedad de Parkinson, los antipsicóticos típicos como haloperidol bloquean la dopamina y pueden desencadenar rigidez severa o inmovilidad.",
+                clinical_detail_es=(
+                    "Haloperidol ejerce un bloqueo potente de receptores D2 nigroestriatales que antagoniza la terapia dopaminérgica con levodopa, "
+                    "precipitando crisis acinética, rigidez severa, disfagia o síndrome neuroléptico maligno. Guías NICE NG71 / MDS-ES recomiendan evitar antipsicóticos típicos "
+                    "y preferir quetiapina a baja dosis, clozapina (con monitoreo hematológico) o pimavanserina."
+                ),
+                red_flag_symptoms_es=("rigidez muscular extrema", "incapacidad repentina para caminar o tragar", "fiebre con confusión"),
+                management_es=(
+                    "Evitar haloperidol en enfermedad de Parkinson tratada con levodopa. Valorar sustitución por Quetiapina (baja dosis), Clozapina (con hemograma) "
+                    "o Pimavanserina según guías MDS-ES / NICE NG71."
+                ),
+                source="NICE NG71 Parkinson's Disease · MDS-ES Guidelines · FDA Haldol & Sinemet SPL",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Evaluación motora extrapiramidal", "ECG QTc si se usa antipsicótico alternativo"),
+            ),
+            CuratedDdi(
+                drug_a="glimepiride",
+                drug_b="clarithromycin",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("P-gp / OATP / CYP hepatic clearance", "Additive hypoglycemia risk"),
+                title_es="Claritromicina potencia la hipoglucemia grave por Glimepirida (especialmente en adultos mayores)",
+                patient_title_es="Claritromicina junto a glimepirida puede provocar bajadas graves de azúcar en sangre",
+                patient_summary_es="Esta combinación aumenta el riesgo de hipoglucemia intensa y prolongada; conviene valorar otro antibiótico o reforzar el control de glucosa.",
+                clinical_detail_es=(
+                    "Claritromicina inhibe transportadores P-gp/OATP y vías metabólicas que elevan la exposición sistémica de sulfonilureas (glimepirida/glibenclamida), "
+                    "con múltiples reportes de hipoglucemia severa hospitalaria en adultos mayores y ERC. Preferir azitromicina, amoxicilina o doxiciclina según foco, "
+                    "o considerar transición de sulfonilurea a linagliptina/sitagliptina."
+                ),
+                red_flag_symptoms_es=("sudoración fría", "temblor o confusión súbita", "mareo o pérdida de conciencia"),
+                management_es=(
+                    "Preferir antibiótico alternativo sin inhibición P-gp/CYP (azitromicina, amoxicilina o doxiciclina) o valorar cambio de glimepirida a iDPP-4 "
+                    "(linagliptina/sitagliptina) con monitoreo estrecho de glucemia capilar."
+                ),
+                source="FDA Clarithromycin SPL §7 · AEMPS CIMA · JAMA Intern Med Sulfonylurea-Macrolide Cohort",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Glucemia capilar frecuente durante el ciclo antibiótico",),
+            ),
+            CuratedDdi(
+                drug_a="levothyroxine",
+                drug_b="carbamazepine",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("Hepatic UGT / CYP3A4 enzyme induction (accelerated T4 clearance)",),
+                title_es="Carbamazepina acelera el metabolismo de Levotiroxina (riesgo de hipotiroidismo / TSH elevada)",
+                patient_title_es="Carbamazepina puede disminuir el efecto de la levotiroxina y descontrolar la tiroides",
+                patient_summary_es="Carbamazepina hace que el hígado elimine más rápido la levotiroxina; suele requerir control de TSH y ajuste de dosis o antiepiléptico no inductor.",
+                clinical_detail_es=(
+                    "Carbamazepina induce glucuronidación hepática (UGT) y deiodinación de T4, reduciendo las concentraciones de tiroxina libre y elevando TSH. "
+                    "Valorar antiepiléptico no inductor (levetiracetam o lacosamida) si está indicado, o monitorizar TSH/T4 libre a las 4–6 semanas para ajustar dosis de levotiroxina."
+                ),
+                red_flag_symptoms_es=("cansancio marcado", "intolerancia al frío", "aumento de peso o bradicardia"),
+                management_es=(
+                    "Controlar TSH y T4 libre a las 4–6 semanas tras iniciar o retirar carbamazepina y ajustar levotiroxina; en epilepsia valorar alternativa no inductora "
+                    "(levetiracetam o lacosamida)."
+                ),
+                source="FDA Synthroid & Tegretol SPL §7 · ATA Hypothyroidism Guidelines · AEMPS CIMA",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("TSH y T4 libre a las 4–6 semanas",),
+            ),
+            CuratedDdi(
+                drug_a="alendronate",
+                drug_b="naproxen",
+                severity="major",
+                mechanism_type="PD",
+                shared_pathways=("Additive gastroesophageal mucosal injury & GI ulceration/bleeding",),
+                title_es="Alendronato + Naproxeno: riesgo aditivo elevado de úlcera gastroesofágica y hemorragia digestiva",
+                patient_title_es="Alendronato junto a naproxeno aumenta de forma importante el riesgo de irritación y úlcera gástrica",
+                patient_summary_es="Tanto los bifosfonatos orales como los AINEs irritan la mucosa del esófago y estómago; conviene valorar un analgésico más seguro o alternativa parenteral en osteoporosis.",
+                clinical_detail_es=(
+                    "La coadministración de alendronato oral con AINEs sistémicos (naproxeno/ibuprofeno) potencia el daño tópico esofágico y gástrico con mayor riesgo de úlcera y HDA "
+                    "(especialmente en ERC o antecedente erosivo). Preferir paracetamol para el dolor y valorar denosumab/zoledronato si existe intolerancia GI o ERC."
+                ),
+                red_flag_symptoms_es=("dolor al tragar o ardor retroesternal intenso", "dolor abdominal fuerte", "heces negras o vómito con sangre"),
+                management_es=(
+                    "Evitar AINEs crónicos junto a bifosfonatos orales: sustituir naproxeno por Paracetamol (o terapia tópica) y, si coexiste ERC o esofagitis grave, "
+                    "valorar Denosumab con especialista y mantener gastroprotección con Pantoprazol si corresponde."
+                ),
+                source="FDA Fosamax SPL §7 · AEMPS CIMA · Endocrine Society Osteoporosis Guidelines",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Signos de alarma GI / hemoglobina si uso prolongado",),
+            ),
+            CuratedDdi(
+                drug_a="ibrutinib",
+                drug_b="rivaroxaban",
+                severity="major",
+                mechanism_type="PD",
+                shared_pathways=("BTK-mediated platelet dysfunction + Factor Xa inhibition", "P-gp inhibition"),
+                title_es="Ibrutinib + Rivaroxabán: alto riesgo de hemorragia mayor (disfunción plaquetaria + anticoagulación)",
+                patient_title_es="Combinar ibrutinib con rivaroxabán eleva de forma importante el riesgo de sangrado",
+                patient_summary_es="Ibrutinib altera la función plaquetaria y al sumarse con rivaroxabán aumenta el riesgo de hemorragia grave; requiere vigilancia estrecha o alternativa anticoagulante coordinada.",
+                clinical_detail_es=(
+                    "Ibrutinib inhibe la agregación plaquetaria dependiente de BTK/colágeno y ejerce inhibición sobre P-gp, incrementando significativamente el riesgo de hemorragia mayor "
+                    "con anticoagulantes orales directos (rivaroxabán). En CAT (trombosis asociada a cáncer), guías ASCO/ESMO/ITAC recomiendan balance hematológico estrecho, "
+                    "valorar HBPM (enoxaparina) o apixabán según perfil hemorrágico y evitar AINEs/antiagregantes adicionales."
+                ),
+                red_flag_symptoms_es=("sangrado nasal o gingival persistente", "heces negras o sangre en orina", "hematomas extensos o cefalea intensa"),
+                management_es=(
+                    "Evaluar con hematología/oncología: considerar transición a HBPM (enoxaparina) o apixabán según riesgo hemorrágico y perfil renal, "
+                    "mantener recuento plaquetario >50.000/µL y evitar cualquier AINE o antiagregante añadido."
+                ),
+                source="FDA Imbruvica SPL §5/§7 · ASCO/ESMO/ITAC CAT Guidelines · AEMPS CIMA",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Hemograma completo (Hb y plaquetas)", "Signos clínicos de sangrado"),
+            ),
+            CuratedDdi(
+                drug_a="ibrutinib",
+                drug_b="apixaban",
+                severity="major",
+                mechanism_type="PD",
+                shared_pathways=("BTK-mediated platelet dysfunction + Factor Xa inhibition", "CYP3A4 / P-gp"),
+                title_es="Ibrutinib + Apixabán: riesgo elevado de sangrado mayor (monitoreo hematológico prioritario)",
+                patient_title_es="Ibrutinib junto a apixabán aumenta el riesgo de sangrado y requiere vigilancia médica estrecha",
+                patient_summary_es="La combinación de ibrutinib con apixabán suma efecto anticoagulante y antiplaquetario; mantener control estrecho de hemograma y señales de sangrado.",
+                clinical_detail_es=(
+                    "Ibrutinib induce disfunción plaquetaria (inhibición BTK/Tec) que potencia el sangrado con apixabán; aunque apixabán o enoxaparina suelen preferirse frente a warfarina "
+                    "en trombosis asociada a cáncer, la combinación exige vigilancia estrecha de hemoglobina y plaquetas."
+                ),
+                red_flag_symptoms_es=("sangrado persistente", "hematomas extensos", "orina rojiza o heces negras"),
+                management_es=(
+                    "Confirmar balance trombótico/hemorrágico con hematología, vigilar Hb/plaquetas, valorar HBPM (enoxaparina) si trombocitopenia o sangrado GI y evitar AINEs."
+                ),
+                source="FDA Imbruvica SPL · ASCO/ESMO/ITAC CAT Guidelines",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Hemograma completo (Hb y plaquetas)",),
+            ),
+        ]
+    )
+
+
 _apply_v2100_ddi_expansion()
 _apply_v2110_ddi_expansion()
 _apply_v2111_symmetry_ddis()
 _apply_registered_waves_ddi()
 _apply_v2250_graph_gap_ddis()
+_apply_v2361_pascal200_ddis()
 
 # Canonical deduplication: guarantees 1:1 parity between CURATED_DDIS and CURATED_DDI_MAP (latest pack wins)
 CURATED_DDI_MAP: dict[tuple[str, str], CuratedDdi] = {

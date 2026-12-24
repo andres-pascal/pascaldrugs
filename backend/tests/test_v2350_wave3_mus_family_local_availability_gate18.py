@@ -104,20 +104,29 @@ def test_gate18_validated_families_tau_cons_signed_polarity_and_condition_bridge
         res = evaluate_target_conservation(bad, "amoxicillin", [])
         assert res.accepted is False and res.tau_cons == 0.0
 
-    # Condition-guarded AllowedCrossFamilyBridge vetoes:
-    # 1. MRA -> hydralazine/doxazosin BLOCKED in HFrEF & cirrhosis, ALLOWED in resistant HTN
-    assert evaluate_target_conservation("hydralazine", "spironolactone", ["hfref_lvef_lt40"]).accepted is False
-    assert evaluate_target_conservation("doxazosin", "spironolactone", ["cirrhosis_ascites_child_bc"]).accepted is False
+    # Condition-guarded AllowedCrossFamilyBridge vetoes (STRICTLY canonical ClinicalConditionCode!):
+    from app.data.condition_catalog import CLINICAL_CONDITION_SPECS
+    from app.data.validated_functional_families import ALLOWED_CROSS_FAMILY_BRIDGES
+
+    for br in ALLOWED_CROSS_FAMILY_BRIDGES:
+        for fc in br.forbidden_conditions:
+            assert fc in CLINICAL_CONDITION_SPECS, f"Non-canonical forbidden_condition '{fc}' on bridge {br.from_family_id}->{br.to_family_id}"
+
+    # 1. MRA -> hydralazine/doxazosin/moxonidine BLOCKED in HFrEF & cirrhosis, ALLOWED in resistant HTN
+    assert evaluate_target_conservation("hydralazine", "spironolactone", ["hfref_four_pillars"]).accepted is False
+    assert evaluate_target_conservation("doxazosin", "spironolactone", ["cirrhosis_ascites"]).accepted is False
+    assert evaluate_target_conservation("moxonidine", "spironolactone", ["cirrhosis_ascites"]).accepted is False
+    assert evaluate_target_conservation("moxonidine", "spironolactone", ["portal_htn_variceal_prophylaxis"]).accepted is False
     res_htn = evaluate_target_conservation("doxazosin", "spironolactone", [])
     assert res_htn.accepted is True and res_htn.tau_cons >= TAU_CONS_MIN_THRESHOLD and res_htn.is_cross_family_bridge
 
     # 2. VKA -> DOAC BLOCKED in mechanical heart valve, ALLOWED in non-valvular AF
     assert evaluate_target_conservation("apixaban", "warfarin", ["mechanical_heart_valve"]).accepted is False
-    res_af = evaluate_target_conservation("apixaban", "warfarin", ["afib_non_valvular"])
+    res_af = evaluate_target_conservation("apixaban", "warfarin", ["af_nonvalvular"])
     assert res_af.accepted is True and res_af.tau_cons >= TAU_CONS_MIN_THRESHOLD
 
     # 3. PPI -> H2RA BLOCKED in LA C/D esophagitis, ALLOWED in uncomplicated GERD
-    assert evaluate_target_conservation("famotidine", "omeprazole", ["esophagitis_la_cd"]).accepted is False
+    assert evaluate_target_conservation("famotidine", "omeprazole", ["esophagitis_la_cd_barrett_ugib"]).accepted is False
     assert evaluate_target_conservation("famotidine", "omeprazole", []).accepted is True
 
     # 4. Zero cross-pillar leaks (ARB NEVER suggests SGLT2i or GLP-1 RA!)

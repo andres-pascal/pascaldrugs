@@ -626,6 +626,69 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
             "Referencia EXTRIP: valorar terapia extracorpórea según clínica neurológica y función renal; controlar rebote post-diálisis",
         ),
     ),
+        # ------------------------------------------------------------------
+        # 11. Azatioprina / Mercaptopurina + Alopurinol (Inhibición XO · CPIC / ACR)
+        # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="thiopurine_allopurinol_xo_rescue",
+        guideline_id="gout_hyperuricemia_acr_eular",
+        therapeutic_goal_code="thiopurine_allopurinol_xo_rescue",
+        goal_label_es="Evitar aplasia medular por inhibición de xantina oxidasa (Azatioprina/6-MP + Alopurinol)",
+        trigger_inns=frozenset({"azathioprine", "mercaptopurine", "allopurinol"}),
+        trigger_edge_tokens=("xantina oxidasa", "azatioprina", "alopurinol", "aplasia", "mielosupres"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_switch_aza_to_mmf_xo",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="mycophenolate",
+                title_es="Valorar transición de Azatioprina a Micofenolato (sin inhibición por xantina oxidasa · ACR/EULAR)",
+                mechanism_rationale_es="Micofenolato no depende de la xantina oxidasa para su inactivación y evita la acumulación letal de 6-mercaptopurina al coexistir con alopurinol (nunca reemplazar alopurinol por febuxostat, también contraindicado).",
+                guideline_citation_es="ACR Gout 2020 · EULAR · FDA Imuran & Zyloprim SPL §7",
+                evidence_grade_es="Guía ACR / EULAR (evita aplasia medular)",
+                monitoring_labs_es=("Hemograma completo semanal al inicio", "Ácido úrico sérico"),
+                monitoring_thresholds_es=(
+                    "NUNCA sustituir alopurinol por febuxostat si se mantiene azatioprina/6-MP (contraindicación absoluta de clase)",
+                    "Si azatioprina es imprescindible junto a alopurinol, reducir dosis de azatioprina al 25–33 % (reducción del 67–75 %) con hemograma semanal",
+                ),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Si coexisten azatioprina/6-MP + alopurinol: reducir dosis de tiopurina al 25–33 % (bajar 67–75 %) y controlar hemograma completo semanal (NUNCA cambiar a febuxostat)",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 12. Parkinson con Levodopa + Antipsicótico Típico (Haloperidol -> Quetiapina / Clozapina)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="parkinson_antipsychotic_d2_rescue",
+        guideline_id="parkinson_dementia_nice_mds",
+        therapeutic_goal_code="parkinson_antipsychotic_d2_rescue",
+        goal_label_es="Evitar bloqueo D2 nigroestriatal en Parkinson (Haloperidol → Quetiapina / Clozapina · NICE NG71 / MDS-ES)",
+        trigger_inns=frozenset({"haloperidol", "levodopa"}),
+        trigger_edge_tokens=("levodopa", "parkinson", "haloperidol", "dopamin", "d2"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_switch_haloperidol_to_quetiapine",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="quetiapine",
+                title_es="Sustituir Haloperidol por Quetiapina a dosis baja en Parkinson (NICE NG71 / MDS-ES)",
+                mechanism_rationale_es="Quetiapina presenta baja afinidad D2 nigroestriatal y minimiza el empeoramiento motor/acinético frente a haloperidol (o valorar Clozapina con hemograma seriado / Pimavanserina).",
+                guideline_citation_es="NICE NG71 Parkinson's Disease · MDS-ES Guidelines",
+                evidence_grade_es="Guía NICE NG71 / MDS-ES (elección en psicosis/agitación en Parkinson)",
+                monitoring_labs_es=("Evaluación motora parkinsoniana", "ECG QTc y ortostatismo"),
+                monitoring_thresholds_es=(
+                    "Evitar antipsicóticos típicos (haloperidol, metoclopramida) en Parkinson; si persiste psicosis refractaria valorar Clozapina con recuento de neutrófilos o Pimavanserina",
+                ),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Evitar bloqueo D2 potente en Parkinson (haloperidol/metoclopramida); las guías NICE NG71 / MDS-ES describen quetiapina a baja dosis, clozapina (con hemograma) o pimavanserina",
+        ),
+    ),
 )
 
 
@@ -636,12 +699,33 @@ def find_matching_rescue_ladders(
     profile_flags: set[str],
     organ_axis: str = "general",
 ) -> list[GuidelineRescueLadder]:
-    """Match applicable curated GuidelineRescueLadders with strict domain coherence (P0-2 fix!)."""
+    """Match applicable curated GuidelineRescueLadders with strict domain coherence (P0-2 & v2.36.1 guards!)."""
     inv_set = {i.strip().lower() for i in involved_inns}
     matched: list[GuidelineRescueLadder] = []
     for ladder in GUIDELINE_RESCUE_LADDERS:
         if not (inv_set & ladder.trigger_inns):
             continue
+        # Guard 1 (v2.36.1 P1-C): NEVER fire ESC/AUGUSTUS triple-therapy de-escalation without P2Y12 or af_recent_pci!
+        if ladder.ladder_id == "af_pci_triple_antithrombotic_deescalation":
+            has_p2y12_or_pci = (
+                bool(inv_set & {"clopidogrel", "ticagrelor", "prasugrel"})
+                or "has_p2y12" in profile_flags
+                or "af_recent_pci" in profile_flags
+                or "clopidogrel" in problem_text_lower
+                or "ticagrelor" in problem_text_lower
+                or "prasugrel" in problem_text_lower
+            )
+            if not has_p2y12_or_pci:
+                continue
+        # Guard 2 (v2.36.1 P2-A): NEVER leak MMF/Myfortic rescue thresholds onto PPI problems when mycophenolate is absent!
+        if ladder.ladder_id == "gastro_mmf_dual_acid_rescue":
+            if (
+                "mycophenolate" not in inv_set
+                and "has_mycophenolate" not in profile_flags
+                and "micofenolato" not in problem_text_lower
+                and "acid_suppression" not in problem_text_lower
+            ):
+                continue
         token_hit = any(tok in problem_text_lower for tok in ladder.trigger_edge_tokens)
         flag_hit = bool(ladder.trigger_profile_flags and (profile_flags & set(ladder.trigger_profile_flags)))
         # Domain-coherence guard (P0-2): never fire a hyperkalemia ladder on a hepatic/bleeding/CNS problem!

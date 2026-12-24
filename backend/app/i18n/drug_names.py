@@ -379,6 +379,7 @@ INN_DISPLAY_PT: dict[str, str] = {
     "patiromer": "Patirômero",
     "polystyrene sulfonate": "Poliestirenossulfonato (Cálcico / Sódico)",
     "ertapenem": "Ertapeném",
+    "imipenem": "Imipeném / Cilastatina",
     "posaconazole": "Posaconazol",
     "piperacillin/tazobactam": "Piperacilina / Tazobactam",
     "cefixime": "Cefixima",

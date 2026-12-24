@@ -285,7 +285,7 @@ def _eval_profile_boost(fn_key: str | None, profile: PatientProfileInput) -> flo
         return -1.4
     if fn_key == "icu_setting":
         if profile.care_setting == "icu":
-            return 2.6
+            return 1.6
         if profile.care_setting in ("emergency_ed", "hospital_ward"):
             return 0.6
         return -0.8
@@ -358,11 +358,8 @@ def compute_voi_disambiguation_prompts(
             profile.hepatic_child_pugh in ("child_b", "child_c") and bool(active_inns & {"lactulose", "rifaximin"})
         ):
             continue
-        # For Meropenem ESBL prompt, skip if already unmistakably ICU septic shock
-        if rule.prompt_id == "voi:carbapenem_esbl" and (
-            "septic_shock_esbl" in inferred_condition_ids and profile.care_setting == "icu"
-        ):
-            continue
+        # For Meropenem ESBL prompt, still offer optional confirmation chip in ICU when clinician did NOT explicitly declare ESBL
+        # (Minimax already protects carbapenem; chip lets clinician confirm ESBL vs narrow-spectrum culture de-escalation).
 
         # 3. Compute strictly internal posterior P(Z_j = h | R_0, x)
         post = _compute_internal_posterior(rule, active_inns, profile)

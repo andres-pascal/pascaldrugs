@@ -652,6 +652,7 @@ PEDIATRIC_ALERTS_ES: dict[str, str] = {
     "ciprofloxacin": "Uso restringido en pediatría a indicaciones específicas supervisadas por especialista.",
     "aspirin": "Evitar en niños y adolescentes con cuadros virales por riesgo de síndrome de Reye.",
     "bismuth subsalicylate": "Contiene salicilato: evitar en niños y adolescentes con cuadros febriles/virales por riesgo de síndrome de Reye.",
+    "metoclopramide": "EMA / AEMPS: contraindicada en menores de 1 año y restringida en niños/adolescentes por alto riesgo de reacciones extrapiramidales agudas (distonía).",
 }
 
 # Separated Pregnancy vs Lactation alerts!
@@ -712,6 +713,13 @@ PREGNANCY_ALERTS_ES: dict[str, str] = {
     "finasteride": "CONTRAINDICADA en mujeres embarazadas (incluso manipular comprimidos partidos puede dañar al feto masculino).",
     "dutasteride": "CONTRAINDICADA en mujeres embarazadas (no manipular cápsulas dañadas por riesgo fetal).",
     "eplerenone": "Evitar en embarazo salvo indicación cardiológica estricta.",
+    "apixaban": "CONTRAINDICADO / evitar en embarazo (ACOD atraviesa la placenta sin seguridad fetal establecida; guías ASH/ESC/ACOG recomiendan transición inmediata a HBPM como enoxaparina).",
+    "rivaroxaban": "CONTRAINDICADO / evitar en embarazo (ACOD atraviesa la placenta con riesgo teratogénico/hemorrágico; guías ASH/ESC/ACOG recomiendan transición a HBPM como enoxaparina).",
+    "dabigatran": "CONTRAINDICADO / evitar en embarazo (ACOD sin seguridad fetal; guías ASH/ESC/ACOG recomiendan HBPM como enoxaparina).",
+    "edoxaban": "CONTRAINDICADO / evitar en embarazo (ACOD sin seguridad fetal; guías ASH/ESC/ACOG recomiendan HBPM como enoxaparina).",
+    "ciprofloxacin": "Evitar fluoroquinolonas durante el embarazo por riesgo articular/cartilaginoso fetal; valorar betalactámicos compatibles (amoxicilina, cefalexina o fosfomicina según indicación).",
+    "levofloxacin": "Evitar fluoroquinolonas durante el embarazo salvo ausencia absoluta de alternativa segura.",
+    "moxifloxacin": "Evitar fluoroquinolonas durante el embarazo.",
 }
 
 # Positive/monitoring pregnancy guidance (informational, NOT a stop-drug red alert!)
@@ -736,6 +744,12 @@ LACTATION_ALERTS_ES: dict[str, str] = {
     "atorvastatin": "Generalmente no recomendada durante la lactancia (consultar con tu médico si se puede posponer).",
     "simvastatin": "Generalmente evitada durante la lactancia.",
     "rosuvastatin": "Generalmente evitada durante la lactancia.",
+    "apixaban": "Evitar en lactancia materna (los ACOD pasan a la leche y carecen de seguridad neonatal; guías ASH/ESC/LactMed recomiendan HBPM como enoxaparina o warfarina).",
+    "rivaroxaban": "Evitar en lactancia materna (los ACOD pasan a la leche; guías ASH/ESC/LactMed recomiendan HBPM como enoxaparina o warfarina).",
+    "dabigatran": "Evitar en lactancia materna (preferir HBPM como enoxaparina o warfarina).",
+    "edoxaban": "Evitar en lactancia materna (preferir HBPM como enoxaparina o warfarina).",
+    "methotrexate": "ESTRICTAMENTE CONTRAINDICADO durante la lactancia materna (pasa a la leche con riesgo citotóxico, mielosupresión y acumulación tisular en el lactante).",
+    "lithium": "Alto riesgo en lactancia materna (excreción significativa en leche con riesgo de toxicidad tiroidea, renal y neurológica en el lactante; evitar o requerir vigilancia neonatal especializada estrecha).",
 }
 
 # Renal & Hepatic impairment alerts (optional profile context)

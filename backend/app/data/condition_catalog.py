@@ -89,7 +89,7 @@ _CARDIOSELECTIVE_BB_INNS: frozenset[str] = frozenset(
 )
 _CIRRHOSIS_VASODILATOR_FORBIDDEN: frozenset[str] = frozenset(
     {
-        "hydralazine", "doxazosin", "prazosin", "terazosin", "minoxidil", "clonidine",
+        "hydralazine", "doxazosin", "prazosin", "terazosin", "minoxidil", "clonidine", "moxonidine",
         "sodium zirconium cyclosilicate",
     }
 )
@@ -163,7 +163,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
             HardDiseaseContraindication(
                 rule_id="hfref_mra_no_vasodilator_mono",
                 condition_id="hfref_four_pillars",
-                blocked_inns=frozenset({"hydralazine", "doxazosin", "prazosin", "terazosin", "clonidine", "minoxidil"}),
+                blocked_inns=frozenset({"hydralazine", "doxazosin", "prazosin", "terazosin", "clonidine", "moxonidine", "minoxidil"}),
                 applies_when_source_inns=frozenset({"spironolactone", "eplerenone", "finerenone", "sacubitril/valsartan", "enalapril", "lisinopril", "ramipril", "losartan", "valsartan", "candesartan"}),
                 reason_es="En IC-FEr, los antagonistas mineralocorticoides y bloqueadores SRAA son pilares modificadores de mortalidad: las guías ESC no los sustituyen por monoterapia con hidralazina, doxazosina ni clonidina (doxazosina incluso se asocia a mayor descompensación de IC en ALLHAT).",
                 source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF · ALLHAT",
@@ -233,7 +233,13 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         pascal_dx_keywords=("esofagitis", "grado c", "grado d", "los angeles", "barrett", "hemorragia digestiva", "ulcera peptica", "úlcera péptica", "hda"),
         guideline_ids=("gi_gerd_ibd_mash_acg_ecco_easl",),
         abandonment_policy="never_abandon",
-        anchor_role_overrides={inn: "protected_anchor" for inn in _PPI_PCAB_INNS},
+        # Keep pantoprazole/rabeprazole/lansoprazole/P-CABs as protected_anchor while letting
+        # strong CYP2C19 inhibitors (omeprazole/esomeprazole) be substituted intra-PPI to pantoprazole/rabeprazole!
+        # Hard contraindications still strictly block H2RAs, antacids, deprescribing, and pausing on ALL PPIs/P-CABs.
+        anchor_role_overrides={
+            inn: ("caution_specialist" if inn in ("omeprazole", "esomeprazole") else "protected_anchor")
+            for inn in _PPI_PCAB_INNS
+        },
         hard_contraindications=(
             HardDiseaseContraindication(
                 rule_id="esophagitis_cd_no_antacid_or_deprescribe",

@@ -134,11 +134,14 @@ _PREGNANCY_TERATOGEN_INNS = {
     "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "siponimod",
     "denosumab", "piroxicam", "enzalutamide", "apalutamide", "abiraterone",
     "imatinib", "dasatinib", "ribociclib", "venetoclax",
+    "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
+    "ciprofloxacin", "levofloxacin", "moxifloxacin", "doxycycline",
 }
 
 _LACTATION_CONTRA_INNS = {
     "thiocolchicoside", "leflunomide", "teriflunomide", "fingolimod", "denosumab",
     "hydrocodone", "codeine", "methotrexate", "isotretinoin", "amiodarone", "lithium",
+    "apixaban", "rivaroxaban", "dabigatran", "edoxaban",
 }
 
 _PEDIATRIC_U6_CONTRA_INNS = {

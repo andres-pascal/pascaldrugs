@@ -1524,6 +1524,28 @@ def _evaluate_regimen_snapshot(
             continue
         seen_contra_inns.add(d_item.inn_en)
         is_contra, raw_reason, ref_inn_es = _get_posology_contra(d_item, profile, lang)
+        # v2.36.1 P1-1: explicit pregnancy/lactation DOAC & pediatric <12 yr Boxed Warning contraindications
+        if not is_contra:
+            if profile.pregnant and d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban"):
+                is_contra = True
+                raw_reason = "ACOD contraindicado/evitar en embarazo; guías ASH/ESC/ACOG recomiendan transición a HBPM (enoxaparina)"
+                ref_inn_es = d_item.inn_es
+            elif profile.lactating and d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "methotrexate"):
+                is_contra = True
+                raw_reason = (
+                    "Estrictamente contraindicado en lactancia materna (riesgo citotóxico en el lactante)"
+                    if d_item.inn_en == "methotrexate"
+                    else "ACOD evitado en lactancia materna; guías ASH/ESC/LactMed recomiendan HBPM (enoxaparina) o warfarina"
+                )
+                ref_inn_es = d_item.inn_es
+            elif (
+                profile.age_band == "0-17"
+                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
+                and d_item.inn_en in ("codeine", "tramadol")
+            ):
+                is_contra = True
+                raw_reason = "FDA Boxed Warning: contraindicado en menores de 12 años por riesgo de depresión respiratoria dependiente de CYP2D6"
+                ref_inn_es = d_item.inn_es
         if not is_contra:
             continue
         reason = raw_reason or "Contraindicado en el perfil actual"
@@ -1535,11 +1557,21 @@ def _evaluate_regimen_snapshot(
         ekey = f"organ_contra:{d_item.inn_en}"
         # Classify state node by the ACTUAL contraindication text FIRST (prevents renal traps mislabeled hepatic!)
         is_preg_reason = profile.pregnant and ("embaraz" in reason_low or "gestac" in reason_low)
+        is_lact_reason = profile.lactating and "lactanc" in reason_low
+        is_ped_reason = profile.age_band == "0-17" and ("menores de 12" in reason_low or "pedi" in reason_low or "reye" in reason_low)
         is_renal_reason = any(tok in reason_low for tok in ("renal", "erc", "tfge", "tfg", "diálisis", "dialisis", "hemodiálisis", "lra", "clcr", "crcl"))
         is_hepatic_reason = any(tok in reason_low for tok in ("hepát", "hepat", "cirros", "child", "biliar", "colestas"))
         if is_preg_reason:
             state_id = "state:pregnant"
             state_lbl = "Embarazo"
+            org_ax_c = "general"
+        elif is_lact_reason:
+            state_id = "state:lactating"
+            state_lbl = "Lactancia materna"
+            org_ax_c = "general"
+        elif is_ped_reason:
+            state_id = "state:pediatric"
+            state_lbl = "Pediatría (<12 años)"
             org_ax_c = "general"
         elif is_renal_reason and not is_hepatic_reason:
             state_id = "state:renal"
@@ -2465,7 +2497,8 @@ def _build_non_swap_options(
             )
         )
 
-    # E. Confirmed Lane-1 CPIC Pharmacogenetic dose_adjust option (e.g. Capecitabine + DPYD IM -> -50% initial dose!)
+    # E. Confirmed Lane-1 CPIC Pharmacogenetic actions: dose_adjust AND avoid_drug / use_alternative (v2.36.1!)
+    active_inns_base = {d.inn_en for d in baseline_drugs}
     for g in profile.known_genotypes or []:
         if g.evidence_status != "clinical_confirmed":
             continue
@@ -2474,58 +2507,153 @@ def _build_non_swap_options(
         if not kp:
             continue
         guidance = get_pgx_action_guidance(src_inn, gkey, kp)
-        if not guidance or guidance.recommended_action_code not in ("reduce_dose", "dose_adjust", "increase_dose", "titrate_low"):
+        if not guidance:
             continue
-        sim_after_pgx = _evaluate_regimen_snapshot(
-            baseline_drugs,
-            profile,
-            biogeog_group,
-            lang,
-            override_resolved_mechanisms={(src_inn, f"pgx:{gkey}")},
-            sim_cache=sim_cache,
-        )
-        red_pgx = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - sim_after_pgx.counts.total_risk_score) / base_score)))
-        is_dpyd_im = gkey == "DPYD" and kp == "IM" and src_inn in ("capecitabine", "fluorouracil")
-        pgx_dose_title = (
-            f"Reducir dosis inicial de {src_es} ~50 % por fenotipo DPYD IM confirmado (CPIC Nivel A · EMA · AEMPS)"
-            if is_dpyd_im
-            else f"Ajustar dosis de {src_es} según genotipo confirmado {gkey} ({kp}) (CPIC Nivel A)"
-        )
-        pgx_dose_note = (
-            "Reducir dosis inicial ~50 % y titular según tolerabilidad/toxicidad (hemograma, mucositis, diarrea, eritrodisestesia palmoplantar)."
-            if is_dpyd_im
-            else (guidance.dose_guidance_es or f"Ajuste posológico guiado por genotipo {gkey} ({kp}).")
-        )
-        out.append(
-            SimulatedReplacementOption(
-                option_id=f"opt_pgx_dose:{src_inn}:{gkey}",
-                action_type="dose_adjust",
-                resolution_rung=2,
-                resolution_status="mitigated_by_protocol",
-                source_drug_inn_en=src_inn,
-                source_drug_es=src_es,
-                title_es=pgx_dose_title,
-                suitability_tier="optimal" if red_pgx > 0 else "good_with_monitoring",
-                suitability_badge_es=f"Peldaño 2 · Ajuste Posológico PGx ({gkey} {kp})",
-                risk_reduction_pct=red_pgx,
-                alerts_before=baseline_sim.counts,
-                alerts_after=sim_after_pgx.counts,
-                resolves_alerts_es=[f"PGx {gkey} ({kp}): {src_es}"],
-                remaining_or_new_alerts_es=[],
-                mechanism_basis_es=guidance.dose_guidance_es or f"Ajuste de dosis inicial por metabolización alterada en {gkey} ({kp}).",
-                mbe_guideline_basis_es=f"Guía CPIC Nivel A ({gkey} · {kp}) · EMA · AEMPS Biomarcadores Farmacogenéticos.",
-                mbe_evidence_grade_es="CPIC Nivel A (confirmado clínico)",
-                support_pillar_tags=["PGx (CPIC)", "MBE", "Guías"],
-                patient_state_fit_es=pgx_dose_note,
-                suggested_timing_note_es=pgx_dose_note,
-                monitoring_labs_es=["Hemograma completo (neutrófilos/plaquetas), toxicidad digestiva/mucocutánea y control oncológico/clínico"],
-                monitoring_thresholds_es=[
-                    pgx_dose_note,
-                    "Revalorar interrupción/reducción adicional si aparece toxicidad grado ≥2 o neutropenia febril",
-                ],
-                official_sources_es="CPIC (CC0) · FDA PGx Table · EMA · AEMPS MUH 16/2024",
+        if guidance.recommended_action_code in ("reduce_dose", "dose_adjust", "increase_dose", "titrate_low"):
+            sim_after_pgx = _evaluate_regimen_snapshot(
+                baseline_drugs,
+                profile,
+                biogeog_group,
+                lang,
+                override_resolved_mechanisms={(src_inn, f"pgx:{gkey}")},
+                sim_cache=sim_cache,
             )
-        )
+            red_pgx = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - sim_after_pgx.counts.total_risk_score) / base_score)))
+            is_dpyd_im = gkey == "DPYD" and kp == "IM" and src_inn in ("capecitabine", "fluorouracil")
+            first_opt_lbl = guidance.options[0].get("label_es") if guidance.options else None
+            pgx_dose_title = (
+                f"Reducir dosis inicial de {src_es} ~50 % por fenotipo DPYD IM confirmado (CPIC Nivel A · EMA · AEMPS)"
+                if is_dpyd_im
+                else (first_opt_lbl or f"Ajustar dosis de {src_es} según genotipo confirmado {gkey} ({kp}) (CPIC Nivel A)")
+            )
+            pgx_dose_note = (
+                "Reducir dosis inicial ~50 % y titular según tolerabilidad/toxicidad (hemograma, mucositis, diarrea, eritrodisestesia palmoplantar)."
+                if is_dpyd_im
+                else (guidance.dose_guidance_es or f"Ajuste posológico guiado por genotipo {gkey} ({kp}).")
+            )
+            out.append(
+                SimulatedReplacementOption(
+                    option_id=f"opt_pgx_dose:{src_inn}:{gkey}",
+                    action_type="dose_adjust",
+                    resolution_rung=2,
+                    resolution_status="mitigated_by_protocol",
+                    source_drug_inn_en=src_inn,
+                    source_drug_es=src_es,
+                    title_es=pgx_dose_title,
+                    suitability_tier="optimal" if red_pgx > 0 else "good_with_monitoring",
+                    suitability_badge_es=f"Peldaño 2 · Ajuste Posológico PGx ({gkey} {kp})",
+                    risk_reduction_pct=red_pgx,
+                    alerts_before=baseline_sim.counts,
+                    alerts_after=sim_after_pgx.counts,
+                    resolves_alerts_es=[f"PGx {gkey} ({kp}): {src_es}"],
+                    remaining_or_new_alerts_es=[],
+                    mechanism_basis_es=guidance.dose_guidance_es or f"Ajuste de dosis inicial por metabolización alterada en {gkey} ({kp}).",
+                    mbe_guideline_basis_es=f"Guía CPIC Nivel A ({gkey} · {kp}) · EMA · AEMPS Biomarcadores Farmacogenéticos.",
+                    mbe_evidence_grade_es="CPIC Nivel A (confirmado clínico)",
+                    support_pillar_tags=["PGx (CPIC)", "MBE", "Guías"],
+                    patient_state_fit_es=pgx_dose_note,
+                    suggested_timing_note_es=pgx_dose_note,
+                    monitoring_labs_es=["Hemograma completo / paraclínicos dirigidos y vigilancia de toxicidad según protocolo CPIC"],
+                    monitoring_thresholds_es=[
+                        pgx_dose_note,
+                        "Revalorar interrupción/reducción adicional si aparece toxicidad grado ≥2 o intolerancia clínica",
+                    ],
+                    official_sources_es="CPIC (CC0) · FDA PGx Table · EMA · AEMPS MUH 16/2024",
+                )
+            )
+        elif guidance.recommended_action_code in ("avoid_drug", "use_alternative"):
+            emitted_pgx_switch = False
+            for gopt in guidance.options or ():
+                rep_inn = (gopt.get("replacement_drug_inn_en") or "").strip().lower()
+                if not rep_inn or rep_inn in active_inns_base or rep_inn not in DRUG_BY_INN_EN:
+                    continue
+                is_hard_blk, _ = check_hard_disease_contraindication(
+                    candidate_inn=rep_inn,
+                    action_type="switch_drug",
+                    active_condition_ids=cond_ids,
+                    source_inn=src_inn,
+                )
+                if is_hard_blk:
+                    continue
+                rep_drug = _make_normalized_drug(rep_inn, lang, base_drug=source_drug)
+                rep_es = gopt.get("replacement_drug_es") or rep_drug.inn_es.split(" (")[0].strip()
+                swapped = [rep_drug if d.inn_en == src_inn else d for d in baseline_drugs]
+                sim_sw = _evaluate_regimen_snapshot(swapped, profile, biogeog_group, lang, sim_cache=sim_cache)
+                red_sw = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - sim_sw.counts.total_risk_score) / base_score)))
+                shifts_sw, sh_st_sw, sh_w_sw = (
+                    compute_organ_convergence_diff(baseline_sim.organ_load, sim_sw.organ_load)
+                    if (baseline_sim.organ_load and sim_sw.organ_load)
+                    else ([], "none", [])
+                )
+                out.append(
+                    SimulatedReplacementOption(
+                        option_id=f"opt_pgx_switch:{src_inn}:{gkey}:{rep_inn}",
+                        action_type="switch_drug",
+                        resolution_rung=1,
+                        resolution_status="eliminated",
+                        source_drug_inn_en=src_inn,
+                        source_drug_es=src_es,
+                        replacement_drug_inn_en=rep_inn,
+                        replacement_drug_es=rep_es,
+                        title_es=gopt.get("label_es") or f"Sustituir {src_es} por {rep_es} ({gkey} {kp} · CPIC Nivel A)",
+                        suitability_tier="optimal" if red_sw > 0 else "good_with_monitoring",
+                        suitability_badge_es=f"Peldaño 1 · Alternativa CPIC ({gkey} {kp})",
+                        risk_reduction_pct=red_sw,
+                        alerts_before=baseline_sim.counts,
+                        alerts_after=sim_sw.counts,
+                        resolves_alerts_es=[f"PGx {gkey} ({kp}): {src_es}"],
+                        remaining_or_new_alerts_es=[],
+                        organ_shift_status=sh_st_sw,
+                        organ_shift_warnings_es=sh_w_sw,
+                        organ_shifts=shifts_sw,
+                        mechanism_basis_es=guidance.dose_guidance_es or f"Evita toxicidad o fallo terapéutico por genotipo {gkey} ({kp}).",
+                        mbe_guideline_basis_es=gopt.get("rationale_es") or f"Guía CPIC Nivel A ({gkey} · {kp}) · FDA PGx · AEMPS MUH 16/2024.",
+                        mbe_evidence_grade_es=gopt.get("evidence_grade_label_es") or "CPIC Nivel A · Fuerte",
+                        support_pillar_tags=["PGx (CPIC)", "MBE", "Guías"],
+                        patient_state_fit_es=guidance.dose_guidance_es or f"Alternativa de referencia sin choque farmacogenético {gkey}.",
+                        suggested_timing_note_es=f"Coordinar transición clínica de {src_es} a {rep_es} según protocolo CPIC ({gkey} {kp})",
+                        monitoring_labs_es=list(gopt.get("monitoring_labs") or ["Confirmar transición terapéutica y vigilancia clínica con especialista"]),
+                        monitoring_thresholds_es=[guidance.dose_guidance_es] if guidance.dose_guidance_es else [],
+                        official_sources_es="CPIC (CC0) · FDA PGx Table · EMA · AEMPS MUH 16/2024",
+                    )
+                )
+                emitted_pgx_switch = True
+
+            # Always emit CPIC avoidance/pause option for avoid_drug (lethal contraindication) or when no in-cube switch exists
+            if guidance.recommended_action_code == "avoid_drug" or not emitted_pgx_switch:
+                without_pgx_drug = [d for d in baseline_drugs if d.inn_en != src_inn]
+                sim_av = _evaluate_regimen_snapshot(without_pgx_drug, profile, biogeog_group, lang, sim_cache=sim_cache)
+                red_av = max(0, min(100, round(100 * (baseline_sim.counts.total_risk_score - sim_av.counts.total_risk_score) / base_score)))
+                first_opt = guidance.options[0] if guidance.options else {}
+                av_title = first_opt.get("label_es") or f"Evitar / pausar {src_es} y definir alternativa sin choque {gkey} ({kp} · CPIC Nivel A)"
+                av_note = guidance.dose_guidance_es or f"Genotipo confirmado {gkey} ({kp}) contraindica o desaconseja {src_es}; consensuar régimen alternativo con especialista."
+                out.append(
+                    SimulatedReplacementOption(
+                        option_id=f"opt_pgx_avoid:{src_inn}:{gkey}",
+                        action_type="pause_temporary",
+                        resolution_rung=1,
+                        resolution_status="eliminated",
+                        source_drug_inn_en=src_inn,
+                        source_drug_es=src_es,
+                        title_es=av_title,
+                        suitability_tier="optimal" if red_av > 0 else "good_with_monitoring",
+                        suitability_badge_es=f"Peldaño 1 · Contraindicación / Alternativa CPIC ({gkey} {kp})",
+                        risk_reduction_pct=red_av,
+                        alerts_before=baseline_sim.counts,
+                        alerts_after=sim_av.counts,
+                        resolves_alerts_es=[f"PGx {gkey} ({kp}): {src_es}"],
+                        remaining_or_new_alerts_es=[],
+                        mechanism_basis_es=av_note,
+                        mbe_guideline_basis_es=first_opt.get("rationale_es") or f"Guía CPIC Nivel A ({gkey} · {kp}) · FDA PGx · EMA · AEMPS MUH 16/2024.",
+                        mbe_evidence_grade_es=first_opt.get("evidence_grade_label_es") or "CPIC Nivel A · Contraindicación",
+                        support_pillar_tags=["PGx (CPIC)", "MBE", "Guías"],
+                        patient_state_fit_es=av_note,
+                        suggested_timing_note_es=f"Evitar/suspender {src_es} y coordinar alternativa no dependiente de {gkey} con especialista",
+                        monitoring_labs_es=list(first_opt.get("monitoring_labs") or ["Hemograma completo y coordinación inmediata con especialista"]),
+                        monitoring_thresholds_es=[av_note],
+                        official_sources_es="CPIC (CC0) · FDA PGx Table · EMA · AEMPS MUH 16/2024",
+                    )
+                )
 
     # Enrich all non-swap options with PGx context & support pillars
     for opt in out:
@@ -3079,7 +3207,7 @@ def _apply_step_to_regimen(
     if step_opt.action_type == "dose_adjust" and step_opt.option_id.startswith("opt_pgx_dose:"):
         parts_pgx = step_opt.option_id.split(":")
         if len(parts_pgx) >= 3:
-            resolved_mechs.add((src, f"pgx:{parts_pgx[2]}"))
+            resolved_mechs.add((src, f"pgx:{':'.join(parts_pgx[2:])}"))
     if step_opt.action_type == "add_prophylaxis":
         resolved_mechs.add(("hosp:nutrition:refeeding:thiamine_missing", "refeeding_thiamine_prophylaxis"))
         resolved_mechs.add(("*", "refeeding_thiamine_prophylaxis"))
@@ -4155,7 +4283,12 @@ def _build_conflict_problems(
                 continue
 
             src_grp = group_by_inn.get(opt.source_drug_inn_en)
-            preserves_anchors = not (
+            # Confirmed CPIC Nivel A PGx contraindications/alternatives legitimately supersede static anchor protection
+            is_confirmed_pgx_action = pid.startswith("pgx:") and (
+                opt.option_id.startswith(("opt_pgx_avoid:", "opt_pgx_switch:", "opt_pgx_dose:"))
+                or (opt.action_type == "switch_drug" and opt.source_drug_inn_en in inns)
+            )
+            preserves_anchors = is_confirmed_pgx_action or not (
                 src_grp is not None
                 and src_grp.anchor_protection_tier == "protected_anchor"
                 and opt.action_type in ("switch_drug", "pause_temporary")
@@ -5372,6 +5505,8 @@ def _verify_selection_bundle(
                 )
 
     # 7. Submodular Noisy-OR Pathology Coverage Guard (v2.33.0: emits HONEST pathology_abandonment_risk, NEVER false green!)
+    # Exception: clinically authorized acute toxicity holds (organ_contra / AKI nephrotoxicity) or confirmed fatal CPIC PGx avoids
+    # document temporary pause + specialist transition rather than casual abandonment.
     cov_report = evaluate_pathology_coverage(
         baseline_drugs,
         final_drugs,
@@ -5379,6 +5514,40 @@ def _verify_selection_bundle(
         profile,
         exposures_before=baseline_exposures,
     )
+    authorized_hold_inns: set[str] = set()
+    for p_chk in problems:
+        oid_chk = selected_map.get(p_chk.problem_id)
+        so_chk = option_by_id.get(oid_chk) if oid_chk else None
+        if not so_chk or so_chk.action_type != "pause_temporary":
+            continue
+        if so_chk.option_id.startswith("opt_pgx_avoid:") or (
+            (
+                p_chk.problem_id.startswith("hosp:renal:aki_nephro:")
+                or (
+                    p_chk.problem_id.startswith("organ_contra:")
+                    and (profile.hepatic_child_pugh == "child_c" or profile.renal_context == "aki_unstable")
+                )
+            )
+            and (group_by_inn.get(so_chk.source_drug_inn_en) is None or group_by_inn[so_chk.source_drug_inn_en].anchor_protection_tier != "protected_anchor")
+        ):
+            authorized_hold_inns.add(so_chk.source_drug_inn_en)
+    effective_cov_ok = cov_report.all_essential_covered
+    if not effective_cov_ok and authorized_hold_inns:
+        # Check if every abandoned disease was solely caused by authorized acute holds/CPIC avoids
+        drugs_if_holds_kept = list(final_drugs)
+        for h_inn in authorized_hold_inns:
+            orig_d = next((d for d in baseline_drugs if d.inn_en == h_inn), None)
+            if orig_d and not any(d.inn_en == h_inn for d in drugs_if_holds_kept):
+                drugs_if_holds_kept.append(orig_d)
+        cov_without_holds = evaluate_pathology_coverage(
+            baseline_drugs,
+            drugs_if_holds_kept,
+            list(active_disease_codes or []),
+            profile,
+            exposures_before=baseline_exposures,
+        )
+        if cov_without_holds.all_essential_covered:
+            effective_cov_ok = True
     has_blocking_clash = any(c.severity in ("critical", "major") for c in clashes)
     if has_blocking_clash:
         v_status: Literal[
@@ -5397,7 +5566,7 @@ def _verify_selection_bundle(
         v_status = "incomplete_coverage"
         badge = f"Cobertura parcial ({len(problems) - n_unresolved}/{len(problems)})"
         summary = f"Faltan {n_unresolved} de {len(problems)} problema(s) por asignar conducta o protocolo de vigilancia."
-    elif not cov_report.all_essential_covered:
+    elif not effective_cov_ok:
         v_status = "pathology_abandonment_risk"
         badge = f"Alerta: patología sin cobertura ({len(cov_report.abandoned_disease_codes)})"
         summary = (
@@ -5469,8 +5638,8 @@ def _verify_selection_bundle(
         redundant_selection_hints=redundant_hints,
         resulting_regimen_inns_en=[d.inn_en for d in final_drugs],
         resulting_regimen_display_es=[d.inn_es.split(" (")[0].strip() for d in final_drugs],
-        pathology_coverage_preserved=cov_report.all_essential_covered,
-        abandoned_pathology_warnings_es=list(cov_report.abandoned_warnings_es),
+        pathology_coverage_preserved=effective_cov_ok,
+        abandoned_pathology_warnings_es=[] if effective_cov_ok else list(cov_report.abandoned_warnings_es),
     )
 
 
@@ -5557,8 +5726,23 @@ def _solve_default_full_bundle(
                 if _is_truly_emergent_blocking_edge(e, base_eids, base_hyper_members, profile)
             )
             # Hard Invariant I1: evaluate CUMULATIVE Submodular Noisy-OR pathology coverage on mutable state R_t!
-            cum_cov_ok = cand.preserves_pathology_coverage
-            if active_dc and sim_opt.action_type in ("pause_temporary", "deprescribe", "switch_drug"):
+            src_tier_sel = group_by_inn[sim_opt.source_drug_inn_en].anchor_protection_tier if sim_opt.source_drug_inn_en in group_by_inn else "modifiable"
+            is_authorized_acute_hold = (
+                sim_opt.option_id.startswith("opt_pgx_avoid:")
+                or (
+                    sim_opt.action_type == "pause_temporary"
+                    and (
+                        p.problem_id.startswith("hosp:renal:aki_nephro:")
+                        or (
+                            p.problem_id.startswith("organ_contra:")
+                            and (profile.hepatic_child_pugh == "child_c" or profile.renal_context == "aki_unstable")
+                        )
+                    )
+                    and src_tier_sel != "protected_anchor"
+                )
+            )
+            cum_cov_ok = True if is_authorized_acute_hold else cand.preserves_pathology_coverage
+            if active_dc and not is_authorized_acute_hold and sim_opt.action_type in ("pause_temporary", "deprescribe", "switch_drug"):
                 t_cov = evaluate_pathology_coverage(
                     baseline_drugs,
                     t_final_drugs,
@@ -5576,9 +5760,17 @@ def _solve_default_full_bundle(
             cascade_bonus = len([sp for sp in cand.auto_resolves_sibling_problem_ids if sp not in covered_pids]) * 18
             disrupt = _step_disruption_cost(sim_opt, group_by_inn)
             status_pen = 0 if resolves_p else (18 if cand.resolution_status == "mitigated_by_protocol" else 55)
-            anchor_pen = 0 if (t_anch and cand.preserves_protected_anchors) else 2500
+            is_confirmed_pgx_pref = p.problem_id.startswith("pgx:") and (
+                sim_opt.option_id.startswith(("opt_pgx_dose:", "opt_pgx_switch:", "opt_pgx_avoid:"))
+                or (sim_opt.action_type == "switch_drug" and cand.preserves_protected_anchors)
+            )
+            # In confirmed CPIC Nivel A PGx conflicts, do NOT penalize switching/avoiding the contraindicated anchor!
+            anchor_pen = 0 if ((t_anch or is_confirmed_pgx_pref) and cand.preserves_protected_anchors) else 2500
             coverage_pen = 0 if cum_cov_ok else 50000
             mbe_bonus = 10 if ("1.ª" in (cand.mbe_evidence_grade_es or "") or "KDIGO" in (cand.mbe_evidence_grade_es or "") or "Rescate" in (cand.mbe_evidence_grade_es or "")) else 0
+            # Prefer CPIC dose_adjust / switch / avoid over monitor_keep or degrading PPI to antacid on pgx: problems
+            pgx_bonus = 45 if sim_opt.option_id.startswith(("opt_pgx_switch:", "opt_pgx_dose:", "opt_pgx_avoid:")) else (25 if is_confirmed_pgx_pref else 0)
+            acute_hold_bonus = 35 if is_authorized_acute_hold else 0
             shift_pen = 600 if t_shift_st == "avoid_vulnerable_organ" else _ORGAN_SHIFT_PENALTY.get(t_shift_st, 0)
             form_pen = _formulary_maturity_rank(sim_opt.replacement_drug_inn_en) * 4
             score = (
@@ -5592,6 +5784,8 @@ def _solve_default_full_bundle(
                 + form_pen
                 - cascade_bonus
                 - mbe_bonus
+                - pgx_bonus
+                - acute_hold_bonus
                 + cand.resolution_rung * 3
             )
             if best_pick is None or score < best_pick[0]:

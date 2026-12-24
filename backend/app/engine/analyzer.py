@@ -1969,20 +1969,33 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_clinical.extend(pv.organ_function_alerts_es)
         if pv.age_alerts_es:
             is_reye_ped = profile.age_band == "0-17" and drug.inn_en in ("aspirin", "bismuth subsalicylate")
+            is_ped_boxed_opioid = (
+                profile.age_band == "0-17"
+                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
+                and drug.inn_en in ("codeine", "tramadol")
+            )
             is_ped_u6_otc = (
                 profile.age_band == "0-17"
                 and profile.pediatric_sub_band in ("0-2", "3-5")
-                and drug.inn_en in ("chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine", "dextromethorphan")
+                and drug.inn_en in ("chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine", "dextromethorphan", "metoclopramide")
+            )
+            is_ped_restricted_abx = (
+                profile.age_band == "0-17"
+                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
+                and drug.inn_en in ("ciprofloxacin", "levofloxacin", "moxifloxacin", "tetracycline", "doxycycline")
             )
             is_high_beers_ger = profile.age_band in ("65-79", "80+") and (
                 ACB_SCORE_BY_INN.get(drug.inn_en, 0) >= 2
                 or drug.inn_en in ("glibenclamide", "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "pridinol", "cyclobenzaprine", "diazepam", "amitriptyline")
             )
-            if is_reye_ped:
+            if is_reye_ped or is_ped_boxed_opioid:
                 score += 68
                 tiers_for_drug.append("avoid_modify")
             elif is_ped_u6_otc:
                 score += 60
+                tiers_for_drug.append("avoid_modify")
+            elif is_ped_restricted_abx:
+                score += 48
                 tiers_for_drug.append("avoid_modify")
             elif is_high_beers_ger and (profile.is_frail_older_adult or profile.age_band == "80+" or drug.prescription_source != "prescribed_md"):
                 score += 48
@@ -1996,6 +2009,29 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_patient.extend(pv.age_alerts_es)
             reasons_caregiver.extend(pv.age_alerts_es)
             reasons_clinical.extend(pv.age_alerts_es)
+        # Proactive HBV mandatory co-coverage check (v2.36.1 P1-B):
+        # If hbv_chronic_coinfection is declared with HIV ART lacking TDF/TAF/entecavir, warn explicitly!
+        _decl_ids_set = {dc.condition_id for dc in (request.declared_conditions or [])}
+        _hiv_backbone_set = {"dolutegravir", "bictegravir", "rilpivirine", "lamivudine", "emtricitabine", "abacavir", "efavirenz", "darunavir"}
+        _hbv_active_set = {"tenofovir disoproxil", "tenofovir alafenamide", "entecavir"}
+        _regimen_inns_set = {nd.inn_en for nd in active_drugs}
+        if (
+            "hbv_chronic_coinfection" in _decl_ids_set
+            and drug.inn_en in _hiv_backbone_set
+            and not bool(_regimen_inns_set & _hbv_active_set)
+        ):
+            hbv_gap_msg = (
+                "Alerta prioritaria de cobertura anti-VHB (HBsAg+): este esquema antirretroviral carece de "
+                "tenofovir (TDF/TAF) o entecavir; la biterapia (p. ej. DTG/3TC) o lamivudina en monoterapia frente al VHB "
+                "conlleva alto riesgo de resistencia YMDD y reactivación/brote hepático grave. "
+                "Guías DHHS / EACS / OMS describen esquemas con TDF/TAF (p. ej. BIC/FTC/TAF o DTG + TDF/FTC) o añadir entecavir."
+            )
+            if hbv_gap_msg not in reasons_clinical:
+                score += 65
+                tiers_for_drug.append("avoid_modify")
+                reasons_clinical.append(hbv_gap_msg)
+                reasons_patient.append("Con Hepatitis B activa, el esquema de VIH debe incluir cobertura completa anti-VHB (tenofovir TDF/TAF o entecavir); consultar al infectólogo antes de simplificar.")
+                reasons_caregiver.append("Verificar con infectología que el tratamiento de VIH cubra también la Hepatitis B (TDF/TAF o entecavir).")
         if pv.boxed_warning_present:
             # Informational clinical note — small weight (+6) so it NEVER turns ungenotyped monotherapy RED!
             score += 6
@@ -2328,8 +2364,20 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or bool(non_rx_high_inns)
         or any(d.actionability_tier == "avoid_modify" or d.vigilance_level == "priority" for d in drug_summaries)
         or any(i.actionability_tier == "avoid_modify" for i in interactions)
+        or any(
+            i.severity == "major"
+            and not i.is_often_intentional
+            and not i.spacing_solvable
+            and (profile.has_known_ckd or profile.hepatic_status == "impaired" or profile.is_hospital_setting)
+            for i in interactions
+        )
         or any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts)
         or bool(has_advanced_hospital_ctx and hospital_safety and hospital_safety.critical_count > 0)
+        or bool(
+            profile.hepatic_child_pugh in ("child_c", "acute_cholestatic")
+            and hospital_safety
+            and hospital_safety.major_count > 0
+        )
     )
     if any(ds.pharmacovigilance and ds.pharmacovigilance.cima_prospecto_url for ds in drug_summaries):
         sources_used.add("AEMPS CIMA REST API (Prospectos y Suministro)")

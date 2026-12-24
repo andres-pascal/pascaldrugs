@@ -387,7 +387,10 @@ def _build_problem_constraints_and_pool(
         if has_cima:
             lbl_parts.append("desabastecimiento activo CIMA (psum)")
         if has_route:
-            lbl_parts.append("restricción de vía hospitalaria IV en entorno ambulatorio")
+            if "npo_fasting" in (profile.nutritional_flags or []) and profile.care_setting in ("hospital_ward", "icu", "emergency_ed"):
+                lbl_parts.append("vía oral incompatible con ayuno NPO hospitalario")
+            else:
+                lbl_parts.append("restricción de vía hospitalaria IV en entorno ambulatorio")
         if not lbl_parts:
             lbl_parts.append(f"disponibilidad limitada en {profile.country_iso2}")
 

@@ -487,14 +487,14 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:h2ra",
         tau_base=0.72,
         rationale_es="Desescalada ácida a anti-H2 cuando no existe esofagitis grave ni sangrado GI activo.",
-        forbidden_conditions=frozenset({"esophagitis_la_cd", "gi_bleed_high_risk", "h_pylori"}),
+        forbidden_conditions=frozenset({"esophagitis_la_cd_barrett_ugib", "h_pylori_active_eradication"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:ppi_low_cyp2c19",
         to_family_id="fam:h2ra",
         tau_base=0.72,
         rationale_es="Desescalada ácida a anti-H2 cuando no existe esofagitis grave ni sangrado GI activo.",
-        forbidden_conditions=frozenset({"esophagitis_la_cd", "gi_bleed_high_risk", "h_pylori"}),
+        forbidden_conditions=frozenset({"esophagitis_la_cd_barrett_ugib", "h_pylori_active_eradication"}),
     ),
     # Anticoagulation bridges (STRICTLY blocked in mechanical valve!)
     AllowedCrossFamilyBridge(
@@ -502,14 +502,14 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:oac_doac_xa",
         tau_base=0.84,
         rationale_es="Anticoagulación oral directa con menos interacciones CYP2C9/dieta en FA no valvular o TEV.",
-        forbidden_conditions=frozenset({"mechanical_heart_valve", "pregnancy"}),
+        forbidden_conditions=frozenset({"mechanical_heart_valve", "obstetric_vte_pregnancy"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:oac_doac_iia",
         to_family_id="fam:oac_doac_xa",
         tau_base=0.88,
         rationale_es="Anticoagulación directa Xa con menor dependencia de aclaramiento renal frente a dabigatrán.",
-        forbidden_conditions=frozenset({"mechanical_heart_valve", "pregnancy"}),
+        forbidden_conditions=frozenset({"mechanical_heart_valve", "obstetric_vte_pregnancy"}),
     ),
     # Antihypertensive / RAAS / MRA bridges (STRICTLY guarded against HFrEF & Cirrhosis!)
     AllowedCrossFamilyBridge(
@@ -523,14 +523,14 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:ccb_dhp",
         tau_base=0.70,
         rationale_es="Control de presión arterial neutro en potasio sérico cuando SRAA está bloqueado por hiperkalemia.",
-        forbidden_conditions=frozenset({"hfref_lvef_lt40"}),
+        forbidden_conditions=frozenset({"hfref_four_pillars"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:raas_acei",
         to_family_id="fam:ccb_dhp",
         tau_base=0.70,
         rationale_es="Control de presión arterial neutro en potasio sérico cuando SRAA está bloqueado por hiperkalemia.",
-        forbidden_conditions=frozenset({"hfref_lvef_lt40"}),
+        forbidden_conditions=frozenset({"hfref_four_pillars"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:diuretic_thiazide",
@@ -549,14 +549,14 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:alpha_blocker_htn",
         tau_base=0.66,
         rationale_es="Alternativa antihipertensiva neutra en potasio únicamente en HTA resistente (prohibido en IC-FEr y ascitis).",
-        forbidden_conditions=frozenset({"hfref_lvef_lt40", "cirrhosis_ascites_child_bc"}),
+        forbidden_conditions=frozenset({"hfref_four_pillars", "cirrhosis_ascites", "portal_htn_variceal_prophylaxis"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:diuretic_mra",
         to_family_id="fam:vasodilator_htn_adjunct",
         tau_base=0.64,
         rationale_es="Coadyuvante antihipertensivo neutro en potasio únicamente en HTA resistente (prohibido en IC-FEr y cirrosis).",
-        forbidden_conditions=frozenset({"hfref_lvef_lt40", "cirrhosis_ascites_child_bc"}),
+        forbidden_conditions=frozenset({"hfref_four_pillars", "cirrhosis_ascites", "portal_htn_variceal_prophylaxis"}),
     ),
     # Lipid bridges
     AllowedCrossFamilyBridge(

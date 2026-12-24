@@ -176,6 +176,14 @@ def build_extra_drugs_v2100(DrugEntry: type) -> list:
             ("CONTRAINDICADO con ácido valproico: desploma valproato >60–80 % causando estatus epiléptico. Reducir a 500 mg/día si CrCl ≤30 mL/min.",),
         ),
         (
+            "imipenem", "Imipenem / Cilastatina", "5690", "J01DH51",
+            "Antibiótico carbapenémico IV (CONTRAINDICADO con ácido valproico · mayor riesgo convulsivo en ERC)",
+            ("imipenem", "imipenem cilastatina", "imipenem/cilastatina", "imipenem cilastatin", "imipenem/cilastatin", "tienam", "primaxin", "cilastatina imipenem"),
+            ("convulsiones o estatus epiléptico (en especial junto a ácido valproico o ERC)", "diarrea acuosa grave", "reacción alérgica"),
+            ("náuseas o diarrea leve", "molestia en sitio de infusión"),
+            ("CONTRAINDICADO con ácido valproico: desploma niveles de valproato >60–80 % con persistencia 7–14 días post-suspensión. Ajustar dosis en ERC para reducir riesgo de convulsiones.",),
+        ),
+        (
             "posaconazole", "Posaconazol", "282446", "J02AC04",
             "Antifúngico triazol potente inhibidor CYP3A4/P-gp (comprimidos DR ≠ suspensión oral · vigilar QT)",
             ("posaconazol", "posaconazole", "noxafil"),

@@ -454,4 +454,17 @@ describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & 
     expect(searchSrc).toContain("Indicaciones habituales de");
     expect(searchSrc).toContain("+ Otra (off-label)");
   });
+
+  it("v2.38.4 regression guard: Hospitalario Kardex grid uses items-start (no empty stretched cards), pinned close button and clinical labels", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const searchSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/DrugSearchInput.tsx"),
+      "utf8",
+    );
+    expect(searchSrc).toContain("grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3");
+    expect(searchSrc).toContain("flex items-start justify-between gap-1.5");
+    expect(searchSrc).toContain("Esquemas guardados · 0 % PHI");
+    expect(searchSrc).toContain("Marca en cada fármaco:");
+  });
 });

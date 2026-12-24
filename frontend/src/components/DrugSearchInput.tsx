@@ -1554,7 +1554,11 @@ export function DrugSearchInput({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
               <FolderHeart className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-              Botiquines en este dispositivo ({savedProfiles.length}/5):
+              {isHospitalMode
+                ? `Esquemas guardados · 0 % PHI (${savedProfiles.length}/5):`
+                : viewMode === "professional"
+                  ? `Esquemas en este dispositivo (${savedProfiles.length}/5):`
+                  : `Botiquines en este dispositivo (${savedProfiles.length}/5):`}
             </span>
             {savedProfiles.length === 0 ? (
               <span className="text-xs text-slate-500">ninguno guardado aún</span>
@@ -1632,7 +1636,13 @@ export function DrugSearchInput({
                   className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
                 >
                   <Bookmark className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  {activeProfileId ? "Actualizar botiquín" : "Guardar botiquín"}
+                  {viewMode === "professional"
+                    ? activeProfileId
+                      ? "Actualizar esquema"
+                      : "Guardar esquema"
+                    : activeProfileId
+                      ? "Actualizar botiquín"
+                      : "Guardar botiquín"}
                 </button>
                 <button
                   type="button"
@@ -1834,7 +1844,9 @@ export function DrugSearchInput({
           <div className="space-y-3">
             {/* Compact Visual Legend: Clock (Stage) + Doctor / Pharmacy / Self (Origin) */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] text-slate-700 ring-1 ring-slate-200/80">
-              <span className="font-bold text-slate-900">Marca en cada remedio:</span>
+              <span className="font-bold text-slate-900">
+                {viewMode === "professional" ? "Marca en cada fármaco:" : "Marca en cada remedio:"}
+              </span>
               <span className="inline-flex items-center gap-1 font-medium text-teal-900">
                 <Clock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
                 Etapa (por empezar · crónico · puntual)
@@ -1886,8 +1898,8 @@ export function DrugSearchInput({
             <div
               className={
                 isHospitalMode
-                  ? "grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
-                  : "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-2.5"
+                  ? "grid grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                  : "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:gap-2.5"
               }
             >
               {(isHospitalMode && kardexFilter.trim()
@@ -1916,79 +1928,85 @@ export function DrugSearchInput({
                           : "ring-teal-300"
                     }`}
                   >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Pill
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          stage === "paused_md"
-                            ? "text-rose-600"
-                            : curSource !== "prescribed_md"
-                              ? "text-amber-700"
-                              : "text-teal-700"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span
-                        className={`text-sm font-bold ${
-                          stage === "paused_md" ? "text-slate-600 line-through" : "text-slate-900"
-                        }`}
-                      >
-                        {med}
-                      </span>
-                      {curDose && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-[11px] text-slate-800">
-                          {curDose}
+                    <div className="flex items-start justify-between gap-1.5">
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                        <Pill
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            stage === "paused_md"
+                              ? "text-rose-600"
+                              : curSource !== "prescribed_md"
+                                ? "text-amber-700"
+                                : "text-teal-700"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`text-sm font-bold ${
+                            stage === "paused_md" ? "text-slate-600 line-through" : "text-slate-900"
+                          }`}
+                        >
+                          {med}
                         </span>
-                      )}
+                        {curDose && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono-code text-[11px] text-slate-800">
+                            {curDose}
+                          </span>
+                        )}
 
-                      {/* Compact mobile status pills (tapping opens full stage/origin/dose editor!) */}
-                      {!isEditing && (
-                        <div className="flex flex-wrap items-center gap-1 sm:hidden">
+                        {/* Compact mobile status pills (tapping opens full stage/origin/dose editor!) */}
+                        {!isEditing && (
+                          <div className="flex flex-wrap items-center gap-1 sm:hidden">
+                            <button
+                              type="button"
+                              onClick={() => setEditingMed(med)}
+                              className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${stagePillClass(stage, true)}`}
+                            >
+                              <StageIcon stage={stage} className="h-3 w-3 shrink-0" />
+                              {activeStageMeta.short}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingMed(med)}
+                              className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${pillSourceClass(curSource, true)}`}
+                            >
+                              <SourceIcon source={curSource} className="h-3 w-3 shrink-0" />
+                              {activeSourceMeta.pill}
+                            </button>
+                          </div>
+                        )}
+
+                        {onOpenMonograph && (
                           <button
                             type="button"
-                            onClick={() => setEditingMed(med)}
-                            className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${stagePillClass(stage, true)}`}
+                            onClick={() => onOpenMonograph(med)}
+                            title="Abrir Ficha Rápida (Renal · Hepático · Embarazo · Lactancia)"
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 sm:min-h-[28px] sm:text-[11px]"
                           >
-                            <StageIcon stage={stage} className="h-3 w-3 shrink-0" />
-                            {activeStageMeta.short}
+                            <BookOpen className="h-3 w-3" aria-hidden="true" />
+                            <span>Ficha</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingMed(med)}
-                            className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] ${pillSourceClass(curSource, true)}`}
-                          >
-                            <SourceIcon source={curSource} className="h-3 w-3 shrink-0" />
-                            {activeSourceMeta.pill}
-                          </button>
-                        </div>
-                      )}
-
-                      {onOpenMonograph && (
+                        )}
                         <button
                           type="button"
-                          onClick={() => onOpenMonograph(med)}
-                          title="Abrir Ficha Rápida (Renal · Hepático · Embarazo · Lactancia)"
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 sm:min-h-[30px] sm:text-[11px]"
+                          onClick={() => setEditingMed(isEditing ? null : med)}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:min-h-[28px] sm:text-[11px]"
                         >
-                          <BookOpen className="h-3 w-3" aria-hidden="true" />
-                          <span>Ficha</span>
+                          <Tag className="h-3 w-3" aria-hidden="true" />
+                          <span className="sm:hidden">{isEditing ? "Listo" : "Ajustar"}</span>
+                          <span className="hidden sm:inline">
+                            {purposeText || curPrescriber
+                              ? "Editar"
+                              : isHospitalMode
+                                ? "Indicación / Dosis"
+                                : "¿Para qué / Dosis?"}
+                          </span>
+                          {isEditing ? (
+                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setEditingMed(isEditing ? null : med)}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:min-h-[30px] sm:text-[11px]"
-                      >
-                        <Tag className="h-3 w-3" aria-hidden="true" />
-                        <span className="sm:hidden">{isEditing ? "Listo" : "Ajustar"}</span>
-                        <span className="hidden sm:inline">
-                          {purposeText || curPrescriber ? "Editar" : "¿Para qué / Dosis?"}
-                        </span>
-                        {isEditing ? (
-                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                      </button>
+                      </div>
                       <button
                         type="button"
                         onClick={() => {
@@ -1996,7 +2014,7 @@ export function DrugSearchInput({
                           onRemoveMedication(med);
                         }}
                         aria-label={`Quitar ${med}`}
-                        className="ml-auto inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-slate-600 hover:bg-rose-100 hover:text-rose-900 sm:min-h-[30px] sm:min-w-[30px]"
+                        className="inline-flex min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-100 hover:text-rose-900 sm:min-h-[28px] sm:min-w-[28px]"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -2109,18 +2127,26 @@ export function DrugSearchInput({
                       const otherInds = indications.filter((ind) => !knownCodes.includes(ind.code));
                       const showAllForThis = Boolean(showAllIndicationsByMed[key]);
                       return (
-                        <div className="mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <div
+                          className={`mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2 ${
+                            isHospitalMode ? "" : "sm:flex-row sm:flex-wrap sm:items-center"
+                          }`}
+                        >
                           <div className="flex flex-wrap items-center gap-1.5">
                             <select
                               aria-label={`Motivo de ${med}`}
                               value={curPurpose}
                               onChange={(e) => onSetPurpose(med, e.target.value || null)}
-                              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:max-w-60 sm:text-xs"
+                              className={`min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:text-xs ${
+                                isHospitalMode ? "flex-1" : "sm:max-w-60"
+                              }`}
                             >
                               <option value="">
                                 {scopedInds.length > 0
                                   ? "Indicación habitual (opcional)"
-                                  : "¿Para qué lo toma? (opcional)"}
+                                  : viewMode === "professional"
+                                    ? "Indicación clínica (opcional)"
+                                    : "¿Para qué lo toma? (opcional)"}
                               </option>
                               {scopedInds.length > 0 ? (
                                 <>
@@ -2159,30 +2185,48 @@ export function DrugSearchInput({
                                   }))
                                 }
                                 title="Por seguridad solo mostramos indicaciones habituales de este fármaco; pulsa aquí únicamente si se usa para un motivo distinto (fuera de ficha)."
-                                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100"
+                                className="shrink-0 rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100"
                               >
                                 {showAllForThis ? "Solo habituales" : "+ Otra (off-label)"}
                               </button>
                             )}
                           </div>
-                          <input
-                            type="text"
-                            maxLength={24}
-                            aria-label={`Dosis de ${med}`}
-                            value={curDose}
-                            onChange={(e) => onSetDose(med, e.target.value)}
-                            placeholder="Dosis (ej. 20 mg)"
-                            className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-28 sm:text-xs"
-                          />
-                          <input
-                            type="text"
-                            maxLength={32}
-                            aria-label={`Especialista o centro que indicó ${med}`}
-                            value={curPrescriber}
-                            onChange={(e) => onSetPrescriber(med, e.target.value)}
-                            placeholder="¿Quién lo recetó? (ej. Cardiólogo)"
-                            className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-44 sm:text-xs"
-                          />
+                          <div
+                            className={
+                              isHospitalMode
+                                ? "grid grid-cols-2 gap-1.5"
+                                : "flex flex-col gap-2 sm:flex-row sm:items-center"
+                            }
+                          >
+                            <input
+                              type="text"
+                              maxLength={24}
+                              aria-label={`Dosis de ${med}`}
+                              value={curDose}
+                              onChange={(e) => onSetDose(med, e.target.value)}
+                              placeholder={isHospitalMode ? "Dosis (ej. 50 mg)" : "Dosis (ej. 20 mg)"}
+                              className={`min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:text-xs ${
+                                isHospitalMode ? "" : "sm:w-28"
+                              }`}
+                            />
+                            <input
+                              type="text"
+                              maxLength={32}
+                              aria-label={`Especialista o centro que indicó ${med}`}
+                              value={curPrescriber}
+                              onChange={(e) => onSetPrescriber(med, e.target.value)}
+                              placeholder={
+                                isHospitalMode
+                                  ? "Servicio (ej. UCI, Cardio)"
+                                  : viewMode === "professional"
+                                    ? "Especialidad (ej. Cardio)"
+                                    : "¿Quién lo recetó?"
+                              }
+                              className={`min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:text-xs ${
+                                isHospitalMode ? "" : "sm:w-44"
+                              }`}
+                            />
+                          </div>
                         </div>
                       );
                     })()}

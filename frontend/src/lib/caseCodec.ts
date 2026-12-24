@@ -150,9 +150,47 @@ interface CompactCaseV1 {
   sc?: {
     dt?: string;
     ft?: string;
-    rw?: Record<string, [string, string, string, string, string, number | null, string?, string?]>;
+    rw?: Record<
+      string,
+      [
+        string,
+        string,
+        string,
+        string,
+        string,
+        number | null,
+        string?,
+        string?,
+        string?,
+        string?,
+        string?,
+        string?,
+      ]
+    >;
   };
 }
+
+const CADENCE_TO_SHORT: Record<NonNullable<PrintableScheduleRowOverride["cadence_mode"]>, string> = {
+  daily: "d",
+  alternate_days: "a",
+  every_3_days: "3",
+  every_14_days: "14",
+  monthly: "m",
+  every_6_months: "6m",
+  specific_weekdays: "w",
+  tapering: "t",
+};
+
+const SHORT_TO_CADENCE: Record<string, NonNullable<PrintableScheduleRowOverride["cadence_mode"]>> = {
+  d: "daily",
+  a: "alternate_days",
+  "3": "every_3_days",
+  "14": "every_14_days",
+  m: "monthly",
+  "6m": "every_6_months",
+  w: "specific_weekdays",
+  t: "tapering",
+};
 
 const EVIDENCE_KIND_TO_SHORT: Record<PlanEvidenceBasisKind, string> = {
   duplication: "u",
@@ -705,7 +743,30 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
       if (!row) continue;
       // When agreed posologies are present, avoid duplicating untouched verbose schedule rows into QR budget
       if (payload.pl?.px && payload.pl.px.length > 0 && !includePlanNote) continue;
-      rw[inn] = [
+      const cadCode = row.cadence_mode ? CADENCE_TO_SHORT[row.cadence_mode] || "" : "";
+      const wdsStr =
+        Array.isArray(row.weekdays) && row.weekdays.length > 0
+          ? row.weekdays.map((w) => w.trim().toUpperCase()).filter(Boolean).join("")
+          : "";
+      const wkTime = row.weekly_time_hhmm?.trim() || "";
+      const taperNote =
+        includePlanNote && row.taper_note_es?.trim()
+          ? sanitizeNoteNoPhi(row.taper_note_es).slice(0, 80)
+          : "";
+      const tup: [
+        string,
+        string,
+        string,
+        string,
+        string,
+        number | null,
+        string?,
+        string?,
+        string?,
+        string?,
+        string?,
+        string?,
+      ] = [
         row.dose_text || "",
         row.frequency_label_es || "",
         row.times_text || "",
@@ -715,6 +776,13 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         row.slot_override || "",
         row.weekly_day_es || "",
       ];
+      if (cadCode || wdsStr || wkTime || taperNote) {
+        tup[8] = cadCode;
+        if (wdsStr || wkTime || taperNote) tup[9] = wdsStr;
+        if (wkTime || taperNote) tup[10] = wkTime;
+        if (taperNote) tup[11] = taperNote;
+      }
+      rw[inn] = tup;
     }
     const cleanFooter =
       includePlanNote && state.scheduleConfig.customFooterNote.trim()
@@ -1309,6 +1377,18 @@ export async function decodeCaseHash(
         for (const [inn, tup] of Object.entries(parsed.sc.rw)) {
           if (!Array.isArray(tup)) continue;
           const durNum = typeof tup[5] === "number" ? tup[5] : null;
+          const rawCad = typeof tup[8] === "string" ? tup[8].trim() : "";
+          const decodedCadence = rawCad && SHORT_TO_CADENCE[rawCad] ? SHORT_TO_CADENCE[rawCad] : undefined;
+          const rawWds = typeof tup[9] === "string" ? tup[9].trim() : "";
+          const VALID_ROW_WDS = ["L", "M", "X", "J", "V", "S", "D"];
+          const decodedWds = rawWds
+            ? rawWds
+                .split("")
+                .map((c) => c.toUpperCase())
+                .filter((c) => VALID_ROW_WDS.includes(c))
+            : undefined;
+          const decodedWkTime = typeof tup[10] === "string" && tup[10].trim() ? tup[10].trim() : undefined;
+          const decodedTaper = typeof tup[11] === "string" && tup[11].trim() ? tup[11].trim() : undefined;
           rowOverrides[inn] = {
             drug_inn_en: inn,
             dose_text: String(tup[0] || ""),
@@ -1321,6 +1401,10 @@ export async function decodeCaseHash(
             duration_label_es: durNum ? `${durNum} días` : "Uso continuo (crónico)",
             slot_override: (tup[6] ? String(tup[6]) : undefined) as ScheduleSlotId | undefined,
             weekly_day_es: tup[7] ? String(tup[7]) : undefined,
+            ...(decodedCadence ? { cadence_mode: decodedCadence } : {}),
+            ...(decodedWds && decodedWds.length > 0 ? { weekdays: decodedWds } : {}),
+            ...(decodedWkTime ? { weekly_time_hhmm: decodedWkTime } : {}),
+            ...(decodedTaper ? { taper_note_es: decodedTaper } : {}),
           };
         }
       }

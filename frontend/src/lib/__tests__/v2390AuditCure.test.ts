@@ -8,6 +8,7 @@ import {
   formatPosologySummary,
   getDosesPerDay,
 } from "@/lib/posologySafety";
+import { isRowDueOnDate } from "@/lib/alarmScheduler";
 import { buildPlanIcsString, buildPillboxAlarmsIcsString } from "@/lib/calendarIcs";
 import { decodeCaseHash, encodeCaseHashSync } from "@/lib/caseCodec";
 import { applyLocalLabsToProfile } from "@/lib/hospitalLocalLabs";
@@ -482,5 +483,137 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
       mtxRes,
     );
     expect(mtxAlerts.some((a) => a.rule_id === "WEEKLY_AS_DAILY_TRAP" && a.severity === "critical")).toBe(true);
+  });
+
+  it("v2.41.0: fixes q72h/q14d/monthly/q6m/single_dose cadences, caseCodec sc.rw cadence round-trip, and institutional/Apple 3.1.1 guards", async () => {
+    // 1. q72h maps to every_3_days (NEVER alternate_days c/48h!), q14d -> every_14_days, monthly -> monthly, q6m -> every_6_months
+    const baseCfg: PrintableScheduleConfig = {
+      startDateIso: "2026-12-24",
+      checklistMode: "weekdays",
+      includeInteractions: true,
+      includeRecommendations: true,
+      includeUrgentAlarms: true,
+      customFooterNote: "",
+      rowOverrides: {
+        isotretinoin: {
+          drug_inn_en: "isotretinoin",
+          dose_text: "5 mg",
+          frequency_label_es: "",
+          times_text: "",
+          duration_days: null,
+          duration_label_es: "Uso continuo",
+          food_instruction_es: "",
+          interaction_note_es: "",
+          recommendation_es: "",
+        },
+        adalimumab: {
+          drug_inn_en: "adalimumab",
+          dose_text: "40 mg",
+          frequency_label_es: "",
+          times_text: "",
+          duration_days: null,
+          duration_label_es: "Uso continuo",
+          food_instruction_es: "",
+          interaction_note_es: "",
+          recommendation_es: "",
+        },
+      },
+    };
+    const synced = applyAgreedPlanToScheduleConfig(baseCfg, {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "isotretinoin",
+          drug_display_es: "Isotretinoína",
+          status: "keep",
+          dose_value: 5,
+          dose_unit: "mg",
+          frequency_code: "q72h",
+          time_of_day: "am",
+        },
+        {
+          drug_inn_en: "adalimumab",
+          drug_display_es: "Adalimumab",
+          status: "keep",
+          dose_value: 40,
+          dose_unit: "mg",
+          frequency_code: "q14d",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-24",
+    });
+    expect(synced).not.toBeNull();
+    const syncedCfg = synced!;
+    expect(syncedCfg.rowOverrides.isotretinoin.cadence_mode).toBe("every_3_days");
+    expect(syncedCfg.rowOverrides.adalimumab.cadence_mode).toBe("every_14_days");
+
+    // 2. isRowDueOnDate respects every_3_days (days 0, 3, 6), every_14_days (0, 14), monthly, every_6_months, single_dose
+    expect(isRowDueOnDate("morning", undefined, "every_3_days", undefined, "2026-12-24", null, new Date(2026, 11, 24)).due).toBe(true);
+    expect(isRowDueOnDate("morning", undefined, "every_3_days", undefined, "2026-12-24", null, new Date(2026, 11, 26)).due).toBe(false);
+    expect(isRowDueOnDate("morning", undefined, "every_3_days", undefined, "2026-12-24", null, new Date(2026, 11, 27)).due).toBe(true);
+    expect(isRowDueOnDate("morning", undefined, "every_14_days", undefined, "2026-12-24", null, new Date(2026, 11, 25)).due).toBe(false);
+    expect(isRowDueOnDate("morning", undefined, "every_14_days", undefined, "2026-12-24", null, new Date(2027, 0, 7)).due).toBe(true);
+    expect(isRowDueOnDate("morning", undefined, "monthly", undefined, "2026-12-24", null, new Date(2027, 0, 24)).due).toBe(true);
+    expect(isRowDueOnDate("morning", undefined, "monthly", undefined, "2026-12-24", null, new Date(2027, 0, 25)).due).toBe(false);
+    expect(isRowDueOnDate("morning", undefined, "every_6_months", undefined, "2026-12-24", null, new Date(2027, 5, 24)).due).toBe(true);
+    expect(isRowDueOnDate("morning", undefined, "every_6_months", undefined, "2026-12-24", null, new Date(2027, 2, 24)).due).toBe(false);
+    expect(isRowDueOnDate("single_dose", undefined, undefined, undefined, "2026-12-24", null, new Date(2026, 11, 24)).due).toBe(true);
+    expect(isRowDueOnDate("single_dose", undefined, undefined, undefined, "2026-12-24", null, new Date(2026, 11, 25)).due).toBe(false);
+
+    // 3. caseCodec preserves sc.rw cadence_mode, weekdays, weekly_time_hhmm & taper_note_es
+    const scToken = encodeCaseHashSync({
+      medications: ["Isotretinoína"],
+      chronicMedications: ["Isotretinoína"],
+      purposes: {},
+      doses: {},
+      prescribers: {},
+      profile: {
+        age_band: "18-39",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+      careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+      agreedPlan: null,
+      scheduleConfig: {
+        ...syncedCfg,
+        rowOverrides: {
+          isotretinoin: {
+            ...syncedCfg.rowOverrides.isotretinoin,
+            cadence_mode: "every_3_days",
+            weekdays: ["L", "J"],
+            weekly_time_hhmm: "08:30",
+            taper_note_es: "Mantener cada 72 h con desayuno",
+          },
+        },
+      },
+    });
+    const decodedSc = await decodeCaseHash(`#case=${scToken}`);
+    const decRow = decodedSc?.state.scheduleConfig?.rowOverrides.isotretinoin;
+    expect(decRow?.cadence_mode).toBe("every_3_days");
+    expect(decRow?.weekdays).toEqual(["L", "J"]);
+    expect(decRow?.weekly_time_hhmm).toBe("08:30");
+    expect(decRow?.taper_note_es).toContain("72 h");
+
+    // 4. Institutional bilingual contact notice & Apple 3.1.1 guard in ProBrandingModal
+    const hospModalSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/HospitalAccessModal.tsx"),
+      "utf8",
+    );
+    const proModalSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/ProBrandingModal.tsx"),
+      "utf8",
+    );
+    expect(hospModalSrc).toContain("soporte@drugsconcomitant.com");
+    expect(hospModalSrc).toContain("!IS_NATIVE_SHELL");
+    expect(proModalSrc).toContain("!IS_NATIVE_SHELL ? (");
   });
 });

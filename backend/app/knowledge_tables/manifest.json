@@ -2,7 +2,7 @@
   "kb_version": "3.2.0",
   "engine_compatibility": "core_engine_v31",
   "phi_policy": "0_PERCENT_PHI_STATIC_REFERENCE_ONLY",
-  "bundle_sha256": "ca444dce6acb9def0c905a7aeefc31034baccce62b7058c5acc27cef48008f55",
+  "bundle_sha256": "5c4f433825b69d5f2d44a98d5f9a9e9c1db9be9985999dced09a8a373bc5ec91",
   "table_count": 7,
   "tables": {
     "acmg_monogenic_v31.json": {
@@ -24,8 +24,8 @@
       "table_name": "blacklists_noise_v31"
     },
     "cpic_pharmvar_v31.json": {
-      "sha256": "df754cb4d3baf158c1c3e064eee23301c90e0f7abf071c00af3a7d1c94d4a244",
-      "bytes": 19813,
+      "sha256": "9d9d3696f6836c3f6809de1776e01df015ab163ada964693101895dba5ee81a2",
+      "bytes": 19858,
       "schema_version": "3.2.0",
       "table_name": "cpic_pharmvar_v31"
     },

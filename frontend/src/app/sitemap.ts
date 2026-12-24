@@ -53,6 +53,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
+      url: `${SITE_URL}/grafo`,
+      lastModified: lastMod,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_URL}/interacciones`,
       lastModified: lastMod,
       changeFrequency: "weekly",
@@ -78,6 +84,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/privacidad`,
+      lastModified: lastMod,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/terminos`,
       lastModified: lastMod,
       changeFrequency: "monthly",
       priority: 0.4,

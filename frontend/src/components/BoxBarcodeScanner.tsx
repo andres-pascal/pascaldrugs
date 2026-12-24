@@ -329,6 +329,10 @@ export function BoxBarcodeScanner({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    if (frameCanvasRef.current) {
+      frameCanvasRef.current.width = 0;
+      frameCanvasRef.current.height = 0;
+    }
     setTorchSupported(false);
     setTorchOn(false);
     setCameraActive(false);
@@ -491,8 +495,9 @@ export function BoxBarcodeScanner({
     setCameraError(null);
     setScanResult(null);
     setLoading(true);
+    let canvas: HTMLCanvasElement | null = null;
     try {
-      const canvas = await fileToCanvas(file, false);
+      canvas = await fileToCanvas(file, false);
       const { detector, engine } = await getUniversalBarcodeDetector();
       setOpticalEngine(engine);
       const hits = await detector.detect(canvas);
@@ -506,6 +511,10 @@ export function BoxBarcodeScanner({
     } catch {
       setCameraError(copy.noBarcodeInPhoto);
     } finally {
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
       setLoading(false);
     }
   };

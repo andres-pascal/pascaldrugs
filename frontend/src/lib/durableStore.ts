@@ -4,7 +4,13 @@
  * Safari localStorage eviction, and provides AES-256-GCM PIN-encrypted backup/restore files.
  */
 
-import type { AnalyzeResponse, KnownGenotypeInput, LocalFamilyProfile, PatientProfileInput } from "@/lib/types";
+import type {
+  AnalyzeResponse,
+  KnownGenotypeInput,
+  LocalFamilyProfile,
+  PatientProfileInput,
+  PrintableScheduleConfig,
+} from "@/lib/types";
 
 const RAW_GENOMIC_SOURCE_SET = new Set([
   "dtc_raw_array",
@@ -169,20 +175,30 @@ export async function idbClearAll(): Promise<void> {
 export async function saveProfileOfflineResult(
   profileId: string,
   result: AnalyzeResponse,
+  scheduleConfig?: PrintableScheduleConfig | null,
 ): Promise<void> {
   if (!profileId) return;
   const sanitized = stripExploratoryFromAnalyzeResponse(result);
   await idbSet(`${IDB_PROFILE_RESULT_PREFIX}${profileId}`, {
     saved_at_iso: new Date().toISOString(),
     result: sanitized,
+    scheduleConfig: scheduleConfig ?? null,
   });
 }
 
 export async function loadProfileOfflineResult(
   profileId: string,
-): Promise<{ saved_at_iso: string; result: AnalyzeResponse } | null> {
+): Promise<{
+  saved_at_iso: string;
+  result: AnalyzeResponse;
+  scheduleConfig?: PrintableScheduleConfig | null;
+} | null> {
   if (!profileId) return null;
-  return idbGet<{ saved_at_iso: string; result: AnalyzeResponse }>(
+  return idbGet<{
+    saved_at_iso: string;
+    result: AnalyzeResponse;
+    scheduleConfig?: PrintableScheduleConfig | null;
+  }>(
     `${IDB_PROFILE_RESULT_PREFIX}${profileId}`,
   );
 }

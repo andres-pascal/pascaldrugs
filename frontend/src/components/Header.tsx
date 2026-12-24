@@ -55,7 +55,7 @@ export function Header({
 }: HeaderProps) {
   const { locale, setLocale, t, supportedLocales } = useLocale();
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+    <header className="no-print pt-safe sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3">
         {/* Row 1 on mobile: Brand + Compact Utility Controls */}
         <div className="flex items-center justify-between gap-2 sm:justify-start">
@@ -340,7 +340,7 @@ export function Header({
           </div>
 
           {savedProfiles.length > 0 && onSelectProfile && (
-            <div className="hidden items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-xs font-semibold text-amber-950 md:inline-flex">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/80 px-2 py-1 text-xs font-semibold text-amber-950 sm:px-2.5 sm:py-1.5">
               <FolderHeart className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
               <label htmlFor="header-profile-select" className="sr-only">
                 Botiquín familiar

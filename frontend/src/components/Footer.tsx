@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Award, BookOpenCheck, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, MessageSquareHeart, Network, PlusCircle, ShieldAlert, Syringe } from "lucide-react";
+import { Award, BookOpenCheck, Building2, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, Mail, MessageSquareHeart, Network, PlusCircle, Scale, ShieldAlert, Syringe } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import { APP_VERSION, CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -99,15 +99,25 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 {t.footer.proLink}
               </Link>
             )}
-            {viewMode === "professional" && (
-              <Link
-                href="/guias"
-                className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
-              >
-                <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.footer.guidelinesLink}
-              </Link>
-            )}
+            <Link
+              href="/guias"
+              className="inline-flex items-center gap-1 font-bold text-indigo-800 underline hover:text-indigo-950"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.footer.guidelinesLink}
+            </Link>
+            <Link
+              href="/en/guidelines"
+              className="inline-flex items-center gap-1 font-semibold text-slate-600 underline hover:text-slate-900"
+            >
+              EN Guidelines
+            </Link>
+            <Link
+              href="/pt/diretrizes"
+              className="inline-flex items-center gap-1 font-semibold text-slate-600 underline hover:text-slate-900"
+            >
+              PT Diretrizes
+            </Link>
             <Link
               href="/grafo"
               className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
@@ -149,6 +159,13 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               {t.footer.privacyLink}
+            </Link>
+            <Link
+              href="/terminos"
+              className="inline-flex items-center gap-1 font-semibold text-teal-800 underline hover:text-teal-950"
+            >
+              <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+              Términos
             </Link>
             <button
               type="button"
@@ -268,6 +285,42 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 {feedback}
               </p>
             )}
+          </div>
+        )}
+
+        {!IS_NATIVE_SHELL && (
+          <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/80 p-4 text-xs text-slate-800 shadow-2xs">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950">
+                  <Building2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
+                  <span>Entorno Hospitalario e Institucional · Hospital &amp; Institutional Contact</span>
+                </div>
+                <p className="leading-relaxed text-slate-700">
+                  <strong>ES:</strong> El entorno hospitalario cubre hasta <strong>40 medicamentos</strong> con abordaje{" "}
+                  <strong>nutricional, hepático, metabólico y renal</strong>.{" "}
+                  <em>
+                    Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o basados en stock.
+                  </em>
+                </p>
+                <p className="leading-relaxed text-slate-600">
+                  <strong>EN:</strong> The hospital environment covers up to <strong>40 medications</strong> with a{" "}
+                  <strong>nutritional, hepatic, metabolic, and renal</strong> approach.{" "}
+                  <em>
+                    Institutional protocols—including Pascal Pro or stock-based formularies—can be tailored to your center.
+                  </em>
+                </p>
+              </div>
+              <a
+                href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                  "Contacto Institucional / Entorno Hospitalario — Concomitant Pascal",
+                )}`}
+                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-950"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                soporte@drugsconcomitant.com
+              </a>
+            </div>
           </div>
         )}
 

@@ -13,7 +13,7 @@ import type {
   TriageDecisionResponse,
 } from "./types";
 
-const DEFAULT_API_BASE = "/api/v1";
+const DEFAULT_API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
 
 async function cubeFetch<T>(
   path: string,

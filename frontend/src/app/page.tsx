@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  ApiHttpError,
   analyzeMedications,
   getCatalogContext,
   getCountries,
@@ -1170,7 +1171,7 @@ export default function HomePage() {
           };
           window.localStorage.setItem(OFFLINE_RESULT_STORAGE_KEY, JSON.stringify(cachedPayload));
           if (activeProfileIdRef.current) {
-            void saveProfileOfflineResult(activeProfileIdRef.current, response);
+            void saveProfileOfflineResult(activeProfileIdRef.current, response, nextScheduleCfg);
           }
         } catch {
           // Ignore quota errors
@@ -1182,14 +1183,23 @@ export default function HomePage() {
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        // Graceful offline fallback: try per-profile IndexedDB cache first, then global localStorage cache
+        // Graceful offline & "lie-fi" fallback (e.g. hospital captive Wi-Fi, 502/503/504, network timeout)
+        const isConnectivityFailure =
+          (typeof navigator !== "undefined" && !navigator.onLine) ||
+          err instanceof TypeError ||
+          (err instanceof ApiHttpError && (err.status === 0 || err.status >= 502)) ||
+          (err instanceof Error &&
+            /sin conexi[oó]n|tard[oó] demasiado|failed to fetch|networkerror/i.test(err.message));
         try {
-          if (typeof navigator !== "undefined" && !navigator.onLine) {
+          if (isConnectivityFailure) {
             if (activeProfileIdRef.current) {
               const idbHit = await loadProfileOfflineResult(activeProfileIdRef.current);
               if (idbHit?.result) {
                 setResult(idbHit.result);
-                setSchedulePrintConfig(buildDefaultPrintableScheduleConfig(idbHit.result.daily_schedule));
+                setSchedulePrintConfig(
+                  idbHit.scheduleConfig ??
+                    buildDefaultPrintableScheduleConfig(idbHit.result.daily_schedule),
+                );
                 setAnalyzedAt(idbHit.saved_at_iso.slice(0, 16).replace("T", " "));
                 setIsOfflineFallback(true);
                 setError(null);

@@ -821,14 +821,24 @@ export function applyAgreedPlanToScheduleConfig(
         ? sortWeekdays(pos.weekdays)
         : existing.weekdays;
     const agreedCadence =
-      pos.frequency_code === "q48h" || pos.frequency_code === "q72h"
+      pos.frequency_code === "q48h"
         ? ("alternate_days" as const)
-        : pos.frequency_code === "specific_weekdays" ||
-            pos.frequency_code === "weekly" ||
-            pos.frequency_code === "patch_q7d" ||
-            pos.frequency_code === "non_mtx_days"
-          ? ("specific_weekdays" as const)
-          : existing.cadence_mode;
+        : pos.frequency_code === "q72h" || pos.frequency_code === "patch_q72h"
+          ? ("every_3_days" as const)
+          : pos.frequency_code === "q14d"
+            ? ("every_14_days" as const)
+            : pos.frequency_code === "monthly"
+              ? ("monthly" as const)
+              : pos.frequency_code === "q6m"
+                ? ("every_6_months" as const)
+                : pos.frequency_code === "specific_weekdays" ||
+                    pos.frequency_code === "weekly" ||
+                    pos.frequency_code === "patch_q7d" ||
+                    pos.frequency_code === "non_mtx_days"
+                  ? ("specific_weekdays" as const)
+                  : pos.frequency_code
+                    ? ("daily" as const)
+                    : existing.cadence_mode;
     nextRows[matchedKey] = {
       ...existing,
       dose_text: agreedDose ?? existing.dose_text,

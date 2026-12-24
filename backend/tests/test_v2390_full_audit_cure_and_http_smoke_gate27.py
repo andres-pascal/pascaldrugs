@@ -432,3 +432,40 @@ def test_gate27_pcab_simulation_veto_transparency_with_erythromycin() -> None:
             f"Expected Erythromycin/CYP3A4 explanation for {pcab}, got: {omep_traces[pcab].reason_es}"
         )
 
+
+def test_gate27_v2410_cf_connecting_ip_hospital_nat_rate_limit_and_clean_room_kb() -> None:
+    """v2.41.0: CF-Connecting-IP precedence, hospital NAT rate-limit multiplier, and Clean-Room knowledge_tables."""
+    from pathlib import Path
+    from starlette.requests import Request
+    from app.main import _client_ip, _effective_rate_limit
+
+    scope_cf = {
+        "type": "http",
+        "method": "GET",
+        "path": "/api/v1/health",
+        "headers": [
+            (b"cf-connecting-ip", b"198.51.100.42"),
+            (b"x-forwarded-for", b"203.0.113.9, 10.0.0.1"),
+            (b"x-hospital-access-key", settings.hospital_access_code.encode("utf-8")),
+        ],
+        "client": ("127.0.0.1", 50000),
+    }
+    req_cf = Request(scope_cf)
+    assert _client_ip(req_cf) == "198.51.100.42"
+    assert _effective_rate_limit(req_cf, 25, 6) == 150
+
+    scope_anon = {
+        "type": "http",
+        "method": "GET",
+        "path": "/api/v1/health",
+        "headers": [(b"x-forwarded-for", b"203.0.113.9")],
+        "client": ("127.0.0.1", 50000),
+    }
+    req_anon = Request(scope_anon)
+    assert _client_ip(req_anon) == "203.0.113.9"
+    assert _effective_rate_limit(req_anon, 25, 6) == 25
+
+    kb_text = (Path(__file__).resolve().parents[1] / "app" / "knowledge_tables" / "cpic_pharmvar_v31.json").read_text(encoding="utf-8")
+    assert "DPWG" not in kb_text, "knowledge_tables/cpic_pharmvar_v31.json must remain Clean-Room (no DPWG)"
+
+

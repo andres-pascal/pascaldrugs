@@ -109,23 +109,25 @@ Contenido recomendado para producción (`drugsconcomitant.com`):
 PASCAL_ENABLE_LIVE_APIS=false
 PASCAL_ENABLE_CIMA_BARCODE_LOOKUP=true
 PASCAL_ENABLE_DOCS=false
-PASCAL_CORS_ORIGINS=["https://drugsconcomitant.com","https://www.drugsconcomitant.com"]
+PASCAL_ADMIN_STATUS_TOKEN=<token-admin-aleatorio>
+PASCAL_HOSPITAL_ACCESS_CODE=<clave-hospitalaria>
+PASCAL_CORS_ORIGINS=["https://drugsconcomitant.com","https://www.drugsconcomitant.com","https://clinico.drugsconcomitant.com","https://wgs.drugsconcomitant.com","capacitor://localhost","https://localhost"]
 NEXT_PUBLIC_SITE_URL=https://drugsconcomitant.com
 PASCAL_PILOT_DOMAIN=drugsconcomitant.com
 ```
 
-*(Opcional recomendado — copia rápida del Cubo precalentado con FAERS/CIMA/192.566 pares desde tu PC en ~15 segundos):*
+*(Opcional recomendado — copia rápida del Cubo Comercial Limpio precalentado con snapshots FAERS/CIMA/CPIC desde tu PC en ~15 segundos):*
 ```powershell
 # Desde tu PC Windows (en d:\proyecto_farmaco_poblacional):
 scp backend\pascal_cache.db pascal@IP_DEL_VPS:~/pascal/backend/seed/pascal_cache.db
 ```
-*(Si omites el `scp`, el contenedor igualmente descargará e ingestará DDInter 2.0 automáticamente en el primer arranque mediante `bootstrap_cube.py`; tarda ~60–90 s la primera vez antes de pasar a estado `healthy`.)*
+*(Si omites el `scp`, el contenedor arranca igualmente en modo Clean-Room Comercial `enable_ddinter=false` usando los catálogos deterministas empaquetados y `bootstrap_cube.py` inicializa SQLite WAL en segundos.)*
 
 Arranca producción con HTTPS automático:
 
 ```bash
 cd ~/pascal
-docker compose -f docker-compose.yml -f docker-compose.pilot.yml up -d --build
+bash deploy.sh
 ```
 
 ### Verificación en vivo (30 segundos)
@@ -134,7 +136,7 @@ docker compose -f docker-compose.yml -f docker-compose.pilot.yml up -d --build
 curl -fsS https://drugsconcomitant.com/api/v1/health/ready
 ```
 
-Debe responder `"status": "ok"`, `"version": "1.1.0"`, `"ddinter_ready": true`, `"cube_mode_offline_first": true` y `"ddinter_pairs_loaded": 192566`.
+Debe responder `"status": "ok"`, `"commercial_clean_cube": true`, `"ddinter_enabled": false` y `"cube_mode_offline_first": true`.
 
 ---
 

@@ -73,7 +73,10 @@ RESTRICTED_COMMERCIAL_NC_RE = re.compile(
     r"\b("
     r"UpToDate|DynaMed|Lexicomp|Lexidrug|Micromedex|Sanford|BNF|BNFc|Martindale|"
     r"AHFS|Stockley|DrugBank|Medscape|Epocrates|ClinicalKey|DDInter|Liverpool|"
-    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB"
+    r"Beers Criteria|CredibleMeds|DPWG|ClinPGx|PharmGKB|KNMP|PharmVar|PharmCAT|GeneSight|OneOme|Genomind|"
+    r"SNPedia|Promethease|Stargazer|PyPGx|Aldy|Genetic\s+Genie|SelfDecode|"
+    r"NCCN\s+Compendium|NCCN\s+Guidelines|NCCN\s+Clinical\s+Practice\s+Guidelines|"
+    r"BMJ\s+Best\s+Practice|STOPP/START|VisualDx|Vademecum\.es|PR\s+Vademecum|Kairos"
     r")\b",
     re.IGNORECASE,
 )
@@ -229,7 +232,7 @@ async def _cmd_triage(args: argparse.Namespace) -> int:
 
     if args.prune_resolved and pruned_terms:
         with _connect() as conn:
-            conn.executemany("DELETE FROM unresolved_term_counts WHERE term = ?", [(t,) for t in pruned_terms])
+            conn.executemany("DELETE FROM unresolved_term_counts WHERE term_norm = ?", [(t,) for t in pruned_terms])
             conn.commit()
         print(f"[triage] Pruned {len(pruned_terms)} already-resolved terms from unresolved_term_counts.")
 

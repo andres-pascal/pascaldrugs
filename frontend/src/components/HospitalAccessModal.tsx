@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { AlertCircle, Building2, Eye, EyeOff, Loader2, Lock, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, Building2, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, X } from "lucide-react";
 import { verifyHospitalAccessCode } from "@/lib/api";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { saveHospitalAccessKeyInSession } from "@/lib/hospitalAccess";
 
 interface HospitalAccessModalProps {
@@ -132,6 +133,38 @@ export function HospitalAccessModal({ open, onUnlocked, onCancel }: HospitalAcce
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
               <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {!IS_NATIVE_SHELL && (
+            <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-[11px] leading-relaxed text-indigo-950">
+              <p>
+                <strong>🇪🇸 Entorno Hospitalario e Institucional:</strong> cubre hasta{" "}
+                <strong>40 medicamentos</strong> con abordaje{" "}
+                <strong>nutricional, hepático, metabólico y renal</strong>.{" "}
+                <em>
+                  Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o basados en stock.
+                </em>
+              </p>
+              <p className="border-t border-indigo-200/80 pt-1.5 text-indigo-900/95">
+                <strong>🇬🇧 Hospital &amp; Institutional Environment:</strong> covers up to{" "}
+                <strong>40 medications</strong> with a{" "}
+                <strong>nutritional, hepatic, metabolic, and renal</strong> approach.{" "}
+                <em>
+                  Institutional protocols—including Pascal Pro or stock-based formularies—can be tailored to your center.
+                </em>
+              </p>
+              <a
+                href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                  "Solicitud Entorno Hospitalario / Protocolos Institucionales — Concomitant Pascal",
+                )}&body=${encodeURIComponent(
+                  "Hola equipo Pascal,\n\nSolicito información o piloto para el Entorno Hospitalario (≤40 fármacos · 4 ejes) / protocolos basados en stock.\n\n- Institución / Servicio:\n- País:\n- Rol:\n\nGracias.",
+                )}`}
+                className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-950"
+              >
+                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Escribir a soporte@drugsconcomitant.com
+              </a>
             </div>
           )}
 

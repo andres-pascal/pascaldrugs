@@ -58,6 +58,12 @@ _cube_limiter = _CubeRateLimiter()
 
 
 def _client_ip(request: Request) -> str:
+    cf_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf_ip:
+        return cf_ip
+    real_ip = (request.headers.get("x-real-ip") or "").strip()
+    if real_ip:
+        return real_ip
     xff = request.headers.get("x-forwarded-for")
     if xff:
         first = xff.split(",")[0].strip()

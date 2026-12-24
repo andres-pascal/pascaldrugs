@@ -24,7 +24,15 @@ www.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
     }
 
     # Zero-PHI access posture: do not log request bodies or query strings to disk
-    reverse_proxy frontend:3000
+    # Route /api/v1/* directly to FastAPI (avoids Next.js buffering, preserves ETag/304 & Capacitor CORS)
+    handle /api/v1/* {
+        reverse_proxy backend:8000 {
+            header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+        }
+    }
+    handle {
+        reverse_proxy frontend:3000
+    }
 }
 
 clinico.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
@@ -60,7 +68,14 @@ wgs.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
 		-Server
 	}
 
-	# Zero extra RAM on 1 GB VPS: route dedicated WGS subdomain to /cubo on existing frontend container
-	redir / /cubo 302
-	reverse_proxy frontend:3000
+	# Zero extra RAM on shared VPS: route API directly to FastAPI and UI to /cubo on frontend
+	handle /api/v1/* {
+		reverse_proxy backend:8000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		redir / /cubo 302
+		reverse_proxy frontend:3000
+	}
 }

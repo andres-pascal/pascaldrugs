@@ -1,7 +1,7 @@
 {
   "schema_version": "3.2.0",
   "table_name": "cpic_pharmvar_v31",
-  "description": "Core v3.2: 24 genes farmacogenéticos Nivel 1 (CPIC A / FDA Sec. 1 / DPWG / PMDA), cutoffs completos (incl. CYP2D6 IM_max=1.24, TPMT, NUDT15, CYP3A5, CYP2B6, NAT2, CYP3A4), regla CYP2C19 *2/*17=IM, IWPC auténtico, HLA-B*15:02 sin lamotrigina y G6PD+MT-RNR1.",
+  "description": "Core v3.2: 24 genes farmacogenéticos Nivel 1 (CPIC A / FDA Sec. 1 / AEMPS MUH 16/2024 / PMDA), cutoffs completos (incl. CYP2D6 IM_max=1.24, TPMT, NUDT15, CYP3A5, CYP2B6, NAT2, CYP3A4), regla CYP2C19 *2/*17=IM, IWPC auténtico, HLA-B*15:02 sin lamotrigina y G6PD+MT-RNR1.",
   "core_level1_pgx_genes": [
     "CYP2C19",
     "CYP2D6",
@@ -248,9 +248,9 @@
     "irinotecan": {
       "gene": "UGT1A1",
       "risk_phenotypes": ["PM"],
-      "guideline": "DPWG / PMDA Japan / FDA (cubre *28/*28, *6/*6 y *6/*28)",
+      "guideline": "FDA Table of PGx / EMA / PMDA Japan (cubre *28/*28, *6/*6 y *6/*28)",
       "reversible_precautionary_hold": false,
-      "action_confirmed": "En UGT1A1 PM (*28/*28, *6/*6 o *6/*28): iniciar al 70 % de dosis estándar (DPWG/PMDA). Si coexiste Cirrosis Child-Pugh B/C (fenoconversión hepática UGT <0,25), CONTRAINDICAR irinotecán por toxicidad hematológica/diarreica letal.",
+      "action_confirmed": "En UGT1A1 PM (*28/*28, *6/*6 o *6/*28): iniciar al 70 % de dosis estándar (FDA/EMA/PMDA). Si coexiste Cirrosis Child-Pugh B/C (fenoconversión hepática UGT <0,25), CONTRAINDICAR irinotecán por toxicidad hematológica/diarreica letal.",
       "action_provisional": "Alerta STAT de piso PM (ej. *6/*6 directo en GSA): NO administrar dosis plena sin confirmación CLIA rápida (*28 + *6) y evaluación oncológica."
     },
     "capecitabina": {
@@ -376,7 +376,7 @@
     "succinilcolina_mivacurio": {
       "gene": "BCHE",
       "risk_phenotypes": ["DEFICIENT"],
-      "guideline": "FDA Sec. 1 / DPWG / RNPGx (Exento de TTB)",
+      "guideline": "FDA Sec. 1 / AEMPS MUH 16/2024 / RNPGx (Exento de TTB)",
       "reversible_precautionary_hold": true,
       "action_confirmed": "HARD-STOP ANESTÉSICO (BCHE deficiente): EVITAR succinilcolina y mivacurio por riesgo >90 % de apnea postoperatoria prolongada (2-8+ h). Usar rocuronio o cisatracurio.",
       "action_provisional": "Informar al anestesiólogo para preferir rocuronio/cisatracurio y confirmar actividad BChE plasmática o genética CLIA."
@@ -384,7 +384,7 @@
     "quetiapina": {
       "gene": "CYP3A4",
       "risk_phenotypes": ["PM"],
-      "guideline": "DPWG CYP3A4-Quetiapine / FDA Sec. 1",
+      "guideline": "FDA Sec. 1 / EMA EPAR CYP3A4-Quetiapine",
       "reversible_precautionary_hold": true,
       "action_confirmed": "CYP3A4 PM (*22/*22 o *20): reducir dosis inicial de quetiapina al 30 % de lo habitual o elegir antipsicótico alternativo (evita sedación severa, hipotensión y QT prolongado).",
       "action_provisional": "Iniciar quetiapina con titulación muy baja y confirmar CYP3A4 en panel CLIA."

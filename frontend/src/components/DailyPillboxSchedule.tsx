@@ -46,6 +46,7 @@ import {
   toggleDailyTakenDose,
   type DailyTakenDoseMap,
 } from "@/lib/mobileUtils";
+import { isRowDueOnDate } from "@/lib/alarmScheduler";
 import {
   applyAutoFixForSpacingConflicts,
   evaluateScheduleSpacingGuardrails,
@@ -186,6 +187,37 @@ function extractEditableTimes(timesText: string): string[] {
 function getTodayWeekdayIndexMon0(): number {
   const jsDay = new Date().getDay(); // 0=Sun..6=Sat
   return jsDay === 0 ? 6 : jsDay - 1;
+}
+
+function isCalendarRowDueOnColumn(
+  row: PrintableScheduleRowOverride,
+  dayIdx: number,
+  startDateIso: string | undefined,
+): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((startDateIso || "").trim());
+  const baseDate = m
+    ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0, 0)
+    : new Date();
+  const startColIdx = (baseDate.getDay() + 6) % 7;
+  const offsetDays = (dayIdx - startColIdx + 7) % 7;
+  const targetDate = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate() + offsetDays,
+    12,
+    0,
+    0,
+    0,
+  );
+  return isRowDueOnDate(
+    row.slot_override || "morning",
+    row.weekly_day_es,
+    row.cadence_mode,
+    row.weekdays,
+    startDateIso,
+    row.duration_days,
+    targetDate,
+  ).due;
 }
 
 export function DailyPillboxSchedule({
@@ -1716,27 +1748,9 @@ export function DailyPillboxSchedule({
                   </div>
                   {activeVisualBands.map((band) => {
                     const st = BAND_STYLES[band.id];
-                    const itemsForDay = bandBuckets[band.id].filter(({ row }) => {
-                      if (
-                        typeof row.duration_days === "number" &&
-                        row.duration_days < 7 &&
-                        mobileDayIdx + 1 > row.duration_days
-                      ) {
-                        return false;
-                      }
-                      if (
-                        row.cadence_mode === "specific_weekdays" &&
-                        Array.isArray(row.weekdays) &&
-                        row.weekdays.length > 0 &&
-                        !row.weekdays.map((w) => w.toUpperCase()).includes(activeDay.code)
-                      ) {
-                        return false;
-                      }
-                      if (row.cadence_mode === "alternate_days" && mobileDayIdx % 2 === 1) {
-                        return false;
-                      }
-                      return true;
-                    });
+                    const itemsForDay = bandBuckets[band.id].filter(({ row }) =>
+                      isCalendarRowDueOnColumn(row, mobileDayIdx, scheduleConfig?.startDateIso),
+                    );
                     if (itemsForDay.length === 0) return null;
                     return (
                       <div key={`mob-cal-${band.id}`} className={`rounded-xl border p-3 ${st.box}`}>
@@ -1833,18 +1847,7 @@ export function DailyPillboxSchedule({
                         >
                           <div className="space-y-1">
                             {itemsInBand.map(({ item, row, timeLabel }) => {
-                              const outOfShortCourse =
-                                typeof row.duration_days === "number" &&
-                                row.duration_days < 7 &&
-                                dayIdx + 1 > row.duration_days;
-                              const offSpecificWeekday =
-                                row.cadence_mode === "specific_weekdays" &&
-                                Array.isArray(row.weekdays) &&
-                                row.weekdays.length > 0 &&
-                                !row.weekdays.map((w) => w.toUpperCase()).includes(day.code);
-                              const offAlternateDay =
-                                row.cadence_mode === "alternate_days" && dayIdx % 2 === 1;
-                              if (outOfShortCourse || offSpecificWeekday || offAlternateDay) {
+                              if (!isCalendarRowDueOnColumn(row, dayIdx, scheduleConfig?.startDateIso)) {
                                 return (
                                   <div
                                     key={`${day.code}-${item.drug_inn_en}-${timeLabel}`}

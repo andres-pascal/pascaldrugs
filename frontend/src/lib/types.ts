@@ -1207,7 +1207,15 @@ export interface PrintableScheduleRowOverride {
   weekly_day_es?: string;
   weekly_time_hhmm?: string;
   user_edited_times?: boolean;
-  cadence_mode?: "daily" | "alternate_days" | "specific_weekdays" | "tapering";
+  cadence_mode?:
+    | "daily"
+    | "alternate_days"
+    | "every_3_days"
+    | "every_14_days"
+    | "monthly"
+    | "every_6_months"
+    | "specific_weekdays"
+    | "tapering";
   weekdays?: string[];
   taper_note_es?: string;
   stock_days_left?: number | null;

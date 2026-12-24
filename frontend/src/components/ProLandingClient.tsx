@@ -235,11 +235,11 @@ export function ProLandingClient() {
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <div>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950">
-                Gratis para siempre
+                Gratis para siempre · Full acceso Pacientes
               </span>
-              <h3 className="mt-2 text-lg font-extrabold text-slate-900">Pascal Abierto</h3>
+              <h3 className="mt-2 text-lg font-extrabold text-slate-900">Pacientes, Cuidadores y Base</h3>
               <p className="mt-1 text-xs text-slate-600">
-                Pacientes, cuidadores, estudiantes y consultas rápidas.
+                Acceso completo sin bloqueos para pacientes y cuidadores, más consulta base para profesionales.
               </p>
               <div className="mt-4 text-3xl font-extrabold text-slate-900">
                 0 <span className="text-sm font-semibold text-slate-500">{pricing.currency}</span>
@@ -299,7 +299,7 @@ export function ProLandingClient() {
                   "Dossier Clínico PDF / Pase de Visita completo (sin recortes de DDI)",
                   "Perfiles HCE optimizados: RAYEN / TrakCare y Selene / Diraya",
                   "Protocolos clínicos personalizados ilimitados en tu dispositivo",
-                  "Actualizaciones quincenales del Cubo Comercial Limpio incluidas",
+                  "Actualizaciones mensuales programadas del Cubo Comercial Limpio incluidas",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function ProLandingClient() {
             </div>
             <div className="mt-6 space-y-2">
               <a
-                href={`mailto:contacto@drugsconcomitant.com?subject=${encodeURIComponent(
+                href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
                   pricing.founderMailSubject,
                 )}&body=${encodeURIComponent(
                   "Hola equipo Pascal,\n\nQuiero solicitar acceso a la Cohorte Fundadora de Pascal Pro Clínico.\n\n- País:\n- Especialidad / Rol:\n- Plan deseado (Fundador Anual / Residente):\n\nGracias.",
@@ -321,7 +321,7 @@ export function ProLandingClient() {
                 Solicitar llave Fundador ({pricing.founder}/año)
               </a>
               <p className="text-center text-[11px] text-slate-500">
-                Entrega inmediata de llave Ed25519 · Activación sin cuenta en 10 segundos.
+                Activación sin crear cuenta con llave Ed25519 · soporte@drugsconcomitant.com
               </p>
             </div>
           </div>
@@ -357,7 +357,7 @@ export function ProLandingClient() {
               </ul>
             </div>
             <a
-              href={`mailto:contacto@drugsconcomitant.com?subject=${encodeURIComponent(
+              href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
                 "Consulta Plan Farmacia / Clínica — Pascal Pro",
               )}`}
               className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-4 py-2 text-xs font-bold text-teal-950 hover:bg-teal-100"
@@ -365,6 +365,57 @@ export function ProLandingClient() {
               <Building2 className="h-4 w-4" aria-hidden="true" />
               Contactar para equipo / farmacia
             </a>
+          </div>
+        </div>
+
+        {/* Dedicated Bilingual Hospital & Institutional B2B Banner */}
+        <div className="rounded-2xl border-2 border-indigo-300 bg-gradient-to-br from-indigo-950 via-slate-900 to-teal-950 p-6 text-white shadow-md">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-3xl space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold text-amber-200 ring-1 ring-white/25">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Entorno Hospitalario &amp; Protocolos Institucionales · Hospital &amp; Stock-Based B2B
+              </span>
+              <h3 className="text-lg font-extrabold tracking-tight sm:text-xl">
+                Sala, Guardia y UCI hasta 40 medicamentos · Abordaje 4-Ejes y Protocolos basados en Stock
+              </h3>
+              <p className="text-xs leading-relaxed text-indigo-100 sm:text-sm">
+                <strong>🇪🇸 Español:</strong> El entorno hospitalario cubre hasta{" "}
+                <strong>40 medicamentos simultáneos</strong> con abordaje{" "}
+                <strong>nutricional (SNG/PEG/NPT), hepático, metabólico y renal</strong>, además de rondas
+                longitudinales (Delta 8 h, SADMANS y Confort/LET).{" "}
+                <em>
+                  Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o configuraciones basadas en el
+                  stock/arsenal real de tu centro.
+                </em>
+              </p>
+              <p className="text-xs leading-relaxed text-teal-100/95">
+                <strong>🇬🇧 English:</strong> The hospital environment supports up to{" "}
+                <strong>40 concurrent medications</strong> with a 4-axis{" "}
+                <strong>nutritional (enteral/PN), hepatic, metabolic, and renal</strong> approach plus longitudinal
+                8-hour rounds.{" "}
+                <em>
+                  Institutional protocols—including Pascal Pro or custom stock/formulary-based setups—can be tailored to
+                  your hospital or health network (0% PHI · no EHR lock-in).
+                </em>
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2">
+              <a
+                href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                  "Solicitud Entorno Hospitalario / Protocolos Institucionales basados en Stock — Concomitant Pascal",
+                )}&body=${encodeURIComponent(
+                  "Hola equipo Pascal,\n\nQuisiera coordinar un piloto o cotización del Entorno Hospitalario (≤40 fármacos · 4 ejes) y protocolos basados en stock.\n\n- Institución / Hospital / Red:\n- Servicio (UCI / Medicina Interna / Farmacia Clínica / Urgencias):\n- País:\n- Número estimado de camas o profesionales:\n\nGracias.",
+                )}`}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-amber-300"
+              >
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                soporte@drugsconcomitant.com
+              </a>
+              <span className="text-center text-[11px] text-indigo-200">
+                Piloto controlado 0 % PHI · Sin integración TI obligatoria
+              </span>
+            </div>
           </div>
         </div>
       </section>

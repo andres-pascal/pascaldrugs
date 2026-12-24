@@ -19,13 +19,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Backend AST, Import, HTTP Smoke & Release Gates (26 + 27)
+      - name: Backend AST, Import, Governance (Clean-Room/No-SaMD/0%-PHI) & Release Gates
         working-directory: backend
         run: |
           pip install -r requirements.txt
           python -m compileall -q app
           python -c "import app.main"
-          pytest -v tests/test_api.py tests/test_v251_hiv_boosters_and_combo_search.py tests/test_v2380_uci_fixes_and_longitudinal_gate26.py tests/test_v2390_full_audit_cure_and_http_smoke_gate27.py
+          python scripts/compile_cube_kb.py --verify
+          python scripts/guideline_cli.py validate
+          pytest -v tests/test_governance_ci_gates.py tests/test_api.py tests/test_v251_hiv_boosters_and_combo_search.py tests/test_v2380_uci_fixes_and_longitudinal_gate26.py tests/test_v2390_full_audit_cure_and_http_smoke_gate27.py
       - uses: actions/setup-node@v4
         with:
           node-version: "24"

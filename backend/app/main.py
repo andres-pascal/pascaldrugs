@@ -198,10 +198,27 @@ async def request_context_and_security_headers(request: Request, call_next):
 
 
 def _client_ip(request: Request) -> str:
+    cf_ip = (request.headers.get("CF-Connecting-IP") or "").strip()
+    if cf_ip:
+        return cf_ip
+    real_ip = (request.headers.get("X-Real-IP") or "").strip()
+    if real_ip:
+        return real_ip
     forwarded = request.headers.get("X-Forwarded-For")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        first = forwarded.split(",")[0].strip()
+        if first:
+            return first
     return request.client.host if request.client else "unknown"
+
+
+def _effective_rate_limit(request: Request, base_limit: int, hospital_multiplier: int = 6) -> int:
+    """Allow higher NAT-shared throughput for authenticated Hospitalario pilot/institutional sessions."""
+    expected = (settings.hospital_access_code or "").strip()
+    provided = (request.headers.get("x-hospital-access-key") or "").strip()
+    if expected and provided and hmac.compare_digest(provided, expected):
+        return base_limit * hospital_multiplier
+    return base_limit
 
 
 @app.get("/api/v1/health/live")
@@ -424,7 +441,10 @@ async def search_drugs(
     include_live: bool = Query(default=True),
 ):
     resolved_lang = normalize_lang(lang)
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -635,7 +655,10 @@ def get_drug_quick_monograph(
     country_iso2: str = Query(default="CL", min_length=2, max_length=2),
 ):
     """Bibliographic 1-drug or 1-supplement quick reference card (Renal, Hepatic, Pregnancy, Lactation · No-SaMD)."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -656,7 +679,10 @@ def get_drug_quick_monograph(
 @app.post("/api/v1/drugs/match-box-text", response_model=BoxTextMatchResponse)
 def match_medication_box_text(request: Request, payload: BoxTextMatchRequest):
     """Ephemeral 0%-PHI matcher for short text extracted locally via on-device box photo OCR (never receives images)."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -676,7 +702,10 @@ async def resolve_cima_barcode(
     request: Request,
     code: str = Query(..., min_length=6, max_length=80, description="Código DataMatrix GS1, EAN-13 (847000...) o Código Nacional español"),
 ):
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -747,7 +776,10 @@ async def analyze(request: Request, payload: AnalyzeRequest):
             status_code=403,
             detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
         )
-    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"analyze:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_analyze_per_min, 6),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -765,7 +797,10 @@ def optimize_regimen_endpoint(request: Request, payload: RegimenOptimizeRequest)
             status_code=403,
             detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
         )
-    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"analyze:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_analyze_per_min, 6),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -783,7 +818,10 @@ def verify_optimizer_bundle_endpoint(request: Request, payload: RegimenOptimizeR
             status_code=403,
             detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
         )
-    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"analyze:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_analyze_per_min, 6),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -803,7 +841,10 @@ async def passive_adr_check(request: Request, payload: PassiveAdrCheckRequest):
             status_code=403,
             detail="El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.",
         )
-    ok, retry_after = rate_limiter.check(f"analyze:{_client_ip(request)}", settings.rate_limit_analyze_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"analyze:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_analyze_per_min, 6),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -866,7 +907,10 @@ def list_vaccines_catalog(
     lang: str = Query(default="es", max_length=12),
 ):
     """Strictly No-SaMD 0%-PHI dual-lens vaccines schedule, drug safety, allergies & local program catalog."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -888,7 +932,10 @@ def list_vaccines_catalog(
 @app.get("/api/v1/graph/atlas", response_model=GraphAtlasResponse)
 def get_pharmacological_graph_atlas(request: Request):
     """Read-only multilayer pharmacological graph atlas: therapeutic communities, specialty bridge drugs & gap audit (0% PHI, No-SaMD)."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -916,7 +963,10 @@ def get_posology_reference_by_inn(
     lang: str = Query(default="es", max_length=12),
 ):
     """Read-only SmPC bibliographic posology reference & categorical ceilings (No-SaMD, 0% PHI)."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,
@@ -992,7 +1042,10 @@ def get_pascal_rx_contract_snapshot(
     include_atc_matrix: bool = Query(default=True, description="Include full Tier-2 ATC class safety matrix."),
 ):
     """Canonical Clean-Room PASCAL-Rx Contract Snapshot for Pascal Clínico sync (0% PHI, No-SaMD)."""
-    ok, retry_after = rate_limiter.check(f"search:{_client_ip(request)}", settings.rate_limit_search_per_min)
+    ok, retry_after = rate_limiter.check(
+        f"search:{_client_ip(request)}",
+        _effective_rate_limit(request, settings.rate_limit_search_per_min, 5),
+    )
     if not ok:
         raise HTTPException(
             status_code=429,

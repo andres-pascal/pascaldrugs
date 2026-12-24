@@ -47,6 +47,10 @@ function parseIsoYmdLocal(ymd: string): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 }
 
+function daysInMonthLocal(year: number, monthIndex: number): number {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+
 /** Check whether a medication row is active on `now` given cadence_mode / weekly_day_es / duration_days. */
 export function isRowDueOnDate(
   slotId: string,
@@ -58,14 +62,17 @@ export function isRowDueOnDate(
   now: Date,
 ): { due: boolean; isWeeklyToday: boolean } {
   const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = parseIsoYmdLocal(startDateIso || "");
+  const diffDays = Math.floor((todayMidnight.getTime() - start.getTime()) / 86_400_000);
   if (startDateIso && durationDays && durationDays > 0) {
-    const start = parseIsoYmdLocal(startDateIso);
-    const diffDays = Math.floor((todayMidnight.getTime() - start.getTime()) / 86_400_000);
     if (diffDays < 0 || diffDays >= durationDays) {
       return { due: false, isWeeklyToday: false };
     }
   }
 
+  if (slotId === "single_dose") {
+    return { due: startDateIso ? diffDays === 0 : true, isWeeklyToday: false };
+  }
   if (slotId === "weekly_fixed") {
     const targetDay = WEEKDAY_ES_TO_JS_DAY[(weeklyDayEs || "Domingo").toLowerCase()] ?? 0;
     const match = now.getDay() === targetDay;
@@ -75,10 +82,26 @@ export function isRowDueOnDate(
     const todayCode = JS_DAY_TO_CODE_ES[now.getDay()];
     return { due: weekdays.map((w) => w.toUpperCase()).includes(todayCode), isWeeklyToday: false };
   }
-  if (cadenceMode === "alternate_days" && startDateIso) {
-    const start = parseIsoYmdLocal(startDateIso);
-    const diffDays = Math.floor((todayMidnight.getTime() - start.getTime()) / 86_400_000);
+  if (cadenceMode === "alternate_days") {
     return { due: diffDays >= 0 && diffDays % 2 === 0, isWeeklyToday: false };
+  }
+  if (cadenceMode === "every_3_days") {
+    return { due: diffDays >= 0 && diffDays % 3 === 0, isWeeklyToday: false };
+  }
+  if (cadenceMode === "every_14_days") {
+    return { due: diffDays >= 0 && diffDays % 14 === 0, isWeeklyToday: false };
+  }
+  if (cadenceMode === "monthly") {
+    const targetDom = Math.min(start.getDate(), daysInMonthLocal(now.getFullYear(), now.getMonth()));
+    return { due: diffDays >= 0 && now.getDate() === targetDom, isWeeklyToday: false };
+  }
+  if (cadenceMode === "every_6_months") {
+    const monthDiff = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+    const targetDom = Math.min(start.getDate(), daysInMonthLocal(now.getFullYear(), now.getMonth()));
+    return {
+      due: diffDays >= 0 && monthDiff >= 0 && monthDiff % 6 === 0 && now.getDate() === targetDom,
+      isWeeklyToday: false,
+    };
   }
   return { due: true, isWeeklyToday: false };
 }

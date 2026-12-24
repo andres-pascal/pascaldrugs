@@ -267,49 +267,68 @@ export function ProBrandingModal({
                 </div>
               )}
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="pascal-pro-key-input"
-                  className="block text-xs font-bold text-slate-800"
-                >
-                  Pegar llave de licencia <span className="font-mono-code text-indigo-800">PASCAL-PRO...</span>
-                </label>
-                <textarea
-                  id="pascal-pro-key-input"
-                  rows={3}
-                  value={tokenInput}
-                  onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder="PASCAL-PRO.eyJleHAi..."
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono-code text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
-                    <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                    Sin crear cuenta · Verificación criptográfica Ed25519 · 0 % PHI
-                  </span>
-                  <button
-                    type="button"
-                    disabled={!tokenInput.trim() || verifying}
-                    onClick={() => void handleActivate()}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-800 disabled:opacity-45"
+              {!IS_NATIVE_SHELL ? (
+                <div className="space-y-2">
+                  <label
+                    htmlFor="pascal-pro-key-input"
+                    className="block text-xs font-bold text-slate-800"
                   >
-                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                    {verifying ? "Verificando firma..." : "Activar licencia en este dispositivo"}
-                  </button>
-                </div>
-                {verifyMsg && (
-                  <p
-                    role="status"
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                      verifyMsg.ok
-                        ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300"
-                        : "bg-rose-50 text-rose-900 ring-1 ring-rose-300"
-                    }`}
-                  >
-                    {verifyMsg.text}
+                    Pegar llave de licencia <span className="font-mono-code text-indigo-800">PASCAL-PRO...</span>
+                  </label>
+                  <textarea
+                    id="pascal-pro-key-input"
+                    rows={3}
+                    value={tokenInput}
+                    onChange={(e) => setTokenInput(e.target.value)}
+                    placeholder="PASCAL-PRO.eyJleHAi..."
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono-code text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-600">
+                      <Lock className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                      Sin crear cuenta · Verificación criptográfica Ed25519 · 0 % PHI
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!tokenInput.trim() || verifying}
+                      onClick={() => void handleActivate()}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-800 disabled:opacity-45"
+                    >
+                      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                      {verifying ? "Verificando firma..." : "Activar licencia en este dispositivo"}
+                    </button>
+                  </div>
+                  {verifyMsg && (
+                    <p
+                      role="status"
+                      className={`rounded-lg px-3 py-2 text-xs font-semibold ${
+                        verifyMsg.ok
+                          ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-300"
+                          : "bg-rose-50 text-rose-900 ring-1 ring-rose-300"
+                      }`}
+                    >
+                      {verifyMsg.text}
+                    </p>
+                  )}
+                  <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-700">
+                    <strong>Instituciones / Hospitales (≤40 fármacos · 4 ejes · protocolos basados en stock):</strong>{" "}
+                    escríbenos a{" "}
+                    <a
+                      href="mailto:soporte@drugsconcomitant.com"
+                      className="font-bold text-indigo-800 underline"
+                    >
+                      soporte@drugsconcomitant.com
+                    </a>{" "}
+                    (ES / EN).
                   </p>
-                )}
-              </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700">
+                  En la aplicación móvil, todas las herramientas de seguridad clínica para pacientes y cuidadores son
+                  100 % gratuitas. Las suscripciones profesionales en dispositivos móviles se gestionan directamente
+                  mediante la tienda de aplicaciones oficial.
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-4">

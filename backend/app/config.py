@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.43.0"
+    app_version: str = "2.44.0"
     knowledge_last_reviewed_iso: str = "2026-12-24"
     cube_version: str = "2026.12.24-v2383-drug-scoped-indications-hospital-stability-1171-inns"
     admin_status_token: str | None = None

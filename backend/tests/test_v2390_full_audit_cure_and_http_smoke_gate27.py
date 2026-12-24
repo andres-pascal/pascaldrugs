@@ -716,5 +716,54 @@ def test_gate27_v2430_institutional_stock_formulary_cli_and_hard_safety_floor() 
     assert any("Hospital Regional Prueba" in b for b in badges), f"Expected institution badge in options: {badges}"
 
 
+def test_gate27_v2440_cloudflare_worker_ed25519_cross_runtime_interop_and_observability() -> None:
+    """v2.44.0: Proves Node/Cloudflare Worker Ed25519 signer is 100% wire-compatible with FastAPI verifier + Worker config hygiene."""
+    import shutil
+    import subprocess
+    from app.services.pro_license import generate_ed25519_keypair_b64, verify_pro_license_token
+
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    worker_dir = repo_root / "workers" / "license-issuer"
+    wrangler_txt = (worker_dir / "wrangler.jsonc").read_text(encoding="utf-8")
+    assert '"observability"' in wrangler_txt
+    assert '"traces"' in wrangler_txt and '"enabled": true' in wrangler_txt
+    assert '"nodejs_compat"' in wrangler_txt
+    assert "BEGIN PRIVATE KEY" not in wrangler_txt
+
+    node_bin = shutil.which("node")
+    assert node_bin, "Node.js is required to run Worker <-> FastAPI Ed25519 interop test"
+
+    priv_b64, pub_b64 = generate_ed25519_keypair_b64()
+    ed25519_ts = (worker_dir / "src" / "ed25519.ts").resolve().as_uri()
+    script = (
+        f"import {{ issueV2LicenseToken, verifyV2LicenseSignature }} from {json.dumps(ed25519_ts)};"
+        f"const res = issueV2LicenseToken({{ privateKeyB64: {json.dumps(priv_b64)}, plan: 'pro_trial', holderHint: 'Dr. Interop', daysValid: 14, jti: 'cf-interop-01' }});"
+        f"if (!verifyV2LicenseSignature(res.token, {json.dumps(pub_b64)})) process.exit(2);"
+        "console.log(JSON.stringify(res));"
+    )
+    proc = subprocess.run(
+        [node_bin, "--input-type=module", "-e", script],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    issued = json.loads(proc.stdout.strip())
+    token = issued["token"]
+
+    old_pub = settings.pro_license_public_key_b64
+    settings.pro_license_public_key_b64 = pub_b64
+    try:
+        verified = verify_pro_license_token(token)
+        assert verified.valid is True, f"FastAPI failed to verify Worker Ed25519 token: {verified.detail_es}"
+        assert verified.plan == "pro_trial"
+        assert verified.is_trial is True
+        assert verified.hospital_enabled is False
+        assert verified.jti == "cf-interop-01"
+        assert verified.holder_hint == "Dr. Interop"
+    finally:
+        settings.pro_license_public_key_b64 = old_pub
+
+
+
 
 

@@ -1,3 +1,4 @@
+import { LICENSE_ISSUER_URL } from "./brand";
 import { getHospitalAccessKeyInSession } from "./hospitalAccess";
 import { loadStoredProLicense } from "./proLicense";
 import type {
@@ -353,6 +354,54 @@ export async function verifyProLicense(
     signal,
     timeoutMs: 12_000,
   });
+}
+
+export interface ProTrialRequestResponse {
+  ok: boolean;
+  plan?: string;
+  token?: string;
+  activation_url?: string;
+  expires_at_iso?: string;
+  days_valid?: number;
+  already_issued?: boolean;
+  detail_es: string;
+}
+
+/** Request an instant 14-day no-card Pro trial token from the air-gapped Cloudflare Worker (0% PHI). */
+export async function requestProTrialLicense(
+  email: string,
+  roleLabel: string,
+  signal?: AbortSignal,
+): Promise<ProTrialRequestResponse> {
+  if (!LICENSE_ISSUER_URL) {
+    throw new Error(
+      "El emisor automático aún no está conectado; solicita tu prueba gratis de 14 días a soporte@drugsconcomitant.com.",
+    );
+  }
+  const res = await fetch(`${LICENSE_ISSUER_URL}/v1/trial/request`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: email.trim(),
+      role_label: roleLabel.trim() || "Profesional Clínico",
+    }),
+    signal,
+  });
+  const data = (await res.json().catch(() => ({}))) as Partial<ProTrialRequestResponse>;
+  if (!res.ok || !data.ok) {
+    throw new Error(
+      data.detail_es || "No se pudo emitir la prueba gratuita en este momento. Intenta nuevamente.",
+    );
+  }
+  return {
+    ok: true,
+    plan: data.plan,
+    token: data.token,
+    activation_url: data.activation_url,
+    expires_at_iso: data.expires_at_iso,
+    days_valid: data.days_valid,
+    detail_es: data.detail_es || "Prueba Pro de 14 días activada.",
+  };
 }
 
 export async function getGuidelinesCatalog(

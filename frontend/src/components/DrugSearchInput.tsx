@@ -98,6 +98,8 @@ interface DrugSearchInputProps {
   onReplaceSavedProfiles?: (profiles: LocalFamilyProfile[]) => void;
   onPurgeLocalData: () => void;
   isProActive?: boolean;
+  agreedPlan?: import("@/lib/types").AgreedActionPlan | null;
+  resolvedDrugInns?: string[];
   customProtocols?: CustomClinicalProtocol[];
   onBulkAddMedications?: (items: Array<{ name: string; dose: string }>) => void;
   onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
@@ -510,6 +512,8 @@ export function DrugSearchInput({
   onReplaceSavedProfiles,
   onPurgeLocalData,
   isProActive = false,
+  agreedPlan = null,
+  resolvedDrugInns = [],
   customProtocols = [],
   onBulkAddMedications,
   onImportPascalCaseUrl,
@@ -1330,6 +1334,8 @@ export function DrugSearchInput({
             <BoxBarcodeScanner
               countryIso2={countryIso2}
               existingMedications={medications}
+              resolvedDrugInns={resolvedDrugInns}
+              agreedPlan={agreedPlan}
               maxMedications={maxMedications}
               onResolvedIngredients={(ings, doseText) => {
                 ings.forEach((ing) => {
@@ -1338,6 +1344,7 @@ export function DrugSearchInput({
                 });
               }}
               onBulkResolvedItems={onBulkAddMedications}
+              onQuickTestDrug={onQuickTestDrug}
               onImportPascalCaseUrl={onImportPascalCaseUrl}
               onClose={() => setShowScanner(false)}
             />
@@ -2314,18 +2321,30 @@ export function DrugSearchInput({
                   <FlaskConical className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                   {viewMode === "professional"
                     ? "Simulador What-If: probar +1 fármaco candidato sin alterar la lista base"
-                    : "¿Puedo sumar 1 remedio puntual hoy a este botiquín?"}
+                    : "🏪 En la farmacia: ¿puedo comprar o sumar 1 remedio OTC hoy?"}
                 </div>
-                {quickTestDrug && (
-                  <button
-                    type="button"
-                    onClick={onClearQuickTest}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    Quitar prueba ({quickTestDrug})
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {viewMode !== "professional" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowScanner(true)}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-teal-300 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-950 hover:bg-teal-100"
+                    >
+                      <ScanBarcode className="h-3.5 w-3.5" aria-hidden="true" />
+                      Verificar caja en mano
+                    </button>
+                  )}
+                  {quickTestDrug && (
+                    <button
+                      type="button"
+                      onClick={onClearQuickTest}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-50"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Quitar prueba ({quickTestDrug})
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="relative mt-2 flex flex-wrap gap-2">
                 <input

@@ -2,20 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { IS_NATIVE_SHELL } from "@/lib/brand";
+import { IS_NATIVE_SHELL, LICENSE_ISSUER_URL } from "@/lib/brand";
 import {
   Award,
   Building2,
   CheckCircle2,
   KeyRound,
   Lock,
+  Mail,
   ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
-import { verifyProLicense } from "@/lib/api";
+import { requestProTrialLicense, verifyProLicense } from "@/lib/api";
 import {
   clearStoredProLicense,
   compressLogoFileToDataUrl,
@@ -47,6 +48,9 @@ export function ProBrandingModal({
   const [tokenInput, setTokenInput] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [verifyMsg, setVerifyMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [trialEmail, setTrialEmail] = useState("");
+  const [trialRole, setTrialRole] = useState("Médico / Químico Farmacéutico");
+  const [requestingTrial, setRequestingTrial] = useState(false);
 
   const [branding, setBranding] = useState<ProClinicBranding>(() => loadProBranding());
   const [brandingSaved, setBrandingSaved] = useState(false);
@@ -100,6 +104,45 @@ export function ProBrandingModal({
     clearStoredProLicense();
     onLicenseChange(null);
     setVerifyMsg({ ok: true, text: "Licencia removida de este dispositivo." });
+  };
+
+  const handleRequestTrial = async () => {
+    const email = trialEmail.trim();
+    if (!email || requestingTrial) return;
+    setRequestingTrial(true);
+    setVerifyMsg(null);
+    try {
+      const issued = await requestProTrialLicense(email, trialRole);
+      if (issued.token) {
+        const verified = await verifyProLicense(issued.token);
+        if (verified.valid) {
+          const stored: StoredProLicense = {
+            token: issued.token,
+            verified,
+            verified_at_iso: new Date().toISOString(),
+          };
+          saveStoredProLicense(stored);
+          onLicenseChange(stored);
+          setTrialEmail("");
+          setVerifyMsg({
+            ok: true,
+            text: issued.detail_es || "Prueba Pro de 14 días activada automáticamente en este dispositivo.",
+          });
+          return;
+        }
+      }
+      setVerifyMsg({ ok: true, text: issued.detail_es });
+    } catch (err) {
+      setVerifyMsg({
+        ok: false,
+        text:
+          err instanceof Error
+            ? err.message
+            : "No se pudo emitir la prueba automática. Puedes solicitarla a soporte@drugsconcomitant.com.",
+      });
+    } finally {
+      setRequestingTrial(false);
+    }
   };
 
   const handleLogoUpload = async (file: File | undefined) => {
@@ -268,7 +311,66 @@ export function ProBrandingModal({
               )}
 
               {!IS_NATIVE_SHELL ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
+                  {!isPro && (
+                    <div className="space-y-2 rounded-xl border border-emerald-300 bg-emerald-50/75 p-3.5 text-xs text-emerald-950">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-900">
+                          <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                          Prueba Pro 14 días gratis (sin tarjeta · 0 % PHI)
+                        </span>
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-300">
+                          Grafo ilimitado + HCE + Petitorio
+                        </span>
+                      </div>
+                      {LICENSE_ISSUER_URL ? (
+                        <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <input
+                              type="email"
+                              value={trialEmail}
+                              onChange={(e) => setTrialEmail(e.target.value)}
+                              placeholder="tu.correo@clinica.cl"
+                              aria-label="Correo profesional para Prueba Pro 14 días"
+                              className="min-h-[40px] rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              maxLength={48}
+                              value={trialRole}
+                              onChange={(e) => setTrialRole(e.target.value)}
+                              placeholder="Especialidad o rol"
+                              aria-label="Especialidad o rol clínico"
+                              className="min-h-[40px] rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            disabled={!trialEmail.trim() || requestingTrial}
+                            onClick={() => void handleRequestTrial()}
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-900 disabled:opacity-45"
+                          >
+                            {requestingTrial ? "Activando…" : "Activar 14 días gratis"}
+                          </button>
+                        </div>
+                      ) : (
+                        <a
+                          href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                            "Solicitud Prueba Pro 14 días gratis (sin tarjeta) — Concomitant Pascal",
+                          )}&body=${encodeURIComponent(
+                            "Hola equipo Pascal,\n\nSolicito mi llave de Prueba Pro gratuita por 14 días (sin tarjeta).\n\n- Especialidad / Rol:\n- Institución / País:\n\nGracias.",
+                          )}`}
+                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-900"
+                        >
+                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                          Solicitar llave Prueba Pro 14 días gratis (sin tarjeta)
+                        </a>
+                      )}
+                      <p className="text-[10.5px] leading-snug text-emerald-900/90">
+                        Solo verificamos unicidad mediante hash criptográfico sin almacenar datos de pacientes. Al vencer, sigues con 100 % de alertas y 3 resoluciones complejas/mes gratis.
+                      </p>
+                    </div>
+                  )}
                   <label
                     htmlFor="pascal-pro-key-input"
                     className="block text-xs font-bold text-slate-800"

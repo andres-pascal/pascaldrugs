@@ -14,6 +14,15 @@ import {
   parseAndImportLocalFormularyJson,
 } from "@/lib/localFormularyOverlay";
 import {
+  MAX_HOSPITAL_BEDS,
+  pruneExpiredHospitalBeds,
+  sanitizeAnonymousBedLabel,
+  upsertHospitalBed,
+  type AnonymousHospitalBed,
+} from "@/lib/hospitalBedsStore";
+import { verifyBoxAgainstCurrentPlan } from "@/lib/boxInHandVerifier";
+import { classifyFindingClinicalVerb } from "@/components/HospitalSafetyPanel";
+import {
   applyAgreedPlanToScheduleConfig,
   evaluatePosologyAlerts,
   formatPosologySummary,
@@ -745,5 +754,158 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(hospSrc).toContain("sala_cirrosis");
     expect(hospSrc).toContain("verifyProLicense");
     expect(briefSrc).toContain("Resolver conflictos + Grafo");
+  });
+
+  it("v2.44.0: 24-bed anonymous hospital deck (0% PHI + TTL 72h + per-bed round delta), Box-in-Hand verifier, clinical verbs & 4-tab mobile directional nav", () => {
+    // 1. Anonymous Hospital Bed Deck: strict 0% PHI rejection + 24-bed cap + 72h TTL pruning
+    expect(sanitizeAnonymousBedLabel("Cama 04 · UCI")).toBe("Cama 04 · UCI");
+    expect(() => sanitizeAnonymousBedLabel("Paciente Juan Perez")).toThrow(/PHI/i);
+    expect(() => sanitizeAnonymousBedLabel("RUT 12.345.678-9")).toThrow(/PHI/i);
+    expect(() => sanitizeAnonymousBedLabel("cama@hospital.cl")).toThrow(/PHI/i);
+
+    const t0 = Date.parse("2026-12-24T12:00:00Z");
+    const baseProfile = {
+      age_band: "65-79" as const,
+      country_iso2: "CL",
+      sex: "unspecified" as const,
+      pregnant: false,
+      lactating: false,
+      renal_status: "severe_ckd" as const,
+      hepatic_status: "normal" as const,
+      care_setting: "icu" as const,
+      treatment_duration: "chronic" as const,
+      exposures: [],
+      known_genotypes: [],
+    };
+    let beds: AnonymousHospitalBed[] = [];
+    for (let i = 1; i <= 26; i += 1) {
+      const res = upsertHospitalBed(
+        beds,
+        {
+          label: `Cama ${String(i).padStart(2, "0")} · UCI`,
+          careSetting: "icu",
+          medications: ["Meropenem", "Vancomicina"],
+          doses: {},
+          stages: {},
+          profile: baseProfile,
+          previousRoundContext: {
+            previous_round_label: `Ronda ${i}`,
+            previous_alert_ids: [`alert_${i}`],
+            previous_alert_severities: { [`alert_${i}`]: "critical" },
+            held_home_medications: [],
+          },
+        },
+        t0 + i * 1000,
+      );
+      beds = res.beds;
+    }
+    expect(beds.length).toBe(MAX_HOSPITAL_BEDS);
+    expect(beds[0].previousRoundContext?.previous_alert_ids).toEqual(["alert_26"]);
+    // After 73 hours, all 72h beds auto-expire
+    expect(pruneExpiredHospitalBeds(beds, t0 + 73 * 3_600_000).length).toBe(0);
+
+    // 2. Box-in-Hand Verifier: catches suspended box, paused box, cross-brand duplicate & safe new box
+    const samplePlan: AgreedActionPlan = {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "omeprazole",
+          drug_display_es: "Omeprazol",
+          status: "stop",
+          dose_value: 20,
+          dose_unit: "mg",
+          frequency_code: "q24h",
+        },
+        {
+          drug_inn_en: "metformin",
+          drug_display_es: "Metformina",
+          status: "pause",
+          dose_value: 850,
+          dose_unit: "mg",
+          frequency_code: "q12h",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-24",
+    };
+    const vStop = verifyBoxAgainstCurrentPlan(
+      { inn_en: "omeprazole", display_name: "Omeprazol 20 mg", ingredients_display: ["Omeprazol"] },
+      { existingMedications: ["Pantoprazol", "Clopidogrel"], agreedPlan: samplePlan },
+    );
+    expect(vStop.kind).toBe("suspended_in_plan");
+    expect(vStop.autoUncheck).toBe(true);
+
+    const vPause = verifyBoxAgainstCurrentPlan(
+      { inn_en: "metformin", display_name: "Metformina 850 mg", ingredients_display: ["Metformina"] },
+      { existingMedications: ["Pantoprazol"], agreedPlan: samplePlan },
+    );
+    expect(vPause.kind).toBe("paused_in_plan");
+
+    const vDup = verifyBoxAgainstCurrentPlan(
+      { inn_en: "atorvastatin", display_name: "Lipitor 20 mg", ingredients_display: ["Atorvastatina"] },
+      { existingMedications: ["Atorvastatina"], resolvedDrugInns: ["atorvastatin"], agreedPlan: samplePlan },
+    );
+    expect(vDup.kind).toBe("duplicate_active");
+
+    const vSafe = verifyBoxAgainstCurrentPlan(
+      { inn_en: "paracetamol", display_name: "Paracetamol 500 mg", ingredients_display: ["Paracetamol"] },
+      { existingMedications: ["Pantoprazol"], agreedPlan: samplePlan },
+    );
+    expect(vSafe.kind).toBe("safe_to_test_or_add");
+    expect(vSafe.autoUncheck).toBe(false);
+
+    // 3. Hospital Clinical Action Verbs
+    expect(
+      classifyFindingClinicalVerb({
+        finding_id: "f1",
+        axis: "nutritional_route",
+        severity: "major",
+        trigger_flags: ["enteral_tube_sng_peg"],
+        involved_drugs_es: ["Levotiroxina"],
+        mechanism_code: "enteral_chelation",
+        route_tube_status: "hold_feed_or_separate",
+        title_es: "Levotiroxina + SNG",
+        clinical_detail_es: "",
+        patient_summary_es: "",
+        action_cue_es: "Pausar NE 1-2 h antes y después",
+        monitoring_cues_es: [],
+        linked_lab_exam_ids: [],
+        source_citation: "ASPEN",
+      }),
+    ).toBe("space_feed");
+    expect(
+      classifyFindingClinicalVerb({
+        finding_id: "f2",
+        axis: "renal",
+        severity: "critical",
+        trigger_flags: ["aki_unstable"],
+        involved_drugs_es: ["Naproxeno"],
+        mechanism_code: "aki_nephrotoxin",
+        title_es: "Naproxeno en LRA",
+        clinical_detail_es: "",
+        patient_summary_es: "",
+        action_cue_es: "Suspender AINE",
+        monitoring_cues_es: [],
+        linked_lab_exam_ids: [],
+        source_citation: "KDIGO",
+      }),
+    ).toBe("suspend_avoid");
+
+    // 4. Mobile Directional Nav (4 tabs replaces grid-cols-7) + Apple 3.1.1 trial guard in ProBrandingModal
+    const pageSrc = fs.readFileSync(path.resolve(__dirname, "../../app/page.tsx"), "utf8");
+    const mobNavSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/MobileDirectionalNav.tsx"),
+      "utf8",
+    );
+    const proModalSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/ProBrandingModal.tsx"),
+      "utf8",
+    );
+    expect(pageSrc).toContain("<MobileDirectionalNav");
+    expect(pageSrc).not.toContain("grid-cols-7");
+    expect(mobNavSrc).toContain("grid-cols-4");
+    expect(proModalSrc).toContain("Prueba Pro 14 días gratis");
+    expect(proModalSrc).toContain("!IS_NATIVE_SHELL ? (");
   });
 });

@@ -1368,7 +1368,9 @@ export function RegimenOptimizerModal({
   const [problemFilter, setProblemFilter] = useState<"direct_action" | "critical" | "auto_cascade" | "monitored" | "all">("direct_action");
   const [cascadeDrawerOpen, setCascadeDrawerOpen] = useState(false);
   const [abandonmentAcknowledged, setAbandonmentAcknowledged] = useState(false);
-  const [step3PreviewOpen, setStep3PreviewOpen] = useState(true);
+  const [step3PreviewOpen, setStep3PreviewOpen] = useState(() =>
+    typeof window === "undefined" ? true : window.innerWidth >= 768,
+  );
   const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
   const [voiDismissed, setVoiDismissed] = useState(false);
   const [portfolioOpen, setPortfolioOpen] = useState(true);

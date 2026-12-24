@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertOctagon,
@@ -133,6 +133,64 @@ const ROUTE_BADGE: Partial<Record<RouteTubeCompatibility, { label: string; cls: 
   },
 };
 
+export type ClinicalActionVerb = "suspend_avoid" | "adjust_route_dose" | "space_feed" | "monitor_tdm";
+
+export function classifyFindingClinicalVerb(f: HospitalSafetyFinding): ClinicalActionVerb {
+  const cue = `${f.title_es || ""} ${f.action_cue_es || ""}`.toLowerCase();
+  if (
+    f.route_tube_status === "hold_feed_or_separate" ||
+    /\b(?:espaciar|pausar\s+ne|pausar\s+nutrici[oó]n|separar\s+\d)/i.test(cue)
+  ) {
+    return "space_feed";
+  }
+  if (
+    f.severity === "critical" ||
+    f.route_tube_status === "do_not_crush_seek_alt" ||
+    f.route_tube_status === "y_site_or_tpn_incompatibility" ||
+    /\b(?:suspender|evitar|contraindicad|no\s+triturar|retirar)\b/i.test(cue)
+  ) {
+    return "suspend_avoid";
+  }
+  if (
+    f.severity === "major" ||
+    f.route_tube_status === "avoid_enteral_needs_iv_bridge" ||
+    /\b(?:ajustar|reducir|puente|cambiar|sustituir|reemplazar|v[ií]a\s+iv)\b/i.test(cue)
+  ) {
+    return "adjust_route_dose";
+  }
+  return "monitor_tdm";
+}
+
+const CLINICAL_VERB_META: Record<
+  ClinicalActionVerb,
+  { label: string; shortLabel: string; activeCls: string; idleCls: string }
+> = {
+  suspend_avoid: {
+    label: "Suspender / Evitar",
+    shortLabel: "🔴 Suspender / Evitar",
+    activeCls: "bg-rose-800 text-white ring-rose-900",
+    idleCls: "bg-rose-50 text-rose-950 ring-rose-300 hover:bg-rose-100",
+  },
+  adjust_route_dose: {
+    label: "Ajustar Dosis / Vía",
+    shortLabel: "🟠 Ajustar Dosis / Vía",
+    activeCls: "bg-amber-800 text-white ring-amber-900",
+    idleCls: "bg-amber-50 text-amber-950 ring-amber-300 hover:bg-amber-100",
+  },
+  space_feed: {
+    label: "Espaciar / Pausa NE",
+    shortLabel: "🟡 Espaciar",
+    activeCls: "bg-yellow-700 text-white ring-yellow-800",
+    idleCls: "bg-yellow-50 text-yellow-950 ring-yellow-300 hover:bg-yellow-100",
+  },
+  monitor_tdm: {
+    label: "Monitorizar / TDM",
+    shortLabel: "🔵 Monitorizar / TDM",
+    activeCls: "bg-sky-800 text-white ring-sky-900",
+    idleCls: "bg-sky-50 text-sky-950 ring-sky-300 hover:bg-sky-100",
+  },
+};
+
 export function HospitalSafetyPanel({
   assessment,
   longitudinalDelta,
@@ -145,9 +203,21 @@ export function HospitalSafetyPanel({
   onJumpToExam,
 }: HospitalSafetyPanelProps) {
   const [selectedAxis, setSelectedAxis] = useState<HospitalAxisId | "all">("all");
+  const [selectedVerb, setSelectedVerb] = useState<ClinicalActionVerb | "all">("all");
   const [sevFilter, setSevFilter] = useState<"all" | "critical" | "major_plus">("all");
-  const [onlyNewOrEscalated, setOnlyNewOrEscalated] = useState(false);
+  const [onlyNewOrEscalated, setOnlyNewOrEscalated] = useState<boolean>(() =>
+    Boolean(longitudinalDelta && (longitudinalDelta.persistent_alert_ids?.length || 0) > 0),
+  );
   const [copiedNote, setCopiedNote] = useState(false);
+
+  // Auto-enable noise filter on Round >= 2 whenever persistent alerts exist (one-tap reversible)
+  useEffect(() => {
+    if (longitudinalDelta && (longitudinalDelta.persistent_alert_ids?.length || 0) > 0) {
+      setOnlyNewOrEscalated(true);
+    } else if (!longitudinalDelta) {
+      setOnlyNewOrEscalated(false);
+    }
+  }, [longitudinalDelta]);
 
   const localLabBadges = useMemo(
     () => (localHospitalLabs ? getEvaluatedLocalLabBadges(localHospitalLabs) : []),
@@ -171,9 +241,25 @@ export function HospitalSafetyPanel({
     ]);
   }, [longitudinalDelta]);
 
+  const verbCounts = useMemo(() => {
+    const counts: Record<ClinicalActionVerb, number> = {
+      suspend_avoid: 0,
+      adjust_route_dose: 0,
+      space_feed: 0,
+      monitor_tdm: 0,
+    };
+    for (const f of assessment.findings) {
+      if (selectedAxis !== "all" && f.axis !== selectedAxis) continue;
+      if (onlyNewOrEscalated && newOrEscalatedSet && !newOrEscalatedSet.has(f.finding_id)) continue;
+      counts[classifyFindingClinicalVerb(f)] += 1;
+    }
+    return counts;
+  }, [assessment.findings, selectedAxis, onlyNewOrEscalated, newOrEscalatedSet]);
+
   const filteredFindings = useMemo(() => {
     return assessment.findings.filter((f) => {
       if (selectedAxis !== "all" && f.axis !== selectedAxis) return false;
+      if (selectedVerb !== "all" && classifyFindingClinicalVerb(f) !== selectedVerb) return false;
       if (sevFilter === "critical" && f.severity !== "critical") return false;
       if (sevFilter === "major_plus" && f.severity !== "critical" && f.severity !== "major") {
         return false;
@@ -183,7 +269,7 @@ export function HospitalSafetyPanel({
       }
       return true;
     });
-  }, [assessment.findings, selectedAxis, sevFilter, onlyNewOrEscalated, newOrEscalatedSet]);
+  }, [assessment.findings, selectedAxis, selectedVerb, sevFilter, onlyNewOrEscalated, newOrEscalatedSet]);
 
   const handleCopyEvolution = async () => {
     const settingLabel =
@@ -653,6 +739,48 @@ export function HospitalSafetyPanel({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Directional Clinical Action Verb Quick Bar (1-hand bedside rounds filter) */}
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filtrar hallazgos por verbo clínico"
+          >
+            <span className="text-[11px] font-bold text-slate-600">Por verbo clínico:</span>
+            <button
+              type="button"
+              aria-pressed={selectedVerb === "all"}
+              onClick={() => setSelectedVerb("all")}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 transition ${
+                selectedVerb === "all"
+                  ? "bg-slate-900 text-white ring-slate-900"
+                  : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-100"
+              }`}
+            >
+              Todos
+            </button>
+            {(
+              ["suspend_avoid", "adjust_route_dose", "space_feed", "monitor_tdm"] as ClinicalActionVerb[]
+            ).map((verb) => {
+              const meta = CLINICAL_VERB_META[verb];
+              const count = verbCounts[verb];
+              if (count === 0 && selectedVerb !== verb) return null;
+              const active = selectedVerb === verb;
+              return (
+                <button
+                  key={`verb-${verb}`}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedVerb((cur) => (cur === verb ? "all" : verb))}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 transition ${
+                    active ? meta.activeCls : meta.idleCls
+                  }`}
+                >
+                  {meta.shortLabel} ({count})
+                </button>
+              );
+            })}
           </div>
 
           {filteredFindings.length === 0 ? (

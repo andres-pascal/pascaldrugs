@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pascal-license-issuer",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "PUBLIC_APP_ORIGIN": "https://drugsconcomitant.com",
+    "ALLOWED_ORIGINS": "https://drugsconcomitant.com,https://www.drugsconcomitant.com,http://localhost:3000",
+    "TRIAL_DAYS": "14",
+    "TRIAL_DEDUP_DAYS": "90",
+    "KEY_ID": "k1"
+  },
+  // Create KV namespace once with: `npx wrangler kv namespace create TRIAL_LEDGER`
+  // Then replace the placeholder id below before `npx wrangler deploy`.
+  "kv_namespaces": [
+    {
+      "binding": "TRIAL_LEDGER",
+      "id": "REPLACE_WITH_CLOUDFLARE_KV_ID"
+    }
+  ]
+  // Secrets (NEVER committed — set via `npx wrangler secret put <NAME>`):
+  // - ED25519_PRIVATE_KEY_B64  (32-byte raw Ed25519 private key matching backend public key)
+  // - EMAIL_HASH_SALT          (random >=32-byte hex string for SHA-256 email dedup)
+  // - TURNSTILE_SECRET_KEY     (optional: Cloudflare Turnstile server secret)
+  // - RESEND_API_KEY           (optional: transactional email key to deliver magic link)
+  // - EMAIL_FROM               (optional: e.g. "Concomitant Pascal <soporte@drugsconcomitant.com>")
+}

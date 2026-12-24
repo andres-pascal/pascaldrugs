@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { resolveCimaBarcode } from "@/lib/api";
+import { verifyBoxAgainstCurrentPlan } from "@/lib/boxInHandVerifier";
 import { CATALOG_METRICS } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
@@ -24,14 +25,17 @@ import {
   type DetectedRxDocumentKind,
   type LocalRedactionStats,
 } from "@/lib/rxDocumentLocalParser";
-import type { BoxTextMatchItem, CimaBarcodeResult } from "@/lib/types";
+import type { AgreedActionPlan, BoxTextMatchItem, CimaBarcodeResult } from "@/lib/types";
 
 interface BoxBarcodeScannerProps {
   countryIso2?: string;
   existingMedications?: string[];
+  resolvedDrugInns?: string[];
+  agreedPlan?: AgreedActionPlan | null;
   maxMedications?: number;
   onResolvedIngredients: (ingredients: string[], doseText?: string | null) => void;
   onBulkResolvedItems?: (items: Array<{ name: string; dose: string }>) => void;
+  onQuickTestDrug?: (drugName: string) => void;
   onImportPascalCaseUrl?: (rawCaseUrl: string) => void;
   onClose: () => void;
 }
@@ -274,9 +278,12 @@ const SCANNER_COPY = {
 export function BoxBarcodeScanner({
   countryIso2 = "CL",
   existingMedications = [],
+  resolvedDrugInns = [],
+  agreedPlan = null,
   maxMedications = 18,
   onResolvedIngredients,
   onBulkResolvedItems,
+  onQuickTestDrug,
   onImportPascalCaseUrl,
   onClose,
 }: BoxBarcodeScannerProps) {
@@ -576,7 +583,12 @@ export function BoxBarcodeScanner({
       const nextSelected: Record<string, boolean> = {};
       const nextDoses: Record<string, string> = {};
       for (const m of matched.matches) {
-        nextSelected[m.inn_en] = !isAlreadyInList(m);
+        const verdict = verifyBoxAgainstCurrentPlan(m, {
+          existingMedications,
+          resolvedDrugInns,
+          agreedPlan,
+        });
+        nextSelected[m.inn_en] = !isAlreadyInList(m) && !verdict.autoUncheck;
         const combinedDose = [m.detected_dose_text, m.detected_frequency_text].filter(Boolean).join(" ").trim();
         nextDoses[m.inn_en] = combinedDose;
       }
@@ -847,11 +859,25 @@ export function BoxBarcodeScanner({
                     const isAdded = Boolean(addedKeys[m.inn_en]);
                     const alreadyListed = isAlreadyInList(m);
                     const checked = Boolean(selectedKeys[m.inn_en]);
+                    const boxVerdict =
+                      existingMedications.length > 0 || Boolean(agreedPlan)
+                        ? verifyBoxAgainstCurrentPlan(m, {
+                            existingMedications,
+                            resolvedDrugInns,
+                            agreedPlan,
+                          })
+                        : null;
                     return (
                       <div
                         key={`ocr-${m.inn_en}`}
                         className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2 transition ${
-                          checked ? "border-teal-300 bg-teal-50/40" : "border-slate-200 bg-slate-50/60"
+                          boxVerdict?.tone === "rose"
+                            ? "border-rose-400 bg-rose-50/75"
+                            : boxVerdict?.tone === "amber"
+                              ? "border-amber-400 bg-amber-50/65"
+                              : checked
+                                ? "border-teal-300 bg-teal-50/40"
+                                : "border-slate-200 bg-slate-50/60"
                         }`}
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-2">
@@ -868,7 +894,20 @@ export function BoxBarcodeScanner({
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="font-bold text-slate-900">{m.display_name}</span>
-                              {alreadyListed && !isAdded && (
+                              {boxVerdict && (
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                    boxVerdict.tone === "rose"
+                                      ? "bg-rose-800 text-white"
+                                      : boxVerdict.tone === "amber"
+                                        ? "bg-amber-700 text-white"
+                                        : "bg-emerald-100 text-emerald-950 ring-1 ring-emerald-300"
+                                  }`}
+                                >
+                                  {boxVerdict.badgeEs}
+                                </span>
+                              )}
+                              {!boxVerdict && alreadyListed && !isAdded && (
                                 <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
                                   {copy.alreadyInList}
                                 </span>
@@ -879,6 +918,34 @@ export function BoxBarcodeScanner({
                                 </span>
                               )}
                             </div>
+                            {boxVerdict && (
+                              <p
+                                className={`text-[11px] font-semibold leading-snug ${
+                                  boxVerdict.tone === "rose"
+                                    ? "text-rose-950"
+                                    : boxVerdict.tone === "amber"
+                                      ? "text-amber-950"
+                                      : "text-emerald-900"
+                                }`}
+                              >
+                                {boxVerdict.detailEs}
+                              </p>
+                            )}
+                            {boxVerdict?.kind === "safe_to_test_or_add" && onQuickTestDrug && existingMedications.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const labelToTest = m.is_combo
+                                    ? m.display_name
+                                    : m.ingredients_display[0] || m.display_name;
+                                  onQuickTestDrug(labelToTest);
+                                  onClose();
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg bg-indigo-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-900"
+                              >
+                                🏪 Probar en farmacia (sin guardar) →
+                              </button>
+                            )}
                             <div className="text-[11px] text-slate-600">{m.therapeutic_class}</div>
                             <div className="flex flex-wrap items-center gap-1.5">
                               <label className="text-[10px] font-bold text-slate-600">

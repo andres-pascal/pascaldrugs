@@ -70,6 +70,14 @@ import {
   clearHospitalAccessKeyInSession,
   isHospitalUnlockedInSession,
 } from "@/lib/hospitalAccess";
+import {
+  clearAllHospitalBeds,
+  hydrateHospitalBeds,
+  readHospitalBedsSync,
+  removeHospitalBed,
+  upsertHospitalBed,
+  type AnonymousHospitalBed,
+} from "@/lib/hospitalBedsStore";
 import type { LocalHospitalLabsRecord } from "@/lib/hospitalLocalLabs";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
@@ -180,6 +188,7 @@ import { AgreedPlanBanner } from "@/components/AgreedPlanBanner";
 import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
+import { MobileDirectionalNav } from "@/components/MobileDirectionalNav";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
@@ -223,6 +232,10 @@ const HomeSymptomTriage = dynamic(
 );
 const HospitalAccessModal = dynamic(
   () => import("@/components/HospitalAccessModal").then((m) => m.HospitalAccessModal),
+  { ssr: false },
+);
+const HospitalBedDeckBar = dynamic(
+  () => import("@/components/HospitalBedDeckBar").then((m) => m.HospitalBedDeckBar),
   { ssr: false },
 );
 const HospitalSafetyPanel = dynamic(
@@ -519,6 +532,8 @@ export default function HomePage() {
   const [isCurrentRunPreset, setIsCurrentRunPreset] = useState(false);
   const [optimizerLaunchTick, setOptimizerLaunchTick] = useState(0);
   const [licenseToast, setLicenseToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const [hospitalBeds, setHospitalBeds] = useState<AnonymousHospitalBed[]>(() => readHospitalBedsSync());
+  const [activeHospitalBedId, setActiveHospitalBedId] = useState<string | null>(null);
   const isProActive = Boolean(proLicense?.verified?.valid);
 
   useEffect(() => {
@@ -534,6 +549,7 @@ export default function HomePage() {
     };
     syncPro();
     void hydrateOptimizerQuotaState().then(setOptimizerQuota);
+    void hydrateHospitalBeds().then(setHospitalBeds);
 
     // Auto-activate #pascal_key=PASCAL-PRO... magic fragment (scrubbed immediately from history)
     const hashToken = consumePascalKeyFromWindowHash();
@@ -3941,6 +3957,91 @@ export default function HomePage() {
                 </div>
               </div>
             )}
+            {isHospitalMode && (
+              <div className="mb-4">
+                <HospitalBedDeckBar
+                  beds={hospitalBeds}
+                  activeBedId={activeHospitalBedId}
+                  currentMedCount={medications.length}
+                  onSelectBed={(bed) => {
+                    setActiveHospitalBedId(bed.bedId);
+                    setMedications(bed.medications);
+                    setDoses(bed.doses);
+                    setStages(bed.stages);
+                    setProfile(bed.profile);
+                    setAgreedPlan(null);
+                    setIsCurrentRunPreset(false);
+                    try {
+                      if (bed.previousRoundContext) {
+                        window.sessionStorage.setItem(
+                          "pascal_prev_round_ctx_v1",
+                          JSON.stringify(bed.previousRoundContext),
+                        );
+                      } else {
+                        window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
+                      }
+                    } catch {
+                      // Ignore
+                    }
+                    void runQuery(
+                      bed.medications,
+                      chronicMedications,
+                      bed.stages,
+                      prescriptionSources,
+                      purposes,
+                      bed.doses,
+                      prescribers,
+                      bed.profile,
+                      careContext,
+                      true,
+                      null,
+                    );
+                  }}
+                  onSaveCurrentToBed={(label, overwriteBedId) => {
+                    try {
+                      let roundCtx: import("@/lib/types").PreviousRoundContextInput | null = null;
+                      try {
+                        const rawPrev = window.sessionStorage.getItem("pascal_prev_round_ctx_v1");
+                        if (rawPrev) {
+                          roundCtx = JSON.parse(rawPrev) as import("@/lib/types").PreviousRoundContextInput;
+                        }
+                      } catch {
+                        roundCtx = null;
+                      }
+                      const cs =
+                        profile.care_setting === "icu"
+                          ? "icu"
+                          : profile.care_setting === "emergency_ed"
+                            ? "emergency_ed"
+                            : "hospital_ward";
+                      const { beds: nextBeds, savedBed } = upsertHospitalBed(hospitalBeds, {
+                        bedId: overwriteBedId,
+                        label,
+                        careSetting: cs,
+                        medications,
+                        doses,
+                        stages,
+                        profile,
+                        previousRoundContext: roundCtx,
+                      });
+                      setHospitalBeds(nextBeds);
+                      setActiveHospitalBedId(savedBed.bedId);
+                      return null;
+                    } catch (err) {
+                      return err instanceof Error ? err.message : "No se pudo guardar la cama anónima.";
+                    }
+                  }}
+                  onDeleteBed={(bedId) => {
+                    setHospitalBeds((prev) => removeHospitalBed(prev, bedId));
+                    if (activeHospitalBedId === bedId) setActiveHospitalBedId(null);
+                  }}
+                  onClearAllBeds={() => {
+                    setHospitalBeds(clearAllHospitalBeds());
+                    setActiveHospitalBedId(null);
+                  }}
+                />
+              </div>
+            )}
             <div className="space-y-6">
               <DrugSearchInput
                 medications={medications}
@@ -3982,6 +4083,8 @@ export default function HomePage() {
                 }}
                 onPurgeLocalData={handlePurgeLocalData}
                 isProActive={isProActive}
+                agreedPlan={agreedPlan}
+                resolvedDrugInns={(result?.drugs || []).filter((d) => d.drug.resolved).map((d) => d.drug.inn_en)}
                 customProtocols={customProtocols}
                 onBulkAddMedications={handleBulkAddMedications}
                 onImportPascalCaseUrl={(rawUrl) => void handleImportPascalCaseUrl(rawUrl)}
@@ -5219,47 +5322,36 @@ export default function HomePage() {
                   )}
               </button>
             ) : result ? (
-              <nav
-                aria-label="Navegación rápida móvil"
-                className={`grid gap-0.5 ${viewMode === "professional" ? "grid-cols-7" : "grid-cols-6"}`}
-              >
-                {(
-                  [
-                    { id: "summary" as const, label: t.modules.mobSummary, Icon: ShieldCheck },
-                    { id: "by_drug" as const, label: t.modules.mobMeds, Icon: Pill },
-                    { id: "schedule" as const, label: t.modules.mobSchedule, Icon: CalendarRange },
-                    { id: "interactions" as const, label: t.modules.mobInteractions, Icon: GitCompareArrows },
-                    ...(viewMode === "professional"
-                      ? [{ id: "guidelines" as const, label: t.modules.mobGuidelines, Icon: BookOpenCheck }]
-                      : []),
-                    { id: "exams" as const, label: t.modules.mobExams, Icon: FlaskConical },
-                    { id: "symptoms" as const, label: t.modules.mobSymptoms, Icon: Activity },
-                  ]
-                ).map(({ id, label, Icon }) => {
-                  const active = activeModule === id;
-                  return (
-                    <button
-                      key={`mob-nav-${id}`}
-                      type="button"
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => {
-                        setActiveModule(id);
-                        setTimeout(() => {
-                          resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }, 40);
-                      }}
-                      className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-[10px] font-bold transition-colors duration-75 ${
-                        active
-                          ? "bg-teal-800 text-white shadow-xs"
-                          : "text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+              <MobileDirectionalNav
+                viewMode={viewMode}
+                isHospitalMode={isHospitalMode}
+                activeModule={activeModule}
+                onSelectModule={(id) => {
+                  setActiveModule(id);
+                  setTimeout(() => {
+                    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 40);
+                }}
+                onOpenEmergencyCard={() => setEmergencyCardOpen(true)}
+                onToggleLargeText={handleToggleLargeText}
+                largeText={largeText}
+                onOpenOptimizer={() => setOptimizerLaunchTick((tk) => tk + 1)}
+                hasOptimizerConflicts={Boolean(
+                  (result.clinical_brief_30s?.tier1_count || 0) > 0 ||
+                    (result.clinical_brief_30s?.tier2_count || 0) > 0 ||
+                    (result.duplicate_alerts?.length || 0) > 0 ||
+                    (result.allergy_alerts?.length || 0) > 0,
+                )}
+                labels={{
+                  summary: t.modules.mobSummary,
+                  meds: t.modules.mobMeds,
+                  schedule: t.modules.mobSchedule,
+                  interactions: t.modules.mobInteractions,
+                  guidelines: t.modules.mobGuidelines,
+                  exams: t.modules.mobExams,
+                  symptoms: t.modules.mobSymptoms,
+                }}
+              />
             ) : null}
           </div>
         )}

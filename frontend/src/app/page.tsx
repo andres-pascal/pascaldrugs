@@ -973,6 +973,22 @@ export default function HomePage() {
       setLoading(true);
       setError(null);
       try {
+        // Ephemeral 0% PHI shift-to-shift snapshot from browser sessionStorage (only in Hospitalario mode)
+        const prevRoundKey = "pascal_prev_round_ctx_v1";
+        let prevRoundCtx: import("@/lib/types").PreviousRoundContextInput | null = null;
+        if (isHospitalCareSetting(profileToUse.care_setting)) {
+          try {
+            const rawPrev = window.sessionStorage.getItem(prevRoundKey);
+            if (rawPrev) {
+              const parsedPrev = JSON.parse(rawPrev) as import("@/lib/types").PreviousRoundContextInput;
+              if (parsedPrev && Array.isArray(parsedPrev.previous_alert_ids)) {
+                prevRoundCtx = parsedPrev;
+              }
+            }
+          } catch {
+            prevRoundCtx = null;
+          }
+        }
         const response = await analyzeMedications(
           {
             medications: effectiveMeds,
@@ -985,11 +1001,45 @@ export default function HomePage() {
             },
             profile: profileToUse,
             declared_conditions: declaredConditionsRef.current,
+            previous_round_context: prevRoundCtx,
             lang: localeRef.current,
           },
           controller.signal,
         );
         if (controller.signal.aborted) return;
+        // Persist anonymous canonical alert IDs in sessionStorage ONLY (0% PHI) for next 8h shift comparison
+        if (isHospitalCareSetting(profileToUse.care_setting)) {
+          try {
+            const alertIds: string[] = [];
+            const alertSevs: Record<string, string> = {};
+            for (const f of response.hospital_safety?.findings || []) {
+              if (!f.attenuated_by_care_goal) {
+                alertIds.push(f.finding_id);
+                alertSevs[f.finding_id] = f.severity;
+              }
+            }
+            for (const inter of response.interactions || []) {
+              const aid = `ddi:${[inter.drug_a_en, inter.drug_b_en].sort().join(":")}`;
+              alertIds.push(aid);
+              alertSevs[aid] = inter.severity;
+            }
+            const pausedHome = entries
+              .filter((e) => e.treatment_stage === "paused_md")
+              .map((e) => e.name);
+            const nextSnap: import("@/lib/types").PreviousRoundContextInput = {
+              previous_round_label: "Ronda previa",
+              previous_alert_ids: Array.from(new Set(alertIds)).slice(0, 250),
+              previous_alert_severities: alertSevs,
+              held_home_medications: pausedHome.slice(0, 25),
+              was_aki_or_npo_previously:
+                profileToUse.renal_context === "aki_unstable" ||
+                (profileToUse.nutritional_flags || []).includes("npo_fasting"),
+            };
+            window.sessionStorage.setItem(prevRoundKey, JSON.stringify(nextSnap));
+          } catch {
+            // Ignore sessionStorage errors
+          }
+        }
         const freshScheduleCfg = buildDefaultPrintableScheduleConfig(response.daily_schedule);
         const nextScheduleCfg =
           overrideScheduleConfig ??
@@ -4142,6 +4192,17 @@ export default function HomePage() {
                             {isHospitalMode && result.hospital_safety && (
                               <HospitalSafetyPanel
                                 assessment={result.hospital_safety}
+                                longitudinalDelta={result.longitudinal_delta}
+                                onResetRoundComparison={() => {
+                                  try {
+                                    window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
+                                  } catch {
+                                    // Ignore
+                                  }
+                                  setResult((prev) =>
+                                    prev ? { ...prev, longitudinal_delta: null } : prev,
+                                  );
+                                }}
                                 localHospitalLabs={localHospitalLabs}
                                 existingPlanLabs={agreedPlan?.follow_up_labs || []}
                                 selectedDecisionIds={(agreedPlan?.decisions || []).map(

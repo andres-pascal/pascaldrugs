@@ -51,6 +51,7 @@
         "apixaban": "protected_anchor",
         "rivaroxaban": "protected_anchor",
         "enoxaparin": "protected_anchor",
+        "heparin": "protected_anchor",
         "warfarin": "protected_anchor"
       },
       "hard_contraindications": [
@@ -58,7 +59,7 @@
           "rule_id": "vte_acute_no_unbridged_pause",
           "blocked_inns": [],
           "blocked_actions": ["deprescribe", "pause_temporary"],
-          "applies_when_source_inns": ["apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "acenocoumarol", "enoxaparin"],
+          "applies_when_source_inns": ["apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "acenocoumarol", "enoxaparin", "heparin"],
           "reason_es": "Durante los primeros 3 meses tras TVP/TEP agudo, la suspensión sin anticoagulación alternativa eleva drásticamente el riesgo de recurrencia tromboembólica grave.",
           "source_citation_es": "ASH VTE Guidelines · CHEST Antithrombotic Therapy · ESC PE"
         }
@@ -76,14 +77,15 @@
       "abandonment_policy": "never_abandon",
       "anchor_role_overrides": {
         "apixaban": "protected_anchor",
-        "enoxaparin": "protected_anchor"
+        "enoxaparin": "protected_anchor",
+        "heparin": "protected_anchor"
       },
       "hard_contraindications": [
         {
           "rule_id": "cat_no_unbridged_pause",
           "blocked_inns": [],
           "blocked_actions": ["deprescribe", "pause_temporary"],
-          "applies_when_source_inns": ["apixaban", "rivaroxaban", "enoxaparin"],
+          "applies_when_source_inns": ["apixaban", "rivaroxaban", "enoxaparin", "heparin"],
           "reason_es": "En trombosis asociada a cáncer activo, las guías ASCO/ESMO/ITAC priorizan anticoagulación continua con apixabán, rivaroxabán o HBPM (preferir HBPM si existe tumor GI luminal no resecado o interacción fuerte CYP3A4/P-gp).",
           "source_citation_es": "ASCO VTE in Cancer · ESMO · ITAC · CARAVAGGIO"
         }

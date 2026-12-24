@@ -1025,6 +1025,144 @@ def _eval_hepatic_axis(
                         official_reference_url=EMA_EPAR_URL,
                     ),
                 )
+            elif inn in DOACS:
+                _add_finding(
+                    findings,
+                    HospitalSafetyFinding(
+                        finding_id=f"hosp:hepatic:acute_coag_doac:{inn}",
+                        axis="hepatic",
+                        severity="critical",
+                        trigger_flags=["acute_cholestatic"],
+                        drug_inn_en=inn,
+                        drug_inn_es=nm,
+                        involved_drugs_es=[nm],
+                        mechanism_code="acute_hepatic_coagulopathy_bleeding",
+                        title_es=_tr(
+                            lang,
+                            f"{nm}: alto riesgo hemorrágico / contraindicado en lesión hepática aguda con coagulopatía (HELLP / falla hepática)",
+                            f"{nm}: high bleeding risk / contraindicated in acute liver injury with coagulopathy (HELLP / acute hepatic failure)",
+                            f"{nm}: alto risco hemorrágico / contraindicado em lesão hepática aguda com coagulopatia",
+                        ),
+                        clinical_detail_es=_tr(
+                            lang,
+                            f"{nm} presenta metabolismo hepático y/o contraindicación en hepatopatía asociada a coagulopatía y riesgo hemorrágico relevante (incluyendo lesión hepática aguda colestásica o síndrome HELLP).",
+                            f"{nm} carries hepatic clearance sensitivity and bleeding contraindication in acute liver disease with coagulopathy (including cholestatic injury or HELLP syndrome).",
+                            f"{nm} é contraindicado em doença hepática aguda associada a coagulopatia e risco hemorrágico clinicamente relevante.",
+                        ),
+                        patient_summary_es=_tr(
+                            lang,
+                            f"{nm} requiere revisión urgente cuando hay alteración hepática aguda por mayor riesgo de sangrado.",
+                            f"{nm} requires urgent review during acute liver injury due to elevated bleeding risk.",
+                            f"{nm} requer revisão urgente na lesão hepática aguda pelo risco de sangramento.",
+                        ),
+                        action_cue_es=_tr(
+                            lang,
+                            "Verificar INR, plaquetas y transaminasas; valorar puente parenteral supervisado (HBPM o HNF según función renal y riesgo obstétrico/hemorrágico).",
+                            "Check INR, platelets, and transaminases; evaluate supervised parenteral anticoagulation bridge per renal/bleeding risk.",
+                            "Verificar INR, plaquetas e transaminases; avaliar ponte parenteral supervisionada conforme risco.",
+                        ),
+                        monitoring_cues_es=["INR / TTPa", "Plaquetas y hemoglobina", "AST / ALT / Bilirrubina"],
+                        linked_lab_exam_ids=["liver_panel", "platelets"],
+                        source_citation="FDA SPL §4/§8.6 · EMA EPAR · ISTH / EASL",
+                        official_reference_url=EMA_EPAR_URL,
+                    ),
+                )
+            elif inn == "labetalol":
+                _add_finding(
+                    findings,
+                    HospitalSafetyFinding(
+                        finding_id=f"hosp:hepatic:acute_dili:{inn}",
+                        axis="hepatic",
+                        severity="major",
+                        trigger_flags=["acute_cholestatic"],
+                        drug_inn_en=inn,
+                        drug_inn_es=nm,
+                        involved_drugs_es=[nm],
+                        mechanism_code="acute_hepatic_injury_caution",
+                        title_es=_tr(
+                            lang,
+                            f"{nm}: metabolismo hepático extenso y advertencia de lesión hepatocelular aguda (vigilar en colestasis / HELLP)",
+                            f"{nm}: extensive hepatic metabolism and hepatocellular injury warning (monitor closely in acute liver injury / HELLP)",
+                            f"{nm}: metabolismo hepático extenso e alerta de lesão hepatocelular aguda (vigiar em colestase / HELLP)",
+                        ),
+                        clinical_detail_es=_tr(
+                            lang,
+                            "Labetalol tiene eliminación predominantemente hepática con alto efecto de primer paso y advertencia en ficha técnica FDA/AEMPS por hepatotoxicidad idiosincrásica grave; en lesión hepática aguda o preeclampsia/HELLP se vigilan transaminasas y respuesta hemodinámica conservando el balance beneficio-riesgo.",
+                            "Labetalol undergoes extensive first-pass hepatic clearance and carries an FDA/EMA warning for severe idiosyncratic hepatocellular injury; in acute liver injury or preeclampsia/HELLP monitor AST/ALT/bilirubin closely while preserving blood-pressure control.",
+                            "Labetalol tem extenso metabolismo hepático e alerta oficial para hepatotoxicidade idiossincrática; vigiar AST/ALT/bilirrubina na lesão hepática aguda ou HELLP.",
+                        ),
+                        patient_summary_es=_tr(
+                            lang,
+                            f"{nm} requiere control estrecho de pruebas hepáticas y presión arterial cuando existe alteración aguda del hígado.",
+                            f"{nm} requires close liver-panel and blood-pressure monitoring during acute liver injury.",
+                            f"{nm} exige vigilância de enzimas hepáticas e pressão arterial na alteração hepática aguda.",
+                        ),
+                        action_cue_es=_tr(
+                            lang,
+                            "Monitorizar AST/ALT y bilirrubina seriadas; si las transaminasas empeoran sin causa obstétrica explicativa, reevaluar antihipertensivo alternativo con el equipo tratante.",
+                            "Monitor serial AST/ALT and bilirubin; if transaminases worsen beyond obstetric etiology, review alternative antihypertensive with the clinical team.",
+                            "Monitorar AST/ALT e bilirrubina seriadas; reavaliar alternativa se houver piora hepática inexplicada.",
+                        ),
+                        monitoring_cues_es=["AST / ALT / Bilirrubina seriadas", "Presión arterial y frecuencia cardíaca"],
+                        linked_lab_exam_ids=["liver_panel"],
+                        source_citation="FDA Labetalol SPL §5 · AEMPS CIMA · ACOG / EASL",
+                        official_reference_url=FDA_DAILYMED_URL,
+                    ),
+                )
+            elif inn in (
+                "nifedipine",
+                "amlodipine",
+                "verapamil",
+                "diltiazem",
+                "carvedilol",
+                "propranolol",
+                "metoprolol",
+                "lidocaine",
+                "midazolam",
+                "fentanyl",
+                "morphine",
+            ):
+                _add_finding(
+                    findings,
+                    HospitalSafetyFinding(
+                        finding_id=f"hosp:hepatic:acute_clearance:{inn}",
+                        axis="hepatic",
+                        severity="moderate",
+                        trigger_flags=["acute_cholestatic"],
+                        drug_inn_en=inn,
+                        drug_inn_es=nm,
+                        involved_drugs_es=[nm],
+                        mechanism_code="acute_hepatic_clearance_reduction",
+                        title_es=_tr(
+                            lang,
+                            f"{nm}: depuración hepática extensa (CYP/primer paso) con riesgo de acumulación en lesión hepática aguda",
+                            f"{nm}: extensive hepatic clearance (CYP/first-pass) with accumulation risk in acute liver injury",
+                            f"{nm}: depuração hepática extensa com risco de acúmulo na lesão hepática aguda",
+                        ),
+                        clinical_detail_es=_tr(
+                            lang,
+                            f"{nm} depende de aclaramiento hepático de alta extracción o vía CYP3A4: en lesión hepática aguda o colestasis se prolonga su semivida, elevando el riesgo de hipotensión o sedación excesiva.",
+                            f"{nm} relies on high-extraction hepatic or CYP3A4 clearance: acute liver injury or cholestasis prolongs half-life and enhances hypotension or sedation.",
+                            f"{nm} depende de depuração hepática extensa/CYP3A4: na lesão hepática aguda sua meia-vida se prolonga com maior risco de hipotensão ou sedação.",
+                        ),
+                        patient_summary_es=_tr(
+                            lang,
+                            f"{nm} puede durar más tiempo en el organismo cuando el hígado trabaja con dificultad.",
+                            f"{nm} may remain active longer when liver clearance is reduced.",
+                            f"{nm} pode permanecer ativo por mais tempo quando a função hepática está reduzida.",
+                        ),
+                        action_cue_es=_tr(
+                            lang,
+                            "Titular a la mínima dosis eficaz y vigilar presión arterial, nivel de sedación y perfil hepático seriado.",
+                            "Titrate to lowest effective dose and monitor blood pressure, sedation, and serial liver panel.",
+                            "Titular à menor dose eficaz e vigiar pressão arterial, sedação e painel hepático.",
+                        ),
+                        monitoring_cues_es=["AST / ALT / Bilirrubina", "Presión arterial / estado de conciencia"],
+                        linked_lab_exam_ids=["liver_panel"],
+                        source_citation="FDA SPL §8.6 · EMA EPAR · EASL",
+                        official_reference_url=EMA_EPAR_URL,
+                    ),
+                )
 
         # Child-Pugh A or general impaired hepatic_status
         else:

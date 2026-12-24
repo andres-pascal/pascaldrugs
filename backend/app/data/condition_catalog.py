@@ -301,12 +301,19 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         anchor_role_overrides={"meropenem": "protected_anchor", "imipenem": "protected_anchor", "ertapenem": "protected_anchor"},
         hard_contraindications=(
             HardDiseaseContraindication(
-                rule_id="esbl_shock_no_non_carbapenem_swap",
+                rule_id="esbl_shock_forbid_non_carbapenem_candidates",
                 condition_id="septic_shock_esbl",
                 blocked_inns=_ESBL_NON_CARBAPENEM_FORBIDDEN,
+                applies_when_source_inns=frozenset(),
+                reason_es="En bacteriemia o shock séptico por enterobacterias productoras de BLEE, las guías IDSA AMR 2024 y el ensayo MERINO establecen que cefepima, ceftriaxona, ceftazidima y piperacilina/tazobactam no son alternativas adecuadas (mayor mortalidad frente a carbapenémicos), sin importar qué betalactámico se esté reemplazando.",
+                source_citation_es="IDSA 2024 AMR Guidance · Ensayo MERINO (JAMA)",
+            ),
+            HardDiseaseContraindication(
+                rule_id="esbl_shock_no_carbapenem_stop",
+                condition_id="septic_shock_esbl",
                 blocked_actions=frozenset({"deprescribe", "pause_temporary"}),
                 applies_when_source_inns=frozenset({"meropenem", "ertapenem", "imipenem"}),
-                reason_es="En bacteriemia o shock séptico por enterobacterias productoras de BLEE, las guías IDSA AMR 2024 y el ensayo MERINO establecen que los carbapenémicos (meropenem) son terapia vital de elección: sustituir por cefepima, ceftazidima o piperacilina/tazobactam aumenta la mortalidad.",
+                reason_es="En bacteriemia o shock séptico por enterobacterias productoras de BLEE, las guías IDSA AMR 2024 y el ensayo MERINO establecen que los carbapenémicos (meropenem) son terapia vital de elección y no deben suspenderse ni pausarse sin cobertura dirigida equivalente.",
                 source_citation_es="IDSA 2024 AMR Guidance · Ensayo MERINO (JAMA)",
             ),
         ),
@@ -667,10 +674,18 @@ def check_hard_disease_contraindication(
     action_type: str,
     active_condition_ids: list[ClinicalConditionCode],
     source_inn: str | None = None,
+    remaining_regimen_inns: set[str] | frozenset[str] | None = None,
 ) -> tuple[bool, str | None]:
-    """Evaluate HardDiseaseContraindications uniformly across Level-1 & Level-2 optimization."""
+    """Evaluate HardDiseaseContraindications uniformly across Level-1 & Level-2 optimization.
+
+    When `remaining_regimen_inns` is supplied for a `pause_temporary`/`deprescribe` action on a
+    `no_unbridged_pause` rule (e.g., resolving anticoagulant duplication `heparin + enoxaparin`),
+    pausing one redundant member is allowed ONLY if another active member of the same protected
+    anchor set remains in `remaining_regimen_inns` (preserving uninterrupted therapeutic coverage).
+    """
     cand_low = (candidate_inn or "").strip().lower()
     src_low = (source_inn or "").strip().lower()
+    rem_low = {i.strip().lower() for i in remaining_regimen_inns if i} if remaining_regimen_inns is not None else None
     for cid in active_condition_ids:
         spec = CLINICAL_CONDITION_SPECS.get(cid)
         if not spec:
@@ -681,6 +696,13 @@ def check_hard_disease_contraindication(
             if cand_low and cand_low in rule.blocked_inns:
                 return True, f"{rule.reason_es} ({rule.source_citation_es})"
             if action_type in rule.blocked_actions:
+                if (
+                    rem_low is not None
+                    and "no_unbridged_pause" in rule.rule_id
+                    and rule.applies_when_source_inns
+                    and bool((rem_low - {src_low}) & rule.applies_when_source_inns)
+                ):
+                    continue
                 return True, f"{rule.reason_es} ({rule.source_citation_es})"
     return False, None
 

@@ -31,12 +31,15 @@ import type {
   HospitalFindingSeverity,
   HospitalSafetyAssessment,
   HospitalSafetyFinding,
+  LongitudinalRoundDelta,
   RouteTubeCompatibility,
   TherapeuticOption,
 } from "@/lib/types";
 
 interface HospitalSafetyPanelProps {
   assessment: HospitalSafetyAssessment;
+  longitudinalDelta?: LongitudinalRoundDelta | null;
+  onResetRoundComparison?: () => void;
   localHospitalLabs?: LocalHospitalLabsRecord;
   existingPlanLabs?: string[];
   selectedDecisionIds?: string[];
@@ -132,6 +135,8 @@ const ROUTE_BADGE: Partial<Record<RouteTubeCompatibility, { label: string; cls: 
 
 export function HospitalSafetyPanel({
   assessment,
+  longitudinalDelta,
+  onResetRoundComparison,
   localHospitalLabs,
   existingPlanLabs = [],
   selectedDecisionIds = [],
@@ -141,6 +146,7 @@ export function HospitalSafetyPanel({
 }: HospitalSafetyPanelProps) {
   const [selectedAxis, setSelectedAxis] = useState<HospitalAxisId | "all">("all");
   const [sevFilter, setSevFilter] = useState<"all" | "critical" | "major_plus">("all");
+  const [onlyNewOrEscalated, setOnlyNewOrEscalated] = useState(false);
   const [copiedNote, setCopiedNote] = useState(false);
 
   const localLabBadges = useMemo(
@@ -157,6 +163,14 @@ export function HospitalSafetyPanel({
     [existingPlanLabs],
   );
 
+  const newOrEscalatedSet = useMemo(() => {
+    if (!longitudinalDelta) return null;
+    return new Set([
+      ...(longitudinalDelta.new_alert_ids || []),
+      ...(longitudinalDelta.escalated_alert_ids || []),
+    ]);
+  }, [longitudinalDelta]);
+
   const filteredFindings = useMemo(() => {
     return assessment.findings.filter((f) => {
       if (selectedAxis !== "all" && f.axis !== selectedAxis) return false;
@@ -164,9 +178,12 @@ export function HospitalSafetyPanel({
       if (sevFilter === "major_plus" && f.severity !== "critical" && f.severity !== "major") {
         return false;
       }
+      if (onlyNewOrEscalated && newOrEscalatedSet && !newOrEscalatedSet.has(f.finding_id)) {
+        return false;
+      }
       return true;
     });
-  }, [assessment.findings, selectedAxis, sevFilter]);
+  }, [assessment.findings, selectedAxis, sevFilter, onlyNewOrEscalated, newOrEscalatedSet]);
 
   const handleCopyEvolution = async () => {
     const settingLabel =
@@ -288,6 +305,112 @@ export function HospitalSafetyPanel({
           )}
         </button>
       </div>
+
+      {/* Comfort / LET Care Goal Banner (v2.38.0) */}
+      {assessment.care_goal === "comfort_palliative_let" && assessment.care_goal_banner_es && (
+        <div className="flex flex-wrap items-start gap-2 rounded-xl border border-violet-300 bg-violet-50/75 px-3.5 py-2.5 text-xs text-violet-950">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-extrabold">Objetivo terapéutico: Confort / Limitación de Esfuerzo Terapéutico (LET)</p>
+            <p className="leading-relaxed text-violet-900">{assessment.care_goal_banner_es}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Longitudinal Shift-to-Shift Delta & SADMANS Restart Checklist (v2.38.0 · 0 % PHI) */}
+      {longitudinalDelta && (
+        <div className="space-y-2.5 rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-extrabold text-sky-950">
+                Ronda longitudinal vs. {longitudinalDelta.previous_round_label} (0 % PHI):
+              </span>
+              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                +{longitudinalDelta.new_alert_ids.length} NUEVAS
+              </span>
+              {longitudinalDelta.escalated_alert_ids.length > 0 && (
+                <span className="rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                  ↑ {longitudinalDelta.escalated_alert_ids.length} ESCALADAS
+                </span>
+              )}
+              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-800">
+                = {longitudinalDelta.persistent_alert_ids.length} persistentes ({Math.round(longitudinalDelta.fatigue_reduction_pct)} % fatiga separable)
+              </span>
+              {longitudinalDelta.resolved_alert_ids.length > 0 && (
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-900 ring-1 ring-teal-300">
+                  ✓ {longitudinalDelta.resolved_alert_ids.length} resueltas
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={onlyNewOrEscalated}
+                onClick={() => setOnlyNewOrEscalated((v) => !v)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                  onlyNewOrEscalated
+                    ? "border-sky-700 bg-sky-800 text-white"
+                    : "border-sky-300 bg-white text-sky-950 hover:bg-sky-100"
+                }`}
+              >
+                {onlyNewOrEscalated ? "Mostrando solo nuevas/escaladas" : "Ocultar persistentes"}
+              </button>
+              {onResetRoundComparison && (
+                <button
+                  type="button"
+                  onClick={onResetRoundComparison}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                >
+                  Nueva guardia
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="text-[11px] text-sky-950">{longitudinalDelta.headline_es}</p>
+
+          {longitudinalDelta.held_pillar_restart_checklist.length > 0 && (
+            <div className="space-y-1.5 rounded-lg border border-amber-200 bg-white/90 p-2.5">
+              <p className="text-[11px] font-extrabold text-amber-950">
+                Checklist Pos-LRA / Pos-NPO · Pilares Crónicos Pausados (SADMANS):
+              </p>
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {longitudinalDelta.held_pillar_restart_checklist.map((item) => (
+                  <div
+                    key={`held-${item.medication_input}`}
+                    className={`rounded-lg border p-2 text-[11px] ${
+                      item.restart_readiness === "ready_for_clinician_review"
+                        ? "border-emerald-300 bg-emerald-50/50"
+                        : "border-amber-300 bg-amber-50/40"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <span className="font-extrabold text-slate-950">{item.display_es}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          item.restart_readiness === "ready_for_clinician_review"
+                            ? "bg-emerald-700 text-white"
+                            : "bg-amber-700 text-white"
+                        }`}
+                      >
+                        {item.restart_readiness === "ready_for_clinician_review"
+                          ? "Listo para revisar reinicio"
+                          : "Diferir (barrera aguda)"}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[10px] font-semibold text-slate-700">{item.pillar_group_es}</p>
+                    {item.blocking_barriers_es.length > 0 && (
+                      <p className="mt-0.5 text-[10px] font-bold text-rose-800">
+                        Barreras activas: {item.blocking_barriers_es.join(" · ")}
+                      </p>
+                    )}
+                    <p className="mt-0.5 leading-snug text-slate-800">{item.review_guidance_es}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Local RAM Numeric Values Record Strip (if clinician recorded values for HCE) */}
       {localLabBadges.length > 0 && (

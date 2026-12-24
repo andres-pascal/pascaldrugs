@@ -2178,6 +2178,10 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         anticholinergic_burden=anticholinergic_burden,
         lang=lang,
     )
+    if profile.care_goal == "comfort_palliative_let" and hospital_safety is not None:
+        from app.engine.longitudinal_rounds import apply_care_goal_palliative_filter
+
+        hospital_safety = apply_care_goal_palliative_filter(hospital_safety, profile, lang=lang)
     monitoring_orders = _build_monitoring_orders(active_drugs, interactions, active_pgx_findings, profile)
     if hospital_safety and hospital_safety.priority_monitoring_cues_es:
         existing_mon_names = {m.test_name_es.lower() for m in monitoring_orders}
@@ -2376,25 +2380,30 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or profile.metabolic_flags
         or profile.nutritional_flags
     )
+    is_comfort_let = profile.care_goal == "comfort_palliative_let"
     has_priority = (
         passive_adr_urgent
-        or bool(duplicate_alerts)
         or has_major_allergy
-        or has_high_acb_geriatric
-        or bool(non_rx_high_inns)
-        or any(d.actionability_tier == "avoid_modify" or d.vigilance_level == "priority" for d in drug_summaries)
-        or any(i.actionability_tier == "avoid_modify" for i in interactions)
-        or any(
-            i.severity == "major"
-            and not i.is_often_intentional
-            and not i.spacing_solvable
-            and (profile.has_known_ckd or profile.hepatic_status == "impaired" or profile.is_hospital_setting)
-            for i in interactions
+        or (not is_comfort_let and bool(duplicate_alerts))
+        or (not is_comfort_let and has_high_acb_geriatric)
+        or (not is_comfort_let and bool(non_rx_high_inns))
+        or (not is_comfort_let and any(d.actionability_tier == "avoid_modify" or d.vigilance_level == "priority" for d in drug_summaries))
+        or (not is_comfort_let and any(i.actionability_tier == "avoid_modify" for i in interactions))
+        or (
+            not is_comfort_let
+            and any(
+                i.severity == "major"
+                and not i.is_often_intentional
+                and not i.spacing_solvable
+                and (profile.has_known_ckd or profile.hepatic_status == "impaired" or profile.is_hospital_setting)
+                for i in interactions
+            )
         )
-        or any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts)
+        or (not is_comfort_let and any(e.severity == "major" and not e.spacing_solvable for e in exposure_alerts))
         or bool(has_advanced_hospital_ctx and hospital_safety and hospital_safety.critical_count > 0)
         or bool(
-            profile.hepatic_child_pugh in ("child_c", "acute_cholestatic")
+            not is_comfort_let
+            and profile.hepatic_child_pugh in ("child_c", "acute_cholestatic")
             and hospital_safety
             and hospital_safety.major_count > 0
         )
@@ -2753,6 +2762,22 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             nd.multi_indication_hint_es = multi_hint
     organ_load_profile = evaluate_organ_load_profile(normalized_drugs, profile, lang=lang)
 
+    longitudinal_delta = None
+    if request.previous_round_context is not None:
+        from app.engine.longitudinal_rounds import build_longitudinal_round_delta
+
+        longitudinal_delta = build_longitudinal_round_delta(
+            previous_ctx=request.previous_round_context,
+            active_drugs=active_drugs,
+            interactions=interactions,
+            duplicate_alerts=duplicate_alerts,
+            allergy_alerts=allergy_alerts,
+            hospital_safety=hospital_safety,
+            drug_summaries=drug_summaries,
+            profile=profile,
+            lang=lang,
+        )
+
     response = AnalyzeResponse(
         disclaimer_es=DISCLAIMER_ES,
         overall_vigilance_level=overall_level,
@@ -2804,6 +2829,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         graph_insights=graph_insights,
         hospital_safety=hospital_safety,
         organ_load_profile=organ_load_profile,
+        longitudinal_delta=longitudinal_delta,
     )
     return localize_analyze_response(response, lang)
 

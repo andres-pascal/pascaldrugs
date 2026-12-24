@@ -12,6 +12,7 @@ export type CareSetting =
   | "emergency_ed"
   | "hospital_ward"
   | "icu";
+export type CareGoal = "standard" | "comfort_palliative_let";
 export type RenalContext =
   | "none"
   | "aki_unstable"
@@ -68,6 +69,7 @@ export interface HospitalSafetyFinding {
   source_citation: string;
   official_reference_url?: string | null;
   structured_options?: TherapeuticOption[];
+  attenuated_by_care_goal?: boolean;
 }
 
 export interface HospitalAxisSummaryCard {
@@ -86,6 +88,9 @@ export interface HospitalAxisSummaryCard {
 
 export interface HospitalSafetyAssessment {
   care_setting: CareSetting;
+  care_goal?: CareGoal;
+  care_goal_banner_es?: string | null;
+  attenuated_findings_count?: number;
   overall_status: HospitalAxisStatus;
   total_findings: number;
   critical_count: number;
@@ -559,6 +564,7 @@ export interface PatientProfileInput {
   renal_status: RenalStatus;
   hepatic_status: HepaticStatus;
   care_setting?: CareSetting;
+  care_goal?: CareGoal;
   renal_context?: RenalContext;
   hepatic_child_pugh?: HepaticChildPugh;
   metabolic_flags?: MetabolicFlag[];
@@ -571,6 +577,42 @@ export interface PatientProfileInput {
   known_genotypes: KnownGenotypeInput[];
 }
 
+export interface PreviousRoundContextInput {
+  previous_round_label?: string | null;
+  previous_alert_ids: string[];
+  previous_alert_severities?: Record<string, string>;
+  previous_risk_score?: number | null;
+  held_home_medications?: string[];
+  was_aki_or_npo_previously?: boolean;
+}
+
+export interface HeldPillarRestartItem {
+  medication_input: string;
+  inn_en?: string | null;
+  display_es: string;
+  pillar_group_es: string;
+  restart_readiness: "ready_for_clinician_review" | "defer_acute_barrier_active";
+  blocking_barriers_es: string[];
+  review_guidance_es: string;
+  prerequisite_checks_es: string[];
+  source_citation_es: string;
+}
+
+export interface LongitudinalRoundDelta {
+  previous_round_label: string;
+  total_current_alerts: number;
+  new_alert_ids: string[];
+  escalated_alert_ids: string[];
+  persistent_alert_ids: string[];
+  resolved_alert_ids: string[];
+  new_alert_titles_es: string[];
+  escalated_alert_titles_es: string[];
+  fatigue_reduction_pct: number;
+  headline_es: string;
+  held_pillar_restart_checklist: HeldPillarRestartItem[];
+  privacy_notice_es: string;
+}
+
 export interface AnalyzeRequest {
   medications: string[];
   chronic_medications?: string[];
@@ -579,6 +621,7 @@ export interface AnalyzeRequest {
   profile: PatientProfileInput;
   declared_conditions?: DeclaredConditionContext[];
   confirmed_protocol_ids?: string[];
+  previous_round_context?: PreviousRoundContextInput | null;
   lang?: "es" | "en" | "pt";
   use_live_apis?: boolean;
 }
@@ -1930,6 +1973,7 @@ export interface AnalyzeResponse {
   graph_insights?: RegimenGraphInsights | null;
   hospital_safety?: HospitalSafetyAssessment | null;
   organ_load_profile?: OrganLoadProfile | null;
+  longitudinal_delta?: LongitudinalRoundDelta | null;
 }
 
 export interface DrugSearchItem {

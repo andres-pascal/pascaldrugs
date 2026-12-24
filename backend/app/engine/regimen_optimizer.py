@@ -2352,19 +2352,46 @@ def _build_non_swap_options(
         )
     )
     is_childc_nsbb_pause = src_inn in _PORTAL_HTN_NSBB_INNS and profile.hepatic_child_pugh == "child_c"
+    is_dup_with_peer = any(e.edge_kind == "duplication" and src_inn in e.involved_drug_inns for e in baseline_sim.edges)
     is_pause_hard_blocked, _ = check_hard_disease_contraindication(
         candidate_inn=None,
         action_type="pause_temporary",
         active_condition_ids=cond_ids,
         source_inn=src_inn,
+        remaining_regimen_inns=(inns_present - {src_inn}) if is_dup_with_peer else None,
     )
-    is_acute_pause_candidate = (not is_pause_hard_blocked) and (
+    # Renal-aware tie-break for parenteral/DOAC anticoagulant duplication (v2.38.0):
+    # In severe CKD / unstable AKI / dialysis / CRRT, NEVER pause unfractionated heparin (UFH) while
+    # keeping renally bioaccumulating LMWH/DOAC (`enoxaparin`, `fondaparinux`, `dabigatran`, etc.) —
+    # pause the renally accumulating duplicate and keep UFH (`heparin`) per KDIGO/ASH/CHEST!
+    # Conversely, in stable normal/moderate renal function with `heparin + enoxaparin`, prefer keeping `enoxaparin`.
+    _has_severe_renal_anticoag_ctx = profile.renal_status == "severe_ckd" or profile.renal_context in (
+        "aki_unstable",
+        "hemodialysis",
+        "peritoneal_dialysis",
+        "crrt",
+    )
+    _renal_bioaccum_anticoags = {
+        "enoxaparin",
+        "dalteparin",
+        "tinzaparin",
+        "nadroparin",
+        "fondaparinux",
+        "dabigatran",
+        "rivaroxaban",
+        "edoxaban",
+    }
+    _suppress_renal_inverted_anticoag_pause = is_dup_with_peer and (
+        (src_inn == "heparin" and _has_severe_renal_anticoag_ctx and bool(inns_present & _renal_bioaccum_anticoags))
+        or (src_inn == "enoxaparin" and not _has_severe_renal_anticoag_ctx and "heparin" in inns_present)
+    )
+    is_acute_pause_candidate = (not is_pause_hard_blocked) and (not _suppress_renal_inverted_anticoag_pause) and (
         (src_inn == "metformin" and (profile.renal_context == "aki_unstable" or "metabolic_acidosis" in (profile.metabolic_flags or []) or "npo_fasting" in (profile.nutritional_flags or [])))
         or is_npo_pause
         or is_hyperk_pause
         or is_lithium_aki_pause
         or is_childc_nsbb_pause
-        or any(e.edge_kind == "duplication" and src_inn in e.involved_drug_inns for e in baseline_sim.edges)
+        or is_dup_with_peer
         or (src_inn in ("ibuprofen", "naproxen", "diclofenac", "ketorolac") and (profile.renal_context == "aki_unstable" or profile.renal_status == "severe_ckd" or profile.hepatic_child_pugh in ("child_b", "child_c")))
     )
     if is_acute_pause_candidate:

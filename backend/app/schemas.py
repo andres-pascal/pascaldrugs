@@ -13,6 +13,7 @@ PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
 RenalStatus = Literal["normal", "moderate_ckd", "severe_ckd", "unspecified"]
 HepaticStatus = Literal["normal", "impaired", "unspecified"]
 CareSetting = Literal["outpatient", "outpatient_complex", "emergency_ed", "hospital_ward", "icu"]
+CareGoal = Literal["standard", "comfort_palliative_let"]
 RenalContext = Literal[
     "none",
     "aki_unstable",
@@ -437,6 +438,7 @@ class PatientProfileInput(BaseModel):
     renal_status: RenalStatus = "normal"
     hepatic_status: HepaticStatus = "normal"
     care_setting: CareSetting = "outpatient"
+    care_goal: CareGoal = "standard"
     renal_context: RenalContext = "none"
     hepatic_child_pugh: HepaticChildPugh = "none"
     metabolic_flags: list[MetabolicFlag] = Field(default_factory=list, max_length=9)
@@ -505,6 +507,21 @@ class PatientProfileInput(BaseModel):
         return self
 
 
+class PreviousRoundContextInput(BaseModel):
+    """Stateless, 0% PHI snapshot of the immediately preceding clinical shift (e.g., 8h ICU round).
+
+    Carries ONLY anonymous canonical alert IDs/severities and paused chronic medication names —
+    ZERO patient identifiers, timestamps, room numbers, or laboratory numbers.
+    """
+
+    previous_round_label: str | None = Field(default=None, max_length=48)
+    previous_alert_ids: list[str] = Field(default_factory=list, max_length=250)
+    previous_alert_severities: dict[str, str] = Field(default_factory=dict)
+    previous_risk_score: int | None = Field(default=None, ge=0, le=50000)
+    held_home_medications: list[SafeMedicationStr] = Field(default_factory=list, max_length=25)
+    was_aki_or_npo_previously: bool = False
+
+
 class AnalyzeRequest(BaseModel):
     medications: list[SafeMedicationStr] = Field(..., min_length=1, max_length=40)
     chronic_medications: list[SafeMedicationStr] = Field(default_factory=list, max_length=40)
@@ -513,6 +530,7 @@ class AnalyzeRequest(BaseModel):
     profile: PatientProfileInput = Field(default_factory=PatientProfileInput)
     declared_conditions: list[DeclaredConditionContext] = Field(default_factory=list, max_length=12)
     confirmed_protocol_ids: list[str] = Field(default_factory=list, max_length=25)
+    previous_round_context: PreviousRoundContextInput | None = None
     lang: SupportedLang = "es"
     use_live_apis: bool | None = Field(
         default=None,
@@ -1895,6 +1913,7 @@ class HospitalSafetyFinding(BaseModel):
     source_citation: str
     official_reference_url: str | None = None
     structured_options: list[TherapeuticOption] = Field(default_factory=list)
+    attenuated_by_care_goal: bool = False
 
 
 class HospitalAxisSummaryCard(BaseModel):
@@ -1915,6 +1934,9 @@ class HospitalSafetyAssessment(BaseModel):
     """4-Axis Categorical Inpatient/Complex-Care Safety Reference (0% PHI · No-SaMD · Clean-Room)."""
 
     care_setting: CareSetting = "outpatient"
+    care_goal: CareGoal = "standard"
+    care_goal_banner_es: str | None = None
+    attenuated_findings_count: int = 0
     overall_status: HospitalAxisStatus = "clear"
     total_findings: int = 0
     critical_count: int = 0
@@ -1929,6 +1951,40 @@ class HospitalSafetyAssessment(BaseModel):
     do_not_crush_drugs_es: list[str] = Field(default_factory=list)
     no_samd_notice_es: str
     last_reviewed_iso: str = "2026-12-22"
+
+
+class HeldPillarRestartItem(BaseModel):
+    """Non-prescriptive structured restart review item for chronic therapies paused during acute crisis (SADMANS)."""
+
+    medication_input: str
+    inn_en: str | None = None
+    display_es: str
+    pillar_group_es: str
+    restart_readiness: Literal["ready_for_clinician_review", "defer_acute_barrier_active"]
+    blocking_barriers_es: list[str] = Field(default_factory=list)
+    review_guidance_es: str
+    prerequisite_checks_es: list[str] = Field(default_factory=list)
+    source_citation_es: str = "KDIGO AKI · ADA Standards · ESC HF · Conciliación Terapéutica"
+
+
+class LongitudinalRoundDelta(BaseModel):
+    """Stateless shift-to-shift diff (`finding_delta`) & SADMANS restart checklist (0% PHI · No-SaMD)."""
+
+    previous_round_label: str = "Ronda previa"
+    total_current_alerts: int = 0
+    new_alert_ids: list[str] = Field(default_factory=list)
+    escalated_alert_ids: list[str] = Field(default_factory=list)
+    persistent_alert_ids: list[str] = Field(default_factory=list)
+    resolved_alert_ids: list[str] = Field(default_factory=list)
+    new_alert_titles_es: list[str] = Field(default_factory=list)
+    escalated_alert_titles_es: list[str] = Field(default_factory=list)
+    fatigue_reduction_pct: float = 0.0
+    headline_es: str
+    held_pillar_restart_checklist: list[HeldPillarRestartItem] = Field(default_factory=list)
+    privacy_notice_es: str = (
+        "Comparación longitudinal 100 % sin estado en servidor (0 % PHI): "
+        "procesa únicamente IDs anónimos de alertas de la ronda previa enviados desde la sesión local."
+    )
 
 
 class AnalyzeResponse(BaseModel):
@@ -1984,6 +2040,7 @@ class AnalyzeResponse(BaseModel):
     graph_insights: RegimenGraphInsights | None = None
     hospital_safety: HospitalSafetyAssessment | None = None
     organ_load_profile: "OrganLoadProfile | None" = None
+    longitudinal_delta: LongitudinalRoundDelta | None = None
 
 
 class DrugSearchItem(BaseModel):

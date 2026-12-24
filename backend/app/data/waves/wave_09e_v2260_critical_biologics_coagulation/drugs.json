@@ -59,7 +59,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "FDA Boxed Warning: usar formulaciones SIN sacarosa, hidratar previamente y usar la velocidad mínima de infusión."
+      "moderate_ckd": "FDA Boxed Warning: usar formulaciones SIN sacarosa, hidratar previamente y usar la velocidad mínima de infusión.",
+      "severe_ckd": "FDA Boxed Warning: usar formulaciones SIN sacarosa, hidratar previamente y usar la velocidad mínima de infusión."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -133,7 +134,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Alto riesgo de hipermagnesemia tóxica: reducir dosis de mantenimiento y monitorizar magnesemia y reflejos."
+      "moderate_ckd": "Alto riesgo de hipermagnesemia tóxica: reducir dosis de mantenimiento y monitorizar magnesemia y reflejos.",
+      "severe_ckd": "Alto riesgo de hipermagnesemia tóxica: reducir dosis de mantenimiento y monitorizar magnesemia y reflejos."
     },
     "hepatic_alert_es": null,
     "exposures": {},

@@ -199,7 +199,7 @@ export async function verifyHospitalAccessCode(
 }
 
 function buildHospitalHeaders(careSetting?: string): Record<string, string> {
-  if (careSetting !== "hospital_ward" && careSetting !== "icu") return {};
+  if (careSetting !== "emergency_ed" && careSetting !== "hospital_ward" && careSetting !== "icu") return {};
   const key = getHospitalAccessKeyInSession();
   return key ? { "X-Hospital-Access-Key": key } : {};
 }

@@ -736,7 +736,7 @@ def _eval_renal_axis(
         # so active-metabolite traps (e.g., codeine, glibenclamide, tramadol) NEVER silently drop to score=0 in dialysis!
         if (profile.renal_context == "none" and profile.has_known_ckd) or (
             profile.renal_context in ("hemodialysis", "peritoneal_dialysis")
-            and f"hosp:renal:hd_contra:{inn}" not in findings
+            and f"hosp:renal:hd_avoid:{inn}" not in findings
         ):
             spec = POSOLOGY_CURATED_TIER1.get(inn)
             eff_renal_status = "severe_ckd" if profile.renal_context in ("hemodialysis", "peritoneal_dialysis") else profile.renal_status
@@ -744,7 +744,10 @@ def _eval_renal_axis(
                 (r for r in STRATUM_RULES_BY_INN.get(inn, []) if r.stratum_key == eff_renal_status),
                 None,
             )
-            r_alert = RENAL_ALERTS_ES.get(inn, {}).get(eff_renal_status)
+            r_dict = RENAL_ALERTS_ES.get(inn, {})
+            r_alert = r_dict.get(eff_renal_status) or (
+                r_dict.get("moderate_ckd") if eff_renal_status == "severe_ckd" else None
+            )
             is_contra = bool(
                 (spec and spec.renal_contra_severe_ckd and eff_renal_status == "severe_ckd")
                 or (stratum_ckd_rule and stratum_ckd_rule.is_contraindicated)

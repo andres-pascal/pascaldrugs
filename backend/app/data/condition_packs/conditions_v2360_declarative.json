@@ -200,7 +200,7 @@
           "blocked_actions": [],
           "applies_when_source_inns": [],
           "reason_es": "En síndrome de QT largo o antecedente de Torsades de Pointes, fármacos con riesgo conocido de prolongación QTc (haloperidol, claritromicina, citalopram/escitalopram, ondansetrón en dosis altas) elevan el riesgo de arritmia ventricular maligna.",
-          "source_citation_es": "ESC Ventricular Arrhythmias · CredibleMeds Reference Principles · FDA SPL"
+          "source_citation_es": "ESC Ventricular Arrhythmias · FDA SPL · EMA EPAR"
         }
       ],
       "bibliographic_note_es": "Referencia ESC Arritmias Ventriculares: corregir K+ (>4,0 mEq/L) y Mg2+ (>2,0 mg/dL), evitar fármacos prolongadores de QT y preferir alternativas neutras en QTc (p. ej. sertralina, doxiciclina, aripiprazol)."

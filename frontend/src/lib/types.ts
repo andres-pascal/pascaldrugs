@@ -56,6 +56,7 @@ export interface HospitalSafetyFinding {
   drug_inn_en?: string | null;
   drug_inn_es?: string | null;
   involved_drugs_es: string[];
+  involved_drugs_en?: string[];
   mechanism_code: string;
   route_tube_status?: RouteTubeCompatibility;
   title_es: string;
@@ -132,9 +133,9 @@ export type TherapeuticGoal =
 
 export type HorizonClass =
   | "short_course_fixed"
-  | "chronic_daily"
-  | "prn_minimal"
-  | "periodic_reassessment";
+  | "review_after_weeks"
+  | "chronic_maintenance"
+  | "prn_minimal";
 
 export type OrderPurpose = "safety" | "efficacy";
 export type PrmCategory = "need" | "effectiveness" | "safety";
@@ -293,10 +294,14 @@ export type ScheduleSlotId =
   | "prn_as_needed";
 
 export type PgxSourceContext =
+  | "lab_report"
   | "lab_report_uploaded"
   | "lab_report_manual"
+  | "clinician_entered"
   | "clinician_record"
+  | "patient_recalled"
   | "patient_verbal"
+  | "pending_test"
   | "dtc_raw_array"
   | "vcf_wes_local"
   | "vcf_wgs_local"

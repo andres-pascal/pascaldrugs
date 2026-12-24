@@ -1443,7 +1443,7 @@ def _detect_pharmacodynamic_interactions_impl(
                     source=(
                         "FDA Drug Labels / Pediatría Clínica"
                         if profile.age_band == "0-17"
-                        else "FDA Drug Labels / Guías ACG & STOPP/START"
+                        else "FDA Drug Labels / EMA EPAR · Guías ACG"
                     ),
                 ),
             )

@@ -1996,7 +1996,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Monitorizar creatinina/TFGe periódicamente durante el tratamiento."
+      "moderate_ckd": "Monitorizar creatinina/TFGe periódicamente durante el tratamiento.",
+      "severe_ckd": "Monitorizar creatinina/TFGe periódicamente durante el tratamiento."
     },
     "hepatic_alert_es": "Controlar transaminasas mensualmente durante los primeros 6 meses de tratamiento.",
     "exposures": {},
@@ -2071,7 +2072,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Precaución y control de ácido úrico en insuficiencia renal o litiasis úrica."
+      "moderate_ckd": "Precaución y control de ácido úrico en insuficiencia renal o litiasis úrica.",
+      "severe_ckd": "Precaución y control de ácido úrico en insuficiencia renal o litiasis úrica."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -2791,7 +2793,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Vigilar proteinuria cuantitativa antes de cada administración (riesgo de toxicidad renal de clase oligonucleótido)."
+      "moderate_ckd": "Vigilar proteinuria cuantitativa antes de cada administración (riesgo de toxicidad renal de clase oligonucleótido).",
+      "severe_ckd": "Vigilar proteinuria cuantitativa antes de cada administración (riesgo de toxicidad renal de clase oligonucleótido)."
     },
     "hepatic_alert_es": null,
     "exposures": {},

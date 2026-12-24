@@ -1637,17 +1637,23 @@ def _evaluate_regimen_snapshot(
                 or ("*", hf.mechanism_code) in override_resolved_mechanisms
             ):
                 continue
+            ekey = hf.finding_id
+            mech_short = _HOSPITAL_MECHANISM_SHORT_ES.get(hf.mechanism_code, "Alerta 4-Ejes")
+            st_id, st_lbl, st_sub, org_ax = axis_node_meta[hf.axis]
+            if hf.axis == "metabolic_electrolyte" and ("qtc" in (hf.mechanism_code or "").lower() or "torsad" in (hf.title_es or "").lower()):
+                org_ax = "cardiac_qtc"
+            # Deduplicate renal/hepatic findings already counted in organ_contra_inns BEFORE incrementing
+            # hosp_crit / hosp_maj so contraindicated drugs never double-count (+45 + +40) in total_risk_score!
+            if hf.severity in ("critical", "major") and inn_h and inn_h in organ_contra_inns and hf.axis in ("renal", "hepatic"):
+                all_alert_keys[ekey] = hf.title_es
+                _rec_drug_alert(inn_h, hf.title_es)
+                continue
             if hf.severity == "critical":
                 hosp_crit += 1
             elif hf.severity == "major":
                 hosp_maj += 1
             else:
                 hosp_mod += 1
-            ekey = hf.finding_id
-            mech_short = _HOSPITAL_MECHANISM_SHORT_ES.get(hf.mechanism_code, "Alerta 4-Ejes")
-            st_id, st_lbl, st_sub, org_ax = axis_node_meta[hf.axis]
-            if hf.axis == "metabolic_electrolyte" and ("qtc" in (hf.mechanism_code or "").lower() or "torsad" in (hf.title_es or "").lower()):
-                org_ax = "cardiac_qtc"
             if hf.severity == "moderate":
                 # Track ALL 11 moderate 4-axis mechanisms (CKD, hepatic, hypokalemia, hypomagnesemia, QTc,
                 # obesity, malnutrition, TPN lipids/IFALD, dysphagia, HD non-dialyzable) in counts & per-drug
@@ -1664,8 +1670,6 @@ def _evaluate_regimen_snapshot(
             all_alert_keys[ekey] = hf.title_es
             if inn_h:
                 _rec_drug_alert(inn_h, hf.title_es)
-                if inn_h in organ_contra_inns and hf.axis in ("renal", "hepatic"):
-                    continue
                 edges.append(
                     _SimConflictEdge(
                         edge_id=ekey,

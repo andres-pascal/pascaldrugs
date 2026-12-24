@@ -168,6 +168,14 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 reason_es="En IC-FEr, los antagonistas mineralocorticoides y bloqueadores SRAA son pilares modificadores de mortalidad: las guías ESC no los sustituyen por monoterapia con hidralazina, doxazosina ni clonidina (doxazosina incluso se asocia a mayor descompensación de IC en ALLHAT).",
                 source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF · ALLHAT",
             ),
+            HardDiseaseContraindication(
+                rule_id="hfref_no_non_dhp_ccb",
+                condition_id="hfref_four_pillars",
+                blocked_inns=frozenset({"verapamil", "diltiazem"}),
+                applies_when_source_inns=frozenset(),
+                reason_es="En insuficiencia cardíaca con fracción de eyección reducida (IC-FEr), los calcioantagonistas no dihidropiridínicos (verapamilo, diltiazem) son inotrópicos negativos con contraindicación Clase III (daño) por riesgo de descompensación aguda y bloqueo AV.",
+                source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF 2022 · FDA SPL",
+            ),
         ),
         bibliographic_note_es="Referencia ESC IC 2023: los 4 pilares (ARNI/IECA + betabloqueador con evidencia + ARM + iSGLT2) son complementarios (AND), no intercambiables entre sí; ante hiperkalemia leve-moderada se valoran quelantes de K+ (patiromer/SZC) o ajuste coordinado antes de abandonar pilares.",
     ),
@@ -217,8 +225,8 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 rule_id="portal_htn_no_beta1_or_szc",
                 condition_id="portal_htn_variceal_prophylaxis",
                 blocked_inns=_CARDIOSELECTIVE_BB_INNS | _CIRRHOSIS_VASODILATOR_FORBIDDEN,
-                applies_when_source_inns=_NSBB_PORTAL_INNS,
-                reason_es="En hipertensión portal (Baveno VII), los betabloqueadores β1-selectivos (bisoprolol/metoprolol/atenolol) carecen de bloqueo β2 esplácnico para reducir la presión portal; además, en Child-Pugh C con ascitis refractaria, hipotensión (PAS <90 mmHg), PBE o LRA se valora suspensión/pausa de BBNS con hepatología (nunca añadir SZC).",
+                applies_when_source_inns=frozenset(),
+                reason_es="En hipertensión portal (Baveno VII), los betabloqueadores β1-selectivos (bisoprolol/metoprolol/atenolol/nebivolol) carecen de bloqueo β2 esplácnico para reducir la presión portal (si coexiste cardiopatía, carvedilol/propranolol/nadolol son el estándar) y los vasodilatadores arteriales/SZC precipitan hipotensión y retención hidrosalina.",
                 source_citation_es="Consenso Baveno VII · EASL Cirrosis Descompensada",
             ),
         ),
@@ -448,8 +456,6 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         bibliographic_note_es="Referencia FDA / ADA 2026: pausar iSGLT2 ≥3 días antes de cirugía programada (empagliflozina, dapagliflozina, canagliflozina) o ≥4 días (ertugliflozina), y suspender inmediatamente en ayuno agudo, sepsis o acidosis; en CAD/euCAD sostener insulina basal/infusión asegurando K+ ≥3,3–3,5 mEq/L antes de insulina IV y añadiendo dextrosa si glucemia <200–250 mg/dL.",
     ),
 }
-
-VALID_CONDITION_CODES: frozenset[str] = frozenset(CLINICAL_CONDITION_SPECS.keys())
 
 
 def get_condition_spec(condition_id: str) -> ClinicalConditionSpec | None:
@@ -764,4 +770,7 @@ def _load_declarative_condition_packs() -> int:
 
 
 DECLARATIVE_CONDITION_PACK_LOADED_COUNT: int = _load_declarative_condition_packs()
+
+# Freeze canonical condition code set AFTER loading declarative JSON condition packs (all 40+ conditions)
+VALID_CONDITION_CODES: frozenset[str] = frozenset(CLINICAL_CONDITION_SPECS.keys())
 

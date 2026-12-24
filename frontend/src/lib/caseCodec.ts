@@ -94,8 +94,8 @@ interface CompactCaseV1 {
   la?: 1;
   rn?: "m" | "s" | "u";
   hp?: "i" | "u";
-  // Hospitalario v2.28.0 (strictly categorical enums, ZERO numeric labs / 0% PHI)
-  cs?: "w" | "i";
+  // Hospitalario v2.28.0+ (strictly categorical enums, ZERO numeric labs / 0% PHI)
+  cs?: "w" | "i" | "e" | "c";
   hc?: {
     rc?: RenalContext;
     cp?: HepaticChildPugh;
@@ -177,10 +177,14 @@ const SHORT_TO_EVIDENCE_KIND: Record<string, PlanEvidenceBasisKind> = {
 };
 
 const PGX_SRC_TO_SHORT: Record<PgxSourceContext, string> = {
+  lab_report: "l",
   lab_report_uploaded: "u",
   lab_report_manual: "m",
+  clinician_entered: "n",
   clinician_record: "c",
+  patient_recalled: "p",
   patient_verbal: "v",
+  pending_test: "t",
   dtc_raw_array: "r",
   vcf_wes_local: "e",
   vcf_wgs_local: "w",
@@ -189,10 +193,14 @@ const PGX_SRC_TO_SHORT: Record<PgxSourceContext, string> = {
 };
 
 const SHORT_TO_PGX_SRC: Record<string, PgxSourceContext> = {
+  l: "lab_report",
   u: "lab_report_uploaded",
   m: "lab_report_manual",
+  n: "clinician_entered",
   c: "clinician_record",
+  p: "patient_recalled",
   v: "patient_verbal",
+  t: "pending_test",
   r: "dtc_raw_array",
   e: "vcf_wes_local",
   w: "vcf_wgs_local",
@@ -432,6 +440,8 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   else if (state.profile.hepatic_status === "unspecified") payload.hp = "u";
   if (state.profile.care_setting === "hospital_ward") payload.cs = "w";
   else if (state.profile.care_setting === "icu") payload.cs = "i";
+  else if (state.profile.care_setting === "emergency_ed") payload.cs = "e";
+  else if (state.profile.care_setting === "outpatient_complex") payload.cs = "c";
   const rc = state.profile.renal_context;
   const cp = state.profile.hepatic_child_pugh;
   const mf = state.profile.metabolic_flags;
@@ -982,7 +992,15 @@ export async function decodeCaseHash(
     const doses: Record<string, string> = {};
 
     const decodedCareSetting: CareSetting =
-      parsed.cs === "i" ? "icu" : parsed.cs === "w" ? "hospital_ward" : "outpatient";
+      parsed.cs === "i"
+        ? "icu"
+        : parsed.cs === "w"
+          ? "hospital_ward"
+          : parsed.cs === "e"
+            ? "emergency_ed"
+            : parsed.cs === "c"
+              ? "outpatient_complex"
+              : "outpatient";
     const maxDecodeMeds = decodedCareSetting === "outpatient" && parsed.m.length <= 18 ? 18 : 40;
     for (const tuple of parsed.m.slice(0, maxDecodeMeds)) {
       if (!Array.isArray(tuple) || typeof tuple[0] !== "string") continue;

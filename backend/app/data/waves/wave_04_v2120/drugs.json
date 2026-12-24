@@ -4656,7 +4656,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Contraindicada en insuficiencia renal grave (TFGe < 30 mL/min) o acidosis hiperclorémica por riesgo de acumulación de sulfonamida."
+      "severe_ckd": "Contraindicada en insuficiencia renal grave (TFGe < 30 mL/min) o acidosis hiperclorémica por riesgo de acumulación de sulfonamida."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -5411,8 +5411,8 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "moderate": "En uso sistémico/inhalado prolongado ajustar intervalo y monitorizar función renal y niveles valle.",
-      "severe": "Evitar uso sistémico salvo indicación hospitalaria monitorizada; alto riesgo de nefrotoxicidad y ototoxicidad."
+      "moderate_ckd": "En uso sistémico/inhalado prolongado ajustar intervalo y monitorizar función renal y niveles valle.",
+      "severe_ckd": "Evitar uso sistémico salvo indicación hospitalaria monitorizada; alto riesgo de nefrotoxicidad y ototoxicidad."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -7605,7 +7605,7 @@
     "is_sedative": false,
     "geriatric_alert_es": "Riesgo muy elevado de error de frecuencia (toma diaria accidental de la cápsula mensual de 0,266 mg): anotar el día del mes en el calendario y revisar otros suplementos con vitamina D.",
     "renal_alerts_es": {
-      "severe": "Monitorizar calcio y fósforo séricos periódicamente; ajustar o suspender ante hipercalcemia."
+      "severe_ckd": "Monitorizar calcio y fósforo séricos periódicamente; ajustar o suspender ante hipercalcemia."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -7737,7 +7737,7 @@
     "is_sedative": false,
     "pregnancy_adjustment_note_es": "Opción preferente y segura para el reflujo gastroesofágico del embarazo por actuar de forma mecánica sin absorción sistémica.",
     "renal_alerts_es": {
-      "severe": "Vigilar el alto contenido en sodio y calcio en insuficiencia renal avanzada o dieta estricta hiposódica."
+      "severe_ckd": "Vigilar el alto contenido en sodio y calcio en insuficiencia renal avanzada o dieta estricta hiposódica."
     },
     "exposures": {},
     "schedule_sets": [],

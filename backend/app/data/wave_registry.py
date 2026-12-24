@@ -494,7 +494,13 @@ def apply_waves_to_cyp(
             if d.lactation_alert_es:
                 lactation_alerts[inn] = d.lactation_alert_es
             if d.renal_alerts_es:
-                renal_alerts[inn] = dict(d.renal_alerts_es)
+                norm_r: dict[str, str] = {}
+                for rk, rv in d.renal_alerts_es.items():
+                    nk = "moderate_ckd" if rk == "moderate" else ("severe_ckd" if rk == "severe" else rk)
+                    norm_r[nk] = rv
+                if "moderate_ckd" in norm_r and "severe_ckd" not in norm_r:
+                    norm_r["severe_ckd"] = norm_r["moderate_ckd"]
+                renal_alerts[inn] = norm_r
             if d.hepatic_alert_es:
                 hepatic_alerts[inn] = d.hepatic_alert_es
             for exp_key, rule_tuple in d.exposures.items():
@@ -530,7 +536,11 @@ def apply_waves_to_cyp(
                 lactation_alerts[inn] = u.lactation_alert_es
             if u.renal_alerts_es:
                 merged_r = dict(renal_alerts.get(inn, {}))
-                merged_r.update(u.renal_alerts_es)
+                for rk, rv in u.renal_alerts_es.items():
+                    nk = "moderate_ckd" if rk == "moderate" else ("severe_ckd" if rk == "severe" else rk)
+                    merged_r[nk] = rv
+                if "moderate_ckd" in merged_r and "severe_ckd" not in merged_r:
+                    merged_r["severe_ckd"] = merged_r["moderate_ckd"]
                 renal_alerts[inn] = merged_r
             if u.hepatic_alert_es:
                 hepatic_alerts[inn] = u.hepatic_alert_es

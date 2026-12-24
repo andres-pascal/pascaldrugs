@@ -270,7 +270,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Reducir a 10 mg/día en migraña episódica (evitar en migraña crónica) si CrCl < 30 mL/min."
+      "severe_ckd": "Reducir a 10 mg/día en migraña episódica (evitar en migraña crónica) si CrCl < 30 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -820,7 +820,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADO si CrCl < 15 mL/min; limitar a 2,5 mg/24 h en ERC moderada."
+      "severe_ckd": "CONTRAINDICADO si CrCl < 15 mL/min; limitar a 2,5 mg/24 h en ERC moderada."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -2993,8 +2993,8 @@
     "is_sedative": false,
     "geriatric_alert_es": "Alta toxicidad del SNC (alucinaciones, delirio, caídas) en ≥ 65 años si no se ajusta estrictamente por CrCl; sumar precaución con anticolinérgicos.",
     "renal_alerts_es": {
-      "moderate": "Reducir a 100 mg/día si CrCl 30–50 mL/min.",
-      "severe": "Reducir a 100 mg cada 48 h (CrCl 15–29) o 200 mg cada 7 días (< 15 mL/min)."
+      "moderate_ckd": "Reducir a 100 mg/día si CrCl 30–50 mL/min.",
+      "severe_ckd": "Reducir a 100 mg cada 48 h (CrCl 15–29) o 200 mg cada 7 días (< 15 mL/min)."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -3983,7 +3983,8 @@
     "acb_score": 0,
     "is_sedative": true,
     "renal_alerts_es": {
-      "moderate": "Reducir dosis 25–50% si CrCl < 80 mL/min (excreción renal)."
+      "moderate_ckd": "Reducir dosis 25–50% si CrCl < 80 mL/min (excreción renal).",
+      "severe_ckd": "Reducir dosis 25–50% si CrCl < 80 mL/min (excreción renal)."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -4106,8 +4107,8 @@
     "acb_score": 0,
     "is_sedative": true,
     "renal_alerts_es": {
-      "moderate": "Reducir dosis al 50% si CrCl 30–60 mL/min.",
-      "severe": "Reducir a un tercio si CrCl 10–30 mL/min; evitar si < 10 mL/min."
+      "moderate_ckd": "Reducir dosis al 50% si CrCl 30–60 mL/min.",
+      "severe_ckd": "Reducir a un tercio si CrCl 10–30 mL/min; evitar si < 10 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -6744,8 +6745,8 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "moderate": "Reducir a 333 mg cada 8 h si CrCl 30–50 mL/min.",
-      "severe": "CONTRAINDICADO si CrCl ≤ 30 mL/min."
+      "moderate_ckd": "Reducir a 333 mg cada 8 h si CrCl 30–50 mL/min.",
+      "severe_ckd": "CONTRAINDICADO si CrCl ≤ 30 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -8252,7 +8253,7 @@
     "is_sedative": false,
     "pregnancy_alert_es": "Evitar a partir de la semana 20 de gestación y CONTRAINDICADO en el 3.º trimestre (cierre prematuro del ductus arterioso y oligohidramnios).",
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADO en insuficiencia renal grave (creatinina > 700 mcmol/L / TFGe < 30 mL/min)."
+      "severe_ckd": "CONTRAINDICADO en insuficiencia renal grave (creatinina > 700 mcmol/L / TFGe < 30 mL/min)."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -9909,7 +9910,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "No recomendado si CrCl < 30 mL/min."
+      "severe_ckd": "No recomendado si CrCl < 30 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],

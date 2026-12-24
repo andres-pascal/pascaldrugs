@@ -111,8 +111,8 @@ VALIDATED_FUNCTIONAL_FAMILIES: tuple[ValidatedFunctionalFamily, ...] = (
     ValidatedFunctionalFamily(
         family_id="fam:bb_nonselective_portal",
         label_es="Betabloqueadores no selectivos (profilaxis hipertensión portal / migraña)",
-        mechanism_summary_es="Antagonismo beta-1 y beta-2 (propranolol/carvedilol).",
-        members=frozenset({"propranolol", "carvedilol", "atenolol"}),
+        mechanism_summary_es="Antagonismo beta-1 y beta-2 esplácnico (propranolol/carvedilol/nadolol).",
+        members=frozenset({"propranolol", "carvedilol", "nadolol"}),
         primary_clinical_domain_es="Cardiovascular",
     ),
     ValidatedFunctionalFamily(

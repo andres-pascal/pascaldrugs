@@ -530,7 +530,7 @@ ATOMIC_THERAPEUTIC_LINES: tuple[AtomicTherapeuticLine, ...] = (
     AtomicTherapeuticLine(
         line_id="line:hpylori:bismuth_quadruple_doxy",
         problem_key="prob:h_pylori_regimen",
-        condition_id="h_pylori",
+        condition_id="h_pylori_active_eradication",
         condition_label_es="Erradicación de H. pylori sin Claritromicina (CYP3A4 / QT)",
         line_tier="1L",
         line_label_es="Terapia cuádruple con Bismuto (sin inhibición CYP3A4 ni QT): Pantoprazol + Bismuto + Metronidazol + Doxiciclina",

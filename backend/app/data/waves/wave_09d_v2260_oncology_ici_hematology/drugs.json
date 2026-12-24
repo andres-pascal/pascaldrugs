@@ -122,7 +122,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Contraindicado o sustituir por carboplatino si TFGe <50–60 mL/min (alto riesgo de fallo renal agudo)."
+      "moderate_ckd": "Contraindicado o sustituir por carboplatino si TFGe <50–60 mL/min (alto riesgo de fallo renal agudo).",
+      "severe_ckd": "Contraindicado o sustituir por carboplatino si TFGe <50–60 mL/min (alto riesgo de fallo renal agudo)."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -728,7 +729,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Reducir dosis al 75 % si ClCr 15–50 mL/min."
+      "moderate_ckd": "Reducir dosis al 75 % si ClCr 15–50 mL/min.",
+      "severe_ckd": "Reducir dosis al 75 % si ClCr 15–50 mL/min."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -1052,7 +1054,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Reducir dosis estrictamente si ClCr <50 mL/min (eliminación renal; la acumulación dispara toxicidad pulmonar)."
+      "moderate_ckd": "Reducir dosis estrictamente si ClCr <50 mL/min (eliminación renal; la acumulación dispara toxicidad pulmonar).",
+      "severe_ckd": "Reducir dosis estrictamente si ClCr <50 mL/min (eliminación renal; la acumulación dispara toxicidad pulmonar)."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -1405,7 +1408,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Alto riesgo de encefalopatía y nefrotoxicidad; ajustar estrictamente con oncología."
+      "moderate_ckd": "Alto riesgo de encefalopatía y nefrotoxicidad; ajustar estrictamente con oncología.",
+      "severe_ckd": "Alto riesgo de encefalopatía y nefrotoxicidad; ajustar estrictamente con oncología."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -2459,7 +2463,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Alto riesgo de neurotoxicidad cerebelosa irreversible con dosis altas si ClCr <60 mL/min — reducir dosis estrictamente."
+      "moderate_ckd": "Alto riesgo de neurotoxicidad cerebelosa irreversible con dosis altas si ClCr <60 mL/min — reducir dosis estrictamente.",
+      "severe_ckd": "Alto riesgo de neurotoxicidad cerebelosa irreversible con dosis altas si ClCr <60 mL/min — reducir dosis estrictamente."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -2765,7 +2770,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "Reducir dosis hasta 50 % en insuficiencia renal moderada/grave por riesgo de mielotoxicidad prolongada."
+      "moderate_ckd": "Reducir dosis hasta 50 % en insuficiencia renal moderada/grave por riesgo de mielotoxicidad prolongada.",
+      "severe_ckd": "Reducir dosis hasta 50 % en insuficiencia renal moderada/grave por riesgo de mielotoxicidad prolongada."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -2920,7 +2926,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": "Evitar lactancia materna durante el tratamiento oncológico y el período de lavado indicado por oncología.",
     "renal_alerts_es": {
-      "moderate_ckd": "CONTRAINDICADO si ClCr <45 mL/min; si ClCr 45–79 mL/min suspender AINEs estrictamente 2–5 días antes y 2 días después."
+      "moderate_ckd": "CONTRAINDICADO si ClCr <45 mL/min; si ClCr 45–79 mL/min suspender AINEs estrictamente 2–5 días antes y 2 días después.",
+      "severe_ckd": "CONTRAINDICADO si ClCr <45 mL/min; si ClCr 45–79 mL/min suspender AINEs estrictamente 2–5 días antes y 2 días después."
     },
     "hepatic_alert_es": null,
     "exposures": {},

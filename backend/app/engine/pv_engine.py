@@ -208,7 +208,10 @@ async def analyze_drug_pharmacovigilance(
     # Organ function (Renal / Hepatic) alerts
     organ_alerts: list[str] = []
     if profile.has_known_ckd:
-        renal_msg = RENAL_ALERTS_ES.get(drug.inn_en, {}).get(profile.renal_status)
+        r_dict = RENAL_ALERTS_ES.get(drug.inn_en, {})
+        renal_msg = r_dict.get(profile.renal_status) or (
+            r_dict.get("moderate_ckd") if profile.renal_status == "severe_ckd" else None
+        )
         if renal_msg:
             organ_alerts.append(f"Función renal: {renal_msg}")
     if profile.hepatic_status == "impaired":

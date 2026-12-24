@@ -616,6 +616,11 @@ export function formatPgxSourceLabel(
   lang: "es" | "en" | "pt" = "es",
 ): string {
   const map: Record<PgxSourceContext, { es: string; en: string; pt: string }> = {
+    lab_report: {
+      es: "Reporte de laboratorio PGx",
+      en: "PGx lab report",
+      pt: "Laudo laboratorial PGx",
+    },
     lab_report_uploaded: {
       es: "Reporte PGx (leído localmente)",
       en: "PGx lab report (local parse)",
@@ -626,15 +631,30 @@ export function formatPgxSourceLabel(
       en: "Lab report (manual entry)",
       pt: "Laudo laboratorial (manual)",
     },
+    clinician_entered: {
+      es: "Ingresado por profesional clínico",
+      en: "Clinician entered",
+      pt: "Inserido por profissional clínico",
+    },
     clinician_record: {
       es: "Registro clínico / HCE",
       en: "Clinical record / EHR",
       pt: "Prontuário clínico",
     },
+    patient_recalled: {
+      es: "Recordado por paciente / cuidador",
+      en: "Patient / caregiver recalled",
+      pt: "Relatado por paciente / cuidador",
+    },
     patient_verbal: {
       es: "Referido por paciente / cuidador",
       en: "Patient / caregiver reported",
       pt: "Informado por paciente / cuidador",
+    },
+    pending_test: {
+      es: "Estudio PGx solicitado / pendiente",
+      en: "PGx test pending",
+      pt: "Teste PGx pendente",
     },
     dtc_raw_array: {
       es: "Microarray DTC (orientativo · sin confirmar)",

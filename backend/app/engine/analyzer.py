@@ -1958,10 +1958,36 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             if asra_cue not in reasons_clinical:
                 reasons_clinical.append(asra_cue)
         if pv.organ_function_alerts_es:
-            if profile.renal_status == "severe_ckd":
-                score += 50
-                tiers_for_drug.append("avoid_modify")
-            else:
+            # Separate renal vs hepatic organ alerts so purely hepatic notes NEVER fire severe_ckd +50 red alarms,
+            # and KDIGO-recommended renal titration drugs (e.g. insulins, calcitriol) remain adjust_monitor instead of avoid_modify!
+            _RENAL_TITRATION_SAFE_INNS = frozenset(
+                {
+                    "insulin glargine",
+                    "insulin degludec",
+                    "insulin aspart",
+                    "insulin lispro",
+                    "insulin isophane",
+                    "insulin regular",
+                    "calcitriol",
+                    "paromomycin",
+                }
+            )
+            has_renal_organ_note = any(a.startswith("Función renal:") for a in pv.organ_function_alerts_es)
+            has_hepatic_organ_note = any(a.startswith("Función hepática:") for a in pv.organ_function_alerts_es)
+            if has_renal_organ_note:
+                if profile.renal_status == "severe_ckd" and drug.inn_en not in _RENAL_TITRATION_SAFE_INNS:
+                    score += 50
+                    tiers_for_drug.append("avoid_modify")
+                elif drug.inn_en in _RENAL_TITRATION_SAFE_INNS:
+                    score += 10
+                    tiers_for_drug.append("adjust_monitor")
+                else:
+                    score += 24
+                    tiers_for_drug.append("adjust_monitor")
+            if has_hepatic_organ_note:
+                score += 24
+                tiers_for_drug.append("adjust_monitor")
+            if not has_renal_organ_note and not has_hepatic_organ_note:
                 score += 24
                 tiers_for_drug.append("adjust_monitor")
             reasons_patient.extend(pv.organ_function_alerts_es)

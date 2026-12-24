@@ -598,7 +598,7 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
     # ------------------------------------------------------------------
     GuidelineRescueLadder(
         ladder_id="lithium_thiazide_aki_rescue",
-        guideline_id="bipolar_psychosis_canmat_nice",
+        guideline_id="bipolar_schizophrenia_canmat_apa",
         therapeutic_goal_code="lithium_thiazide_aki_rescue",
         goal_label_es="Evitar toxicidad por litio inducida por tiazidas/LRA y priorizar antihipertensivo neutro",
         trigger_inns=frozenset({"hydrochlorothiazide", "chlorthalidone", "indapamide", "lithium"}),
@@ -631,7 +631,7 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
         # ------------------------------------------------------------------
     GuidelineRescueLadder(
         ladder_id="thiopurine_allopurinol_xo_rescue",
-        guideline_id="gout_hyperuricemia_acr_eular",
+        guideline_id="ambulatory_thyroid_gout_geriatrics",
         therapeutic_goal_code="thiopurine_allopurinol_xo_rescue",
         goal_label_es="Evitar aplasia medular por inhibición de xantina oxidasa (Azatioprina/6-MP + Alopurinol)",
         trigger_inns=frozenset({"azathioprine", "mercaptopurine", "allopurinol"}),
@@ -663,7 +663,7 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
     # ------------------------------------------------------------------
     GuidelineRescueLadder(
         ladder_id="parkinson_antipsychotic_d2_rescue",
-        guideline_id="parkinson_dementia_nice_mds",
+        guideline_id="parkinson_dementia_mds_nice",
         therapeutic_goal_code="parkinson_antipsychotic_d2_rescue",
         goal_label_es="Evitar bloqueo D2 nigroestriatal en Parkinson (Haloperidol → Quetiapina / Clozapina · NICE NG71 / MDS-ES)",
         trigger_inns=frozenset({"haloperidol", "levodopa"}),
@@ -781,7 +781,13 @@ def lookup_generic_guideline_escalation_inns(
                     # Hard ontological invariant I2: candidate MUST share an atomic therapeutic pillar with source!
                     if not shares_therapeutic_pillar(src_low, m_low):
                         continue
+                    t_src = infer_mechanistic_tensor(src_low)
                     t_cand = infer_mechanistic_tensor(m_low)
+                    # Never cross loop diuretics (C03CA) into beta-blockers (C07A) or vice versa via coarse BP bucket
+                    if (t_src.atc4 == "C03CA" and (t_cand.atc4 or "").startswith("C07")) or (
+                        (t_src.atc4 or "").startswith("C07") and t_cand.atc4 == "C03CA"
+                    ):
+                        continue
                     if t_cand.substitute_policy == "never_suggest_auto":
                         continue
                     out.append((m_low, gid, f"{tl.line_label_es} — {g_short}"))

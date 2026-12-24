@@ -601,9 +601,13 @@ export function decodePascalDxOrdersHash(
   const care_setting: CareSetting =
     rawSetting === "icu"
       ? "icu"
-      : rawSetting === "ward" || rawSetting === "hospital_ward" || totalIncomingOrders > MAX_OUTPATIENT_MEDICATIONS
-        ? "hospital_ward"
-        : "outpatient";
+      : rawSetting === "emergency" || rawSetting === "emergency_ed" || rawSetting === "ed"
+        ? "emergency_ed"
+        : rawSetting === "ward" || rawSetting === "hospital_ward" || totalIncomingOrders > MAX_OUTPATIENT_MEDICATIONS
+          ? "hospital_ward"
+          : rawSetting === "outpatient_complex"
+            ? "outpatient_complex"
+            : "outpatient";
   const maxAnalyzeMeds = care_setting === "outpatient" ? MAX_OUTPATIENT_MEDICATIONS : MAX_HOSPITAL_MEDICATIONS;
 
   const renal_context: RenalContext = mods.crrt

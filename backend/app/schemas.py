@@ -1850,6 +1850,7 @@ class PosologyAlert(BaseModel):
         "ALLERGY_OR_CONTRAINDICATION",
         "ISMP_NOTATION_OR_HIGH_ALERT",
         "PGX_DOSE_OR_CONTRAINDICATION",
+        "PGX_EXPLORATORY_CONFIRM_REQUIRED",
         "HOSPITAL_4AXIS_SAFETY",
     ]
     severity: Literal["critical", "major", "caution"]

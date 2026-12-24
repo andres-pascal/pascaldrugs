@@ -219,3 +219,102 @@ def test_gate20_combos_curated_ddis_voi_and_zero_copy_leaks():
         s.source_drug_inn_en == "omeprazole" and s.action_type == "switch_drug" and s.replacement_drug_inn_en in ("pantoprazole", "rabeprazole")
         for s in opt_c1.default_full_bundle.steps
     )
+
+
+def test_gate20_v2362_hosp100_longitudinal_hardening_and_hygiene():
+    """Ola 0 (v2.36.2) regression locks for Hosp-100 P0/P1 findings + renal key & ontology hygiene."""
+    from app.data.condition_catalog import CLINICAL_CONDITION_SPECS, VALID_CONDITION_CODES
+    from app.data.cyp_phenoconversion import RENAL_ALERTS_ES
+    from app.data.guideline_rescue_ladder import GUIDELINE_RESCUE_LADDERS
+    from app.data.guidelines_catalog import GUIDELINE_BY_ID
+    from app.data.validated_functional_families import VALIDATED_FUNCTIONAL_FAMILIES
+    from app.engine.hospital_safety_engine import evaluate_hospital_safety
+    from app.data.drugs_es import DRUG_BY_INN_EN
+
+    # 1. VALID_CONDITION_CODES must include all 40+ P0 + P1 declarative conditions
+    assert len(VALID_CONDITION_CODES) == len(CLINICAL_CONDITION_SPECS) >= 40
+    # 2. fam:bb_nonselective_portal must NOT contain beta1-cardioselective atenolol and MUST include nadolol
+    fam_by_id = {f.family_id: f for f in VALIDATED_FUNCTIONAL_FAMILIES}
+    portal_bb = fam_by_id["fam:bb_nonselective_portal"].members
+    assert "atenolol" not in portal_bb and "nadolol" in portal_bb
+    # 3. Zero orphan guideline_ids in GUIDELINE_RESCUE_LADDERS
+    for lad in GUIDELINE_RESCUE_LADDERS:
+        assert lad.guideline_id in GUIDELINE_BY_ID, f"Orphan guideline_id in rescue ladder: {lad.guideline_id}"
+    # 4. Zero dead "moderate"/"severe" keys and zero moderate-only dropouts in RENAL_ALERTS_ES
+    for inn, rdict in RENAL_ALERTS_ES.items():
+        assert "moderate" not in rdict and "severe" not in rdict, f"Dead renal key on {inn}: {list(rdict.keys())}"
+        if "moderate_ckd" in rdict:
+            assert "severe_ckd" in rdict, f"Missing severe_ckd fallback on {inn}"
+    assert "severe_ckd" in RENAL_ALERTS_ES.get("dofetilide", {})
+    assert "severe_ckd" in RENAL_ALERTS_ES.get("cisplatin", {})
+    assert "severe_ckd" in RENAL_ALERTS_ES.get("pemetrexed", {})
+
+    # 5. Zero triple counting in Hemodialysis (hd_avoid vs hd_contra typo fixed)
+    hd_prof = PatientProfileInput(
+        age_band="65-79", renal_status="severe_ckd", renal_context="hemodialysis", care_setting="hospital_ward", country_iso2="CO"
+    )
+    hs_hd = evaluate_hospital_safety([DRUG_BY_INN_EN["metformin"]], hd_prof)
+    met_renal_ids = [f.finding_id for f in hs_hd.findings if f.drug_inn_en == "metformin" and f.axis == "renal"]
+    assert met_renal_ids == ["hosp:renal:hd_avoid:metformin"], f"Duplicate HD renal findings: {met_renal_ids}"
+
+    # 6. H004 (IC-FEr): Diltiazem NEVER suggested in hfref_four_pillars on Carvedilol + Verapamil
+    opt_h004 = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Carvedilol", "Verapamilo", "Losartán", "Furosemida"],
+            profile=PatientProfileInput(age_band="65-79", care_setting="hospital_ward", country_iso2="CO"),
+            declared_conditions=_dc("hfref_four_pillars"),
+            use_live_apis=False,
+        )
+    )
+    h004_reps = {o.replacement_drug_inn_en for p in opt_h004.conflict_problems for o in p.options if o.replacement_drug_inn_en}
+    assert "diltiazem" not in h004_reps, f"Diltiazem leaked in HFrEF: {h004_reps}"
+
+    # 7. H029 (Cirrosis Child B + HTP): Furosemida NEVER swapped to Bisoprolol
+    opt_h029 = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Ceftriaxona", "Paracetamol", "Furosemida"],
+            profile=PatientProfileInput(
+                age_band="40-64", hepatic_status="impaired", hepatic_child_pugh="child_b", care_setting="hospital_ward", country_iso2="MX"
+            ),
+            declared_conditions=_dc("cirrhosis_ascites", "portal_htn_variceal_prophylaxis"),
+            use_live_apis=False,
+        )
+    )
+    h029_reps = {o.replacement_drug_inn_en for p in opt_h029.conflict_problems for o in p.options if o.replacement_drug_inn_en}
+    assert "bisoprolol" not in h029_reps, f"Bisoprolol leaked in portal HTN: {h029_reps}"
+
+    # 8. H067 (LLA + 6-MP + Alopurinol): Febuxostat NEVER proposed in Level 1 OR Level 2
+    opt_h067 = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Mercaptopurina", "Alopurinol", "Trimetoprima", "Sulfametoxazol"],
+            profile=PatientProfileInput(age_band="18-39", care_setting="hospital_ward", country_iso2="CO"),
+            use_live_apis=False,
+        )
+    )
+    h067_l1 = {o.replacement_drug_inn_en for p in opt_h067.conflict_problems for o in p.options if o.replacement_drug_inn_en}
+    h067_l2 = {c.inn_en for p in opt_h067.conflict_problems for c in (p.level2_family_fallback or [])}
+    assert "febuxostat" not in h067_l1 and "febuxostat" not in h067_l2, f"Febuxostat leaked on 6-MP: L1={h067_l1} L2={h067_l2}"
+
+    # 9. H012/H016 (Alta ERC G4): KDIGO-safe Insulin glargine + Linagliptin + Amlodipine + Atorvastatin is NOT priority
+    an_h012 = asyncio.run(
+        run_analysis(
+            AnalyzeRequest(
+                medications=["Insulina glargina", "Linagliptina", "Amlodipino", "Atorvastatina"],
+                profile=PatientProfileInput(age_band="65-79", renal_status="severe_ckd", care_setting="outpatient", country_iso2="CO"),
+                declared_conditions=_dc("chronic_kidney_disease_g4_g5"),
+                use_live_apis=False,
+            )
+        )
+    )
+    assert an_h012.overall_vigilance_level != "priority", f"KDIGO-safe CKD G4 discharge flagged priority!"
+    # Also verify no cross-organ contamination: hepatic-only omeprazole in severe_ckd + impaired hepatic is NOT avoid_modify
+    an_xorg = asyncio.run(
+        run_analysis(
+            AnalyzeRequest(
+                medications=["Omeprazol"],
+                profile=PatientProfileInput(age_band="40-64", renal_status="severe_ckd", hepatic_status="impaired", country_iso2="ES"),
+                use_live_apis=False,
+            )
+        )
+    )
+    assert an_xorg.overall_vigilance_level != "priority"

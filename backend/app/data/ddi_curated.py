@@ -2247,6 +2247,29 @@ def _apply_v2361_pascal200_ddis() -> None:
                 resolution_owner="prescriber",
                 monitoring_labs_es=("Hemograma completo (Hb y plaquetas)",),
             ),
+            CuratedDdi(
+                drug_a="febuxostat",
+                drug_b="mercaptopurine",
+                severity="major",
+                mechanism_type="PK",
+                shared_pathways=("Inhibición de Xantina Oxidasa (acumulación tóxica de 6-mercaptopurina)",),
+                title_es="Febuxostat + 6-Mercaptopurina: CONTRAINDICACIÓN ABSOLUTA (aplasia medular letal)",
+                patient_title_es="Contraindicación absoluta: Febuxostat junto a Mercaptopurina causa toxicidad grave en sangre",
+                patient_summary_es="Febuxostat bloquea la enzima que elimina la 6-mercaptopurina y multiplica varias veces su toxicidad sobre la médula ósea. Nunca sustituir alopurinol por febuxostat si tomas mercaptopurina.",
+                clinical_detail_es=(
+                    "FDA Boxed Warning / EMA EPAR Uloric®/Adenuric®: la coadministración de febuxostat con 6-mercaptopurina está CONTRAINDICADA "
+                    "por inhibición potente de la xantina oxidasa, produciendo aumento drástico de metabolitos tioguanínicos y mielosupresión/pancitopenia potencialmente fatal. "
+                    "Nunca reemplazar alopurinol por febuxostat en pacientes en tratamiento con tiopurinas (6-MP o azatioprina)."
+                ),
+                red_flag_symptoms_es=("fiebre o escalofríos", "hematomas o sangrados inusuales", "úlceras bucales o debilidad extrema"),
+                management_es=(
+                    "CONTRAINDICADO (FDA/EMA): evitar febuxostat junto a 6-mercaptopurina. Coordinar de inmediato con hematología/oncología "
+                    "(valorar rasburicasa en síndrome de lisis tumoral aguda o alternativas hipouricemiantes no inhibidoras de XO según indicación)."
+                ),
+                source="FDA Uloric & Purinethol SPL §4/§7 · EMA EPAR Adenuric · ACR Gout Guidelines",
+                resolution_owner="prescriber",
+                monitoring_labs_es=("Hemograma completo urgente (neutrófilos/plaquetas)", "Ácido úrico sérico"),
+            ),
         ]
     )
 

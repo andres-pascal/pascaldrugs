@@ -2302,7 +2302,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Ajustar dosis en insuficiencia renal (eliminación ~80 % renal sin cambios)."
+      "moderate_ckd": "Ajustar dosis en insuficiencia renal (eliminación ~80 % renal sin cambios).",
+      "severe_ckd": "Ajustar dosis en insuficiencia renal (eliminación ~80 % renal sin cambios)."
     },
     "hepatic_alert_es": null,
     "exposures": {},
@@ -3863,7 +3864,8 @@
     "pregnancy_adjustment_note_es": null,
     "lactation_alert_es": null,
     "renal_alerts_es": {
-      "moderate_ckd": "Evitar o suspender si aparece proteinuria intensa con cilindros o deterioro agudo de función renal."
+      "moderate_ckd": "Evitar o suspender si aparece proteinuria intensa con cilindros o deterioro agudo de función renal.",
+      "severe_ckd": "Evitar o suspender si aparece proteinuria intensa con cilindros o deterioro agudo de función renal."
     },
     "hepatic_alert_es": null,
     "exposures": {},

@@ -1192,7 +1192,7 @@ def build_extra_curated_ddis_v105(CuratedDdi: type) -> list:
                     "action_type": "switch_drug",
                     "target_drug_es": "Warfarina",
                     "label_es": "Valorar cambio a HBPM (Enoxaparina) o DOAC (Apixabán) bajo oncología/hematología",
-                    "rationale_es": "Evita la descompensación impredecible del INR por 5-FU/CYP2C9 (guías ASCO/NCCN).",
+                    "rationale_es": "Evita la descompensación impredecible del INR por 5-FU/CYP2C9 (guías ASCO / ESMO / ITAC).",
                     "public_formulary_friendly": True,
                     "monitoring_labs": ["Hemograma", "Creatinina/TFGe"],
                 },

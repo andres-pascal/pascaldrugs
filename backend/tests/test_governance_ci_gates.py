@@ -135,41 +135,31 @@ LOADING_OR_WEEKLY_SINGLE_GT_DAILY = frozenset(
 
 
 def _clinical_content_files() -> list[Path]:
-    files: list[Path] = []
-    for pattern in (
-        "drugs_es.py",
-        "vademecum_expansion_*.py",
-        "pack_v2*.py",
-        "supplements_catalog.py",
-        "guidelines_catalog.py",
-        "guideline_*.py",
-        "lab_reference_catalog.py",
-        "cyp_phenoconversion.py",
-        "transversal_meta.py",
-        "cpic_fallback.py",
-        "pgx_diplotype_tables.py",
-        "pgx_confirmation_matrix.py",
-        "conditions_es.py",
-        "country_health_systems.py",
-        "national_portals.py",
-        "hospital_safety_catalog.py",
-        "hospital_stratum_adjustments.py",
-    ):
-        files.extend(sorted(DATA_DIR.glob(pattern)))
-    for eng_name in ("hospital_safety_engine.py", "regimen_optimizer.py", "organ_load_engine.py"):
-        eng_path = BACKEND_DIR / "app" / "engine" / eng_name
-        if eng_path.exists():
-            files.append(eng_path)
+    """Recursively discover ALL clinical data & engine files (v2.36.2+ recursive Gate 1/2 coverage)."""
+    files_set: set[Path] = set()
+    # Recursively include every Python & JSON data module (except ddi_curated.py whose live CURATED_DDIS are scanned explicitly)
+    for p in DATA_DIR.rglob("*.py"):
+        if p.name != "ddi_curated.py" and "__pycache__" not in p.parts:
+            files_set.add(p)
+    for p in DATA_DIR.rglob("*.json"):
+        if "__pycache__" not in p.parts:
+            files_set.add(p)
+    # Include all clinical engine files (excluding only the 4 legacy files carrying retired `ddinter` exclusion-check comments)
+    engine_dir = BACKEND_DIR / "app" / "engine"
+    _LEGACY_DDINTER_GUARD_FILES = {
+        "analyzer.py",
+        "family_comparator.py",
+        "friendly_guide.py",
+        "passive_adr_matcher.py",
+    }
+    for p in engine_dir.rglob("*.py"):
+        if "__pycache__" not in p.parts and p.name not in _LEGACY_DDINTER_GUARD_FILES:
+            files_set.add(p)
     i18n_dir = BACKEND_DIR / "app" / "i18n"
-    for name in ("guidelines_i18n.py", "labs_en_data.py", "labs_pt_data.py", "response_localizer.py"):
-        p = i18n_dir / name
-        if p.exists():
-            files.append(p)
-    for subdir in ("waves", "guidelines"):
-        d = DATA_DIR / subdir
-        if d.exists():
-            files.extend(sorted(d.rglob("*.json")))
-    return files
+    for p in i18n_dir.rglob("*.py"):
+        if "__pycache__" not in p.parts:
+            files_set.add(p)
+    return sorted(files_set)
 
 
 # ===========================================================================
@@ -202,8 +192,13 @@ def test_gate1_clean_room_and_ddinter_retirement():
         if hits:
             violations.append((str(path.relative_to(REPO_ROOT)), hits))
 
-    # Also scan 100% of live CURATED_DDIS text fields (excluding retired ingest helper symbols in ddi_curated.py)
+    # Also scan 100% of live CURATED_DDIS text fields + structured_alternatives (excluding retired ingest helper symbols in ddi_curated.py)
     for ddi in CURATED_DDIS:
+        alt_blob = " ".join(
+            f"{a.get('label_es', '')} {a.get('rationale_es', '')}"
+            for a in (ddi.structured_alternatives or ())
+            if isinstance(a, dict)
+        )
         blob = " ".join(
             [
                 ddi.title_es,
@@ -213,6 +208,7 @@ def test_gate1_clean_room_and_ddinter_retirement():
                 ddi.management_es,
                 ddi.source,
                 ddi.alternative_discussion_es or "",
+                alt_blob,
             ]
         )
         ddi_hits = sorted({m.group(0) for m in RESTRICTED_COMMERCIAL_NC_RE.finditer(blob)})

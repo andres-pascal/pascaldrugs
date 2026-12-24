@@ -40,8 +40,8 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "moderate": "Reducir dosis según aclaramiento de creatinina (CrCl 40–60: 250 mcg c/12 h; 20–39: 125 mcg c/12 h).",
-      "severe": "CONTRAINDICADA si CrCl < 20 mL/min por acumulación extrema y riesgo fatal de arritmia ventricular."
+      "moderate_ckd": "Reducir dosis según aclaramiento de creatinina (CrCl 40–60: 250 mcg c/12 h; 20–39: 125 mcg c/12 h).",
+      "severe_ckd": "CONTRAINDICADA si CrCl < 20 mL/min por acumulación extrema y riesgo fatal de arritmia ventricular."
     },
     "exposures": {},
     "nti_note_es": "Antiarrítmico de margen terapéutico muy estrecho (riesgo dosis-dependiente de Torsades de Pointes); requiere control periódico de QTc, CrCl, potasio y magnesio.",
@@ -2100,7 +2100,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADO en insuficiencia renal grave (TFGe < 30 mL/min) o hiperpotasemia."
+      "severe_ckd": "CONTRAINDICADO en insuficiencia renal grave (TFGe < 30 mL/min) o hiperpotasemia."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -2206,7 +2206,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "En TFGe < 30 mL/min se acumula: reducir dosis profiláctica a 2.500 UI/d y valorar reducción al 75% con monitorización anti-Xa en uso terapéutico."
+      "severe_ckd": "En TFGe < 30 mL/min se acumula: reducir dosis profiláctica a 2.500 UI/d y valorar reducción al 75% con monitorización anti-Xa en uso terapéutico."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -2323,7 +2323,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Contraindicada en dosis terapéuticas con CrCl < 30 mL/min; reducir 25–33% en profilaxis."
+      "severe_ckd": "Contraindicada en dosis terapéuticas con CrCl < 30 mL/min; reducir 25–33% en profilaxis."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -2993,8 +2993,8 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "moderate": "Alargar intervalo a cada 24–36 h si CrCl 31–50 mL/min.",
-      "severe": "Alargar intervalo a cada 40–60 h si CrCl < 30 mL/min por acumulación renal."
+      "moderate_ckd": "Alargar intervalo a cada 24–36 h si CrCl 31–50 mL/min.",
+      "severe_ckd": "Alargar intervalo a cada 40–60 h si CrCl < 30 mL/min por acumulación renal."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -3627,7 +3627,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADA en insuficiencia renal grave o aguda por riesgo de hiperpotasemia."
+      "severe_ckd": "CONTRAINDICADA en insuficiencia renal grave o aguda por riesgo de hiperpotasemia."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -3992,7 +3992,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADO en insuficiencia renal grave (TFGe < 30 mL/min)."
+      "severe_ckd": "CONTRAINDICADO en insuficiencia renal grave (TFGe < 30 mL/min)."
     },
     "hepatic_alert_es": "BOXED WARNING FDA (2024): lesión hepática inducida por fármaco; contraindicado en cirrosis o insuficiencia hepática; requiere ALT/AST/bilirrubina basal y mensual meses 1, 2, 3, 6 y 9.",
     "exposures": {},
@@ -4567,7 +4567,7 @@
     "is_sedative": false,
     "geriatric_alert_es": "Alta carga anticolinérgica (ACB 3): vigilar estreñimiento, boca seca, caídas y deterioro cognitivo; considerar alternativas no anticolinérgicas (mirabegrón o vibegrón).",
     "renal_alerts_es": {
-      "severe": "No superar 4 mg/día si CrCl < 30 mL/min."
+      "severe_ckd": "No superar 4 mg/día si CrCl < 30 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -4688,7 +4688,7 @@
     "acb_score": 2,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Reducir a 20 mg una vez al día al acostarse (o evitar liberación prolongada 60 mg) si CrCl < 30 mL/min."
+      "severe_ckd": "Reducir a 20 mg una vez al día al acostarse (o evitar liberación prolongada 60 mg) si CrCl < 30 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -5088,7 +5088,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "No recomendado en insuficiencia renal terminal (TFGe < 15 mL/min)."
+      "severe_ckd": "No recomendado en insuficiencia renal terminal (TFGe < 15 mL/min)."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -8802,7 +8802,8 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "moderate": "Iniciar a 12,5 mg/día si CrCl < 60 mL/min."
+      "moderate_ckd": "Iniciar a 12,5 mg/día si CrCl < 60 mL/min.",
+      "severe_ckd": "Iniciar a 12,5 mg/día si CrCl < 60 mL/min."
     },
     "exposures": {
       "grapefruit": [
@@ -8950,7 +8951,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "CONTRAINDICADO en insuficiencia renal crónica grave (TFGe < 30 mL/min) o hiperpotasemia."
+      "severe_ckd": "CONTRAINDICADO en insuficiencia renal crónica grave (TFGe < 30 mL/min) o hiperpotasemia."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -9282,7 +9283,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Contraindicado en insuficiencia renal grave (creatinina sérica > 3 mg/dL)."
+      "severe_ckd": "Contraindicado en insuficiencia renal grave (creatinina sérica > 3 mg/dL)."
     },
     "exposures": {},
     "schedule_sets": [],
@@ -9479,7 +9480,7 @@
     "acb_score": 0,
     "is_sedative": false,
     "renal_alerts_es": {
-      "severe": "Contraindicada si aclaramiento de creatinina < 25 mL/min."
+      "severe_ckd": "Contraindicada si aclaramiento de creatinina < 25 mL/min."
     },
     "exposures": {},
     "schedule_sets": [],

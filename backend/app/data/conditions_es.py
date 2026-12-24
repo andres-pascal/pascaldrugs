@@ -168,6 +168,196 @@ ADHERENCE_BARRIERS_ES: dict[str, str] = {
     "irregular_meals": "Horarios de comida irregulares",
 }
 
+
+_RAW_INDICATION_TO_CANONICAL: dict[str, str] = {
+    "hypertension": "hypertension_hf",
+    "heart_failure": "hypertension_hf",
+    "hipertensión arterial": "hypertension_hf",
+    "hipertension arterial": "hypertension_hf",
+    "insuficiencia cardíaca": "hypertension_hf",
+    "insuficiencia cardiaca": "hypertension_hf",
+    "post-infarto": "hypertension_hf",
+    "renal_ckd": "hypertension_hf",
+    "venous_insufficiency": "hypertension_hf",
+    "infection": "infection_acute",
+    "antibiotic": "infection_acute",
+    "pain": "pain_inflammation",
+    "pain_muscle": "pain_inflammation",
+    "inflammation": "pain_inflammation",
+    "allergy": "allergy_asthma",
+    "asthma": "allergy_asthma",
+    "asthma_copd": "allergy_asthma",
+    "cough": "allergy_asthma",
+    "insomnia": "sleep_anxiety",
+    "anxiety": "sleep_anxiety",
+    "depression": "depression_anxiety",
+    "schizophrenia": "psychosis_mood",
+    "psychosis": "psychosis_mood",
+    "bipolar": "psychosis_mood",
+    "parkinson": "psychosis_mood",
+    "epilepsy": "epilepsy_neuralgia",
+    "migraine": "neuropathic_pain",
+    "migraine_prevent": "neuropathic_pain",
+    "dyslipidemia": "dyslipidemia_cv",
+    "arthritis": "autoimmune_rheum",
+    "artritis reumatoide": "autoimmune_rheum",
+    "artritis psoriásica": "autoimmune_rheum",
+    "colitis ulcerosa": "autoimmune_rheum",
+    "crohn": "autoimmune_rheum",
+    "lupus": "autoimmune_rheum",
+    "psoriasis": "autoimmune_rheum",
+    "gerd": "gerd_ulcer",
+    "gi_symptoms": "gerd_ulcer",
+    "constipation": "gerd_ulcer",
+    "ibs": "gerd_ulcer",
+    "urology": "prostate",
+    "hypokalemia": "mineral_supplement",
+    "hormonal": "contraception",
+}
+
+_INN_CANONICAL_INDICATIONS_OVERRIDE: dict[str, tuple[str, ...]] = {
+    "losartan": ("hypertension_hf",),
+    "valsartan": ("hypertension_hf",),
+    "telmisartan": ("hypertension_hf",),
+    "irbesartan": ("hypertension_hf",),
+    "candesartan": ("hypertension_hf",),
+    "olmesartan": ("hypertension_hf",),
+    "enalapril": ("hypertension_hf",),
+    "lisinopril": ("hypertension_hf",),
+    "ramipril": ("hypertension_hf",),
+    "amlodipine": ("hypertension_hf",),
+    "nifedipine": ("hypertension_hf",),
+    "carvedilol": ("hypertension_hf", "arrhythmia"),
+    "bisoprolol": ("hypertension_hf", "arrhythmia"),
+    "metoprolol": ("hypertension_hf", "arrhythmia"),
+    "nebivolol": ("hypertension_hf", "arrhythmia"),
+    "atenolol": ("hypertension_hf", "arrhythmia"),
+    "propranolol": ("hypertension_hf", "arrhythmia", "neuropathic_pain"),
+    "diltiazem": ("hypertension_hf", "arrhythmia"),
+    "verapamil": ("hypertension_hf", "arrhythmia"),
+    "aspirin": ("antiplatelet_cv", "pain_inflammation"),
+    "amitriptyline": ("neuropathic_pain", "depression_anxiety"),
+    "duloxetine": ("depression_anxiety", "neuropathic_pain"),
+    "venlafaxine": ("depression_anxiety", "neuropathic_pain"),
+    "gabapentin": ("neuropathic_pain", "epilepsy_neuralgia"),
+    "pregabalin": ("neuropathic_pain", "epilepsy_neuralgia"),
+    "carbamazepine": ("epilepsy_neuralgia", "psychosis_mood"),
+    "valproic acid": ("epilepsy_neuralgia", "psychosis_mood"),
+    "lamotrigine": ("epilepsy_neuralgia", "psychosis_mood"),
+    "topiramate": ("epilepsy_neuralgia", "neuropathic_pain"),
+    "methotrexate": ("autoimmune_rheum", "oncology_transplant"),
+    "azathioprine": ("autoimmune_rheum", "oncology_transplant"),
+    "mycophenolate": ("oncology_transplant", "autoimmune_rheum"),
+    "prednisone": ("autoimmune_rheum", "allergy_asthma", "pain_inflammation"),
+    "methylprednisolone": ("autoimmune_rheum", "allergy_asthma", "pain_inflammation"),
+    "dexamethasone": ("autoimmune_rheum", "pain_inflammation", "nausea"),
+    "hydrocortisone": ("autoimmune_rheum", "allergy_asthma"),
+    "sildenafil": ("prostate", "hypertension_hf"),
+    "tadalafil": ("prostate", "hypertension_hf"),
+    "doxazosin": ("hypertension_hf", "prostate"),
+    "prazosin": ("hypertension_hf", "prostate"),
+    "terazosin": ("hypertension_hf", "prostate"),
+    "colchicine": ("gout", "pain_inflammation"),
+}
+
+_ATC_PREFIX_TO_INDICATIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("A02BC", ("gerd_ulcer", "gastroprotection", "h_pylori")),
+    ("A02BA", ("gerd_ulcer", "gastroprotection")),
+    ("A02B", ("gerd_ulcer", "gastroprotection")),
+    ("A02A", ("gerd_ulcer", "gastroprotection")),
+    ("A04A", ("nausea",)),
+    ("A03FA", ("nausea",)),
+    ("A10", ("diabetes",)),
+    ("A11", ("mineral_supplement",)),
+    ("A12", ("mineral_supplement",)),
+    ("B01AA", ("anticoagulation",)),
+    ("B01AB", ("anticoagulation",)),
+    ("B01AE", ("anticoagulation",)),
+    ("B01AF", ("anticoagulation",)),
+    ("B01AX", ("anticoagulation",)),
+    ("B01AC", ("antiplatelet_cv",)),
+    ("B03A", ("mineral_supplement",)),
+    ("B03B", ("mineral_supplement",)),
+    ("C01B", ("arrhythmia",)),
+    ("C01AA", ("arrhythmia", "hypertension_hf")),
+    ("C01D", ("hypertension_hf",)),
+    ("C02", ("hypertension_hf",)),
+    ("C03", ("hypertension_hf",)),
+    ("C07", ("hypertension_hf", "arrhythmia")),
+    ("C08", ("hypertension_hf",)),
+    ("C09", ("hypertension_hf",)),
+    ("C10", ("dyslipidemia_cv",)),
+    ("G03A", ("contraception",)),
+    ("G04C", ("prostate",)),
+    ("H02AB", ("autoimmune_rheum", "allergy_asthma", "pain_inflammation")),
+    ("H03AA", ("hypothyroidism",)),
+    ("J01", ("infection_acute",)),
+    ("J02", ("infection_acute",)),
+    ("J04", ("infection_acute",)),
+    ("J05", ("infection_acute",)),
+    ("L01", ("oncology_transplant",)),
+    ("L02", ("oncology_transplant",)),
+    ("L04", ("oncology_transplant", "autoimmune_rheum")),
+    ("M01A", ("pain_inflammation",)),
+    ("M03", ("pain_inflammation",)),
+    ("M04", ("gout",)),
+    ("M05B", ("osteoporosis",)),
+    ("N02A", ("pain_inflammation",)),
+    ("N02B", ("pain_inflammation",)),
+    ("N02C", ("neuropathic_pain",)),
+    ("N03", ("epilepsy_neuralgia",)),
+    ("N05A", ("psychosis_mood",)),
+    ("N05B", ("sleep_anxiety",)),
+    ("N05C", ("sleep_anxiety",)),
+    ("N06A", ("depression_anxiety",)),
+    ("P01", ("infection_acute",)),
+    ("P02", ("infection_acute",)),
+    ("R03", ("allergy_asthma",)),
+    ("R06", ("allergy_asthma",)),
+)
+
+
+def resolve_canonical_indications_for_drug(
+    raw_indications: tuple[str, ...] | list[str] | None = None,
+    *,
+    atc_code: str | None = None,
+    inn_en: str = "",
+) -> list[str]:
+    """Return strictly valid `INDICATION_CATALOG` codes tailored to a single drug (never all 26!)."""
+    inn_low = (inn_en or "").strip().lower()
+    out: list[str] = []
+
+    def _add(code: str) -> None:
+        if code in INDICATION_CATALOG and code not in out:
+            out.append(code)
+
+    if inn_low in _INN_CANONICAL_INDICATIONS_OVERRIDE:
+        for c in _INN_CANONICAL_INDICATIONS_OVERRIDE[inn_low]:
+            _add(c)
+        return out
+
+    for raw in raw_indications or ():
+        key = (raw or "").strip()
+        if not key:
+            continue
+        if key in INDICATION_CATALOG:
+            _add(key)
+        else:
+            mapped = _RAW_INDICATION_TO_CANONICAL.get(key.lower())
+            if mapped:
+                _add(mapped)
+
+    if not out and atc_code:
+        atc_up = atc_code.strip().upper()
+        for prefix, codes in _ATC_PREFIX_TO_INDICATIONS:
+            if atc_up.startswith(prefix):
+                for c in codes:
+                    _add(c)
+                break
+
+    return out
+
+
 EMERGENCY_NUMBERS_BY_COUNTRY: dict[str, str] = {
     "ES": "112 (Emergencias) / 061 (Urgencias sanitarias)",
     "CL": "131 (SAMU) / Salud Responde 600 360 7777",

@@ -351,3 +351,44 @@ def test_gate26_longitudinal_delta_handles_duplicates_and_allergies_without_500(
     assert any(aid.startswith("allergy:") for aid in an.longitudinal_delta.new_alert_ids)
     assert "hosp:hepatic:acute_coag_doac:apixaban" in an.longitudinal_delta.persistent_alert_ids
 
+
+def test_gate26_drug_scoped_canonical_indications_never_return_unrelated_or_raw_strings() -> None:
+    """v2.38.3: Every drug's `default_indications` must resolve strictly to canonical `INDICATION_CATALOG` codes."""
+    from app.data.conditions_es import INDICATION_CATALOG, resolve_canonical_indications_for_drug
+    from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG
+    from app.data.transversal_meta import get_transversal_meta
+
+    valid_codes = set(INDICATION_CATALOG.keys())
+    # Losartan must ONLY map to hypertension_hf (NEVER H. pylori / osteoporosis / insomnia!)
+    los = DRUG_BY_INN_EN["losartan"]
+    los_inds = resolve_canonical_indications_for_drug(
+        get_transversal_meta(los.inn_en, los.therapeutic_class_es).default_indications,
+        atc_code=los.atc_code,
+        inn_en=los.inn_en,
+    )
+    assert los_inds == ["hypertension_hf"]
+
+    # Carvedilol must map to canonical codes (NOT raw Spanish strings!)
+    carv = DRUG_BY_INN_EN["carvedilol"]
+    carv_inds = resolve_canonical_indications_for_drug(
+        get_transversal_meta(carv.inn_en, carv.therapeutic_class_es).default_indications,
+        atc_code=carv.atc_code,
+        inn_en=carv.inn_en,
+    )
+    assert carv_inds == ["hypertension_hf", "arrhythmia"]
+
+    # Universal invariant across ALL 1,171 catalog drugs: ZERO non-canonical codes
+    covered = 0
+    for d in DRUG_CATALOG:
+        m = get_transversal_meta(d.inn_en, d.therapeutic_class_es)
+        resolved = resolve_canonical_indications_for_drug(
+            m.default_indications,
+            atc_code=d.atc_code,
+            inn_en=d.inn_en,
+        )
+        assert all(c in valid_codes for c in resolved), f"Invalid code on {d.inn_en}: {resolved}"
+        if resolved:
+            covered += 1
+    assert covered >= 850, f"Expected broad canonical indication coverage, got {covered}/{len(DRUG_CATALOG)}"
+
+

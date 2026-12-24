@@ -65,6 +65,7 @@ interface DrugSearchInputProps {
   doses: Record<string, string>;
   prescribers: Record<string, string>;
   indications: IndicationOption[];
+  drugDefaultIndications?: Record<string, string[]>;
   countryIso2: string;
   viewMode: ViewMode;
   isHospitalMode?: boolean;
@@ -476,6 +477,7 @@ export function DrugSearchInput({
   doses,
   prescribers,
   indications,
+  drugDefaultIndications = {},
   countryIso2,
   viewMode,
   isHospitalMode = false,
@@ -530,6 +532,8 @@ export function DrugSearchInput({
   const [activeIndex, setActiveIndex] = useState(-1);
   const [searchError, setSearchError] = useState(false);
   const [editingMed, setEditingMed] = useState<string | null>(null);
+  const [localDrugIndications, setLocalDrugIndications] = useState<Record<string, string[]>>({});
+  const [showAllIndicationsByMed, setShowAllIndicationsByMed] = useState<Record<string, boolean>>({});
   const [showScanner, setShowScanner] = useState(false);
   const [showBackupBox, setShowBackupBox] = useState(false);
   const [backupPin, setBackupPin] = useState("");
@@ -701,8 +705,54 @@ export function DrugSearchInput({
     };
   }, [query, countryIso2, locale, searchCategory]);
 
-  const selectMedication = (name: string, preserveDoseFromQuery = false) => {
+  // Silently hydrate canonical per-drug indications when opening "¿Para qué / Dosis?" on a med not yet cached
+  useEffect(() => {
+    if (!editingMed) return;
+    const medKey = editingMed.toLowerCase();
+    if (
+      (localDrugIndications[medKey] && localDrugIndications[medKey].length > 0) ||
+      (drugDefaultIndications[medKey] && drugDefaultIndications[medKey].length > 0)
+    ) {
+      return;
+    }
+    const controller = new AbortController();
+    const cleanQuery = editingMed.split(" (")[0].trim();
+    if (cleanQuery.length < 2) return;
+    void searchDrugs(cleanQuery, countryIso2, controller.signal, locale, "all")
+      .then((hits) => {
+        if (controller.signal.aborted || !hits.length) return;
+        const exact =
+          hits.find(
+            (h) =>
+              h.inn_es.toLowerCase() === medKey ||
+              h.inn_es.split(" (")[0].trim().toLowerCase() === cleanQuery.toLowerCase() ||
+              h.inn_en.toLowerCase() === cleanQuery.toLowerCase(),
+          ) || hits[0];
+        if (exact?.default_indications && exact.default_indications.length > 0) {
+          setLocalDrugIndications((prev) => ({
+            ...prev,
+            [medKey]: exact.default_indications,
+          }));
+        }
+      })
+      .catch(() => {
+        // Ignore transient search errors
+      });
+    return () => controller.abort();
+  }, [editingMed, countryIso2, locale, localDrugIndications, drugDefaultIndications]);
+
+  const selectMedication = (
+    name: string,
+    preserveDoseFromQuery = false,
+    defaultInds?: string[],
+  ) => {
     if (atLimit) return;
+    if (defaultInds && defaultInds.length > 0) {
+      setLocalDrugIndications((prev) => ({
+        ...prev,
+        [name.trim().toLowerCase()]: defaultInds,
+      }));
+    }
     const typedDose = preserveDoseFromQuery ? extractTypedDose(query, name) : null;
     if (isMedicationAlreadyListed(name)) {
       if (typedDose) {
@@ -779,7 +829,8 @@ export function DrugSearchInput({
       if (e.key === "Enter") {
         e.preventDefault();
         if (activeIndex >= 0 && activeIndex < suggestions.length) {
-          selectMedication(suggestionChipLabel(suggestions[activeIndex]), true);
+          const picked = suggestions[activeIndex];
+          selectMedication(suggestionChipLabel(picked), true, picked.default_indications);
         } else if (query.trim()) {
           selectMedication(query.trim(), false);
         }
@@ -1167,7 +1218,7 @@ export function DrugSearchInput({
                     aria-selected={highlighted}
                     type="button"
                     onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => selectMedication(chipLabel, true)}
+                    onClick={() => selectMedication(chipLabel, true, item.default_indications)}
                     className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition ${
                       highlighted ? "bg-teal-50 ring-1 ring-teal-300" : "hover:bg-slate-50"
                     }`}
@@ -2045,41 +2096,96 @@ export function DrugSearchInput({
                       </div>
                     )}
 
-                    {isEditing && (
-                      <div className="mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-                        <select
-                          aria-label={`Motivo de ${med}`}
-                          value={curPurpose}
-                          onChange={(e) => onSetPurpose(med, e.target.value || null)}
-                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:max-w-56 sm:text-xs"
-                        >
-                          <option value="">¿Para qué lo toma? (opcional)</option>
-                          {indications.map((ind) => (
-                            <option key={ind.code} value={ind.code}>
-                              {viewMode === "professional" ? ind.clinical_es : ind.plain_es}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="text"
-                          maxLength={24}
-                          aria-label={`Dosis de ${med}`}
-                          value={curDose}
-                          onChange={(e) => onSetDose(med, e.target.value)}
-                          placeholder="Dosis (ej. 20 mg)"
-                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-28 sm:text-xs"
-                        />
-                        <input
-                          type="text"
-                          maxLength={32}
-                          aria-label={`Especialista o centro que indicó ${med}`}
-                          value={curPrescriber}
-                          onChange={(e) => onSetPrescriber(med, e.target.value)}
-                          placeholder="¿Quién lo recetó? (ej. Cardiólogo)"
-                          className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-44 sm:text-xs"
-                        />
-                      </div>
-                    )}
+                    {isEditing && (() => {
+                      const knownCodes = Array.from(
+                        new Set([
+                          ...(localDrugIndications[key] || []),
+                          ...(drugDefaultIndications[key] || []),
+                          ...((getQuickPurposeChips(med) || []).map((c) => c.code)),
+                          ...(curPurpose ? [curPurpose] : []),
+                        ]),
+                      );
+                      const scopedInds = indications.filter((ind) => knownCodes.includes(ind.code));
+                      const otherInds = indications.filter((ind) => !knownCodes.includes(ind.code));
+                      const showAllForThis = Boolean(showAllIndicationsByMed[key]);
+                      return (
+                        <div className="mt-1 flex flex-col gap-2 border-t border-slate-200 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <select
+                              aria-label={`Motivo de ${med}`}
+                              value={curPurpose}
+                              onChange={(e) => onSetPurpose(med, e.target.value || null)}
+                              className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:max-w-60 sm:text-xs"
+                            >
+                              <option value="">
+                                {scopedInds.length > 0
+                                  ? "Indicación habitual (opcional)"
+                                  : "¿Para qué lo toma? (opcional)"}
+                              </option>
+                              {scopedInds.length > 0 ? (
+                                <>
+                                  <optgroup label={`Indicaciones habituales de ${med.split(" (")[0]}`}>
+                                    {scopedInds.map((ind) => (
+                                      <option key={ind.code} value={ind.code}>
+                                        {viewMode === "professional" ? ind.clinical_es : ind.plain_es}
+                                      </option>
+                                    ))}
+                                  </optgroup>
+                                  {showAllForThis && otherInds.length > 0 && (
+                                    <optgroup label="Otras indicaciones (uso especial / fuera de ficha)">
+                                      {otherInds.map((ind) => (
+                                        <option key={ind.code} value={ind.code}>
+                                          {viewMode === "professional" ? ind.clinical_es : ind.plain_es}
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                  )}
+                                </>
+                              ) : (
+                                indications.map((ind) => (
+                                  <option key={ind.code} value={ind.code}>
+                                    {viewMode === "professional" ? ind.clinical_es : ind.plain_es}
+                                  </option>
+                                ))
+                              )}
+                            </select>
+                            {scopedInds.length > 0 && otherInds.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setShowAllIndicationsByMed((prev) => ({
+                                    ...prev,
+                                    [key]: !prev[key],
+                                  }))
+                                }
+                                title="Por seguridad solo mostramos indicaciones habituales de este fármaco; pulsa aquí únicamente si se usa para un motivo distinto (fuera de ficha)."
+                                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 transition hover:bg-slate-100"
+                              >
+                                {showAllForThis ? "Solo habituales" : "+ Otra (off-label)"}
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            maxLength={24}
+                            aria-label={`Dosis de ${med}`}
+                            value={curDose}
+                            onChange={(e) => onSetDose(med, e.target.value)}
+                            placeholder="Dosis (ej. 20 mg)"
+                            className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-28 sm:text-xs"
+                          />
+                          <input
+                            type="text"
+                            maxLength={32}
+                            aria-label={`Especialista o centro que indicó ${med}`}
+                            value={curPrescriber}
+                            onChange={(e) => onSetPrescriber(med, e.target.value)}
+                            placeholder="¿Quién lo recetó? (ej. Cardiólogo)"
+                            className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base text-slate-900 sm:min-h-0 sm:w-44 sm:text-xs"
+                          />
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}

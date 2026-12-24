@@ -3646,6 +3646,22 @@ export default function HomePage() {
                 doses={doses}
                 prescribers={prescribers}
                 indications={indications}
+                drugDefaultIndications={
+                  result?.drugs
+                    ? Object.fromEntries(
+                        result.drugs.flatMap((ds) => {
+                          const inds = ds.drug.default_indications || [];
+                          if (!inds.length) return [];
+                          const keys = [
+                            ds.drug.input_query.toLowerCase(),
+                            ds.drug.inn_es.toLowerCase(),
+                            ds.drug.inn_es.split(" (")[0].trim().toLowerCase(),
+                          ];
+                          return keys.map((k) => [k, inds] as [string, string[]]);
+                        }),
+                      )
+                    : {}
+                }
                 countryIso2={profile.country_iso2}
                 viewMode={viewMode}
                 isHospitalMode={isHospitalMode}

@@ -47,9 +47,15 @@ def _enrich_drug(
     age_band: str = "40-64",
     confirmed_formulation: ConfirmedFormulationCode | None = None,
 ) -> NormalizedDrug:
+    from app.data.conditions_es import resolve_canonical_indications_for_drug
+
     meta = get_transversal_meta(drug.inn_en, drug.therapeutic_class_es)
     drug.patient_role_es = meta.patient_role_es
-    drug.default_indications = list(meta.default_indications)
+    drug.default_indications = resolve_canonical_indications_for_drug(
+        meta.default_indications,
+        atc_code=drug.atc_code,
+        inn_en=drug.inn_en,
+    )
 
     # Resolve temporal treatment stage, prescription origin & paused status
     stage: TreatmentStage = treatment_stage or ("chronic_months" if drug.is_chronic else "to_start")

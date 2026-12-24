@@ -442,4 +442,16 @@ describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & 
     expect(pageSrc).not.toMatch(/handleRequestViewMode[\s\S]{0,900}\[medications\.length\]/);
     expect(pageSrc).not.toMatch(/handleLockHospitalMode[\s\S]{0,600}\[medications\.length\]/);
   });
+
+  it("v2.38.3 regression guard: DrugSearchInput scopes indication dropdown to each drug's habitual indications by default", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const searchSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/DrugSearchInput.tsx"),
+      "utf8",
+    );
+    expect(searchSrc).toContain("localDrugIndications");
+    expect(searchSrc).toContain("Indicaciones habituales de");
+    expect(searchSrc).toContain("+ Otra (off-label)");
+  });
 });

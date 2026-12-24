@@ -21,6 +21,7 @@ from app.data.conditions_es import (
     EMERGENCY_NUMBERS_BY_COUNTRY,
     INDICATION_CATALOG,
     OBSERVED_SYMPTOM_CATALOG,
+    resolve_canonical_indications_for_drug,
 )
 from app.data.countries import BIOGEOGRAPHICAL_GROUP_LABELS_ES, COUNTRIES
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG, GENE_PHENOTYPE_LABELS_ES, VALID_PHENOTYPES_BY_GENE
@@ -463,7 +464,11 @@ async def search_drugs(
                     rxcui=None,
                     therapeutic_class_es=f"{combo_prefix} ({' + '.join(ing_names)})",
                     patient_role_es=combo_role,
-                    default_indications=list(first_meta.default_indications) if first_meta else [],
+                    default_indications=resolve_canonical_indications_for_drug(
+                        first_meta.default_indications if first_meta else (),
+                        atc_code=first_drug.atc_code if first_drug else None,
+                        inn_en=first_drug.inn_en if first_drug else "",
+                    ),
                     matched_alias=alias,
                     is_combo=True,
                     combo_ingredients_es=ing_names,
@@ -511,7 +516,11 @@ async def search_drugs(
                     preferred_add_value=preferred_val,
                     therapeutic_class_es=rx_cls,
                     patient_role_es=rx_role,
-                    default_indications=list(meta.default_indications),
+                    default_indications=resolve_canonical_indications_for_drug(
+                        meta.default_indications,
+                        atc_code=obj.atc_code,
+                        inn_en=obj.inn_en,
+                    ),
                     matched_alias=matched_brand_lbl,
                     has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
                     source="local",
@@ -536,7 +545,11 @@ async def search_drugs(
                         regulatory_status_note_es=reg_note,
                         therapeutic_class_es=localize_drug_class_or_role(obj.therapeutic_class_es, resolved_lang),
                         patient_role_es=localize_drug_class_or_role(meta.patient_role_es, resolved_lang),
-                        default_indications=list(meta.default_indications),
+                        default_indications=resolve_canonical_indications_for_drug(
+                        meta.default_indications,
+                        atc_code=obj.atc_code,
+                        inn_en=obj.inn_en,
+                    ),
                         matched_alias=alias,
                         has_cpic_guideline=obj.inn_en in CURATED_CPIC_BY_DRUG,
                         source="local",

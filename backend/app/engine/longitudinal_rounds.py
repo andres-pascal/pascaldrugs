@@ -373,11 +373,11 @@ def build_longitudinal_round_delta(
         aid = f"ddi:{min(inter.drug_a_en, inter.drug_b_en)}:{max(inter.drug_a_en, inter.drug_b_en)}"
         current_alerts[aid] = (inter.severity, inter.title_es)
     for dup in duplicate_alerts:
-        inns_sorted = sorted(d.lower() for d in dup.drugs_es)
+        inns_sorted = sorted(d.lower() for d in (dup.involved_inns_en or ([dup.inn_en] if dup.inn_en else [])))
         aid = f"dup:{'+'.join(inns_sorted)}"
-        current_alerts[aid] = ("major", dup.warning_es[:120])
+        current_alerts[aid] = (dup.severity or "major", (dup.title_es or dup.clinical_detail_es or "Duplicidad terapéutica")[:120])
     for alg in allergy_alerts:
-        aid = f"allergy:{alg.drug_inn_en}:{alg.allergy_tag}"
+        aid = f"allergy:{alg.drug_inn_en}:{alg.tag}"
         current_alerts[aid] = (alg.severity, alg.label_es)
     for ds in drug_summaries:
         if ds.actionability_tier == "avoid_modify" and profile.care_goal != "comfort_palliative_let":

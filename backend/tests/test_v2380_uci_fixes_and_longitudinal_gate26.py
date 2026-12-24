@@ -314,3 +314,40 @@ def test_gate26_comfort_palliative_let_attenuates_preventive_noise() -> None:
     assert an_let.hospital_safety.care_goal_banner_es is not None
     assert an_let.hospital_safety.critical_count <= an_std.hospital_safety.critical_count
     assert an_let.overall_vigilance_level != "priority"
+
+
+def test_gate26_longitudinal_delta_handles_duplicates_and_allergies_without_500() -> None:
+    """Regression guard (v2.38.1): `longitudinal_delta` must handle duplicates + allergies + DDIs + 4-axes cleanly."""
+    prof = PatientProfileInput(
+        age_band="40-64",
+        country_iso2="CO",
+        care_setting="icu",
+        renal_status="moderate_ckd",
+        renal_context="aki_unstable",
+        hepatic_status="impaired",
+        hepatic_child_pugh="acute_cholestatic",
+        nutritional_flags=["npo_fasting"],
+        allergies=["penicillin_betalactam"],
+    )
+    an = asyncio.run(
+        run_analysis(
+            AnalyzeRequest(
+                medications=["Enoxaparina", "Apixabán", "Amoxicilina", "Labetalol", "Nifedipino"],
+                profile=prof,
+                previous_round_context=PreviousRoundContextInput(
+                    previous_round_label="Turno 00:00",
+                    previous_alert_ids=["hosp:hepatic:acute_coag_doac:apixaban"],
+                    previous_alert_severities={"hosp:hepatic:acute_coag_doac:apixaban": "critical"},
+                    held_home_medications=["Enalapril", "Empagliflozina"],
+                ),
+                use_live_apis=False,
+            )
+        )
+    )
+    assert an.duplicate_alerts, "Expected anticoagulant duplication alert (enoxaparin + apixaban)"
+    assert an.allergy_alerts, "Expected penicillin allergy alert (amoxicillin)"
+    assert an.longitudinal_delta is not None
+    assert any(aid.startswith("dup:") for aid in an.longitudinal_delta.new_alert_ids)
+    assert any(aid.startswith("allergy:") for aid in an.longitudinal_delta.new_alert_ids)
+    assert "hosp:hepatic:acute_coag_doac:apixaban" in an.longitudinal_delta.persistent_alert_ids
+

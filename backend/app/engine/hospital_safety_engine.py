@@ -909,8 +909,11 @@ def _eval_hepatic_axis(
                     ),
                 )
             elif inn in CHILD_PUGH_C_CONTRA_B_REDUCE_INNS:
+                from app.data.organ_severity_taxonomy import CHILD_PUGH_C_DOSE_CAP_PREFERRED_INNS
+
                 ceiling_note = CHILD_PUGH_SPECIFIC_CEILINGS_ES.get(inn)
-                sev_h: HospitalFindingSeverity = "critical" if cp == "child_c" else "major"
+                is_dose_cap_preferred = inn in CHILD_PUGH_C_DOSE_CAP_PREFERRED_INNS
+                sev_h: HospitalFindingSeverity = "major" if (cp != "child_c" or is_dose_cap_preferred) else "critical"
                 if inn in (BENZOS_AND_Z | SYSTEMIC_OPIOIDS | {"dexmedetomidine", "propofol", "phenobarbital", "lacosamide", "mirtazapine"}):
                     cpc_act = _tr(lang, "Corroborar techo hepático específico en ficha técnica y vigilar signos de acumulación, sedación excesiva o encefalopatía.", "Verify hepatic label ceiling and monitor closely for accumulation, deep sedation, or encephalopathy.", "Confirmar limite hepático em bula e monitorar sinais de acúmulo, sedação ou encefalopatia.")
                     cpc_mon, cpc_labs = ["Perfil hepático (AST/ALT/Bilirrubina)", "Estado mental y sedación"], ["liver_panel", "inr"]

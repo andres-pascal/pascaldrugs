@@ -409,11 +409,14 @@ def run_dead_end_rescue(
                             charge_budget=False,
                         )
             elif step.action_type == "switch_drug" and step.candidate_inn_en and swap_target_drug is not None:
-                # Hard Invariant I2 + EntityRole + HardDiseaseContraindication!
+                # Hard Invariant I2 (v2.37.0): strict OR-family/bridge equivalence + EntityRole + HardDiseaseContraindication!
+                from app.engine.admissibility_gate import is_valid_or_substitute
+
                 t_c = infer_mechanistic_tensor(step.candidate_inn_en)
                 if t_c.therapeutic_entity_role != "standalone_active":
                     continue
-                if not shares_therapeutic_pillar(swap_target_drug.inn_en, step.candidate_inn_en):
+                ok_or_s, _tau_s, _ = is_valid_or_substitute(swap_target_drug.inn_en, step.candidate_inn_en, cond_ids)
+                if not ok_or_s:
                     continue
                 is_hard_blocked, _ = check_hard_disease_contraindication(
                     candidate_inn=step.candidate_inn_en,

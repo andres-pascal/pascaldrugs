@@ -23,7 +23,7 @@
           "rule_id": "acs_dapt_no_omeprazole_with_clopidogrel",
           "blocked_inns": ["omeprazole", "esomeprazole"],
           "blocked_actions": [],
-          "applies_when_source_inns": ["omeprazole", "esomeprazole", "pantoprazole", "rabeprazole"],
+          "applies_when_source_inns": [],
           "reason_es": "En DAPT con clopidogrel tras SCA/stent coronario, las guías ESC/AHA desaconsejan omeprazol y esomeprazol por inhibición CYP2C19 que reduce el metabolito activo de clopidogrel; se describe pantoprazol o rabeprazol como gastroprotección preferente.",
           "source_citation_es": "ESC ACS 2023/2024 · FDA Clopidogrel SPL · CPIC CYP2C19"
         },
@@ -102,7 +102,13 @@
       "hard_contraindications": [
         {
           "rule_id": "ckd_g4_g5_forbid_renal_accumulators",
-          "blocked_inns": ["metformin", "dabigatran", "nitrofurantoin", "glibenclamide", "ibuprofen", "naproxen", "diclofenac", "ketorolac"],
+          "blocked_inns": [
+            "metformin", "dabigatran", "nitrofurantoin", "glibenclamide",
+            "aceclofenac", "acemetacin", "celecoxib", "dexibuprofen", "dexketoprofen", "diclofenac",
+            "etodolac", "etoricoxib", "flurbiprofen", "ibuprofen", "indomethacin", "ketoprofen",
+            "ketorolac", "lornoxicam", "loxoprofen", "lysine clonixinate", "mefenamic acid",
+            "meloxicam", "nabumetone", "naproxen", "nimesulide", "piroxicam", "sulindac", "tenoxicam"
+          ],
           "blocked_actions": [],
           "applies_when_source_inns": [],
           "reason_es": "En ERC G4–G5 (TFGe <30 mL/min) o diálisis, las guías KDIGO y fichas técnicas contraindican metformina (acidosis láctica), dabigatrán, nitrofurantoína, glibenclamida y AINEs sistémicos por acumulación renal y nefrotoxicidad.",
@@ -154,7 +160,11 @@
       "hard_contraindications": [
         {
           "rule_id": "parkinson_no_central_d2_antagonists",
-          "blocked_inns": ["haloperidol", "metoclopramide", "risperidone"],
+          "blocked_inns": [
+            "haloperidol", "metoclopramide", "risperidone", "chlorpromazine", "levomepromazine",
+            "fluphenazine", "zuclopenthixol", "sulpiride", "amisulpride", "tiapride",
+            "paliperidone", "olanzapine", "cinitapride"
+          ],
           "blocked_actions": [],
           "applies_when_source_inns": [],
           "reason_es": "En enfermedad de Parkinson, los antagonistas dopaminérgicos D2 centrales (haloperidol, metoclopramida, risperidona) bloquean el efecto de levodopa y precipitan acinesia grave o síndrome neuroléptico maligno.",
@@ -196,7 +206,12 @@
       "hard_contraindications": [
         {
           "rule_id": "long_qt_forbid_known_tdp_drugs",
-          "blocked_inns": ["haloperidol", "clarithromycin", "citalopram", "escitalopram", "ondansetron"],
+          "blocked_inns": [
+            "haloperidol", "clarithromycin", "citalopram", "escitalopram", "ondansetron",
+            "amiodarone", "sotalol", "dronedarone", "dofetilide", "flecainide",
+            "moxifloxacin", "erythromycin", "methadone", "domperidone", "chlorpromazine",
+            "sulpiride", "quinidine"
+          ],
           "blocked_actions": [],
           "applies_when_source_inns": [],
           "reason_es": "En síndrome de QT largo o antecedente de Torsades de Pointes, fármacos con riesgo conocido de prolongación QTc (haloperidol, claritromicina, citalopram/escitalopram, ondansetrón en dosis altas) elevan el riesgo de arritmia ventricular maligna.",
@@ -221,7 +236,7 @@
       "hard_contraindications": [
         {
           "rule_id": "asthma_no_nonselective_bb",
-          "blocked_inns": ["propranolol", "nadolol", "carvedilol"],
+          "blocked_inns": ["propranolol", "nadolol", "carvedilol", "timolol", "sotalol", "labetalol"],
           "blocked_actions": [],
           "applies_when_source_inns": [],
           "reason_es": "En asma persistente, los betabloqueadores no selectivos (propranolol, nadolol, carvedilol) bloquean receptores β2 bronquiales y pueden desencadenar broncoespasmo grave refractario a SABA.",
@@ -388,7 +403,7 @@
           "rule_id": "gout_xo_no_unadjusted_thiopurine",
           "blocked_inns": ["azathioprine", "mercaptopurine"],
           "blocked_actions": [],
-          "applies_when_source_inns": ["allopurinol", "febuxostat"],
+          "applies_when_source_inns": [],
           "reason_es": "La coadministración de inhibidores de xantina oxidasa (alopurinol/febuxostat) con azatioprina o 6-mercaptopurina bloquea su catabolismo y provoca pancitopenia severa potencialmente mortal (febuxostat está formalmente contraindicado).",
           "source_citation_es": "ACR Gout Guideline · FDA SPL · AEMPS CIMA"
         }
@@ -433,11 +448,19 @@
       },
       "hard_contraindications": [
         {
-          "rule_id": "clozapine_no_myelotoxic_or_abrupt_stop",
+          "rule_id": "clozapine_forbid_myelotoxic",
           "blocked_inns": ["carbamazepine", "metamizole"],
+          "blocked_actions": [],
+          "applies_when_source_inns": [],
+          "reason_es": "En terapia con clozapina están contraindicados de forma incondicional fármacos con riesgo aditivo de agranulocitosis letal (carbamazepina, metamizol), sin importar qué otro medicamento se sustituya.",
+          "source_citation_es": "APA Schizophrenia · FDA Clozapine Boxed Warning · AEMPS CIMA"
+        },
+        {
+          "rule_id": "clozapine_no_abrupt_stop",
+          "blocked_inns": [],
           "blocked_actions": ["deprescribe", "pause_temporary"],
           "applies_when_source_inns": ["clozapine"],
-          "reason_es": "En terapia con clozapina están contraindicados fármacos con riesgo aditivo de agranulocitosis (carbamazepina, metamizol) y la suspensión abrupta desencadena psicosis de rebote y obliga a retitulación completa.",
+          "reason_es": "La suspensión abrupta de clozapina desencadena psicosis de rebote y obliga a retitulación completa bajo control hematológico.",
           "source_citation_es": "APA Schizophrenia · FDA Clozapine Boxed Warning · AEMPS CIMA"
         }
       ],

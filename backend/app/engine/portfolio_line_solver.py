@@ -41,6 +41,7 @@ from app.data.condition_catalog import (
     check_hard_disease_contraindication,
 )
 from app.data.country_health_systems import get_country_formulary_short
+from app.data.ddi_class_rules import find_class_product_ddi
 from app.data.ddi_curated import CURATED_DDI_MAP
 from app.data.drugs_es import DRUG_BY_INN_EN, find_local_drug
 from app.data.mechanistic_tensor import compute_epistemic_min, infer_mechanistic_tensor
@@ -121,6 +122,9 @@ def _passes_unary_hard_constraints(
     )
     has_any_ckd = profile.has_known_ckd or profile.renal_context != "none"
     nutr_flags = set(profile.nutritional_flags or [])
+    from app.engine.admissibility_gate import compute_blocked_by_state, is_allergy_blocked_for_inn
+
+    blocked_state = compute_blocked_by_state(profile)
 
     for inn in line.required_inns:
         if inn not in DRUG_BY_INN_EN:
@@ -128,13 +132,14 @@ def _passes_unary_hard_constraints(
         # H7: Local exclusion on newly introduced drugs
         if inn not in baseline_inns and inn in excluded_inns:
             return False
-        entry = DRUG_BY_INN_EN[inn]
-        atc = (entry.atc_code or "").upper()
-        # H1: Basic declared allergies
-        if "penicil" in allergy_blob and atc.startswith("J01C"):
-            return False
-        if ("aine" in allergy_blob or "nsaid" in allergy_blob) and atc.startswith("M01A"):
-            return False
+        # H1: ALL 10 AllergyTags via canonical allergy engine (0 substring hacks!)
+        if inn not in baseline_inns:
+            alg_blk, _ = is_allergy_blocked_for_inn(inn, profile)
+            if alg_blk:
+                return False
+            # H2-state: 4-axis patient state constraints (Child B/C, AKI, HD, QTc, NPO, etc.)
+            if inn in blocked_state:
+                return False
         # H2: Tensor clinical restrictions (active renal metabolites, slow titration in hospital/acute, NPO oral)
         t = infer_mechanistic_tensor(inn)
         if inn not in baseline_inns:
@@ -175,16 +180,26 @@ def _precompute_pair_penalty(cand_inns: set[str]) -> dict[tuple[str, str], tuple
         for b in sorted_inns[i + 1 :]:
             pair = (a, b)
             ddi = CURATED_DDI_MAP.get(pair)
+            cls_hit = find_class_product_ddi(a, b)
             hard = False
             pen = 0.0
             if ddi is not None:
                 if ddi.severity == "major" and not ddi.spacing_solvable:
                     hard = True
-                    pen += 45.0
+                    pen = max(pen, 45.0)
                 elif ddi.severity == "major":
-                    pen += 12.0
+                    pen = max(pen, 12.0)
                 else:
-                    pen += 10.0
+                    pen = max(pen, 10.0)
+            if cls_hit is not None:
+                cls_rule = cls_hit[0]
+                if cls_rule.severity == "major" and not cls_rule.spacing_solvable:
+                    hard = True
+                    pen = max(pen, 45.0)
+                elif cls_rule.severity == "major":
+                    pen = max(pen, 12.0)
+                else:
+                    pen = max(pen, 10.0)
             # Same-class duplication H4 check (e.g. dual PPI, dual DOAC, dual RAAS, dual statin)
             atc_a, atc_b = atc4_by_inn[a], atc4_by_inn[b]
             if atc_a and atc_a == atc_b and atc_a in ("A02BC", "B01AF", "B01AE", "B01AA", "C09AA", "C09CA", "C10AA", "J05AJ"):
@@ -664,8 +679,14 @@ def run_portfolio_line_optimization(
 
         pleiotropic_shared = sorted([inn for inn, cnt in inn_counts.items() if cnt >= 2])
         counts_after = eval_regimen_inns_fn(resulting_inns)
-        # Never surface a portfolio that increases total risk score or creates new allergies/organ_contra
-        if counts_after.allergies > baseline_counts.allergies or counts_after.organ_contra > baseline_counts.organ_contra:
+        # Never surface a portfolio that increases allergies, organ_contra, major DDIs, duplications, or critical 4-axis traps
+        if (
+            counts_after.allergies > baseline_counts.allergies
+            or counts_after.organ_contra > baseline_counts.organ_contra
+            or counts_after.duplications > baseline_counts.duplications
+            or counts_after.major_ddi > baseline_counts.major_ddi
+            or counts_after.hospital_4axis_critical > baseline_counts.hospital_4axis_critical
+        ):
             continue
         if counts_after.total_risk_score >= baseline_counts.total_risk_score:
             continue

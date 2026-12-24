@@ -68,6 +68,7 @@ from app.schemas import (
     BoxTextMatchResponse,
     DrugPosologyReference,
     DrugSearchItem,
+    FullResolutionBundle,
     GraphAtlasResponse,
     GuidelineCatalogResponse,
     HospitalUnlockRequest,
@@ -753,7 +754,7 @@ def optimize_regimen_endpoint(request: Request, payload: RegimenOptimizeRequest)
     return run_regimen_optimization(payload)
 
 
-@app.post("/api/v1/optimize-regimen/verify-bundle")
+@app.post("/api/v1/optimize-regimen/verify-bundle", response_model=FullResolutionBundle)
 def verify_optimizer_bundle_endpoint(request: Request, payload: RegimenOptimizeRequest):
     """Fast live verification of a clinician-customized problem-by-problem resolution bundle (<10 ms · No-SaMD · 0% PHI)."""
     if payload.profile.is_hospital_setting and not _is_hospital_access_granted(request):

@@ -390,7 +390,7 @@ def compute_driving_safety_summary(
 
 _PENICILLIN_EXACT = {"amoxicillin", "clavulanic acid"}
 _CEPHALOSPORIN_CROSS = {"cefadroxil", "cephalexin"}
-_SULFA_ANTIBIOTIC_EXACT = {"sulfamethoxazole", "dapsone"}
+_SULFA_ANTIBIOTIC_EXACT = {"sulfamethoxazole", "dapsone", "sulfasalazine", "sulfadiazine"}
 _SULFA_NON_ABX = {"furosemide", "hydrochlorothiazide", "gliclazide", "glibenclamide", "celecoxib", "torasemide", "indapamide"}
 _NSAID_ASPIRIN_GROUP = {
     "aspirin", "ibuprofen", "naproxen", "diclofenac", "ketorolac", "ketoprofen",

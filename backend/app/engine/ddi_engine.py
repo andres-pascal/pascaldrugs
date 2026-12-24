@@ -14,6 +14,7 @@ from app.data.cyp_phenoconversion import (
     EnzymeRoleSpec,
 )
 from app.config import settings
+from app.data.ddi_class_rules import find_class_product_ddi
 from app.data.ddi_curated import find_curated_ddi
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.db import lookup_openfda_spl_interaction_pairs_batch
@@ -62,6 +63,10 @@ _ACID_DEPENDENT_CRITICAL_INNS: frozenset[str] = frozenset(
         "bosutinib",
         "neratinib",
         "nilotinib",
+        "acalabrutinib",
+        "ledipasvir",
+        "velpatasvir",
+        "sotorasib",
     }
 )
 
@@ -1579,7 +1584,7 @@ def _detect_pharmacodynamic_interactions_impl(
                 red_flag_symptoms_es=[],
                 symptoms_to_watch_es=[],
                 management_es="Confirmar hoy con el médico o farmacéutico cuál de los dos protectores gástricos dejar en el pastillero.",
-                source="Criterios STOPP / Conciliación Terapéutica",
+                source="Conciliación Terapéutica · FDA SPL / EMA EPAR",
             ),
         )
 
@@ -1966,8 +1971,12 @@ def _detect_pharmacodynamic_interactions_impl(
                 ),
             )
 
-    # 20. VITAL SAFETY RULE (v0.7.0): Nitrates + PDE-5 Inhibitors (Sildenafil/Tadalafil) -> Life-threatening hypotension!
-    nitrates = [d for d in drugs if "nitrate" in PD_RISK_TAGS.get(d.inn_en, set())]
+    # 20. VITAL SAFETY RULE (v0.7.0 + v2.37.0 sGC closure): Nitrates / sGC stimulators + PDE-5 Inhibitors -> Life-threatening hypotension!
+    nitrates = [
+        d
+        for d in drugs
+        if ({"nitrate", "sgc_stimulator"} & PD_RISK_TAGS.get(d.inn_en, set()))
+    ]
     pde5s = [d for d in drugs if "pde5_inhibitor" in PD_RISK_TAGS.get(d.inn_en, set())]
     for nit in nitrates:
         for pde in pde5s:
@@ -2852,6 +2861,55 @@ def analyze_concomitant_interactions(
                     source=curated.source,
                 )
             )
+
+        # 1A-bis. Class-Product DDI Closure Matrix (v2.37.0 · Ola 1):
+        # Fills every intra-class symmetry hole NOT already covered by a curated pair of equal-or-higher severity.
+        cls_hit = find_class_product_ddi(a.inn_en, b.inn_en)
+        if cls_hit is not None:
+            cls_rule, inn_cls_a, inn_cls_b = cls_hit
+            _m_flags_cls = set(profile.metabolic_flags or [])
+            _active_hyperk_only_cls = (
+                "hyperkalemia" in _m_flags_cls
+                and "baseline_qtc_prolonged" not in _m_flags_cls
+                and "hypomagnesemia" not in _m_flags_cls
+                and "hypokalemia" not in _m_flags_cls
+            )
+            _cur_sev_rank = {"major": 3, "moderate": 2, "minor": 1}.get(curated.severity, 0) if curated else 0
+            _cls_sev_rank = {"major": 3, "moderate": 2, "minor": 1}[cls_rule.severity]
+            if not (cls_rule.skip_if_active_hyperkalemia_only and _active_hyperk_only_cls) and _cls_sev_rank > _cur_sev_rank:
+                da_obj = a if a.inn_en == inn_cls_a else b
+                db_obj = b if a.inn_en == inn_cls_a else a
+                da_short = da_obj.inn_es.split(" (")[0].strip()
+                db_short = db_obj.inn_es.split(" (")[0].strip()
+                if cls_rule.mechanism_type in ("PK", "PK+PD"):
+                    pk_covered_pairs.add(pair_key)
+                _merge_or_append_pd(
+                    interactions,
+                    InteractionFinding(
+                        drug_a_es=da_obj.inn_es,
+                        drug_b_es=db_obj.inn_es,
+                        drug_a_en=da_obj.inn_en,
+                        drug_b_en=db_obj.inn_en,
+                        involved_drugs_en=[da_obj.inn_en, db_obj.inn_en],
+                        severity=cls_rule.severity,
+                        actionability_tier=_tier_from_severity(cls_rule.severity),
+                        resolution_owner=cls_rule.resolution_owner,
+                        spacing_solvable=cls_rule.spacing_solvable,
+                        is_often_intentional=cls_rule.is_often_intentional,
+                        interaction_context=_compute_interaction_context([da_obj, db_obj], any_chronic),
+                        mechanism_type=cls_rule.mechanism_type,
+                        shared_pathways=list(cls_rule.shared_pathways),
+                        title_es=cls_rule.title_template_es.format(drug_a=da_short, drug_b=db_short),
+                        patient_title_es=cls_rule.patient_title_template_es.format(drug_a=da_short, drug_b=db_short),
+                        patient_summary_es=cls_rule.patient_summary_template_es.format(drug_a=da_short, drug_b=db_short),
+                        clinical_detail_es=cls_rule.clinical_detail_template_es.format(drug_a=da_short, drug_b=db_short),
+                        red_flag_symptoms_es=list(cls_rule.red_flag_symptoms_es),
+                        symptoms_to_watch_es=list(cls_rule.red_flag_symptoms_es),
+                        management_es=cls_rule.management_template_es.format(drug_a=da_short, drug_b=db_short),
+                        monitoring_labs_es=list(cls_rule.monitoring_labs_es),
+                        source=cls_rule.source,
+                    ),
+                )
 
         # Phenoconversion check in BOTH directions (a -> b and b -> a)
         specs_a = ENZYME_ROLES_BY_DRUG.get(a.inn_en, [])

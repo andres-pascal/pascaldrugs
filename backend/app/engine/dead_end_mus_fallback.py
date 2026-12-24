@@ -26,6 +26,7 @@ from app.data.condition_catalog import (
     CLINICAL_CONDITION_SPECS,
     check_hard_disease_contraindication,
 )
+from app.data.ddi_class_rules import find_class_product_ddi
 from app.data.ddi_curated import CURATED_DDI_MAP
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.local_availability import (
@@ -181,9 +182,9 @@ def _build_problem_constraints_and_pool(
             ddi = CURATED_DDI_MAP.get(tuple(sorted([cand, partner])))
             if ddi is not None and ddi.severity == "major" and not ddi.spacing_solvable:
                 return False
-        # Acenocoumarol shares VKA CYP2C9 mechanism with warfarin against capecitabine/fluorouracil
-        if cand == "acenocoumarol" and (set(other_partners) & {"capecitabine", "fluorouracil"}):
-            return False
+            cls_hit = find_class_product_ddi(cand, partner)
+            if cls_hit is not None and cls_hit[0].severity == "major" and not cls_hit[0].spacing_solvable:
+                return False
         return True
 
     partner_es_lbl = ", ".join(_inn_display_es(p) for p in partner_inns)
@@ -522,18 +523,36 @@ def compute_level2_family_local_fallback(
     if not fam_results:
         return []
 
-    # Filter & rank pre-simulation by local availability + setting compatibility + tau_cons
-    scored_pre: list[tuple[float, float, Any, LocalAvailabilityResult]] = []
-    allergy_blob = " ".join(str(a).lower() for a in (profile.allergies or []))
-    has_severe_renal = profile.renal_status == "severe_ckd" or profile.renal_context in (
-        "aki_unstable", "hemodialysis", "peritoneal_dialysis", "crrt",
+    # Filter & rank pre-simulation via the Single Admissibility Gate (G1–G4: 4-axis state, ALL 10 allergies,
+    # class-product DDI guard, renal metabolites, slow titration, route x setting, local availability)
+    from app.engine.admissibility_gate import (
+        compute_blocked_by_state,
+        evaluate_candidate_admissibility,
+        verify_post_simulation_admissibility,
     )
-    has_any_ckd = profile.has_known_ckd or profile.renal_context != "none"
-    nutr_flags = set(profile.nutritional_flags or [])
+
+    scored_pre: list[tuple[float, float, Any, LocalAvailabilityResult]] = []
+    blocked_state = compute_blocked_by_state(profile, source_inn=src)
 
     for cons in fam_results:
         cand = cons.candidate_inn_en
         if cons.tau_cons < TAU_CONS_MIN_THRESHOLD:
+            continue
+        verdict = evaluate_candidate_admissibility(
+            source_inn=src,
+            candidate_inn=cand,
+            profile=profile,
+            active_inns=active_inns,
+            active_condition_ids=active_condition_ids,
+            excluded_inns=excluded_inns,
+            preferred_local_inns=preferred_local_inns,
+            cima_shortage_inns=cima_shortage_inns,
+            require_or_equivalence=False,
+            require_local_available=True,
+            check_class_ddi_partners=True,
+            blocked_by_state_precomputed=blocked_state,
+        )
+        if not verdict.admissible:
             continue
         avail = resolve_multilevel_availability(
             cand,
@@ -544,26 +563,6 @@ def compute_level2_family_local_fallback(
             cima_shortage_inns=cima_shortage_inns,
             nutritional_flags=profile.nutritional_flags,
         )
-        # Strict local usability gate: must be locally available, non-shortage, and route-compatible!
-        if avail.score <= 0.15 or not avail.setting_compatible or avail.level in ("not_available", "supply_shortage_active"):
-            continue
-        entry = DRUG_BY_INN_EN.get(cand)
-        if entry is None:
-            continue
-        atc = (entry.atc_code or "").upper()
-        if ("penicil" in allergy_blob or "betalact" in allergy_blob) and atc.startswith("J01C"):
-            continue
-        if ("aine" in allergy_blob or "nsaid" in allergy_blob) and atc.startswith("M01A"):
-            continue
-        t_c = infer_mechanistic_tensor(cand)
-        if t_c.active_renal_metabolite_risk == "avoid_ckd3_plus" and has_any_ckd:
-            continue
-        if t_c.active_renal_metabolite_risk == "avoid_ckd4_hd" and has_severe_renal:
-            continue
-        if t_c.onset_titration_profile == "slow_titration_weeks" and (
-            profile.is_hospital_setting or "enteral_tube_sng_peg" in nutr_flags
-        ):
-            continue
         scored_pre.append((avail.score, cons.tau_cons, cons, avail))
 
     scored_pre.sort(key=lambda x: (-x[0], -x[1], x[2].candidate_inn_en))
@@ -590,15 +589,15 @@ def compute_level2_family_local_fallback(
             lang,
             sim_cache=sim_cache,
         )
-        # STRICT SAFETY INVARIANT: A Level-2 family substitute MUST strictly reduce total risk score!
-        # Never trade one drug's hyperkalemia/DDI for an identical class sibling with 0% risk reduction (e.g. Losartan -> Valsartan)!
-        if sim_after.counts.total_risk_score >= baseline_sim_counts.total_risk_score:
-            continue
-        if sim_after.counts.major_ddi > baseline_sim_counts.major_ddi:
-            continue
-        if sim_after.counts.hospital_4axis_critical > baseline_sim_counts.hospital_4axis_critical:
-            continue
-        if sim_after.counts.allergies > baseline_sim_counts.allergies:
+        # STRICT COUPLED POST-SIM GATE (G5): must strictly drop risk without introducing ANY allergy,
+        # organ_contra, duplication, PGx clash, major DDI, or critical/major 4-axis trap!
+        ok_post, _ = verify_post_simulation_admissibility(
+            counts_before=baseline_sim_counts,
+            counts_after=sim_after.counts,
+            require_strict_risk_drop=True,
+            forbid_major_hosp_increase=True,
+        )
+        if not ok_post or sim_after.counts.major_ddi > baseline_sim_counts.major_ddi:
             continue
 
         red_pct = max(

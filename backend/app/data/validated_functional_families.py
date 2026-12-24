@@ -246,6 +246,13 @@ VALIDATED_FUNCTIONAL_FAMILIES: tuple[ValidatedFunctionalFamily, ...] = (
     ),
     # --- Glycemic Control ---
     ValidatedFunctionalFamily(
+        family_id="fam:dm2_biguanide",
+        label_es="Biguanidas (sensibilizador insulínico oral · evitar en TFGe <30 / acidosis / NPO)",
+        mechanism_summary_es="Reducción de gluconeogénesis hepática (metformina).",
+        members=frozenset({"metformin"}),
+        primary_clinical_domain_es="Endocrinología",
+    ),
+    ValidatedFunctionalFamily(
         family_id="fam:dm2_sglt2i",
         label_es="Inhibidores SGLT2 (glucosúricos cardioprotectores/nefroprotectores)",
         mechanism_summary_es="Inhibición SGLT2 proximal (pausar en NPO/cirugía/CAD euglucémica).",
@@ -350,6 +357,34 @@ VALIDATED_FUNCTIONAL_FAMILIES: tuple[ValidatedFunctionalFamily, ...] = (
         mechanism_summary_es="Antagonismo D2/5-HT2A con perfiles diferenciados de QTc y sedación.",
         members=frozenset({"aripiprazole", "olanzapine", "risperidone", "quetiapine"}),
         primary_clinical_domain_es="Psiquiatría",
+    ),
+    ValidatedFunctionalFamily(
+        family_id="fam:antipsychotic_typical_d2",
+        label_es="Antipsicóticos típicos de alto bloqueo D2 (evitar en Parkinson / QT largo)",
+        mechanism_summary_es="Antagonismo D2 nigroestriatal potente (haloperidol, clorpromazina, levomepromazina).",
+        members=frozenset({"haloperidol", "chlorpromazine", "levomepromazine", "fluphenazine"}),
+        primary_clinical_domain_es="Psiquiatría / Neurología",
+    ),
+    ValidatedFunctionalFamily(
+        family_id="fam:parkinson_adjunct_nmda",
+        label_es="Adyuvantes dopaminérgicos / antagonistas NMDA en Parkinson (amantadina)",
+        mechanism_summary_es="Modulación NMDA/dopaminérgica antidiscinética (eliminación renal; vigilar QTc y tiazidas).",
+        members=frozenset({"amantadine"}),
+        primary_clinical_domain_es="Neurología",
+    ),
+    ValidatedFunctionalFamily(
+        family_id="fam:parkinson_d2_agonist",
+        label_es="Agonistas dopaminérgicos no ergóticos en Parkinson (rotigotina / pramipexol / ropinirol)",
+        mechanism_summary_es="Agonismo D2/D3 directo (rotigotina transdérmica sin secreción tubular renal ni interacción tiazídica).",
+        members=frozenset({"rotigotine", "pramipexole", "ropinirole"}),
+        primary_clinical_domain_es="Neurología",
+    ),
+    ValidatedFunctionalFamily(
+        family_id="fam:immunosuppressant_antimetabolite",
+        label_es="Antimetabolitos inmunosupresores (tiopurinas vs micofenolato)",
+        mechanism_summary_es="Inhibición de síntesis de purinas (micofenolato evita dependencia de xantina oxidasa y TPMT/NUDT15).",
+        members=frozenset({"azathioprine", "mycophenolate"}),
+        primary_clinical_domain_es="Inmunología / Trasplante",
     ),
     # --- Analgesia & Inflammation ---
     ValidatedFunctionalFamily(
@@ -511,12 +546,13 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         rationale_es="Anticoagulación directa Xa con menor dependencia de aclaramiento renal frente a dabigatrán.",
         forbidden_conditions=frozenset({"mechanical_heart_valve", "obstetric_vte_pregnancy"}),
     ),
-    # Antihypertensive / RAAS / MRA bridges (STRICTLY guarded against HFrEF & Cirrhosis!)
+    # Antihypertensive / RAAS / MRA bridges (STRICTLY guarded against HFrEF, Cirrhosis & Pregnancy!)
     AllowedCrossFamilyBridge(
         from_family_id="fam:raas_acei",
         to_family_id="fam:raas_arb",
         tau_base=0.90,
         rationale_es="Bloqueo SRAA equivalente evitando acumulación de bradicinina (tos/angioedema).",
+        forbidden_conditions=frozenset({"obstetric_vte_pregnancy"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:raas_arb",
@@ -543,6 +579,7 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:diuretic_loop",
         tau_base=0.70,
         rationale_es="Puente descongestivo/antihipertensivo que promueve excreción renal de potasio.",
+        forbidden_conditions=frozenset({"hfref_four_pillars", "cirrhosis_ascites"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:diuretic_mra",
@@ -617,10 +654,48 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         rationale_es="Control glucémico oral sin riesgo grave de hipoglucemia en ERC o adulto mayor.",
     ),
     AllowedCrossFamilyBridge(
+        from_family_id="fam:dm2_biguanide",
+        to_family_id="fam:dm2_dpp4",
+        tau_base=0.76,
+        rationale_es="Relevo glucémico oral seguro en ERC G4–G5 (linagliptina sin ajuste renal).",
+    ),
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:dm2_sglt2i",
+        to_family_id="fam:dm2_dpp4",
+        tau_base=0.72,
+        rationale_es="Control glucémico oral cuando iSGLT2 está contraindicado o en pausa.",
+    ),
+    AllowedCrossFamilyBridge(
         from_family_id="fam:dm2_sglt2i",
         to_family_id="fam:dm2_basal_insulin",
         tau_base=0.74,
         rationale_es="Puente glucémico hospitalario seguro cuando iSGLT2 debe pausarse por NPO o riesgo de CAD euglucémica.",
+    ),
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:dm2_biguanide",
+        to_family_id="fam:dm2_basal_insulin",
+        tau_base=0.74,
+        rationale_es="Puente glucémico hospitalario seguro cuando metformina se pausa por LRA, ERC grave, acidosis o NPO.",
+    ),
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:dm2_sulfonylurea",
+        to_family_id="fam:dm2_basal_insulin",
+        tau_base=0.72,
+        rationale_es="Transición glucémica hospitalaria titulable evitando hipoglucemia prolongada por sulfonilureas.",
+    ),
+    # Antipsychotic D2 -> Atypical low-D2 bridge (Parkinson / QT / EPS)
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:antipsychotic_typical_d2",
+        to_family_id="fam:antipsychotic_atypical",
+        tau_base=0.78,
+        rationale_es="Control de agitación/psicosis reduciendo bloqueo D2 nigroestriatal (quetiapina preferida en Parkinson).",
+    ),
+    # Parkinson adjunct NMDA (Amantadine) -> Non-ergot D2 agonist (Rotigotine) bridge
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:parkinson_adjunct_nmda",
+        to_family_id="fam:parkinson_d2_agonist",
+        tau_base=0.76,
+        rationale_es="Alternativa antiparkinsoniana dopaminérgica libre de secreción tubular renal (evita toxicidad SNC con tiazidas/ERC).",
     ),
     # Analgesia bridges
     AllowedCrossFamilyBridge(

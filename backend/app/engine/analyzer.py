@@ -1885,13 +1885,23 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                     f"Contexto PGx poblacional ({pgx.gene}, {pgx.cpic_level}): ~{pgx.actionable_population_pct:.1f}% accionable en {pgx.reference_population_es}."
                 )
 
-        # 4f. Pregnancy, Lactation, Renal/Hepatic, Age, Beers/ACB, and Boxed Warning alerts
+        # 4f. Typed Organ & Life-Stage Severity Taxonomy (Ola 3 · v2.37.0 — ZERO fragile Spanish substring regex!)
+        from app.data.organ_severity_taxonomy import (
+            classify_lactation_alert_tier,
+            classify_pediatric_alert_tier,
+            classify_pregnancy_alert_tier,
+            classify_renal_alert_tier,
+        )
+
         if pv.pregnancy_alert_es:
-            if drug.inn_en in _PREGNANCY_TERATOGEN_INNS:
+            preg_tier = classify_pregnancy_alert_tier(
+                drug.inn_en, in_pregnancy_alerts_dict=(drug.inn_en in PREGNANCY_ALERTS_ES)
+            )
+            if preg_tier == "contraindicated_avoid" or drug.inn_en in _PREGNANCY_TERATOGEN_INNS:
                 score += 55
                 tiers_for_drug.append("avoid_modify")
                 reasons_clinical.append(f"Alerta embarazo: {pv.pregnancy_alert_es}")
-            elif drug.inn_en in PREGNANCY_ALERTS_ES:
+            elif preg_tier == "dose_reduce_adjust":
                 score += 22
                 tiers_for_drug.append("adjust_monitor")
                 reasons_clinical.append(f"Seguimiento obstétrico especializado: {pv.pregnancy_alert_es}")
@@ -1901,40 +1911,25 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_patient.append(f"Embarazo: {pv.pregnancy_alert_es}")
             reasons_caregiver.append(f"Embarazo: {pv.pregnancy_alert_es}")
         if pv.lactation_alert_es:
-            lact_low = pv.lactation_alert_es.lower()
-            is_lact_compatible = any(
-                tok in lact_low
-                for tok in (
-                    "compatible con la lactancia",
-                    "compatible en lactancia",
-                    "compatible",
-                    "bajo riesgo en lactancia",
-                    "primera línea en lactancia",
-                    "1.ª línea en lactancia",
-                )
-            ) and not any(
-                neg in lact_low
-                for neg in (
-                    "contraindic",
-                    "evitar",
-                    "suspender",
-                    "riesgo alto",
-                    "tóxic",
-                    "toxic",
-                    "no se recomienda",
-                    "incompatib",
-                )
+            lact_tier = classify_lactation_alert_tier(
+                drug.inn_en, in_lactation_alerts_dict=False
             )
-            if is_lact_compatible:
+            if lact_tier == "preferred_titrate_monitor":
                 reasons_patient.append(f"Lactancia materna (compatible): {pv.lactation_alert_es}")
                 reasons_caregiver.append(f"Lactancia materna (compatible): {pv.lactation_alert_es}")
                 reasons_clinical.append(f"Lactancia (referencia compatible): {pv.lactation_alert_es}")
-            else:
+            elif lact_tier == "contraindicated_avoid":
                 score += 48
                 tiers_for_drug.append("avoid_modify")
                 reasons_patient.append(f"Lactancia materna: {pv.lactation_alert_es}")
                 reasons_caregiver.append(f"Lactancia materna: {pv.lactation_alert_es}")
                 reasons_clinical.append(f"Alerta lactancia: {pv.lactation_alert_es}")
+            else:
+                score += 22
+                tiers_for_drug.append("adjust_monitor")
+                reasons_patient.append(f"Lactancia materna (vigilar): {pv.lactation_alert_es}")
+                reasons_caregiver.append(f"Lactancia materna (vigilar): {pv.lactation_alert_es}")
+                reasons_clinical.append(f"Precaución lactancia: {pv.lactation_alert_es}")
         # Deterministic Apixaban ABC dose-reduction awareness cue (ESC FA 2024 / FDA Eliquis SPL — 100% No-SaMD)
         if drug.inn_en == "apixaban" and profile.age_band == "80+" and profile.weight_kg is not None and profile.weight_kg <= 60.0:
             abc_cue = (
@@ -1958,32 +1953,20 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             if asra_cue not in reasons_clinical:
                 reasons_clinical.append(asra_cue)
         if pv.organ_function_alerts_es:
-            # Separate renal vs hepatic organ alerts so purely hepatic notes NEVER fire severe_ckd +50 red alarms,
-            # and KDIGO-recommended renal titration drugs (e.g. insulins, calcitriol) remain adjust_monitor instead of avoid_modify!
-            _RENAL_TITRATION_SAFE_INNS = frozenset(
-                {
-                    "insulin glargine",
-                    "insulin degludec",
-                    "insulin aspart",
-                    "insulin lispro",
-                    "insulin isophane",
-                    "insulin regular",
-                    "calcitriol",
-                    "paromomycin",
-                }
-            )
             has_renal_organ_note = any(a.startswith("Función renal:") for a in pv.organ_function_alerts_es)
             has_hepatic_organ_note = any(a.startswith("Función hepática:") for a in pv.organ_function_alerts_es)
             if has_renal_organ_note:
-                if profile.renal_status == "severe_ckd" and drug.inn_en not in _RENAL_TITRATION_SAFE_INNS:
+                r_tier = classify_renal_alert_tier(drug.inn_en, profile.renal_status)
+                if r_tier == "contraindicated_avoid":
                     score += 50
                     tiers_for_drug.append("avoid_modify")
-                elif drug.inn_en in _RENAL_TITRATION_SAFE_INNS:
-                    score += 10
-                    tiers_for_drug.append("adjust_monitor")
-                else:
+                elif r_tier == "dose_reduce_adjust":
                     score += 24
                     tiers_for_drug.append("adjust_monitor")
+                else:
+                    # preferred_titrate_monitor (e.g. insulin glargine, calcitriol): helpful titration cue, NEVER red!
+                    score += 6
+                    tiers_for_drug.append("reference_only")
             if has_hepatic_organ_note:
                 score += 24
                 tiers_for_drug.append("adjust_monitor")
@@ -1994,35 +1977,20 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_caregiver.extend(pv.organ_function_alerts_es)
             reasons_clinical.extend(pv.organ_function_alerts_es)
         if pv.age_alerts_es:
-            is_reye_ped = profile.age_band == "0-17" and drug.inn_en in ("aspirin", "bismuth subsalicylate")
-            is_ped_boxed_opioid = (
-                profile.age_band == "0-17"
-                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
-                and drug.inn_en in ("codeine", "tramadol")
-            )
-            is_ped_u6_otc = (
-                profile.age_band == "0-17"
-                and profile.pediatric_sub_band in ("0-2", "3-5")
-                and drug.inn_en in ("chlorpheniramine", "dexchlorpheniramine", "phenylephrine", "pseudoephedrine", "dextromethorphan", "metoclopramide")
-            )
-            is_ped_restricted_abx = (
-                profile.age_band == "0-17"
-                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
-                and drug.inn_en in ("ciprofloxacin", "levofloxacin", "moxifloxacin", "tetracycline", "doxycycline")
+            ped_tier = (
+                classify_pediatric_alert_tier(drug.inn_en, profile.pediatric_sub_band)
+                if profile.age_band == "0-17"
+                else None
             )
             is_high_beers_ger = profile.age_band in ("65-79", "80+") and (
                 ACB_SCORE_BY_INN.get(drug.inn_en, 0) >= 2
                 or drug.inn_en in ("glibenclamide", "chlorpheniramine", "dexchlorpheniramine", "doxylamine", "pridinol", "cyclobenzaprine", "diazepam", "amitriptyline")
             )
-            if is_reye_ped or is_ped_boxed_opioid:
-                score += 68
-                tiers_for_drug.append("avoid_modify")
-            elif is_ped_u6_otc:
+            if ped_tier == "contraindicated_avoid":
                 score += 60
                 tiers_for_drug.append("avoid_modify")
-            elif is_ped_restricted_abx:
-                score += 48
-                tiers_for_drug.append("avoid_modify")
+            elif ped_tier == "preferred_titrate_monitor":
+                tiers_for_drug.append("reference_only")
             elif is_high_beers_ger and (profile.is_frail_older_adult or profile.age_band == "80+" or drug.prescription_source != "prescribed_md"):
                 score += 48
                 tiers_for_drug.append("avoid_modify")
@@ -2035,9 +2003,35 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             reasons_patient.extend(pv.age_alerts_es)
             reasons_caregiver.extend(pv.age_alerts_es)
             reasons_clinical.extend(pv.age_alerts_es)
+        # Proactive Baseline Hard Disease Contraindication Audit (v2.37.0 · Ola 2):
+        # Evaluates unconditional patient-disease contraindications (applies_when_source_inns == empty) on
+        # explicitly declared conditions (e.g., apixaban in mechanical_heart_valve, diltiazem in hfref_four_pillars,
+        # brivudine in oncology_fluoropyrimidine, carbamazepine/metamizole in clozapine) directly in /analyze!
+        _decl_ids_set = {dc.condition_id for dc in (request.declared_conditions or [])}
+        if _decl_ids_set:
+            from app.data.condition_catalog import check_hard_disease_contraindication
+
+            _hd_blk, _hd_reason = check_hard_disease_contraindication(
+                candidate_inn=drug.inn_en,
+                action_type="switch_drug",
+                active_condition_ids=list(_decl_ids_set),
+                source_inn="",
+            )
+            if _hd_blk and _hd_reason:
+                score += 65
+                tiers_for_drug.append("avoid_modify")
+                hd_msg = f"Contraindicación clínica por enfermedad declarada: {_hd_reason}"
+                if hd_msg not in reasons_clinical:
+                    reasons_clinical.append(hd_msg)
+                    reasons_patient.append(
+                        f"Alerta prioritaria: {drug.inn_es} suele evitarse o estar contraindicado en la condición clínica declarada."
+                    )
+                    reasons_caregiver.append(
+                        f"Revisar con el médico tratante: {drug.inn_es} presenta contraindicación en la condición declarada."
+                    )
+
         # Proactive HBV mandatory co-coverage check (v2.36.1 P1-B):
         # If hbv_chronic_coinfection is declared with HIV ART lacking TDF/TAF/entecavir, warn explicitly!
-        _decl_ids_set = {dc.condition_id for dc in (request.declared_conditions or [])}
         _hiv_backbone_set = {"dolutegravir", "bictegravir", "rilpivirine", "lamivudine", "emtricitabine", "abacavir", "efavirenz", "darunavir"}
         _hbv_active_set = {"tenofovir disoproxil", "tenofovir alafenamide", "entecavir"}
         _regimen_inns_set = {nd.inn_en for nd in active_drugs}

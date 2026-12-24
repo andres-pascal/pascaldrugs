@@ -1930,6 +1930,79 @@ def _apply_v2320_renal_parity_expansion() -> None:
             RENAL_ALERTS_ES[inn] = payload
 
 
+def _apply_v2370_class_symmetry_hydration() -> None:
+    """Deterministic ATC-derived PD_RISK_TAGS & PK ENZYME_ROLES symmetry hydration (Ola 1 · v2.37.0).
+
+    Closes sibling tag omissions across all 1,171+ catalog INNs (and all future wave packs):
+    - Parenteral anticoagulants (heparin/dalteparin/tinzaparin/fondaparinux/argatroban) -> 'anticoagulant'
+    - P-CABs & all A02BC -> 'ppi' (closes PPI+P-CAB duplication in Rule 14a)
+    - All C10AA statins (incl. lovastatin, pitavastatin) -> 'statin' + 'myopathy_risk'
+    - All C03AA/BA/CA diuretics (incl. bumetanide, metolazone) -> 'diuretic' + 'k_depleting_diuretic'
+    - All C01DA nitrates (incl. isosorbide dinitrate) -> 'nitrate'; sGC stimulators -> 'sgc_stimulator'
+    - All G04BE PDE-5 inhibitors (incl. vardenafil, avanafil) -> 'pde5_inhibitor'
+    - Missing sibling PK enzyme roles (P-gp inducers, CYP3A4 ICS, CYP2C9 sulfonylureas)
+    """
+    from app.data.drugs_es import DRUG_CATALOG
+
+    for drug in DRUG_CATALOG:
+        inn = drug.inn_en.lower()
+        codes = [drug.atc_code or ""] + list(getattr(drug, "secondary_atc_codes", ()) or ())
+        atc_up = [(c or "").upper().strip() for c in codes if c]
+        tags = PD_RISK_TAGS.setdefault(inn, set())
+
+        if any(c.startswith(("B01AA", "B01AB", "B01AE", "B01AF")) for c in atc_up) or inn in ("fondaparinux", "argatroban"):
+            tags.update({"anticoagulant", "bleeding_risk"})
+        if any(c.startswith("A02BC") for c in atc_up) or inn in ("vonoprazan", "fexuprazan", "tegoprazan"):
+            tags.add("ppi")
+        if any(c.startswith("C10AA") for c in atc_up):
+            tags.update({"statin", "myopathy_risk"})
+        if any(c.startswith(("C03AA", "C03BA", "C03CA")) for c in atc_up):
+            tags.update({"diuretic", "k_depleting_diuretic"})
+        if any(c.startswith("C01DA") for c in atc_up) or inn in ("nicorandil", "sodium nitrite"):
+            tags.add("nitrate")
+        if inn in ("riociguat", "vericiguat"):
+            tags.add("sgc_stimulator")
+        if any(c.startswith("G04BE") for c in atc_up):
+            tags.add("pde5_inhibitor")
+
+    # Backfill verified missing sibling PK enzyme roles (FDA SPL / EMA EPAR) without duplicating existing entries
+    sibling_pk_roles: dict[str, list[EnzymeRoleSpec]] = {
+        "enzalutamide": [
+            EnzymeRoleSpec("P-gp", "inducer", "strong", note_es="Inductor potente de P-gp/CYP3A4 (reduce exposición de DOACs incluyendo dabigatrán/edoxabán)"),
+        ],
+        "apalutamide": [
+            EnzymeRoleSpec("P-gp", "inducer", "strong", note_es="Inductor potente de P-gp/CYP3A4 (reduce exposición de DOACs)"),
+        ],
+        "phenytoin": [
+            EnzymeRoleSpec("P-gp", "inducer", "strong", note_es="Inductor potente de P-gp/CYP3A4 (reduce eficacia de DOACs)"),
+        ],
+        "phenobarbital": [
+            EnzymeRoleSpec("P-gp", "inducer", "strong", note_es="Inductor potente de P-gp/CYP3A4 (reduce eficacia de DOACs)"),
+        ],
+        "budesonide": [
+            EnzymeRoleSpec("CYP3A4", "substrate", "sensitive", note_es="Sustrato CYP3A4 sensible (riesgo de síndrome de Cushing con inhibidores potentes CYP3A4)"),
+        ],
+        "mometasone": [
+            EnzymeRoleSpec("CYP3A4", "substrate", "sensitive", note_es="Sustrato CYP3A4 sensible (riesgo de síndrome de Cushing con inhibidores potentes CYP3A4)"),
+        ],
+        "glimepiride": [
+            EnzymeRoleSpec("CYP2C9", "substrate", "major", note_es="Sustrato principal CYP2C9 (riesgo de hipoglucemia severa con inhibidores CYP2C9)"),
+        ],
+        "gliclazide": [
+            EnzymeRoleSpec("CYP2C9", "substrate", "major", note_es="Sustrato principal CYP2C9 (riesgo de hipoglucemia severa con inhibidores CYP2C9)"),
+        ],
+    }
+    for inn, specs in sibling_pk_roles.items():
+        existing = list(ENZYME_ROLES_BY_DRUG.get(inn, []))
+        existing_keys = {(r.enzyme, r.role) for r in existing}
+        for sp in specs:
+            if (sp.enzyme, sp.role) not in existing_keys:
+                existing.append(sp)
+                existing_keys.add((sp.enzyme, sp.role))
+        ENZYME_ROLES_BY_DRUG[inn] = existing
+
+
 _normalize_pd_risk_tags_v2310()
 _backfill_hemato_immuno_pd_tags_v2312()
 _apply_v2320_renal_parity_expansion()
+_apply_v2370_class_symmetry_hydration()

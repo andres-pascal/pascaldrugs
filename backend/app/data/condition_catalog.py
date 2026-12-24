@@ -96,13 +96,14 @@ _CIRRHOSIS_VASODILATOR_FORBIDDEN: frozenset[str] = frozenset(
 _ESBL_NON_CARBAPENEM_FORBIDDEN: frozenset[str] = frozenset(
     {
         "cefepime", "ceftazidime", "ceftriaxone", "cefotaxime", "piperacillin/tazobactam",
-        "amoxicillin", "amoxicillin/clavulanic acid", "ampicillin/sulbactam",
+        "amoxicillin", "ampicillin",
     }
 )
 _HBV_ACTIVE_NUC_INNS: frozenset[str] = frozenset(
     {"tenofovir disoproxil", "tenofovir alafenamide", "entecavir"}
 )
-_SGLT2I_INNS: frozenset[str] = frozenset({"empagliflozin", "dapagliflozin", "canagliflozin", "ertugliflozin"})
+_SGLT2I_INNS: frozenset[str] = frozenset({"empagliflozin", "dapagliflozin", "canagliflozin"})
+from app.data.hospital_safety_catalog import SYSTEMIC_NSAIDS as _SYSTEMIC_NSAID_BLOCK_INNS
 
 CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
     "mechanical_heart_valve": ClinicalConditionSpec(
@@ -120,10 +121,18 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 rule_id="mech_valve_no_doac",
                 condition_id="mechanical_heart_valve",
                 blocked_inns=_DOAC_INNS,
+                applies_when_source_inns=frozenset(),
+                reason_es="En prótesis valvular mecánica o SAF de alto riesgo, las guías ESC/AHA contraindican de forma incondicional los anticoagulantes orales directos (ACOD) por mayor riesgo trombótico y hemorrágico; se mantiene AVK (warfarina/acenocumarol) o puente hospitalario supervisado con HBPM/HNF.",
+                source_citation_es="ESC/EACTS Valvulopatías · AHA/ACC · RE-ALIGN / PROACT Xa",
+            ),
+            HardDiseaseContraindication(
+                rule_id="mech_valve_no_vka_abrupt_stop",
+                condition_id="mechanical_heart_valve",
+                blocked_inns=frozenset(),
                 blocked_actions=frozenset({"deprescribe", "pause_temporary"}),
                 applies_when_source_inns=_VKA_INNS,
-                reason_es="En prótesis valvular mecánica o SAF de alto riesgo, las guías ESC/AHA contraindican los anticoagulantes orales directos (ACOD) por mayor riesgo trombótico y hemorrágico; se mantiene AVK (warfarina/acenocumarol) o puente hospitalario supervisado con HBPM/HNF.",
-                source_citation_es="ESC/EACTS Valvulopatías · AHA/ACC · RE-ALIGN / PROACT Xa",
+                reason_es="En prótesis valvular mecánica, suspender o pausar AVK sin puente hospitalario con HBPM/HNF conlleva altísimo riesgo de trombosis valvular.",
+                source_citation_es="ESC/EACTS Valvulopatías · AHA/ACC",
             ),
         ),
         bibliographic_note_es="Referencia ESC/AHA: en prótesis valvular mecánica los ACOD están contraindicados; la anticoagulación oral se apoya en AVK con control estrecho de INR (o puente supervisado con HBPM/HNF si se requiere interrupción).",
@@ -176,6 +185,14 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 reason_es="En insuficiencia cardíaca con fracción de eyección reducida (IC-FEr), los calcioantagonistas no dihidropiridínicos (verapamilo, diltiazem) son inotrópicos negativos con contraindicación Clase III (daño) por riesgo de descompensación aguda y bloqueo AV.",
                 source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF 2022 · FDA SPL",
             ),
+            HardDiseaseContraindication(
+                rule_id="hfref_forbid_class_iii_harm",
+                condition_id="hfref_four_pillars",
+                blocked_inns=frozenset({"pioglitazone", "saxagliptin", "flecainide", "propafenone", "dronedarone", "cilostazol", "doxazosin", "prazosin", "terazosin", "moxonidine"}) | _SYSTEMIC_NSAID_BLOCK_INNS,
+                applies_when_source_inns=frozenset(),
+                reason_es="En IC-FEr, las guías ESC/AHA clasifican como Clase III (daño) tiazolidinedionas, saxagliptina, antiarrítmicos Clase IC/dronedarona, cilostazol, α1-bloqueadores/moxonidina y AINEs sistémicos por retención hidrosalina, arritmia o mayor mortalidad.",
+                source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF 2022 · ALLHAT",
+            ),
         ),
         bibliographic_note_es="Referencia ESC IC 2023: los 4 pilares (ARNI/IECA + betabloqueador con evidencia + ARM + iSGLT2) son complementarios (AND), no intercambiables entre sí; ante hiperkalemia leve-moderada se valoran quelantes de K+ (patiromer/SZC) o ajuste coordinado antes de abandonar pilares.",
     ),
@@ -203,9 +220,9 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
             HardDiseaseContraindication(
                 rule_id="cirrhosis_ascites_no_vasodilator_or_szc",
                 condition_id="cirrhosis_ascites",
-                blocked_inns=_CIRRHOSIS_VASODILATOR_FORBIDDEN,
-                applies_when_source_inns=frozenset({"spironolactone", "eplerenone", "furosemide", "torasemide", "carvedilol", "propranolol", "nadolol"}),
-                reason_es="En cirrosis descompensada con ascitis o vasodilatación esplácnica, las guías EASL/AASLD desaconsejan vasodilatadores arteriales periféricos (hidralazina, doxazosina, clonidina) por riesgo de hipotensión refractaria y síndrome hepatorrenal, así como ciclosilicato de zirconio sódico (SZC) por su aporte de sodio (~400 mg Na+ por 5 g).",
+                blocked_inns=_CIRRHOSIS_VASODILATOR_FORBIDDEN | _SYSTEMIC_NSAID_BLOCK_INNS,
+                applies_when_source_inns=frozenset(),
+                reason_es="En cirrosis descompensada con ascitis, las guías EASL/AASLD contraindican de forma incondicional vasodilatadores arteriales periféricos (hidralazina, doxazosina, clonidina), AINEs sistémicos (riesgo de síndrome hepatorrenal y HDA) y ciclosilicato de zirconio sódico (SZC, sobrecarga de sodio).",
                 source_citation_es="EASL Decompensated Cirrhosis · AASLD Ascites 2021 · Baveno VII",
             ),
         ),
@@ -252,7 +269,7 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
             HardDiseaseContraindication(
                 rule_id="esophagitis_cd_no_antacid_or_deprescribe",
                 condition_id="esophagitis_la_cd_barrett_ugib",
-                blocked_inns=frozenset({"almagate", "sucralfate", "sodium alginate", "famotidine", "cimetidine", "ranitidine", "magaldrate", "aluminum hydroxide", "calcium carbonate"}),
+                blocked_inns=frozenset({"almagate", "sucralfate", "sodium alginate", "famotidine", "calcium carbonate"}),
                 blocked_actions=frozenset({"deprescribe", "pause_temporary"}),
                 applies_when_source_inns=_PPI_PCAB_INNS,
                 reason_es="En esofagitis erosiva Los Ángeles C/D, esófago de Barrett o úlcera/HDA reciente, las guías ACG/AGA establecen que la supresión ácida potente con IBP (o P-CAB) es obligatoria y NO debe degradarse a antiácidos/almagato, antagonistas H2 ni deprescripción.",
@@ -389,6 +406,16 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
         guideline_ids=("oral_oncology_targeted_esmo_asco_fda", "pgx_cpic_fda_aemps"),
         abandonment_policy="never_abandon",
         anchor_role_overrides={"capecitabine": "protected_anchor", "fluorouracil": "protected_anchor", "oxaliplatin": "protected_anchor"},
+        hard_contraindications=(
+            HardDiseaseContraindication(
+                rule_id="fluoropyrimidine_forbid_brivudine",
+                condition_id="oncology_fluoropyrimidine",
+                blocked_inns=frozenset({"brivudine"}),
+                applies_when_source_inns=frozenset(),
+                reason_es="Brivudina inhibe irreversiblemente la enzima DPD y causa toxicidad quimioterápica letal con capecitabina o 5-fluorouracilo (contraindicación absoluta con lavado mínimo ≥4 semanas).",
+                source_citation_es="EMA PRAC / AEMPS Nota de Seguridad · SmPC §4.3",
+            ),
+        ),
         bibliographic_note_es="Referencia CPIC Nivel A / EMA / AEMPS (DPYD): en metabolizador intermedio DPYD (actividad 1,0–1,5) las guías describen reducir la dosis inicial de fluoropirimidina ~50 % con titulación guiada por toxicidad; en metabolizador pobre (actividad 0–0,5) se evita fluoropirimidina. Con warfarina (Boxed Warning), el efecto coagulante persiste hasta 4 semanas tras finalizar capecitabina.",
     ),
     "bipolar_lithium": ClinicalConditionSpec(
@@ -437,8 +464,8 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 rule_id="obstetric_lactation_avoid_doac",
                 condition_id="obstetric_vte_pregnancy",
                 blocked_inns=_DOAC_INNS,
-                applies_when_source_inns=frozenset({"enoxaparin", "heparin", "dalteparin", "warfarin", "acenocoumarol"}),
-                reason_es="Durante embarazo y lactancia materna, las guías ASH/ACOG/ESC evitan los ACOD por paso placentario/lácteo insuficiente en seguridad; se prefieren HBPM (enoxaparina) o warfarina (en lactancia).",
+                applies_when_source_inns=frozenset(),
+                reason_es="Durante embarazo y lactancia materna, las guías ASH/ACOG/ESC contraindican de forma incondicional los ACOD por paso placentario/lácteo insuficiente en seguridad; se prefieren HBPM (enoxaparina) o warfarina (en lactancia).",
                 source_citation_es="ASH VTE Pregnancy · ESC Pregnancy 2018/2024 · LactMed / e-lactancia",
             ),
         ),
@@ -592,9 +619,15 @@ def infer_contextual_conditions(
         _add("autoimmune_dmard_mtx")
         bindings.append(IndicationDrugBinding("methotrexate", "autoimmune_dmard_mtx", "inferred_from_regimen"))
 
-    # 3k. Obstetric / lactation anticoagulation or HTN
-    if (profile.pregnant or profile.lactating) and bool(inns & {"enoxaparin", "heparin", "dalteparin", "warfarin", "labetalol", "methyldopa", "nifedipine"}):
+    # 3k. Obstetric / lactation anticoagulation, HTN or active pregnancy/lactation with DOACs
+    if (profile.pregnant or profile.lactating) and (
+        bool(inns & ({"enoxaparin", "heparin", "dalteparin", "warfarin", "labetalol", "methyldopa", "nifedipine"} | _DOAC_INNS))
+    ):
         _add("obstetric_vte_pregnancy")
+
+    # 3k-bis. Baseline prolonged QTc flag -> long_qt_congenital_or_tdp
+    if "baseline_qtc_prolonged" in met_flags:
+        _add("long_qt_congenital_or_tdp")
 
     # 3l. SGLT2i in NPO / acidosis / DKA
     if bool(inns & _SGLT2I_INNS) and (

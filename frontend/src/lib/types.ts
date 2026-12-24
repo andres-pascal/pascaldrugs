@@ -2777,6 +2777,22 @@ export interface PortfolioOptimizationSummary {
   portfolios: PortfolioLineCandidate[];
 }
 
+export interface SuppressedCandidateTraceItem {
+  source_inn_en: string;
+  candidate_inn_en: string;
+  candidate_display_es: string;
+  origin_lane:
+    | "level_0_direct"
+    | "pgx_cpic_switch"
+    | "level_1_rescue"
+    | "level_1_portfolio"
+    | "level_2_family_local";
+  veto_gate_codes: string[];
+  rule_id?: string | null;
+  reason_es: string;
+  source_citation_es: string;
+}
+
 export interface RegimenOptimizeResponse {
   lang: "es" | "en" | "pt";
   alert_drug_count: number;
@@ -2786,6 +2802,7 @@ export interface RegimenOptimizeResponse {
   resolved_condition_codes?: ClinicalConditionCode[];
   active_condition_labels_es?: string[];
   excluded_candidates?: ExcludedCandidateItem[];
+  suppressed_candidates_trace?: SuppressedCandidateTraceItem[];
   patient_state_tags_es: string[];
   baseline_alerts: SimulatedAlertCounts;
   headline_es: string;

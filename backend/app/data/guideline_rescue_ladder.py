@@ -778,16 +778,14 @@ def lookup_generic_guideline_escalation_inns(
                     if m_low in seen or m_low not in DRUG_BY_INN_EN:
                         continue
                     seen.add(m_low)
-                    # Hard ontological invariant I2: candidate MUST share an atomic therapeutic pillar with source!
-                    if not shares_therapeutic_pillar(src_low, m_low):
+                    # Hard ontological invariant I2 (v2.37.0): strict OR-substitution equivalence
+                    # (retires coarse AND-pillar `shares_therapeutic_pillar` so furosemide -/-> bisoprolol!)
+                    from app.engine.admissibility_gate import is_valid_or_substitute
+
+                    ok_or, _tau_or, _ = is_valid_or_substitute(src_low, m_low)
+                    if not ok_or:
                         continue
-                    t_src = infer_mechanistic_tensor(src_low)
                     t_cand = infer_mechanistic_tensor(m_low)
-                    # Never cross loop diuretics (C03CA) into beta-blockers (C07A) or vice versa via coarse BP bucket
-                    if (t_src.atc4 == "C03CA" and (t_cand.atc4 or "").startswith("C07")) or (
-                        (t_src.atc4 or "").startswith("C07") and t_cand.atc4 == "C03CA"
-                    ):
-                        continue
                     if t_cand.substitute_policy == "never_suggest_auto":
                         continue
                     out.append((m_low, gid, f"{tl.line_label_es} — {g_short}"))

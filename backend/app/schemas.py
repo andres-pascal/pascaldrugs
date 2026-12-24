@@ -2789,6 +2789,25 @@ class PortfolioOptimizationSummary(BaseModel):
     portfolios: list[PortfolioLineCandidate] = Field(default_factory=list)
 
 
+class SuppressedCandidateTraceItem(BaseModel):
+    """FDA Non-Device CDS Criterion-4 audit trace explaining WHY a candidate was vetoed by the Single Admissibility Gate."""
+
+    source_inn_en: str
+    candidate_inn_en: str
+    candidate_display_es: str
+    origin_lane: Literal[
+        "level_0_direct",
+        "pgx_cpic_switch",
+        "level_1_rescue",
+        "level_1_portfolio",
+        "level_2_family_local",
+    ]
+    veto_gate_codes: list[str] = Field(default_factory=list)
+    rule_id: str | None = None
+    reason_es: str
+    source_citation_es: str = ""
+
+
 class RegimenOptimizeResponse(BaseModel):
     lang: SupportedLang = "es"
     alert_drug_count: int = 0
@@ -2798,6 +2817,7 @@ class RegimenOptimizeResponse(BaseModel):
     resolved_condition_codes: list[ClinicalConditionCode] = Field(default_factory=list)
     active_condition_labels_es: list[str] = Field(default_factory=list)
     excluded_candidates: list[ExcludedCandidateItem] = Field(default_factory=list)
+    suppressed_candidates_trace: list[SuppressedCandidateTraceItem] = Field(default_factory=list)
     patient_state_tags_es: list[str] = Field(default_factory=list)
     baseline_alerts: SimulatedAlertCounts
     headline_es: str

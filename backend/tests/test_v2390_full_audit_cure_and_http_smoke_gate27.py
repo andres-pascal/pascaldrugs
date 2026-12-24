@@ -764,6 +764,44 @@ def test_gate27_v2440_cloudflare_worker_ed25519_cross_runtime_interop_and_observ
         settings.pro_license_public_key_b64 = old_pub
 
 
+def test_gate28_v2450_capacitor_store_governance_apple_311_and_play_guard() -> None:
+    """v2.45.0 Gate 28: Capacitor native config security, Apple 3.1.1 / 4.2 compliance, and zero Google Play banned USE_EXACT_ALARM."""
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    fe = repo_root / "frontend"
+
+    cap_cfg = (fe / "capacitor.config.ts").read_text(encoding="utf-8")
+    assert 'webDir: "out"' in cap_cfg
+    assert "allowMixedContent: false" in cap_cfg
+    assert "cleartext: false" in cap_cfg
+
+    next_cfg = (fe / "next.config.ts").read_text(encoding="utf-8")
+    assert 'NEXT_BUILD_TARGET === "capacitor"' in next_cfg
+    assert '"export"' in next_cfg and '"standalone"' in next_cfg
+
+    # Apple 3.1.1: under IS_NATIVE_SHELL, LICENSE_ISSUER_URL must resolve to "" and commercial UI must be guarded
+    brand_ts = (fe / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
+    assert "IS_NATIVE_SHELL" in brand_ts and 'LICENSE_ISSUER_URL = IS_NATIVE_SHELL' in brand_ts
+    for rel in (
+        "src/components/ProBrandingModal.tsx",
+        "src/components/ProLandingClient.tsx",
+        "src/components/HospitalAccessModal.tsx",
+        "src/components/ActionPlanBuilder.tsx",
+    ):
+        txt = (fe / rel).read_text(encoding="utf-8")
+        assert "!IS_NATIVE_SHELL" in txt, f"Missing Apple 3.1.1 !IS_NATIVE_SHELL guard in {rel}"
+
+    # Google Play policy: ZERO occurrences of android.permission.USE_EXACT_ALARM across frontend/ & mobile/
+    banned_perm = "USE_EXACT" + "_ALARM"
+    for root_dir in (fe / "src", fe / "scripts", repo_root / "mobile"):
+        if not root_dir.exists():
+            continue
+        for p in root_dir.rglob("*"):
+            if p.is_file() and p.suffix in (".ts", ".tsx", ".js", ".mjs", ".xml", ".json", ".md"):
+                content = p.read_text(encoding="utf-8", errors="ignore")
+                assert banned_perm not in content, f"Forbidden Google Play permission {banned_perm} found in {p}"
+
+
+
 
 
 

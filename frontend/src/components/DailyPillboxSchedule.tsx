@@ -79,6 +79,7 @@ import type {
   ScheduleSlotItem,
   ViewMode,
 } from "@/lib/types";
+import { PatientMyDayCard } from "./PatientMyDayCard";
 import { PillboxMobileHandoff } from "./PillboxMobileHandoff";
 import { PrintableScheduleSheetBody } from "./PrintSheetRenderer";
 
@@ -461,6 +462,21 @@ export function DailyPillboxSchedule({
           )}
         </div>
       </div>
+
+      {/* Directional "Mi Día" Hero Card for Patients & Caregivers (1-hand execution + Safe Domino + TTS) */}
+      {viewMode !== "professional" && (
+        <PatientMyDayCard
+          schedule={schedule}
+          scheduleConfig={activeConfig}
+          takenToday={takenToday}
+          viewMode={viewMode}
+          profileKey={profileKey}
+          onToggleDoseTaken={(doseKey) => {
+            const updated = toggleDailyTakenDose(profileKey, doseKey);
+            setTakenToday(updated);
+          }}
+        />
+      )}
 
       {/* View Switcher: Visual Pillbox (by Day Moments) vs 7-Day Weekly Calendar (L–D) */}
       {(activeVisualBands.length > 0 || hasNonDaily) && (

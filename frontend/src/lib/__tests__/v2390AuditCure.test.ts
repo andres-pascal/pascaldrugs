@@ -23,6 +23,13 @@ import {
 import { verifyBoxAgainstCurrentPlan } from "@/lib/boxInHandVerifier";
 import { classifyFindingClinicalVerb } from "@/components/HospitalSafetyPanel";
 import {
+  IOS_MAX_PENDING_LOCAL_NOTIFICATIONS,
+  computeDeterministicNotificationId,
+  computeSafeDominoShift,
+  reconcileNativeAlarmPlan,
+} from "@/lib/safeDominoScheduler";
+import type { ScheduledAlarmOccurrence } from "@/lib/alarmTypes";
+import {
   applyAgreedPlanToScheduleConfig,
   evaluatePosologyAlerts,
   formatPosologySummary,
@@ -907,5 +914,101 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(mobNavSrc).toContain("grid-cols-4");
     expect(proModalSrc).toContain("Prueba Pro 14 días gratis");
     expect(proModalSrc).toContain("!IS_NATIVE_SHELL ? (");
+  });
+
+  it("v2.45.0: Safe Domino shifts Levothyroxine + Calcium (4h window), blocks accidental double-dosing, and atomic reconciliation enforces <=64 iOS cap & 0 ghost alarms", () => {
+    const baseMs = Date.parse("2026-12-24T07:00:00");
+    const makeOcc = (
+      id: string,
+      inn: string,
+      disp: string,
+      hour: number,
+      minute = 0,
+      alreadyTaken = false,
+    ): ScheduledAlarmOccurrence => ({
+      occurrenceId: id,
+      doseTakenKey: `${disp.toLowerCase()}::manana::${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+      drugInnEn: inn,
+      drugDisplayEs: disp,
+      doseText: "50 mcg",
+      foodInstructionEs: "En ayunas",
+      slotId: "fasting_early",
+      bandId: hour < 12 ? "morning" : hour < 18 ? "midday" : "night",
+      hour,
+      minute,
+      hhmm: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+      scheduledEpochMs: baseMs + (hour - 7) * 3_600_000 + minute * 60_000,
+      isWeeklyToday: false,
+      alreadyTaken,
+    });
+
+    // 1. Safe Domino: delaying Levothyroxine 07:00 by +2h -> 09:00 MUST cascade Calcium 11:00 -> 13:00 (4h window!)
+    const levo = makeOcc("occ-levo", "levothyroxine", "Levotiroxina", 7, 0);
+    const calc = makeOcc("occ-calc", "calcium carbonate", "Calcio", 11, 0);
+    const losa = makeOcc("occ-losa", "losartan", "Losartán", 9, 0);
+    const dominoPlan = computeSafeDominoShift(levo, [levo, calc, losa], 120);
+    expect(dominoPlan.blockedDoubleDose).toBe(false);
+    expect(dominoPlan.newPrimaryHhmm).toBe("09:00");
+    const calcShift = dominoPlan.shifts.find((s) => s.drugInnEn === "calcium carbonate");
+    expect(calcShift?.shiftedHhmm).toBe("13:00");
+    expect(dominoPlan.shifts.some((s) => s.drugInnEn === "losartan")).toBe(false); // unrelated drug untouched
+
+    // 2. Anti-double-dose guard: delaying Amoxicillin 08:00 by +4h -> 12:00 when next dose is 14:00 (2h gap < 3h) MUST block!
+    const amox1 = makeOcc("occ-amox-1", "amoxicillin", "Amoxicilina", 8, 0);
+    const amox2 = makeOcc("occ-amox-2", "amoxicillin", "Amoxicilina", 14, 0);
+    const blockedPlan = computeSafeDominoShift(amox1, [amox1, amox2], 240);
+    expect(blockedPlan.blockedDoubleDose).toBe(true);
+    expect(blockedPlan.doubleDoseWarningEs).toContain("doble dosis");
+
+    // 3. Atomic Native Alarm Reconciliation: cancels stopped drugs (0 ghost alarms!) & caps at <=64 iOS limit
+    const stoppedPlan: AgreedActionPlan = {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "omeprazole",
+          drug_display_es: "Omeprazol",
+          status: "stop",
+          dose_value: 20,
+          dose_unit: "mg",
+          frequency_code: "q24h",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-24",
+    };
+    const omepOcc = makeOcc("occ-omep", "omeprazole", "Omeprazol", 10, 0);
+    const omepId = computeDeterministicNotificationId(omepOcc.occurrenceId);
+    const manyFutureOccs: ScheduledAlarmOccurrence[] = [
+      omepOcc,
+      ...Array.from({ length: 75 }, (_, i) =>
+        makeOcc(`occ-bulk-${i}`, "losartan", "Losartán", 10 + Math.floor(i / 10), (i % 10) * 5),
+      ),
+    ];
+    const diff = reconcileNativeAlarmPlan({
+      occurrences: manyFutureOccs,
+      agreedPlan: stoppedPlan,
+      previouslyScheduledIds: [omepId],
+      discreetMode: true,
+      nowMs: baseMs,
+    });
+    expect(diff.suppressedStoppedDrugsCount).toBe(1);
+    expect(diff.toCancelIds).toContain(omepId); // Ghost alarm atomically cancelled!
+    expect(diff.toSchedule.length).toBe(IOS_MAX_PENDING_LOCAL_NOTIFICATIONS); // Hard Apple 64 cap
+    expect(diff.droppedOverCapCount).toBe(11);
+    expect(diff.toSchedule[0].title).toContain("Recordatorio Pascal"); // Discreet mode protects lock screen!
+
+    // 4. PatientMyDayCard wired into DailyPillboxSchedule for Patient/Caregiver
+    const pillboxSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/DailyPillboxSchedule.tsx"),
+      "utf8",
+    );
+    const myDaySrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/PatientMyDayCard.tsx"),
+      "utf8",
+    );
+    expect(pillboxSrc).toContain("<PatientMyDayCard");
+    expect(myDaySrc).toContain("YA LO TOMÉ");
+    expect(myDaySrc).toContain("speechSynthesis");
   });
 });

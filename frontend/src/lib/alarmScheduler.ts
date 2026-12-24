@@ -12,6 +12,11 @@
 import { IS_NATIVE_SHELL } from "./brand";
 import { getTodayLocalYmd } from "./mobileUtils";
 import {
+  NATIVE_SCHEDULED_IDS_STORAGE_KEY,
+  reconcileNativeAlarmPlan,
+  type DominoShiftEntry,
+} from "./safeDominoScheduler";
+import {
   buildDefaultPrintableScheduleConfig,
   parseDoseLinesForRow,
   resolveBandsForRow,
@@ -347,9 +352,35 @@ class WebAlarmSchedulerAdapter implements AlarmSchedulerAdapter {
 }
 
 /**
- * Native Capacitor seam (for future iOS/Android App Store packaging with `@capacitor/local-notifications`).
- * Falls back cleanly to WebAlarmSchedulerAdapter until Capacitor plugin is installed.
+ * Native Capacitor adapter (iOS UNUserNotificationCenter `.timeSensitive` rolling <=64 cap +
+ * Android `SCHEDULE_EXACT_ALARM`, atomic cancellation with 0 ghost alarms).
+ * Falls back cleanly to WebAlarmSchedulerAdapter when Capacitor native bridge is absent.
  */
+interface CapacitorLocalNotificationsBridge {
+  checkPermissions?: () => Promise<{ display?: string }>;
+  requestPermissions?: () => Promise<{ display?: string }>;
+  cancel?: (opts: { notifications: Array<{ id: number }> }) => Promise<void>;
+  schedule?: (opts: {
+    notifications: Array<{
+      id: number;
+      title: string;
+      body: string;
+      schedule: { at: Date; allowWhileIdle?: boolean };
+      extra?: Record<string, unknown>;
+    }>;
+  }) => Promise<void>;
+}
+
+function getCapacitorLocalNotificationsPlugin(): CapacitorLocalNotificationsBridge | null {
+  if (typeof window === "undefined") return null;
+  const cap = (
+    window as unknown as {
+      Capacitor?: { Plugins?: { LocalNotifications?: CapacitorLocalNotificationsBridge } };
+    }
+  ).Capacitor;
+  return cap?.Plugins?.LocalNotifications ?? null;
+}
+
 class CapacitorAlarmSchedulerAdapter extends WebAlarmSchedulerAdapter {
   override readonly capabilities: AlarmSchedulerCapabilities = {
     mode: "capacitor_native",
@@ -358,6 +389,107 @@ class CapacitorAlarmSchedulerAdapter extends WebAlarmSchedulerAdapter {
     supportsAudioChime: true,
     supportsVibration: true,
   };
+
+  override async getPermissionStatus(): Promise<AlarmPermissionState> {
+    const plugin = getCapacitorLocalNotificationsPlugin();
+    if (plugin?.checkPermissions) {
+      try {
+        const res = await plugin.checkPermissions();
+        if (res.display === "granted") return "granted";
+        if (res.display === "denied") return "denied";
+        return "default";
+      } catch {
+        return super.getPermissionStatus();
+      }
+    }
+    return super.getPermissionStatus();
+  }
+
+  override async requestPermission(): Promise<AlarmPermissionState> {
+    const plugin = getCapacitorLocalNotificationsPlugin();
+    if (plugin?.requestPermissions) {
+      try {
+        const res = await plugin.requestPermissions();
+        if (res.display === "granted") return "granted";
+        if (res.display === "denied") return "denied";
+        return "default";
+      } catch {
+        return super.requestPermission();
+      }
+    }
+    return super.requestPermission();
+  }
+
+  async syncAtomicNativeSchedule(params: {
+    occurrences: ScheduledAlarmOccurrence[];
+    agreedPlan?: import("./types").AgreedActionPlan | null;
+    dominoShifts?: Record<string, DominoShiftEntry>;
+    discreetMode?: boolean;
+  }): Promise<{ scheduled: number; cancelled: number }> {
+    const plugin = getCapacitorLocalNotificationsPlugin();
+    let prevIds: number[] = [];
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem(NATIVE_SCHEDULED_IDS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) prevIds = parsed.filter((x): x is number => typeof x === "number");
+      } catch {
+        prevIds = [];
+      }
+    }
+    const diff = reconcileNativeAlarmPlan({
+      occurrences: params.occurrences,
+      agreedPlan: params.agreedPlan,
+      dominoShifts: params.dominoShifts,
+      previouslyScheduledIds: prevIds,
+      discreetMode: params.discreetMode,
+    });
+    if (plugin) {
+      if (diff.toCancelIds.length > 0 && plugin.cancel) {
+        await plugin.cancel({ notifications: diff.toCancelIds.map((id) => ({ id })) });
+      }
+      if (diff.toSchedule.length > 0 && plugin.schedule) {
+        await plugin.schedule({
+          notifications: diff.toSchedule.map((n) => ({
+            id: n.id,
+            title: n.title,
+            body: n.body,
+            schedule: { at: new Date(n.atEpochMs), allowWhileIdle: true },
+            extra: { occurrenceId: n.occurrenceId, interruptionLevel: n.interruptionLevel },
+          })),
+        });
+      }
+    }
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(
+          NATIVE_SCHEDULED_IDS_STORAGE_KEY,
+          JSON.stringify(diff.toSchedule.map((n) => n.id)),
+        );
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+    return { scheduled: diff.toSchedule.length, cancelled: diff.toCancelIds.length };
+  }
+
+  override async cancelAll(): Promise<void> {
+    const plugin = getCapacitorLocalNotificationsPlugin();
+    if (typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem(NATIVE_SCHEDULED_IDS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (plugin?.cancel && Array.isArray(parsed) && parsed.length > 0) {
+        const ids = parsed.filter((x): x is number => typeof x === "number");
+        if (ids.length > 0) {
+          await plugin.cancel({ notifications: ids.map((id) => ({ id })) });
+        }
+      }
+      window.localStorage.removeItem(NATIVE_SCHEDULED_IDS_STORAGE_KEY);
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
 }
 
 let cachedAdapter: AlarmSchedulerAdapter | null = null;

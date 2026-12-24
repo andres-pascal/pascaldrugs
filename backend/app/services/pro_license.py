@@ -261,6 +261,14 @@ def verify_pro_license_token(
             detail_es="El plan incluido en la licencia no es reconocido.",
         )
 
+    # Defense-in-depth key-scope isolation: trial_cf_* keys may ONLY issue non-hospital pro_trial tokens!
+    if kid.startswith("trial_cf_") and (plan != "pro_trial" or bool(payload.get("hosp"))):
+        return ProLicenseVerifyResponse(
+            valid=False,
+            key_id=kid,
+            detail_es="Alcance de clave de firma no autorizado para este tipo de plan.",
+        )
+
     jti_raw = payload.get("jti")
     jti = str(jti_raw).strip()[:32] if isinstance(jti_raw, str) and jti_raw.strip() else None
     if jti and jti in _get_revoked_jtis():

@@ -20,14 +20,13 @@
     "ALLOWED_ORIGINS": "https://drugsconcomitant.com,https://www.drugsconcomitant.com,http://localhost:3000",
     "TRIAL_DAYS": "14",
     "TRIAL_DEDUP_DAYS": "90",
-    "KEY_ID": "k1"
+    "KEY_ID": "trial_cf_1"
   },
-  // Create KV namespace once with: `npx wrangler kv namespace create TRIAL_LEDGER`
-  // Then replace the placeholder id below before `npx wrangler deploy`.
+  // Live Cloudflare KV namespace (`pascal_trial_ledger`) storing ONLY SHA-256(email + salt) with 90-day TTL (0% PHI).
   "kv_namespaces": [
     {
       "binding": "TRIAL_LEDGER",
-      "id": "REPLACE_WITH_CLOUDFLARE_KV_ID"
+      "id": "bd4ee83ed6d64255a39872dc5462d61f"
     }
   ]
   // Secrets (NEVER committed — set via `npx wrangler secret put <NAME>`):

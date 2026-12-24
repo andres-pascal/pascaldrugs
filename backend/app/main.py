@@ -443,6 +443,7 @@ async def search_drugs(
                 for i in obj.ingredients_en
                 if i in DRUG_BY_INN_EN
             ]
+            first_drug = DRUG_BY_INN_EN.get(obj.ingredients_en[0]) if obj.ingredients_en else None
             first_meta = get_transversal_meta(obj.ingredients_en[0]) if obj.ingredients_en else None
             combo_prefix = {"es": "Combinación fija", "en": "Fixed-dose combination", "pt": "Combinação fixa"}[resolved_lang]
             combo_role = (

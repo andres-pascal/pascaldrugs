@@ -392,3 +392,50 @@ def test_gate26_drug_scoped_canonical_indications_never_return_unrelated_or_raw_
     assert covered >= 850, f"Expected broad canonical indication coverage, got {covered}/{len(DRUG_CATALOG)}"
 
 
+def test_gate26_http_drugs_search_handles_monotherapy_combos_and_dual_status_without_500() -> None:
+    """v2.38.5 regression guard: GET /api/v1/drugs/search must return HTTP 200 on combos, monotherapy & dual-status."""
+    from fastapi.testclient import TestClient
+
+    from app.data.conditions_es import INDICATION_CATALOG
+    from app.main import app
+
+    valid_codes = set(INDICATION_CATALOG.keys())
+    client = TestClient(app)
+
+    queries = [
+        "losar",
+        "losartan",
+        "metfor",
+        "amoxi",
+        "pylera",
+        "exforge",
+        "janumet",
+        "tapsin",
+        "melaton",
+        "omep",
+        "carved",
+        "clopid",
+        "atorva",
+        "hierro",
+    ]
+    for q in queries:
+        r = client.get(f"/api/v1/drugs/search?q={q}&limit=10&country_iso2=CL&category=all")
+        assert r.status_code == 200, f"GET /api/v1/drugs/search?q={q} failed with {r.status_code}: {r.text}"
+        items = r.json()
+        assert isinstance(items, list) and len(items) >= 1, f"Expected hits for q={q}"
+        for item in items:
+            assert all(c in valid_codes for c in item.get("default_indications", [])), (
+                f"Non-canonical indication on search hit {item.get('inn_en')}: {item.get('default_indications')}"
+            )
+
+    # Specifically verify `losar` includes Losartán monotherapy with ONLY hypertension_hf + combo hits without 500
+    r_los = client.get("/api/v1/drugs/search?q=losar&limit=10&country_iso2=CL&category=all")
+    assert r_los.status_code == 200
+    los_hits = r_los.json()
+    los_mono = next((x for x in los_hits if x.get("inn_en") == "losartan" and not x.get("is_combo")), None)
+    assert los_mono is not None
+    assert los_mono["default_indications"] == ["hypertension_hf"]
+    assert any(x.get("is_combo") for x in los_hits), "Expected FDC combo hit (e.g. Losartan+HCTZ) in q=losar"
+
+
+

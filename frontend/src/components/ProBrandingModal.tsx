@@ -288,10 +288,10 @@ export function ProBrandingModal({
                     ¿Qué incluye Pascal Pro Clínico?
                   </div>
                   <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+                    <li>• Optimizador con Grafo MBE ilimitado (sin tope de 3/mes)</li>
+                    <li>• Petitorio local basado en stock hasta 1.500 fármacos (JSON 0 % PHI)</li>
                     <li>• Membrete propio + logo en PDFs, tarjeta PNG y correos</li>
-                    <li>• Dossier Clínico PDF completo (1–2 págs. sin recortes)</li>
-                    <li>• Plantillas HCE: RAYEN / TrakCare y Selene / Diraya</li>
-                    <li>• Protocolos clínicos reutilizables ilimitados en tu navegador</li>
+                    <li>• Dossier Clínico PDF completo y plantillas RAYEN/TrakCare/Selene/Diraya</li>
                   </ul>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-indigo-200/80 pt-2.5">
                     <span className="text-[11px] text-indigo-900">

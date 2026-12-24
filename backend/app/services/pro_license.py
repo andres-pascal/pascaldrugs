@@ -109,11 +109,16 @@ def _load_ed25519_public_key_cached(pub_b64: str) -> Ed25519PublicKey:
     return Ed25519PublicKey.from_public_bytes(pub_raw)
 
 
+BUILTIN_PUBLIC_KEYS: dict[str, str] = {
+    "trial_cf_1": "aEJATNxZdsSIUbPeXSbqC1zgis8FIdIHWJpaz0YHasY",
+}
+
+
 def _resolve_configured_public_keys(override_pub_b64: str | None) -> dict[str, str]:
     if override_pub_b64 is not None:
         cleaned = override_pub_b64.strip()
         return {"k1": cleaned} if cleaned else {}
-    keys: dict[str, str] = {}
+    keys: dict[str, str] = dict(BUILTIN_PUBLIC_KEYS)
     default_k1 = (settings.pro_license_public_key_b64 or "").strip()
     if default_k1:
         keys["k1"] = default_k1
@@ -123,8 +128,11 @@ def _resolve_configured_public_keys(override_pub_b64: str | None) -> dict[str, s
             parsed = json.loads(raw_json)
             if isinstance(parsed, dict):
                 for kid, val in parsed.items():
-                    if isinstance(kid, str) and isinstance(val, str) and kid.strip() and val.strip():
-                        keys[kid.strip()] = val.strip()
+                    if isinstance(kid, str) and kid.strip():
+                        if isinstance(val, str) and val.strip():
+                            keys[kid.strip()] = val.strip()
+                        elif val == "" or val is None:
+                            keys.pop(kid.strip(), None)
         except ValueError:
             pass
     return keys

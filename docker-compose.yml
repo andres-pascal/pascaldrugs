@@ -13,7 +13,7 @@ services:
       - PASCAL_OPENFDA_API_KEY=${PASCAL_OPENFDA_API_KEY:-}
       - PASCAL_ADMIN_STATUS_TOKEN=${PASCAL_ADMIN_STATUS_TOKEN:-}
       - PASCAL_HOSPITAL_ACCESS_CODE=${PASCAL_HOSPITAL_ACCESS_CODE:-GRECO}
-      - PASCAL_PRO_PUBLIC_KEYS_JSON=${PASCAL_PRO_PUBLIC_KEYS_JSON:-}
+      - PASCAL_PRO_PUBLIC_KEYS_JSON=${PASCAL_PRO_PUBLIC_KEYS_JSON:-{"trial_cf_1":"aEJATNxZdsSIUbPeXSbqC1zgis8FIdIHWJpaz0YHasY"}}
       - PASCAL_REVOKED_LICENSE_JTIS=${PASCAL_REVOKED_LICENSE_JTIS:-}
       - PASCAL_CORS_ORIGINS=${PASCAL_CORS_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000","https://drugsconcomitant.com","https://clinico.drugsconcomitant.com","https://wgs.drugsconcomitant.com","capacitor://localhost","https://localhost"]}
     volumes:

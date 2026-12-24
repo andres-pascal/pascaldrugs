@@ -16,7 +16,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { matchMedicationBoxText, resolveCimaBarcode } from "@/lib/api";
+import { resolveCimaBarcode } from "@/lib/api";
 import { CATALOG_METRICS } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import {
@@ -560,7 +560,9 @@ export function BoxBarcodeScanner({
 
       setOcrStatus("matching");
       setOcrProgress(98);
-      const matched = await matchMedicationBoxText(
+      // 100% On-Device Zero-Network matching (v2.42.0): ZERO prescription/receipt text leaves the device!
+      const { matchMedicationBoxTextLocal } = await import("@/lib/localDrugMatcher");
+      const matched = matchMedicationBoxTextLocal(
         localExtracted.sanitizedText,
         countryIso2,
         locale,

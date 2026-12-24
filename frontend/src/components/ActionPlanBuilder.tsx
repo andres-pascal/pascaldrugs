@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { useMemo, useRef, useState } from "react";
 import {
   AlertOctagon,
@@ -76,7 +78,11 @@ import { DuplicationResolverCard, getDuplicationResolutionState } from "./Duplic
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
 import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
-import { RegimenOptimizerModal } from "./RegimenOptimizerModal";
+
+const RegimenOptimizerModal = dynamic(
+  () => import("./RegimenOptimizerModal").then((m) => m.RegimenOptimizerModal),
+  { ssr: false },
+);
 
 interface ActionPlanBuilderProps {
   data: AnalyzeResponse;

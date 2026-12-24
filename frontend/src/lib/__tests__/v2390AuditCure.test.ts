@@ -8,6 +8,7 @@ import {
   formatPosologySummary,
   getDosesPerDay,
 } from "@/lib/posologySafety";
+import { matchMedicationBoxTextLocal } from "@/lib/localDrugMatcher";
 import { isRowDueOnDate } from "@/lib/alarmScheduler";
 import { buildPlanIcsString, buildPillboxAlarmsIcsString } from "@/lib/calendarIcs";
 import { decodeCaseHash, encodeCaseHashSync } from "@/lib/caseCodec";
@@ -615,5 +616,36 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(hospModalSrc).toContain("soporte@drugsconcomitant.com");
     expect(hospModalSrc).toContain("!IS_NATIVE_SHELL");
     expect(proModalSrc).toContain("!IS_NATIVE_SHELL ? (");
+  });
+
+  it("v2.42.0: 100% on-device Rx/Box OCR matcher resolves brands, FDCs, country-scoped Tavor, doses & typos with zero network call + page.tsx uses next/dynamic", () => {
+    const rxSample = [
+      "LOSARTAN 50 MG CADA 24 HORAS",
+      "JANUMET 50/1000 MG CADA 12H",
+      "OMEPRASOL 20 MG EN AYUNAS",
+      "TAVOR 150 MG",
+    ].join("\n");
+    const clRes = matchMedicationBoxTextLocal(rxSample, "CL", "es", "prescription");
+    const innsCl = clRes.matches.map((m) => m.inn_en);
+    expect(innsCl).toContain("losartan");
+    expect(innsCl).toContain("omeprazole"); // 1-edit OCR rescue ("omeprasol" -> "omeprazole")
+    expect(innsCl).toContain("fluconazole"); // Tavor in Chile = Fluconazole
+    expect(clRes.matches.some((m) => m.is_combo && m.display_name.toLowerCase().includes("janumet"))).toBe(true);
+    const losMatch = clRes.matches.find((m) => m.inn_en === "losartan");
+    expect(losMatch?.detected_dose_text?.toLowerCase()).toContain("50 mg");
+    expect(losMatch?.detected_frequency_text?.toLowerCase()).toContain("cada 24 horas");
+
+    const esRes = matchMedicationBoxTextLocal("TAVOR 1 MG CADA 24H", "ES", "es", "box");
+    expect(esRes.matches.map((m) => m.inn_en)).toContain("lorazepam"); // Tavor in Spain = Lorazepam
+
+    // Zero-Network Rx OCR guarantee in BoxBarcodeScanner & code-splitting in page.tsx
+    const scannerSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/BoxBarcodeScanner.tsx"),
+      "utf8",
+    );
+    const pageSrc = fs.readFileSync(path.resolve(__dirname, "../../app/page.tsx"), "utf8");
+    expect(scannerSrc).toContain("matchMedicationBoxTextLocal");
+    expect(scannerSrc).not.toContain("matchMedicationBoxText(");
+    expect(pageSrc).toContain('import dynamic from "next/dynamic"');
   });
 });

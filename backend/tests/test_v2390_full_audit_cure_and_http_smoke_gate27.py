@@ -469,3 +469,32 @@ def test_gate27_v2410_cf_connecting_ip_hospital_nat_rate_limit_and_clean_room_kb
     assert "DPWG" not in kb_text, "knowledge_tables/cpic_pharmvar_v31.json must remain Clean-Room (no DPWG)"
 
 
+def test_gate27_v2420_cima_shortage_snapshot_applies_to_spain_replacement_candidates() -> None:
+    """v2.42.0: Spain CIMA shortages load from snapshot/cube for replacement candidates without spamming unrelated warnings."""
+    from app.data.cima_shortages import get_active_cima_shortage_inns
+
+    active_sh = get_active_cima_shortage_inns()
+    assert len(active_sh) >= 10, f"Expected active CIMA shortages snapshot to load, got {len(active_sh)}"
+
+    # Run Spain optimization with NO req.cima_shortage_inns passed explicitly:
+    # warnings must remain scoped (not dumping all 36 unrelated Spain shortages!)
+    opt_es = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Clopidogrel", "Omeprazol"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="ES", care_setting="outpatient"),
+        )
+    )
+    assert len(opt_es.cima_shortage_warnings_es) <= 6, (
+        f"CIMA warnings must stay scoped to active drugs/candidates, got {len(opt_es.cima_shortage_warnings_es)}"
+    )
+    # Non-Spain countries must NOT receive Spain CIMA shortage warnings
+    opt_cl = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Clopidogrel", "Omeprazol"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="CL", care_setting="outpatient"),
+        )
+    )
+    assert opt_cl.cima_shortage_warnings_es == []
+
+
+

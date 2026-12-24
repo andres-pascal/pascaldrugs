@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ChangeEvent, useEffect, useId, useRef, useState } from "react";
 import {
   Award,
@@ -43,7 +44,11 @@ import {
 } from "@/lib/durableStore";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { parseBulkMedicationList, STARTER_CLINICAL_PROTOCOLS } from "@/lib/proLicense";
-import { BoxBarcodeScanner } from "./BoxBarcodeScanner";
+
+const BoxBarcodeScanner = dynamic(
+  () => import("./BoxBarcodeScanner").then((m) => m.BoxBarcodeScanner),
+  { ssr: false },
+);
 import type {
   CustomClinicalProtocol,
   DrugSearchItem,

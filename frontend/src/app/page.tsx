@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -163,55 +164,124 @@ import type {
   TreatmentStage,
   ViewMode,
 } from "@/lib/types";
-import { ActionPlanBuilder } from "@/components/ActionPlanBuilder";
 import { ActiveAlarmToast } from "@/components/ActiveAlarmToast";
 import { AgreedPlanBanner } from "@/components/AgreedPlanBanner";
-import { MedicationAlarmsCard } from "@/components/MedicationAlarmsCard";
 import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
-import { ClinicalGuidelinesPanel } from "@/components/ClinicalGuidelinesPanel";
-import { DailyPillboxSchedule } from "@/components/DailyPillboxSchedule";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
-import { EmergencyWalletModal } from "@/components/EmergencyWalletModal";
-import { LabExamsModule } from "@/components/LabExamsModule";
-import { PerDrugExplorer } from "@/components/PerDrugExplorer";
-import { PgxReportImportModal } from "@/components/PgxReportImportModal";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { HomeSymptomTriage } from "@/components/HomeSymptomTriage";
-import { HospitalAccessModal } from "@/components/HospitalAccessModal";
-import { HospitalSafetyPanel } from "@/components/HospitalSafetyPanel";
-import { InteractionPanel } from "@/components/InteractionPanel";
-import { OrganCareMapCard } from "@/components/OrganCareMapCard";
 import {
   getPascalMoodMeta,
   PASCAL_MOOD_ORDER,
   PascalCompanion,
 } from "@/components/PascalCompanion";
 import { PascalFriendlyGuideCard } from "@/components/PascalFriendlyGuideCard";
-import {
-  hasSeenOnboardingTour,
-  PascalOnboardingTour,
-} from "@/components/PascalOnboardingTour";
-import { PassiveAdrChecker } from "@/components/PassiveAdrChecker";
-import { PathwayDiagram } from "@/components/PathwayDiagram";
-import { PrePrintVerificationModal } from "@/components/PrePrintVerificationModal";
-import { PrintSheetRenderer } from "@/components/PrintSheetRenderer";
-import { PrintableReport } from "@/components/PrintableReport";
+import { hasSeenOnboardingTour } from "@/components/PascalOnboardingTour";
 import { PriorityBanner } from "@/components/PriorityBanner";
-import { ProBrandingModal } from "@/components/ProBrandingModal";
 import {
   isProfessionalAttestedInSession,
   ProfessionalGateModal,
   ProfessionalPersistentBanner,
 } from "@/components/ProfessionalGateModal";
 import { ProfileForm } from "@/components/ProfileForm";
-import { QuickMonographModal } from "@/components/QuickMonographModal";
-import { RegimenMapCard } from "@/components/RegimenMapCard";
 import { TodayQuickBar } from "@/components/TodayQuickBar";
-import { VaccinesGuidancePanel } from "@/components/VaccinesGuidancePanel";
+
+// Code-split heavy modals & post-analysis panels so mobile/low-RAM first load stays lean (<400 KB)
+const ActionPlanBuilder = dynamic(
+  () => import("@/components/ActionPlanBuilder").then((m) => m.ActionPlanBuilder),
+  { ssr: false },
+);
+const ClinicalGuidelinesPanel = dynamic(
+  () => import("@/components/ClinicalGuidelinesPanel").then((m) => m.ClinicalGuidelinesPanel),
+  { ssr: false },
+);
+const DailyPillboxSchedule = dynamic(
+  () => import("@/components/DailyPillboxSchedule").then((m) => m.DailyPillboxSchedule),
+  { ssr: false },
+);
+const EmergencyWalletModal = dynamic(
+  () => import("@/components/EmergencyWalletModal").then((m) => m.EmergencyWalletModal),
+  { ssr: false },
+);
+const HomeSymptomTriage = dynamic(
+  () => import("@/components/HomeSymptomTriage").then((m) => m.HomeSymptomTriage),
+  { ssr: false },
+);
+const HospitalAccessModal = dynamic(
+  () => import("@/components/HospitalAccessModal").then((m) => m.HospitalAccessModal),
+  { ssr: false },
+);
+const HospitalSafetyPanel = dynamic(
+  () => import("@/components/HospitalSafetyPanel").then((m) => m.HospitalSafetyPanel),
+  { ssr: false },
+);
+const InteractionPanel = dynamic(
+  () => import("@/components/InteractionPanel").then((m) => m.InteractionPanel),
+  { ssr: false },
+);
+const LabExamsModule = dynamic(
+  () => import("@/components/LabExamsModule").then((m) => m.LabExamsModule),
+  { ssr: false },
+);
+const MedicationAlarmsCard = dynamic(
+  () => import("@/components/MedicationAlarmsCard").then((m) => m.MedicationAlarmsCard),
+  { ssr: false },
+);
+const OrganCareMapCard = dynamic(
+  () => import("@/components/OrganCareMapCard").then((m) => m.OrganCareMapCard),
+  { ssr: false },
+);
+const PascalOnboardingTour = dynamic(
+  () => import("@/components/PascalOnboardingTour").then((m) => m.PascalOnboardingTour),
+  { ssr: false },
+);
+const PassiveAdrChecker = dynamic(
+  () => import("@/components/PassiveAdrChecker").then((m) => m.PassiveAdrChecker),
+  { ssr: false },
+);
+const PathwayDiagram = dynamic(
+  () => import("@/components/PathwayDiagram").then((m) => m.PathwayDiagram),
+  { ssr: false },
+);
+const PerDrugExplorer = dynamic(
+  () => import("@/components/PerDrugExplorer").then((m) => m.PerDrugExplorer),
+  { ssr: false },
+);
+const PgxReportImportModal = dynamic(
+  () => import("@/components/PgxReportImportModal").then((m) => m.PgxReportImportModal),
+  { ssr: false },
+);
+const PrePrintVerificationModal = dynamic(
+  () => import("@/components/PrePrintVerificationModal").then((m) => m.PrePrintVerificationModal),
+  { ssr: false },
+);
+const PrintSheetRenderer = dynamic(
+  () => import("@/components/PrintSheetRenderer").then((m) => m.PrintSheetRenderer),
+  { ssr: false },
+);
+const PrintableReport = dynamic(
+  () => import("@/components/PrintableReport").then((m) => m.PrintableReport),
+  { ssr: false },
+);
+const ProBrandingModal = dynamic(
+  () => import("@/components/ProBrandingModal").then((m) => m.ProBrandingModal),
+  { ssr: false },
+);
+const QuickMonographModal = dynamic(
+  () => import("@/components/QuickMonographModal").then((m) => m.QuickMonographModal),
+  { ssr: false },
+);
+const RegimenMapCard = dynamic(
+  () => import("@/components/RegimenMapCard").then((m) => m.RegimenMapCard),
+  { ssr: false },
+);
+const VaccinesGuidancePanel = dynamic(
+  () => import("@/components/VaccinesGuidancePanel").then((m) => m.VaccinesGuidancePanel),
+  { ssr: false },
+);
 
 const PROFILES_STORAGE_KEY = "pascal_caregiver_profiles_v2";
 const ACTIVE_PROFILE_STORAGE_KEY = "pascal_active_profile_id_v1";

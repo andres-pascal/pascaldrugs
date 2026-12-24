@@ -1,0 +1,53 @@
+name: Weekly AEMPS CIMA Shortages Refresh
+
+on:
+  schedule:
+    # Mondays 04:00 UTC (Spain public RISP shortage snapshot refresh)
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-cima-shortages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Refresh AEMPS CIMA shortage snapshot (Clean-Room RISP)
+        working-directory: backend
+        run: python scripts/refresh_cima_shortages_snapshot.py --live --limit 400 --delay 0.15
+      - name: Run Clean-Room & Release Governance Gates
+        working-directory: backend
+        run: |
+          python -m compileall -q app
+          pytest -q tests/test_governance_ci_gates.py tests/test_v2390_full_audit_cure_and_http_smoke_gate27.py
+      - name: Create or update PR if snapshot changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet backend/app/data/cima_shortages_snapshot.json; then
+            echo "No changes in CIMA shortages snapshot."
+            exit 0
+          fi
+          git config user.name "pascal-bot[bot]"
+          git config user.email "soporte@drugsconcomitant.com"
+          BRANCH="bot/weekly-cima-shortages"
+          git checkout -B "$BRANCH"
+          git add backend/app/data/cima_shortages_snapshot.json
+          git commit -m "chore(cima): weekly AEMPS CIMA shortage snapshot refresh"
+          git push -f origin "$BRANCH"
+          if ! gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^1$'; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(cima): actualización semanal de desabastecimientos AEMPS CIMA" \
+              --body "Actualización automática Clean-Room (AEMPS CIMA RISP España) validada contra Governance CI Gates 1–9 y Gate 27."
+          fi

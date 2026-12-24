@@ -848,9 +848,12 @@ def _cmd_validate(_args: argparse.Namespace) -> int:
 
 
 def _cmd_build_artifacts(_args: argparse.Namespace) -> int:
-    script = BACKEND_DIR / "scripts" / "export_seo_catalog.py"
-    res = subprocess.run([sys.executable, str(script)], cwd=str(REPO_ROOT))
-    return int(res.returncode)
+    for script_name in ("export_seo_catalog.py", "export_local_lexicon.py"):
+        script = BACKEND_DIR / "scripts" / script_name
+        res = subprocess.run([sys.executable, str(script)], cwd=str(REPO_ROOT))
+        if int(res.returncode) != 0:
+            return int(res.returncode)
+    return 0
 
 
 def _cmd_sync_cube(_args: argparse.Namespace) -> int:

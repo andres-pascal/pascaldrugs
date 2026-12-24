@@ -22,6 +22,7 @@ from functools import lru_cache
 from itertools import combinations
 from typing import Any, Literal
 
+from app.data.cima_shortages import get_active_cima_shortage_inns
 from app.data.clinical_line_catalog import (
     gather_ebm_and_ddi_structured_candidates,
     resolve_country_drug_availability,
@@ -6177,17 +6178,18 @@ def _run_optimization_core(
         if res is not None and res[0] not in excluded_inns:
             preferred_local_inns.add(res[0])
 
+    explicit_cima_shortage_inns: set[str] = set()
     if req.profile.country_iso2.upper() == "ES":
         for raw_sh in req.cima_shortage_inns or []:
             res = _resolve_canon_inn(raw_sh)
             if res is not None:
+                explicit_cima_shortage_inns.add(res[0])
                 cima_shortage_inns.add(res[0])
-    cima_shortage_warnings_es: list[str] = [
-        f"Desabastecimiento activo CIMA AEMPS (psum): "
-        f"{(DRUG_BY_INN_EN[i].inn_es.split(' (')[0].strip() if i in DRUG_BY_INN_EN else i)} — "
-        f"penalizado en el ranking de disponibilidad para España."
-        for i in sorted(cima_shortage_inns)
-    ]
+        # v2.42.0: also merge active CIMA shortages from the Clean-Room snapshot/cube so replacement
+        # candidates (not only current drugs) are shortage-aware in Spain!
+        for cube_sh in get_active_cima_shortage_inns():
+            if cube_sh in DRUG_BY_INN_EN:
+                cima_shortage_inns.add(cube_sh)
 
     if not drugs:
         resp = RegimenOptimizeResponse(
@@ -6569,6 +6571,22 @@ def _run_optimization_core(
         )
     else:
         headline = f"{len(conflict_problems)} brecha(s) de seguridad detectada(s) en el esquema actual."
+
+    # Scope visible CIMA shortage warnings to shortages explicitly passed or relevant to active drugs / evaluated swaps
+    relevant_shortage_inns: set[str] = set(explicit_cima_shortage_inns)
+    if cima_shortage_inns:
+        active_inns = {d.inn_en for d in drugs}
+        relevant_shortage_inns.update(active_inns & cima_shortage_inns)
+        for grp in drug_groups:
+            for opt in grp.options:
+                if opt.replacement_drug_inn_en and opt.replacement_drug_inn_en in cima_shortage_inns:
+                    relevant_shortage_inns.add(opt.replacement_drug_inn_en)
+    cima_shortage_warnings_es: list[str] = [
+        f"Desabastecimiento activo CIMA AEMPS (psum): "
+        f"{(DRUG_BY_INN_EN[i].inn_es.split(' (')[0].strip() if i in DRUG_BY_INN_EN else i)} — "
+        f"penalizado en el ranking de disponibilidad para España."
+        for i in sorted(relevant_shortage_inns)
+    ]
 
     resp = RegimenOptimizeResponse(
         lang=lang,

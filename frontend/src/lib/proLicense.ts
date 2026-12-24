@@ -211,17 +211,28 @@ export function saveCustomProtocols(list: CustomClinicalProtocol[]): void {
   }
 }
 
-/** Parse quick pasted prescription / hospital Kardex lists cleanly (100% local, scrubs EHR header lines · 0% PHI). */
+/** Parse quick pasted prescription / hospital Kardex lists cleanly (100% local, scrubs EHR headers & PHI · 0% PHI). */
 const EHR_HEADER_LINE_RE =
-  /^(?:paciente|nombre|apellidos?|rut|dni|cpf|curp|c[eé]dula|ficha|historia(?:\s+cl[ií]nica)?|cama|box|habitaci[oó]n|pabell[oó]n|servicio|unidad|diagn[oó]stico|dx|edad|sexo|fecha|ingreso|egreso|alergias?|indicaciones?\s+m[eé]dicas?|kardex|epicrisis|m[eé]dico|dr\.?|dra\.?)\s*[:#-]/i;
+  /^(?:paciente|nombre|apellidos?|rut|run|dni|cpf|curp|c[eé]dula|ficha|historia(?:\s+cl[ií]nica)?|cama|box|habitaci[oó]n|pabell[oó]n|servicio|unidad|diagn[oó]stico|dx|edad|sexo|fecha|ingreso|egreso|alergias?|indicaciones?\s+m[eé]dicas?|kardex|epicrisis|m[eé]dico|dr\.?|dra\.?)(?:\s*[:#-]|(?:\s+(?:n[°ºo.]?\s*)?\S))/i;
+
+const PHI_STANDALONE_RE =
+  /(?:\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\+?\d[\d\s()-]{7,}\d)/;
 
 export function parseBulkMedicationList(
   rawText: string,
   maxItems = 18,
 ): Array<{ name: string; dose: string }> {
   const safeMax = Math.max(1, Math.min(40, Math.floor(maxItems)));
-  const tokens = rawText
+  // 1. Scrub PHI/EHR header lines BEFORE splitting on commas, and preserve Spanish decimal commas (e.g. "2,5 mg", "12,5 mcg")!
+  const preCleanedLines = rawText
     .replace(/\r/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/^\s*(?:\d+[.)]\s*|[-*▪▸]\s*)/, "").trim())
+    .filter((line) => line.length >= 2 && !EHR_HEADER_LINE_RE.test(line) && !PHI_STANDALONE_RE.test(line))
+    .map((line) => line.replace(/(\d),(\d)/g, "$1.$2"));
+
+  const tokens = preCleanedLines
+    .join("\n")
     .split(/[\n,;•·]+/)
     .map((s) =>
       s
@@ -229,7 +240,7 @@ export function parseBulkMedicationList(
         .replace(/\s+/g, " ")
         .trim(),
     )
-    .filter((s) => s.length >= 2 && !EHR_HEADER_LINE_RE.test(s));
+    .filter((s) => s.length >= 2 && !EHR_HEADER_LINE_RE.test(s) && !PHI_STANDALONE_RE.test(s));
 
   const seen = new Set<string>();
   const out: Array<{ name: string; dose: string }> = [];
@@ -250,9 +261,12 @@ export function parseBulkMedicationList(
         "",
       )
       .replace(/\s+\((?:iv|ev|vo|sc|im|sng|peg|bic|oral)\)\s*$/i, "")
+      .replace(/[^\p{L}\p{N}\s().+\-/]/gu, " ")
       .replace(/\s+/g, " ")
-      .trim();
-    const finalName = cleanName.length >= 2 ? cleanName : tok;
+      .trim()
+      .slice(0, 120);
+    const finalName = cleanName.length >= 2 ? cleanName : tok.replace(/[^\p{L}\p{N}\s().+\-/]/gu, " ").trim().slice(0, 120);
+    if (finalName.length < 2) continue;
     const key = finalName.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);

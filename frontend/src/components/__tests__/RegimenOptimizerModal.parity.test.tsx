@@ -428,9 +428,9 @@ describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.
                   impact_hint_es: "Contraindica DOACs (Apixabán/Rivaroxabán/Dabigatrán).",
                 },
                 {
-                  choice_id: "afib_non_valvular",
+                  choice_id: "af_nonvalvular",
                   label_es: "FA no valvular / TEV",
-                  condition_id: "afib_non_valvular",
+                  condition_id: "af_nonvalvular",
                   impact_hint_es: "Habilita DOACs como alternativa de 1.ª línea.",
                 },
               ],

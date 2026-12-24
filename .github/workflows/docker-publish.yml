@@ -11,7 +11,35 @@ permissions:
   packages: write
 
 jobs:
+  verify-before-publish:
+    name: Mandatory Pre-Publish Release Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Backend AST, Import, HTTP Smoke & Release Gates (26 + 27)
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python -m compileall -q app
+          python -c "import app.main"
+          pytest -v tests/test_api.py tests/test_v251_hiv_boosters_and_combo_search.py tests/test_v2380_uci_fixes_and_longitudinal_gate26.py tests/test_v2390_full_audit_cure_and_http_smoke_gate27.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend Strict Typecheck & Vitest
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
   build-and-push:
+    needs: [verify-before-publish]
     runs-on: ubuntu-latest
     strategy:
       matrix:

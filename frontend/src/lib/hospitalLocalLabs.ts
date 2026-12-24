@@ -292,9 +292,12 @@ export function evaluateLocalLabValue(
       }
       break;
     case "child_pugh_pts":
-      if (num >= 10) {
+      if (num >= 10 && num <= 15) {
         tone = "critical";
         tagEs = "Child-Pugh C";
+      } else if (num > 15) {
+        tone = "critical";
+        tagEs = "Fuera de rango (5–15)";
       } else if (num >= 7) {
         tone = "caution";
         tagEs = "Child-Pugh B";
@@ -493,6 +496,10 @@ export function applyLocalLabsToProfile(
       nextChild = "child_c";
       appliedLabels.push("Child-Pugh C");
     }
+  } else if (cpScore !== null && cpScore > 0 && cpScore < 5) {
+    if (nextChild === "child_a" || nextChild === "child_b" || nextChild === "child_c") {
+      nextChild = "none";
+    }
   }
 
   const bili = parseLocalLabNumber(labs.bilirubin_mg_dl);
@@ -544,10 +551,15 @@ export function applyLocalLabsToProfile(
   if (gluVal !== null && gluVal > 0) {
     if (gluVal < 70) {
       metSet.add("hypoglycemia_risk");
+      metSet.delete("hyperglycemia_dka");
       appliedLabels.push("Hipoglucemia (<70)");
-    } else if (gluVal >= 200) {
+    } else if (gluVal >= 180) {
       metSet.add("hyperglycemia_dka");
-      appliedLabels.push("Hiperglucemia (≥200)");
+      metSet.delete("hypoglycemia_risk");
+      appliedLabels.push(gluVal >= 250 ? "Hiperglucemia (≥250)" : "Hiperglucemia (≥180)");
+    } else {
+      metSet.delete("hypoglycemia_risk");
+      metSet.delete("hyperglycemia_dka");
     }
   }
 
@@ -556,6 +568,8 @@ export function applyLocalLabsToProfile(
   if ((lacVal !== null && lacVal >= 2.0) || (hco3Val !== null && hco3Val > 0 && hco3Val < 20)) {
     metSet.add("metabolic_acidosis");
     appliedLabels.push("Acidosis metabólica/láctica");
+  } else if ((lacVal !== null && lacVal > 0 && lacVal < 2.0) || (hco3Val !== null && hco3Val >= 20)) {
+    metSet.delete("metabolic_acidosis");
   }
 
   const qtcVal = parseLocalLabNumber(labs.qtc_ms);
@@ -573,9 +587,12 @@ export function applyLocalLabsToProfile(
     if (bmiVal >= 35) {
       metSet.add("obesity_severe");
       appliedLabels.push("IMC ≥35");
-    } else if (bmiVal < 18.5) {
-      nutSet.add("hypoalbuminemia_malnutrition");
-      appliedLabels.push("Desnutrición (IMC <18,5)");
+    } else {
+      metSet.delete("obesity_severe");
+      if (bmiVal < 18.5) {
+        nutSet.add("hypoalbuminemia_malnutrition");
+        appliedLabels.push("Desnutrición (IMC <18,5)");
+      }
     }
   }
 
@@ -590,9 +607,13 @@ export function applyLocalLabsToProfile(
   }
 
   const phos = parseLocalLabNumber(labs.phosphorus_mg_dl);
-  if (phos !== null && phos > 0 && phos < 2.5) {
-    nutSet.add("refeeding_risk");
-    appliedLabels.push("Realimentación (P <2,5)");
+  if (phos !== null && phos > 0) {
+    if (phos < 2.5) {
+      nutSet.add("refeeding_risk");
+      appliedLabels.push("Realimentación (P <2,5)");
+    } else {
+      nutSet.delete("refeeding_risk");
+    }
   }
 
   return {

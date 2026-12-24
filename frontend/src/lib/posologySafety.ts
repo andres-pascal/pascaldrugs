@@ -414,6 +414,8 @@ function mapFrequencyToTimesEs(freq?: string | null): string[] {
       return ["07:00", "15:00", "23:00"];
     case "q6h":
       return ["06:00", "12:00", "18:00", "00:00"];
+    case "q48h":
+      return ["08:30 (día por medio)"];
     case "weekly":
       return ["1 día fijo/sem"];
     case "q14d":
@@ -722,6 +724,12 @@ export function applyAgreedPlanToScheduleConfig(
           : existing.slot_override;
     const agreedWeekly = pos.weekly_day ? WEEKDAY_FULL_ES[pos.weekly_day] : existing.weekly_day_es;
     const agreedFood = buildFoodInstructionForAgreedPos(pos, existing.food_instruction_es);
+    const agreedCadence =
+      pos.frequency_code === "q48h"
+        ? ("alternate_days" as const)
+        : pos.frequency_code === "weekly" || pos.frequency_code === "patch_q7d" || pos.frequency_code === "non_mtx_days"
+          ? ("specific_weekdays" as const)
+          : existing.cadence_mode;
     nextRows[matchedKey] = {
       ...existing,
       dose_text: agreedDose ?? existing.dose_text,
@@ -729,6 +737,7 @@ export function applyAgreedPlanToScheduleConfig(
       times_text: agreedTimes,
       slot_override: agreedSlot,
       weekly_day_es: agreedWeekly,
+      cadence_mode: agreedCadence,
       food_instruction_es: agreedFood,
       duration_days: pos.duration_days ?? existing.duration_days,
       duration_label_es:
@@ -1229,15 +1238,16 @@ export function evaluatePosologyAlerts(
 
     // 9B. Real-Time 4-Axis Hospital Posology Guardrails (v2.29.0 · <1 ms · 0% PHI · No-SaMD)
     const prof = data.profile_echo;
+    const isComfortLet = prof.care_goal === "comfort_palliative_let";
     const nutrFlags = new Set(prof.nutritional_flags || []);
     const metFlags = new Set(prof.metabolic_flags || []);
     const noteLow = (p.timing_note_es || "").toLowerCase();
 
-    // (a) Enteral tube (SNG/PEG) + DO-NOT-CRUSH drug lacking liquid/dispersible/IV route note
-    if (nutrFlags.has("enteral_tube_sng_peg")) {
+    // (a) Enteral tube (SNG/PEG) + DO-NOT-CRUSH drug lacking liquid/dispersible/IV route note (respect LET attenuation!)
+    if (nutrFlags.has("enteral_tube_sng_peg") && !isComfortLet) {
       const isFlaggedDnc =
         (data.hospital_safety?.findings || []).some(
-          (f) => f.mechanism_code === "tube_do_not_crush" && f.drug_inn_en?.toLowerCase() === inn,
+          (f) => !f.attenuated_by_care_goal && f.mechanism_code === "tube_do_not_crush" && f.drug_inn_en?.toLowerCase() === inn,
         ) ||
         (data.hospital_safety?.do_not_crush_drugs_es || []).some(
           (nm) => nm.toLowerCase() === p.drug_display_es.toLowerCase(),
@@ -1279,7 +1289,7 @@ export function evaluatePosologyAlerts(
       "metformin",
       "repaglinide",
     ]);
-    if (nutrFlags.has("npo_fasting") && NPO_HOLD_ANTIDIABETIC_INNS.has(inn)) {
+    if (nutrFlags.has("npo_fasting") && !isComfortLet && NPO_HOLD_ANTIDIABETIC_INNS.has(inn)) {
       alerts.push({
         alert_id: `hosp4_npo_antidiab_${inn}`,
         rule_id: "HOSPITAL_4AXIS_SAFETY",
@@ -1298,8 +1308,9 @@ export function evaluatePosologyAlerts(
 
     // (c) Unstable AKI or Metabolic Acidosis + active Metformin, or Unstable AKI + active systemic NSAID
     if (
-      (inn === "metformin" && (prof.renal_context === "aki_unstable" || metFlags.has("metabolic_acidosis"))) ||
-      (prof.renal_context === "aki_unstable" && SYSTEMIC_NSAID_INNS.has(inn))
+      !isComfortLet &&
+      ((inn === "metformin" && (prof.renal_context === "aki_unstable" || metFlags.has("metabolic_acidosis"))) ||
+        (prof.renal_context === "aki_unstable" && SYSTEMIC_NSAID_INNS.has(inn)))
     ) {
       alerts.push({
         alert_id: `hosp4_aki_acid_${inn}`,

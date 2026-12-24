@@ -27,15 +27,32 @@ import type {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api/v1";
 
-function mapFriendlyError(status: number, fallbackDetail?: string): string {
+export class ApiHttpError extends Error {
+  status: number;
+  retryAfterSec?: number;
+  constructor(message: string, status: number, retryAfterSec?: number) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+    this.retryAfterSec = retryAfterSec;
+  }
+}
+
+function mapFriendlyError(status: number, fallbackDetail?: string, retryAfterSec?: number): string {
   if (status === 403) {
     return fallbackDetail || "El módulo Hospitalario está bloqueado temporalmente y requiere contraseña de acceso.";
   }
   if (status === 422) {
-    return "Revisa los nombres ingresados: usa entre 1 y 18 medicamentos válidos (o hasta 40 en entorno Hospitalario) sin símbolos extraños.";
+    return (
+      fallbackDetail ||
+      "Revisa los datos ingresados: usa entre 1 y 18 medicamentos válidos (hasta 28 en Polifarmacia compleja o 40 en Hospitalario) sin símbolos extraños."
+    );
   }
   if (status === 429) {
-    return "Se realizaron demasiadas consultas seguidas. Espera unos segundos e intenta nuevamente.";
+    if (retryAfterSec && retryAfterSec > 0) {
+      return `Se realizaron demasiadas consultas seguidas. Espera ${retryAfterSec} segundos e intenta nuevamente.`;
+    }
+    return fallbackDetail || "Se realizaron demasiadas consultas seguidas. Espera unos segundos e intenta nuevamente.";
   }
   if (status === 504) {
     return "Las bases científicas externas tardaron demasiado en responder. Intenta de nuevo en unos segundos.";
@@ -52,7 +69,11 @@ async function fetchJson<T>(
 ): Promise<T> {
   const { timeoutMs = 55_000, signal: externalSignal, ...rest } = init || {};
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   const onExternalAbort = () => controller.abort();
   if (externalSignal) {
@@ -78,16 +99,41 @@ async function fetchJson<T>(
         const errJson = (await res.json()) as { detail?: unknown };
         if (typeof errJson?.detail === "string") {
           parsedDetail = errJson.detail;
+        } else if (Array.isArray(errJson?.detail) && errJson.detail.length > 0) {
+          const first = errJson.detail[0] as { msg?: unknown } | undefined;
+          if (typeof first?.msg === "string") {
+            parsedDetail = first.msg;
+          }
         }
       } catch {
         // Ignore non-JSON error pages (never leak raw HTML/stack traces)
       }
-      throw new Error(mapFriendlyError(res.status, parsedDetail));
+      const retryRaw = res.headers.get("retry-after");
+      const retrySec = retryRaw ? Number.parseInt(retryRaw, 10) : undefined;
+      throw new ApiHttpError(
+        mapFriendlyError(res.status, parsedDetail, Number.isFinite(retrySec) ? retrySec : undefined),
+        res.status,
+        Number.isFinite(retrySec) ? retrySec : undefined,
+      );
     }
     return (await res.json()) as T;
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
+      if (timedOut && !externalSignal?.aborted) {
+        throw new ApiHttpError(
+          "La consulta tardó demasiado en responder (tiempo agotado). Intenta nuevamente.",
+          504,
+        );
+      }
       throw err;
+    }
+    if (err instanceof ApiHttpError) {
+      throw err;
+    }
+    if (err instanceof TypeError) {
+      throw new Error(
+        "No se pudo conectar con el servidor de Concomitant Pascal. Verifica tu conexión a internet e intenta nuevamente.",
+      );
     }
     if (err instanceof Error) {
       throw err;
@@ -366,11 +412,16 @@ export async function getDrugPosologyReference(
   options: {
     ageBand?: string;
     renalStatus?: string;
+    renalContext?: string;
     hepaticStatus?: string;
+    hepaticChildPugh?: string;
+    pediatricSubBand?: string | null;
+    isFrailOlderAdult?: boolean;
     pregnant?: boolean;
     lactating?: boolean;
     weightKg?: number | null;
     activeInns?: string[];
+    lang?: "es" | "en" | "pt";
   } = {},
   signal?: AbortSignal,
 ): Promise<DrugPosologyReference> {
@@ -379,10 +430,17 @@ export async function getDrugPosologyReference(
     age_band: options.ageBand || "40-64",
     renal_status: options.renalStatus || "normal",
     hepatic_status: options.hepaticStatus || "normal",
+    lang: options.lang || "es",
   });
+  if (options.renalContext && options.renalContext !== "none") params.set("renal_context", options.renalContext);
+  if (options.hepaticChildPugh && options.hepaticChildPugh !== "none") {
+    params.set("hepatic_child_pugh", options.hepaticChildPugh);
+  }
+  if (options.pediatricSubBand) params.set("pediatric_sub_band", options.pediatricSubBand);
+  if (options.isFrailOlderAdult) params.set("is_frail_older_adult", "true");
   if (options.pregnant) params.set("pregnant", "true");
   if (options.lactating) params.set("lactating", "true");
-  if (typeof options.weightKg === "number" && options.weightKg > 0) {
+  if (typeof options.weightKg === "number" && options.weightKg >= 2 && options.weightKg <= 250) {
     params.set("weight_kg", String(options.weightKg));
   }
   if (options.activeInns && options.activeInns.length > 0) {

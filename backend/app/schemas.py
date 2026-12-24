@@ -1949,6 +1949,8 @@ class HospitalSafetyAssessment(BaseModel):
     priority_monitoring_cues_es: list[str] = Field(default_factory=list)
     npo_or_route_bridge_drugs_es: list[str] = Field(default_factory=list)
     do_not_crush_drugs_es: list[str] = Field(default_factory=list)
+    current_alert_ids: list[str] = Field(default_factory=list)
+    current_alert_severities: dict[str, str] = Field(default_factory=dict)
     no_samd_notice_es: str
     last_reviewed_iso: str = "2026-12-22"
 
@@ -1976,6 +1978,8 @@ class LongitudinalRoundDelta(BaseModel):
     escalated_alert_ids: list[str] = Field(default_factory=list)
     persistent_alert_ids: list[str] = Field(default_factory=list)
     resolved_alert_ids: list[str] = Field(default_factory=list)
+    current_alert_ids: list[str] = Field(default_factory=list)
+    current_alert_severities: dict[str, str] = Field(default_factory=dict)
     new_alert_titles_es: list[str] = Field(default_factory=list)
     escalated_alert_titles_es: list[str] = Field(default_factory=list)
     fatigue_reduction_pct: float = 0.0

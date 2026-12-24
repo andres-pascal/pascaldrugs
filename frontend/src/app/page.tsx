@@ -568,18 +568,40 @@ export default function HomePage() {
       setViewMode(nextMode);
       if (!opts?.preserveCareSetting) {
         setProfile((prev) => {
+          const leavingHospital = isHospitalCareSetting(prev.care_setting);
+          if (leavingHospital) {
+            try {
+              window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
+            } catch {
+              // Ignore
+            }
+          }
           if (nextMode === "professional") {
-            if (isHospitalCareSetting(prev.care_setting)) {
+            if (leavingHospital) {
               return {
                 ...prev,
                 care_setting: medicationsLengthRef.current > 18 ? "outpatient_complex" : "outpatient",
+                care_goal: "standard",
+                renal_context: "none",
+                hepatic_child_pugh: "none",
+                metabolic_flags: [],
+                nutritional_flags: [],
               };
             }
             return prev;
           }
-          return prev.care_setting && prev.care_setting !== "outpatient"
-            ? { ...prev, care_setting: "outpatient" }
-            : prev;
+          if (leavingHospital || (prev.care_setting && prev.care_setting !== "outpatient")) {
+            return {
+              ...prev,
+              care_setting: "outpatient",
+              care_goal: "standard",
+              renal_context: "none",
+              hepatic_child_pugh: "none",
+              metabolic_flags: [],
+              nutritional_flags: [],
+            };
+          }
+          return prev;
         });
       }
       try {
@@ -604,6 +626,11 @@ export default function HomePage() {
 
   const handleLockHospitalMode = useCallback(() => {
     clearHospitalAccessKeyInSession();
+    try {
+      window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
+    } catch {
+      // Ignore
+    }
     setHospitalUnlocked(false);
     setPendingHospitalAfterGate(false);
     setLocalHospitalLabs({});
@@ -612,6 +639,11 @@ export default function HomePage() {
         ? {
             ...prev,
             care_setting: medicationsLengthRef.current > 18 ? "outpatient_complex" : "outpatient",
+            care_goal: "standard",
+            renal_context: "none",
+            hepatic_child_pugh: "none",
+            metabolic_flags: [],
+            nutritional_flags: [],
           }
         : prev,
     );
@@ -651,6 +683,8 @@ export default function HomePage() {
         purposes,
         doses,
         prescribers,
+        confirmedFormulations,
+        declaredConditions,
         quickTestDrug,
         profile,
         careContext,
@@ -665,6 +699,8 @@ export default function HomePage() {
       purposes,
       doses,
       prescribers,
+      confirmedFormulations,
+      declaredConditions,
       quickTestDrug,
       profile,
       careContext,
@@ -675,9 +711,33 @@ export default function HomePage() {
   const isStale =
     result !== null && lastAnalyzedSignature !== null && currentSignature !== lastAnalyzedSignature;
 
-  // Auto-reconcile decoded `#case=` QR agreedPlan posology keys against canonical backend INNs once result arrives
+  const lastReconciledResultRef = useRef<AnalyzeResponse | null>(null);
+  const hospLinkedByOptionRef = useRef<
+    Record<string, import("@/lib/planSwitchSync").SwitchLinkRecord>
+  >({});
+
+  const memoizedDrugDefaultIndications = useMemo<Record<string, string[]>>(() => {
+    if (!result?.drugs) return {};
+    return Object.fromEntries(
+      result.drugs.flatMap((ds) => {
+        const inds = ds.drug.default_indications || [];
+        if (!inds.length) return [];
+        const keys = [
+          ds.drug.input_query.toLowerCase(),
+          ds.drug.inn_es.toLowerCase(),
+          ds.drug.inn_es.split(" (")[0].trim().toLowerCase(),
+        ];
+        return keys.map((k) => [k, inds] as [string, string[]]);
+      }),
+    );
+  }, [result]);
+
+  // Auto-reconcile decoded `#case=` QR agreedPlan posology keys ONCE per newly arrived `result`
+  // (NEVER re-runs on user keystrokes in Step 2 Posology!)
   useEffect(() => {
     if (!result || !agreedPlan?.posologies?.length) return;
+    if (lastReconciledResultRef.current === result) return;
+    lastReconciledResultRef.current = result;
     const reconciled = reconcileAgreedPlanPosologies(agreedPlan, result);
     if (reconciled && reconciled !== agreedPlan) {
       setAgreedPlan(reconciled);
@@ -934,6 +994,7 @@ export default function HomePage() {
         doses: dosesToUse,
         prescribers: prescribersToUse,
         confirmedFormulations: formToUse,
+        declaredConditions: declaredConditionsRef.current,
         quickTestDrug: quickDrug,
         profile: profileToUse,
         careContext: careContextToUse,
@@ -1011,21 +1072,32 @@ export default function HomePage() {
           controller.signal,
         );
         if (controller.signal.aborted) return;
-        // Persist anonymous canonical alert IDs in sessionStorage ONLY (0% PHI) for next 8h shift comparison
+        // Persist canonical 5-family alert IDs from backend in sessionStorage ONLY (0% PHI) for next 8h shift
         if (isHospitalCareSetting(profileToUse.care_setting)) {
           try {
-            const alertIds: string[] = [];
-            const alertSevs: Record<string, string> = {};
-            for (const f of response.hospital_safety?.findings || []) {
-              if (!f.attenuated_by_care_goal) {
-                alertIds.push(f.finding_id);
-                alertSevs[f.finding_id] = f.severity;
+            const backendIds =
+              response.longitudinal_delta?.current_alert_ids ||
+              response.hospital_safety?.current_alert_ids ||
+              null;
+            const backendSevs =
+              response.longitudinal_delta?.current_alert_severities ||
+              response.hospital_safety?.current_alert_severities ||
+              null;
+            const alertIds: string[] = backendIds ? [...backendIds] : [];
+            const alertSevs: Record<string, string> = backendSevs ? { ...backendSevs } : {};
+            if (!backendIds) {
+              for (const f of response.hospital_safety?.findings || []) {
+                if (!f.attenuated_by_care_goal) {
+                  alertIds.push(f.finding_id);
+                  alertSevs[f.finding_id] = f.severity;
+                }
               }
-            }
-            for (const inter of response.interactions || []) {
-              const aid = `ddi:${[inter.drug_a_en, inter.drug_b_en].sort().join(":")}`;
-              alertIds.push(aid);
-              alertSevs[aid] = inter.severity;
+              for (const inter of response.interactions || []) {
+                const aid =
+                  inter.finding_id || `ddi:${[inter.drug_a_en, inter.drug_b_en].sort().join(":")}`;
+                alertIds.push(aid);
+                alertSevs[aid] = inter.severity;
+              }
             }
             const pausedHome = entries
               .filter((e) => e.treatment_stage === "paused_md")
@@ -1778,6 +1850,11 @@ export default function HomePage() {
   };
 
   const handleClearAll = () => {
+    try {
+      window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
+    } catch {
+      // Ignore
+    }
     setMedications([]);
     setChronicMedications([]);
     setLocalHospitalLabs({});
@@ -1786,6 +1863,14 @@ export default function HomePage() {
     setPurposes({});
     setDoses({});
     setPrescribers({});
+    setConfirmedFormulations({});
+    declaredConditionsRef.current = [];
+    setDeclaredConditions([]);
+    drugConditionsRef.current = {};
+    purposeFreeNotesRef.current = {};
+    hospLinkedByOptionRef.current = {};
+    setPascalDxBanner(null);
+    setActiveProfileId(null);
     setQuickTestDrug(null);
     setLastExploratoryIntegration(null);
     setAgreedPlan(null);
@@ -2521,14 +2606,20 @@ export default function HomePage() {
   };
 
   const handlePurgeLocalData = () => {
+    clearHospitalAccessKeyInSession();
     try {
       window.localStorage.removeItem(PROFILES_STORAGE_KEY);
       window.localStorage.removeItem(LEGACY_CABINET_KEY);
+      window.localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
       window.localStorage.removeItem("pascal_symptom_journal_v1");
       window.localStorage.removeItem(OFFLINE_RESULT_STORAGE_KEY);
       window.localStorage.removeItem("pascal_daily_taken_v1");
       window.localStorage.removeItem("pascal_pro_attested_v1");
+      window.localStorage.removeItem("pascal_pro_role_v1");
+      window.localStorage.removeItem("pascal_regimen_changelog_v1");
       window.sessionStorage.removeItem("pascal_pro_attested_v1");
+      window.sessionStorage.removeItem("pascal_pro_role_v1");
+      window.sessionStorage.removeItem("pascal_prev_round_ctx_v1");
       window.localStorage.removeItem(VIEW_MODE_STORAGE_KEY);
       window.localStorage.removeItem(LARGE_TEXT_STORAGE_KEY);
       document.documentElement.classList.remove("pascal-large-text");
@@ -2536,11 +2627,23 @@ export default function HomePage() {
         window.localStorage.removeItem(`pascal_symptom_journal_v1_${prof.id}`);
       }
       clearCountryPreference();
+      if ("caches" in window) {
+        void window.caches.keys().then((keys) => Promise.all(keys.map((k) => window.caches.delete(k))));
+      }
     } catch {
       // Ignore storage errors
     }
     purgeAllAlarmStorage();
     void idbClearAll();
+    setHospitalUnlocked(false);
+    setLocalHospitalLabs({});
+    setConfirmedFormulations({});
+    declaredConditionsRef.current = [];
+    setDeclaredConditions([]);
+    drugConditionsRef.current = {};
+    purposeFreeNotesRef.current = {};
+    hospLinkedByOptionRef.current = {};
+    setPascalDxBanner(null);
     setSavedProfiles([]);
     setActiveProfileId(null);
     setJournalEntries([]);
@@ -2747,6 +2850,9 @@ export default function HomePage() {
             result.profile_echo,
             careContext,
             result.lang || locale,
+            declaredConditionsRef.current.length > 0
+              ? declaredConditionsRef.current
+              : result.declared_conditions_echo,
           );
           freshAnalysis = await analyzeMedications(req);
         } catch {
@@ -2861,89 +2967,94 @@ export default function HomePage() {
         posRefsByInn[k.toLowerCase()] = v;
       }
 
-      let repToFetch: { key: string; disp: string } | null = null;
-      setAgreedPlan((prev) => {
-        const base: AgreedActionPlan = prev ?? {
-          decisions: [],
-          posologies: [],
-          follow_up_labs: [],
-          clinician_note_es: "",
-          created_date_iso: new Date().toISOString().slice(0, 10),
-        };
-        const exists = base.decisions.some((d) => d.option_id === option.option_id);
-        const axLabel = axisLabelMap[finding.axis] || "4-Ejes";
-        const nextDecisions = exists
-          ? base.decisions.filter((d) => d.option_id !== option.option_id)
-          : [
-              ...base.decisions,
-              {
-                option_id: option.option_id,
-                action_type: option.action_type,
-                target_drug_es: option.target_drug_es,
-                label_es: option.label_es,
-                resume_days: option.action_type === "pause_temporary" ? 7 : null,
-                evidence_basis_es: `${axLabel} · ${finding.source_citation}`,
-                evidence_kind: "hospital_4axis" as const,
-                evidence_grade_es:
-                  option.evidence_grade_label_es ||
-                  (finding.severity === "critical" ? "Prioridad crítica 4-Ejes" : "Ajuste 4-Ejes"),
-              },
-            ];
+      const basePlanNow: AgreedActionPlan = agreedPlan ?? {
+        decisions: [],
+        posologies: [],
+        follow_up_labs: [],
+        clinician_note_es: "",
+        created_date_iso: new Date().toISOString().slice(0, 10),
+      };
+      const exists = basePlanNow.decisions.some((d) => d.option_id === option.option_id);
+      const axLabel = axisLabelMap[finding.axis] || "4-Ejes";
+      const nextDecisions = exists
+        ? basePlanNow.decisions.filter((d) => d.option_id !== option.option_id)
+        : [
+            ...basePlanNow.decisions,
+            {
+              option_id: option.option_id,
+              action_type: option.action_type,
+              target_drug_es: option.target_drug_es,
+              label_es: option.label_es,
+              resume_days: option.action_type === "pause_temporary" ? 7 : null,
+              evidence_basis_es: `${axLabel} · ${finding.source_citation}`,
+              evidence_kind: "hospital_4axis" as const,
+              evidence_grade_es:
+                option.evidence_grade_label_es ||
+                (finding.severity === "critical" ? "Prioridad crítica 4-Ejes" : "Ajuste 4-Ejes"),
+              acknowledged_finding_ids: [finding.finding_id],
+            },
+          ];
 
-        const syncRes = applySwitchConductaToPosologies({
-          optionId: option.option_id,
-          isSelecting: !exists,
-          actionType: option.action_type,
-          targetDrugEs: option.target_drug_es,
-          labelEs: option.label_es,
-          replacementInnEn: option.replacement_drug_inn_en,
-          replacementDisplayEs: option.replacement_drug_es,
-          currentPosologies: base.posologies || [],
-          dataDrugs: result.drugs,
-          posologyRefsByInn: posRefsByInn,
-          linkedByOption: {},
-          customNoteEs: option.suggested_timing_note_es || null,
-        });
+      const syncRes = applySwitchConductaToPosologies({
+        optionId: option.option_id,
+        isSelecting: !exists,
+        actionType: option.action_type,
+        targetDrugEs: option.target_drug_es,
+        labelEs: option.label_es,
+        replacementInnEn: option.replacement_drug_inn_en,
+        replacementDisplayEs: option.replacement_drug_es,
+        currentPosologies: basePlanNow.posologies || [],
+        dataDrugs: result.drugs,
+        posologyRefsByInn: posRefsByInn,
+        linkedByOption: hospLinkedByOptionRef.current,
+        customNoteEs: option.suggested_timing_note_es || null,
+      });
+      hospLinkedByOptionRef.current = syncRes.nextLinkedByOption;
 
-        if (!exists && syncRes.addedReplacementKey && syncRes.needsReferenceFetch) {
-          repToFetch = {
-            key: syncRes.addedReplacementKey,
-            disp: syncRes.addedReplacementDisplay || syncRes.addedReplacementKey,
-          };
-        }
-
-        let nextLabs = [...base.follow_up_labs];
-        if (!exists && option.monitoring_labs?.length) {
-          for (const lab of option.monitoring_labs.slice(0, 2)) {
-            const cl = lab.trim();
-            if (cl && !nextLabs.some((l) => l.trim().toLowerCase() === cl.toLowerCase())) {
-              nextLabs = [...nextLabs, cl];
+      const repToFetch: { key: string; disp: string } | null =
+        !exists && syncRes.addedReplacementKey && syncRes.needsReferenceFetch
+          ? {
+              key: syncRes.addedReplacementKey,
+              disp: syncRes.addedReplacementDisplay || syncRes.addedReplacementKey,
             }
+          : null;
+
+      let nextLabs = [...basePlanNow.follow_up_labs];
+      if (!exists && option.monitoring_labs?.length) {
+        for (const lab of option.monitoring_labs.slice(0, 2)) {
+          const cl = lab.trim();
+          if (cl && !nextLabs.some((l) => l.trim().toLowerCase() === cl.toLowerCase())) {
+            nextLabs = [...nextLabs, cl];
           }
         }
+      }
 
-        return {
-          ...base,
-          decisions: nextDecisions,
-          posologies: syncRes.nextPosologies,
-          follow_up_labs: nextLabs,
-          created_date_iso: new Date().toISOString().slice(0, 10),
-        };
+      setAgreedPlan({
+        ...basePlanNow,
+        decisions: nextDecisions,
+        posologies: syncRes.nextPosologies,
+        follow_up_labs: nextLabs,
+        created_date_iso: new Date().toISOString().slice(0, 10),
       });
 
       if (repToFetch) {
-        const fetchedTarget = repToFetch as { key: string; disp: string };
+        const fetchedTarget = repToFetch;
         const activeInns = result.drugs
           .filter((d) => d.drug.resolved && !d.drug.is_paused_by_md)
           .map((d) => d.drug.inn_en);
         void getDrugPosologyReference(fetchedTarget.key || fetchedTarget.disp, {
           ageBand: result.profile_echo.age_band,
           renalStatus: result.profile_echo.renal_status,
+          renalContext: result.profile_echo.renal_context,
           hepaticStatus: result.profile_echo.hepatic_status,
+          hepaticChildPugh: result.profile_echo.hepatic_child_pugh,
+          pediatricSubBand: result.profile_echo.pediatric_sub_band,
+          isFrailOlderAdult: result.profile_echo.is_frail_older_adult,
           pregnant: result.profile_echo.pregnant,
           lactating: result.profile_echo.lactating,
           weightKg: result.profile_echo.weight_kg,
           activeInns,
+          lang: result.lang || locale,
         })
           .then((fetched) => {
             const canonKey = fetched.inn_en.toLowerCase();
@@ -2984,7 +3095,7 @@ export default function HomePage() {
           .catch(() => {});
       }
     },
-    [result, extraPosologyRefs],
+    [result, extraPosologyRefs, agreedPlan, locale],
   );
 
   return (
@@ -3053,7 +3164,7 @@ export default function HomePage() {
         />
 
         {viewMode === "professional" && (
-          <ProfessionalPersistentBanner onSwitchToPatient={() => setViewMode("patient")} />
+          <ProfessionalPersistentBanner onSwitchToPatient={() => handleRequestViewMode("patient")} />
         )}
 
         <HospitalAccessModal
@@ -3086,6 +3197,11 @@ export default function HomePage() {
           onConfirm={() => {
             setProGateOpen(false);
             setViewMode("professional");
+            try {
+              window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, "professional");
+            } catch {
+              // Ignore
+            }
             if (pendingHospitalAfterGate && isHospitalUnlockedInSession()) {
               setPendingHospitalAfterGate(false);
               setHospitalUnlocked(true);
@@ -3646,22 +3762,7 @@ export default function HomePage() {
                 doses={doses}
                 prescribers={prescribers}
                 indications={indications}
-                drugDefaultIndications={
-                  result?.drugs
-                    ? Object.fromEntries(
-                        result.drugs.flatMap((ds) => {
-                          const inds = ds.drug.default_indications || [];
-                          if (!inds.length) return [];
-                          const keys = [
-                            ds.drug.input_query.toLowerCase(),
-                            ds.drug.inn_es.toLowerCase(),
-                            ds.drug.inn_es.split(" (")[0].trim().toLowerCase(),
-                          ];
-                          return keys.map((k) => [k, inds] as [string, string[]]);
-                        }),
-                      )
-                    : {}
-                }
+                drugDefaultIndications={memoizedDrugDefaultIndications}
                 countryIso2={profile.country_iso2}
                 viewMode={viewMode}
                 isHospitalMode={isHospitalMode}

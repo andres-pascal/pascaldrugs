@@ -195,13 +195,20 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
     const customNote = p.timing_note_es ? ` ${p.timing_note_es}.` : "";
 
     let rrule = "";
+    let eventStartDate = startDate;
     if (p.frequency_code === "weekly" || p.frequency_code === "patch_q7d") {
-      const byDay = p.weekly_day && WD_TO_ICS[p.weekly_day] ? `;BYDAY=${WD_TO_ICS[p.weekly_day]}` : "";
+      const targetIcsDay = p.weekly_day && WD_TO_ICS[p.weekly_day] ? WD_TO_ICS[p.weekly_day] : null;
+      if (targetIcsDay) {
+        eventStartDate = alignStartDateToByDays(startDate, [targetIcsDay]);
+      }
+      const byDay = targetIcsDay ? `;BYDAY=${targetIcsDay}` : "";
       const weeks = p.duration_days ? `;COUNT=${Math.max(1, Math.ceil(p.duration_days / 7))}` : "";
       rrule = `RRULE:FREQ=WEEKLY${byDay}${weeks}`;
     } else if (p.frequency_code === "non_mtx_days") {
-      // Strictly EXCLUDE the Methotrexate weekday (6 non-MTX days/week, NEVER daily!)
-      const allowedDays = ALL_ICS_DAYS.filter((d) => d !== mtxIcsDay).join(",");
+      // Strictly EXCLUDE the Methotrexate weekday (6 non-MTX days/week, NEVER daily!) and align DTSTART!
+      const allowedList = ALL_ICS_DAYS.filter((d) => d !== mtxIcsDay);
+      eventStartDate = alignStartDateToByDays(startDate, allowedList);
+      const allowedDays = allowedList.join(",");
       const cnt = p.duration_days ? `;COUNT=${Math.max(1, Math.round((p.duration_days * 6) / 7))}` : "";
       rrule = `RRULE:FREQ=WEEKLY;BYDAY=${allowedDays}${cnt}`;
     } else if (p.frequency_code === "patch_q72h") {
@@ -222,8 +229,15 @@ export function buildPlanIcsString(plan: AgreedActionPlan): string | null {
     }
 
     times.forEach((tm, tIdx) => {
-      const dtStart = toIcsLocalDateTime(startDate, tm.hour, tm.minute);
-      const dtEnd = toIcsLocalDateTime(startDate, tm.hour, Math.min(59, tm.minute + 15));
+      const endMinTotal = tm.hour * 60 + tm.minute + 15;
+      const endDate =
+        endMinTotal >= 1440
+          ? new Date(eventStartDate.getFullYear(), eventStartDate.getMonth(), eventStartDate.getDate() + 1)
+          : eventStartDate;
+      const endHour = Math.floor(endMinTotal / 60) % 24;
+      const endMinute = endMinTotal % 60;
+      const dtStart = toIcsLocalDateTime(eventStartDate, tm.hour, tm.minute);
+      const dtEnd = toIcsLocalDateTime(endDate, endHour, endMinute);
       const summary = `Tomar ${p.drug_display_es}${doseStr ? ` ${doseStr}` : ""}${concStr}`;
       const desc = `Plan acordado en consulta (Concomitant Pascal · 0 % PHI).${extraSafety}${durNote}${customNote} No reemplaza la receta médica oficial vigente.`;
       events.push(
@@ -522,6 +536,14 @@ export function buildPillboxAlarmsIcsString(
       gIdx += 1;
       const first = list[0];
       const endMinuteTotal = first.hour * 60 + first.minute + 15;
+      const endDate =
+        endMinuteTotal >= 1440
+          ? new Date(
+              first.eventStartDate.getFullYear(),
+              first.eventStartDate.getMonth(),
+              first.eventStartDate.getDate() + 1,
+            )
+          : first.eventStartDate;
       const endHour = Math.floor(endMinuteTotal / 60) % 24;
       const endMinute = endMinuteTotal % 60;
       const countLabel = list.length === 1 ? "1 medicamento" : `${list.length} medicamentos`;
@@ -555,7 +577,7 @@ export function buildPillboxAlarmsIcsString(
           `UID:pascal-slot-${gIdx}-${first.hour}${first.minute}-${toIcsDateValue(first.eventStartDate)}@pascal.local`,
           `DTSTAMP:${stamp}`,
           `DTSTART:${toIcsLocalDateTime(first.eventStartDate, first.hour, first.minute)}`,
-          `DTEND:${toIcsLocalDateTime(first.eventStartDate, endHour, endMinute)}`,
+          `DTEND:${toIcsLocalDateTime(endDate, endHour, endMinute)}`,
           ...(first.rrule ? [first.rrule] : []),
           `SUMMARY:${escapeIcsText(summary)}`,
           `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
@@ -567,6 +589,14 @@ export function buildPillboxAlarmsIcsString(
   } else {
     for (const p of pending) {
       const endMinuteTotal = p.hour * 60 + p.minute + 15;
+      const endDate =
+        endMinuteTotal >= 1440
+          ? new Date(
+              p.eventStartDate.getFullYear(),
+              p.eventStartDate.getMonth(),
+              p.eventStartDate.getDate() + 1,
+            )
+          : p.eventStartDate;
       const endHour = Math.floor(endMinuteTotal / 60) % 24;
       const endMinute = endMinuteTotal % 60;
       const summary = discreetMode
@@ -592,7 +622,7 @@ export function buildPillboxAlarmsIcsString(
           `UID:pascal-pillbox-${p.drugKey.replace(/[^a-z0-9]+/gi, "-")}-${p.doseIdx}-${toIcsDateValue(p.eventStartDate)}@pascal.local`,
           `DTSTAMP:${stamp}`,
           `DTSTART:${toIcsLocalDateTime(p.eventStartDate, p.hour, p.minute)}`,
-          `DTEND:${toIcsLocalDateTime(p.eventStartDate, endHour, endMinute)}`,
+          `DTEND:${toIcsLocalDateTime(endDate, endHour, endMinute)}`,
           ...(p.rrule ? [p.rrule] : []),
           `SUMMARY:${escapeIcsText(summary)}`,
           `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,

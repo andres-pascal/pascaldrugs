@@ -1413,14 +1413,18 @@ export function ActionPlanBuilder({
       }
     }
 
-    const nextPosologiesWithFormulation =
-      opt.action_type === "formulation_switch" && opt.confirmed_formulation_code && syncRes.matchedTarget
-        ? syncRes.nextPosologies.map((p) =>
-            p.drug_inn_en.toLowerCase() === syncRes.matchedTarget!.drug.inn_en.toLowerCase()
-              ? { ...p, confirmed_formulation: opt.confirmed_formulation_code }
-              : p,
-          )
-        : syncRes.nextPosologies;
+    const nextPosologiesWithFormulation = syncRes.nextPosologies.map((p) => {
+      const isTarget =
+        syncRes.matchedTarget &&
+        p.drug_inn_en.toLowerCase() === syncRes.matchedTarget.drug.inn_en.toLowerCase();
+      if (isTarget && opt.action_type === "deprescribe") {
+        return { ...p, status: "stop" as const, resume_days: null };
+      }
+      if (isTarget && opt.action_type === "formulation_switch" && opt.confirmed_formulation_code) {
+        return { ...p, confirmed_formulation: opt.confirmed_formulation_code };
+      }
+      return p;
+    });
 
     const nextPlan: AgreedActionPlan = {
       ...currentPlan,
@@ -1433,14 +1437,22 @@ export function ActionPlanBuilder({
 
     if (
       reanalyze &&
-      opt.action_type === "switch_drug" &&
-      opt.replacement_drug_es &&
-      onApplyPlanSwapToAnalysis
+      onApplyPlanSwapToAnalysis &&
+      (opt.action_type === "switch_drug" ||
+        opt.action_type === "add_enabler" ||
+        opt.action_type === "deprescribe" ||
+        opt.action_type === "formulation_switch")
     ) {
       setOptimizerOpen(false);
       onApplyPlanSwapToAnalysis({
-        addDrugName: opt.replacement_drug_es,
-        replaceDrugName: syncRes.matchedTarget?.drug.input_query || opt.source_drug_es,
+        addDrugName:
+          opt.action_type === "switch_drug" || opt.action_type === "add_enabler"
+            ? opt.replacement_drug_es || ""
+            : "",
+        replaceDrugName:
+          opt.action_type === "switch_drug" || opt.action_type === "deprescribe"
+            ? syncRes.matchedTarget?.drug.input_query || opt.source_drug_es
+            : "",
         nextPlan,
         sourceLabel: "Simulador de Reemplazo Inteligente",
       });
@@ -1653,7 +1665,10 @@ export function ActionPlanBuilder({
         {hasPlanContent && (
           <button
             type="button"
-            onClick={() => onChangePlan(null)}
+            onClick={() => {
+              setLinkedByOption({});
+              onChangePlan(null);
+            }}
             className="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 underline hover:text-rose-800"
           >
             Reiniciar plan

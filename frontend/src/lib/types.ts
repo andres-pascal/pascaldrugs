@@ -103,6 +103,8 @@ export interface HospitalSafetyAssessment {
   priority_monitoring_cues_es: string[];
   npo_or_route_bridge_drugs_es: string[];
   do_not_crush_drugs_es: string[];
+  current_alert_ids?: string[];
+  current_alert_severities?: Record<string, string>;
   no_samd_notice_es: string;
   last_reviewed_iso: string;
 }
@@ -605,6 +607,8 @@ export interface LongitudinalRoundDelta {
   escalated_alert_ids: string[];
   persistent_alert_ids: string[];
   resolved_alert_ids: string[];
+  current_alert_ids?: string[];
+  current_alert_severities?: Record<string, string>;
   new_alert_titles_es: string[];
   escalated_alert_titles_es: string[];
   fatigue_reduction_pct: number;
@@ -643,6 +647,7 @@ export interface NormalizedDrug {
   parsed_dose_mg: number | null;
   raw_dose_text: string | null;
   purpose_code: string | null;
+  purpose_user_declared?: boolean;
   condition_id?: ClinicalConditionCode | null;
   purpose_plain_es: string | null;
   purpose_clinical_es: string | null;

@@ -6,7 +6,7 @@ www.{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
     redir https://{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com}{uri} permanent
 }
 
-{$PASCAL_PILOT_DOMAIN:localhost} {
+{$PASCAL_PILOT_DOMAIN:drugsconcomitant.com} {
     encode zstd gzip
 
     request_body {

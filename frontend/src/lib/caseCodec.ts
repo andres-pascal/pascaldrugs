@@ -96,6 +96,7 @@ interface CompactCaseV1 {
   hp?: "i" | "u";
   // Hospitalario v2.28.0+ (strictly categorical enums, ZERO numeric labs / 0% PHI)
   cs?: "w" | "i" | "e" | "c";
+  cg?: "l";
   hc?: {
     rc?: RenalContext;
     cp?: HepaticChildPugh;
@@ -391,8 +392,14 @@ export function assessQrPayloadCapacity(url: string, medCount = 0): QrCapacityAs
 
 function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): CompactCaseV1 {
   const isHospital =
-    state.profile.care_setting === "hospital_ward" || state.profile.care_setting === "icu";
-  const maxMedsCap = isHospital ? 40 : 18;
+    state.profile.care_setting === "hospital_ward" ||
+    state.profile.care_setting === "icu" ||
+    state.profile.care_setting === "emergency_ed";
+  const maxMedsCap = isHospital
+    ? 40
+    : state.profile.care_setting === "outpatient_complex"
+      ? 28
+      : 18;
   const chronicSet = new Set(state.chronicMedications.map((c) => c.toLowerCase()));
   const meds: CompactCaseV1["m"] = state.medications.slice(0, maxMedsCap).map((name) => {
     const key = name.toLowerCase();
@@ -442,6 +449,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
   else if (state.profile.care_setting === "icu") payload.cs = "i";
   else if (state.profile.care_setting === "emergency_ed") payload.cs = "e";
   else if (state.profile.care_setting === "outpatient_complex") payload.cs = "c";
+  if (state.profile.care_goal === "comfort_palliative_let") payload.cg = "l";
   const rc = state.profile.renal_context;
   const cp = state.profile.hepatic_child_pugh;
   const mf = state.profile.metabolic_flags;
@@ -487,6 +495,8 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
         g.source_context === "vcf_wgs_local" ||
         g.source_context === "vcf_gvcf_local" ||
         g.source_context === "patient_verbal" ||
+        g.source_context === "patient_recalled" ||
+        g.source_context === "pending_test" ||
         g.source_context === "unknown"
       ) &&
       (!g.assay_modality || g.assay_modality === "validated_pgx_report"),
@@ -524,7 +534,7 @@ function toCompactPayload(state: CaseSnapshotState, includePlanNote = true): Com
     const compactPx: NonNullable<NonNullable<CompactCaseV1["pl"]>["px"]> = (
       state.agreedPlan.posologies || []
     )
-      .slice(0, isHospital ? 40 : 18)
+      .slice(0, maxMedsCap)
       .map((px) => {
         const idx = medLowerList.findIndex(
           (nm) => nm === px.drug_display_es.toLowerCase() || nm === px.drug_inn_en.toLowerCase(),
@@ -1230,6 +1240,7 @@ export async function decodeCaseHash(
       renal_status,
       hepatic_status,
       care_setting: effectiveCareSetting,
+      care_goal: parsed.cg === "l" ? "comfort_palliative_let" : "standard",
       renal_context,
       hepatic_child_pugh,
       metabolic_flags,

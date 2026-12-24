@@ -125,7 +125,7 @@ describe("caseCodec — Zero-PHI sanitization & compact QR posology round-trip",
     ];
     bigSnap.agreedPlan!.decisions = Array.from({ length: 6 }, (_, i) => ({
       option_id: `opt_${i}`,
-      action_type: "monitor_only",
+      action_type: "monitor_keep",
       target_drug_es: bigSnap.medications[i],
       label_es: `Conducta clínica detallada de seguimiento número ${i + 1} basada en guía vigente`,
       evidence_basis_es: "ESC 2024 + KDIGO 2024 + ADA 2025",

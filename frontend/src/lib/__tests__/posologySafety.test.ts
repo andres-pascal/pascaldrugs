@@ -38,7 +38,7 @@ function makeBaseAnalyzeResponse(overrides?: Partial<AnalyzeResponse>): AnalyzeR
       exposures: [],
       known_genotypes: [],
     },
-    ...(overrides as AnalyzeResponse),
+    ...(overrides || {}),
   } as AnalyzeResponse;
 }
 
@@ -179,6 +179,7 @@ describe("posologySafety — P0 prescribing-error guardrails", () => {
       requires_concentration_for_ml: true,
       liquid_concentrations: [
         {
+          conc_id: "apap_drops_100",
           label_es: "100 mg/mL (gotas)",
           conc_mg: 100,
           conc_ml: 1,
@@ -200,7 +201,7 @@ describe("posologySafety — P0 prescribing-error guardrails", () => {
       posology_references: [apapRef],
       profile_echo: {
         age_band: "0-17",
-        pediatric_sub_band: "1-5",
+        pediatric_sub_band: "3-5",
         weight_kg: 10,
         country_iso2: "CL",
         sex: "unspecified",

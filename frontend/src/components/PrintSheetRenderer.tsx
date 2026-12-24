@@ -80,7 +80,7 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
   const statusGlyph = isBlocking ? "⛔" : isCaution ? "⚠" : isDocumentedAnchorOnly ? "🛡️" : "✓";
 
   return (
-    <div className={`print-break-inside-avoid mt-2 rounded-lg p-2.5 text-[10.5px] leading-snug ${wrapClass}`}>
+    <div className={`mt-2 rounded-lg p-2.5 text-[10.5px] leading-snug ${wrapClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/20 pb-1">
         <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-tight">
           <span className={`inline-block rounded px-1.5 py-0.5 text-[9.5px] font-extrabold ${badgeClass}`}>
@@ -121,7 +121,7 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
             INTERACCIONES / ALERTAS QUE PERSISTEN POR ESCRITO ({audit.blocking_items.length}):
           </div>
           <ul className="mt-1 space-y-1 text-[10px]">
-            {audit.blocking_items.slice(0, 8).map((item) => (
+            {audit.blocking_items.slice(0, 20).map((item) => (
               <li key={item.id} className="border-b border-rose-100 pb-0.5 last:border-0">
                 <strong>
                   [{item.severity === "critical" ? "CRÍTICA" : "MAYOR"} · {item.category_label_es}]{" "}
@@ -131,6 +131,11 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
                 {item.action_note_es ? ` — ${item.action_note_es}` : ""}
               </li>
             ))}
+            {audit.blocking_items.length > 20 && (
+              <li className="font-bold text-rose-900">
+                +{audit.blocking_items.length - 20} alerta(s) mayor(es)/crítica(s) adicional(es) — revisar ficha digital completa.
+              </li>
+            )}
           </ul>
         </div>
       )}
@@ -142,7 +147,7 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
             VIGILANCIA DOCUMENTADA EN PLAN — ANCLA PROTEGIDA ({documentedAnchors.length}):
           </div>
           <ul className="mt-0.5 space-y-1 text-[9.5px]">
-            {documentedAnchors.slice(0, 6).map((item) => (
+            {documentedAnchors.slice(0, 10).map((item) => (
               <li key={item.id} className="border-b border-teal-100 pb-0.5 last:border-0">
                 <strong>[ANCLA PROTEGIDA · {item.drugs_label_es}]</strong> {item.title_es}
                 {item.documented_decision_label_es
@@ -153,6 +158,11 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
                   : ""}
               </li>
             ))}
+            {documentedAnchors.length > 10 && (
+              <li className="font-bold text-teal-900">
+                +{documentedAnchors.length - 10} ancla(s) documentada(s) adicional(es).
+              </li>
+            )}
           </ul>
         </div>
       )}
@@ -164,12 +174,17 @@ function PrintFinalSafetyAuditBox({ audit }: { audit?: PrintSafetyAudit | null }
             PRECAUCIONES DE VIGILANCIA / SEPARACIÓN HORARIA ({audit.caution_items.length}):
           </div>
           <ul className="mt-0.5 space-y-0.5 text-[9.5px]">
-            {audit.caution_items.slice(0, 6).map((item) => (
+            {audit.caution_items.slice(0, 10).map((item) => (
               <li key={item.id}>
                 • <strong>[{item.category_label_es}] {item.drugs_label_es}:</strong> {item.title_es}
                 {item.action_note_es ? ` — ${item.action_note_es}` : ""}
               </li>
             ))}
+            {audit.caution_items.length > 10 && (
+              <li className="font-bold text-amber-900">
+                +{audit.caution_items.length - 10} precaución(es) adicional(es) en ficha digital.
+              </li>
+            )}
           </ul>
         </div>
       )}
@@ -778,6 +793,35 @@ export function PrintSheetRenderer({
 
         {/* Final Pre-Print Safety Verification Stamp (Clinical Dossier) */}
         <PrintFinalSafetyAuditBox audit={printSafetyAudit} />
+
+        {/* 4-Axis Hospital Safety, Comfort/LET & Longitudinal Delta Summary in Clinical Dossier */}
+        {data.hospital_safety && (
+          <div className="mt-2 rounded border border-indigo-700 bg-indigo-50/50 p-2 text-[10px]">
+            <div className="font-extrabold text-indigo-950">
+              EVALUACIÓN HOSPITALARIA 4-EJES ({data.hospital_safety.critical_count} crítica(s) · {data.hospital_safety.major_count} mayor(es)
+              {data.hospital_safety.care_goal === "comfort_palliative_let"
+                ? ` · MODO CONFORT / LET (${data.hospital_safety.attenuated_findings_count || 0} preventiva(s) atenuada(s))`
+                : ""}
+              ):
+            </div>
+            <p className="mt-0.5 text-slate-900">{data.hospital_safety.summary_headline_clinical_es}</p>
+            {data.hospital_safety.do_not_crush_drugs_es.length > 0 && (
+              <p className="mt-0.5 font-bold text-rose-900">
+                NO TRITURAR (SNG/PEG): {data.hospital_safety.do_not_crush_drugs_es.join(", ")}
+              </p>
+            )}
+            {data.hospital_safety.npo_or_route_bridge_drugs_es.length > 0 && (
+              <p className="mt-0.5 font-bold text-indigo-900">
+                Puente parenteral / NPO: {data.hospital_safety.npo_or_route_bridge_drugs_es.join(", ")}
+              </p>
+            )}
+            {data.longitudinal_delta && (
+              <p className="mt-0.5 text-sky-950">
+                <strong>Delta longitudinal:</strong> {data.longitudinal_delta.headline_es}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Critical Allergies & Duplicates */}
         {((data.allergy_alerts?.length || 0) > 0 || (data.duplicate_alerts?.length || 0) > 0) && (

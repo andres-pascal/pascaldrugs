@@ -248,7 +248,7 @@ function mapTextAndIcdToConditionCodes(
   if (/micofenolato|mycophenolate|myfortic|cellcept|nefritis lupica/.test(low)) {
     add("solid_organ_transplant_mmf");
   }
-  if (/capecitabina|fluorouracilo|folfox|capox|dpyd|cancer colorrectal|cáncer colorrectal/.test(low) || Boolean(mods?.active_cancer || mods?.metastatic_cancer)) {
+  if (/capecitabina|fluorouracilo|5-fu|folfox|capox|dpyd/.test(low)) {
     add("oncology_fluoropyrimidine");
   }
   if (/bipolar|litio|lithium/.test(low) || /^(6A60|6A61)/.test(icd)) {
@@ -311,8 +311,11 @@ function mapTextAndIcdToConditionCodes(
 
 const SETTING_LABELS_ES: Record<string, string> = {
   outpatient: "Consultorio / APS",
+  outpatient_complex: "Polifarmacia compleja / Post-alta",
   emergency: "Guardia / Urgencias",
+  emergency_ed: "Guardia / Urgencias",
   ward: "Sala de Internación",
+  hospital_ward: "Sala de Internación",
   icu: "Terapia Intensiva (UCI)",
 };
 
@@ -603,12 +606,19 @@ export function decodePascalDxOrdersHash(
       ? "icu"
       : rawSetting === "emergency" || rawSetting === "emergency_ed" || rawSetting === "ed"
         ? "emergency_ed"
-        : rawSetting === "ward" || rawSetting === "hospital_ward" || totalIncomingOrders > MAX_OUTPATIENT_MEDICATIONS
-          ? "hospital_ward"
-          : rawSetting === "outpatient_complex"
-            ? "outpatient_complex"
+        : rawSetting === "outpatient_complex"
+          ? totalIncomingOrders > 28
+            ? "hospital_ward"
+            : "outpatient_complex"
+          : rawSetting === "ward" || rawSetting === "hospital_ward" || totalIncomingOrders > MAX_OUTPATIENT_MEDICATIONS
+            ? "hospital_ward"
             : "outpatient";
-  const maxAnalyzeMeds = care_setting === "outpatient" ? MAX_OUTPATIENT_MEDICATIONS : MAX_HOSPITAL_MEDICATIONS;
+  const maxAnalyzeMeds =
+    care_setting === "outpatient"
+      ? MAX_OUTPATIENT_MEDICATIONS
+      : care_setting === "outpatient_complex"
+        ? 28
+        : MAX_HOSPITAL_MEDICATIONS;
 
   const renal_context: RenalContext = mods.crrt
     ? "crrt"

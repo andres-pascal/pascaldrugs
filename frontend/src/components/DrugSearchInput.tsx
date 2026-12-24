@@ -669,10 +669,14 @@ export function DrugSearchInput({
     };
   }, [quickQuery, countryIso2, locale]);
 
+  const hydratedIndsAttemptedRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
       setSuggestions([]);
+      setSearching(false);
+      setOpen(false);
       setSearchError(false);
       setActiveIndex(-1);
       return;
@@ -684,11 +688,12 @@ export function DrugSearchInput({
       setSearchError(false);
       try {
         const res = await searchDrugs(trimmed, countryIso2, controller.signal, locale, searchCategory);
+        if (controller.signal.aborted) return;
         setSuggestions(res);
         setOpen(true);
         setActiveIndex(res.length > 0 ? 0 : -1);
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
+        if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) return;
         setSuggestions([]);
         setSearchError(true);
         setOpen(true);
@@ -705,29 +710,32 @@ export function DrugSearchInput({
     };
   }, [query, countryIso2, locale, searchCategory]);
 
-  // Silently hydrate canonical per-drug indications when opening "¿Para qué / Dosis?" on a med not yet cached
+  // Silently hydrate canonical per-drug indications ONCE when opening "¿Para qué / Dosis?" on a med not yet cached
   useEffect(() => {
     if (!editingMed) return;
     const medKey = editingMed.toLowerCase();
     if (
+      hydratedIndsAttemptedRef.current.has(medKey) ||
       (localDrugIndications[medKey] && localDrugIndications[medKey].length > 0) ||
       (drugDefaultIndications[medKey] && drugDefaultIndications[medKey].length > 0)
     ) {
       return;
     }
-    const controller = new AbortController();
     const cleanQuery = editingMed.split(" (")[0].trim();
     if (cleanQuery.length < 2) return;
+    hydratedIndsAttemptedRef.current.add(medKey);
+    const controller = new AbortController();
     void searchDrugs(cleanQuery, countryIso2, controller.signal, locale, "all")
       .then((hits) => {
         if (controller.signal.aborted || !hits.length) return;
-        const exact =
-          hits.find(
-            (h) =>
-              h.inn_es.toLowerCase() === medKey ||
-              h.inn_es.split(" (")[0].trim().toLowerCase() === cleanQuery.toLowerCase() ||
-              h.inn_en.toLowerCase() === cleanQuery.toLowerCase(),
-          ) || hits[0];
+        const cleanLow = cleanQuery.toLowerCase();
+        const exact = hits.find(
+          (h) =>
+            h.inn_es.toLowerCase() === medKey ||
+            h.inn_es.split(" (")[0].trim().toLowerCase() === cleanLow ||
+            h.inn_en.toLowerCase() === cleanLow ||
+            (h.matched_alias && h.matched_alias.toLowerCase() === cleanLow),
+        );
         if (exact?.default_indications && exact.default_indications.length > 0) {
           setLocalDrugIndications((prev) => ({
             ...prev,
@@ -736,7 +744,7 @@ export function DrugSearchInput({
         }
       })
       .catch(() => {
-        // Ignore transient search errors
+        hydratedIndsAttemptedRef.current.delete(medKey);
       });
     return () => controller.abort();
   }, [editingMed, countryIso2, locale, localDrugIndications, drugDefaultIndications]);
@@ -1004,6 +1012,9 @@ export function DrugSearchInput({
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  setSuggestions([]);
+                  setActiveIndex(-1);
+                  setOpen(false);
                   setSuggestStatus("idle");
                 }}
                 onFocus={(e) => {
@@ -1140,10 +1151,16 @@ export function DrugSearchInput({
                   onClick={() => {
                     const parsed = parseBulkMedicationList(bulkPasteText, maxMedications);
                     if (parsed.length > 0) {
+                      const remainingSlots = Math.max(0, maxMedications - medications.length);
+                      const addedCount = Math.min(parsed.length, remainingSlots);
                       onBulkAddMedications(parsed);
                       setBulkPasteText("");
                       setShowBulkPaste(false);
-                      setSearchNotice(`Agregados ${parsed.length} fármacos desde lista pegada.`);
+                      setSearchNotice(
+                        addedCount < parsed.length
+                          ? `Agregados ${addedCount} de ${parsed.length} fármacos (tope ${maxMedications} alcanzado).`
+                          : `Agregados ${addedCount} fármacos desde lista pegada.`,
+                      );
                     }
                   }}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-indigo-800 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-900 disabled:opacity-40"
@@ -1522,7 +1539,7 @@ export function DrugSearchInput({
                 <button
                   key={s.add}
                   type="button"
-                  disabled={atLimit && !alreadyIn}
+                  disabled={atLimit || alreadyIn}
                   title={s.hint}
                   onClick={() => {
                     onAddMedication(s.add);

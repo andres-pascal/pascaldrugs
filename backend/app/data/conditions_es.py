@@ -178,7 +178,6 @@ _RAW_INDICATION_TO_CANONICAL: dict[str, str] = {
     "insuficiencia cardiaca": "hypertension_hf",
     "post-infarto": "hypertension_hf",
     "renal_ckd": "hypertension_hf",
-    "venous_insufficiency": "hypertension_hf",
     "infection": "infection_acute",
     "antibiotic": "infection_acute",
     "pain": "pain_inflammation",
@@ -194,7 +193,6 @@ _RAW_INDICATION_TO_CANONICAL: dict[str, str] = {
     "schizophrenia": "psychosis_mood",
     "psychosis": "psychosis_mood",
     "bipolar": "psychosis_mood",
-    "parkinson": "psychosis_mood",
     "epilepsy": "epilepsy_neuralgia",
     "migraine": "neuropathic_pain",
     "migraine_prevent": "neuropathic_pain",
@@ -208,11 +206,7 @@ _RAW_INDICATION_TO_CANONICAL: dict[str, str] = {
     "psoriasis": "autoimmune_rheum",
     "gerd": "gerd_ulcer",
     "gi_symptoms": "gerd_ulcer",
-    "constipation": "gerd_ulcer",
-    "ibs": "gerd_ulcer",
-    "urology": "prostate",
     "hypokalemia": "mineral_supplement",
-    "hormonal": "contraception",
 }
 
 _INN_CANONICAL_INDICATIONS_OVERRIDE: dict[str, tuple[str, ...]] = {
@@ -257,6 +251,11 @@ _INN_CANONICAL_INDICATIONS_OVERRIDE: dict[str, tuple[str, ...]] = {
     "doxazosin": ("hypertension_hf", "prostate"),
     "prazosin": ("hypertension_hf", "prostate"),
     "terazosin": ("hypertension_hf", "prostate"),
+    "tamsulosin": ("prostate",),
+    "alfuzosin": ("prostate",),
+    "silodosin": ("prostate",),
+    "finasteride": ("prostate",),
+    "dutasteride": ("prostate",),
     "colchicine": ("gout", "pain_inflammation"),
 }
 

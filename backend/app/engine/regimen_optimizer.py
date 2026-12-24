@@ -174,6 +174,9 @@ def _get_atc4_members() -> dict[str, tuple[str, ...]]:
 _HOSPITAL_MECHANISM_SHORT_ES: dict[str, str] = {
     "aki_nephrotoxin": "LRA: nefrotóxico",
     "aki_rapid_accumulation": "LRA: acumulación",
+    "acute_hepatic_clearance_reduction": "Hepatopatía aguda",
+    "acute_hepatic_coagulopathy_bleeding": "Coagulopatía hepática",
+    "acute_hepatic_injury_caution": "Lesión hepática aguda",
     "albumin_diuretic_resistance": "Albúmina / diurético",
     "albumin_antimicrobial_clearance": "Albúmina / depur.",
     "albumin_free_fraction_toxicity": "Albúmina / frac. libre",
@@ -922,23 +925,34 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
     """
     out: list[NormalizedDrug] = []
     seen_inns: set[str] = set()
-    seen_entries: list[tuple[str, str | None, ClinicalConditionCode | None, bool, bool, str | None]] = []
+    seen_entries: list[
+        tuple[str, str | None, ClinicalConditionCode | None, bool, bool, str | None, str | None]
+    ] = []
+    chronic_low = {c.strip().lower() for c in req.chronic_medications}
+    covered_entry_names: set[str] = set()
     if req.medication_entries:
         for item in req.medication_entries:
+            clean_name = item.name.strip()
+            if not clean_name:
+                continue
+            covered_entry_names.add(clean_name.lower())
             seen_entries.append(
                 (
-                    item.name.strip(),
+                    clean_name,
                     item.purpose_code,
                     item.condition_id,
                     item.status == "chronic",
                     item.treatment_stage == "paused_md",
                     item.treatment_stage,
+                    item.confirmed_formulation,
                 )
             )
-    else:
-        chronic_low = {c.strip().lower() for c in req.chronic_medications}
-        for raw in req.medications:
-            seen_entries.append((raw.strip(), None, None, raw.strip().lower() in chronic_low, False, None))
+    # Always merge any remaining raw strings in `req.medications` not already covered by `medication_entries`!
+    for raw in req.medications:
+        clean_raw = raw.strip()
+        if not clean_raw or clean_raw.lower() in covered_entry_names:
+            continue
+        seen_entries.append((clean_raw, None, None, clean_raw.lower() in chronic_low, False, None, None))
 
     def _append_nd(
         inn_en: str,
@@ -947,6 +961,7 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
         condition_id: ClinicalConditionCode | None,
         is_chronic: bool,
         treatment_stage: str | None,
+        confirmed_formulation: str | None = None,
         source_combo_brand: str | None = None,
     ) -> None:
         if inn_en in seen_inns:
@@ -964,34 +979,67 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
             nd.treatment_stage = "chronic_months"
         if source_combo_brand:
             nd.source_combo_brand = source_combo_brand
+        eff_form = confirmed_formulation
+        if eff_form is None and inn_en == "mycophenolate":
+            q_low = raw_name.lower()
+            if any(tok in q_low for tok in ("myfortic", "ec-mps", "ec mps", "micofenolato sodic", "micofenolato sódic", "mycophenolate sodium")):
+                eff_form = "mycophenolate_ec_mps"
+        if eff_form == "mycophenolate_ec_mps" and inn_en == "mycophenolate":
+            nd.confirmed_formulation = "mycophenolate_ec_mps"
+            nd.confirmed_formulation_label_es = "Micofenolato sódico entérico (Myfortic® / EC-MPS · inmune al pH gástrico)"
         out.append(nd)
 
-    for raw_name, purpose_code, condition_id, is_chronic, is_paused, treatment_stage in seen_entries:
+    from app.data.drugs_es import split_multi_drug_input
+
+    country_iso2 = req.profile.country_iso2
+    for raw_name, purpose_code, condition_id, is_chronic, is_paused, treatment_stage, confirmed_formulation in seen_entries:
         if not raw_name or is_paused:
             continue
-        combo = find_local_combo(raw_name)
-        if not combo and "(" in raw_name:
-            combo = find_local_combo(raw_name.split("(", 1)[0].strip())
-        if combo:
-            for c_inn in combo.ingredients_en:
-                if c_inn in DRUG_BY_INN_EN:
-                    _append_nd(
-                        c_inn,
-                        raw_name,
-                        purpose_code,
-                        condition_id,
-                        is_chronic,
-                        treatment_stage,
-                        source_combo_brand=combo.brand_display,
-                    )
-            continue
-        hit, _ = find_local_drug(raw_name)
-        if hit is not None:
-            _append_nd(hit.inn_en, raw_name, purpose_code, condition_id, is_chronic, treatment_stage)
-            continue
-        low = raw_name.lower()
-        if low in DRUG_BY_INN_EN:
-            _append_nd(low, raw_name, purpose_code, condition_id, is_chronic, treatment_stage)
+        sub_parts = split_multi_drug_input(raw_name) or [raw_name]
+        for sub_name in sub_parts:
+            part = sub_name.strip()
+            if not part:
+                continue
+            combo = find_local_combo(part)
+            if not combo and "(" in part:
+                combo = find_local_combo(part.split("(", 1)[0].strip())
+            if combo:
+                for c_inn in combo.ingredients_en:
+                    if c_inn in DRUG_BY_INN_EN:
+                        _append_nd(
+                            c_inn,
+                            part,
+                            purpose_code,
+                            condition_id,
+                            is_chronic,
+                            treatment_stage,
+                            confirmed_formulation=confirmed_formulation,
+                            source_combo_brand=combo.brand_display,
+                        )
+                continue
+            hit, _ = find_local_drug(part, country_iso2=country_iso2)
+            if hit is not None:
+                _append_nd(
+                    hit.inn_en,
+                    part,
+                    purpose_code,
+                    condition_id,
+                    is_chronic,
+                    treatment_stage,
+                    confirmed_formulation=confirmed_formulation,
+                )
+                continue
+            low = part.lower()
+            if low in DRUG_BY_INN_EN:
+                _append_nd(
+                    low,
+                    part,
+                    purpose_code,
+                    condition_id,
+                    is_chronic,
+                    treatment_stage,
+                    confirmed_formulation=confirmed_formulation,
+                )
     return out
 
 
@@ -1194,6 +1242,10 @@ def _evaluate_regimen_snapshot(
     allergy_alerts = evaluate_allergies_and_excipients(drugs, profile)
     acb_summary = compute_anticholinergic_burden(drugs, profile)
     hosp_safety = evaluate_hospital_safety(drugs, profile, interactions=interactions, anticholinergic_burden=acb_summary, lang=lang)
+    if profile.care_goal == "comfort_palliative_let" and hosp_safety is not None:
+        from app.engine.longitudinal_rounds import apply_care_goal_palliative_filter
+
+        hosp_safety = apply_care_goal_palliative_filter(hosp_safety, profile, lang=lang)
     organ_load = evaluate_organ_load_profile(drugs, profile, lang=lang)
 
     edges: list[_SimConflictEdge] = []
@@ -1294,7 +1346,11 @@ def _evaluate_regimen_snapshot(
     # AND ALL acid suppressants with acid-dependent oncology/HIV/antifungals, even if pairwise DDI isn't listed!)
     inns_present = {d.inn_en for d in drugs}
     drug_es_map = {d.inn_en: d.inn_es.split(" (")[0].strip() for d in drugs}
-    if "mycophenolate" in inns_present:
+    myco_is_ec_mps = any(
+        d.inn_en == "mycophenolate" and d.confirmed_formulation == "mycophenolate_ec_mps"
+        for d in drugs
+    )
+    if "mycophenolate" in inns_present and not myco_is_ec_mps:
         for ppi_inn in sorted(inn for inn in inns_present if _is_ppi_or_pcab(inn)):
             pair = frozenset({"mycophenolate", ppi_inn})
             if pair in seen_ddi_pairs or pair in override_resolved_pairs:

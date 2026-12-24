@@ -1,0 +1,299 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { parseBulkMedicationList } from "@/lib/proLicense";
+import { applyAgreedPlanToScheduleConfig, evaluatePosologyAlerts } from "@/lib/posologySafety";
+import { buildPlanIcsString, buildPillboxAlarmsIcsString } from "@/lib/calendarIcs";
+import { decodeCaseHash, encodeCaseHashSync } from "@/lib/caseCodec";
+import { applyLocalLabsToProfile } from "@/lib/hospitalLocalLabs";
+import { decodePascalDxOrdersHash } from "@/lib/pascalDxBridge";
+import type { AgreedActionPlan, AnalyzeResponse, PrintableScheduleConfig } from "@/lib/types";
+
+describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", () => {
+  it("P0-1: page.tsx includes confirmedFormulations & declaredConditions in BOTH currentSignature and runQuery sig (never permanently stale)", () => {
+    const pageSrc = fs.readFileSync(path.resolve(__dirname, "../../app/page.tsx"), "utf8");
+    const curSigMatch = pageSrc.match(/const currentSignature = useMemo\([\s\S]{0,700}\);/);
+    const runSigMatch = pageSrc.match(/const sig = JSON\.stringify\(\{[\s\S]{0,600}\}\);/);
+    expect(curSigMatch?.[0]).toContain("confirmedFormulations");
+    expect(curSigMatch?.[0]).toContain("declaredConditions");
+    expect(runSigMatch?.[0]).toContain("confirmedFormulations");
+    expect(runSigMatch?.[0]).toContain("declaredConditions");
+    // P0-2: reconcileAgreedPlanPosologies must guard with lastReconciledResultRef so typing "0." never gets overwritten
+    expect(pageSrc).toContain("lastReconciledResultRef.current === result");
+    // P0-4: leaving Hospitalario resets care_goal to "standard" and clears 4-axis flags
+    expect(pageSrc).toContain('care_goal: "standard"');
+    expect(pageSrc).toContain('onSwitchToPatient={() => handleRequestViewMode("patient")}');
+  });
+
+  it("P0-3 (0% PHI & Spanish decimals): parseBulkMedicationList scrubs un-coloned RUT/Paciente/Cama lines and preserves 2,5 mg / 12,5 mcg", () => {
+    const kardex = [
+      "Paciente Juan Perez",
+      "RUT 12.345.678-9",
+      "Cama 14B",
+      "contacto@clinic.cl",
+      "Levotiroxina 12,5 mcg VO ayunas",
+      "Bisoprolol 2,5 mg VO c/24h",
+      "Warfarina 2,5 mg VO noche",
+      "Clonazepam 0,5 mg VO",
+    ].join("\n");
+    const parsed = parseBulkMedicationList(kardex, 40);
+    const names = parsed.map((p) => p.name.toLowerCase());
+    expect(names.some((n) => n.includes("juan") || n.includes("rut") || n.includes("12.345") || n.includes("cama"))).toBe(false);
+    expect(parsed.length).toBe(4);
+    expect(parsed[0]).toEqual({ name: "Levotiroxina", dose: "12.5 mcg" });
+    expect(parsed[1]).toEqual({ name: "Bisoprolol", dose: "2.5 mg" });
+    expect(parsed[2]).toEqual({ name: "Warfarina", dose: "2.5 mg" });
+    expect(parsed[3]).toEqual({ name: "Clonazepam", dose: "0.5 mg" });
+  });
+
+  it("P0-3 (q48h): applyAgreedPlanToScheduleConfig sets alternate_days cadence and day-by-day label for q48h", () => {
+    const cfg: PrintableScheduleConfig = {
+      startDateIso: "2026-12-24",
+      checklistMode: "none",
+      includeInteractions: true,
+      includeRecommendations: true,
+      includeUrgentAlarms: true,
+      customFooterNote: "",
+      rowOverrides: {
+        warfarin: {
+          drug_inn_en: "warfarin",
+          dose_text: "2.5 mg",
+          frequency_label_es: "1 vez al día",
+          times_text: "08:30",
+          duration_days: null,
+          duration_label_es: "",
+          food_instruction_es: "",
+          interaction_note_es: "",
+          recommendation_es: "",
+          slot_override: "with_breakfast",
+          cadence_mode: "daily",
+        },
+      },
+    };
+    const plan: AgreedActionPlan = {
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "warfarin",
+          drug_display_es: "Warfarina",
+          status: "adjust",
+          dose_value: 2.5,
+          dose_unit: "mg",
+          frequency_code: "q48h",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-24",
+    };
+    const next = applyAgreedPlanToScheduleConfig(cfg, plan);
+    expect(next?.rowOverrides.warfarin.cadence_mode).toBe("alternate_days");
+    expect(next?.rowOverrides.warfarin.times_text).toContain("día por medio");
+  });
+
+  it("P0-2 (Confort/LET): evaluatePosologyAlerts does NOT block NPO/SNG/AKI preventive rules under comfort_palliative_let", () => {
+    const mockRes = {
+      drugs: [],
+      interactions: [],
+      exposure_alerts: [],
+      duplicate_alerts: [],
+      allergy_alerts: [],
+      posology_references: [],
+      profile_echo: {
+        age_band: "80+",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "severe_ckd",
+        renal_context: "aki_unstable",
+        hepatic_status: "normal",
+        care_setting: "icu",
+        care_goal: "comfort_palliative_let",
+        nutritional_flags: ["npo_fasting"],
+        metabolic_flags: [],
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+    } as unknown as AnalyzeResponse;
+    const alerts = evaluatePosologyAlerts(
+      [
+        {
+          drug_inn_en: "metformin",
+          drug_display_es: "Metformina",
+          status: "keep",
+          dose_value: 850,
+          dose_unit: "mg",
+          frequency_code: "q12h",
+        },
+      ],
+      mockRes,
+    );
+    expect(alerts.some((a) => a.alert_id.startsWith("hosp4_npo_"))).toBe(false);
+    expect(alerts.some((a) => a.alert_id.startsWith("hosp4_aki_"))).toBe(false);
+  });
+
+  it("P1 (caseCodec): preserves up to 40 meds in emergency_ed, 28 in outpatient_complex, and round-trips care_goal=comfort_palliative_let", async () => {
+    const meds24 = Array.from({ length: 24 }, (_, i) => `Med${i + 1}`);
+    const token = encodeCaseHashSync({
+      medications: meds24,
+      chronicMedications: [],
+      purposes: {},
+      doses: {},
+      prescribers: {},
+      profile: {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        care_setting: "emergency_ed",
+        care_goal: "comfort_palliative_let",
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+      careContext: { observed_symptoms: [], adherence_barriers: [], dinner_style: "latam" },
+      agreedPlan: null,
+    });
+    const decoded = await decodeCaseHash(`#case=${token}`);
+    expect(decoded?.state.medications.length).toBe(24);
+    expect(decoded?.state.profile.care_setting).toBe("emergency_ed");
+    expect(decoded?.state.profile.care_goal).toBe("comfort_palliative_let");
+  });
+
+  it("P1 (calendarIcs): aligns weekly Methotrexate DTSTART to BYDAY and handles midnight DTEND wrap validly", () => {
+    // 2026-12-22 is a Tuesday; weekly Methotrexate on Sunday (D -> SU) must align DTSTART to 2026-12-27!
+    const ics = buildPlanIcsString({
+      decisions: [],
+      posologies: [
+        {
+          drug_inn_en: "methotrexate",
+          drug_display_es: "Metotrexato",
+          status: "keep",
+          dose_value: 15,
+          dose_unit: "mg",
+          frequency_code: "weekly",
+          weekly_day: "D",
+        },
+      ],
+      follow_up_labs: [],
+      clinician_note_es: "",
+      created_date_iso: "2026-12-22",
+    });
+    expect(ics).toContain("DTSTART:20261227T");
+    expect(ics).toContain("BYDAY=SU");
+
+    // Near-midnight alarm (23:55) must have DTEND on the NEXT day (00:10), NEVER DTEND < DTSTART!
+    const lateSchedule: import("@/lib/types").DailySchedulePlan = {
+      spacing_conflicts_resolved_es: [],
+      pillbox_warnings_es: [],
+      cannot_fix_by_spacing_es: [],
+      slots: [
+        {
+          slot_id: "bedtime",
+          label_es: "Antes de dormir",
+          suggested_time_es: "23:55",
+          items: [
+            {
+              drug_inn_en: "clonazepam",
+              drug_inn_es: "Clonazepam",
+              is_chronic: true,
+              dose_text: "0.5 mg",
+              frequency_label_es: "Noche",
+              food_instruction_es: "",
+              recommendation_es: "",
+              do_not_crush: false,
+              swallowing_note_es: null,
+              badges_es: [],
+            },
+          ],
+        },
+      ],
+    };
+    const lateCfg: PrintableScheduleConfig = {
+      startDateIso: "2026-12-22",
+      checklistMode: "none",
+      includeInteractions: true,
+      includeRecommendations: true,
+      includeUrgentAlarms: true,
+      customFooterNote: "",
+      rowOverrides: {
+        clonazepam: {
+          drug_inn_en: "clonazepam",
+          dose_text: "0.5 mg",
+          frequency_label_es: "Noche",
+          times_text: "23:55",
+          duration_days: null,
+          duration_label_es: "",
+          food_instruction_es: "",
+          interaction_note_es: "",
+          recommendation_es: "",
+          slot_override: "bedtime",
+        },
+      },
+    };
+    const lateRes = buildPillboxAlarmsIcsString(lateSchedule, lateCfg, {
+      groupedBySlot: false,
+      leadMinutes: 0,
+      discreetMode: false,
+    });
+    expect(lateRes.icsBody).toContain("DTSTART:20261222T235500");
+    expect(lateRes.icsBody).toContain("DTEND:20261223T001000");
+  });
+
+  it("P1 (hospitalLocalLabs & pascalDxBridge): clears normalized metabolic flags and avoids false oncology_fluoropyrimidine", () => {
+    const res = applyLocalLabsToProfile(
+      { glucose_mg_dl: "110", lactate_mmol_l: "1.1", phosphorus_mg_dl: "3.5", bmi_kg_m2: "24" },
+      {
+        age_band: "65-79",
+        country_iso2: "CL",
+        sex: "unspecified",
+        pregnant: false,
+        lactating: false,
+        renal_status: "normal",
+        hepatic_status: "normal",
+        metabolic_flags: ["hypoglycemia_risk", "hyperglycemia_dka", "metabolic_acidosis", "obesity_severe"],
+        nutritional_flags: ["refeeding_risk"],
+        treatment_duration: "chronic",
+        exposures: [],
+        known_genotypes: [],
+      },
+    );
+    expect(res.nextProfile.metabolic_flags).toEqual([]);
+    expect(res.nextProfile.nutritional_flags).toEqual([]);
+
+    const b64 = Buffer.from(
+      JSON.stringify({
+        contract_version: "2.2",
+        source: "pascal-dx",
+        disease_id: "breast_ca",
+        disease_name_es: "Cáncer de mama con tamoxifeno",
+        patient_state: { setting: "outpatient_complex", modifiers: { active_cancer: true } },
+        orders: Array.from({ length: 20 }, (_, i) => ({ drug_id: `med_${i + 1}` })),
+      }),
+      "utf8",
+    )
+      .toString("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/g, "");
+    const decoded = decodePascalDxOrdersHash(`#pascal_dx_orders=${b64}`, "CL");
+    expect(decoded?.profile.care_setting).toBe("outpatient_complex");
+    expect(decoded?.declaredConditions.some((c) => c.condition_id === "oncology_fluoropyrimidine")).toBe(false);
+  });
+
+  it("P1 (Service Worker): sw.js never caches query strings (?meds=) and ServiceWorkerRegistrar never force-reloads open clinical sessions", () => {
+    const swSrc = fs.readFileSync(path.resolve(__dirname, "../../../public/sw.js"), "utf8");
+    const regSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/ServiceWorkerRegistrar.tsx"),
+      "utf8",
+    );
+    expect(swSrc).toContain('url.search === ""');
+    expect(swSrc).toContain('startsWith("wgs.")');
+    expect(regSrc).not.toContain("window.location.reload()");
+  });
+});

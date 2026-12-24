@@ -1,8 +1,7 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.38.3)
-// Strictly 0% PHI: NEVER caches /api/ requests or POST payloads.
-const CACHE_NAME = "pascal-shell-v2385";
-const PRECACHE_URLS = [
-  "/",
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.39.0)
+// Strictly 0% PHI: NEVER caches /api/ requests, POST payloads, or query strings (e.g. /?meds=...).
+const CACHE_NAME = "pascal-shell-v2390";
+const STATIC_PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -31,9 +30,22 @@ function isCacheableNavigationPath(pathname) {
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => undefined)),
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const isWgsSubdomain = self.location.hostname.startsWith("wgs.");
+      const urls = isWgsSubdomain ? STATIC_PRECACHE_URLS : ["/", ...STATIC_PRECACHE_URLS];
+      await Promise.all(
+        urls.map(async (u) => {
+          try {
+            const res = await fetch(u, { cache: "no-cache" });
+            if (res.ok && !res.redirected) {
+              await cache.put(u, res);
+            }
+          } catch {
+            // Ignore offline install precache errors
+          }
+        }),
+      );
+    }),
   );
 });
 
@@ -61,35 +73,38 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname === "/sw.js") return;
 
-  // Navigation requests: network-first bypassing HTTP cache so deploys propagate immediately,
-  // with offline cached shell fallback for pillbox & core educational pages.
+  // Navigation requests: network-first bypassing HTTP cache so deploys propagate immediately.
+  // 0% PHI Guardrail: NEVER cache URLs containing query strings (e.g. /?meds=...)!
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req, { cache: "no-cache" })
         .then((res) => {
-          if (res.ok && isCacheableNavigationPath(url.pathname)) {
+          if (res.ok && !res.redirected && url.search === "" && isCacheableNavigationPath(url.pathname)) {
             const copy = res.clone();
             void caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+        .catch(async () => {
+          const hit = (url.search === "" ? await caches.match(req) : undefined) || (await caches.match("/"));
+          return (
+            hit ||
+            new Response("Sin conexión. Recarga cuando vuelvas a tener internet.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            })
+          );
+        }),
     );
     return;
   }
 
-  // Static Next.js immutable chunks, icons & self-hosted WASM/OCR/PDF binaries: stale-while-revalidate
-  if (
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname.startsWith("/pascal/") ||
-    url.pathname.startsWith("/wasm/") ||
-    url.pathname.startsWith("/tesseract/") ||
-    url.pathname.startsWith("/pdfjs/")
-  ) {
+  // Immutable content-hashed Next.js chunks: cache-first with safe offline fallback (never returns undefined)
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        const net = fetch(req)
+        if (cached) return cached;
+        return fetch(req)
           .then((res) => {
             if (res.ok) {
               const copy = res.clone();
@@ -97,9 +112,30 @@ self.addEventListener("fetch", (event) => {
             }
             return res;
           })
-          .catch(() => cached);
-        return cached || net;
+          .catch(() => new Response("", { status: 504 }));
       }),
+    );
+    return;
+  }
+
+  // Unhashed assets (/icons, /pascal, /wasm, /tesseract, /pdfjs): network-first so updates apply immediately
+  if (
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/pascal/") ||
+    url.pathname.startsWith("/wasm/") ||
+    url.pathname.startsWith("/tesseract/") ||
+    url.pathname.startsWith("/pdfjs/")
+  ) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            void caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match(req)) || new Response("", { status: 504 })),
     );
   }
 });

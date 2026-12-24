@@ -2007,7 +2007,9 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         # Evaluates unconditional patient-disease contraindications (applies_when_source_inns == empty) on
         # explicitly declared conditions (e.g., apixaban in mechanical_heart_valve, diltiazem in hfref_four_pillars,
         # brivudine in oncology_fluoropyrimidine, carbamazepine/metamizole in clozapine) directly in /analyze!
-        _decl_ids_set = {dc.condition_id for dc in (request.declared_conditions or [])}
+        _decl_ids_set = {dc.condition_id for dc in (request.declared_conditions or [])} | {
+            d.condition_id for d in normalized_drugs if d.condition_id
+        }
         if _decl_ids_set:
             from app.data.condition_catalog import check_hard_disease_contraindication
 
@@ -2196,7 +2198,7 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                         test_name_es=h_cue,
                         timing_es="Según evolución clínica hospitalaria / protocolo institucional",
                         rationale_es="Priorizado por evaluación de seguridad 4-Ejes (Renal · Hepático · Metabólico · Nutrición/Vía).",
-                        related_drugs_es=list(
+                        linked_drugs_es=list(
                             dict.fromkeys(
                                 d
                                 for f in hospital_safety.findings
@@ -2381,14 +2383,21 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         or profile.nutritional_flags
     )
     is_comfort_let = profile.care_goal == "comfort_palliative_let"
+    from app.engine.longitudinal_rounds import (
+        is_acute_lethal_comfort_ddi,
+        is_acute_lethal_comfort_duplicate,
+    )
+
+    has_acute_comfort_ddi = any(is_acute_lethal_comfort_ddi(i) for i in interactions)
+    has_acute_comfort_dup = any(is_acute_lethal_comfort_duplicate(dup) for dup in duplicate_alerts)
     has_priority = (
         passive_adr_urgent
         or has_major_allergy
-        or (not is_comfort_let and bool(duplicate_alerts))
+        or (has_acute_comfort_dup if is_comfort_let else bool(duplicate_alerts))
         or (not is_comfort_let and has_high_acb_geriatric)
         or (not is_comfort_let and bool(non_rx_high_inns))
         or (not is_comfort_let and any(d.actionability_tier == "avoid_modify" or d.vigilance_level == "priority" for d in drug_summaries))
-        or (not is_comfort_let and any(i.actionability_tier == "avoid_modify" for i in interactions))
+        or (has_acute_comfort_ddi if is_comfort_let else any(i.actionability_tier == "avoid_modify" for i in interactions))
         or (
             not is_comfort_let
             and any(
@@ -2762,10 +2771,29 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
             nd.multi_indication_hint_es = multi_hint
     organ_load_profile = evaluate_organ_load_profile(normalized_drugs, profile, lang=lang)
 
+    from app.engine.longitudinal_rounds import (
+        build_longitudinal_round_delta,
+        collect_canonical_round_alerts,
+    )
+
+    if hospital_safety is not None:
+        round_alert_map = collect_canonical_round_alerts(
+            interactions=interactions,
+            duplicate_alerts=duplicate_alerts,
+            allergy_alerts=allergy_alerts,
+            hospital_safety=hospital_safety,
+            drug_summaries=drug_summaries,
+            profile=profile,
+        )
+        hospital_safety = hospital_safety.model_copy(
+            update={
+                "current_alert_ids": list(round_alert_map.keys()),
+                "current_alert_severities": {aid: sev for aid, (sev, _) in round_alert_map.items()},
+            }
+        )
+
     longitudinal_delta = None
     if request.previous_round_context is not None:
-        from app.engine.longitudinal_rounds import build_longitudinal_round_delta
-
         longitudinal_delta = build_longitudinal_round_delta(
             previous_ctx=request.previous_round_context,
             active_drugs=active_drugs,

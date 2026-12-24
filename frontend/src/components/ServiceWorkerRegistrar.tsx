@@ -2,20 +2,16 @@
 
 import { useEffect } from "react";
 
+/**
+ * Registers the offline-ready App-Shell Service Worker safely without ever force-reloading
+ * an active clinical session (preserves unsaved UCI Kardex, local labs in RAM, and Lane-2 PGx VCFs).
+ * Updated shells take effect cleanly on the next navigation or manual reload.
+ */
 export function ServiceWorkerRegistrar() {
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
     let activeRegistration: ServiceWorkerRegistration | null = null;
-    let refreshing = false;
-    const hadController = Boolean(navigator.serviceWorker.controller);
-
-    const onControllerChange = () => {
-      // Only reload when an existing SW controller was replaced by a newer deploy (never on first install!)
-      if (!hadController || refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    };
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible" && activeRegistration) {
@@ -35,7 +31,6 @@ export function ServiceWorkerRegistrar() {
         });
     };
 
-    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     if (document.readyState === "complete") {
@@ -45,7 +40,6 @@ export function ServiceWorkerRegistrar() {
     }
 
     return () => {
-      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("load", register);
     };

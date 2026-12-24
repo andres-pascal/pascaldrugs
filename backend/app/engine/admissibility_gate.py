@@ -221,7 +221,7 @@ def is_allergy_blocked_for_inn(cand_inn: str, profile: PatientProfileInput) -> t
         rxcui=entry.rxcui,
         atc_code=entry.atc_code,
         therapeutic_class_es=entry.therapeutic_class_es,
-        source="local",
+        resolution_source="local_catalog",
     )
     alerts = evaluate_allergies_and_excipients([nd], profile)
     allergy_hits = [a for a in alerts if a.alert_kind == "drug_allergy"]

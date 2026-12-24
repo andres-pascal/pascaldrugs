@@ -26,7 +26,7 @@ from app.data.conditions_es import (
 from app.data.countries import BIOGEOGRAPHICAL_GROUP_LABELS_ES, COUNTRIES
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG, GENE_PHENOTYPE_LABELS_ES, VALID_PHENOTYPES_BY_GENE
 from app.data.ddi_curated import ingest_ddinter_csvs
-from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, ComboProduct, search_local_drugs
+from app.data.drugs_es import DRUG_BY_INN_EN, DRUG_CATALOG, ComboProduct, find_local_drug, search_local_drugs
 from app.data.regimens import PRESET_REGIMENS
 from app.data.supplements_catalog import get_product_category_label
 from app.data.transversal_meta import get_transversal_meta
@@ -238,7 +238,7 @@ def cube_status(request: Request):
     """Read-only status of the Curated Knowledge Cube & 0%-PHI anonymous unresolved demand queue."""
     if settings.admin_status_token:
         provided = request.headers.get("X-Pascal-Admin-Token", "").strip()
-        if provided != settings.admin_status_token:
+        if not provided or not hmac.compare_digest(provided, settings.admin_status_token):
             raise HTTPException(status_code=403, detail="Acceso restringido.")
     ok, retry_after = rate_limiter.check(f"cube_status:{_client_ip(request)}", 30)
     if not ok:
@@ -458,6 +458,17 @@ async def search_drugs(
                     )
                 )
             )
+            combo_indications: list[str] = []
+            for ing_en in obj.ingredients_en:
+                ing_drug = DRUG_BY_INN_EN.get(ing_en)
+                ing_meta = get_transversal_meta(ing_en, ing_drug.therapeutic_class_es if ing_drug else "")
+                for code in resolve_canonical_indications_for_drug(
+                    ing_meta.default_indications if ing_meta else (),
+                    atc_code=ing_drug.atc_code if ing_drug else None,
+                    inn_en=ing_drug.inn_en if ing_drug else ing_en,
+                ):
+                    if code not in combo_indications:
+                        combo_indications.append(code)
             results.append(
                 DrugSearchItem(
                     inn_en=obj.brand_display.lower(),
@@ -465,11 +476,7 @@ async def search_drugs(
                     rxcui=None,
                     therapeutic_class_es=f"{combo_prefix} ({' + '.join(ing_names)})",
                     patient_role_es=combo_role,
-                    default_indications=resolve_canonical_indications_for_drug(
-                        first_meta.default_indications if first_meta else (),
-                        atc_code=first_drug.atc_code if first_drug else None,
-                        inn_en=first_drug.inn_en if first_drug else "",
-                    ),
+                    default_indications=combo_indications,
                     matched_alias=alias,
                     is_combo=True,
                     combo_ingredients_es=ing_names,
@@ -900,7 +907,11 @@ def get_posology_reference_by_inn(
     hepatic_status: str = Query(default="normal", max_length=20),
     pregnant: bool = Query(default=False),
     lactating: bool = Query(default=False),
-    weight_kg: float | None = Query(default=None, ge=1.0, le=300.0),
+    weight_kg: float | None = Query(default=None, ge=2.0, le=250.0),
+    renal_context: str = Query(default="none", max_length=28),
+    hepatic_child_pugh: str = Query(default="none", max_length=24),
+    pediatric_sub_band: str | None = Query(default=None, max_length=24),
+    is_frail_older_adult: bool = Query(default=False),
     active_inns: str = Query(default="", max_length=1200, description="Optional comma-separated active INNs for DDI cap folding."),
     lang: str = Query(default="es", max_length=12),
 ):
@@ -912,7 +923,6 @@ def get_posology_reference_by_inn(
             detail="Demasiadas consultas seguidas. Espera unos segundos.",
             headers={"Retry-After": str(retry_after)},
         )
-    from app.data.drugs_es import find_local_drug
     from app.schemas import NormalizedDrug, PatientProfileInput
 
     found = find_local_drug(q.strip())
@@ -924,12 +934,31 @@ def get_posology_reference_by_inn(
             detail="No se encontró el principio activo en el Cubo curado.",
         )
     valid_age = age_band if age_band in ("0-17", "18-39", "40-64", "65-79", "80+") else "40-64"
-    valid_renal = renal_status if renal_status in ("normal", "moderate_ckd", "severe_ckd") else "normal"
-    valid_hep = hepatic_status if hepatic_status in ("normal", "impaired") else "normal"
+    valid_renal = renal_status if renal_status in ("unspecified", "normal", "moderate_ckd", "severe_ckd") else "normal"
+    valid_hep = hepatic_status if hepatic_status in ("unspecified", "normal", "impaired") else "normal"
+    valid_rctx = (
+        renal_context
+        if renal_context in ("none", "aki_unstable", "hemodialysis", "peritoneal_dialysis", "crrt", "arc_hyperfiltration")
+        else "none"
+    )
+    valid_hcp = (
+        hepatic_child_pugh
+        if hepatic_child_pugh in ("none", "child_a", "child_b", "child_c", "acute_cholestatic")
+        else "none"
+    )
+    valid_ped = (
+        pediatric_sub_band
+        if pediatric_sub_band in ("0-2", "3-5", "6-11", "12-17")
+        else None
+    )
     profile = PatientProfileInput(
         age_band=valid_age,  # type: ignore[arg-type]
         renal_status=valid_renal,  # type: ignore[arg-type]
+        renal_context=valid_rctx,  # type: ignore[arg-type]
         hepatic_status=valid_hep,  # type: ignore[arg-type]
+        hepatic_child_pugh=valid_hcp,  # type: ignore[arg-type]
+        pediatric_sub_band=valid_ped,  # type: ignore[arg-type]
+        is_frail_older_adult=is_frail_older_adult,
         pregnant=pregnant,
         lactating=lactating,
         weight_kg=weight_kg,

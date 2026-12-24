@@ -101,8 +101,8 @@ def _enrich_drug(
 
     resolved_code = purpose_code
     drug.purpose_user_declared = bool(purpose_code and purpose_code.strip())
-    if not resolved_code and len(meta.default_indications) == 1:
-        resolved_code = meta.default_indications[0]
+    if not resolved_code and len(drug.default_indications) == 1:
+        resolved_code = drug.default_indications[0]
     drug.purpose_code = resolved_code
     if purpose_free_es and purpose_free_es.strip():
         drug.purpose_plain_es = purpose_free_es.strip()
@@ -239,6 +239,7 @@ async def normalize_single_input(
             therapeutic_class_es=local_entry.therapeutic_class_es,
             matched_brand_or_synonym=matched_alias,
             is_chronic=is_chronic,
+            condition_id=condition_id,  # type: ignore[arg-type]
             resolution_source="local_catalog",
             resolved=True,
         )
@@ -283,6 +284,7 @@ async def normalize_single_input(
                     matched_brand_or_synonym=cleaned_raw,
                     source_combo_brand=cleaned_raw if is_rx_combo else None,
                     is_chronic=is_chronic,
+                    condition_id=condition_id,  # type: ignore[arg-type]
                     resolution_source="hybrid",
                     resolved=True,
                 )
@@ -297,6 +299,7 @@ async def normalize_single_input(
                     matched_brand_or_synonym=cleaned_raw if name_no_dose.lower() != inn_en else None,
                     source_combo_brand=cleaned_raw if is_rx_combo else None,
                     is_chronic=is_chronic,
+                    condition_id=condition_id,  # type: ignore[arg-type]
                     resolution_source="rxnorm_live",
                     resolved=True,
                 )

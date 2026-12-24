@@ -189,13 +189,20 @@ export function HospitalSafetyPanel({
     const settingLabel =
       assessment.care_setting === "icu"
         ? "UCI / Crítico"
-        : assessment.care_setting === "hospital_ward"
-          ? "Hospitalario / Sala"
-          : "Complejidad orgánica/nutricional";
+        : assessment.care_setting === "emergency_ed"
+          ? "Guardia / Urgencias"
+          : assessment.care_setting === "hospital_ward"
+            ? "Hospitalario / Sala"
+            : "Complejidad orgánica/nutricional";
     const lines: string[] = [
       `EVOLUCIÓN SEGURIDAD FARMACOLÓGICA 4-EJES (${settingLabel} · Concomitant Pascal No-SaMD):`,
       assessment.summary_headline_clinical_es,
     ];
+    if (assessment.care_goal === "comfort_palliative_let") {
+      lines.push(
+        `- Objetivo terapéutico: Confort / LET (${assessment.attenuated_findings_count || 0} alerta(s) preventiva(s) atenuada(s); toxicidad sintomática aguda activa).`,
+      );
+    }
     if (localLabTextLine) {
       lines.push(`- Parámetros de registro local (RAM): ${localLabTextLine}`);
     }
@@ -358,7 +365,10 @@ export function HospitalSafetyPanel({
               {onResetRoundComparison && (
                 <button
                   type="button"
-                  onClick={onResetRoundComparison}
+                  onClick={() => {
+                    setOnlyNewOrEscalated(false);
+                    onResetRoundComparison();
+                  }}
                   className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                 >
                   Nueva guardia
@@ -367,6 +377,19 @@ export function HospitalSafetyPanel({
             </div>
           </div>
           <p className="text-[11px] text-sky-950">{longitudinalDelta.headline_es}</p>
+          {onlyNewOrEscalated &&
+            ((longitudinalDelta.new_alert_titles_es?.length || 0) > 0 ||
+              (longitudinalDelta.escalated_alert_titles_es?.length || 0) > 0) && (
+              <div className="rounded-lg border border-sky-200 bg-white/90 px-2.5 py-1.5 text-[11px] text-slate-800">
+                <span className="font-extrabold text-sky-950">Resumen global de alertas nuevas/escaladas (4-Ejes + DDI/Duplicidad/Alergia): </span>
+                {[
+                  ...(longitudinalDelta.escalated_alert_titles_es || []).map((t) => `↑ ${t}`),
+                  ...(longitudinalDelta.new_alert_titles_es || []).map((t) => `+ ${t}`),
+                ]
+                  .slice(0, 6)
+                  .join(" · ")}
+              </div>
+            )}
 
           {longitudinalDelta.held_pillar_restart_checklist.length > 0 && (
             <div className="space-y-1.5 rounded-lg border border-amber-200 bg-white/90 p-2.5">
@@ -634,22 +657,31 @@ export function HospitalSafetyPanel({
 
           {filteredFindings.length === 0 ? (
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
-              Sin hallazgos para este filtro de eje/severidad.
+              {onlyNewOrEscalated
+                ? "Sin hallazgos nuevos o escalados dentro de los 4 Ejes (las alertas nuevas globales de DDI, duplicidad o alergia se muestran en el resumen superior y en la pestaña Cruces)."
+                : "Sin hallazgos para este filtro de eje/severidad."}
             </p>
           ) : (
             <div className="space-y-2">
               {filteredFindings.map((f) => {
-                const sv = SEV_STYLE[f.severity];
+                const sv = SEV_STYLE[f.severity] || SEV_STYLE.info;
                 const routeMeta = f.route_tube_status ? ROUTE_BADGE[f.route_tube_status] : undefined;
                 return (
                   <article
                     key={f.finding_id}
-                    className={`space-y-1.5 rounded-xl p-3 text-xs ${sv.wrap}`}
+                    className={`space-y-1.5 rounded-xl p-3 text-xs ${sv.wrap} ${
+                      f.attenuated_by_care_goal ? "opacity-75" : ""
+                    }`}
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${sv.pill}`}>
                         {sv.label}
                       </span>
+                      {f.attenuated_by_care_goal && (
+                        <span className="rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold text-violet-900 ring-1 ring-violet-300">
+                          Atenuado · Confort/LET
+                        </span>
+                      )}
                       {f.drug_inn_es && (
                         <span className="rounded bg-white px-2 py-0.5 font-extrabold text-slate-950 ring-1 ring-slate-300">
                           {f.drug_inn_es}

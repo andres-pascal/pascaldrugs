@@ -367,7 +367,19 @@ export function ProfileForm({
 
   const toggleMetabolicFlag = (flag: MetabolicFlag) => {
     const cur = profile.metabolic_flags || [];
-    const next = cur.includes(flag) ? cur.filter((f) => f !== flag) : [...cur, flag];
+    if (cur.includes(flag)) {
+      onChange({ ...profile, metabolic_flags: cur.filter((f) => f !== flag) });
+      return;
+    }
+    // Enforce physiological mutual exclusions (K+ low vs high, hypoglycemia vs hyperglycemia)
+    const opposite: Partial<Record<MetabolicFlag, MetabolicFlag>> = {
+      hypokalemia: "hyperkalemia",
+      hyperkalemia: "hypokalemia",
+      hypoglycemia_risk: "hyperglycemia_dka",
+      hyperglycemia_dka: "hypoglycemia_risk",
+    };
+    const opp = opposite[flag];
+    const next = [...cur.filter((f) => f !== opp), flag];
     onChange({ ...profile, metabolic_flags: next });
   };
 
@@ -906,6 +918,10 @@ export function ProfileForm({
                     onChange({
                       ...profile,
                       renal_status: profile.renal_status === "moderate_ckd" ? "normal" : "moderate_ckd",
+                      renal_context:
+                        profile.renal_status !== "moderate_ckd" && profile.renal_context === "arc_hyperfiltration"
+                          ? "none"
+                          : profile.renal_context,
                     })
                   }
                   className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
@@ -920,12 +936,24 @@ export function ProfileForm({
                   type="button"
                   title="Enfermedad renal crónica severa: TFGe <30 mL/min/1,73 m²"
                   aria-pressed={profile.renal_status === "severe_ckd"}
-                  onClick={() =>
+                  onClick={() => {
+                    const turningOff = profile.renal_status === "severe_ckd";
+                    const isDialysis =
+                      profile.renal_context === "hemodialysis" ||
+                      profile.renal_context === "peritoneal_dialysis" ||
+                      profile.renal_context === "crrt";
                     onChange({
                       ...profile,
-                      renal_status: profile.renal_status === "severe_ckd" ? "normal" : "severe_ckd",
-                    })
-                  }
+                      renal_status: turningOff ? "normal" : "severe_ckd",
+                      renal_context: turningOff
+                        ? isDialysis
+                          ? "none"
+                          : profile.renal_context
+                        : profile.renal_context === "arc_hyperfiltration"
+                          ? "none"
+                          : profile.renal_context,
+                    });
+                  }}
                   className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                     profile.renal_status === "severe_ckd"
                       ? "bg-rose-800 text-white"
@@ -949,7 +977,9 @@ export function ProfileForm({
                           renal_status:
                             !active && (opt.id === "hemodialysis" || opt.id === "peritoneal_dialysis" || opt.id === "crrt")
                               ? "severe_ckd"
-                              : profile.renal_status,
+                              : !active && opt.id === "arc_hyperfiltration"
+                                ? "normal"
+                                : profile.renal_status,
                         })
                       }
                       className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
@@ -976,13 +1006,16 @@ export function ProfileForm({
                   type="button"
                   title="Transaminasas elevadas o hepatopatía crónica sin puntaje Child-Pugh especificado"
                   aria-pressed={profile.hepatic_status === "impaired" && (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none")}
-                  onClick={() =>
+                  onClick={() => {
+                    const isAstAltActive =
+                      profile.hepatic_status === "impaired" &&
+                      (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none");
                     onChange({
                       ...profile,
-                      hepatic_status: profile.hepatic_status === "impaired" ? "normal" : "impaired",
+                      hepatic_status: isAstAltActive ? "normal" : "impaired",
                       hepatic_child_pugh: "none",
-                    })
-                  }
+                    });
+                  }}
                   className={`min-h-[30px] rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                     profile.hepatic_status === "impaired" && (!profile.hepatic_child_pugh || profile.hepatic_child_pugh === "none")
                       ? "bg-amber-800 text-white"
@@ -1596,7 +1629,14 @@ export function ProfileForm({
               <select
                 id="renal-select"
                 value={profile.renal_status}
-                onChange={(e) => onChange({ ...profile, renal_status: e.target.value as RenalStatus })}
+                onChange={(e) => {
+                  const nextRenal = e.target.value as RenalStatus;
+                  onChange({
+                    ...profile,
+                    renal_status: nextRenal,
+                    ...(nextRenal === "normal" || nextRenal === "unspecified" ? { renal_context: "none" as const } : {}),
+                  });
+                }}
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico renal</option>
@@ -1619,7 +1659,14 @@ export function ProfileForm({
               <select
                 id="hepatic-select"
                 value={profile.hepatic_status}
-                onChange={(e) => onChange({ ...profile, hepatic_status: e.target.value as HepaticStatus })}
+                onChange={(e) => {
+                  const nextHep = e.target.value as HepaticStatus;
+                  onChange({
+                    ...profile,
+                    hepatic_status: nextHep,
+                    ...(nextHep === "normal" || nextHep === "unspecified" ? { hepatic_child_pugh: "none" as const } : {}),
+                  });
+                }}
                 className="min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-h-0 sm:text-xs"
               >
                 <option value="normal">Normal o sin diagnóstico hepático</option>

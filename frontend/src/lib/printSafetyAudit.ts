@@ -156,6 +156,7 @@ export function extractFinalRegimenForPrintAudit(
       treatment_stage: ds.drug.treatment_stage || (ds.drug.is_chronic ? "chronic_months" : "to_start"),
       prescription_source: ds.drug.prescription_source || "prescribed_md",
       purpose_code: ds.drug.purpose_code || null,
+      condition_id: ds.drug.condition_id || null,
       dose_text: ds.drug.raw_dose_text || null,
       confirmed_formulation: fallbackFormulation,
     });
@@ -176,6 +177,7 @@ export function buildPrePrintAnalyzeRequest(
   profile: PatientProfileInput,
   careContext: CareContextInput,
   lang: "es" | "en" | "pt" = "es",
+  declaredConditions?: import("./types").DeclaredConditionContext[],
 ): AnalyzeRequest {
   return {
     medications: extraction.activeEntries.map((e) => e.name),
@@ -185,6 +187,7 @@ export function buildPrePrintAnalyzeRequest(
       .map((e) => e.name),
     profile,
     care_context: careContext,
+    ...(declaredConditions && declaredConditions.length > 0 ? { declared_conditions: declaredConditions } : {}),
     lang,
     use_live_apis: false,
   };
@@ -338,6 +341,24 @@ export function buildPrintSafetyAudit(params: {
     });
   };
 
+  const isComfortLet = freshAnalysis.profile_echo?.care_goal === "comfort_palliative_let";
+  const isAcuteComfortHazardDdi = (inter: (typeof freshAnalysis.interactions)[number]): boolean => {
+    const aEn = (inter.drug_a_en || "").toLowerCase();
+    const bEn = (inter.drug_b_en || "").toLowerCase();
+    const pallSed = new Set(["morphine", "fentanyl", "hydromorphone", "oxycodone", "midazolam", "lorazepam"]);
+    const blob = `${inter.title_es || ""} ${inter.clinical_detail_es || ""} ${inter.mechanism_type || ""}`.toLowerCase();
+    if (
+      pallSed.has(aEn) &&
+      pallSed.has(bEn) &&
+      !/serotonin|torsad|qt |qtc|arritm|arrhythm|hemorragia|anafilax/.test(blob)
+    ) {
+      return false;
+    }
+    return /serotonin|torsad|qt |qtc|arritm|arrhythm|depresi[oó]n respiratoria|sobre-?sedaci[oó]n|convuls|hemorragia|sangrado grave|anafilax|hiperkalemia|hipoglucemia|imao|\bmao\b/.test(
+      blob,
+    );
+  };
+
   // 1. Drug Allergies / Cross-Reactivity (Always blocking)
   for (const al of freshAnalysis.allergy_alerts || []) {
     pushUnique(blocking, {
@@ -350,8 +371,14 @@ export function buildPrintSafetyAudit(params: {
     });
   }
 
-  // 2. Exact & Same-Class Duplications
+  // 2. Exact & Same-Class Duplications (under LET, only high-alert opioid/sedative/anticoagulant duplicates block)
+  const highAlertLetDupInns = new Set([
+    "morphine", "fentanyl", "hydromorphone", "oxycodone", "tramadol", "methadone", "codeine",
+    "midazolam", "lorazepam", "diazepam", "clonazepam", "haloperidol", "insulin",
+    "warfarin", "enoxaparin", "heparin", "apixaban", "rivaroxaban", "dabigatran",
+  ]);
   for (const dup of freshAnalysis.duplicate_alerts || []) {
+    const dupInns = [dup.inn_en, ...(dup.involved_inns_en || [])].map((x) => (x || "").toLowerCase());
     const item: PrintAuditAlertItem = {
       id: `dup:${dup.inn_en}:${dup.class_id || "exact"}`,
       severity: dup.severity === "major" ? "major" : "moderate",
@@ -363,7 +390,9 @@ export function buildPrintSafetyAudit(params: {
       title_es: dup.title_es,
       action_note_es: dup.resolution_summary_es || dup.clinical_detail_es,
     };
-    if (dup.severity === "major" || dup.duplication_kind === "same_class") {
+    if (isComfortLet && !dupInns.some((i) => highAlertLetDupInns.has(i))) {
+      pushUnique(cautions, item);
+    } else if (dup.severity === "major" || dup.duplication_kind === "same_class") {
       pushUnique(blocking, item);
     } else {
       pushUnique(cautions, item);
@@ -393,6 +422,16 @@ export function buildPrintSafetyAudit(params: {
         ? inter.spacing_note_es
         : inter.management_es,
     };
+    if (isComfortLet && !isAcuteComfortHazardDdi(inter)) {
+      if (isMajorOrAvoid) {
+        pushUnique(cautions, {
+          ...item,
+          severity: "moderate",
+          category_label_es: "Confort / LET · vigilada por equipo paliativo",
+        });
+      }
+      continue;
+    }
     if (isMajorOrAvoid) {
       const ackDdi = findDocumentedDdiDecision(aEn, bEn);
       if (ackDdi) {
@@ -543,7 +582,7 @@ export function buildPrintSafetyAudit(params: {
 
   // 8. Relevant Exposure Alerts (Alcohol / Smoking / Calcium / St. John's Wort)
   for (const ex of freshAnalysis.exposure_alerts || []) {
-    if (ex.severity === "major") {
+    if (ex.severity === "major" && !isComfortLet) {
       pushUnique(blocking, {
         id: `exp:${ex.exposure}:${ex.drug_inn_en}`,
         severity: "major",
@@ -552,7 +591,7 @@ export function buildPrintSafetyAudit(params: {
         title_es: ex.title_es,
         action_note_es: ex.practical_advice_es || ex.clinical_detail_es,
       });
-    } else if (ex.severity === "moderate") {
+    } else if (ex.severity === "moderate" || (ex.severity === "major" && isComfortLet)) {
       pushUnique(cautions, {
         id: `exp:${ex.exposure}:${ex.drug_inn_en}`,
         severity: "moderate",

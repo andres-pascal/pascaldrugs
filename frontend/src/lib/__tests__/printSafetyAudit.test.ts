@@ -18,6 +18,8 @@ function makeMockAnalysis(overrides: Partial<AnalyzeResponse> = {}): AnalyzeResp
     profile_echo: {
       age_band: "65-79",
       country_iso2: "CO",
+      sex: "unspecified",
+      treatment_duration: "chronic",
       renal_status: "normal",
       hepatic_status: "normal",
       pregnant: false,

@@ -197,7 +197,10 @@ function buildOptimizeRequest(
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
     .map((ds) => ({
-      name: ds.drug.inn_en,
+      name:
+        !ds.drug.source_combo_brand && ds.drug.dual_regulatory_status && ds.drug.input_query
+          ? ds.drug.input_query
+          : ds.drug.inn_en,
       status: (ds.drug.is_chronic ? "chronic" : "new_rx") as "chronic" | "new_rx",
       treatment_stage: ds.drug.treatment_stage,
       prescription_source: ds.drug.prescription_source,
@@ -207,7 +210,7 @@ function buildOptimizeRequest(
       confirmed_formulation: ds.drug.confirmed_formulation || null,
     }));
   const effConditions =
-    declaredConditions && declaredConditions.length > 0
+    declaredConditions !== undefined
       ? declaredConditions
       : data.declared_conditions_echo || [];
   const cimaShortageInns = (data.drugs || [])
@@ -2350,7 +2353,11 @@ export function RegimenOptimizerModal({
                                 −{pf.risk_reduction_pct} % carga de riesgo ({pf.alerts_before.major_ddi}→{pf.alerts_after.major_ddi} DDI mayor)
                               </span>
                               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                                {pf.epistemic_layer === "E1_DIRECT" ? "E1 · Guía Directa" : "E2 · Mecanística"}
+                                {pf.epistemic_layer === "E1_DIRECT"
+                                  ? "E1 · Guía Directa"
+                                  : pf.epistemic_layer === "E3_EXPLORATORY"
+                                    ? "E3 · Exploratoria"
+                                    : "E2 · Mecanística"}
                               </span>
                             </div>
                             <span className="text-[10.5px] font-bold text-teal-900">

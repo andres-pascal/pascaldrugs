@@ -21,6 +21,7 @@ from app.schemas import (
     NutritionalFlag,
     PgxSourceContext,
     PosologyAlert,
+    ProPlanTier,
     RenalContext,
     RenalStatus,
 )
@@ -53,6 +54,7 @@ def test_gate25a_pydantic_enums_100pct_synced_with_frontend_typescript():
         ("NutritionalFlag", NutritionalFlag),
         ("AllergyTag", AllergyTag),
         ("ClinicalConditionCode", ClinicalConditionCode),
+        ("ProPlanTier", ProPlanTier),
     ]
     for ts_name, py_literal in pairs:
         py_vals = set(get_args(py_literal))

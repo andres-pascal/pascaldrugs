@@ -2167,7 +2167,15 @@ export type PrintTemplateMode =
 
 export type HceFormatMode = "standard" | "rayen_trakcare" | "selene_diraya" | "sbar_sefac";
 
-export type ProPlanTier = "pro_clinico" | "farmacia" | "campus";
+export type ProPlanTier =
+  | "pro_trial"
+  | "residente"
+  | "pro_clinico"
+  | "farmacia"
+  | "campus"
+  | "hospital_pilot"
+  | "hospital_servicio"
+  | "hospital_institucional";
 
 export interface ProLicenseVerifyResponse {
   valid: boolean;
@@ -2177,6 +2185,12 @@ export interface ProLicenseVerifyResponse {
   issued_at_iso: string | null;
   expires_at_iso: string | null;
   days_remaining: number | null;
+  is_trial?: boolean;
+  hospital_enabled?: boolean;
+  features?: string[];
+  daily_quota?: number | null;
+  jti?: string | null;
+  key_id?: string | null;
   detail_es: string;
 }
 
@@ -2528,6 +2542,11 @@ export type LocalAvailabilityLevelCode =
 export interface LocalFormularyOverlayInput {
   unavailable_inns: string[];
   preferred_inns: string[];
+  stocked_inns?: string[];
+  stock_mode?: "preferred_overlay" | "strict_arsenal_whitelist";
+  institution_label_es?: string | null;
+  formulary_version?: string | null;
+  stock_snapshot_iso?: string | null;
 }
 
 export interface MusConstraintItem {

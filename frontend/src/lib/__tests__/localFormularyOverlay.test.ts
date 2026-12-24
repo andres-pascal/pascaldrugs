@@ -25,7 +25,12 @@ describe("localFormularyOverlay (Ola 3 · 0 % PHI browser persistence)", () => {
 
   it("persists unavailable and preferred INNs mutually exclusively and clears cleanly", () => {
     let state = readLocalFormularyOverlay();
-    expect(state).toEqual({ unavailableInns: [], preferredInns: [] });
+    expect(state).toMatchObject({
+      unavailableInns: [],
+      preferredInns: [],
+      stockedInns: [],
+      stockMode: "preferred_overlay",
+    });
 
     state = markDrugUnavailableLocally(state, "Patiromer");
     expect(state.unavailableInns).toEqual(["patiromer"]);
@@ -38,16 +43,17 @@ describe("localFormularyOverlay (Ola 3 · 0 % PHI browser persistence)", () => {
 
     state = markDrugUnavailableLocally(state, "sodium zirconium cyclosilicate");
     state = removeDrugFromLocalOverlay(state, "patiromer");
-    expect(state).toEqual({
+    expect(state).toMatchObject({
       unavailableInns: ["sodium zirconium cyclosilicate"],
       preferredInns: [],
+      stockedInns: [],
     });
 
     const raw = globalThis.window.localStorage.getItem(LOCAL_FORMULARY_STORAGE_KEY);
     expect(raw).toContain("sodium zirconium cyclosilicate");
 
     state = clearLocalFormularyOverlay();
-    expect(state).toEqual({ unavailableInns: [], preferredInns: [] });
+    expect(state).toMatchObject({ unavailableInns: [], preferredInns: [], stockedInns: [] });
     expect(globalThis.window.localStorage.getItem(LOCAL_FORMULARY_STORAGE_KEY)).toBeNull();
   });
 });

@@ -180,10 +180,14 @@ class LocalAvailabilityResult:
     is_cima_shortage: bool = False
     is_user_formulary_excluded: bool = False
     is_user_formulary_preferred: bool = False
+    is_user_formulary_stocked: bool = False
+    is_outside_strict_whitelist: bool = False
     source_kind: Literal[
         "user_overlay_excluded",
         "cima_psum_live_shortage",
         "user_overlay_preferred",
+        "user_overlay_stocked",
+        "user_overlay_outside_whitelist",
         "matrix_7_countries",
         "health_system_34_countries",
         "mechanistic_tier_fallback",
@@ -274,6 +278,9 @@ def resolve_multilevel_availability(
     *,
     excluded_inns: set[str] | None = None,
     preferred_local_inns: set[str] | None = None,
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
     cima_shortage_inns: set[str] | None = None,
     nutritional_flags: list[str] | None = None,
     formulary_class_key: str | None = None,
@@ -283,6 +290,7 @@ def resolve_multilevel_availability(
     iso = (country_iso2 or "CL").strip().upper()
     hs = get_country_health_system(iso)
     f_short = get_country_formulary_short(iso, hs.country_name_es if hs else iso)
+    inst_tag = (institution_label_es or "").strip() or f_short
     mgmt_path = get_country_access_management_path_es(iso)
 
     route_cls = classify_route_delivery_class(inn)
@@ -334,13 +342,18 @@ def resolve_multilevel_availability(
     # Precedence 3: User LocalFormularyOverlay confirmed preferred / in-stock drug
     if preferred_local_inns and inn in preferred_local_inns:
         sc = 0.96 if setting_ok else 0.15
+        pref_badge = (
+            f"Preferente en petitorio ({inst_tag})"
+            if institution_label_es and institution_label_es.strip()
+            else f"Disponible en tu petitorio local · {f_short}"
+        )
         return LocalAvailabilityResult(
             inn_en=inn,
             country_iso2=iso,
             formulary_short=f_short,
             level="public_formulary_universal" if setting_ok else "hospital_restricted",
             score=sc,
-            badge_es=f"Disponible en tu petitorio local · {f_short}",
+            badge_es=pref_badge,
             route_delivery_class=route_cls,
             route_label_es=route_lbl,
             setting_compatible=setting_ok,
@@ -348,8 +361,50 @@ def resolve_multilevel_availability(
             formulation_note_es=form_note,
             management_pathway_es=mgmt_path,
             is_user_formulary_preferred=True,
+            is_user_formulary_stocked=bool(stocked_inns and inn in stocked_inns),
             source_kind="user_overlay_preferred",
         )
+
+    # Precedence 3b: Institutional Stock Overlay (0% PHI — NEVER weakens safety gates G1–G3/G5!)
+    if stocked_inns:
+        if inn in stocked_inns:
+            sc = 0.92 if setting_ok else 0.14
+            return LocalAvailabilityResult(
+                inn_en=inn,
+                country_iso2=iso,
+                formulary_short=f_short,
+                level="public_formulary_universal" if setting_ok else "hospital_restricted",
+                score=sc,
+                badge_es=f"En stock institucional · {inst_tag}",
+                route_delivery_class=route_cls,
+                route_label_es=route_lbl,
+                setting_compatible=setting_ok,
+                setting_incompatibility_reason_es=setting_reason,
+                formulation_note_es=form_note,
+                management_pathway_es=mgmt_path,
+                is_user_formulary_stocked=True,
+                source_kind="user_overlay_stocked",
+            )
+        if strict_arsenal_whitelist:
+            return LocalAvailabilityResult(
+                inn_en=inn,
+                country_iso2=iso,
+                formulary_short=f_short,
+                level="not_available",
+                score=0.0,
+                badge_es=f"Fuera de stock institucional ({inst_tag}) · Estándar MBE",
+                route_delivery_class=route_cls,
+                route_label_es=route_lbl,
+                setting_compatible=setting_ok,
+                setting_incompatibility_reason_es=setting_reason,
+                formulation_note_es=form_note,
+                management_pathway_es=(
+                    f"Estándar MBE fuera del arsenal cargado ({inst_tag}): "
+                    f"requiere compra especial o autorización del comité de farmacia."
+                ),
+                is_outside_strict_whitelist=True,
+                source_kind="user_overlay_outside_whitelist",
+            )
 
     # Precedence 4: Exact 7-country declarative matrix (CO, CL, MX, PE, AR, ES, BR)
     level: LocalAvailabilityLevelCode

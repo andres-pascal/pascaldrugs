@@ -2153,19 +2153,37 @@ class ProLicenseVerifyRequest(BaseModel):
     token: str = Field(..., min_length=16, max_length=600)
 
 
+ProPlanTier = Literal[
+    "pro_trial",
+    "residente",
+    "pro_clinico",
+    "farmacia",
+    "campus",
+    "hospital_pilot",
+    "hospital_servicio",
+    "hospital_institucional",
+]
+
+
 class ProLicenseVerifyResponse(BaseModel):
     valid: bool
-    plan: Literal["pro_clinico", "farmacia", "campus"] | None = None
+    plan: ProPlanTier | None = None
     holder_hint: str | None = None
     seats: int = 1
     issued_at_iso: str | None = None
     expires_at_iso: str | None = None
     days_remaining: int | None = None
+    is_trial: bool = False
+    hospital_enabled: bool = False
+    features: list[str] = Field(default_factory=list)
+    daily_quota: int | None = None
+    jti: str | None = None
+    key_id: str | None = None
     detail_es: str = ""
 
 
 class HospitalUnlockRequest(BaseModel):
-    code: str = Field(..., min_length=1, max_length=64)
+    code: str = Field(..., min_length=1, max_length=1200)
 
 
 class HospitalUnlockResponse(BaseModel):
@@ -2309,10 +2327,15 @@ LocalAvailabilityLevelCode = Literal[
 
 
 class LocalFormularyOverlayInput(BaseModel):
-    """Browser-persisted local center formulary overlay (0% PHI · No-SaMD)."""
+    """Browser/IndexedDB-persisted local center or institutional stock formulary overlay (0% PHI · No-SaMD)."""
 
-    unavailable_inns: list[str] = Field(default_factory=list, max_length=40)
-    preferred_inns: list[str] = Field(default_factory=list, max_length=40)
+    unavailable_inns: list[str] = Field(default_factory=list, max_length=1500)
+    preferred_inns: list[str] = Field(default_factory=list, max_length=1500)
+    stocked_inns: list[str] = Field(default_factory=list, max_length=1500)
+    stock_mode: Literal["open_overlay", "strict_arsenal_whitelist"] = "open_overlay"
+    institution_label_es: str | None = Field(default=None, max_length=100)
+    formulary_version: str | None = Field(default=None, max_length=48)
+    stock_snapshot_iso: str | None = Field(default=None, max_length=32)
 
 
 class ExternalConditionAlternativeLineInput(BaseModel):

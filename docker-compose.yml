@@ -13,10 +13,12 @@ services:
       - PASCAL_OPENFDA_API_KEY=${PASCAL_OPENFDA_API_KEY:-}
       - PASCAL_ADMIN_STATUS_TOKEN=${PASCAL_ADMIN_STATUS_TOKEN:-}
       - PASCAL_HOSPITAL_ACCESS_CODE=${PASCAL_HOSPITAL_ACCESS_CODE:-GRECO}
+      - PASCAL_PRO_PUBLIC_KEYS_JSON=${PASCAL_PRO_PUBLIC_KEYS_JSON:-}
+      - PASCAL_REVOKED_LICENSE_JTIS=${PASCAL_REVOKED_LICENSE_JTIS:-}
       - PASCAL_CORS_ORIGINS=${PASCAL_CORS_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000","https://drugsconcomitant.com","https://clinico.drugsconcomitant.com","https://wgs.drugsconcomitant.com","capacitor://localhost","https://localhost"]}
     volumes:
       - pascal_cache:/app/data
-    mem_limit: 320m
+    mem_limit: 512m
     logging:
       driver: json-file
       options:
@@ -37,7 +39,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    mem_limit: 350m
+    mem_limit: 512m
     logging:
       driver: json-file
       options:

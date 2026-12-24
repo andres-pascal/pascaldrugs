@@ -1076,7 +1076,7 @@ export function DrugSearchInput({
                 {locale === "en" ? "Box / Rx" : locale === "pt" ? "Caixa / receita" : "Caja / receta"}
               </span>
             </button>
-            {onBulkAddMedications && (
+            {viewMode === "professional" && onBulkAddMedications && (
               <button
                 type="button"
                 disabled={atLimit}
@@ -1105,7 +1105,7 @@ export function DrugSearchInput({
             )}
           </div>
 
-          {showBulkPaste && onBulkAddMedications && (
+          {viewMode === "professional" && showBulkPaste && onBulkAddMedications && (
             <div className="mt-2 space-y-2 rounded-xl border border-indigo-300 bg-indigo-50/70 p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-indigo-950">

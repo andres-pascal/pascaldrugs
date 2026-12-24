@@ -36,6 +36,7 @@ import {
   getCountries,
   getDrugPosologyReference,
   getRegimens,
+  verifyProLicense,
 } from "@/lib/api";
 import { IS_NATIVE_SHELL, SITE_URL } from "@/lib/brand";
 import {
@@ -78,11 +79,21 @@ import {
 } from "@/lib/printSafetyAudit";
 import {
   EMPTY_PRO_BRANDING,
+  FREE_ANON_OPTIMIZER_RUNS,
+  clearStoredProLicense,
+  consumePascalKeyFromWindowHash,
+  formatProPlanLabelEs,
+  getRemainingFreeOptimizerRuns,
+  hasHospitalLicenseAccess,
+  hydrateOptimizerQuotaState,
   loadCustomProtocols,
   loadProBranding,
   loadStoredProLicense,
+  readOptimizerQuotaState,
   saveCustomProtocols,
+  saveStoredProLicense,
   subscribeProStateChanges,
+  type OptimizerQuotaState,
 } from "@/lib/proLicense";
 import {
   buildTodayAlarmOccurrences,
@@ -504,15 +515,87 @@ export default function HomePage() {
   const [customProtocols, setCustomProtocols] = useState<CustomClinicalProtocol[]>([]);
   const [proModalOpen, setProModalOpen] = useState(false);
   const [proModalTab, setProModalTab] = useState<"license" | "branding">("license");
+  const [optimizerQuota, setOptimizerQuota] = useState<OptimizerQuotaState>(() => readOptimizerQuotaState());
+  const [isCurrentRunPreset, setIsCurrentRunPreset] = useState(false);
+  const [optimizerLaunchTick, setOptimizerLaunchTick] = useState(0);
+  const [licenseToast, setLicenseToast] = useState<{ ok: boolean; text: string } | null>(null);
   const isProActive = Boolean(proLicense?.verified?.valid);
 
   useEffect(() => {
     const syncPro = () => {
-      setProLicense(loadStoredProLicense());
+      const lic = loadStoredProLicense();
+      setProLicense(lic);
       setProBranding(loadProBranding());
       setCustomProtocols(loadCustomProtocols());
+      setOptimizerQuota(readOptimizerQuotaState());
+      if (hasHospitalLicenseAccess(lic)) {
+        setHospitalUnlocked(true);
+      }
     };
     syncPro();
+    void hydrateOptimizerQuotaState().then(setOptimizerQuota);
+
+    // Auto-activate #pascal_key=PASCAL-PRO... magic fragment (scrubbed immediately from history)
+    const hashToken = consumePascalKeyFromWindowHash();
+    if (hashToken) {
+      void verifyProLicense(hashToken)
+        .then((res) => {
+          if (res.valid) {
+            const stored: StoredProLicense = {
+              token: hashToken,
+              verified: res,
+              verified_at_iso: new Date().toISOString(),
+            };
+            saveStoredProLicense(stored);
+            setProLicense(stored);
+            if (hasHospitalLicenseAccess(stored)) {
+              setHospitalUnlocked(true);
+            }
+            setLicenseToast({
+              ok: true,
+              text: `Acceso activado: ${formatProPlanLabelEs(res.plan)}${res.holder_hint ? ` (${res.holder_hint})` : ""}${res.hospital_enabled ? " · Hospitalario 4-Ejes habilitado" : ""}.`,
+            });
+          } else {
+            setLicenseToast({
+              ok: false,
+              text: res.detail_es || "La llave recibida en el enlace no es válida o ya expiró.",
+            });
+          }
+        })
+        .catch(() => {
+          setLicenseToast({
+            ok: false,
+            text: "No se pudo verificar la llave del enlace en este momento. Intenta pegarla manualmente en Activar Pro.",
+          });
+        });
+    } else {
+      // Silent once-per-session re-verification of stored Ed25519 license (honors server jti revocations; offline-safe!)
+      const existing = loadStoredProLicense();
+      if (existing?.token) {
+        void verifyProLicense(existing.token)
+          .then((res) => {
+            if (!res.valid) {
+              clearStoredProLicense();
+              setProLicense(null);
+            } else {
+              const refreshed: StoredProLicense = {
+                token: existing.token,
+                verified: res,
+                verified_at_iso: new Date().toISOString(),
+              };
+              saveStoredProLicense(refreshed);
+              setProLicense(refreshed);
+              if (hasHospitalLicenseAccess(refreshed)) {
+                setHospitalUnlocked(true);
+              }
+            }
+          })
+          .catch(() => {
+            // Offline or transient network error: preserve locally cached verified Ed25519 license
+          });
+      }
+    }
+
     return subscribeProStateChanges(syncPro);
   }, []);
 
@@ -1820,6 +1903,7 @@ export default function HomePage() {
     const clean = name.trim();
     if (!clean || medications.length >= maxMedications) return;
     if (medications.some((m) => m.toLowerCase() === clean.toLowerCase())) return;
+    setIsCurrentRunPreset(false);
     setMedications((prev) => [...prev, clean]);
     setStages((prev) => ({ ...prev, [clean.toLowerCase()]: "to_start" }));
   };
@@ -2291,6 +2375,7 @@ export default function HomePage() {
 
   const handleBulkAddMedications = (items: Array<{ name: string; dose: string }>) => {
     if (items.length === 0) return;
+    setIsCurrentRunPreset(false);
     const nextMeds = [...medications];
     const nextDoses = { ...doses };
     const nextStages = { ...stages };
@@ -2774,6 +2859,7 @@ export default function HomePage() {
     setProfile(nextProfile);
     setCareContext(nextCare);
     setAgreedPlan(null);
+    setIsCurrentRunPreset(true);
     void runQuery(
       preset.medications,
       preset.chronic_medications || [],
@@ -2818,6 +2904,7 @@ export default function HomePage() {
     };
     setMedications(scenario.medications);
     setChronicMedications(scenario.chronic_medications || []);
+    setIsCurrentRunPreset(true);
     setStages(nextStages);
     setPrescriptionSources(nextSources);
     setPurposes({});
@@ -2827,6 +2914,7 @@ export default function HomePage() {
     setProfile(nextProfile);
     setCareContext(nextCare);
     setAgreedPlan(null);
+    setIsCurrentRunPreset(true);
     void runQuery(
       scenario.medications,
       scenario.chronic_medications || [],
@@ -3242,6 +3330,27 @@ export default function HomePage() {
             setRingingAlarm(null);
           }}
         />
+
+        {licenseToast && (
+          <div
+            role="status"
+            className={`no-print mx-auto mt-2 flex max-w-5xl items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-xs ${
+              licenseToast.ok
+                ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                : "border-rose-300 bg-rose-50 text-rose-950"
+            }`}
+          >
+            <span>{licenseToast.text}</span>
+            <button
+              type="button"
+              onClick={() => setLicenseToast(null)}
+              aria-label="Cerrar notificación de licencia"
+              className="rounded-lg p-1 hover:bg-black/5"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         {viewMode === "professional" && (
           <ProfessionalPersistentBanner onSwitchToPatient={() => handleRequestViewMode("patient")} />
@@ -4392,6 +4501,14 @@ export default function HomePage() {
                               proBranding={proBranding}
                               onPrintClinicalDossier={() => handlePrintTemplate("clinical_dossier")}
                               onOpenProModal={handleOpenProModal}
+                              onOpenOptimizer={() => setOptimizerLaunchTick((t) => t + 1)}
+                              optimizerQuotaLabelEs={
+                                isProActive
+                                  ? `${formatProPlanLabelEs(proLicense?.verified?.plan)} · Ilimitado`
+                                  : isCurrentRunPreset
+                                    ? "Ejemplo gratuito · no consume cuota"
+                                    : `${getRemainingFreeOptimizerRuns(optimizerQuota)}/${FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes`
+                              }
                             />
                             {isHospitalMode && result.hospital_safety && (
                               <HospitalSafetyPanel
@@ -4427,6 +4544,10 @@ export default function HomePage() {
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
                               externalConditionLines={externalConditionLines}
+                              isProActive={isProActive}
+                              isCurrentRunPreset={isCurrentRunPreset}
+                              externalOptimizerLaunchTick={optimizerLaunchTick}
+                              onOpenProModal={handleOpenProModal}
                               onOpenPgxModal={handleOpenPgxModal}
                               extraPosologyRefs={extraPosologyRefs}
                               onAddExtraPosologyRef={(ref) =>

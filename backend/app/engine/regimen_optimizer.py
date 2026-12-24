@@ -6143,10 +6143,14 @@ def _run_optimization_core(
     excluded_inns: set[str] = set()
     excluded_items: list[ExcludedCandidateItem] = []
     preferred_local_inns: set[str] = set()
+    stocked_local_inns: set[str] = set()
     cima_shortage_inns: set[str] = set()
-    overlay_unavailable = list((req.local_formulary_overlay.unavailable_inns if req.local_formulary_overlay else []) or [])
-    overlay_preferred = list((req.local_formulary_overlay.preferred_inns if req.local_formulary_overlay else []) or [])
-    overlay_active = bool(overlay_unavailable or overlay_preferred)
+    overlay = req.local_formulary_overlay
+    overlay_unavailable = list((overlay.unavailable_inns if overlay else []) or [])
+    overlay_preferred = list((overlay.preferred_inns if overlay else []) or [])
+    overlay_stocked = list((overlay.stocked_inns if overlay else []) or [])
+    institution_label_es = (overlay.institution_label_es.strip() if (overlay and overlay.institution_label_es) else None)
+    overlay_active = bool(overlay_unavailable or overlay_preferred or overlay_stocked)
 
     def _resolve_canon_inn(raw_val: str) -> tuple[str, DrugEntry | None] | None:
         cleaned = (raw_val or "").strip()
@@ -6177,6 +6181,17 @@ def _run_optimization_core(
         res = _resolve_canon_inn(raw_pref)
         if res is not None and res[0] not in excluded_inns:
             preferred_local_inns.add(res[0])
+
+    for raw_st in overlay_stocked:
+        res = _resolve_canon_inn(raw_st)
+        if res is not None and res[0] not in excluded_inns:
+            stocked_local_inns.add(res[0])
+
+    strict_arsenal_whitelist = bool(
+        overlay
+        and overlay.stock_mode == "strict_arsenal_whitelist"
+        and (stocked_local_inns or preferred_local_inns)
+    )
 
     explicit_cima_shortage_inns: set[str] = set()
     if req.profile.country_iso2.upper() == "ES":
@@ -6427,6 +6442,9 @@ def _run_optimization_core(
         minimax_safe_note_es=minimax_safe_note,
         max_portfolios=3,
         preferred_local_inns=preferred_local_inns,
+        stocked_inns=stocked_local_inns or None,
+        strict_arsenal_whitelist=strict_arsenal_whitelist,
+        institution_label_es=institution_label_es,
         cima_shortage_inns=cima_shortage_inns,
         external_condition_lines=req.external_condition_lines,
     )
@@ -6438,17 +6456,27 @@ def _run_optimization_core(
         for opt in p.options:
             cand_inn = opt.replacement_drug_inn_en or opt.source_drug_inn_en
             if cand_inn and not cand_inn.startswith("__syndrome__:"):
+                is_replacement = bool(opt.replacement_drug_inn_en)
                 av = resolve_multilevel_availability(
                     cand_inn,
                     req.profile.country_iso2,
                     req.profile.care_setting,
-                    excluded_inns=excluded_inns if opt.replacement_drug_inn_en else set(),
+                    excluded_inns=excluded_inns if is_replacement else set(),
                     preferred_local_inns=preferred_local_inns,
+                    stocked_inns=stocked_local_inns or None,
+                    strict_arsenal_whitelist=strict_arsenal_whitelist if is_replacement else False,
+                    institution_label_es=institution_label_es,
                     cima_shortage_inns=cima_shortage_inns,
                     nutritional_flags=req.profile.nutritional_flags,
                 )
                 opt.local_availability_level = av.level
-                if av.is_cima_shortage or av.is_user_formulary_preferred or av.source_kind == "matrix_7_countries":
+                if (
+                    av.is_cima_shortage
+                    or av.is_user_formulary_preferred
+                    or av.is_user_formulary_stocked
+                    or av.is_outside_strict_whitelist
+                    or av.source_kind == "matrix_7_countries"
+                ):
                     opt.local_access_badge_es = av.badge_es
             if opt.action_type == "monitor_keep":
                 opt.confidence_level = "level_3_irreducible_mus"
@@ -6495,6 +6523,9 @@ def _run_optimization_core(
                 profile=req.profile,
                 excluded_inns=excluded_inns,
                 preferred_local_inns=preferred_local_inns,
+                stocked_inns=stocked_local_inns or None,
+                strict_arsenal_whitelist=strict_arsenal_whitelist,
+                institution_label_es=institution_label_es,
                 cima_shortage_inns=cima_shortage_inns,
             )
             l2_cands = compute_level2_family_local_fallback(
@@ -6509,6 +6540,9 @@ def _run_optimization_core(
                 lang=lang,
                 excluded_inns=excluded_inns,
                 preferred_local_inns=preferred_local_inns,
+                stocked_inns=stocked_local_inns or None,
+                strict_arsenal_whitelist=strict_arsenal_whitelist,
+                institution_label_es=institution_label_es,
                 cima_shortage_inns=cima_shortage_inns,
                 evaluate_snapshot_fn=_evaluate_regimen_snapshot,
                 sim_cache=sim_cache,

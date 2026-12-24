@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { parseBulkMedicationList } from "@/lib/proLicense";
+import {
+  FREE_ANON_OPTIMIZER_RUNS,
+  extractPascalKeyFromHash,
+  getRemainingFreeOptimizerRuns,
+  isExemptFromOptimizerQuota,
+  parseBulkMedicationList,
+} from "@/lib/proLicense";
+import {
+  exportLocalFormularyJson,
+  getFormularyStockFreshness,
+  parseAndImportLocalFormularyJson,
+} from "@/lib/localFormularyOverlay";
 import {
   applyAgreedPlanToScheduleConfig,
   evaluatePosologyAlerts,
@@ -647,5 +658,92 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(scannerSrc).toContain("matchMedicationBoxTextLocal");
     expect(scannerSrc).not.toContain("matchMedicationBoxText(");
     expect(pageSrc).toContain('import dynamic from "next/dynamic"');
+  });
+
+  it("v2.43.0: institutional stock overlay (1500 items, JSON I/O, 0% PHI, TTL), ethical 3-run optimizer quota, #pascal_key extraction & mode-arbitrage guard", () => {
+    // 1. Institutional stock formulary: supports >40 items (up to 1,500), round-trips JSON, blocks PHI, checks TTL freshness
+    const bigStock = Array.from({ length: 120 }, (_, i) => `drug_${i + 1}`);
+    const packJson = exportLocalFormularyJson({
+      unavailableInns: ["rabeprazole"],
+      preferredInns: ["pantoprazole"],
+      stockedInns: ["famotidine", ...bigStock],
+      stockMode: "strict_arsenal_whitelist",
+      institutionLabelEs: "Hospital Demo 1500",
+      formularyVersion: "stock-2026-12",
+      stockSnapshotIso: "2026-12-20T12:00:00Z",
+      ttlHours: 168,
+    });
+    const imported = parseAndImportLocalFormularyJson(packJson);
+    expect(imported.stockedInns.length).toBe(121); // proves >40 cap raised to 1,500!
+    expect(imported.stockMode).toBe("strict_arsenal_whitelist");
+    expect(imported.institutionLabelEs).toBe("Hospital Demo 1500");
+
+    // 0% PHI rejection on imported formulary JSON
+    expect(() =>
+      parseAndImportLocalFormularyJson(JSON.stringify({ rut: "12.345.678-9", stocked_inns: ["losartan"] })),
+    ).toThrow(/PHI/i);
+
+    // TTL freshness classification
+    const fresh = getFormularyStockFreshness(imported, Date.parse("2026-12-21T12:00:00Z"));
+    const stale = getFormularyStockFreshness(imported, Date.parse("2027-01-10T12:00:00Z"));
+    expect(fresh.status).toBe("fresh");
+    expect(stale.status).toBe("stale");
+
+    // 2. #pascal_key= fragment extraction
+    const fakeKey = "PASCAL-PRO.eyJ2IjoyLCJwbGFuIjoicHJvX3RyaWFsIn0.abcdefghijklmnop123456";
+    expect(extractPascalKeyFromHash(`#pascal_key=${encodeURIComponent(fakeKey)}`)).toBe(fakeKey);
+    expect(extractPascalKeyFromHash("#case=abc123")).toBeNull();
+
+    // 3. Ethical PLG optimizer soft quota: presets & <=4-drug simple outpatient cases NEVER burn quota
+    expect(FREE_ANON_OPTIMIZER_RUNS).toBe(3);
+    expect(
+      isExemptFromOptimizerQuota({ medCount: 10, majorConflictCount: 4, isPreset: true, hasActiveLicense: false }),
+    ).toBe(true);
+    expect(
+      isExemptFromOptimizerQuota({
+        medCount: 3,
+        majorConflictCount: 1,
+        careSetting: "outpatient",
+        isPreset: false,
+        hasActiveLicense: false,
+      }),
+    ).toBe(true);
+    expect(
+      isExemptFromOptimizerQuota({
+        medCount: 8,
+        majorConflictCount: 2,
+        careSetting: "outpatient",
+        isPreset: false,
+        hasActiveLicense: false,
+      }),
+    ).toBe(false);
+    expect(
+      getRemainingFreeOptimizerRuns({
+        monthKey: "2026-12",
+        usedRealRuns: 2,
+        totalRealRunsEver: 2,
+        seenRunFingerprints: ["a|b", "c|d"],
+      }),
+    ).toBe(1);
+
+    // 4. UI guards: Bulk Paste restricted to viewMode === "professional", Hospitalario Sandbox 2 demos & ClinicalBriefCard CTA
+    const searchSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/DrugSearchInput.tsx"),
+      "utf8",
+    );
+    const hospSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/HospitalAccessModal.tsx"),
+      "utf8",
+    );
+    const briefSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/ClinicalBriefCard.tsx"),
+      "utf8",
+    );
+    expect(searchSrc).toContain('viewMode === "professional" && onBulkAddMedications');
+    expect(searchSrc).toContain('viewMode === "professional" && showBulkPaste');
+    expect(hospSrc).toContain("uci_sepsis");
+    expect(hospSrc).toContain("sala_cirrosis");
+    expect(hospSrc).toContain("verifyProLicense");
+    expect(briefSrc).toContain("Resolver conflictos + Grafo");
   });
 });

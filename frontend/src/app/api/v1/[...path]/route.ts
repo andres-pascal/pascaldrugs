@@ -26,11 +26,20 @@ async function proxyRequest(
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        ...(request.headers.get("if-none-match")
+          ? { "If-None-Match": request.headers.get("if-none-match")! }
+          : {}),
         ...(request.headers.get("x-forwarded-for")
           ? { "X-Forwarded-For": request.headers.get("x-forwarded-for")! }
           : {}),
         ...(request.headers.get("x-hospital-access-key")
           ? { "X-Hospital-Access-Key": request.headers.get("x-hospital-access-key")! }
+          : {}),
+        ...(request.headers.get("x-pascal-license")
+          ? { "X-Pascal-License": request.headers.get("x-pascal-license")! }
+          : {}),
+        ...(request.headers.get("x-pascal-opt-ticket")
+          ? { "X-Pascal-Opt-Ticket": request.headers.get("x-pascal-opt-ticket")! }
           : {}),
       },
       body,
@@ -44,8 +53,17 @@ async function proxyRequest(
       status: upstream.status,
       headers: {
         "Content-Type": contentType,
+        ...(upstream.headers.get("etag")
+          ? { ETag: upstream.headers.get("etag")! }
+          : {}),
+        ...(upstream.headers.get("cache-control")
+          ? { "Cache-Control": upstream.headers.get("cache-control")! }
+          : {}),
         ...(upstream.headers.get("retry-after")
           ? { "Retry-After": upstream.headers.get("retry-after")! }
+          : {}),
+        ...(upstream.headers.get("x-pascal-opt-ticket")
+          ? { "X-Pascal-Opt-Ticket": upstream.headers.get("x-pascal-opt-ticket")! }
           : {}),
       },
     });

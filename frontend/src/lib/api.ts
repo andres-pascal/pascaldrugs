@@ -1,4 +1,5 @@
 import { getHospitalAccessKeyInSession } from "./hospitalAccess";
+import { loadStoredProLicense } from "./proLicense";
 import type {
   AnalyzeRequest,
   AnalyzeResponse,
@@ -184,7 +185,11 @@ export async function searchDrugs(
     category,
     limit: "10",
   });
-  return fetchJson(`/drugs/search?${params.toString()}`, { signal, timeoutMs: 12_000 });
+  return fetchJson(`/drugs/search?${params.toString()}`, {
+    headers: buildLicenseHeader(),
+    signal,
+    timeoutMs: 12_000,
+  });
 }
 
 export async function getSupplementsCatalog(
@@ -244,10 +249,17 @@ export async function verifyHospitalAccessCode(
   });
 }
 
+function buildLicenseHeader(): Record<string, string> {
+  const lic = loadStoredProLicense();
+  return lic?.token ? { "X-Pascal-License": lic.token } : {};
+}
+
 function buildHospitalHeaders(careSetting?: string): Record<string, string> {
-  if (careSetting !== "emergency_ed" && careSetting !== "hospital_ward" && careSetting !== "icu") return {};
+  const headers: Record<string, string> = buildLicenseHeader();
+  if (careSetting !== "emergency_ed" && careSetting !== "hospital_ward" && careSetting !== "icu") return headers;
   const key = getHospitalAccessKeyInSession();
-  return key ? { "X-Hospital-Access-Key": key } : {};
+  if (key) headers["X-Hospital-Access-Key"] = key;
+  return headers;
 }
 
 export async function analyzeMedications(

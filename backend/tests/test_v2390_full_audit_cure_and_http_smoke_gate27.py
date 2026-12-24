@@ -497,4 +497,224 @@ def test_gate27_v2420_cima_shortage_snapshot_applies_to_spain_replacement_candid
     assert opt_cl.cima_shortage_warnings_es == []
 
 
+def test_gate27_v2430_ed25519_v2_licenses_hospital_unlock_revocation_and_apple_311() -> None:
+    """v2.43.0: Ed25519 v2 multi-tier licenses, hospital unlock via X-Pascal-License, jti revocation & Apple 3.1.1."""
+    from app.services.pro_license import (
+        generate_ed25519_keypair_b64,
+        issue_pro_license_token,
+        verify_pro_license_token,
+    )
+
+    priv_b64, pub_b64 = generate_ed25519_keypair_b64()
+    old_pub = settings.pro_license_public_key_b64
+    old_rev = settings.revoked_license_jtis
+    settings.pro_license_public_key_b64 = pub_b64
+    settings.revoked_license_jtis = ""
+    client = TestClient(app)
+
+    try:
+        tok_trial = issue_pro_license_token(
+            private_key_b64=priv_b64,
+            plan="pro_trial",
+            holder_hint="Dr. Prueba 14d",
+            days_valid=14,
+            jti="trial-jti-01",
+        )
+        res_trial = verify_pro_license_token(tok_trial)
+        assert res_trial.valid is True
+        assert res_trial.plan == "pro_trial"
+        assert res_trial.is_trial is True
+        assert res_trial.hospital_enabled is False
+        assert "http://" not in res_trial.detail_es.lower() and "https://" not in res_trial.detail_es.lower()
+
+        tok_hosp = issue_pro_license_token(
+            private_key_b64=priv_b64,
+            plan="hospital_servicio",
+            holder_hint="UCI Hospital Demo",
+            days_valid=180,
+            seats=15,
+            jti="hosp-jti-99",
+        )
+        res_hosp = verify_pro_license_token(tok_hosp)
+        assert res_hosp.valid is True
+        assert res_hosp.hospital_enabled is True
+        assert res_hosp.jti == "hosp-jti-99"
+
+        # 1. /api/v1/hospital/unlock accepts institutional Ed25519 token directly
+        r_unl = client.post("/api/v1/hospital/unlock", json={"code": tok_hosp})
+        assert r_unl.status_code == 200 and r_unl.json().get("unlocked") is True
+
+        # 2. /api/v1/analyze in ICU works via X-Pascal-License WITHOUT X-Hospital-Access-Key
+        r_icu = client.post(
+            "/api/v1/analyze",
+            headers={"X-Pascal-License": tok_hosp},
+            json={
+                "medications": ["Meropenem", "Vancomicina"],
+                "profile": {"age_band": "65-79", "country_iso2": "CL", "care_setting": "icu"},
+                "use_live_apis": False,
+            },
+        )
+        assert r_icu.status_code == 200, f"Hospital Ed25519 failed to unlock ICU /analyze: {r_icu.status_code} {r_icu.text}"
+
+        # 3. Non-hospital pro_trial token MUST still receive 403 on ICU /analyze
+        r_icu_denied = client.post(
+            "/api/v1/analyze",
+            headers={"X-Pascal-License": tok_trial},
+            json={
+                "medications": ["Meropenem", "Vancomicina"],
+                "profile": {"age_band": "65-79", "country_iso2": "CL", "care_setting": "icu"},
+                "use_live_apis": False,
+            },
+        )
+        assert r_icu_denied.status_code == 403
+
+        # 4. jti revocation immediately blocks both verification and ICU /analyze (and has zero external URLs)
+        settings.revoked_license_jtis = "hosp-jti-99"
+        res_rev = verify_pro_license_token(tok_hosp)
+        assert res_rev.valid is False
+        assert "http://" not in res_rev.detail_es.lower() and "https://" not in res_rev.detail_es.lower()
+        r_icu_rev = client.post(
+            "/api/v1/analyze",
+            headers={"X-Pascal-License": tok_hosp},
+            json={
+                "medications": ["Meropenem", "Vancomicina"],
+                "profile": {"age_band": "65-79", "country_iso2": "CL", "care_setting": "icu"},
+                "use_live_apis": False,
+            },
+        )
+        assert r_icu_rev.status_code == 403
+    finally:
+        settings.pro_license_public_key_b64 = old_pub
+        settings.revoked_license_jtis = old_rev
+
+
+def test_gate27_v2430_institutional_stock_formulary_cli_and_hard_safety_floor() -> None:
+    """v2.43.0: formulary_cli CSV->JSON (0% PHI) + strict_arsenal_whitelist NEVER weakens Hard Safety Floor (G1-G3/G5)."""
+    import importlib.util
+    import pytest
+    from app.data.local_availability import resolve_multilevel_availability
+    from app.engine.admissibility_gate import evaluate_candidate_admissibility
+    from app.schemas import LocalFormularyOverlayInput
+
+    cli_path = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "formulary_cli.py"
+    spec = importlib.util.spec_from_file_location("formulary_cli", cli_path)
+    assert spec and spec.loader
+    fcli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fcli)
+
+    csv_ok = "\n".join(
+        [
+            "medicamento,estado",
+            "Pantoprazol 40 mg,preferente",
+            "Famotidina 20 mg,disponible",
+            "Janumet 50/1000 mg,disponible",
+            "Rabeprazol,agotado",
+        ]
+    )
+    pack = fcli.compile_formulary_csv_text(
+        csv_ok,
+        institution_label_es="Hospital Regional Prueba",
+        country_iso2="CL",
+        stock_mode="strict_arsenal_whitelist",
+    )
+    ok, errs = fcli.validate_formulary_pack(pack)
+    assert ok, f"Compiled pack failed validation: {errs}"
+    assert "pantoprazole" in pack["preferred_inns"]
+    assert "famotidine" in pack["stocked_inns"]
+    assert "sitagliptin" in pack["stocked_inns"] and "metformin" in pack["stocked_inns"]
+    assert "rabeprazole" in pack["unavailable_inns"]
+
+    # 0% PHI Guardrail: reject CSV containing patient identifiers
+    with pytest.raises(ValueError, match="PHI"):
+        fcli.compile_formulary_csv_text(
+            "rut,medicamento\n12.345.678-9,Losartan",
+            institution_label_es="Hospital Test",
+        )
+
+    # strict_arsenal_whitelist labels in-stock vs out-of-stock MBE transparently (Criterion 4)
+    av_in = resolve_multilevel_availability(
+        "famotidine",
+        "CL",
+        "outpatient",
+        stocked_inns={"famotidine"},
+        strict_arsenal_whitelist=True,
+        institution_label_es="Hospital Regional Prueba",
+    )
+    av_out = resolve_multilevel_availability(
+        "pantoprazole",
+        "CL",
+        "outpatient",
+        stocked_inns={"famotidine"},
+        strict_arsenal_whitelist=True,
+        institution_label_es="Hospital Regional Prueba",
+    )
+    assert av_in.is_user_formulary_stocked is True and "En stock institucional" in av_in.badge_es
+    assert av_out.is_outside_strict_whitelist is True and av_out.level == "not_available"
+    assert "Estándar MBE" in av_out.badge_es
+
+    # HARD SAFETY FLOOR: even if a hospital puts an unsafe drug (`naproxen` in AKI or NSAID allergy)
+    # in preferred_local_inns + stocked_inns, G1/G2 admissibility gates STILL veto it 100%!
+    aki_profile = PatientProfileInput(
+        age_band="65-79",
+        country_iso2="CL",
+        care_setting="hospital_ward",
+        renal_status="severe_ckd",
+        renal_context="aki_unstable",
+    )
+    verdict_aki = evaluate_candidate_admissibility(
+        source_inn="ibuprofen",
+        candidate_inn="naproxen",
+        profile=aki_profile,
+        active_inns={"ibuprofen"},
+        active_condition_ids=[],
+        preferred_local_inns={"naproxen"},
+        stocked_inns={"naproxen"},
+        strict_arsenal_whitelist=True,
+        require_local_available=True,
+    )
+    assert verdict_aki.admissible is False, "Hard Safety Floor violated: NSAID in AKI was admitted via stock overlay!"
+
+    allergy_profile = PatientProfileInput(
+        age_band="65-79",
+        country_iso2="CL",
+        care_setting="outpatient",
+        allergies=["nsaid_aspirin"],
+    )
+    verdict_allergy = evaluate_candidate_admissibility(
+        source_inn="ibuprofen",
+        candidate_inn="naproxen",
+        profile=allergy_profile,
+        active_inns={"ibuprofen"},
+        active_condition_ids=[],
+        preferred_local_inns={"naproxen"},
+        stocked_inns={"naproxen"},
+        strict_arsenal_whitelist=True,
+        require_local_available=True,
+    )
+    assert verdict_allergy.admissible is False, "Hard Safety Floor violated: NSAID allergy drug was admitted via stock overlay!"
+
+    # End-to-end optimizer honors local_formulary_overlay stocked_inns & sets overlay active flag
+    opt_stock = run_regimen_optimization(
+        RegimenOptimizeRequest(
+            medications=["Clopidogrel", "Omeprazol"],
+            profile=PatientProfileInput(age_band="65-79", country_iso2="CL", care_setting="outpatient"),
+            local_formulary_overlay=LocalFormularyOverlayInput(
+                unavailable_inns=[],
+                preferred_inns=[],
+                stocked_inns=["famotidine"],
+                stock_mode="strict_arsenal_whitelist",
+                institution_label_es="Hospital Regional Prueba",
+            ),
+        )
+    )
+    assert opt_stock.local_formulary_overlay_active is True
+    badges = [
+        o.local_access_badge_es or ""
+        for p in opt_stock.conflict_problems
+        for o in p.options
+    ]
+    assert any("Hospital Regional Prueba" in b for b in badges), f"Expected institution badge in options: {badges}"
+
+
+
 

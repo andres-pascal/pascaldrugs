@@ -295,6 +295,9 @@ def _build_problem_slots(
     excluded_inns: set[str],
     confirmed_pgx: set[tuple[str, str]],
     preferred_local_inns: set[str] | None = None,
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
     cima_shortage_inns: set[str] | None = None,
     external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> tuple[list[_ProblemSlot], frozenset[str], int]:
@@ -348,6 +351,9 @@ def _build_problem_slots(
             profile.care_setting,
             set(),
             preferred_local_inns=preferred_local_inns,
+            stocked_inns=stocked_inns,
+            strict_arsenal_whitelist=False,  # Baseline keep-line is never deleted by whitelist!
+            institution_label_es=institution_label_es,
             cima_shortage_inns=cima_shortage_inns,
             nutritional_flags=profile.nutritional_flags,
         )
@@ -387,6 +393,9 @@ def _build_problem_slots(
                 profile.care_setting,
                 excluded_inns,
                 preferred_local_inns=preferred_local_inns,
+                stocked_inns=stocked_inns,
+                strict_arsenal_whitelist=strict_arsenal_whitelist,
+                institution_label_es=institution_label_es,
                 cima_shortage_inns=cima_shortage_inns,
                 nutritional_flags=profile.nutritional_flags,
             )
@@ -604,6 +613,9 @@ def run_portfolio_line_optimization(
     minimax_safe_note_es: str | None = None,
     max_portfolios: int = 3,
     preferred_local_inns: set[str] | None = None,
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
     cima_shortage_inns: set[str] | None = None,
     external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> PortfolioOptimizationSummary | None:
@@ -621,6 +633,9 @@ def run_portfolio_line_optimization(
         excluded_inns=excluded_inns,
         confirmed_pgx=confirmed_pgx,
         preferred_local_inns=preferred_local_inns,
+        stocked_inns=stocked_inns,
+        strict_arsenal_whitelist=strict_arsenal_whitelist,
+        institution_label_es=institution_label_es,
         cima_shortage_inns=cima_shortage_inns,
         external_condition_lines=external_condition_lines,
     )

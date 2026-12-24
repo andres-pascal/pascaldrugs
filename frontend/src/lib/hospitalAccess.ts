@@ -4,6 +4,8 @@
  * Never embeds the actual password in frontend source code — always validated server-side.
  */
 
+import { hasHospitalLicenseAccess, loadStoredProLicense } from "./proLicense";
+
 const HOSPITAL_SESSION_KEY = "pascal_hospital_access_key_v1";
 
 export function getHospitalAccessKeyInSession(): string | null {
@@ -17,7 +19,7 @@ export function getHospitalAccessKeyInSession(): string | null {
 }
 
 export function isHospitalUnlockedInSession(): boolean {
-  return Boolean(getHospitalAccessKeyInSession());
+  return Boolean(getHospitalAccessKeyInSession()) || hasHospitalLicenseAccess(loadStoredProLicense());
 }
 
 export function saveHospitalAccessKeyInSession(code: string): void {

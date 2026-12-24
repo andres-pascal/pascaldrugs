@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -25,6 +25,7 @@ import {
   Landmark,
   Link2,
   Lock,
+  Mail,
   Printer,
   QrCode,
   RefreshCw,
@@ -33,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { getDrugPosologyReference } from "@/lib/api";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { downloadPlanIcs, formatResumeDateEs } from "@/lib/calendarIcs";
 import { assessQrPayloadCapacity } from "@/lib/caseCodec";
 import { copyTextSafe } from "@/lib/mobileUtils";
@@ -50,6 +52,17 @@ import {
   evaluatePosologyAlerts,
   hasAgreedPlanContent,
 } from "@/lib/posologySafety";
+import {
+  FREE_ANON_OPTIMIZER_RUNS,
+  buildRegimenFingerprint,
+  getRemainingFreeOptimizerRuns,
+  hydrateOptimizerQuotaState,
+  isExemptFromOptimizerQuota,
+  readOptimizerQuotaState,
+  recordRealOptimizerRun,
+  subscribeProStateChanges,
+  type OptimizerQuotaState,
+} from "@/lib/proLicense";
 import type {
   AgreedActionPlan,
   AgreedDrugPosology,
@@ -106,6 +119,10 @@ interface ActionPlanBuilderProps {
   onJumpToSchedule?: () => void;
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
   externalConditionLines?: ExternalConditionAlternativeLineInput[];
+  isProActive?: boolean;
+  isCurrentRunPreset?: boolean;
+  externalOptimizerLaunchTick?: number;
+  onOpenProModal?: (tab?: "license" | "branding") => void;
 }
 
 type PlanCategoryTab = "all" | "hospital_4axis" | "pgx" | "mechanism" | "guidelines" | "mbe" | "ddi_pgx";
@@ -192,6 +209,10 @@ export function ActionPlanBuilder({
   onJumpToSchedule,
   onOpenPgxModal,
   externalConditionLines = [],
+  isProActive = false,
+  isCurrentRunPreset = false,
+  externalOptimizerLaunchTick = 0,
+  onOpenProModal,
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
@@ -202,6 +223,61 @@ export function ActionPlanBuilder({
   const [autoExpandInn, setAutoExpandInn] = useState<string | null>(null);
   const [loadingRefInns, setLoadingRefInns] = useState<Record<string, boolean>>({});
   const [optimizerOpen, setOptimizerOpen] = useState(false);
+  const [optimizerQuotaModalOpen, setOptimizerQuotaModalOpen] = useState(false);
+  const [optimizerQuota, setOptimizerQuota] = useState<OptimizerQuotaState>(() => readOptimizerQuotaState());
+  const lastLaunchTickRef = useRef(externalOptimizerLaunchTick);
+
+  useEffect(() => {
+    let cancelled = false;
+    void hydrateOptimizerQuotaState().then((st) => {
+      if (!cancelled) setOptimizerQuota(st);
+    });
+    const unsub = subscribeProStateChanges(() => {
+      setOptimizerQuota(readOptimizerQuotaState());
+    });
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, []);
+
+  const handleRequestOpenOptimizer = useCallback(() => {
+    const activeDrugs = (data.drugs || []).filter((d) => d.drug.resolved && !d.drug.is_paused_by_md);
+    const medCount = activeDrugs.length;
+    const majorConflictCount =
+      (data.clinical_brief_30s?.tier1_count || 0) +
+      (data.duplicate_alerts?.length || 0) +
+      (data.allergy_alerts?.length || 0);
+    const fp = buildRegimenFingerprint(activeDrugs.map((d) => d.drug.inn_en));
+    const currentQuota = readOptimizerQuotaState();
+    const exempt = isExemptFromOptimizerQuota({
+      medCount,
+      majorConflictCount,
+      careSetting: data.profile_echo?.care_setting,
+      isPreset: isCurrentRunPreset,
+      hasActiveLicense: isProActive,
+      runFingerprint: fp,
+      quotaState: currentQuota,
+    });
+    if (exempt) {
+      setOptimizerOpen(true);
+      return;
+    }
+    if (getRemainingFreeOptimizerRuns(currentQuota) > 0) {
+      const updated = recordRealOptimizerRun(fp);
+      setOptimizerQuota(updated);
+      setOptimizerOpen(true);
+      return;
+    }
+    setOptimizerQuotaModalOpen(true);
+  }, [data, isCurrentRunPreset, isProActive]);
+
+  useEffect(() => {
+    if (externalOptimizerLaunchTick > 0 && externalOptimizerLaunchTick !== lastLaunchTickRef.current) {
+      lastLaunchTickRef.current = externalOptimizerLaunchTick;
+      handleRequestOpenOptimizer();
+    }
+  }, [externalOptimizerLaunchTick, handleRequestOpenOptimizer]);
 
   const alertGeneratingDrugCount = useMemo(() => {
     const flagged = new Set<string>();
@@ -2077,17 +2153,107 @@ export function ActionPlanBuilder({
             </div>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setOptimizerOpen(true)}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-indigo-950 shadow-xs transition hover:bg-amber-300"
-        >
-          <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {alertGeneratingDrugCount >= 2
-            ? "Resolver interacciones + Grafo"
-            : "Proponer reemplazo / ajuste seguro"}
-        </button>
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={handleRequestOpenOptimizer}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-indigo-950 shadow-xs transition hover:bg-amber-300"
+          >
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {alertGeneratingDrugCount >= 2
+              ? "Resolver interacciones + Grafo"
+              : "Proponer reemplazo / ajuste seguro"}
+          </button>
+          {!isProActive && (
+            <span className="text-[10px] font-semibold text-indigo-200">
+              {getRemainingFreeOptimizerRuns(optimizerQuota)}/{FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes · ≤4 fárm. siempre gratis
+            </span>
+          )}
+        </div>
       </div>
+
+      {optimizerQuotaModalOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-xs sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="optimizer-quota-title"
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+                  <Sparkles className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 id="optimizer-quota-title" className="text-base font-bold text-slate-900">
+                    Completaste tus {FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas del mes
+                  </h3>
+                  <p className="text-xs text-slate-600">
+                    100 % de las alertas de seguridad siguen abiertas gratis
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOptimizerQuotaModalOpen(false)}
+                aria-label="Cerrar aviso de cuota"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="space-y-3.5 px-5 py-4 text-xs leading-relaxed text-slate-700">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-emerald-950">
+                <p className="font-bold">Compromiso clínico Concomitant Pascal:</p>
+                <p className="mt-0.5">
+                  Todas las alertas de interacciones, farmacogenética (PGx), alergias, duplicidades, guías clínicas y el optimizador en casos simples (≤4 fármacos) o ejemplos <strong>nunca se bloquean</strong>.
+                </p>
+              </div>
+              <p>
+                Para ejecutar <strong>resoluciones complejas ilimitadas con Grafo de Conflictos</strong>, petitorio institucional en stock y exportación HCE avanzada (RAYEN / TrakCare / Selene / Diraya), activa tu acceso profesional.
+              </p>
+              {!IS_NATIVE_SHELL && (
+                <div className="space-y-2 pt-1">
+                  {onOpenProModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOptimizerQuotaModalOpen(false);
+                        onOpenProModal("license");
+                      }}
+                      className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-800 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-900"
+                    >
+                      <Award className="h-4 w-4" aria-hidden="true" />
+                      Ya tengo llave Pro / Prueba 14 días →
+                    </button>
+                  )}
+                  <a
+                    href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                      "Solicitud Prueba Pro 14 días gratis (sin tarjeta) — Concomitant Pascal",
+                    )}&body=${encodeURIComponent(
+                      "Hola equipo Pascal,\n\nSolicito una llave de Prueba Pro gratuita por 14 días (sin tarjeta) para usar el Optimizador con Grafo ilimitado.\n\n- Especialidad / Rol:\n- Institución / País:\n\nGracias.",
+                    )}`}
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    Solicitar Prueba Pro 14 días gratis (sin tarjeta)
+                  </a>
+                </div>
+              )}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setOptimizerQuotaModalOpen(false)}
+                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Continuar revisando alertas gratis
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <RegimenOptimizerModal
         open={optimizerOpen}

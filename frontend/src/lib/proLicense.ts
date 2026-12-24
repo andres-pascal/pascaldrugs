@@ -1,17 +1,257 @@
 import { APP_VERSION } from "./brand";
+import { idbGet, idbSet } from "./durableStore";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
+  CareSetting,
   CustomClinicalProtocol,
   HceFormatMode,
   ProClinicBranding,
+  ProPlanTier,
   StoredProLicense,
 } from "./types";
 
 const LICENSE_STORAGE_KEY = "pascal_pro_license_v1";
 const BRANDING_STORAGE_KEY = "pascal_pro_branding_v1";
 const PROTOCOLS_STORAGE_KEY = "pascal_pro_protocols_v1";
+export const OPTIMIZER_METER_STORAGE_KEY = "pascal_optimizer_meter_v1";
+const IDB_OPTIMIZER_METER_KEY = "optimizer_meter_v1";
 const PRO_CHANGE_EVENT = "pascal-pro-state-changed";
+
+/** Ethical PLG soft quota (Modelo E): 3 real complex optimizations/month without registration.
+ *  100% of safety alerts, presets, and <=4-drug simple checks remain FREE and EXEMPT forever! */
+export const FREE_ANON_OPTIMIZER_RUNS = 3;
+
+export interface OptimizerQuotaState {
+  monthKey: string;
+  usedRealRuns: number;
+  totalRealRunsEver: number;
+  seenRunFingerprints: string[];
+}
+
+export function formatProPlanLabelEs(plan: ProPlanTier | null | undefined): string {
+  switch (plan) {
+    case "pro_trial":
+      return "Prueba Pro (14 días)";
+    case "residente":
+      return "Residente / Becado";
+    case "pro_clinico":
+      return "Pascal Pro Clínico";
+    case "farmacia":
+      return "Farmacia Clínica";
+    case "campus":
+      return "Campus / Cátedra";
+    case "hospital_pilot":
+      return "Piloto Hospitalario";
+    case "hospital_servicio":
+      return "Hospital · Servicio";
+    case "hospital_institucional":
+      return "Hospital Institucional";
+    default:
+      return "Pascal Pro";
+  }
+}
+
+export function isProLicenseActive(lic: StoredProLicense | null | undefined): boolean {
+  if (!lic?.token || !lic?.verified?.valid) return false;
+  if (lic.verified.expires_at_iso) {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    if (lic.verified.expires_at_iso < todayIso) return false;
+  }
+  return true;
+}
+
+export function hasHospitalLicenseAccess(lic: StoredProLicense | null | undefined): boolean {
+  if (!isProLicenseActive(lic)) return false;
+  return Boolean(
+    lic?.verified?.hospital_enabled ||
+      lic?.verified?.plan === "hospital_pilot" ||
+      lic?.verified?.plan === "hospital_servicio" ||
+      lic?.verified?.plan === "hospital_institucional",
+  );
+}
+
+/** Extract `#pascal_key=PASCAL-PRO...` from a URL hash fragment (0% server logging; fragment never hits HTTP logs). */
+export function extractPascalKeyFromHash(hashString?: string): string | null {
+  const raw =
+    typeof hashString === "string"
+      ? hashString
+      : typeof window !== "undefined"
+        ? window.location.hash
+        : "";
+  if (!raw || !raw.includes("pascal_key=")) return null;
+  const cleaned = raw.startsWith("#") ? raw.slice(1) : raw;
+  const params = new URLSearchParams(cleaned);
+  const candidate = (params.get("pascal_key") || "").trim();
+  if (!candidate || !candidate.toUpperCase().startsWith("PASCAL-PRO")) return null;
+  if (candidate.length < 20 || candidate.length > 1200) return null;
+  return candidate;
+}
+
+/** Read `#pascal_key=` from `window.location.hash` and immediately scrub the fragment from browser history. */
+export function consumePascalKeyFromWindowHash(): string | null {
+  if (typeof window === "undefined") return null;
+  const token = extractPascalKeyFromHash(window.location.hash);
+  if (!token) return null;
+  try {
+    const cleanUrl = `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", cleanUrl);
+  } catch {
+    // Ignore history API restrictions
+  }
+  return token;
+}
+
+function currentMonthKey(now: Date = new Date()): string {
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function defaultQuotaState(now: Date = new Date()): OptimizerQuotaState {
+  return {
+    monthKey: currentMonthKey(now),
+    usedRealRuns: 0,
+    totalRealRunsEver: 0,
+    seenRunFingerprints: [],
+  };
+}
+
+export function readOptimizerQuotaState(now: Date = new Date()): OptimizerQuotaState {
+  const mk = currentMonthKey(now);
+  if (typeof window === "undefined") return defaultQuotaState(now);
+  try {
+    const raw = window.localStorage.getItem(OPTIMIZER_METER_STORAGE_KEY);
+    if (!raw) return defaultQuotaState(now);
+    const parsed = JSON.parse(raw) as Partial<OptimizerQuotaState>;
+    const totalEver = typeof parsed.totalRealRunsEver === "number" ? Math.max(0, parsed.totalRealRunsEver) : 0;
+    if (parsed.monthKey !== mk) {
+      return {
+        monthKey: mk,
+        usedRealRuns: 0,
+        totalRealRunsEver: totalEver,
+        seenRunFingerprints: [],
+      };
+    }
+    return {
+      monthKey: mk,
+      usedRealRuns: typeof parsed.usedRealRuns === "number" ? Math.max(0, parsed.usedRealRuns) : 0,
+      totalRealRunsEver: totalEver,
+      seenRunFingerprints: Array.isArray(parsed.seenRunFingerprints)
+        ? parsed.seenRunFingerprints.filter((x): x is string => typeof x === "string").slice(-30)
+        : [],
+    };
+  } catch {
+    return defaultQuotaState(now);
+  }
+}
+
+export async function hydrateOptimizerQuotaState(now: Date = new Date()): Promise<OptimizerQuotaState> {
+  const local = readOptimizerQuotaState(now);
+  if (typeof window === "undefined") return local;
+  try {
+    const idb = await idbGet<Partial<OptimizerQuotaState>>(IDB_OPTIMIZER_METER_KEY);
+    const mk = currentMonthKey(now);
+    if (idb && idb.monthKey === mk && typeof idb.usedRealRuns === "number") {
+      if (idb.usedRealRuns > local.usedRealRuns) {
+        const merged: OptimizerQuotaState = {
+          monthKey: mk,
+          usedRealRuns: idb.usedRealRuns,
+          totalRealRunsEver: Math.max(local.totalRealRunsEver, Number(idb.totalRealRunsEver || 0)),
+          seenRunFingerprints: Array.from(
+            new Set([
+              ...local.seenRunFingerprints,
+              ...(Array.isArray(idb.seenRunFingerprints) ? idb.seenRunFingerprints : []),
+            ]),
+          ).slice(-30),
+        };
+        try {
+          window.localStorage.setItem(OPTIMIZER_METER_STORAGE_KEY, JSON.stringify(merged));
+        } catch {
+          // Ignore
+        }
+        return merged;
+      }
+    }
+  } catch {
+    // Ignore IDB fallback errors
+  }
+  return local;
+}
+
+/**
+ * Ethical PLG exemption:
+ * - Presets / demos NEVER burn quota.
+ * - Simple sanity checks (<= 4 drugs in outpatient with <= 1 major/critical conflict) NEVER burn quota.
+ * - Active Pro / Trial / Hospital Ed25519 licenses NEVER burn quota.
+ * - Re-running the optimizer on the EXACT same regimen fingerprint never double-counts.
+ */
+export function isExemptFromOptimizerQuota(params: {
+  medCount: number;
+  majorConflictCount: number;
+  careSetting?: CareSetting;
+  isPreset?: boolean;
+  hasActiveLicense?: boolean;
+  runFingerprint?: string;
+  quotaState?: OptimizerQuotaState;
+}): boolean {
+  if (params.hasActiveLicense) return true;
+  if (params.isPreset) return true;
+  if (
+    params.medCount <= 4 &&
+    params.majorConflictCount <= 1 &&
+    (params.careSetting ?? "outpatient") === "outpatient"
+  ) {
+    return true;
+  }
+  if (
+    params.runFingerprint &&
+    params.quotaState?.seenRunFingerprints?.includes(params.runFingerprint)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function getRemainingFreeOptimizerRuns(state: OptimizerQuotaState): number {
+  return Math.max(0, FREE_ANON_OPTIMIZER_RUNS - state.usedRealRuns);
+}
+
+/** Build an ephemeral, 0%-PHI regimen fingerprint from sorted normalized drug INNs. */
+export function buildRegimenFingerprint(inns: string[]): string {
+  return inns
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join("|")
+    .slice(0, 320);
+}
+
+export function recordRealOptimizerRun(
+  runFingerprint: string,
+  now: Date = new Date(),
+): OptimizerQuotaState {
+  const cur = readOptimizerQuotaState(now);
+  if (runFingerprint && cur.seenRunFingerprints.includes(runFingerprint)) {
+    return cur;
+  }
+  const next: OptimizerQuotaState = {
+    monthKey: cur.monthKey,
+    usedRealRuns: cur.usedRealRuns + 1,
+    totalRealRunsEver: cur.totalRealRunsEver + 1,
+    seenRunFingerprints: runFingerprint
+      ? [...cur.seenRunFingerprints, runFingerprint].slice(-30)
+      : cur.seenRunFingerprints,
+  };
+  if (typeof window !== "undefined") {
+    void idbSet(IDB_OPTIMIZER_METER_KEY, next);
+    try {
+      window.localStorage.setItem(OPTIMIZER_METER_STORAGE_KEY, JSON.stringify(next));
+      emitProStateChanged();
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+  return next;
+}
 
 export const EMPTY_PRO_BRANDING: ProClinicBranding = {
   clinician_name: "",

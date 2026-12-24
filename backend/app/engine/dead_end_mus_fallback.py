@@ -115,6 +115,9 @@ def _build_problem_constraints_and_pool(
     excluded_inns: set[str],
     preferred_local_inns: set[str],
     cima_shortage_inns: set[str],
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
 ) -> tuple[list[_EvalConstraint], list[str], dict[str, LocalAvailabilityResult]]:
     """Construct atomic H1-H7 clinical constraints + broad theoretical candidate pool for QuickXplain."""
     src = source_inn.strip().lower()
@@ -162,6 +165,9 @@ def _build_problem_constraints_and_pool(
             profile.care_setting,
             excluded_inns=excluded_inns,
             preferred_local_inns=preferred_local_inns,
+            stocked_inns=stocked_inns,
+            strict_arsenal_whitelist=strict_arsenal_whitelist,
+            institution_label_es=institution_label_es,
             cima_shortage_inns=cima_shortage_inns,
             nutritional_flags=profile.nutritional_flags,
         )
@@ -426,6 +432,9 @@ def compute_quickxplain_mus_certificate(
     excluded_inns: set[str],
     preferred_local_inns: set[str],
     cima_shortage_inns: set[str],
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
 ) -> QuickXplainMusCertificate:
     """Run exact QuickXplain MUS + MCS in <5 ms to explain why a problem has no direct clean swap."""
     t0 = time.perf_counter()
@@ -438,6 +447,9 @@ def compute_quickxplain_mus_certificate(
         excluded_inns=excluded_inns,
         preferred_local_inns=preferred_local_inns,
         cima_shortage_inns=cima_shortage_inns,
+        stocked_inns=stocked_inns,
+        strict_arsenal_whitelist=strict_arsenal_whitelist,
+        institution_label_es=institution_label_es,
     )
 
     def _is_consistent(sub: list[_EvalConstraint]) -> bool:
@@ -506,6 +518,9 @@ def compute_level2_family_local_fallback(
     evaluate_snapshot_fn: Callable[..., Any],
     sim_cache: dict[Any, Any] | None = None,
     max_candidates: int = 3,
+    stocked_inns: set[str] | None = None,
+    strict_arsenal_whitelist: bool = False,
+    institution_label_es: str | None = None,
 ) -> list[Level2FamilyLocalCandidate]:
     """Level-2 Fallback (`ValidatedFunctionalFamily x LocalAvailability`) strictly bounded to `E2_MECHANISTIC`.
 
@@ -546,6 +561,9 @@ def compute_level2_family_local_fallback(
             active_condition_ids=active_condition_ids,
             excluded_inns=excluded_inns,
             preferred_local_inns=preferred_local_inns,
+            stocked_inns=stocked_inns or frozenset(),
+            strict_arsenal_whitelist=strict_arsenal_whitelist,
+            institution_label_es=institution_label_es,
             cima_shortage_inns=cima_shortage_inns,
             require_or_equivalence=False,
             require_local_available=True,
@@ -560,6 +578,9 @@ def compute_level2_family_local_fallback(
             profile.care_setting,
             excluded_inns=excluded_inns,
             preferred_local_inns=preferred_local_inns,
+            stocked_inns=stocked_inns,
+            strict_arsenal_whitelist=strict_arsenal_whitelist,
+            institution_label_es=institution_label_es,
             cima_shortage_inns=cima_shortage_inns,
             nutritional_flags=profile.nutritional_flags,
         )

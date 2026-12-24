@@ -26,9 +26,15 @@ import {
 import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
 import {
   clearLocalFormularyOverlay,
+  exportLocalFormularyJson,
+  getFormularyStockFreshness,
+  hasActiveLocalFormulary,
+  hydrateLocalFormularyOverlay,
   markDrugUnavailableLocally,
+  parseAndImportLocalFormularyJson,
   readLocalFormularyOverlay,
   removeDrugFromLocalOverlay,
+  setLocalFormularyStockMode,
   type LocalFormularyOverlayState,
 } from "@/lib/localFormularyOverlay";
 import type {
@@ -216,9 +222,7 @@ function buildOptimizeRequest(
   const cimaShortageInns = (data.drugs || [])
     .filter((ds) => Boolean(ds.pharmacovigilance?.cima_supply_shortage) && ds.drug.resolved)
     .map((ds) => ds.drug.inn_en);
-  const hasOverlay = Boolean(
-    localFormulary && (localFormulary.unavailableInns.length > 0 || localFormulary.preferredInns.length > 0),
-  );
+  const hasOverlay = hasActiveLocalFormulary(localFormulary);
   return {
     medications: medEntries.map((m) => m.name),
     medication_entries: medEntries,
@@ -233,6 +237,17 @@ function buildOptimizeRequest(
           local_formulary_overlay: {
             unavailable_inns: localFormulary.unavailableInns,
             preferred_inns: localFormulary.preferredInns,
+            stocked_inns: localFormulary.stockedInns,
+            stock_mode: localFormulary.stockMode,
+            ...(localFormulary.institutionLabelEs
+              ? { institution_label_es: localFormulary.institutionLabelEs }
+              : {}),
+            ...(localFormulary.formularyVersion
+              ? { formulary_version: localFormulary.formularyVersion }
+              : {}),
+            ...(localFormulary.stockSnapshotIso
+              ? { stock_snapshot_iso: localFormulary.stockSnapshotIso }
+              : {}),
           },
         }
       : {}),
@@ -1309,6 +1324,22 @@ export function RegimenOptimizerModal({
   const [localFormulary, setLocalFormulary] = useState<LocalFormularyOverlayState>(() =>
     readLocalFormularyOverlay(),
   );
+  const [formularyIoMessage, setFormularyIoMessage] = useState<string | null>(null);
+  const formularyFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Hydrate full IndexedDB institutional formulary (up to 1,500 INNs) once when modal opens
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void hydrateLocalFormularyOverlay().then((hydrated) => {
+      if (!cancelled && hasActiveLocalFormulary(hydrated)) {
+        setLocalFormulary(hydrated);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
   const [result, setResult] = useState<RegimenOptimizeResponse | null>(initialResult);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -1397,8 +1428,7 @@ export function RegimenOptimizerModal({
     const sameInitialConds =
       selectedConditionCodes.length === echoedCondIds.length &&
       selectedConditionCodes.every((c, idx) => c === echoedCondIds[idx]);
-    const hasLocalOverlay =
-      localFormulary.unavailableInns.length > 0 || localFormulary.preferredInns.length > 0;
+    const hasLocalOverlay = hasActiveLocalFormulary(localFormulary);
     if (
       initialResult &&
       selectedDiseaseCodes.length === 0 &&
@@ -2008,7 +2038,7 @@ export function RegimenOptimizerModal({
           {/* Collapsible Context & Exclusions Drawer (also auto-shows active exclusions or persistent local formulary overlay) */}
           {(contextDrawerOpen ||
             excludedCandidateInns.length > 0 ||
-            localFormulary.unavailableInns.length > 0) && (
+            hasActiveLocalFormulary(localFormulary)) && (
             <div className="space-y-2.5 rounded-xl border border-teal-200 bg-teal-50/45 p-3">
               {contextDrawerOpen && (
                 <div>
@@ -2136,38 +2166,167 @@ export function RegimenOptimizerModal({
                 </div>
               )}
 
-              {/* Browser-persisted LocalFormularyOverlay ("Mi petitorio local · 0 % PHI") */}
-              {localFormulary.unavailableInns.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-300 bg-sky-50/90 px-3 py-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 font-extrabold text-sky-950">
-                      🏥 Mi petitorio local — no disponibles en este centro ({localFormulary.unavailableInns.length}):
-                    </span>
-                    {localFormulary.unavailableInns.map((inn) => (
-                      <button
-                        key={`ov:${inn}`}
-                        type="button"
-                        onClick={() => setLocalFormulary((prev) => removeDrugFromLocalOverlay(prev, inn))}
-                        title={`Quitar ${inn} de no disponibles en mi centro`}
-                        className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-sky-950 ring-1 ring-sky-400 hover:bg-sky-100"
-                      >
-                        <span className="line-through decoration-sky-700/70">
-                          {excludedDisplayMap[inn] || inn}
+              {/* Browser-persisted Institutional Stock & Local Formulary Overlay ("Mi petitorio local · 0 % PHI") */}
+              {(contextDrawerOpen || hasActiveLocalFormulary(localFormulary)) && (() => {
+                const freshness = getFormularyStockFreshness(localFormulary);
+                return (
+                  <div className="space-y-2 rounded-lg border border-sky-300 bg-sky-50/90 px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 font-extrabold text-sky-950">
+                          🏥 {localFormulary.institutionLabelEs || "Mi petitorio local (0 % PHI)"}
                         </span>
-                        <X className="h-3 w-3 text-sky-800" />
-                      </button>
-                    ))}
+                        {localFormulary.stockedInns.length > 0 && (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                            {localFormulary.stockedInns.length} en stock
+                          </span>
+                        )}
+                        {localFormulary.preferredInns.length > 0 && (
+                          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-extrabold text-indigo-950 ring-1 ring-indigo-300">
+                            {localFormulary.preferredInns.length} preferentes
+                          </span>
+                        )}
+                        {localFormulary.unavailableInns.length > 0 && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                            {localFormulary.unavailableInns.length} agotados
+                          </span>
+                        )}
+                        {freshness.status !== "unset" && (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ring-1 ${
+                              freshness.status === "stale"
+                                ? "bg-rose-100 text-rose-950 ring-rose-300"
+                                : freshness.status === "expiring"
+                                  ? "bg-amber-100 text-amber-950 ring-amber-300"
+                                  : "bg-white text-sky-900 ring-sky-300"
+                            }`}
+                          >
+                            {freshness.labelEs}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <input
+                          ref={formularyFileInputRef}
+                          type="file"
+                          accept=".json,application/json"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            void file.text().then((txt) => {
+                              try {
+                                const imported = parseAndImportLocalFormularyJson(txt);
+                                setLocalFormulary(imported);
+                                setFormularyIoMessage(
+                                  `Petitorio cargado: ${imported.institutionLabelEs || "Local"} (${imported.stockedInns.length} stock · ${imported.unavailableInns.length} agotados).`,
+                                );
+                              } catch (err) {
+                                setFormularyIoMessage(
+                                  err instanceof Error ? err.message : "No se pudo importar el JSON de petitorio.",
+                                );
+                              }
+                            });
+                          }}
+                        />
+                        {localFormulary.stockedInns.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLocalFormulary((prev) =>
+                                setLocalFormularyStockMode(
+                                  prev,
+                                  prev.stockMode === "strict_arsenal_whitelist"
+                                    ? "preferred_overlay"
+                                    : "strict_arsenal_whitelist",
+                                ),
+                              )
+                            }
+                            title="Alterna entre priorizar stock institucional o marcar explícitamente todo lo fuera del arsenal (nunca debilita alertas ni filtros de seguridad)"
+                            className={`rounded-lg px-2 py-1 text-[10px] font-extrabold ring-1 transition ${
+                              localFormulary.stockMode === "strict_arsenal_whitelist"
+                                ? "bg-sky-900 text-white ring-sky-900"
+                                : "bg-white text-sky-950 ring-sky-300 hover:bg-sky-100"
+                            }`}
+                          >
+                            {localFormulary.stockMode === "strict_arsenal_whitelist"
+                              ? "Modo: Arsenal estricto"
+                              : "Modo: Priorizar stock"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => formularyFileInputRef.current?.click()}
+                          className="rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                        >
+                          Importar stock JSON
+                        </button>
+                        {hasActiveLocalFormulary(localFormulary) && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const blob = new Blob([exportLocalFormularyJson(localFormulary)], {
+                                  type: "application/json",
+                                });
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement("a");
+                                a.href = url;
+                                a.download = "petitorio_pascal_stock.json";
+                                a.click();
+                                URL.revokeObjectURL(url);
+                                setFormularyIoMessage("Petitorio JSON exportado (0 % PHI).");
+                              }}
+                              className="rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                            >
+                              Exportar JSON
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLocalFormulary(clearLocalFormularyOverlay());
+                                setFormularyIoMessage(null);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Limpiar
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {formularyIoMessage && (
+                      <p className="text-[11px] font-semibold text-sky-900">{formularyIoMessage}</p>
+                    )}
+                    {localFormulary.unavailableInns.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-bold text-sky-950">No disponibles aquí:</span>
+                        {localFormulary.unavailableInns.slice(0, 20).map((inn) => (
+                          <button
+                            key={`ov:${inn}`}
+                            type="button"
+                            onClick={() => setLocalFormulary((prev) => removeDrugFromLocalOverlay(prev, inn))}
+                            title={`Quitar ${inn} de no disponibles en mi centro`}
+                            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-sky-950 ring-1 ring-sky-400 hover:bg-sky-100"
+                          >
+                            <span className="line-through decoration-sky-700/70">
+                              {excludedDisplayMap[inn] || inn}
+                            </span>
+                            <X className="h-3 w-3 text-sky-800" />
+                          </button>
+                        ))}
+                        {localFormulary.unavailableInns.length > 20 && (
+                          <span className="text-[10px] font-bold text-sky-800">
+                            +{localFormulary.unavailableInns.length - 20} más
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setLocalFormulary(clearLocalFormularyOverlay())}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Limpiar petitorio local
-                  </button>
-                </div>
-              )}
+                );
+              })()}
             </div>
           )}
 

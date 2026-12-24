@@ -87,7 +87,7 @@ from app.schemas import (
     SuggestTermRequest,
     VaccineGuidancePayload,
 )
-from app.services.pro_license import verify_pro_license_token
+from app.services.pro_license import verify_license_header, verify_pro_license_token
 
 logging.basicConfig(
     level=logging.INFO,
@@ -168,8 +168,8 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "If-None-Match", "X-Hospital-Access-Key"],
-    expose_headers=["ETag"],
+    allow_headers=["Content-Type", "If-None-Match", "X-Hospital-Access-Key", "X-Pascal-License", "X-Pascal-Opt-Ticket"],
+    expose_headers=["ETag", "X-Pascal-Opt-Ticket"],
 )
 
 
@@ -213,10 +213,13 @@ def _client_ip(request: Request) -> str:
 
 
 def _effective_rate_limit(request: Request, base_limit: int, hospital_multiplier: int = 6) -> int:
-    """Allow higher NAT-shared throughput for authenticated Hospitalario pilot/institutional sessions."""
+    """Allow higher NAT-shared throughput for authenticated Pro/Institutional Ed25519 or Hospitalario sessions."""
+    lic = verify_license_header(request.headers.get("x-pascal-license"))
+    if lic is not None and lic.valid:
+        return base_limit * (hospital_multiplier if lic.hospital_enabled else max(4, hospital_multiplier - 1))
     expected = (settings.hospital_access_code or "").strip()
     provided = (request.headers.get("x-hospital-access-key") or "").strip()
-    if expected and provided and hmac.compare_digest(provided, expected):
+    if settings.allow_legacy_hospital_code and expected and provided and hmac.compare_digest(provided, expected):
         return base_limit * hospital_multiplier
     return base_limit
 
@@ -737,6 +740,11 @@ async def resolve_cima_barcode(
 
 
 def _is_hospital_access_granted(request: Request) -> bool:
+    lic = verify_license_header(request.headers.get("x-pascal-license"))
+    if lic is not None and lic.valid and lic.hospital_enabled:
+        return True
+    if not settings.allow_legacy_hospital_code:
+        return False
     expected = (settings.hospital_access_code or "").strip()
     if not expected:
         return True
@@ -746,22 +754,46 @@ def _is_hospital_access_granted(request: Request) -> bool:
 
 @app.post("/api/v1/hospital/unlock", response_model=HospitalUnlockResponse)
 def unlock_hospital_module(request: Request, payload: HospitalUnlockRequest):
-    """Temporary session password gate for the Hospitalario module (0% PHI)."""
+    """Hospitalario unlock gate supporting BOTH signed Ed25519 institutional keys (`hosp: true`) and pilot passcode (0% PHI)."""
     ok, retry_after = rate_limiter.check(f"hospital_unlock:{_client_ip(request)}", 10)
     if not ok:
         raise HTTPException(
             status_code=429,
-            detail="Demasiados intentos de contraseña. Espera un minuto e inténtalo de nuevo.",
+            detail="Demasiados intentos de acceso. Espera un minuto e inténtalo de nuevo.",
             headers={"Retry-After": str(retry_after)},
+        )
+    provided = payload.code.strip()
+    # Path 1: Institutional Ed25519 license key with hospital_enabled=True
+    if provided.upper().startswith("PASCAL-PRO."):
+        lic = verify_pro_license_token(provided)
+        if lic.valid and lic.hospital_enabled:
+            return HospitalUnlockResponse(
+                unlocked=True,
+                detail_es=f"Licencia institucional verificada ({lic.holder_hint or 'Hospitalario'} · hasta {lic.expires_at_iso}).",
+            )
+        if lic.valid and not lic.hospital_enabled:
+            raise HTTPException(
+                status_code=403,
+                detail="Esta llave corresponde a Pascal Pro ambulatorio y no incluye el entorno Hospitalario 4-Ejes.",
+            )
+        raise HTTPException(
+            status_code=403,
+            detail=lic.detail_es or "Llave institucional inválida o vencida.",
+        )
+
+    # Path 2: Legacy pilot password fallback (e.g. GRECO)
+    if not settings.allow_legacy_hospital_code:
+        raise HTTPException(
+            status_code=403,
+            detail="El acceso por contraseña piloto está deshabilitado; ingresa una llave institucional PASCAL-PRO.",
         )
     expected = (settings.hospital_access_code or "").strip()
     if not expected:
         return HospitalUnlockResponse(unlocked=True, detail_es="Módulo Hospitalario disponible.")
-    provided = payload.code.strip()
     if not hmac.compare_digest(provided, expected):
         raise HTTPException(
             status_code=403,
-            detail="Contraseña incorrecta. Verifica la clave de acceso del módulo Hospitalario.",
+            detail="Clave o licencia incorrecta. Verifica tu acceso del módulo Hospitalario.",
         )
     return HospitalUnlockResponse(
         unlocked=True,

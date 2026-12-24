@@ -21,7 +21,7 @@ services:
       - caddy_config:/config
     depends_on:
       - frontend
-    mem_limit: 80m
+    mem_limit: 96m
     logging:
       driver: json-file
       options:

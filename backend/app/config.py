@@ -9,19 +9,22 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.42.0"
+    app_version: str = "2.43.0"
     knowledge_last_reviewed_iso: str = "2026-12-24"
     cube_version: str = "2026.12.24-v2383-drug-scoped-indications-hospital-stability-1171-inns"
     admin_status_token: str | None = None
     hospital_access_code: str = "GRECO"
+    allow_legacy_hospital_code: bool = True
     cube_refresh_cadence: str = "quincenal/mensual"
     sqlite_path: Path = BASE_DIR / "pascal_cache.db"
     ddinter_csv_dir: Path = BASE_DIR / "ddinter_data"
     enable_ddinter: bool = False  # Clean-Room Commercial default: DDInter (CC BY-NC-SA) disabled
     enable_docs: bool = True
 
-    # Zero-PHI Ed25519 Public Key for Pascal Pro Clinico offline license verification (Base64url raw 32-byte key)
+    # Zero-PHI Ed25519 Public Key(s) & optional stateless JTI revocation list for Pascal Pro / Institutional licenses
     pro_license_public_key_b64: str = "l5FKV6LMgZEn1cupbmWcvigO_DQ02eqHgvvUMHgCrlc"
+    pro_public_keys_json: str = ""
+    revoked_license_jtis: str = ""
 
     # External API base URLs (used by offline batch ETL refresh_knowledge_cube.py, NOT blocking live user queries)
     rxnav_base_url: str = "https://rxnav.nlm.nih.gov/REST"

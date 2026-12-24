@@ -10,8 +10,10 @@ import {
   FileSpreadsheet,
   FileText,
   FlaskConical,
+  GitBranch,
   Lock,
   Send,
+  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import {
@@ -38,6 +40,8 @@ interface ClinicalBriefCardProps {
   proBranding?: ProClinicBranding | null;
   onPrintClinicalDossier?: () => void;
   onOpenProModal?: (tab?: "license" | "branding") => void;
+  onOpenOptimizer?: () => void;
+  optimizerQuotaLabelEs?: string | null;
 }
 
 const HCE_FORMAT_OPTIONS: Array<{
@@ -60,6 +64,8 @@ export function ClinicalBriefCard({
   proBranding = null,
   onPrintClinicalDossier,
   onOpenProModal,
+  onOpenOptimizer,
+  optimizerQuotaLabelEs = null,
 }: ClinicalBriefCardProps) {
   const brief = data.clinical_brief_30s;
   const [copiedMode, setCopiedMode] = useState<"ehr" | "sbar" | null>(null);
@@ -426,6 +432,38 @@ export function ClinicalBriefCard({
           </div>
         </div>
       </div>
+
+      {/* Above-the-fold "¡Wow!" CTA: Resolver conflictos + Grafo directly inside 30s brief (Modelo E) */}
+      {onOpenOptimizer &&
+        (brief.tier1_count > 0 ||
+          brief.tier2_count > 0 ||
+          (data.duplicate_alerts?.length || 0) > 0 ||
+          (data.allergy_alerts?.length || 0) > 0) && (
+          <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-300 bg-gradient-to-r from-indigo-950 via-indigo-900 to-teal-900 px-4 py-3 text-white shadow-xs">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                <GitBranch className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                <span>Resolver conflictos + Grafo de alternativas MBE</span>
+                {optimizerQuotaLabelEs && (
+                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-white/20">
+                    {optimizerQuotaLabelEs}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] leading-snug text-indigo-100">
+                Simula reemplazos por fármaco, evalúa interacciones cruzadas y traslada la solución verificada al Plan Acordado. 100 % de las alertas permanecen abiertas gratis.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenOptimizer}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-indigo-950 shadow-xs transition hover:bg-amber-300"
+            >
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Resolver conflictos + Grafo
+            </button>
+          </div>
+        )}
 
       {/* Telegraphic Key Bullets */}
       <div className="rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200">

@@ -426,4 +426,20 @@ describe("v2.28.0 Hospitalario Mode — Kardex Paste, 40-Drug Codec, QR Guard & 
     const decoded = await decodeCaseHash(`#case=${token}`);
     expect(decoded?.state.agreedPlan?.decisions[0]?.evidence_kind).toBe("hospital_4axis");
   });
+
+  it("v2.38.2 regression guard: adding a medication in Hospitalario mode NEVER re-triggers initial hydration or kicks back to Profesional", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const pageSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../app/page.tsx"),
+      "utf8",
+    );
+    // 1. One-shot mount guard prevents hydration useEffect from ever re-running after adding a drug
+    expect(pageSrc).toContain("hasHydratedInitialRef");
+    expect(pageSrc).toContain("if (hasHydratedInitialRef.current) return;");
+    // 2. handleRequestViewMode & handleLockHospitalMode must read medicationsLengthRef (NOT depend on [medications.length])
+    expect(pageSrc).toContain("medicationsLengthRef.current > 18");
+    expect(pageSrc).not.toMatch(/handleRequestViewMode[\s\S]{0,900}\[medications\.length\]/);
+    expect(pageSrc).not.toMatch(/handleLockHospitalMode[\s\S]{0,600}\[medications\.length\]/);
+  });
 });

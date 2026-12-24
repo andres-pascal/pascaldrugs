@@ -554,6 +554,10 @@ export default function HomePage() {
     }
   }, []);
 
+  const medicationsLengthRef = useRef(medications.length);
+  medicationsLengthRef.current = medications.length;
+  const hasHydratedInitialRef = useRef(false);
+
   const handleRequestViewMode = useCallback(
     (nextMode: ViewMode, opts?: { preserveCareSetting?: boolean }) => {
       if (nextMode === "professional" && !isProfessionalAttestedInSession()) {
@@ -568,7 +572,7 @@ export default function HomePage() {
             if (isHospitalCareSetting(prev.care_setting)) {
               return {
                 ...prev,
-                care_setting: medications.length > 18 ? "outpatient_complex" : "outpatient",
+                care_setting: medicationsLengthRef.current > 18 ? "outpatient_complex" : "outpatient",
               };
             }
             return prev;
@@ -584,7 +588,7 @@ export default function HomePage() {
         // Ignore storage failures
       }
     },
-    [medications.length],
+    [],
   );
 
   const handleSelectHospitalMode = useCallback(() => {
@@ -607,11 +611,11 @@ export default function HomePage() {
       isHospitalCareSetting(prev.care_setting)
         ? {
             ...prev,
-            care_setting: medications.length > 18 ? "outpatient_complex" : "outpatient",
+            care_setting: medicationsLengthRef.current > 18 ? "outpatient_complex" : "outpatient",
           }
         : prev,
     );
-  }, [medications.length]);
+  }, []);
 
   const handleToggleLargeText = useCallback(() => {
     setLargeText((prev) => {
@@ -1175,7 +1179,10 @@ export default function HomePage() {
   }, [locale]);
 
   // Hydrate local family profiles + stateless `#case=` hash fragment (with legacy `?meds=` fallback)
+  // MUST run strictly ONCE on initial mount — NEVER re-run when medications or hospital care_setting change!
   useEffect(() => {
+    if (hasHydratedInitialRef.current) return;
+    hasHydratedInitialRef.current = true;
     setOriginHref(IS_NATIVE_SHELL ? SITE_URL : window.location.href);
 
     // 0. Restore A+ large text preference, session hospital unlock & persisted lens

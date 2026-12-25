@@ -15,6 +15,7 @@ from app.data.cyp_phenoconversion import GERIATRIC_ALERTS_ES, PD_RISK_TAGS
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.hospital_safety_catalog import SYSTEMIC_NSAIDS
 from app.data.mechanistic_tensor import get_mechanistic_tensor_index
+from app.data.smpc_regulatory_and_tolerability import get_smpc_tolerability_profile
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS
 from app.schemas import AdrClusterBandItem, AdrTolerabilityClusterProfile, PatientProfileInput
 
@@ -254,6 +255,14 @@ def compute_candidate_ram_hazard(
         h_ram += 0.22
     if acb_after < acb_before:
         h_ram = max(0.0, h_ram - 0.10 * min(3, acb_before - acb_after))
+
+    # Bounded SmPC §4.8 / FDA SPL §6 intra-family tolerability D4 tie-breaker (NEVER overrides Aubin G1–G5 or D1–D3!)
+    smpc_tol = get_smpc_tolerability_profile(candidate_inn)
+    if smpc_tol is not None:
+        if smpc_tol.tier == "favorable":
+            h_ram = max(0.0, h_ram - 0.04)
+        elif smpc_tol.tier == "caution":
+            h_ram += 0.05
 
     if c.acb_score == 0 and not c.is_sedative:
         tags.append("ACB 0 · sin sedación")

@@ -123,7 +123,10 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnt
   const hasRegulatoryDrawer =
     isPro &&
     pv &&
-    (pv.boxed_warning_excerpt || pv.label_interactions_excerpt || pv.regulatory_english_notes.length > 0);
+    (pv.boxed_warning_excerpt ||
+      pv.label_interactions_excerpt ||
+      pv.adverse_reactions_excerpt ||
+      pv.regulatory_english_notes.length > 0);
 
   return (
     <article className={`rounded-2xl border bg-white p-5 shadow-xs ${style.border}`}>
@@ -214,6 +217,15 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnt
               >
                 <Car className="h-3 w-3 shrink-0 text-amber-800" aria-hidden="true" />
                 Precaución conducción
+              </span>
+            )}
+            {pv?.additional_monitoring_triangle && (
+              <span
+                title="Triángulo negro oficial EMA/AEMPS (▲): medicamento sujeto a seguimiento adicional de farmacovigilancia."
+                className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white ring-1 ring-slate-700"
+              >
+                <span aria-hidden="true">▲</span>
+                Seguimiento adicional EMA
               </span>
             )}
           </div>
@@ -627,7 +639,9 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnt
         <details className="no-print mt-3.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
           <summary className="flex cursor-pointer items-center gap-1.5 font-semibold text-slate-900">
             <AlertCircle className="h-4 w-4 text-slate-700" aria-hidden="true" />
-            Referencia regulatoria FDA SPL (extractos originales en inglés)
+            {pv.regulatory_signal_source === "curated_offline_smpc"
+              ? "Referencia regulatoria FDA / EMA SmPC (Cubo offline curado)"
+              : "Referencia regulatoria FDA SPL / EMA SmPC"}
             {pv.boxed_warning_excerpt && (
               <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-900">
                 Incluye Boxed Warning
@@ -637,8 +651,18 @@ export function DrugCard({ item, viewMode, countryLocale, onOpenMonograph, onEnt
           <div className="mt-2.5 space-y-2.5">
             {pv.boxed_warning_excerpt && (
               <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-rose-950">
-                <div className="mb-1 font-bold">FDA Boxed Warning (EN)</div>
+                <div className="mb-1 font-bold">
+                  {pv.regulatory_signal_source === "curated_offline_smpc"
+                    ? "FDA Boxed Warning / Alerta Regulatoria Mayor"
+                    : "FDA Boxed Warning (SPL)"}
+                </div>
                 <p className="leading-relaxed">{pv.boxed_warning_excerpt}</p>
+              </div>
+            )}
+            {pv.adverse_reactions_excerpt && (
+              <div className="rounded-lg bg-white p-2.5 ring-1 ring-slate-200">
+                <div className="mb-1 font-bold text-slate-900">Section 6 · Adverse Reactions (FDA SPL)</div>
+                <p className="leading-relaxed text-slate-700">{pv.adverse_reactions_excerpt}</p>
               </div>
             )}
             {pv.label_interactions_excerpt && (

@@ -9,6 +9,7 @@ from app.clients.openfda import (
     fetch_openfda_label,
     is_indication_confounded_meddra_pt,
 )
+from app.data.smpc_regulatory_and_tolerability import get_offline_regulatory_baseline
 from app.data.cyp_phenoconversion import (
     GERIATRIC_ALERTS_ES,
     HEPATIC_ALERTS_ES,
@@ -250,9 +251,15 @@ async def analyze_drug_pharmacovigilance(
             if not is_indication_confounded_meddra_pt(drug.inn_en, str(item.get("term_meddra", "")))
         ]
 
-    boxed_present = bool(label_data and label_data.get("boxed_warning_present"))
-    boxed_excerpt = label_data.get("boxed_warning_excerpt") if label_data else None
+    offline_reg = get_offline_regulatory_baseline(drug.inn_en)
+    cube_boxed = bool(label_data and label_data.get("boxed_warning_present"))
+    boxed_present = cube_boxed or offline_reg.boxed_warning_present
+    boxed_excerpt = (
+        (label_data.get("boxed_warning_excerpt") if label_data else None)
+        or offline_reg.boxed_warning_summary_es
+    )
     label_inter_excerpt = label_data.get("drug_interactions_excerpt") if label_data else None
+    adverse_rx_excerpt = label_data.get("adverse_reactions_excerpt") if label_data else None
 
     is_spain = profile.country_iso2.upper() == "ES"
     official_label_es, official_url = build_official_drug_lookup_url(
@@ -265,6 +272,13 @@ async def analyze_drug_pharmacovigilance(
     cima_driving = (
         bool(cima_data.get("driving_warning")) if isinstance(cima_data, dict) else False
     ) or (drug.inn_en in _DRIVING_WARNING_INNS)
+    cube_triangle = bool(cima_data.get("additional_monitoring_triangle")) if isinstance(cima_data, dict) else False
+    additional_monitoring = cube_triangle or offline_reg.ema_additional_monitoring
+    reg_source: str = (
+        "cube_live_spl_cima"
+        if (label_data is not None or isinstance(cima_data, dict))
+        else ("curated_offline_smpc" if (boxed_present or additional_monitoring or cima_driving) else "none")
+    )
 
     methodology_note: str | None = None
     if faers_data:
@@ -300,6 +314,9 @@ async def analyze_drug_pharmacovigilance(
             boxed_warning_present=boxed_present,
             boxed_warning_excerpt=boxed_excerpt,
             label_interactions_excerpt=label_inter_excerpt,
+            adverse_reactions_excerpt=adverse_rx_excerpt,
+            additional_monitoring_triangle=additional_monitoring,
+            regulatory_signal_source=reg_source,  # type: ignore[arg-type]
             data_source=data_source,  # type: ignore[arg-type]
         ),
         faers_status,

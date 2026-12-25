@@ -3483,11 +3483,16 @@ export function RegimenOptimizerModal({
 
                                       <RiskProfileDeltaStrip delta={opt.risk_profile_delta} compact />
 
-                                      {(opt.mechanistic_footprint_es || (opt.lens_advantage_tags_es && opt.lens_advantage_tags_es.length > 0)) && (
+                                      {(opt.mechanistic_footprint_es || opt.smpc_tolerability_badge_es || (opt.lens_advantage_tags_es && opt.lens_advantage_tags_es.length > 0)) && (
                                         <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[9.5px]">
                                           {opt.mechanistic_footprint_es && (
                                             <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
                                               🧬 {opt.mechanistic_footprint_es}
+                                            </span>
+                                          )}
+                                          {opt.smpc_tolerability_badge_es && (
+                                            <span className="rounded bg-teal-50 px-1.5 py-0.5 font-bold text-teal-900 ring-1 ring-teal-200/80">
+                                              📋 {opt.smpc_tolerability_badge_es}
                                             </span>
                                           )}
                                           {(opt.lens_advantage_tags_es || []).map((lt) => (

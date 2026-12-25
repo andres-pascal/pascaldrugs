@@ -33,6 +33,7 @@ from typing import Any, Literal, Sequence
 
 from app.data.mechanistic_tensor import get_mechanistic_tensor_index
 from app.data.pk_temporal_tier1 import PK_TEMPORAL_TIER1
+from app.data.smpc_regulatory_and_tolerability import get_smpc_tolerability_profile
 from app.engine.adr_tolerability_engine import compute_candidate_ram_hazard
 from app.schemas import (
     ClinicalLensDescriptor,
@@ -786,6 +787,10 @@ def apply_bap_fields_to_option(
     if ev.hazards is not None:
         opt.lens_advantage_tags_es = list(ev.hazards.advantage_tags_es)
         opt.mechanistic_footprint_es = ev.hazards.mechanistic_footprint_es
+    tol_inn = getattr(opt, "replacement_drug_inn_en", None) or getattr(opt, "source_drug_inn_en", None)
+    smpc_tol = get_smpc_tolerability_profile(tol_inn)
+    if hasattr(opt, "smpc_tolerability_badge_es"):
+        opt.smpc_tolerability_badge_es = smpc_tol.short_badge_es if smpc_tol else None
 
 
 def annotate_and_crown_sim_options_bap(

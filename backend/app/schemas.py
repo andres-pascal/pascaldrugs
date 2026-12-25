@@ -1350,6 +1350,9 @@ class DrugPharmacovigilance(BaseModel):
     boxed_warning_present: bool = False
     boxed_warning_excerpt: str | None = None
     label_interactions_excerpt: str | None = None
+    adverse_reactions_excerpt: str | None = None
+    additional_monitoring_triangle: bool = False
+    regulatory_signal_source: Literal["cube_live_spl_cima", "curated_offline_smpc", "none"] = "none"
     data_source: Literal["openfda_live", "openfda_cached", "curated_fallback"] = "curated_fallback"
 
 
@@ -2526,6 +2529,7 @@ class SimulatedReplacementOption(BaseModel):
     minimax_regret_band: MinimaxRegretBand = "standard_viable"
     lens_advantage_tags_es: list[str] = Field(default_factory=list)
     mechanistic_footprint_es: str = ""
+    smpc_tolerability_badge_es: str | None = None
     transition_pk_protocol: TransitionPkProtocol | None = None
 
 
@@ -2700,6 +2704,7 @@ class ProblemResolutionOption(BaseModel):
     minimax_regret_band: MinimaxRegretBand = "standard_viable"
     lens_advantage_tags_es: list[str] = Field(default_factory=list)
     mechanistic_footprint_es: str = ""
+    smpc_tolerability_badge_es: str | None = None
     transition_pk_protocol: TransitionPkProtocol | None = None
 
 

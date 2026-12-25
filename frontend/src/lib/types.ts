@@ -1393,6 +1393,9 @@ export interface DrugPharmacovigilance {
   boxed_warning_present: boolean;
   boxed_warning_excerpt: string | null;
   label_interactions_excerpt: string | null;
+  adverse_reactions_excerpt?: string | null;
+  additional_monitoring_triangle?: boolean;
+  regulatory_signal_source?: "cube_live_spl_cima" | "curated_offline_smpc" | "none";
   data_source: "openfda_live" | "openfda_cached" | "curated_fallback";
 }
 
@@ -2512,6 +2515,7 @@ export interface SimulatedReplacementOption {
   minimax_regret_band?: MinimaxRegretBand;
   lens_advantage_tags_es?: string[];
   mechanistic_footprint_es?: string;
+  smpc_tolerability_badge_es?: string | null;
   transition_pk_protocol?: TransitionPkProtocol | null;
 }
 
@@ -2763,6 +2767,7 @@ export interface ProblemResolutionOption {
   minimax_regret_band?: MinimaxRegretBand;
   lens_advantage_tags_es?: string[];
   mechanistic_footprint_es?: string;
+  smpc_tolerability_badge_es?: string | null;
   transition_pk_protocol?: TransitionPkProtocol | null;
 }
 

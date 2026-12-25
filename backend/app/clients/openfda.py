@@ -676,6 +676,7 @@ async def fetch_openfda_label(inn_en: str, use_live: bool = True) -> tuple[dict[
         {
             "boxed_warning_present": bool(boxed),
             "boxed_warning_excerpt": boxed,
+            "adverse_reactions_excerpt": _excerpt(doc.get("adverse_reactions"), max_len=420),
             "drug_interactions_excerpt": _excerpt(doc.get("drug_interactions"), max_len=480),
             "geriatric_use_excerpt": _excerpt(doc.get("geriatric_use"), max_len=360),
             "pediatric_use_excerpt": _excerpt(doc.get("pediatric_use"), max_len=360),

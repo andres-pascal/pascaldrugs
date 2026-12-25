@@ -30,6 +30,10 @@ from app.clients.openfda import fetch_faers_profile, fetch_openfda_label
 from app.config import settings
 from app.data.cpic_fallback import CURATED_CPIC_BY_DRUG
 from app.data.drugs_es import DRUG_CATALOG
+from app.data.smpc_regulatory_and_tolerability import (
+    SMPC_INTRAFAMILY_TOLERABILITY_PROFILES,
+    get_offline_regulatory_baseline,
+)
 from app.db import (
     cache_stats,
     cube_upsert_cima,
@@ -93,9 +97,16 @@ async def _refresh_cpic(limit: int | None, delay: float, missing_only: bool = Fa
     return ok, new_genes_notes
 
 
-async def _refresh_openfda(limit: int | None, delay: float, missing_only: bool = False) -> tuple[int, list[str]]:
+async def _refresh_openfda(
+    limit: int | None,
+    delay: float,
+    missing_only: bool = False,
+    labels_only: bool = False,
+    medications_only: bool = False,
+) -> tuple[int, list[str]]:
     existing = get_cube_existing_inns("faers") if missing_only else set()
-    candidates = [d for d in DRUG_CATALOG if d.inn_en.lower() not in existing]
+    pool = [d for d in DRUG_CATALOG if (not medications_only or getattr(d, "entity_type", "medication") == "medication")]
+    candidates = [d for d in pool if d.inn_en.lower() not in existing]
     drugs = candidates[:limit] if limit else candidates
     ok = 0
     boxed_list: list[str] = []
@@ -115,22 +126,27 @@ async def _refresh_openfda(limit: int | None, delay: float, missing_only: bool =
             if label.get("boxed_warning_present"):
                 boxed_list.append(drug.inn_es)
 
-        # Explicitly query GLOBAL adult FAERS (NEVER hardcoded to a single country!)
-        faers_global, st_faers = await fetch_faers_profile(drug.inn_en, "40-64", "GLOBAL", use_live=True)
-        if st_faers == "rate_limited":
-            consecutive_429 += 1
-            if consecutive_429 >= 3:
-                print("  [OpenFDA] Rate limit en FAERS; deteniendo lote limpiamente.")
-                break
-        if faers_global:
-            cube_upsert_faers(drug.inn_en, "global_adult", faers_global)
-            ok += 1
-        elif label:
-            ok += 1
+        if labels_only:
+            if label:
+                ok += 1
+        else:
+            # Explicitly query GLOBAL adult FAERS (NEVER hardcoded to a single country!)
+            faers_global, st_faers = await fetch_faers_profile(drug.inn_en, "40-64", "GLOBAL", use_live=True)
+            if st_faers == "rate_limited":
+                consecutive_429 += 1
+                if consecutive_429 >= 3:
+                    print("  [OpenFDA] Rate limit en FAERS; deteniendo lote limpiamente.")
+                    break
+            if faers_global:
+                cube_upsert_faers(drug.inn_en, "global_adult", faers_global)
+                ok += 1
+            elif label:
+                ok += 1
 
         if delay > 0:
             await asyncio.sleep(delay)
-    print(f"  [OpenFDA] {ok}/{len(drugs)} fármacos guardados en Cubo ({len(boxed_list)} con Boxed Warning).")
+    mode_lbl = "Labels SPL (Boxed + §6)" if labels_only else "Labels + FAERS global"
+    print(f"  [OpenFDA · {mode_lbl}] {ok}/{len(drugs)} fármacos guardados en Cubo ({len(boxed_list)} con Boxed Warning).")
     return ok, boxed_list
 
 
@@ -161,10 +177,22 @@ def _write_diff_report(
         f"| Perfiles AEMPS CIMA (`cube_cima_profiles`) | {before.get('cube_cima_drugs', 0):,} | {after.get('cube_cima_drugs', 0):,} | {after.get('cube_cima_drugs', 0) - before.get('cube_cima_drugs', 0):+,} |",
         f"| Snapshots CPIC (`cube_cpic_snapshots`) | {before.get('cube_cpic_drugs', 0):,} | {after.get('cube_cpic_drugs', 0):,} | {after.get('cube_cpic_drugs', 0) - before.get('cube_cpic_drugs', 0):+,} |",
         f"| Perfiles OpenFDA (`cube_faers_profiles`) | {before.get('cube_faers_drugs', 0):,} | {after.get('cube_faers_drugs', 0):,} | {after.get('cube_faers_drugs', 0) - before.get('cube_faers_drugs', 0):+,} |",
+    ]
+    med_catalog = [d for d in DRUG_CATALOG if getattr(d, "entity_type", "medication") == "medication"]
+    offline_boxed_cnt = sum(1 for d in med_catalog if get_offline_regulatory_baseline(d.inn_en).boxed_warning_present)
+    offline_tri_cnt = sum(1 for d in med_catalog if get_offline_regulatory_baseline(d.inn_en).ema_additional_monitoring)
+    lines.extend([
+        "",
+        "## 1b. Cobertura Regulatoria Offline-First (v2.52.0 · 100 % Catálogo Medicamentos)",
+        "",
+        f"- **Medicamentos totales en catálogo:** {len(med_catalog):,}",
+        f"- **Cobertura baseline offline FDA Boxed / Clase:** {offline_boxed_cnt:,} fármacos señalizados sin depender de red",
+        f"- **Cobertura baseline offline Triángulo Negro EMA (`▲`):** {offline_tri_cnt:,} fármacos",
+        f"- **Comparador intra-familia SmPC §4.8 / SPL §6:** {len(SMPC_INTRAFAMILY_TOLERABILITY_PROFILES):,} fármacos curados",
         "",
         "## 2. Alertas para Curación Médica por Excepción",
         "",
-    ]
+    ])
     if cima_shortages:
         lines.append(f"- **Desabastecimientos reportados en AEMPS CIMA ({len(cima_shortages)}):** {', '.join(cima_shortages[:25])}")
     else:
@@ -223,8 +251,14 @@ async def _run(args: argparse.Namespace) -> int:
                 print("=== 3) Actualizando snapshot CPIC ===")
                 _, cpic_extras = await _refresh_cpic(args.limit, args.delay, missing_only=args.missing_only)
             if args.openfda:
-                print("=== 4) Actualizando snapshot OpenFDA (Labels + FAERS global) ===")
-                _, boxed_drugs = await _refresh_openfda(args.limit, args.delay, missing_only=args.missing_only)
+                print("=== 4) Actualizando snapshot OpenFDA ===")
+                _, boxed_drugs = await _refresh_openfda(
+                    args.limit,
+                    args.delay,
+                    missing_only=args.missing_only,
+                    labels_only=bool(getattr(args, "regulatory_only", False) or getattr(args, "full_regulatory_catalog", False)),
+                    medications_only=bool(getattr(args, "full_regulatory_catalog", False)),
+                )
         finally:
             await close_http_client()
 
@@ -272,6 +306,16 @@ def main() -> int:
     parser.add_argument("--cpic", action="store_true", help="Refresh CPIC snapshot")
     parser.add_argument("--openfda", action="store_true", help="Refresh OpenFDA labels & FAERS global snapshot")
     parser.add_argument("--all", action="store_true", help="Refresh Clean-Room Commercial sources (CIMA + CPIC + OpenFDA)")
+    parser.add_argument(
+        "--regulatory-only",
+        action="store_true",
+        help="Fast regulatory mode: CIMA (conduc/triangulo/psum) + OpenFDA SPL Labels (Boxed + §6) without slow FAERS counts",
+    )
+    parser.add_argument(
+        "--full-regulatory-catalog",
+        action="store_true",
+        help="Resumable 100% medication catalog refresh (1,093 meds) for CIMA + OpenFDA SPL regulatory signals",
+    )
     parser.add_argument("--limit", type=int, default=None, help="Optional cap on catalog drugs per source")
     parser.add_argument("--missing-only", action="store_true", help="Only fetch drugs missing from the Cube")
     parser.add_argument("--delay", type=float, default=0.25, help="Polite delay between requests (seconds)")
@@ -283,7 +327,15 @@ def main() -> int:
         help="Path for Markdown diff report for physician curation",
     )
     args = parser.parse_args()
-    if args.all or not (args.cima or args.cpic or args.openfda):
+    if args.full_regulatory_catalog:
+        args.cima = True
+        args.openfda = True
+        args.regulatory_only = True
+        args.missing_only = True
+    elif args.regulatory_only:
+        args.cima = True
+        args.openfda = True
+    elif args.all or not (args.cima or args.cpic or args.openfda):
         args.cima = args.cpic = args.openfda = True
     return asyncio.run(_run(args))
 

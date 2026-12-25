@@ -181,7 +181,7 @@ export function HospitalAccessModal({ open, onUnlocked, onCancel }: HospitalAcce
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeSandboxId, setActiveSandboxId] = useState<HospitalSandboxCase["id"] | null>(null);
 
-  if (!open) return null;
+  if (!open || IS_NATIVE_SHELL) return null;
 
   const activeSandbox = activeSandboxId
     ? HOSPITAL_SANDBOX_CASES.find((c) => c.id === activeSandboxId) || null

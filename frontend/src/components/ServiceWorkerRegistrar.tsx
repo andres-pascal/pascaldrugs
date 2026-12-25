@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
+import { getNativeRuntimeInfo } from "@/lib/nativeBridge";
 
 /**
- * Registers the offline-ready App-Shell Service Worker safely without ever force-reloading
- * an active clinical session (preserves unsaved UCI Kardex, local labs in RAM, and Lane-2 PGx VCFs).
- * Updated shells take effect cleanly on the next navigation or manual reload.
+ * Registers the offline-ready App-Shell Service Worker safely on Web/PWA without ever
+ * force-reloading an active clinical session, and cleanly skips SW registration inside
+ * Capacitor iOS/Android native shells (prevents stale Android WebView `https://localhost` caches).
  */
 export function ServiceWorkerRegistrar() {
   useEffect(() => {
+    if (IS_NATIVE_SHELL || getNativeRuntimeInfo().isCapacitorRuntime) return;
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
     let activeRegistration: ServiceWorkerRegistration | null = null;

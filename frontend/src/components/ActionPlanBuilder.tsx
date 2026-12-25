@@ -2198,7 +2198,7 @@ export function ActionPlanBuilder({
               ? "Resolver interacciones + Grafo"
               : "Proponer reemplazo / ajuste seguro"}
           </button>
-          {!isProActive && !isHospitalMode && (
+          {!isProActive && !isHospitalMode && !IS_NATIVE_SHELL && (
             <span className="text-[10px] font-semibold text-indigo-200">
               {getRemainingFreeOptimizerRuns(optimizerQuota)}/{FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes · ≤4 fárm. siempre gratis
             </span>
@@ -2206,7 +2206,7 @@ export function ActionPlanBuilder({
         </div>
       </div>
 
-      {optimizerQuotaModalOpen && (
+      {optimizerQuotaModalOpen && !IS_NATIVE_SHELL && (
         <div
           className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-xs sm:p-4"
           role="dialog"

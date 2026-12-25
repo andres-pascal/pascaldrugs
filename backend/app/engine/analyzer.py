@@ -1435,7 +1435,7 @@ def _build_teach_back_points(
     return _dedup(points)[:3]
 
 
-async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
+async def run_analysis(request: AnalyzeRequest, *, skip_telemetry: bool = False) -> AnalyzeResponse:
     # Security invariant: client can disable live APIs for tests/offline, but CANNOT bypass server kill-switch!
     use_live = settings.enable_live_apis and (request.use_live_apis is not False)
     profile = request.profile
@@ -1473,8 +1473,8 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
         age_band=profile.age_band,
         use_live=use_live,
     )
-    if unresolved_inputs:
-        # 0%-PHI anonymous term frequency counter for fortnightly/monthly physician curation
+    if unresolved_inputs and not skip_telemetry:
+        # 0%-PHI anonymous term frequency counter for fortnightly/monthly physician curation (web only; disabled on native app traffic)
         await async_record_unresolved_terms(unresolved_inputs)
 
     # 2. Layer 2 (Concomitants + Layer 1x2 Phenoconversion + Pathways + Exposures + Allergies + ACB + Family Comparator)

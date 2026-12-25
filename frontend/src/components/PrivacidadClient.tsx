@@ -15,7 +15,7 @@ const PRIVACY_COPY: Record<
     intro: string;
     cards: { title: string; body: string }[];
     cookiesTitle: string;
-    cookiesBullets: { bold: string; text: string }[];
+    cookiesBullets: { bold: string; text: string; webOnly?: boolean }[];
     footerLeft: string;
     noticeLink: string;
   }
@@ -57,6 +57,7 @@ const PRIVACY_COPY: Record<
       {
         bold: "Licencias Pascal Pro Clínico (Zero-PHI Ed25519):",
         text: "la verificación utiliza firma criptográfica sin estado sin vincular la licencia a consultas de pacientes. El membrete y logotipo profesional viven únicamente en tu dispositivo.",
+        webOnly: true,
       },
       {
         bold: "Enlaces voluntarios a organismos públicos:",
@@ -103,6 +104,7 @@ const PRIVACY_COPY: Record<
       {
         bold: "Pascal Pro Clinical Licensing (Zero-PHI Ed25519):",
         text: "stateless cryptographic signature verification never links a license to any patient case. Clinic logos and headers stay strictly on your local device.",
+        webOnly: true,
       },
       {
         bold: "Optional links to official public regulators:",
@@ -149,6 +151,7 @@ const PRIVACY_COPY: Record<
       {
         bold: "Licenças Pascal Pro Clínico (Zero-PHI Ed25519):",
         text: "a verificação usa assinatura criptográfica sem estado, sem vincular sua chave a consultas de pacientes. Logotipo e cabeçalho ficam exclusivamente no seu dispositivo.",
+        webOnly: true,
       },
       {
         bold: "Links voluntários para órgãos públicos:",
@@ -220,11 +223,13 @@ export function PrivacidadClient() {
         <section className="space-y-2 text-sm leading-relaxed text-slate-700">
           <h2 className="text-base font-bold text-slate-900">{c.cookiesTitle}</h2>
           <ul className="list-disc space-y-1.5 pl-5">
-            {c.cookiesBullets.map((b) => (
-              <li key={b.bold}>
-                <strong>{b.bold}</strong> {b.text}
-              </li>
-            ))}
+            {c.cookiesBullets
+              .filter((b) => !IS_NATIVE_SHELL || !b.webOnly)
+              .map((b) => (
+                <li key={b.bold}>
+                  <strong>{b.bold}</strong> {b.text}
+                </li>
+              ))}
           </ul>
         </section>
 

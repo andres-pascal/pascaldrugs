@@ -22,6 +22,10 @@
             "comment": "Zero-PHI #case= and #pascal_dx= hash fragments open directly inside Concomitant Pascal"
           },
           {
+            "/": "/rapido",
+            "comment": "Quick 5-Layer Radar opens directly inside Concomitant Pascal"
+          },
+          {
             "/": "/interacciones/*",
             "comment": "Public interaction monographs"
           },

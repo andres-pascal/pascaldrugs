@@ -81,6 +81,40 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
     }
   }
 
+  if (IS_NATIVE_SHELL) {
+    return (
+      <footer className="mt-8 border-t border-slate-200 bg-white px-4 py-5 text-[11px] text-slate-600 sm:px-6 print:hidden">
+        <div className="mx-auto max-w-6xl space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+              <HeartHandshake className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Concomitant Pascal · v{APP_VERSION} · No-SaMD · 0 % PHI
+            </span>
+            <nav aria-label="Información legal y fuentes" className="flex flex-wrap items-center gap-3">
+              <Link href="/rapido" className="font-bold text-teal-800 underline">
+                Radar Rápido
+              </Link>
+              <Link href="/aviso-clinico" className="font-semibold text-slate-700 underline">
+                Aviso Clínico
+              </Link>
+              <Link href="/privacidad" className="font-semibold text-slate-700 underline">
+                Privacidad (0 % PHI)
+              </Link>
+              <Link href="/terminos" className="font-semibold text-slate-700 underline">
+                Términos
+              </Link>
+            </nav>
+          </div>
+          <p className="leading-relaxed text-slate-500">
+            Fuentes oficiales públicas: <strong>CPIC (CC0)</strong> · <strong>FDA / OpenFDA SPL</strong> ·{" "}
+            <strong>AEMPS CIMA</strong> · <strong>EMA EPAR</strong> · <strong>RxNorm</strong>. Herramienta
+            informativa y educativa (No-SaMD); no sustituye el criterio de tu médico o farmacéutico.
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="mt-14 border-t border-slate-200 bg-white px-4 py-8 text-xs text-slate-600 sm:px-6 print:hidden">
       <div className="mx-auto max-w-6xl space-y-4">

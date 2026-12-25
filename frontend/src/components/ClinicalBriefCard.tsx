@@ -16,6 +16,7 @@ import {
   Sparkles,
   Stethoscope,
 } from "lucide-react";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
 import {
   formatLocalLabsForClinicalRecord,
   type LocalHospitalLabsRecord,
@@ -272,7 +273,8 @@ export function ClinicalBriefCard({
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Formato de copia para HCE">
             <span className="mr-1 text-[11px] font-semibold text-slate-500">Formato HCE:</span>
             {HCE_FORMAT_OPTIONS.map((opt) => {
-              const locked = Boolean(opt.proOnly && !isProActive);
+              const effectivePro = Boolean(isProActive || IS_NATIVE_SHELL);
+              const locked = Boolean(opt.proOnly && !effectivePro);
               const active = hceMode === opt.id;
               return (
                 <button
@@ -330,32 +332,32 @@ export function ClinicalBriefCard({
               <button
                 type="button"
                 onClick={() => {
-                  if (isProActive) {
+                  if (isProActive || IS_NATIVE_SHELL) {
                     onPrintClinicalDossier();
                   } else {
                     onOpenProModal?.("license");
                   }
                 }}
                 className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition sm:flex-none ${
-                  isProActive
+                  isProActive || IS_NATIVE_SHELL
                     ? "bg-indigo-800 text-white shadow-2xs hover:bg-indigo-900"
                     : "border border-indigo-300 bg-indigo-50 text-indigo-950 hover:bg-indigo-100"
                 }`}
               >
-                {isProActive ? (
+                {isProActive || IS_NATIVE_SHELL ? (
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
                   <Lock className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
                 )}
                 Dossier Clínico PDF
-                {!isProActive && (
+                {!isProActive && !IS_NATIVE_SHELL && (
                   <span className="rounded bg-indigo-200 px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-950">
                     PRO
                   </span>
                 )}
               </button>
             )}
-            {onOpenProModal && (
+            {!IS_NATIVE_SHELL && onOpenProModal && (
               <button
                 type="button"
                 onClick={() => onOpenProModal(isProActive ? "branding" : "license")}

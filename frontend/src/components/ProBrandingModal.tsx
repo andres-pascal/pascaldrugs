@@ -59,7 +59,7 @@ export function ProBrandingModal({
 
   useEffect(() => {
     if (open) {
-      setTab(proLicense?.verified.valid ? initialTab : "license");
+      setTab(IS_NATIVE_SHELL ? "branding" : proLicense?.verified.valid ? initialTab : "license");
       setBranding(loadProBranding());
       setVerifyMsg(null);
       setBrandingSaved(false);
@@ -189,9 +189,14 @@ export function ProBrandingModal({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 id="pro-branding-modal-title" className="text-base font-bold">
-                  Pascal Pro Clínico
+                  {IS_NATIVE_SHELL ? "Membrete Clínico Local" : "Pascal Pro Clínico"}
                 </h2>
-                {isPro ? (
+                {IS_NATIVE_SHELL ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200 ring-1 ring-emerald-300/40">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    100 % Gratuita · v1.0
+                  </span>
+                ) : isPro ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold text-emerald-200 ring-1 ring-emerald-300/40">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Activo
@@ -219,18 +224,20 @@ export function ProBrandingModal({
 
         {/* Tabs */}
         <div className="flex shrink-0 border-b border-slate-200 bg-slate-50 px-5 pt-2">
-          <button
-            type="button"
-            onClick={() => setTab("license")}
-            className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-bold transition ${
-              tab === "license"
-                ? "border-indigo-700 text-indigo-900"
-                : "border-transparent text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-            Licencia Ed25519
-          </button>
+          {!IS_NATIVE_SHELL && (
+            <button
+              type="button"
+              onClick={() => setTab("license")}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-bold transition ${
+                tab === "license"
+                  ? "border-indigo-700 text-indigo-900"
+                  : "border-transparent text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              Licencia Ed25519
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab("branding")}
@@ -289,7 +296,7 @@ export function ProBrandingModal({
                     ¿Qué incluye Pascal Pro Clínico?
                   </div>
                   <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-                    <li>• Optimizador con Grafo MBE ilimitado (sin tope de 3/mes)</li>
+                    <li>• Optimizador con Grafo MBE ilimitado (sin tope de {FREE_ANON_OPTIMIZER_RUNS}/mes)</li>
                     <li>• Petitorio local basado en stock hasta 1.500 fármacos (JSON 0 % PHI)</li>
                     <li>• Membrete propio + logo en PDFs, tarjeta PNG y correos</li>
                     <li>• Dossier Clínico PDF completo y plantillas RAYEN/TrakCare/Selene/Diraya</li>
@@ -426,16 +433,16 @@ export function ProBrandingModal({
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700">
-                  En la aplicación móvil, todas las herramientas de seguridad clínica para pacientes y cuidadores son
-                  100 % gratuitas. Las suscripciones profesionales en dispositivos móviles se gestionan directamente
-                  mediante la tienda de aplicaciones oficial.
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-emerald-950">
+                  En la aplicación móvil v1.0, todas las herramientas clínicas, alertas de seguridad, optimizador y
+                  pastillero local son <strong>100 % gratuitos</strong>, sin cuentas, sin anuncios y sin compras ni
+                  suscripciones dentro de la aplicación (0 % PHI).
                 </div>
               )}
             </div>
           ) : (
             <div className="space-y-4">
-              {!isPro && (
+              {!isPro && !IS_NATIVE_SHELL && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
                   Puedes previsualizar y guardar tu membrete localmente aquí. Al activar una licencia{" "}
                   <strong>Pascal Pro Clínico</strong>, se inyectará automáticamente en todos los PDFs,

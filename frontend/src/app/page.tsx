@@ -112,6 +112,7 @@ import {
   buildTodayAlarmOccurrences,
   getActiveAlarmSchedulerAdapter,
 } from "@/lib/alarmScheduler";
+import { loadTodayDominoShifts } from "@/lib/safeDominoScheduler";
 import {
   clearAlarmSnooze,
   deleteProfileAlarmStorage,
@@ -556,9 +557,10 @@ export default function HomePage() {
     void hydrateOptimizerQuotaState().then(setOptimizerQuota);
     void hydrateHospitalBeds().then(setHospitalBeds);
 
-    // v2.47.0: Native Capacitor Deep Links (#case= / #pascal_dx= / #pascal_key=) & Hospital background auto-lock (15 min)
+    // v2.47.0 / v2.54.0: Native Capacitor Deep Links (#case= / #pascal_dx= only in native shell — Apple 3.1.1 blocks #pascal_key=)
     const unsubDeepLink = subscribeNativeAppUrlOpen((hashFragment) => {
       if (typeof window === "undefined") return;
+      if (IS_NATIVE_SHELL && hashFragment.toLowerCase().includes("pascal_key=")) return;
       try {
         window.location.hash = hashFragment;
         window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -574,64 +576,66 @@ export default function HomePage() {
       },
     });
 
-    // Auto-activate #pascal_key=PASCAL-PRO... magic fragment (scrubbed immediately from history)
-    const hashToken = consumePascalKeyFromWindowHash();
-    if (hashToken) {
-      void verifyProLicense(hashToken)
-        .then((res) => {
-          if (res.valid) {
-            const stored: StoredProLicense = {
-              token: hashToken,
-              verified: res,
-              verified_at_iso: new Date().toISOString(),
-            };
-            saveStoredProLicense(stored);
-            setProLicense(stored);
-            if (hasHospitalLicenseAccess(stored)) {
-              setHospitalUnlocked(true);
-            }
-            setLicenseToast({
-              ok: true,
-              text: `Acceso activado: ${formatProPlanLabelEs(res.plan)}${res.holder_hint ? ` (${res.holder_hint})` : ""}${res.hospital_enabled ? " · Hospitalario 4-Ejes habilitado" : ""}.`,
-            });
-          } else {
-            setLicenseToast({
-              ok: false,
-              text: res.detail_es || "La llave recibida en el enlace no es válida o ya expiró.",
-            });
-          }
-        })
-        .catch(() => {
-          setLicenseToast({
-            ok: false,
-            text: "No se pudo verificar la llave del enlace en este momento. Intenta pegarla manualmente en Activar Pro.",
-          });
-        });
-    } else {
-      // Silent once-per-session re-verification of stored Ed25519 license (honors server jti revocations; offline-safe!)
-      const existing = loadStoredProLicense();
-      if (existing?.token) {
-        void verifyProLicense(existing.token)
+    // Web-only Ed25519 license activation & silent refresh (Apple 3.1.1: strictly disabled in native v1.0 Zero-IAP shell)
+    if (!IS_NATIVE_SHELL) {
+      const hashToken = consumePascalKeyFromWindowHash();
+      if (hashToken) {
+        void verifyProLicense(hashToken)
           .then((res) => {
-            if (!res.valid) {
-              clearStoredProLicense();
-              setProLicense(null);
-            } else {
-              const refreshed: StoredProLicense = {
-                token: existing.token,
+            if (res.valid) {
+              const stored: StoredProLicense = {
+                token: hashToken,
                 verified: res,
                 verified_at_iso: new Date().toISOString(),
               };
-              saveStoredProLicense(refreshed);
-              setProLicense(refreshed);
-              if (hasHospitalLicenseAccess(refreshed)) {
+              saveStoredProLicense(stored);
+              setProLicense(stored);
+              if (hasHospitalLicenseAccess(stored)) {
                 setHospitalUnlocked(true);
               }
+              setLicenseToast({
+                ok: true,
+                text: `Acceso activado: ${formatProPlanLabelEs(res.plan)}${res.holder_hint ? ` (${res.holder_hint})` : ""}${res.hospital_enabled ? " · Hospitalario 4-Ejes habilitado" : ""}.`,
+              });
+            } else {
+              setLicenseToast({
+                ok: false,
+                text: res.detail_es || "La llave recibida en el enlace no es válida o ya expiró.",
+              });
             }
           })
           .catch(() => {
-            // Offline or transient network error: preserve locally cached verified Ed25519 license
+            setLicenseToast({
+              ok: false,
+              text: "No se pudo verificar la llave del enlace en este momento. Intenta pegarla manualmente en Activar Pro.",
+            });
           });
+      } else {
+        // Silent once-per-session re-verification of stored Ed25519 license (honors server jti revocations; offline-safe!)
+        const existing = loadStoredProLicense();
+        if (existing?.token) {
+          void verifyProLicense(existing.token)
+            .then((res) => {
+              if (!res.valid) {
+                clearStoredProLicense();
+                setProLicense(null);
+              } else {
+                const refreshed: StoredProLicense = {
+                  token: existing.token,
+                  verified: res,
+                  verified_at_iso: new Date().toISOString(),
+                };
+                saveStoredProLicense(refreshed);
+                setProLicense(refreshed);
+                if (hasHospitalLicenseAccess(refreshed)) {
+                  setHospitalUnlocked(true);
+                }
+              }
+            })
+            .catch(() => {
+              // Offline or transient network error: preserve locally cached verified Ed25519 license
+            });
+        }
       }
     }
 
@@ -1063,6 +1067,47 @@ export default function HomePage() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [alarmPrefs, effectiveDailySchedule, effectiveScheduleConfig, viewMode, activeProfileKey]);
+
+  // Native iOS/Android atomic lock-screen notification reconciliation (<=64 iOS cap, 0 ghost alarms, 0% PHI)
+  useEffect(() => {
+    if (!IS_NATIVE_SHELL) return;
+    const adapter = getActiveAlarmSchedulerAdapter();
+    if (
+      !alarmPrefs.inAppAlarmsEnabled ||
+      !effectiveDailySchedule ||
+      viewMode === "professional" ||
+      isSafetyHoldActive
+    ) {
+      void adapter.cancelAll();
+      return;
+    }
+    if (!adapter.syncAtomicNativeSchedule) return;
+    const now = new Date();
+    const occurrences = buildTodayAlarmOccurrences(
+      effectiveDailySchedule,
+      effectiveScheduleConfig,
+      alarmPrefs,
+      takenTodayMap,
+      now,
+      activeProfileKey,
+    );
+    const dominoShifts = loadTodayDominoShifts(getTodayLocalYmd());
+    void adapter.syncAtomicNativeSchedule({
+      occurrences,
+      agreedPlan: safeAgreedPlanForShare,
+      dominoShifts,
+      discreetMode: alarmPrefs.discreetMode,
+    });
+  }, [
+    alarmPrefs,
+    effectiveDailySchedule,
+    effectiveScheduleConfig,
+    takenTodayMap,
+    safeAgreedPlanForShare,
+    viewMode,
+    activeProfileKey,
+    isSafetyHoldActive,
+  ]);
 
   const caseSnapshot = useMemo(
     () => ({
@@ -4673,16 +4718,18 @@ export default function HomePage() {
                               isProActive={isProActive}
                               proBranding={proBranding}
                               onPrintClinicalDossier={() => handlePrintTemplate("clinical_dossier")}
-                              onOpenProModal={handleOpenProModal}
+                              onOpenProModal={IS_NATIVE_SHELL ? undefined : handleOpenProModal}
                               onOpenOptimizer={() => setOptimizerLaunchTick((t) => t + 1)}
                               optimizerQuotaLabelEs={
-                                isProActive
-                                  ? `${formatProPlanLabelEs(proLicense?.verified?.plan)} · Ilimitado`
-                                  : isHospitalMode
-                                    ? "Modo Hospitalario · Ilimitado"
-                                    : isCurrentRunPreset
-                                      ? "Ejemplo gratuito · no consume cuota"
-                                      : `${getRemainingFreeOptimizerRuns(optimizerQuota)}/${FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes`
+                                IS_NATIVE_SHELL
+                                  ? null
+                                  : isProActive
+                                    ? `${formatProPlanLabelEs(proLicense?.verified?.plan)} · Ilimitado`
+                                    : isHospitalMode
+                                      ? "Modo Hospitalario · Ilimitado"
+                                      : isCurrentRunPreset
+                                        ? "Ejemplo gratuito · no consume cuota"
+                                        : `${getRemainingFreeOptimizerRuns(optimizerQuota)}/${FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes`
                               }
                             />
                             {isHospitalMode && result.hospital_safety && (

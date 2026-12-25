@@ -388,3 +388,20 @@ export async function checkNativeAlarmExactCapability(): Promise<"granted" | "ne
     return "granted";
   }
 }
+
+/** Open Android system settings to enable exact medication alarms cleanly (no restricted permission). */
+export async function openNativeAlarmExactSettings(): Promise<"granted" | "needs_settings" | "not_applicable"> {
+  const info = getNativeRuntimeInfo();
+  if (!info.isCapacitorRuntime || info.platform !== "android") {
+    return "not_applicable";
+  }
+  const cap = getCapacitorGlobal();
+  const change = cap?.Plugins?.LocalNotifications?.changeExactNotificationSetting;
+  if (!change) return checkNativeAlarmExactCapability();
+  try {
+    const res = await change();
+    return res?.exact_alarm === "granted" ? "granted" : "needs_settings";
+  } catch {
+    return checkNativeAlarmExactCapability();
+  }
+}

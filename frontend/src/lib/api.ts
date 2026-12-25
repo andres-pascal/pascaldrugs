@@ -1,4 +1,4 @@
-import { LICENSE_ISSUER_URL } from "./brand";
+import { IS_NATIVE_SHELL, LICENSE_ISSUER_URL } from "./brand";
 import { getHospitalAccessKeyInSession } from "./hospitalAccess";
 import { loadStoredProLicense } from "./proLicense";
 import type {
@@ -92,6 +92,7 @@ async function fetchJson<T>(
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
+        ...(IS_NATIVE_SHELL ? { "X-Pascal-Native-Shell": "1" } : {}),
         ...(rest.headers || {}),
       },
     });

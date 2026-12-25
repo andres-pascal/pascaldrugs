@@ -78,5 +78,11 @@ export interface AlarmSchedulerAdapter {
     prefs: MedicationAlarmPrefs,
     locale: "es" | "en" | "pt",
   ): Promise<void>;
+  syncAtomicNativeSchedule?(params: {
+    occurrences: ScheduledAlarmOccurrence[];
+    agreedPlan?: import("./types").AgreedActionPlan | null;
+    dominoShifts?: Record<string, import("./safeDominoScheduler").DominoShiftEntry>;
+    discreetMode?: boolean;
+  }): Promise<{ scheduled: number; cancelled: number }>;
   cancelAll(): Promise<void>;
 }

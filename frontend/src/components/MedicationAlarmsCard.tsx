@@ -44,7 +44,12 @@ import {
   PILL_FRACTION_OPTIONS,
   type PillFractionCode,
 } from "@/lib/calendarIcs";
+import { IS_NATIVE_SHELL } from "@/lib/brand";
 import { copyTextSafe } from "@/lib/mobileUtils";
+import {
+  checkNativeAlarmExactCapability,
+  openNativeAlarmExactSettings,
+} from "@/lib/nativeBridge";
 import {
   buildTodayAlarmOccurrences,
   getActiveAlarmSchedulerAdapter,
@@ -207,6 +212,7 @@ export function MedicationAlarmsCard({
   const [lastExportCount, setLastExportCount] = useState<number | null>(null);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
   const [permState, setPermState] = useState<AlarmPermissionState>("default");
+  const [exactAlarmState, setExactAlarmState] = useState<"granted" | "needs_settings" | "not_applicable">("not_applicable");
   const [platform, setPlatform] = useState<CalendarPlatform>("windows");
   const [iosNonSafari, setIosNonSafari] = useState(false);
 
@@ -217,6 +223,9 @@ export function MedicationAlarmsCard({
 
   useEffect(() => {
     void adapter.getPermissionStatus().then(setPermState);
+    if (IS_NATIVE_SHELL) {
+      void checkNativeAlarmExactCapability().then(setExactAlarmState);
+    }
     setPlatform(detectCalendarPlatform());
     setIosNonSafari(detectIosNonSafariBrowser());
   }, [adapter]);
@@ -736,14 +745,31 @@ export function MedicationAlarmsCard({
 
         <div className="flex flex-wrap items-center gap-2">
           {activeCount > 0 && !isSafetyHoldActive && (
-            <button
-              type="button"
-              onClick={() => void handleExportIcs()}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-950 transition hover:bg-teal-100"
-            >
-              <CalendarPlus className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
-              {t("Guardar en calendario (.ics)", "Save to calendar (.ics)", "Salvar na agenda (.ics)")}
-            </button>
+            IS_NATIVE_SHELL ? (
+              <button
+                type="button"
+                onClick={() => void handleToggleInAppAlarms(!alarmPrefs.inAppAlarmsEnabled)}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  alarmPrefs.inAppAlarmsEnabled
+                    ? "border border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"
+                    : "border border-teal-300 bg-teal-50 text-teal-950 hover:bg-teal-100"
+                }`}
+              >
+                <BellRing className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+                {alarmPrefs.inAppAlarmsEnabled
+                  ? t("Alarmas del teléfono activas ✓", "Phone alarms active ✓", "Alarmes do celular ativos ✓")
+                  : t("Activar alarmas del teléfono", "Enable phone alarms", "Ativar alarmes do celular")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void handleExportIcs()}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-950 transition hover:bg-teal-100"
+              >
+                <CalendarPlus className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+                {t("Guardar en calendario (.ics)", "Save to calendar (.ics)", "Salvar na agenda (.ics)")}
+              </button>
+            )
           )}
           <button
             type="button"
@@ -1626,7 +1652,9 @@ export function MedicationAlarmsCard({
                   ) : (
                     <BellOff className="h-4 w-4 text-slate-500" aria-hidden="true" />
                   )}
-                  {t("Avisos en vivo en esta pestaña (Web)", "Live in-app alerts while open (Web)", "Avisos ao vivo nesta aba (Web)")}
+                  {IS_NATIVE_SHELL
+                    ? t("Alarmas locales con pantalla bloqueada (App)", "Locked-screen phone alarms (Native App)", "Alarmes locais com tela bloqueada (App)")
+                    : t("Avisos en vivo en esta pestaña (Web)", "Live in-app alerts while open (Web)", "Avisos ao vivo nesta aba (Web)")}
                 </span>
                 <button
                   type="button"
@@ -1641,12 +1669,37 @@ export function MedicationAlarmsCard({
                 </button>
               </div>
               <p className="text-[11px] leading-relaxed text-slate-600">
-                {t(
-                  "Mientras tengas Pascal abierto en el computador o celular, sonará un tono suave y aparecerá un aviso para marcar «Tomada ✓» o posponer 10 min. (En la futura app nativa iOS/Android, este mismo ajuste sonará también con pantalla bloqueada).",
-                  "While Pascal stays open on desktop or mobile, a gentle chime and alert banner lets you mark 'Taken ✓' or snooze 10 min. (In our upcoming native iOS/Android app, this exact switch will ring on locked screens too.)",
-                  "Enquanto o Pascal estiver aberto, tocará um som suave com opção de marcar «Tomado ✓» ou adiar 10 min. (No futuro app nativo iOS/Android, este mesmo botão tocará com a tela bloqueada.)",
-                )}
+                {IS_NATIVE_SHELL
+                  ? t(
+                      "Programación atómica 100 % local en tu teléfono: las notificaciones suenan incluso con pantalla bloqueada y sin internet (iOS Time-Sensitive / Android Exact Alarm · 0 % PHI), sincronizadas con tus tomas y cambios de receta.",
+                      "100% local atomic scheduling on your phone: alerts ring even with the screen locked and offline (iOS Time-Sensitive / Android Exact Alarm · Zero-PHI), synced with your dose checkmarks and regimen changes.",
+                      "Agendamento atômico 100% local no seu celular: os alertas tocam mesmo com a tela bloqueada e offline (iOS Time-Sensitive / Android Exact Alarm · 0% PHI), sincronizados com suas doses.",
+                    )
+                  : t(
+                      "Mientras tengas Pascal abierto en el computador o celular, sonará un tono suave y aparecerá un aviso para marcar «Tomada ✓» o posponer 10 min. (En la futura app nativa iOS/Android, este mismo ajuste sonará también con pantalla bloqueada).",
+                      "While Pascal stays open on desktop or mobile, a gentle chime and alert banner lets you mark 'Taken ✓' or snooze 10 min. (In our upcoming native iOS/Android app, this exact switch will ring on locked screens too.)",
+                      "Enquanto o Pascal estiver aberto, tocará um som suave com opção de marcar «Tomado ✓» ou adiar 10 min. (No futuro app nativo iOS/Android, este mesmo botão tocará com a tela bloqueada.)",
+                    )}
               </p>
+
+              {IS_NATIVE_SHELL && exactAlarmState === "needs_settings" && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
+                  <span className="font-semibold">
+                    {t(
+                      "Android 14+: activa «Alarmas y recordatorios exactos» para garantizar la hora exacta con pantalla bloqueada.",
+                      "Android 14+: enable 'Alarms & reminders' in system settings for exact-minute locked-screen alerts.",
+                      "Android 14+: ative 'Alarmes e lembretes' nas configurações para garantir alertas na hora exata.",
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void openNativeAlarmExactSettings().then(setExactAlarmState)}
+                    className="rounded-lg bg-amber-800 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-900"
+                  >
+                    {t("Abrir ajustes", "Open settings", "Abrir ajustes")}
+                  </button>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
                 <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-800">

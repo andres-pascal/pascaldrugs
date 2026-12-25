@@ -30,6 +30,7 @@ import {
 import { Footer } from "@/components/Footer";
 import { analyzeMedications, optimizeRegimen, searchDrugs } from "@/lib/api";
 import { APP_VERSION } from "@/lib/brand";
+import { detectInitialCountry } from "@/lib/countryDetect";
 import { filterAndRecrownProblemOptions } from "@/lib/viableUniverse";
 import type {
   AnalyzeResponse,
@@ -150,6 +151,7 @@ function formatStepHeadline(step: GraphResolutionStep): string {
 }
 
 export function QuickRadarClient() {
+  const [countryIso2, setCountryIso2] = useState<string>("ES");
   const [meds, setMeds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<DrugSearchItem[]>([]);
@@ -188,6 +190,13 @@ export function QuickRadarClient() {
   const searchAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    const detected = detectInitialCountry();
+    if (detected?.iso2) {
+      setCountryIso2(detected.iso2);
+    }
+  }, []);
+
+  useEffect(() => {
     const cleaned = query.trim();
     if (cleaned.length < 2 || /[\n,;]/.test(cleaned)) {
       setSuggestions([]);
@@ -200,7 +209,7 @@ export function QuickRadarClient() {
       searchAbortRef.current = ctrl;
       setSearching(true);
       try {
-        const res = await searchDrugs(cleaned, "CO", ctrl.signal, "es");
+        const res = await searchDrugs(cleaned, countryIso2, ctrl.signal, "es");
         setSuggestions(res.slice(0, 7));
       } catch {
         setSuggestions([]);
@@ -209,7 +218,7 @@ export function QuickRadarClient() {
       }
     }, 170);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, countryIso2]);
 
   function addMedNames(rawItems: string[]) {
     setMeds((prev) => {
@@ -239,7 +248,7 @@ export function QuickRadarClient() {
   function buildProfile(): PatientProfileInput {
     return {
       age_band: isOlderFrail ? "80+" : isPregnant ? "18-39" : "40-64",
-      country_iso2: "CO",
+      country_iso2: countryIso2,
       sex: isPregnant ? "female" : "unspecified",
       pregnant: isPregnant,
       pregnancy_trimester: isPregnant ? trimester : "unspecified",

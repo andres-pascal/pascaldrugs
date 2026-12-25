@@ -1,11 +1,20 @@
 <!--
-  Info.plist entries required for Concomitant Pascal iOS (v2.47.0 · 0 % PHI · No-SaMD).
+  Info.plist entries required for Concomitant Pascal iOS (v2.54.0 · 0 % PHI · No-SaMD).
   Merge into `ios/App/App/Info.plist` after running `npx cap add ios`.
 -->
 <key>NSCameraUsageDescription</key>
 <string>Concomitant Pascal usa la cámara exclusivamente en tu dispositivo (sin subir fotos a internet) para leer códigos de barras, QR del plan y nombres de medicamentos en cajas.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Concomitant Pascal accede únicamente a la foto que elijas en tu galería (100 % en el dispositivo, sin subir imágenes a internet) para leer el nombre de un medicamento en una caja o receta.</string>
+<key>NSPhotoLibraryAddUsageDescription</key>
+<string>Concomitant Pascal guarda opcionalmente tu Tarjeta de Urgencias o plan de horarios en Fotos cuando tú lo solicitas (0 % PHI en servidores).</string>
 <key>ITSAppUsesNonExemptEncryption</key>
 <false/>
+<key>WKAppBoundDomains</key>
+<array>
+  <string>localhost</string>
+  <string>drugsconcomitant.com</string>
+</array>
 <key>CFBundleURLTypes</key>
 <array>
   <dict>

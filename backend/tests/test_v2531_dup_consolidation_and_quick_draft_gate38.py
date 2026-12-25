@@ -74,7 +74,8 @@ def test_gate38_ppi_duplication_with_clopidogrel_consolidates_to_clean_ppi_never
 
 
 def test_gate38_quick_radar_editable_printable_draft_and_version_2531() -> None:
-    assert settings.app_version == "2.53.1"
+    ver_tuple = tuple(int(p) for p in settings.app_version.split(".")[:3])
+    assert ver_tuple >= (2, 53, 1)
 
     client_src = (FRONTEND / "src" / "components" / "QuickRadarClient.tsx").read_text(encoding="utf-8")
     for token in (

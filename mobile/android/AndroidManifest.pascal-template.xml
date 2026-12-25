@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  AndroidManifest.xml hardened template for Concomitant Pascal (v2.47.0 · Google Play Compliant).
+  AndroidManifest.xml hardened template for Concomitant Pascal (v2.54.0 · Google Play Compliant).
   Security & Policy Guarantees:
-  - android:allowBackup="false" (never backs up medication lists or plans to Google Drive)
+  - android:allowBackup="false" + dataExtractionRules (never backs up medication lists to Google Drive)
   - android:usesCleartextTraffic="false" (strict HTTPS-only communication)
-  - Declares ONLY SCHEDULE_EXACT_ALARM (user-controlled alarm permission); NEVER declares restricted exact alarm permissions
-  - App Links autoVerify="true" for https://drugsconcomitant.com (#case= / #pascal_dx= zero-PHI handoff)
+  - Declares ONLY SCHEDULE_EXACT_ALARM (user-controlled alarm permission)
+  - App Links autoVerify="true" for https://drugsconcomitant.com (#case= / #pascal_dx= / /rapido zero-PHI handoff)
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -21,6 +21,7 @@
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -40,12 +41,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Android App Links (0 % PHI hash fragments stay on-device) -->
+            <!-- Android App Links (0 % PHI hash fragments stay on-device; /profesionales excluded by Apple/Play purity) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="drugsconcomitant.com" android:path="/" />
+                <data android:scheme="https" android:host="drugsconcomitant.com" android:path="/rapido" />
+                <data android:scheme="https" android:host="drugsconcomitant.com" android:pathPrefix="/interacciones/" />
+                <data android:scheme="https" android:host="drugsconcomitant.com" android:pathPrefix="/guias/" />
             </intent-filter>
 
             <!-- Custom scheme fallback for offline QR handoff -->

@@ -245,7 +245,7 @@ export function InteractionPanel({
                 <span>{inter.alternative_discussion_es}</span>
               </div>
             )}
-            {isPro && (
+            {(inter.source || inter.evidence_url) && (
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-xs font-medium text-slate-600">
                 <span>
                   Fuente: {inter.source}
@@ -264,23 +264,25 @@ export function InteractionPanel({
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyCitation(inter, `${inter.finding_id || idx}`)}
-                    className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200"
-                  >
-                    {copiedCiteKey === `${inter.finding_id || idx}` ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                        Cita copiada
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
-                        Copiar cita
-                      </>
-                    )}
-                  </button>
+                  {isPro && (
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCitation(inter, `${inter.finding_id || idx}`)}
+                      className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200"
+                    >
+                      {copiedCiteKey === `${inter.finding_id || idx}` ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                          Cita copiada
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" aria-hidden="true" />
+                          Copiar cita
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
             )}

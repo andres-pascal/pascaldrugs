@@ -311,7 +311,7 @@ export function Header({
               <Stethoscope className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{t.header.lensPro}</span>
             </button>
-            {onSelectHospitalMode && (
+            {!IS_NATIVE_SHELL && onSelectHospitalMode && (
               <button
                 type="button"
                 aria-pressed={viewMode === "professional" && isHospitalMode}

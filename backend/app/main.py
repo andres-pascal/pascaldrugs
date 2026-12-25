@@ -172,9 +172,25 @@ app.add_middleware(
     allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "If-None-Match", "X-Hospital-Access-Key", "X-Pascal-License", "X-Pascal-Opt-Ticket"],
+    allow_headers=[
+        "Content-Type",
+        "If-None-Match",
+        "X-Hospital-Access-Key",
+        "X-Pascal-License",
+        "X-Pascal-Opt-Ticket",
+        "X-Pascal-Native-Shell",
+    ],
     expose_headers=["ETag", "X-Pascal-Opt-Ticket"],
 )
+
+
+def _is_native_shell_request(request: Request) -> bool:
+    """Detect Capacitor iOS/Android native shell traffic so ZERO server-side demand telemetry is written
+    (Apple App Store 5.1.1 & Google Play Data Safety 'Data Not Collected' guarantee)."""
+    if (request.headers.get("x-pascal-native-shell") or "").strip().lower() in ("1", "true", "yes"):
+        return True
+    origin = (request.headers.get("origin") or "").strip().lower()
+    return origin in ("capacitor://localhost", "https://localhost")
 
 
 @app.middleware("http")
@@ -675,7 +691,8 @@ def get_drug_quick_monograph(
     resolved_lang = normalize_lang(lang)
     monograph = build_quick_monograph(q, lang=resolved_lang, country_iso2=country_iso2)
     if monograph is None:
-        record_unresolved_term_anonymous(q)
+        if not _is_native_shell_request(request):
+            record_unresolved_term_anonymous(q)
         raise HTTPException(
             status_code=404,
             detail="No encontramos una ficha rápida curada para ese principio activo o suplemento.",
@@ -734,12 +751,13 @@ async def resolve_cima_barcode(
             "status": status,
             "detail_es": f"No se encontró el Código Nacional {cn} en CIMA AEMPS (o la API oficial no respondió). Puedes escribir el medicamento manualmente.",
         }
-    # Log official unmapped CIMA active ingredients anonymously (0% PHI: official regulatory INN names only)
-    for ing in record.get("active_ingredients_es") or []:
-        if isinstance(ing, str) and ing.strip():
-            hit, _ = find_local_drug(ing)
-            if hit is None:
-                record_unresolved_term_anonymous(ing)
+    # Log official unmapped CIMA active ingredients anonymously on web only (0% server persistence for native apps)
+    if not _is_native_shell_request(request):
+        for ing in record.get("active_ingredients_es") or []:
+            if isinstance(ing, str) and ing.strip():
+                hit, _ = find_local_drug(ing)
+                if hit is None:
+                    record_unresolved_term_anonymous(ing)
     return {"found": True, "status": status, **record}
 
 
@@ -822,7 +840,7 @@ async def analyze(request: Request, payload: AnalyzeRequest):
             detail="Has superado temporalmente el límite de consultas por minuto. Espera unos segundos.",
             headers={"Retry-After": str(retry_after)},
         )
-    return await run_analysis(payload)
+    return await run_analysis(payload, skip_telemetry=_is_native_shell_request(request))
 
 
 @app.post("/api/v1/optimize-regimen", response_model=RegimenOptimizeResponse)
@@ -1014,7 +1032,8 @@ def get_posology_reference_by_inn(
     found = find_local_drug(q.strip())
     entry = found[0] if isinstance(found, tuple) else found
     if entry is None:
-        record_unresolved_term_anonymous(q)
+        if not _is_native_shell_request(request):
+            record_unresolved_term_anonymous(q)
         raise HTTPException(
             status_code=404,
             detail="No se encontró el principio activo en el Cubo curado.",

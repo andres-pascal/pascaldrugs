@@ -1,4 +1,4 @@
-import { APP_VERSION } from "./brand";
+import { APP_VERSION, IS_NATIVE_SHELL } from "./brand";
 import { idbGet, idbSet } from "./durableStore";
 import {
   readSecureNativeItem,
@@ -200,6 +200,7 @@ export function isExemptFromOptimizerQuota(params: {
   runFingerprint?: string;
   quotaState?: OptimizerQuotaState;
 }): boolean {
+  if (IS_NATIVE_SHELL) return true;
   if (params.hasActiveLicense || params.isHospitalUnlocked) return true;
   if (params.isPreset) return true;
   if (

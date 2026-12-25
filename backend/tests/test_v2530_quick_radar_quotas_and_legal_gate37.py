@@ -52,14 +52,13 @@ def test_gate37_unified_legal_and_contact_footers_apple311_safe() -> None:
         "src/components/Footer.tsx",
         "src/components/AvisoClinicoClient.tsx",
         "src/components/PrivacidadClient.tsx",
-        "src/app/terminos/page.tsx",
+        "src/components/TerminosClient.tsx",
     ):
         src = (FRONTEND / rel).read_text(encoding="utf-8")
         assert "soporte@drugsconcomitant.com" in src, f"Missing soporte email in {rel}"
         assert "contacto@drugsconcomitant.com" in src, f"Missing contacto email in {rel}"
         assert "/rapido" in src, f"Missing /rapido link in {rel}"
-        if rel != "src/app/terminos/page.tsx":
-            assert "!IS_NATIVE_SHELL" in src, f"Missing Apple 3.1.1 IS_NATIVE_SHELL guard in {rel}"
+        assert "!IS_NATIVE_SHELL" in src, f"Missing Apple 3.1.1 IS_NATIVE_SHELL guard in {rel}"
 
     footer_src = (FRONTEND / "src" / "components" / "Footer.tsx").read_text(encoding="utf-8")
     assert "BAP-Rx" in footer_src
@@ -92,7 +91,7 @@ def test_gate37_quick_5layer_radar_module_and_routing_wiring() -> None:
     assert 'href="/rapido"' in home_src
 
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert '"pascal-shell-v253' in sw_src
+    assert '"pascal-shell-v25' in sw_src
     assert '"/rapido"' in sw_src
 
     sitemap_src = (FRONTEND / "src" / "app" / "sitemap.ts").read_text(encoding="utf-8")

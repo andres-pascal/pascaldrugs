@@ -37,7 +37,7 @@ import {
   Zap,
 } from "lucide-react";
 import { searchDrugs, suggestMissingDrug } from "@/lib/api";
-import { CATALOG_METRICS } from "@/lib/brand";
+import { CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import {
   exportEncryptedProfilesBackup,
   importEncryptedProfilesBackup,
@@ -2425,7 +2425,7 @@ export function DrugSearchInput({
                     <button
                       type="button"
                       onClick={() => {
-                        if (!isProActive && customProtocols.length >= 2) {
+                        if (!isProActive && !IS_NATIVE_SHELL && customProtocols.length >= 2) {
                           onOpenProModal?.("license");
                           return;
                         }
@@ -2433,7 +2433,7 @@ export function DrugSearchInput({
                       }}
                       className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
                     >
-                      {!isProActive && customProtocols.length >= 2 && (
+                      {!isProActive && !IS_NATIVE_SHELL && customProtocols.length >= 2 && (
                         <Lock className="h-3 w-3 text-indigo-700" aria-hidden="true" />
                       )}
                       + Guardar esquema como protocolo

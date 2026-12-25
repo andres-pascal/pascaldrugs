@@ -1983,6 +1983,30 @@ def _apply_v2370_class_symmetry_hydration() -> None:
         "rimegepant",
         "Excreción muy baja en leche materna, pero datos clínicos limitados en recién nacidos: valorar beneficio/riesgo o alternativa compatible (sumatriptán).",
     )
+    # v2.52.1 P1/P2: Pediatric ICU (UCIP) curated guidance (No-SaMD, zero mg/kg dosing calculators) & Pregnancy thyroid/antiarrhythmic coverage
+    _v2521_ped_icu_alerts: dict[str, str] = {
+        "amiodarone": "Uso pediátrico/UCIP de alta vigilancia: monitorizar ECG (QTc/bradicardia), función tiroidea, hepática y pulmonar; evitar excipiente alcohol bencílico en neonatos.",
+        "digoxin": "Margen terapéutico estrecho en pediatría/UCIP: vigilar bradicardia, bloqueos AV, potasio/magnesio y niveles séricos ante cambios de función renal o co-administración con amiodarona.",
+        "fentanyl": "Opioide potente en pediatría/UCIP: riesgo elevado de depresión respiratoria y rigidez torácica; monitorización cardiorrespiratoria continua y precaución extrema con benzodiacepinas.",
+        "midazolam": "Sedante pediátrico/UCIP: riesgo de depresión respiratoria, hipotensión y acumulación de metabolito activo en disfunción renal o neonatos; sinergia depresora con opioides.",
+        "gentamicin": "Aminoglucósido en pediatría/UCIP: alto riesgo de nefrotoxicidad y ototoxicidad (especialmente con vancomicina, furosemida o AKI); requiere monitoreo terapéutico (niveles pico/valle) y creatinina.",
+        "vancomycin": "Glicopéptido en pediatría/UCIP: monitorizar función renal y niveles valle/AUC; riesgo nefrotóxico aumentado al combinarse con aminoglucósidos o piperacilina.",
+        "milrinone": "Inodilatador de uso exclusivo en UCIP: vigilar hipotensión, arritmias y trombocitopenia; eliminación principalmente renal (riesgo de acumulación en AKI pediátrica).",
+        "valproic acid": "Alerta pediátrica crítica (FDA Boxed): riesgo elevado de hepatotoxicidad fatal en menores de 2 años, politerapia antiepiléptica o sospecha de enfermedad mitocondrial (POLG).",
+        "chlorpheniramine": "Antihistamínico de 1.ª generación sedante: contraindicado en menores de 2 años y desaconsejado en <6 años por sedación paradójica, apnea y riesgo de sobredosis en antigripales combinados.",
+        "phenylephrine": "Descongestionante simpaticomimético oral: evitar en lactantes y niños pequeños (<6 años) por riesgo de taquicardia, agitación e hipertensión sin beneficio demostrado en resfrío común.",
+    }
+    for _p_inn, _p_msg in _v2521_ped_icu_alerts.items():
+        PEDIATRIC_ALERTS_ES.setdefault(_p_inn, _p_msg)
+
+    _v2521_preg_alerts: dict[str, str] = {
+        "methimazole": "Alerta obstétrica por trimestre (ATA/ACOG): evitar en 1.er trimestre (T1) por embriopatía tiroidea (preferir propiltiouracilo en T1); en T2–T3 suele preferirse metimazol frente a PTU.",
+        "carbimazole": "Profármaco de metimazol: evitar en 1.er trimestre (T1) por riesgo de embriopatía (preferir PTU en T1 y valorar cambio a metimazol/carbimazol en T2–T3).",
+        "propylthiouracil": "Guías ATA/ACOG: antitiroideo de elección en 1.er trimestre (T1); a partir del 2.º trimestre (T2–T3) valorar transición a metimazol por riesgo de hepatotoxicidad materna grave.",
+        "amiodarone": "Alto riesgo en embarazo: elevado contenido de yodo y paso placentario asociados a hipotiroidismo/bocio fetal, bradicardia y restricción del crecimiento; reservar solo para arritmias refractarias vitales.",
+    }
+    for _pr_inn, _pr_msg in _v2521_preg_alerts.items():
+        PREGNANCY_ALERTS_ES.setdefault(_pr_inn, _pr_msg)
 
     # Backfill verified missing sibling PK enzyme roles (FDA SPL / EMA EPAR) without duplicating existing entries
     sibling_pk_roles: dict[str, list[EnzymeRoleSpec]] = {

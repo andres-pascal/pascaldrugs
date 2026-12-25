@@ -1385,7 +1385,7 @@ export function RegimenOptimizerModal({
     data.profile_echo?.care_setting === "emergency_ed" ||
     ((initialResult?.conflict_problems?.length ?? 0) >= 20 && data.profile_echo?.care_setting === "icu");
   const [viewSurface, setViewSurface] = useState<"guided" | "per_drug">("guided");
-  const [clinicalLens, setClinicalLens] = useState<"triage_acute" | "full_reconciliation">(
+  const [clinicalLens, setClinicalLens] = useState<"top3_vital" | "triage_acute" | "full_reconciliation">(
     defaultAcuteLens ? "triage_acute" : "full_reconciliation",
   );
   const [graphLens, setGraphLens] = useState<"conflicts" | "organs">("conflicts");
@@ -1809,7 +1809,19 @@ export function RegimenOptimizerModal({
     return picked.length > 0 ? picked : problems.slice(0, 8);
   }, [problems, coverageByProblemId]);
 
+  const top3VitalProblems = useMemo(() => {
+    const sevRank = (s: string) => (s === "critical" ? 0 : s === "major" ? 1 : 2);
+    return [...problems]
+      .sort((a, b) => {
+        const sd = sevRank(a.severity) - sevRank(b.severity);
+        if (sd !== 0) return sd;
+        return (b.involved_drugs_es?.length || 0) - (a.involved_drugs_es?.length || 0);
+      })
+      .slice(0, 3);
+  }, [problems]);
+
   const visibleProblems = useMemo(() => {
+    if (clinicalLens === "top3_vital") return top3VitalProblems;
     if (clinicalLens === "triage_acute") return acuteTriageProblems;
     if (!isDenseProblems || problemFilter === "all") return problems;
     if (problemFilter === "critical") return problemBuckets.criticalOnly;
@@ -1817,10 +1829,13 @@ export function RegimenOptimizerModal({
     if (problemFilter === "monitored") return problemBuckets.monitoredOnly;
     // "direct_action": show actionable/pending problems first; fall back to all if empty
     return problemBuckets.directAction.length > 0 ? problemBuckets.directAction : problems;
-  }, [clinicalLens, acuteTriageProblems, isDenseProblems, problemFilter, problems, problemBuckets]);
+  }, [clinicalLens, top3VitalProblems, acuteTriageProblems, isDenseProblems, problemFilter, problems, problemBuckets]);
 
   const jumpToProblem = (pid: string) => {
     setViewSurface("guided");
+    if (clinicalLens === "top3_vital" && !top3VitalProblems.some((p) => p.problem_id === pid)) {
+      setClinicalLens("full_reconciliation");
+    }
     if (clinicalLens === "triage_acute" && !acuteTriageProblems.some((p) => p.problem_id === pid)) {
       setClinicalLens("full_reconciliation");
     }
@@ -2069,8 +2084,26 @@ export function RegimenOptimizerModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                {/* Guardia / UCI 90-Second Triage Lens Toggle */}
+                {/* Guardia / UCI 90-Second Triage & Top-3 Vital Lens Toggle */}
                 <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-amber-300" role="group" aria-label="Modo de lectura clínica">
+                  {problems.length > 5 && (
+                    <button
+                      type="button"
+                      aria-pressed={clinicalLens === "top3_vital"}
+                      onClick={() => {
+                        setViewSurface("guided");
+                        setClinicalLens("top3_vital");
+                        setStep1Expanded(false);
+                      }}
+                      className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                        clinicalLens === "top3_vital"
+                          ? "bg-rose-700 text-white"
+                          : "text-rose-900 hover:bg-rose-50"
+                      }`}
+                    >
+                      ⚡ Top-3 vitales ({top3VitalProblems.length})
+                    </button>
+                  )}
                   <button
                     type="button"
                     aria-pressed={clinicalLens === "triage_acute"}
@@ -3980,6 +4013,30 @@ export function RegimenOptimizerModal({
                     >
                       Siguiente conflicto →
                     </button>
+                  </div>
+                )}
+
+                {clinicalLens === "top3_vital" && visibleProblems.length < problems.length && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-300 bg-rose-50/80 px-3.5 py-2.5 text-xs text-rose-950">
+                    <span className="font-bold">
+                      ⚡ Modo Guardia Top-3 Riesgo Vital: mostrando los {visibleProblems.length} conflictos de mayor prioridad inmediata de {problems.length} totales (reduce fatiga cognitiva en guardia 24h/UCI).
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setClinicalLens("triage_acute")}
+                        className="rounded-lg bg-amber-700 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-amber-800"
+                      >
+                        Triaje Urgencias ({acuteTriageProblems.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setClinicalLens("full_reconciliation")}
+                        className="rounded-lg bg-indigo-900 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-indigo-800"
+                      >
+                        Conciliación completa ({problems.length})
+                      </button>
+                    </div>
                   </div>
                 )}
 

@@ -222,7 +222,8 @@ def test_gate35_etl_full_regulatory_catalog_and_openfda_sec6() -> None:
 
 
 def test_gate35_schema_ts_ui_and_version_2520_parity() -> None:
-    assert settings.app_version == "2.52.0"
+    major, minor, _patch = (int(p) for p in settings.app_version.split(".")[:3])
+    assert (major, minor) >= (2, 52), f"Expected version >= 2.52.x, got {settings.app_version}"
 
     pv_fields = set(DrugPharmacovigilance.model_fields.keys())
     assert {"adverse_reactions_excerpt", "additional_monitoring_triangle", "regulatory_signal_source"} <= pv_fields

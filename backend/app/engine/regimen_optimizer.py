@@ -1704,7 +1704,8 @@ def _evaluate_regimen_snapshot(
             continue
         seen_contra_inns.add(d_item.inn_en)
         is_contra, raw_reason, ref_inn_es = _get_posology_contra(d_item, profile, lang)
-        # v2.46.0 P0: unified G5 pediatric / pregnancy / lactation contraindication enforcement via organ_severity_taxonomy!
+        is_beers_monotherapy_node = False
+        # v2.46.0 P0 + v2.52.1 P1/P2: unified G5 pediatric / pregnancy (T1-T3) / lactation / frail-Beers enforcement!
         if not is_contra:
             from app.data.cyp_phenoconversion import LACTATION_ALERTS_ES, PREGNANCY_ALERTS_ES
             from app.data.organ_severity_taxonomy import (
@@ -1713,10 +1714,26 @@ def _evaluate_regimen_snapshot(
                 classify_pregnancy_alert_tier,
             )
 
+            tri = getattr(profile, "pregnancy_trimester", "unspecified") or "unspecified"
             if profile.pregnant:
                 if d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban"):
                     is_contra = True
                     raw_reason = "ACOD contraindicado/evitar en embarazo; guías ASH/ESC/ACOG recomiendan transición a HBPM (enoxaparina)"
+                    ref_inn_es = d_item.inn_es
+                elif tri == "t3" and d_item.inn_en in (
+                    "ibuprofen", "naproxen", "diclofenac", "ketorolac", "celecoxib",
+                    "meloxicam", "etoricoxib", "dexketoprofen", "ketoprofen", "metamizole", "indomethacin", "piroxicam",
+                ):
+                    is_contra = True
+                    raw_reason = "CONTRAINDICADO en 3.er trimestre (T3 · ≥28–30 sem): riesgo de cierre prematuro del conducto arterioso y oligohidramnios (FDA/EMA)"
+                    ref_inn_es = d_item.inn_es
+                elif tri == "t1" and d_item.inn_en in ("methimazole", "carbimazole"):
+                    is_contra = True
+                    raw_reason = "1.er trimestre (T1): evitar metimazol/carbimazol por embriopatía tiroidea; guías ATA/ACOG prefieren propiltiouracilo en T1"
+                    ref_inn_es = d_item.inn_es
+                elif tri in ("t2", "t3") and d_item.inn_en in ("doxycycline", "tetracycline", "minocycline"):
+                    is_contra = True
+                    raw_reason = "2.º–3.er trimestre (T2–T3): tetraciclinas contraindicadas por tinción dental y depósito óseo fetal"
                     ref_inn_es = d_item.inn_es
                 elif classify_pregnancy_alert_tier(d_item.inn_en, in_pregnancy_alerts_dict=(d_item.inn_en in PREGNANCY_ALERTS_ES)) == "contraindicated_avoid":
                     is_contra = True
@@ -1731,6 +1748,10 @@ def _evaluate_regimen_snapshot(
                         else "ACOD evitado en lactancia materna; guías ASH/ESC/LactMed recomiendan HBPM (enoxaparina) o warfarina"
                     )
                     ref_inn_es = d_item.inn_es
+                elif d_item.inn_en in ("codeine", "tramadol", "diazepam", "amiodarone", "lithium"):
+                    is_contra = True
+                    raw_reason = LACTATION_ALERTS_ES.get(d_item.inn_en) or "Alto riesgo en lactancia materna (FDA Boxed / LactMed); valorar alternativa compatible"
+                    ref_inn_es = d_item.inn_es
                 elif classify_lactation_alert_tier(d_item.inn_en, in_lactation_alerts_dict=(d_item.inn_en in LACTATION_ALERTS_ES)) == "contraindicated_avoid":
                     is_contra = True
                     raw_reason = LACTATION_ALERTS_ES.get(d_item.inn_en) or "Contraindicado durante la lactancia materna (FDA/EMA/LactMed)"
@@ -1743,6 +1764,25 @@ def _evaluate_regimen_snapshot(
                         if d_item.inn_en in ("codeine", "tramadol")
                         else "Contraindicado en el grupo etario pediátrico del paciente (FDA Boxed / EMA SmPC / AAP)"
                     )
+                    ref_inn_es = d_item.inn_es
+            elif profile.age_band in ("65-79", "80+") and (
+                profile.is_frail_older_adult or profile.has_known_ckd or profile.age_band == "80+"
+            ):
+                _beers_mono_es: dict[str, str] = {
+                    "glibenclamide": "Criterio AGS Beers / STOPP (adulto mayor / ERC): alto riesgo de hipoglucemia severa prolongada; valorar gliclazida o iDPP-4 (linagliptina).",
+                    "glyburide": "Criterio AGS Beers / STOPP (adulto mayor / ERC): alto riesgo de hipoglucemia severa prolongada; valorar gliclazida o iDPP-4.",
+                    "oxybutynin": "Criterio AGS Beers (ACB 3): riesgo de delirium, caídas y deterioro cognitivo en adulto mayor; valorar mirabegrón/vibegrón (ACB 0).",
+                    "diphenhydramine": "Criterio AGS Beers (ACB 3): sedación intensa y delirium en ≥65 años; valorar antihistamínico 2.ª gen no sedante (bilastina/loratadina).",
+                    "chlorpheniramine": "Criterio AGS Beers (1.ª gen · ACB 3): sedación y caídas en adulto mayor; valorar antihistamínico 2.ª gen no sedante.",
+                    "hydroxyzine": "Criterio AGS Beers (ACB 3 + QTc): sedación, caídas y riesgo QTc en adulto mayor; valorar alternativa sin carga anticolinérgica.",
+                    "diazepam": "Criterio AGS Beers: benzodiacepina de vida media muy larga (>100 h) con caídas en adulto mayor; valorar deprescripción o LOT (lorazepam).",
+                    "ketorolac": "Criterio AGS Beers: alto riesgo de hemorragia GI y LRA en adulto mayor; evitar o sustituir por analgesia no AINE.",
+                    "piroxicam": "Criterio AGS Beers: AINE de vida media prolongada con alto riesgo de sangrado GI y LRA en adulto mayor.",
+                }
+                if d_item.inn_en in _beers_mono_es:
+                    is_contra = True
+                    is_beers_monotherapy_node = True
+                    raw_reason = _beers_mono_es[d_item.inn_en]
                     ref_inn_es = d_item.inn_es
         if not is_contra:
             continue
@@ -1757,14 +1797,19 @@ def _evaluate_regimen_snapshot(
         from app.data.organ_severity_taxonomy import classify_contraindication_axis
 
         state_id, state_lbl, org_ax_c = classify_contraindication_axis(d_item.inn_en, profile, reason)
-        lbl = f"Contraindicado en perfil: {ref_inn_es.split(' (')[0]} ({_trim_word_boundary(reason, 96)})"
+        if is_beers_monotherapy_node:
+            lbl = f"Adecuación Beers / Órgano: {ref_inn_es.split(' (')[0]} ({_trim_word_boundary(reason, 96)})"
+            edge_sev = "critical" if (profile.renal_status == "severe_ckd" and d_item.inn_en in ("glibenclamide", "glyburide", "ketorolac", "piroxicam")) else "major"
+        else:
+            lbl = f"Contraindicado en perfil: {ref_inn_es.split(' (')[0]} ({_trim_word_boundary(reason, 96)})"
+            edge_sev = "critical"
         edges.append(
             _SimConflictEdge(
                 edge_id=ekey,
                 source_id=f"drug:{d_item.inn_en}",
                 target_id=state_id,
                 edge_kind="organ_4axis",
-                severity="critical",
+                severity=edge_sev,
                 label_es=lbl,
                 mechanism_es=state_lbl,
                 involved_drug_inns=(d_item.inn_en,),

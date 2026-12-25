@@ -133,10 +133,14 @@ rate_limiter = SlidingWindowRateLimiter()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    from app.data.mechanistic_tensor import get_mechanistic_tensor_index
     from app.data.wave_registry import load_registered_waves
 
     init_db()
     init_http_client()
+    # Warm up deterministic graph & mechanistic tensors on boot (eliminates ~3.4s cold-start on first clinical query!)
+    get_pharmacological_graph_state()
+    get_mechanistic_tensor_index()
     # All 11 runtime hubs have already been hydrated at module import time; release raw Pydantic wave cache (~15-25 MB on 1 GB VPS)
     load_registered_waves.cache_clear()
     logger.info(

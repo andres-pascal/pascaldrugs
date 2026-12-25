@@ -1277,6 +1277,7 @@ export function ProfileForm({
                       onChange({
                         ...profile,
                         pregnant: e.target.checked,
+                        pregnancy_trimester: e.target.checked ? (profile.pregnancy_trimester || "unspecified") : "unspecified",
                         pregnant_or_lactating: e.target.checked || profile.lactating,
                       })
                     }
@@ -1284,6 +1285,27 @@ export function ProfileForm({
                   />
                   Embarazo actual
                 </label>
+                {profile.pregnant && (
+                  <label className="inline-flex items-center gap-1.5 font-medium text-rose-900">
+                    <span className="text-xs font-bold">Trimestre:</span>
+                    <select
+                      aria-label="Trimestre gestacional"
+                      value={profile.pregnancy_trimester || "unspecified"}
+                      onChange={(e) =>
+                        onChange({
+                          ...profile,
+                          pregnancy_trimester: e.target.value as "unspecified" | "t1" | "t2" | "t3",
+                        })
+                      }
+                      className="rounded-md border border-rose-300 bg-rose-50/70 px-2 py-1 text-xs font-semibold text-rose-950 focus:border-rose-500 focus:outline-none"
+                    >
+                      <option value="unspecified">No especificado</option>
+                      <option value="t1">1.er Trimestre (T1 · 1–13 sem)</option>
+                      <option value="t2">2.º Trimestre (T2 · 14–27 sem)</option>
+                      <option value="t3">3.er Trimestre (T3 · ≥28 sem)</option>
+                    </select>
+                  </label>
+                )}
                 <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-800">
                   <input
                     type="checkbox"

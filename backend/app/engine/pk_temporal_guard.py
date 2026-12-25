@@ -75,22 +75,56 @@ def build_transition_pk_protocol(
 ) -> TransitionPkProtocol | None:
     """Build a structured, strictly No-SaMD SmPC/SPL PK transition card if clinically relevant."""
     if action_type == "monitor_keep":
-        # Only emit steady-state / nonlinear / accumulation reminder for monitored NTI/nonlinear anchors if critical
+        # Emit kinetic guard on monitored anchors with nonlinear PK, renal active metabolites,
+        # ultra-long t½ tails (amiodarone/fluoxetine/leflunomide), MBI, or de-induction rebound lag (rifampin/CBZ)
         src_spec = PK_TEMPORAL_TIER1.get((source_inn or "").strip().lower())
         if not src_spec:
             return None
         has_renal = bool(profile and (profile.renal_status in ("moderate_ckd", "severe_ckd") or profile.renal_context != "none"))
-        if not (src_spec.is_nonlinear_pk or (has_renal and src_spec.active_metabolite_renal_cleared)):
+        is_ultra_long = src_spec.half_life_band == "ultra_long_gt72h" or src_spec.washout_days_min >= 7.0
+        is_deinduction = src_spec.washout_driver == "induction_deinduction_lag"
+        is_mbi = bool(src_spec.is_mbi_irreversible_inhibitor)
+        if not (
+            src_spec.is_nonlinear_pk
+            or (has_renal and src_spec.active_metabolite_renal_cleared)
+            or is_ultra_long
+            or is_deinduction
+            or is_mbi
+        ):
             return None
         src_es = _disp_es(source_inn)
+        win_txt = _format_washout_window_es(src_spec.washout_days_min) if src_spec.washout_days_min >= 1.5 else ""
+        washout_msg: str | None = None
+        driver_lbl: str | None = None
+        if is_deinduction:
+            bg_set = {(i or "").strip().lower() for i in background_inns if i}
+            victims = sorted(bg_set & _DEINDUCTION_SENSITIVE_VICTIMS)
+            v_hint = f" (vigilar rebote en {', '.join(_disp_es(v) for v in victims[:3])} entre días 5–14)" if victims else ""
+            washout_msg = f"Inductor persistente en monitoreo: si se suspende o ajusta {src_es}, la des-inducción tarda {win_txt or '≥7–14 días'}{v_hint}."
+            driver_lbl = _WASHOUT_DRIVER_LABELS_ES["induction_deinduction_lag"]
+        elif is_ultra_long:
+            washout_msg = (
+                src_spec.washout_clinical_note_es
+                or f"Cola cinética ultra-larga de {src_es} (t½ ref.: {src_spec.half_life_smpc_range_es}): sus interacciones persisten semanas incluso tras ajuste o suspensión."
+            )
+            driver_lbl = _WASHOUT_DRIVER_LABELS_ES.get(src_spec.washout_driver) or _WASHOUT_DRIVER_LABELS_ES["parent_t12"]
+        elif is_mbi:
+            washout_msg = (
+                src_spec.washout_clinical_note_es
+                or f"Inhibición enzimática irreversible (MBI) por {src_es}: el bloqueo persiste hasta síntesis de novo ({win_txt or '3–5 días'})."
+            )
+            driver_lbl = _WASHOUT_DRIVER_LABELS_ES["irreversible_mbi_enzyme"]
+        accum_msg: str | None = None
+        if src_spec.is_nonlinear_pk:
+            accum_msg = f"Cinética no lineal ({src_es}): evitar escalados rápidos y reevaluar tras alcanzar estado estacionario."
+        elif has_renal and src_spec.active_metabolite_renal_cleared:
+            accum_msg = f"Metabolito(s) renal(es) ({', '.join(src_spec.active_metabolite_names)}): vigilar acumulación en ERC."
         return TransitionPkProtocol(
             headline_es=f"Seguimiento cinético {src_es} (t½ ref.: {src_spec.half_life_smpc_range_es})",
+            washout_window_es=washout_msg,
+            washout_driver_label_es=driver_lbl,
             steady_state_recheck_es=f"Estado estacionario típico: {src_spec.steady_state_band_es}",
-            accumulation_caution_es=(
-                f"Cinética no lineal ({src_es}): evitar escalados rápidos y reevaluar tras alcanzar estado estacionario."
-                if src_spec.is_nonlinear_pk
-                else f"Metabolito(s) renal(es) ({', '.join(src_spec.active_metabolite_names)}): vigilar acumulación en ERC."
-            ),
+            accumulation_caution_es=accum_msg,
             source_citation_es=src_spec.official_source,
         )
 
@@ -161,6 +195,35 @@ def build_transition_pk_protocol(
             headline_parts.append(f"Lavado {src_es} ({win_txt})")
         washout_driver_lbl = _WASHOUT_DRIVER_LABELS_ES.get(src_spec.washout_driver) or None
 
+    # 1b. Retained background ultra-long tail / de-induction modulator guard (v2.52.1 P1)
+    # E.g. rotating simvastatin->pravastatin or ondansetron->palonosetron while amiodarone or rifampin stays active in background!
+    bg_retained_spec: PkTemporalSpec | None = None
+    if not washout_window and action_type in ("switch_drug", "add_enabler", "schedule_space", "formulation_switch"):
+        retained_bg = sorted(bg - {src, rep})
+        for bg_inn in retained_bg:
+            cand_spec = PK_TEMPORAL_TIER1.get(bg_inn)
+            if cand_spec and (
+                cand_spec.half_life_band == "ultra_long_gt72h"
+                or cand_spec.washout_driver == "induction_deinduction_lag"
+            ):
+                bg_retained_spec = cand_spec
+                bg_es = _disp_es(bg_inn)
+                win_bg = _format_washout_window_es(cand_spec.washout_days_min)
+                if cand_spec.washout_driver == "induction_deinduction_lag":
+                    washout_window = (
+                        f"Modulador retenido ({bg_es}): mantiene inducción enzimática activa; si se suspende {bg_es} más adelante, "
+                        f"la des-inducción tarda {win_bg or '≥7–14 días'} (vigilar rebote de niveles/INR)."
+                    )
+                    headline_parts.append(f"Inductor retenido ({bg_es} · des-inducción {win_bg or '7–14 d'})")
+                else:
+                    washout_window = (
+                        f"Modulador de cola ultra-larga retenido ({bg_es}, t½ ref.: {cand_spec.half_life_smpc_range_es}): "
+                        f"su efecto inhibitorio/QTc persiste semanas incluso tras reducir o retirar {bg_es}."
+                    )
+                    headline_parts.append(f"Cola ultra-larga retenida ({bg_es})")
+                washout_driver_lbl = _WASHOUT_DRIVER_LABELS_ES.get(cand_spec.washout_driver) or _WASHOUT_DRIVER_LABELS_ES["parent_t12"]
+                break
+
     # 2. Replacement steady-state / nonlinear PK / accumulation / ICU agility checks
     if rep_spec and action_type in ("switch_drug", "add_enabler"):
         if rep_spec.is_nonlinear_pk or rep_spec.half_life_band in ("long_24_72h", "ultra_long_gt72h", "variable_nonlinear"):
@@ -190,7 +253,15 @@ def build_transition_pk_protocol(
         return None
 
     headline = " · ".join(headline_parts[:2]) if headline_parts else f"Perfil cinético de transición ({src_es or rep_es})"
-    src_cite = (src_spec.official_source if src_spec else (rep_spec.official_source if rep_spec else "FDA SPL §12.3 · EMA EPAR §5.2"))
+    src_cite = (
+        src_spec.official_source
+        if src_spec
+        else (
+            rep_spec.official_source
+            if rep_spec
+            else (bg_retained_spec.official_source if bg_retained_spec else "FDA SPL §12.3 · EMA EPAR §5.2")
+        )
+    )
 
     return TransitionPkProtocol(
         headline_es=headline,

@@ -7,6 +7,7 @@ AgeBand = Literal["0-17", "18-39", "40-64", "65-79", "80+"]
 SupportedLang = Literal["es", "en", "pt"]
 PediatricSubBand = Literal["0-2", "3-5", "6-11", "12-17"]
 SexOption = Literal["unspecified", "female", "male"]
+PregnancyTrimester = Literal["unspecified", "t1", "t2", "t3"]
 VigilanceLevel = Literal["priority", "moderate", "standard", "incomplete"]
 SeverityLevel = Literal["major", "moderate", "minor"]
 PhenotypeCode = Literal["PM", "IM", "NM", "RM", "UM", "POS", "NEG", "HIGH"]
@@ -523,6 +524,7 @@ class PatientProfileInput(BaseModel):
     )
     sex: SexOption = "unspecified"
     pregnant: bool = False
+    pregnancy_trimester: PregnancyTrimester = "unspecified"
     lactating: bool = False
     pregnant_or_lactating: bool = False
     renal_status: RenalStatus = "normal"

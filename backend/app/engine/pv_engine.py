@@ -194,11 +194,65 @@ async def analyze_drug_pharmacovigilance(
             return str(val[1])
         return str(val) if isinstance(val, str) and val.strip() else None
 
+    _T3_CONTRA_NSAIDS = {
+        "ibuprofen", "naproxen", "diclofenac", "ketorolac", "celecoxib",
+        "meloxicam", "etoricoxib", "dexketoprofen", "ketoprofen",
+        "metamizole", "indomethacin", "piroxicam",
+    }
+    _T2_T3_TETRACYCLINES = {"doxycycline", "tetracycline", "minocycline"}
+    _T2_T3_RAAS = {
+        "enalapril", "lisinopril", "ramipril", "perindopril", "captopril",
+        "losartan", "valsartan", "telmisartan", "candesartan", "olmesartan",
+        "irbesartan", "sacubitril/valsartan",
+    }
+    _T1_TERATOGEN_HIGH = {
+        "valproic acid", "isotretinoin", "methotrexate", "mycophenolate",
+        "warfarin", "acenocoumarol", "carbamazepine", "phenytoin",
+        "fluconazole", "trimethoprim", "paroxetine", "topiramate",
+    }
+
     pregnancy_alert: str | None = None
     if profile.pregnant:
-        pregnancy_alert = _unwrap_alert(
+        base_preg = _unwrap_alert(
             PREGNANCY_ALERTS_ES.get(drug.inn_en) or PREGNANCY_ADJUSTMENT_NOTES_ES.get(drug.inn_en)
         )
+        tri = getattr(profile, "pregnancy_trimester", "unspecified") or "unspecified"
+        inn_low = drug.inn_en.lower()
+        tri_prefix: str | None = None
+        if tri == "t3" and inn_low in _T3_CONTRA_NSAIDS:
+            tri_prefix = (
+                "CONTRAINDICADO EN 3.er TRIMESTRE (T3 · ≥28–30 sem): alto riesgo de cierre prematuro del "
+                "conducto arterioso fetal, hipertensión pulmonar neonatal y oligohidramnios (FDA/EMA)."
+            )
+        elif tri in ("t2", "t3") and inn_low in _T2_T3_TETRACYCLINES:
+            tri_prefix = (
+                "CONTRAINDICADO EN 2.º–3.er TRIMESTRE (T2–T3 · ≥16 sem): riesgo de tinción dental permanente "
+                "y alteración del depósito óseo fetal."
+            )
+        elif tri == "t1" and inn_low in ("methimazole", "carbimazole"):
+            tri_prefix = (
+                "1.er TRIMESTRE (T1 · organogénesis): evitar metimazol/carbimazol por riesgo de embriopatía "
+                "tiroidea; guías ATA/ACOG prefieren propiltiouracilo (PTU) en T1 y cambio a metimazol en T2–T3."
+            )
+        elif tri in ("t2", "t3") and inn_low == "propylthiouracil":
+            tri_prefix = (
+                "2.º–3.er TRIMESTRE (T2–T3): completado T1, las guías ATA/ACOG recomiendan valorar transición "
+                "de PTU a metimazol para reducir el riesgo de hepatotoxicidad materna grave."
+            )
+        elif tri in ("t2", "t3") and inn_low in _T2_T3_RAAS:
+            tri_prefix = (
+                "CONTRAINDICADO EN 2.º–3.er TRIMESTRE (T2–T3 · FDA Boxed Warning): fetotoxicidad renal grave, "
+                "oligohidramnios, anuria neonatal e hipoplasia pulmonar."
+            )
+        elif tri == "t1" and inn_low in _T1_TERATOGEN_HIGH:
+            tri_prefix = (
+                "1.er TRIMESTRE (T1 · periodo crítico de organogénesis): riesgo teratogénico máximo; "
+                "requiere valoración obstétrica/especialista urgente."
+            )
+        if tri_prefix:
+            pregnancy_alert = f"{tri_prefix} — {base_preg}" if base_preg else tri_prefix
+        else:
+            pregnancy_alert = base_preg
         if not pregnancy_alert and label_data and label_data.get("pregnancy_excerpt"):
             regulatory_english_notes.append(
                 f"Pregnancy (FDA SPL — texto en inglés): {label_data['pregnancy_excerpt']}"

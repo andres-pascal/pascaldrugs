@@ -1554,6 +1554,35 @@ def _apply_v282_clinical_safety_ddis() -> None:
             is_often_intentional=True,
             monitoring_labs_es=("Perfil hepático (ALT, AST, bilirrubina)",),
         ),
+        # 4b. Rifampin + Warfarin (Extreme CYP2C9/3A4 induction + 7-14d post-discontinuation INR rebound bleeding!)
+        CuratedDdi(
+            drug_a="rifampin",
+            drug_b="warfarin",
+            severity="major",
+            mechanism_type="PK",
+            shared_pathways=("CYP2C9 / CYP3A4 / CYP1A2 (inducción extrema y rebote de des-inducción 7–14 días)"),
+            title_es="ALTO RIESGO (Trombosis y Rebote Hemorrágico): Rifampicina reduce drásticamente el efecto de Warfarina",
+            patient_title_es="Riesgo doble de coágulos y sangrado: Rifampicina altera fuertemente a la Warfarina",
+            patient_summary_es=(
+                "La rifampicina acelera la eliminación de warfarina, pudiendo hacer que el INR caiga peligrosamente (riesgo de coágulos). "
+                "Además, cuando se termina la rifampicina el efecto tarda 1 a 2 semanas en desaparecer y el INR puede dispararse con riesgo de sangrado grave si no se ajusta la warfarina."
+            ),
+            clinical_detail_es=(
+                "Inducción potente de CYP2C9 (S-warfarina) y CYP3A4/1A2: reduce AUC de warfarina en 60–85 %, obligando frecuentemente a duplicar o triplicar dosis durante el curso "
+                "con alto riesgo de INR infraterapéutico. CRÍTICO al suspender rifampicina: la des-inducción tarda 7–14 días, generando rebote brusco de INR y hemorragia mayor si no se re-titula a la baja."
+            ),
+            red_flag_symptoms_es=(
+                "sangrado de encías, orina rojiza, heces negras o hematomas espontáneos (especialmente 5–14 días tras terminar rifampicina)",
+                "hinchazón o dolor súbito en una pierna o falta de aire (signos de trombosis durante el tratamiento)",
+            ),
+            management_es=(
+                "Evitar si existe alternativa (ej. HBPM temporal o valorar rifabutina en protocolo TB). Si es imprescindible combinar, controlar INR 2–3 veces/semana al iniciar "
+                "y mantener vigilancia estrecha durante las 2 semanas posteriores a suspender rifampicina para reducir warfarina ante el rebote de des-inducción."
+            ),
+            alternative_discussion_es="Valorar transición temporal a enoxaparina (HBPM) mientras dure la rifampicina, o sustituir rifampicina por rifabutina si el infectólogo lo aprueba.",
+            source="FDA SPL (Coumadin / Rifadin) · ACCP Antithrombotic Guidelines · AEMPS CIMA",
+            monitoring_labs_es=("INR seriado (al inicio y cada 48–72 h durante 14 días tras suspender rifampicina)", "Hemograma / signos de sangrado"),
+        ),
         # 5. St John's Wort + Levonorgestrel (Emergency contraception failure!)
         CuratedDdi(
             drug_a="st johns wort",

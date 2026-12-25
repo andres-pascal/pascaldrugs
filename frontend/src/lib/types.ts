@@ -1,6 +1,7 @@
 export type AgeBand = "0-17" | "18-39" | "40-64" | "65-79" | "80+";
 export type PediatricSubBand = "0-2" | "3-5" | "6-11" | "12-17";
 export type SexOption = "unspecified" | "female" | "male";
+export type PregnancyTrimester = "unspecified" | "t1" | "t2" | "t3";
 export type VigilanceLevel = "priority" | "moderate" | "standard" | "incomplete";
 export type SeverityLevel = "major" | "moderate" | "minor";
 export type PhenotypeCode = "PM" | "IM" | "NM" | "RM" | "UM" | "POS" | "NEG" | "HIGH";
@@ -639,6 +640,7 @@ export interface PatientProfileInput {
   biogeographical_group?: string | null;
   sex: SexOption;
   pregnant: boolean;
+  pregnancy_trimester?: PregnancyTrimester;
   lactating: boolean;
   pregnant_or_lactating?: boolean;
   renal_status: RenalStatus;

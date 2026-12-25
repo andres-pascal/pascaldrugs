@@ -79,13 +79,14 @@ TherapeuticEntityRole = Literal[
 ]
 
 # Single-source-of-truth homogeneous ATC-4 allowlist (shared by optimizer + pharmacological_graph!)
-# Eliminates 97 heterogeneous ATC-4 buckets (e.g. N07XX, G04BX, J01XX, J01CR, R03AC, A10BX, B05XA, S01EC).
+# Eliminates 97 heterogeneous ATC-4 buckets (e.g. N07XX, G04BX, J01XX, J01CR, R03AC, A10BX, B05XA, S01EC)
+# and v2.46.0 non-interchangeable mirror/antiarrhythmic/SAMA-LAMA buckets (C01BA/BC/BD, R01BA, R03BB).
 SAFE_HOMOGENEOUS_ATC4: frozenset[str] = frozenset(
     {
         "A02BA", "A02BC", "A03AA", "A03FA", "A04AA", "A06AB", "A06AH", "A07EC", "A08AA",
         "A10AB", "A10AE", "A10BB", "A10BH", "A10BJ", "A10BK", "A11CC",
         "B01AA", "B01AB", "B01AD", "B01AE", "B01AF", "B02AA", "B03AC",
-        "C01BA", "C01BC", "C01BD", "C02AC", "C02CA", "C03AA", "C03BA", "C03CA", "C03DA", "C03DB",
+        "C02AC", "C02CA", "C03AA", "C03BA", "C03CA", "C03DA", "C03DB",
         "C07AA", "C07AB", "C07AG", "C08CA", "C09AA", "C09CA", "C10AA", "C10AB", "C10AC",
         "G02CB", "G03XC", "G04BE", "G04CA", "G04CB", "H01BA", "H01CB", "H03BB",
         "J01AA", "J01CF", "J01DH", "J01FA", "J01GB", "J01MA", "J02AC",
@@ -96,7 +97,7 @@ SAFE_HOMOGENEOUS_ATC4: frozenset[str] = frozenset(
         "N02BF", "N02CC", "N03AA", "N03AB", "N04AA", "N04BD", "N04BX",
         "N05AA", "N05AE", "N05AF", "N05AH", "N05AL", "N05BA", "N05CD", "N05CF", "N05CH", "N05CJ",
         "N06AA", "N06AB", "N06AF", "N06DA", "N07AA",
-        "P01AB", "P02CA", "R01BA", "R03BA", "R03BB", "R03DA", "S01EE", "V03AC",
+        "P01AB", "P02CA", "R03BA", "R03DA", "S01EE", "V03AC",
     }
 )
 
@@ -193,6 +194,11 @@ _NEVER_SUGGEST_AUTO_INNS: frozenset[str] = frozenset({
     "iloprost", "selexipag", "adenosine", "mavacamten", "vigabatrin", "rufinamide",
     "fenfluramine", "stiripentol", "terbinafine", "paromomycin", "calcium gluconate",
     "midodrine", "ergotamine", "methysergide",
+    # v2.46.0 P0 unified high-risk exclusions (prevents Rohypnol/sotalol/dofetilide/irreversible MAOI suggestions!)
+    "flunitrazepam", "nitrazepam", "triazolam", "midazolam",
+    "sotalol", "dofetilide", "dronedarone", "pimozide", "colchicine",
+    "phenelzine", "tranylcypromine", "chlorpromazine",
+    "phenylephrine", "pseudoephedrine", "doxylamine", "dexchlorpheniramine",
 })
 _SABA_RESCUE_INNS: frozenset[str] = frozenset({"salbutamol", "terbutaline", "fenoterol"})
 _ICS_CONTROLLER_INNS: frozenset[str] = frozenset({
@@ -314,7 +320,7 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
         out.extend(["analgesia_non_nsaid", "analgesia_acute"])
     elif atc4 == "N02BF":
         out.extend(["neuropathic_pain", "antiepileptic"])
-    elif atc4 == "N02CC":
+    elif atc4 in ("N02CC", "N02CD"):
         out.append("migraine_acute")
     elif atc4.startswith("N03A"):
         out.append("antiepileptic")
@@ -322,7 +328,7 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
         out.append("parkinson_motor")
     elif atc4.startswith("N05A"):
         out.append("antipsychotic_mood")
-    elif atc4 in ("N05BA", "N05CD", "N05CF", "N05CH", "N05CM"):
+    elif atc4 in ("N05BA", "N05CD", "N05CF", "N05CH", "N05CJ", "N05CM"):
         out.append("sleep_anxiety_sedative")
     elif atc4 in ("N06AA", "N06AB", "N06AF", "N06AG", "N06AX"):
         if atc4 != "N06AX" or inn in ("mirtazapine", "trazodone", "bupropion", "venlafaxine", "desvenlafaxine", "duloxetine", "vortioxetine", "vilazodone", "agomelatine", "milnacipran", "reboxetine"):
@@ -331,6 +337,8 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
             out.append("sleep_anxiety_sedative")
     elif atc4 in ("N06DA", "N06DX"):
         out.append("dementia_cognitive")
+    elif atc4 in ("R01AA", "R01AC", "R01AD", "R01BA"):
+        out.append("nasal_decongestant")
     elif atc4 == "R03AC":
         out.append("bronchodilation_beta2")
     elif atc4 == "R03BA":
@@ -713,9 +721,28 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
                     phi[k] = _clamp(v)
 
         # --- Block C: Molecular Targets, Atomic Therapeutic Pillars & Guideline Lines ---
-        targets: dict[str, float] = dict(prior.targets) if prior else {}
-        if cur and cur.targets:
-            targets.update(cur.targets)
+        # v2.46.0 P0: explicit target-vector overrides for drugs whose WHO ATC-4 groups distinct mechanisms
+        # (prevents mirabegron/vibegron inheriting CHRM3, lasmiditan inheriting HTR1B_1D, mosapride inheriting DRD2!)
+        _EXACT_TARGET_OVERRIDES: dict[str, dict[str, float]] = {
+            "mirabegron": {"ADRB3": 0.95},
+            "vibegron": {"ADRB3": 0.95},
+            "lasmiditan": {"HTR1F": 0.95},
+            "mosapride": {"HTR4": 0.85},
+            "prucalopride": {"HTR4": 0.90},
+            "mebeverine": {"SMOOTH_MUSCLE_SPASMOLYSIS": 0.85},
+            "trimebutine": {"OPIOID_PERIPHERAL_GI": 0.80, "SMOOTH_MUSCLE_SPASMOLYSIS": 0.75},
+            "pinaverium": {"CA_L_GI_SMOOTH": -0.85, "SMOOTH_MUSCLE_SPASMOLYSIS": 0.80},
+            "levodropropizine": {"PERIPHERAL_COUGH_C_FIBER": -0.85},
+            "benzonatate": {"PERIPHERAL_STRETCH_RECEPTOR": -0.85},
+            "azelastine": {"HRH1_LOCAL_NASAL": -0.90},
+            "sodium alginate": {"GI_MECHANICAL_RAFT": 0.90},
+        }
+        if inn in _EXACT_TARGET_OVERRIDES:
+            targets = dict(_EXACT_TARGET_OVERRIDES[inn])
+        else:
+            targets = dict(prior.targets) if prior else {}
+            if cur and cur.targets:
+                targets.update(cur.targets)
         goals_set: list[str] = list(prior.physiological_goals) if prior else []
         if cur and cur.physiological_goals:
             for g in cur.physiological_goals:
@@ -763,7 +790,10 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
             )
         )
         entity_role = classify_therapeutic_entity_role(inn)
-        if entity_role != "standalone_active" or inn in _NEVER_SUGGEST_AUTO_INNS or (has_avoid_caution_role and not has_first_line_role):
+        # v2.46.0 P0: population-scoped `avoid_caution` roles (e.g. pediatric benzonatate/levodropropizine or
+        # geriatric lorazepam/levofloxacin/mosapride) MUST map to `caution_only` (guarded contextually by G3!),
+        # NEVER globally lock `never_suggest_auto` across healthy young adults!
+        if entity_role != "standalone_active" or inn in _NEVER_SUGGEST_AUTO_INNS:
             sub_policy: SubstitutePolicy = "never_suggest_auto"
         elif inn in GERIATRIC_ALERTS_ES or has_avoid_caution_role:
             sub_policy = "caution_only"

@@ -209,6 +209,8 @@ HD_AVOID_OR_CONTRA_INNS: frozenset[str] = frozenset({
     "methotrexate", "glibenclamide", "gliclazide", "dofetilide", "sotalol", "spironolactone",
     "eplerenone", "finerenone", "amiloride", "triamterene", "magnesium sulfate",
     "oral phosphate salts", "tenofovir disoproxil", "voriconazole", "remdesivir",
+    # v2.46.0 P0 ESRD / HD safety parity (FDA SPL §8.6: avoid in eGFR <15 / HD)
+    "rimegepant", "ubrogepant", "mirabegron", "vibegron", "trospium",
 })
 
 CRRT_HIGH_CLEARANCE_INNS: frozenset[str] = frozenset({
@@ -252,7 +254,7 @@ CHILD_PUGH_BC_CONTRA_INNS: frozenset[str] = frozenset({
     "agomelatine", "duloxetine", "acitretin", "benzbromarone", "diacerein",
     "fezolinetant", "tolvaptan", "chlorzoxazone", "danazol", "cyproterone",
     "metformin", "pioglitazone", "acetazolamide", "methenamine", "eliglustat",
-    "rasagiline", "abacavir", "nebivolol", "kava", "black cohosh", "boldo",
+    "rasagiline", "abacavir", "nebivolol", "domperidone", "kava", "black cohosh", "boldo",
     "garcinia cambogia", "kratom", "green tea extract",
 }) | SYSTEMIC_NSAIDS
 
@@ -266,6 +268,7 @@ CHILD_PUGH_C_CONTRA_B_REDUCE_INNS: frozenset[str] = frozenset({
     "pitolisant", "safinamide", "riociguat", "upadacitinib", "abrocitinib",
     "acalabrutinib", "baricitinib", "tofacitinib", "rimegepant", "ubrogepant",
     "lasmiditan", "naldemedine", "naloxegol", "lacosamide", "phenobarbital",
+    "mirabegron", "vibegron", "daridorexant", "ramelteon",
     "mexiletine", "propafenone", "disopyramide", "theophylline", "dexmedetomidine",
     "midazolam", "diazepam", "morphine", "oxycodone", "hydromorphone", "methadone",
     "tramadol", "tapentadol", "codeine", "vildagliptin", "glibenclamide",

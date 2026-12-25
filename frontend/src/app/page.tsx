@@ -85,6 +85,7 @@ import {
   buildPrintSafetyAudit,
   extractFinalRegimenForPrintAudit,
 } from "@/lib/printSafetyAudit";
+import { expandFdcMedicationsForBatch } from "@/lib/planSwitchSync";
 import {
   EMPTY_PRO_BRANDING,
   FREE_ANON_OPTIMIZER_RUNS,
@@ -2068,7 +2069,7 @@ export default function HomePage() {
       returnModule?: "summary" | "guidelines";
     },
   ) => {
-    const batch = options.batchMutations || [];
+    let batch = options.batchMutations || [];
     const cleanedList = drugsToAdd.map((d) => d.trim()).filter(Boolean);
     if (cleanedList.length === 0 && batch.length === 0) return;
 
@@ -2120,6 +2121,37 @@ export default function HomePage() {
     let effectiveProfileForRun: PatientProfileInput = profile;
 
     if (batch.length > 0) {
+      // Phase 0 (v2.46.0): Atomic FDC component-splitting — if a mutation targets 1 ingredient of an FDC box
+      // (e.g. Fenilefrina inside Dolex Gripa), split the FDC into monocomponents so surviving siblings (Paracetamol) stay intact!
+      const fdcSplit = expandFdcMedicationsForBatch({
+        medications: nextMeds,
+        batchMutations: batch,
+        dataDrugs: result?.drugs || [],
+      });
+      nextMeds = fdcSplit.medications;
+      batch = fdcSplit.batchMutations;
+      for (const [fdcLow, monoNames] of Object.entries(fdcSplit.splitFromFdcMap)) {
+        const wasChronic = nextChronic.some((c) => c.toLowerCase() === fdcLow);
+        const fdcStage = nextStages[fdcLow];
+        const fdcSource = nextSources[fdcLow];
+        const fdcPurpose = nextPurposes[fdcLow];
+        const fdcPrescriber = nextPrescribers[fdcLow];
+        nextChronic = nextChronic.filter((c) => c.toLowerCase() !== fdcLow);
+        delete nextStages[fdcLow];
+        delete nextSources[fdcLow];
+        delete nextPurposes[fdcLow];
+        delete nextDoses[fdcLow];
+        delete nextPrescribers[fdcLow];
+        for (const mono of monoNames) {
+          const mk = mono.toLowerCase();
+          if (fdcStage && !nextStages[mk]) nextStages[mk] = fdcStage;
+          if (fdcSource && !nextSources[mk]) nextSources[mk] = fdcSource;
+          if (fdcPurpose && !nextPurposes[mk]) nextPurposes[mk] = fdcPurpose;
+          if (fdcPrescriber && !nextPrescribers[mk]) nextPrescribers[mk] = fdcPrescriber;
+          if (wasChronic && !nextChronic.some((c) => c.toLowerCase() === mk)) nextChronic.push(mono);
+        }
+      }
+
       // Phase 1: Process ALL swap removals first, capturing inherited purpose & prescriber metadata
       const inheritedMeta = new Map<string, { purpose?: string; prescriber?: string; isChronic?: boolean }>();
       const swapAdds: string[] = [];

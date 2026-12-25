@@ -96,6 +96,21 @@ NEVER_SUGGEST_AS_SUBSTITUTE_INNS: frozenset[str] = frozenset(
         "acenocoumarol",
         "phenprocoumon",
         "brivudine",
+        # v2.46.0 P0 safety unification (high-abuse hypnotics, Class III/I antiarrhythmics, ergots, irreversible MAOIs, high-QTc/D2)
+        "flunitrazepam",
+        "nitrazepam",
+        "triazolam",
+        "midazolam",
+        "sotalol",
+        "dofetilide",
+        "dronedarone",
+        "ergotamine",
+        "pimozide",
+        "colchicine",
+        "phenelzine",
+        "tranylcypromine",
+        "domperidone",
+        "chlorpromazine",
     }
 )
 
@@ -307,6 +322,11 @@ def is_valid_or_substitute(
         return True, cons.tau_cons, cons.bridge_rationale_es or cons.family_label_es
 
     # Strict fallback ONLY for homogeneous same-ATC4 peers not yet enumerated in VFF (never cross-ATC4!)
+    # v2.46.0 P0: never equate Class III antiarrhythmic sotalol with C07AA beta-blockers, nor ditan lasmiditan with N02CC triptans!
+    _ATC4_PEER_EXCLUSIONS: dict[str, frozenset[str]] = {
+        "C07AA": frozenset({"sotalol"}),
+        "N02CC": frozenset({"lasmiditan"}),
+    }
     if (
         t_src.atc4
         and t_src.atc4 == t_cand.atc4
@@ -314,6 +334,8 @@ def is_valid_or_substitute(
         and not t_src.is_heterogeneous_x_bucket
         and not t_cand.is_heterogeneous_x_bucket
         and not cons.rejection_reason_es
+        and src not in _ATC4_PEER_EXCLUSIONS.get(t_src.atc4, frozenset())
+        and cand not in _ATC4_PEER_EXCLUSIONS.get(t_src.atc4, frozenset())
     ):
         return True, 0.85, f"Misma clase homogénea ATC-4 ({t_src.atc4})."
 
@@ -349,7 +371,8 @@ def evaluate_candidate_admissibility(
     if not cand or cand not in DRUG_BY_INN_EN:
         return AdmissibilityVerdict(False, ("G1_UNKNOWN_INN",), reason_es="Candidato no existe en el catálogo.")
     entry = DRUG_BY_INN_EN[cand]
-    if entry.product_category != "medication" and not allow_enabler_role:
+    # Allow prescription prolonged-release melatonin (ATC N05CH01 · EMA Circadin) as an insomnia substitute while blocking herbal supplements
+    if entry.product_category != "medication" and not allow_enabler_role and cand != "melatonin":
         return AdmissibilityVerdict(False, ("G1_NON_MEDICATION",), reason_es="No es medicamento de prescripción.")
     if cand in NEVER_SUGGEST_AS_SUBSTITUTE_INNS:
         return AdmissibilityVerdict(
@@ -463,7 +486,61 @@ def evaluate_candidate_admissibility(
             equivalence_tau=tau_val,
         )
 
+    # G3b (v2.46.0 P0): Hard Pediatric / Pregnancy / Lactation / Dysphagia-SNG contraindication gate!
+    # Prevents lethal pediatric drugs (e.g. benzonatate <10y, levodropropizine <2y, xylometazoline <6y),
+    # teratogens (e.g. thiocolchicoside, denosumab) or caustic/no-crush drugs in dysphagia/SNG from EVER passing G3!
+    from app.data.cyp_phenoconversion import LACTATION_ALERTS_ES, PREGNANCY_ALERTS_ES
+    from app.data.hospital_safety_catalog import DYSPHAGIA_ESOPHAGITIS_CAUSTIC_INNS
+    from app.data.organ_severity_taxonomy import (
+        classify_lactation_alert_tier,
+        classify_pediatric_alert_tier,
+        classify_pregnancy_alert_tier,
+    )
+
+    if profile.age_band == "0-17":
+        ped_tier = classify_pediatric_alert_tier(cand, profile.pediatric_sub_band)
+        if ped_tier == "contraindicated_avoid":
+            return AdmissibilityVerdict(
+                False,
+                ("G3_PEDIATRIC_CONTRAINDICATED",),
+                rule_id="G3:pediatric_contra",
+                reason_es=f"{entry.inn_es} está contraindicado en el grupo etario pediátrico del paciente.",
+                source_citation_es="FDA Boxed Warning · EMA SmPC · AAP",
+                equivalence_tau=tau_val,
+            )
+    if profile.pregnant:
+        preg_tier = classify_pregnancy_alert_tier(cand, in_pregnancy_alerts_dict=(cand in PREGNANCY_ALERTS_ES))
+        if preg_tier == "contraindicated_avoid":
+            return AdmissibilityVerdict(
+                False,
+                ("G3_PREGNANCY_CONTRAINDICATED",),
+                rule_id="G3:pregnancy_contra",
+                reason_es=f"{entry.inn_es} está contraindicado durante el embarazo por riesgo fetal/teratogenicidad.",
+                source_citation_es="FDA SPL · EMA EPAR · ACOG",
+                equivalence_tau=tau_val,
+            )
+    if profile.lactating:
+        lact_tier = classify_lactation_alert_tier(cand, in_lactation_alerts_dict=(cand in LACTATION_ALERTS_ES))
+        if lact_tier == "contraindicated_avoid":
+            return AdmissibilityVerdict(
+                False,
+                ("G3_LACTATION_CONTRAINDICATED",),
+                rule_id="G3:lactation_contra",
+                reason_es=f"{entry.inn_es} está contraindicado durante la lactancia materna.",
+                source_citation_es="FDA SPL · EMA EPAR · LactMed",
+                equivalence_tau=tau_val,
+            )
+
     nutr_flags = set(profile.nutritional_flags or [])
+    if ("enteral_tube_sng_peg" in nutr_flags or "dysphagia_aspiration" in nutr_flags) and cand in DYSPHAGIA_ESOPHAGITIS_CAUSTIC_INNS:
+        return AdmissibilityVerdict(
+            False,
+            ("G3_DYSPHAGIA_SNG_CAUSTIC",),
+            rule_id="G3:dysphagia_sng_caustic",
+            reason_es=f"{entry.inn_es} presenta riesgo cáustico/aspiración o prohibición estricta de trituración en disfagia o sonda enteral.",
+            source_citation_es="ISMP Do Not Crush · FDA SPL",
+            equivalence_tau=tau_val,
+        )
     has_severe_renal = profile.renal_status == "severe_ckd" or profile.renal_context in (
         "aki_unstable",
         "hemodialysis",

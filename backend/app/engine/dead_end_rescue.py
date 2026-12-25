@@ -382,14 +382,12 @@ def run_dead_end_rescue(
                         charge_budget=False,
                     )
             elif step.action_type == "deprescribe":
+                # v2.46.0: generalize rescue `deprescribe` beyond the old 10-drug PPI+aspirin whitelist!
+                # Picks the first non-anchor trigger drug in this ladder (still strictly guarded by H3 hard disease contraindication!)
                 dep_target = next(
-                    (
-                        i
-                        for i in ladder_trigger_matches
-                        if i in ("omeprazole", "esomeprazole", "pantoprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "vonoprazan", "fexuprazan", "tegoprazan", "aspirin")
-                    ),
+                    (i for i in ladder_trigger_matches if not _is_anchor(i)),
                     None,
-                )
+                ) or (ladder_trigger_matches[0] if ladder_trigger_matches else None)
                 if dep_target and dep_target in drug_by_inn:
                     is_hard_blocked, _ = check_hard_disease_contraindication(
                         candidate_inn=None,

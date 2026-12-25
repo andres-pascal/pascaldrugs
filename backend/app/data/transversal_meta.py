@@ -1772,6 +1772,47 @@ _apply_v2100_transversal_expansion()
 _apply_v2110_transversal_expansion()
 _apply_registered_waves_transversal()
 
+# v2.46.0 P0 transversal safety metadata parity (azelastine intranasal + pinaverium stay_upright_min=30)
+TRANSVERSAL_META_BY_INN.setdefault(
+    "azelastine",
+    DrugTransversalMeta(
+        patient_role_es="Spray nasal antihistamínico local para congestión y rinitis alérgica (sin efecto presor sobre la PA)",
+        default_indications=("allergy_asthma",),
+        discontinuation_class="symptom_driven_prn",
+        discontinuation_note_es="Uso sintomático intranasal; puede producir sabor amargo leve o somnolencia aditiva con alcohol/sedantes.",
+        expected_harmless_es=("Sabor amargo pasajero tras la pulverización (inclinar ligeramente la cabeza hacia delante al aplicar).",),
+        schedule=DrugScheduleSpec(
+            preferred_slot="with_breakfast",
+            food_rule="either",
+            do_not_crush=False,
+            stay_upright_min=0,
+            avoid_bedtime_diuresis=False,
+            consistent_time_daily=False,
+            separate_cations_h=0,
+            swallowing_note_es="Uso intranasal: aplicar 1 pulverización por fosa nasal; evitar alcohol o conducción si produce somnolencia.",
+        ),
+    ),
+)
+if "pinaverium" in TRANSVERSAL_META_BY_INN:
+    _pin = TRANSVERSAL_META_BY_INN["pinaverium"]
+    TRANSVERSAL_META_BY_INN["pinaverium"] = DrugTransversalMeta(
+        patient_role_es=_pin.patient_role_es,
+        default_indications=_pin.default_indications,
+        discontinuation_class=_pin.discontinuation_class,
+        discontinuation_note_es=_pin.discontinuation_note_es,
+        expected_harmless_es=_pin.expected_harmless_es,
+        schedule=DrugScheduleSpec(
+            preferred_slot=_pin.schedule.preferred_slot,
+            food_rule="with_food_required",
+            do_not_crush=True,
+            stay_upright_min=30,
+            avoid_bedtime_diuresis=False,
+            consistent_time_daily=True,
+            separate_cations_h=0,
+            swallowing_note_es="Tragar entero en medio de la comida con un vaso lleno de agua y NO acostarse en 30 min (riesgo de úlcera esofágica).",
+        ),
+    )
+
 
 def get_transversal_meta(inn_en: str, fallback_class_es: str = "Medicamento") -> DrugTransversalMeta:
     meta = TRANSVERSAL_META_BY_INN.get(inn_en.lower())

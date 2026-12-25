@@ -222,12 +222,20 @@ function buildOptimizeRequest(
   const cimaShortageInns = (data.drugs || [])
     .filter((ds) => Boolean(ds.pharmacovigilance?.cima_supply_shortage) && ds.drug.resolved)
     .map((ds) => ds.drug.inn_en);
+  // v2.46.0: preserve FDC combo brand provenance (0% PHI, e.g. Dolex Gripa / Tapsin) so backend can emit atomic FDC component-stripping guidance
+  const drugComboOrigins: Record<string, string> = {};
+  for (const ds of data.drugs || []) {
+    if (ds.drug.resolved && !ds.drug.is_paused_by_md && ds.drug.source_combo_brand) {
+      drugComboOrigins[ds.drug.inn_en.toLowerCase()] = ds.drug.source_combo_brand;
+    }
+  }
   const hasOverlay = hasActiveLocalFormulary(localFormulary);
   return {
     medications: medEntries.map((m) => m.name),
     medication_entries: medEntries,
     profile: data.profile_echo,
     declared_conditions: effConditions,
+    ...(Object.keys(drugComboOrigins).length > 0 ? { drug_combo_origins: drugComboOrigins } : {}),
     lang: data.lang || "es",
     use_live_apis: false,
     active_disease_codes: diseaseCodes,

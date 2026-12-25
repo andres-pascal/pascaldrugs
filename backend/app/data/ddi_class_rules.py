@@ -215,7 +215,7 @@ def _build_ddi_class_index() -> dict[str, frozenset[str]]:
         # 15. Classic/Irreversible MAOIs x Bupropion & Stimulants
         "maoi_irreversible": _inns_by_atc4(("N06AF",)) | _existing({"tranylcypromine", "phenelzine", "isocarboxazid", "linezolid"}),
         "bupropion_or_stimulant": _existing({"bupropion", "methylphenidate", "lisdexamfetamine", "amphetamine", "atomoxetine"}),
-        # 16. AChE Inhibitors x Strong CNS Anticholinergics
+        # 16. AChE Inhibitors x Strong CNS Anticholinergics (v2.46.0: added A03 antispasmodics & trospium/dicycloverine/pargeverine)
         "ache_inhibitor": _inns_by_atc4(("N06DA",)) | _existing({"donepezil", "rivastigmine", "galantamine"}),
         "strong_anticholinergic_cns": _existing(
             {
@@ -233,9 +233,23 @@ def _build_ddi_class_index() -> dict[str, frozenset[str]]:
                 "diphenhydramine",
                 "promethazine",
                 "chlorpheniramine",
+                "dexchlorpheniramine",
+                "doxylamine",
                 "hyoscine",
+                "scopolamine butylbromide",
+                "dicycloverine",
+                "pargeverine",
             }
         ),
+        # 19. v2.46.0: Betahistine (H1 agonist) x H1 Antihistamines (direct pharmacological antagonism!)
+        "betahistine_h1_agonist": _existing({"betahistine"}),
+        "h1_antihistamine_all": _inns_by_atc4(("R06AA", "R06AB", "R06AC", "R06AD", "R06AE", "R06AX"))
+        | _existing({"chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "hydroxyzine", "promethazine", "dimenhydrinate", "cetirizine", "levocetirizine", "loratadine", "desloratadine", "fexofenadine", "bilastine", "rupatadine", "azelastine", "cinnarizine"}),
+        # 20. v2.46.0: Strong CYP3A4 Inhibitors x Gepants (rimegepant / ubrogepant — FDA Nurtec/Ubrelvy SPL §7!)
+        "cgrp_gepant_cyp3a4": _existing({"rimegepant", "ubrogepant"}),
+        # 21. v2.46.0: Bradycardia / AV-node depressants x Lasmiditan (FDA Reyvow SPL §5.4)
+        "lasmiditan_ditan": _existing({"lasmiditan"}),
+        "bradycardia_av_agent": _existing({"diltiazem", "verapamil", "propranolol", "metoprolol", "bisoprolol", "carvedilol", "atenolol", "nebivolol", "nadolol", "ivabradine", "digoxin"}),
         # 17. Statins x Colchicine (myopathy / rhabdomyolysis closure)
         "statin_class": _inns_by_atc4(("C10AA",)),
         "colchicine": _existing({"colchicine"}),
@@ -905,6 +919,79 @@ CLASS_PRODUCT_DDI_RULES: tuple[ClassProductDdiRule, ...] = (
         red_flag_symptoms_es=("dolor, calambres o debilidad muscular intensa", "orina oscura color té o cola"),
         monitoring_labs_es=("Creatinquinasa (CK) si aparecen mialgias", "Creatinina / TFGe"),
         source="FDA Colcrys SPL §7 · EMA EPAR · ACR Gout (Regla de clase Estatinas × Colchicina)",
+    ),
+    # 26. v2.46.0: Betahistine (H1 agonist) x H1 Antihistamines (direct receptor antagonism)
+    ClassProductDdiRule(
+        rule_id="cls:betahistine_x_h1_antihistamine",
+        class_a="betahistine_h1_agonist",
+        class_b="h1_antihistamine_all",
+        severity="moderate",
+        mechanism_type="PD",
+        shared_pathways=("Antagonismo farmacodinámico directo sobre el receptor H1 (pérdida mutua de eficacia)",),
+        title_template_es="Betahistina + {drug_b}: antagonismo directo H1 (anulación mutua de eficacia)",
+        patient_title_template_es="{drug_b} bloquea el efecto de Betahistina para el vértigo",
+        patient_summary_template_es=(
+            "Betahistina actúa estimulando los receptores de histamina H1 y {drug_b} los bloquea, por lo que al tomarse juntos se restan eficacia."
+        ),
+        clinical_detail_template_es=(
+            "Antagonismo farmacodinámico directo (AEMPS Betaserc SmPC §4.5): betahistina es análogo de histamina (agonista H1 / antagonista H3) "
+            "y los antihistamínicos H1 ({drug_b}) reducen su eficacia antivertiginosa."
+        ),
+        management_template_es=(
+            "Evitar la asociación simultánea: si se requiere control alérgico nasal con Betahistina activa, priorizar corticoide intranasal o lavado salino."
+        ),
+        red_flag_symptoms_es=("reaparición o persistencia de vértigo rotatorio",),
+        monitoring_labs_es=("Evaluar eficacia clínica del control vertiginoso"),
+        source="AEMPS CIMA Betahistina SmPC §4.5 · EMA EPAR",
+    ),
+    # 27. v2.46.0: Strong CYP3A4 Inhibitors x CGRP Gepants (Rimegepant / Ubrogepant)
+    ClassProductDdiRule(
+        rule_id="cls:strong_3a4i_x_gepant",
+        class_a="strong_cyp3a4_inhibitor",
+        class_b="cgrp_gepant_cyp3a4",
+        severity="major",
+        mechanism_type="PK",
+        shared_pathways=("Inhibición potente CYP3A4/P-gp (aumento 4–9× del AUC del gepante)",),
+        title_template_es="CONTRAINDICADO / EVITAR: {drug_a} eleva drásticamente los niveles de {drug_b} (CYP3A4)",
+        patient_title_template_es="{drug_a} impide que tu cuerpo elimine adecuadamente {drug_b}",
+        patient_summary_template_es=(
+            "{drug_a} bloquea la enzima CYP3A4 necesaria para eliminar {drug_b}, acumulando demasiado medicamento antimigrañoso."
+        ),
+        clinical_detail_template_es=(
+            "FDA Nurtec/Ubrelvy SPL §4/§7 · EMA Vydura EPAR: los inhibidores potentes de CYP3A4 ({drug_a}) multiplican la exposición de rimegepant/ubrogepant "
+            "(contraindicado en Ubrogepant; evitar en Rimegepant)."
+        ),
+        management_template_es=(
+            "Evitar la coadministración de {drug_b} durante el tratamiento con {drug_a}: considerar Lasmiditán (no sustrato CYP3A4), analgésico no-AINE o cambiar el inhibidor CYP3A4."
+        ),
+        red_flag_symptoms_es=("náuseas intensas, somnolencia marcada o malestar persistente",),
+        monitoring_labs_es=("Evaluar alternativa antimigrañosa libre de CYP3A4"),
+        source="FDA Nurtec/Ubrelvy SPL §4/§7 · EMA Vydura EPAR",
+        symmetry_scope="pk_axis_gated",
+    ),
+    # 28. v2.46.0: Lasmiditan x Bradycardia / AV-node agents (FDA Reyvow SPL §5.4)
+    ClassProductDdiRule(
+        rule_id="cls:lasmiditan_x_bradycardia_agent",
+        class_a="lasmiditan_ditan",
+        class_b="bradycardia_av_agent",
+        severity="moderate",
+        mechanism_type="PD",
+        shared_pathways=("Efecto cronotrópico negativo aditivo (descenso de frecuencia cardíaca)",),
+        title_template_es="Lasmiditán + {drug_b}: riesgo aditivo de bradicardia",
+        patient_title_template_es="Vigilar pulso lento o mareo al combinar Lasmiditán con {drug_b}",
+        patient_summary_template_es=(
+            "Lasmiditán puede reducir la frecuencia cardíaca, efecto que se suma al de {drug_b}."
+        ),
+        clinical_detail_template_es=(
+            "FDA Reyvow SPL §5.4/§7: lasmiditán produce reducciones medias de 5–10 lpm de la frecuencia cardíaca que se potencian con "
+            "betabloqueadores, verapamilo, diltiazem, ivabradina o digoxina."
+        ),
+        management_template_es=(
+            "Vigilar frecuencia cardíaca y síntomas de mareo/presíncope; evitar en bradicardia basal sintomática o bloqueo AV avanzado."
+        ),
+        red_flag_symptoms_es=("pulso muy lento, mareo intenso o desmayo",),
+        monitoring_labs_es=("Control clínico de frecuencia cardíaca"),
+        source="FDA Reyvow SPL §5.4 · EMA Rayvow EPAR",
     ),
 )
 

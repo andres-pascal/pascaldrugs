@@ -121,24 +121,49 @@ COUNTRY_ACCESS_MANAGEMENT_PATH_ES: dict[str, str] = {
     "BR": "protocolo PCDT / componente especializado CEAF (SUS/RENAME)",
 }
 
-# Extra hospital-only parenteral INNs beyond the 267-drug JSON matrix (ensures ~380+ drugs have exact route classes)
+# Extra hospital-only parenteral INNs beyond the 267-drug JSON matrix (strictly parenteral-only drugs;
+# v2.46.0 P0: removed dual-route/oral OTC/ophthalmic drugs: phenylephrine, acetylcysteine, cefuroxime,
+# nicardipine, cyclophosphamide, sodium bicarbonate, calcium gluconate, polymyxin b, tocilizumab, naloxone, diazepam, lorazepam!)
 _EXTRA_IV_IM_HOSPITAL_INNS: frozenset[str] = frozenset(
     {
-        "aztreonam", "cefuroxime", "cefoxitin", "cefotaxime", "ceftaroline", "cefiderocol",
-        "meropenem/vaborbactam", "imipenem/cilastatin", "tigecycline", "colistin", "polymyxin b",
+        "aztreonam", "cefoxitin", "cefotaxime", "ceftaroline", "cefiderocol",
+        "meropenem/vaborbactam", "imipenem/cilastatin", "tigecycline", "colistin",
         "dalbavancin", "oritavancin", "anidulafungin", "liposomal amphotericin b",
         "ganciclovir", "foscarnet", "cidofovir", "dobutamine", "dopamine", "vasopressin",
-        "milrinone", "levosimendan", "phenylephrine", "nicardipine", "clevidipine", "adenosine",
+        "milrinone", "levosimendan", "clevidipine", "adenosine",
         "propofol", "dexmedetomidine", "etomidate", "ketamine", "rocuronium", "vecuronium",
         "cisatracurium", "succinylcholine", "sugammadex", "protamine", "idarucizumab",
-        "andexanet alfa", "flumazenil", "naloxone", "acetylcysteine", "mesna",
+        "andexanet alfa", "flumazenil", "mesna",
         "cisplatin", "carboplatin", "oxaliplatin", "paclitaxel", "docetaxel", "doxorubicin",
-        "epirubicin", "cyclophosphamide", "ifosfamide", "gemcitabine", "pemetrexed",
+        "epirubicin", "ifosfamide", "gemcitabine", "pemetrexed",
         "irinotecan", "vincristine", "vinblastine", "rituximab", "trastuzumab", "bevacizumab",
-        "pembrolizumab", "nivolumab", "atezolizumab", "durvalumab", "infliximab", "tocilizumab",
+        "pembrolizumab", "nivolumab", "atezolizumab", "durvalumab", "infliximab",
         "ocrelizumab", "natalizumab", "alemtuzumab", "alteplase", "tenecteplase", "streptokinase",
-        "magnesium sulfate", "sodium bicarbonate", "calcium gluconate", "calcium chloride",
-        "fosphenytoin", "diazepam", "lorazepam",
+        "magnesium sulfate", "calcium chloride",
+        "fosphenytoin",
+    }
+)
+# Dual-route drugs available BOTH orally (outpatient) and IV/IM (hospital/NPO)
+_EXTRA_ORAL_OR_IV_INNS: frozenset[str] = frozenset(
+    {
+        "diazepam", "lorazepam", "furosemide", "cefuroxime", "nicardipine",
+        "cyclophosphamide", "sodium bicarbonate", "calcium gluconate",
+    }
+)
+# Systemic oral drugs whose WHO ATC prefix (D01BA, S01EC, J01DD, R05CB, R01BA, A02BX) would otherwise misclassify them
+_ORAL_STANDARD_OVERRIDE_INNS: frozenset[str] = frozenset(
+    {
+        "phenylephrine", "pseudoephedrine", "acetylcysteine",
+        "griseofulvin", "terbinafine", "acetazolamide",
+        "cefixime", "cefpodoxime", "ceftibuten", "cefdinir", "cefditoren",
+        "sucralfate", "lactulose", "sodium alginate", "nitroglycerin", "calcium folinate",
+    }
+)
+# Topical / intranasal / transdermal / local drugs (including lidocaine patches & ophthalmic polymyxin b)
+_TOPICAL_LOCAL_OVERRIDE_INNS: frozenset[str] = frozenset(
+    {
+        "azelastine", "oxymetazoline", "xylometazoline", "naphazoline",
+        "mometasone", "polymyxin b", "lidocaine", "capsaicin", "naloxone",
     }
 )
 _EXTRA_SUBCUTANEOUS_INNS: frozenset[str] = frozenset(
@@ -149,6 +174,7 @@ _EXTRA_SUBCUTANEOUS_INNS: frozenset[str] = frozenset(
         "alirocumab", "inclisiran", "teriparatide", "romosozumab", "erenumab", "fremanezumab",
         "galcanezumab", "filgrastim", "pegfilgrastim", "epoetin alfa", "darbepoetin alfa",
         "octreotide", "lanreotide", "sumatriptan", "exenatide",
+        "anakinra", "tocilizumab", "tezepelumab", "burosumab",
     }
 )
 _EXTRA_INHALED_INNS: frozenset[str] = frozenset(
@@ -209,6 +235,13 @@ def load_local_availability_matrix() -> dict[str, Any]:
 def classify_route_delivery_class(inn_en: str) -> RouteDeliveryClass:
     """Deterministic delivery-route classification covering all 1,170 INNs (267 matrix + 110+ curated + ATC priors)."""
     inn = (inn_en or "").strip().lower()
+    if inn in _ORAL_STANDARD_OVERRIDE_INNS:
+        return "oral_standard"
+    if inn in _EXTRA_ORAL_OR_IV_INNS:
+        return "oral_or_iv"
+    if inn in _TOPICAL_LOCAL_OVERRIDE_INNS:
+        return "topical_local"
+
     matrix_drugs = load_local_availability_matrix().get("drugs", {})
     if inn in matrix_drugs:
         rc = matrix_drugs[inn].get("route_delivery_class")
@@ -228,7 +261,7 @@ def classify_route_delivery_class(inn_en: str) -> RouteDeliveryClass:
 
     entry = DRUG_BY_INN_EN.get(inn)
     atc = (entry.atc_code or "").upper() if entry else ""
-    if atc.startswith(("D0", "S01", "S02", "S03", "R01AD", "R01AX", "G01")):
+    if atc.startswith(("D0", "S01", "S02", "S03", "R01AA", "R01AC", "R01AD", "R01AX", "G01")):
         return "topical_local"
     if atc.startswith(("R03AC", "R03AK", "R03AL", "R03BA", "R03BB")):
         return "inhaled_respiratory"
@@ -236,7 +269,7 @@ def classify_route_delivery_class(inn_en: str) -> RouteDeliveryClass:
         return "subcutaneous_self"
     if atc.startswith(("J01DH", "J01GB", "J01XA", "J01DD", "J01DE", "J02AX", "B05", "N01A", "M03AC", "C01CA", "L01XA", "L01CD", "L01DB", "L01F")):
         return "iv_im_hospital"
-    if "iv" in t.route_f_sys and "oral" not in t.route_f_sys:
+    if "iv" in t.route_f_sys and "oral" not in t.route_f_sys and "topical" not in t.route_f_sys and "transdermal" not in t.route_f_sys:
         return "iv_im_hospital"
     if "iv" in t.route_f_sys and "oral" in t.route_f_sys:
         return "oral_or_iv"

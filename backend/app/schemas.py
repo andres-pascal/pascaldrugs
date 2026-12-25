@@ -2361,6 +2361,7 @@ class RegimenOptimizeRequest(AnalyzeRequest):
     local_formulary_overlay: LocalFormularyOverlayInput | None = None
     cima_shortage_inns: list[str] = Field(default_factory=list, max_length=40)
     external_condition_lines: list[ExternalConditionAlternativeLineInput] = Field(default_factory=list, max_length=12)
+    drug_combo_origins: dict[str, str] = Field(default_factory=dict, max_length=40)
 
 
 class ExcludedCandidateItem(BaseModel):

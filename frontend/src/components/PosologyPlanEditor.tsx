@@ -167,9 +167,36 @@ export function PosologyPlanEditor({
       const saved = existingByKey.get(key);
       const ref = refByInn[key];
       if (saved) {
+        // v2.46.0: if saved entry is an unedited placeholder (dose_value==null, default unit "mg") and fresh
+        // AnalyzeResponse brought a specific canonical unit (e.g. "puff" for Mometasone, "mL" for Sodium Alginate)
+        // or frequency (e.g. "q8h"), hydrate cleanly without clobbering any clinician-entered dose!
+        const firstTypical = ref?.typical_regimens?.[0];
+        const shouldHydrateUnit =
+          saved.dose_value == null &&
+          saved.dose_unit === "mg" &&
+          Boolean(ref?.canonical_unit) &&
+          ref.canonical_unit !== "mg";
+        const shouldHydrateFreq =
+          saved.dose_value == null &&
+          saved.frequency_code === "q24h_am" &&
+          Boolean(firstTypical?.frequency_code || ref?.default_frequency_code) &&
+          (firstTypical?.frequency_code || ref?.default_frequency_code) !== "q24h_am";
+        const hydratedEntry: AgreedDrugPosology =
+          shouldHydrateUnit || shouldHydrateFreq
+            ? {
+                ...saved,
+                dose_value: firstTypical?.dose_value ?? saved.dose_value,
+                dose_unit: shouldHydrateUnit
+                  ? ((firstTypical?.unit || ref?.canonical_unit || saved.dose_unit) as AgreedDrugPosology["dose_unit"])
+                  : saved.dose_unit,
+                frequency_code: shouldHydrateFreq
+                  ? ((firstTypical?.frequency_code || ref?.default_frequency_code || saved.frequency_code) as AgreedDrugPosology["frequency_code"])
+                  : saved.frequency_code,
+              }
+            : saved;
         rows.push({
           key,
-          entry: saved,
+          entry: hydratedEntry,
           isCommitted: true,
           isAddedExtra: false,
           previousRawDose: ds.drug.raw_dose_text || null,

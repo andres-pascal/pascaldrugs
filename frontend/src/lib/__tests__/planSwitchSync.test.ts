@@ -398,12 +398,12 @@ describe("planSwitchSync (Conductas acordadas -> Posología)", () => {
     expect(res.nextPlan.follow_up_labs.some((l) => l.includes("Albúmina"))).toBe(true);
     expect(res.nextPlan.follow_up_labs.some((l) => l.includes("Presión arterial"))).toBe(true);
     expect(res.batchMutations).toHaveLength(2);
-    expect(res.batchMutations[0]).toEqual({
+    expect(res.batchMutations[0]).toMatchObject({
       kind: "swap",
       replaceDrugName: "Amitriptilina",
       addDrugName: "Venlafaxina",
     });
-    expect(res.batchMutations[1]).toEqual({
+    expect(res.batchMutations[1]).toMatchObject({
       kind: "pause",
       drugName: "Hidroclorotiazida",
       resumeDays: null,

@@ -1964,6 +1964,25 @@ def _apply_v2370_class_symmetry_hydration() -> None:
             tags.add("sgc_stimulator")
         if any(c.startswith("G04BE") for c in atc_up):
             tags.add("pde5_inhibitor")
+        # v2.46.0 P0: ensure ALL DHP CCBs (incl. felodipine, nicardipine), RAAS blockers & systemic beta-blockers
+        # carry 'antihypertensive' so oral pressor decongestants (phenylephrine) never leave false-clean CCBs!
+        if any(c.startswith(("C08CA", "C09AA", "C09CA", "C07AA", "C07AB", "C07AG")) for c in atc_up):
+            tags.add("antihypertensive")
+
+    # v2.46.0 P0: azelastine intranasal CNS sedation caution (FDA Astepro SPL) & mirabegron pressor caution
+    PD_RISK_TAGS.setdefault("azelastine", set()).add("cns_depression")
+    PD_RISK_TAGS.setdefault("mirabegron", set()).add("pressor_caution")
+    RENAL_ALERTS_ES.setdefault("rimegepant", {})["severe_ckd"] = (
+        "Evitar rimegepant en enfermedad renal terminal (TFGe <15 mL/min o hemodiálisis; FDA Nurtec SPL §8.6)."
+    )
+    PREGNANCY_ALERTS_ES.setdefault(
+        "rimegepant",
+        "Datos limitados en gestación humana (antagonista CGRP): evitar uso rutinario y valorar alternativas de referencia obstétrica (FDA SPL §8.1).",
+    )
+    LACTATION_ALERTS_ES.setdefault(
+        "rimegepant",
+        "Excreción muy baja en leche materna, pero datos clínicos limitados en recién nacidos: valorar beneficio/riesgo o alternativa compatible (sumatriptán).",
+    )
 
     # Backfill verified missing sibling PK enzyme roles (FDA SPL / EMA EPAR) without duplicating existing entries
     sibling_pk_roles: dict[str, list[EnzymeRoleSpec]] = {
@@ -1990,6 +2009,9 @@ def _apply_v2370_class_symmetry_hydration() -> None:
         ],
         "gliclazide": [
             EnzymeRoleSpec("CYP2C9", "substrate", "major", note_es="Sustrato principal CYP2C9 (riesgo de hipoglucemia severa con inhibidores CYP2C9)"),
+        ],
+        "nebivolol": [
+            EnzymeRoleSpec("CYP2D6", "substrate", "sensitive", note_es="Sustrato sensible CYP2D6 (inhibidores CYP2D6 como mirabegrón, fluoxetina o bupropión elevan su exposición y bradicardia)."),
         ],
     }
     for inn, specs in sibling_pk_roles.items():

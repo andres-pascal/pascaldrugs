@@ -165,7 +165,8 @@
           "blocked_inns": [
             "haloperidol", "metoclopramide", "risperidone", "chlorpromazine", "levomepromazine",
             "fluphenazine", "zuclopenthixol", "sulpiride", "amisulpride", "tiapride",
-            "paliperidone", "olanzapine", "cinitapride"
+            "paliperidone", "olanzapine", "cinitapride",
+            "flunarizine", "cinnarizine", "levosulpiride"
           ],
           "blocked_actions": [],
           "applies_when_source_inns": [],

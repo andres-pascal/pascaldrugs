@@ -682,9 +682,19 @@ def build_posology_reference_for_drug(
                         )
                     )
 
-        # Pediatric contraindication & weight-based daily cap folding
-        if is_ped and spec.pediatric_contra_note_es:
-            if profile.pediatric_sub_band in ("0-2", "3-5", "6-11") or inn_en == "aspirin":
+        # Pediatric contraindication & weight-based daily cap folding (v2.46.0 P0: sync is_contra with organ_severity_taxonomy!)
+        if is_ped:
+            from app.data.organ_severity_taxonomy import classify_pediatric_alert_tier
+
+            if classify_pediatric_alert_tier(inn_en, profile.pediatric_sub_band) == "contraindicated_avoid":
+                is_contra = True
+                contra_reason = (
+                    spec.pediatric_contra_note_es
+                    or f"{display_name} está contraindicado en este grupo etario pediátrico (FDA/EMA/AAP)."
+                )
+            if spec.pediatric_contra_note_es and (
+                profile.pediatric_sub_band in ("0-2", "3-5", "6-11") or inn_en == "aspirin" or is_contra
+            ):
                 organ_cues.insert(0, f"{_tr(norm_lang, 'Pediatría', 'Pediatrics', 'Pediatria')}: {spec.pediatric_contra_note_es}")
         if (
             is_ped

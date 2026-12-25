@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import collections
 import contextvars
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from itertools import combinations
@@ -232,7 +233,7 @@ _HOSPITAL_MECHANISM_SHORT_ES: dict[str, str] = {
 # ---------------------------------------------------------------------------
 CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
     "acid_suppression": (
-        "Supresión ácida / gastroprotección (IBP, P-CAB, Anti-H2, antiácido local)",
+        "Supresión ácida / gastroprotección (IBP, P-CAB, Anti-H2, barrera física)",
         (
             "omeprazole",
             "esomeprazole",
@@ -244,11 +245,16 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
             "vonoprazan",
             "famotidine",
             "almagate",
+            "sodium alginate",
         ),
     ),
     "statins_lipids": (
         "Control lipídico / prevención cardiovascular",
         ("simvastatin", "atorvastatin", "rosuvastatin", "pravastatin", "pitavastatin", "ezetimibe"),
+    ),
+    "lipids_non_statin": (
+        "Dislipidemia no estatina / hipertrigliceridemia",
+        ("gemfibrozil", "fenofibrate", "bezafibrate", "icosapent ethyl", "bempedoic acid", "ezetimibe"),
     ),
     "neuropathic_pain": (
         "Dolor neuropático / profilaxis migraña",
@@ -259,6 +265,7 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
         (
             "fluoxetine",
             "paroxetine",
+            "fluvoxamine",
             "citalopram",
             "escitalopram",
             "sertraline",
@@ -330,6 +337,10 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
         "Terapia antibiótica respiratoria / comunitaria",
         ("clarithromycin", "erythromycin", "azithromycin", "amoxicillin", "doxycycline", "levofloxacin", "moxifloxacin"),
     ),
+    "antibiotics_uti": (
+        "Antimicrobianos comunitarios ITU (ahorradores de fluoroquinolonas / folatos)",
+        ("ciprofloxacin", "norfloxacin", "trimethoprim", "fosfomycin", "nitrofurantoin", "cephalexin", "pivmecillinam"),
+    ),
     "antibiotics_hospital_pseudomonal": (
         "Cobertura antipseudomónica hospitalaria",
         ("piperacillin/tazobactam", "cefepime", "meropenem", "ceftazidime"),
@@ -338,18 +349,99 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
         "Cobertura Gram-positivo / MRSA hospitalaria",
         ("linezolid", "vancomycin", "daptomycin"),
     ),
+    "nasal_congestion_rhinitis": (
+        "Descongestión nasal / rinitis (alternativas locales no presoras)",
+        (
+            "phenylephrine",
+            "pseudoephedrine",
+            "beclometasone",
+            "mometasone",
+            "azelastine",
+            "desloratadine",
+            "bilastine",
+            "cetirizine",
+            "loratadine",
+            "fexofenadine",
+        ),
+    ),
     "antihistamines": (
-        "Antihistamínicos H1 (alergia / prurito)",
+        "Antihistamínicos H1 (alergia / prurito / rinitis · 2.ª gen. no sedante)",
         (
             "chlorpheniramine",
+            "dexchlorpheniramine",
             "hydroxyzine",
             "diphenhydramine",
+            "doxylamine",
+            "promethazine",
             "cetirizine",
+            "levocetirizine",
             "loratadine",
             "desloratadine",
             "fexofenadine",
             "bilastine",
+            "rupatadine",
+            "azelastine",
         ),
+    ),
+    "antitussives": (
+        "Antitusígenos (periféricos sin riesgo serotoninérgico ni CYP2D6)",
+        ("dextromethorphan", "cloperastine", "levodropropizine", "benzonatate"),
+    ),
+    "gi_antispasmodics": (
+        "Antiespasmódicos digestivos (alternativas sin carga anticolinérgica)",
+        ("scopolamine butylbromide", "dicycloverine", "pargeverine", "mebeverine", "trimebutine", "pinaverium"),
+    ),
+    "muscle_relaxants": (
+        "Relajantes musculares (menor carga anticolinérgica / sin choque CYP1A2)",
+        ("cyclobenzaprine", "orphenadrine", "carisoprodol", "tizanidine", "methocarbamol", "tolperisone", "baclofen"),
+    ),
+    "oab_bladder": (
+        "Vejiga hiperactiva (agonistas beta-3 sin carga ACB / amina cuaternaria)",
+        ("oxybutynin", "tolterodine", "solifenacin", "fesoterodine", "mirabegron", "vibegron", "trospium"),
+    ),
+    "migraine_acute": (
+        "Tratamiento agudo de migraña (gepantes / ditanes sin vasoconstricción)",
+        ("sumatriptan", "rizatriptan", "zolmitriptan", "eletriptan", "naratriptan", "almotriptan", "frovatriptan", "rimegepant", "ubrogepant", "lasmiditan"),
+    ),
+    "antiemetics_prokinetics": (
+        "Antieméticos y procinéticos (alternativas sin bloqueo D2 central)",
+        ("metoclopramide", "domperidone", "ondansetron", "granisetron", "palonosetron", "mosapride", "prucalopride"),
+    ),
+    "laxatives": (
+        "Laxantes (osmóticos seguros neutros en potasio)",
+        ("bisacodyl", "senna glycosides", "sodium picosulfate", "macrogol", "lactulose"),
+    ),
+    "vertigo": (
+        "Antivertiginosos (betahistina no sedante sin parkinsonismo)",
+        ("dimenhydrinate", "cinnarizine", "flunarizine", "sulpiride", "betahistine"),
+    ),
+    "antidiarrheals": (
+        "Antidiarreicos (antisecretores sin enlentecer tránsito ni P-gp)",
+        ("loperamide", "racecadotril", "diosmectite"),
+    ),
+    "dementia": (
+        "Deterioro cognitivo / demencia (perfil QTc y CYP)",
+        ("donepezil", "galantamine", "rivastigmine", "memantine"),
+    ),
+    "glaucoma": (
+        "Glaucoma oftálmico (alternativas sin bloqueo beta sistémico)",
+        ("timolol", "betaxolol", "carteolol", "latanoprost", "bimatoprost", "travoprost", "dorzolamide", "brinzolamide", "brimonidine"),
+    ),
+    "corticosteroids_systemic": (
+        "Corticoides sistémicos (sin inducción potente CYP3A4)",
+        ("dexamethasone", "prednisolone", "methylprednisolone", "prednisone"),
+    ),
+    "osteoporosis": (
+        "Antirresortivos en osteoporosis (alternativas en ERC grave / esofagitis)",
+        ("alendronate", "risedronate", "ibandronate", "zoledronic acid", "denosumab", "raloxifene"),
+    ),
+    "hyperthyroidism": (
+        "Antitiroideos (metimazol 1.ª línea; PTU solo 1.er trimestre embarazo)",
+        ("methimazole", "carbimazole", "propylthiouracil"),
+    ),
+    "alcohol_use_disorder": (
+        "Trastorno por uso de alcohol (acamprosato sin hepatotoxicidad ni choque opioide)",
+        ("naltrexone", "disulfiram", "acamprosate"),
     ),
     "antiepileptics": (
         "Antiepilépticos / estabilización neuronal",
@@ -368,8 +460,8 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
         ("ketoconazole", "itraconazole", "voriconazole", "fluconazole", "micafungin"),
     ),
     "sedatives_hypnotics": (
-        "Ansiolíticos / hipnóticos (perfil metabólico y sedación)",
-        ("diazepam", "alprazolam", "clonazepam", "lorazepam", "zolpidem", "zopiclone", "trazodone"),
+        "Ansiolíticos / hipnóticos (alternativas sin modulación GABA-A / menor riesgo de caídas)",
+        ("diazepam", "alprazolam", "clonazepam", "lorazepam", "lormetazepam", "temazepam", "zolpidem", "zopiclone", "melatonin", "ramelteon", "daridorexant", "suvorexant", "trazodone"),
     ),
     "gout_urate": (
         "Hipouricemiantes (control de gota)",
@@ -994,6 +1086,11 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
 
     from app.data.drugs_es import split_multi_drug_input
 
+    combo_origins_low = {
+        (k or "").strip().lower(): (v or "").strip()
+        for k, v in (getattr(req, "drug_combo_origins", None) or {}).items()
+        if (k or "").strip() and (v or "").strip()
+    }
     country_iso2 = req.profile.country_iso2
     for raw_name, purpose_code, condition_id, is_chronic, is_paused, treatment_stage, confirmed_formulation in seen_entries:
         if not raw_name or is_paused:
@@ -1030,6 +1127,7 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
                     is_chronic,
                     treatment_stage,
                     confirmed_formulation=confirmed_formulation,
+                    source_combo_brand=combo_origins_low.get(hit.inn_en.lower()),
                 )
                 continue
             low = part.lower()
@@ -1042,6 +1140,7 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
                     is_chronic,
                     treatment_stage,
                     confirmed_formulation=confirmed_formulation,
+                    source_combo_brand=combo_origins_low.get(low),
                 )
     return out
 
@@ -1594,28 +1693,46 @@ def _evaluate_regimen_snapshot(
             continue
         seen_contra_inns.add(d_item.inn_en)
         is_contra, raw_reason, ref_inn_es = _get_posology_contra(d_item, profile, lang)
-        # v2.36.1 P1-1: explicit pregnancy/lactation DOAC & pediatric <12 yr Boxed Warning contraindications
+        # v2.46.0 P0: unified G5 pediatric / pregnancy / lactation contraindication enforcement via organ_severity_taxonomy!
         if not is_contra:
-            if profile.pregnant and d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban"):
-                is_contra = True
-                raw_reason = "ACOD contraindicado/evitar en embarazo; guías ASH/ESC/ACOG recomiendan transición a HBPM (enoxaparina)"
-                ref_inn_es = d_item.inn_es
-            elif profile.lactating and d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "methotrexate"):
-                is_contra = True
-                raw_reason = (
-                    "Estrictamente contraindicado en lactancia materna (riesgo citotóxico en el lactante)"
-                    if d_item.inn_en == "methotrexate"
-                    else "ACOD evitado en lactancia materna; guías ASH/ESC/LactMed recomiendan HBPM (enoxaparina) o warfarina"
-                )
-                ref_inn_es = d_item.inn_es
-            elif (
-                profile.age_band == "0-17"
-                and profile.pediatric_sub_band in ("0-2", "3-5", "6-11")
-                and d_item.inn_en in ("codeine", "tramadol")
-            ):
-                is_contra = True
-                raw_reason = "FDA Boxed Warning: contraindicado en menores de 12 años por riesgo de depresión respiratoria dependiente de CYP2D6"
-                ref_inn_es = d_item.inn_es
+            from app.data.cyp_phenoconversion import LACTATION_ALERTS_ES, PREGNANCY_ALERTS_ES
+            from app.data.organ_severity_taxonomy import (
+                classify_lactation_alert_tier,
+                classify_pediatric_alert_tier,
+                classify_pregnancy_alert_tier,
+            )
+
+            if profile.pregnant:
+                if d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban"):
+                    is_contra = True
+                    raw_reason = "ACOD contraindicado/evitar en embarazo; guías ASH/ESC/ACOG recomiendan transición a HBPM (enoxaparina)"
+                    ref_inn_es = d_item.inn_es
+                elif classify_pregnancy_alert_tier(d_item.inn_en, in_pregnancy_alerts_dict=(d_item.inn_en in PREGNANCY_ALERTS_ES)) == "contraindicated_avoid":
+                    is_contra = True
+                    raw_reason = PREGNANCY_ALERTS_ES.get(d_item.inn_en) or "Contraindicado durante el embarazo por riesgo fetal/teratogenicidad (FDA/EMA)"
+                    ref_inn_es = d_item.inn_es
+            elif profile.lactating:
+                if d_item.inn_en in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "methotrexate"):
+                    is_contra = True
+                    raw_reason = (
+                        "Estrictamente contraindicado en lactancia materna (riesgo citotóxico en el lactante)"
+                        if d_item.inn_en == "methotrexate"
+                        else "ACOD evitado en lactancia materna; guías ASH/ESC/LactMed recomiendan HBPM (enoxaparina) o warfarina"
+                    )
+                    ref_inn_es = d_item.inn_es
+                elif classify_lactation_alert_tier(d_item.inn_en, in_lactation_alerts_dict=(d_item.inn_en in LACTATION_ALERTS_ES)) == "contraindicated_avoid":
+                    is_contra = True
+                    raw_reason = LACTATION_ALERTS_ES.get(d_item.inn_en) or "Contraindicado durante la lactancia materna (FDA/EMA/LactMed)"
+                    ref_inn_es = d_item.inn_es
+            elif profile.age_band == "0-17":
+                if classify_pediatric_alert_tier(d_item.inn_en, profile.pediatric_sub_band) == "contraindicated_avoid":
+                    is_contra = True
+                    raw_reason = (
+                        "FDA Boxed Warning: contraindicado en menores de 12 años por riesgo de depresión respiratoria dependiente de CYP2D6"
+                        if d_item.inn_en in ("codeine", "tramadol")
+                        else "Contraindicado en el grupo etario pediátrico del paciente (FDA Boxed / EMA SmPC / AAP)"
+                    )
+                    ref_inn_es = d_item.inn_es
         if not is_contra:
             continue
         reason = raw_reason or "Contraindicado en el perfil actual"
@@ -1882,14 +1999,30 @@ def _describe_mbe_and_disease_fit(
     inn_en: str,
     active_disease_codes: list[str],
     country_iso2: str,
+    profile: PatientProfileInput | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
+    source_inn_en: str | None = None,
 ) -> tuple[str, str | None, int]:
-    """Return (mbe_basis_es, grade_es, mbe_bonus_score) aligned to current patient diseases & guidelines."""
+    """Return (mbe_basis_es, grade_es, mbe_bonus_score) aligned to current patient age, sex, pregnancy & active diseases."""
     roles = DRUG_GUIDELINE_ROLES_MULTI.get(inn_en, ())
     country = COUNTRIES.get(country_iso2.upper())
     country_tag = country.name_es if country else country_iso2.upper()
+    cond_set = set(active_condition_ids or [])
 
-    # Disease-specific clinical guardrails (e.g. NEVER recommend Famotidine / Almagate for H. pylori eradication!)
-    if "h_pylori" in active_disease_codes and inn_en in ("famotidine", "almagate"):
+    # Disease-specific & OTC/symptomatic clinical guardrails (v2.46.0: prevents pediatric/ADHD leaks onto adults!)
+    if source_inn_en in ("phenylephrine", "pseudoephedrine") and inn_en in ("beclometasone", "ciclesonide"):
+        return (
+            f"Corticoide intranasal sin efecto presor y de mínima dependencia CYP3A4 (compatible incluso con eritromicina, claritromicina o ritonavir · ARIA 2024 · ESC HTA · {country_tag}).",
+            "ARIA 2024 · Nasal no-CYP3A4",
+            16,
+        )
+    if source_inn_en in ("phenylephrine", "pseudoephedrine") and inn_en in ("mometasone", "fluticasone", "budesonide"):
+        return (
+            f"Corticoide intranasal de 1.ª línea para congestión nasal sin efecto presor sobre la PA (ARIA 2024 · sin inhibidores potentes CYP3A4 · {country_tag}).",
+            "ARIA 2024 · 1.ª línea nasal",
+            15,
+        )
+    if "h_pylori" in active_disease_codes and inn_en in ("famotidine", "almagate", "sodium alginate"):
         return (
             "No indicado para erradicación de H. pylori (requiere IBP potente sin choque CYP2C19, ej. Rabeprazol o Pantoprazol · Maastricht VI).",
             "No apto H. pylori",
@@ -1907,6 +2040,26 @@ def _describe_mbe_and_disease_fit(
             "Rescate sintomático",
             2,
         )
+    if inn_en == "sodium alginate":
+        return (
+            f"Barrera física antirreflujo sin alterar pH gástrico ni CYP (ACG GERD · vigilar carga de sodio en IC-FEr, cirrosis/ascitis o ERC grave · {country_tag}).",
+            "Barrera física ACG",
+            10,
+        )
+    if inn_en in ("phenylephrine", "pseudoephedrine") and (profile is None or profile.age_band != "0-17"):
+        return (
+            f"Descongestionante simpaticomimético oral presor: evitar en HTA, cardiopatía o polifarmacia con antihipertensivos/ATC; priorizar lavado nasal salino, corticoide intranasal sin choque CYP3A4 o antihistamínico 2.ª gen. (ESC HTA 2024 · ARIA 2024 · FDA SPL · {country_tag}).",
+            "Evitar presor OTC (ESC/ARIA)",
+            -25,
+        )
+    if inn_en in ("chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "promethazine", "hydroxyzine") and (
+        profile is None or profile.age_band != "0-17"
+    ):
+        return (
+            f"Antihistamínico H1 de 1.ª generación sedante/anticolinérgico: guías ARIA 2024 y seguridad clínica recomiendan preferir 2.ª generación no sedante (desloratadina, bilastina, fexofenadina, cetirizina, loratadina · {country_tag}).",
+            "Preferir 2.ª gen. (ARIA 2024)",
+            -20,
+        )
     if "neuropathic_pain" in active_disease_codes and inn_en in ("duloxetine", "pregabalin", "gabapentin", "nortriptyline"):
         return (
             f"1.ª línea MBE en dolor neuropático (NeuPSIG / NICE / Guía clínica {country_tag}) con menor carga anticolinérgica que amitriptilina.",
@@ -1918,30 +2071,97 @@ def _describe_mbe_and_disease_fit(
     for dc in active_disease_codes:
         target_gids.update(_DISEASE_TO_GUIDELINE_IDS.get(dc, ()))
 
+    is_ped = bool(profile and profile.age_band == "0-17")
+    is_preg_or_lact = bool(profile and (profile.pregnant or profile.lactating))
+    is_female = bool(profile and profile.sex == "female")
+    is_male = bool(profile and profile.sex == "male")
+    has_tb_or_hiv_ctx = bool(
+        cond_set & {"tuberculosis_active_rize", "hiv_art_core"}
+        or any(dc in ("hiv_tb", "tuberculosis", "hiv") for dc in active_disease_codes)
+    )
+    has_onco_ctx = "oncology_transplant" in active_disease_codes or bool(
+        cond_set & {"oncology_fluoropyrimidine", "transplant_cni_mtor"}
+    )
+
+    def _is_role_context_compatible(r_obj: object, gid_val: str) -> bool:
+        lbl_low = (
+            f"{getattr(r_obj, 'treatment_line_label_es', '')} "
+            f"{getattr(r_obj, 'guideline_short_es', '')} "
+            f"{getattr(r_obj, 'clinical_context_es', '')}"
+        ).lower()
+        # 1. Never leak pediatric / ADHD guideline onto adults!
+        if gid_val == "pediatrics_acute_stewardship_who_aap" and not is_ped:
+            return False
+        # 2. Never leak obstetric/gestational roles onto non-pregnant/non-lactating patients (especially men!)
+        if not is_preg_or_lact and any(tok in lbl_low for tok in ("embaraz", "gestac", "preeclamps", "obstétric", "obstetric")):
+            return False
+        if gid_val == "womens_health_contraception_menopause_who_ims" and is_male:
+            return False
+        # 3. Never leak male LUTS / prostate roles onto female patients
+        if gid_val == "urology_bph_oab_eau_aua" and is_female and any(tok in lbl_low for tok in ("luts", "hpb", "próstat", "prostat", "male")):
+            return False
+        # 4. Never leak TB-MDR / BPaLM (e.g. moxifloxacin/linezolid) onto non-TB infections when another role exists
+        if gid_val in ("hiv_tb_who_consolidated", "tb_mdr_malaria_tropical_who") and not has_tb_or_hiv_ctx:
+            if any(
+                (getattr(other, "guideline_id", "") or "") not in ("hiv_tb_who_consolidated", "tb_mdr_malaria_tropical_who", "pediatrics_acute_stewardship_who_aap")
+                for other in roles
+            ):
+                return False
+        # 5. Never leak oncology roles onto non-oncology patients when a non-oncology role exists
+        if gid_val == "oral_oncology_targeted_esmo_asco_fda" and not has_onco_ctx:
+            if any(
+                (getattr(other, "guideline_id", "") or "") not in ("oral_oncology_targeted_esmo_asco_fda", "pediatrics_acute_stewardship_who_aap")
+                for other in roles
+            ):
+                return False
+        # 6. Never leak ophthalmic glaucoma EGS onto systemic drugs (e.g. acetazolamide/ofloxacin) if non-ophthalmic role exists
+        if gid_val == "ophthalmology_glaucoma_egs_aao" and inn_en in ("acetazolamide", "ofloxacin", "atropine"):
+            if any(
+                (getattr(other, "guideline_id", "") or "") != "ophthalmology_glaucoma_egs_aao"
+                for other in roles
+            ):
+                return False
+        return True
+
     best_role = None
-    best_bonus = -999
+    best_select_score = -999
+    best_bonus = 0
     for r in roles:
         gid = getattr(r, "guideline_id", "") or ""
+        if not _is_role_context_compatible(r, gid):
+            continue
         g_obj = GUIDELINE_BY_ID.get(gid)
         matches_disease = bool(target_gids and gid in target_gids)
         line_code = getattr(r, "treatment_line_code", "")
+        # Separate ranking penalty (`mbe_bonus`) from citation relevance (`select_score`) so active-disease
+        # `avoid_caution` (e.g. moxifloxacin OMS Watch in infection_acute) ALWAYS beats unrelated TB-MDR!
         if line_code == "avoid_caution":
-            bonus = -25
+            rank_bonus = -25
+            select_score = (40 if matches_disease else 0) + 1
         else:
-            bonus = 14 if line_code in ("first_line", "first_line_comorbidity") else (8 if line_code == "second_line" else 3)
+            rank_bonus = 14 if line_code in ("first_line", "first_line_comorbidity") else (8 if line_code == "second_line" else 3)
             if matches_disease:
-                bonus += 10
-        if bonus > best_bonus:
-            best_bonus = bonus
+                rank_bonus += 10
+            select_score = (40 if matches_disease else 0) + (
+                14 if line_code in ("first_line", "first_line_comorbidity") else (8 if line_code == "second_line" else 4)
+            )
+        if select_score > best_select_score:
+            best_select_score = select_score
+            best_bonus = rank_bonus
             best_role = (r, g_obj, matches_disease)
-    if best_bonus == -999:
-        best_bonus = 0
 
     if best_role:
         r, g_obj, matches_disease = best_role
         line_lbl = getattr(r, "treatment_line_label_es", "Guía vigente")
         grade = getattr(r, "recommendation_grade_es", None) or "Guía MBE"
-        org = f"{g_obj.organization} ({g_obj.evidence_year})" if g_obj else getattr(r, "guideline_short_es", "Guía clínica")
+        # v2.46.0: Prefer specific `r.guideline_short_es` over broad umbrella `g_obj.organization`
+        # (prevents umbrella packs like "AAP · NICE NG87 (TDAH)" from leaking onto unrelated drugs!)
+        short_es = (getattr(r, "guideline_short_es", "") or "").strip()
+        if short_es:
+            has_year = bool(re.search(r"\b20\d{2}\b", short_es))
+            org = f"{short_es} ({g_obj.evidence_year})" if (g_obj and not has_year) else short_es
+        else:
+            org = f"{g_obj.organization} ({g_obj.evidence_year})" if g_obj else "Guía clínica"
         match_tag = " · alineado a enfermedad actual" if matches_disease else ""
         return (
             f"{line_lbl} — {org}{match_tag} (verificar disponibilidad {country_tag}).",
@@ -2233,19 +2453,22 @@ def _gather_candidate_substitutes(
             _add(ebm_inn)
 
     # 3. Fast ATC-4 structural peers (covers homogeneous single-mechanism ATC-4 classes across 1,170 INNs!)
-    # Guardrail (v2.31.3): restrict blind ATC-4 expansion to _SAFE_HOMOGENEOUS_DUP_ATC4 (blocks ALL WHO
-    # "Other/Miscellaneous" junk-drawer buckets like C01EB Ivabradine->Adenosine IV, C01CA vasopressors, B01AC Iloprost!)
+    # Guardrail (v2.46.0): restrict blind ATC-4 peer expansion to SAFE_HOMOGENEOUS_ATC4 (excluding C01BA/BC/BD,
+    # R01BA mirror decongestants, R03BB SAMA/LAMA, sotalol in C07AA, and lasmiditan in N02CC!).
     src_entry = DRUG_BY_INN_EN.get(src_inn)
     src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
     if (
         len(src_atc) >= 5
-        and src_atc[:5] in _SAFE_HOMOGENEOUS_DUP_ATC4
+        and src_atc[:5] in SAFE_HOMOGENEOUS_ATC4
         and src_inn not in _PROTECTED_ANCHOR_INNS
+        and src_inn not in ("sotalol", "lasmiditan", "codeine")
         and not src_atc.startswith("B01AC")
         and not any(src_atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES)
     ):
         atc4_map = _get_atc4_members()
         for peer in atc4_map.get(src_atc[:5], ()):
+            if peer in ("sotalol", "lasmiditan") and src_atc[:5] in ("C07AA", "N02CC"):
+                continue
             _add(peer)
 
     # Prioritize real 34-country availability (`country_health_systems.py`) + clean-PK candidates (Ola 2!) & cap at 12 per drug
@@ -2846,6 +3069,123 @@ def _build_mbe_pgx_guideline_fallback_options(
                 )
             )
 
+    # 1b. v2.46.0: Symptomatic OTC / Pressor Decongestant / Beers Sedating & PDE5+Nitrate Deprescribing (Peldaño 3!)
+    # Includes atomic FDC component-stripping guidance when `source_drug.source_combo_brand` is set (e.g. Dolex Gripa / Tapsin)!
+    _OTC_PRESSOR_INNS = frozenset({"phenylephrine", "pseudoephedrine"})
+    _OTC_SEDATING_H1_INNS = frozenset(
+        {"chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "promethazine", "hydroxyzine"}
+    )
+    _OTC_SYMPTOMATIC_BEERS_INNS = frozenset(
+        {"dextromethorphan", "cloperastine", "cyclobenzaprine", "orphenadrine", "carisoprodol", "bisacodyl", "senna glycosides", "sodium picosulfate"}
+    )
+    _PDE5_INNS = frozenset({"sildenafil", "tadalafil", "vardenafil"})
+    _NITRATE_INNS = frozenset({"isosorbide mononitrate", "isosorbide dinitrate", "nitroglycerin", "nicorandil"})
+    inns_present_now = {d.inn_en for d in baseline_drugs}
+    is_pde5_nitrate_clash = src_inn in _PDE5_INNS and bool(inns_present_now & _NITRATE_INNS)
+    otc_dep_id = f"opt_mbe_deprescribe_otc:{src_inn}"
+    if (
+        (
+            src_inn in _OTC_PRESSOR_INNS
+            or src_inn in _OTC_SEDATING_H1_INNS
+            or src_inn in _OTC_SYMPTOMATIC_BEERS_INNS
+            or is_pde5_nitrate_clash
+        )
+        and not is_dep_blocked
+        and otc_dep_id not in existing_option_ids
+        and bool(baseline_sim.alert_labels_by_drug.get(src_inn))
+    ):
+        without_src = [d for d in baseline_drugs if d.inn_en != src_inn]
+        if without_src:
+            cov_after = evaluate_pathology_coverage(
+                baseline_drugs,
+                without_src,
+                active_disease_codes,
+                profile,
+            )
+            if cov_after.all_essential_covered:
+                sim_after = _evaluate_regimen_snapshot(without_src, profile, biogeog_group, lang, sim_cache=sim_cache)
+                score_diff = baseline_sim.counts.total_risk_score - sim_after.counts.total_risk_score
+                red_pct = max(0, min(100, round(100 * score_diff / base_score))) if score_diff > 0 else 0
+                resolves = [lbl for k, lbl in baseline_sim.all_alert_keys.items() if k not in sim_after.all_alert_keys]
+                if score_diff > 0 and resolves:
+                    pgx_txt = _describe_pgx_context(src_inn, None, profile, action_type="deprescribe")
+                    shifts, sh_status, sh_warns = (
+                        compute_organ_convergence_diff(baseline_sim.organ_load, sim_after.organ_load)
+                        if (baseline_sim.organ_load and sim_after.organ_load)
+                        else ([], "none", [])
+                    )
+                    combo_brand = (source_drug.source_combo_brand or "").strip()
+                    combo_short = combo_brand.split(" (")[0].strip() if combo_brand else ""
+                    if src_inn in _OTC_PRESSOR_INNS:
+                        if combo_short:
+                            otc_title = f"Retirar {combo_short} combinado y conservar solo Paracetamol monofármaco (sin {src_es} presora)"
+                            otc_timing = f"Cambiar caja {combo_short} por Paracetamol solo + lavado nasal salino (sin {src_es})"
+                        else:
+                            otc_title = f"Retirar {src_es} (descongestionante presor) y usar medidas locales no presoras (lavado nasal salino)"
+                            otc_timing = f"Suspender {src_es} oral; preferir suero fisiológico nasal o spray nasal no presor"
+                        otc_mech = "Elimina el agonismo alfa-1 adrenérgico presor responsable de los cruces con antihipertensivos y antidepresivos sin afectar el tratamiento de base."
+                        otc_mbe = f"ESC HTA 2024 · ARIA 2024 · FDA SPL: evitar descongestionantes simpaticomiméticos orales en HTA o polifarmacia presora; priorizar lavado nasal salino o terapia nasal local ({country_lbl})."
+                        otc_grade = "ESC HTA 2024 · ARIA 2024"
+                        otc_labs = ["Control domiciliario de presión arterial si hubo exposición reciente"]
+                    elif is_pde5_nitrate_clash:
+                        otc_title = f"Suspender / evitar {src_es} mientras exista terapia con nitratos (contraindicación de clase)"
+                        otc_timing = f"Suspender {src_es} (respetar lavado ≥24–48 h respecto a nitratos)"
+                        otc_mech = "Todos los inhibidores PDE5 comparten contraindicación absoluta con nitratos por riesgo de hipotensión refractaria grave."
+                        otc_mbe = f"ESC Síndromes Coronarios 2024 · FDA SPL §4: contraindicación absoluta de clase PDE5i + nitratos ({country_lbl})."
+                        otc_grade = "Contraindicación de Clase (ESC/FDA)"
+                        otc_labs = ["Presión arterial y valoración clínica de alternativas no-PDE5"]
+                    elif src_inn in _OTC_SEDATING_H1_INNS:
+                        if combo_short:
+                            otc_title = f"Retirar {src_es} sedante del combinado {combo_short} (o sustituir por 2.ª gen. no sedante)"
+                            otc_timing = f"Evitar {combo_short} con {src_es} sedante; usar monofármaco si se requiere"
+                        else:
+                            otc_title = f"Retirar {src_es} (antihistamínico sedante/anticolinérgico de 1.ª generación)"
+                            otc_timing = f"Suspender {src_es} o valorar antihistamínico de 2.ª gen. no sedante si persisten síntomas"
+                        otc_mech = "Elimina el bloqueo muscarínico M1 y la sedación central responsables de carga anticolinérgica y somnolencia aditiva."
+                        otc_mbe = f"ARIA 2024 · EAACI · Seguridad Geriátrica: evitar antihistamínicos H1 de 1.ª generación cuando existen conflictos SNC/ACB ({country_lbl})."
+                        otc_grade = "ARIA 2024 · Deprescripción MBE"
+                        otc_labs = ["Reevaluar síntomas alérgicos; usar 2.ª generación solo si persisten"]
+                    else:
+                        otc_title = f"Retirar / deprescribir {src_es} (fármaco sintomático con riesgo de interacción)"
+                        otc_timing = f"Suspender {src_es} sintomático y priorizar alternativa no interactuante si persisten síntomas"
+                        otc_mech = "Retirar un tratamiento sintomático prescindible elimina directamente la interacción sin modificar fármacos crónicos esenciales."
+                        otc_mbe = f"Deprescripción clínica MBE / Seguridad de Polifarmacia: priorizar retirada de sintomáticos de alto riesgo ({country_lbl})."
+                        otc_grade = "Deprescripción MBE"
+                        otc_labs = ["Reevaluación clínica de síntomas en control ambulatorio"]
+
+                    out.append(
+                        SimulatedReplacementOption(
+                            option_id=otc_dep_id,
+                            action_type="deprescribe",
+                            resolution_rung=3,
+                            resolution_status="eliminated",
+                            suggested_resume_days=None,
+                            organ_shift_status=sh_status,
+                            organ_shift_warnings_es=sh_warns,
+                            organ_shifts=shifts,
+                            source_drug_inn_en=src_inn,
+                            source_drug_es=src_es,
+                            title_es=otc_title,
+                            suitability_tier="optimal" if red_pct >= 20 else "good_with_monitoring",
+                            suitability_badge_es="Peldaño 3 · Deprescripción MBE (sin efecto presor/ACB)",
+                            risk_reduction_pct=red_pct,
+                            alerts_before=baseline_sim.counts,
+                            alerts_after=sim_after.counts,
+                            resolves_alerts_es=resolves[:4],
+                            remaining_or_new_alerts_es=[],
+                            mechanism_basis_es=otc_mech,
+                            mbe_guideline_basis_es=otc_mbe,
+                            mbe_evidence_grade_es=otc_grade,
+                            pgx_basis_es=pgx_txt,
+                            support_pillar_tags=_compute_support_pillars(otc_mbe, pgx_txt, "deprescribe"),
+                            patient_state_fit_es="Retirar el fármaco sintomático/OTC resuelve los conflictos sin alterar terapias crónicas esenciales ni introducir nuevas interacciones.",
+                            local_formulary_note_es=f"Sin costo adicional · protocolo deprescripción ({get_country_formulary_short(profile.country_iso2, country_lbl)})",
+                            suggested_timing_note_es=otc_timing,
+                            monitoring_labs_es=otc_labs,
+                            official_sources_es="ESC 2024 · ARIA 2024 · FDA SPL · EMA EPAR",
+                        )
+                    )
+
     # 2. Explicit Pharmacogenetic (CPIC / FDA PGx / AEMPS) Protocol Option (Peldaño 5 — monitor_keep, NEVER fakes clearance!)
     pgx_pairs = CURATED_CPIC_BY_DRUG.get(src_inn, [])
     pgx_opt_id = f"opt_pgx_support:{src_inn}"
@@ -2895,7 +3235,13 @@ def _build_mbe_pgx_guideline_fallback_options(
     # 3. Guaranteed MBE / Clinical Guideline + Targeted Monitoring Fallback (Peldaño 5 — monitor_keep!)
     mbe_opt_id = f"opt_mbe_support:{src_inn}"
     if mbe_opt_id not in existing_option_ids:
-        mbe_txt, mbe_grade, _ = _describe_mbe_and_disease_fit(src_inn, active_disease_codes, profile.country_iso2)
+        mbe_txt, mbe_grade, _ = _describe_mbe_and_disease_fit(
+            src_inn,
+            active_disease_codes,
+            profile.country_iso2,
+            profile=profile,
+            active_condition_ids=cond_ids,
+        )
         pgx_txt = _describe_pgx_context(src_inn, None, profile)
         mon_cues: list[str] = []
         if "hypoalbuminemia_malnutrition" in (profile.nutritional_flags or []) and src_inn in ("mycophenolate", "phenytoin", "valproic acid", "warfarin", "tacrolimus"):
@@ -3065,7 +3411,12 @@ def _simulate_drug_options(
         )
 
         mbe_txt, mbe_grade, mbe_bonus = _describe_mbe_and_disease_fit(
-            cand_inn, active_disease_codes, profile.country_iso2
+            cand_inn,
+            active_disease_codes,
+            profile.country_iso2,
+            profile=profile,
+            active_condition_ids=active_condition_ids,
+            source_inn_en=src_inn,
         )
         pgx_txt = _describe_pgx_context(src_inn, cand_inn, profile)
         state_fit_txt, mon_labs = _describe_patient_state_fit(cand_inn, profile, sim_after)
@@ -3217,7 +3568,22 @@ def _simulate_drug_options(
     combined = [*options, *good_swaps[:5]]
     strong_count = sum(1 for o in combined if o.suitability_tier in ("optimal", "good_with_monitoring"))
     tier_anchor, _ = _classify_anchor_tier(source_drug, profile, active_condition_ids)
-    if strong_count < 2 or excl_set or tier_anchor == "protected_anchor" or _is_ppi_or_pcab(src_inn):
+    _OTC_DEPRESCRIBABLE_TRIGGER_INNS = frozenset(
+        {
+            "phenylephrine", "pseudoephedrine",
+            "chlorpheniramine", "dexchlorpheniramine", "diphenhydramine", "doxylamine", "promethazine", "hydroxyzine",
+            "dextromethorphan", "cloperastine", "cyclobenzaprine", "orphenadrine", "carisoprodol",
+            "bisacodyl", "senna glycosides", "sodium picosulfate",
+            "sildenafil", "tadalafil", "vardenafil",
+        }
+    )
+    if (
+        strong_count < 2
+        or excl_set
+        or tier_anchor == "protected_anchor"
+        or _is_ppi_or_pcab(src_inn)
+        or src_inn in _OTC_DEPRESCRIBABLE_TRIGGER_INNS
+    ):
         existing_ids = {o.option_id for o in combined}
         fallbacks = _build_mbe_pgx_guideline_fallback_options(
             source_drug=source_drug,
@@ -3232,10 +3598,10 @@ def _simulate_drug_options(
             sim_cache=sim_cache,
             active_condition_ids=active_condition_ids,
         )
-        if any(f.option_id == f"opt_mbe_deprescribe_ppi:{src_inn}" for f in fallbacks):
+        if any(f.option_id in (f"opt_mbe_deprescribe_ppi:{src_inn}", f"opt_mbe_deprescribe_otc:{src_inn}") for f in fallbacks):
             combined = [o for o in combined if o.option_id != f"opt_pause:{src_inn}"]
         for fb in fallbacks:
-            if fb.option_id.startswith(("opt_mbe_deprescribe_ppi:", "opt_pgx_support:")):
+            if fb.option_id.startswith(("opt_mbe_deprescribe_ppi:", "opt_mbe_deprescribe_otc:", "opt_pgx_support:")):
                 combined.append(fb)
             elif strong_count == 0 or tier_anchor == "protected_anchor" or not any(o.suitability_tier in ("optimal", "good_with_monitoring") for o in combined):
                 combined.append(fb)
@@ -4001,7 +4367,7 @@ def _build_conflict_graph_and_paths(
                 (
                     o
                     for o in g.options
-                    if o.option_id.startswith(("opt_pgx_support:", "opt_mbe_support:", "opt_form:", "opt_adj:", "opt_mbe_deprescribe_ppi:"))
+                    if o.option_id.startswith(("opt_pgx_support:", "opt_mbe_support:", "opt_form:", "opt_adj:", "opt_mbe_deprescribe_ppi:", "opt_mbe_deprescribe_otc:"))
                 ),
                 None,
             )

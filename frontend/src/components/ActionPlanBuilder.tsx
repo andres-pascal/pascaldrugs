@@ -1526,6 +1526,34 @@ export function ActionPlanBuilder({
         opt.action_type === "formulation_switch")
     ) {
       setOptimizerOpen(false);
+      const matchedQuery = syncRes.matchedTarget?.drug.input_query || opt.source_drug_es;
+      const targetInnEn = syncRes.matchedTarget?.drug.inn_en || opt.source_drug_inn_en || undefined;
+      const singleBatch: PlanBatchRegimenMutation[] = [];
+      if (opt.action_type === "switch_drug" && opt.replacement_drug_es) {
+        singleBatch.push({
+          kind: "swap",
+          replaceDrugName: matchedQuery,
+          addDrugName: opt.replacement_drug_es,
+          targetInnEn,
+        });
+      } else if (opt.action_type === "add_enabler" && opt.replacement_drug_es) {
+        singleBatch.push({
+          kind: "add",
+          addDrugName: opt.replacement_drug_es,
+        });
+      } else if (opt.action_type === "deprescribe") {
+        singleBatch.push({
+          kind: "deprescribe",
+          drugName: matchedQuery,
+          targetInnEn,
+        });
+      } else if (opt.action_type === "formulation_switch" && opt.confirmed_formulation_code) {
+        singleBatch.push({
+          kind: "confirm_formulation",
+          drugName: matchedQuery,
+          formulation: opt.confirmed_formulation_code,
+        });
+      }
       onApplyPlanSwapToAnalysis({
         addDrugName:
           opt.action_type === "switch_drug" || opt.action_type === "add_enabler"
@@ -1533,8 +1561,9 @@ export function ActionPlanBuilder({
             : "",
         replaceDrugName:
           opt.action_type === "switch_drug" || opt.action_type === "deprescribe"
-            ? syncRes.matchedTarget?.drug.input_query || opt.source_drug_es
+            ? matchedQuery
             : "",
+        ...(singleBatch.length > 0 ? { batchMutations: singleBatch } : {}),
         nextPlan,
         sourceLabel: "Simulador de Reemplazo Inteligente",
       });

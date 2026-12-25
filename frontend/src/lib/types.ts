@@ -2361,6 +2361,7 @@ export interface RegimenOptimizeRequest extends AnalyzeRequest {
   local_formulary_overlay?: LocalFormularyOverlayInput | null;
   cima_shortage_inns?: string[];
   external_condition_lines?: ExternalConditionAlternativeLineInput[];
+  drug_combo_origins?: Record<string, string>;
 }
 
 export interface ExcludedCandidateItem {
@@ -2906,9 +2907,9 @@ export interface RegimenOptimizeResponse {
 }
 
 export type PlanBatchRegimenMutation =
-  | { kind: "swap"; replaceDrugName: string; addDrugName: string }
-  | { kind: "pause"; drugName: string; resumeDays?: number | null }
-  | { kind: "deprescribe"; drugName: string }
+  | { kind: "swap"; replaceDrugName: string; addDrugName: string; targetInnEn?: string }
+  | { kind: "pause"; drugName: string; resumeDays?: number | null; targetInnEn?: string }
+  | { kind: "deprescribe"; drugName: string; targetInnEn?: string }
   | { kind: "add"; addDrugName: string }
   | { kind: "confirm_formulation"; drugName: string; formulation: ConfirmedFormulationCode };
 

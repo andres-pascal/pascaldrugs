@@ -79,11 +79,17 @@ export function verifyBoxAgainstCurrentPlan(
       }
     }
 
-    // 2. Also check plan decisions that retired/suspended a drug
+    // 2. Also check plan decisions that retired/suspended a drug (incl. v2.46.0 non-PPI MBE deprescribing!)
     for (const dec of plan.decisions || []) {
       const target = norm(dec.target_drug_es);
+      const isDeprescribeId =
+        /^(opt_mbe_deprescribe|rescue_deprescribe)/i.test(dec.option_id || "") ||
+        (dec.action_type === "pause_temporary" &&
+          dec.resume_days === null &&
+          /\bsuspend|retirar|reemplazar|deprescrib|desescal|evitar/i.test(dec.label_es || ""));
       const isStopAction =
         dec.action_type === "switch_drug" ||
+        isDeprescribeId ||
         /\bsuspend|retirar|reemplazar|deprescrib/i.test(dec.label_es || "");
       if (isStopAction && target && scannedTokens.has(target)) {
         return {

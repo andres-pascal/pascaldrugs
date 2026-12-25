@@ -538,9 +538,14 @@ _DISEASE_COVERAGE_SPEC: dict[str, tuple[tuple[str, ...], float, bool]] = {
         False,
     ),
     "allergy_asthma": (
-        ("bronchodilation_rescue_saba", "bronchodilation_beta2", "asthma_controller_ics", "bronchodilation_lama", "asthma_copd_controller", "antihistamine_allergy"),
+        ("bronchodilation_rescue_saba", "bronchodilation_beta2", "asthma_controller_ics", "bronchodilation_lama", "asthma_copd_controller"),
         0.40,
         False,
+    ),
+    "allergy_rhinitis": (
+        ("antihistamine_allergy", "nasal_decongestant"),
+        0.30,
+        True,
     ),
     "contraception": (
         ("hormonal_contraception",),
@@ -592,7 +597,8 @@ _DISEASE_HUMAN_LABEL_ES: dict[str, str] = {
     "nausea": "Antiemético",
     "mineral_supplement": "Suplementación mineral / vitamínica",
     "prostate": "Hiperplasia prostática benigna",
-    "allergy_asthma": "Alergia / Asma / EPOC",
+    "allergy_asthma": "Asma / EPOC (controlador respiratorio)",
+    "allergy_rhinitis": "Rinitis / congestión / alergia sintomática",
     "contraception": "Anticoncepción hormonal",
     "psychosis_mood": "Trastorno psicótico / bipolar",
     "sleep_anxiety": "Insomnio / ansiedad",

@@ -689,6 +689,101 @@ GUIDELINE_RESCUE_LADDERS: tuple[GuidelineRescueLadder, ...] = (
             "Evitar bloqueo D2 potente en Parkinson (haloperidol/metoclopramida); las guías NICE NG71 / MDS-ES describen quetiapina a baja dosis, clozapina (con hemograma) o pimavanserina",
         ),
     ),
+    # ------------------------------------------------------------------
+    # 12. v2.46.0: Descongestionantes simpaticomiméticos OTC (Fenilefrina / Pseudoefedrina) en HTA / CV / ATC
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="otc_decongestant_pressor_rescue",
+        guideline_id="allergic_rhinitis_urticaria_aria",
+        therapeutic_goal_code="otc_decongestant_pressor_rescue",
+        goal_label_es="Alivio de congestión nasal sin simpaticomiméticos presores ni choque con antihipertensivos/ATC",
+        trigger_inns=frozenset({"phenylephrine", "pseudoephedrine"}),
+        trigger_edge_tokens=("fenilefrina", "pseudoefedrina", "descongestion", "simpaticomim", "antihipertensiv", "hipertens", "presor", "amitriptil", "amlodipin", "losart"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_deprescribe_otc_decongestant",
+                rescue_kind="deprescribe",
+                action_type="deprescribe",
+                candidate_inn_en=None,
+                title_es="Retirar descongestionante simpaticomimético oral presor y usar medidas locales no presoras (lavado nasal salino · si es antigripal combinado, conservar solo Paracetamol)",
+                mechanism_rationale_es="Elimina de raíz el estímulo alfa-1 vasopresor responsable de la pérdida de control de PA y crisis hipertensiva con ATC/IMAO sin sacrificar tratamiento de base.",
+                guideline_citation_es="ESC HTA 2024 · ARIA 2024 · FDA SPL (evitar simpaticomiméticos orales en HTA)",
+                evidence_grade_es="Recomendación Fuerte (ESC / ARIA)",
+                monitoring_labs_es=("Control domiciliario de presión arterial si hubo exposición reciente",),
+                monitoring_thresholds_es=("Si provenía de un antigripal combinado (ej. Dolex Gripa / Tapsin), sustituir la caja por Paracetamol monofármaco + lavado nasal salino",),
+            ),
+            RescueLadderStepSpec(
+                step_id="rescue_switch_beclometasone_nasal",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="beclometasone",
+                title_es="Corticoide nasal sin efecto presor y seguro frente a inhibidores CYP3A4: Beclometasona (ARIA 2024)",
+                mechanism_rationale_es="Control antiinflamatorio nasal local sin elevar la presión arterial y con mínima dependencia CYP3A4 (compatible incluso con eritromicina/claritromicina/ritonavir).",
+                guideline_citation_es="ARIA 2024 (Rinitis Alérgica) · ESC HTA 2024",
+                evidence_grade_es="ARIA 1.ª línea congestión (0 efecto presor / 0 CYP3A4)",
+                monitoring_labs_es=("Reevaluar congestión nasal en 5–7 días"),
+                monitoring_thresholds_es=("Aplicar en spray nasal dirigido hacia la pared lateral nasal",),
+            ),
+            RescueLadderStepSpec(
+                step_id="rescue_switch_azelastine_nasal",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="azelastine",
+                title_es="Antihistamínico intranasal tópico rápido sin efecto presor: Azelastina nasal (ARIA 2024)",
+                mechanism_rationale_es="Acción tópica intranasal en 15–30 min sin efecto simpaticomimético presor ni choque con antihipertensivos.",
+                guideline_citation_es="ARIA 2024 · FDA Astepro SPL",
+                evidence_grade_es="ARIA 1.ª línea tópica (0 efecto presor)",
+                monitoring_labs_es=("Vigilar somnolencia leve si coexisten depresores del SNC"),
+                monitoring_thresholds_es=("Evitar alcohol o sedantes adicionales si aparece somnolencia",),
+            ),
+            RescueLadderStepSpec(
+                step_id="rescue_switch_mometasone_nasal",
+                rescue_kind="guideline_escalation",
+                action_type="switch_drug",
+                candidate_inn_en="mometasone",
+                title_es="Corticoide intranasal sin efecto presor: Mometasona nasal (si no hay inhibidor potente CYP3A4)",
+                mechanism_rationale_es="Descongestión nasal antiinflamatoria local sin elevar la PA (sujeto a verificación de ausencia de inhibidores potentes CYP3A4).",
+                guideline_citation_es="ARIA 2024 · EMA EPAR",
+                evidence_grade_es="ARIA 1.ª línea congestión nasal",
+                monitoring_labs_es=("Reevaluar control nasal en 7–14 días"),
+                monitoring_thresholds_es=("No combinar con ritonavir, claritromicina o eritromicina por riesgo CYP3A4",),
+                avoid_when_inns_present=frozenset({"ritonavir", "nirmatrelvir/ritonavir", "cobicistat", "clarithromycin", "erythromycin", "itraconazole", "voriconazole", "ketoconazole"}),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Evitar descongestionantes simpaticomiméticos orales (fenilefrina/pseudoefedrina) en hipertensión o terapia con ATC/IMAO; priorizar suero fisiológico nasal o spray nasal no presor",
+        ),
+    ),
+    # ------------------------------------------------------------------
+    # 13. v2.46.0: Inhibidores PDE5 + Nitratos (SIEMPRE deprescribir PDE5i, NUNCA espejo entre PDE5i!)
+    # ------------------------------------------------------------------
+    GuidelineRescueLadder(
+        ladder_id="pde5_nitrate_contraindicated_rescue",
+        guideline_id="coronary_syndromes_antiplatelet_esc_2024",
+        therapeutic_goal_code="pde5_nitrate_contraindicated_rescue",
+        goal_label_es="Prevención de hipotensión refractaria letal por PDE5i + nitratos",
+        trigger_inns=frozenset({"sildenafil", "tadalafil", "vardenafil"}),
+        trigger_edge_tokens=("nitrato", "nitrat", "hipotensi", "pde5", "isosorb", "nitroglicer"),
+        trigger_profile_flags=(),
+        steps=(
+            RescueLadderStepSpec(
+                step_id="rescue_deprescribe_pde5_with_nitrate",
+                rescue_kind="deprescribe",
+                action_type="deprescribe",
+                candidate_inn_en=None,
+                title_es="Suspender / evitar inhibidor PDE5 mientras exista terapia con nitratos (contraindicación de clase · ESC/FDA)",
+                mechanism_rationale_es="Todos los inhibidores PDE5 (sildenafilo, tadalafilo, vardenafilo) comparten contraindicación absoluta con nitratos por colapso hemodinámico vía GMPc; nunca rotar a otro PDE5i.",
+                guideline_citation_es="ESC Síndromes Coronarios 2024 · FDA SPL §4",
+                evidence_grade_es="Contraindicación Absoluta de Clase",
+                monitoring_labs_es=("Presión arterial y evaluación urológica/cardiológica de alternativas no-PDE5"),
+                monitoring_thresholds_es=("Respetar ventana mínima de lavado (≥24 h sildenafilo/vardenafilo; ≥48 h tadalafilo) respecto a nitratos",),
+            ),
+        ),
+        monitoring_thresholds_fallback_es=(
+            "Contraindicación absoluta de clase PDE5i + nitratos: nunca intercambiar entre sildenafilo/tadalafilo/vardenafilo ante nitratos activos",
+        ),
+    ),
 )
 
 

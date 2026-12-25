@@ -90,7 +90,7 @@ _CARDIOSELECTIVE_BB_INNS: frozenset[str] = frozenset(
 _CIRRHOSIS_VASODILATOR_FORBIDDEN: frozenset[str] = frozenset(
     {
         "hydralazine", "doxazosin", "prazosin", "terazosin", "minoxidil", "clonidine", "moxonidine",
-        "sodium zirconium cyclosilicate",
+        "sodium zirconium cyclosilicate", "sodium alginate",
     }
 )
 _ESBL_NON_CARBAPENEM_FORBIDDEN: frozenset[str] = frozenset(
@@ -188,9 +188,9 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
             HardDiseaseContraindication(
                 rule_id="hfref_forbid_class_iii_harm",
                 condition_id="hfref_four_pillars",
-                blocked_inns=frozenset({"pioglitazone", "saxagliptin", "flecainide", "propafenone", "dronedarone", "cilostazol", "doxazosin", "prazosin", "terazosin", "moxonidine"}) | _SYSTEMIC_NSAID_BLOCK_INNS,
+                blocked_inns=frozenset({"pioglitazone", "saxagliptin", "flecainide", "propafenone", "dronedarone", "cilostazol", "doxazosin", "prazosin", "terazosin", "moxonidine", "sodium alginate"}) | _SYSTEMIC_NSAID_BLOCK_INNS,
                 applies_when_source_inns=frozenset(),
-                reason_es="En IC-FEr, las guías ESC/AHA clasifican como Clase III (daño) tiazolidinedionas, saxagliptina, antiarrítmicos Clase IC/dronedarona, cilostazol, α1-bloqueadores/moxonidina y AINEs sistémicos por retención hidrosalina, arritmia o mayor mortalidad.",
+                reason_es="En IC-FEr, las guías ESC/AHA clasifican como Clase III (daño) tiazolidinedionas, saxagliptina, antiarrítmicos Clase IC/dronedarona, cilostazol, α1-bloqueadores/moxonidina, sobrecargas de sodio (alginato sódico) y AINEs sistémicos por retención hidrosalina, arritmia o mayor mortalidad.",
                 source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF 2022 · ALLHAT",
             ),
         ),

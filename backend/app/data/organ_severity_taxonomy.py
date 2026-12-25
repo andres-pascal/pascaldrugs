@@ -195,8 +195,10 @@ PREGNANCY_CONTRAINDICATED_MAJOR_INNS: frozenset[str] = frozenset(
         "osimertinib", "erlotinib", "gefitinib", "crizotinib", "alectinib", "lorlatinib",
         "sotorasib", "dabrafenib", "trametinib", "vemurafenib", "binimetinib", "bevacizumab",
         "pembrolizumab", "nivolumab", "atezolizumab", "durvalumab", "ipilimumab", "rituximab",
-        # NSAIDs (>20w FDA warning oligohydramnios / ductus arteriosus)
+        # NSAIDs (>20w FDA warning oligohydramnios / ductus arteriosus) & v2.46.0 EMA genotoxic/fetal guards
         "colchicine",
+        "thiocolchicoside",
+        "denosumab",
     }
 )
 
@@ -240,6 +242,7 @@ LACTATION_CONTRAINDICATED_INNS: frozenset[str] = frozenset(
         "fingolimod", "siponimod", "ozanimod", "cladribine", "colchicine",
         "atorvastatin", "simvastatin", "rosuvastatin", "pravastatin", "lovastatin", "fluvastatin", "pitavastatin",
         "bosentan", "ambrisentan", "macitentan", "riociguat", "vericiguat", "finasteride", "dutasteride",
+        "thiocolchicoside",
     }
 )
 
@@ -260,7 +263,7 @@ LACTATION_COMPATIBLE_PREFERRED_INNS: frozenset[str] = frozenset(
         "fluconazole", "nystatin", "clotrimazole",
         "omeprazole", "pantoprazole", "esomeprazole", "famotidine", "sucralfate", "almagate",
         "loratadine", "cetirizine", "fexofenadine", "desloratadine", "budesonide", "fluticasone",
-        "beclometasone", "salbutamol", "montelukast", "prednisone", "prednisolone", "methylprednisolone",
+        "beclometasone", "mometasone", "salbutamol", "montelukast", "prednisone", "prednisolone", "methylprednisolone",
         "levetiracetam", "lamotrigine", "carbamazepine", "valproic acid", "phenytoin", "sumatriptan",
         "ondansetron", "granisetron", "palonosetron", "metoclopramide", "domperidone",
         "buprenorphine", "morphine", "fentanyl", "lidocaine",
@@ -339,6 +342,7 @@ PEDIATRIC_CONTRA_UNDER6_INNS: frozenset[str] = frozenset(
         "metoclopramide",
         "naphazoline",         # Severe CNS depression/bradycardia <6y
         "oxymetazoline",       # Severe CNS depression/bradycardia <6y
+        "xylometazoline",      # Severe CNS depression/bradycardia <6y
     }
 )
 PEDIATRIC_CONTRA_UNDER2_INNS: frozenset[str] = frozenset(
@@ -352,6 +356,7 @@ PEDIATRIC_CONTRA_UNDER2_INNS: frozenset[str] = frozenset(
         "linaclotide",         # FDA Boxed <2y fatal dehydration
         "star anise",          # Neurotoxicity/seizures in infants
         "loperamide",          # Contraindicated <2y (ileus/CNS depression)
+        "levodropropizine",    # EMA SmPC contraindicated <2y
     }
 )
 

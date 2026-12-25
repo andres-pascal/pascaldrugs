@@ -440,7 +440,7 @@
       }
     },
     "calcium folinate": {
-      "route_delivery_class": "iv_im_hospital",
+      "route_delivery_class": "oral_standard",
       "countries": {
         "CO": "hospital_restricted",
         "CL": "hospital_restricted",
@@ -882,7 +882,7 @@
       }
     },
     "diazepam": {
-      "route_delivery_class": "oral_standard",
+      "route_delivery_class": "oral_or_iv",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -1410,7 +1410,7 @@
       }
     },
     "furosemide": {
-      "route_delivery_class": "oral_standard",
+      "route_delivery_class": "oral_or_iv",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -1792,7 +1792,7 @@
       }
     },
     "lactulose": {
-      "route_delivery_class": "oral_or_iv",
+      "route_delivery_class": "oral_standard",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -1986,7 +1986,7 @@
       }
     },
     "lorazepam": {
-      "route_delivery_class": "oral_standard",
+      "route_delivery_class": "oral_or_iv",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -2169,7 +2169,7 @@
       }
     },
     "mometasone": {
-      "route_delivery_class": "inhaled_respiratory",
+      "route_delivery_class": "topical_local",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -2295,7 +2295,7 @@
       }
     },
     "nitroglycerin": {
-      "route_delivery_class": "iv_im_hospital",
+      "route_delivery_class": "oral_standard",
       "countries": {
         "CO": "hospital_restricted",
         "CL": "hospital_restricted",
@@ -2892,7 +2892,7 @@
       }
     },
     "sucralfate": {
-      "route_delivery_class": "oral_or_iv",
+      "route_delivery_class": "oral_standard",
       "countries": {
         "CO": "public_formulary_universal",
         "CL": "public_formulary_universal",
@@ -3296,6 +3296,45 @@
         "ES": "public_formulary_universal",
         "BR": "market_retail_private"
       }
+    },
+    "phenylephrine": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "market_retail_private",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "Descongestionante oral OTC (frecuente en antigripales combinados)."
+    },
+    "azelastine": {
+      "route_delivery_class": "topical_local",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "public_formulary_universal",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "Spray nasal antihistamínico tópico (sin efecto presor sobre la PA)."
+    },
+    "sodium alginate": {
+      "route_delivery_class": "oral_standard",
+      "countries": {
+        "CO": "market_retail_private",
+        "CL": "market_retail_private",
+        "MX": "market_retail_private",
+        "PE": "market_retail_private",
+        "AR": "market_retail_private",
+        "ES": "market_retail_private",
+        "BR": "market_retail_private"
+      },
+      "formulation_note_es": "Suspensión o sobres de barrera mecánica antirreflujo (vigilar carga de sodio en IC/cirrosis)."
     }
   }
 }

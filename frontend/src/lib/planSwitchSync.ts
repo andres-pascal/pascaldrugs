@@ -87,7 +87,7 @@ export function findTargetDrugInRegimen(
 /** Extract an explicit dose/frequency hint from a structured option label (e.g. "Pantoprazol 40 mg/día" or "Rabeprazol 20 mg c/12h"). */
 export function parseDoseHintFromLabel(labelEs: string): ParsedLabelDoseHint {
   const m =
-    /(\d+(?:[.,]\d+)?)\s*(mcg\/h|mcg|µg|μg|ug|mg|g|ml|ui|unidades|gotas|puff)\b/i.exec(labelEs);
+    /(\d+(?:[.,]\d+)?)\s*(mcg\/h|mcg|µg|μg|ug|mg|g|ml|ui|unidades|gotas|puff|puls\.?|aplicaciones|aplicación|aplicacion|sobres?)\b/i.exec(labelEs);
   if (!m) {
     return { dose_value: null, dose_unit: null, frequency_code: null };
   }
@@ -95,7 +95,7 @@ export function parseDoseHintFromLabel(labelEs: string): ParsedLabelDoseHint {
   if (!Number.isFinite(num) || num <= 0) {
     return { dose_value: null, dose_unit: null, frequency_code: null };
   }
-  const uRaw = m[2].toLowerCase();
+  const uRaw = m[2].toLowerCase().replace(/\.$/, "");
   const unit: PosologyUnit =
     uRaw === "mcg/h"
       ? "mcg/h"
@@ -107,7 +107,11 @@ export function parseDoseHintFromLabel(labelEs: string): ParsedLabelDoseHint {
             ? "UI"
             : uRaw === "unidades"
               ? "unidades"
-              : (uRaw as PosologyUnit);
+              : uRaw === "puls" || uRaw.startsWith("aplicaci")
+                ? "puff"
+                : uRaw.startsWith("sobre")
+                  ? "mL"
+                  : (uRaw as PosologyUnit);
 
   const after = normalizeMatchText(labelEs.slice(m.index));
   let freq: PosologyFrequencyCode | null = null;
@@ -362,12 +366,15 @@ export function applySwitchConductaToPosologies({
     const labelHint = parseDoseHintFromLabel(labelEs);
     const firstTypical = existingRef?.typical_regimens?.[0] || null;
 
-    // Respect explicit label dose (e.g. "Pantoprazol 40 mg/día"), falling back to SmPC typical regimen
-    const chosenDoseVal = labelHint.dose_value ?? firstTypical?.dose_value ?? null;
+    // Respect explicit label dose (e.g. "Pantoprazol 40 mg/día"), avoiding unit-class mismatch (e.g. "200 mcg" clobbering canonical "puff")
+    const refCanonUnit = existingRef?.canonical_unit as PosologyUnit | undefined;
+    const isUnitMismatchWithPuff =
+      refCanonUnit === "puff" && labelHint.dose_unit !== null && labelHint.dose_unit !== "puff";
+    const chosenDoseVal = (isUnitMismatchWithPuff ? null : labelHint.dose_value) ?? firstTypical?.dose_value ?? null;
     const chosenUnit: PosologyUnit =
-      labelHint.dose_unit ??
+      (isUnitMismatchWithPuff ? null : labelHint.dose_unit) ??
       (firstTypical?.unit as PosologyUnit | undefined) ??
-      (existingRef?.canonical_unit as PosologyUnit | undefined) ??
+      refCanonUnit ??
       "mg";
     const chosenFreq: PosologyFrequencyCode =
       (labelHint.frequency_code === "q24h_am" && existingRef?.default_frequency_code === "q24h_fasting"
@@ -702,6 +709,9 @@ export function applyOptimizerBundleToPlan({
       }
     }
 
+    const isPpiOrPcabSource = /(omeprazol|esomeprazol|pantoprazol|lansoprazol|rabeprazol|dexlansoprazol|vonoprazan|fexuprazan|tegoprazan)/i.test(
+      srcKey,
+    );
     const nextDec: AgreedPlanDecision = {
       option_id: step.option_id,
       action_type: mappedAction,
@@ -719,7 +729,9 @@ export function applyOptimizerBundleToPlan({
           : step.action_type === "add_enabler"
             ? "Rescate Guía · Habilitador MBE"
             : step.action_type === "deprescribe"
-              ? "Deprescripción MBE (AGA/ACG)"
+              ? isPpiOrPcabSource
+                ? "Deprescripción MBE (AGA/ACG)"
+                : "Deprescripción MBE"
               : `Resolución integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count})`,
       ...(coveredFindingIds.length > 0 ? { acknowledged_finding_ids: coveredFindingIds } : {}),
       ...(mergedStepCues.length > 0 ? { monitoring_cues_es: mergedStepCues } : {}),
@@ -773,13 +785,16 @@ export function applyOptimizerBundleToPlan({
       workingPos = syncRes.nextPosologies;
       if (step.action_type === "deprescribe" && syncRes.matchedTarget) {
         const stopKey = syncRes.matchedTarget.drug.inn_en.toLowerCase();
+        const defaultDepNote = isPpiOrPcabSource
+          ? "Suspender / deprescribir según guía AGA/ACG"
+          : "Suspender / deprescribir según criterio clínico MBE";
         workingPos = workingPos.map((p) =>
           p.drug_inn_en.toLowerCase() === stopKey
             ? {
                 ...p,
                 status: "stop",
                 resume_days: null,
-                timing_note_es: (customNote || "Suspender / deprescribir según guía AGA/ACG").slice(0, 140),
+                timing_note_es: (customNote || defaultDepNote).slice(0, 140),
               }
             : p,
         );
@@ -805,23 +820,27 @@ export function applyOptimizerBundleToPlan({
         }
       }
 
-      // 4. Record atomic regimen mutation for multi-change live re-analysis (close-the-loop!)
+      // 4. Record atomic regimen mutation for multi-change live re-analysis (close-the-loop + FDC targetInnEn!)
+      const resolvedTargetInn = syncRes.matchedTarget?.drug.inn_en || step.source_drug_inn_en || undefined;
       if (step.action_type === "switch_drug" && step.replacement_drug_es) {
         batchMutations.push({
           kind: "swap",
           replaceDrugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
           addDrugName: step.replacement_drug_es,
+          targetInnEn: resolvedTargetInn,
         });
       } else if (step.action_type === "deprescribe") {
         batchMutations.push({
           kind: "deprescribe",
           drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
+          targetInnEn: resolvedTargetInn,
         });
       } else if (step.action_type === "pause_temporary") {
         batchMutations.push({
           kind: "pause",
           drugName: syncRes.matchedTarget?.drug.input_query || step.source_drug_es,
           resumeDays: effectiveResumeDays,
+          targetInnEn: resolvedTargetInn,
         });
       } else if (
         (step.action_type === "add_prophylaxis" || step.action_type === "add_enabler") &&
@@ -878,4 +897,104 @@ export function applyOptimizerBundleToPlan({
     batchMutations,
     firstExpandKey,
   };
+}
+
+/**
+ * v2.46.0 Atomic FDC Component-Splitting Helper (0% PHI):
+ * When a multi-ingredient FDC box (e.g. "Dolex Gripa" -> Paracetamol + Fenilefrina + Clorfenamina)
+ * receives a mutation targeting a single constituent ingredient (`targetInnEn = "phenylephrine"`),
+ * splits the FDC entry in `medications` into its monocomponent names so removing/swapping/pausing
+ * Fenilefrina NEVER silently deletes sibling ingredients (Paracetamol) or collides with a sibling swap!
+ */
+export function expandFdcMedicationsForBatch(params: {
+  medications: string[];
+  batchMutations: PlanBatchRegimenMutation[];
+  dataDrugs: DrugVigilanceSummary[];
+}): {
+  medications: string[];
+  batchMutations: PlanBatchRegimenMutation[];
+  splitFromFdcMap: Record<string, string[]>;
+} {
+  const { medications, batchMutations, dataDrugs } = params;
+  // Group resolved drugs by normalized `input_query` to detect multi-ingredient FDCs
+  const byQuery = new Map<string, DrugVigilanceSummary[]>();
+  for (const ds of dataDrugs) {
+    if (!ds.drug.resolved) continue;
+    const q = (ds.drug.input_query || "").trim().toLowerCase();
+    if (!q) continue;
+    const arr = byQuery.get(q) || [];
+    if (!arr.some((x) => x.drug.inn_en.toLowerCase() === ds.drug.inn_en.toLowerCase())) {
+      arr.push(ds);
+    }
+    byQuery.set(q, arr);
+  }
+
+  // Identify FDC input_queries referenced by at least one mutation with an explicit `targetInnEn`
+  const queriesToSplit = new Set<string>();
+  for (const mut of batchMutations) {
+    if (mut.kind === "swap" && mut.targetInnEn) {
+      const q = mut.replaceDrugName.trim().toLowerCase();
+      if ((byQuery.get(q)?.length || 0) >= 2) queriesToSplit.add(q);
+    } else if ((mut.kind === "deprescribe" || mut.kind === "pause") && mut.targetInnEn) {
+      const q = mut.drugName.trim().toLowerCase();
+      if ((byQuery.get(q)?.length || 0) >= 2) queriesToSplit.add(q);
+    }
+  }
+
+  if (queriesToSplit.size === 0) {
+    return { medications: [...medications], batchMutations: [...batchMutations], splitFromFdcMap: {} };
+  }
+
+  const splitFromFdcMap: Record<string, string[]> = {};
+  const nextMeds: string[] = [];
+  const seenMedLow = new Set<string>();
+
+  for (const med of medications) {
+    const low = med.trim().toLowerCase();
+    if (queriesToSplit.has(low)) {
+      const constituents = byQuery.get(low) || [];
+      const expandedNames: string[] = [];
+      for (const ds of constituents) {
+        const cleanEs = ds.drug.inn_es.split(" (")[0].trim() || ds.drug.inn_en;
+        expandedNames.push(cleanEs);
+        const cLow = cleanEs.toLowerCase();
+        if (!seenMedLow.has(cLow)) {
+          seenMedLow.add(cLow);
+          nextMeds.push(cleanEs);
+        }
+      }
+      splitFromFdcMap[low] = expandedNames;
+    } else {
+      if (!seenMedLow.has(low)) {
+        seenMedLow.add(low);
+        nextMeds.push(med);
+      }
+    }
+  }
+
+  const resolveConstituentName = (queryLow: string, targetInnEn?: string): string | null => {
+    if (!targetInnEn) return null;
+    const tLow = targetInnEn.trim().toLowerCase();
+    const hit = (byQuery.get(queryLow) || []).find((ds) => ds.drug.inn_en.toLowerCase() === tLow);
+    return hit ? hit.drug.inn_es.split(" (")[0].trim() || hit.drug.inn_en : null;
+  };
+
+  const remappedBatch: PlanBatchRegimenMutation[] = batchMutations.map((mut) => {
+    if (mut.kind === "swap") {
+      const q = mut.replaceDrugName.trim().toLowerCase();
+      if (queriesToSplit.has(q)) {
+        const mono = resolveConstituentName(q, mut.targetInnEn);
+        if (mono) return { ...mut, replaceDrugName: mono };
+      }
+    } else if (mut.kind === "deprescribe" || mut.kind === "pause") {
+      const q = mut.drugName.trim().toLowerCase();
+      if (queriesToSplit.has(q)) {
+        const mono = resolveConstituentName(q, mut.targetInnEn);
+        if (mono) return { ...mut, drugName: mono };
+      }
+    }
+    return mut;
+  });
+
+  return { medications: nextMeds, batchMutations: remappedBatch, splitFromFdcMap };
 }

@@ -87,6 +87,10 @@ import {
 } from "@/lib/printSafetyAudit";
 import { expandFdcMedicationsForBatch } from "@/lib/planSwitchSync";
 import {
+  subscribeHospitalBackgroundAutoLock,
+  subscribeNativeAppUrlOpen,
+} from "@/lib/nativeBridge";
+import {
   EMPTY_PRO_BRANDING,
   FREE_ANON_OPTIMIZER_RUNS,
   clearStoredProLicense,
@@ -552,6 +556,24 @@ export default function HomePage() {
     void hydrateOptimizerQuotaState().then(setOptimizerQuota);
     void hydrateHospitalBeds().then(setHospitalBeds);
 
+    // v2.47.0: Native Capacitor Deep Links (#case= / #pascal_dx= / #pascal_key=) & Hospital background auto-lock (15 min)
+    const unsubDeepLink = subscribeNativeAppUrlOpen((hashFragment) => {
+      if (typeof window === "undefined") return;
+      try {
+        window.location.hash = hashFragment;
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+      } catch {
+        // Ignore restricted history updates
+      }
+    });
+    const unsubAutoLock = subscribeHospitalBackgroundAutoLock({
+      isHospitalActive: () => isHospitalUnlockedInSession(),
+      onAutoLock: () => {
+        clearHospitalAccessKeyInSession();
+        setHospitalUnlocked(false);
+      },
+    });
+
     // Auto-activate #pascal_key=PASCAL-PRO... magic fragment (scrubbed immediately from history)
     const hashToken = consumePascalKeyFromWindowHash();
     if (hashToken) {
@@ -613,7 +635,12 @@ export default function HomePage() {
       }
     }
 
-    return subscribeProStateChanges(syncPro);
+    const unsubPro = subscribeProStateChanges(syncPro);
+    return () => {
+      unsubPro();
+      unsubDeepLink();
+      unsubAutoLock();
+    };
   }, []);
 
   const handleToggleDeclaredCondition = useCallback((code: ClinicalConditionCode) => {

@@ -1,0 +1,36 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "TEAM_ID_REPLACE_IN_XCODE.com.drugsconcomitant.pascal"
+        ],
+        "components": [
+          {
+            "/": "/api/*",
+            "exclude": true,
+            "comment": "API endpoints stay on HTTPS backend, never intercepted by native shell"
+          },
+          {
+            "/": "/profesionales*",
+            "exclude": true,
+            "comment": "Apple Guideline 3.1.1: web Pro/B2B pricing pages remain in Safari"
+          },
+          {
+            "/": "/",
+            "comment": "Zero-PHI #case= and #pascal_dx= hash fragments open directly inside Concomitant Pascal"
+          },
+          {
+            "/": "/interacciones/*",
+            "comment": "Public interaction monographs"
+          },
+          {
+            "/": "/guias/*",
+            "comment": "Public clinical guideline pages"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,10 @@
 import { APP_VERSION } from "./brand";
 import { idbGet, idbSet } from "./durableStore";
+import {
+  readSecureNativeItem,
+  removeSecureNativeItem,
+  saveSecureNativeItem,
+} from "./nativeBridge";
 import type {
   AgreedActionPlan,
   AnalyzeResponse,
@@ -342,10 +347,33 @@ export function loadStoredProLicense(): StoredProLicense | null {
 export function saveStoredProLicense(stored: StoredProLicense): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(stored));
+    const serialized = JSON.stringify(stored);
+    window.localStorage.setItem(LICENSE_STORAGE_KEY, serialized);
+    void saveSecureNativeItem(LICENSE_STORAGE_KEY, serialized);
     emitProStateChanged();
   } catch {
     // Ignore restricted storage
+  }
+}
+
+export async function hydrateStoredProLicenseFromNative(): Promise<StoredProLicense | null> {
+  const local = loadStoredProLicense();
+  if (local) return local;
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = await readSecureNativeItem(LICENSE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredProLicense;
+    if (!parsed?.token || !parsed?.verified?.valid) return null;
+    if (parsed.verified.expires_at_iso) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (parsed.verified.expires_at_iso < todayIso) return null;
+    }
+    window.localStorage.setItem(LICENSE_STORAGE_KEY, raw);
+    emitProStateChanged();
+    return parsed;
+  } catch {
+    return null;
   }
 }
 
@@ -353,6 +381,7 @@ export function clearStoredProLicense(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(LICENSE_STORAGE_KEY);
+    void removeSecureNativeItem(LICENSE_STORAGE_KEY);
     emitProStateChanged();
   } catch {
     // Ignore

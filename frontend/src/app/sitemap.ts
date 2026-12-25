@@ -6,6 +6,8 @@ import {
   getSeoGuidelines,
 } from "@/lib/seoGuidelines";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const seoCatalog = getSeoCatalog();
   const esGuidelines = getSeoGuidelines("es");

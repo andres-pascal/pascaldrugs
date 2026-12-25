@@ -91,6 +91,7 @@ import { DuplicationResolverCard, getDuplicationResolutionState } from "./Duplic
 import { PosologyPlanEditor } from "./PosologyPlanEditor";
 import { getProfessionalAttestedRole } from "./ProfessionalGateModal";
 import { QrCodeSvg } from "./QrCodeSvg";
+import { MobilePatientHandoffSheet } from "./MobilePatientHandoffSheet";
 
 const RegimenOptimizerModal = dynamic(
   () => import("./RegimenOptimizerModal").then((m) => m.RegimenOptimizerModal),
@@ -2677,6 +2678,23 @@ export function ActionPlanBuilder({
             />
           </div>
         </div>
+
+        {/* Mobile unified 1-thumb "Entregar al paciente / HCE" sheet (<1024px) */}
+        <MobilePatientHandoffSheet
+          returnShareUrl={returnShareUrl}
+          drugsCount={data.drugs.length}
+          currentPlan={currentPlan}
+          currentPosologies={currentPosologies}
+          hasUnackedCritical={hasUnackedCritical}
+          criticalAlertsCount={criticalAlerts.length}
+          unresolvedDupCount={unresolvedDupCount}
+          onToggleCriticalOverride={toggleCriticalOverride}
+          onPrintAgreedPlan={onPrintAgreedPlan}
+          onPrintAdjustedPillbox={onPrintAdjustedPillbox}
+          onOpenAdjustedPillbox={openAndScrollToAdjustedPillbox}
+          onCopyReturnLink={handleCopyReturn}
+          copiedReturn={copiedReturn}
+        />
 
         {/* Right column: Sticky Return QR + Critical Alert Gate + 1-page Print & Copy Link */}
         <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-white p-4 text-center lg:sticky lg:top-20 lg:self-start">

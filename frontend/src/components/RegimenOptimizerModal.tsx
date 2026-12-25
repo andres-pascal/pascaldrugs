@@ -1369,6 +1369,10 @@ export function RegimenOptimizerModal({
   const [activeDomainFilter, setActiveDomainFilter] = useState<string | null>(null);
   const [activeOrganId, setActiveOrganId] = useState<string | null>(null);
   const [focusedProblemId, setFocusedProblemId] = useState<string | null>(null);
+  const [mobileSingleCardMode, setMobileSingleCardMode] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false,
+  );
+  const [mobileSingleCardIdx, setMobileSingleCardIdx] = useState<number>(0);
   const [selectedDrugInn, setSelectedDrugInn] = useState<string | null>(
     initialResult?.drug_groups?.[0]?.drug_inn_en || null,
   );
@@ -1713,6 +1717,10 @@ export function RegimenOptimizerModal({
     }
     if (isDenseProblems && !visibleProblems.some((p) => p.problem_id === pid)) {
       setProblemFilter("all");
+    }
+    const targetIdx = visibleProblems.findIndex((p) => p.problem_id === pid);
+    if (targetIdx >= 0) {
+      setMobileSingleCardIdx(targetIdx);
     }
     setFocusedProblemId(pid);
     window.setTimeout(() => {
@@ -2979,12 +2987,66 @@ export function RegimenOptimizerModal({
                       )
                     </h3>
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-600">
-                    Cada cambio actualiza el Grafo y verifica choques cruzados en vivo
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-semibold text-slate-600">
+                      Cada cambio actualiza el Grafo y verifica choques cruzados en vivo
+                    </span>
+                    {visibleProblems.length > 1 && (
+                      <div className="inline-flex rounded-lg bg-slate-100 p-0.5 ring-1 ring-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileSingleCardMode(true);
+                            setMobileSingleCardIdx(0);
+                          }}
+                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
+                            mobileSingleCardMode ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-white"
+                          }`}
+                        >
+                          1 a la vez (Box)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMobileSingleCardMode(false)}
+                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
+                            !mobileSingleCardMode ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-white"
+                          }`}
+                        >
+                          Ver todos
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {visibleProblems.map((prob) => {
+                {mobileSingleCardMode && visibleProblems.length > 1 && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/75 px-3 py-2 text-xs text-indigo-950">
+                    <button
+                      type="button"
+                      disabled={mobileSingleCardIdx <= 0}
+                      onClick={() => setMobileSingleCardIdx((i) => Math.max(0, i - 1))}
+                      className="inline-flex min-h-[38px] items-center rounded-lg bg-white px-3 py-1 font-extrabold text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100 disabled:opacity-40"
+                    >
+                      ← Anterior
+                    </button>
+                    <span className="text-[11.5px] font-extrabold">
+                      Problema {Math.min(mobileSingleCardIdx, visibleProblems.length - 1) + 1} de {visibleProblems.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={mobileSingleCardIdx >= visibleProblems.length - 1}
+                      onClick={() => setMobileSingleCardIdx((i) => Math.min(visibleProblems.length - 1, i + 1))}
+                      className="inline-flex min-h-[38px] items-center rounded-lg bg-indigo-900 px-3 py-1 font-extrabold text-white hover:bg-indigo-800 disabled:opacity-40"
+                    >
+                      Siguiente →
+                    </button>
+                  </div>
+                )}
+
+                {(mobileSingleCardMode && visibleProblems.length > 1
+                  ? [visibleProblems[Math.min(mobileSingleCardIdx, visibleProblems.length - 1)]]
+                  : visibleProblems
+                ).map((prob) => {
                   const cov = coverageByProblemId[prob.problem_id];
                   const covKind = cov?.coverage_kind || "unassigned";
                   const selectedOid = draftSelections[prob.problem_id] || null;
@@ -3651,6 +3713,27 @@ export function RegimenOptimizerModal({
                     </article>
                   );
                 })}
+
+                {mobileSingleCardMode && visibleProblems.length > 1 && (
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={mobileSingleCardIdx <= 0}
+                      onClick={() => setMobileSingleCardIdx((i) => Math.max(0, i - 1))}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-extrabold text-indigo-950 hover:bg-indigo-50 disabled:opacity-40"
+                    >
+                      ← Conflicto anterior
+                    </button>
+                    <button
+                      type="button"
+                      disabled={mobileSingleCardIdx >= visibleProblems.length - 1}
+                      onClick={() => setMobileSingleCardIdx((i) => Math.min(visibleProblems.length - 1, i + 1))}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-indigo-900 px-3 py-2 text-xs font-extrabold text-white hover:bg-indigo-800 disabled:opacity-40"
+                    >
+                      Siguiente conflicto →
+                    </button>
+                  </div>
+                )}
 
                 {clinicalLens === "triage_acute" && visibleProblems.length < problems.length && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50/75 px-3.5 py-2.5 text-xs text-amber-950">

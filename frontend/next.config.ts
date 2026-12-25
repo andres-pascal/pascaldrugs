@@ -71,7 +71,14 @@ const nextConfig: NextConfig = {
                 { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
               ],
             },
-            // Service Worker & PWA manifest: always fresh
+            // Service Worker, PWA manifest & Universal Links AASA: always fresh + strict JSON MIME for Apple
+            {
+              source: "/.well-known/apple-app-site-association",
+              headers: [
+                { key: "Content-Type", value: "application/json" },
+                { key: "Cache-Control", value: "public, max-age=3600" },
+              ],
+            },
             {
               source: "/sw.js",
               headers: [

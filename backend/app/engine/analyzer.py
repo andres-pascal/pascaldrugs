@@ -2055,8 +2055,9 @@ async def run_analysis(request: AnalyzeRequest) -> AnalyzeResponse:
                 reasons_patient.append("Con Hepatitis B activa, el esquema de VIH debe incluir cobertura completa anti-VHB (tenofovir TDF/TAF o entecavir); consultar al infectólogo antes de simplificar.")
                 reasons_caregiver.append("Verificar con infectología que el tratamiento de VIH cubra también la Hepatitis B (TDF/TAF o entecavir).")
         if pv.boxed_warning_present:
-            # Informational clinical note — small weight (+6) so it NEVER turns ungenotyped monotherapy RED!
-            score += 6
+            # Informational clinical note — reduced weight (+3) on tolerated chronic maintenance
+            # so offline Boxed Warnings NEVER falsely escalate a clean chronic regimen (e.g. chronic HIV ART) across >=20!
+            score += 3 if drug.is_chronic else 6
             reasons_clinical.append("Posee advertencia de recuadro negro (FDA Boxed Warning) en su etiqueta de prescripción.")
 
         # 4g. Curated symptoms & practical tips (NEVER inject uncurated FAERS outcomes into patient checklists!)

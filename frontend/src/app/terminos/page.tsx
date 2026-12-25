@@ -136,9 +136,12 @@ export default function TerminosPage() {
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            Concomitant Pascal · v{APP_VERSION} · Clean-Room · No-SaMD · 0 % PHI
+            © 2025–2026 Concomitant Pascal · v{APP_VERSION} · Clean-Room · No-SaMD · 0 % PHI
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/rapido" className="font-semibold text-teal-800 underline">
+              ⚡ Radar Rápido →
+            </Link>
             <Link href="/aviso-clinico" className="font-semibold text-teal-800 underline">
               Aviso Clínico →
             </Link>

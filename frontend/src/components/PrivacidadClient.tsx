@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, EyeOff, KeyRound, Lock, ServerOff, ShieldCheck } from "lucide-react";
-import { APP_VERSION } from "@/lib/brand";
+import { ArrowLeft, EyeOff, KeyRound, Lock, Mail, ServerOff, ShieldCheck } from "lucide-react";
+import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import type { SupportedLocale } from "@/lib/i18n/types";
 
@@ -228,11 +228,46 @@ export function PrivacidadClient() {
           </ul>
         </section>
 
+        {!IS_NATIVE_SHELL && (
+          <section className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs leading-relaxed text-indigo-950">
+            <div className="font-bold text-indigo-950">
+              Canal de privacidad, derechos ARCO/RGPD y soporte técnico
+            </div>
+            <p className="mt-1">
+              Aunque la aplicación opera con <strong>0 % PHI</strong> en servidor, cualquier solicitud administrativa o institucional se atiende directamente en:
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+              <a
+                href="mailto:soporte@drugsconcomitant.com"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-900 px-3 py-1.5 font-bold text-white hover:bg-indigo-950"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                soporte@drugsconcomitant.com
+              </a>
+              <a
+                href="mailto:contacto@drugsconcomitant.com"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 font-bold text-indigo-900 hover:bg-indigo-50"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                contacto@drugsconcomitant.com
+              </a>
+            </div>
+          </section>
+        )}
+
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-          <span>{c.footerLeft}</span>
-          <Link href="/aviso-clinico" className="font-semibold text-teal-800 underline hover:text-teal-950">
-            {c.noticeLink}
-          </Link>
+          <span>© 2025–2026 {c.footerLeft} · v{APP_VERSION}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/rapido" className="font-semibold text-teal-800 underline hover:text-teal-950">
+              ⚡ Radar Rápido →
+            </Link>
+            <Link href="/aviso-clinico" className="font-semibold text-teal-800 underline hover:text-teal-950">
+              {c.noticeLink}
+            </Link>
+            <Link href="/terminos" className="font-semibold text-teal-800 underline hover:text-teal-950">
+              Términos →
+            </Link>
+          </div>
         </footer>
       </article>
     </main>

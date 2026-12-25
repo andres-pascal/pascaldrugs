@@ -1,6 +1,6 @@
-// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.52.1)
+// Concomitant Pascal — Safe Offline-Ready App-Shell Service Worker (v2.53.0)
 // Strictly 0% PHI: NEVER caches /api/ requests, POST payloads, or query strings (e.g. /?meds=...).
-const CACHE_NAME = "pascal-shell-v2521";
+const CACHE_NAME = "pascal-shell-v2530";
 const STATIC_PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -13,6 +13,7 @@ const STATIC_PRECACHE_URLS = [
 // stay network-first without filling client CacheStorage as the cube scales past 1,000+ drugs).
 const CACHEABLE_NAV_EXACT_PATHS = new Set([
   "/",
+  "/rapido",
   "/interacciones",
   "/combinaciones",
   "/vacunas",

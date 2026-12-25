@@ -62,14 +62,14 @@ DEFAULT_PLAN_FEATURES: dict[str, list[str]] = {
 }
 
 DEFAULT_PLAN_DAILY_QUOTA: dict[str, int] = {
-    "pro_trial": 25,
-    "residente": 120,
-    "pro_clinico": 200,
-    "farmacia": 300,
-    "campus": 500,
-    "hospital_pilot": 400,
-    "hospital_servicio": 600,
-    "hospital_institucional": 2000,
+    "pro_trial": 100,
+    "residente": 300,
+    "pro_clinico": 500,
+    "farmacia": 800,
+    "campus": 1500,
+    "hospital_pilot": 1000,
+    "hospital_servicio": 2000,
+    "hospital_institucional": 5000,
 }
 
 PLAN_DISPLAY_LABELS_ES: dict[str, str] = {

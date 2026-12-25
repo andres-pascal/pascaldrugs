@@ -194,7 +194,8 @@ def test_gate36_pediatric_icu_alerts_rifampin_warfarin_curated_and_warmup() -> N
 
 
 def test_gate36_frontend_parity_and_version_2521() -> None:
-    assert settings.app_version == "2.52.1"
+    major, minor, patch = (int(p) for p in settings.app_version.split(".")[:3])
+    assert (major, minor, patch) >= (2, 52, 1)
 
     ts_src = (REPO_ROOT / "frontend" / "src" / "lib" / "types.ts").read_text(encoding="utf-8")
     assert "export type PregnancyTrimester" in ts_src

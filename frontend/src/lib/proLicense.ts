@@ -23,10 +23,10 @@ export const OPTIMIZER_METER_STORAGE_KEY = "pascal_optimizer_meter_v1";
 const IDB_OPTIMIZER_METER_KEY = "optimizer_meter_v1";
 const PRO_CHANGE_EVENT = "pascal-pro-state-changed";
 
-/** Ethical PLG soft quota (Modelo E · v2.48.0): 10 real complex optimizations/month without registration
- *  so clinicians genuinely master the Conflict Graph & BAP Evidence Pyramid.
+/** Ethical PLG soft quota (Modelo E · v2.53.0): 30 real complex optimizations/month without registration
+ *  so clinicians genuinely adopt the Conflict Graph, 5-Lens BAP-Rx & Radar Rápido.
  *  100% of safety alerts, presets, Hospitalario sessions, and <=4-drug simple checks remain FREE and EXEMPT forever! */
-export const FREE_ANON_OPTIMIZER_RUNS = 10;
+export const FREE_ANON_OPTIMIZER_RUNS = 30;
 
 export interface OptimizerQuotaState {
   monthKey: string;

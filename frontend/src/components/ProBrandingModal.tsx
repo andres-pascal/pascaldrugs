@@ -21,6 +21,7 @@ import {
   clearStoredProLicense,
   compressLogoFileToDataUrl,
   EMPTY_PRO_BRANDING,
+  FREE_ANON_OPTIMIZER_RUNS,
   loadProBranding,
   saveProBranding,
   saveStoredProLicense,
@@ -367,7 +368,7 @@ export function ProBrandingModal({
                         </a>
                       )}
                       <p className="text-[10.5px] leading-snug text-emerald-900/90">
-                        Solo verificamos unicidad mediante hash criptográfico sin almacenar datos de pacientes. Al vencer, sigues con 100 % de alertas y 3 resoluciones complejas/mes gratis.
+                        Solo verificamos unicidad mediante hash criptográfico sin almacenar datos de pacientes. Al vencer, sigues con 100 % de alertas y {FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas/mes gratis.
                       </p>
                     </div>
                   )}

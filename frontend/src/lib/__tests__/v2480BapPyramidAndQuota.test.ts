@@ -27,9 +27,9 @@ function createMemoryStorage() {
   };
 }
 
-describe("v2.48.0 BAP Evidence Pyramid, 10-Run Free Quota, Hospital Bypass & Graph Tutorial", () => {
-  it("exposes 10 monthly free complex Graph resolutions and exempts unlocked Hospital mode", () => {
-    expect(FREE_ANON_OPTIMIZER_RUNS).toBe(10);
+describe("v2.48.0+ BAP Evidence Pyramid, Free Quota (30/mo), Hospital Bypass & Graph Tutorial", () => {
+  it("exposes >=30 monthly free complex Graph resolutions and exempts unlocked Hospital mode", () => {
+    expect(FREE_ANON_OPTIMIZER_RUNS).toBe(30);
 
     expect(
       getRemainingFreeOptimizerRuns({
@@ -38,7 +38,7 @@ describe("v2.48.0 BAP Evidence Pyramid, 10-Run Free Quota, Hospital Bypass & Gra
         totalRealRunsEver: 0,
         seenRunFingerprints: [],
       }),
-    ).toBe(10);
+    ).toBe(30);
 
     expect(
       getRemainingFreeOptimizerRuns({
@@ -47,13 +47,13 @@ describe("v2.48.0 BAP Evidence Pyramid, 10-Run Free Quota, Hospital Bypass & Gra
         totalRealRunsEver: 7,
         seenRunFingerprints: [],
       }),
-    ).toBe(3);
+    ).toBe(23);
 
     expect(
       getRemainingFreeOptimizerRuns({
         monthKey: "2026-12",
-        usedRealRuns: 12,
-        totalRealRunsEver: 12,
+        usedRealRuns: 35,
+        totalRealRunsEver: 35,
         seenRunFingerprints: [],
       }),
     ).toBe(0);

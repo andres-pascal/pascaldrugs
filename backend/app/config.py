@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="PASCAL_", env_file=".env", extra="ignore")
 
     app_name: str = "Concomitant Pascal API"
-    app_version: str = "2.52.1"
+    app_version: str = "2.53.0"
     knowledge_last_reviewed_iso: str = "2026-12-24"
     cube_version: str = "2026.12.24-v2383-drug-scoped-indications-hospital-stability-1171-inns"
     admin_status_token: str | None = None
@@ -47,9 +47,9 @@ class Settings(BaseSettings):
     cache_ttl_openfda_seconds: int = 60 * 60 * 24 * 7  # 7 days
     cache_ttl_cima_seconds: int = 60 * 60 * 24 * 7     # 7 days
 
-    # Inbound IP Rate Limits (requests per 60s window)
-    rate_limit_analyze_per_min: int = 25
-    rate_limit_search_per_min: int = 90
+    # Inbound IP Rate Limits (requests per 60s window — raised in v2.53.0 for shared hospital/clinic NATs!)
+    rate_limit_analyze_per_min: int = 60
+    rate_limit_search_per_min: int = 180
 
     # CORS (includes Capacitor iOS & Android WebView origins + sister app Pascal Clínico)
     cors_origins: list[str] = [

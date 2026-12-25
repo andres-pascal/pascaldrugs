@@ -199,7 +199,8 @@ def test_gate31c_openapi_ts_parity_quota10_hospital_bypass_and_tutorial_wiring()
     assert ts_vals == py_vals
 
     pro_ts = PRO_LICENSE_TS.read_text(encoding="utf-8")
-    assert "export const FREE_ANON_OPTIMIZER_RUNS = 10;" in pro_ts
+    m_runs = re.search(r"export const FREE_ANON_OPTIMIZER_RUNS\s*=\s*(\d+);", pro_ts)
+    assert m_runs is not None and int(m_runs.group(1)) >= 10
     assert "isHospitalUnlocked?: boolean;" in pro_ts
 
     ap_tsx = ACTION_PLAN_TSX.read_text(encoding="utf-8")

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Award, BookOpenCheck, Building2, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, Mail, MessageSquareHeart, Network, PlusCircle, Scale, ShieldAlert, Syringe } from "lucide-react";
+import { Award, BookOpenCheck, Building2, CheckCircle2, ExternalLink, FileCheck2, HeartHandshake, Layers, Lock, Mail, MessageSquareHeart, Network, PlusCircle, Scale, ShieldAlert, Syringe, Zap } from "lucide-react";
 import { submitPilotFeedback, suggestMissingDrug } from "@/lib/api";
 import { APP_VERSION, CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -90,6 +90,13 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
             <span>{t.footer.summaryLine}</span>
           </div>
           <nav aria-label="Enlaces legales, guías y transparencia" className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/rapido"
+              className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 font-extrabold text-teal-900 ring-1 ring-teal-300 transition hover:bg-teal-100"
+            >
+              <Zap className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              Radar Rápido (10 s)
+            </Link>
             {!IS_NATIVE_SHELL && (
               <Link
                 href="/profesionales"
@@ -294,32 +301,43 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950">
                   <Building2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                  <span>Entorno Hospitalario e Institucional · Hospital &amp; Institutional Contact</span>
+                  <span>Contacto Institucional, Soporte Técnico y Entorno Hospitalario · Official Contact</span>
                 </div>
                 <p className="leading-relaxed text-slate-700">
                   <strong>ES:</strong> El entorno hospitalario cubre hasta <strong>40 medicamentos</strong> con abordaje{" "}
                   <strong>nutricional, hepático, metabólico y renal</strong>.{" "}
                   <em>
-                    Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o basados en stock.
+                    Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o petitorios basados en stock local.
                   </em>
                 </p>
                 <p className="leading-relaxed text-slate-600">
                   <strong>EN:</strong> The hospital environment covers up to <strong>40 medications</strong> with a{" "}
-                  <strong>nutritional, hepatic, metabolic, and renal</strong> approach.{" "}
+                  <strong>nutritional, hepatic, metabolic, and renal</strong> clinical workflow.{" "}
                   <em>
                     Institutional protocols—including Pascal Pro or stock-based formularies—can be tailored to your center.
                   </em>
                 </p>
               </div>
-              <a
-                href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
-                  "Contacto Institucional / Entorno Hospitalario — Concomitant Pascal",
-                )}`}
-                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-950"
-              >
-                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                soporte@drugsconcomitant.com
-              </a>
+              <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col">
+                <a
+                  href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                    "Soporte / Entorno Hospitalario — Concomitant Pascal",
+                  )}`}
+                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-950"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  soporte@drugsconcomitant.com
+                </a>
+                <a
+                  href={`mailto:contacto@drugsconcomitant.com?subject=${encodeURIComponent(
+                    "Contacto Institucional / Alianzas — Concomitant Pascal",
+                  )}`}
+                  className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-4 py-1.5 text-xs font-bold text-indigo-900 transition hover:bg-indigo-50"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  contacto@drugsconcomitant.com
+                </a>
+              </div>
             </div>
           </div>
         )}
@@ -394,7 +412,7 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
             <div className="space-y-1">
               <p>
                 <strong>Última revisión clínica médica:</strong> {CATALOG_METRICS.reviewedIso} (versión <strong>v{APP_VERSION} · Cubo Comercial Limpio</strong> · {CATALOG_METRICS.inns}
-                {" "}activos: {CATALOG_METRICS.medications} medicamentos y {CATALOG_METRICS.supplements} suplementos/vitaminas diferenciados · {CATALOG_METRICS.combos} combinaciones fijas · {CATALOG_METRICS.ddis} reglas DDI de alto impacto · {CATALOG_METRICS.vaccines} vacunas núcleo · {CATALOG_METRICS.posologyCurated} referencias posológicas curadas · respaldo oficial OpenFDA SPL · modo <em>offline-first</em> sin bloqueos por APIs de terceros).
+                {" "}activos: {CATALOG_METRICS.medications} medicamentos y {CATALOG_METRICS.supplements} suplementos/vitaminas · {CATALOG_METRICS.combos} combinaciones fijas · {CATALOG_METRICS.ddis} reglas DDI de alto impacto · {CATALOG_METRICS.vaccines} vacunas núcleo · motor multicapa <strong>BAP-Rx</strong> con 5 lentes Pareto, Pirámide de Evidencia I–IV, Guardia PK-Temporal, 7 clústeres RAM sin sesgo de conteos FAERS, comparador <strong>SmPC §4.8</strong> y cobertura regulatoria 100 % <em>offline-first</em> FDA Boxed / EMA ▲).
               </p>
               <p>
                 <strong>Financiación y conflictos de interés:</strong> iniciativa 100 % independiente, sin
@@ -425,20 +443,55 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
                 admiten cifrado <strong>AES-256-GCM por PIN</strong>.
               </p>
               <p>
-                <strong>Límites regulatorios:</strong> herramienta educativa y bibliográfica (criterios informativos
-                DISCERN); consulta los detalles completos en{" "}
+                <strong>Límites regulatorios y marco legal:</strong> herramienta educativa y de referencia bibliográfica
+                <strong> No-SaMD</strong> (sin diagnóstico automatizado ni dosificación individualizada; criterios
+                informativos DISCERN). Consulta los documentos íntegros en{" "}
                 <Link href="/aviso-clinico" className="font-semibold text-teal-800 underline">
                   /aviso-clinico
-                </Link>{" "}
-                y{" "}
+                </Link>
+                ,{" "}
                 <Link href="/privacidad" className="font-semibold text-teal-800 underline">
                   /privacidad
+                </Link>{" "}
+                y{" "}
+                <Link href="/terminos" className="font-semibold text-teal-800 underline">
+                  /terminos
                 </Link>
                 .
               </p>
             </div>
           </div>
         </details>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 text-[11px] text-slate-500">
+          <span>
+            © 2025–2026 <strong>Concomitant Pascal</strong> · v{APP_VERSION} · Clean-Room Comercial · 100 % No-SaMD · 0 % PHI
+          </span>
+          <span className="flex flex-wrap items-center gap-2.5">
+            <Link href="/aviso-clinico" className="font-semibold text-slate-600 hover:text-teal-800 hover:underline">
+              Aviso Clínico
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/privacidad" className="font-semibold text-slate-600 hover:text-teal-800 hover:underline">
+              Privacidad (0 % PHI)
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/terminos" className="font-semibold text-slate-600 hover:text-teal-800 hover:underline">
+              Términos de Uso
+            </Link>
+            {!IS_NATIVE_SHELL && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="mailto:soporte@drugsconcomitant.com"
+                  className="font-semibold text-indigo-800 hover:underline"
+                >
+                  soporte@drugsconcomitant.com
+                </a>
+              </>
+            )}
+          </span>
+        </div>
       </div>
     </footer>
   );

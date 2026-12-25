@@ -3737,6 +3737,17 @@ export default function HomePage() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <Link
+                    href="/rapido"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-amber-400/95 px-3 py-1.5 text-xs font-extrabold text-slate-950 shadow-xs transition hover:bg-amber-300"
+                  >
+                    <span aria-hidden="true">⚡</span>
+                    {locale === "en"
+                      ? "10-Second Quick Radar (5 Layers) →"
+                      : locale === "pt"
+                        ? "Radar Rápido 10 s (5 Camadas) →"
+                        : "Radar Rápido 10 s (solo fármacos → 5 capas) →"}
+                  </Link>
                   {viewMode === "professional" && (
                     <Link
                       href="/guias"

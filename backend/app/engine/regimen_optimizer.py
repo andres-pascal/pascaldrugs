@@ -140,6 +140,7 @@ from app.i18n.drug_names import get_drug_display_name
 from app.schemas import (
     AlertDrugOptimizationGroup,
     AnchorProtectionTier,
+    AnchorSourceKind,
     ClinicalConditionCode,
     ClinicalLensId,
     ConflictEdgeKind,
@@ -148,6 +149,7 @@ from app.schemas import (
     ConflictGraphPayload,
     ConflictProblemItem,
     CrossCandidateClash,
+    EvidencePyramidLevel,
     ExcludedCandidateItem,
     FullResolutionBundle,
     GraphExplanationBlock,
@@ -1170,20 +1172,131 @@ def _normalize_request_drugs(req: RegimenOptimizeRequest, lang: SupportedLang) -
     return out
 
 
-def _classify_anchor_tier(
+_PASCAL_ANCHOR_EVIDENCE_BY_INN: dict[str, tuple[str, str, EvidencePyramidLevel]] = {
+    "clopidogrel": (
+        "Antiagregante P2Y12 esencial en prevención cardiovascular / stent coronario: suspenderlo o cambiarlo precipitadamente eleva el riesgo de trombosis de stent e infarto agudo; priorizar ajustar el fármaco acompañante.",
+        "ESC DAPT / SCA 2023 · ACC/AHA · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "prasugrel": (
+        "Antiagregante P2Y12 potente en síndrome coronario agudo / ICP: riesgo crítico de trombosis intrastent ante interrupción; resolver conflictos actuando sobre el fármaco acompañante.",
+        "ESC SCA 2023 · ACC/AHA · EMA EPAR",
+        "nivel_1_mbe_direct",
+    ),
+    "ticagrelor": (
+        "Antiagregante P2Y12 reversible de 1.ª línea en SCA / stent: suspenderlo incrementa eventos isquémicos mayores; priorizar ajuste del acompañante.",
+        "ESC SCA 2023 · ACC/AHA · FDA Boxed Warning",
+        "nivel_1_mbe_direct",
+    ),
+    "warfarin": (
+        "Anticoagulante cumarínico (AVK) de margen terapéutico estrecho (INR): ancla obligatoria en válvula mecánica o SAF y de alto riesgo tromboembólico ante suspensión abrupta.",
+        "ESC FA 2024 · CHEST Antithrombotic · FDA Boxed Warning",
+        "nivel_1_mbe_direct",
+    ),
+    "acenocoumarol": (
+        "Anticoagulante cumarínico (AVK) de margen terapéutico estrecho (INR): evitar cambios casuales por riesgo de trombosis o hemorragia mayor; resolver desde el acompañante.",
+        "ESC FA 2024 · AEMPS CIMA · CHEST Antithrombotic",
+        "nivel_1_mbe_direct",
+    ),
+    "tacrolimus": (
+        "Inmunosupresor inhibidor de calcineurina de margen estrecho en trasplante: modificaciones sin especialidad conllevan riesgo de rechazo agudo del injerto o nefrotoxicidad grave.",
+        "KDIGO Transplant · ISMP High-Alert · EMA EPAR",
+        "nivel_1_mbe_direct",
+    ),
+    "cyclosporine": (
+        "Inmunosupresor inhibidor de calcineurina de margen estrecho: variaciones plasmáticas precipitan rechazo del injerto o toxicidad renal/neurológica.",
+        "KDIGO Transplant · ISMP High-Alert · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "mycophenolate": (
+        "Inmunosupresor antiproliferativo esencial en trasplante y nefritis lúpica: evitar suspensión no supervisada; preferir ajuste del acompañante o formulación EC-MPS.",
+        "KDIGO Transplant / Lupus · EMA EPAR",
+        "nivel_1_mbe_direct",
+    ),
+    "sirolimus": (
+        "Inmunosupresor inhibidor mTOR de margen estrecho en trasplante: priorizar modificar el precipitante metabólico antes de alterar el régimen de rechazo.",
+        "KDIGO Transplant · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "everolimus": (
+        "Inmunosupresor / antineoplásico inhibidor mTOR de especialidad: mantener estabilidad de exposición y resolver el cruce actuando sobre el acompañante.",
+        "KDIGO Transplant / NCCN · EMA EPAR",
+        "nivel_1_mbe_direct",
+    ),
+    "azathioprine": (
+        "Inmunomodulador tiopurínico de mantenimiento en enfermedad inflamatoria/autoinmune y trasplante: evitar reemplazo automático sin especialidad (salvo interacción crítica con alopurinol/TPMT).",
+        "ECCO / EULAR · CPIC TPMT/NUDT15 · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "mercaptopurine": (
+        "Tiopurina hemato-oncológica/inmunomoduladora de margen estrecho: requiere manejo exclusivo por especialidad y control hematológico.",
+        "CPIC TPMT/NUDT15 · ISMP High-Alert · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "methotrexate": (
+        "Fármaco modificador de enfermedad (FAME) / antineoplásico de especialidad: no sustituir automáticamente fuera de protocolo reumatológico u oncológico.",
+        "EULAR AR 2024 · ACR · ISMP High-Alert",
+        "nivel_1_mbe_direct",
+    ),
+    "lithium": (
+        "Estabilizador del ánimo de margen terapéutico estrecho (0,6–1,2 mEq/L): riesgo elevado de recaída bipolar/suicidio tras retirada y toxicidad renal/SNC por cambios bruscos.",
+        "CANMAT / ISBD Bipolar · NICE CG185 · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "amiodarone": (
+        "Antiarrítmico Clase III de vida media ultra-larga (25–100 días) y margen estrecho: su retirada no elimina el efecto de forma inmediata y exige coordinación con cardiología.",
+        "ESC FA / Arritmias 2024 · FDA Boxed Warning",
+        "nivel_1_mbe_direct",
+    ),
+    "digoxin": (
+        "Digitálico de margen terapéutico estrecho (0,5–0,9 ng/mL): requiere titulación y vigilancia estricta de K+, función renal y ECG.",
+        "ESC IC / FA 2024 · FDA SPL · ISMP High-Alert",
+        "nivel_1_mbe_direct",
+    ),
+    "levodopa": (
+        "Terapia dopaminérgica esencial en enfermedad de Parkinson: suspenderla bruscamente puede precipitar síndrome parkinsonismo-hiperpirexia o acinesia grave.",
+        "MDS Parkinson Guidelines · NICE NG71 · FDA SPL",
+        "nivel_1_mbe_direct",
+    ),
+    "pyridostigmine": (
+        "Inhibidor de acetilcolinesterasa vital en Miastenia Gravis: su suspensión precipitada puede desencadenar crisis miasténica respiratoria.",
+        "AAN / MGFA Consensus · EMA EPAR",
+        "nivel_1_mbe_direct",
+    ),
+}
+
+
+def _classify_anchor_with_evidence(
     drug: NormalizedDrug,
     profile: PatientProfileInput | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
-) -> tuple[AnchorProtectionTier, str]:
-    # Dynamic disease-and-stage anchor resolution FIRST (Ola 1 · v2.34.0: fixes static J05 / J01DH blindness!)
-    if active_condition_ids:
-        dyn = resolve_dynamic_anchor_tier(drug, profile, active_condition_ids)
-        if dyn is not None:
-            return dyn
+    clinician_anchors: frozenset[str] | set[str] | None = None,
+) -> tuple[AnchorProtectionTier, str, AnchorSourceKind, str, str, EvidencePyramidLevel | None]:
+    """Classify anchor tier WITH explicit verifiable evidence (Pascal MBE vs Clinician-Locked)."""
     inn = drug.inn_en
+    is_clinician_locked = bool(clinician_anchors and inn in clinician_anchors)
     entry = DRUG_BY_INN_EN.get(inn)
     atc = (entry.atc_code or "").upper() if entry else ""
-    if (
+
+    base_tier: AnchorProtectionTier = "modifiable"
+    base_note = "Fármaco modificable con alternativas equivalentes o de mecanismo complementario disponibles."
+    pascal_rationale = ""
+    pascal_citation = ""
+    pascal_level: EvidencePyramidLevel | None = None
+
+    # 1. Dynamic disease-and-stage anchor resolution FIRST (Ola 1 · v2.34.0)
+    dyn = resolve_dynamic_anchor_tier(drug, profile, active_condition_ids) if active_condition_ids else None
+    if dyn is not None:
+        base_tier, base_note = dyn
+        if base_tier == "protected_anchor":
+            pascal_rationale = base_note
+            pascal_citation = (
+                "IDSA AMR 2024 / ensayo MERINO"
+                if inn in ("meropenem", "imipenem", "ertapenem")
+                else "Guías clínicas MBE según escenario activo"
+            )
+            pascal_level = "nivel_1_mbe_direct"
+    elif (
         profile is not None
         and inn in _PORTAL_HTN_NSBB_INNS
         and profile.hepatic_child_pugh != "child_c"
@@ -1192,32 +1305,111 @@ def _classify_anchor_tier(
             or profile.hepatic_status == "impaired"
         )
     ):
-        return (
-            "protected_anchor",
-            "Betabloqueador no selectivo (BBNS) clave en hipertensión portal / profilaxis variceal (Baveno VII / EASL): no sustituir por betabloqueador β1-selectivo (bisoprolol/metoprolol).",
+        base_tier = "protected_anchor"
+        base_note = (
+            "Betabloqueador no selectivo (BBNS) clave en hipertensión portal / profilaxis variceal "
+            "(Baveno VII / EASL): no sustituir por betabloqueador β1-selectivo (bisoprolol/metoprolol)."
         )
-    if inn == "nirmatrelvir/ritonavir" and drug.treatment_stage in ("to_start", "starting_weeks"):
-        return (
-            "modifiable",
-            "Antiviral agudo de 5 días por iniciar: modificable hacia Remdesivir IV u otra opción sin inhibición CYP3A4 para proteger terapias ancla.",
+        pascal_rationale = base_note
+        pascal_citation = "Consenso Baveno VII · EASL Cirrosis"
+        pascal_level = "nivel_1_mbe_direct"
+    elif inn == "nirmatrelvir/ritonavir" and drug.treatment_stage in ("to_start", "starting_weeks"):
+        base_tier = "modifiable"
+        base_note = (
+            "Antiviral agudo de 5 días por iniciar: modificable hacia Remdesivir IV u otra opción sin inhibición "
+            "CYP3A4 para proteger terapias ancla."
         )
-    if inn in _PROTECTED_ANCHOR_INNS or atc.startswith(("L01", "L02", "L03", "L04", "J05", "A10A", "C01B", "B01AA")):
-        return (
-            "protected_anchor",
-            "Fármaco ancla / terapia de especialidad crítica: priorizar ajustar o sustituir el fármaco acompañante antes de modificar este medicamento.",
-        )
-    if (
+    elif inn in _PASCAL_ANCHOR_EVIDENCE_BY_INN:
+        base_tier = "protected_anchor"
+        pascal_rationale, pascal_citation, pascal_level = _PASCAL_ANCHOR_EVIDENCE_BY_INN[inn]
+        base_note = pascal_rationale
+    elif inn in _PROTECTED_ANCHOR_INNS or atc.startswith(("L01", "L02", "L03", "L04", "J05", "A10A", "C01B", "B01AA")):
+        base_tier = "protected_anchor"
+        if atc.startswith("A10A") or inn.startswith("insulin"):
+            pascal_rationale = (
+                "Insulina vital para control glucémico: nunca suspender; resolver conflictos ajustando fármacos "
+                "acompañantes y monitorizando glucemia."
+            )
+            pascal_citation = "ADA Standards of Care 2025 · ISMP High-Alert"
+        elif atc.startswith("J05"):
+            pascal_rationale = (
+                "Terapia antirretroviral / antiviral crónica ancla: mantener supresión viral continua y evitar "
+                "resistencias modificando primero el fármaco acompañante."
+            )
+            pascal_citation = "DHHS / EACS HIV Guidelines · OMS ART"
+        elif atc.startswith(("L01", "L02", "L03", "L04")):
+            pascal_rationale = (
+                "Terapia antineoplásica o inmunomoduladora de especialidad: no sustituir automáticamente fuera de "
+                "protocolo oncológico o reumatológico."
+            )
+            pascal_citation = "NCCN / ESMO / EULAR · ISMP High-Alert"
+        elif atc.startswith("C01B"):
+            pascal_rationale = (
+                "Antiarrítmico de margen terapéutico estrecho: riesgo proarrítmico ante sustituciones sin cardiología; "
+                "priorizar ajuste del fármaco acompañante."
+            )
+            pascal_citation = "ESC Arritmias / FA 2024 · FDA SPL"
+        else:
+            pascal_rationale = (
+                "Terapia de especialidad / margen estrecho clasificada como ancla: priorizar ajustar el fármaco "
+                "acompañante antes de modificar este medicamento."
+            )
+            pascal_citation = "Guías MBE de especialidad · ISMP High-Alert · FDA SPL"
+        pascal_level = "nivel_1_mbe_direct"
+        base_note = pascal_rationale
+    elif (
         drug.discontinuation_class == "never_stop_abruptly"
         or atc.startswith(("N03A", "N06A", "C07", "C09AA", "C09CA", "C09DX", "B01AF", "B01AE", "N05A"))
     ):
-        return (
-            "caution_specialist",
-            "Fármaco de mantenimiento con transición supervisada: valorar ajuste o relevo gradual coordinado con especialista.",
+        base_tier = "caution_specialist"
+        base_note = (
+            "Fármaco de mantenimiento con transición supervisada: valorar ajuste o relevo gradual coordinado con especialista."
         )
-    return (
-        "modifiable",
-        "Fármaco modificable con alternativas equivalentes o de mecanismo complementario disponibles.",
-    )
+
+    if is_clinician_locked:
+        if base_tier == "protected_anchor":
+            return (
+                "protected_anchor",
+                f"{pascal_rationale} Confirmado como ancla clave por el médico tratante.",
+                "both",
+                f"{pascal_rationale} Confirmado adicionalmente como medicamento clave por el médico tratante.",
+                f"{pascal_citation} · Anclaje manual del médico",
+                pascal_level or "nivel_1_mbe_direct",
+            )
+        clin_note = (
+            "Anclado como medicamento clave por el médico tratante: Pascal protege este fármaco y re-calcula el grafo "
+            "resolviendo conflictos sobre los medicamentos acompañantes o mediante vigilancia dirigida."
+        )
+        return (
+            "protected_anchor",
+            clin_note,
+            "clinician_locked",
+            clin_note,
+            "Criterio clínico del médico tratante (anclaje manual · 0 % PHI)",
+            "nivel_2_protocol_pgx",
+        )
+
+    if base_tier == "protected_anchor":
+        return (
+            "protected_anchor",
+            base_note,
+            "pascal_guideline",
+            pascal_rationale or base_note,
+            pascal_citation or "Guías MBE · FDA SPL / EMA EPAR",
+            pascal_level or "nivel_1_mbe_direct",
+        )
+
+    return (base_tier, base_note, "none", "", "", None)
+
+
+def _classify_anchor_tier(
+    drug: NormalizedDrug,
+    profile: PatientProfileInput | None = None,
+    active_condition_ids: list[ClinicalConditionCode] | None = None,
+    clinician_anchors: frozenset[str] | set[str] | None = None,
+) -> tuple[AnchorProtectionTier, str]:
+    tier, note, *_ = _classify_anchor_with_evidence(drug, profile, active_condition_ids, clinician_anchors)
+    return tier, note
 
 
 def _infer_active_disease_codes(
@@ -3963,25 +4155,25 @@ def _step_disruption_cost(
     opt: SimulatedReplacementOption,
     group_by_inn: dict[str, AlertDrugOptimizationGroup],
 ) -> int:
-    """Tiered Disruption Cost + Organ-Shift Penalty (v2.31.2: PRN/NSAID offenders cost 4 < chronic modifiable 8 < caution_specialist 18 < protected_anchor 45)."""
+    """Tiered Disruption Cost + Organ-Shift Penalty (PRN/NSAID 4 < modifiable 8 < caution 18 < Pascal anchor 45 < clinician anchor 120)."""
+    grp = group_by_inn.get(opt.source_drug_inn_en)
+    tier = grp.anchor_protection_tier if grp else "modifiable"
+    src_kind = grp.anchor_source if grp else "none"
     if opt.action_type == "monitor_keep":
         base = 1
     elif opt.action_type in ("formulation_switch", "schedule_space", "dose_adjust", "add_prophylaxis", "add_enabler"):
         base = 2
+    elif tier == "protected_anchor":
+        base = 120 if src_kind in ("clinician_locked", "both") else 45
     elif opt.action_type == "deprescribe":
         base = 3
+    elif tier == "caution_specialist":
+        base = 18
     else:
-        grp = group_by_inn.get(opt.source_drug_inn_en)
-        tier = grp.anchor_protection_tier if grp else "modifiable"
-        if tier == "protected_anchor":
-            base = 45
-        elif tier == "caution_specialist":
-            base = 18
-        else:
-            src_entry = DRUG_BY_INN_EN.get(opt.source_drug_inn_en)
-            src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
-            # Symptom-driven PRN culprits (e.g. systemic NSAIDs) have the lowest clinical disruption cost
-            base = 4 if src_atc.startswith(("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH")) else 8
+        src_entry = DRUG_BY_INN_EN.get(opt.source_drug_inn_en)
+        src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
+        # Symptom-driven PRN culprits (e.g. systemic NSAIDs) have the lowest clinical disruption cost
+        base = 4 if src_atc.startswith(("M01AA", "M01AB", "M01AC", "M01AE", "M01AG", "M01AH")) else 8
     return base + _ORGAN_SHIFT_PENALTY.get(opt.organ_shift_status, 0)
 
 
@@ -4153,6 +4345,7 @@ def _build_conflict_graph_and_paths(
     edge_to_problem_id: dict[str, str] | None = None,
     default_full_bundle: FullResolutionBundle | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
+    clinician_anchors: frozenset[str] | set[str] | None = None,
 ) -> ConflictGraphPayload:
     """Build Drug + Patient-State + Syndrome-Hyperedge Conflict Graph and solve minimum-disruption paths."""
     group_by_inn = {g.drug_inn_en: g for g in drug_groups}
@@ -4166,11 +4359,13 @@ def _build_conflict_graph_and_paths(
             for c in org_item.contributors:
                 organ_roles_by_inn[c.inn_en][org_item.organ_id] = c.role_kind
 
-    # 1. Drug nodes enriched with 12-domain therapeutic classification & organ roles
+    # 1. Drug nodes enriched with 12-domain therapeutic classification, organ roles & transparent anchor evidence
     domain_buckets: dict[str, tuple[str, str, list[str]]] = {}
     for d in baseline_drugs:
         grp = group_by_inn.get(d.inn_en)
-        tier, _ = _classify_anchor_tier(d, profile, active_condition_ids)
+        tier, _tnote, anch_src, anch_rat, anch_cit, anch_lvl = _classify_anchor_with_evidence(
+            d, profile, active_condition_ids, clinician_anchors
+        )
         dom_meta, _is_multi, _hint = classify_drug_clinical_domain(
             d.inn_en,
             purpose_code=d.purpose_code,
@@ -4188,17 +4383,26 @@ def _build_conflict_graph_and_paths(
             has_crit = any(e.severity == "critical" and d.inn_en in e.involved_drug_inns for e in baseline_sim.edges)
             has_maj = any(e.severity == "major" and d.inn_en in e.involved_drug_inns for e in baseline_sim.edges)
             sev: str = "critical" if has_crit else ("major" if has_maj else "moderate")
+            anchor_tag_es = (
+                "Ancla médico + Pascal"
+                if anch_src == "both"
+                else ("Ancla médico" if anch_src == "clinician_locked" else "Ancla Pascal")
+            )
             nodes.append(
                 ConflictGraphNode(
                     node_id=f"drug:{d.inn_en}",
                     node_kind="drug",
                     label_es=d.inn_es.split(" (")[0].strip(),
-                    sublabel_es=f"{grp.conflict_degree} alerta(s) · {'Ancla protegida' if tier == 'protected_anchor' else ('Supervisado' if tier == 'caution_specialist' else 'Modificable')}",
+                    sublabel_es=f"{grp.conflict_degree} alerta(s) · {anchor_tag_es if tier == 'protected_anchor' else ('Supervisado' if tier == 'caution_specialist' else 'Modificable')}",
                     inn_en=d.inn_en,
                     severity=sev,  # type: ignore[arg-type]
                     conflict_score=grp.conflict_score,
                     conflict_degree=grp.conflict_degree,
                     anchor_protection_tier=tier,
+                    anchor_source=anch_src,
+                    anchor_evidence_rationale_es=anch_rat,
+                    anchor_evidence_citation_es=anch_cit,
+                    anchor_evidence_level=anch_lvl,
                     is_conflict_hub=grp.is_conflict_hub,
                     domain_id=dom_id,
                     domain_label_es=dom_lbl,
@@ -4212,12 +4416,20 @@ def _build_conflict_graph_and_paths(
                     node_id=f"drug:{d.inn_en}",
                     node_kind="drug",
                     label_es=d.inn_es.split(" (")[0].strip(),
-                    sublabel_es="Sin conflictos activos",
+                    sublabel_es=(
+                        "Ancla médico · Sin alertas"
+                        if anch_src in ("clinician_locked", "both")
+                        else ("Ancla Pascal · Sin alertas" if tier == "protected_anchor" else "Sin conflictos activos")
+                    ),
                     inn_en=d.inn_en,
                     severity="clear",
                     conflict_score=0,
                     conflict_degree=0,
                     anchor_protection_tier=tier,
+                    anchor_source=anch_src,
+                    anchor_evidence_rationale_es=anch_rat,
+                    anchor_evidence_citation_es=anch_cit,
+                    anchor_evidence_level=anch_lvl,
                     is_conflict_hub=False,
                     domain_id=dom_id,
                     domain_label_es=dom_lbl,
@@ -4965,7 +5177,7 @@ def _build_conflict_problems(
             preserves_anchors = is_confirmed_pgx_action or not (
                 src_grp is not None
                 and src_grp.anchor_protection_tier == "protected_anchor"
-                and opt.action_type in ("switch_drug", "pause_temporary")
+                and opt.action_type in ("switch_drug", "pause_temporary", "deprescribe")
             )
             auto_siblings = [sp for sp in r_pids if sp != pid]
             eff_status: Literal["eliminated", "mitigated_by_protocol", "monitored_anchor"]
@@ -5674,10 +5886,18 @@ def _build_graph_explanation(
 
     anchor_expl: str | None = None
     if anchors:
-        a_names = ", ".join(a.drug_inn_es for a in anchors[:3])
+        details: list[str] = []
+        for a in anchors[:4]:
+            tag = (
+                "Ancla médico + Pascal"
+                if a.anchor_source == "both"
+                else ("Ancla médico" if a.anchor_source == "clinician_locked" else "Ancla Pascal")
+            )
+            cit = f" [{a.anchor_evidence_citation_es}]" if a.anchor_evidence_citation_es else ""
+            details.append(f"{a.drug_inn_es} ({tag}{cit})")
         anchor_expl = (
-            f"Fármaco(s) ancla protegido(s) — {a_names}: Pascal evita proponer reemplazos casuales sobre terapias "
-            f"esenciales; prioriza cambiar al fármaco acompañante, ajustar sal/formulación o documentar vigilancia dirigida."
+            f"Fármaco(s) ancla protegido(s): {'; '.join(details)}. "
+            "El motor preserva estas terapias y prioriza resolver los conflictos modificando los medicamentos acompañantes o con vigilancia dirigida."
         )
 
     organ_guard: str | None = None
@@ -6877,6 +7097,13 @@ def _run_optimization_core(
         if res is not None and res[0] not in excluded_inns:
             stocked_local_inns.add(res[0])
 
+    clinician_anchors_set: set[str] = set()
+    for raw_anch in (req.clinician_anchor_inns or []):
+        res = _resolve_canon_inn(raw_anch)
+        if res is not None:
+            clinician_anchors_set.add(res[0])
+    clinician_anchors = frozenset(clinician_anchors_set)
+
     strict_arsenal_whitelist = bool(
         overlay
         and overlay.stock_mode == "strict_arsenal_whitelist"
@@ -6967,12 +7194,12 @@ def _run_optimization_core(
     strictly_modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d, req.profile, effective_conds)[0] == "modifiable"
+        if _classify_anchor_tier(d, req.profile, effective_conds, clinician_anchors)[0] == "modifiable"
     ]
     modifiable_scores = [
         score_by_inn[d.inn_en]
         for d in alert_drugs
-        if _classify_anchor_tier(d, req.profile, effective_conds)[0] != "protected_anchor"
+        if _classify_anchor_tier(d, req.profile, effective_conds, clinician_anchors)[0] != "protected_anchor"
     ]
     hub_threshold = (
         max(strictly_modifiable_scores)
@@ -6986,7 +7213,9 @@ def _run_optimization_core(
 
     drug_groups: list[AlertDrugOptimizationGroup] = []
     for d in alert_drugs:
-        tier, tier_note = _classify_anchor_tier(d, req.profile, effective_conds)
+        tier, tier_note, anch_src, anch_rat, anch_cit, anch_lvl = _classify_anchor_with_evidence(
+            d, req.profile, effective_conds, clinician_anchors
+        )
         is_hub = (
             score_by_inn[d.inn_en] >= hub_threshold
             and (
@@ -7030,6 +7259,10 @@ def _run_optimization_core(
                 declared_indication_es=decl_ind,
                 anchor_protection_tier=tier,
                 anchor_protection_note_es=tier_note,
+                anchor_source=anch_src,
+                anchor_evidence_rationale_es=anch_rat,
+                anchor_evidence_citation_es=anch_cit,
+                anchor_evidence_level=anch_lvl,
                 conflict_score=score_by_inn[d.inn_en],
                 conflict_degree=deg_by_inn[d.inn_en],
                 is_conflict_hub=is_hub,
@@ -7275,6 +7508,7 @@ def _run_optimization_core(
             edge_to_problem_id=edge_to_problem_id,
             default_full_bundle=default_full_bundle,
             active_condition_ids=effective_conds,
+            clinician_anchors=clinician_anchors,
         )
         if (include_graph and show_graph)
         else None
@@ -7349,6 +7583,7 @@ def _run_optimization_core(
         active_lens_id=req.decision_lens,
         available_lenses=get_available_lens_descriptors(),
         adr_tolerability_before=evaluate_adr_tolerability_clusters([d.inn_en for d in drugs], req.profile),
+        clinician_anchor_inns=sorted(clinician_anchors),
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 

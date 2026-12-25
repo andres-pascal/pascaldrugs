@@ -17,6 +17,7 @@ import {
   Layers,
   Loader2,
   Lock,
+  Pin,
   RefreshCw,
   RotateCcw,
   Sparkles,
@@ -225,6 +226,7 @@ function buildOptimizeRequest(
   localFormulary?: LocalFormularyOverlayState,
   externalConditionLines?: ExternalConditionAlternativeLineInput[],
   decisionLens: ClinicalLensId = "bap_mbe_balanced",
+  clinicianAnchorInns: string[] = [],
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -291,6 +293,7 @@ function buildOptimizeRequest(
       : {}),
     ...(selectedProblemOptions ? { selected_problem_options: selectedProblemOptions } : {}),
     decision_lens: decisionLens,
+    ...(clinicianAnchorInns.length > 0 ? { clinician_anchor_inns: clinicianAnchorInns } : {}),
   };
 }
 
@@ -929,6 +932,8 @@ function ConflictGraphSvg({
           const isSelected = Boolean(n.inn_en && selectedDrugInn === n.inn_en);
           const isAlert = n.severity !== "clear";
           const isAnchor = n.anchor_protection_tier === "protected_anchor";
+          const isClinicianAnchor =
+            n.anchor_source === "clinician_locked" || n.anchor_source === "both";
           const dimmed = Boolean(activeDomainFilter && n.domain_id !== activeDomainFilter);
           const domHex = DOMAIN_HEX[n.domain_color || "slate"] || "#475569";
           const fill =
@@ -963,7 +968,15 @@ function ConflictGraphSvg({
               }}
               style={{ cursor: isAlert ? "pointer" : "default" }}
             >
-              <title>{`${n.label_es} · ${n.sublabel_es || ""}`}</title>
+              <title>
+                {`${n.label_es} · ${n.sublabel_es || ""}${
+                  n.anchor_evidence_rationale_es
+                    ? `\n${n.anchor_evidence_rationale_es}${
+                        n.anchor_evidence_citation_es ? ` [${n.anchor_evidence_citation_es}]` : ""
+                      }`
+                    : ""
+                }`}
+              </title>
               {n.is_conflict_hub && (
                 <rect
                   x={-(hw + 6)}
@@ -1010,11 +1023,17 @@ function ConflictGraphSvg({
               >
                 {n.is_conflict_hub
                   ? `HUB · ${n.conflict_degree} alerta(s)`
-                  : isAnchor
-                    ? `🔒 Ancla · ${n.conflict_degree} alerta(s)`
-                    : isAlert
-                      ? `${n.conflict_degree} alerta(s)`
-                      : n.domain_label_es || "Sin alertas"}
+                  : isClinicianAnchor
+                    ? isAlert
+                      ? `📌 Ancla médico · ${n.conflict_degree} alerta(s)`
+                      : "📌 Ancla médico"
+                    : isAnchor
+                      ? isAlert
+                        ? `🔒 Ancla Pascal · ${n.conflict_degree} alerta(s)`
+                        : "🔒 Ancla Pascal"
+                      : isAlert
+                        ? `${n.conflict_degree} alerta(s)`
+                        : n.domain_label_es || "Sin alertas"}
               </text>
             </g>
           );
@@ -1416,6 +1435,7 @@ export function RegimenOptimizerModal({
   const [graphTutorialOpen, setGraphTutorialOpen] = useState(false);
   const [crossedOutInns, setCrossedOutInns] = useState<string[]>([]);
   const [crossedOutDisplayMap, setCrossedOutDisplayMap] = useState<Record<string, string>>({});
+  const [clinicianAnchorInns, setClinicianAnchorInns] = useState<string[]>([]);
   const [universeExpandedByPid, setUniverseExpandedByPid] = useState<Record<string, boolean>>({});
   const [perDrugUniverseExpanded, setPerDrugUniverseExpanded] = useState(false);
   const [voiDismissed, setVoiDismissed] = useState(false);
@@ -1461,6 +1481,7 @@ export function RegimenOptimizerModal({
     setExcludedDisplayMap({});
     setCrossedOutInns([]);
     setCrossedOutDisplayMap({});
+    setClinicianAnchorInns([]);
     setUniverseExpandedByPid({});
     setPerDrugUniverseExpanded(false);
     setActiveLensId("bap_mbe_balanced");
@@ -1495,6 +1516,7 @@ export function RegimenOptimizerModal({
       initialResult &&
       selectedDiseaseCodes.length === 0 &&
       excludedCandidateInns.length === 0 &&
+      clinicianAnchorInns.length === 0 &&
       sameInitialConds &&
       !hasLocalOverlay
     ) {
@@ -1520,6 +1542,8 @@ export function RegimenOptimizerModal({
         declaredPayload,
         localFormulary,
         externalConditionLines,
+        "bap_mbe_balanced",
+        clinicianAnchorInns,
       ),
       ctrl.signal,
     )
@@ -1557,6 +1581,7 @@ export function RegimenOptimizerModal({
     selectedDiseaseCodes,
     selectedConditionCodes,
     excludedCandidateInns,
+    clinicianAnchorInns,
     localFormulary,
     externalConditionLines,
     buildDefaultSelectionMap,
@@ -1585,6 +1610,7 @@ export function RegimenOptimizerModal({
           localFormulary,
           externalConditionLines,
           activeLensId,
+          clinicianAnchorInns,
         ),
         ctrl.signal,
       )
@@ -1615,12 +1641,21 @@ export function RegimenOptimizerModal({
     selectedDiseaseCodes,
     selectedConditionCodes,
     excludedCandidateInns,
+    clinicianAnchorInns,
     localFormulary,
     externalConditionLines,
     draftSelections,
     activeLensId,
     verifyRetryTick,
   ]);
+
+  const toggleClinicianAnchor = (innEn: string) => {
+    const clean = innEn.trim().toLowerCase();
+    if (!clean) return;
+    setClinicianAnchorInns((prev) =>
+      prev.includes(clean) ? prev.filter((x) => x !== clean) : [...prev, clean].slice(0, 20),
+    );
+  };
 
   const handleSelectProblemOption = (problemId: string, optionId: string) => {
     isCustomDraftRef.current = true;
@@ -2837,12 +2872,54 @@ export function RegimenOptimizerModal({
                               </p>
                             </div>
                           )}
-                          {result.graph_explanation.anchor_protection_explanation_es && (
-                            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-2.5 text-[11px] text-amber-950">
-                              <div className="font-extrabold">🔒 Fármacos ancla protegidos</div>
-                              <p className="mt-0.5 leading-snug text-slate-700">
-                                {result.graph_explanation.anchor_protection_explanation_es}
-                              </p>
+                          {(result.graph_explanation.anchor_protection_explanation_es ||
+                            result.drug_groups.some((g) => g.anchor_protection_tier === "protected_anchor")) && (
+                            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] text-amber-950 space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-1 font-extrabold">
+                                <span>🔒 Fármacos ancla protegidos y evidencia</span>
+                                {clinicianAnchorInns.length > 0 && (
+                                  <span className="rounded-full bg-indigo-900 px-2 py-0.5 text-[9.5px] font-bold text-white">
+                                    +{clinicianAnchorInns.length} del médico
+                                  </span>
+                                )}
+                              </div>
+                              <div className="space-y-1.5">
+                                {result.drug_groups
+                                  .filter((g) => g.anchor_protection_tier === "protected_anchor")
+                                  .map((ag) => (
+                                    <div
+                                      key={`anch-ev:${ag.drug_inn_en}`}
+                                      className="rounded-lg border border-amber-200/80 bg-white/90 px-2 py-1.5 text-[10.5px]"
+                                    >
+                                      <div className="flex flex-wrap items-center gap-1">
+                                        <span className="font-extrabold text-slate-950">{ag.drug_inn_es}</span>
+                                        <span
+                                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                                            ag.anchor_source === "clinician_locked"
+                                              ? "bg-indigo-100 text-indigo-950"
+                                              : ag.anchor_source === "both"
+                                                ? "bg-violet-100 text-violet-950"
+                                                : "bg-amber-100 text-amber-950"
+                                          }`}
+                                        >
+                                          {ag.anchor_source === "clinician_locked"
+                                            ? "📌 Anclado por médico"
+                                            : ag.anchor_source === "both"
+                                              ? "🔒 Pascal + Médico"
+                                              : "🔒 Ancla Pascal · Nivel I"}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 leading-snug text-slate-700">
+                                        {ag.anchor_evidence_rationale_es || ag.anchor_protection_note_es}
+                                      </p>
+                                      {ag.anchor_evidence_citation_es && (
+                                        <p className="mt-0.5 text-[9.5px] font-bold text-teal-900">
+                                          Evidencia: {ag.anchor_evidence_citation_es}
+                                        </p>
+                                      )}
+                                    </div>
+                                  ))}
+                              </div>
                             </div>
                           )}
                           {result.graph_explanation.organ_vulnerability_guardrail_es && (
@@ -2852,6 +2929,72 @@ export function RegimenOptimizerModal({
                                 {result.graph_explanation.organ_vulnerability_guardrail_es}
                               </p>
                             </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Clinician Anchor Control Bar: 1-click lock key drugs & re-solve Conflict Graph */}
+                    {result.drug_groups.length > 0 && (
+                      <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/40 px-3 py-2 text-[11px] space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950">
+                            <Pin className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                            Anclar medicamentos clave del paciente (1 clic re-analiza el grafo alrededor de tus anclas):
+                          </span>
+                          {clinicianAnchorInns.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setClinicianAnchorInns([])}
+                              className="rounded-md bg-white px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                            >
+                              Quitar anclas manuales ({clinicianAnchorInns.length})
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(result.conflict_graph?.nodes.filter((n) => n.node_kind === "drug" && n.inn_en) || []).map(
+                            (dn) => {
+                              const inn = dn.inn_en!;
+                              const isManual = clinicianAnchorInns.includes(inn);
+                              const isPascal =
+                                dn.anchor_source === "pascal_guideline" || dn.anchor_source === "both";
+                              return (
+                                <button
+                                  key={`pin-btn:${inn}`}
+                                  type="button"
+                                  onClick={() => toggleClinicianAnchor(inn)}
+                                  title={
+                                    isManual
+                                      ? `Quitar anclaje manual sobre ${dn.label_es} y re-analizar`
+                                      : isPascal
+                                        ? `${dn.anchor_evidence_rationale_es || "Anclado por Pascal"} [${dn.anchor_evidence_citation_es || "Guías MBE"}] — Clic para confirmar también como ancla del médico`
+                                        : `Anclar ${dn.label_es} como medicamento clave y re-analizar el grafo protegiéndolo`
+                                  }
+                                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                                    isManual
+                                      ? "bg-indigo-900 text-white shadow-2xs ring-1 ring-indigo-900 hover:bg-indigo-950"
+                                      : isPascal
+                                        ? "bg-amber-100 text-amber-950 ring-1 ring-amber-400 hover:bg-amber-200/80"
+                                        : "bg-white text-slate-800 ring-1 ring-slate-300 hover:border-indigo-400 hover:bg-indigo-50"
+                                  }`}
+                                >
+                                  {isManual ? (
+                                    <Pin className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                                  ) : isPascal ? (
+                                    <Lock className="h-3 w-3 text-amber-800" aria-hidden="true" />
+                                  ) : (
+                                    <Pin className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                                  )}
+                                  <span>{dn.label_es}</span>
+                                  {isManual ? (
+                                    <span className="text-[9.5px] text-amber-200">· Anclado ×</span>
+                                  ) : isPascal ? (
+                                    <span className="text-[9px] text-amber-900">· Pascal</span>
+                                  ) : null}
+                                </button>
+                              );
+                            },
                           )}
                         </div>
                       </div>
@@ -4130,15 +4273,45 @@ export function RegimenOptimizerModal({
               {focusedGroup && (
                 <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
+                    <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-extrabold text-slate-950">{focusedGroup.drug_inn_es}</h3>
                         <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10.5px] font-bold text-indigo-950">
                           {focusedGroup.therapeutic_function_es}
                         </span>
+                        {focusedGroup.anchor_protection_tier === "protected_anchor" && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                            {focusedGroup.anchor_source === "clinician_locked"
+                              ? "📌 Anclado por médico"
+                              : focusedGroup.anchor_source === "both"
+                                ? "🔒 Ancla Pascal + Médico"
+                                : "🔒 Ancla Pascal · Nivel I"}
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-600">{focusedGroup.anchor_protection_note_es}</p>
+                      <p className="text-xs text-slate-600">
+                        {focusedGroup.anchor_evidence_rationale_es || focusedGroup.anchor_protection_note_es}
+                      </p>
+                      {focusedGroup.anchor_evidence_citation_es && (
+                        <p className="text-[11px] font-bold text-teal-900">
+                          Evidencia del anclaje: {focusedGroup.anchor_evidence_citation_es}
+                        </p>
+                      )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleClinicianAnchor(focusedGroup.drug_inn_en)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                        clinicianAnchorInns.includes(focusedGroup.drug_inn_en)
+                          ? "bg-indigo-900 text-white hover:bg-indigo-950"
+                          : "border border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-50"
+                      }`}
+                    >
+                      <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {clinicianAnchorInns.includes(focusedGroup.drug_inn_en)
+                        ? "Anclado por ti · Quitar y re-analizar"
+                        : "Anclar como clave y re-analizar"}
+                    </button>
                   </div>
 
                   <div className="space-y-2.5">

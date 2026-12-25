@@ -115,17 +115,59 @@ export function filterAndRecrownProblemOptions(
   };
 }
 
-/** 0 ms instant draft selection update when switching Clinical Lens across all problems. */
+/** 0 ms instant draft selection update when switching Clinical Lens across all problems.
+ *  Enforces cross-problem same-source consistency (never picks two DIFFERENT replacements for
+ *  the same `source_drug_inn_en` across sibling problems, preventing self-inflicted cross-clashes!). */
 export function buildLensDraftSelections(
   problems: ConflictProblemItem[],
   activeLensId: ClinicalLensId,
   crossedOutInns: ReadonlySet<string>,
 ): Record<string, string> {
   const nextDraft: Record<string, string> = {};
-  for (const prob of problems) {
+  const sevRank: Record<string, number> = { critical: 0, major: 1, moderate: 2 };
+  const ordered = [...problems].sort(
+    (a, b) => (sevRank[a.severity] ?? 3) - (sevRank[b.severity] ?? 3),
+  );
+  const committedActionBySource = new Map<string, { actionType: string; repInn: string | null }>();
+
+  for (const prob of ordered) {
     const view = filterAndRecrownProblemOptions(prob, crossedOutInns, 5, activeLensId);
-    if (view.effectiveBapWinnerId) {
-      nextDraft[prob.problem_id] = view.effectiveBapWinnerId;
+    const orderedCandidates = [
+      ...view.primaryVisible,
+      ...view.overflowAvailable,
+    ];
+    let picked = orderedCandidates.find((o) => o.option_id === view.effectiveBapWinnerId) || orderedCandidates[0];
+    if (picked && picked.action_type === "switch_drug" && picked.source_drug_inn_en) {
+      const src = picked.source_drug_inn_en.toLowerCase();
+      const prev = committedActionBySource.get(src);
+      if (prev && prev.actionType === "switch_drug" && prev.repInn && prev.repInn !== (picked.replacement_drug_inn_en || "").toLowerCase()) {
+        // Reconcile sibling problem cleanly: prefer matching the already-committed switch for this drug,
+        // or a viable option on a different partner, or surveillance — never contradict the earlier switch!
+        const matchingPrev = orderedCandidates.find(
+          (o) =>
+            o.action_type === "switch_drug" &&
+            o.source_drug_inn_en.toLowerCase() === src &&
+            (o.replacement_drug_inn_en || "").toLowerCase() === prev.repInn,
+        );
+        const nonConflicting = orderedCandidates.find(
+          (o) =>
+            o.action_type === "monitor_keep" ||
+            o.source_drug_inn_en.toLowerCase() !== src,
+        );
+        picked = matchingPrev || nonConflicting || picked;
+      }
+    }
+    if (picked) {
+      nextDraft[prob.problem_id] = picked.option_id;
+      if (picked.action_type === "switch_drug" && picked.source_drug_inn_en && picked.replacement_drug_inn_en) {
+        const src = picked.source_drug_inn_en.toLowerCase();
+        if (!committedActionBySource.has(src)) {
+          committedActionBySource.set(src, {
+            actionType: picked.action_type,
+            repInn: picked.replacement_drug_inn_en.toLowerCase(),
+          });
+        }
+      }
     }
   }
   return nextDraft;

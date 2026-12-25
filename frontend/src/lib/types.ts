@@ -2320,6 +2320,7 @@ export interface QuickEverydayScenario {
 }
 
 export type AnchorProtectionTier = "protected_anchor" | "caution_specialist" | "modifiable";
+export type AnchorSourceKind = "none" | "pascal_guideline" | "clinician_locked" | "both";
 export type ConflictEdgeKind =
   | "ddi_major"
   | "ddi_moderate"
@@ -2446,6 +2447,7 @@ export interface RegimenOptimizeRequest extends AnalyzeRequest {
   external_condition_lines?: ExternalConditionAlternativeLineInput[];
   drug_combo_origins?: Record<string, string>;
   decision_lens?: ClinicalLensId;
+  clinician_anchor_inns?: string[];
 }
 
 export interface ExcludedCandidateItem {
@@ -2529,6 +2531,10 @@ export interface AlertDrugOptimizationGroup {
   declared_indication_es?: string | null;
   anchor_protection_tier: AnchorProtectionTier;
   anchor_protection_note_es: string;
+  anchor_source?: AnchorSourceKind;
+  anchor_evidence_rationale_es?: string;
+  anchor_evidence_citation_es?: string;
+  anchor_evidence_level?: EvidencePyramidLevel | null;
   conflict_score: number;
   conflict_degree: number;
   is_conflict_hub: boolean;
@@ -2555,6 +2561,10 @@ export interface ConflictGraphNode {
   conflict_score: number;
   conflict_degree: number;
   anchor_protection_tier?: AnchorProtectionTier | null;
+  anchor_source?: AnchorSourceKind;
+  anchor_evidence_rationale_es?: string;
+  anchor_evidence_citation_es?: string;
+  anchor_evidence_level?: EvidencePyramidLevel | null;
   is_conflict_hub: boolean;
   domain_id?: string | null;
   domain_label_es?: string | null;
@@ -3042,6 +3052,7 @@ export interface RegimenOptimizeResponse {
   active_lens_id?: ClinicalLensId;
   available_lenses?: ClinicalLensDescriptor[];
   adr_tolerability_before?: AdrTolerabilityClusterProfile | null;
+  clinician_anchor_inns?: string[];
   no_samd_notice_es: string;
 }
 

@@ -706,7 +706,7 @@ def evaluate_problem_option_bap(
     if not opt.preserves_pathology_coverage:
         h_mbe += 1.65
     if not opt.preserves_protected_anchors:
-        h_mbe += 0.85
+        h_mbe += 1.45
     h_mbe += _access_hazard(opt.local_availability_level, opt.local_access_badge_es)
     if cascade_n > 0:
         h_mbe = max(0.0, h_mbe - 0.06 * min(4, cascade_n))

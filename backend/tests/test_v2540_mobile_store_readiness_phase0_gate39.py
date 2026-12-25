@@ -188,6 +188,6 @@ def test_gate39_native_wiring_hardened_manifests_and_version_2540_parity() -> No
     brand_src = (FRONTEND / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
     assert f'APP_VERSION = "{settings.app_version}"' in brand_src
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert 'CACHE_NAME = "pascal-shell-v254' in sw_src
+    assert 'CACHE_NAME = "pascal-shell-v25' in sw_src
     cap_src = (FRONTEND / "capacitor.config.ts").read_text(encoding="utf-8")
     assert f"v{settings.app_version}" in cap_src

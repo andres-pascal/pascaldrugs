@@ -2287,6 +2287,7 @@ class HospitalUnlockResponse(BaseModel):
 
 
 AnchorProtectionTier = Literal["protected_anchor", "caution_specialist", "modifiable"]
+AnchorSourceKind = Literal["none", "pascal_guideline", "clinician_locked", "both"]
 ConflictEdgeKind = Literal[
     "ddi_major",
     "ddi_moderate",
@@ -2458,6 +2459,7 @@ class RegimenOptimizeRequest(AnalyzeRequest):
     external_condition_lines: list[ExternalConditionAlternativeLineInput] = Field(default_factory=list, max_length=12)
     drug_combo_origins: dict[str, str] = Field(default_factory=dict, max_length=40)
     decision_lens: ClinicalLensId = "bap_mbe_balanced"
+    clinician_anchor_inns: list[str] = Field(default_factory=list, max_length=25)
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2543,6 +2545,10 @@ class AlertDrugOptimizationGroup(BaseModel):
     declared_indication_es: str | None = None
     anchor_protection_tier: AnchorProtectionTier = "modifiable"
     anchor_protection_note_es: str = ""
+    anchor_source: AnchorSourceKind = "none"
+    anchor_evidence_rationale_es: str = ""
+    anchor_evidence_citation_es: str = ""
+    anchor_evidence_level: EvidencePyramidLevel | None = None
     conflict_score: int = 0
     conflict_degree: int = 0
     is_conflict_hub: bool = False
@@ -2569,6 +2575,10 @@ class ConflictGraphNode(BaseModel):
     conflict_score: int = 0
     conflict_degree: int = 0
     anchor_protection_tier: AnchorProtectionTier | None = None
+    anchor_source: AnchorSourceKind = "none"
+    anchor_evidence_rationale_es: str = ""
+    anchor_evidence_citation_es: str = ""
+    anchor_evidence_level: EvidencePyramidLevel | None = None
     is_conflict_hub: bool = False
     domain_id: str | None = None
     domain_label_es: str | None = None
@@ -3070,6 +3080,7 @@ class RegimenOptimizeResponse(BaseModel):
     active_lens_id: ClinicalLensId = "bap_mbe_balanced"
     available_lenses: list[ClinicalLensDescriptor] = Field(default_factory=list)
     adr_tolerability_before: AdrTolerabilityClusterProfile | None = None
+    clinician_anchor_inns: list[str] = Field(default_factory=list)
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

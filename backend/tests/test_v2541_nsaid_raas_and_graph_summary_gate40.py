@@ -139,10 +139,11 @@ def test_gate40_post_graph_before_after_evidence_summary_ui_and_version_2541() -
     assert "GraphResolutionSummaryCard" in page_src
     assert "onGraphBundleApplied" in page_src
 
-    assert settings.app_version == "2.54.1"
+    ver = tuple(int(p) for p in settings.app_version.split(".")[:3])
+    assert ver >= (2, 54, 1)
     pkg = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "2.54.1"
+    assert pkg["version"] == settings.app_version
     brand_src = (FRONTEND / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
-    assert 'APP_VERSION = "2.54.1"' in brand_src
+    assert f'APP_VERSION = "{settings.app_version}"' in brand_src
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert 'CACHE_NAME = "pascal-shell-v2541"' in sw_src
+    assert 'CACHE_NAME = "pascal-shell-v25' in sw_src

@@ -14,6 +14,8 @@ import {
   CalendarRange,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   Compass,
   Dna,
@@ -217,6 +219,7 @@ export function ActionPlanBuilder({
 }: ActionPlanBuilderProps) {
   const [copiedReturn, setCopiedReturn] = useState(false);
   const [categoryTab, setCategoryTab] = useState<PlanCategoryTab>("all");
+  const [conductsExpanded, setConductsExpanded] = useState(false);
   const [showAllInAllTab, setShowAllInAllTab] = useState(false);
   const [pillboxPreviewOpen, setPillboxPreviewOpen] = useState(false);
   const [localExtraPosologyRefs, setLocalExtraPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
@@ -2302,8 +2305,28 @@ export function ActionPlanBuilder({
         <div className="space-y-3 lg:col-span-2">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold text-slate-800">
-                1. Conductas acordadas (con respaldo explícito de Guía, MBE o Función/Mecanismo):
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-xs font-bold text-slate-800">
+                  1. Conductas acordadas (con respaldo explícito de Guía, MBE o Función/Mecanismo):
+                </div>
+                <button
+                  type="button"
+                  aria-expanded={conductsExpanded}
+                  onClick={() => setConductsExpanded((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold text-indigo-900 transition hover:bg-indigo-100"
+                >
+                  {conductsExpanded ? (
+                    <>
+                      <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      Contraer lista
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      Explorar ({allOptions.length})
+                    </>
+                  )}
+                </button>
               </div>
               <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filtrar origen de conductas">
                 {(
@@ -2329,14 +2352,21 @@ export function ActionPlanBuilder({
                       : []),
                   ] as Array<{ id: PlanCategoryTab; label: string }>
                 ).map((tab) => {
-                  const active = categoryTab === tab.id;
+                  const active = conductsExpanded && categoryTab === tab.id;
                   return (
                     <button
                       key={`plan-cat-${tab.id}`}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setCategoryTab(tab.id)}
+                      onClick={() => {
+                        if (conductsExpanded && categoryTab === tab.id) {
+                          setConductsExpanded(false);
+                        } else {
+                          setCategoryTab(tab.id);
+                          setConductsExpanded(true);
+                        }
+                      }}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold transition ${
                         active
                           ? tab.id === "mbe"
@@ -2356,7 +2386,17 @@ export function ActionPlanBuilder({
               </div>
             </div>
 
-            {displayedOptions.map((opt) => {
+            {!conductsExpanded && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-indigo-200 bg-white/80 px-3 py-2 text-[11.5px] text-slate-600">
+                <span>
+                  Catálogo de conductas contraído ({allOptions.length} opciones de PGx, Guías y MBE disponibles
+                  {currentPlan.decisions.length > 0 ? ` · ${currentPlan.decisions.length} seleccionada(s) abajo` : ""}).
+                  Haz clic en cualquier categoría arriba o en <strong>Explorar</strong> si deseas revisar o marcar opciones.
+                </span>
+              </div>
+            )}
+
+            {conductsExpanded && displayedOptions.map((opt) => {
               const selected = currentPlan.decisions.find((d) => d.option_id === opt.option_id);
               const kindBadge = KIND_BADGE[opt.evidence_kind];
               return (
@@ -2554,7 +2594,7 @@ export function ActionPlanBuilder({
               );
             })}
 
-            {categoryTab === "all" && allOptions.length > displayedOptions.length && (
+            {conductsExpanded && categoryTab === "all" && allOptions.length > displayedOptions.length && (
               <button
                 type="button"
                 onClick={() => setShowAllInAllTab(true)}

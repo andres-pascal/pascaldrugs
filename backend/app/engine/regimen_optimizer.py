@@ -781,11 +781,18 @@ def _is_truly_emergent_blocking_edge(
         return False
     if not _is_blocking_non_spacing_edge(e, profile):
         return False
-    if e.is_hyperedge:
+    if e.is_hyperedge or e.edge_kind == "duplication" or e.edge_id.startswith("dup:"):
         fam = _canonical_edge_family(e)
-        if fam and fam in base_hyper_members and set(e.involved_drug_inns) <= base_hyper_members[fam]:
-            # Hyperedge shrunk without introducing any new member -> NOT an emergent clash!
-            return False
+        if fam and fam in base_hyper_members:
+            if set(e.involved_drug_inns) <= base_hyper_members[fam]:
+                # Hyperedge shrunk without introducing any new member -> NOT an emergent clash!
+                return False
+            if (e.edge_kind == "duplication" or e.edge_id.startswith("dup:")) and len(e.involved_drug_inns) <= len(
+                base_hyper_members[fam]
+            ):
+                # Same pre-existing therapeutic duplication class without expanding duplicate count
+                # (e.g. swapping omeprazole->pantoprazole while duplicate esomeprazole is retired in sibling step)
+                return False
     return True
 
 
@@ -2406,12 +2413,17 @@ def _gather_candidate_substitutes(
     seen: set[str] = set(active_inns) | {src_inn} | excl_set
     cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
 
+    src_dup_ids: set[str] = {cid for cid, _clbl in _dup_groups_for_drug(src_inn)}
     occupied_dup_ids: set[str] = set()
     for other_inn in active_inns:
         if other_inn == src_inn:
             continue
         for cid, _clbl in _dup_groups_for_drug(other_inn):
-            occupied_dup_ids.add(cid)
+            # Only block introducing a NEW duplication class; pre-existing same-class duplications
+            # (e.g. omeprazole + esomeprazole) must allow clean sibling replacements (pantoprazole/rabeprazole)
+            # while the duplication step retires the redundant duplicate!
+            if cid not in src_dup_ids:
+                occupied_dup_ids.add(cid)
 
     blocked_by_state = compute_blocked_by_state(profile, source_inn=src_inn)
     base_acb_sum = sum(ACB_SCORE_BY_INN.get(i, 0) for i in active_inns)
@@ -3075,10 +3087,11 @@ def _build_mbe_pgx_guideline_fallback_options(
         active_condition_ids=cond_ids,
         source_inn=src_inn,
     )
+    ppi_duplication_active = sum(1 for d in baseline_drugs if _is_ppi_or_pcab(d.inn_en)) >= 2
     if (
         _is_ppi_or_pcab(src_inn)
-        and "h_pylori" not in active_disease_codes
-        and not is_dep_blocked
+        and ("h_pylori" not in active_disease_codes or ppi_duplication_active)
+        and (not is_dep_blocked or ppi_duplication_active)
         and deprescribe_id not in existing_option_ids
     ):
         without_src = [d for d in baseline_drugs if d.inn_en != src_inn]
@@ -3089,8 +3102,13 @@ def _build_mbe_pgx_guideline_fallback_options(
             resolves = [lbl for k, lbl in baseline_sim.all_alert_keys.items() if k not in sim_after.all_alert_keys]
             pgx_txt = _describe_pgx_context(src_inn, None, profile, action_type="deprescribe")
             mbe_txt = (
-                f"Guía AGA 2022 / ACG de Deprescripción de IBP: revisar si persiste indicación obligatoria "
-                f"(úlcera activa, esofagitis C/D, Barrett, alto riesgo de sangrado); si no, valorar desescalada o suspensión ({country_lbl})."
+                f"Consolidación de duplicidad IBP/P-CAB (ESC / ACG / AGA 2022): nunca mantener dos protectores gástricos "
+                f"de la misma clase a la vez; retirar el duplicado {src_es} y consolidar en un único agente compatible ({country_lbl})."
+                if ppi_duplication_active
+                else (
+                    f"Guía AGA 2022 / ACG de Deprescripción de IBP: revisar si persiste indicación obligatoria "
+                    f"(úlcera activa, esofagitis C/D, Barrett, alto riesgo de sangrado); si no, valorar desescalada o suspensión ({country_lbl})."
+                )
             )
             shifts, sh_status, sh_warns = (
                 compute_organ_convergence_diff(baseline_sim.organ_load, sim_after.organ_load)
@@ -3101,7 +3119,7 @@ def _build_mbe_pgx_guideline_fallback_options(
                 SimulatedReplacementOption(
                     option_id=deprescribe_id,
                     action_type="deprescribe",
-                    resolution_rung=3,
+                    resolution_rung=1 if ppi_duplication_active else 3,
                     resolution_status="eliminated",
                     suggested_resume_days=None,
                     organ_shift_status=sh_status,
@@ -3109,9 +3127,17 @@ def _build_mbe_pgx_guideline_fallback_options(
                     organ_shifts=shifts,
                     source_drug_inn_en=src_inn,
                     source_drug_es=src_es,
-                    title_es=f"Reevaluar indicación estricta de {src_es} / desescalar (Guía AGA/ACG Deprescripción IBP)",
-                    suitability_tier="optimal" if red_pct >= 20 else "good_with_monitoring",
-                    suitability_badge_es="Peldaño 3 · Deprescripción MBE (0 traspaso renal)",
+                    title_es=(
+                        f"Retirar duplicado {src_es} (consolidar a un único protector gástrico)"
+                        if ppi_duplication_active
+                        else f"Reevaluar indicación estricta de {src_es} / desescalar (Guía AGA/ACG Deprescripción IBP)"
+                    ),
+                    suitability_tier="optimal" if (ppi_duplication_active or red_pct >= 20) else "good_with_monitoring",
+                    suitability_badge_es=(
+                        "Consolidación de duplicidad (1.ª línea MBE)"
+                        if ppi_duplication_active
+                        else "Peldaño 3 · Deprescripción MBE (0 traspaso renal)"
+                    ),
                     risk_reduction_pct=red_pct,
                     alerts_before=baseline_sim.counts,
                     alerts_after=sim_after.counts,
@@ -3410,6 +3436,12 @@ def _simulate_drug_options(
 
     base_edge_ids = {e.edge_id for e in baseline_sim.edges}
     base_hyper_members = _build_base_hyper_members(baseline_sim.edges)
+    src_dup_cids_sim = {cid for cid, _clbl in _dup_groups_for_drug(src_inn)}
+    src_dup_partners = {
+        d.inn_en
+        for d in other_drugs
+        if any(cid in src_dup_cids_sim for cid, _clbl in _dup_groups_for_drug(d.inn_en))
+    }
     for cand_inn in candidate_inns:
         cand_drug = _make_normalized_drug(cand_inn, lang, base_drug=source_drug)
         cand_es = cand_drug.inn_es.split(" (")[0].strip()
@@ -3426,6 +3458,14 @@ def _simulate_drug_options(
                     reason_es=f"Descartado en simulación: {cand_es} activa una alerta de alergia o reactividad cruzada declarada.",
                 )
             continue
+        def _is_inherited_dup_partner_only_edge(edge: _SimConflictEdge) -> bool:
+            return bool(
+                src_dup_partners
+                and edge.involved_drug_inns
+                and set(edge.involved_drug_inns) <= ({cand_inn} | src_dup_partners)
+                and bool(set(edge.involved_drug_inns) & src_dup_partners)
+            )
+
         emergent_crit_edges = [
             e
             for e in sim_after.edges
@@ -3434,6 +3474,7 @@ def _simulate_drug_options(
                 _is_truly_emergent_blocking_edge(e, base_edge_ids, base_hyper_members, profile)
                 and e.severity == "critical"
                 and cand_inn in e.involved_drug_inns
+                and not _is_inherited_dup_partner_only_edge(e)
             )
         ]
         if emergent_crit_edges:
@@ -3465,6 +3506,7 @@ def _simulate_drug_options(
             _is_truly_emergent_blocking_edge(e, base_edge_ids, base_hyper_members, profile)
             and e.severity == "major"
             and cand_inn in e.involved_drug_inns
+            and not _is_inherited_dup_partner_only_edge(e)
             for e in sim_after.edges
         )
         cand_spacing_edges = [
@@ -3484,6 +3526,22 @@ def _simulate_drug_options(
             active_condition_ids=active_condition_ids,
             source_inn_en=src_inn,
         )
+        # v2.53.1 Clinical Guard: NEVER downgrade gastroprotection from PPI to antacid/alginate when patient takes
+        # antiplatelets/anticoagulants (ESC/ACC/ACG require non-CYP2C19 PPI like pantoprazole/rabeprazole or H2RA)
+        # or when consolidating a PPI duplication!
+        _GI_BLEED_AGENTS = frozenset(
+            {"clopidogrel", "aspirin", "prasugrel", "ticagrelor", "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban"}
+        )
+        _has_gi_bleed_agent = bool(active_inns & _GI_BLEED_AGENTS)
+        _has_ppi_dup = sum(1 for d_in in active_inns if _is_ppi_or_pcab(d_in)) >= 2
+        if _is_ppi_or_pcab(src_inn) and cand_inn in ("almagate", "sodium alginate") and (_has_gi_bleed_agent or _has_ppi_dup):
+            mbe_bonus = min(mbe_bonus, -18)
+            mbe_grade = "Solo rescate sintomático (no equivale a gastroprotección IBP)"
+            mbe_txt = (
+                "Antiácido o barrera física de alivio sintomático: no reemplaza la gastroprotección ulcerosa "
+                "(pantoprazol/rabeprazol o famotidina) en pacientes con antiagregantes/anticoagulantes ni sustituye "
+                "retirar un IBP duplicado (Guías ESC / ACC / ACG)."
+            )
         pgx_txt = _describe_pgx_context(src_inn, cand_inn, profile)
         state_fit_txt, mon_labs = _describe_patient_state_fit(cand_inn, profile, sim_after)
         mech_txt = _describe_mechanism(cand_inn)
@@ -3518,7 +3576,10 @@ def _simulate_drug_options(
         cand_has_severe = (
             cand_emergent_maj
             or any(
-                e.severity == "critical" and cand_inn in e.involved_drug_inns and _is_blocking_non_spacing_edge(e, profile)
+                e.severity == "critical"
+                and cand_inn in e.involved_drug_inns
+                and _is_blocking_non_spacing_edge(e, profile)
+                and not _is_inherited_dup_partner_only_edge(e)
                 for e in sim_after.edges
             )
             or persists_mmf_ph_clash
@@ -6379,14 +6440,16 @@ def _solve_default_full_bundle(
     chosen_anchored_non_mon_srcs: set[str] = set()  # ONLY dose_adjust / add_enabler lock keeping a drug; monitor_keep NEVER vetoes curative actions!
     chosen_reps: set[str] = set()
     chosen_rep_dup_classes: set[str] = set()
+    deprescribed_dup_classes: set[str] = set()
     covered_pids: set[str] = set()
     active_dc = list(active_disease_codes or [])
     exp_base = baseline_exposures if baseline_exposures is not None else compute_coupled_exposures(baseline_drugs, profile)
 
-    # Order problems: hub-linked & most severe first so cascade resolutions happen early!
+    # Order problems: therapeutic duplications & hub-linked most severe first so duplicate retirement unlocks clean single-agent swaps!
     ordered_probs = sorted(
         problems,
         key=lambda p: (
+            0 if p.problem_id.startswith("dup:") else 1,
             0 if p.linked_hub_drug_inn_en and group_by_inn.get(p.linked_hub_drug_inn_en) and group_by_inn[p.linked_hub_drug_inn_en].is_conflict_hub else 1,
             {"critical": 0, "major": 1, "moderate": 2}.get(p.severity, 2),
             0 if p.resolvability != "irreducible_anchor_monitoring" else 1,
@@ -6401,7 +6464,13 @@ def _solve_default_full_bundle(
         if p.problem_id in covered_pids:
             continue
         best_pick: tuple[int, ProblemResolutionOption, SimulatedReplacementOption] | None = None
-        for cand in p.options:
+        seen_cands: set[str] = set()
+        cand_pool: list[ProblemResolutionOption] = []
+        for c_opt in (*p.options, *p.extended_viable_options):
+            if c_opt.option_id not in seen_cands:
+                seen_cands.add(c_opt.option_id)
+                cand_pool.append(c_opt)
+        for cand in cand_pool:
             sim_opt = option_by_id.get(cand.option_id)
             if sim_opt is None or sim_opt.suitability_tier == "not_recommended":
                 continue
@@ -6484,6 +6553,31 @@ def _solve_default_full_bundle(
             anchor_pen = 0 if ((t_anch or is_confirmed_pgx_pref) and cand.preserves_protected_anchors) else 2500
             coverage_pen = 0 if cum_cov_ok else 50000
             mbe_bonus = 10 if ("1.ª" in (cand.mbe_evidence_grade_es or "") or "KDIGO" in (cand.mbe_evidence_grade_es or "") or "Rescate" in (cand.mbe_evidence_grade_es or "")) else 0
+            # On therapeutic duplication problems, strongly prefer clean deprescribing of the redundant duplicate over swapping to a filler antacid!
+            dup_deprescribe_bonus = 45 if (p.problem_id.startswith("dup:") and sim_opt.action_type == "deprescribe") else 0
+            # Never wipe out BOTH drugs of a therapeutic duplication (e.g. deprescribing BOTH esomeprazole AND omeprazole
+            # leaving a clopidogrel patient with ZERO gastroprotection when pantoprazole/rabeprazole is available!)
+            src_dup_cids = {cid for cid, _clbl in _dup_groups_for_drug(sim_opt.source_drug_inn_en)}
+            double_deprescribe_pen = 350 if (
+                sim_opt.action_type == "deprescribe"
+                and bool(src_dup_cids & deprescribed_dup_classes)
+            ) else 0
+            antacid_downgrade_pen = 50 if (
+                sim_opt.replacement_drug_inn_en in ("almagate", "sodium alginate")
+                and "Solo rescate sintomático" in (cand.mbe_evidence_grade_es or "")
+            ) else 0
+            # On antiplatelet/anticoagulant gastroprotection (ESC/ACC/ACG), clean non-CYP2C19 PPIs (pantoprazole/rabeprazole)
+            # are 1st-line superior to H2RAs (famotidine) once any duplicate PPI has been retired in t_sim!
+            _has_gi_bleed_b = bool(
+                {d.inn_en for d in baseline_drugs}
+                & {"clopidogrel", "aspirin", "prasugrel", "ticagrelor", "warfarin", "acenocoumarol", "apixaban", "rivaroxaban", "dabigatran", "edoxaban"}
+            )
+            clean_ppi_antiplatelet_bonus = 28 if (
+                _has_gi_bleed_b
+                and sim_opt.replacement_drug_inn_en in ("pantoprazole", "rabeprazole")
+                and emergent_bad == 0
+                and t_sim.counts.duplications == 0
+            ) else 0
             # Prefer CPIC dose_adjust / switch / avoid over monitor_keep or degrading PPI to antacid on pgx: problems
             pgx_bonus = 45 if sim_opt.option_id.startswith(("opt_pgx_switch:", "opt_pgx_dose:", "opt_pgx_avoid:")) else (25 if is_confirmed_pgx_pref else 0)
             acute_hold_bonus = 35 if is_authorized_acute_hold else 0
@@ -6498,8 +6592,12 @@ def _solve_default_full_bundle(
                 + disrupt
                 + l2_pen
                 + form_pen
+                + antacid_downgrade_pen
+                + double_deprescribe_pen
                 - cascade_bonus
                 - mbe_bonus
+                - dup_deprescribe_bonus
+                - clean_ppi_antiplatelet_bonus
                 - pgx_bonus
                 - acute_hold_bonus
                 + cand.resolution_rung * 3
@@ -6519,6 +6617,9 @@ def _solve_default_full_bundle(
             elif picked_so.action_type in ("dose_adjust", "add_enabler"):
                 chosen_anchored_non_mon_srcs.add(picked_so.source_drug_inn_en)
             chosen_opts.append(picked_so)
+            if picked_so.action_type == "deprescribe":
+                for cid, _clbl in _dup_groups_for_drug(picked_so.source_drug_inn_en):
+                    deprescribed_dup_classes.add(cid)
             if picked_so.replacement_drug_inn_en and picked_so.action_type in ("switch_drug", "add_enabler", "add_prophylaxis"):
                 chosen_reps.add(picked_so.replacement_drug_inn_en)
                 for cid, _clbl in _dup_groups_for_drug(picked_so.replacement_drug_inn_en):

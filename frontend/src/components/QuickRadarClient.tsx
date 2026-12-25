@@ -9,10 +9,15 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  ExternalLink,
+  FileText,
   Layers,
   Pill,
   Plus,
+  Printer,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -30,6 +35,7 @@ import type {
   AnalyzeResponse,
   ClinicalLensId,
   DrugSearchItem,
+  GraphResolutionStep,
   PatientProfileInput,
   PregnancyTrimester,
   RegimenOptimizeResponse,
@@ -66,11 +72,81 @@ const LENS_OPTIONS: { id: ClinicalLensId; label: string; short: string }[] = [
   { id: "low_ram_tolerability", label: "Menor Carga RAM", short: "💊 Menor RAM" },
 ];
 
+const FREQUENCY_PRESETS = [
+  "Cada 24 horas (1 vez/día)",
+  "Cada 12 horas (2 veces/día)",
+  "Cada 8 horas (3 veces/día)",
+  "Cada 48 horas (día por medio)",
+  "Cada 72 horas",
+  "1 vez por semana",
+  "Según necesidad (PRN)",
+];
+
+const DURATION_PRESETS = [
+  "Tratamiento crónico / continuo",
+  "5 días",
+  "7 días",
+  "10 días",
+  "14 días",
+  "30 días",
+  "Hasta próximo control médico",
+];
+
+interface DraftChangeItem {
+  id: string;
+  actionType: string;
+  sourceEs: string;
+  sourceInnEn: string;
+  replacementEs: string | null;
+  replacementInnEn: string | null;
+  labelEs: string;
+  rationaleEs: string;
+  accepted: boolean;
+}
+
+interface PatientDraftRow {
+  id: string;
+  drugEs: string;
+  drugInnEn: string;
+  statusTag: "mantener" | "nuevo_cambio";
+  doseText: string;
+  frequencyEs: string;
+  scheduleSlotEs: string;
+  foodInstructionEs: string;
+  durationEs: string;
+  patientNoteEs: string;
+  doNotCrush: boolean;
+}
+
 function splitPastedMeds(raw: string): string[] {
   return raw
     .split(/[\n,;+]+/)
     .map((s) => s.replace(/^\s*\d+[.)\-]\s*/, "").trim())
     .filter((s) => s.length >= 2 && s.length <= 120);
+}
+
+function trimAtWordBoundary(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+function formatStepHeadline(step: GraphResolutionStep): string {
+  if (step.action_type === "deprescribe") {
+    return `Retirar / suspender ${step.source_drug_es}`;
+  }
+  if (step.action_type === "pause_temporary") {
+    return `Pausar temporalmente ${step.source_drug_es}`;
+  }
+  if (step.action_type === "switch_drug" && step.replacement_drug_es) {
+    return `Cambiar ${step.source_drug_es} → ${step.replacement_drug_es}`;
+  }
+  if (step.action_type === "add_enabler" && step.replacement_drug_es) {
+    return `Añadir soporte ${step.replacement_drug_es}`;
+  }
+  return step.summary_es || `Vigilar / ajustar ${step.source_drug_es}`;
 }
 
 export function QuickRadarClient() {
@@ -93,10 +169,21 @@ export function QuickRadarClient() {
   const [optimization, setOptimization] = useState<RegimenOptimizeResponse | null>(null);
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
 
-  // 0 ms client-side Lens Switcher + Stock Cross-Out + Top-3 Vital toggle
+  // 0 ms client-side Lens Switcher + Stock Cross-Out + Problem breakdown toggle
   const [activeLensId, setActiveLensId] = useState<ClinicalLensId>("bap_mbe_balanced");
   const [crossedOutInns, setCrossedOutInns] = useState<string[]>([]);
   const [showAllDdis, setShowAllDdis] = useState(false);
+  const [showDetailedNodes, setShowDetailedNodes] = useState(false);
+
+  // Editable & Printable Patient Draft Sheet state (Confirm -> Print!)
+  const [draftOpen, setDraftOpen] = useState(false);
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftChanges, setDraftChanges] = useState<DraftChangeItem[]>([]);
+  const [draftRows, setDraftRows] = useState<PatientDraftRow[]>([]);
+  const [draftRedFlags, setDraftRedFlags] = useState<string[]>([]);
+  const [draftGeneralNote, setDraftGeneralNote] = useState("");
+  const [draftClinicianName, setDraftClinicianName] = useState("");
+  const [draftConfirmed, setDraftConfirmed] = useState(false);
 
   const searchAbortRef = useRef<AbortController | null>(null);
 
@@ -176,6 +263,9 @@ export function QuickRadarClient() {
     setErrorMsg(null);
     setCrossedOutInns([]);
     setShowAllDdis(false);
+    setShowDetailedNodes(false);
+    setDraftOpen(false);
+    setDraftConfirmed(false);
     const t0 = performance.now();
     const profile = buildProfile();
 
@@ -230,7 +320,17 @@ export function QuickRadarClient() {
       (p.organ_function_alerts_es || []).map((msg) => ({ drug: p.drug_inn_es, msg })),
     );
 
-    // Collect unique TransitionPkProtocols & SmPC §4.8 badges across recrowned problem winners
+    // Consolidated deduplicated steps from default_full_bundle (replaces repetitive per-node cards!)
+    const rawBundleSteps = optimization?.default_full_bundle?.steps || [];
+    const bundleActiveSteps = rawBundleSteps.filter(
+      (s) =>
+        s.action_type === "switch_drug" ||
+        s.action_type === "deprescribe" ||
+        s.action_type === "pause_temporary" ||
+        s.action_type === "add_enabler" ||
+        s.action_type === "schedule_space",
+    );
+
     const pkCards: { id: string; headline: string; washout?: string | null; steady?: string | null; accum?: string | null }[] = [];
     const seenPk = new Set<string>();
     const smpcBadges: { drug: string; badge: string }[] = [];
@@ -266,8 +366,28 @@ export function QuickRadarClient() {
       return { prob, view, winner };
     });
 
-    const isRed = majorDdis.length > 0 || criticalProblems.length > 0 || dups.some((d) => d.severity === "major") || pregAlerts.length > 0;
-    const isAmber = !isRed && (modDdis.length > 0 || problems.length > 0 || boxedDrugs.length > 0 || emaTriDrugs.length > 0 || organAlerts.length > 0);
+    // Transparent 5-layer concordance indicator (honest check across DDI, BAP lenses, PK & RAM!)
+    const tradeoffCount = problems.filter((p) => p.decision_geometry === "explicit_tradeoff").length;
+    const constrainedCount = problems.filter((p) => p.decision_geometry === "constrained_viability").length;
+    const bundleClean =
+      !optimization?.default_full_bundle ||
+      optimization.default_full_bundle.verification_status === "verified_100pct_clean" ||
+      optimization.default_full_bundle.verification_status === "verified_with_anchor_monitoring";
+    const concordanceState: "full" | "tradeoff" =
+      bundleClean && tradeoffCount === 0 && constrainedCount === 0 ? "full" : "tradeoff";
+
+    const isRed =
+      majorDdis.length > 0 ||
+      criticalProblems.length > 0 ||
+      dups.some((d) => d.severity === "major") ||
+      pregAlerts.length > 0;
+    const isAmber =
+      !isRed &&
+      (modDdis.length > 0 ||
+        problems.length > 0 ||
+        boxedDrugs.length > 0 ||
+        emaTriDrugs.length > 0 ||
+        organAlerts.length > 0);
     const status: "red" | "amber" | "green" = isRed ? "red" : isAmber ? "amber" : "green";
 
     return {
@@ -276,6 +396,12 @@ export function QuickRadarClient() {
       modDdis,
       allDdis: analysis.interactions || [],
       dups,
+      bundleActiveSteps,
+      bundleSummary: optimization?.default_full_bundle?.summary_es || null,
+      bundleStatusBadge: optimization?.default_full_bundle?.status_badge_es || null,
+      concordanceState,
+      tradeoffCount,
+      constrainedCount,
       recrownedProblems,
       boxedDrugs,
       emaTriDrugs,
@@ -289,17 +415,181 @@ export function QuickRadarClient() {
     };
   }, [analysis, optimization, activeLensId, crossedSet]);
 
+  async function buildAndOpenPatientDraft(customChanges?: DraftChangeItem[]) {
+    if (!analysis || !radarSummary) return;
+    setDraftLoading(true);
+    setDraftConfirmed(false);
+
+    // 1. Build proposed changes list from consolidated bundle (or keep user's toggled changes)
+    const initialChanges: DraftChangeItem[] =
+      customChanges ??
+      radarSummary.bundleActiveSteps
+        .filter((s) => s.action_type !== "schedule_space")
+        .map((s) => ({
+          id: `${s.action_type}:${s.source_drug_inn_en}:${s.replacement_drug_inn_en || "none"}`,
+          actionType: s.action_type,
+          sourceEs: s.source_drug_es,
+          sourceInnEn: s.source_drug_inn_en.toLowerCase(),
+          replacementEs: s.replacement_drug_es || null,
+          replacementInnEn: s.replacement_drug_inn_en ? s.replacement_drug_inn_en.toLowerCase() : null,
+          labelEs: formatStepHeadline(s),
+          rationaleEs: s.mbe_basis_es || s.mechanism_basis_es || s.summary_es,
+          accepted: true,
+        }));
+    setDraftChanges(initialChanges);
+
+    // 2. Compute resulting medication list after accepted changes
+    const accepted = initialChanges.filter((c) => c.accepted);
+    const removedInns = new Set(
+      accepted
+        .filter((c) => c.actionType === "deprescribe" || c.actionType === "pause_temporary")
+        .map((c) => c.sourceInnEn),
+    );
+    const swappedMap = new Map<string, { innEn: string; labelEs: string }>();
+    for (const c of accepted) {
+      if (c.actionType === "switch_drug" && c.replacementInnEn && c.replacementEs) {
+        swappedMap.set(c.sourceInnEn, { innEn: c.replacementInnEn, labelEs: c.replacementEs });
+      }
+    }
+    const addedDrugs: { innEn: string; labelEs: string }[] = accepted
+      .filter((c) => c.actionType === "add_enabler" && c.replacementInnEn && c.replacementEs)
+      .map((c) => ({ innEn: c.replacementInnEn!, labelEs: c.replacementEs! }));
+
+    const resultingMedQueries: string[] = [];
+    const newSwapInns = new Set<string>();
+    const seenResult = new Set<string>();
+
+    for (const d of analysis.drugs || []) {
+      const innLow = d.drug.inn_en.toLowerCase();
+      if (removedInns.has(innLow)) continue;
+      const swap = swappedMap.get(innLow);
+      if (swap) {
+        if (!seenResult.has(swap.innEn)) {
+          seenResult.add(swap.innEn);
+          newSwapInns.add(swap.innEn);
+          resultingMedQueries.push(swap.labelEs);
+        }
+      } else if (!seenResult.has(innLow)) {
+        seenResult.add(innLow);
+        resultingMedQueries.push(d.drug.inn_es);
+      }
+    }
+    for (const ad of addedDrugs) {
+      if (!seenResult.has(ad.innEn)) {
+        seenResult.add(ad.innEn);
+        newSwapInns.add(ad.innEn);
+        resultingMedQueries.push(ad.labelEs);
+      }
+    }
+
+    // 3. Query backend engine on the RESULTING regimen for real conflict-free schedule + meals + plain-Spanish tips!
+    let targetAnalysis: AnalyzeResponse = analysis;
+    if (resultingMedQueries.length > 0 && accepted.length > 0) {
+      try {
+        targetAnalysis = await analyzeMedications({
+          medications: resultingMedQueries,
+          profile: buildProfile(),
+          lang: "es",
+          use_live_apis: false,
+        });
+      } catch {
+        targetAnalysis = analysis;
+      }
+    }
+
+    // 4. Hydrate editable rows from targetAnalysis.daily_schedule + drug practical tips
+    const tipsByInn = new Map<string, string[]>();
+    for (const d of targetAnalysis.drugs || []) {
+      tipsByInn.set(d.drug.inn_en.toLowerCase(), d.practical_tips_es || []);
+    }
+
+    const slotByInn = new Map<
+      string,
+      {
+        slotLabel: string;
+        timeHint: string;
+        foodEs: string;
+        freqEs: string;
+        durEs: string;
+        recEs: string;
+        doNotCrush: boolean;
+      }
+    >();
+    for (const slot of targetAnalysis.daily_schedule?.slots || []) {
+      for (const it of slot.items || []) {
+        const key = it.drug_inn_en.toLowerCase();
+        if (!slotByInn.has(key)) {
+          slotByInn.set(key, {
+            slotLabel: slot.label_es,
+            timeHint: (it.suggested_times_es && it.suggested_times_es[0]) || slot.suggested_time_es,
+            foodEs: it.food_instruction_es || "Con o sin comidas",
+            freqEs: it.frequency_label_es || "Cada 24 horas (1 vez/día)",
+            durEs: it.duration_label_es || (it.is_chronic ? "Tratamiento crónico / continuo" : "Hasta próximo control médico"),
+            recEs: it.recommendation_es || (tipsByInn.get(key)?.[0] ?? ""),
+            doNotCrush: Boolean(it.do_not_crush),
+          });
+        }
+      }
+    }
+
+    const builtRows: PatientDraftRow[] = [];
+    const seenRowInns = new Set<string>();
+    for (const d of targetAnalysis.drugs || []) {
+      const innLow = d.drug.inn_en.toLowerCase();
+      if (seenRowInns.has(innLow)) continue;
+      seenRowInns.add(innLow);
+      const sInfo = slotByInn.get(innLow);
+      const tipFallback = tipsByInn.get(innLow)?.[0] || "Tomar siempre a la misma hora y no suspender sin indicación médica.";
+      builtRows.push({
+        id: `row:${innLow}`,
+        drugEs: d.drug.inn_es,
+        drugInnEn: innLow,
+        statusTag: newSwapInns.has(innLow) ? "nuevo_cambio" : "mantener",
+        doseText: d.drug.raw_dose_text || "",
+        frequencyEs: sInfo?.freqEs || "Cada 24 horas (1 vez/día)",
+        scheduleSlotEs: sInfo ? `${sInfo.slotLabel} (${sInfo.timeHint})` : "Mañana / Desayuno (08:00)",
+        foodInstructionEs: sInfo?.foodEs || "Con o sin comidas",
+        durationEs: sInfo?.durEs || "Tratamiento crónico / continuo",
+        patientNoteEs: sInfo?.recEs || tipFallback,
+        doNotCrush: Boolean(sInfo?.doNotCrush),
+      });
+    }
+
+    setDraftRows(builtRows);
+    setDraftRedFlags((targetAnalysis.red_flag_checklist_es || []).slice(0, 5));
+    const spacingNotes = [
+      ...(targetAnalysis.daily_schedule?.spacing_conflicts_resolved_es || []),
+      ...(targetAnalysis.daily_schedule?.pillbox_warnings_es || []),
+    ];
+    setDraftGeneralNote(
+      spacingNotes.slice(0, 2).join(" · ") ||
+        "Seguir estos horarios todos los días. Nunca suspendas ni cambies dosis por tu cuenta; ante dudas o efectos molestos, consulta a tu médico o farmacéutico.",
+    );
+    setDraftOpen(true);
+    setDraftLoading(false);
+  }
+
+  function updateDraftRow(id: string, patch: Partial<PatientDraftRow>) {
+    setDraftRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  }
+
+  function toggleDraftChange(changeId: string) {
+    const next = draftChanges.map((c) => (c.id === changeId ? { ...c, accepted: !c.accepted } : c));
+    void buildAndOpenPatientDraft(next);
+  }
+
   const fullAppHref = useMemo(() => {
     if (meds.length === 0) return "/";
     return `/?meds=${encodeURIComponent(meds.join(","))}`;
   }, [meds]);
 
   const anyContextChip = isOlderFrail || hasCkd || hasCirrhosis || isPregnant;
+  const acceptedDraftChanges = draftChanges.filter((c) => c.accepted);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Compact Header */}
-      <header className="border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      {/* Compact Header (hidden on patient sheet print!) */}
+      <header className="pt-safe border-b border-slate-200 bg-white/95 backdrop-blur-xs print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
@@ -320,7 +610,7 @@ export function QuickRadarClient() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-600">
-                Solo escribe los medicamentos → alertas y veredicto en las 5 capas clínicas en &lt;10 s
+                Solo escribe los medicamentos → alertas, 5 capas y borrador imprimible al paciente en &lt;10 s
               </p>
             </div>
           </div>
@@ -334,7 +624,8 @@ export function QuickRadarClient() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+      {/* Main Interactive Radar UI (hidden when printing the Patient Sheet) */}
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 print:hidden">
         {/* 1-Field Ultra-Fast Input Card */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -436,6 +727,7 @@ export function QuickRadarClient() {
                   setMeds([]);
                   setAnalysis(null);
                   setOptimization(null);
+                  setDraftOpen(false);
                   setErrorMsg(null);
                 }}
                 className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
@@ -550,7 +842,7 @@ export function QuickRadarClient() {
         {/* Unified 5-Layer Verdict Screen */}
         {analysis && radarSummary && (
           <div className="space-y-4">
-            {/* Semaphore Headline Banner */}
+            {/* Semaphore Headline Banner + Primary CTA to Editable Patient Draft */}
             <section
               className={`rounded-2xl border p-5 shadow-xs ${
                 radarSummary.status === "red"
@@ -570,23 +862,49 @@ export function QuickRadarClient() {
                     <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
                   )}
                   <div className="space-y-1">
-                    <h2 className="text-base font-extrabold">
-                      {radarSummary.status === "red"
-                        ? "Alerta clínica relevante detectada — revisar alternativas BAP-Rx abajo"
-                        : radarSummary.status === "amber"
-                          ? "Precaución / vigilancia dirigida — sin bloqueos mayores directos"
-                          : "Sin alertas críticas ni mayores detectadas en el perfil evaluado"}
-                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-base font-extrabold">
+                        {radarSummary.status === "red"
+                          ? "Alerta clínica relevante detectada — plan propuesto listo abajo"
+                          : radarSummary.status === "amber"
+                            ? "Precaución / vigilancia dirigida — sin bloqueos mayores directos"
+                            : "Sin alertas críticas ni mayores detectadas en el perfil evaluado"}
+                      </h2>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ${
+                          radarSummary.concordanceState === "full"
+                            ? "bg-emerald-800 text-white"
+                            : "bg-amber-800 text-white"
+                        }`}
+                      >
+                        {radarSummary.concordanceState === "full"
+                          ? "✓ Concordancia entre las 5 capas"
+                          : `⚠️ Matiz / trade-off entre lentes (${radarSummary.tradeoffCount + radarSummary.constrainedCount})`}
+                      </span>
+                    </div>
                     <p className="text-xs leading-relaxed opacity-90">
                       {analysis.overall_headline_clinical_es}
                     </p>
                   </div>
                 </div>
-                {elapsedMs !== null && (
-                  <span className="rounded-full bg-white/80 px-2.5 py-1 font-mono-code text-[11px] font-bold text-slate-800 ring-1 ring-slate-200">
-                    ⚡ {elapsedMs} ms
-                  </span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {elapsedMs !== null && (
+                    <span className="rounded-full bg-white/80 px-2.5 py-1 font-mono-code text-[11px] font-bold text-slate-800 ring-1 ring-slate-200">
+                      ⚡ {elapsedMs} ms
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    disabled={draftLoading}
+                    onClick={() => void buildAndOpenPatientDraft()}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-900 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-teal-950 disabled:opacity-50"
+                  >
+                    <FileText className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                    {draftLoading
+                      ? "Preparando borrador..."
+                      : "Borrador de indicaciones al paciente (Confirmar e imprimir)"}
+                  </button>
+                </div>
               </div>
 
               {/* KPI Strip */}
@@ -596,8 +914,8 @@ export function QuickRadarClient() {
                   <div className="text-base font-extrabold text-slate-950">{radarSummary.majorDdis.length}</div>
                 </div>
                 <div className="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-slate-200/80">
-                  <div className="text-[10.5px] font-semibold text-slate-500">Nodos BAP-Rx resueltos</div>
-                  <div className="text-base font-extrabold text-slate-950">{radarSummary.recrownedProblems.length}</div>
+                  <div className="text-[10.5px] font-semibold text-slate-500">Ajustes consolidados</div>
+                  <div className="text-base font-extrabold text-slate-950">{radarSummary.bundleActiveSteps.length}</div>
                 </div>
                 <div className="rounded-xl bg-white/85 px-3 py-2 ring-1 ring-slate-200/80">
                   <div className="text-[10.5px] font-semibold text-slate-500">Guardia PK / Lavado</div>
@@ -611,14 +929,237 @@ export function QuickRadarClient() {
                 </div>
               </div>
 
-              {!anyContextChip && (
-                <p className="mt-3 rounded-lg bg-white/70 px-3 py-1.5 text-[11px] text-slate-700 ring-1 ring-slate-200/80">
-                  <strong>Alcance rápido (No-SaMD):</strong> evaluado con perfil adulto estándar (función renal y hepática normal, sin embarazo). Activa los chips de contexto arriba o abre el Análisis Completo si tu paciente tiene ERC, cirrosis, ≥65 años o gestación.
-                </p>
-              )}
+              <p className="mt-3 rounded-lg bg-white/75 px-3 py-1.5 text-[11px] text-slate-700 ring-1 ring-slate-200/80">
+                <strong>Referencia clínica No-SaMD:</strong> herramienta bibliográfica de apoyo (CPIC, FDA SPL, AEMPS CIMA, EMA EPAR). No sustituye el criterio médico ni calcula dosis individualizadas.{" "}
+                {!anyContextChip && (
+                  <span>
+                    Evaluado con perfil adulto estándar; activa los chips superiores si hay ERC, cirrosis, ≥65 años o embarazo.
+                  </span>
+                )}
+              </p>
             </section>
 
-            {/* CAPA 1: DDI & Mechanism */}
+            {/* EDITABLE & PRINTABLE PATIENT DRAFT SHEET DRAWER */}
+            {draftOpen && (
+              <section
+                aria-label="Borrador editable de indicaciones para el paciente"
+                className="rounded-2xl border-2 border-teal-600 bg-white p-5 shadow-md space-y-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div>
+                    <div className="inline-flex items-center gap-2 text-sm font-extrabold text-teal-950">
+                      <FileText className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                      Borrador de Indicaciones para el Paciente (Revisar, Ajustar e Imprimir)
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Pre-llenado automáticamente con el plan consolidado y horarios sin choques de absorción. Confirma o ajusta cualquier campo y pulsa Imprimir para entregar al paciente.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDraftOpen(false)}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  >
+                    Cerrar borrador
+                  </button>
+                </div>
+
+                {/* Proposed adjustments checkboxes */}
+                {draftChanges.length > 0 && (
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2">
+                    <div className="text-xs font-extrabold text-indigo-950">
+                      1. Ajustes propuestos respecto al esquema previo (marca/desmarca para recalcular la hoja):
+                    </div>
+                    <div className="space-y-1.5">
+                      {draftChanges.map((ch) => (
+                        <label
+                          key={ch.id}
+                          className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-indigo-100 bg-white p-2.5 text-xs"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={ch.accepted}
+                            onChange={() => toggleDraftChange(ch.id)}
+                            className="mt-0.5 h-4 w-4 rounded border-slate-400 text-teal-700 focus:ring-teal-600"
+                          />
+                          <div className="space-y-0.5">
+                            <div className="font-extrabold text-slate-950">{ch.labelEs}</div>
+                            <div className="text-[11px] text-slate-600">{trimAtWordBoundary(ch.rationaleEs, 180)}</div>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Editable per-medication patient schedule & guidance cards */}
+                <div className="space-y-2.5">
+                  <div className="text-xs font-extrabold text-slate-900">
+                    2. Indicaciones de uso por medicamento (dosis opcional, frecuencia, horario, comidas y duración):
+                  </div>
+                  <div className="space-y-2.5">
+                    {draftRows.map((row) => (
+                      <div
+                        key={row.id}
+                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                            <span className="text-sm font-extrabold text-slate-950">{row.drugEs}</span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                row.statusTag === "nuevo_cambio"
+                                  ? "bg-teal-100 text-teal-900"
+                                  : "bg-slate-200 text-slate-800"
+                              }`}
+                            >
+                              {row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"}
+                            </span>
+                            {row.doNotCrush && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                                No triturar
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDraftRows((prev) => prev.filter((x) => x.id !== row.id))}
+                            className="text-[11px] font-semibold text-slate-500 hover:text-rose-700"
+                          >
+                            Quitar de la hoja
+                          </button>
+                        </div>
+
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Dosis (criterio médico)</span>
+                            <input
+                              type="text"
+                              value={row.doseText}
+                              onChange={(e) => updateDraftRow(row.id, { doseText: e.target.value })}
+                              placeholder="Ej: 40 mg · 1 comp."
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                            />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Frecuencia</span>
+                            <select
+                              value={row.frequencyEs}
+                              onChange={(e) => updateDraftRow(row.id, { frequencyEs: e.target.value })}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"
+                            >
+                              {!FREQUENCY_PRESETS.includes(row.frequencyEs) && (
+                                <option value={row.frequencyEs}>{row.frequencyEs}</option>
+                              )}
+                              {FREQUENCY_PRESETS.map((f) => (
+                                <option key={f} value={f}>
+                                  {f}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Horario sugerido</span>
+                            <input
+                              type="text"
+                              value={row.scheduleSlotEs}
+                              onChange={(e) => updateDraftRow(row.id, { scheduleSlotEs: e.target.value })}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                            />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Duración</span>
+                            <select
+                              value={row.durationEs}
+                              onChange={(e) => updateDraftRow(row.id, { durationEs: e.target.value })}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"
+                            >
+                              {!DURATION_PRESETS.includes(row.durationEs) && (
+                                <option value={row.durationEs}>{row.durationEs}</option>
+                              )}
+                              {DURATION_PRESETS.map((dur) => (
+                                <option key={dur} value={dur}>
+                                  {dur}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Uso con comidas / separación</span>
+                            <input
+                              type="text"
+                              value={row.foodInstructionEs}
+                              onChange={(e) => updateDraftRow(row.id, { foodInstructionEs: e.target.value })}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                            />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="block text-[10.5px] font-bold text-slate-600">Indicación clara para el paciente</span>
+                            <input
+                              type="text"
+                              value={row.patientNoteEs}
+                              onChange={(e) => updateDraftRow(row.id, { patientNoteEs: e.target.value })}
+                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* General note & optional clinician header (local only, 0% PHI) */}
+                <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                  <label className="space-y-1">
+                    <span className="block font-bold text-slate-700">Recomendaciones generales / control</span>
+                    <textarea
+                      rows={2}
+                      value={draftGeneralNote}
+                      onChange={(e) => setDraftGeneralNote(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="block font-bold text-slate-700">Médico / Centro (opcional, solo impreso local)</span>
+                    <input
+                      type="text"
+                      value={draftClinicianName}
+                      onChange={(e) => setDraftClinicianName(e.target.value)}
+                      placeholder="Ej: Dr./Dra. — Medicina Interna / Consultorio (0 % PHI)"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                    />
+                  </label>
+                </div>
+
+                {/* Clinician Confirmation + Single Print Button */}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-3.5">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-teal-950">
+                    <input
+                      type="checkbox"
+                      checked={draftConfirmed}
+                      onChange={(e) => setDraftConfirmed(e.target.checked)}
+                      className="h-4 w-4 rounded border-teal-600 text-teal-800 focus:ring-teal-700"
+                    />
+                    Confirmo que he revisado y ajustado este borrador para entregarlo al paciente
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!draftConfirmed || draftRows.length === 0}
+                    onClick={() => window.print()}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-teal-900 px-5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-teal-950 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                    Confirmar e Imprimir / Guardar PDF para el Paciente
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {/* CAPA 1: DDI & Mechanism (with visible verifiable source citations for Apple 1.4.1!) */}
             <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-950">
@@ -672,106 +1213,182 @@ export function QuickRadarClient() {
                         <span className="font-extrabold text-slate-950">{ddi.title_es}</span>
                       </div>
                       <p className="mt-1 leading-relaxed text-slate-700">{ddi.management_es}</p>
+                      {ddi.source && (
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10.5px] text-slate-500">
+                          <span>Fuente: {ddi.source}</span>
+                          {ddi.evidence_url && (
+                            <a
+                              href={ddi.evidence_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-0.5 font-semibold text-teal-800 underline hover:text-teal-950"
+                            >
+                              Ver referencia oficial <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
             </section>
 
-            {/* CAPA 2: BAP-Rx 5-Lens Verdict + 0ms Stock Cross-Out */}
+            {/* CAPA 2: Consolidated BAP-Rx Plan (deduplicated!) + Expandable Per-Node 0ms Lens & Stock Cross-Out */}
             <section className="rounded-2xl border border-indigo-200 bg-white p-4 shadow-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-1.5 text-sm font-extrabold text-indigo-950">
                   <Sparkles className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                  Capa 2 · Veredicto BAP-Rx (Pirámide I–IV · 5 Lentes · Stock en 0 ms)
+                  Capa 2 · Plan Consolidado BAP-Rx (Pirámide I–IV · 5 Lentes · Stock en 0 ms)
                 </h3>
-                {crossedOutInns.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setCrossedOutInns([])}
-                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
-                  >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    Restaurar stock tachado ({crossedOutInns.length})
-                  </button>
+                {radarSummary.bundleStatusBadge && (
+                  <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-indigo-950">
+                    {radarSummary.bundleStatusBadge}
+                  </span>
                 )}
               </div>
 
-              {/* 0 ms 5-Lens Switcher */}
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Selector de lente clínico BAP-Rx en 0 ms">
-                {LENS_OPTIONS.map((lens) => (
-                  <button
-                    key={lens.id}
-                    type="button"
-                    aria-pressed={activeLensId === lens.id}
-                    onClick={() => setActiveLensId(lens.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                      activeLensId === lens.id
-                        ? "bg-indigo-900 text-white shadow-2xs"
-                        : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50"
-                    }`}
-                  >
-                    {lens.short}
-                  </button>
-                ))}
-              </div>
-
-              {radarSummary.recrownedProblems.length === 0 ? (
-                <p className="text-xs font-semibold text-emerald-800">
-                  ✓ No se requieren sustituciones activas en el Grafo BAP-Rx para este esquema.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {radarSummary.recrownedProblems.slice(0, 6).map(({ prob, winner }) => (
+              {/* Consolidated Bundle Steps — 1 clear line per real change (zero repetitive cards!) */}
+              {radarSummary.bundleActiveSteps.length > 0 ? (
+                <div className="space-y-2">
+                  {radarSummary.bundleActiveSteps.map((step, idx) => (
                     <div
-                      key={prob.problem_id}
-                      className="rounded-xl border border-indigo-100 bg-indigo-50/35 p-3 text-xs space-y-1.5"
+                      key={`bstep:${step.option_id}:${idx}`}
+                      className="rounded-xl border border-teal-200 bg-teal-50/45 p-3 text-xs space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-extrabold text-slate-950">{prob.title_es}</span>
-                        {prob.decision_geometry && (
-                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-200">
-                            {prob.decision_geometry === "robust_consensus"
-                              ? "Consenso 5 lentes"
-                              : prob.decision_geometry === "explicit_tradeoff"
-                                ? "Trade-off entre lentes"
-                                : "Viabilidad acotada"}
-                          </span>
-                        )}
+                        <span className="font-extrabold text-teal-950">
+                          {idx + 1}. ★ {formatStepHeadline(step)}
+                        </span>
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-200">
+                          {step.action_type === "deprescribe"
+                            ? "Consolidar / retirar duplicado"
+                            : step.action_type === "switch_drug"
+                              ? "Sustitución verificada en conjunto"
+                              : "Ajuste / protocolo"}
+                        </span>
                       </div>
-                      {winner && (
-                        <div className="rounded-lg border border-teal-200 bg-white p-2.5 space-y-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-extrabold text-teal-950">★ {winner.title_es}</span>
-                            {winner.replacement_drug_inn_en &&
-                              (winner.action_type === "switch_drug" || winner.action_type === "add_enabler") && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCrossedOutInns((prev) =>
-                                      prev.includes(winner.replacement_drug_inn_en!.toLowerCase())
-                                        ? prev
-                                        : [...prev, winner.replacement_drug_inn_en!.toLowerCase()],
-                                    )
-                                  }
-                                  className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-900"
-                                >
-                                  No hay {winner.replacement_drug_es || winner.replacement_drug_inn_en} (tachar 0 ms)
-                                </button>
-                              )}
-                          </div>
-                          {winner.bap_evidence_weight_label_es && (
-                            <div className="text-[10.5px] font-semibold text-indigo-800">
-                              ▲ {winner.bap_evidence_weight_label_es}
-                            </div>
-                          )}
-                          <p className="text-[11px] text-slate-700">
-                            {winner.bap_rationale_es || winner.mbe_guideline_basis_es || winner.mechanism_basis_es}
-                          </p>
+                      <p className="text-[11px] text-slate-700">
+                        {step.mbe_basis_es || step.mechanism_basis_es || step.summary_es}
+                      </p>
+                      {step.suggested_timing_note_es && (
+                        <div className="text-[10.5px] font-semibold text-teal-900">
+                          🕒 {step.suggested_timing_note_es}
                         </div>
                       )}
                     </div>
                   ))}
+                </div>
+              ) : (
+                <p className="text-xs font-semibold text-emerald-800">
+                  ✓ No se requieren sustituciones activas en el Grafo BAP-Rx para este esquema.
+                </p>
+              )}
+
+              {/* Expandable Per-Node 5-Lens Switcher & 0 ms Stock Cross-Out */}
+              {radarSummary.recrownedProblems.length > 0 && (
+                <div className="border-t border-slate-100 pt-2.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowDetailedNodes((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-1.5 text-[11px] font-bold text-indigo-950 hover:bg-indigo-100"
+                    >
+                      {showDetailedNodes ? (
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {showDetailedNodes
+                        ? "Ocultar desglose por conflicto y tachado de stock"
+                        : `Explorar 5 lentes BAP-Rx y tachar stock en 0 ms (${radarSummary.recrownedProblems.length} conflictos)`}
+                    </button>
+                    {crossedOutInns.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setCrossedOutInns([])}
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        Restaurar stock tachado ({crossedOutInns.length})
+                      </button>
+                    )}
+                  </div>
+
+                  {showDetailedNodes && (
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Selector de lente clínico BAP-Rx en 0 ms">
+                        {LENS_OPTIONS.map((lens) => (
+                          <button
+                            key={lens.id}
+                            type="button"
+                            aria-pressed={activeLensId === lens.id}
+                            onClick={() => setActiveLensId(lens.id)}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              activeLensId === lens.id
+                                ? "bg-indigo-900 text-white shadow-2xs"
+                                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50"
+                            }`}
+                          >
+                            {lens.short}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="space-y-2">
+                        {radarSummary.recrownedProblems.map(({ prob, winner }) => (
+                          <div
+                            key={prob.problem_id}
+                            className="rounded-xl border border-indigo-100 bg-indigo-50/35 p-3 text-xs space-y-1.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-extrabold text-slate-950">{prob.title_es}</span>
+                              {prob.decision_geometry && (
+                                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-200">
+                                  {prob.decision_geometry === "robust_consensus"
+                                    ? "Consenso 5 lentes"
+                                    : prob.decision_geometry === "explicit_tradeoff"
+                                      ? "Trade-off entre lentes"
+                                      : "Viabilidad acotada"}
+                                </span>
+                              )}
+                            </div>
+                            {winner && (
+                              <div className="rounded-lg border border-teal-200 bg-white p-2.5 space-y-1">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-extrabold text-teal-950">★ {winner.title_es}</span>
+                                  {winner.replacement_drug_inn_en &&
+                                    (winner.action_type === "switch_drug" || winner.action_type === "add_enabler") && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setCrossedOutInns((prev) =>
+                                            prev.includes(winner.replacement_drug_inn_en!.toLowerCase())
+                                              ? prev
+                                              : [...prev, winner.replacement_drug_inn_en!.toLowerCase()],
+                                          )
+                                        }
+                                        className="rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-900"
+                                      >
+                                        No hay {winner.replacement_drug_es || winner.replacement_drug_inn_en} (tachar 0 ms)
+                                      </button>
+                                    )}
+                                </div>
+                                {winner.bap_evidence_weight_label_es && (
+                                  <div className="text-[10.5px] font-semibold text-indigo-800">
+                                    ▲ {winner.bap_evidence_weight_label_es}
+                                  </div>
+                                )}
+                                <p className="text-[11px] text-slate-700">
+                                  {winner.bap_rationale_es || winner.mbe_guideline_basis_es || winner.mechanism_basis_es}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -871,13 +1488,13 @@ export function QuickRadarClient() {
                     {radarSummary.boxedDrugs.slice(0, 4).map((p) => (
                       <li key={`box:${p.drug_inn_en}`} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-rose-950">
                         <strong>Boxed · {p.drug_inn_es}:</strong>{" "}
-                        {(p.boxed_warning_excerpt || "").slice(0, 140)}
+                        {trimAtWordBoundary(p.boxed_warning_excerpt || "Advertencia de recuadro negro en ficha técnica.", 150)}
                       </li>
                     ))}
                     {radarSummary.pregAlerts.slice(0, 2).map((p) => (
                       <li key={`preg:${p.drug_inn_en}`} className="rounded-lg border border-rose-300 bg-rose-100/70 px-2 py-1 text-rose-950">
                         <strong>Embarazo · {p.drug_inn_es}:</strong>{" "}
-                        {(p.pregnancy_alert_es || "").slice(0, 140)}
+                        {trimAtWordBoundary(p.pregnancy_alert_es || "", 150)}
                       </li>
                     ))}
                     {radarSummary.drivingDrugs.length > 0 && (
@@ -890,25 +1507,143 @@ export function QuickRadarClient() {
               </section>
             </div>
 
-            {/* Bottom Bridge to Full Cockpit */}
+            {/* Bottom Bridge to Full Cockpit + Quick Print Draft Trigger */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 to-indigo-50 p-4">
               <div className="flex items-center gap-2 text-xs text-slate-800">
                 <ShieldCheck className="h-4 w-4 text-teal-700" aria-hidden="true" />
                 <span>
-                  ¿Necesitas <strong>horario posológico, farmacogenómica (PGx), petitorio completo o Dossier PDF</strong>?
+                  ¿Listo para entregar al paciente o profundizar con <strong>PGx, petitorio completo o Dossier PDF</strong>?
                 </span>
               </div>
-              <Link
-                href={fullAppHref}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900"
-              >
-                Abrir en Análisis Completo con estos fármacos
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={draftLoading}
+                  onClick={() => void buildAndOpenPatientDraft()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-950"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  Borrador e Imprimir para Paciente
+                </button>
+                <Link
+                  href={fullAppHref}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-800 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-teal-900"
+                >
+                  Análisis Completo
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         )}
       </main>
+
+      {/* DEDICATED CLEAN PRINTABLE PATIENT INDICATIONS SHEET (ONLY visible on print!) */}
+      {draftOpen && draftRows.length > 0 && (
+        <article className="hidden print:block bg-white p-6 text-slate-950">
+          <header className="border-b-2 border-teal-800 pb-3 mb-4 flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-extrabold text-teal-950">
+                Hoja de Indicaciones de Medicamentos para el Paciente
+              </h1>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Plan revisado y confirmado por su profesional tratante · Generado con Concomitant Pascal (0 % datos personales almacenados)
+              </p>
+            </div>
+            <div className="text-right text-xs text-slate-600">
+              <div>Fecha: {new Date().toLocaleDateString("es")}</div>
+              {draftClinicianName && <div className="font-bold text-slate-900">{draftClinicianName}</div>}
+            </div>
+          </header>
+
+          {acceptedDraftChanges.length > 0 && (
+            <section className="mb-4 rounded-xl border border-amber-400 bg-amber-50 p-3">
+              <h2 className="text-sm font-extrabold text-amber-950 mb-1.5">
+                Cambios importantes en su tratamiento desde hoy:
+              </h2>
+              <ul className="list-disc pl-5 space-y-1 text-xs text-slate-900">
+                {acceptedDraftChanges.map((ch) => (
+                  <li key={`pr-ch:${ch.id}`}>
+                    <strong>{ch.labelEs}</strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mb-4">
+            <h2 className="text-sm font-extrabold text-slate-950 mb-2">
+              Cómo tomar sus medicamentos (horarios, comidas y duración):
+            </h2>
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="border-b-2 border-slate-300 bg-slate-100 text-left">
+                  <th className="p-2 font-extrabold">Medicamento y dosis</th>
+                  <th className="p-2 font-extrabold">Frecuencia y horario</th>
+                  <th className="p-2 font-extrabold">Uso con comidas</th>
+                  <th className="p-2 font-extrabold">Duración e indicaciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {draftRows.map((row) => (
+                  <tr key={`pr-row:${row.id}`} className="border-b border-slate-200 align-top">
+                    <td className="p-2">
+                      <div className="font-extrabold text-slate-950">{row.drugEs}</div>
+                      {row.doseText && <div className="font-semibold text-teal-900">{row.doseText}</div>}
+                      {row.statusTag === "nuevo_cambio" && (
+                        <div className="text-[10px] font-bold text-teal-800 uppercase">Nuevo ajuste</div>
+                      )}
+                      {row.doNotCrush && (
+                        <div className="text-[10px] font-bold text-amber-900">No triturar ni partir</div>
+                      )}
+                    </td>
+                    <td className="p-2">
+                      <div className="font-bold">{row.frequencyEs}</div>
+                      <div className="text-slate-700">{row.scheduleSlotEs}</div>
+                    </td>
+                    <td className="p-2 text-slate-800">{row.foodInstructionEs}</td>
+                    <td className="p-2">
+                      <div className="font-semibold text-slate-900">{row.durationEs}</div>
+                      <div className="text-slate-700 mt-0.5">{row.patientNoteEs}</div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          {draftGeneralNote && (
+            <section className="mb-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs">
+              <div className="font-extrabold text-slate-900 mb-0.5">Indicaciones generales:</div>
+              <p className="text-slate-800">{draftGeneralNote}</p>
+            </section>
+          )}
+
+          {draftRedFlags.length > 0 && (
+            <section className="mb-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs">
+              <div className="font-extrabold text-rose-950 mb-1">
+                Cuándo consultar de inmediato a su médico o urgencias:
+              </div>
+              <ul className="list-disc pl-5 space-y-0.5 text-rose-950">
+                {draftRedFlags.map((rf, i) => (
+                  <li key={`rf:${i}`}>{rf}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <footer className="mt-6 pt-3 border-t border-slate-300 flex items-end justify-between text-[10.5px] text-slate-600">
+            <div>
+              No suspenda ni cambie sus medicamentos sin consultar a su médico o farmacéutico.
+              <br />
+              Herramienta informativa de apoyo (Concomitant Pascal v{APP_VERSION} · No-SaMD).
+            </div>
+            <div className="w-56 border-t border-slate-500 pt-1 text-center font-semibold text-slate-800">
+              Firma y timbre del profesional
+            </div>
+          </footer>
+        </article>
+      )}
 
       <Footer viewMode="professional" />
     </div>

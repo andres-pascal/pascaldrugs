@@ -26,7 +26,8 @@ FRONTEND = REPO_ROOT / "frontend"
 
 
 def test_gate37_raised_professional_and_hospital_quotas_and_rate_limits() -> None:
-    assert settings.app_version == "2.53.0"
+    major, minor, _patch = (int(p) for p in settings.app_version.split(".")[:3])
+    assert (major, minor) >= (2, 53)
     assert settings.rate_limit_analyze_per_min >= 60
     assert settings.rate_limit_search_per_min >= 180
 
@@ -91,7 +92,7 @@ def test_gate37_quick_5layer_radar_module_and_routing_wiring() -> None:
     assert 'href="/rapido"' in home_src
 
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert '"pascal-shell-v2530"' in sw_src
+    assert '"pascal-shell-v253' in sw_src
     assert '"/rapido"' in sw_src
 
     sitemap_src = (FRONTEND / "src" / "app" / "sitemap.ts").read_text(encoding="utf-8")

@@ -68,6 +68,7 @@ OnsetTitrationProfile = Literal["immediate_loadable", "days", "slow_titration_we
 ActiveRenalMetaboliteRisk = Literal["none", "caution_ckd3", "avoid_ckd3_plus", "avoid_ckd4_hd"]
 SubstitutePolicy = Literal["preferred", "standard", "caution_only", "never_suggest_auto"]
 FormularyMaturityTier = Literal["universal", "wide", "restricted"]
+PkWashoutInertiaTier = Literal["rapid", "intermediate", "prolonged", "ultra_long_or_mbi"]
 TherapeuticEntityRole = Literal[
     "standalone_active",
     "adjuvant_beta_lactamase_inhibitor",
@@ -434,6 +435,73 @@ _EXTRA_NTI_INNS: frozenset[str] = frozenset(
     }
 )
 
+# Curated verified clean/known PK orthogonality set (distinguishes verified non-CYP/clean drugs from uncurated E2/E3!)
+_PK_ORTHOGONALITY_VERIFIED_INNS: frozenset[str] = frozenset(
+    {
+        "pravastatin", "rosuvastatin", "pitavastatin", "ezetimibe",
+        "pantoprazole", "rabeprazole", "famotidine",
+        "levetiracetam", "lacosamide", "gabapentin", "pregabalin",
+        "lorazepam", "oxazepam", "temazepam",
+        "desvenlafaxine", "sertraline", "escitalopram", "citalopram", "mirtazapine", "duloxetine", "venlafaxine",
+        "bisoprolol", "atenolol", "nebivolol", "metoprolol", "carvedilol",
+        "linagliptin", "sitagliptin", "empagliflozin", "dapagliflozin", "metformin",
+        "amoxicillin", "fosfomycin", "doxycycline", "azithromycin", "ceftriaxone", "cefepime", "meropenem", "vancomycin",
+        "acetaminophen", "ibuprofen", "naproxen", "celecoxib", "meloxicam",
+        "cetirizine", "levocetirizine", "fexofenadine", "bilastine", "loratadine", "desloratadine",
+        "mirabegron", "vibegron", "allopurinol", "febuxostat",
+        "telmisartan", "valsartan", "candesartan", "olmesartan", "losartan", "lisinopril", "enalapril", "ramipril",
+        "amlodipine", "lercanidipine", "nifedipine", "nicardipine",
+        "hydrochlorothiazide", "chlorthalidone", "furosemide", "torsemide", "spironolactone", "eplerenone",
+        "lithium", "apixaban", "rivaroxaban", "edoxaban", "dabigatran", "enoxaparin", "heparin",
+        "clopidogrel", "prasugrel", "ticagrelor", "aspirin",
+        "insulin glargine", "insulin lispro", "insulin aspart", "insulin regular", "levothyroxine",
+        "dolutegravir", "bictegravir", "doravirine", "tenofovir alafenamide", "tenofovir disoproxil", "emtricitabine", "lamivudine", "abacavir",
+        "fentanyl", "hydromorphone", "buprenorphine", "morphine", "oxycodone",
+        "esmolol", "propofol", "dexmedetomidine", "ondansetron", "sumatriptan",
+        "salbutamol", "tiotropium", "budesonide",
+    }
+)
+
+# Categorical SmPC/FDA SPL washout & pharmacokinetic inertia bands (strictly No-SaMD · zero fabricated hours!)
+_PK_ULTRA_LONG_OR_MBI_INNS: frozenset[str] = frozenset(
+    {
+        "amiodarone", "fluoxetine", "brivudine", "leflunomide", "teriflunomide",
+        "chloroquine", "hydroxychloroquine", "phenelzine", "tranylcypromine",
+        "rifampin", "carbamazepine", "phenytoin", "phenobarbital",
+        "enzalutamide", "apalutamide", "st johns wort",
+        "nirmatrelvir/ritonavir", "ritonavir", "cobicistat",
+        "clarithromycin", "erythromycin", "paroxetine", "terbinafine",
+        "fingolimod", "siponimod", "ocrelizumab", "rituximab",
+        "diazepam", "methadone", "tamoxifen", "clopidogrel", "prasugrel",
+    }
+)
+_PK_PROLONGED_INERTIA_INNS: frozenset[str] = frozenset(
+    {
+        "amlodipine", "digoxin", "warfarin", "acenocoumarol",
+        "piroxicam", "tenoxicam", "meloxicam", "naproxen",
+        "glibenclamide", "glimepiride", "allopurinol",
+        "clonazepam", "clobazam", "semaglutide", "tirzepatide", "dulaglutide",
+        "levothyroxine", "alendronate", "zoledronic acid", "azithromycin",
+        "tadalafil", "verapamil", "diltiazem", "voriconazole", "itraconazole",
+        "posaconazole", "ketoconazole", "fluconazole", "dronedarone", "sotalol",
+    }
+)
+_PK_RAPID_REVERSIBLE_INNS: frozenset[str] = frozenset(
+    {
+        "esmolol", "heparin", "fentanyl", "hydromorphone", "propofol", "dexmedetomidine",
+        "adenosine", "nicardipine", "nitroglycerin", "norepinephrine", "epinephrine",
+        "insulin regular", "insulin aspart", "insulin lispro",
+        "acetaminophen", "ibuprofen", "ketorolac", "dexketoprofen", "captopril",
+        "furosemide", "torsemide", "bumetanide",
+        "lorazepam", "oxazepam", "temazepam", "zolpidem", "zopiclone",
+        "salbutamol", "ipratropium", "metformin", "repaglinide", "glipizide",
+        "amoxicillin", "ampicillin", "cefazolin", "cefepime", "meropenem", "vancomycin",
+        "piperacillin/tazobactam", "famotidine", "pantoprazole", "rabeprazole",
+        "levetiracetam", "gabapentin", "pregabalin", "pravastatin", "rosuvastatin",
+        "ondansetron", "sumatriptan", "desvenlafaxine", "bilastine", "cetirizine",
+    }
+)
+
 # Hepatically/biliary-cleared nephrotoxins (must NOT be assigned high renal excretion f_e_act!)
 _HEPATIC_NEPHROTOXINS_LOW_FE: frozenset[str] = frozenset(
     {"tacrolimus", "cyclosporine", "sirolimus", "everolimus", "amphotericin b", "deferasirox"}
@@ -505,6 +573,8 @@ class DrugMechanisticTensor:
     has_direct_pk_data: bool = False
     has_direct_pd_data: bool = False
     curated_ddi_degree: int = 0
+    pk_orthogonality_verified: bool = False
+    pk_washout_inertia_tier: PkWashoutInertiaTier = "intermediate"
 
     def effective_phi(self, route: str | None = None) -> dict[str, float]:
         """Scale systemic PD vector by route systemic bioavailability F_sys(m, r)."""
@@ -926,6 +996,16 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
             has_direct_pk_data=has_direct_pk,
             has_direct_pd_data=has_direct_pd,
             curated_ddi_degree=ddi_deg,
+            pk_orthogonality_verified=bool(inn in _PK_ORTHOGONALITY_VERIFIED_INNS or cur is not None),
+            pk_washout_inertia_tier=(
+                "ultra_long_or_mbi"
+                if inn in _PK_ULTRA_LONG_OR_MBI_INNS
+                else (
+                    "prolonged"
+                    if inn in _PK_PROLONGED_INERTIA_INNS
+                    else ("rapid" if inn in _PK_RAPID_REVERSIBLE_INNS else "intermediate")
+                )
+            ),
         )
 
     return tensors

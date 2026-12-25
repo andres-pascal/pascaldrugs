@@ -26,8 +26,11 @@ import {
 } from "lucide-react";
 import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
 import {
+  AdrTolerabilityClustersCard,
   BapEvidencePyramidCard,
   BapOptionBadges,
+  ClinicalLensSelectorBar,
+  DecisionGeometryBadge,
   GraphOptimizerTutorialModal,
   RiskProfileDeltaStrip,
   ViableUniverseDrawer,
@@ -37,6 +40,7 @@ import {
   markGraphTutorialSeen,
 } from "@/lib/graphTutorial";
 import {
+  buildLensDraftSelections,
   buildRecrownedDraftSelections,
   filterAndRecrownProblemOptions,
   getDrugGroupFullUniverse,
@@ -59,6 +63,7 @@ import type {
   AlertDrugOptimizationGroup,
   AnalyzeResponse,
   ClinicalConditionCode,
+  ClinicalLensId,
   ConfidenceTierLevel,
   ConflictGraphNode,
   ConflictProblemItem,
@@ -217,6 +222,7 @@ function buildOptimizeRequest(
   declaredConditions?: DeclaredConditionContext[],
   localFormulary?: LocalFormularyOverlayState,
   externalConditionLines?: ExternalConditionAlternativeLineInput[],
+  decisionLens: ClinicalLensId = "bap_mbe_balanced",
 ): RegimenOptimizeRequest {
   const medEntries = (data.drugs || [])
     .filter((ds) => ds.drug.resolved && !ds.drug.is_paused_by_md)
@@ -282,6 +288,7 @@ function buildOptimizeRequest(
       ? { external_condition_lines: externalConditionLines }
       : {}),
     ...(selectedProblemOptions ? { selected_problem_options: selectedProblemOptions } : {}),
+    decision_lens: decisionLens,
   };
 }
 
@@ -1403,6 +1410,8 @@ export function RegimenOptimizerModal({
   );
   const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
   const [bapPyramidDrawerOpen, setBapPyramidDrawerOpen] = useState(false);
+  const [adrClustersDrawerOpen, setAdrClustersDrawerOpen] = useState(false);
+  const [activeLensId, setActiveLensId] = useState<ClinicalLensId>("bap_mbe_balanced");
   const [graphTutorialOpen, setGraphTutorialOpen] = useState(false);
   const [crossedOutInns, setCrossedOutInns] = useState<string[]>([]);
   const [crossedOutDisplayMap, setCrossedOutDisplayMap] = useState<Record<string, string>>({});
@@ -1453,6 +1462,8 @@ export function RegimenOptimizerModal({
     setCrossedOutDisplayMap({});
     setUniverseExpandedByPid({});
     setPerDrugUniverseExpanded(false);
+    setActiveLensId("bap_mbe_balanced");
+    setAdrClustersDrawerOpen(false);
     setSelectedConditionCodes((data.declared_conditions_echo || []).map((c) => c.condition_id));
     setVoiDismissed(false);
     setDraftSelections({});
@@ -1572,6 +1583,7 @@ export function RegimenOptimizerModal({
           declaredPayload,
           localFormulary,
           externalConditionLines,
+          activeLensId,
         ),
         ctrl.signal,
       )
@@ -1605,6 +1617,7 @@ export function RegimenOptimizerModal({
     localFormulary,
     externalConditionLines,
     draftSelections,
+    activeLensId,
     verifyRetryTick,
   ]);
 
@@ -1647,6 +1660,16 @@ export function RegimenOptimizerModal({
   };
 
   const crossedOutSet = useMemo(() => new Set(crossedOutInns), [crossedOutInns]);
+
+  /** 0 ms instant Clinical Lens switching across all problems (no blocking reload!). */
+  const handleSelectClinicalLens = (lensId: ClinicalLensId) => {
+    setActiveLensId(lensId);
+    if (result?.conflict_problems?.length) {
+      const nextDraft = buildLensDraftSelections(result.conflict_problems, lensId, crossedOutSet);
+      isCustomDraftRef.current = true;
+      setDraftSelections(nextDraft);
+    }
+  };
 
   /** 0 ms instant client-side stock deselection + BAP re-crowning (escalates to server ONLY if a problem exhausts viable options). */
   const crossOutUnavailableDrug = (innEn: string, displayEs: string) => {
@@ -1972,9 +1995,14 @@ export function RegimenOptimizerModal({
           </div>
         )}
 
-        {/* Sticky Progress Header (Anti-automation-bias explicit breakdown + Guardia/UCI 90s triage lens) */}
+        {/* Sticky Progress Header (Anti-automation-bias explicit breakdown + Guardia/UCI 90s triage lens + 5-Lens BAP-Rx switcher) */}
         {!loading && result && problems.length > 0 && (
           <div className="space-y-2 border-b border-indigo-100 bg-indigo-50/75 px-4 py-2.5">
+            <ClinicalLensSelectorBar
+              activeLensId={activeLensId}
+              lenses={result.available_lenses}
+              onSelectLens={handleSelectClinicalLens}
+            />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -3315,13 +3343,17 @@ export function RegimenOptimizerModal({
                           </button>
                         </div>
                       ) : (() => {
-                        const probUniverse = filterAndRecrownProblemOptions(prob, crossedOutSet);
+                        const probUniverse = filterAndRecrownProblemOptions(prob, crossedOutSet, 5, activeLensId);
                         return (
                         <div className="mt-3 space-y-2">
+                          <DecisionGeometryBadge
+                            geometry={prob.decision_geometry}
+                            summaryEs={prob.lens_consensus_summary_es}
+                          />
                           {probUniverse.primaryVisible.map((opt) => {
                             const isPicked = selectedOid === opt.option_id;
                             const isEffectiveBap =
-                              crossedOutSet.size > 0
+                              crossedOutSet.size > 0 || activeLensId !== "bap_mbe_balanced"
                                 ? probUniverse.effectiveBapWinnerId === opt.option_id
                                 : Boolean(opt.is_bap_recommended);
                             const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
@@ -3367,6 +3399,16 @@ export function RegimenOptimizerModal({
                                           bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
                                           bapViabilityBandEs={opt.bap_viability_band_es}
                                         />
+                                        {opt.is_mbe_standard_reference && activeLensId !== "bap_mbe_balanced" && (
+                                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9.5px] font-extrabold text-emerald-950 ring-1 ring-emerald-300">
+                                            Estándar BAP-MBE
+                                          </span>
+                                        )}
+                                        {opt.winning_lens_ids && opt.winning_lens_ids.length >= 4 && (
+                                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-extrabold text-emerald-900 ring-1 ring-emerald-300">
+                                            Consenso {opt.winning_lens_ids.length}/5 lentes
+                                          </span>
+                                        )}
                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
                                           {opt.suitability_badge_es}
                                         </span>
@@ -3439,6 +3481,24 @@ export function RegimenOptimizerModal({
                                       )}
 
                                       <RiskProfileDeltaStrip delta={opt.risk_profile_delta} compact />
+
+                                      {(opt.mechanistic_footprint_es || (opt.lens_advantage_tags_es && opt.lens_advantage_tags_es.length > 0)) && (
+                                        <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[9.5px]">
+                                          {opt.mechanistic_footprint_es && (
+                                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
+                                              🧬 {opt.mechanistic_footprint_es}
+                                            </span>
+                                          )}
+                                          {(opt.lens_advantage_tags_es || []).map((lt) => (
+                                            <span
+                                              key={`lt:${opt.option_id}:${lt}`}
+                                              className="rounded bg-indigo-50 px-1.5 py-0.5 font-bold text-indigo-900 ring-1 ring-indigo-200/80"
+                                            >
+                                              {lt}
+                                            </span>
+                                          ))}
+                                        </div>
+                                      )}
 
                                       <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
                                         <span>
@@ -4237,6 +4297,15 @@ export function RegimenOptimizerModal({
                   >
                     {bapPyramidDrawerOpen ? "Ocultar Pirámide BAP" : "▲ Pirámide BAP (Niveles I–IV)"}
                   </button>
+                  {(verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before) && (
+                    <button
+                      type="button"
+                      onClick={() => setAdrClustersDrawerOpen((v) => !v)}
+                      className="rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
+                    >
+                      {adrClustersDrawerOpen ? "Ocultar 7 Clústeres RAM" : "🛡️ 7 Clústeres RAM"}
+                    </button>
+                  )}
                   {passiveMonitorSteps.length > 0 && step3PreviewOpen && (
                     <button
                       type="button"
@@ -4256,7 +4325,15 @@ export function RegimenOptimizerModal({
                   <BapEvidencePyramidCard
                     compact
                     counts={verifiedBundle.evidence_pyramid_counts}
-                    summaryEs={verifiedBundle.bap_pyramid_summary_es}
+                    summaryEs={verifiedBundle.pyramid_shift_vs_mbe_es || verifiedBundle.bap_pyramid_summary_es}
+                  />
+                </div>
+              )}
+
+              {adrClustersDrawerOpen && (
+                <div className="mt-2">
+                  <AdrTolerabilityClustersCard
+                    profile={verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before}
                   />
                 </div>
               )}

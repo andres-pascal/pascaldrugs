@@ -220,6 +220,41 @@ PATIENT_UNSAFE_MEDDRA_TERMS: set[str] = {
     "COVID-19",
 }
 
+# Anti-indication-confounding MedDRA PT mask (v2.50.0): removes underlying-disease signals from FAERS ADR displays!
+_INDICATION_CONFOUNDED_PTS_BY_ATC_PREFIX: dict[str, frozenset[str]] = {
+    "B01A": frozenset({"PULMONARY EMBOLISM", "DEEP VEIN THROMBOSIS", "MYOCARDIAL INFARCTION", "CEREBROVASCULAR ACCIDENT", "THROMBOSIS", "ISCHAEMIC STROKE"}),
+    "C01B": frozenset({"ATRIAL FIBRILLATION", "ARRHYTHMIA", "VENTRICULAR TACHYCARDIA"}),
+    "A10": frozenset({"BLOOD GLUCOSE INCREASED", "HYPERGLYCAEMIA", "DIABETES MELLITUS", "GLYCOSYLATED HAEMOGLOBIN INCREASED"}),
+    "M01A": frozenset({"PAIN", "ARTHRALGIA", "BACK PAIN", "OSTEOARTHRITIS", "RHEUMATOID ARTHRITIS"}),
+    "N02": frozenset({"PAIN", "HEADACHE", "MIGRAINE", "BACK PAIN"}),
+    "C09": frozenset({"HYPERTENSION", "BLOOD PRESSURE INCREASED"}),
+    "C08": frozenset({"HYPERTENSION", "BLOOD PRESSURE INCREASED"}),
+    "C07": frozenset({"HYPERTENSION", "ATRIAL FIBRILLATION", "ANGINA PECTORIS"}),
+    "L04": frozenset({"TRANSPLANT REJECTION", "GRAFT REJECTION", "RHEUMATOID ARTHRITIS", "PSORIASIS"}),
+    "N03": frozenset({"SEIZURE", "EPILEPSY", "CONVULSION"}),
+    "N06A": frozenset({"DEPRESSION", "ANXIETY", "MAJOR DEPRESSION"}),
+    "A02B": frozenset({"GASTROOESOPHAGEAL REFLUX DISEASE", "DYSPEPSIA"}),
+}
+
+
+def is_indication_confounded_meddra_pt(inn_en: str, term_upper: str) -> bool:
+    """Return True if a MedDRA PT is a classic confounding-by-indication disease signal for this drug."""
+    from app.data.drugs_es import DRUG_BY_INN_EN
+
+    up = (term_upper or "").strip().upper()
+    if not up:
+        return True
+    if up in NOISE_MEDDRA_TERMS:
+        return True
+    entry = DRUG_BY_INN_EN.get((inn_en or "").strip().lower())
+    atc = (entry.atc_code or "").upper() if entry else ""
+    if not atc:
+        return False
+    for prefix, blocked_pts in _INDICATION_CONFOUNDED_PTS_BY_ATC_PREFIX.items():
+        if atc.startswith(prefix) and up in blocked_pts:
+            return True
+    return False
+
 
 def translate_meddra_es(term: str) -> str:
     upper = term.strip().upper()
@@ -430,7 +465,7 @@ async def fetch_faers_profile(
     for item in top_raw:
         term = str(item.get("term", "")).upper()
         cnt = int(item.get("count", 0))
-        if not term or cnt < 3 or term in NOISE_MEDDRA_TERMS:
+        if not term or cnt < 3 or is_indication_confounded_meddra_pt(inn_en, term):
             continue
         share = (cnt / selected_total) if selected_total > 0 else 0.0
 

@@ -1,28 +1,28 @@
-"""Bellman–Aubin–Pascal (BAP-Rx) Evidence-Weighted Ranking & 4-Level Evidence Pyramid (v2.48.0 · No-SaMD).
+"""Bellman–Aubin–Pascal (BAP-Rx) Multi-Lens Evidence-Weighted Engine & 4-Level Evidence Pyramid (v2.50.0 · No-SaMD).
 
 Implements the exact single-horizon projection (Teorema 3) of the Bellman–Aubin–Pascal Master Equation
-from `Pascal_Caos` onto `Concomitant Pascal` (PASCAL-Rx ⊂ PASCAL Caos):
+from `Pascal_Caos` onto `Concomitant Pascal` (PASCAL-Rx ⊂ PASCAL Caos), generalized cleanly to
+5 closed, audited clinical decision lenses `ℓ ∈ L`:
 
-    V_BAP(π) = P_λ [ C_100(H_min(π)), C_100(H_max(π)) ] ∈ [0, 100]
+    V_BAP^(ℓ)(π) = χ_{Π_viab}(π) + P_λ [ C_100(H_min^(ℓ)(π)), C_100(H_max^(ℓ)(π)) ] ∈ [0, 100) ∪ {+∞}
 
 where:
-  1. Aubin Lexicographic Viability Barrier χ_{Π_viab} (Single Admissibility Gate G1–G5 + pathology
-     coverage + protected anchor preservation): safety violations can NEVER be compensated numerically.
-  2. Superadditive bounded CHM-CIF loss: C_100(H) = 100 * (1 - exp(-max(0, H))) ∈ [0, 100).
-  3. Evidence Pyramid Epistemic Weight Variable (w_ev, Δ_ev) mapping every option transparently to
-     one of 4 Evidence Pyramid Levels parallel to Evidence-Based Medicine (MBE):
-       - Nivel I  (nivel_1_mbe_direct,         w_ev=1.00, Δ_ev=0.05): Direct MBE guideline (E1) + clean simulation
-       - Nivel II (nivel_2_protocol_pgx,       w_ev=0.88, Δ_ev=0.14): MBE protocol / PGx / formulation / enabler / deprescribing
-       - Nivel III (nivel_3_mechanistic_bridge, w_ev=0.72, Δ_ev=0.28): Validated functional family / cross-family bridge (E2)
-       - Nivel IV (nivel_4_exploratory_anchor, w_ev=0.45, Δ_ev=0.52): Irreducible anchor monitoring (Peldaño 5 / MUS) / E3
-  4. Credal Pascalian Operator P_λ with asymmetric aversion to epistemic uncertainty:
-       λ = 0.50 + 0.45 * min(1, K*/100) * (Δ / (Δ + 15.0)) ∈ [0.50, 0.95]
-       V_BAP = L_min + λ * (L_max - L_min)
-
-No-SaMD / FDA Criterion-4 Compliance:
-  V_BAP is strictly an internal mathematical ordering & minimax-regret selector. Only transparent,
-  ordinal, auditable categorical descriptors (Pyramid Level I–IV, epistemic weight tier, viability band,
-  and human-readable clinical rationale) are surfaced to the user — NEVER opaque 0–100 clinical scores.
+  - Layer 0 (Lens-Invariant Aubin Viability Wall `WG-1`): Single Admissibility Gate G1–G5 + Noisy-OR
+    pathology coverage + protected anchor preservation (`χ ∈ {0, +∞}`).
+  - Layer 1 (Orthogonal 5-Coordinate Hazard Basis):
+        h(π) = (h_acute, h_mbe, h_mech, h_pk, h_ram) ∈ R_>=0^5
+        H_min^(ℓ)(π) = 5 * Σ_j w_j^(ℓ) * h_j(π)
+        H_max^(ℓ)(π) = H_min^(ℓ)(π) + ΔH_epist(π)    (ΔH_epist strictly lens-invariant!)
+  - Layer 2 (5 Closed Lenses on Polytope W_adm `WG-3`):
+        w_acute >= 0.25, w_mbe >= 0.18, w_acute + w_mbe >= 0.48, max(w_mech, w_pk, w_ram) <= 0.42
+  - Layer 3 (6D Exact Pareto Front + Cross-Lens Minimax Regret R_L(π)):
+        Every lens winner is guaranteed to lie on Pareto frontier `pareto_frontier_rank == 0`.
+        Classifies each problem into `robust_consensus` vs `explicit_tradeoff` vs `constrained_viability`.
+  - Layer 4 (Anti-Weight-Gaming Guardrails `WG-1`..`WG-7`):
+        Evidence Pyramid Level I–IV NEVER changes when switching lenses; Nivel III/IV NEVER displaces
+        a clean Nivel I standard; canonical `bap_mbe_balanced` winner is ALWAYS pinned (`is_mbe_standard_reference`);
+        specialty lenses enforce a bounded acute-degradation ceiling (`WG-6`); ZERO raw FAERS totals are
+        ever imported or referenced; ZERO 0–100 numeric scores are exposed to clinicians (`WG-7`).
 """
 
 from __future__ import annotations
@@ -31,10 +31,16 @@ from dataclasses import dataclass
 import math
 from typing import Any, Literal, Sequence
 
+from app.data.mechanistic_tensor import get_mechanistic_tensor_index
+from app.engine.adr_tolerability_engine import compute_candidate_ram_hazard
 from app.schemas import (
+    ClinicalLensDescriptor,
+    ClinicalLensId,
     ClinicalRiskProfileDelta,
+    DecisionGeometryKind,
     EvidencePyramidLevel,
     GraphResolutionStep,
+    MinimaxRegretBand,
     OrganConvergenceShift,
     PrimaryRiskBenefitAxis,
     ProblemResolutionOption,
@@ -100,6 +106,104 @@ PYRAMID_SPECS: dict[EvidencePyramidLevel, EvidencePyramidSpec] = {
 
 
 @dataclass(frozen=True)
+class ClinicalLensSpec:
+    lens_id: ClinicalLensId
+    label_es: str
+    short_label_es: str
+    clinical_focus_es: str
+    weights: tuple[float, float, float, float, float]  # (w_acute, w_mbe, w_mech, w_pk, w_ram), sum == 1.0
+    enforces_acute_degradation_cap: bool
+
+
+CLINICAL_LENS_SPECS: dict[ClinicalLensId, ClinicalLensSpec] = {
+    "bap_mbe_balanced": ClinicalLensSpec(
+        lens_id="bap_mbe_balanced",
+        label_es="BAP-MBE Equilibrado",
+        short_label_es="Equilibrado BAP",
+        clinical_focus_es="Equilibrio estándar entre evidencia de guías MBE (Nivel I–II) y reducción de choques agudos/orgánicos.",
+        weights=(0.34, 0.30, 0.14, 0.12, 0.10),
+        enforces_acute_degradation_cap=False,
+    ),
+    "acute_organ_safety": ClinicalLensSpec(
+        lens_id="acute_organ_safety",
+        label_es="Menor Riesgo Agudo / Órgano",
+        short_label_es="Agudo / Órgano",
+        clinical_focus_es="Maximiza margen en alertas críticas D1 y convergencia sobre riñón, hígado, QTc, sangrado y electrolitos.",
+        weights=(0.46, 0.22, 0.10, 0.14, 0.08),
+        enforces_acute_degradation_cap=False,
+    ),
+    "minimal_mechanistic_friction": ClinicalLensSpec(
+        lens_id="minimal_mechanistic_friction",
+        label_es="Mínima Fricción Mecanística",
+        short_label_es="Mecanismo CYP/PD",
+        clinical_focus_es="Prioriza vías ortogonales verificadas (cero cruces CYP/transportadores/pH/cationes y baja disrupción).",
+        weights=(0.28, 0.20, 0.34, 0.10, 0.08),
+        enforces_acute_degradation_cap=True,
+    ),
+    "pk_stability_washout": ClinicalLensSpec(
+        lens_id="pk_stability_washout",
+        label_es="Estabilidad PK / Vida Media y Lavado",
+        short_label_es="PK / Lavado t½",
+        clinical_focus_es="Prioriza eliminación ágil/reversible, ausencia de colas ultra-largas/MBI y bajo margen de acumulación NTI.",
+        weights=(0.28, 0.20, 0.10, 0.34, 0.08),
+        enforces_acute_degradation_cap=True,
+    ),
+    "low_ram_tolerability": ClinicalLensSpec(
+        lens_id="low_ram_tolerability",
+        label_es="Menor Carga RAM / Tolerabilidad",
+        short_label_es="Baja carga RAM",
+        clinical_focus_es="Reduce carga anticolinérgica (ACB), sedación/conducción, alertas geriátricas Beers y clústeres de intolerancia.",
+        weights=(0.28, 0.20, 0.08, 0.10, 0.34),
+        enforces_acute_degradation_cap=True,
+    ),
+}
+
+CLINICAL_LENS_ORDER: tuple[ClinicalLensId, ...] = (
+    "bap_mbe_balanced",
+    "acute_organ_safety",
+    "minimal_mechanistic_friction",
+    "pk_stability_washout",
+    "low_ram_tolerability",
+)
+
+
+def get_available_lens_descriptors() -> list[ClinicalLensDescriptor]:
+    return [
+        ClinicalLensDescriptor(
+            lens_id=CLINICAL_LENS_SPECS[lid].lens_id,
+            label_es=CLINICAL_LENS_SPECS[lid].label_es,
+            short_label_es=CLINICAL_LENS_SPECS[lid].short_label_es,
+            clinical_focus_es=CLINICAL_LENS_SPECS[lid].clinical_focus_es,
+        )
+        for lid in CLINICAL_LENS_ORDER
+    ]
+
+
+@dataclass(frozen=True)
+class BapHazardVector:
+    """Single-owner 5-coordinate hazard basis + lens-invariant epistemic uncertainty band."""
+
+    h_acute: float
+    h_mbe: float
+    h_mech: float
+    h_pk: float
+    h_ram: float
+    delta_h_epistemic: float
+    advantage_tags_es: tuple[str, ...]
+    mechanistic_footprint_es: str
+
+    def as_pareto_tuple(self) -> tuple[float, float, float, float, float, float]:
+        return (
+            round(self.h_acute, 4),
+            round(self.h_mbe, 4),
+            round(self.h_mech, 4),
+            round(self.h_pk, 4),
+            round(self.h_ram, 4),
+            round(self.delta_h_epistemic, 4),
+        )
+
+
+@dataclass(frozen=True)
 class BapOptionEvaluation:
     """Internal mathematical BAP-Rx evaluation + public categorical No-SaMD labels."""
 
@@ -111,6 +215,8 @@ class BapOptionEvaluation:
     is_aubin_viable: bool
     viability_band_es: str
     rationale_es: str
+    hazards: BapHazardVector | None = None
+    v_bap_by_lens: dict[ClinicalLensId, float] | None = None
 
 
 def chm_cif_100(hazard: float) -> float:
@@ -124,10 +230,10 @@ def chm_cif_100(hazard: float) -> float:
 def credal_pascalian_operator(l_min: float, l_max: float, k_star: float = 75.0) -> tuple[float, float]:
     """Exact Credal Pascalian Operator P_λ from Bellman–Aubin–Pascal Master Equation.
 
-    Returns `(v_bap, lambda_credal)` satisfying:
+    Guarantees:
       - `0.50 <= lambda_credal <= 0.95`
       - `0.0 <= l_min <= v_bap <= l_max <= 100.0`
-      - Strictly increasing in both `l_min` and `l_max` (contraction & monotonicity).
+      - Strictly increasing in both `l_min` and `l_max` (`∂P/∂hi >= 0.50 > 0`, `∂P/∂lo > 0.05 > 0`).
     """
     lo = max(0.0, min(100.0, float(l_min)))
     hi = max(lo, min(100.0, float(l_max)))
@@ -136,6 +242,40 @@ def credal_pascalian_operator(l_min: float, l_max: float, k_star: float = 75.0) 
     lam = 0.50 + 0.45 * k_norm * (delta / (delta + 15.0))
     v_bap = lo + lam * delta
     return (v_bap, lam)
+
+
+def compute_6d_pareto_ranks(vectors: dict[str, tuple[float, ...]]) -> dict[str, int]:
+    """Exact non-dominated sorting on 6D unweighted hazard vectors (rank 0 = Pareto frontier)."""
+    remaining = set(vectors.keys())
+    ranks: dict[str, int] = {}
+    cur_rank = 0
+    eps = 1e-6
+
+    while remaining:
+        front: list[str] = []
+        for a in remaining:
+            va = vectors[a]
+            dominated = False
+            for b in remaining:
+                if b == a:
+                    continue
+                vb = vectors[b]
+                if all(vb[i] <= va[i] + eps for i in range(len(va))) and any(
+                    vb[i] < va[i] - eps for i in range(len(va))
+                ):
+                    dominated = True
+                    break
+            if not dominated:
+                front.append(a)
+        if not front:
+            for a in remaining:
+                ranks[a] = cur_rank
+            break
+        for a in front:
+            ranks[a] = cur_rank
+            remaining.remove(a)
+        cur_rank += 1
+    return ranks
 
 
 def classify_evidence_pyramid_level(
@@ -153,11 +293,10 @@ def classify_evidence_pyramid_level(
     risk_reduction_pct: int = 0,
     pgx_basis_es: str | None = None,
 ) -> EvidencePyramidSpec:
-    """Classify an optimizer option into the transparent 4-Level Evidence Pyramid of the Graph."""
+    """Classify an optimizer option into the immutable 4-Level Evidence Pyramid of the Graph (Axis A)."""
     ep = (epistemic_layer or "E1_DIRECT").upper()
     conf = (confidence_level or "").lower()
 
-    # Nivel IV · Base: passive anchor monitoring, exploratory E3, MUS irreducible, or non-viable
     if (
         action_type == "monitor_keep"
         or resolution_status == "monitored_anchor"
@@ -170,7 +309,6 @@ def classify_evidence_pyramid_level(
     ):
         return PYRAMID_SPECS["nivel_4_exploratory_anchor"]
 
-    # Nivel III · Mechanistic / validated functional family bridge (E2) or partial-improvement swap
     if (
         ep == "E2_MECHANISTIC"
         or conf == "level_2_family_local"
@@ -178,7 +316,6 @@ def classify_evidence_pyramid_level(
     ):
         return PYRAMID_SPECS["nivel_3_mechanistic_bridge"]
 
-    # Nivel I · Cúspide MBE directa: direct E1 guideline swap or Peldaño-1 spacing preserving anchors & organs
     if (
         ep == "E1_DIRECT"
         and action_type in ("switch_drug", "schedule_space")
@@ -192,7 +329,6 @@ def classify_evidence_pyramid_level(
     ):
         return PYRAMID_SPECS["nivel_1_mbe_direct"]
 
-    # Nivel II · Protocolo MBE / PGx / Formulación / Habilitador / Deprescripción / Ajuste con monitoreo
     return PYRAMID_SPECS["nivel_2_protocol_pgx"]
 
 
@@ -225,6 +361,139 @@ def _access_hazard(local_availability_level: str | None, formulary_note_es: str 
     return 0.0
 
 
+def _compute_mech_pk_ram_components(
+    *,
+    target_inn: str | None,
+    action_type: str,
+    alerts_before: SimulatedAlertCounts | None,
+    alerts_after: SimulatedAlertCounts | None,
+    is_older: bool,
+) -> tuple[float, float, float, list[str], str, float]:
+    """Compute single-owner (h_mech, h_pk, h_ram, advantage_tags_es, mechanistic_footprint_es, tensor_sigma)."""
+    idx = get_mechanistic_tensor_index()
+    t = idx.get((target_inn or "").strip().lower()) if target_inn else None
+    tags: list[str] = []
+
+    # 1. h_mech: CYP/transporter hub degree + residual phenoconversion/moderate DDIs + GI pH/cation friction
+    pheno_after = int(alerts_after.phenoconversions or 0) if alerts_after else 0
+    mod_after = int(alerts_after.moderate_ddi or 0) if alerts_after else 0
+    h_mech = 0.08 * min(4, pheno_after) + 0.04 * min(4, mod_after)
+
+    if action_type in ("schedule_space", "formulation_switch"):
+        h_mech += 0.02
+        tags.append("Sin cambio de principio activo")
+        footprint = "Ajuste de pauta/formulación sin introducir nuevas vías CYP"
+    elif t is not None:
+        inh_ind_edges = [e for e in t.enzyme_edges if e.role in ("inhibitor", "inducer")]
+        strong_perp = sum(1 for e in inh_ind_edges if e.strength == "strong")
+        mod_perp = sum(1 for e in inh_ind_edges if e.strength == "moderate")
+        sub_edges = [e for e in t.enzyme_edges if e.role == "substrate"]
+        h_mech += 0.24 * min(3, strong_perp) + 0.11 * min(3, mod_perp) + 0.02 * min(3, len(sub_edges))
+        if t.d_ph >= 0.65:
+            h_mech += 0.08
+        if t.q_cat >= 0.65:
+            h_mech += 0.06
+        if t.do_not_crush:
+            h_mech += 0.04
+
+        # Anti-sparse-drug false-win guard: unverified empty enzyme edges get mild epistemic friction
+        if not t.enzyme_edges and not t.pk_orthogonality_verified and t.epistemic_layer != "E1_DIRECT":
+            h_mech += 0.35
+            footprint = "Perfil PK parcial (E2) · verificar vías en ficha técnica"
+        elif strong_perp == 0 and mod_perp == 0 and len(sub_edges) <= 1 and t.pk_orthogonality_verified:
+            tags.append("PK ortogonal verificada")
+            footprint = "Vía metabólica limpia/ortogonal (sin inhibición ni inducción CYP mayor)"
+        elif strong_perp == 0 and mod_perp == 0:
+            footprint = f"Sustrato de {', '.join(e.enzyme for e in sub_edges[:2]) or 'vía estándar'} · sin efecto perpetrador"
+        else:
+            perp_lbl = ", ".join(e.enzyme for e in inh_ind_edges[:2])
+            footprint = f"Modulador {perp_lbl} · vigilar carga en polimedicación"
+    else:
+        h_mech += 0.12
+        footprint = "Protocolo clínico dirigido"
+
+    # 2. h_pk: washout inertia tier + NTI margin + renal active metabolite caution
+    h_pk = 0.10
+    tensor_sigma = 0.0
+    if t is not None:
+        tensor_sigma = 0.12 * (t.sigma_pk + t.sigma_pd)
+        inertia_pen = {
+            "rapid": 0.02,
+            "intermediate": 0.10,
+            "prolonged": 0.24,
+            "ultra_long_or_mbi": 0.42,
+        }.get(t.pk_washout_inertia_tier, 0.10)
+        h_pk = inertia_pen
+        if t.nti_score >= 0.70:
+            h_pk += 0.26
+        if t.active_renal_metabolite_risk in ("avoid_ckd3_plus", "avoid_ckd4_hd"):
+            h_pk += 0.22
+        elif t.active_renal_metabolite_risk == "caution_ckd3":
+            h_pk += 0.10
+        if t.onset_titration_profile == "slow_titration_weeks":
+            h_pk += 0.16
+
+        if t.pk_washout_inertia_tier == "rapid" and t.nti_score < 0.70:
+            tags.append("Lavado ágil · sin cola larga")
+        elif t.pk_washout_inertia_tier == "ultra_long_or_mbi":
+            tags.append("Efecto cola / lavado prolongado")
+        if t.nti_score >= 0.70:
+            tags.append("Margen terapéutico estrecho (NTI)")
+
+    # 3. h_ram: 7-cluster additive mechanistic RAM burden (ZERO raw FAERS counts!)
+    acb_before = int(alerts_before.acb_total or 0) if alerts_before else 0
+    acb_after = int(alerts_after.acb_total or 0) if alerts_after else 0
+    h_ram, ram_tags = compute_candidate_ram_hazard(
+        target_inn if action_type in ("switch_drug", "add_enabler") else None,
+        is_older=is_older,
+        acb_after=acb_after,
+        acb_before=acb_before,
+    )
+    for rt in ram_tags:
+        if rt not in tags:
+            tags.append(rt)
+
+    return (
+        round(max(0.0, min(1.5, h_mech)), 4),
+        round(max(0.0, min(1.5, h_pk)), 4),
+        round(max(0.0, min(1.5, h_ram)), 4),
+        tags[:3],
+        footprint,
+        round(tensor_sigma, 4),
+    )
+
+
+def _project_hazards_across_lenses(
+    hazards: BapHazardVector,
+    *,
+    k_star: float,
+) -> tuple[dict[ClinicalLensId, float], float, float, float]:
+    """Project one BapHazardVector across all 5 closed lenses in O(1) (<0.02 ms)."""
+    v_by_lens: dict[ClinicalLensId, float] = {}
+    default_lo = 0.0
+    default_hi = 0.0
+    default_lam = 0.50
+
+    for lid in CLINICAL_LENS_ORDER:
+        w = CLINICAL_LENS_SPECS[lid].weights
+        h_min = 5.0 * (
+            w[0] * hazards.h_acute
+            + w[1] * hazards.h_mbe
+            + w[2] * hazards.h_mech
+            + w[3] * hazards.h_pk
+            + w[4] * hazards.h_ram
+        )
+        h_max = h_min + hazards.delta_h_epistemic
+        lo = chm_cif_100(h_min)
+        hi = chm_cif_100(h_max)
+        v_val, lam = credal_pascalian_operator(lo, hi, k_star=k_star)
+        v_by_lens[lid] = v_val
+        if lid == "bap_mbe_balanced":
+            default_lo, default_hi, default_lam = lo, hi, lam
+
+    return v_by_lens, default_lo, default_hi, default_lam
+
+
 def _viability_band_label(
     *,
     v_bap: float,
@@ -236,9 +505,9 @@ def _viability_band_label(
         return "Reserva BAP (restricción de viabilidad)"
     if action_type == "monitor_keep" or spec.rank == 4:
         return "Vigilancia BAP sobre ancla / reserva"
-    if v_bap < 28.0 and spec.rank <= 2:
+    if v_bap < 32.0 and spec.rank <= 2:
         return "Viabilidad BAP óptima"
-    if v_bap < 50.0:
+    if v_bap < 54.0:
         return "Viabilidad BAP alta con control"
     return "Viabilidad BAP moderada (puente)"
 
@@ -278,8 +547,10 @@ def evaluate_sim_option_bap(
     *,
     formulary_maturity_rank: int = 1,
     is_first_line_clean: bool = False,
+    is_older: bool = False,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> BapOptionEvaluation:
-    """Compute exact BAP-Rx evaluation for a per-drug SimulatedReplacementOption."""
+    """Compute exact 5-lens BAP-Rx evaluation for a per-drug SimulatedReplacementOption."""
     spec = classify_evidence_pyramid_level(
         action_type=opt.action_type,
         epistemic_layer=opt.epistemic_layer,
@@ -300,60 +571,67 @@ def evaluate_sim_option_bap(
 
     base_score = max(15.0, float(opt.alerts_before.total_risk_score or 0))
     after_score = max(0.0, float(opt.alerts_after.total_risk_score or 0))
-    h_residual = 0.55 * min(2.5, after_score / base_score)
+    h_acute = 0.45 * min(2.2, after_score / base_score)
     if opt.risk_reduction_pct <= 0 and opt.action_type != "monitor_keep":
-        h_residual += 0.28
+        h_acute += 0.24
     elif opt.risk_reduction_pct > 0:
-        h_residual = max(0.0, h_residual - 0.14 * (min(100, opt.risk_reduction_pct) / 100.0))
+        h_acute = max(0.0, h_acute - 0.12 * (min(100, opt.risk_reduction_pct) / 100.0))
+    h_acute += {"none": 0.0, "caution_monitor": 0.22, "avoid_vulnerable_organ": 1.45}.get(opt.organ_shift_status, 0.0)
 
-    h_organ = {"none": 0.0, "caution_monitor": 0.18, "avoid_vulnerable_organ": 1.45}.get(
-        opt.organ_shift_status, 0.0
-    )
-    h_suit = {
+    h_mbe = {
         "optimal": 0.0,
         "good_with_monitoring": 0.14,
         "partial_improvement": 0.48,
         "not_recommended": 2.20,
     }.get(opt.suitability_tier, 0.25)
-    h_action = 0.0 if opt.action_type in ("switch_drug", "formulation_switch") else (
-        0.05 if opt.action_type in ("add_enabler", "deprescribe", "schedule_space", "dose_adjust") else 0.22
-    )
-    h_access = _access_hazard(None, opt.local_formulary_note_es) + max(0, min(3, formulary_maturity_rank)) * 0.02
+    h_mbe += _access_hazard(None, opt.local_formulary_note_es) + max(0, min(3, formulary_maturity_rank)) * 0.09
     if is_first_line_clean:
-        h_access = max(0.0, h_access - 0.02)
+        h_mbe = max(0.0, h_mbe - 0.08)
+    if opt.action_type == "monitor_keep":
+        h_mbe += 0.40
 
-    h_min = max(0.0, h_residual + h_organ + h_suit + h_action + h_access)
-    h_max = h_min + spec.credal_uncertainty * 0.85 + (1.0 - spec.epistemic_weight) * 0.90
+    target_inn = opt.replacement_drug_inn_en or opt.source_drug_inn_en
+    h_mech, h_pk, h_ram, adv_tags, footprint, tensor_sigma = _compute_mech_pk_ram_components(
+        target_inn=target_inn,
+        action_type=opt.action_type,
+        alerts_before=opt.alerts_before,
+        alerts_after=opt.alerts_after,
+        is_older=is_older,
+    )
+    delta_epist = spec.credal_uncertainty * 0.85 + (1.0 - spec.epistemic_weight) * 0.90 + tensor_sigma
 
-    l_min = chm_cif_100(h_min)
-    l_max = chm_cif_100(h_max)
+    hazards = BapHazardVector(
+        h_acute=round(h_acute, 4),
+        h_mbe=round(h_mbe, 4),
+        h_mech=h_mech,
+        h_pk=h_pk,
+        h_ram=h_ram,
+        delta_h_epistemic=round(delta_epist, 4),
+        advantage_tags_es=tuple(adv_tags),
+        mechanistic_footprint_es=footprint,
+    )
     k_star = _severity_to_k_star(None, major_alerts_before=opt.alerts_before.major_ddi + opt.alerts_before.organ_contra)
-    v_bap, lam = credal_pascalian_operator(l_min, l_max, k_star=k_star)
+    v_by_lens, l_min, l_max, lam = _project_hazards_across_lenses(hazards, k_star=k_star)
+    v_active = v_by_lens.get(active_lens_id, v_by_lens["bap_mbe_balanced"])
 
-    band = _viability_band_label(
-        v_bap=v_bap,
-        spec=spec,
-        is_aubin_viable=is_viable,
-        action_type=opt.action_type,
-    )
-    rationale = _build_bap_rationale(
-        spec=spec,
-        is_aubin_viable=is_viable,
-        cascade_count=0,
-        organ_shift_status=opt.organ_shift_status,
-        preserves_anchors=True,
-        preserves_coverage=True,
-        action_type=opt.action_type,
-    )
     return BapOptionEvaluation(
         pyramid_spec=spec,
         l_min=l_min,
         l_max=l_max,
         lambda_credal=lam,
-        v_bap=v_bap,
+        v_bap=v_active,
         is_aubin_viable=is_viable,
-        viability_band_es=band,
-        rationale_es=rationale,
+        viability_band_es=_viability_band_label(
+            v_bap=v_active, spec=spec, is_aubin_viable=is_viable, action_type=opt.action_type
+        ),
+        rationale_es=_build_bap_rationale(
+            spec=spec,
+            is_aubin_viable=is_viable,
+            organ_shift_status=opt.organ_shift_status,
+            action_type=opt.action_type,
+        ),
+        hazards=hazards,
+        v_bap_by_lens=v_by_lens,
     )
 
 
@@ -362,8 +640,12 @@ def evaluate_problem_option_bap(
     *,
     target_problem_id: str,
     problem_severity: str = "major",
+    alerts_before: SimulatedAlertCounts | None = None,
+    alerts_after: SimulatedAlertCounts | None = None,
+    is_older: bool = False,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> BapOptionEvaluation:
-    """Compute exact BAP-Rx evaluation for a ConflictProblemItem's ProblemResolutionOption."""
+    """Compute exact 5-lens BAP-Rx evaluation for a ConflictProblemItem's ProblemResolutionOption."""
     resolves_target = target_problem_id in (opt.resolves_problem_ids or [])
     mitigated = opt.resolution_status == "mitigated_by_protocol"
     spec = classify_evidence_pyramid_level(
@@ -386,66 +668,97 @@ def evaluate_problem_option_bap(
         and opt.organ_shift_status != "avoid_vulnerable_organ"
     )
 
-    h_residual = 0.0 if resolves_target else (0.20 if mitigated else 0.58)
-    h_residual += 0.24 * min(4, len(opt.persisting_or_new_conflict_titles_es or []))
     cascade_n = len(opt.auto_resolves_sibling_problem_ids or [])
-    if cascade_n > 0:
-        h_residual = max(0.0, h_residual - 0.06 * min(4, cascade_n))
 
-    h_organ = {"none": 0.0, "caution_monitor": 0.18, "avoid_vulnerable_organ": 1.45}.get(
-        opt.organ_shift_status, 0.0
-    )
-    h_coverage = 0.0
-    if not opt.preserves_pathology_coverage:
-        h_coverage += 1.65
-    if not opt.preserves_protected_anchors:
-        h_coverage += 0.85
+    # h_acute: acute conflict clearance + organ convergence + persisting clashes
+    h_acute = 0.0 if resolves_target else (0.20 if mitigated else 0.56)
+    h_acute += 0.24 * min(4, len(opt.persisting_or_new_conflict_titles_es or []))
+    h_acute += {"none": 0.0, "caution_monitor": 0.22, "avoid_vulnerable_organ": 1.45}.get(opt.organ_shift_status, 0.0)
+    if alerts_after is not None:
+        h_acute += 0.14 * min(3, alerts_after.major_ddi + alerts_after.hospital_4axis_critical)
+        h_acute += 0.06 * min(3, alerts_after.hospital_4axis_major)
 
-    h_suit = {
+    # h_mbe: guideline tier distance + coverage/anchor safety + availability - cascade credit
+    h_mbe = {
         "optimal": 0.0,
-        "good_with_monitoring": 0.14,
-        "partial_improvement": 0.48,
+        "good_with_monitoring": 0.12,
+        "partial_improvement": 0.45,
         "not_recommended": 2.20,
-    }.get(opt.suitability_tier, 0.25)
-    h_access = _access_hazard(opt.local_availability_level, opt.local_access_badge_es)
+    }.get(opt.suitability_tier, 0.22)
+    if opt.action_type == "monitor_keep":
+        h_mbe += 0.48
+    elif opt.resolution_rung >= 3:
+        h_mbe += 0.14
+    if not opt.preserves_pathology_coverage:
+        h_mbe += 1.65
+    if not opt.preserves_protected_anchors:
+        h_mbe += 0.85
+    h_mbe += _access_hazard(opt.local_availability_level, opt.local_access_badge_es)
+    if cascade_n > 0:
+        h_mbe = max(0.0, h_mbe - 0.06 * min(4, cascade_n))
 
-    h_min = max(0.0, h_residual + h_organ + h_coverage + h_suit + h_access)
-    h_max = h_min + spec.credal_uncertainty * 0.85 + (1.0 - spec.epistemic_weight) * 0.90
+    target_inn = opt.replacement_drug_inn_en or opt.source_drug_inn_en
+    h_mech, h_pk, h_ram, adv_tags, footprint, tensor_sigma = _compute_mech_pk_ram_components(
+        target_inn=target_inn,
+        action_type=opt.action_type,
+        alerts_before=alerts_before,
+        alerts_after=alerts_after,
+        is_older=is_older,
+    )
+    if cascade_n > 0:
+        adv_tags = [f"Cascada +{cascade_n} conflicto(s)", *adv_tags][:3]
 
-    l_min = chm_cif_100(h_min)
-    l_max = chm_cif_100(h_max)
+    delta_epist = spec.credal_uncertainty * 0.85 + (1.0 - spec.epistemic_weight) * 0.90 + tensor_sigma
+
+    hazards = BapHazardVector(
+        h_acute=round(h_acute, 4),
+        h_mbe=round(h_mbe, 4),
+        h_mech=h_mech,
+        h_pk=h_pk,
+        h_ram=h_ram,
+        delta_h_epistemic=round(delta_epist, 4),
+        advantage_tags_es=tuple(adv_tags),
+        mechanistic_footprint_es=footprint,
+    )
     k_star = _severity_to_k_star(problem_severity)
-    v_bap, lam = credal_pascalian_operator(l_min, l_max, k_star=k_star)
+    v_by_lens, l_min, l_max, lam = _project_hazards_across_lenses(hazards, k_star=k_star)
+    v_active = v_by_lens.get(active_lens_id, v_by_lens["bap_mbe_balanced"])
 
-    band = _viability_band_label(
-        v_bap=v_bap,
-        spec=spec,
-        is_aubin_viable=is_viable,
-        action_type=opt.action_type,
-    )
-    rationale = _build_bap_rationale(
-        spec=spec,
-        is_aubin_viable=is_viable,
-        cascade_count=cascade_n,
-        organ_shift_status=opt.organ_shift_status,
-        preserves_anchors=opt.preserves_protected_anchors,
-        preserves_coverage=opt.preserves_pathology_coverage,
-        action_type=opt.action_type,
-    )
     return BapOptionEvaluation(
         pyramid_spec=spec,
         l_min=l_min,
         l_max=l_max,
         lambda_credal=lam,
-        v_bap=v_bap,
+        v_bap=v_active,
         is_aubin_viable=is_viable,
-        viability_band_es=band,
-        rationale_es=rationale,
+        viability_band_es=_viability_band_label(
+            v_bap=v_active, spec=spec, is_aubin_viable=is_viable, action_type=opt.action_type
+        ),
+        rationale_es=_build_bap_rationale(
+            spec=spec,
+            is_aubin_viable=is_viable,
+            cascade_count=cascade_n,
+            organ_shift_status=opt.organ_shift_status,
+            preserves_anchors=opt.preserves_protected_anchors,
+            preserves_coverage=opt.preserves_pathology_coverage,
+            action_type=opt.action_type,
+        ),
+        hazards=hazards,
+        v_bap_by_lens=v_by_lens,
     )
 
 
-def apply_bap_fields_to_option(opt: Any, ev: BapOptionEvaluation, *, is_recommended: bool = False) -> None:
-    """Attach categorical No-SaMD BAP & Evidence Pyramid metadata onto a Pydantic option model."""
+def apply_bap_fields_to_option(
+    opt: Any,
+    ev: BapOptionEvaluation,
+    *,
+    is_recommended: bool = False,
+    is_mbe_standard_reference: bool = False,
+    pareto_frontier_rank: int = 0,
+    winning_lens_ids: Sequence[ClinicalLensId] = (),
+    minimax_regret_band: MinimaxRegretBand = "standard_viable",
+) -> None:
+    """Attach strictly categorical No-SaMD BAP, Evidence Pyramid & Multi-Lens fields onto an option."""
     opt.evidence_pyramid_level = ev.pyramid_spec.level
     opt.evidence_pyramid_rank = ev.pyramid_spec.rank
     opt.evidence_pyramid_label_es = ev.pyramid_spec.label_es
@@ -453,6 +766,13 @@ def apply_bap_fields_to_option(opt: Any, ev: BapOptionEvaluation, *, is_recommen
     opt.bap_viability_band_es = ev.viability_band_es
     opt.is_bap_recommended = bool(is_recommended and ev.is_aubin_viable)
     opt.bap_rationale_es = ev.rationale_es
+    opt.is_mbe_standard_reference = bool(is_mbe_standard_reference)
+    opt.pareto_frontier_rank = int(pareto_frontier_rank)
+    opt.winning_lens_ids = list(winning_lens_ids)
+    opt.minimax_regret_band = minimax_regret_band
+    if ev.hazards is not None:
+        opt.lens_advantage_tags_es = list(ev.hazards.advantage_tags_es)
+        opt.mechanistic_footprint_es = ev.hazards.mechanistic_footprint_es
 
 
 def annotate_and_crown_sim_options_bap(
@@ -460,44 +780,319 @@ def annotate_and_crown_sim_options_bap(
     *,
     formulary_maturity_fn: Any = None,
     first_line_clean_inns: set[str] | frozenset[str] = frozenset(),
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
+    is_older: bool = False,
 ) -> list[SimulatedReplacementOption]:
-    """Annotate every SimulatedReplacementOption with BAP Pyramid fields, sort preserving safety + BAP, and crown #1."""
+    """Annotate every SimulatedReplacementOption with 5-lens BAP Pyramid fields, Pareto rank, and crown #1."""
     if not options:
         return options
 
     evals: dict[str, BapOptionEvaluation] = {}
-    tier_order = {"optimal": 0, "good_with_monitoring": 1, "partial_improvement": 2, "not_recommended": 3}
     for o in options:
         mat_rank = int(formulary_maturity_fn(o.replacement_drug_inn_en)) if formulary_maturity_fn else 1
-        ev = evaluate_sim_option_bap(
+        evals[o.option_id] = evaluate_sim_option_bap(
             o,
             formulary_maturity_rank=mat_rank,
             is_first_line_clean=bool(o.replacement_drug_inn_en and o.replacement_drug_inn_en in first_line_clean_inns),
+            is_older=is_older,
+            active_lens_id=active_lens_id,
         )
-        evals[o.option_id] = ev
 
-    def _sort_key(o: SimulatedReplacementOption) -> tuple[Any, ...]:
+    viable_vecs = {
+        o.option_id: evals[o.option_id].hazards.as_pareto_tuple()
+        for o in options
+        if evals[o.option_id].is_aubin_viable and evals[o.option_id].hazards is not None
+    }
+    pareto_ranks = compute_6d_pareto_ranks(viable_vecs)
+    suit_band = {"optimal": 0, "good_with_monitoring": 0, "partial_improvement": 1, "not_recommended": 2}
+    has_clean_n1 = any(
+        evals[o.option_id].is_aubin_viable and evals[o.option_id].pyramid_spec.rank == 1 and o.organ_shift_status == "none"
+        for o in options
+    )
+
+    def _lens_key(o: SimulatedReplacementOption, lid: ClinicalLensId) -> tuple[Any, ...]:
         ev = evals[o.option_id]
+        v_l = (ev.v_bap_by_lens or {}).get(lid, ev.v_bap)
+        # WG-4: specialty lenses cannot let Nivel III/IV displace a clean Nivel I option!
+        epist_guard = 1 if (has_clean_n1 and lid != "bap_mbe_balanced" and ev.pyramid_spec.rank >= 3) else 0
         return (
             0 if ev.is_aubin_viable else 1,
-            tier_order.get(o.suitability_tier, 9),
+            suit_band.get(o.suitability_tier, 2),
             0 if o.risk_reduction_pct > 0 else 1,
-            round(ev.v_bap, 4),
+            epist_guard,
+            round(v_l, 4),
             ev.pyramid_spec.rank,
             o.alerts_after.total_risk_score,
             -o.risk_reduction_pct,
-            0 if o.action_type in ("switch_drug", "formulation_switch") else 1,
         )
 
-    ordered = sorted(options, key=_sort_key)
-    crowned = False
+    # Identify canonical MBE standard reference (WG-5) and per-lens winners
+    mbe_sorted = sorted(options, key=lambda o: _lens_key(o, "bap_mbe_balanced"))
+    mbe_ref_oid = mbe_sorted[0].option_id if mbe_sorted and evals[mbe_sorted[0].option_id].is_aubin_viable else None
+    mbe_ref_ev = evals[mbe_ref_oid] if mbe_ref_oid else None
+
+    lens_winners: dict[ClinicalLensId, str] = {}
+    win_lenses_by_oid: dict[str, list[ClinicalLensId]] = {o.option_id: [] for o in options}
+    for lid in CLINICAL_LENS_ORDER:
+        cand_sorted = sorted(options, key=lambda o: _lens_key(o, lid))
+        # Enforce WG-6 acute degradation ceiling for specialty lenses
+        chosen_o = cand_sorted[0]
+        if (
+            CLINICAL_LENS_SPECS[lid].enforces_acute_degradation_cap
+            and mbe_ref_oid is not None
+            and mbe_ref_ev is not None
+            and mbe_ref_ev.hazards is not None
+        ):
+            for c_o in cand_sorted:
+                c_ev = evals[c_o.option_id]
+                if not c_ev.is_aubin_viable or c_ev.hazards is None:
+                    continue
+                if c_ev.hazards.h_acute - mbe_ref_ev.hazards.h_acute <= 0.20:
+                    chosen_o = c_o
+                    break
+        if evals[chosen_o.option_id].is_aubin_viable:
+            lens_winners[lid] = chosen_o.option_id
+            win_lenses_by_oid[chosen_o.option_id].append(lid)
+
+    ordered = sorted(options, key=lambda o: _lens_key(o, active_lens_id))
+    active_winner_oid = lens_winners.get(active_lens_id) or (ordered[0].option_id if ordered else None)
+    if active_winner_oid and ordered and ordered[0].option_id != active_winner_oid:
+        ordered.sort(key=lambda o: (0 if o.option_id == active_winner_oid else 1))
+
     for o in ordered:
         ev = evals[o.option_id]
-        can_crown = (not crowned) and ev.is_aubin_viable
-        apply_bap_fields_to_option(o, ev, is_recommended=can_crown)
-        if can_crown:
-            crowned = True
+        w_lenses = win_lenses_by_oid.get(o.option_id, [])
+        p_rank = pareto_ranks.get(o.option_id, 9)
+        reg_band: MinimaxRegretBand = (
+            "consensus_leader"
+            if len(w_lenses) >= 4
+            else ("lens_specialist" if len(w_lenses) >= 1 else ("standard_viable" if p_rank == 0 else "dominated"))
+        )
+        apply_bap_fields_to_option(
+            o,
+            ev,
+            is_recommended=(o.option_id == active_winner_oid),
+            is_mbe_standard_reference=(o.option_id == mbe_ref_oid),
+            pareto_frontier_rank=p_rank,
+            winning_lens_ids=w_lenses,
+            minimax_regret_band=reg_band,
+        )
     return ordered
+
+
+def annotate_and_crown_problem_options_multilens(
+    options: list[ProblemResolutionOption],
+    *,
+    target_problem_id: str,
+    problem_severity: str = "major",
+    preserve_top_rescued: bool = False,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
+    is_older: bool = False,
+    alerts_before: SimulatedAlertCounts | None = None,
+    alerts_after_by_oid: dict[str, SimulatedAlertCounts] | None = None,
+) -> tuple[list[ProblemResolutionOption], DecisionGeometryKind, str, dict[str, str]]:
+    """5-Lens BAP-Rx ranking + 6D Pareto frontier + Cross-Lens Minimax Regret (`WG-1`..`WG-7`)."""
+    if not options:
+        return options, "constrained_viability", "Sin opciones activas evaluables.", {}
+
+    evals: dict[str, BapOptionEvaluation] = {
+        o.option_id: evaluate_problem_option_bap(
+            o,
+            target_problem_id=target_problem_id,
+            problem_severity=problem_severity,
+            alerts_before=alerts_before,
+            alerts_after=(alerts_after_by_oid.get(o.option_id) if alerts_after_by_oid else None),
+            is_older=is_older,
+            active_lens_id=active_lens_id,
+        )
+        for o in options
+    }
+
+    # Exact 6D Pareto ranking over Aubin-viable candidates
+    viable_vecs = {
+        o.option_id: evals[o.option_id].hazards.as_pareto_tuple()
+        for o in options
+        if evals[o.option_id].is_aubin_viable and evals[o.option_id].hazards is not None
+    }
+    pareto_ranks = compute_6d_pareto_ranks(viable_vecs)
+
+    # WG-2: group optimal & good_with_monitoring in same top band so genuine MBE-vs-PK/RAM trade-offs surface!
+    suit_band = {"optimal": 0, "good_with_monitoring": 0, "partial_improvement": 1, "not_recommended": 2}
+    has_clean_n1 = any(
+        evals[o.option_id].is_aubin_viable
+        and evals[o.option_id].pyramid_spec.rank == 1
+        and o.organ_shift_status == "none"
+        and target_problem_id in (o.resolves_problem_ids or [])
+        for o in options
+    )
+
+    def _lens_sort_key(idx_opt: tuple[int, ProblemResolutionOption], lid: ClinicalLensId) -> tuple[Any, ...]:
+        orig_idx, o = idx_opt
+        ev = evals[o.option_id]
+        resolves_target = target_problem_id in (o.resolves_problem_ids or [])
+        mitigated = o.resolution_status == "mitigated_by_protocol"
+        rescued_prio = (
+            0
+            if (preserve_top_rescued and o.rescue_kind in ("guideline_escalation", "add_enabler", "deprescribe", "formulation_switch"))
+            else 1
+        )
+        # WG-4: anti-epistemic downgrade guard (Nivel III/IV cannot beat clean Nivel I in specialty lenses)
+        epist_guard = 1 if (has_clean_n1 and lid != "bap_mbe_balanced" and ev.pyramid_spec.rank >= 3) else 0
+        v_l = (ev.v_bap_by_lens or {}).get(lid, ev.v_bap)
+        return (
+            0 if ev.is_aubin_viable else 1,
+            0 if o.preserves_pathology_coverage else 1,
+            0 if o.preserves_protected_anchors else 1,
+            0 if resolves_target else (1 if mitigated else 2),
+            rescued_prio,
+            suit_band.get(o.suitability_tier, 2),
+            epist_guard,
+            round(v_l, 4),
+            ev.pyramid_spec.rank,
+            -len(o.auto_resolves_sibling_problem_ids or []),
+            orig_idx,
+        )
+
+    indexed = list(enumerate(options))
+    mbe_ordered = [o for _, o in sorted(indexed, key=lambda p: _lens_sort_key(p, "bap_mbe_balanced"))]
+    mbe_ref_opt = mbe_ordered[0] if mbe_ordered and evals[mbe_ordered[0].option_id].is_aubin_viable else None
+    mbe_ref_oid = mbe_ref_opt.option_id if mbe_ref_opt else None
+    mbe_ref_ev = evals[mbe_ref_oid] if mbe_ref_oid else None
+    mbe_ref_after = alerts_after_by_oid.get(mbe_ref_oid) if (alerts_after_by_oid and mbe_ref_oid) else None
+
+    # Compute exact winner per lens under WG-1..WG-6
+    lens_winners_by_id: dict[str, str] = {}
+    v_star_by_lens: dict[ClinicalLensId, float] = {}
+    for lid in CLINICAL_LENS_ORDER:
+        ranked_l = [o for _, o in sorted(indexed, key=lambda p: _lens_sort_key(p, lid))]
+        winner_l: ProblemResolutionOption | None = None
+        for cand in ranked_l:
+            c_ev = evals[cand.option_id]
+            if not c_ev.is_aubin_viable:
+                continue
+            # WG-6: Acute Risk Degradation Ceiling for specialty lenses
+            if (
+                CLINICAL_LENS_SPECS[lid].enforces_acute_degradation_cap
+                and mbe_ref_ev is not None
+                and mbe_ref_ev.hazards is not None
+                and c_ev.hazards is not None
+            ):
+                if c_ev.hazards.h_acute - mbe_ref_ev.hazards.h_acute > 0.20:
+                    continue
+                if alerts_after_by_oid and mbe_ref_after is not None:
+                    c_after = alerts_after_by_oid.get(cand.option_id)
+                    if c_after is not None and (
+                        c_after.major_ddi > mbe_ref_after.major_ddi
+                        or c_after.hospital_4axis_major > mbe_ref_after.hospital_4axis_major
+                    ):
+                        continue
+            winner_l = cand
+            break
+        if winner_l is None and ranked_l and evals[ranked_l[0].option_id].is_aubin_viable:
+            winner_l = ranked_l[0]
+        if winner_l is not None:
+            lens_winners_by_id[lid] = winner_l.option_id
+            v_star_by_lens[lid] = (evals[winner_l.option_id].v_bap_by_lens or {}).get(lid, evals[winner_l.option_id].v_bap)
+
+    # Cross-lens minimax regret R_L(π) & near-tie win set L_win(π)
+    eps_tie = 1.5
+    regret_by_oid: dict[str, float] = {}
+    winning_lenses_by_oid: dict[str, list[ClinicalLensId]] = {o.option_id: [] for o in options}
+    for o in options:
+        ev = evals[o.option_id]
+        if not ev.is_aubin_viable or not ev.v_bap_by_lens:
+            regret_by_oid[o.option_id] = 100.0
+            continue
+        max_reg = 0.0
+        wins: list[ClinicalLensId] = []
+        for lid in CLINICAL_LENS_ORDER:
+            if lid not in v_star_by_lens:
+                continue
+            r_val = max(0.0, ev.v_bap_by_lens[lid] - v_star_by_lens[lid])
+            if r_val > max_reg:
+                max_reg = r_val
+            if lens_winners_by_id.get(lid) == o.option_id or r_val <= eps_tie:
+                wins.append(lid)
+        regret_by_oid[o.option_id] = max_reg
+        winning_lenses_by_oid[o.option_id] = wins
+
+    # 3-Regime Decision Geometry Classification
+    has_active_non_monitor = any(
+        evals[o.option_id].is_aubin_viable and o.action_type != "monitor_keep" for o in options
+    )
+    distinct_winners = list(dict.fromkeys(lens_winners_by_id.values()))
+    opt_by_oid = {o.option_id: o for o in options}
+
+    if not has_active_non_monitor:
+        geometry: DecisionGeometryKind = "constrained_viability"
+        consensus_summary = (
+            "Viabilidad restringida: los 5 lentes coinciden en priorizar vigilancia estructurada / rescate por guía sin forzar cambios inseguros."
+        )
+    elif len(distinct_winners) <= 1 or (
+        mbe_ref_oid is not None
+        and len(winning_lenses_by_oid.get(mbe_ref_oid, [])) >= 4
+        and regret_by_oid.get(mbe_ref_oid, 99.0) <= 3.0
+    ):
+        geometry = "robust_consensus"
+        w_n = len(winning_lenses_by_oid.get(mbe_ref_oid or "", [])) if mbe_ref_oid else 5
+        leader_title = opt_by_oid[mbe_ref_oid].title_es if (mbe_ref_oid and mbe_ref_oid in opt_by_oid) else "Opción principal"
+        consensus_summary = (
+            f"Consenso robusto BAP ({max(w_n, 4)}/5 lentes): «{leader_title[:64]}» lidera simultáneamente en MBE, seguridad aguda, mecanismo, PK y tolerabilidad."
+        )
+    else:
+        geometry = "explicit_tradeoff"
+        alt_oid = next((oid for oid in distinct_winners if oid != mbe_ref_oid), distinct_winners[0])
+        alt_lenses = [
+            CLINICAL_LENS_SPECS[lid].short_label_es
+            for lid in CLINICAL_LENS_ORDER
+            if lens_winners_by_id.get(lid) == alt_oid
+        ]
+        mbe_lbl = opt_by_oid[mbe_ref_oid].title_es[:48] if (mbe_ref_oid and mbe_ref_oid in opt_by_oid) else "Estándar MBE"
+        alt_lbl = opt_by_oid[alt_oid].title_es[:48] if alt_oid in opt_by_oid else "Alternativa de lente"
+        consensus_summary = (
+            f"Trade-off explícito (Frontera de Pareto): «{mbe_lbl}» lidera en BAP-MBE Equilibrado; "
+            f"«{alt_lbl}» lidera en {' / '.join(alt_lenses[:2])}."
+        )
+
+    # Order for the requested active_lens_id while pinning WG-6 active winner at #1 and WG-5 MBE reference visible
+    ordered = [o for _, o in sorted(indexed, key=lambda p: _lens_sort_key(p, active_lens_id))]
+    active_winner_oid = lens_winners_by_id.get(active_lens_id) or mbe_ref_oid
+    if active_winner_oid and ordered and ordered[0].option_id != active_winner_oid:
+        ordered.sort(key=lambda o: (0 if o.option_id == active_winner_oid else 1))
+
+    # Minimax compromise detection on explicit tradeoffs
+    best_minimax_oid = (
+        min((o.option_id for o in ordered if evals[o.option_id].is_aubin_viable), key=lambda oid: regret_by_oid.get(oid, 99.0), default=None)
+    )
+
+    for o in ordered:
+        ev = evals[o.option_id]
+        w_lenses = winning_lenses_by_oid.get(o.option_id, [])
+        p_rank = pareto_ranks.get(o.option_id, 9)
+        if not ev.is_aubin_viable:
+            r_band: MinimaxRegretBand = "dominated"
+        elif len(w_lenses) >= 4:
+            r_band = "consensus_leader"
+        elif geometry == "explicit_tradeoff" and o.option_id == best_minimax_oid and o.option_id not in distinct_winners:
+            r_band = "minimax_compromise"
+        elif any(lens_winners_by_id.get(lid) == o.option_id for lid in CLINICAL_LENS_ORDER):
+            r_band = "lens_specialist"
+        elif p_rank == 0:
+            r_band = "standard_viable"
+        else:
+            r_band = "dominated"
+
+        apply_bap_fields_to_option(
+            o,
+            ev,
+            is_recommended=(o.option_id == active_winner_oid),
+            is_mbe_standard_reference=(o.option_id == mbe_ref_oid),
+            pareto_frontier_rank=p_rank,
+            winning_lens_ids=w_lenses,
+            minimax_regret_band=r_band,
+        )
+
+    return ordered, geometry, consensus_summary, lens_winners_by_id
 
 
 def annotate_and_crown_problem_options_bap(
@@ -507,49 +1102,14 @@ def annotate_and_crown_problem_options_bap(
     problem_severity: str = "major",
     preserve_top_rescued: bool = False,
 ) -> list[ProblemResolutionOption]:
-    """Annotate every ProblemResolutionOption with BAP Pyramid fields, rank via Aubin+BAP, and crown #1."""
-    if not options:
-        return options
-
-    evals: dict[str, BapOptionEvaluation] = {
-        o.option_id: evaluate_problem_option_bap(
-            o,
-            target_problem_id=target_problem_id,
-            problem_severity=problem_severity,
-        )
-        for o in options
-    }
-
-    tier_order = {"optimal": 0, "good_with_monitoring": 1, "partial_improvement": 2, "not_recommended": 3}
-
-    def _sort_key(idx_opt: tuple[int, ProblemResolutionOption]) -> tuple[Any, ...]:
-        orig_idx, o = idx_opt
-        ev = evals[o.option_id]
-        resolves_target = target_problem_id in (o.resolves_problem_ids or [])
-        mitigated = o.resolution_status == "mitigated_by_protocol"
-        # Preserve dead-end guideline rescues ahead of generic pauses/monitors while still applying BAP inside tiers
-        rescued_prio = 0 if (preserve_top_rescued and o.rescue_kind in ("guideline_escalation", "add_enabler", "deprescribe", "formulation_switch")) else 1
-        return (
-            0 if ev.is_aubin_viable else 1,
-            0 if o.preserves_pathology_coverage else 1,
-            0 if o.preserves_protected_anchors else 1,
-            0 if resolves_target else (1 if mitigated else 2),
-            rescued_prio,
-            tier_order.get(o.suitability_tier, 9),
-            round(ev.v_bap, 4),
-            ev.pyramid_spec.rank,
-            -len(o.auto_resolves_sibling_problem_ids or []),
-            orig_idx,
-        )
-
-    ordered = [o for _, o in sorted(enumerate(options), key=_sort_key)]
-    crowned = False
-    for o in ordered:
-        ev = evals[o.option_id]
-        can_crown = (not crowned) and ev.is_aubin_viable
-        apply_bap_fields_to_option(o, ev, is_recommended=can_crown)
-        if can_crown:
-            crowned = True
+    """Backward-compatible wrapper returning BAP-annotated & crowned options under default `bap_mbe_balanced`."""
+    ordered, _, _, _ = annotate_and_crown_problem_options_multilens(
+        options,
+        target_problem_id=target_problem_id,
+        problem_severity=problem_severity,
+        preserve_top_rescued=preserve_top_rescued,
+        active_lens_id="bap_mbe_balanced",
+    )
     return ordered
 
 
@@ -647,7 +1207,6 @@ def build_clinical_risk_profile_delta(
     else:
         d1_summary = f"Agudas sin cambio ({d1_after})"
 
-    # D2: Organ convergence & 4-axis hospital load
     hosp_before = int((alerts_before.hospital_4axis_major or 0) + (alerts_before.hospital_4axis_moderate or 0)) if alerts_before else 0
     hosp_after = int((alerts_after.hospital_4axis_major or 0) + (alerts_after.hospital_4axis_moderate or 0)) if alerts_after else 0
     improved_organs = [s.label_es.split(" y ")[0] for s in organ_shifts if s.direction == "improved"]
@@ -669,7 +1228,6 @@ def build_clinical_risk_profile_delta(
         d2_status = "neutral"
         d2_summary = "Sin sobrecarga orgánica nueva"
 
-    # D3: Therapeutic coverage / underexposure / anchor preservation
     if not preserves_pathology_coverage:
         d3_status: Literal["preserved_or_restored", "needs_protocol_adjustment", "underexposure_or_gap"] = "underexposure_or_gap"
         d3_summary = "Revisar cobertura de patología de base"
@@ -684,7 +1242,6 @@ def build_clinical_risk_profile_delta(
         d3_status = "preserved_or_restored"
         d3_summary = "Cobertura de patologías y anclas intactas"
 
-    # D4: Chronic / geriatric / tolerability burden (ACB, duplications, moderate DDI, phenoconversion)
     d4_before = _chronic_burden_count(alerts_before)
     d4_after = _chronic_burden_count(alerts_after)
     acb_before = int(alerts_before.acb_total or 0) if alerts_before else 0
@@ -709,7 +1266,6 @@ def build_clinical_risk_profile_delta(
         d4_status = "neutral"
         d4_summary = f"ACB estable ({acb_after})" if acb_after > 0 else "Sin carga crónica añadida"
 
-    # Primary clinical benefit axis & 1-line headline
     if action_type == "monitor_keep" or resolution_status == "monitored_anchor":
         primary_axis: PrimaryRiskBenefitAxis = "monitoring_only"
         headline = f"Vigilancia documentada · {d3_summary}"

@@ -67,10 +67,13 @@ from app.engine.admissibility_gate import (
     is_valid_or_substitute,
     verify_post_simulation_admissibility,
 )
+from app.engine.adr_tolerability_engine import evaluate_adr_tolerability_clusters
 from app.engine.bap_evidence_pyramid import (
-    annotate_and_crown_problem_options_bap,
+    CLINICAL_LENS_SPECS,
+    annotate_and_crown_problem_options_multilens,
     annotate_and_crown_sim_options_bap,
     build_clinical_risk_profile_delta,
+    get_available_lens_descriptors,
     summarize_bundle_bap_pyramid,
 )
 from app.engine.burden_and_allergies import (
@@ -136,6 +139,7 @@ from app.schemas import (
     AlertDrugOptimizationGroup,
     AnchorProtectionTier,
     ClinicalConditionCode,
+    ClinicalLensId,
     ConflictEdgeKind,
     ConflictGraphEdge,
     ConflictGraphNode,
@@ -3320,6 +3324,7 @@ def _simulate_drug_options(
     trace_ledger: SuppressedCandidateLedger | None = None,
     preferred_local_inns: set[str] | None = None,
     stocked_local_inns: set[str] | None = None,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> list[SimulatedReplacementOption]:
     """Simulate all candidate replacements + non-swap adjustments for a single alert-generating drug."""
     src_inn = source_drug.inn_en
@@ -3651,6 +3656,8 @@ def _simulate_drug_options(
         combined,
         formulary_maturity_fn=_formulary_maturity_rank,
         first_line_clean_inns=_FIRST_LINE_CLEAN_SWAPS,
+        active_lens_id=active_lens_id,
+        is_older=profile.age_band in ("65-79", "80+"),
     )
     for o in combined:
         o.risk_profile_delta = build_clinical_risk_profile_delta(
@@ -4578,6 +4585,7 @@ def _build_conflict_problems(
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> tuple[list[ConflictProblemItem], dict[str, SimulatedReplacementOption], dict[str, str]]:
     """Build canonical Problem 1..N ledger with explanations, Guideline Dead-End Rescue, Layer-4 Pareto & Criterion-4 Audit Proofs."""
     drug_by_inn = {d.inn_en: d for d in baseline_drugs}
@@ -5315,24 +5323,51 @@ def _build_conflict_problems(
                 # Keep rescued options ahead of plain pause_temporary on RAAS/anchor conflicts while always retaining monitor/syndrome fallbacks
                 final_opts = [*rescue_out.rescued_options, *non_mon_existing, *mon_existing][:7]
 
-        # BAP-Rx Evidence Pyramid ranking & crowning across primary + extended viable universe (v2.49.0)
-        final_opts = annotate_and_crown_problem_options_bap(
-            final_opts,
+        # 5-Lens BAP-Rx Evidence Pyramid + 6D Pareto + Minimax Regret across primary + extended universe (v2.50.0)
+        dedup_pool: list[ProblemResolutionOption] = []
+        seen_pool_oids: set[str] = set()
+        for po in (*final_opts, *extended_prob_opts):
+            if po.option_id not in seen_pool_oids:
+                seen_pool_oids.add(po.option_id)
+                dedup_pool.append(po)
+
+        alerts_after_map = {
+            po.option_id: option_by_id[po.option_id].alerts_after
+            for po in dedup_pool
+            if po.option_id in option_by_id
+        }
+        ranked_pool, dec_geom, lens_summary_es, lens_winners_map = annotate_and_crown_problem_options_multilens(
+            dedup_pool,
             target_problem_id=pid,
             problem_severity=rep_edge.severity,
             preserve_top_rescued=is_dead_end_rescued,
+            active_lens_id=active_lens_id,
+            is_older=profile.age_band in ("65-79", "80+"),
+            alerts_before=baseline_sim.counts,
+            alerts_after_by_oid=alerts_after_map,
         )
-        primary_oids = {o.option_id for o in final_opts}
-        extended_prob_opts = [o for o in extended_prob_opts if o.option_id not in primary_oids]
-        if extended_prob_opts:
-            extended_prob_opts = annotate_and_crown_problem_options_bap(
-                extended_prob_opts,
-                target_problem_id=pid,
-                problem_severity=rep_edge.severity,
-                preserve_top_rescued=False,
-            )
-            for ext_o in extended_prob_opts:
-                ext_o.is_bap_recommended = False
+
+        # WG-5 slice preservation: keep active winner + MBE standard reference + top viable non-monitors + monitor fallback in primary `final_opts`
+        primary_non_mon: list[ProblemResolutionOption] = []
+        primary_mon: list[ProblemResolutionOption] = []
+        overflow_opts: list[ProblemResolutionOption] = []
+        pinned_oids = {
+            o.option_id
+            for o in ranked_pool
+            if o.is_bap_recommended or o.is_mbe_standard_reference
+        }
+        for po in ranked_pool:
+            if po.action_type == "monitor_keep":
+                if len(primary_mon) < 2:
+                    primary_mon.append(po)
+                else:
+                    overflow_opts.append(po)
+            elif po.option_id in pinned_oids or len(primary_non_mon) < 5:
+                primary_non_mon.append(po)
+            else:
+                overflow_opts.append(po)
+        final_opts = [*primary_non_mon, *primary_mon]
+        extended_prob_opts = overflow_opts[:18]
 
         # Attach explicit 4-dimension clinical risk breakdown (D1-D4) onto every option (primary + extended)
         for po in (*final_opts, *extended_prob_opts):
@@ -5439,6 +5474,10 @@ def _build_conflict_problems(
                 options=final_opts,
                 extended_viable_options=extended_prob_opts,
                 total_viable_count=len(final_opts) + len(extended_prob_opts),
+                active_lens_id=active_lens_id,
+                decision_geometry=dec_geom,
+                lens_consensus_summary_es=lens_summary_es,
+                lens_winners_by_id=lens_winners_map,
             )
         )
 
@@ -5659,6 +5698,7 @@ def _verify_selection_bundle(
     active_disease_codes: list[str] | None = None,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> FullResolutionBundle:
     """Verify ANY full or partial problem-by-problem selection end-to-end with clash detection, pathology coverage & 100% ledger."""
     problem_by_id = {p.problem_id: p for p in problems}
@@ -6188,6 +6228,17 @@ def _verify_selection_bundle(
         built_steps.append(st)
 
     pyr_counts, pyr_summary = summarize_bundle_bap_pyramid(built_steps)
+    adr_after = evaluate_adr_tolerability_clusters([d.inn_en for d in final_drugs], profile)
+    active_lens_spec = CLINICAL_LENS_SPECS.get(active_lens_id, CLINICAL_LENS_SPECS["bap_mbe_balanced"])
+    pyr_shift_note: str | None = None
+    if active_lens_id != "bap_mbe_balanced":
+        pyr_shift_note = (
+            f"Lente activo «{active_lens_spec.label_es}»: "
+            f"{pyr_counts.get('nivel_1_mbe_direct', 0)} Nivel I · "
+            f"{pyr_counts.get('nivel_2_protocol_pgx', 0)} Nivel II · "
+            f"{pyr_counts.get('nivel_3_mechanistic_bridge', 0)} Nivel III · "
+            f"{pyr_counts.get('nivel_4_exploratory_anchor', 0)} Nivel IV (100 % barreras G1–G5 y anclas intactas)."
+        )
     bundle_risk_delta = build_clinical_risk_profile_delta(
         alerts_before=baseline_sim.counts,
         alerts_after=after_sim.counts,
@@ -6238,6 +6289,10 @@ def _verify_selection_bundle(
         evidence_pyramid_counts=pyr_counts,
         bap_pyramid_summary_es=pyr_summary,
         risk_profile_delta=bundle_risk_delta,
+        active_lens_id=active_lens_id,
+        active_lens_label_es=active_lens_spec.label_es,
+        pyramid_shift_vs_mbe_es=pyr_shift_note,
+        adr_tolerability_after=adr_after,
     )
 
 
@@ -6253,6 +6308,7 @@ def _solve_default_full_bundle(
     active_disease_codes: list[str] | None = None,
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced",
 ) -> FullResolutionBundle:
     """Solve a 100% N/N default resolution bundle enforcing Hard Invariants I1–I8 (cumulative U_control, canonical hyperedges, non-blocking monitor_keep)."""
     selected_map: dict[str, str] = {}
@@ -6423,6 +6479,7 @@ def _solve_default_full_bundle(
         active_disease_codes=active_disease_codes,
         sim_cache=sim_cache,
         baseline_exposures=exp_base,
+        active_lens_id=active_lens_id,
     )
 
     # Multi-pass automatic clash, abandonment & orphan repair (up to 5 passes) for 100% coverage & 0 silent abandonments!
@@ -6779,6 +6836,7 @@ def _run_optimization_core(
             trace_ledger=trace_ledger,
             preferred_local_inns=preferred_local_inns,
             stocked_local_inns=stocked_local_inns,
+            active_lens_id=req.decision_lens,
         )
         drug_groups.append(
             AlertDrugOptimizationGroup(
@@ -6826,6 +6884,7 @@ def _run_optimization_core(
         sim_cache=sim_cache,
         baseline_exposures=baseline_exposures,
         active_condition_ids=effective_conds,
+        active_lens_id=req.decision_lens,
     )
     graph_explanation = _build_graph_explanation(
         problems=conflict_problems,
@@ -6845,6 +6904,7 @@ def _run_optimization_core(
             active_disease_codes=active_disease_codes,
             sim_cache=sim_cache,
             baseline_exposures=baseline_exposures,
+            active_lens_id=req.decision_lens,
         )
         if conflict_problems
         else None
@@ -6867,6 +6927,7 @@ def _run_optimization_core(
             active_disease_codes=active_disease_codes,
             sim_cache=sim_cache,
             baseline_exposures=baseline_exposures,
+            active_lens_id=req.decision_lens,
         )
 
     # Reuse VoI minimax-safe `effective_conds` computed before Level-1 uniformly for Portfolio & Level-2
@@ -7102,6 +7163,9 @@ def _run_optimization_core(
         local_formulary_overlay_active=overlay_active,
         mus_dead_end_count=mus_dead_end_count,
         external_condition_lines_count=len(req.external_condition_lines or []),
+        active_lens_id=req.decision_lens,
+        available_lenses=get_available_lens_descriptors(),
+        adr_tolerability_before=evaluate_adr_tolerability_clusters([d.inn_en for d in drugs], req.profile),
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 
@@ -7149,6 +7213,7 @@ def verify_custom_resolution_bundle(req: RegimenOptimizeRequest) -> FullResoluti
             is_custom=True,
             active_disease_codes=resp.inferred_disease_codes,
             sim_cache=sim_cache,
+            active_lens_id=req.decision_lens,
         )
     finally:
         _OPT_RT_CACHES.reset(rt_token)

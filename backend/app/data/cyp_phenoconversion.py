@@ -2051,8 +2051,52 @@ def _apply_v2490_enzyme_hygiene_normalization() -> None:
         ENZYME_ROLES_BY_DRUG[inn] = normalized
 
 
+def _apply_v2500_transporter_and_phase2_expansion() -> None:
+    """Backfill verified FDA SPL / EMA EPAR renal transporters (OCT2/MATE1, OAT3) and Phase-II UGT1A4/UGT2B7 roles."""
+    transporter_phase2_roles: dict[str, list[EnzymeRoleSpec]] = {
+        # OCT2 / MATE1 renal tubular secretion substrates & inhibitors
+        "metformin": [EnzymeRoleSpec("OCT2/MATE1", "substrate", "major", note_es="Secreción tubular renal OCT2/MATE1 (inhibidores elevan exposición de metformina).")],
+        "dofetilide": [EnzymeRoleSpec("OCT2/MATE1", "substrate", "sensitive", note_es="Secreción tubular renal OCT2/MATE1 (inhibidores aumentan riesgo de Torsades).")],
+        "memantine": [EnzymeRoleSpec("OCT2/MATE1", "substrate", "major", note_es="Secreción tubular renal OCT2/MATE1.")],
+        "dolutegravir": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "strong", note_es="Inhibidor potente de OCT2/MATE1 (limitar metformina a ≤1000 mg/d; evitar dofetilida).")],
+        "bictegravir": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "strong", note_es="Inhibidor potente de OCT2/MATE1 (evitar dofetilida; vigilar metformina).")],
+        "cobicistat": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "moderate", note_es="Inhibe secreción tubular MATE1.")],
+        "trimethoprim": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "moderate", note_es="Inhibe OCT2/MATE1 (eleva creatinina tubular, metformina y dofetilida).")],
+        "cimetidine": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "moderate", note_es="Inhibe secreción tubular OCT2/MATE1.")],
+        "ranolazine": [EnzymeRoleSpec("OCT2/MATE1", "inhibitor", "moderate", note_es="Inhibe OCT2/MATE1 (ajustar metformina en dosis altas).")],
+        # OAT3 renal tubular secretion (MTX, tenofovir, acyclovir vs NSAIDs/penicillins/probenecid/PPIs)
+        "methotrexate": [EnzymeRoleSpec("OAT3", "substrate", "sensitive", note_es="Depuración renal OAT1/OAT3 crítica (AINEs, penicilinas, probenecid e IBP elevan toxicidad).")],
+        "tenofovir disoproxil": [EnzymeRoleSpec("OAT3", "substrate", "major", note_es="Secreción tubular OAT1/OAT3 (AINEs potencian nefrotoxicidad tubular).")],
+        "acyclovir": [EnzymeRoleSpec("OAT3", "substrate", "major", note_es="Secreción tubular OAT1/OAT3.")],
+        "probenecid": [EnzymeRoleSpec("OAT3", "inhibitor", "strong", note_es="Inhibidor potente de OAT1/OAT3 (eleva metotrexato, penicilinas y aciclovir).")],
+        "ibuprofen": [EnzymeRoleSpec("OAT3", "inhibitor", "moderate", note_es="Inhibe OAT3 renal (reduce eliminación de metotrexato).")],
+        "naproxen": [EnzymeRoleSpec("OAT3", "inhibitor", "moderate", note_es="Inhibe OAT3 renal (reduce eliminación de metotrexato).")],
+        "diclofenac": [EnzymeRoleSpec("OAT3", "inhibitor", "moderate", note_es="Inhibe OAT3 renal y UGT2B7.")],
+        "amoxicillin": [EnzymeRoleSpec("OAT3", "inhibitor", "moderate", note_es="Compite por secreción tubular OAT3 con metotrexato.")],
+        "omeprazole": [EnzymeRoleSpec("OAT3", "inhibitor", "weak", note_es="Inhibe OAT3/ABCG2 reduciendo aclaramiento de metotrexato a dosis altas.")],
+        # UGT1A4 Phase-II glucuronidation (lamotrigine, olanzapine, clozapine vs valproate/inducers)
+        "lamotrigine": [EnzymeRoleSpec("UGT1A4", "substrate", "sensitive", note_es="Glucuronidación primaria UGT1A4 (valproato duplica niveles y riesgo de SJS/TEN).")],
+        "olanzapine": [EnzymeRoleSpec("UGT1A4", "substrate", "major", note_es="Vía secundaria UGT1A4 junto a CYP1A2.")],
+        "valproic acid": [
+            EnzymeRoleSpec("UGT1A4", "inhibitor", "strong", note_es="Inhibidor potente de UGT1A4 (duplica exposición de lamotrigina; riesgo SJS/TEN)."),
+            EnzymeRoleSpec("UGT2B7", "inhibitor", "moderate", note_es="Inhibe glucuronidación UGT2B7 (lorazepam, zidovudina)."),
+            EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Sustrato UGT2B7/beta-oxidación."),
+        ],
+        # UGT2B7 Phase-II glucuronidation (LOT benzos & morphine)
+        "lorazepam": [EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Glucuronidación directa UGT2B7 (independiente de CYP450; preferida en hepatopatía).")],
+        "oxazepam": [EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Glucuronidación directa UGT2B7 (sin oxidación CYP ni metabolitos activos).")],
+        "temazepam": [EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Glucuronidación directa UGT2B7 (sin oxidación CYP ni metabolitos activos).")],
+        "morphine": [EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Glucuronidación UGT2B7 a M6G/M3G (metabolitos activos de eliminación renal).")],
+        "zidovudine": [EnzymeRoleSpec("UGT2B7", "substrate", "major", note_es="Glucuronidación UGT2B7 (valproato/fluconazol elevan exposición).")],
+    }
+    for inn, specs in transporter_phase2_roles.items():
+        for sp in specs:
+            _append_role_if_missing(inn, sp)
+
+
 _normalize_pd_risk_tags_v2310()
 _backfill_hemato_immuno_pd_tags_v2312()
 _apply_v2320_renal_parity_expansion()
 _apply_v2370_class_symmetry_hydration()
 _apply_v2490_enzyme_hygiene_normalization()
+_apply_v2500_transporter_and_phase2_expansion()

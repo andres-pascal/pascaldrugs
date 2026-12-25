@@ -1,4 +1,5 @@
 import type {
+  ClinicalLensId,
   ConflictProblemItem,
   ProblemResolutionOption,
   SimulatedReplacementOption,
@@ -44,16 +45,17 @@ export function isOptionCrossedOutByStock(
 }
 
 /**
- * 0 ms Client-Side Re-Crowning over a problem's complete viable universe:
+ * 0 ms Client-Side Re-Crowning over a problem's complete viable universe AND active Clinical Lens:
  * - Filters out any option whose replacement drug was crossed out as unavailable locally.
- * - Promotes the next highest-ranked viable option from `extended_viable_options` into the primary view.
- * - Preserves at least one monitor_keep fallback and reports `activeNonMonitorCount` so the UI knows
- *   when to trigger backend Dead-End Rescue / Level-2 / QuickXplain MUS!
+ * - Promotes the active lens winner (`prob.lens_winners_by_id[activeLensId]`) to the top while
+ *   keeping the pinned `is_mbe_standard_reference` (WG-5) visible!
+ * - Promotes the next highest-ranked viable option from `extended_viable_options` if top options were crossed out.
  */
 export function filterAndRecrownProblemOptions(
   prob: ConflictProblemItem,
   crossedOutInns: ReadonlySet<string>,
   primaryNonMonitorLimit = 5,
+  activeLensId: ClinicalLensId = "bap_mbe_balanced",
 ): ProblemUniverseView {
   const allOptions = getProblemFullUniverse(prob);
   const available: ProblemResolutionOption[] = [];
@@ -67,14 +69,31 @@ export function filterAndRecrownProblemOptions(
     }
   }
 
+  const lensWinnerOid = prob.lens_winners_by_id?.[activeLensId] || null;
   const nonMonitors = available.filter((o) => o.action_type !== "monitor_keep");
   const monitors = available.filter((o) => o.action_type === "monitor_keep");
+
+  // Promote active lens winner first (0 ms lens switch!) while keeping WG-5 MBE reference visible
+  if (lensWinnerOid) {
+    nonMonitors.sort((a, b) => {
+      const aWin = a.option_id === lensWinnerOid ? 0 : 1;
+      const bWin = b.option_id === lensWinnerOid ? 0 : 1;
+      if (aWin !== bWin) return aWin - bWin;
+      const aRef = a.is_mbe_standard_reference ? 0 : 1;
+      const bRef = b.is_mbe_standard_reference ? 0 : 1;
+      return aRef - bRef;
+    });
+  }
 
   const primaryNonMonitors = nonMonitors.slice(0, primaryNonMonitorLimit);
   const overflowAvailable = nonMonitors.slice(primaryNonMonitorLimit);
   const primaryVisible = [...primaryNonMonitors, ...monitors.slice(0, 2)];
 
+  const preferredLensOpt = lensWinnerOid
+    ? primaryVisible.find((o) => o.option_id === lensWinnerOid)
+    : undefined;
   const topViable =
+    preferredLensOpt ||
     primaryVisible.find(
       (o) =>
         o.suitability_tier !== "not_recommended" &&
@@ -94,6 +113,22 @@ export function filterAndRecrownProblemOptions(
     effectiveBapWinnerId: topViable?.option_id ?? null,
     nextPromotedOptionId: topViable?.option_id ?? null,
   };
+}
+
+/** 0 ms instant draft selection update when switching Clinical Lens across all problems. */
+export function buildLensDraftSelections(
+  problems: ConflictProblemItem[],
+  activeLensId: ClinicalLensId,
+  crossedOutInns: ReadonlySet<string>,
+): Record<string, string> {
+  const nextDraft: Record<string, string> = {};
+  for (const prob of problems) {
+    const view = filterAndRecrownProblemOptions(prob, crossedOutInns, 5, activeLensId);
+    if (view.effectiveBapWinnerId) {
+      nextDraft[prob.problem_id] = view.effectiveBapWinnerId;
+    }
+  }
+  return nextDraft;
 }
 
 /**

@@ -434,6 +434,47 @@ export type PrimaryRiskBenefitAxis =
   | "D4_chronic_tolerability"
   | "monitoring_only";
 
+export type ClinicalLensId =
+  | "bap_mbe_balanced"
+  | "acute_organ_safety"
+  | "minimal_mechanistic_friction"
+  | "pk_stability_washout"
+  | "low_ram_tolerability";
+
+export type DecisionGeometryKind =
+  | "robust_consensus"
+  | "explicit_tradeoff"
+  | "constrained_viability";
+
+export type MinimaxRegretBand =
+  | "consensus_leader"
+  | "minimax_compromise"
+  | "lens_specialist"
+  | "standard_viable"
+  | "dominated";
+
+export interface ClinicalLensDescriptor {
+  lens_id: ClinicalLensId;
+  label_es: string;
+  short_label_es: string;
+  clinical_focus_es: string;
+}
+
+export interface AdrClusterBandItem {
+  cluster_id: string;
+  label_es: string;
+  band: "bajo" | "moderado" | "elevado";
+  contributing_drugs_es: string[];
+}
+
+export interface AdrTolerabilityClusterProfile {
+  clusters: AdrClusterBandItem[];
+  elevated_cluster_count: number;
+  moderate_cluster_count: number;
+  overall_tolerability_band_es: string;
+  regulatory_flags_es: string[];
+}
+
 export interface ClinicalRiskProfileDelta {
   primary_benefit_axis: PrimaryRiskBenefitAxis;
   headline_es: string;
@@ -2389,6 +2430,7 @@ export interface RegimenOptimizeRequest extends AnalyzeRequest {
   cima_shortage_inns?: string[];
   external_condition_lines?: ExternalConditionAlternativeLineInput[];
   drug_combo_origins?: Record<string, string>;
+  decision_lens?: ClinicalLensId;
 }
 
 export interface ExcludedCandidateItem {
@@ -2454,6 +2496,12 @@ export interface SimulatedReplacementOption {
   is_bap_recommended?: boolean;
   bap_rationale_es?: string;
   risk_profile_delta?: ClinicalRiskProfileDelta | null;
+  is_mbe_standard_reference?: boolean;
+  pareto_frontier_rank?: number;
+  winning_lens_ids?: ClinicalLensId[];
+  minimax_regret_band?: MinimaxRegretBand;
+  lens_advantage_tags_es?: string[];
+  mechanistic_footprint_es?: string;
 }
 
 export interface AlertDrugOptimizationGroup {
@@ -2697,6 +2745,12 @@ export interface ProblemResolutionOption {
   is_bap_recommended?: boolean;
   bap_rationale_es?: string;
   risk_profile_delta?: ClinicalRiskProfileDelta | null;
+  is_mbe_standard_reference?: boolean;
+  pareto_frontier_rank?: number;
+  winning_lens_ids?: ClinicalLensId[];
+  minimax_regret_band?: MinimaxRegretBand;
+  lens_advantage_tags_es?: string[];
+  mechanistic_footprint_es?: string;
 }
 
 export interface ConflictProblemItem {
@@ -2739,6 +2793,10 @@ export interface ConflictProblemItem {
   options: ProblemResolutionOption[];
   extended_viable_options?: ProblemResolutionOption[];
   total_viable_count?: number;
+  active_lens_id?: ClinicalLensId;
+  decision_geometry?: DecisionGeometryKind;
+  lens_consensus_summary_es?: string;
+  lens_winners_by_id?: Record<string, string>;
 }
 
 export interface GraphExplanationHighlight {
@@ -2845,6 +2903,10 @@ export interface FullResolutionBundle {
   evidence_pyramid_counts?: Record<string, number>;
   bap_pyramid_summary_es?: string;
   risk_profile_delta?: ClinicalRiskProfileDelta | null;
+  active_lens_id?: ClinicalLensId;
+  active_lens_label_es?: string;
+  pyramid_shift_vs_mbe_es?: string | null;
+  adr_tolerability_after?: AdrTolerabilityClusterProfile | null;
 }
 
 export interface DisambiguationChoiceChip {
@@ -2957,6 +3019,9 @@ export interface RegimenOptimizeResponse {
   local_formulary_overlay_active?: boolean;
   mus_dead_end_count?: number;
   external_condition_lines_count?: number;
+  active_lens_id?: ClinicalLensId;
+  available_lenses?: ClinicalLensDescriptor[];
+  adr_tolerability_before?: AdrTolerabilityClusterProfile | null;
   no_samd_notice_es: string;
 }
 

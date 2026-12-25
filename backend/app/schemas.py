@@ -336,6 +336,53 @@ PrimaryRiskBenefitAxis = Literal[
     "D4_chronic_tolerability",
     "monitoring_only",
 ]
+ClinicalLensId = Literal[
+    "bap_mbe_balanced",
+    "acute_organ_safety",
+    "minimal_mechanistic_friction",
+    "pk_stability_washout",
+    "low_ram_tolerability",
+]
+DecisionGeometryKind = Literal[
+    "robust_consensus",
+    "explicit_tradeoff",
+    "constrained_viability",
+]
+MinimaxRegretBand = Literal[
+    "consensus_leader",
+    "minimax_compromise",
+    "lens_specialist",
+    "standard_viable",
+    "dominated",
+]
+
+
+class ClinicalLensDescriptor(BaseModel):
+    """Metadata for a closed, audited clinical prioritization lens inside BAP-Rx (No-SaMD)."""
+
+    lens_id: ClinicalLensId
+    label_es: str
+    short_label_es: str
+    clinical_focus_es: str
+
+
+class AdrClusterBandItem(BaseModel):
+    """Single additive mechanistic adverse-reaction cluster band (strictly categorical · No-SaMD)."""
+
+    cluster_id: str
+    label_es: str
+    band: Literal["bajo", "moderado", "elevado"] = "bajo"
+    contributing_drugs_es: list[str] = Field(default_factory=list)
+
+
+class AdrTolerabilityClusterProfile(BaseModel):
+    """7-Cluster additive RAM & tolerability profile across all 1,171 INNs (never uses raw FAERS counts)."""
+
+    clusters: list[AdrClusterBandItem] = Field(default_factory=list)
+    elevated_cluster_count: int = 0
+    moderate_cluster_count: int = 0
+    overall_tolerability_band_es: str = ""
+    regulatory_flags_es: list[str] = Field(default_factory=list)
 
 
 class ClinicalRiskProfileDelta(BaseModel):
@@ -2393,6 +2440,7 @@ class RegimenOptimizeRequest(AnalyzeRequest):
     cima_shortage_inns: list[str] = Field(default_factory=list, max_length=40)
     external_condition_lines: list[ExternalConditionAlternativeLineInput] = Field(default_factory=list, max_length=12)
     drug_combo_origins: dict[str, str] = Field(default_factory=dict, max_length=40)
+    decision_lens: ClinicalLensId = "bap_mbe_balanced"
 
 
 class ExcludedCandidateItem(BaseModel):
@@ -2460,6 +2508,12 @@ class SimulatedReplacementOption(BaseModel):
     is_bap_recommended: bool = False
     bap_rationale_es: str = ""
     risk_profile_delta: ClinicalRiskProfileDelta | None = None
+    is_mbe_standard_reference: bool = False
+    pareto_frontier_rank: int = 0
+    winning_lens_ids: list[ClinicalLensId] = Field(default_factory=list)
+    minimax_regret_band: MinimaxRegretBand = "standard_viable"
+    lens_advantage_tags_es: list[str] = Field(default_factory=list)
+    mechanistic_footprint_es: str = ""
 
 
 class AlertDrugOptimizationGroup(BaseModel):
@@ -2626,6 +2680,12 @@ class ProblemResolutionOption(BaseModel):
     is_bap_recommended: bool = False
     bap_rationale_es: str = ""
     risk_profile_delta: ClinicalRiskProfileDelta | None = None
+    is_mbe_standard_reference: bool = False
+    pareto_frontier_rank: int = 0
+    winning_lens_ids: list[ClinicalLensId] = Field(default_factory=list)
+    minimax_regret_band: MinimaxRegretBand = "standard_viable"
+    lens_advantage_tags_es: list[str] = Field(default_factory=list)
+    mechanistic_footprint_es: str = ""
 
 
 class MusConstraintItem(BaseModel):
@@ -2743,6 +2803,10 @@ class ConflictProblemItem(BaseModel):
     options: list[ProblemResolutionOption] = Field(default_factory=list)
     extended_viable_options: list[ProblemResolutionOption] = Field(default_factory=list)
     total_viable_count: int = 0
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced"
+    decision_geometry: DecisionGeometryKind = "robust_consensus"
+    lens_consensus_summary_es: str = ""
+    lens_winners_by_id: dict[str, str] = Field(default_factory=dict)
 
 
 class GraphExplanationHighlight(BaseModel):
@@ -2851,6 +2915,10 @@ class FullResolutionBundle(BaseModel):
     evidence_pyramid_counts: dict[str, int] = Field(default_factory=dict)
     bap_pyramid_summary_es: str = ""
     risk_profile_delta: ClinicalRiskProfileDelta | None = None
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced"
+    active_lens_label_es: str = ""
+    pyramid_shift_vs_mbe_es: str | None = None
+    adr_tolerability_after: AdrTolerabilityClusterProfile | None = None
 
 
 class DisambiguationChoiceChip(BaseModel):
@@ -2977,6 +3045,9 @@ class RegimenOptimizeResponse(BaseModel):
     local_formulary_overlay_active: bool = False
     mus_dead_end_count: int = 0
     external_condition_lines_count: int = 0
+    active_lens_id: ClinicalLensId = "bap_mbe_balanced"
+    available_lenses: list[ClinicalLensDescriptor] = Field(default_factory=list)
+    adr_tolerability_before: AdrTolerabilityClusterProfile | None = None
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

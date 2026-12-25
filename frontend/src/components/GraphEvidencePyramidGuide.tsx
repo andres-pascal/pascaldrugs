@@ -29,10 +29,185 @@ import {
   type ProblemUniverseView,
 } from "@/lib/viableUniverse";
 import type {
+  AdrTolerabilityClusterProfile,
+  ClinicalLensDescriptor,
+  ClinicalLensId,
   ClinicalRiskProfileDelta,
+  DecisionGeometryKind,
   EvidencePyramidLevel,
   ProblemResolutionOption,
 } from "@/lib/types";
+
+const DEFAULT_LENS_DESCRIPTORS: readonly ClinicalLensDescriptor[] = [
+  {
+    lens_id: "bap_mbe_balanced",
+    label_es: "BAP-MBE Equilibrado",
+    short_label_es: "Equilibrado BAP",
+    clinical_focus_es: "Equilibrio estándar entre evidencia de guías MBE (Nivel I–II) y reducción de choques agudos/orgánicos.",
+  },
+  {
+    lens_id: "acute_organ_safety",
+    label_es: "Menor Riesgo Agudo / Órgano",
+    short_label_es: "Agudo / Órgano",
+    clinical_focus_es: "Maximiza margen en alertas críticas D1 y convergencia sobre riñón, hígado, QTc, sangrado y electrolitos.",
+  },
+  {
+    lens_id: "minimal_mechanistic_friction",
+    label_es: "Mínima Fricción Mecanística",
+    short_label_es: "Mecanismo CYP/PD",
+    clinical_focus_es: "Prioriza vías ortogonales verificadas (cero cruces CYP/transportadores/pH/cationes y baja disrupción).",
+  },
+  {
+    lens_id: "pk_stability_washout",
+    label_es: "Estabilidad PK / Vida Media y Lavado",
+    short_label_es: "PK / Lavado t½",
+    clinical_focus_es: "Prioriza eliminación ágil/reversible, ausencia de colas ultra-largas/MBI y bajo margen de acumulación NTI.",
+  },
+  {
+    lens_id: "low_ram_tolerability",
+    label_es: "Menor Carga RAM / Tolerabilidad",
+    short_label_es: "Baja carga RAM",
+    clinical_focus_es: "Reduce carga anticolinérgica (ACB), sedación/conducción, alertas geriátricas Beers y clústeres de intolerancia.",
+  },
+];
+
+interface ClinicalLensSelectorBarProps {
+  activeLensId: ClinicalLensId;
+  lenses?: ClinicalLensDescriptor[] | null;
+  onSelectLens: (lensId: ClinicalLensId) => void;
+}
+
+/** 0 ms 5-Lens Clinical Prioritization Bar (all projections of ONE BAP-Rx equation · G1-G5 & Pyramid invariant). */
+export function ClinicalLensSelectorBar({
+  activeLensId,
+  lenses,
+  onSelectLens,
+}: ClinicalLensSelectorBarProps) {
+  const list = lenses && lenses.length > 0 ? lenses : DEFAULT_LENS_DESCRIPTORS;
+  const activeMeta = list.find((l) => l.lens_id === activeLensId) || list[0];
+  return (
+    <div className="rounded-xl border border-indigo-200/80 bg-white/95 px-3 py-2 text-[10.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-extrabold text-indigo-950">🎯 Enfoque clínico BAP-Rx:</span>
+          {list.map((l) => {
+            const isActive = l.lens_id === activeLensId;
+            return (
+              <button
+                key={l.lens_id}
+                type="button"
+                onClick={() => onSelectLens(l.lens_id)}
+                title={l.clinical_focus_es}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
+                  isActive
+                    ? "bg-indigo-900 text-amber-200 shadow-2xs ring-1 ring-amber-300/60"
+                    : "bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                }`}
+              >
+                {l.short_label_es}
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[9.5px] font-semibold text-slate-500">
+          Barreras G1–G5 y Pirámide I–IV inmutables
+        </span>
+      </div>
+      {activeMeta && (
+        <p className="mt-1 text-[10px] text-slate-600">
+          <strong className="text-indigo-900">{activeMeta.label_es}:</strong> {activeMeta.clinical_focus_es}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface DecisionGeometryBadgeProps {
+  geometry?: DecisionGeometryKind;
+  summaryEs?: string;
+}
+
+/** Surfaces whether all 5 BAP-Rx lenses agree (Consenso Robusto) or have an Explicit Pareto Trade-off. */
+export function DecisionGeometryBadge({ geometry, summaryEs }: DecisionGeometryBadgeProps) {
+  if (!geometry || !summaryEs) return null;
+  const cfg =
+    geometry === "robust_consensus"
+      ? {
+          wrap: "border-emerald-200 bg-emerald-50/75 text-emerald-950",
+          pill: "bg-emerald-800 text-white",
+          label: "✓ Consenso Robusto BAP",
+        }
+      : geometry === "explicit_tradeoff"
+        ? {
+            wrap: "border-violet-200 bg-violet-50/75 text-violet-950",
+            pill: "bg-violet-800 text-white",
+            label: "⚖️ Trade-off Explícito · Pareto",
+          }
+        : {
+            wrap: "border-amber-200 bg-amber-50/75 text-amber-950",
+            pill: "bg-amber-800 text-white",
+            label: "🛡️ Viabilidad Restringida",
+          };
+  return (
+    <div className={`flex flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] ${cfg.wrap}`}>
+      <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${cfg.pill}`}>
+        {cfg.label}
+      </span>
+      <span className="font-semibold">{summaryEs}</span>
+    </div>
+  );
+}
+
+interface AdrTolerabilityClustersCardProps {
+  profile?: AdrTolerabilityClusterProfile | null;
+}
+
+/** 7-Cluster Additive Mechanistic RAM & Tolerability Panel (100% offline catalog · ZERO raw FAERS totals). */
+export function AdrTolerabilityClustersCard({ profile }: AdrTolerabilityClustersCardProps) {
+  if (!profile || !profile.clusters?.length) return null;
+  return (
+    <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-2.5 text-[10.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <span className="font-extrabold text-teal-950">
+          🛡️ 7 Clústeres Aditivos de Tolerabilidad / RAM (mecanístico · sin sesgo de volumen FAERS)
+        </span>
+        <span className="rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-teal-900 ring-1 ring-teal-200">
+          {profile.overall_tolerability_band_es}
+        </span>
+      </div>
+      <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+        {profile.clusters.map((cl) => {
+          const tone =
+            cl.band === "elevado"
+              ? "border-rose-300 bg-rose-50 text-rose-950"
+              : cl.band === "moderado"
+                ? "border-amber-300 bg-amber-50 text-amber-950"
+                : "border-slate-200 bg-white text-slate-700";
+          return (
+            <div key={cl.cluster_id} className={`rounded-lg border px-2 py-1 ${tone}`}>
+              <div className="flex items-center justify-between gap-1">
+                <span className="font-extrabold text-[10px] leading-tight">{cl.label_es}</span>
+                <span className="rounded bg-white/80 px-1 py-0.5 text-[9px] font-black uppercase">
+                  {cl.band}
+                </span>
+              </div>
+              {cl.contributing_drugs_es.length > 0 && (
+                <div className="mt-0.5 text-[9.5px] opacity-85 truncate">
+                  {cl.contributing_drugs_es.join(", ")}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {profile.regulatory_flags_es.length > 0 && (
+        <div className="mt-1.5 text-[9.5px] font-semibold text-teal-900">
+          Señales regulatorias: {profile.regulatory_flags_es.join(" · ")}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface BapOptionBadgesProps {
   isBapRecommended?: boolean;

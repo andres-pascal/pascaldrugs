@@ -4,7 +4,11 @@ import asyncio
 
 from app.clients.cima import fetch_cima_drug_reference
 from app.clients.http_cache import FetchStatus
-from app.clients.openfda import fetch_faers_profile, fetch_openfda_label
+from app.clients.openfda import (
+    fetch_faers_profile,
+    fetch_openfda_label,
+    is_indication_confounded_meddra_pt,
+)
 from app.data.cyp_phenoconversion import (
     GERIATRIC_ALERTS_ES,
     HEPATIC_ALERTS_ES,
@@ -240,7 +244,11 @@ async def analyze_drug_pharmacovigilance(
         serious_pct = faers_data.get("serious_reports_pct")
         foreign_bias_note = faers_data.get("foreign_reporting_bias_note_es")
         data_source = faers_data.get("data_source", "openfda_live")
-        top_reactions = [FaersReactionSignal(**item) for item in faers_data.get("top_reactions", [])]
+        top_reactions = [
+            FaersReactionSignal(**item)
+            for item in faers_data.get("top_reactions", [])
+            if not is_indication_confounded_meddra_pt(drug.inn_en, str(item.get("term_meddra", "")))
+        ]
 
     boxed_present = bool(label_data and label_data.get("boxed_warning_present"))
     boxed_excerpt = label_data.get("boxed_warning_excerpt") if label_data else None
